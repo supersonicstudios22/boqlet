@@ -5,6 +5,9 @@ import { cn } from "@/lib/utils";
 /** The Library's kinds in tab order (F10 "Concepts"; federation and resolution are advanced). */
 export const LIBRARY_KINDS = ["rule_set", "classification", "dictionary", "federation", "resolution"] as const satisfies readonly PresetKind[];
 
+/** The kinds shown after the "Advanced" label (review C-42): only federated models need them. */
+export const ADVANCED_KINDS = ["federation", "resolution"] as const satisfies readonly PresetKind[];
+
 export const isLibraryKind = (s: string | null | undefined): s is PresetKind => !!s && (LIBRARY_KINDS as readonly string[]).includes(s);
 
 /** Org slug + kind + id: the preset page (S20). Project presets open there too. */

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
@@ -79,7 +80,9 @@ export function usePresetCatalogue(orgId: string, projectId: string) {
     if (preset.latestPublishedVersion && !byVersion.has(preset.latestPublishedVersion.id)) byVersion.set(preset.latestPublishedVersion.id, { preset, version: preset.latestPublishedVersion });
   });
   const versionsOf = (presetId: string) => (versions[list.findIndex((p) => p.id === presetId)]?.data ?? []).filter((v) => v.status === "published");
-  return { presets, list, byVersion, versionsOf };
+  // Review C-42: pickers list examples only after "Show examples" (one toggle per page, `ShowExamples`).
+  const [showExamples, setShowExamples] = useState(false);
+  return { presets, list, byVersion, versionsOf, showExamples, setShowExamples };
 }
 
 /** PATCH /revisions/{id}: changes some inputs; pending changes and the BoQ refresh after. */

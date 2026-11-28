@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import type { Schemas } from "@ifc-boq/api";
 import { LIMITS } from "@/lib/limits";
 import { idempotencyHeaders } from "@/api/idempotency";
+import { hasExamples, pickable, ShowExamples } from "@/features/library/shared/examples";
 
 /**
  * New BoQ (F04 §1): name, description, which models go in (latest ready versions ticked), and the
@@ -73,10 +74,15 @@ export function CreateBoqDialog({
   const [classificationIds, setClassificationIds] = useState<string[] | null>(null);
 
   const chosenModels = ticked ?? new Set(fromModel ? [fromModel.modelId] : candidates.map((m) => m.id));
-  const ruleSets = (presets.data ?? []).filter((p) => p.kind === "rule_set" && p.latestPublishedVersion);
-  const classifications = (presets.data ?? []).filter((p) => p.kind === "classification" && p.latestPublishedVersion);
   const ruleSet = ruleSetVersionId ?? project.defaults.ruleSetVersionId ?? "";
   const codeLists = classificationIds ?? project.defaults.classificationVersionIds ?? [];
+  // Review C-42: examples only after "Show examples", except one already chosen (the sample's defaults).
+  const [showExamples, setShowExamples] = useState(false);
+  const all = presets.data ?? [];
+  const chosenIds = all.filter((p) => p.latestPublishedVersion && (p.latestPublishedVersion.id === ruleSet || codeLists.includes(p.latestPublishedVersion.id))).map((p) => p.id);
+  const visible = pickable(all, showExamples, chosenIds);
+  const ruleSets = visible.filter((p) => p.kind === "rule_set" && p.latestPublishedVersion);
+  const classifications = visible.filter((p) => p.kind === "classification" && p.latestPublishedVersion);
 
   const create = useMutation({
     mutationFn: async () => {
@@ -166,6 +172,7 @@ export function CreateBoqDialog({
               );
             })}
           </fieldset>
+          {hasExamples(all) && <ShowExamples checked={showExamples} onChange={setShowExamples} testId="create-boq-show-examples" />}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
             <Button type="submit" disabled={!name.trim() || create.isPending} data-testid="create-boq-submit">

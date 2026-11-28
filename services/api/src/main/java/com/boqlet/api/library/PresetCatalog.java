@@ -42,7 +42,8 @@ public class PresetCatalog {
 
     public record Head(UUID id, UUID org, UUID project, PresetKind kind, PresetLayer layer, String slug, String name,
                        String description, String basedOn, boolean starred, boolean archived, UUID published, UUID draft,
-                       OffsetDateTime updated, UserRef editor, String unavailable, boolean orgDefault) {}
+                       OffsetDateTime updated, UserRef editor, String unavailable, boolean orgDefault,
+                       boolean example) {}
 
     public record Version(UUID id, UUID preset, Integer number, String status, ObjectNode doc, UUID parent, List<String> problems,
                           int etag, String note, OffsetDateTime publishedAt, OffsetDateTime updated, UserRef publisher,
@@ -163,7 +164,7 @@ public class PresetCatalog {
                 row.getBoolean("archived"), row.getObject("latest_published_version_id", UUID.class),
                 row.getObject("draft_version_id", UUID.class), row.getObject("updated_at", OffsetDateTime.class),
                 editor == null ? null : new UserRef(editorId, editor), row.getString("unavailable_reason"),
-                row.getBoolean("org_default"));
+                row.getBoolean("org_default"), row.getBoolean("example"));
     }
 
     private Version versionRow(ResultSet row, int ignored) throws SQLException {

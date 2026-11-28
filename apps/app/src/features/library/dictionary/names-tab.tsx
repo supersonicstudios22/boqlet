@@ -29,6 +29,7 @@ import { useDictWords } from "./dict-story";
 import { LAYER_RANK, assignNames, commonPrefix, forgetName, rowOrder, rowsOf, suggestTerm, type Group, type KnownTerm, type Row, type Status } from "./names";
 import { InlineError } from "@/components/errors/inline-error";
 import { segmentClass } from "@/components/nav-styles";
+import { pickable } from "../shared/examples";
 
 /** The system dictionary every other dictionary builds on. */
 export const GLOBAL_SEED_SLUG = "global-seed";
@@ -164,7 +165,8 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
 
   // The more general layers: other dictionary presets with a published version; by default the global seed.
   const presets = useLibraryPresets(org.id, preset.projectId ?? undefined, { kind: "dictionary" });
-  const others = (presets.data ?? [])
+  // Review C-42: example dictionaries only when already chosen as a layer.
+  const others = pickable(presets.data ?? [], false, pick.withIds ?? [])
     .filter((p) => p.id !== preset.id && !p.archived && p.latestPublishedVersion)
     .sort((a, b) => PRESET_LAYER_RANK[a.layer] - PRESET_LAYER_RANK[b.layer] || a.name.localeCompare(b.name));
   const withIds = pick.withIds ?? others.filter((p) => p.slug === GLOBAL_SEED_SLUG && p.layer === "system").map((p) => p.id);

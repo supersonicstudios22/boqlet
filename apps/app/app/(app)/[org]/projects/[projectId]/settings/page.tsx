@@ -12,6 +12,7 @@ import { usePresetCatalogue, type RevisionInputs } from "@/api/hooks/boqs";
 import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
 import { OrderedPresets, RuleSetSection } from "@/features/boqs/setup-tab";
 import { NewerPresets } from "@/features/library/newer-presets";
+import { hasExamples, ShowExamples } from "@/features/library/shared/examples";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
@@ -190,6 +191,7 @@ function DefaultsSection() {
           {message(save.error)}
         </p>
       ) : null}
+      {editable && hasExamples(catalogue.list) && <ShowExamples checked={catalogue.showExamples} onChange={catalogue.setShowExamples} />}
       <RuleSetSection inputs={asInputs} catalogue={catalogue} editable={editable} onChange={change} />
       <OrderedPresets
         kind="classification"

@@ -3457,6 +3457,7 @@ components:
         description: { type: string }
         basedOn: { type: string }
         starred: { type: boolean, description: "A favourite marker (review A-45)" }
+        example: { type: boolean, description: "A shipped demonstration preset (review C-42): hidden from pickers, the setup wizard and the Library unless the person asks to see examples; still accepted as an input" }
         defaultForNewProjects: { type: boolean, description: "Org presets: new projects start from its latest version (review A-45)" }
         available: { type: boolean, description: "false when a code list must be downloaded first (e.g. Uniclass)" }
         unavailableReason: { type: string }

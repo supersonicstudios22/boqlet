@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOrg } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
-import { createHref, isLibraryKind, LIBRARY_KINDS, presetHref, Tag } from "./kinds";
+import { ADVANCED_KINDS, createHref, isLibraryKind, LIBRARY_KINDS, presetHref, Tag } from "./kinds";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { tabClass } from "@/components/nav-styles";
@@ -41,21 +41,88 @@ export function LibraryList({ projectId, canCreate }: { projectId?: string; canC
     router.replace(`${pathname}${s ? `?${s}` : ""}`, { scroll: false });
   };
 
-  const rows = [...(presets.data ?? [])].sort((a, b) => layerOrder(a) - layerOrder(b) || a.name.localeCompare(b.name));
+  const sorted = [...(presets.data ?? [])].sort((a, b) => layerOrder(a) - layerOrder(b) || a.name.localeCompare(b.name));
+  // Review C-42: the shipped examples are listed apart, under a closed "Examples".
+  const rows = sorted.filter((p) => !p.example);
+  const examples = sorted.filter((p) => p.example);
+  const table = (list: Preset[], testId: string) => (
+    <Table data-testid={testId}>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="label-caps">{t("columns.name")}</TableHead>
+          <TableHead className="label-caps">{t("columns.layer")}</TableHead>
+          <TableHead className="label-caps">{t("columns.basedOn")}</TableHead>
+          <TableHead className="label-caps">{t("columns.version")}</TableHead>
+          <TableHead className="label-caps">{t("columns.edited")}</TableHead>
+          <TableHead className="label-caps text-right">{t("columns.usedBy")}</TableHead>
+          <TableHead />
+        </TableRow>
+      </TableHeader>
+      <TableBody>{list.map(row)}</TableBody>
+    </Table>
+  );
+  const row = (p: Preset) => (
+    <TableRow key={p.id} data-testid="library-row" data-preset={p.id} data-name={p.name}>
+      <TableCell>
+        <div className="flex items-center gap-2">
+          <Link href={presetHref(org.slug, p)} className="hover:underline">
+            {p.name}
+          </Link>
+          {p.starred && <Tag title={t("preset.starredHint")}>{t("preset.starred")}</Tag>}
+          {p.defaultForNewProjects && <Tag title={t("preset.defaultHint")}>{t("preset.default")}</Tag>}
+          {p.example && <Tag className="text-muted-foreground">{t("examples.tag")}</Tag>}
+          {p.archived && <Tag>{t("preset.archived")}</Tag>}
+          {p.available === false && <Tag>{t("preset.unavailable")}</Tag>}
+        </div>
+      </TableCell>
+      <TableCell>
+        <Tag className={p.layer === "system" ? "text-muted-foreground" : undefined}>{t(`layers.${p.layer}`)}</Tag>
+      </TableCell>
+      <TableCell className="text-muted-foreground">{p.basedOn}</TableCell>
+      <TableCell className="tabular-nums">
+        <span className="flex items-center gap-2">
+          {p.latestPublishedVersion ? t("preset.versionN", { n: p.latestPublishedVersion.number ?? 0 }) : <span className="text-muted-foreground">{t("preset.unpublished")}</span>}
+          {p.draft && <Tag data-testid="draft-tag">{p.draft.problemCount ? t("preset.draftProblems", { n: p.draft.problemCount }) : t("preset.draft")}</Tag>}
+        </span>
+      </TableCell>
+      <TableCell className="text-muted-foreground">
+        {p.layer === "system" ? null : (
+          <span className="tabular-nums">
+            {p.updatedBy ? t("preset.editedBy", { name: p.updatedBy.name, when: p.updatedAt ? relativeTime(p.updatedAt) : "" }) : p.updatedAt ? relativeTime(p.updatedAt) : null}
+          </span>
+        )}
+      </TableCell>
+      <TableCell className="text-right tabular-nums">{p.usedByCount ?? 0}</TableCell>
+      <TableCell className="text-right">
+        {canCreate && p.layer === "system" && p.latestPublishedVersion && (
+          <Button variant="outline" size="sm" render={<Link href={createHref(org.slug, p.kind, { mode: "copy", from: p.latestPublishedVersion.id, projectId })} />} nativeButton={false} data-testid="make-copy">
+            {t("preset.makeCopy")}
+          </Button>
+        )}
+      </TableCell>
+    </TableRow>
+  );
   return (
     <div className="flex flex-col gap-4" data-testid="library-list">
-      <nav aria-label={t("home.kinds")} className="flex gap-6 border-b border-border">
+      <nav aria-label={t("home.kinds")} className="flex items-end gap-6 border-b border-border">
         {LIBRARY_KINDS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setParam("kind", k === "rule_set" ? null : k)}
-            aria-current={k === kind ? "page" : undefined}
-            data-testid={`library-kind-${k}`}
-            className={tabClass(k === kind)}
-          >
-            {t(`kinds.${k}`)}
-          </button>
+          <span key={k} className="flex items-end gap-6">
+            {/* Review C-42: federation and resolution are for federated models; they sit after an "Advanced" label. */}
+            {k === ADVANCED_KINDS[0] && (
+              <span className="label-caps pb-2 text-muted-foreground" data-testid="library-advanced">
+                {t("home.advanced")}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setParam("kind", k === "rule_set" ? null : k)}
+              aria-current={k === kind ? "page" : undefined}
+              data-testid={`library-kind-${k}`}
+              className={tabClass(k === kind)}
+            >
+              {t(`kinds.${k}`)}
+            </button>
+          </span>
         ))}
       </nav>
       <div className="flex flex-wrap items-center gap-3">
@@ -82,62 +149,13 @@ export function LibraryList({ projectId, canCreate }: { projectId?: string; canC
       )}
       {presets.isPending && <LoadingLines />}
       {presets.data && rows.length === 0 && <p className="text-muted-foreground">{t(projectId ? "home.emptyProject" : "home.empty")}</p>}
-      {rows.length > 0 && (
-        <Table data-testid="library-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="label-caps">{t("columns.name")}</TableHead>
-              <TableHead className="label-caps">{t("columns.layer")}</TableHead>
-              <TableHead className="label-caps">{t("columns.basedOn")}</TableHead>
-              <TableHead className="label-caps">{t("columns.version")}</TableHead>
-              <TableHead className="label-caps">{t("columns.edited")}</TableHead>
-              <TableHead className="label-caps text-right">{t("columns.usedBy")}</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((p) => (
-              <TableRow key={p.id} data-testid="library-row" data-preset={p.id} data-name={p.name}>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <Link href={presetHref(org.slug, p)} className="hover:underline">
-                      {p.name}
-                    </Link>
-                    {p.starred && <Tag title={t("preset.starredHint")}>{t("preset.starred")}</Tag>}
-                    {p.defaultForNewProjects && <Tag title={t("preset.defaultHint")}>{t("preset.default")}</Tag>}
-                    {p.archived && <Tag>{t("preset.archived")}</Tag>}
-                    {p.available === false && <Tag>{t("preset.unavailable")}</Tag>}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <Tag className={p.layer === "system" ? "text-muted-foreground" : undefined}>{t(`layers.${p.layer}`)}</Tag>
-                </TableCell>
-                <TableCell className="text-muted-foreground">{p.basedOn}</TableCell>
-                <TableCell className="tabular-nums">
-                  <span className="flex items-center gap-2">
-                    {p.latestPublishedVersion ? t("preset.versionN", { n: p.latestPublishedVersion.number ?? 0 }) : <span className="text-muted-foreground">{t("preset.unpublished")}</span>}
-                    {p.draft && <Tag data-testid="draft-tag">{p.draft.problemCount ? t("preset.draftProblems", { n: p.draft.problemCount }) : t("preset.draft")}</Tag>}
-                  </span>
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {p.layer === "system" ? null : (
-                    <span className="tabular-nums">
-                      {p.updatedBy ? t("preset.editedBy", { name: p.updatedBy.name, when: p.updatedAt ? relativeTime(p.updatedAt) : "" }) : p.updatedAt ? relativeTime(p.updatedAt) : null}
-                    </span>
-                  )}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">{p.usedByCount ?? 0}</TableCell>
-                <TableCell className="text-right">
-                  {canCreate && p.layer === "system" && p.latestPublishedVersion && (
-                    <Button variant="outline" size="sm" render={<Link href={createHref(org.slug, p.kind, { mode: "copy", from: p.latestPublishedVersion.id, projectId })} />} nativeButton={false} data-testid="make-copy">
-                      {t("preset.makeCopy")}
-                    </Button>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      {rows.length > 0 && table(rows, "library-table")}
+      {examples.length > 0 && (
+        <details className="flex flex-col gap-3" data-testid="library-examples">
+          <summary className="label-caps cursor-pointer">{t("examples.title", { n: examples.length })}</summary>
+          <p className="mt-2 max-w-[72ch] text-muted-foreground">{t("examples.hint")}</p>
+          {table(examples, "library-examples-table")}
+        </details>
       )}
     </div>
   );

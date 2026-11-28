@@ -46,6 +46,17 @@ describe("F10 Library shell", () => {
     expect((await list(ivana, { kind: "dictionary", layer: "org" })).every((p) => p.kind === "dictionary" && p.layer === "org")).toBe(true);
   });
 
+  it("C-42: the shipped demonstration presets are examples; the core defaults and the firm's own are not", async () => {
+    const presets = await list(ivana);
+    const examples = presets.filter((p) => p.example).map((p) => p.slug).sort();
+    expect(examples).toEqual(["acme-company", "acme-cost-codes", "acme-house-rules", "demo-custom", "demo-trades", "demo-tweaked", "project-duplex", "standard-style-example"]);
+    expect(presets.filter((p) => p.example).every((p) => p.layer === "system")).toBe(true);
+    // What a fresh firm's pickers offer: As modelled, Uniclass 2015, the global seed and the defaults for federated models.
+    const core = presets.filter((p) => p.layer === "system" && !p.example).map((p) => `${p.kind}:${p.slug}`).sort();
+    expect(core).toEqual(["classification:uniclass2015-ef", "dictionary:global-seed", "federation:federation-default", "resolution:resolution-default", "rule_set:as-modelled"]);
+    expect(presets.filter((p) => p.layer === "org").some((p) => p.example)).toBe(false);
+  });
+
   it("creates a patch on As modelled: a draft that extends it, checked, flattened", async () => {
     const asModelled = await systemVersionId("rule_set", "as-modelled");
     const { data: preset, response } = await create(ivana, { kind: "rule_set", name: `Office rules ${slug("r")}`, basedOn: "Our rulebook", start: { mode: "patch", fromVersionId: asModelled } });

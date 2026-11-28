@@ -11,6 +11,7 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { hasExamples, pickable, ShowExamples } from "@/features/library/shared/examples";
 
 const DISCIPLINES = ["architecture", "structure", "mep"];
 
@@ -37,6 +38,7 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
         </p>
       ) : null}
       <ModelsSection boq={boq} editable={editable} onChange={change} />
+      {editable && hasExamples(catalogue.list) && <ShowExamples checked={catalogue.showExamples} onChange={catalogue.setShowExamples} />}
       <RuleSetSection inputs={inputs} catalogue={catalogue} editable={editable} onChange={change} />
       <OrderedPresets
         kind="classification"
@@ -194,8 +196,8 @@ const presetLabel = (p: Preset, t: ReturnType<typeof useTranslations>) => `${p.n
 
 export function RuleSetSection({ inputs, catalogue, editable, onChange }: { inputs: RevisionInputs; catalogue: Catalogue; editable: boolean; onChange: (patch: Partial<RevisionInputs>) => void }) {
   const t = useTranslations("boqs.setup");
-  const ruleSets = catalogue.list.filter((p) => p.kind === "rule_set" && p.latestPublishedVersion);
   const current = catalogue.byVersion.get(inputs.ruleSetVersionId);
+  const ruleSets = pickable(catalogue.list, catalogue.showExamples, [current?.preset.id]).filter((p) => p.kind === "rule_set" && p.latestPublishedVersion);
   const versions = current ? catalogue.versionsOf(current.preset.id) : [];
   const latestId = current?.preset.latestPublishedVersion?.id;
   const base = current?.preset.basedOn ? catalogue.list.find((p) => p.kind === "rule_set" && p.slug === current.preset.basedOn) : undefined;
@@ -261,7 +263,7 @@ export function OrderedPresets({
 }) {
   const t = useTranslations("boqs.setup");
   const chosenPresets = new Set(chosen.map((id) => catalogue.byVersion.get(id)?.preset.id));
-  const addable = catalogue.list.filter((p) => p.kind === kind && p.layer !== "project" && p.latestPublishedVersion && !chosenPresets.has(p.id));
+  const addable = pickable(catalogue.list, catalogue.showExamples).filter((p) => p.kind === kind && p.layer !== "project" && p.latestPublishedVersion && !chosenPresets.has(p.id));
   const move = (i: number, by: number) => {
     const next = [...chosen];
     [next[i], next[i + by]] = [next[i + by]!, next[i]!];

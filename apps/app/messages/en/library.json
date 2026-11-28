@@ -336,7 +336,8 @@
       "dictionary": "New dictionary",
       "federation": "New federation settings",
       "resolution": "New resolution settings"
-    }
+    },
+    "advanced": "Advanced"
   },
   "columns": {
     "name": "Name",
@@ -870,5 +871,11 @@
       "federation": "Federation settings",
       "resolution": "Resolution settings"
     }
+  },
+  "examples": {
+    "show": "Show examples",
+    "tag": "Example",
+    "title": "Examples ({n})",
+    "hint": "Demonstration presets shipped with boqlet: made-up firms and trades that show what a preset can do. They are not standards. Open one to see how it works, or make a copy to start your own."
   }
 }

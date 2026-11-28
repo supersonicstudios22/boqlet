@@ -33,6 +33,7 @@ import { MapSettings } from "./map-settings";
 import { MapTab } from "./map-rules";
 import { codeUsage, lineKinds, readTable } from "./model";
 import { CodesContext, Tabs } from "./nav";
+import { pickable } from "../shared/examples";
 
 type Tab = "table" | "codes" | "advanced";
 type AdvancedTab = "rules" | "settings" | "json";
@@ -74,8 +75,9 @@ export function ClassificationEditor({ preset, doc, onChange }: EditorProps<Clas
   // the BoQ items whose lines get codes: the table's rows, and names for rules aimed at items
   const projectId = preset.projectId ?? undefined;
   const presets = useLibraryPresets(org.id, projectId, { kind: "rule_set" });
-  const ruleSets = useMemo(() => (presets.data ?? []).filter((p) => !p.archived), [presets.data]);
   const [picked, setPicked] = useState<string | undefined>(undefined);
+  // Review C-42: the example rule sets are not offered here (one already picked stays).
+  const ruleSets = useMemo(() => pickable((presets.data ?? []).filter((p) => !p.archived), false, [picked]), [presets.data, picked]);
   const rsId = picked ?? (ruleSets.find((p) => p.name === MASTER_NAME) ?? ruleSets.find((p) => p.slug === MASTER_SLUG) ?? ruleSets[0])?.id;
   const chosen = ruleSets.find((p) => p.id === rsId);
   const version = usePresetVersion(chosen?.latestPublishedVersion?.id);

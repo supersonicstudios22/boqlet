@@ -3587,6 +3587,8 @@ export interface components {
             basedOn?: string;
             /** @description A favourite marker (review A-45) */
             starred?: boolean;
+            /** @description A shipped demonstration preset (review C-42): hidden from pickers, the setup wizard and the Library unless the person asks to see examples; still accepted as an input */
+            example?: boolean;
             /** @description Org presets: new projects start from its latest version (review A-45) */
             defaultForNewProjects?: boolean;
             /** @description false when a code list must be downloaded first (e.g. Uniclass) */

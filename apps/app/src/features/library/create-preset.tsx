@@ -15,6 +15,7 @@ import { useOrg } from "@/features/orgs/org-context";
 import { presetHref } from "./kinds";
 import { hasTemplate, useDownloadTemplate } from "./template-tools";
 import { LIMITS } from "@/lib/limits";
+import { hasExamples, pickable, ShowExamples } from "./shared/examples";
 
 type Mode = "empty" | "copy" | "patch";
 
@@ -45,7 +46,10 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
   const [versionId, setVersionId] = useState<string | null>(null);
 
   const sources = useLibraryPresets(org.id, projectId, { kind });
-  const sourceList = (sources.data ?? []).filter((p) => p.latestPublishedVersion);
+  // Review C-42: examples are offered after "Show examples", or when "Make a copy" started from one.
+  const [showExamples, setShowExamples] = useState(false);
+  const allSources = (sources.data ?? []).filter((p) => p.latestPublishedVersion);
+  const sourceList = pickable(allSources, showExamples, [sourceId ?? fromVersion.data?.presetId]);
   const source = sourceId ?? fromVersion.data?.presetId ?? sourceList[0]?.id ?? "";
   const versions = usePresetVersions(mode === "empty" ? undefined : source || undefined);
   const published = (versions.data ?? []).filter((v) => v.status === "published");
@@ -130,6 +134,7 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
                 </option>
               ))}
             </NativeSelect>
+            {hasExamples(allSources) && <ShowExamples checked={showExamples} onChange={setShowExamples} />}
           </Field>
           <Field id="preset-version" label={t("create.version")}>
             <NativeSelect id="preset-version" value={version} onChange={(e) => setVersionId(e.target.value)} data-testid="preset-version">
