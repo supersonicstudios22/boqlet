@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { APP, createOrg, cspViolations, hydrated, newAccount, newPerson, setPublicSignUp, signInWithForm, useSession } from "./helpers";
+import { APP, PASSWORD, createOrg, cspViolations, hydrated, newAccount, newPerson, resetAuthLimits, setPublicSignUp, signInWithForm, useSession } from "./helpers";
 
 /** P58: the public landing page at `/`, and signed-in visitors going straight to the app (`/app`). */
 
@@ -73,4 +73,25 @@ test("P58: a sign-in without a returnTo opens the app, and a session that has en
   await expect.poll(async () => (await page.context().cookies()).some((c) => c.name === "boqlet-signed-in")).toBe(false);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");
+});
+
+test("P56: after a sign-in the logo animation plays once over the app and gives way by itself; a reload doesn't play it again", async ({ page }) => {
+  const person = await newAccount("Splash Watcher");
+  await resetAuthLimits();
+  await page.goto("/sign-in");
+  await hydrated(page);
+  await page.locator('input[name="email"]').fill(person.email);
+  await page.locator('input[name="password"]').fill(PASSWORD);
+  await page.locator('button[type="submit"]').click();
+
+  // The 3.8 s animation (b and q split out of the o in one movement), then a 0.3 s fade; nobody clicks.
+  const splash = page.getByTestId("splash");
+  await expect(splash).toBeVisible();
+  const shown = Date.now();
+  await expect(splash).toHaveCount(0, { timeout: 10_000 });
+  expect(Date.now() - shown).toBeGreaterThan(2_500);
+
+  await page.reload();
+  await hydrated(page);
+  await expect(splash).toHaveCount(0);
 });

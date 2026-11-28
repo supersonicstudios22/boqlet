@@ -163,7 +163,7 @@ export async function signInWithForm(page: Page, email: string, opts: SignInOpti
   await skipSplash(page);
 }
 
-/** The logo animation after a sign-in covers the page for ~5 s: skipped with a click, as a person may. */
+/** The logo animation after a sign-in covers the page for ~4 s: skipped with a click, as a person may. */
 export async function skipSplash(page: Page) {
   const splash = page.getByTestId("splash");
   if (await splash.isVisible()) await splash.click().catch(() => {});
