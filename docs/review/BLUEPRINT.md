@@ -297,6 +297,11 @@ item. The package's PROGRESS.md row points here.
 | DEC-158 | WP-C7 C-31 | **The invitation preview says whether the address has an account; the one-screen join is an optional adapter capability.** `hasAccount` is visible to whoever holds the link, which was emailed to that address; `invitedBy` is the name only, not the inviter's email. The page uses `AuthAdapter.createAccountFromInvitation` (native only: set-password with the invitation token and `signIn`, then accept); the Keycloak rollback keeps "Sign in to accept". If accepting fails after the account is made (a seat limit, a withdrawn invitation), the person stays signed in and the page says why. The email's role is in words ("as a member"); English and Serbian like the other mails. | One screen for the common case; no new endpoint; nothing changes for providers whose passwords aren't in the app. |
 | DEC-159 | WP-C7 C-32 | **"Leads" are people with the project role `lead` on an active project of the org; a sample stays open; the member empty state is for anyone who doesn't see all projects.** Org roles have no lead, so `leads_and_admins` = owners, admins, and members or library editors who lead an active project. The sample project (training) is allowed whatever the setting: samples don't count against `activeProjects`, which was the item's reason. The "You haven't been added to a project yet" state shows to everyone without `seeAllProjects` (library editors and members) with no visible project, naming up to three owners and admins (every member may list members). | The setting's purpose (no stray projects counting against the plan) without blocking the people who run projects or training. |
 | DEC-160 | WP-C7 C-33 | **Reduced motion: 300 ms in all, no fade.** The item says "the logo statically for ≤ 300 ms"; the old path was 800 ms plus a 300 ms fade, and a fade is motion, so the still logo shows 300 ms and the app follows at once; a click or key ends it at once. | Acceptance "≤ 300 ms" measured end to end. |
+| DEC-161 | WP-C8 C-42 | **Example presets: a column set by a migration, filtered in the app, never refused by the API.** `presets.example` (V27) for the eight demonstration presets by slug (not a field in the preset files: their docs are echoed in results, so a file change would move the baseline); the API lists and accepts them as before (inputs, tests, the CLI, the baseline); pickers keep one that is already chosen, so the sample project (which uses `acme-cost-codes`) never shows a blank choice. | DEC-57 "ids unchanged, no baseline churn"; D-29 owns refusing presets by policy. |
+| DEC-162 | WP-C8 C-34 | **The sample is made by the org controller after the org's transaction, and one of the two party-wall contradictions stays open.** A sample that can't be made (storage) must never fail sign-up, so it is not in `Orgs.create`'s transaction; the name "Duplex (sample)" is the app's own. DEC-59 asks for both "decisions by a system actor" and "the contradiction open": the thickness is answered by "boqlet sample" with a note, the volume is left open and the BoQ's description says why. BoQ and run stay the person's (they asked for the org); only the answer was never theirs. | Satisfies C-34's three acceptance lines literally; no seeded decision credits a person. |
+| DEC-163 | WP-C8 C-34 | **A reused parse is reported under the version's own file name (worker).** With a sample in every org, any Duplex the firm uploads reuses the sample's parse (BR-08), whose header named the sample's file; the share page, the Excel's model name and run reports showed it. Java already sends each model's `fileName` to run jobs, so the worker sets the parsed header's file name from it. Not a new item: C-34 made the old BR-08 gap common, so it was fixed with it. | Found by `shares.test.ts`; non-deduplicated runs are unchanged (the names were already equal). |
+| DEC-164 | WP-C8 C-35 | **"Use the suggested setup" creates nothing; "no-effect questions" means "no rule reads the slot".** The one-click path marks setup done and leaves the org on the system presets, which is what "the org default points at the system preset" needs without a server-side slot rule; "Make it ours" archives an unchanged rule-set patch at publish. A question is hidden when no rule, line key or formula reads its slot (`referencedSlots`); on As modelled that hides nothing today, and the wall-face choice the review saw as no-effect does change areas since A-09 (its stale help is N-65). "Use simple trade sections" is not offered: its preset is an example (C-42). | `EntitlementService` unchanged; the % inputs (N-64) need a slot field and move the baseline, so they went to WP-C8b with C-36 (L). |
+| DEC-165 | WP-C8 C-37 | **Sign-in needed nothing; the wizard's fourth step mirrors the first shape.** P58 already put sign-in in the poster (`AuthSplit`), and the logo animation belonged to another session that was changing it, so sign-in was left alone. `Poster` has three compositions: step 4 uses the first one mirrored rather than editing the shared component. The step names stay as the dimension line's ticks (links back), so there is one progress model. | Coordinated with the landing-page session (it owned `poster.tsx`, `auth-split.*` and the splash at the time). |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -1428,7 +1433,7 @@ changes are limited to the export items in WP-C5 and the sample/preset items (st
 - **Tests:** e2e-java `accounts.spec.ts` (both paths); scenario `setup.test.ts`.
 - **Effort:** M · **Depends on:** C-34, C-42 · **Risk:** P18 stays — the gate remains for those who don't click.
 
-#### C-36 · Wizard as specified: names worth asking, suggested codes, "in progress by", "start separately"  (WP-C8)
+#### C-36 · Wizard as specified: names worth asking, suggested codes, "in progress by", "start separately"  (WP-C8b)
 - **Sources:** FM-63, FM-64 · F16 status
 - **Problem:** no "Suggest codes", names not filtered to those worth asking, no "setup in progress by {name}", no "Start separately"; v1-12 (first setup < 15 min) unverified.
 - **Why it matters:** the wizard's engaged path is the 15-minute promise.
@@ -2605,7 +2610,7 @@ means compare-baseline must report 0 differences.
 - **Expected baseline changes:** none (the stack tool's account creation goes through setup links; if C-28 changes the set-password response, update `compare_baseline.py`'s sign-up step in the same commit and re-run the stack layer: 0 differences).
 
 #### WP-C8 · Setup wizard, sample project and example presets
-- **Items:** C-42, C-34, C-35, C-36, C-37
+- **Items:** C-42, C-34, C-35, C-37 (the wizard-as-specified item was split to WP-C8b, with the % inputs)
 - **Requires:** —
 - **Touches:** `project/SampleProjects.java`, `org/Orgs.java`, `billing/EntitlementService.java`, `library/Library.java`, a Flyway migration (example flag), setup feature and route, Library feature, dashboard, F10, F16, scope-and-acceptance.
 - **Entry check:** standard; `npm run local:up`.
@@ -2643,6 +2648,14 @@ means compare-baseline must report 0 differences.
 - **Entry check:** standard; B-06 axe gate runs.
 - **Exit check:** standard; axe allow-list empty; 0 serious/critical; no horizontal scroll at 390 px on the audited screens.
 - **Expected baseline changes:** none.
+
+#### WP-C8b · Wizard as specified, percentages as % inputs (split from WP-C8)
+- **Items:** C-36, and N-64 with N-65 (factor answers as % inputs, the part of the wizard item's "choices only" left over; the text is in section 4 and in PROGRESS.md's new items; N-65 is the stale face-choice help in the same preset)
+- **Requires:** WP-C8 (the choice screen, the summary cards and the sample as the preview model)
+- **Touches:** `apps/app/src/features/setup/*`, `engine/ifc_boq/rpc.py` (suggest codes), `services/api/.../library/*`, `packages/types/src/rules.ts` and the factor slots of `presets/rules/as-modelled.json` (N-64), `docs/product/features/F16-setup-wizard.md`, `docs/product/scope-and-acceptance.md`.
+- **Entry check:** standard; `npm run local:up`.
+- **Exit check:** standard (Java if the lock is stored; engine contract for N-64); criterion 12 run as written on the sample and timed (a person new to the app); the names step lists only names that change a line on the preview model.
+- **Expected baseline changes:** N-64 adds a display field to two As modelled slots, which every result echoes in its rule set: every run on As modelled or a preset that extends it (engine and stack) gains that field and the reworded question texts; no line, quantity or status moves. C-36: none.
 
 ### Phase D packages
 
