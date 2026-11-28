@@ -59,21 +59,58 @@ function withFollowUps(slots: Slots, slot: string, depth = 0, seen = new Set<str
 }
 
 /**
+ * The slots some rule reads (review C-35, "hide no-effect questions"): a `{ "param": … }` anywhere in the
+ * rule set outside its slots, a `p.<slot>` in an expression or in a formula slot, and the questions
+ * those depend on. A slot nothing reads can't change a line, so the wizard doesn't ask it.
+ */
+export function referencedSlots(rs: RuleSet): Set<string> {
+  const used = new Set<string>();
+  const visit = (node: unknown) => {
+    if (typeof node === "string") {
+      for (const m of node.matchAll(/(?<![A-Za-z0-9_])p\.([A-Za-z_][A-Za-z0-9_]*)/g)) used.add(m[1]!);
+    } else if (Array.isArray(node)) node.forEach(visit);
+    else if (node && typeof node === "object") {
+      const o = node as Record<string, unknown>;
+      if (typeof o.param === "string") used.add(o.param);
+      Object.values(o).forEach(visit);
+    }
+  };
+  // Everything but the slots themselves (line splitting, scopes and rules may read a slot too).
+  for (const [key, value] of Object.entries(rs)) if (key !== "params") visit(value);
+  for (const p of Object.values(rs.params)) if (p.type === "formula") visit(p.value);
+  // A question that decides whether a used one applies is used too.
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const n of [...used]) {
+      const parent = rs.params[n]?.dependsOn?.param;
+      if (parent && !used.has(parent)) {
+        used.add(parent);
+        grew = true;
+      }
+    }
+  }
+  return used;
+}
+
+/**
  * Every screen of step 1 under the current answers (`slots` are the rule set's slots with them): the
  * checklist, a detail screen for each switch turned on that has follow-ups, then the measuring screens.
  * A rule set without `setupSteps` gets 1a and 1b only (1c then points to the full Settings).
  */
 export function measureScreens(rs: RuleSet, slots: Slots): Screen[] {
   const switches = checklist(rs);
+  const used = referencedSlots(rs);
+  const asked = (q: { slot: string }) => used.has(q.slot);
   const screens: Screen[] = [{ id: "checklist", kind: "checklist", questions: switches.map((s) => ({ slot: s.slot, depth: 0 })) }];
   for (const s of switches) {
     if (slots[s.slot]?.value !== true) continue;
-    const questions = withFollowUps(slots, s.slot).slice(1);
+    const questions = withFollowUps(slots, s.slot).slice(1).filter(asked);
     if (questions.length) screens.push({ id: `detail:${s.slot}`, kind: "detail", slot: s.slot, questions });
   }
   for (const step of rs.setupSteps ?? []) {
     const top = Object.keys(slots).filter((n) => slots[n]!.setup === step.id && !(slots[n]!.dependsOn && slots[slots[n]!.dependsOn!.param]?.setup === step.id));
-    const questions = top.flatMap((n) => (applies(slots, n) ? withFollowUps(slots, n) : []));
+    const questions = top.flatMap((n) => (applies(slots, n) ? withFollowUps(slots, n) : [])).filter(asked);
     if (questions.length) screens.push({ id: `measure:${step.id}`, kind: "measure", step, questions });
   }
   return screens;

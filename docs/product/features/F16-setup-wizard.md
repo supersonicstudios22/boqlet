@@ -1,9 +1,10 @@
 # F16 Setup wizard: measure, number and name the firm's way
 
-> **Status (2026-11-22):** Built (simplified). The required first-run wizard (`apps/app/app/(app)/[org]/setup`, `apps/app/src/features/setup`) with suggested answers, the rule-set checklist and measuring screens, and "Publish all". Until it is finished every org page except the settings and the wizard leads to the wizard (P54 Q57, TF-139); steps 2 and 3 preview with the wizard's drafts (TF-133) within 3 s of an answer (TF-134) and show item texts (TF-136).
+> **Status (2026-11-28):** Built (simplified). The required first-run wizard (`apps/app/app/(app)/[org]/setup`, `apps/app/src/features/setup`) opens on a choice (review C-35, D134): **"Use the suggested setup and start"** finishes it in one click (nothing is copied into the library, so no company-preset slot is used; new projects keep As modelled and the global seed), or **"Make it ours"** opens the steps: the rule-set checklist and measuring screens with suggested answers (formulas behind a closed "Formulas (n)", questions no rule reads not asked), then steps 2 and 3 as summary cards that lead to the Library ("Import your code list…", "Teach names later"), and "Publish all" (an unchanged rule-set patch is archived, not published). The preview starts on the org's sample Duplex (review C-34); examples are not offered (review C-42). Until it is finished every org page except the settings and the wizard leads to the wizard (P54 Q57, TF-139); steps 2 and 3 preview with the wizard's drafts (TF-133) within 3 s of an answer (TF-134) and show item texts (TF-136).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
-> - Step 2 is the full classification editor (no "Suggest codes" step); step 3 is the full dictionary editor, not filtered to names worth asking; the review step shows counts.
-> - "Setup in progress by {name}" and "Start separately" are not built; the sample Duplex is not offered as the wizard's model.
+> - Steps 2 and 3 are summary cards that link to the Library: no "Suggest codes", the names not listed or filtered to those worth asking (review C-36, WP-C8b); the review step shows counts.
+> - "Setup in progress by {name}" and "Start separately" are not built (review C-36, WP-C8b).
+> - Factor answers ("1 = none, 1.05 = 5 %") are typed as factors, not percentages (review N-64, WP-C8b).
 > - F16-AC1 (a person new to the app, under 15 minutes) has not been checked by a person.
 
 ## Purpose

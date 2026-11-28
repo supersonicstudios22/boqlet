@@ -6,7 +6,7 @@ import { API, APP, apiAs, createOrg, hydrated, newAccount, newEmail, newPerson, 
  * onboarding and the setup wizard (F01, F16), and what native sign-in refuses (P50).
  */
 
-test("F01-AC1: a new person signs up from a setup link, creates an org, finishes the wizard with the suggested answers and lands on the empty dashboard in under a minute", async ({ page }) => {
+test("F01-AC1: a new person signs up from a setup link, creates an org, takes the suggested setup in one click and lands on the dashboard with the sample in under a minute", async ({ page }) => {
   const email = newEmail("signup");
   const token = await setupLink(email);
   const started = Date.now();
@@ -20,17 +20,11 @@ test("F01-AC1: a new person signs up from a setup link, creates an org, finishes
   // F16, P18: a new org's owner lands in the setup wizard, and finishes it with the suggested answers.
   await expect(page).toHaveURL(/\/setup$/);
   await expect(page.getByTestId("org-switcher")).toContainText(name);
-  await page.getByTestId("setup-start-go").click();
-  const wizard = page.getByTestId("setup-wizard");
-  await expect(wizard).toHaveAttribute("data-step", "measure");
-  await page.getByTestId("setup-suggested").click();
-  await expect(wizard).toHaveAttribute("data-step", "items");
-  await page.getByTestId("setup-skip").click();
-  await expect(wizard).toHaveAttribute("data-step", "names");
-  await page.getByTestId("setup-skip").click();
-  await expect(wizard).toHaveAttribute("data-step", "review");
-  await page.getByTestId("setup-publish-all").click();
+  // Review C-35: one click for the suggested setup; nothing is copied into the library.
+  await page.getByTestId("setup-suggested-go").click();
   await expect(page.getByTestId("empty-dashboard")).toBeVisible();
+  // Review C-34: the sample Duplex was made with the org.
+  await expect(page.getByTestId("project-cards")).toContainText("Duplex (sample)");
   await expect(page.getByTestId("needs-you")).toBeVisible();
   expect(Date.now() - started).toBeLessThan(60_000);
   await expect(page.getByTestId("user-name")).toHaveText("New Person");

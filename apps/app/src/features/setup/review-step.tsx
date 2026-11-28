@@ -55,9 +55,13 @@ export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { ru
   const id = i.data.doc as Doc;
   const nd = n.data.doc as Doc;
   const codes = id.codeList?.codes?.length ?? 0;
+  // Review C-35: a rule-set patch that changes nothing is not published (it would take the company-preset slot
+  // for a copy of As modelled); it is archived, and new projects keep the system's As modelled.
+  const changedRules = Object.keys(rd.params ?? {}).length;
+  const unchangedPatch = changedRules === 0 && !!(rd as { extends?: string }).extends && !rules.latestPublishedVersion;
   const entries = nd.entries?.length ?? 0;
   const rows: { kind: Kind; preset: Preset; summary: string; problems: string[]; publish: boolean }[] = [
-    { kind: "rules", preset: rules, summary: t("rulesSummary", { n: Object.keys(rd.params ?? {}).length }), problems: r.data.problems, publish: true },
+    { kind: "rules", preset: rules, summary: unchangedPatch ? t("rulesUnchanged") : t("rulesSummary", { n: changedRules }), problems: r.data.problems, publish: !unchangedPatch },
     { kind: "items", preset: items, summary: codes ? t("itemsSummary", { codes, rules: id.map?.rules?.length ?? 0 }) : t("itemsNone"), problems: i.data.problems, publish: codes > 0 },
     { kind: "names", preset: names, summary: entries ? t("namesSummary", { n: entries }) : t("namesNone"), problems: n.data.problems, publish: entries > 0 || (nd.terms?.length ?? 0) > 0 },
   ];
@@ -76,6 +80,15 @@ export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { ru
         if (versionId) published[row.kind] = versionId;
       } catch (e) {
         setError({ kind: row.kind, error: e });
+        setBusy(false);
+        return;
+      }
+    }
+    if (unchangedPatch && rules.draft) {
+      try {
+        await api.POST("/presets/{presetId}/archive", { params: { path: { presetId: rules.id } } });
+      } catch (e) {
+        setError({ kind: "rules", error: e });
         setBusy(false);
         return;
       }
@@ -116,7 +129,7 @@ export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { ru
               </button>
             </div>
             <p>{row.summary}</p>
-            {!row.publish && <p className="text-muted-foreground">{t("staysDraft")}</p>}
+            {!row.publish && row.kind !== "rules" && <p className="text-muted-foreground">{t("staysDraft")}</p>}
             {row.problems.length > 0 && (
               <ul className="list-disc pl-5 text-error" data-testid="setup-review-problems">
                 {row.problems.map((p, k) => (

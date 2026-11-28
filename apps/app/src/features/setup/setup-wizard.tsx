@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type ComponentType, useRef } from "react";
-import dynamic from "next/dynamic";
+import { useState, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
@@ -13,12 +13,13 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { EditorProps } from "@/features/library/preset-editor";
 import { ModelVersionPicker, type PickedModelVersion } from "@/features/library/preview/model-version-picker";
 import { PreviewResultContext } from "@/features/library/preview/preview-context";
 import { PreviewPanel } from "@/features/library/preview/preview-panel";
 import { useDraft, type Draft } from "@/features/library/shared/use-draft";
 import { useOrg } from "@/features/orgs/org-context";
+import { pickable } from "@/features/library/shared/examples";
+import { useSampleModel } from "@/features/projects/sample";
 import { cn } from "@/lib/utils";
 import type { PreviewResult } from "@/api/hooks/library";
 import { MeasureStep } from "./measure-step";
@@ -33,9 +34,6 @@ type Step = OrgSetup["step"];
 const STEPS: Step[] = ["start", "measure", "items", "names", "review"];
 
 const loading = () => <LoadingLines />;
-type AnyEditor = ComponentType<EditorProps>;
-const ClassificationEditor = dynamic(() => import("@/features/library/classification/classification-editor").then((m) => m.ClassificationEditor as unknown as AnyEditor), { loading });
-const DictionaryEditor = dynamic(() => import("@/features/library/dictionary/dictionary-editor").then((m) => m.DictionaryEditor as unknown as AnyEditor), { loading });
 
 /**
  * S30 `/{org}/setup` (F16): the setup wizard. A step list on the left, the step in the middle and the
@@ -49,6 +47,7 @@ export function SetupWizard() {
   usePageTitle(2, t("title"), org.name);
   const setup = useOrgSetup(org.id);
   const save = useSaveOrgSetup(org.id);
+  const router = useRouter();
   const [restart, setRestart] = useState(false);
   // "Start" (or running it again) swaps the whole step: focus goes to the wizard's heading (TF-160).
   useRefocusWhenLost(() => document.querySelector<HTMLElement>("[data-testid=setup-wizard] h1, [data-testid=setup-done] h1"), [setup.data?.ruleSetPresetId, restart]);
@@ -79,6 +78,12 @@ export function SetupWizard() {
         onStarted={async (ids, modelVersionId) => {
           await save.mutateAsync({ status: "in_progress", step: "measure", ...ids, modelVersionId });
           setRestart(false);
+        }}
+        onSuggested={async () => {
+          // Review C-35: the suggested setup is the system's own presets, so nothing is created or published and no
+          // company-preset slot is used; new projects keep As modelled and the global seed (the org's defaults).
+          await save.mutateAsync({ status: "done", step: "start" });
+          router.push(`/${org.slug}`);
         }}
       />
     );
@@ -140,9 +145,15 @@ function Wizard({ setup, onStep }: { setup: OrgSetup; onStep: (step: Step) => vo
                 otherInputs={{ ruleSetVersionId: rules.data.draft?.id ?? rules.data.latestPublishedVersion?.id }}
                 onResult={setPreviewResult}
                 render={(draft) => (
-                  <EditorStep title={t("items.title")} intro={t("items.intro")} next={t("items.next")} skip={t("items.skip")} onNext={() => go("names")} draft={draft}>
-                    <ClassificationEditor preset={items.data!} doc={draft.doc} onChange={(d) => draft.setDoc(d)} parent={null} />
-                  </EditorStep>
+                  <SummaryStep
+                    kind="items"
+                    current={countCodes(draft.doc)}
+                    href={`/${org.slug}/library/classification/${items.data!.id}`}
+                    onNext={async () => {
+                      await draft.flush();
+                      go("names");
+                    }}
+                  />
                 )}
               />
             )}
@@ -154,9 +165,15 @@ function Wizard({ setup, onStep }: { setup: OrgSetup; onStep: (step: Step) => vo
                 otherInputs={{ ruleSetVersionId: rules.data.draft?.id ?? rules.data.latestPublishedVersion?.id, ...(items.data.draft || items.data.latestPublishedVersion ? { classificationVersionIds: [(items.data.draft ?? items.data.latestPublishedVersion)!.id] } : {}) }}
                 onResult={setPreviewResult}
                 render={(draft) => (
-                  <EditorStep title={t("names.title")} intro={t(model ? "names.intro" : "names.noModel")} next={t("names.next")} skip={t("names.skip")} onNext={() => go("review")} draft={draft}>
-                    <DictionaryEditor preset={names.data!} doc={draft.doc} onChange={(d) => draft.setDoc(d)} parent={null} />
-                  </EditorStep>
+                  <SummaryStep
+                    kind="names"
+                    current={countNames(draft.doc)}
+                    href={`/${org.slug}/library/dictionary/${names.data!.id}`}
+                    onNext={async () => {
+                      await draft.flush();
+                      go("review");
+                    }}
+                  />
                 )}
               />
             )}
@@ -194,40 +211,30 @@ function DraftStep({ preset, render, preview, otherInputs, onResult }: {
   );
 }
 
-function EditorStep({ title, intro, next, skip, onNext, draft, children }: { title: string; intro: string; next: string; skip: string; onNext: () => void; draft: Draft<unknown>; children: React.ReactNode }) {
+const countCodes = (doc: unknown) => (doc as { codeList?: { codes?: unknown[] } } | undefined)?.codeList?.codes?.length ?? 0;
+const countNames = (doc: unknown) => (doc as { entries?: unknown[] } | undefined)?.entries?.length ?? 0;
+
+/**
+ * Steps 2 and 3 (review C-35, DEC-39): a summary card, not the Library's editor: what the draft holds, the
+ * way to the Library (import a code list, teach names) and "later". Neither step changes a quantity.
+ */
+function SummaryStep({ kind, current, href, onNext }: { kind: "items" | "names"; current: number; href: string; onNext: () => void }) {
+  const t = useTranslations(`setup.${kind}`);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" data-testid={`setup-card-${kind}`}>
       <div className="flex flex-col gap-1">
-        <h2 className="text-title">{title}</h2>
-        <p className="text-muted-foreground">{intro}</p>
+        <h2 className="text-title">{t("title")}</h2>
+        <p className="prose-text text-muted-foreground">{t("cardIntro")}</p>
       </div>
-      {draft.problems.length > 0 && (
-        <ul className="list-disc rounded-[var(--radius)] border border-error p-3 pl-6" role="status">
-          {draft.problems.map((p, i) => (
-            <li key={i}>{p}</li>
-          ))}
-        </ul>
-      )}
-      {children}
-      <div className="flex gap-2 border-t border-border pt-4">
-        <Button
-          onClick={async () => {
-            await draft.flush();
-            onNext();
-          }}
-          data-testid="setup-next"
-        >
-          {next}
+      <p className="rounded-[var(--radius)] border border-border p-3" data-testid="setup-card-current">
+        {current ? t("current", { n: current }) : t("none")}
+      </p>
+      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+        <Button onClick={onNext} data-testid="setup-next">
+          {current ? t("next") : t("later")}
         </Button>
-        <Button
-          variant="ghost"
-          onClick={async () => {
-            await draft.flush();
-            onNext();
-          }}
-          data-testid="setup-skip"
-        >
-          {skip}
+        <Button variant="outline" render={<Link href={href} />} nativeButton={false} data-testid="setup-open-library">
+          {t("open")}
         </Button>
       </div>
     </div>
@@ -254,18 +261,27 @@ function useModelOf(versionId: string | null): PickedModelVersion | null {
  * the three drafts. A kind the org already has is continued in a new draft of that preset (no `402` on a
  * free plan); otherwise the wizard creates it.
  */
-function StartStep({ onStarted }: { onStarted: (ids: { ruleSetPresetId: string; classificationPresetId: string; dictionaryPresetId: string }, modelVersionId: string | null) => Promise<void> }) {
+function StartStep({ onStarted, onSuggested }: {
+  onStarted: (ids: { ruleSetPresetId: string; classificationPresetId: string; dictionaryPresetId: string }, modelVersionId: string | null) => Promise<void>;
+  onSuggested: () => Promise<void>;
+}) {
   const t = useTranslations("setup.start");
   const message = useErrorMessage();
   const { org } = useOrg();
   const presets = useLibraryPresets(org.id, undefined, { kind: "rule_set" });
   const own = useLibraryPresets(org.id, undefined, { layer: "org" });
-  const [model, setModel] = useState<PickedModelVersion | null>(null);
+  // Review C-35: the choice comes first; "Make it ours" opens the steps.
+  const [ours, setOurs] = useState(false);
+  // The preview model: the sample Duplex unless the person picks another (C-34, DEC-39).
+  const sample = useSampleModel(org.id);
+  const [picked, setPicked] = useState<PickedModelVersion | null | undefined>(undefined);
+  const model = picked === undefined ? sample : picked;
   const [from, setFrom] = useState<string | null>(null);
   const [names, setNames] = useState({ rules: t("defaultRules", { org: org.name }), items: t("defaultItems", { org: org.name }), dict: t("defaultNames", { org: org.name }) });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const ruleSets = (presets.data ?? []).filter((p) => p.latestPublishedVersion);
+  // The firm's own and the system's, without the examples (review C-42).
+  const ruleSets = pickable(presets.data ?? [], false).filter((p) => p.latestPublishedVersion);
   const startFrom = from ?? ruleSets.find((p) => p.slug === "as-modelled" && p.layer === "system")?.latestPublishedVersion?.id ?? ruleSets[0]?.latestPublishedVersion?.id ?? "";
   const existing = (kind: Preset["kind"]) => (own.data ?? []).find((p) => p.kind === kind && !p.archived);
 
@@ -289,16 +305,65 @@ function StartStep({ onStarted }: { onStarted: (ids: { ruleSetPresetId: string; 
     }
   };
   const ready = !!startFrom && names.rules.trim() && names.items.trim() && names.dict.trim();
+  const suggest = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await onSuggested();
+    } catch (e) {
+      setError(e);
+      setBusy(false);
+    }
+  };
+  if (!ours)
+    return (
+      <div className="flex max-w-3xl flex-col gap-6" data-testid="setup-start" data-choice="pending">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-title">{t("title")}</h1>
+          <p className="prose-text text-muted-foreground">{t("chooseIntro")}</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <section className="flex flex-col gap-3 rounded-[var(--radius)] border border-border p-5" data-testid="setup-choice-suggested">
+            <h2 className="text-title">{t("suggestedTitle")}</h2>
+            <ul className="prose-text flex list-disc flex-col gap-1 pl-5 text-muted-foreground">
+              <li>{t("suggestedRules")}</li>
+              <li>{t("suggestedItems")}</li>
+              <li>{t("suggestedNames")}</li>
+            </ul>
+            <p className="prose-text text-muted-foreground">{t("suggestedLater")}</p>
+            <div className="mt-auto">
+              <Button onClick={suggest} disabled={busy} data-testid="setup-suggested-go">
+                {busy ? t("starting") : t("suggestedGo")}
+              </Button>
+            </div>
+          </section>
+          <section className="flex flex-col gap-3 rounded-[var(--radius)] border border-border p-5" data-testid="setup-choice-ours">
+            <h2 className="text-title">{t("oursTitle")}</h2>
+            <p className="prose-text text-muted-foreground">{t("oursBody")}</p>
+            <div className="mt-auto">
+              <Button variant="outline" onClick={() => setOurs(true)} disabled={busy} data-testid="setup-make-ours">
+                {t("oursGo")}
+              </Button>
+            </div>
+          </section>
+        </div>
+        {!!error && (
+          <p role="alert" className="text-error">
+            {message(error)}
+          </p>
+        )}
+      </div>
+    );
   return (
-    <div className="flex max-w-2xl flex-col gap-5" data-testid="setup-start">
+    <div className="flex max-w-2xl flex-col gap-5" data-testid="setup-start" data-choice="ours">
       <div className="flex flex-col gap-1">
-        <h1 className="text-title">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("intro")}</p>
+        <h1 className="text-title">{t("oursTitle")}</h1>
+        <p className="prose-text text-muted-foreground">{t("intro")}</p>
       </div>
       <div className="flex flex-col gap-1.5">
         <span className="label-caps text-muted-foreground">{t("model")}</span>
-        <ModelVersionPicker value={model} onChange={setModel} />
-        <span className="text-muted-foreground">{t("modelHint")}</span>
+        <ModelVersionPicker value={model} onChange={setPicked} />
+        <span className="text-muted-foreground">{model && sample && model.versionId === sample.versionId ? t("modelSample") : t("modelHint")}</span>
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="label-caps mb-1.5 text-muted-foreground">{t("startFrom")}</legend>
@@ -333,6 +398,9 @@ function StartStep({ onStarted }: { onStarted: (ids: { ruleSetPresetId: string; 
       <div className="flex gap-2">
         <Button onClick={start} disabled={!ready || busy} data-testid="setup-start-go">
           {busy ? t("starting") : t("go")}
+        </Button>
+        <Button variant="ghost" onClick={() => setOurs(false)} disabled={busy} data-testid="setup-start-back">
+          {t("back")}
         </Button>
       </div>
     </div>

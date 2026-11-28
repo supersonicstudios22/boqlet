@@ -50,6 +50,27 @@ export function MeasureStep({ preset, draft, orgSlug, onDone, screenIndex, onScr
   const screen = screens[index]!;
   const missing = missingAnswers(screen, slots);
   const firstMissing = screens.findIndex((s) => missingAnswers(s, slots).length > 0);
+  const plain = screen.questions.filter((q) => slots[q.slot]?.type !== "formula");
+  const formulas = screen.questions.filter((q) => slots[q.slot]?.type === "formula");
+  const question = ({ slot, depth }: { slot: string; depth: number }) => {
+    const p = slots[slot]!;
+    const bad = tried && missing.includes(slot);
+    return (
+      <div key={slot} className={cn("flex flex-col gap-2 rounded-[var(--radius)] border border-border p-3", depth > 0 && "ml-6", bad && "border-error")} data-testid="setup-question" data-slot={slot}>
+        <p className="font-medium">{p.question ?? p.label}</p>
+        {p.help && <p className="text-muted-foreground">{p.help}</p>}
+        {p.example && <p className="text-muted-foreground">{t("example", { text: p.example })}</p>}
+        <div data-testid="setup-answer">
+          <Answer p={p} slots={slots} onChange={(v) => setAnswer(slot, v)} />
+        </div>
+        {bad && (
+          <p className="text-error" role="alert" data-testid="setup-missing">
+            {t("required")}
+          </p>
+        )}
+      </div>
+    );
+  };
 
   const setAnswer = (n: string, v: Param["value"]) => {
     const own = ((doc as { params?: OwnParams }).params ?? {}) as OwnParams;
@@ -87,25 +108,15 @@ export function MeasureStep({ preset, draft, orgSlug, onDone, screenIndex, onScr
         <Checklist rs={rs} screen={screen} onToggle={(slot, on) => setAnswer(slot, on)} />
       ) : (
         <div className="flex flex-col gap-4">
-          {screen.questions.map(({ slot, depth }) => {
-            const p = slots[slot]!;
-            const bad = tried && missing.includes(slot);
-            return (
-              <div key={slot} className={cn("flex flex-col gap-2 rounded-[var(--radius)] border border-border p-3", depth > 0 && "ml-6", bad && "border-error")} data-testid="setup-question" data-slot={slot}>
-                <p className="font-medium">{p.question ?? p.label}</p>
-                {p.help && <p className="text-muted-foreground">{p.help}</p>}
-                {p.example && <p className="text-muted-foreground">{t("example", { text: p.example })}</p>}
-                <div data-testid="setup-answer">
-                  <Answer p={p} slots={slots} onChange={(v) => setAnswer(slot, v)} />
-                </div>
-                {bad && (
-                  <p className="text-error" role="alert" data-testid="setup-missing">
-                    {t("required")}
-                  </p>
-                )}
-              </div>
-            );
-          })}
+          {plain.map(question)}
+          {/* Review C-35: formulas are for firms that measure differently; they stay closed until asked for. */}
+          {formulas.length > 0 && (
+            <details className="flex flex-col gap-3" data-testid="setup-formulas">
+              <summary className="label-caps cursor-pointer">{t("formulas", { n: formulas.length })}</summary>
+              <p className="mt-2 text-muted-foreground">{t("formulasHint")}</p>
+              <div className="mt-3 flex flex-col gap-4">{formulas.map((q) => question({ ...q, depth: 0 }))}</div>
+            </details>
+          )}
         </div>
       )}
 

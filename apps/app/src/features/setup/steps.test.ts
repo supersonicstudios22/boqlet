@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { RuleSet } from "@ifc-boq/types";
-import { checklist, measureScreens, missingAnswers, switchedOnItems } from "./steps";
+import { checklist, measureScreens, missingAnswers, referencedSlots, switchedOnItems } from "./steps";
 
 /** F16 step 1 from "As modelled" with the markers of F16's table (the "Setup markers" fake's data). */
 const asModelled = JSON.parse(readFileSync(path.resolve(__dirname, "../../../../../presets/rules/as-modelled.json"), "utf8")) as RuleSet;
@@ -54,6 +54,14 @@ describe("F16 step 1 from the rule set's data", () => {
     expect(missingAnswers(screen, slots).sort()).toEqual(["rebar_footing_kg_m3", "rebar_slab_kg_m3", "rebar_wall_kg_m3"]);
     const filled = answer(marked, { rebar_estimates: true, rebar_slab_kg_m3: 100, rebar_wall_kg_m3: 80, rebar_footing_kg_m3: 60 });
     expect(missingAnswers(screen, filled)).toEqual([]);
+  });
+
+  it("C-35: a question no rule reads is not asked; every As modelled question is read by some rule", () => {
+    expect([...referencedSlots(marked)].sort()).toEqual(Object.keys(marked.params).sort());
+    const unread: RuleSet = { ...marked, params: { ...marked.params, wall_colour: { type: "choice", value: "white", options: ["white", "grey"], label: "Wall colour", setup: "walls" } } };
+    const walls = measureScreens(unread, unread.params).find((s) => s.id === "measure:walls")!;
+    expect(walls.questions.map((q) => q.slot)).toContain("wall_unit");
+    expect(walls.questions.map((q) => q.slot)).not.toContain("wall_colour");
   });
 
   it("step 2's rows are the items the answers switch on", () => {

@@ -20,7 +20,8 @@ let boq: Boq;
 test.beforeAll(async () => {
   owner = await newPerson("Arya Areas");
   org = await createOrg(owner, "Areas Firm");
-  project = await apiAs<{ id: string }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
+  // Review C-34: the org was made with its sample Duplex.
+  project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
   boq = await waitFor("the sample BoQ", async () => {
     const boqs = await apiAs<Boq[]>(owner, "GET", `/projects/${project.id}/boqs`);
     const status = boqs[0]?.currentRevision.currentRun?.status;
@@ -150,6 +151,8 @@ test("F16: the wizard off its suggested answers: a switch turned, a step back, p
   const fresh = await createOrg(person, "Wizard Firm", { setupDone: false });
   await useSession(page.context(), person);
   await page.goto(`/${fresh.slug}/setup`, { waitUntil: "domcontentloaded" });
+  // Review C-35: "Make it ours" opens the steps; the preview starts on the sample Duplex (C-34).
+  await page.getByTestId("setup-make-ours").click();
   await page.getByTestId("setup-start-go").click();
   const wizard = page.getByTestId("setup-wizard");
   await expect(wizard).toHaveAttribute("data-step", "measure", { timeout: 60_000 });
@@ -175,9 +178,9 @@ test("F16: the wizard off its suggested answers: a switch turned, a step back, p
   }
   await page.getByTestId("measure-step").getByTestId("setup-next").click();
   await expect(wizard).toHaveAttribute("data-step", "items", { timeout: 30_000 });
-  await page.getByTestId("setup-skip").click();
+  await page.getByTestId("setup-next").click();
   await expect(wizard).toHaveAttribute("data-step", "names");
-  await page.getByTestId("setup-skip").click();
+  await page.getByTestId("setup-next").click();
   await expect(wizard).toHaveAttribute("data-step", "review");
   await expect(page.getByTestId("setup-review-row").first()).toBeVisible();
   await page.getByTestId("setup-publish-all").click();

@@ -16,7 +16,7 @@
   "noModel": "Pick a model at the start to see the BoQ lines change as you answer.",
   "start": {
     "title": "Set up your firm's BoQs",
-    "intro": "About fifteen minutes. Every question comes with a suggested answer; \"Use the suggested answers\" finishes a step at once.",
+    "intro": "Your rules start from As modelled; you change only what your firm does differently. Every question comes with a suggested answer, and the preview shows the BoQ lines move as you answer.",
     "model": "Model to try it on",
     "modelHint": "Optional. The preview shows its BoQ lines under your answers.",
     "startFrom": "Start from",
@@ -31,7 +31,19 @@
     "defaultNames": "{org} names",
     "continue": "Continues in a new draft of {name}.",
     "go": "Start",
-    "starting": "Starting…"
+    "starting": "Starting…",
+    "chooseIntro": "Start with the suggested setup and change it later in the Library, or make it your firm's now. Either way the first BoQ is minutes away.",
+    "suggestedTitle": "Use the suggested setup",
+    "suggestedRules": "Measured as modelled: quantities as the model gives them, with the usual deductions.",
+    "suggestedItems": "No item numbers yet: lines are grouped by what they are.",
+    "suggestedNames": "The built-in names; your first BoQ asks about the rest.",
+    "suggestedLater": "Nothing is copied into your library, and every part can be made your own later.",
+    "suggestedGo": "Use the suggested setup and start",
+    "oursTitle": "Make it ours",
+    "oursBody": "Answer a few questions about how your firm measures, on the sample Duplex or your own model. About fifteen minutes; each answer has a suggestion.",
+    "oursGo": "Make it ours",
+    "back": "Back",
+    "modelSample": "The sample Duplex: the preview shows its BoQ lines under your answers. Pick another model if you have one."
   },
   "measure": {
     "progress": "Screen {n} of {of}",
@@ -46,26 +58,39 @@
     "next": "Next",
     "toItems": "On to item numbers",
     "suggested": "Use the suggested answers",
-    "allSettings": "All settings…"
+    "allSettings": "All settings…",
+    "formulas": "Formulas ({n})",
+    "formulasHint": "For firms that measure these differently: each formula already gives the suggested result."
   },
   "items": {
     "title": "Item numbers and texts",
     "intro": "Import your item list from Excel or CSV (Code list › Import), or skip: lines stay grouped as \"All lines\" until a classification exists. Then choose which item each kind of line gets (Codes per line).",
     "next": "Next",
-    "skip": "Skip for now"
+    "skip": "Skip for now",
+    "cardIntro": "Item numbers and texts group your lines and fill the Excel's Ref and item texts. Import your own code list in the Library, or do it later: no quantity depends on it.",
+    "current": "{n, plural, one {# code} other {# codes}} in your item list so far.",
+    "none": "No codes yet: lines stay grouped by what they are.",
+    "later": "Teach codes later",
+    "open": "Import your code list…"
   },
   "names": {
     "title": "Names in your models",
     "intro": "The names the engine didn't understand: say what each one means. They go into your company dictionary.",
     "noModel": "Without a model there are no names to explain; the first BoQ will ask about them instead.",
     "next": "Next",
-    "skip": "Skip: ask on the first BoQ"
+    "skip": "Skip: ask on the first BoQ",
+    "cardIntro": "When a model uses a name the engine doesn't know (a material, a type), the BoQ asks what it means, and each answer teaches your company dictionary. You can add names in the Library now, or let the first BoQ ask.",
+    "current": "{n, plural, one {# name} other {# names}} in your company dictionary so far.",
+    "none": "No names of your own yet: the first BoQ will ask about the ones it needs.",
+    "later": "Teach names later",
+    "open": "Open the names in the Library"
   },
   "review": {
     "title": "Review and publish",
     "intro": "What your setup holds. Publishing makes these the presets new projects start with.",
     "change": "Change",
     "rulesSummary": "{n, plural, =0 {The suggested answers, unchanged.} one {# answer differs from the rule set it starts from.} other {# answers differ from the rule set they start from.}}",
+    "rulesUnchanged": "No answer differs from As modelled: new projects use As modelled itself, and nothing is added to your library.",
     "itemsSummary": "{codes, plural, one {# item} other {# items}}, {rules, plural, =0 {no line has an item yet} one {# rule gives lines their item} other {# rules give lines their item}}.",
     "itemsNone": "No item list yet: lines stay grouped as \"All lines\".",
     "namesSummary": "{n, plural, one {# name taught} other {# names taught}}.",
