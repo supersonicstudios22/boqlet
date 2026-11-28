@@ -614,6 +614,10 @@ class NativeWorkerTest {
         http.perform(auth(delete(orgPath).content("{\"confirmName\":\"Purge sample\"}"), cookie))
                 .andExpect(status().isAccepted());
         database.update("UPDATE orgs SET deleting_at = now() - interval '2 days' WHERE id = ?", id);
+        // Review C-34: a new org has its sample Duplex, whose parse may still run; purge waits for the org's jobs.
+        long until = System.currentTimeMillis() + 180_000;
+        while (database.queryForObject("SELECT count(*) FROM jobs WHERE org_id = ? AND status IN ('queued','running')",
+                Long.class, id) > 0 && System.currentTimeMillis() < until) Thread.sleep(500);
         maintenance.retain();
         assertThat(database.queryForObject("SELECT count(*) FROM orgs WHERE id = ?", Long.class, id)).isZero();
         assertThat(storage.exists(artifact)).isFalse();
