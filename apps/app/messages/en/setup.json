@@ -46,7 +46,6 @@
     "modelSample": "The sample Duplex: the preview shows its BoQ lines under your answers. Pick another model if you have one."
   },
   "measure": {
-    "progress": "Screen {n} of {of}",
     "checklistTitle": "What your BoQ includes",
     "checklistIntro": "Tick what your BoQs should contain. The suggested answers are ticked already.",
     "detailTitle": "{what}: details",
@@ -108,5 +107,17 @@
   "openWizard": "Finish the setup",
   "guided": "Guided setup",
   "hint": "These numbers use the neutral \"As modelled\" rules. Set up your firm's rules →",
-  "hintDismiss": "Dismiss"
+  "hintDismiss": "Dismiss",
+  "poster": {
+    "startLabel": "NO. 00 — SET UP",
+    "label": "NO. {n} — {step}",
+    "progress": "Step {n} of {of}",
+    "progressScreens": "Step {n} of {of} · screen {screen} of {screens}",
+    "titles": {
+      "measure": "How your firm measures",
+      "items": "Your item numbers",
+      "names": "The names in your models",
+      "review": "Check and publish"
+    }
+  }
 }

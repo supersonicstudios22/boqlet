@@ -169,12 +169,12 @@ test("F16: the wizard off its suggested answers: a switch turned, a step back, p
   await expect(page.locator(`[data-testid="setup-switch"][data-slot="${slot}"]`)).toHaveCount(0);
   await page.getByTestId("setup-back").click();
   await expect(page.locator(`[data-testid="setup-switch"][data-slot="${slot}"] input[type="checkbox"]`)).toBeChecked({ checked: !suggested });
-  // Through the rest of the step by its progress label ("n of N"): one Next per screen, each checked.
-  const progress = page.getByTestId("measure-step").locator("p.label-caps").first();
-  const [, at, of] = (await progress.textContent())!.match(/(\d+)\D+(\d+)/)!.map(Number);
+  // Through the rest of the step by the one progress line (review C-37, "screen n of N"): one Next per screen.
+  const progress = page.getByTestId("wizard-progress");
+  const [, at, of] = (await progress.textContent())!.match(/screen (\d+) of (\d+)/)!.map(Number);
   for (let n = at!; n < of!; n++) {
     await page.getByTestId("measure-step").getByTestId("setup-next").click();
-    await expect(progress).toHaveText(new RegExp(String.raw`\b${n + 1}\D+${of}\b`));
+    await expect(progress).toContainText(`screen ${n + 1} of ${of}`);
   }
   await page.getByTestId("measure-step").getByTestId("setup-next").click();
   await expect(wizard).toHaveAttribute("data-step", "items", { timeout: 30_000 });

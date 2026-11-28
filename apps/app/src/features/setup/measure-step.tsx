@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { OurRuleType, Param, RuleSet, RuleSetPatch } from "@ifc-boq/types";
@@ -21,19 +21,25 @@ import { LoadingLines } from "@/components/loading";
  * Settings tab's controls. Every answer goes into the rule-set draft (only differences are stored on a
  * patch) and the preview beside it follows each save.
  */
-export function MeasureStep({ preset, draft, orgSlug, onDone, screenIndex, onScreen }: {
+export function MeasureStep({ preset, draft, orgSlug, onDone, screenIndex, onScreen, onScreens }: {
   preset: Preset;
   draft: Draft<unknown>;
   orgSlug: string;
   onDone: () => void;
   screenIndex: number;
   onScreen: (i: number) => void;
+  /** How many screens step 1 has under the current answers (the header's dimension line, review C-37). */
+  onScreens?: (n: number) => void;
 }) {
   const t = useTranslations("setup.measure");
   const doc = draft.doc as OurRuleType | undefined;
   const patch = !!doc && isPatch(doc);
   const parent = draft.parent;
   const [tried, setTried] = useState(false);
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (count) onScreens?.(count);
+  }, [count, onScreens]);
 
   const rs = useMemo<RuleSet | null>(() => {
     if (!doc) return null;
@@ -46,6 +52,7 @@ export function MeasureStep({ preset, draft, orgSlug, onDone, screenIndex, onScr
 
   const slots = rs.params;
   const screens = measureScreens(rs, slots);
+  if (count !== screens.length) setCount(screens.length);
   const index = Math.min(screenIndex, screens.length - 1);
   const screen = screens[index]!;
   const missing = missingAnswers(screen, slots);
@@ -99,7 +106,6 @@ export function MeasureStep({ preset, draft, orgSlug, onDone, screenIndex, onScr
   return (
     <div className="flex flex-col gap-5" data-testid="measure-step" data-screen={screen.id}>
       <div className="flex flex-col gap-1">
-        <p className="label-caps text-muted-foreground">{t("progress", { n: index + 1, of: screens.length })}</p>
         <h2 className="text-title">{screenTitle(t, screen, slots)}</h2>
         <p className="text-muted-foreground">{screenIntro(t, screen, slots)}</p>
       </div>

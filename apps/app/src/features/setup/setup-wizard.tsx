@@ -20,18 +20,18 @@ import { useDraft, type Draft } from "@/features/library/shared/use-draft";
 import { useOrg } from "@/features/orgs/org-context";
 import { pickable } from "@/features/library/shared/examples";
 import { useSampleModel } from "@/features/projects/sample";
-import { cn } from "@/lib/utils";
 import type { PreviewResult } from "@/api/hooks/library";
 import { MeasureStep } from "./measure-step";
+import { WizardHeader } from "./wizard-header";
 import { ReviewStep } from "./review-step";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
+import { Poster } from "@/components/poster";
 import { LoadingLines } from "@/components/loading";
 import { useRefocusWhenLost } from "@/lib/focus";
 import { usePageTitle } from "@/lib/page-title";
 
 type Step = OrgSetup["step"];
-const STEPS: Step[] = ["start", "measure", "items", "names", "review"];
 
 const loading = () => <LoadingLines />;
 
@@ -92,10 +92,10 @@ export function SetupWizard() {
 }
 
 function Wizard({ setup, onStep }: { setup: OrgSetup; onStep: (step: Step) => void }) {
-  const t = useTranslations("setup");
   const { org } = useOrg();
   const step: Step = setup.step === "start" ? "measure" : setup.step;
   const [screen, setScreen] = useState(0);
+  const [screens, setScreens] = useState(1);
   const [previewResult, setPreviewResult] = useState<PreviewResult | null>(null);
   const rules = usePreset(setup.ruleSetPresetId!);
   const items = usePreset(setup.classificationPresetId!);
@@ -114,29 +114,12 @@ function Wizard({ setup, onStep }: { setup: OrgSetup; onStep: (step: Step) => vo
   };
   return (
     <div className="flex flex-col gap-6" data-testid="setup-wizard" data-step={step}>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("intro")}</p>
-      </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[12rem_minmax(0,1fr)]">
-        <nav aria-label={t("steps")} className="flex flex-row flex-wrap gap-2 xl:flex-col">
-          {STEPS.filter((s) => s !== "start").map((s, i) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => go(s)}
-              aria-current={s === step ? "step" : undefined}
-              className={cn("rounded-[var(--radius)] px-2 py-1 text-left hover:bg-muted", s === step && "bg-selection")}
-              data-testid={`setup-step-${s}`}
-            >
-              <span className="label-caps mr-2 text-muted-foreground tabular-nums">{i + 1}</span>
-              {t(`stepNames.${s}`)}
-            </button>
-          ))}
-        </nav>
+      {/* Review C-37: the poster header with the one progress model (step 1's screens move the line too). */}
+      <WizardHeader step={step as Exclude<Step, "start">} screen={step === "measure" ? { n: Math.min(screen, screens - 1) + 1, of: screens } : undefined} onStep={go} />
+      <div className="flex flex-col gap-6">
         <PreviewResultContext.Provider value={previewResult}>
           <div ref={stepBox} className="min-w-0">
-            {step === "measure" && <DraftStep key={rules.data.id} preset={rules.data} render={(draft) => <MeasureStep preset={rules.data!} draft={draft} orgSlug={org.slug} screenIndex={screen} onScreen={setScreen} onDone={() => go("items")} />} preview={model} otherInputs={null} onResult={setPreviewResult} />}
+            {step === "measure" && <DraftStep key={rules.data.id} preset={rules.data} render={(draft) => <MeasureStep preset={rules.data!} draft={draft} orgSlug={org.slug} screenIndex={screen} onScreen={setScreen} onScreens={setScreens} onDone={() => go("items")} />} preview={model} otherInputs={null} onResult={setPreviewResult} />}
             {step === "items" && (
               <DraftStep
                 key={items.data.id}
@@ -266,6 +249,7 @@ function StartStep({ onStarted, onSuggested }: {
   onSuggested: () => Promise<void>;
 }) {
   const t = useTranslations("setup.start");
+  const tw = useTranslations("setup");
   const message = useErrorMessage();
   const { org } = useOrg();
   const presets = useLibraryPresets(org.id, undefined, { kind: "rule_set" });
@@ -317,10 +301,14 @@ function StartStep({ onStarted, onSuggested }: {
   };
   if (!ours)
     return (
-      <div className="flex max-w-3xl flex-col gap-6" data-testid="setup-start" data-choice="pending">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-title">{t("title")}</h1>
-          <p className="prose-text text-muted-foreground">{t("chooseIntro")}</p>
+      <div className="flex max-w-4xl flex-col gap-8" data-testid="setup-start" data-choice="pending">
+        <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-[minmax(0,1fr)_120px]">
+          <div className="flex flex-col gap-3">
+            <p className="label-caps text-muted-foreground">{tw("poster.startLabel")}</p>
+            <h1 className="display text-display-sm">{t("title")}</h1>
+            <p className="prose-text max-w-[72ch] text-muted-foreground">{t("chooseIntro")}</p>
+          </div>
+          <Poster variant={2} className="hidden w-full md:grid" />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <section className="flex flex-col gap-3 rounded-[var(--radius)] border border-border p-5" data-testid="setup-choice-suggested">
@@ -356,8 +344,9 @@ function StartStep({ onStarted, onSuggested }: {
     );
   return (
     <div className="flex max-w-2xl flex-col gap-5" data-testid="setup-start" data-choice="ours">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title">{t("oursTitle")}</h1>
+      <div className="flex flex-col gap-3">
+        <p className="label-caps text-muted-foreground">{tw("poster.startLabel")}</p>
+        <h1 className="display text-display-sm">{t("oursTitle")}</h1>
         <p className="prose-text text-muted-foreground">{t("intro")}</p>
       </div>
       <div className="flex flex-col gap-1.5">
