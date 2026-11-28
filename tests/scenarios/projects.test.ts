@@ -53,6 +53,41 @@ describe("F02 projects", () => {
     expect(restore.response.status).toBe(402);
   });
 
+  it("C-34: a new org has the sample Duplex from the start, outside the limit; its example answer is the sample's and the party wall's volume stays open", async () => {
+    const { owner, org } = await freeOrg();
+    const api = client(owner.token);
+    const projects = (await api.GET("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } } })).data!;
+    expect(projects.map((p) => ({ name: p.name, sample: p.sample, myRole: p.myRole }))).toEqual([{ name: "Duplex (sample)", sample: true, myRole: "lead" }]);
+    const sample = projects[0]!;
+    // Not counted: the firm's one Free project still fits.
+    expect((await createProject(owner, org.id, "Our first")).response.status).toBe(201);
+    // "Duplex project answers" goes with the sample (C-42); the example presets are its inputs.
+    const project = (await api.GET("/projects/{projectId}", { params: { path: { projectId: sample.id } } })).data!;
+    expect(project.defaults.dictionaryVersionIds).toHaveLength(2);
+
+    // The parse and the sample BoQ run in the background.
+    const deadline = Date.now() + 240_000;
+    let boq;
+    for (;;) {
+      boq = (await api.GET("/projects/{projectId}/boqs", { params: { path: { projectId: sample.id } } })).data?.[0];
+      if (boq?.currentRevision.currentRun?.status && !["queued", "running"].includes(boq.currentRevision.currentRun.status)) break;
+      if (Date.now() > deadline) throw new Error(`sample BoQ not generated: ${JSON.stringify(boq?.currentRevision.currentRun ?? null)}`);
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    expect(boq.name).toBe("Duplex quantities");
+    expect(boq.description).toMatch(/left open on purpose/);
+    const decisions = (await api.GET("/projects/{projectId}/decisions", { params: { path: { projectId: sample.id } } })).data!;
+    expect(decisions.map((d) => ({ q: d.questionId, by: d.decidedBy?.name }))).toEqual([
+      { q: "contradiction:thickness:IfcWall:Party Wall - CMU Residential Unit Dimising Wall", by: "boqlet sample" },
+    ]);
+    expect(decisions[0]!.decidedBy?.id).not.toBe(owner.id);
+    expect(decisions[0]!.note).toMatch(/not from a person/);
+    const questions = (await api.GET("/runs/{runId}/questions", { params: { path: { runId: boq.currentRevision.currentRun!.id } } })).data!;
+    const volume = questions.find((q) => q.id === "contradiction:volume:IfcWall:Party Wall - CMU Residential Unit Dimising Wall");
+    expect(volume).toBeTruthy();
+    expect(volume!.decision ?? null).toBeNull();
+  });
+
   it("F02-AC2 a member without a project role doesn't see the project and gets 404", async () => {
     const org = await studioDemo();
     const ivana = await user("ivana"); // library editor, not on the Duplex project

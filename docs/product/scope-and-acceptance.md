@@ -86,7 +86,7 @@ walked through by hand otherwise (M).
 11. **i18n (A).** A pseudo-locale build shows no hard-coded English strings in the app shell,
     sheet, questions, Library, share page and (with the module) vendor screens.
 12. **First setup (M).** A person new to the app runs the setup wizard (F16) on the sample
-    Duplex in under 15 minutes and gets a BoQ whose Excel shows their item numbers and filled
+    Duplex (made with the org since review C-34, so it is there for the wizard) in under 15 minutes and gets a BoQ whose Excel shows their item numbers and filled
     item texts, with the "not in the models" note.
 13. **Editing (A).** Two people editing the same BoQ see each other's edits live (P31). On the Duplex: one quantity edit, one text edit, one move to another
     section, one exclusion and one manual line survive a new model version; an Excel edited and

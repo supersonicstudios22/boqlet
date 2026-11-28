@@ -170,6 +170,10 @@ def _load_models(job, storage):
         parsed = read_json_gzip(storage, model["parsedKey"])
         if parsed["header"]["parse"].get("format") != PARSE_FORMAT:
             raise JobError("parse_format_mismatch", "Re-parse the model with the current engine")
+        # BR-08: a version that reuses an identical file's parse is reported under its own file name, not the
+        # first upload's (review WP-C8: every org's sample Duplex made this common).
+        if model.get("fileName"):
+            parsed["header"]["source"]["fileName"] = model["fileName"]
         meshes = None
         if model.get("meshesKey"):
             with TemporaryDirectory() as directory:

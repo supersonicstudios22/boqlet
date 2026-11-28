@@ -13,13 +13,14 @@ import { createOrg, cspViolations, newPerson, useSession } from "./helpers";
 const DUPLEX = path.resolve(__dirname, "..", "..", "..", "fixtures", "ifc", "Ifc2x3_Duplex_Architecture.ifc");
 test.describe.configure({ timeout: 360_000 });
 
-test("FL-1 step 5: Try with a sample project opens the sample Duplex with its BoQ", async ({ page }) => {
+test("FL-1 step 5 (review C-34): a new org has the sample Duplex; Explore the sample opens it with its BoQ", async ({ page }) => {
   const owner = await newPerson("Sample Owner");
   const org = await createOrg(owner, "Sample Firm");
   await useSession(page.context(), owner);
   await page.goto(`/${org.slug}`);
+  // The sample is made with the org: the welcome stays (no project of the firm's own yet) and leads to it.
   await expect(page.getByTestId("empty-dashboard")).toBeVisible();
-  await page.getByTestId("try-sample").click();
+  await page.getByTestId("empty-dashboard").getByTestId("explore-sample").click();
   await expect(page.getByTestId("project-title")).toHaveText("Duplex (sample)");
   const project = page.url();
   // The bundled Duplex is parsed and its BoQ generated in the background.

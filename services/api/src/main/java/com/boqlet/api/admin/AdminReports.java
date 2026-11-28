@@ -28,7 +28,7 @@ class AdminReports {
         var reports = database.query("""
                 WITH visible_orgs AS (SELECT id FROM orgs WHERE status <> 'deleting'),
                 activity AS (
-                    SELECT 'signUps' AS kind, created_at AS at, 1 AS weight FROM users WHERE deleted_at IS NULL
+                    SELECT 'signUps' AS kind, created_at AS at, 1 AS weight FROM users WHERE deleted_at IS NULL AND auth_subject NOT LIKE 'system:%'
                     UNION ALL SELECT 'newOrgs', created_at, 1 FROM orgs WHERE status <> 'deleting'
                     UNION ALL SELECT 'modelsParsed', j.finished_at, 1 FROM jobs j JOIN visible_orgs o ON o.id = j.org_id
                         WHERE j.type = 'parse' AND j.status = 'succeeded'
@@ -101,7 +101,7 @@ class AdminReports {
         for (var ignored : definitions) waits.add(new ArrayList<>());
         var cohorts = new TreeMap<String, int[]>();
         database.query("""
-                SELECT created_at FROM users WHERE deleted_at IS NULL AND created_at >= ? AND created_at < ?
+                SELECT created_at FROM users WHERE deleted_at IS NULL AND auth_subject NOT LIKE 'system:%' AND created_at >= ? AND created_at < ?
                 """, row -> {
                     cohorts.computeIfAbsent(week(AdminOrganisations.time(row, "created_at")), ignored -> new int[definitions.length])[0]++;
                     counts[0]++;

@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import { useModels, useModelVersions } from "@/api/hooks/models";
 import { useProjects } from "@/api/hooks/projects";
 import { NativeSelect } from "@/components/native-select";
+import { Button } from "@/components/ui/button";
 import { useOrg } from "@/features/orgs/org-context";
+import { useSampleModel } from "@/features/projects/sample";
 
 export interface PickedModelVersion {
   projectId: string;
@@ -28,8 +30,25 @@ export function ModelVersionPicker({ projectId: fixedProject, value, onChange }:
   const modelId = value?.modelId ?? modelChoice ?? "";
   const versions = useModelVersions(modelId);
   const ready = (versions.data ?? []).filter((v) => v.status === "ready");
+  // Review C-34: the org's sample Duplex is one click away (not for a project's own preset, which previews on its project).
+  const sample = useSampleModel(org.id);
+  const onSample = !!sample && value?.versionId === sample.versionId;
   return (
-    <div className="flex flex-wrap gap-2" data-testid="preview-picker">
+    <div className="flex flex-wrap items-center gap-2" data-testid="preview-picker">
+      {!fixedProject && sample && !onSample && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setProjectChoice(null);
+            setModelChoice(null);
+            onChange(sample);
+          }}
+          data-testid="preview-sample"
+        >
+          {t("useSample")}
+        </Button>
+      )}
       {!fixedProject && (
         <NativeSelect
           aria-label={t("project")}

@@ -35,7 +35,7 @@ class ProjectPresets {
     ProjectDefaults sampleDefaults() {
         return new ProjectDefaults().ruleSetVersionId(system("rule_set", "as-modelled").getFirst())
                 .classificationVersionIds(system("classification", "acme-cost-codes"))
-                .dictionaryVersionIds(system("dictionary", "global-seed"));
+                .dictionaryVersionIds(dictionaries("global-seed", "project-duplex"));
     }
 
     void validate(UUID org, UUID project, ProjectDefaults defaults) {
@@ -71,6 +71,13 @@ class ProjectPresets {
                 WHERE org_id = ? AND layer = 'org' AND kind = ? AND org_default AND NOT archived
                     AND latest_published_version_id IS NOT NULL ORDER BY
                 """ + " " + order, UUID.class, org, kind);
+    }
+
+    /** The sample's dictionaries: the global seed, then "Duplex project answers" (review C-42, used only here). */
+    private List<UUID> dictionaries(String... slugs) {
+        var ids = new ArrayList<UUID>();
+        for (String slug : slugs) ids.addAll(system("dictionary", slug));
+        return ids;
     }
 
     private List<UUID> system(String kind, String slug) {

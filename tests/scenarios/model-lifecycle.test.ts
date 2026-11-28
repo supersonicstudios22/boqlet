@@ -129,7 +129,12 @@ describe("model versions (state-machines.md ModelVersion)", () => {
     const retry = await api.POST("/model-versions/{versionId}/retry", { params: { path: { versionId: ready.id } } });
     expect(retry.response.status).toBe(409);
     expect(retry.error).toMatchObject({ code: "invalid_transition", details: { state: "ready" } });
-    const cancel = await api.POST("/jobs/{jobId}/cancel", { params: { path: { jobId: ready.parseJobId! } } });
+    // A succeeded parse job: the org's sample Duplex parsed it first (review C-34), so this model's identical
+    // Duplex reused that parse (BR-08) and has no job of its own.
+    const sample = (await api.GET("/orgs/{orgId}/projects", { params: { path: { orgId } } })).data!.find((p) => p.sample)!;
+    const sampleModel = (await api.GET("/projects/{projectId}/models", { params: { path: { projectId: sample.id } } })).data![0]!;
+    const parsed = (await api.GET("/models/{modelId}/versions", { params: { path: { modelId: sampleModel.id } } })).data!.find((v) => v.parseJobId)!;
+    const cancel = await api.POST("/jobs/{jobId}/cancel", { params: { path: { jobId: (ready.parseJobId ?? parsed.parseJobId)! } } });
     expect(cancel.response.status).toBe(409);
     expect(cancel.error).toMatchObject({ code: "invalid_transition", details: { state: "succeeded" } });
   });

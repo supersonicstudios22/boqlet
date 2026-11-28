@@ -10,6 +10,7 @@
     "emptyBody": "A project holds one building's models, bills of quantities and decisions. Create one, or explore a sample built from a real model.",
     "createFirst": "Create your first project",
     "trySample": "Try with a sample project",
+    "exploreSample": "Explore the sample",
     "notAddedTitle": "You haven't been added to a project yet",
     "notAddedAsk": "Projects show here once someone adds you. Ask {names} to add you to one.",
     "notAddedAskAnyone": "Projects show here once someone adds you. Ask an owner or admin of {org} to add you to one.",

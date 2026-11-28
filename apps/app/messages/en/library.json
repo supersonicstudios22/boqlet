@@ -799,7 +799,8 @@
     "unit": "Unit",
     "toConfirm": "to confirm",
     "added": "new",
-    "changedAgainst": "Against {name}: {added} added, {removed} removed, {changed} changed."
+    "changedAgainst": "Against {name}: {added} added, {removed} removed, {changed} changed.",
+    "useSample": "Preview on the sample Duplex"
   },
   "publish": {
     "open": "Publish version {n}",

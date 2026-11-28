@@ -38,7 +38,8 @@ def test_worker_duplex_http(tmp_path, monkeypatch):
         trades, trade_map = presets.load_classification("demo-trades")
         rules, _ = presets.load_rule_set("as-modelled")
         job = envelope("run", {
-            "models": [{"id": "duplex", **artifacts}], "ruleSet": {"doc": rules},
+            # The version's own file name: a parse reused from an identical file (BR-08) carries the first one's.
+            "models": [{"id": "duplex", "fileName": "Duplex_A.ifc", **artifacts}], "ruleSet": {"doc": rules},
             "classifications": [{"codeList": code_list, "map": mapping}, {"codeList": trades, "map": trade_map}],
             "dictionaries": [presets.load_dictionary("global-seed")],
             "resolution": presets.resolution(), "federation": presets.federation(),
@@ -49,6 +50,7 @@ def test_worker_duplex_http(tmp_path, monkeypatch):
         result = execute(job, storage)
         assert result["status"] == "succeeded", result
         doc = read_json_gzip(storage, result["output"]["resultKey"])
+        assert [m["fileName"] for m in doc["models"]] == ["Duplex_A.ifc"]
         for rule_id, contains, expected, _ in HAND_BOQ:
             assert q(doc, rule_id, contains) == pytest.approx(expected, rel=2e-3, abs=0.011)
         manual = next(line for line in doc["lines"] if line["key"] == "site-hoarding")

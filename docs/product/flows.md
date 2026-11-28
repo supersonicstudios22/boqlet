@@ -11,11 +11,11 @@ system interaction where it isn't obvious. Screens are defined in [screens.md](s
 |---|---|---|---|---|
 | 1 | Visitor | Signs up with an email while public sign-up is open (P57), and sets a password from the emailed one-hour link; otherwise an account starts from an operator setup link or an invitation, and `/sign-up?token=…` sets its password (P50, F01) | `/sign-up` | `POST /auth/sign-up`, `POST /auth/setup-link`, `POST /auth/set-password` (`signIn`: signed in at once, review C-28) |
 | 1a | User | After sign-in: if the account is open on another device, confirms the takeover (F01 §10) | `/session-conflict` | `POST /sessions` (`409 session_active` → `{takeover: true}`) |
-| 2 | User | Lands in onboarding, names the org, picks currency / units / country. The org starts on the default tier (P17) | `/onboarding` | `GET /me`, `POST /orgs` |
+| 2 | User | Lands in onboarding, names the org, picks currency / units / country. The org starts on the default tier (P17), and with the sample Duplex project (review C-34) | `/onboarding` | `GET /me`, `POST /orgs` |
 | 2a | Owner | **Setup wizard, required** (F16, P18): how the firm measures, item numbers and texts, names. "Use the suggested answers" finishes in minutes | `/{org}/setup` | F16 API |
 | 3 | Owner | Optional: invite colleagues (skip allowed), when the plan has seats for them (review C-30); on a one-seat plan the step is left out and invitations come from org settings › Members | `/onboarding` step 2 | `GET /orgs/{id}/entitlements`, `POST /orgs/{id}/invitations` |
-| 4 | Owner | Empty dashboard with "Create your first project" and "Try with a sample project" | `/{org}` | `GET /orgs/{id}/projects` |
-| 5 | Owner | Sample project: a copy of the Duplex project (model, BoQ, a few answered questions) to explore | `/{org}/projects/{p}` | `POST /orgs/{id}/projects?sample=duplex` |
+| 4 | Owner | Until the firm has a project of its own: the welcome with "Create your first project" and "Explore the sample" (the sample made with the org; "Try with a sample project" makes one when there is none) | `/{org}` | `GET /orgs/{id}/projects` |
+| 5 | Owner | Sample project: the Duplex model and its BoQ, with one example answer by "boqlet sample" and the party wall's volume contradiction left open to try (review C-34, DEC-59); also offered as the preview model in the Library and the wizard | `/{org}/projects/{p}` | `POST /orgs/{id}/projects?sample=duplex` |
 | 6 | Owner | Later: refine the presets in the Library (guided mode, full editors or Excel templates, F10) | `/{org}/library` | Library endpoints |
 
 The sample project doesn't count as an active project, and its processing doesn't count as usage: its

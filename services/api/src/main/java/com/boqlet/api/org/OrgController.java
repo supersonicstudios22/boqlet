@@ -21,10 +21,15 @@ class OrgController implements OrgsApi {
     private final Attention attention;
     private final Idempotency idempotency;
     private final com.boqlet.api.project.OrgSearch search;
+    private final com.boqlet.api.project.Projects projects;
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(OrgController.class);
+    /** The sample project's name, as the app names the one "Try with a sample project" makes. */
+    static final String SAMPLE_NAME = "Duplex (sample)";
 
     OrgController(OrgAccess access, Orgs orgs, Invitations invitations, AuditReader audit, Attention attention,
-                  Idempotency idempotency, com.boqlet.api.project.OrgSearch search) {
+                  Idempotency idempotency, com.boqlet.api.project.OrgSearch search, com.boqlet.api.project.Projects projects) {
         this.search = search;
+        this.projects = projects;
         this.access = access;
         this.orgs = orgs;
         this.invitations = invitations;
@@ -40,7 +45,16 @@ class OrgController implements OrgsApi {
 
     @Override
     public ResponseEntity<Org> createOrg(OrgCreate request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(orgs.create(actor(), request));
+        Org created = orgs.create(actor(), request);
+        // Review C-34 (DEC-39): the sample Duplex exists from the start (outside the project limit, its parse not
+        // billed), so the setup wizard can preview on it. After the org's own transaction: a sample that can't be
+        // made never fails the org; "Try with a sample project" makes one later.
+        try {
+            projects.create(created.getId(), actor(), new ProjectCreate(SAMPLE_NAME).sample(ProjectCreate.SampleEnum.DUPLEX));
+        } catch (RuntimeException failure) {
+            LOG.warn("Could not create the sample project for org {} ({})", created.getId(), failure.getClass().getSimpleName());
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     /** The command palette's search (review C-09): only names the caller can open. */

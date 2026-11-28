@@ -2,10 +2,8 @@ package com.boqlet.api.project;
 
 import com.boqlet.api.boq.Boqs;
 import com.boqlet.api.boq.Runs;
-import com.boqlet.api.boq.Decisions;
+import com.boqlet.api.db.Ids;
 import com.boqlet.contract.model.CreateBoqRequest;
-import com.boqlet.contract.model.DecisionInput;
-import com.boqlet.contract.model.UpsertDecisionsRequest;
 import com.boqlet.contract.model.RevisionInputsPartial;
 import com.boqlet.contract.model.RevisionModelInput;
 import java.util.List;
@@ -24,14 +22,12 @@ class SampleProjects {
     private final TransactionTemplate transactions;
     private final Boqs boqs;
     private final Runs runs;
-    private final Decisions decisions;
 
-    SampleProjects(JdbcTemplate database, TransactionTemplate transactions, Boqs boqs, Runs runs, Decisions decisions) {
+    SampleProjects(JdbcTemplate database, TransactionTemplate transactions, Boqs boqs, Runs runs) {
         this.database = database;
         this.transactions = transactions;
         this.boqs = boqs;
         this.runs = runs;
-        this.decisions = decisions;
     }
 
     @Scheduled(fixedDelayString = "${BOQLET_SAMPLE_POLL_MS:2000}")
@@ -64,15 +60,25 @@ class SampleProjects {
                 """, (row, index) -> new Seed(row.getObject(1, UUID.class), row.getObject(2, UUID.class),
                 row.getObject(3, UUID.class)), project).stream().findFirst().ifPresent(seed -> {
             var input = new RevisionInputsPartial().models(List.of(new RevisionModelInput(seed.model(), seed.version(), "architecture")));
-            var boq = boqs.create(project, seed.actor(), new CreateBoqRequest("Duplex quantities").inputs(input));
-            String partyWall = ":IfcWall:Party Wall - CMU Residential Unit Dimising Wall";
-            var examples = List.of(new DecisionInput("contradiction:thickness" + partyWall, "contradiction", "reported"),
-                    new DecisionInput("contradiction:volume" + partyWall, "contradiction", "reported"));
-            decisions.save(project, seed.actor(), new UpsertDecisionsRequest(examples).addToProjectDictionary(false), false);
+            var boq = boqs.create(project, seed.actor(), new CreateBoqRequest("Duplex quantities").description(DESCRIPTION).inputs(input));
+            // Review C-34 (DEC-59): one example answer, the sample's own (not the person's), and the party wall's
+            // volume contradiction left open so the sample teaches it.
+            database.update("""
+                    INSERT INTO decisions (id, project_id, question_id, kind, answer, note, decided_by)
+                    VALUES (?, ?, ?, 'contradiction', CAST(? AS jsonb), ?, ?)
+                    """, Ids.newId(), project, "contradiction:thickness" + PARTY_WALL, "\"reported\"", EXAMPLE_NOTE, SAMPLE_ACTOR);
             var generated = runs.generateSample(boq.getCurrentRevision().getId(), seed.actor());
             database.update("UPDATE sample_projects SET run_id = ? WHERE project_id = ?", generated.getRun().getId(), project);
         });
     }
+
+    /** The system user that answers for the sample (migration V28): no credential, no membership. */
+    static final UUID SAMPLE_ACTOR = UUID.fromString("00000000-0000-4000-8000-00000000b001");
+    private static final String PARTY_WALL = ":IfcWall:Party Wall - CMU Residential Unit Dimising Wall";
+    private static final String DESCRIPTION = "A sample BoQ of the Duplex model. One question is left open on purpose: "
+            + "the party wall's reported volume disagrees with its shape. Answer it to see what a decision changes.";
+    private static final String EXAMPLE_NOTE = "An example answer from the sample, not from a person: the thickness "
+            + "the model reports is taken. Change it and generate again to see what it moves.";
 
     private record Seed(UUID actor, UUID model, UUID version) {}
 }

@@ -14,6 +14,7 @@ import { useCanCreateProjects } from "@/features/projects/project-creation";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { usePageTitle } from "@/lib/page-title";
+import { ExploreSample } from "@/features/projects/sample";
 
 /** All projects I can see, active or archived, with a search (F02). */
 export default function ProjectsPage() {
@@ -29,6 +30,7 @@ export default function ProjectsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-4">
         <h1 className="text-title flex-1">{t("title")}</h1>
+        <ExploreSample org={org} variant="ghost" />
         {canCreate && (
           <Button render={<Link href={`/${org.slug}/projects/new`} />} nativeButton={false}>
             {t("new")}

@@ -25,7 +25,7 @@ class AdminUsers {
         return database.query("""
                 SELECT u.id, u.name, u.email, u.created_at,
                     (SELECT max(created_at) FROM sessions s WHERE s.user_id = u.id) AS last_sign_in
-                FROM users u WHERE u.deleted_at IS NULL AND
+                FROM users u WHERE u.deleted_at IS NULL AND u.auth_subject NOT LIKE 'system:%' AND
                     (strpos(lower(concat_ws(' ', u.name, u.email)), lower(?)) > 0 OR ? = '')
                 ORDER BY lower(u.name), u.id LIMIT ? OFFSET ?
                 """, (row, index) -> new AdminUserRow(row.getObject("id", UUID.class), row.getString("name"), row.getString("email"))

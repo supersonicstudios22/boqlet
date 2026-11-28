@@ -13,7 +13,7 @@ import { Poster } from "@/components/poster";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/features/orgs/org-context";
 import { ProjectCard } from "@/features/projects/project-card";
-import { useCreateSample } from "@/features/projects/create-sample";
+import { ExploreSample } from "@/features/projects/sample";
 import { useCanCreateProjects } from "@/features/projects/project-creation";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -44,10 +44,11 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
   const { org, can } = useOrg();
   const projects = useProjects(org.id, { status: "active" });
   const attention = useAttention(org.id);
-  const sample = useCreateSample(org);
   const canCreate = useCanCreateProjects();
   // Review C-32: someone who sees only their own projects and has none yet hasn't been added to one.
   const waiting = !can("seeAllProjects");
+  // Review C-34: the sample is there from the start; until the firm has a project of its own the welcome stays.
+  const own = (projects.data ?? []).filter((p) => !p.sample);
 
   return (
     <div className="flex flex-col gap-10">
@@ -80,6 +81,7 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
       <section className="flex flex-col gap-4">
         <div className="flex items-center gap-4">
           <h2 className="label-caps flex-1">{t("projects")}</h2>
+          {!!own.length && <ExploreSample org={org} variant="ghost" />}
           {canCreate && (
             <Button render={<Link href={`/${org.slug}/projects/new`} />} nativeButton={false} data-testid="new-project">
               {t("newProject")}
@@ -90,8 +92,8 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
           <InlineError error={projects.error} onRetry={() => projects.refetch()} />
         )}
         {projects.isPending && <LoadingLines />}
-        {projects.data?.length === 0 && waiting && <NotAddedYet canCreate={canCreate} onSample={() => sample.mutate()} sampling={sample.isPending} />}
-        {projects.data?.length === 0 && !waiting && (
+        {projects.data && own.length === 0 && waiting && <NotAddedYet canCreate={canCreate} />}
+        {projects.data && own.length === 0 && !waiting && (
           <div className="grid grid-cols-1 items-center gap-8 rounded-[var(--radius)] border border-border p-8 md:grid-cols-[1fr_200px]" data-testid="empty-dashboard">
             <div className="flex flex-col gap-4">
               <h3 className="display text-display-sm">{t("emptyTitle")}</h3>
@@ -102,9 +104,7 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
                     {t("createFirst")}
                   </Button>
                 )}
-                <Button variant="outline" onClick={() => sample.mutate()} disabled={sample.isPending} data-testid="try-sample">
-                  {t("trySample")}
-                </Button>
+                <ExploreSample org={org} />
               </div>
             </div>
             <Poster variant={2} className="hidden w-full md:grid" />
@@ -126,7 +126,7 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
  * A member with no project yet (review C-32, LEAD-013): who to ask to be added, by name, and the private
  * sample for training. Creating a project is offered after that only when the member may.
  */
-function NotAddedYet({ canCreate, onSample, sampling }: { canCreate: boolean; onSample: () => void; sampling: boolean }) {
+function NotAddedYet({ canCreate }: { canCreate: boolean }) {
   const t = useTranslations("projects.dashboard");
   const { org } = useOrg();
   const members = useQuery({
@@ -144,9 +144,7 @@ function NotAddedYet({ canCreate, onSample, sampling }: { canCreate: boolean; on
         </p>
         <p className="prose-text text-muted-foreground">{t("notAddedSample")}</p>
         <div className="flex flex-wrap gap-3">
-          <Button variant="outline" onClick={onSample} disabled={sampling} data-testid="try-sample">
-            {t("trySample")}
-          </Button>
+          <ExploreSample org={org} />
           {canCreate && (
             <Button variant="outline" render={<Link href={`/${org.slug}/projects/new`} />} nativeButton={false}>
               {t("createFirst")}
