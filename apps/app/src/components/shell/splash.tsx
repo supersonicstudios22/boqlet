@@ -6,7 +6,7 @@ import { ANIMATED_WORDMARK_MS, AnimatedWordmark } from "./animated-wordmark";
 import styles from "./splash.module.css";
 
 const KEY = "boqlet-splash";
-/** The animation's length (docs/brand/boqlet.mp4). */
+/** The logo animation's length, its hold on "boqlet" included (animated-wordmark.module.css), then the fade. */
 const PLAY_MS = ANIMATED_WORDMARK_MS;
 /** With reduced motion: the finished logo, this long in all, with no fade (review C-33, DEC-52). */
 const STILL_MS = 300;

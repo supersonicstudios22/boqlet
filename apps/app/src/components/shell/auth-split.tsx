@@ -51,8 +51,8 @@ function AuthPoster({ label, title, measure }: { label: string; title: string; m
         <p className="label-caps text-muted-foreground">{label}</p>
         <AnimatedWordmark className="w-full max-w-[480px]" />
         <p className="display max-w-[16ch] text-[clamp(32px,3.2vw,48px)] leading-none">{title}</p>
-        {/* Drawn once "boqlet" has settled (the animation's 3.97 s). */}
-        <div className={cn("max-w-[320px]", styles.rise)} style={delay(3.9)}>
+        {/* Drawn once "boqlet" has settled (the animation's 2.54 s, animated-wordmark.module.css). */}
+        <div className={cn("max-w-[320px]", styles.rise)} style={delay(2.5)}>
           <DimensionRule label={measure} labelClassName="font-semibold" lineClassName={styles.drawX} />
         </div>
       </div>

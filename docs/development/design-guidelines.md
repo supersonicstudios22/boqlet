@@ -235,10 +235,17 @@ Drawn with 2 px ink rules and 10 px ticks; the measurement is in mono, tabular. 
   logo's accessible name is `APP_NAME`.
 - The logo appears in the top bar, sign-in and the share page footer ("Made with boqlet" on the
   free plan, F18); emails name the product in text.
-- **Sign-in splash**: after each sign-in the app opens with the logo animation (5.3 s, timed from
-  `boqlet.mp4`: "o", "ooo", "boq", "boqlet") over the app while it loads, then fades into it. Once
-  per sign-in, never on a reload; a click or any key skips it. Under `prefers-reduced-motion:
-  reduce` it is the finished logo for 300 ms and then the app, with no fade (review C-33).
+- **The logo animation** (`AnimatedWordmark`, one component for the splash, the landing hero and the
+  sign-in poster): 3.8 s with its hold. One "o" pops in; "b" and "q" slide out from behind it in one
+  movement, their stems growing as they go; the word slides left as "boq" turns purple and "let"
+  fades in; "boqlet" holds. This replaced the "o", "ooo", "boq" steps of `boqlet.mp4` on the owner's
+  request (2026-11-28), so the video and `boqlet.gif` no longer match the app. At most one
+  display-size logo per screen, its letters no bigger than the screen's headline, so the headline
+  leads; the small wordmark in a header is navigation and doesn't count.
+- **Sign-in splash**: after each sign-in the app opens with the logo animation over the app while it
+  loads, then fades into it. Once per sign-in, never on a reload; a click or any key skips it. Under
+  `prefers-reduced-motion: reduce` it is the finished logo for 300 ms and then the app, with no fade
+  (review C-33).
 - Poster-style section labels ("NO. 03 — MEASURE", "IFC → BOQ") may be used in the expressive
   places above.
 
@@ -260,7 +267,8 @@ status marks), always with text or a tooltip. No decorative icons.
   decorative.
 - Wizard and onboarding: the shapes move between steps and the dimension line draws as you
   progress, both short (≤ 400 ms).
-- The sign-in splash (Brand) is the one longer animation: once per sign-in, skippable.
+- The logo animation (Brand, 3.8 s) is the one longer animation: on the sign-in splash once per
+  sign-in and skippable, and once on load in the landing hero and the sign-in poster.
 - `prefers-reduced-motion` turns every movement off (the splash shows the finished logo for 300 ms, no fade).
 
 ## Accessibility

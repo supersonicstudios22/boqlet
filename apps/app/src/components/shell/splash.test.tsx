@@ -55,7 +55,8 @@ describe("sign-in splash", () => {
     expect(splash()!.getAttribute("aria-hidden")).toBe("true");
     expect(sessionStorage.length).toBe(0);
 
-    act(() => vi.advanceTimersByTime(5300));
+    // The animation is 3.8 s with its hold on "boqlet" (animated-wordmark.module.css).
+    act(() => vi.advanceTimersByTime(3760));
     expect(splash()).not.toBeNull();
     act(() => vi.advanceTimersByTime(40));
     expect(splash()).not.toBeNull(); // fading
