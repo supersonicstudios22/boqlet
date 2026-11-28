@@ -1,0 +1,65 @@
+{
+  "1440-light": {
+    "scrollW": 1440,
+    "innerW": 1440,
+    "height": 3974
+  },
+  "1024-light": {
+    "scrollW": 1024,
+    "innerW": 1024,
+    "height": 4005
+  },
+  "768-light": {
+    "scrollW": 768,
+    "innerW": 768,
+    "height": 4439
+  },
+  "390-light": {
+    "scrollW": 390,
+    "innerW": 390,
+    "height": 5651
+  },
+  "1440-dark": {
+    "scrollW": 1440,
+    "innerW": 1440,
+    "height": 3976
+  },
+  "1024-dark": {
+    "scrollW": 1024,
+    "innerW": 1024,
+    "height": 4007
+  },
+  "768-dark": {
+    "scrollW": 768,
+    "innerW": 768,
+    "height": 4441
+  },
+  "390-dark": {
+    "scrollW": 390,
+    "innerW": 390,
+    "height": 5653
+  },
+  "signedInLandsAt": "http://localhost:3000/app",
+  "axe-1440-light": [],
+  "axe-390-light": [
+    {
+      "id": "scrollable-region-focusable",
+      "impact": "serious",
+      "n": 1,
+      "targets": [
+        ".flex-\\[3_1_460px\\] ::   Element should have focusable content"
+      ]
+    }
+  ],
+  "axe-1440-dark": [],
+  "axe-390-dark": [
+    {
+      "id": "scrollable-region-focusable",
+      "impact": "serious",
+      "n": 1,
+      "targets": [
+        ".flex-\\[3_1_460px\\] ::   Element should have focusable content"
+      ]
+    }
+  ]
+}

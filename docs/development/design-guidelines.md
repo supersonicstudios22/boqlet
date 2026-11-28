@@ -222,7 +222,9 @@ Used for:
 - section dividers on the share page.
 
 Drawn with 2 px ink rules and 10 px ticks; the measurement is in mono, tabular. Purple
-(`--link`) when it represents progress.
+(`--link`) when it represents progress, or the result of the selected line ("you are here", as in
+"How it is calculated"); ink otherwise. A dimension line states what it measures: its ticks match
+what is under them, or it isn't drawn. The brand identity behind these rules: [docs/brand/identity.md](../brand/identity.md).
 
 ## Brand
 
