@@ -8,27 +8,27 @@
     "home": "{appName}, home",
     "what": "What it is",
     "how": "How it works",
-    "signIn": "Sign in",
-    "requestAccess": "Request access"
+    "signIn": "Sign in"
   },
   "rail": {
-    "s0": "00 — IFC in",
-    "s1": "01 — measured",
-    "s2": "02 — four steps",
-    "s3": "03 — traced",
-    "s4": "04 — notes",
-    "s5": "05 — BoQ out"
+    "s0": "00",
+    "s1": "01",
+    "s2": "02",
+    "s3": "03",
+    "s4": "04",
+    "s5": "05"
   },
   "hero": {
     "label": "IFC → BoQ · bills of quantities from the model",
     "title": "Quantities you can check.",
     "lead": "Drop in a building model, choose how you measure, and get a bill of quantities in Excel. Every number shows its formula and the elements behind it.",
     "seeHow": "See how it works",
+    "toAccess": "How to get access",
     "area": "267.16 m²",
     "elements": "12 elements"
   },
   "what": {
-    "label": "No. 01 — What it is",
+    "label": "01 — What it is",
     "title": "A measuring engine that shows its work.",
     "lead": "{appName} reads an IFC model and writes the bill of quantities a quantity surveyor would, then shows how it got every number.",
     "items": {
@@ -51,7 +51,7 @@
     }
   },
   "how": {
-    "label": "No. 02 — How it works",
+    "label": "02 — How it works",
     "title": "Model in. Quantities out.",
     "step": "Step {n}",
     "steps": {
@@ -74,7 +74,7 @@
     }
   },
   "calc": {
-    "label": "No. 03 — How it is calculated",
+    "label": "03 — How it is calculated",
     "title": "Pick any line. See where it came from.",
     "caption": "Sample bill of quantities lines from the Duplex model",
     "columns": {
@@ -108,7 +108,7 @@
     "footnote": "From the Duplex sample, a real building model. On it the engine matches a hand-measured BoQ line for line."
   },
   "notes": {
-    "label": "General notes",
+    "label": "04 — General notes",
     "title": "Plain about what it does.",
     "number": "{n}.",
     "items": {
@@ -119,9 +119,13 @@
     }
   },
   "access": {
+    "label": "05 — Access",
     "title": "Measure your next model with {appName}.",
-    "body": "{appName} is in a private pilot. Request access with your work email, and we'll send you a link to start.",
-    "lines": "41 lines · each one traceable"
+    "openBody": "{appName} is in a private pilot, and sign-up is open. Create an account with your work email, and we'll send you a link to start.",
+    "openAction": "Create an account",
+    "closedBody": "{appName} is in a private pilot, and accounts are made by invitation for now. If you were invited, open the link in your email or sign in.",
+    "closedAction": "Sign in",
+    "lines": "Duplex sample · 41 lines, each one traceable"
   },
   "footer": {
     "drawing": "Drawing",
@@ -132,6 +136,7 @@
     "scaleValue": "1 : 1",
     "copyright": "©",
     "copyrightValue": "{year} {appName}",
+    "account": "Account",
     "signIn": "Sign in"
   }
 }

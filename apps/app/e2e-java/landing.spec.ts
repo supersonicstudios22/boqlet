@@ -1,21 +1,46 @@
 import { expect, test } from "./fixtures";
-import { APP, createOrg, cspViolations, hydrated, newAccount, newPerson, signInWithForm, useSession } from "./helpers";
+import { APP, createOrg, cspViolations, hydrated, newAccount, newPerson, setPublicSignUp, signInWithForm, useSession } from "./helpers";
 
 /** P58: the public landing page at `/`, and signed-in visitors going straight to the app (`/app`). */
 
-test("P58: signed out, / is the landing page with Sign in and Request access, and its links lead on", async ({ page }) => {
+test.afterAll(async () => {
+  await setPublicSignUp(false);
+});
+
+test("P58: signed out, / is the landing page with Sign in, and its links lead on", async ({ page }) => {
   const violations = await cspViolations(page.context());
   await page.goto("/");
   await hydrated(page);
   await expect(page).toHaveURL(new RegExp(`^${APP}/?$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");
   await expect(page.getByRole("table", { name: "Sample bill of quantities lines from the Duplex model" })).toBeVisible();
-  await page.getByTestId("landing-request-access").click();
-  await expect(page).toHaveURL(/\/sign-up$/);
-  await page.goto("/");
+  // One primary action per screen (P55): the header offers only "Sign in" (review L-07).
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Request access" })).toHaveCount(0);
+  // The sample sheet scrolls sideways on a phone, so the keyboard can reach it (review L-08).
+  await expect(page.getByRole("region", { name: "Sample bill of quantities lines from the Duplex model" })).toHaveAttribute("tabindex", "0");
   await page.getByTestId("landing-sign-in").click();
   await expect(page).toHaveURL(/\/sign-in$/);
   expect(violations).toEqual([]);
+});
+
+test("review L-01: the closing action follows public sign-up: invitation and Sign in while closed, Create an account while open", async ({ page }) => {
+  await setPublicSignUp(false);
+  await page.goto("/");
+  await hydrated(page);
+  await expect(page.getByTestId("landing-access-body")).toContainText("by invitation");
+  await expect(page.getByTestId("landing-access")).toHaveText("Sign in");
+  await page.getByTestId("landing-access").click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+
+  await setPublicSignUp(true);
+  await page.goto("/");
+  await hydrated(page);
+  await expect(page.getByTestId("landing-access")).toHaveText("Create an account");
+  await expect(page.getByTestId("landing-access-body")).toContainText("sign-up is open");
+  await page.getByTestId("landing-access").click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+  await setPublicSignUp(false);
 });
 
 test("P58: signed in, / opens the app: the server sends a browser with the hint, the page one without it", async ({ page }) => {

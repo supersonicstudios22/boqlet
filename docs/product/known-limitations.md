@@ -71,9 +71,13 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   written. The 12 h idle expiry is hard-coded (`identity/Sessions.java`), not configurable (F01).
 
 **Landing page** (P58)
-- **"Request access" is the sign-up page.** While public sign-up is closed, a visitor reads that
-  accounts are by invitation for now and has no way to leave an address: no contact form or
-  published contact email yet.
+- **No way to ask for access while sign-up is closed.** The closing action follows public sign-up
+  (landing design review L-01): while it is open, "Create an account"; while it is closed, the page
+  says accounts are by invitation and offers "Sign in". A visitor who wasn't invited can't leave an
+  address: no contact form or published contact email yet (the owner has none to publish). The
+  state is read in the browser (`GET /auth/sign-up`), so a server render and a visit without
+  JavaScript always show the closed wording, and an open sign-up shows its wording a moment after
+  load.
 - English only, like the rest of the UI. There is no Open Graph image, favicon or canonical URL
   (`TODO(owner)` in `app/(marketing)/page.tsx`), pending the move from booqlet.com to the product's
   own domain.

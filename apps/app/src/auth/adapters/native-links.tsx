@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { API_BASE_URL, APP_NAME } from "@/config";
 import { useHydrated } from "@/components/hydration";
+import { useSignUpOpen } from "../sign-up-open";
 
 /**
  * Public sign-up and self-service password reset (P57): the person asks for a link by email, and
@@ -25,21 +26,6 @@ function post(path: string, body: object) {
   });
 }
 
-/** Whether public sign-up is open (`GET /auth/sign-up`); null while asking, false when it can't be read. */
-export function useSignUpOpen(): boolean | null {
-  const [open, setOpen] = useState<boolean | null>(null);
-  useEffect(() => {
-    let live = true;
-    fetch(`${API_BASE_URL}/auth/sign-up`, { credentials: "same-origin", cache: "no-store" })
-      .then(async (r) => (r.ok ? ((await r.json()) as { open: boolean }).open : false))
-      .catch(() => false)
-      .then((value) => live && setOpen(value));
-    return () => {
-      live = false;
-    };
-  }, []);
-  return open;
-}
 
 /** The link on the sign-in page to the sign-up form, shown only while sign-up is open. */
 export function SignUpLink({ returnTo }: { returnTo: string }) {
