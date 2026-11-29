@@ -8,6 +8,7 @@ import type { ItemRule, OurRuleType, Param, RuleSet, RuleSetPatch } from "@ifc-b
 import type { Preset } from "@/api/hooks/library";
 import library from "../../../../messages/en/library.json";
 import ruleSetEditor from "../../../../messages/en/ruleSetEditor.json";
+import common from "../../../../messages/en/common.json";
 import asModelled from "../../../../../../presets/rules/as-modelled.json";
 import standardStyle from "../../../../../../presets/rules/standard-style-example.json";
 import { useLexicon, useStoryText } from "./item-story";
@@ -43,7 +44,7 @@ vi.mock("lucide-react", async () => {
   return { ArrowUp: () => React.createElement("span") };
 });
 
-const messages = { library, ruleSetEditor };
+const messages = { library, ruleSetEditor, common };
 const base = asModelled as unknown as RuleSet;
 const patch = standardStyle as unknown as RuleSetPatch;
 
