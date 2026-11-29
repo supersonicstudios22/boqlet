@@ -7,6 +7,7 @@
  * IFC is Z-up, glTF viewers are Y-up: the models are rotated once on load.
  */
 import * as THREE from "three";
+import { DEFAULT_PALETTE, type ViewerPalette } from "./palette";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { SceneIndex } from "@/api/hooks/viewer";
@@ -27,19 +28,9 @@ export interface Box {
   max: [number, number, number];
 }
 
-const CLASS_COLORS: Record<string, number> = {
-  IfcWall: 0xd9d4cc, IfcSlab: 0xc9c2b4, IfcRoof: 0x8f8a84, IfcCovering: 0xeee9e0, IfcFooting: 0xb5aea3,
-  IfcBeam: 0x7c8a96, IfcColumn: 0x7c8a96, IfcMember: 0xb08a63, IfcWindow: 0x9ec9e6, IfcDoor: 0xa47a52,
-  IfcStair: 0xbfb6a8, IfcStairFlight: 0xbfb6a8, IfcRailing: 0x5c6670, IfcFurnishingElement: 0xc8b89a, IfcFurniture: 0xc8b89a,
-};
-const DEFAULT_COLOR = 0xcfcac2;
-const FOCUS = 0x1e4fb8;
-const PICKED = 0xe8590c;
-const GHOST = 0xc5ccd3;
-/** Removed elements in the "changes" mode (design-guidelines.md): a red ghost from the old version. */
-const REMOVED = 0xc62423;
-
 export class SceneView {
+  /** The colours, from the design tokens (review C-55); `setPalette` after a theme change. */
+  private palette: ViewerPalette = DEFAULT_PALETTE;
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(45, 1, 0.05, 5000);
@@ -73,7 +64,7 @@ export class SceneView {
   constructor(private host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setClearColor(0xf2f0ea);
+    this.renderer.setClearColor(this.palette.clear);
     this.renderer.localClippingEnabled = true;
     host.appendChild(this.renderer.domElement);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -169,7 +160,7 @@ export class SceneView {
     let i = from;
     for (; i < meshes.length && performance.now() < end; i++) {
       const m = meshes[i]!;
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 35), new THREE.LineBasicMaterial({ color: 0x55606a, transparent: true, opacity: 0.35 }));
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 35), new THREE.LineBasicMaterial({ color: this.palette.edges, transparent: true, opacity: 0.35 }));
       edges.name = "edges";
       edges.visible = !(m.material as THREE.MeshStandardMaterial).transparent;
       m.add(edges);
@@ -197,7 +188,7 @@ export class SceneView {
       }
       drawn++;
       o.name = `ghost:${guid}`;
-      o.material = new THREE.MeshStandardMaterial({ color: REMOVED, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
+      o.material = new THREE.MeshStandardMaterial({ color: this.palette.change.removed, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
     });
     for (const o of drop) {
       o.removeFromParent();
@@ -234,7 +225,7 @@ export class SceneView {
   }
 
   private baseColor(guid: string) {
-    return CLASS_COLORS[this.classOf.get(guid) ?? ""] ?? DEFAULT_COLOR;
+    return this.palette.classes[this.classOf.get(guid) ?? ""] ?? this.palette.base;
   }
 
   private applyVisibility() {
@@ -288,7 +279,7 @@ export class SceneView {
       const edges = m.getObjectByName("edges") as THREE.LineSegments | undefined;
       const strong = picked?.has(guid) || focus?.has(guid);
       const ghost = !strong && ((!!focus && focus.size > 0) || (!!picked && picked.size > 0 && !focus) || (!!scope && !scope.has(guid)));
-      mat.color.set(picked?.has(guid) ? PICKED : focus?.has(guid) ? FOCUS : ghost ? GHOST : (colors?.get(guid) ?? this.baseColor(guid)));
+      mat.color.set(picked?.has(guid) ? this.palette.picked : focus?.has(guid) ? this.palette.focus : ghost ? this.palette.ghost : (colors?.get(guid) ?? this.baseColor(guid)));
       mat.transparent = ghost;
       mat.opacity = ghost ? 0.12 : 1;
       mat.depthWrite = !ghost;
@@ -396,6 +387,13 @@ export class SceneView {
       if (this.frameMark) performance.mark(this.frameMark);
       this.frameMark = null;
     });
+  }
+
+  /** New colours (a theme change, review C-55): the background now; elements at the next paint. */
+  setPalette(palette: ViewerPalette) {
+    this.palette = palette;
+    this.renderer.setClearColor(palette.clear);
+    this.render();
   }
 
   dispose() {

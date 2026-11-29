@@ -121,3 +121,22 @@ describe("colour modes (F07 §5)", () => {
     expect(colorsFor({ mode: "type", elements, links }).colors.size).toBe(0);
   });
 });
+
+describe("viewer colours from the design tokens (review C-55)", () => {
+  it("reads every colour from the page's tokens, with the light theme's as the fallback", async () => {
+    const { paletteFrom, DEFAULT_PALETTE, hexToNumber } = await import("./palette");
+    const dark = paletteFrom((t) => ({ "--card": "#1e1e1e", "--data-blue": "#6f8fd8" })[t]);
+    expect(dark.clear).toBe(0x1e1e1e);
+    expect(dark.focus).toBe(0x6f8fd8);
+    expect(dark.change.added).toBe(0x6f8fd8);
+    expect(dark.coverage.unmatched).toBe(DEFAULT_PALETTE.coverage.unmatched);
+    expect(DEFAULT_PALETTE.codes).toHaveLength(15);
+    expect(new Set(DEFAULT_PALETTE.codes).size).toBe(15);
+    expect(hexToNumber("#abc", 0)).toBe(0xaabbcc);
+    expect(hexToNumber("oklch(0.5 0.1 200)", 7)).toBe(7);
+  });
+  it("colours code groups from the guidelines' palette, not a chart library's", () => {
+    expect(COVERAGE_COLORS.unmatched).toBe(0xe8590c);
+    expect(CHANGE_COLORS).toEqual({ added: 0x1e4fb8, changed: 0xe8590c, removed: 0xc62423 });
+  });
+});

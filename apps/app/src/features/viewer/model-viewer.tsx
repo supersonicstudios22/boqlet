@@ -12,6 +12,8 @@ import { buildLinks, colorsFor, elementOfMesh, type ColorMode, type LegendEntry,
 import type { Box, SceneView } from "./scene-view";
 import { useUnit } from "@/i18n/units";
 import { hasWebGL } from "./webgl";
+import { viewerPalette } from "./palette";
+import { useTheme } from "next-themes";
 import { useBoqFormat } from "@/i18n/boq-format";
 
 /** A line of a changed element, before and after (the Changes tab, F07 §9). */
@@ -139,6 +141,7 @@ export function ModelViewer({
       if (disposed || !host.current) return;
       try {
         view.current = new SceneView(host.current);
+        view.current.setPalette(viewerPalette());
       } catch {
         setNoWebgl(true);
         return;
@@ -180,8 +183,12 @@ export function ModelViewer({
   });
   useEffect(() => view.current?.setGhostsVisible(mode === "changes"), [mode, ghosts]);
 
-  const legendInput = { mode, elements, links, coverage: coverage.data, system, modelOf: (g: string) => modelOf.get(g), models: models.map((m) => ({ id: m.versionId, label: m.label })), changes };
-  const { colors, legend } = useMemo(() => colorsFor(legendInput), [mode, elements, links, coverage.data, system, modelOf, models, changes]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Review C-55: the colours come from the design tokens and follow the theme.
+  const { resolvedTheme } = useTheme();
+  const palette = useMemo(() => viewerPalette(), [resolvedTheme]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => view.current?.setPalette(palette), [palette]);
+  const legendInput = { mode, elements, links, coverage: coverage.data, system, modelOf: (g: string) => modelOf.get(g), models: models.map((m) => ({ id: m.versionId, label: m.label })), changes, palette };
+  const { colors, legend } = useMemo(() => colorsFor(legendInput), [mode, elements, links, coverage.data, system, modelOf, models, changes, palette]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // What is shown strongly: a legend group, else the "Show in 3D" line or elements.
   const focusElements = useMemo(() => {
@@ -320,7 +327,7 @@ export function ModelViewer({
             {models.filter((m) => !loaded.has(m.versionId)).map((m) => t("loading", { name: m.label })).join(" ")}
           </p>
         )}
-        <div className="absolute right-2 top-2 flex gap-1">
+        <div className="absolute right-2 top-2 flex gap-1 rounded-[var(--radius)] bg-background/90 p-0.5 text-foreground shadow-sm" data-testid="viewer-toolbar">
           <Tooltip content={t("fit")}><Button variant="outline" size="icon" aria-label={t("fit")} onClick={() => view.current?.fit(selection.size ? selection : undefined)} data-testid="viewer-fit">
             <Maximize aria-hidden />
           </Button></Tooltip>
@@ -356,7 +363,7 @@ export function ModelViewer({
           {models.map((m) => (
             <label key={m.versionId} className="flex items-center gap-2" data-testid="viewer-model" data-loaded={loaded.has(m.versionId) ? "true" : "false"}>
               <input type="checkbox" checked={!hiddenModels.has(m.versionId)} onChange={() => toggleModel(m.versionId)} disabled={!loaded.has(m.versionId)} data-testid="viewer-model-toggle" />
-              {mode === "model" && <span className="size-3 shrink-0" style={{ background: hex(legend.find((l) => l.key === m.versionId)?.color ?? 0xcccccc) }} aria-hidden />}
+              {mode === "model" && <span className="size-3 shrink-0" style={{ background: hex(legend.find((l) => l.key === m.versionId)?.color ?? palette.base) }} aria-hidden />}
               <span className="min-w-0 flex-1 truncate" title={m.label}>
                 {m.label}
               </span>
