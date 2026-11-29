@@ -51,9 +51,11 @@ describe("F10 Library shell", () => {
     const examples = presets.filter((p) => p.example).map((p) => p.slug).sort();
     expect(examples).toEqual(["acme-company", "acme-cost-codes", "acme-house-rules", "demo-custom", "demo-trades", "demo-tweaked", "project-duplex", "standard-style-example"]);
     expect(presets.filter((p) => p.example).every((p) => p.layer === "system")).toBe(true);
-    // What a fresh firm's pickers offer: As modelled, Uniclass 2015, the global seed and the defaults for federated models.
+    // What a fresh firm's pickers offer: As modelled, Uniclass 2015, the global seed, the language seeds (review D-06)
+    // and the defaults for federated models.
     const core = presets.filter((p) => p.layer === "system" && !p.example).map((p) => `${p.kind}:${p.slug}`).sort();
-    expect(core).toEqual(["classification:uniclass2015-ef", "dictionary:global-seed", "federation:federation-default", "resolution:resolution-default", "rule_set:as-modelled"]);
+    expect(core).toEqual(["classification:uniclass2015-ef", "dictionary:global-seed", "dictionary:seed-de", "dictionary:seed-fr",
+      "dictionary:seed-nl", "dictionary:seed-sr", "federation:federation-default", "resolution:resolution-default", "rule_set:as-modelled"]);
     expect(presets.filter((p) => p.layer === "org").some((p) => p.example)).toBe(false);
   });
 

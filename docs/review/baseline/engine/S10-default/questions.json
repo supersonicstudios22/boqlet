@@ -2416,6 +2416,9 @@
    "3qPs3XF1LC4wUY0O9jSNmi",
    "27MsSi4UTAiOhwkwKNa5Bn"
   ],
+  "candidates": [
+   "metal.steel.stainless"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -2567,6 +2570,9 @@
    "2_xToC4k5FDx3XzaHDVP9A",
    "3wmbeszkXCtAcU4jbPw0Kq"
   ],
+  "candidates": [
+   "metal.steel.stainless"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -2623,6 +2629,9 @@
    "1HJaFEy4D8oxzr92S9sa0h",
    "0$Cvr_NRDCYPjO36ILpvXN"
   ],
+  "candidates": [
+   "metal.steel.stainless"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -2663,6 +2672,9 @@
    "0_DdjdGT55KQDHvTqIyjLj",
    "1MYVOLhebAH9Tcc992722s",
    "3Vgwi1LbnC_QP5m_nRc3PH"
+  ],
+  "candidates": [
+   "metal.steel.stainless"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2730,6 +2742,9 @@
    "0MBbjJaMX2N8x5EjwwkSJp",
    "0QOizPQWHBZQ2D2tvdfZ6N",
    "2xvA_r$qvFC9zCBpYoYZKC"
+  ],
+  "candidates": [
+   "metal.steel.stainless"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2862,6 +2877,9 @@
    "12IE6QeEr0aRyqMRlozjpv",
    "3nuZBqIJf0aQghu9vJTCMz",
    "2yudVvusXBjwBK3hgLvUi8"
+  ],
+  "candidates": [
+   "fire_protection"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3479,6 +3497,9 @@
    "3ApSSqUd92XPrdWHb9A7Uf",
    "2KC6aYkkbFfu4vHcrW3VJ2"
   ],
+  "candidates": [
+   "water"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -3523,6 +3544,9 @@
    "0iWFxUye50Vu1GMKXvirEO",
    "3P13dfRev6$h$iefSjJxiu",
    "2SURB3aTb5fASgS4f_MpPD"
+  ],
+  "candidates": [
+   "water"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3818,6 +3842,9 @@
    "3bU78D$x131BDVbcXUJtKG",
    "0NA_WA$Vz56ebibBvXTCAx"
   ],
+  "candidates": [
+   "metal.steel.stainless"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -3852,6 +3879,9 @@
    "10EEAhIqfCrPpzj8GLXD8Z",
    "0SgYb3qDb5JhBJAEma$A_L",
    "03DuUvzkn2wAF3R5RRBAOU"
+  ],
+  "candidates": [
+   "metal.steel.stainless"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -5857,6 +5887,9 @@
    "046Orv8Pz6$RfrlErYQV4a",
    "2jmRRVQeDDxf3e1EPa$xvA"
   ],
+  "candidates": [
+   "masonry.gypsum_block"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -6704,6 +6737,9 @@
    "2mus5Sthj7uw17x7DTtkqi",
    "1hQVKgoz59LBmHmNo3LREu"
   ],
+  "candidates": [
+   "plastic"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -6740,6 +6776,9 @@
    "1QzTZ20Lr0lxMTzRrqHfru",
    "33AU9CDsz2UeNkLzh_zBHf",
    "3Jwf7sTfn2uQcdOI99Fy$F"
+  ],
+  "candidates": [
+   "masonry.gypsum_block"
   ],
   "code": "question.unknown_name",
   "params": {

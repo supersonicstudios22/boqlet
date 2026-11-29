@@ -327,6 +327,10 @@ item. The package's PROGRESS.md row points here.
 | DEC-188 | WP-D1 D-03 | **No section table; "dictionary terms for section families" not added.** UB/UC, IPE/HE and PFC mass tables are standard content (rule 8): masses come from what the designation states, the IFC profile's dimensions, or a hollow section's or angle's dimensions in its name; IPE 200 or 200PFC without dimensions fall back with a note naming the section. The families are recognised by `data/sections.json`'s patterns; no rule keys on a family, so dictionary terms for them would change nothing today (N-72). The seed's profile extractor was fixed in passing (it cut HSS63.5X63.5X7.9 to HSS63 and missed 200UB25.4). | D144; rule 8. |
 | DEC-189 | WP-D1 D-04 | **The S01/S09 acceptance is met on built walls; the material answer acts on measuring.** After A-21 neither S01 (no type) nor S09 (Wall-Ext with IsExternal true) has an IsExternal clash, and no sample has one, so the IsExternal question is tested on hand-built walls (one question per type; answers change codes only, quantities identical). The material question's "name" answer sets the element's material, like the other contradiction answers that decide how an element is measured; parts of an aggregate are not asked (S09's 20 curtain-wall mullions named "...Glazing" would have been noise). | D145; rule 6. |
 | DEC-190 | WP-D1 D-05 | **The envelope is used only where it closes; no lines move.** An open outline (S09's three flagged walls: 23 m3) is refused and the slab method stays, with the reason in the log; S07 and S09 keep the slab method. IfcSpace volumes are net, so they are not used for a gross volume. No As modelled line reads `building.gross_volume`, so the expected "every line using it" moves nothing. | D146; acceptance (Duplex 1,011.42 vs hand 1,011.4 m3). |
+| DEC-191 | WP-D2 | **WP-D2 does D-06's seeds; the bSDD lookup (D-06b) and D-07 go to WP-D2b, D-08 and D-09 to WP-D2c.** D-06's acceptance (S07 −50 %, a Dutch model with the nl seed) is met by the seeds alone. bSDD and AI suggestions are the same feature twice: a proposal a person confirms, behind an org opt-in, with only the name sent (one UI, one setting pattern, one data-sent review). D-08 and D-09 are F15's two halves and each touches the sheet, the share page and the exports; D-09 is larger than its "M": line keys carry the rule's unit and edits, minimums, rounding and derived lines are stated in it. | One coherent package per session (6.1 step 5); none of the split items depends on another package's open work. |
+| DEC-192 | WP-D2 D-06 | **Language seeds are global-layer dictionaries with entries only; the global seed stays English plus its older multilingual entries.** A seed per language (not more words in one regex) keeps short local words from colliding across languages (Dutch `hout`, German `Boden`, Serbian `lim`); the terms stay in the global seed, so a seed is never used alone, and it comes after the global seed in the layer, refining what that leaves open. The existing multilingual entries in the global seed were not moved out: moving them would change every existing project's resolution for no gain. | International product (P35, rule 10); DEC-14. |
+| DEC-193 | WP-D2 D-06 | **A new project gets the seed of its locale's language; existing projects and BoQs are not changed.** The project locale ("nl-NL") is the only signal of the modellers' language at creation; English has no separate seed. Existing projects keep their pinned defaults (BR-07); a firm adds a seed in the BoQ setup or the project's defaults. Defaults sent with the request (`ProjectCreate.defaults`) are taken as they are. | Defaults only prefill (P19, F02); no silent change to a pinned BoQ. |
+| DEC-194 | WP-D2 D-06 | **Door and window part materials ("Door - Frame", "Window Frame") are placeholders, and blocking is unchanged otherwise.** They name a part, not a material, like "Default": asked, never blocking (C-16's placeholder rule), not given a made-up material. N-51's rule (block only names that can change a measured quantity) was not adopted here: DEC-32 keeps blocking as it is, and the seeds alone meet the acceptance; N-51 stays for WP-E1. The global seed's `startsWith "Stahl"` was dropped in D-06 (it made "Stahlbeton" steel; no sample had it). | DEC-32; rule 5 (nothing silently dropped). |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -1773,8 +1777,19 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Acceptance:** S07 blocking names reduced by ≥ 50 % with the English seed; a Dutch model's names resolve with the nl seed.
 - **Tests:** `test_names.py` with `messy_names.json`; corpus run.
 - **Effort:** L · **Depends on:** C-16, A-33 · **Risk:** outbound calls to bSDD — opt-in per org, cached, no project data sent beyond the name.
+- **Split (2026-11-29):** WP-D2 did the seeds: the English vocabulary in the global seed, `seed-nl`, `seed-de`, `seed-fr`, `seed-sr`, and a new project's locale choosing its seed (D147, DEC-191…DEC-194). The bSDD lookup is D-06b in WP-D2b.
 
-#### D-07 · AI name suggestions with confirmation  (WP-D2)
+#### D-06b · A bSDD lookup that proposes terms, confirmed by a person  (WP-D2b)
+- **Sources:** PRD-006 · FM-27 · DEC-14, DEC-191 (the bSDD part of D-06)
+- **Problem:** after the seeds (D-06) a name no seed knows is a question with only the term index's candidates; buildingSMART's public data dictionary (bSDD) is not consulted.
+- **Why it matters:** the long tail of names in languages and vocabularies no seed covers.
+- **Change and approach:** an org setting (off by default) lets Java look a name up in bSDD's public search (only the name is sent; results cached per name); an engine rpc op maps the bSDD classes found to terms (the term index scoring the class names), and the question offers them with the bSDD class and URI as evidence; nothing applies without a click; the answer is a user decision; Q8 updated.
+- **Files:** `engine/ifc_boq/names.py`, `engine/ifc_boq/rpc.py`, `services/api/.../model/Models.java` (lookup endpoint), org settings, `packages/api/openapi.yaml` + `npm run api:gen`, `apps/app/src/features/questions/*`, `docs/architecture/security.md` (data sent), `docs/product/open-questions.md`.
+- **Acceptance:** with the setting on, a name question offers bSDD-backed proposals with their class; with it off, no outbound call is made (test); nothing applies without a click.
+- **Tests:** rpc op with recorded bSDD responses; Java endpoint with a stub client (setting off: no call); a scenario answering a proposal.
+- **Effort:** M · **Depends on:** D-06 · **Risk:** outbound calls to bSDD — opt-in per org, cached, no project data sent beyond the name; bSDD's API terms checked before enabling.
+
+#### D-07 · AI name suggestions with confirmation  (WP-D2b)
 - **Sources:** FM-26
 - **Problem:** dictionary type has AI settings (`dictionary.ts:159-165`), nothing implemented.
 - **Why it matters:** the long tail of names after seeds and bSDD.
@@ -1784,7 +1799,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** suggester interface with a fake provider.
 - **Effort:** M · **Depends on:** D-06 · **Risk:** data-protection review before enabling on the pilot.
 
-#### D-08 · UI languages beyond English; emails follow the UI locale; engine log messages translatable  (WP-D2)
+#### D-08 · UI languages beyond English; emails follow the UI locale; engine log messages translatable  (WP-D2c)
 - **Sources:** FM-59, FM-49, FM-60 · DEC-69
 - **Problem:** catalogues `en`, `en-XA` only; emails English and Serbian while the UI is English; no `log.*` keys in `messages/en/engine.json`.
 - **Why it matters:** international product (P35); consistency.
@@ -1794,7 +1809,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** pseudo-locale e2e; engine log code test.
 - **Effort:** L · **Depends on:** B-06 · **Risk:** translation quality — owner review.
 
-#### D-09 · Imperial output  (WP-D2)
+#### D-09 · Imperial output  (WP-D2c)
 - **Sources:** FM-14, FM-61, PRD-016 · DEC-56
 - **Problem:** the project unit system is stored and ignored (`worker.py:198-201`).
 - **Why it matters:** US/part of UK/ME buyers.
@@ -2728,7 +2743,7 @@ means compare-baseline must report 0 differences.
 - **Expected baseline changes:** D-02: concrete columns/beams move from `linear-other` lines to new concrete-frame lines with m³, formwork and rebar (S08-default, S07-*, F01-*, S02-default if its column is concrete; S05 steel unaffected). D-03: S08 UB/UC mass lines change. D-04: new IsExternal/material contradiction questions (S01, S07, S09; counts recorded); codes only. D-05: building `gross_volume` changes in every run, and every line using it.
 
 #### WP-D2 · Names at scale and languages
-- **Items:** D-06, D-07, D-08, D-09
+- **Items:** D-06 (the language seeds; its bSDD lookup, AI suggestions, UI languages and imperial output split to WP-D2b and WP-D2c, DEC-191)
 - **Requires:** WP-C4, WP-B2, WP-A7, WP-A8
 - **Touches:** `presets/dictionaries/*`, `engine/ifc_boq/names.py`, `rpc.py`, `log.py`, `rules.py`, `export_xlsx.py`, `model/Models.java`, `mail/EmailDelivery.java`, `apps/app/messages/*`, i18n, sheet, `packages/types/src`, F13, F15.
 - **Entry check:** standard.
@@ -2854,6 +2869,23 @@ means compare-baseline must report 0 differences.
 - **Entry check:** standard; at least two reference projects available (fetched by SHA like the review samples if not licence-clean). Without them the package stays blocked.
 - **Exit check:** standard; the accuracy table per family written, each family within a stated tolerance or listed as a known gap with an item.
 - **Expected baseline changes:** none (the harness is manual/nightly, not part of the baseline).
+
+#### WP-D2b · Name proposals: bSDD lookup and AI suggestions (split from WP-D2)
+- **Items:** D-06b, D-07
+- **Requires:** WP-D2
+- **Touches:** `engine/ifc_boq/names.py`, `rpc.py`, `services/api/.../model/Models.java`, `services/api/.../library/*`, org settings, `packages/api/openapi.yaml`, `packages/types/src/dictionary.ts`, `apps/app/src/features/questions/*`, `docs/architecture/security.md`, `docs/product/open-questions.md` (Q8).
+- **Entry check:** standard.
+- **Exit check:** standard (contract, Java); with both settings off no outbound call is made (tests); a proposal is never applied without a click.
+- **Expected baseline changes:** none (both off by default; the baseline makes no outbound call).
+
+#### WP-D2c · UI languages and imperial output (split from WP-D2)
+- **Items:** D-08, D-09
+- **Requires:** WP-D2, WP-B2, WP-A7
+- **Touches:** `apps/app/messages/*`, i18n, `services/api/.../mail/EmailDelivery.java`, `engine/ifc_boq/log.py`, `rules.py`, `export_xlsx.py`, `packages/types/src`, the sheet, the share page, Java's server-side subtotals (B-19), F13, F15.
+- **Entry check:** standard.
+- **Exit check:** standard (types, contract, Java); pseudo-locale and the second locale pass B-06; a Duplex BoQ in imperial equals the metric one converted.
+- **Expected baseline changes:** D-08: none in quantities (log entries already carry codes and params; any message text change is recorded). D-09: none (the baseline is metric); imperial runs are new.
+- **Note (WP-D2, DEC-191):** line keys carry the rule's unit and edits, minimums, rounding steps and derived lines are stated in it, so D-09 converts after them (a display unit beside the line's own) rather than changing the unit lines are computed in.
 
 ### Phase E packages
 

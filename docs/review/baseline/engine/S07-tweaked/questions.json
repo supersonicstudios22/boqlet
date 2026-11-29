@@ -1142,36 +1142,6 @@
   "affectedLineCount": 1
  },
  {
-  "id": "name:material:Acetal Resin, Black",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Acetal Resin, Black",
-  "occurrences": 3,
-  "guids": [
-   "29jzdd0Ab5sOIOupfzxDfN",
-   "3Ut0AFdIb6Mh5zrboS1nCa",
-   "3vi8Xy_cHA1R$gUoZ0tWMO"
-  ],
-  "candidates": [
-   "finish.resin"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Acetal Resin, Black",
-   "count": 3,
-   "blocking": true
-  },
-  "message": "What is 'Acetal Resin, Black' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
   "id": "name:material:Air",
   "kind": "unknown_name",
   "blocking": false,
@@ -1209,31 +1179,6 @@
   "affectedLineCount": 1
  },
  {
-  "id": "name:material:Black Plastic",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Black Plastic",
-  "occurrences": 1,
-  "guids": [
-   "29jzdd0Ab5sOIOupfzx06M"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Black Plastic",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Black Plastic' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
   "id": "name:material:Buttons",
   "kind": "unknown_name",
   "blocking": true,
@@ -1258,64 +1203,6 @@
   },
   "affectedLines": [],
   "affectedLineCount": 0
- },
- {
-  "id": "name:material:Chair Fabric",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Chair Fabric",
-  "occurrences": 2,
-  "guids": [
-   "1N_4TwOEH5194SbNmRTFml",
-   "20nhVaBTTAJguMI9o6oDPn"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Chair Fabric",
-   "count": 2,
-   "blocking": true
-  },
-  "message": "What is 'Chair Fabric' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:material:Chrome-Kohler-CP-Polished_Chrome",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Chrome-Kohler-CP-Polished_Chrome",
-  "occurrences": 1,
-  "guids": [
-   "28i3i5WDD8Ju0YHnzXOm__"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Chrome-Kohler-CP-Polished_Chrome",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Chrome-Kohler-CP-Polished_Chrome' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [
-   {
-    "key": "mep-items | IfcDistributionElement | None | None |  | nr",
-    "description": "IfcDistributionElement - -",
-    "unit": "nr",
-    "quantity": 9.0
-   }
-  ],
-  "affectedLineCount": 1
  },
  {
   "id": "name:material:Default",
@@ -1355,7 +1242,7 @@
  {
   "id": "name:material:Door - Frame",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Door - Frame",
   "occurrences": 7,
@@ -1368,14 +1255,16 @@
    "0lntrd6l1AGwfcnKJK5qjQ",
    "0ELdlxJuP1AwzgUXpRT7eB"
   ],
+  "suggestion": "unspecified",
   "code": "question.unknown_name",
   "params": {
    "field": "material",
    "raw": "Door - Frame",
    "count": 7,
-   "blocking": true
+   "blocking": false,
+   "placeholder": true
   },
-  "message": "What is 'Door - Frame' (material)?",
+  "message": "'Door - Frame' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1393,7 +1282,7 @@
  {
   "id": "name:material:Door - Panel",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Door - Panel",
   "occurrences": 4,
@@ -1403,14 +1292,16 @@
    "2wm6PO6TX9IxXwLP21HyWr",
    "2wm6PO6TX9IxXwLP21HySo"
   ],
+  "suggestion": "unspecified",
   "code": "question.unknown_name",
   "params": {
    "field": "material",
    "raw": "Door - Panel",
    "count": 4,
-   "blocking": true
+   "blocking": false,
+   "placeholder": true
   },
-  "message": "What is 'Door - Panel' (material)?",
+  "message": "'Door - Panel' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1457,140 +1348,6 @@
   "affectedLineCount": 0
  },
  {
-  "id": "name:material:Herman Miller - Seat Fabric 8T07 Crossing Pumpkin",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Herman Miller - Seat Fabric 8T07 Crossing Pumpkin",
-  "occurrences": 6,
-  "guids": [
-   "1hb7CWkynF4vPDja0y_oQN",
-   "1hb7CWkynF4vPDja0y_oEs",
-   "2PbrheIID1GfgGRPO3yxeK",
-   "2PbrheIID1GfgGRPO3yxeS",
-   "2PbrheIID1GfgGRPO3yxga",
-   "2PbrheIID1GfgGRPO3yxiy"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Herman Miller - Seat Fabric 8T07 Crossing Pumpkin",
-   "count": 6,
-   "blocking": true
-  },
-  "message": "What is 'Herman Miller - Seat Fabric 8T07 Crossing Pumpkin' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:material:Herman Miller - Veneer OU Walnut",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Herman Miller - Veneer OU Walnut",
-  "occurrences": 2,
-  "guids": [
-   "1mNYMX4dvDThNrJdPk$si3",
-   "1mNYMX4dvDThNrJdPk$sho"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Herman Miller - Veneer OU Walnut",
-   "count": 2,
-   "blocking": true
-  },
-  "message": "What is 'Herman Miller - Veneer OU Walnut' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:material:Herman Miller - Veneer Z5 Maple",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Herman Miller - Veneer Z5 Maple",
-  "occurrences": 12,
-  "guids": [
-   "2PbrheIID1GfgGRPO3yaMM",
-   "2PbrheIID1GfgGRPO3yxjg",
-   "1mNYMX4dvDThNrJdPk$tmD",
-   "1mNYMX4dvDThNrJdPk$sEy",
-   "1mNYMX4dvDThNrJdPk$s$E",
-   "1mNYMX4dvDThNrJdPk$sud",
-   "1mNYMX4dvDThNrJdPk$su$",
-   "1mNYMX4dvDThNrJdPk$su_",
-   "1mNYMX4dvDThNrJdPk$suM",
-   "1mNYMX4dvDThNrJdPk$suL",
-   "1mNYMX4dvDThNrJdPk$suK",
-   "1mNYMX4dvDThNrJdPk$suR"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Herman Miller - Veneer Z5 Maple",
-   "count": 12,
-   "blocking": true
-  },
-  "message": "What is 'Herman Miller - Veneer Z5 Maple' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:material:Iron, Cast",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Iron, Cast",
-  "occurrences": 11,
-  "guids": [
-   "1DaGnOS6v2iOJfBoPtVOcK",
-   "1v0G0fYgbCaRB8j$bCldej",
-   "0344_EjZb5chH4bVWlO1Dl",
-   "2ZlFFrvcbDavSm_g3LjLiI",
-   "1XYPH1jhn1UAOARoEEqzJ5",
-   "1XYPH1jhn1UAOARoEEqzG5",
-   "1XYPH1jhn1UAOARoEEqzNQ",
-   "1SDKa3RCzEzvwMoVlm1Auv",
-   "1SDKa3RCzEzvwMoVlm1A$s",
-   "0H7vgQcNjEo8efFHzwVqPR",
-   "0H7vgQcNjEo8efFHzwVqOu"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Iron, Cast",
-   "count": 11,
-   "blocking": true
-  },
-  "message": "What is 'Iron, Cast' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [
-   {
-    "key": "railings | SH_1100mm |  | m",
-    "description": "Railing SH_1100mm",
-    "unit": "m",
-    "quantity": 66.61
-   }
-  ],
-  "affectedLineCount": 1
- },
- {
   "id": "name:material:Juice",
   "kind": "unknown_name",
   "blocking": true,
@@ -1623,64 +1380,6 @@
   "affectedLineCount": 0
  },
  {
-  "id": "name:material:Leather - Tan",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Leather - Tan",
-  "occurrences": 6,
-  "guids": [
-   "1mNYMX4dvDThNrJdPk$s13",
-   "1mNYMX4dvDThNrJdPk$sTF",
-   "1mNYMX4dvDThNrJdPk$sQ8",
-   "1mNYMX4dvDThNrJdPk$sQD",
-   "1mNYMX4dvDThNrJdPk$sOO",
-   "1mNYMX4dvDThNrJdPk$sP3"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Leather - Tan",
-   "count": 6,
-   "blocking": true
-  },
-  "message": "What is 'Leather - Tan' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:material:Porcelain",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Porcelain",
-  "occurrences": 4,
-  "guids": [
-   "0Qn0xDcrP0Ie69cIIE3wtB",
-   "0H7vgQcNjEo8efFHzwVpwh",
-   "2wm6PO6TX9IxXwLP21Hz7i",
-   "2wm6PO6TX9IxXwLP21Hyo6"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Porcelain",
-   "count": 4,
-   "blocking": true
-  },
-  "message": "What is 'Porcelain' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
   "id": "name:material:TV - Black",
   "kind": "unknown_name",
   "blocking": true,
@@ -1698,67 +1397,6 @@
    "blocking": true
   },
   "message": "What is 'TV - Black' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:material:Tankworks - Colorbond® - Pale Eucalypt®",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Tankworks - Colorbond® - Pale Eucalypt®",
-  "occurrences": 2,
-  "guids": [
-   "05C5jBkCzCQwjdBruI5$pR",
-   "05C5jBkCzCQwjdBruI5$qW"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Tankworks - Colorbond® - Pale Eucalypt®",
-   "count": 2,
-   "blocking": true
-  },
-  "message": "What is 'Tankworks - Colorbond® - Pale Eucalypt®' (material)?",
-  "answer": {
-   "kind": "term",
-   "category": "material"
-  },
-  "affectedLines": [
-   {
-    "key": "mep-items | IfcDistributionElement | None | None |  | nr",
-    "description": "IfcDistributionElement - -",
-    "unit": "nr",
-    "quantity": 9.0
-   }
-  ],
-  "affectedLineCount": 1
- },
- {
-  "id": "name:material:Water",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "material",
-  "raw": "Water",
-  "occurrences": 1,
-  "guids": [
-   "1RUi90wQT3ihQ$96bMNGp7"
-  ],
-  "candidates": [
-   "membrane"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "material",
-   "raw": "Water",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Water' (material)?",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1910,473 +1548,6 @@
   "affectedLineCount": 1
  },
  {
-  "id": "name:type_name:Fine China - Plate",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Fine China - Plate",
-  "occurrences": 8,
-  "guids": [
-   "0NrahGrur9Xw8sux415P0D",
-   "0NrahGrur9Xw8sux415Ojx",
-   "0NrahGrur9Xw8sux415Ojf",
-   "0NrahGrur9Xw8sux415OiV",
-   "0NrahGrur9Xw8sux415Oif",
-   "0NrahGrur9Xw8sux415Oil",
-   "0NrahGrur9Xw8sux415Oij",
-   "0NrahGrur9Xw8sux415OhJ"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Fine China - Plate",
-   "count": 8,
-   "blocking": true
-  },
-  "message": "What is 'Fine China - Plate' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Hawthorn - 25'",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Hawthorn - 25'",
-  "occurrences": 1,
-  "guids": [
-   "2kYqvrv7r7Ee9Lf6DEVcim"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Hawthorn - 25'",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Hawthorn - 25'' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Honey Locust - 25'",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Honey Locust - 25'",
-  "occurrences": 8,
-  "guids": [
-   "2kYqvrv7r7Ee9Lf6DEVc_e",
-   "2kYqvrv7r7Ee9Lf6DEVcrj",
-   "2kYqvrv7r7Ee9Lf6DEVctv",
-   "2kYqvrv7r7Ee9Lf6DEVcsP",
-   "2kYqvrv7r7Ee9Lf6DEVcny",
-   "2kYqvrv7r7Ee9Lf6DEVcm8",
-   "2kYqvrv7r7Ee9Lf6DEVclx",
-   "2kYqvrv7r7Ee9Lf6DEVclA"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Honey Locust - 25'",
-   "count": 8,
-   "blocking": true
-  },
-  "message": "What is 'Honey Locust - 25'' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Largetooth Aspen - 25'",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Largetooth Aspen - 25'",
-  "occurrences": 1,
-  "guids": [
-   "2kYqvrv7r7Ee9Lf6DEVcpT"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Largetooth Aspen - 25'",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Largetooth Aspen - 25'' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Lombardy Poplar - 40'",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Lombardy Poplar - 40'",
-  "occurrences": 1,
-  "guids": [
-   "2kYqvrv7r7Ee9Lf6DEVcq_"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Lombardy Poplar - 40'",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Lombardy Poplar - 40'' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:M_RPC Beetle",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "M_RPC Beetle",
-  "occurrences": 1,
-  "guids": [
-   "2kYqvrv7r7Ee9Lf6DEVfyc"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "M_RPC Beetle",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'M_RPC Beetle' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Miele Built-under Dishwasher G 4101 U CS",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Miele Built-under Dishwasher G 4101 U CS",
-  "occurrences": 1,
-  "guids": [
-   "3vi8Xy_cHA1R$gUoZ0tZjz"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Miele Built-under Dishwasher G 4101 U CS",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Miele Built-under Dishwasher G 4101 U CS' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Miele Fridge/Freezer KF 1911 Vi",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Miele Fridge/Freezer KF 1911 Vi",
-  "occurrences": 1,
-  "guids": [
-   "29jzdd0Ab5sOIOupfzx2y0"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Miele Fridge/Freezer KF 1911 Vi",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Miele Fridge/Freezer KF 1911 Vi' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Miele Induction Cooktop 6350 LPT",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Miele Induction Cooktop 6350 LPT",
-  "occurrences": 1,
-  "guids": [
-   "29jzdd0Ab5sOIOupfzx3_i"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Miele Induction Cooktop 6350 LPT",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Miele Induction Cooktop 6350 LPT' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Miele Microwave M 8260-2",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Miele Microwave M 8260-2",
-  "occurrences": 1,
-  "guids": [
-   "3vi8Xy_cHA1R$gUoZ0tWFN"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Miele Microwave M 8260-2",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Miele Microwave M 8260-2' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Miele Oven H 5681 BP",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Miele Oven H 5681 BP",
-  "occurrences": 1,
-  "guids": [
-   "29jzdd0Ab5sOIOupfzx2MV"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Miele Oven H 5681 BP",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Miele Oven H 5681 BP' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Miele Tumble Dryer T 7944 C",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Miele Tumble Dryer T 7944 C",
-  "occurrences": 1,
-  "guids": [
-   "29jzdd0Ab5sOIOupfzx0h8"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Miele Tumble Dryer T 7944 C",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Miele Tumble Dryer T 7944 C' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Miele Washing Machine W 5820 WPS",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Miele Washing Machine W 5820 WPS",
-  "occurrences": 1,
-  "guids": [
-   "29jzdd0Ab5sOIOupfzx1Ur"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Miele Washing Machine W 5820 WPS",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Miele Washing Machine W 5820 WPS' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Rangehood DA-2210",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Rangehood DA-2210",
-  "occurrences": 1,
-  "guids": [
-   "29jzdd0Ab5sOIOupfzx06M"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Rangehood DA-2210",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Rangehood DA-2210' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Red Ash - 25'",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Red Ash - 25'",
-  "occurrences": 1,
-  "guids": [
-   "2kYqvrv7r7Ee9Lf6DEVcw_"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Red Ash - 25'",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Red Ash - 25'' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Red Maple - 30'",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Red Maple - 30'",
-  "occurrences": 2,
-  "guids": [
-   "2kYqvrv7r7Ee9Lf6DEVcvD",
-   "2kYqvrv7r7Ee9Lf6DEVcn3"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Red Maple - 30'",
-   "count": 2,
-   "blocking": true
-  },
-  "message": "What is 'Red Maple - 30'' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Retaining - 300mm Concrete",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Retaining - 300mm Concrete",
-  "occurrences": 10,
-  "guids": [
-   "3_T6_Ndub6XO_ef59N4DQX",
-   "3_T6_Ndub6XO_ef59N4DRY",
-   "3_T6_Ndub6XO_ef59N4DOF",
-   "2WEjrPJHb8ux9RBvH$Iq0S",
-   "2WEjrPJHb8ux9RBvH$Iq3g",
-   "2WEjrPJHb8ux9RBvH$IqPC",
-   "2WEjrPJHb8ux9RBvH$IqQR",
-   "2WEjrPJHb8ux9RBvH$IqSV",
-   "38BWtPCUX0VgAKmmGnoLFm",
-   "38BWtPCUX0VgAKmmGnoLCN"
-  ],
-  "candidates": [
-   "wall.external",
-   "wall.foundation",
-   "wall.lining"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Retaining - 300mm Concrete",
-   "count": 10,
-   "blocking": true
-  },
-  "message": "What is 'Retaining - 300mm Concrete' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [
-   {
-    "key": "walls | Retaining - 300mm Concrete | True |  | m2",
-    "description": "Wall, Retaining - 300mm Concrete, 300 mm",
-    "unit": "m2",
-    "quantity": 193.08
-   },
-   {
-    "key": "formwork-walls | m2",
-    "description": "Formwork to walls, both faces",
-    "unit": "m2",
-    "quantity": 903.29
-   }
-  ],
-  "affectedLineCount": 2
- },
- {
   "id": "name:type_name:SIP 202mm Wall - conc clad",
   "kind": "unknown_name",
   "blocking": true,
@@ -2421,93 +1592,6 @@
    }
   ],
   "affectedLineCount": 2
- },
- {
-  "id": "name:type_name:Scarlet Oak - 42'",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Scarlet Oak - 42'",
-  "occurrences": 2,
-  "guids": [
-   "2kYqvrv7r7Ee9Lf6DEVd2D",
-   "2kYqvrv7r7Ee9Lf6DEVctg"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Scarlet Oak - 42'",
-   "count": 2,
-   "blocking": true
-  },
-  "message": "What is 'Scarlet Oak - 42'' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Solarworld Sunmodule Plus",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Solarworld Sunmodule Plus",
-  "occurrences": 12,
-  "guids": [
-   "05C5jBkCzCQwjdBruI5$mZ",
-   "3LY1kdnlj6bgwyZNgs$1bx",
-   "3LY1kdnlj6bgwyZNgs$1ac",
-   "3LY1kdnlj6bgwyZNgs$1ag",
-   "3LY1kdnlj6bgwyZNgs$1at",
-   "3LY1kdnlj6bgwyZNgs$1ar",
-   "3LY1kdnlj6bgwyZNgs$1a$",
-   "3LY1kdnlj6bgwyZNgs$1az",
-   "3LY1kdnlj6bgwyZNgs$1aU",
-   "3LY1kdnlj6bgwyZNgs$1aS",
-   "3LY1kdnlj6bgwyZNgs$1dc",
-   "3LY1kdnlj6bgwyZNgs$1da"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Solarworld Sunmodule Plus",
-   "count": 12,
-   "blocking": true
-  },
-  "message": "What is 'Solarworld Sunmodule Plus' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Vase (3)-with Flower",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Vase (3)-with Flower",
-  "occurrences": 1,
-  "guids": [
-   "1mNYMX4dvDThNrJdPk$tpF"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Vase (3)-with Flower",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Vase (3)-with Flower' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
  },
  {
   "id": "name:type_name:Wall - Timber Clad",
@@ -2594,38 +1678,6 @@
   "affectedLineCount": 0
  },
  {
-  "id": "name:type_name:Water Glass",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Water Glass",
-  "occurrences": 8,
-  "guids": [
-   "0NrahGrur9Xw8sux415Ol2",
-   "0NrahGrur9Xw8sux415Ojw",
-   "0NrahGrur9Xw8sux415Oje",
-   "0NrahGrur9Xw8sux415OiU",
-   "0NrahGrur9Xw8sux415Oie",
-   "0NrahGrur9Xw8sux415Oik",
-   "0NrahGrur9Xw8sux415Oii",
-   "0NrahGrur9Xw8sux415OhI"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Water Glass",
-   "count": 8,
-   "blocking": true
-  },
-  "message": "What is 'Water Glass' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
   "id": "name:type_name:White",
   "kind": "unknown_name",
   "blocking": true,
@@ -2643,31 +1695,6 @@
    "blocking": true
   },
   "message": "What is 'White' (type name)?",
-  "answer": {
-   "kind": "term",
-   "category": "element_type"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "name:type_name:Wine Bottles",
-  "kind": "unknown_name",
-  "blocking": true,
-  "field": "type_name",
-  "raw": "Wine Bottles",
-  "occurrences": 1,
-  "guids": [
-   "0NrahGrur9Xw8sux415PgG"
-  ],
-  "code": "question.unknown_name",
-  "params": {
-   "field": "type_name",
-   "raw": "Wine Bottles",
-   "count": 1,
-   "blocking": true
-  },
-  "message": "What is 'Wine Bottles' (type name)?",
   "answer": {
    "kind": "term",
    "category": "element_type"

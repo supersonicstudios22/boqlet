@@ -84,7 +84,7 @@
   "elements": 1
  },
  {
-  "key": "wall-layers | None | masonry.calcium_silicate | 0.2 | above limit | m2",
+  "key": "wall-layers | wall.external | masonry.calcium_silicate | 0.2 | above limit | m2",
   "ruleId": "wall-layers",
   "description": "masonry.calcium_silicate, 200 mm (above limit)",
   "unit": "m2",
@@ -96,7 +96,7 @@
   "elements": 2
  },
  {
-  "key": "wall-layers | None | masonry.calcium_silicate | 0.2 | normal height | m2",
+  "key": "wall-layers | wall.external | masonry.calcium_silicate | 0.2 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "masonry.calcium_silicate, 200 mm (normal height)",
   "unit": "m2",

@@ -1,0 +1,194 @@
+[
+ {
+  "key": "prelims-site-setup",
+  "ruleId": "prelims-site-setup",
+  "description": "Site setup and welfare",
+  "unit": "item",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "acme-cost-codes": "A.01"
+  },
+  "elements": 0
+ },
+ {
+  "key": "prelims-scaffolding",
+  "ruleId": "prelims-scaffolding",
+  "description": "Scaffolding",
+  "unit": "item",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "acme-cost-codes": "A.02"
+  },
+  "elements": 0
+ },
+ {
+  "key": "slabs | None |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, -",
+  "unit": "m2",
+  "quantity": 2568.87,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.02"
+  },
+  "elements": 279
+ },
+ {
+  "key": "slab-concrete | None |  | m3",
+  "ruleId": "slab-concrete",
+  "description": "In-situ concrete, -",
+  "unit": "m3",
+  "quantity": 211.95,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.02"
+  },
+  "elements": 8
+ },
+ {
+  "key": "formwork-slab-edges | slab-concrete | None |  | m3 | m2",
+  "ruleId": "formwork-slab-edges",
+  "description": "Edge formwork to slabs",
+  "unit": "m2",
+  "quantity": 598.36,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "B.03"
+  },
+  "elements": 8
+ },
+ {
+  "key": "steel-sections | None |  | t",
+  "ruleId": "steel-sections",
+  "description": "Structural steel -",
+  "unit": "t",
+  "quantity": 7.31,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "C.01"
+  },
+  "elements": 120
+ },
+ {
+  "key": "beams-concrete | None |  | m3",
+  "ruleId": "beams-concrete",
+  "description": "Concrete beams, -",
+  "unit": "m3",
+  "quantity": 65.23,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "C.02"
+  },
+  "elements": 86
+ },
+ {
+  "key": "formwork-beams | beams-concrete | None |  | m3 | m2",
+  "ruleId": "formwork-beams",
+  "description": "Formwork to beams",
+  "unit": "m2",
+  "quantity": 400.43,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.04"
+  },
+  "elements": 86
+ },
+ {
+  "key": "walls | None | False |  | m2",
+  "ruleId": "walls",
+  "description": "Wall, -, 100 mm",
+  "unit": "m2",
+  "quantity": 2074.8,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02"
+  },
+  "elements": 880
+ },
+ {
+  "key": "plates | IfcBuildingElementPart | None | None |  | m2",
+  "ruleId": "plates",
+  "description": "IfcBuildingElementPart, -",
+  "unit": "m2",
+  "quantity": 152.27,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.03"
+  },
+  "elements": 277
+ },
+ {
+  "key": "windows | None | None |  | nr",
+  "ruleId": "windows",
+  "description": "Window -, -",
+  "unit": "nr",
+  "quantity": 259.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "E.01"
+  },
+  "elements": 259
+ },
+ {
+  "key": "doors | None | None | False |  | nr",
+  "ruleId": "doors",
+  "description": "Door -, -",
+  "unit": "nr",
+  "quantity": 205.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "E.02"
+  },
+  "elements": 205
+ },
+ {
+  "key": "stairs | None |  | nr",
+  "ruleId": "stairs",
+  "description": "Stair -",
+  "unit": "nr",
+  "quantity": 9.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "G.02"
+  },
+  "elements": 9
+ },
+ {
+  "key": "railings | None |  | m",
+  "ruleId": "railings",
+  "description": "Railing -",
+  "unit": "m",
+  "quantity": 112.82,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "G.03"
+  },
+  "elements": 90
+ },
+ {
+  "key": "coverings | None | None |  | m2",
+  "ruleId": "coverings",
+  "description": "--",
+  "unit": "m2",
+  "quantity": 1523.3,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.02"
+  },
+  "elements": 1214
+ },
+ {
+  "key": "ps-landscaping",
+  "ruleId": "ps-landscaping",
+  "description": "Landscaping (provisional)",
+  "unit": "sum",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "acme-cost-codes": "X.01"
+  },
+  "elements": 0
+ }
+]

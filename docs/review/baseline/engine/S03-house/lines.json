@@ -91,6 +91,32 @@
   "elements": 1
  },
  {
+  "key": "wall-layers | wall.external | masonry.calcium_silicate | 0.2 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "masonry.calcium_silicate, 200 mm (above limit)",
+  "unit": "m2",
+  "quantity": 27.51,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "02"
+  },
+  "elements": 2
+ },
+ {
+  "key": "wall-layers | wall.external | masonry.calcium_silicate | 0.2 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "masonry.calcium_silicate, 200 mm (normal height)",
+  "unit": "m2",
+  "quantity": 8.93,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "02"
+  },
+  "elements": 1
+ },
+ {
   "key": "wall-layers | wall.partition | board.plasterboard | 0.024 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "board.plasterboard, 24 mm (normal height)",
@@ -154,31 +180,5 @@
    "demo-trades": "00"
   },
   "elements": 0
- },
- {
-  "key": "wall-layers | None | masonry.calcium_silicate | 0.2 | above limit | m2",
-  "ruleId": "wall-layers",
-  "description": "masonry.calcium_silicate, 200 mm (above limit)",
-  "unit": "m2",
-  "quantity": 27.51,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "Z.99",
-   "demo-trades": "02"
-  },
-  "elements": 2
- },
- {
-  "key": "wall-layers | None | masonry.calcium_silicate | 0.2 | normal height | m2",
-  "ruleId": "wall-layers",
-  "description": "masonry.calcium_silicate, 200 mm (normal height)",
-  "unit": "m2",
-  "quantity": 8.93,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "Z.99",
-   "demo-trades": "02"
-  },
-  "elements": 1
  }
 ]

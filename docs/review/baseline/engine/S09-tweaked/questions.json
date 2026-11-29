@@ -178,7 +178,7 @@
  {
   "id": "name:material:Door - Handle",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Door - Handle",
   "occurrences": 3,
@@ -187,14 +187,16 @@
    "3cUkl32yn9qRSPvBJVyWaG",
    "3cUkl32yn9qRSPvBJVyWax"
   ],
+  "suggestion": "unspecified",
   "code": "question.unknown_name",
   "params": {
    "field": "material",
    "raw": "Door - Handle",
    "count": 3,
-   "blocking": true
+   "blocking": false,
+   "placeholder": true
   },
-  "message": "What is 'Door - Handle' (material)?",
+  "message": "'Door - Handle' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -218,7 +220,7 @@
  {
   "id": "name:material:Window Frame",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Window Frame",
   "occurrences": 4,
@@ -228,14 +230,16 @@
    "3cUkl32yn9qRSPvBJVyWe9",
    "3cUkl32yn9qRSPvBJVyZTO"
   ],
+  "suggestion": "unspecified",
   "code": "question.unknown_name",
   "params": {
    "field": "material",
    "raw": "Window Frame",
    "count": 4,
-   "blocking": true
+   "blocking": false,
+   "placeholder": true
   },
-  "message": "What is 'Window Frame' (material)?",
+  "message": "'Window Frame' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {
    "kind": "term",
    "category": "material"
