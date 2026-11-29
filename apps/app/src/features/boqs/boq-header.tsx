@@ -207,7 +207,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
     });
 
   const actionNodes = (
-    <div className="ml-auto flex shrink-0 items-center gap-2">
+    <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 xl:shrink-0 xl:flex-nowrap">
       {/* The primary comes first in the markup too, so the focus order matches what is seen. */}
       {[...actions.filter((a) => a.step === next), ...actions.filter((a) => a.step !== next)].map((a) => (
         <Fragment key={a.key}>{a.node}</Fragment>

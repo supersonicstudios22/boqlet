@@ -105,9 +105,9 @@ export function LibraryList({ projectId, canCreate }: { projectId?: string; canC
   );
   return (
     <div className="flex flex-col gap-4" data-testid="library-list">
-      <nav aria-label={t("home.kinds")} className="flex items-end gap-6 border-b border-border">
+      <nav aria-label={t("home.kinds")} className="flex flex-wrap items-end gap-x-6 gap-y-2 border-b border-border">
         {LIBRARY_KINDS.map((k) => (
-          <span key={k} className="flex items-end gap-6">
+          <span key={k} className="flex items-end gap-x-6">
             {/* Review C-42: federation and resolution are for federated models; they sit after an "Advanced" label. */}
             {k === ADVANCED_KINDS[0] && (
               <span className="label-caps pb-2 text-muted-foreground" data-testid="library-advanced">

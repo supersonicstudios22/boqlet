@@ -1,4 +1,9 @@
 {
-  "about": "Serious and critical axe violations known on each screen of e2e-java/sweep.spec.ts (review B-06). A violation not listed fails the sweep. C-56 fixes them and takes them off; the sweep prints the ones it no longer finds.",
-  "violations": {}
+  "about": "Serious and critical axe violations known on each screen of e2e-java/sweep.spec.ts (review B-06). A violation not listed fails the sweep. The sweep prints the ones it no longer finds.",
+  "why": {
+    "lib-dictionary": "scrollable-region-focusable is an axe false positive (DEC-185): the names table's box is a focusable region (tabindex 0, reached by Tab and scrolled with the arrow keys), but a read-only preset's editor sits in <fieldset disabled> and axe treats every descendant of one as disabled; HTML disables only form controls there. N-68 replaces the fieldset."
+  },
+  "violations": {
+    "lib-dictionary": ["scrollable-region-focusable"]
+  }
 }
