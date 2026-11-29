@@ -86,6 +86,11 @@ describe("F02 projects", () => {
     const volume = questions.find((q) => q.id === "contradiction:volume:IfcWall:Party Wall - CMU Residential Unit Dimising Wall");
     expect(volume).toBeTruthy();
     expect(volume!.decision ?? null).toBeNull();
+    // Review C-50: the card counts the questions the Questions tab lists as open, and the blocking ones among them.
+    const open = questions.filter((q) => !q.decision);
+    const listed = (await api.GET("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } } })).data!.find((p) => p.id === sample.id)!;
+    expect(listed.counts).toMatchObject({ boqs: 1, openQuestions: open.length, blockingQuestions: open.filter((q) => q.blocking).length });
+    expect(listed.counts!.openQuestions).toBeGreaterThanOrEqual(1);
   });
 
   it("F02-AC2 a member without a project role doesn't see the project and gets 404", async () => {

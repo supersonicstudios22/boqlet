@@ -30,7 +30,9 @@
     "boqs": "BoQs",
     "questions": "Questions",
     "inReview": "In review",
-    "lastActivity": "Last activity {when}"
+    "lastActivity": "Last activity {when}",
+    "boqsValue": "{n}{confirmed, plural, =0 {} other { · # confirmed}}",
+    "questionsValue": "{n} ({blocking} blocking)"
   },
   "list": {
     "title": "Projects",

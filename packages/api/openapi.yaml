@@ -3269,6 +3269,7 @@ components:
                 models: { type: integer }
                 boqs: { type: integer }
                 blockingQuestions: { type: integer }
+                openQuestions: { type: integer, description: "Questions of the BoQs' current runs with no answer, blocking or not (review C-50: the Questions tab's count)" }
                 revisionsInReview: { type: integer }
                 confirmedBoqs: { type: integer }
             lastActivityAt: { type: string, format: date-time }

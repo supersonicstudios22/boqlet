@@ -65,14 +65,12 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
         <ul className="flex flex-col divide-y divide-border">
           {attention.data?.map((item) => (
             <li key={`${item.kind}-${item.url}`} className="flex items-center gap-4 py-2">
-              <span className="flex-1" data-testid="needs-you-item" data-kind={item.kind}>
+              {/* Review C-50 (WCAG 2.4.9): the row's title is its link, so every link says where it goes. */}
+              <Link href={item.url} className="flex-1 hover:underline" data-testid="needs-you-item" data-kind={item.kind}>
                 {t.has(`attention.${item.kind}`) ? t(`attention.${item.kind}`, (item.params ?? {}) as Record<string, string | number>) : item.title}
-              </span>
+              </Link>
               <span className="text-muted-foreground">{item.projectName}</span>
               {item.at && <span className="text-muted-foreground tabular-nums">{relativeTime(item.at)}</span>}
-              <Button variant="outline" render={<Link href={item.url} />} nativeButton={false}>
-                {t("open")}
-              </Button>
               {/* C-39 (DEC-51): a failed job can be taken off the list; the job and its error stay. */}
               {item.jobId && <DismissJob jobId={item.jobId} orgId={org.id} />}
             </li>

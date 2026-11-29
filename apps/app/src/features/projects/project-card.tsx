@@ -35,19 +35,26 @@ export function ProjectCard({ org, project }: { org: string; project: Schemas["P
           {project.status === "archived" && <span className="label-caps rounded-[var(--radius)] border border-border px-1">{t("archived")}</span>}
         </div>
       </div>
-      <dl className="grid grid-cols-3 gap-2 text-muted-foreground">
-        <div>
-          <dt className="label-caps">{t("boqs")}</dt>
-          <dd className="tabular-nums text-foreground">{counts.boqs ?? 0}</dd>
+      {/* Review C-50: one label and value per row (they ran together in three columns), with the BoQ tabs' counts. */}
+      <dl className="flex flex-col gap-1" data-testid="project-card-counts">
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-muted-foreground">{t("boqs")}</dt>
+          <dd className="whitespace-nowrap tabular-nums" data-testid="card-boqs">
+            {t("boqsValue", { n: counts.boqs ?? 0, confirmed: counts.confirmedBoqs ?? 0 })}
+          </dd>
         </div>
-        <div>
-          <dt className="label-caps">{t("questions")}</dt>
-          <dd className="tabular-nums text-foreground">{counts.blockingQuestions ?? 0}</dd>
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-muted-foreground">{t("questions")}</dt>
+          <dd className="whitespace-nowrap tabular-nums" data-testid="card-questions">
+            {t("questionsValue", { n: counts.openQuestions ?? counts.blockingQuestions ?? 0, blocking: counts.blockingQuestions ?? 0 })}
+          </dd>
         </div>
-        <div>
-          <dt className="label-caps">{t("inReview")}</dt>
-          <dd className="tabular-nums text-foreground">{counts.revisionsInReview ?? 0}</dd>
-        </div>
+        {(counts.revisionsInReview ?? 0) > 0 && (
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-muted-foreground">{t("inReview")}</dt>
+            <dd className="tabular-nums">{counts.revisionsInReview}</dd>
+          </div>
+        )}
       </dl>
       {project.lastActivityAt && (
         <p className="text-muted-foreground">{t("lastActivity", { when: relativeTime(project.lastActivityAt) })}</p>

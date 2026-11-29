@@ -60,11 +60,16 @@ public class Projects {
                             AND (q.question->>'blocking')::boolean
                             AND NOT EXISTS(SELECT 1 FROM decisions d WHERE d.project_id = b.project_id
                                 AND d.question_id = q.question_id AND d.superseded_at IS NULL)
-                    )),0) AS open
+                    )),0) AS open,
+                    coalesce(sum((
+                        SELECT count(*) FROM run_questions q WHERE q.run_id = r.current_run_id
+                            AND NOT EXISTS(SELECT 1 FROM decisions d WHERE d.project_id = b.project_id
+                                AND d.question_id = q.question_id AND d.superseded_at IS NULL)
+                    )),0) AS unanswered
                 FROM boqs b JOIN boq_revisions r ON r.id = b.current_revision_id WHERE b.project_id = ? AND NOT b.archived
                 """, (row, index) -> new ProjectListItemAllOfCounts().models(row.getInt("models")).boqs(row.getInt("boqs"))
                 .confirmedBoqs(row.getInt("confirmed")).revisionsInReview(row.getInt("reviews"))
-                .blockingQuestions(row.getInt("open")), project, project);
+                .blockingQuestions(row.getInt("open")).openQuestions(row.getInt("unanswered")), project, project);
     }
 
     /**

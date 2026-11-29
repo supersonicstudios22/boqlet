@@ -3411,6 +3411,8 @@ export interface components {
                 models?: number;
                 boqs?: number;
                 blockingQuestions?: number;
+                /** @description Questions of the BoQs' current runs with no answer, blocking or not (review C-50: the Questions tab's count) */
+                openQuestions?: number;
                 revisionsInReview?: number;
                 confirmedBoqs?: number;
             };
