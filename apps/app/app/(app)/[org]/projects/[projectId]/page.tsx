@@ -1,10 +1,13 @@
 "use client";
 
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useBoqs } from "@/api/hooks/boqs";
 import { useModels } from "@/api/hooks/models";
 import { DimensionRule } from "@/components/dimension-rule";
+import { Button } from "@/components/ui/button";
+import { CreateBoqDialog } from "@/features/boqs/create-boq-dialog";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { ActivityList } from "@/features/projects/activity-list";
@@ -23,6 +26,9 @@ export default function ProjectOverviewPage() {
   const boqs = useBoqs(project.id);
   const base = `/${org.slug}/projects/${project.id}`;
   const activeBoqs = (boqs.data ?? []).filter((b) => !b.archived);
+  const [creating, setCreating] = useState(false);
+  const newBoq = useRef<HTMLButtonElement>(null);
+  const anyReady = (models.data ?? []).some((m) => m.latestVersion);
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
       <section className="flex flex-col gap-3" data-testid="overview-models">
@@ -51,6 +57,12 @@ export default function ProjectOverviewPage() {
           <>
             <p className="text-muted-foreground">{t("noModels")}</p>
             <DimensionRule className="max-w-48" />
+            {/* C-38: the empty state leads on. */}
+            {can("editModels") && (
+              <Button className="self-start" render={<Link href={`${base}/models`} />} nativeButton={false} data-testid="overview-upload">
+                {t("uploadModels")}
+              </Button>
+            )}
           </>
         )}
         <Link href={`${base}/models`} className="text-link hover:underline">
@@ -84,12 +96,18 @@ export default function ProjectOverviewPage() {
           <>
             <p className="text-muted-foreground">{t("noBoqs")}</p>
             <DimensionRule className="max-w-48" />
+            {can("editBoqs") && anyReady && (
+              <Button ref={newBoq} className="self-start" onClick={() => setCreating(true)} data-testid="overview-new-boq">
+                {t("createBoq")}
+              </Button>
+            )}
           </>
         )}
         <Link href={`${base}/boqs`} className="text-link hover:underline">
           {t("allBoqs")}
         </Link>
       </section>
+      {can("editBoqs") && <CreateBoqDialog orgSlug={org.slug} orgId={org.id} project={project} open={creating} onOpenChange={setCreating} returnFocus={newBoq} />}
       {can("seeAudit") && (
         <section className="flex flex-col gap-3 lg:col-span-2">
           <h2 className="label-caps">{t("activity")}</h2>

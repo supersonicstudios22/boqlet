@@ -82,9 +82,11 @@
   },
   "overview": {
     "models": "Models",
-    "noModels": "No models yet. Add one under Models, then upload its IFC file.",
+    "noModels": "No models yet. Upload the project's IFC files: each becomes a model.",
+    "uploadModels": "Upload IFC files",
     "boqs": "Bills of quantities",
-    "noBoqs": "No BoQs yet. Once a model is ready, create one under Bills of quantities.",
+    "noBoqs": "No BoQs yet. Once a model is ready, create one from it.",
+    "createBoq": "Create a BoQ",
     "activity": "Recent activity",
     "allModels": "All models",
     "allBoqs": "All BoQs"

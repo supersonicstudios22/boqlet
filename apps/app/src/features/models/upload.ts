@@ -8,7 +8,7 @@ type Instructions = Schemas["UploadInstructions"];
 
 /** Client-side checks before anything is sent (F03 §2.1, F03-AC6). The plan's MB are decimal, as the API's (C-40). */
 export function checkFile(file: File, maxMb: number | undefined): "not_ifc" | "too_large" | null {
-  if (!/\.ifc$/i.test(file.name)) return "not_ifc";
+  if (!/\.ifc(zip)?$/i.test(file.name)) return "not_ifc";      // review C-38: `.ifczip` as the API and the worker
   if (maxMb !== undefined && file.size > maxMb * MB) return "too_large";
   return null;
 }

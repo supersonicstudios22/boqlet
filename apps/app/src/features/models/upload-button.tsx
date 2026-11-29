@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
@@ -12,31 +12,59 @@ import { Button } from "@/components/ui/button";
 import { useOrg } from "@/features/orgs/org-context";
 import { checkFile, looksLikeIfc, refusedMb, sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
 
-/** Choose an IFC file, check it, upload it with progress; an interrupted upload resumes where it stopped (F03 §2, A-40). */
-export function UploadButton({
-  modelId,
-  label,
-  onUploaded,
-  variant = "default",
-}: {
-  modelId: string;
-  label: string;
-  onUploaded?: (version: Schemas["ModelVersion"]) => void;
-  variant?: "default" | "outline";
-}) {
+/** What the file picker and the drop targets accept (review C-38: the API and the worker take `.ifczip` too). */
+export const IFC_ACCEPT = ".ifc,.ifczip";
+
+/**
+ * The checks before anything is sent, in words (F03-AC6): the extension, the plan's size (C-40) and the file's
+ * first bytes (C-39). `null` when the file may be sent.
+ */
+export function useFileCheck(): (file: File) => Promise<string | null> {
   const t = useTranslations("models.upload");
   const format = useFormatter();
-  const message = useErrorMessage();
   const { org } = useOrg();
   const plans = usePlans();
+  const maxMb = plans.data?.find((p) => p.id === org.planId)?.entitlements.maxModelVersionMb;
+  return useCallback(
+    async (file: File) => {
+      const problem = checkFile(file, maxMb);
+      if (problem === "not_ifc") return t("notIfc");
+      if (problem) return t("tooLarge", { size: format.number(refusedMb(file.size), { maximumFractionDigits: 1 }), max: format.number(maxMb ?? 0) });
+      // C-39: a file that doesn't start like IFC fails here, before a version number is used up.
+      if (!(await looksLikeIfc(file))) return t("notIfcContent", { name: file.name });
+      return null;
+    },
+    [t, format, maxMb],
+  );
+}
+
+/** Refreshes what an upload changes: the models lists, the model and its versions. */
+export function useAfterUpload() {
   const client = useQueryClient();
-  const input = useRef<HTMLInputElement>(null);
+  return useCallback(
+    (modelId: string) =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ["models"] }),
+        client.invalidateQueries({ queryKey: ["modelVersions"] }),
+        client.invalidateQueries({ queryKey: ["model", modelId] }),
+      ]),
+    [client],
+  );
+}
+
+/**
+ * One model's next version: check the file, upload it with progress, resume an upload that stopped part way
+ * (F03 §2, A-40). Shared by the upload button and a model row that takes a dropped file (review C-38).
+ */
+export function useVersionUpload(modelId: string, onUploaded?: (version: Schemas["ModelVersion"]) => void) {
+  const message = useErrorMessage();
+  const check = useFileCheck();
+  const after = useAfterUpload();
   const [share, setShare] = useState<number | null>(null);
   const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** The upload that stopped part way, with the share it reached: "Resume upload" continues it. */
   const [stopped, setStopped] = useState<{ session: UploadSession; share: number } | null>(null);
-  const maxMb = plans.data?.find((p) => p.id === org.planId)?.entitlements.maxModelVersionMb;
 
   async function send(session: UploadSession) {
     setError(null);
@@ -53,7 +81,7 @@ export function UploadButton({
         },
         { onRetry: () => setRetrying(true) },
       );
-      await Promise.all([client.invalidateQueries({ queryKey: ["models"] }), client.invalidateQueries({ queryKey: ["modelVersions"] }), client.invalidateQueries({ queryKey: ["model", modelId] })]);
+      await after(modelId);
       onUploaded?.(version);
     } catch (e) {
       if (e instanceof UploadInterrupted) {
@@ -67,15 +95,11 @@ export function UploadButton({
   }
 
   async function upload(file: File) {
+    if (share !== null) return;
     setError(null);
     setStopped(null);
-    const problem = checkFile(file, maxMb);
-    if (input.current) input.current.value = "";
-    if (problem === "not_ifc") return setError(t("notIfc"));
-    // C-40: the file's size and the plan's, in the same decimal MB, next to the button.
-    if (problem) return setError(t("tooLarge", { size: format.number(refusedMb(file.size), { maximumFractionDigits: 1 }), max: format.number(maxMb ?? 0) }));
-    // C-39: a file that doesn't start like IFC fails here, before a version number is used up.
-    if (!(await looksLikeIfc(file))) return setError(t("notIfcContent", { name: file.name }));
+    const refusal = await check(file);
+    if (refusal) return setError(refusal);
     let session: UploadSession;
     setShare(0);
     try {
@@ -88,24 +112,59 @@ export function UploadButton({
     await send(session);
   }
 
+  return { modelId, upload, resume: () => stopped && send(stopped.session), share, retrying, error, stopped };
+}
+
+export type VersionUpload = ReturnType<typeof useVersionUpload>;
+
+/** Choose an IFC file, check it, upload it with progress; an interrupted upload resumes where it stopped (F03 §2, A-40). */
+export function UploadButton({
+  modelId,
+  label,
+  onUploaded,
+  variant = "default",
+  state,
+}: {
+  modelId: string;
+  label: string;
+  onUploaded?: (version: Schemas["ModelVersion"]) => void;
+  variant?: "default" | "outline";
+  /** The upload of a row that also takes dropped files (C-38); otherwise the button keeps its own. */
+  state?: VersionUpload;
+}) {
+  const own = useVersionUpload(modelId, onUploaded);
+  const upload = state ?? own;
+  const input = useRef<HTMLInputElement>(null);
   return (
     <div className="flex flex-col gap-2">
       <input
         ref={input}
         type="file"
-        accept=".ifc"
+        accept={IFC_ACCEPT}
         className="sr-only"
         tabIndex={-1}
         aria-hidden
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) void upload(file);
+          e.target.value = "";
+          if (file) void upload.upload(file);
         }}
         data-testid={`upload-input-${modelId}`}
       />
-      <Button variant={variant} onClick={() => input.current?.click()} disabled={share !== null} data-testid={`upload-${modelId}`}>
+      <Button variant={variant} onClick={() => input.current?.click()} disabled={upload.share !== null} data-testid={`upload-${modelId}`}>
         {label}
       </Button>
+      <UploadProgress upload={upload} />
+    </div>
+  );
+}
+
+/** An upload's progress, the stop with "Resume upload", or the reason it was refused. */
+export function UploadProgress({ upload }: { upload: VersionUpload }) {
+  const t = useTranslations("models.upload");
+  const { share, retrying, error, stopped } = upload;
+  return (
+    <>
       {share !== null && (
         <DimensionRule progress={share} label={t(retrying ? "retrying" : "uploading", { pct: Math.round(share * 100) })} className="max-w-64" />
       )}
@@ -114,16 +173,16 @@ export function UploadButton({
           <p role="alert" className="text-error" data-testid="upload-error">
             {t("stopped", { pct: Math.round(stopped.share * 100), name: stopped.session.file.name })} {error}
           </p>
-          <Button variant="outline" size="sm" className="self-start" onClick={() => void send(stopped.session)} data-testid={`upload-resume-${modelId}`}>
+          <Button variant="outline" size="sm" className="self-start" onClick={() => void upload.resume()} data-testid={`upload-resume-${upload.modelId}`}>
             {t("resume")}
           </Button>
         </div>
       )}
       {error && !stopped && (
-        <p role="alert" className="text-error" data-testid="upload-error">
+        <p role="alert" className="max-w-prose text-error" data-testid="upload-error">
           {error}
         </p>
       )}
-    </div>
+    </>
   );
 }

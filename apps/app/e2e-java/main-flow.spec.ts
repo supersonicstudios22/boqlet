@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "./fixtures";
-import { createOrg, cspViolations, newPerson, useSession } from "./helpers";
+import { apiAs, createOrg, cspViolations, newPerson, useSession, waitFor, zipOne } from "./helpers";
 
 /**
  * Smoke against Java: the main flow in the browser (FL-1): the sample project, then a project of
@@ -50,13 +50,11 @@ test("main flow: project, Duplex uploaded from the browser, BoQ generated, sheet
   await expect(page.getByTestId("project-title")).toHaveText("Duplex tender");
   const project = page.url();
 
-  // Upload: the file goes from the browser straight to object storage.
+  // Upload: one file in the drop zone becomes a model named after it (review C-38), and goes from the browser
+  // straight to object storage.
   await page.goto(`${project}/models`);
-  await page.getByTestId("model-name").fill("Architecture");
-  await page.getByTestId("add-model-submit").click();
-  await expect(page.getByTestId("model-Architecture")).toBeVisible();
   const put = page.waitForResponse((r) => r.request().method() === "PUT" && !r.url().startsWith(new URL(page.url()).origin), { timeout: 60_000 });
-  await page.locator('[data-testid^="upload-input-"]').setInputFiles({ name: "Duplex_A.ifc", mimeType: "application/octet-stream", buffer: await readFile(DUPLEX) });
+  await page.getByTestId("model-drop-input").setInputFiles({ name: "Architecture.ifc", mimeType: "application/octet-stream", buffer: await readFile(DUPLEX) });
   expect((await put).status()).toBe(200);
   await expect(page.getByTestId("version-page")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("input-check-report")).toBeVisible({ timeout: 240_000 });
@@ -122,4 +120,39 @@ test("main flow: project, Duplex uploaded from the browser, BoQ generated, sheet
   await visitor.close();
   expect(violations, "CSP violations in the app").toEqual([]);
   expect(publicViolations, "CSP violations on the share page").toEqual([]);
+});
+
+test("@c9-drop review C-38: two files dropped at once become two models parsing, an .ifczip among them; a file dropped on a row is its next version", async ({ page }) => {
+  const owner = await newPerson("Drop Owner");
+  const org = await createOrg(owner, "Drop Firm");
+  const project = await apiAs<{ id: string }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Federated" });
+  await useSession(page.context(), owner);
+  // The overview's empty state leads to the upload.
+  await page.goto(`/${org.slug}/projects/${project.id}`);
+  await page.getByTestId("overview-upload").click();
+  await expect(page.getByTestId("model-drop-zone")).toBeVisible();
+  const duplex = await readFile(DUPLEX);
+  await page.getByTestId("model-drop-input").setInputFiles([
+    { name: "Duplex_A.ifc", mimeType: "application/octet-stream", buffer: duplex },
+    // A zipped model (its own source file, so it parses on its own).
+    { name: "Duplex_S.ifczip", mimeType: "application/zip", buffer: zipOne("Duplex_S.ifc", duplex) },
+  ]);
+  await expect(page.getByTestId("model-drop-file")).toHaveCount(2);
+  await expect(page.getByTestId("model-Duplex_A")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("model-Duplex_S")).toBeVisible();
+  const models = await waitFor("both models parsed", async () => {
+    const list = await apiAs<{ id: string; name: string; latestVersion?: { status: string; fileName: string } }[]>(owner, "GET", `/projects/${project.id}/models`);
+    return list.length === 2 && list.every((m) => m.latestVersion?.status === "ready") ? list : undefined;
+  });
+  expect(models.map((m) => m.latestVersion!.fileName).sort()).toEqual(["Duplex_A.ifc", "Duplex_S.ifczip"]);
+  // Dropping a file on a model's row uploads that model's next version.
+  const row = page.getByTestId("model-Duplex_A");
+  const transfer = await page.evaluateHandle(async (text) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([text], "Duplex_A_v2.ifc"));
+    return dt;
+  }, duplex.toString("latin1"));
+  await row.dispatchEvent("drop", { dataTransfer: transfer });
+  await expect(page).toHaveURL(/\/versions\//, { timeout: 60_000 });
+  await expect(page.getByTestId("version-page")).toContainText("Duplex_A_v2.ifc");
 });

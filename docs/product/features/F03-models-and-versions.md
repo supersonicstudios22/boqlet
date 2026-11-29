@@ -1,6 +1,6 @@
 # F03 Models and versions
 
-> **Status (2026-11-25):** Partly built. Models, versions, browser upload to signed URLs (files over 100 MiB in 16 MiB parts, each retried, resumable in the same tab, review A-40), parse jobs with live progress and the input-check report are built. Every check row opens the viewer with its affected elements (TF-125); "Remove model" archives a model (P54 Q50, TF-080); a discipline is `detect` or one of the org's federation keys, and the model forms offer those (TF-128); processing minutes are checked before any upload (TF-076); a version a BoQ uses can't be deleted (`409 version_in_use`, TF-032). A failed version keeps its number, says why and what to do, and offers another file or its removal; the models list shows the newest failed or processing attempt; a failed parse can be dismissed from Needs you (review C-39, D135).
+> **Status (2026-11-25):** Partly built. Models, versions, browser upload to signed URLs (files over 100 MiB in 16 MiB parts, each retried, resumable in the same tab, review A-40), parse jobs with live progress and the input-check report are built. Every check row opens the viewer with its affected elements (TF-125); "Remove model" archives a model (P54 Q50, TF-080); a discipline is `detect` or one of the org's federation keys, and the model forms offer those (TF-128); processing minutes are checked before any upload (TF-076); a version a BoQ uses can't be deleted (`409 version_in_use`, TF-032). A failed version keeps its number, says why and what to do, and offers another file or its removal; the models list shows the newest failed or processing attempt; a failed parse can be dismissed from Needs you (review C-39, D135). Uploads start from one drop zone (files become models; a file on a row is its next version) and `.ifczip` is accepted in the browser (review C-38, D136).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - An interrupted upload resumes only in the tab that started it (the parts sent and their ETags are kept in memory); after a reload the file is uploaded again as a new version.
 > - `.ifczip` is accepted by Java (`Models.java`) but refused by the app (`upload-button.tsx` accepts `.ifc` only).
@@ -25,11 +25,16 @@ background, and show what is in them and what is wrong with them before any BoQ 
 
 ## Behaviour
 
+0. **One drop zone** (review C-38): on the project's Models page, every IFC file dropped or chosen (several at
+   once for a federated set) becomes a model named after the file (discipline `detect`) with the file as its
+   first version; one file opens its version page. A file dropped on a model's row is that model's next
+   version. "Add an empty model…" (name and discipline first, the file later) is the secondary path, and the
+   project overview's empty state leads to the upload.
 1. **Create model:** name, discipline (`architecture`, `structure`, `mep` + any discipline key
    in the org's federation settings), optional scope. The discipline is suggested from the first
    version's `disciplineGuess` if the user leaves it as "detect".
 2. **Upload a version** (direct to storage, see `docs/architecture/storage-jobs-realtime.md`):
-   1. Client validates: extension `.ifc` (`.ifczip` later), size ≤ `maxModelVersionMb` (decimal MB, as the API counts it; the
+   1. Client validates: extension `.ifc` or `.ifczip` (review C-38), the first bytes (`ISO-10303-21;`, or a zip; C-39), size ≤ `maxModelVersionMb` (decimal MB, as the API counts it; the
       refusal names both sizes next to the upload, review C-40). Sizes are shown in B, KB (below 0.1 MB), MB or GB.
    2. `POST /models/{id}/versions {fileName, sizeBytes, sha256?, note?}` → `{version, upload: {url, method, headers}}`.
       Checks entitlements (`402 limit_reached`, `maxModelVersionMb`, `processingMinutesPerMonth`).

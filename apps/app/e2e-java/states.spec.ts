@@ -98,7 +98,7 @@ test("TF-017 / TF-019: a project the API can't load says so with Try again, and 
   await expect(page.getByTestId("overview-models")).toBeVisible();
 });
 
-test("review C-39: failed uploads say why and what to do; a failed version can be removed and dismissed", async ({ page }) => {
+test("@c9-failed review C-39: failed uploads say why and what to do; a failed version can be removed and dismissed", async ({ page }) => {
   const owner = await newPerson("Fay Failure");
   const org = await createOrg(owner, "Failure Firm");
   const project = await apiAs<{ id: string }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Uploads" });
