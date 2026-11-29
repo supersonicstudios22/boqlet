@@ -20,10 +20,10 @@
  ],
  "timing": {
   "parseSeconds": {
-   "S05": 2.11
+   "S05": 3.63
   },
-  "runSeconds": 0.19,
-  "totalSeconds": 4.5
+  "runSeconds": 0.13,
+  "totalSeconds": 4.8
  },
  "outcome": "result",
  "status": "complete",

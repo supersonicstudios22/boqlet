@@ -20,16 +20,16 @@
  ],
  "timing": {
   "parseSeconds": {
-   "S10": 86.76
+   "S10": 47.38
   },
-  "runSeconds": 5.23,
-  "totalSeconds": 110.22
+  "runSeconds": 2.16,
+  "totalSeconds": 56.9
  },
  "outcome": "result",
  "status": "needs_input",
  "ruleSet": {
   "id": "as-modelled",
-  "version": "1.1.0"
+  "version": "1.2.0"
  },
  "counts": {
   "elements": 3505,
@@ -43,7 +43,7 @@
   "blockingQuestions": 111,
   "warnings": 465
  },
- "peakMemoryMB": 777.7,
+ "peakMemoryMB": 797.6,
  "versions": {
   "python": "3.10.7",
   "ifcopenshell": "0.9.0"

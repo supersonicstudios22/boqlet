@@ -306,6 +306,8 @@ item. The package's PROGRESS.md row points here.
 | DEC-167 | WP-C9 C-39 | **The newest non-ready version comes with the model (`Model.latestAttempt`); a failed job is dismissed per job by its starter; a failed parse also leaves Needs you by itself; the browser refuses a non-IFC file before a version exists.** The list needed the attempt without one request per model; Needs you is already per starter (`created_by`), so a column on the job (`dismissed_at`, V29) is enough, and a removed or re-parsed version makes the item stale. With the header check S14 never reaches a version from the browser, so the acceptance "S14 shows its reason with both actions" is met through a version made by the API (as another client would), in `states.spec.ts` `@c9-failed`. Hints are shown only where the reason doesn't already say what to do. | DEC-51 kept: numbers are never reused, and the failed attempt stays in the versions table until removed. |
 | DEC-168 | WP-C9 C-38 | **Each file in the drop zone is a new model; no matching on names.** See D136. The model is named after the file without its extension; a refused file in a drop is named and the others go up; an upload refused after its model was made leaves the empty model in the list (a drop on its row fills it). | Guessing "a new version of Architecture" from a file name would version the wrong model silently. |
 | DEC-169 | WP-C9 C-41 | **"May affect quantities" is sorted by check code in the app (`check-impact.ts`), not a new engine field; "(detected)" when the model's discipline equals its file's guess.** The item allows an engine flag "if not present", but an engine field would be in every parse and every baseline run for a reading aid; the codes already say what they are, and an engine `error` counts too. The detected label can't tell a person's matching choice from the guess, which reads the same. | No baseline change (the package expects none); rule 4 holds (nothing computed, only sorted). |
+| DEC-170 | WP-C8b N-64, N-65 | **`asPercent` on the number slot, display only; one As modelled version (1.2.0) for both fixes.** The value stays the factor (formulas multiply by it; stored answers and patches keep working); editors convert at the input and the story texts ("5 %", "none" for 1). N-65's text fix rides the same version bump, so As modelled runs change once. | Rule 3 (data, not a frontend case keyed on slot ids); one recapture for both. |
+| DEC-171 | WP-C8b C-36 | **"Names that change a line" = name questions a rule reads (not `noEffect`) whose elements feed at least one line in the preview; "Start separately" copies the drafts and the copier becomes `startedBy`; "Suggest codes" and the items table split to WP-C8c; the timed person check stays the owner's.** C-35 left step 2 a summary card by decision (DEC-164), so a code table is a new screen plus an engine RPC (effort L, the item's own risk note says split it). The 15-minute check needs a person new to the app; a scripted run is no evidence of it, so criterion 12's timing is recorded as not done, not faked. On Free a copy hits `libraryOrgPresets` (one per kind) and the limit dialog says so; the alternative (sharing one draft silently) is what "Open" already does. | The acceptance "criterion 12 runs as written on the sample" is met for the parts this package builds; its timing is blocked on a person (PROGRESS). |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -1446,6 +1448,16 @@ changes are limited to the export items in WP-C5 and the sample/preset items (st
 - **Acceptance:** criterion 12 runs as written on the sample; timing recorded.
 - **Tests:** e2e-java engaged path.
 - **Effort:** L · **Depends on:** C-35 · **Risk:** scope — split "Suggest codes" into its own item if large.
+
+#### C-36b · Wizard step 2: which item for which line, "Suggest codes"  (WP-C8c)
+- **Sources:** FM-63 · F16 §2 · split from C-36 (DEC-171)
+- **Problem:** step 2 is a summary card leading to the Library: no table of the switched-on items, no "Suggest codes", no item texts under the chosen codes.
+- **Why it matters:** the engaged path's item numbers are the second third of the 15-minute promise.
+- **Change and approach:** F16 §2 as written: one row per switched-on item (with elements in the preview model first, their counts), a code picker per row from the classification draft's code list, "Suggest codes" through an engine RPC that matches each row's label to the codes' short names (the user accepts or picks), one map rule per row (`match: {ruleId}`), the item text under each code filled from a sample line. Classification only: no quantity moves (rule 6).
+- **Files:** `apps/app/src/features/setup/*`, `engine/ifc_boq/rpc.py`, `docs/product/features/F16-setup-wizard.md`.
+- **Acceptance:** on the Duplex with an imported code list, "Suggest codes" proposes a code for most rows; accepted rows give the preview's lines their codes and texts.
+- **Tests:** engine RPC test; e2e-java engaged path.
+- **Effort:** M · **Depends on:** C-36 · **Risk:** none.
 
 #### C-37 · Wizard and sign-in in the poster language  (WP-C8)
 - **Sources:** UX-034 · `docs/development/design-guidelines.md` (owner-confirmed, P41)
@@ -2660,6 +2672,14 @@ means compare-baseline must report 0 differences.
 - **Entry check:** standard; `npm run local:up`.
 - **Exit check:** standard (Java if the lock is stored; engine contract for N-64); criterion 12 run as written on the sample and timed (a person new to the app); the names step lists only names that change a line on the preview model.
 - **Expected baseline changes:** N-64 adds a display field to two As modelled slots, which every result echoes in its rule set: every run on As modelled or a preset that extends it (engine and stack) gains that field and the reworded question texts; no line, quantity or status moves. C-36: none.
+
+#### WP-C8c · Wizard step 2: which item for which line, "Suggest codes" (split from WP-C8b)
+- **Items:** C-36b (step 2's table of the step-1 items that are switched on, ordered by elements in the preview model, one map rule per row, "Suggest codes" proposing a code per row from the chosen code list by the engine, item texts under each chosen code)
+- **Requires:** WP-C8b
+- **Touches:** `apps/app/src/features/setup/*`, `engine/ifc_boq/rpc.py` (suggest codes), `services/api/.../library/*` (an RPC route if the engine call needs one), `docs/product/features/F16-setup-wizard.md`.
+- **Entry check:** standard; `npm run local:up`.
+- **Exit check:** standard (engine; Java if a route is added); the items step proposes a code for most switched-on items of the Duplex from an imported code list; no quantity moves (rule 6).
+- **Expected baseline changes:** none.
 
 ### Phase D packages
 
