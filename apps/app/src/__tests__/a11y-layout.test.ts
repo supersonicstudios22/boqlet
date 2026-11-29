@@ -30,7 +30,7 @@ describe("TF-165 targets of at least 24 px", () => {
       const at = viewer.indexOf(`data-testid="${id}"`);
       expect(viewer.slice(viewer.lastIndexOf("<button", at), at), id).toContain("min-h-6");
     }
-    expect(src("src/components/shell/app-shell.tsx")).toMatch(/focus:min-h-10/);
+    expect(src("src/components/shell/shell-frame.tsx")).toMatch(/focus:min-h-10/);
   });
 });
 
@@ -54,7 +54,7 @@ describe("TF-169 landmarks", () => {
 describe("TF-149, TF-168, TF-171, TF-172 widths", () => {
   it("long names wrap; the sidebar folds below 1024 px; the tab rows wrap; the share table wraps; the viewer can't widen the page", () => {
     expect(src("app/globals.css")).toMatch(/h1,\s*h2,\s*h3\s*\{\s*overflow-wrap: anywhere;/);
-    const shell = src("src/components/shell/app-shell.tsx");
+    const shell = src("src/components/shell/shell-frame.tsx");
     expect(shell).toContain('className="hidden border-r border-border lg:block"');
     expect(shell).toContain("<NavMenu");
     // The tabs wrap, and so does the row they share with the project's name or the sheet's counts (review C-01).
