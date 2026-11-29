@@ -40,3 +40,13 @@ describe("a refused file (review C-40)", () => {
     expect(render("kinds.limit_reached_file", { current: 65.1, max: 50 })).toBe("A 65.1 MB file was refused: your plan allows files up to 50 MB.");
   });
 });
+
+describe("job notices name what happened to what (review C-49)", () => {
+  it("names a failed parse's model, version, file and reason", () => {
+    expect(render("kinds.job_failed", { type: "parse", model: "Garage", version: 2, fileName: "S13.ifc", code: "truncated_file", boq: "", file: "" }))
+      .toBe("Garage v2 (S13.ifc) could not be processed: file cut short");
+    expect(render("kinds.job_failed", { type: "parse", model: "Garage", version: 2, fileName: "S13.ifc", code: "none", boq: "", file: "" }))
+      .toBe("Garage v2 (S13.ifc) could not be processed");
+    expect(render("kinds.job_failed", { type: "export_xlsx", boq: "Tender", file: "Tender.xlsx", code: "none" })).toBe("Tender: the Excel export Tender.xlsx failed");
+  });
+});

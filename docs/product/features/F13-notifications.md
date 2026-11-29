@@ -1,6 +1,6 @@
 # F13 Notifications
 
-> **Status (2026-11-27):** Built (core kinds). In-app bell with live updates over SSE, and email through an SMTP outbox (`services/api/src/main/java/com/boqlet/api/realtime`, `mail/EmailDelivery.java`; MailHog locally).
+> **Status (2026-11-29):** Built (core kinds). Job notices name what happened to what (review C-49, D141): a failed parse "Garage v2 (S13.ifc) could not be processed: file cut short", an export by its BoQ and file, every notice its project (under the text in the bell); email subjects carry the subject and the project ("Processing failed: Garage v2 (S13.ifc) · Duplex"), bodies the reason and a submitter's message; `model_version.ready` is emailed (category `jobs`) when the parse took over 2 minutes; times are never in the future. In-app bell with live updates over SSE, and email through an SMTP outbox (`services/api/src/main/java/com/boqlet/api/realtime`, `mail/EmailDelivery.java`; MailHog locally).
 > **Not built / differs:**
 > - Emails are plain text (`EmailDelivery`).
 > - The `model_version.ready` email after more than 2 minutes of parsing: not verified.

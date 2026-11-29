@@ -39,6 +39,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: "cn-toast",
+          // Review C-49: the toast's action is an outlined button, not grey text.
+          actionButton: "!border !border-border !bg-transparent !text-foreground hover:!bg-muted",
         },
       }}
       {...props}

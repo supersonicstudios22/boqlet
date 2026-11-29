@@ -60,7 +60,11 @@ export function NotificationBell() {
         {items.map((n) => (
           <DropdownMenuItem key={n.id} onClick={() => open(n)} className="flex flex-col items-start gap-0.5" data-testid="notification-item" data-read={n.readAt ? "true" : "false"}>
             <span className={cn("whitespace-normal", !n.readAt && "font-semibold")}>{text(n)}</span>
-            <span className="text-muted-foreground">{relative(n.createdAt)}</span>
+            <span className="text-muted-foreground">
+              {/* Review C-49: which project, for someone in many. */}
+              {typeof n.params?.project === "string" && n.params.project ? `${n.params.project} · ` : ""}
+              {relative(n.createdAt)}
+            </span>
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />

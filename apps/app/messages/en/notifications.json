@@ -3,8 +3,8 @@
   "kinds": {
     "model_version_ready": "{model} v{version} is ready",
     "run_needs_input": "{boq}: {count, plural, one {# question needs} other {# questions need}} an answer",
-    "job_failed": "{type, select, run {{boq}: generating failed} export {{boq}: the Excel export failed} other {A job failed}}",
-    "job_succeeded": "{type, select, run {{boq} is generated} export {{file} is ready} other {A job finished}}",
+    "job_failed": "{type, select, parse {{model} v{version} ({fileName}) could not be processed{code, select, not_ifc {: not an IFC file} unsupported_schema {: IFC version not supported} corrupt_file {: file damaged} truncated_file {: file cut short} no_project {: not a whole model} too_complex {: too large to process} too_large {: file too large} parse_timeout {: took too long} other {}}} run {{boq}: generating failed} export_xlsx {{boq}: the Excel export {file} failed} other {{boq, select, other {A job failed}}}}",
+    "job_succeeded": "{type, select, run {{boq} is generated} export_xlsx {{file} is ready} other {A job finished}}",
     "boq_new_version_available": "{boq}: {model} v{version} is available",
     "version_saved": "{boq}: version {label} was saved",
     "boq_confirmed": "{boq} was confirmed",

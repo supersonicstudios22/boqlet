@@ -233,7 +233,49 @@ class EmailDelivery {
             case "limit.reached" -> sr ? "Dostignuto je ograničenje plana" : "A plan limit was reached";
             default -> sr ? "Imate novo obaveštenje" : "You have a new notification";
         };
-        return withLinks(subject, subject + ".", url, sr);
+        // Review C-49: the subject names what it is about and the project; the body says what happened to it.
+        JsonNode params = data.path("params");
+        String about = about(params);
+        String project = params.path("project").asText("");
+        String fullSubject = subject + (about.isEmpty() ? "" : ": " + about) + (project.isEmpty() ? "" : " · " + project);
+        String body = switch (kind) {
+            case "job.failed" -> about.isEmpty() ? subject + "."
+                    : (sr ? about + " nije obrađen" : about + " could not be processed")
+                      + (reason(params.path("code").asText(""), sr).isEmpty() ? "." : ": " + reason(params.path("code").asText(""), sr) + ".");
+            case "model_version.ready" -> about.isEmpty() ? subject + "." : (sr ? about + " je spreman za predmer." : about + " is ready for a BoQ.");
+            default -> fullSubject + ".";
+        };
+        String message = params.path("message").asText("");
+        if (!message.isBlank()) body += "\n\n" + (sr ? "Poruka: " : "Message: ") + message;
+        return withLinks(fullSubject, body, url, sr);
+    }
+
+    /** What a notification is about, in words: "Garage v2 (garage.ifc)", or the BoQ (review C-49). */
+    static String about(JsonNode params) {
+        String model = params.path("model").asText("");
+        if (!model.isEmpty()) {
+            String version = params.path("version").asText("");
+            String file = params.path("fileName").asText("");
+            return model + (version.isEmpty() ? "" : " v" + version) + (file.isEmpty() ? "" : " (" + file + ")");
+        }
+        String boq = params.path("boq").asText("");
+        String revision = params.path("revision").asText("");
+        return boq + (boq.isEmpty() || revision.isEmpty() ? "" : " " + revision);
+    }
+
+    /** A failed version's reason in a few words (the app's `models.status.short`). */
+    static String reason(String code, boolean sr) {
+        return switch (code) {
+            case "not_ifc" -> sr ? "nije IFC datoteka" : "not an IFC file";
+            case "unsupported_schema" -> sr ? "IFC verzija nije podržana" : "IFC version not supported";
+            case "corrupt_file" -> sr ? "datoteka je oštećena" : "file damaged";
+            case "truncated_file" -> sr ? "datoteka je prekinuta" : "file cut short";
+            case "no_project" -> sr ? "nije ceo model" : "not a whole model";
+            case "too_complex" -> sr ? "prevelik za obradu" : "too large to process";
+            case "too_large" -> sr ? "datoteka je prevelika" : "file too large";
+            case "parse_timeout" -> sr ? "obrada je trajala predugo" : "took too long";
+            default -> "";
+        };
     }
 
     private Text withLinks(String subject, String body, String url, boolean sr) {

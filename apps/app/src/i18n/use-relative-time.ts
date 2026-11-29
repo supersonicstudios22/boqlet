@@ -6,5 +6,6 @@ import { useFormatter, useNow } from "next-intl";
 export function useRelativeTime() {
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
-  return (date: string | Date) => format.relativeTime(new Date(date), now);
+  // Review C-49: a server a second ahead of the browser must not read "in 2 seconds": never later than now.
+  return (date: string | Date) => format.relativeTime(new Date(Math.min(new Date(date).getTime(), now.getTime())), now);
 }

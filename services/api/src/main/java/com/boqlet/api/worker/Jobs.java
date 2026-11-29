@@ -354,30 +354,42 @@ public class Jobs {
         notifyFinished(attempt, status, result);
     }
 
+    /** A parse that took longer than this sends its "ready" email too (review C-49, F13): one waits for it then. */
+    static final long READY_EMAIL_AFTER_MS = 120_000;
+
+    /** The email category of a finished job's notification (review C-49): failures always, a ready model after a long parse. */
+    static String category(String kind, long durationMs) {
+        if (kind.equals("job.failed")) return "jobs";
+        if (kind.equals("model_version.ready")) return durationMs > READY_EMAIL_AFTER_MS ? "jobs" : null;
+        return null;
+    }
+
     private void notifyFinished(Attempt attempt, String status, JsonNode result) {
         if (attempt.project() == null || status.equals("cancelled")) return;
         String link = notifications.projectUrl(attempt.org(), attempt.project());
         String type = attempt.type();
         var params = new java.util.LinkedHashMap<String, Object>(Map.of("jobId", attempt.id(), "type", type));
-        if (type.equals("run")) {
-            var bills = database.query("""
-                    SELECT b.id, b.name FROM runs n JOIN boq_revisions r ON r.id = n.revision_id
+        // Review C-49: every message names its project, and what it is about (the BoQ, the model and file).
+        database.query("SELECT name FROM projects WHERE id = ?", (row, index) -> row.getString("name"), attempt.project())
+                .stream().findFirst().ifPresent(name -> params.put("project", name));
+        if (type.equals("run") || type.equals("export_xlsx")) {
+            // A run's BoQ, or an export's (through its revision), with its file name.
+            var bills = database.query(type.equals("run") ? """
+                    SELECT b.id, b.name, NULL AS file FROM runs n JOIN boq_revisions r ON r.id = n.revision_id
                     JOIN boqs b ON b.id = r.boq_id WHERE n.id = ?
-                    """, (row, index) -> Map.entry(row.getString("id"), row.getString("name")), attempt.subject());
+                    """ : """
+                    SELECT b.id, b.name, e.file_name AS file FROM exports e JOIN boq_revisions r ON r.id = e.revision_id
+                    JOIN boqs b ON b.id = r.boq_id WHERE e.id = ?
+                    """, (row, index) -> new String[]{row.getString("id"), row.getString("name"), row.getString("file")}, attempt.subject());
             if (!bills.isEmpty()) {
-                params.put("boq", bills.getFirst().getValue());
-                link += "/boqs/" + bills.getFirst().getKey();
+                params.put("boq", bills.getFirst()[1]);
+                if (bills.getFirst()[2] != null) params.put("file", bills.getFirst()[2]);
+                link += "/boqs/" + bills.getFirst()[0];
             }
         }
-        String kind;
-        String category = null;
-        if (status.equals("failed")) {
-            kind = "job.failed";
-            category = "jobs";
-        } else if (type.equals("parse")) {
-            kind = "model_version.ready";
+        if (type.equals("parse")) {
             params.put("fileName", attempt.input().path("fileName").asText());
-            // The app's text is "{model} v{version} is ready"; the link opens the version.
+            // "{model} v{version} is ready" / "could not be processed"; the link opens the version.
             var versions = database.query("""
                     SELECT m.id, m.name, v.number FROM model_versions v JOIN models m ON m.id = v.model_id WHERE v.id = ?
                     """, (row, index) -> new Object[]{row.getString("id"), row.getString("name"), row.getInt("number")}, attempt.subject());
@@ -386,6 +398,18 @@ public class Jobs {
                 params.put("version", versions.getFirst()[2]);
                 link += "/models/" + versions.getFirst()[0] + "/versions/" + attempt.subject();
             }
+        }
+        String kind;
+        if (status.equals("failed")) {
+            kind = "job.failed";
+            // The version's own code for a parse (state-machines.md; its handler has stored it), else the job's.
+            String code = type.equals("parse")
+                    ? database.query("SELECT error->>'code' FROM model_versions WHERE id = ?", (row, index) -> row.getString(1), attempt.subject())
+                            .stream().filter(java.util.Objects::nonNull).findFirst().orElse("")
+                    : result.path("error").path("code").asText("");
+            if (!code.isBlank()) params.put("code", code);
+        } else if (type.equals("parse")) {
+            kind = "model_version.ready";
         } else if (type.equals("run") && result.path("output").path("counts").path("blockingQuestions").asInt() > 0) {
             kind = "run.needs_input";
             params.put("count", result.path("output").path("counts").path("blockingQuestions").asInt());
@@ -393,7 +417,8 @@ public class Jobs {
         } else {
             kind = "job.succeeded";
         }
-        notifications.send(attempt.actor(), attempt.org(), attempt.project(), kind, category, params, link, type, attempt.subject());
+        long took = attempt.startedAt() == null ? 0 : java.time.Duration.between(attempt.startedAt(), OffsetDateTime.now(ZoneOffset.UTC)).toMillis();
+        notifications.send(attempt.actor(), attempt.org(), attempt.project(), kind, category(kind, took), params, link, type, attempt.subject());
     }
 
     private static Long metric(JsonNode metrics, String key) {
