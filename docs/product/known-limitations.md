@@ -119,8 +119,9 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   (review A-44). "Move working BoQs to version n" skips versions in review rather than withdraw them.
 - Share links to a version that is not saved, made before approval (or "Share only saved versions")
   was switched on, keep working and can still be edited; nothing revokes them (review A-46, D105).
-- Setup wizard is simpler than F16: step 2 is a summary card that leads to the Library (no "which
-  item for which line" table, no "Suggest codes": WP-C8c). "Start separately" copies the drafts, so
+- Setup wizard is simpler than F16: step 2's item texts are shown as the preview fills them but
+  edited only in the Library, and its codes come from a list imported there (no import in the
+  wizard). "Start separately" copies the drafts, so
   on a plan with one company preset per kind (Free) it is refused with the limit dialog.
 - Audit action names differ from the F09 list (for example `model_version.created`,
   `revision.inputs_updated`, `run.completed`, `line.edited`, `org.setup_done`); no `edits.imported`.

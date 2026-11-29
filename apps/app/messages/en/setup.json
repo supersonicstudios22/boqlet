@@ -70,7 +70,18 @@
     "current": "{n, plural, one {# code} other {# codes}} in your item list so far.",
     "none": "No codes yet: lines stay grouped by what they are.",
     "later": "Teach codes later",
-    "open": "Import your code list…"
+    "open": "Import your code list…",
+    "tableIntro": "Give each kind of line your item number. \"Suggest codes\" proposes one from your code list's titles; accept it or pick another. The preview shows each line with its number and filled item text, as it will be in the Excel.",
+    "lines": "{n, plural, one {# line in the preview} other {# lines in the preview}}",
+    "notInModel": "Not in this model",
+    "notInModelGroup": "{n, plural, one {# more item, not in this model} other {# more items, not in this model}}",
+    "codeFor": "Item number for {item}",
+    "useSuggestion": "Use {code} {title}",
+    "coded": "{coded} of {total} kinds of line have an item number",
+    "suggest": "Suggest codes",
+    "acceptAll": "Use all {n} suggestions",
+    "loading": "Reading the kinds of line…",
+    "fromSource": "Takes the code the model gives it (set in the Library)"
   },
   "names": {
     "title": "Names in your models",

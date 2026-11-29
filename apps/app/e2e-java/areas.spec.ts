@@ -250,3 +250,40 @@ test("@c11-titles review C-47: every route has its own title; deep project pages
   await expect(page.getByTestId("breadcrumb")).toContainText("Models");
   await expect(page.getByTestId("breadcrumb").locator('[aria-current="page"]')).toHaveText("v1");
 });
+
+test("@c8c review C-36b: the wizard's step 2 suggests a code per switched-on item from the firm's code list", async ({ page }) => {
+  const person = await newPerson("Ivy Items");
+  const fresh = await createOrg(person, "Items Firm", { setupDone: false });
+  // The firm's code list, as an import gives one: the example cost codes' list, with no item mapped yet.
+  const example = (await apiAs<Preset[]>(person, "GET", `/orgs/${fresh.id}/presets?kind=classification`)).find((p) => p.slug === "acme-cost-codes")!;
+  const own = await apiAs<Preset>(person, "POST", `/orgs/${fresh.id}/presets`, { kind: "classification", name: "Items Firm codes", start: { mode: "copy", fromVersionId: example.latestPublishedVersion!.id } });
+  const copied = (await apiAs<{ doc: { codeList: unknown; map: Record<string, unknown> } }>(person, "GET", `/preset-versions/${own.draft!.id}`)).doc;
+  await apiAs(person, "PUT", `/presets/${own.id}/draft`, { doc: { ...copied, map: { ...copied.map, rules: [] } } });
+  // The sample is parsed before the wizard starts, so step 2 previews on it.
+  await waitFor("the sample parsed", async () => {
+    const projects = await apiAs<{ id: string; sample?: boolean }[]>(person, "GET", `/orgs/${fresh.id}/projects`);
+    const sample = projects.find((p) => p.sample);
+    if (!sample) return undefined;
+    const models = await apiAs<{ latestVersion?: { status: string } }[]>(person, "GET", `/projects/${sample.id}/models`);
+    return models[0]?.latestVersion?.status === "ready" ? true : undefined;
+  });
+  await useSession(page.context(), person);
+  await page.goto(`/${fresh.slug}/setup`, { waitUntil: "domcontentloaded" });
+  await page.getByTestId("setup-make-ours").click();
+  await expect(page.getByTestId("setup-continue-classification")).toBeVisible();
+  await page.getByTestId("setup-start-go").click();
+  await expect(page.getByTestId("setup-wizard")).toHaveAttribute("data-step", "measure", { timeout: 60_000 });
+  await apiAs(person, "PUT", `/orgs/${fresh.id}/setup`, { step: "items" });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("setup-items")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("setup-item").first()).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId("setup-suggest").click();
+  await page.getByTestId("setup-accept-all").click();
+  // Most switched-on items of the Duplex get a code, and the preview fills an item text under one.
+  await expect.poll(async () => {
+    const text = await page.locator("[data-testid=setup-items]").getByText(/kinds of line have an item number/).textContent();
+    const [, coded, total] = text!.match(/(\d+) of (\d+)/)!.map(Number);
+    return coded! / total!;
+  }, { timeout: 30_000 }).toBeGreaterThan(0.5);
+  await expect(page.getByTestId("setup-item-text").first()).toBeVisible({ timeout: 180_000 });
+});

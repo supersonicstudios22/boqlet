@@ -27,6 +27,7 @@ import { MeasureStep } from "./measure-step";
 import { WizardHeader } from "./wizard-header";
 import { ReviewStep } from "./review-step";
 import { NamesStep } from "./names-step";
+import { ItemsStep } from "./items-step";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { Poster } from "@/components/poster";
@@ -214,9 +215,10 @@ function Wizard({ setup, onStep }: { setup: OrgSetup; onStep: (step: Step) => vo
                 otherInputs={{ ruleSetVersionId: rules.data.draft?.id ?? rules.data.latestPublishedVersion?.id }}
                 onResult={setPreviewResult}
                 render={(draft) => (
-                  <SummaryStep
-                    kind="items"
-                    current={countCodes(draft.doc)}
+                  // Review C-36b: which item for which line, with "Suggest codes".
+                  <ItemsStep
+                    draft={draft}
+                    rules={rules.data!}
                     href={`/${org.slug}/library/classification/${items.data!.id}`}
                     onNext={async () => {
                       await draft.flush();
@@ -281,34 +283,6 @@ function DraftStep({ preset, render, preview, otherInputs, onResult }: {
   );
 }
 
-const countCodes = (doc: unknown) => (doc as { codeList?: { codes?: unknown[] } } | undefined)?.codeList?.codes?.length ?? 0;
-
-/**
- * Steps 2 and 3 (review C-35, DEC-39): a summary card, not the Library's editor: what the draft holds, the
- * way to the Library (import a code list, teach names) and "later". Neither step changes a quantity.
- */
-function SummaryStep({ kind, current, href, onNext }: { kind: "items"; current: number; href: string; onNext: () => void }) {
-  const t = useTranslations(`setup.${kind}`);
-  return (
-    <div className="flex flex-col gap-4" data-testid={`setup-card-${kind}`}>
-      <div className="flex flex-col gap-1">
-        <h2 className="text-title">{t("title")}</h2>
-        <p className="prose-text text-muted-foreground">{t("cardIntro")}</p>
-      </div>
-      <p className="rounded-[var(--radius)] border border-border p-3" data-testid="setup-card-current">
-        {current ? t("current", { n: current }) : t("none")}
-      </p>
-      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-        <Button onClick={onNext} data-testid="setup-next">
-          {current ? t("next") : t("later")}
-        </Button>
-        <Button variant="outline" render={<Link href={href} />} nativeButton={false} data-testid="setup-open-library">
-          {t("open")}
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 /** The project and model of a model version (the wizard keeps only the version's id in `Org.setup`). */
 function useModelOf(versionId: string | null): PickedModelVersion | null {
