@@ -1,0 +1,42 @@
+{
+  "_about": "Steel section designations: how measure.py finds a section's nominal mass per metre (review D-03). Each family is a pattern on the designation (the profile's name, matched without case, spaces trimmed) and a method: 'stated' reads the kg/m the designation itself states (group 'mass'); 'chs', 'rhs' and 'angle' compute it from the dimensions the designation states (millimetres; inches when a dimension is a fraction or all are small, see measure.section_mass) and the steel density. No mass table from a standard is bundled (CLAUDE.md rule 8, docs/domain/sourcing-and-licensing.md): designations without a mass (IPE 200, HEA 300, 200PFC) take the IFC profile's own dimensions when the model has them, else volume x density. Groups: mass (kg/m or lb/ft), depth, d (outside diameter), b and h (sides), t (wall or leg thickness).",
+  "families": [
+    {
+      "id": "W",
+      "label": "Wide-flange W shape (depth x mass)",
+      "pattern": "^W\\s?(?P<depth>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<mass>\\d+(?:\\.\\d+)?)$",
+      "method": "stated",
+      "imperialDepthMax": 44
+    },
+    {
+      "id": "UB-depth-first",
+      "label": "Universal beams and columns, welded and tapered sections named depth, family, mass (200UB25.4, 310UC96.8, 700WB115)",
+      "pattern": "^(?P<depth>\\d+(?:\\.\\d+)?)\\s?(?:UB|UC|WB|WC|TFB|UBP)\\s?(?P<mass>\\d+(?:\\.\\d+)?)$",
+      "method": "stated"
+    },
+    {
+      "id": "UB-dims",
+      "label": "Sections named depth x width x mass with their family (UB 305x165x40, 203x203x46 UC, PFC 200x90x30)",
+      "pattern": "^(?:(?:UKB|UKC|UB|UC|UBP|UKBP|PFC|UKPFC|JOIST|RSJ)\\s?)(?P<depth>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<b>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<mass>\\d+(?:\\.\\d+)?)$|^(?P<depth2>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<b2>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<mass2>\\d+(?:\\.\\d+)?)\\s?(?:UKB|UKC|UB|UC|UBP|UKBP|PFC|UKPFC|JOIST|RSJ)$",
+      "method": "stated"
+    },
+    {
+      "id": "CHS",
+      "label": "Circular hollow section, outside diameter x wall (CHS 88.9x5.0, 168.3x6.3CHS, HSS5.563X0.258)",
+      "pattern": "^(?:CHS|HSS|PIPE)\\s?(?P<d>\\d+(?:\\.\\d+)?|\\d+\\s?\\d*/\\d+)\\s?[x×]\\s?(?P<t>\\d*\\.?\\d+|\\d+/\\d+)$|^(?P<d2>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<t2>\\d*\\.?\\d+)\\s?CHS$",
+      "method": "chs"
+    },
+    {
+      "id": "RHS",
+      "label": "Square and rectangular hollow section, sides x wall (SHS 100x100x5, 200x100x6RHS, HSS63.5X63.5X7.9)",
+      "pattern": "^(?:SHS|RHS|HSS|SQ|RECT)\\s?(?P<h>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<b>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<t>\\d*\\.?\\d+|\\d+/\\d+)$|^(?P<h2>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<b2>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<t2>\\d*\\.?\\d+)\\s?(?:SHS|RHS)$",
+      "method": "rhs"
+    },
+    {
+      "id": "L",
+      "label": "Angle, legs x thickness (L127X127X9.5, L 100x75x8, 150x90x10 EA)",
+      "pattern": "^(?:L|EA|UA|RSA)\\s?(?P<h>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<b>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<t>\\d*\\.?\\d+|\\d+/\\d+)$|^(?P<h2>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<b2>\\d+(?:\\.\\d+)?)\\s?[x×]\\s?(?P<t2>\\d*\\.?\\d+)\\s?(?:EA|UA|RSA)$",
+      "method": "angle"
+    }
+  ]
+}

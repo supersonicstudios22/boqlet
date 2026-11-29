@@ -84,6 +84,7 @@ S = {
 #   count      number of the listed elements present in the file
 #   count_name (IFC class, text): number of occurrences of the class whose Name contains the text
 #   length_x60 length x 60 kg/m / 1000 (t), for a W..X60 section (kg/m stated in the designation)
+#   length_x:K length x K kg/m / 1000 (t), for any section whose designation states K kg/m (200UB25.4)
 # ------------------------------------------------------------------------------------------------
 CHECKS = [
     # S01 wall: IfcExtrudedAreaSolid #71: profile 3000 x 300 mm (#72), depth 2000 mm; LENGTHUNIT MILLI.
@@ -189,6 +190,10 @@ CHECKS = [
     # after the pour: not deducted, D-02)
     dict(id="S08-column-formwork", sample="S08", rule="formwork-columns", line="", guids=["3OQjd9jwr1COqcP44Fm6HA"],
          what="column formwork m2", script=("vert_faces", ["3OQjd9jwr1COqcP44Fm6HA"]), hand=5.400),
+    # S08 beam 1116461 "200UB25.4": the designation states 25.4 kg/m; extrusion 5.8672 m (= Qto Length).
+    # 5.8672 x 25.4 = 149.027 kg. Before WP-D1 D-03 the app took volume x density (145.38 kg)
+    dict(id="S08-ub-mass", sample="S08", rule="steel-sections", line="200UB25.4", guids=["21cfJqjBrAYPx7_nmylwiu"],
+         what="IfcBeam mass t", script=("length_x:25.4", ["21cfJqjBrAYPx7_nmylwiu"]), hand=0.149027, tol=(0.0005, 0.005)),
     # S08 pile cap 1175183 (IfcSlab BASESLAB): profile 3800 x 3800 mm, depth 1000 mm.
     # plan (top) 3.800 x 3.800 = 14.440 m2. The file's Qto_SlabBaseQuantities.NetArea = 44.08 is the
     # exporter's total surface (2 x 14.44 + 4 x 3.8 x 1.0); FIXED by WP-A1 A-03 (NetArea > GrossArea skipped).
@@ -355,8 +360,8 @@ def script_value(f, method: str, guids: list[str]):
     total = 0.0
     for g in guids:
         m = measure(*ms[g])
-        if method == "length_x60":
-            total += m["length"] * 60 / 1000
+        if method.startswith("length_x"):                   # length x the kg/m the designation states, in t
+            total += m["length"] * (60 if method == "length_x60" else float(method.split(":")[1])) / 1000
         else:
             total += m[method]
     return total

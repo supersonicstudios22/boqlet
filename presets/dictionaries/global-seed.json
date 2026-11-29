@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "global-seed",
   "name": "Global seed dictionary",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "layer": "global",
   "locales": [
     "en",
@@ -1614,7 +1614,7 @@
         "type_name",
         "name"
       ],
-      "regex": "\\b(?<p>(W|HE[ABM]|IPE|UPN|UPE|HSS|SHS|RHS|CHS)\\s?\\d+(?:[xX×]\\d+(?:[.,]\\d+)?)*)\\b",
+      "regex": "\\b(?<p>(W|HE[ABM]|IPE|UPN|UPE|HSS|SHS|RHS|CHS)\\s?\\d+(?:[.,]\\d+)?(?:[xX×]\\d+(?:[.,]\\d+)?)*|\\d+(?:UB|UC|WB|WC|PFC|TFB)\\d*(?:[.,]\\d+)?)\\b",
       "outputs": {
         "p": {
           "target": "profile"

@@ -624,7 +624,9 @@ class RuleEngine:
                 if L and m:
                     return L * m, unit, f"mass = length x nominal kg/m = {fmt(round(L, 4))} x {fmt(m)} = {fmt(round(L * m, 3))} kg"
                 basis = "volume_density"                       # fall back, explained
-                fb = "no nominal kg/m for profile; "
+                prof = part.get("profile")
+                fb = (f"no nominal kg/m for section '{prof}' (not in its designation, no section dimensions); " if prof
+                      else "no section to take a nominal kg/m from; ")
             else:
                 fb = ""
             if basis == "volume_density":

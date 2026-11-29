@@ -59,13 +59,16 @@ Adoption policy (v0, constants below; documented in docs/architecture/engine.md)
   embedded    linear elements (columns, beams, members) sharing solid volume with a planar
               element (parse's overlap check): volume, and volume / thickness as area.
   layers      one per material layer: area = main net area, volume = area x thickness.
-  steel mass  nominal kg/m parsed from the profile name (metric W shapes), see
-              nominal_mass_per_length(); otherwise rules use volume x density.
+  steel mass  nominal kg/m: stated in the section's designation (W310X60, 200UB25.4, UB 305x165x40),
+              else from the IFC profile's dimensions, else from the designation's dimensions (CHS, SHS,
+              RHS, angles) x the metal's density (data/sections.json, section_mass(), D-03); otherwise
+              rules use volume x density.
 """
 from __future__ import annotations
 
 import fnmatch
 import json
+import math
 import os
 import re
 from collections import defaultdict
@@ -81,6 +84,8 @@ from .names import Resolver
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAMILIES = json.load(open(os.path.join(HERE, "data", "families.json"), encoding="utf-8"))["IFC_FAMILIES"]
 SOURCES = json.load(open(os.path.join(HERE, "data", "quantity_sources.json"), encoding="utf-8"))
+SECTIONS = json.load(open(os.path.join(HERE, "data", "sections.json"), encoding="utf-8"))["families"]
+SECTION_PATTERNS = [(f, re.compile(f["pattern"], re.IGNORECASE)) for f in SECTIONS]
 MATERIAL_SOURCES = json.load(open(os.path.join(HERE, "data", "material_sources.json"), encoding="utf-8"))["material"]
 TOLERANCE = 0.01
 CONTRADICTION = 0.10     # default contradictionWarnPct: reported vs geometry beyond this (and THICKNESS_MIN): ask
@@ -167,13 +172,107 @@ def member_box(obb, obb_axes) -> tuple[float, float, float] | None:
 
 
 def nominal_mass_per_length(profile: str | None) -> float | None:
-    """kg/m from a section designation, where the designation itself states it.
-    Metric W shapes (W310X60 = 60 kg/m). Other families (IPE, HEA, ...) need a
-    section table, which is not bundled; rules fall back to volume x density."""
-    if not profile:
+    """kg/m a section designation states itself (W310X60, 200UB25.4, UB 305x165x40); see section_mass."""
+    found = section_mass(profile, None, None)
+    return found[0] if found else None
+
+
+LB_FT = 1.48816394     # kg/m per lb/ft
+INCH = 25.4            # mm
+
+
+def _num(s: str) -> float:
+    """12, 7.9, .25, 3/8, 1 1/2 (inches)."""
+    s = s.strip()
+    if "/" in s:
+        whole, _, frac = s.rpartition(" ")
+        a, b = frac.split("/")
+        return (float(whole) if whole.strip() else 0.0) + float(a) / float(b)
+    return float(s)
+
+
+def _groups(m: re.Match) -> dict[str, str]:
+    """A family pattern's named groups, an alternative's `<name>2` folded into `<name>`."""
+    return {k.rstrip("2"): v for k, v in m.groupdict().items() if v is not None}
+
+
+def section_mass(profile: str | None, profile_rec: dict | None, density: float | None) -> tuple[float, str] | None:
+    """(kg/m, how) of a steel section (review D-03), in this order:
+    1. the designation states it (W310X60, 200UB25.4, UB 305x165x40; W12X26 is lb/ft: an imperial W's depth is
+       at most 44 in), data/sections.json method `stated`;
+    2. the IFC profile's own dimensions (an I, channel, angle, tee, hollow or solid section) x density;
+    3. the dimensions the designation states (CHS 88.9x5.0, SHS 100x100x5, L127X127X9.5) x density.
+    2 and 3 need a density (the element's metal). No section table is bundled (rule 8): IPE 200 without the
+    profile's dimensions finds nothing, and rules fall back to volume x density."""
+    name = re.sub(r"\s+", " ", profile.strip()) if profile else ""
+    hit = None
+    for fam, rx in SECTION_PATTERNS if name else ():
+        if m := rx.match(name):
+            hit = fam, _groups(m)
+            break
+    if hit and hit[0]["method"] == "stated":
+        fam, g = hit
+        mass = float(g["mass"])
+        if fam.get("imperialDepthMax") and float(g["depth"]) <= fam["imperialDepthMax"]:
+            return mass * LB_FT, f"{fmt(mass)} lb/ft stated in the designation"
+        return mass, "stated in the designation"
+    if density and profile_rec and (area := profile_area(profile_rec)):
+        return area * density, (f"from the profile's dimensions ({profile_rec['ifcClass']}): "
+                                f"{fmt(round(area * 1e6, 1))} mm2 x {fmt(density)} kg/m3")
+    if density and hit:
+        fam, g = hit
+        dims = {k: _num(v) for k, v in g.items()}
+        inch = any("/" in v for v in g.values()) or (max(dims.values()) <= 30 and dims.get("t", 1) < 1)
+        if inch:
+            dims = {k: v * INCH for k, v in dims.items()}
+        t = dims["t"]
+        if fam["method"] == "chs":
+            area, how = math.pi * t * (dims["d"] - t), "pi x t x (D - t)"
+        elif fam["method"] == "rhs":
+            # corners taken as cold-formed with an outer radius of 2 t (an approximation)
+            area, how = 2 * t * (dims["h"] + dims["b"] - 2 * t) - (4 - math.pi) * 3 * t * t, "2 t (h + b - 2 t), corners of outer radius 2 t"
+        else:
+            area, how = t * (dims["h"] + dims["b"] - t), "t (h + b - t), root radius left out"
+        if area > 0:
+            return area * 1e-6 * density, (f"from the designation's dimensions{' (inches)' if inch else ''}: {how} = "
+                                           f"{fmt(round(area, 1))} mm2 x {fmt(density)} kg/m3")
+    return None
+
+
+def profile_area(p: dict) -> float | None:
+    """Cross-section area (m2) of a parametric IFC profile from its own dimensions (D-03), fillets included.
+    None for a free-form profile or a missing dimension."""
+    v, cls = p.get("params") or {}, p.get("ifcClass")
+    try:
+        if cls == "IfcIShapeProfileDef":
+            b, h, tw, tf, r = v["OverallWidth"], v["OverallDepth"], v["WebThickness"], v["FlangeThickness"], v.get("FilletRadius", 0)
+            return float(2 * b * tf + (h - 2 * tf) * tw + (4 - math.pi) * r * r)
+        if cls == "IfcUShapeProfileDef":
+            b, h, tw, tf, r = v["FlangeWidth"], v["Depth"], v["WebThickness"], v["FlangeThickness"], v.get("FilletRadius", 0)
+            return float(2 * b * tf + (h - 2 * tf) * tw + (4 - math.pi) / 2 * r * r)
+        if cls == "IfcTShapeProfileDef":
+            b, h, tw, tf, r = v["FlangeWidth"], v["Depth"], v["WebThickness"], v["FlangeThickness"], v.get("FilletRadius", 0)
+            return float(b * tf + (h - tf) * tw + (4 - math.pi) / 2 * r * r)
+        if cls == "IfcLShapeProfileDef":
+            h, t, r = v["Depth"], v["Thickness"], v.get("FilletRadius", 0)
+            return float(t * (h + v.get("Width", h) - t) + (4 - math.pi) / 4 * r * r)
+        if cls == "IfcCShapeProfileDef":
+            h, b, t, g = v["Depth"], v["Width"], v["WallThickness"], v.get("Girth", 0)
+            return float(t * (h + 2 * b + 2 * g - 4 * t))
+        if cls == "IfcRectangleHollowProfileDef":
+            x, y, t = v["XDim"], v["YDim"], v["WallThickness"]
+            ro, ri = v.get("OuterFilletRadius", 0), v.get("InnerFilletRadius", 0)
+            return float(x * y - (x - 2 * t) * (y - 2 * t) - (4 - math.pi) * (ro * ro - ri * ri))
+        if cls == "IfcCircleHollowProfileDef":
+            r, t = v["Radius"], v["WallThickness"]
+            return float(math.pi * (r * r - (r - t) ** 2))
+        if cls == "IfcRectangleProfileDef":
+            return float(v["XDim"] * v["YDim"])
+        if cls == "IfcCircleProfileDef":
+            return float(math.pi * v["Radius"] ** 2)
+    except KeyError:
         return None
-    m = re.match(r"^\s*W\s?\d+\s?[xX×]\s?(\d+(?:\.\d+)?)\s*$", profile)
-    return float(m.group(1)) if m else None
+    return None
 
 
 # The sources' set-name patterns, compiled once: fnmatch.fnmatch per set and pattern was most of a
@@ -805,8 +904,14 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         profile = hints.pop("profile", None)
         if not profile and el.get("profileId") in profiles:
             profile = profiles[el["profileId"]].get("name")
-        nmpl = nominal_mass_per_length(profile)
         density = rv.term_prop(mat["term"] if mat else None, "density_kg_m3")
+        # kg/m of a steel section (D-03): stated in its designation, else its dimensions x the metal's density
+        term = mat["term"] if mat else None
+        metal_density = density if under_any(term, ("metal",)) else None
+        if metal_density is None and under_any(term, ("metal.steel",)):
+            metal_density = 7850.0
+        found = section_mass(profile, profiles.get(el.get("profileId")) if profile else None, metal_density)
+        nmpl, nmpl_how = found if found else (None, None)
 
         # faces: real sides from geometry (with the rooms on them), else both = main area
         faces, f_note = [], None
@@ -925,7 +1030,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         if ops:
             bits.append(f"{len(ops)} opening(s) {fmt(round(open_area, 3))} m2 -> gross {fmt(round(gross_area or 0, 3))} m2")
         if nmpl:
-            bits.append(f"profile {profile}: {fmt(nmpl)} kg/m")
+            bits.append(f"profile {profile}: {fmt(round(nmpl, 3))} kg/m ({nmpl_how})")
         log.detail("measure", f"{el.get('name') or el['id']}: " + "; ".join(bits), guid=el["id"],
             code="log.measure.adopted", params=dict(name=el.get('name') or el['id'], quantities=bits))
     roll_up_parts(out, {e["id"] for e in parsed["elements"] if e["quantities"]["geometry"].get("hasBody")}, log)

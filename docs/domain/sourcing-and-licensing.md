@@ -235,6 +235,13 @@ Legal. **Never feed DIN PDFs into AI tools to extract rules.**
   supplies VOB-structured items with each tender). License or partner if Germany becomes a target.
 - Whether a firm's own licence covers entering rules into a shared company system is the firm's
   licence question.
+- **Steel section masses** (review D-03, D144): no section table is bundled (UB/UC, IPE/HE, PFC and
+  hollow-section tables are published in standards). `engine/ifc_boq/data/sections.json` holds only
+  designation *patterns* and how to read them: the kg/m a designation states itself (W310X60,
+  200UB25.4, UB 305x165x40), or the area computed by boqlet from the section's own dimensions (the
+  IFC profile's parameters, or the dimensions in a hollow section's or angle's name) x the material's
+  density. A section named without a mass and modelled without dimensions (IPE 200, 200PFC) falls
+  back to volume x density with a note; a firm that holds a table may add its sections to its own presets.
 
 ### How much DIN matters
 
