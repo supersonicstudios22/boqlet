@@ -1,6 +1,6 @@
 {
   "patchNote": "Based on <b>{id}</b>; only the differences are stored.",
-  "patchNoteNamed": "Based on <b>{id}</b> ({name}); only the differences are stored.",
+  "patchNoteNamed": "Based on <b>{name}</b>; only the differences are stored.",
   "loadingParent": "Loading the rule set it is based on…",
   "tabs": {
     "label": "Rule set",

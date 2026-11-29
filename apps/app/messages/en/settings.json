@@ -12,7 +12,7 @@
     "readOnly": "Only owners and admins can change these settings.",
     "identity": "Organisation",
     "name": "Name",
-    "slug": "Address",
+    "slug": "Web address",
     "slugHint": "Changing it changes every link to your organisation.",
     "slugTaken": "That address is taken.",
     "slugInvalid": "Use 3 to 40 lower-case letters, digits and hyphens.",

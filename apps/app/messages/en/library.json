@@ -821,8 +821,8 @@
     "merged": "{n, plural, one {# change} other {# changes}} from version {v} were kept in the new version."
   },
   "clone": {
-    "open": "Clone",
-    "title": "Clone {name}",
+    "open": "Make a copy",
+    "title": "Make a copy of {name}",
     "copyName": "{name} (copy)",
     "name": "Name",
     "how": "How",
@@ -837,7 +837,7 @@
       "copy": "A full copy. Later changes to the original don't reach it."
     },
     "cancel": "Cancel",
-    "confirm": "Clone"
+    "confirm": "Make the copy"
   },
   "template": {
     "download": "Download as Excel",

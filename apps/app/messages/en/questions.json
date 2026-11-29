@@ -21,7 +21,7 @@
   "statedIn": "Stated in {source}",
   "infoGroup": "For information: {count, plural, one {# question} other {# questions}} whose answer changes nothing under the current rules",
   "answerFor": "Answer: {question}",
-  "dismiss": "Leave it",
+  "dismiss": "Dismiss",
   "notRelevant": "Not relevant",
   "candidates": "Terms that fit this name",
   "clear": "Clear",
