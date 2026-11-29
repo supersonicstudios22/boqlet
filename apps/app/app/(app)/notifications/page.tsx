@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMarkAllRead, useMarkRead, useNotificationPages } from "@/api/hooks/notifications";
-import { Wordmark } from "@/components/shell/wordmark";
+import { LastOrgShell } from "@/components/shell/last-org-shell";
 import { Button } from "@/components/ui/button";
 import { useNotificationText } from "@/features/notifications/use-notification-text";
 import { cn } from "@/lib/utils";
@@ -12,10 +12,19 @@ import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { usePageTitle } from "@/lib/page-title";
 
+/** S26 inside the app's chrome, with its main landmark (review C-48, N-26). */
+export default function NotificationsRoute() {
+  return (
+    <LastOrgShell>
+      <NotificationsPage />
+    </LastOrgShell>
+  );
+}
+
 /** S26: every notification, newest first; unread only on request; mark one or all read (F13). */
-export default function NotificationsPage() {
+function NotificationsPage() {
   const t = useTranslations("notifications");
-  usePageTitle(1, t("title"));
+  usePageTitle(2, t("title"));
   const format = useFormatter();
   const text = useNotificationText();
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -26,10 +35,7 @@ export default function NotificationsPage() {
   const unread = pages.data?.pages[0]?.unreadCount ?? 0;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-8" data-testid="notifications-page">
-      <Link href="/app" className="self-start">
-        <Wordmark />
-      </Link>
+    <div className="mx-auto flex max-w-3xl flex-col gap-6" data-testid="notifications-page">
       <div className="flex flex-wrap items-center gap-4">
         <h1 className="text-title flex-1">{t("title")}</h1>
         <label className="flex items-center gap-2">
@@ -48,7 +54,7 @@ export default function NotificationsPage() {
       <ul className="flex flex-col divide-y divide-border border-y border-border">
         {items.map((n) => (
           <li key={n.id} className="flex items-start gap-3 py-3" data-testid="notification-row" data-read={n.readAt ? "true" : "false"}>
-            <span className={cn("mt-2 size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-[var(--link)]")} aria-hidden />
+            <span className={cn("mt-2 size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-foreground")} aria-hidden />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <Link href={n.url} className={cn("hover:underline", !n.readAt && "font-semibold")} onClick={() => !n.readAt && markRead.mutate(n.id)}>
                 {text(n)}

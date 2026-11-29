@@ -12,7 +12,7 @@ import { useMe } from "@/api/hooks/me";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
-import { Wordmark } from "@/components/shell/wordmark";
+import { LastOrgShell } from "@/components/shell/last-org-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmailPreferences } from "@/features/notifications/email-preferences";
@@ -20,13 +20,21 @@ import { LOCALE_COOKIE, LOCALES } from "@/i18n/config";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
-import { APP_NAME } from "@/config";
 import { usePageTitle } from "@/lib/page-title";
 
+/** S04 inside the app's chrome (review C-48): the left navigation and top bar of the org last opened. */
+export default function AccountRoute() {
+  return (
+    <LastOrgShell>
+      <AccountPage />
+    </LastOrgShell>
+  );
+}
+
 /** S04: my name and language, email notifications (F13), my organisations, leaving one (F01). */
-export default function AccountPage() {
+function AccountPage() {
   const t = useTranslations("account");
-  usePageTitle(1, t("title"));
+  usePageTitle(2, t("title"));
   const roles = useTranslations("common.roles");
   const message = useErrorMessage();
   const me = useMe();
@@ -42,10 +50,7 @@ export default function AccountPage() {
   });
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-10 px-8 py-10">
-      <Link href="/app" aria-label={t("home", { appName: APP_NAME })}>
-        <Wordmark />
-      </Link>
+    <div className="mx-auto flex max-w-2xl flex-col gap-10">
       <h1 className="text-title">{t("title")}</h1>
       {me.isError && <InlineError error={me.error} onRetry={() => me.refetch()} />}
       {me.isPending && <LoadingLines />}
@@ -75,7 +80,7 @@ export default function AccountPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }
 
