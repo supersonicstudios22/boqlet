@@ -310,6 +310,13 @@ item. The package's PROGRESS.md row points here.
 | DEC-171 | WP-C8b C-36 | **"Names that change a line" = name questions a rule reads (not `noEffect`) whose elements feed at least one line in the preview; "Start separately" copies the drafts and the copier becomes `startedBy`; "Suggest codes" and the items table split to WP-C8c; the timed person check stays the owner's.** C-35 left step 2 a summary card by decision (DEC-164), so a code table is a new screen plus an engine RPC (effort L, the item's own risk note says split it). The 15-minute check needs a person new to the app; a scripted run is no evidence of it, so criterion 12's timing is recorded as not done, not faked. On Free a copy hits `libraryOrgPresets` (one per kind) and the limit dialog says so; the alternative (sharing one draft silently) is what "Open" already does. | The acceptance "criterion 12 runs as written on the sample" is met for the parts this package builds; its timing is blocked on a person (PROGRESS). |
 | DEC-172 | WP-C10 C-43, C-44 | **"Free" comes from a new `Plan.default`, not the plan id or a price of 0 alone; quotas are shown for seats and active projects only; "Manage billing" hides on the `manual` provider.** Plans are admin data (ids and prices may change); the default plan is what "free" means to a new org. The other limits are checked at their action (model size at upload, C-40; models per BoQ in the inputs) where a quota line would be noise. With manual billing (D7) the portal only echoed the return URL. C-43's "one primary on the recommended plan" is C-53's (WP-C12). | One commit for C-43 and C-44: both edit the billing page and the forms. |
 | DEC-173 | WP-C10 C-46 | **Read-only in the app by reducing the permissions it was sent, not by changing the API's maps.** The project and preset permission maps also decide refusals inside the API (preset edits, preset moves): made false for a suspended org, those writes would answer 403 instead of `409 org_suspended`. The app reduces them in the project scope and the BoQ and preset hooks (`readOnly`), so every button that reads a permission hides without a per-button check. | The API stays the boundary; one place per kind of permission. |
+| DEC-174 | WP-C11 C-48 | **Account and Notifications get the shell of the org last opened, not an org-less shell.** The shell needs an org for its navigation; the last-opened org (local storage) or the first is what a person returns to, and someone in no org gets a plain `<main>`. The shell's markup moved into a client `ShellFrame` so both the org pages and these two render the same frame. | Closes N-26 (no main landmark on `/notifications`). |
+| DEC-175 | WP-C11 C-49 | **A ready model is emailed only after a parse over 2 minutes (`READY_EMAIL_AFTER_MS`); the reason comes from the version's stored error code.** A short parse is watched in the app, so an email for it is noise; a long one is waited for elsewhere. The parse job's class is not public to `Jobs`, so the failed code is read from `model_versions.error` rather than passed in. | Old notifications without the new params read with defaults (no missing ICU argument). |
+| DEC-176 | WP-C11 C-51 | **An audit event's subject is looked up per row in the read (a lateral join per entity kind, within the org), not stored on the event.** Old events gain names too, and a renamed model reads by its current name; the lookup is bounded by the page size. In-text subject links are underlined (axe `link-in-text-block`: the link colour alone doesn't tell them apart). | Contract change C45. |
+| DEC-177 | WP-C12 C-52 | **Unit tests mock the Tooltip to its trigger (`src/test-setup.ts`); the browser suite tests the tooltip itself.** Base UI's tooltip reaches React through a CommonJS `use-sync-external-store` shim that Vitest's aliases can't redirect, so it loaded the workspace root's React 18 beside the app's 19. Changing the hoisting would move every package; the mock keeps unit tests about the trigger's name and state. | `title` stays for component props and the full text of truncated values. |
+| DEC-178 | WP-C12 C-55, C-59 | **The viewer and the avatars take their colours from the design tokens at run time.** The viewer reads the page's CSS variables (`paletteFrom`) and re-reads them on a theme change, so dark mode needs no second table; avatars use only the data colours that carry white text at 4.5:1 (blue, red, ink, ink-mid), chosen by a stable hash of the person, with initials lengthened when two collide. | One source for colours (design-guidelines). |
+| DEC-179 | WP-C12 (split) | **The axe allow-list, the 390 px chrome, the long lists and As modelled's name split to WP-C12b.** The package was too large for one coherent exit; the name is a preset text every As modelled run echoes (a recapture), so it goes with the other baseline-touching item, and the axe and list items share the sweep. | Section 6.1 step 5. |
+| DEC-180 | WP-C11/C12 exit | **TF-005's browser test reaches the limit dialog through a place taken meanwhile.** Since C-44 the new-project form is disabled when the quota is full, so the old path (submit at the limit) can't happen from the form; a project made by another tab while the form is open still gets the 402 and the dialog, which is what the dialog is for. | Found by the joint exit check; no product change. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -1461,6 +1468,15 @@ changes are limited to the export items in WP-C5 and the sample/preset items (st
 - **Tests:** engine RPC test; e2e-java engaged path.
 - **Effort:** M · **Depends on:** C-36 · **Risk:** none.
 
+#### C-58b · The rest of the microcopy pass: the preset name, glossary tooltips  (WP-C12b)
+- **Sources:** split from C-58 (WP-C12)
+- **Problem:** As modelled is still named "As modelled (master template)"; "setting", "rule set" and "dictionary" have no glossary tooltip.
+- **Change and approach:** rename the preset (a new version; every As modelled run echoes the name, so a recapture); a `Term` with the C-52 Tooltip on those words in the Library and the wizard.
+- **Files:** `presets/rules/as-modelled.json`, `apps/app/src/features/library/*`, `apps/app/messages/en/*.json`.
+- **Acceptance:** no "master template" in the app; the three words explain themselves on hover and focus.
+- **Tests:** app unit test; baseline recapture.
+- **Effort:** S · **Depends on:** C-52 · **Risk:** none.
+
 #### C-37 · Wizard and sign-in in the poster language  (WP-C8)
 - **Sources:** UX-034 · `docs/development/design-guidelines.md` (owner-confirmed, P41)
 - **Problem:** the wizard is a plain working screen ("SCREEN 1 OF 10" + a 4-item side nav = two progress models); sign-in a bare centred form; the guidelines specify per-step shapes, "NO. 02 — HOW YOU MEASURE", a dimension-line progress and a poster beside the sign-in form. Onboarding already does it.
@@ -1641,7 +1657,7 @@ changes are limited to the export items in WP-C5 and the sample/preset items (st
 - **Tests:** `links.test.ts` for the palette mapping.
 - **Effort:** S · **Depends on:** — · **Risk:** none.
 
-#### C-56 · Axe findings fixed and the 390 px chrome made to fit  (WP-C12)
+#### C-56 · Axe findings fixed and the 390 px chrome made to fit  (WP-C12b)
 - **Sources:** UX-042, UX-043 · FM-104, FM-110 · DEC-71
 - **Problem:** serious `scrollable-region-focusable` in the dictionary editor; `landmark-unique` on 15 scans; `heading-order` (BoQ title `h2`, detail `h4`, share page); `page-has-heading-one` (dashboard); `landmark-one-main`/`region` (Notifications); `empty-table-header` ×6; at 390 px dashboard scrollWidth 454–493 (theme and avatar clipped).
 - **Why it matters:** nfr.md gate "no serious/critical"; screen-reader navigation; emailed links opened on phones.
@@ -1651,7 +1667,7 @@ changes are limited to the export items in WP-C5 and the sample/preset items (st
 - **Tests:** B-06 gate.
 - **Effort:** M · **Depends on:** B-06 · **Risk:** none.
 
-#### C-57 · Long lists virtualised: Log, Decisions, Activity, Audit  (WP-C12)
+#### C-57 · Long lists virtualised: Log, Decisions, Activity, Audit  (WP-C12b)
 - **Sources:** UX-025
 - **Problem:** the Duplex Log page is 13,034 px, S08 Log 10,254 px; only the sheet uses `useVirtualizer`.
 - **Why it matters:** the Log is the audit tool and should be fast.
@@ -2660,7 +2676,7 @@ means compare-baseline must report 0 differences.
 - **Expected baseline changes:** none.
 
 #### WP-C12 · Design system and accessibility
-- **Items:** C-52, C-53, C-54, C-55, C-56, C-57, C-58, C-59
+- **Items:** C-52, C-53, C-54, C-55, C-58, C-59 (the axe, long-list and preset-name parts split to WP-C12b)
 - **Requires:** WP-B2
 - **Touches:** `components/ui/*` (tooltip, status-tag, input), `app/globals.css`, viewer palette, dictionary editor, shell, dashboard, tables, share page, Log/Decisions/Audit/Activity lists, `messages/en/*.json`, presence, design-system.md.
 - **Entry check:** standard; B-06 axe gate runs.
@@ -2682,6 +2698,14 @@ means compare-baseline must report 0 differences.
 - **Entry check:** standard; `npm run local:up`.
 - **Exit check:** standard (engine; Java if a route is added); the items step proposes a code for most switched-on items of the Duplex from an imported code list; no quantity moves (rule 6).
 - **Expected baseline changes:** none.
+
+#### WP-C12b · Axe and the 390 px chrome, long lists, the rest of the microcopy (split from WP-C12)
+- **Items:** C-56, C-57, C-58b (the rest of the microcopy item: As modelled's "(master template)" name, a preset text every run echoes, and the glossary tooltips for "setting", "rule set", "dictionary")
+- **Requires:** WP-C12
+- **Touches:** `apps/app/e2e-java/axe-known.json`, the screens it lists, the shell below 640 px, `features/boq-sheet/log-tab.tsx`, `features/decisions/*`, `features/projects/activity-list.tsx`, `features/audit/*`, `presets/rules/as-modelled.json` (name), `apps/app/messages/en/*.json`.
+- **Entry check:** standard; `npm run local:up`.
+- **Exit check:** standard; the axe sweep (`@sweep`) with an empty allow-list; no horizontal scroll at 390 px on the dashboard, sheet, questions and Library.
+- **Expected baseline changes:** C-58b's preset name: every run on As modelled (its name in meta, BoQ!A2 and the Inputs sheet); C-56, C-57: none.
 
 ### Phase D packages
 

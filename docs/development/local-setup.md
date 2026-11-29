@@ -92,6 +92,16 @@ same values for every `local:*` command and for the app (`API_PROXY_TARGET`, `--
 - **The app against the pilot or another API.** `API_PROXY_TARGET=<api origin> npm run dev -w @ifc-boq/app`.
   Java accepts changes only from its configured app origin (`BOQLET_APP_URL`).
 
+## Troubleshooting
+
+- **`local:up` can't bind a port on Windows.** Hyper-V and WinNAT reserve port ranges that move
+  between reboots, and the database's 55432 can fall in one. `netsh interface ipv4 show
+  excludedportrange protocol=tcp` lists them; move the port with `LOCAL_DB_PORT` (or the others
+  above) and set the same value for every `local:*` command.
+- **A new Tailwind class renders unstyled in `next dev`.** The dev server's scanner can miss a class
+  first used in a changed file under a bracketed route folder (`app/(app)/[org]/…`); restart
+  `next dev`. Production builds scan every file.
+
 ## Tests
 
 `npm run local:check` checks the local stack end to end. The shared contract and scenario suites and
