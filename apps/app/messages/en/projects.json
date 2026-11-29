@@ -196,7 +196,8 @@
       "plan_deleted": "Deleted a plan (platform admin)",
       "platform_settings_changed": "Changed the platform settings (platform admin)"
     },
-    "unknownAction": "Another change"
+    "unknownAction": "Another change",
+    "subject": "“{name}”"
   },
   "settings": {
     "general": "General",

@@ -2,6 +2,7 @@ package com.boqlet.api.audit;
 
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.contract.model.AuditEvent;
+import com.boqlet.contract.model.AuditEventSubject;
 import com.boqlet.contract.model.AuditPage;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.contract.model.UserRef;
@@ -23,6 +24,31 @@ public class AuditReader {
         this.json = json;
     }
 
+    /**
+     * What an event was about, by its current name and where it opens under the org (review C-51), within the event's
+     * org. One row or none; entity ids are uuids.
+     */
+    private static final String SUBJECT = """
+            SELECT m.name, 'projects/' || m.project_id || '/models/' || m.id AS path FROM models m
+                WHERE a.entity_type = 'model' AND m.id = a.entity_id
+            UNION ALL SELECT m.name || ' v' || v.number, 'projects/' || m.project_id || '/models/' || m.id || '/versions/' || v.id
+                FROM model_versions v JOIN models m ON m.id = v.model_id WHERE a.entity_type = 'modelVersion' AND v.id = a.entity_id
+            UNION ALL SELECT b.name, 'projects/' || b.project_id || '/boqs/' || b.id FROM boqs b
+                WHERE a.entity_type = 'boq' AND b.id = a.entity_id
+            UNION ALL SELECT b.name || ' ' || r.label, 'projects/' || b.project_id || '/boqs/' || b.id FROM boq_revisions r
+                JOIN boqs b ON b.id = r.boq_id WHERE a.entity_type = 'revision' AND r.id = a.entity_id
+            UNION ALL SELECT b.name, 'projects/' || b.project_id || '/boqs/' || b.id FROM runs n JOIN boq_revisions r ON r.id = n.revision_id
+                JOIN boqs b ON b.id = r.boq_id WHERE a.entity_type = 'run' AND n.id = a.entity_id
+            UNION ALL SELECT coalesce(e.file_name, b.name), 'projects/' || b.project_id || '/boqs/' || b.id || '?tab=exports' FROM exports e
+                JOIN boq_revisions r ON r.id = e.revision_id JOIN boqs b ON b.id = r.boq_id WHERE a.entity_type = 'export' AND e.id = a.entity_id
+            UNION ALL SELECT p.name, 'library/' || p.kind || '/' || p.id FROM presets p
+                WHERE a.entity_type = 'preset' AND p.id = a.entity_id AND p.org_id = a.org_id
+            UNION ALL SELECT p.name, 'projects/' || p.id FROM projects p WHERE a.entity_type = 'project' AND p.id = a.entity_id
+            UNION ALL SELECT a.data->>'questionId', 'projects/' || a.project_id || '/decisions' WHERE a.entity_type = 'decision'
+                AND a.data->>'questionId' IS NOT NULL AND a.project_id IS NOT NULL
+            LIMIT 1
+            """;
+
     public AuditPage page(UUID org, UUID project, String cursor, int limit, String actorId, String action,
                           String entityType, OffsetDateTime from, OffsetDateTime to) {
         int offset = offset(cursor);
@@ -30,8 +56,11 @@ public class AuditReader {
         var parameters = new MapSqlParameterSource().addValue("org", org)
                 .addValue("count", count + 1).addValue("offset", offset);
         var sql = new StringBuilder("""
-                SELECT a.*, u.name AS actor_name, u.email AS actor_email FROM audit_events a
+                SELECT a.*, u.name AS actor_name, u.email AS actor_email, s.name AS subject_name, s.path AS subject_path
+                FROM audit_events a
                 LEFT JOIN users u ON u.id = a.actor_id AND u.deleted_at IS NULL
+                LEFT JOIN LATERAL (""" + SUBJECT + """
+                ) s ON true
                 WHERE a.org_id = :org
                 """);
         filter(sql, parameters, "project", "a.project_id = :project", project);
@@ -52,6 +81,9 @@ public class AuditReader {
                         .email(row.getString("actor_email")));
             }
             event.setData(json.read(row.getString("data"), Map.class));
+            if (row.getString("subject_name") != null) {
+                event.setSubject(new AuditEventSubject(row.getString("subject_name")).path(row.getString("subject_path")));
+            }
             return event;
         });
         return rows.size() > count ? new AuditPage(rows.subList(0, count)).nextCursor(Long.toString((long) offset + count))

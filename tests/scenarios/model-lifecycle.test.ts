@@ -146,6 +146,8 @@ describe("model versions (state-machines.md ModelVersion)", () => {
     expect(done.status).toBe("failed");
     const event = (await audit()).find((a) => a.action === "model_version.failed" && a.entityId === version.id);
     expect(event).toMatchObject({ data: { code: done.error!.code } });
+    // Review C-51: the activity names what it was about, by its current name, and where it opens.
+    expect(event!.subject).toEqual({ name: `Architecture v${version.number}`, path: `projects/${projectId}/models/${modelId}/versions/${version.id}` });
   }, 240_000);
 });
 

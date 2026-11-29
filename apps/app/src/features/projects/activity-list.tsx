@@ -1,13 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useProjectAudit } from "@/api/hooks/projects";
 import { InlineError } from "@/components/errors/inline-error";
+import { useOrgScope } from "@/features/orgs/org-context";
+import { useRelativeTime } from "@/i18n/use-relative-time";
+
+/**
+ * A question's subject from its id (review C-51): "name:material:Beton" → "Beton";
+ * "contradiction:thickness:IfcWall:Party Wall" → "Party Wall — thickness"; otherwise its last part.
+ */
+export function questionSubject(id: string): string {
+  const parts = id.split(":");
+  if (parts[0] === "name" && parts.length >= 3) return parts.slice(2).join(":");
+  if (parts[0] === "contradiction" && parts.length >= 4) return `${parts.slice(3).join(":")} — ${parts[1]}`;
+  return parts.length > 1 ? parts.slice(parts[0] === "unmatched" ? 2 : 1).join(":") || id : id;
+}
 
 /** The project's audit log, newest first (S18). An action without a label reads "Another change". */
 export function ActivityList({ projectId, limit }: { projectId: string; limit?: number }) {
   const t = useTranslations("projects.activity");
   const format = useFormatter();
+  const relativeTime = useRelativeTime();
+  const org = useOrgScope()?.org.slug;
   const audit = useProjectAudit(projectId);
   if (audit.isError) {
     return (
@@ -24,10 +40,27 @@ export function ActivityList({ projectId, limit }: { projectId: string; limit?: 
   return (
     <ul className="flex flex-col divide-y divide-border" data-testid="activity-list">
       {items.map((e) => (
-        <li key={e.id} className="flex items-center gap-4 py-2">
-          <span className="w-40 shrink-0 tabular-nums text-muted-foreground">{format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}</span>
+        <li key={e.id} className="flex items-baseline gap-4 py-2" data-testid="activity-row">
+          {/* Review C-51: relative, with the exact time on hover and focus; never wrapped. */}
+          <time dateTime={e.at} title={format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })} className="w-32 shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
+            {relativeTime(e.at)}
+          </time>
           <span className="w-40 shrink-0 truncate">{e.actor?.name ?? t("system")}</span>
-          <span className="flex-1" title={e.action}>{actionText(e.action)}</span>
+          <span className="min-w-0 flex-1">
+            {actionText(e.action)}
+            {e.subject && (
+              <>
+                {" "}
+                {e.subject.path && org ? (
+                  <Link href={`/${org}/${e.subject.path}`} className="text-link hover:underline" data-testid="activity-subject">
+                    {t("subject", { name: e.entityType === "decision" ? questionSubject(e.subject.name) : e.subject.name })}
+                  </Link>
+                ) : (
+                  <span data-testid="activity-subject">{t("subject", { name: e.entityType === "decision" ? questionSubject(e.subject.name) : e.subject.name })}</span>
+                )}
+              </>
+            )}
+          </span>
         </li>
       ))}
     </ul>

@@ -3492,6 +3492,11 @@ export interface components {
             data?: {
                 [key: string]: unknown;
             };
+            /** @description What the event was about, by its current name (review C-51): a model, a model version ("Garage v2"), a BoQ, a revision ("Tender B"), a run's or an export's BoQ, a preset, a project or a decision's question. `path` is where it opens, under the org (`projects/{id}/models/{id}`), when it has a page. Absent for other entities and for ones that are gone. */
+            subject?: {
+                name: string;
+                path?: string;
+            };
             /** Format: date-time */
             at: string;
         };
