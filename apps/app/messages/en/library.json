@@ -56,7 +56,11 @@
     },
     "vertical_face_area": {
       "label": "Vertical face area",
-      "help": "Footings only: sides and ends from the shape, less where they meet another element"
+      "help": "Footings, columns and beams: sides and ends from the shape, less where they meet another element"
+    },
+    "soffit_area": {
+      "label": "Soffit area",
+      "help": "Beams only: the underside from the shape, less where it sits on another element"
     },
     "floor_area": {
       "label": "Room floor area",

@@ -41,7 +41,7 @@ describe("describeInput", () => {
   });
 
   it("has a sentence for every basis the engine writes", () => {
-    const bases = ["property", "attribute", "layer_set", "mesh", "parts", "faces", "sides", "box", "extent", "up_faces", "surface", "vertical_faces", "volume_thickness", "volume_area", "plus_openings", "less_openings", "openings", "surface_volume", "box_sides", "same", "area_thickness", "face", "profile", "material", "name"];
+    const bases = ["property", "attribute", "layer_set", "mesh", "parts", "faces", "sides", "box", "extent", "up_faces", "surface", "vertical_faces", "down_faces", "volume_thickness", "volume_area", "plus_openings", "less_openings", "openings", "surface_volume", "box_sides", "box_plan", "same", "area_thickness", "face", "profile", "material", "name"];
     for (const b of bases) expect(t.has(`basis.${b}`), b).toBe(true);
   });
 });

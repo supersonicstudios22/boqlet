@@ -100,9 +100,11 @@ Faces and rooms (`faces_and_rooms`): for walls, slabs, coverings and plates the 
 direction along the oriented box's thin axis into side a (along the axis; up for slabs) and side b;
 for each room solid whose surface lies on a side within 0.1 m and faces it, the contact area is the
 room's triangles clipped to the element's extent (`contacts`). Room solids get floor, ceiling and wall
-areas, floor outline perimeter and height (`room`). Footings get the area of their faces standing up and the part of it
+areas, floor outline perimeter and height (`room`). Footings, and columns and beams with a solid section (both sides at least 0.15 m, the body
+filling 70 % of its box: not a joist, a rolled section or a tube, which keep their box), get the area of their faces standing up and the part of it
 against or inside another closed footing, wall, slab, column, pile or beam (`verticalFaces`: points on a fixed
-lattice 0.2 m apart, 2 cm outside the face, tested by winding number). Roofs with a closed body get the true and plan
+lattice 0.2 m apart, 2 cm outside the face, tested by winding number); beams also their faces looking down
+(`downFaces`, the soffit); for columns and beams the contact is listed per touching element (`with`, D-02). Roofs with a closed body get the true and plan
 area of their faces looking up (`upFaces`, normal z > 0.05). Geometry only; decisions are in measure.
 
 The mesh measurements live in `geometry.py` (room surfaces, element sides, side contacts, shared
@@ -141,7 +143,8 @@ still need checking against a real ArchiCAD export).
 | other areas | reported, else net volume / thickness (but never from a reported volume the geometry contradicts: then the mean side area of a clear plate), else for an open surface model (road markings) the one-sided mesh area. A net area larger than the gross one of the same set is impossible and skipped. A reported area more than 10% from a clear plate's mean side area (plus its openings for a `Gross*` source) raises an area `contradiction`; outside 0.5–2× the geometry is used while unanswered (D72) | S09: the area of a slab whose stated volume is ×1000 came out ×1000 (QS-001). Revit 2021 IFC4 writes the whole surface as `NetArea`: every S07/S08 slab ×2.2–2.5 (QS-003) |
 | gross area / volume | net + the openings hosted by the element | Gives rules both starting points |
 | length | reported (a Revit member's Cut Length before its analytical Length, A-17), else the oriented box: columns and piles along the most vertical axis, other linear elements the longest extent, others the longest horizontal extent | World axes measured rotated girders 12% short and gave columns a plan width |
-| vertical face area | footings: the faces standing up less the part against another solid (parse `verticalFaces`), else 2 x (length + width) x height | Formwork to footings was 2 x length x height: S04 ring footing 3.72 vs 15.15 m2, strip ends omitted (A-10) |
+| vertical face area | footings: the faces standing up less the part against another solid (parse `verticalFaces`), else 2 x (length + width) x height. Columns and beams: the faces standing up less the part against a **concrete or masonry** element (cast against it; a timber joist or steel beam fixed later leaves the face formed), else the oriented box's two plan extents x 2 x its vertical extent (D-02) | Formwork to footings was 2 x length x height: S04 ring footing 3.72 vs 15.15 m2, strip ends omitted (A-10); concrete frames had no formwork (D-02) |
+| soffit area | beams: the faces looking down less the part on a concrete or masonry element (parse `downFaces`), else the box's plan extents | Formwork to a beam's soffit (D-02) |
 | roof without layers | an IfcRoof with its own closed body and no layer set: area = the true area of the faces looking up (parse `upFaces`), footprint = their plan projection, thickness = volume / area | S09's main roof (closed Brep, plain material) had no area at all (CAS-018, A-15) |
 | perimeter | reported, else for a closed slab-like prism P = (S - 2V/t) / t (includes opening edges) | Slab edge formwork had no perimeter outside Revit |
 | perimeter outer / openings | `perimeter_openings` = 2 x (width + height) of each opening through the element (plan size; recesses left out), `perimeter_outer` = perimeter less that; a reported `Perimeter` (exporter-dependent) is taken as the total, noted; a perimeter not longer than its openings' edges is taken as the outer edge | The edge formwork choices "outer edge" and "outer edge and the edges of openings" both used the total, so the second counted the openings twice (A-13) |

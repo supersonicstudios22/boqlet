@@ -99,6 +99,7 @@ export type LogCode =
   | "log.measure.plausibility"
   | "log.measure.adopted"
   | "log.measure.embedded"
+  | "log.measure.formwork_faces"
   | "log.measure.room"
   | "log.measure.aggregate"
   | "log.measure.building"

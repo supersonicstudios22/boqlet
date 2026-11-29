@@ -181,9 +181,14 @@ CHECKS = [
     # S05 windows M_Fixed 4835 x 2420: the file has two IfcWindow named "...4835mm x 2420mm..." (145788, 146016)
     dict(id="S05-windows-4835-count", sample="S05", rule="windows", line="4835mm", guids=None,
          what="line total nr", script=("count_name", ("IfcWindow", "4835mm x 2420mm")), hand=2),
-    # S08 square concrete column 1173925: mapped extrusion depth 3000 mm -> 3.000 m
-    dict(id="S08-column-length", sample="S08", rule="linear-other", line="450 x 450", guids=["3OQjd9jwr1COqcP44Fm6HA"],
-         what="IfcColumn length m", script=("length", ["3OQjd9jwr1COqcP44Fm6HA"]), hand=3.000),
+    # S08 square concrete column 1173925: profile 450 x 450 mm, mapped extrusion depth 3000 mm. Before WP-D1 D-02
+    # it was a 3.000 m line of "other members"; now concrete: 0.450 x 0.450 x 3.000 = 0.6075 m3
+    dict(id="S08-column-volume", sample="S08", rule="columns-concrete", line="450 x 450", guids=["3OQjd9jwr1COqcP44Fm6HA"],
+         what="IfcColumn concrete m3", script=("volume", ["3OQjd9jwr1COqcP44Fm6HA"]), hand=0.6075),
+    # ... formwork to its four sides 4 x 0.450 x 3.000 = 5.400 m2 (the four timber joists butting it are fixed
+    # after the pour: not deducted, D-02)
+    dict(id="S08-column-formwork", sample="S08", rule="formwork-columns", line="", guids=["3OQjd9jwr1COqcP44Fm6HA"],
+         what="column formwork m2", script=("vert_faces", ["3OQjd9jwr1COqcP44Fm6HA"]), hand=5.400),
     # S08 pile cap 1175183 (IfcSlab BASESLAB): profile 3800 x 3800 mm, depth 1000 mm.
     # plan (top) 3.800 x 3.800 = 14.440 m2. The file's Qto_SlabBaseQuantities.NetArea = 44.08 is the
     # exporter's total surface (2 x 14.44 + 4 x 3.8 x 1.0); FIXED by WP-A1 A-03 (NetArea > GrossArea skipped).

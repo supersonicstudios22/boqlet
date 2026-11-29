@@ -92,7 +92,7 @@
             "tag": "formwork"
           },
           {
-            "where": "UNDER(element_type, \"wall.foundation\") OR storey_elevation <= 0"
+            "where": "(UNDER(element_type, \"wall.foundation\") OR storey_elevation <= 0) AND rule_id != \"formwork-columns\" AND rule_id != \"formwork-beams\""
           }
         ]
       },
@@ -109,7 +109,11 @@
     {
       "id": "concrete-slabs",
       "match": {
-        "ruleId": "slab-concrete"
+        "ruleId": [
+          "slab-concrete",
+          "columns-concrete",
+          "beams-concrete"
+        ]
       },
       "code": "C.02"
     },
@@ -125,7 +129,9 @@
       "match": {
         "ruleId": [
           "formwork-walls",
-          "formwork-slab-edges"
+          "formwork-slab-edges",
+          "formwork-columns",
+          "formwork-beams"
         ]
       },
       "code": "C.04"

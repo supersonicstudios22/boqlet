@@ -107,15 +107,16 @@ Derived from `presets/rules/as-modelled.json`: 61 questions in 13 sections, 37 o
 top-level; 16 top-level yes/no questions switch BoQ items on or off (of its 30 items, 12
 calculated items and 3 by-hand items).
 
-**1a checklist** (derived; 14 switches after `skip`), with "As modelled"'s suggested answer:
+**1a checklist** (derived; 15 switches after `skip`), with "As modelled"'s suggested answer:
 
 | Section | Switch (slot) | Switches on | Suggested |
 |---|---|---|---|
 | Earthworks and substructure | Excavation for footings (`excavation`) | excavation | off |
 | | Blinding under footings (`blinding`) | blinding | off |
 | | Hardcore under ground slabs (`hardcore`) | hardcore | off |
-| Concrete, formwork and reinforcement | Formwork as its own item (`formwork_separate`) | 3 formwork items | on |
-| | Reinforcement estimates (`rebar_estimates`) | 3 estimates | off |
+| Concrete, formwork and reinforcement | Formwork as its own item (`formwork_separate`) | 5 formwork items | on |
+| | Concrete columns and beams by volume (`concrete_frame_items`, review D-02) | concrete columns, concrete beams | on |
+| | Reinforcement estimates (`rebar_estimates`) | 4 estimates | off |
 | Floors and slabs | Concrete in slabs as its own item (`slab_concrete_separate`) | slab concrete | on |
 | Finishes | Room-by-room finishes (`room_finishes`) | 4 room items | off |
 | | Paint to plasterboard walls (`paint_walls`) | paint | on |

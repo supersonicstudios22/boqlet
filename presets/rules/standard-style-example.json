@@ -33,6 +33,9 @@
     "rebar_slab_kg_m3": {
       "value": 100
     },
+    "rebar_frame_kg_m3": {
+      "value": 150
+    },
     "high_work_from": {
       "type": "number",
       "value": 3.5,

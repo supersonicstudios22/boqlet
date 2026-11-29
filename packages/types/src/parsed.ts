@@ -219,11 +219,17 @@ export interface GeometryInfo {
    */
   sides?: { axis: Vec3; a: number; b: number };
   /**
-   * Footings: area of the mesh faces standing up (|normal z| < 0.1: sides and ends) and the part of it
-   * against or inside another closed footing, wall, slab, column, pile or beam (sampled 2 cm outside the
-   * face). Formwork goes on `area - contact` (A-10). Absent in parses made before it: measure falls back.
+   * Footings, and columns and beams with a solid section (both sides at least 0.15 m, the body filling at least
+   * 70 % of its oriented box: concrete members, not joists, rolled sections or tubes; D-02): area of the mesh faces standing up (|normal z| < 0.1: sides and ends) and
+   * the part of it against or inside another closed footing, wall, slab, column, pile or beam (sampled 2 cm
+   * outside the face). Formwork goes on `area - contact` (A-10); columns and beams also list the contact per
+   * touching element (`with`, D-02), and measure deducts only the concrete and masonry ones. Absent in
+   * parses made before it: measure falls back.
    */
-  verticalFaces?: { area: number; contact: number };
+  verticalFaces?: FacesAgainst;
+  /** Beams: the faces looking down (normal z <= -0.1, the soffit) and the part on another solid, as
+   *  `verticalFaces` (D-02). Absent in parses made before it. */
+  downFaces?: FacesAgainst;
   /**
    * Roofs with a closed body of their own: the true area of the faces looking up (normal z > 0.05, also
    * pitched) and its plan projection, m2. The roof's area when it has no layer set (A-15). Absent in
@@ -390,4 +396,11 @@ export interface ParsedModel {
     spaceCount: number;
     byClass: Record<string, number>;
   };
+}
+
+/** Faces of an element and the part of them against other solids (m2): `with` per touching element. */
+export interface FacesAgainst {
+  area: number;
+  contact: number;
+  with?: { elementId: string; area: number }[];
 }

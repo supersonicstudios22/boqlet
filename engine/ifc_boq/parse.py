@@ -41,7 +41,7 @@ from .geometry import components, fix_winding
 ENGINE_VERSION = "0.1.0"
 # Bump when the parse output changes so that older parses would be measured wrongly; a run on a parse with another
 # number fails with parse_format_mismatch (worker.py) and nothing re-parses automatically. An added optional field
-# that measure.py falls back without (footings' verticalFaces, A-10) does not bump it.
+# that measure.py falls back without (verticalFaces, A-10 and D-02; beams' downFaces, D-02) does not bump it.
 # 2: openings carry objectType (recesses); rooms carry the columns standing in them (intersections).
 PARSE_FORMAT = 2
 TOLERANCE = 0.01                     # 1 % reported vs geometry
@@ -55,9 +55,12 @@ STRUCT_CLASSES = ("IfcBeam", "IfcColumn", "IfcFooting", "IfcPile", "IfcReinforci
 ARCH_CLASSES = ("IfcDoor", "IfcWindow", "IfcCovering", "IfcFurnishingElement", "IfcRailing", "IfcStair")
 INFRA_FACILITIES = ("IfcBridge", "IfcRoad", "IfcRailway", "IfcMarineFacility")
 FACE_CLASSES = ("IfcWall", "IfcSlab", "IfcCovering", "IfcPlate")   # elements whose two sides are measured
-VERTICAL_FACE_CLASSES = ("IfcFooting",)                             # elements whose faces standing up are measured
+VERTICAL_FACE_CLASSES = ("IfcFooting", "IfcColumn", "IfcBeam")      # elements whose faces standing up are measured
+DOWN_FACE_CLASSES = ("IfcBeam",)                                    # elements whose faces looking down are measured (D-02)
+MEMBER_FACES_MIN = 0.15   # m: a column or beam has its faces measured when both sides of its section are this thick
+MEMBER_FILL_MIN = 0.7     # ... and its body fills this share of its oriented box (solid, not an I or a tube)
 UP_FACE_CLASSES = ("IfcRoof",)                                      # elements whose faces looking up are measured
-# solids a footing's side can lie against (any material: the parser does not resolve materials)
+# solids a footing's, column's or beam's face can lie against (any material: the parser does not resolve materials)
 CONTACT_CLASSES = ("IfcFooting", "IfcWall", "IfcSlab", "IfcColumn", "IfcPile", "IfcBeam")
 SPATIAL_KIND = {"IfcProject": "project", "IfcSite": "site", "IfcBuilding": "building",
                 "IfcBuildingStorey": "storey", "IfcSpace": "space", "IfcZone": "zone",
@@ -77,6 +80,26 @@ def r6(x):
 
 def vec(a):
     return [r6(v) for v in a]
+
+
+def solid_member(g: dict) -> bool:
+    """A column or beam whose faces are worth measuring for formwork (D-02): a solid section at least
+    MEMBER_FACES_MIN thick both ways whose body fills MEMBER_FILL_MIN of its oriented box (a concrete
+    column or beam; not a timber joist, a rolled steel section or a hollow tube)."""
+    ext, vol = g.get("obbExtents"), g.get("volume")
+    if not ext or len(ext) != 3 or not vol:
+        return False
+    a, b, c = sorted(ext)
+    return bool(a >= MEMBER_FACES_MIN and vol >= MEMBER_FILL_MIN * a * b * c)
+
+
+def faces_record(f: dict, ids: list[str], per_element: bool) -> dict:
+    """verticalFaces / downFaces: area and contact; with `per_element` (columns and beams, D-02) also the
+    contact per touching element (`with`), so measuring can keep only the solids formwork is struck from."""
+    out = {"area": r6(f["area"]), "contact": r6(f["contact"])}
+    if per_element:
+        out["with"] = [{"elementId": i, "area": r6(a)} for i, a in zip(ids, f["by"]) if a > 0]
+    return out
 
 
 def scalar(v):
@@ -1015,20 +1038,29 @@ class Parser:
             contacts = geometry.side_contacts(m, sides["axis"], g["obbAxes"], rooms) if rooms else []
             if contacts:
                 g["contacts"] = contacts
-        # footings: the faces standing up (formwork to the sides and ends) and the part of them
-        # against another closed solid nearby (the next footing, a wall, a slab edge)
-        solids = [(e["id"], self.meshes[e["id"]]) for e in elements
-                  if e["ifcClassBase"] in CONTACT_CLASSES and e["id"] in self.meshes
-                  and e["quantities"]["geometry"].get("closed")]
+        # footings, columns and beams: the faces standing up (formwork to the sides and ends) and the part
+        # of them against another closed solid nearby (the next footing, a wall, a slab edge); beams also
+        # the faces looking down (the soffit, D-02)
+        solid_ids = [e["id"] for e in elements if e["ifcClassBase"] in CONTACT_CLASSES and e["id"] in self.meshes
+                     and e["quantities"]["geometry"].get("closed")]
+        if solid_ids:
+            lows = np.array([self.meshes[i].bounds[0] for i in solid_ids])
+            highs = np.array([self.meshes[i].bounds[1] for i in solid_ids])
         for e in elements:
             g = e["quantities"]["geometry"]
             if e["ifcClassBase"] not in VERTICAL_FACE_CLASSES or e["id"] not in self.meshes or not g.get("closed"):
                 continue
+            if e["ifcClassBase"] != "IfcFooting" and not solid_member(g):
+                continue                             # a joist, a steel section, a hollow tube: measured by its box
             m = self.meshes[e["id"]]
             lo, hi = m.bounds[0] - 2 * geometry.CONTACT_OUT, m.bounds[1] + 2 * geometry.CONTACT_OUT
-            near = [o for i, o in solids if i != e["id"] and np.all(o.bounds[1] >= lo) and np.all(o.bounds[0] <= hi)]
+            hit = np.all(highs >= lo, axis=1) & np.all(lows <= hi, axis=1)
+            near_ids = [solid_ids[k] for k in np.flatnonzero(hit) if solid_ids[k] != e["id"]]
+            near = [self.meshes[i] for i in near_ids]
             vf = geometry.vertical_faces(m, near)
-            g["verticalFaces"] = {"area": r6(vf["area"]), "contact": r6(vf["contact"])}
+            g["verticalFaces"] = faces_record(vf, near_ids, e["ifcClassBase"] != "IfcFooting")
+            if e["ifcClassBase"] in DOWN_FACE_CLASSES:
+                g["downFaces"] = faces_record(geometry.down_faces(m, near), near_ids, True)
         # roofs with a body of their own: the faces looking up (their area when there is no layer set, A-15)
         for e in elements:
             g = e["quantities"]["geometry"]

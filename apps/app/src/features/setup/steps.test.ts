@@ -27,10 +27,10 @@ const marked: RuleSet = {
 const answer = (rs: RuleSet, values: Record<string, unknown>) => ({ ...rs.params, ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, { ...rs.params[k]!, value: v }])) }) as RuleSet["params"];
 
 describe("F16 step 1 from the rule set's data", () => {
-  it("1a: the checklist has the 14 switches of F16's table", () => {
+  it("1a: the checklist has the 15 switches of F16's table", () => {
     const slots = checklist(marked).map((s) => s.slot);
-    expect(slots).toHaveLength(14);
-    expect(slots).toEqual(expect.arrayContaining(["excavation", "blinding", "hardcore", "formwork_separate", "rebar_estimates", "slab_concrete_separate", "room_finishes", "paint_walls", "paint_ceilings", "skirting", "include_mep", "include_prelims", "include_provisional", "include_furniture"]));
+    expect(slots).toHaveLength(15);
+    expect(slots).toEqual(expect.arrayContaining(["excavation", "blinding", "hardcore", "formwork_separate", "concrete_frame_items", "rebar_estimates", "slab_concrete_separate", "room_finishes", "paint_walls", "paint_ceilings", "skirting", "include_mep", "include_prelims", "include_provisional", "include_furniture"]));
     expect(slots).not.toContain("include_proxies");
   });
 
@@ -45,14 +45,14 @@ describe("F16 step 1 from the rule set's data", () => {
     expect(off.filter((s) => s.kind === "measure").map((s) => s.step!.id)).toEqual(["walls", "wall-openings", "slab-openings", "roofs", "windows-doors", "layout"]);
     const on = measureScreens(marked, answer(marked, { rebar_estimates: true }));
     const rebar = on.find((s) => s.id === "detail:rebar_estimates")!;
-    expect(rebar.questions.map((q) => q.slot)).toEqual(expect.arrayContaining(["rebar_slab_kg_m3", "rebar_wall_kg_m3", "rebar_footing_kg_m3"]));
+    expect(rebar.questions.map((q) => q.slot)).toEqual(expect.arrayContaining(["rebar_slab_kg_m3", "rebar_wall_kg_m3", "rebar_footing_kg_m3", "rebar_frame_kg_m3"]));
   });
 
   it("reinforcement estimates can't be left at 0 kg per m³", () => {
-    const slots = answer(marked, { rebar_estimates: true, rebar_slab_kg_m3: 0, rebar_wall_kg_m3: 0, rebar_footing_kg_m3: 0 });
+    const slots = answer(marked, { rebar_estimates: true, rebar_slab_kg_m3: 0, rebar_wall_kg_m3: 0, rebar_footing_kg_m3: 0, rebar_frame_kg_m3: 0 });
     const screen = measureScreens(marked, slots).find((s) => s.id === "detail:rebar_estimates")!;
-    expect(missingAnswers(screen, slots).sort()).toEqual(["rebar_footing_kg_m3", "rebar_slab_kg_m3", "rebar_wall_kg_m3"]);
-    const filled = answer(marked, { rebar_estimates: true, rebar_slab_kg_m3: 100, rebar_wall_kg_m3: 80, rebar_footing_kg_m3: 60 });
+    expect(missingAnswers(screen, slots).sort()).toEqual(["rebar_footing_kg_m3", "rebar_frame_kg_m3", "rebar_slab_kg_m3", "rebar_wall_kg_m3"]);
+    const filled = answer(marked, { rebar_estimates: true, rebar_slab_kg_m3: 100, rebar_wall_kg_m3: 80, rebar_footing_kg_m3: 60, rebar_frame_kg_m3: 150 });
     expect(missingAnswers(screen, filled)).toEqual([]);
   });
 

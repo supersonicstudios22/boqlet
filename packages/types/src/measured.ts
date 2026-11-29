@@ -26,18 +26,18 @@ export type Provenance = "reported" | "geometry" | "derived" | "user";
  * layer set's total). Geometry: `mesh` (the closed body's volume), `parts` (its parts' bodies), `faces` (the
  * mean of its two measured faces), `sides` (volume / mean side area), `box` (an oriented-box extent), `extent`
  * (an axis-aligned extent), `up_faces` (the faces looking up), `surface` (an open surface model's area),
- * `vertical_faces` (the faces standing up, less contacts). Computed: `volume_thickness`, `volume_area`,
+ * `vertical_faces` (the faces standing up, less contacts), `down_faces` (the faces looking down, less contacts). Computed: `volume_thickness`, `volume_area`,
  * `plus_openings` (net + the openings), `less_openings`, `openings` (the openings' edges), `surface_volume`
- * (a prism's perimeter from its surface and volume), `box_sides` (2 x (length + width) x height), `same`
+ * (a prism's perimeter from its surface and volume), `box_sides` (2 x (length + width) x height), `box_plan` (the box's two plan extents multiplied), `same`
  * (repeats the field in `uses`). A breakdown part's own: `area_thickness` (a layer's volume: the element's area x
  * the layer's thickness), `face` (one face's area; `from` its side). `profile` (nominal kg/m of the section in `from`), `material` (the density of
  * the dictionary term in `from`), `name` (read from the element's name).
  */
 export type MeasuredBasis =
   | "property" | "attribute" | "layer_set"
-  | "mesh" | "parts" | "faces" | "sides" | "box" | "extent" | "up_faces" | "surface" | "vertical_faces"
+  | "mesh" | "parts" | "faces" | "sides" | "box" | "extent" | "up_faces" | "surface" | "vertical_faces" | "down_faces"
   | "volume_thickness" | "volume_area" | "plus_openings" | "less_openings" | "openings" | "surface_volume"
-  | "box_sides" | "same" | "area_thickness" | "face" | "profile" | "material" | "name";
+  | "box_sides" | "box_plan" | "same" | "area_thickness" | "face" | "profile" | "material" | "name";
 
 /** Where one measured value came from (review C-10): what a line's "How it is calculated" shows per element. */
 export interface MeasuredSource {
@@ -186,11 +186,17 @@ export interface MeasuredElement {
   footprint_area?: number;        // plan projection
   developed_area?: number;        // true sloped / unfolded area
   /**
-   * Footings: the faces standing up (sides and ends) less the part against another solid (the next
-   * footing, a wall, a slab edge), from the closed mesh; else 2 x (length + width) x height (A-10).
-   * What formwork to the sides of a footing covers.
+   * Footings, columns and beams: the faces standing up (sides and ends) less the part against another
+   * solid (the next footing, a wall, a slab edge, a column), from the closed mesh; else the box: footings
+   * 2 x (length + width) x height (A-10), columns and beams 2 x (the two plan extents) x the vertical
+   * extent (D-02). What formwork to the sides of a footing, column or beam covers.
    */
   vertical_face_area?: number;
+  /**
+   * Beams: the faces looking down (the soffit) less the part sitting on another solid (a column, a wall),
+   * from the closed mesh; else the plan extents of the box (D-02). Formwork to a beam's soffit.
+   */
+  soffit_area?: number;
   faces: Face[];
 
   /* ---- rooms (IfcSpace) -------------------------------------------- */
@@ -280,7 +286,7 @@ export type MeasuredField =
   | "storey_elevation"
   | "length" | "width" | "height" | "thickness" | "depth" | "diameter"
   | "cross_section_area" | "slope" | "elevation_base" | "elevation_top" | "profile_girth"
-  | "gross_area" | "net_area" | "footprint_area" | "developed_area" | "vertical_face_area"
+  | "gross_area" | "net_area" | "footprint_area" | "developed_area" | "vertical_face_area" | "soffit_area"
   | "floor_area" | "ceiling_area" | "wall_area" | "wall_area_net" | "skirting_length"
   | "gross_volume" | "net_volume" | "perimeter" | "perimeter_outer" | "perimeter_openings"
   | "mass" | "nominal_mass_per_length" | "density"

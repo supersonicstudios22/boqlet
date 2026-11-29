@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "as-modelled",
   "name": "As modelled",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "meta": {
     "unitSystem": "metric",
     "locale": "en",
@@ -327,6 +327,66 @@
         ]
       }
     },
+    "formwork_columns_formula": {
+      "type": "formula",
+      "value": "src.vertical_face_area",
+      "choices": [
+        {
+          "label": "Sides from the geometry, less faces against other elements",
+          "value": "src.vertical_face_area"
+        },
+        {
+          "label": "Sides of the box: perimeter of the section times the height",
+          "value": "2 * (src.width + src.thickness) * src.length"
+        }
+      ],
+      "unit": "m2",
+      "label": "Formula: column formwork",
+      "section": "concrete",
+      "question": "How do you calculate formwork to concrete columns?",
+      "variables": "The concrete column: vertical face area (its sides from the geometry, less faces against other elements such as a wall), length (its height), width, thickness",
+      "help": "Default: the sides of the column, measured from its shape, less where it meets a wall or another element.",
+      "dependsOn": {
+        "param": "formwork_separate",
+        "values": [
+          true
+        ]
+      }
+    },
+    "formwork_beams_formula": {
+      "type": "formula",
+      "value": "src.vertical_face_area + src.soffit_area",
+      "choices": [
+        {
+          "label": "Sides and soffit from the geometry, less faces against other elements",
+          "value": "src.vertical_face_area + src.soffit_area"
+        },
+        {
+          "label": "Sides only, less faces against other elements",
+          "value": "src.vertical_face_area"
+        }
+      ],
+      "unit": "m2",
+      "label": "Formula: beam formwork",
+      "section": "concrete",
+      "question": "How do you calculate formwork to concrete beams?",
+      "variables": "The concrete beam: vertical face area (its sides and ends from the geometry, less faces against other elements such as the slab above or a column), soffit area (its underside, less where it sits on a column or a wall), length",
+      "help": "Default: the sides and the underside of the beam, measured from its shape, less where it meets the slab above or sits on a column.",
+      "dependsOn": {
+        "param": "formwork_separate",
+        "values": [
+          true
+        ]
+      }
+    },
+    "concrete_frame_items": {
+      "type": "boolean",
+      "value": true,
+      "label": "Concrete columns and beams by volume",
+      "section": "concrete",
+      "question": "Are concrete columns and beams measured as concrete (m3), with their formwork and reinforcement, rather than by length with the other members?",
+      "help": "On: columns and beams of a concrete material get their own lines, the concrete volume, formwork to their sides (and a beam's soffit) and, with reinforcement estimates, the reinforcement. Off: they are measured with the other members."
+    },
     "rebar_estimates": {
       "type": "boolean",
       "value": false,
@@ -369,6 +429,20 @@
       "label": "Reinforcement in footings",
       "section": "concrete",
       "question": "How many kg of reinforcement per m3 of footing concrete?",
+      "dependsOn": {
+        "param": "rebar_estimates",
+        "values": [
+          true
+        ]
+      }
+    },
+    "rebar_frame_kg_m3": {
+      "type": "number",
+      "value": 0,
+      "unit": "kg/m3",
+      "label": "Reinforcement in columns and beams",
+      "section": "concrete",
+      "question": "How many kg of reinforcement per m3 of column and beam concrete?",
       "dependsOn": {
         "param": "rebar_estimates",
         "values": [
@@ -1565,6 +1639,76 @@
       ]
     },
     {
+      "id": "columns-concrete",
+      "label": "Concrete columns",
+      "family": "linear",
+      "match": {
+        "all": [
+          {
+            "ifcClass": "IfcColumn"
+          },
+          {
+            "expr": "UNDER(material, \"concrete\")"
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "volume",
+        "start": "net"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Concrete columns, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "onMissing": "ask",
+      "tags": [
+        "concrete",
+        "frame"
+      ],
+      "enabled": {
+        "param": "concrete_frame_items"
+      }
+    },
+    {
+      "id": "beams-concrete",
+      "label": "Concrete beams",
+      "family": "linear",
+      "match": {
+        "all": [
+          {
+            "ifcClass": "IfcBeam"
+          },
+          {
+            "expr": "UNDER(material, \"concrete\")"
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "volume",
+        "start": "net"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Concrete beams, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "onMissing": "ask",
+      "tags": [
+        "concrete",
+        "frame"
+      ],
+      "enabled": {
+        "param": "concrete_frame_items"
+      }
+    },
+    {
       "id": "linear-other",
       "label": "Other beams, columns, members",
       "family": "linear",
@@ -1582,6 +1726,11 @@
               "field": "material",
               "op": "under",
               "value": "metal.steel"
+            }
+          },
+          {
+            "not": {
+              "expr": "UNDER(material, \"concrete\") AND p.concrete_frame_items"
             }
           }
         ]
@@ -2405,6 +2554,52 @@
       }
     },
     {
+      "id": "formwork-columns",
+      "label": "Formwork to concrete columns",
+      "from": [
+        "columns-concrete"
+      ],
+      "scope": "element",
+      "quantity": {
+        "param": "formwork_columns_formula"
+      },
+      "unit": "m2",
+      "description": "Formwork to columns",
+      "onMissing": "flag",
+      "tags": [
+        "formwork"
+      ],
+      "factor": {
+        "param": "formwork_factor"
+      },
+      "enabled": {
+        "param": "formwork_separate"
+      }
+    },
+    {
+      "id": "formwork-beams",
+      "label": "Formwork to concrete beams",
+      "from": [
+        "beams-concrete"
+      ],
+      "scope": "element",
+      "quantity": {
+        "param": "formwork_beams_formula"
+      },
+      "unit": "m2",
+      "description": "Formwork to beams",
+      "onMissing": "flag",
+      "tags": [
+        "formwork"
+      ],
+      "factor": {
+        "param": "formwork_factor"
+      },
+      "enabled": {
+        "param": "formwork_separate"
+      }
+    },
+    {
       "id": "rebar-estimate-slabs",
       "label": "Reinforcement estimate, slabs",
       "from": [
@@ -2454,6 +2649,27 @@
       "quantity": "src.qty * p.rebar_footing_kg_m3 / 1000",
       "unit": "t",
       "description": "Reinforcement to footings (estimated)",
+      "enabled": {
+        "param": "rebar_estimates"
+      },
+      "tags": [
+        "rebar",
+        "estimate"
+      ],
+      "lineKey": []
+    },
+    {
+      "id": "rebar-estimate-frames",
+      "label": "Reinforcement estimate, columns and beams",
+      "from": [
+        "columns-concrete",
+        "beams-concrete"
+      ],
+      "scope": "line",
+      "where": "p.rebar_frame_kg_m3 > 0",
+      "quantity": "src.qty * p.rebar_frame_kg_m3 / 1000",
+      "unit": "t",
+      "description": "Reinforcement to columns and beams (estimated)",
       "enabled": {
         "param": "rebar_estimates"
       },

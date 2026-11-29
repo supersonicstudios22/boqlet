@@ -120,21 +120,39 @@ def _bary(k: int) -> np.ndarray:
 
 def vertical_faces(m: trimesh.Trimesh, others: list[trimesh.Trimesh]) -> dict:
     """{area, contact}: area of the faces standing up (|normal z| < VERTICAL_NZ: a footing's sides and
-    ends), and the part of it against or inside another closed solid of `others` (a point CONTACT_OUT
-    outside the face lies in it: the next footing, a wall, a slab edge). Formwork goes on the rest."""
-    sel = np.abs(m.face_normals[:, 2]) < VERTICAL_NZ
+    ends, a column's sides, a beam's sides and ends), and the part of it against or inside another closed
+    solid of `others` (a point CONTACT_OUT outside the face lies in it: the next footing, a wall, a slab
+    edge). Formwork goes on the rest."""
+    return _faces_against(m, np.abs(m.face_normals[:, 2]) < VERTICAL_NZ, others)
+
+
+def down_faces(m: trimesh.Trimesh, others: list[trimesh.Trimesh]) -> dict:
+    """{area, contact}: area of the faces looking down (normal z at or below -VERTICAL_NZ: a beam's
+    soffit, also when sloped) and the part of it on another solid (a beam's ends sitting on columns or
+    walls). Formwork to a beam's soffit is the rest (review D-02)."""
+    return _faces_against(m, m.face_normals[:, 2] <= -VERTICAL_NZ, others)
+
+
+def _faces_against(m: trimesh.Trimesh, sel: np.ndarray, others: list[trimesh.Trimesh]) -> dict:
+    """{area, contact, by} of the faces `sel`: their area, the part where a point CONTACT_OUT outside
+    them lies in one of `others`, and that part per solid of `others` (`by[i]`, a point counted for the
+    first solid it lies in)."""
     area = float(m.area_faces[sel].sum())
     if area <= 0 or not others:
-        return {"area": area, "contact": 0.0}
+        return {"area": area, "contact": 0.0, "by": [0.0] * len(others)}
     pts, nrm, part = _lattice(m.triangles[sel], VERTICAL_CELL)
     probe = pts + nrm * CONTACT_OUT
     inside = np.zeros(len(probe), dtype=bool)
+    by = []
     for o in others:
         lo, hi = o.bounds
         near = ~inside & np.all(probe >= lo, axis=1) & np.all(probe <= hi, axis=1)
+        hit = np.zeros(len(probe), dtype=bool)
         if near.any():
-            inside[near] = points_inside(o, probe[near])
-    return {"area": area, "contact": min(area, float(part[inside].sum()))}
+            hit[near] = points_inside(o, probe[near])
+        inside |= hit
+        by.append(float(part[hit].sum()))
+    return {"area": area, "contact": min(area, float(part[inside].sum())), "by": by}
 
 
 def up_faces(m: trimesh.Trimesh) -> dict:

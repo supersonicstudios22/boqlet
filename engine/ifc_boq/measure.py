@@ -41,9 +41,12 @@ Adoption policy (v0, constants below; documented in docs/architecture/engine.md)
   perimeter   reported, else for a closed slab-like prism (S - 2V/t) / t; split (A-13) into
               perimeter_openings (2 x (width + height) of each opening through it) and
               perimeter_outer (the rest; a reported perimeter is taken as both together).
-  vertical    footings: vertical_face_area = the closed mesh's faces standing up (sides and ends)
-              less the part against another solid (parse `verticalFaces`), else 2 x (length +
-              width) x height (A-10: formwork to footings).
+  vertical    footings, columns, beams: vertical_face_area = the closed mesh's faces standing up (sides
+              and ends) less the part against another solid (parse `verticalFaces`), else the box:
+              footings 2 x (length + width) x height (A-10), columns and beams 2 x (the two plan
+              extents of the oriented box) x its vertical extent (D-02). Formwork to their sides.
+  soffit      beams: soffit_area = the faces looking down less the part on another solid (parse
+              `downFaces`), else the plan extents of the box (D-02: formwork to the soffit).
   aggregates  an element without its own body (a roof made of slabs) takes the sum of
               its parts' adopted volume and planar area.
   class       IFC2x3 generic distribution occurrences take the class their type names
@@ -91,7 +94,11 @@ UNIT_SCALE_TOL = 0.02
 QUANTITY_UNIT = {"volume": "m3", "area": "m2", "length": "m", "thickness": "m"}
 PLANAR_VERTICAL = ("IfcWall", "IfcCurtainWall", "IfcPlate")
 LINEAR_VERTICAL = ("IfcColumn", "IfcPile")
-VERTICAL_FACE_CLASSES = ("IfcFooting",)   # formwork to their sides and ends: vertical_face_area (A-10)
+VERTICAL_FACE_CLASSES = ("IfcFooting", "IfcColumn", "IfcBeam")   # formwork to their sides and ends: vertical_face_area (A-10, D-02)
+SOFFIT_CLASSES = ("IfcBeam",)             # formwork to the faces looking down: soffit_area (D-02)
+# a column's or beam's face against one of these is cast against it, not formed; against a timber joist or a
+# steel beam fixed later, it is still formed (D-02)
+FORMED_AGAINST = ("concrete", "masonry")
 PHASE_MAP = {"new construction": "new", "new": "new", "existing": "existing"}
 # IFC Pset_<Element>Common.Status (PEnum_ElementStatus); other values (OTHER, NOTKNOWN, UNSET) count as new
 STATUS_MAP = {"NEW": "new", "EXISTING": "existing", "DEMOLISH": "demolish", "TEMPORARY": "temporary"}
@@ -123,6 +130,40 @@ def ancestry(cls: str, schema: str = "IFC4X3_ADD2") -> tuple[str, ...]:
 
 def family_of(cls: str, schema: str = "IFC4X3_ADD2") -> str:
     return next((FAMILIES[c] for c in ancestry(cls, schema) if c in FAMILIES), "countable")
+
+
+def formed_faces(m: dict, faces: dict, measured: dict, log: CalcLog) -> None:
+    """A column's or beam's faces less the part against a concrete or masonry element (cast against it):
+    the part against other materials (a timber joist, a steel beam fixed later) is still formed (D-02)."""
+    bits = []
+    for field, f in faces.items():
+        cast = [w for w in f.get("with", ()) if under_any((measured.get(w["elementId"]) or {}).get("material"), FORMED_AGAINST)]
+        less = min(f["area"], sum(w["area"] for w in cast))
+        other = sum(w["area"] for w in f.get("with", ())) - less
+        m[field] = max(0.0, f["area"] - less)
+        word = "vertical faces" if field == "vertical_face_area" else "soffit"
+        bits.append(f"{word} {fmt(round(f['area'], 3))} m2"
+                    + (f" less {fmt(round(less, 3))} m2 against {len(cast)} concrete or masonry element(s)" if less else "")
+                    + (f" ({fmt(round(other, 3))} m2 against other materials not deducted)" if other > 1e-9 else "")
+                    + f" = {fmt(round(m[field], 3))} m2")
+    log.detail("measure", f"{m.get('name') or m['guid']}: formwork faces: " + "; ".join(bits), guid=m["guid"],
+               code="log.measure.formwork_faces", params=dict(name=m.get("name") or m["guid"], faces=bits))
+
+
+def under_any(term: str | None, roots: tuple[str, ...]) -> bool:
+    if not term:
+        return False
+    return any(term == r or term.startswith(r + ".") for r in roots)
+
+
+def member_box(obb, obb_axes) -> tuple[float, float, float] | None:
+    """(plan extent 1, plan extent 2, vertical extent) of an oriented box: its most vertical axis is the
+    height (a column's length, a beam's depth), the other two lie in plan. None without a box."""
+    if not obb or not obb_axes or len(obb) != 3:
+        return None
+    up = max(range(3), key=lambda i: abs(obb_axes[i][2]))
+    e1, e2 = (obb[i] for i in range(3) if i != up)
+    return e1, e2, obb[up]
 
 
 def nominal_mass_per_length(profile: str | None) -> float | None:
@@ -279,6 +320,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
     resolution settings (contradictionWarnPct, contradictionBlockPct; defaults 10 and 50)."""
     answers = answers or {}
     asked: dict[str, dict] = {}
+    pending_faces: dict[str, dict] = {}              # column/beam guid -> faces whose contacts wait for materials
     warn, block = contradiction_thresholds(settings)
 
     def ask(*args, **kw):
@@ -718,22 +760,46 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                 prov["perimeter_outer"] = prov["perimeter"]
                 src["perimeter_outer"] = source("same", uses=("perimeter",))
 
-        # faces standing up (formwork to the sides and ends of a footing, A-10): from the closed mesh, less
-        # the part against another solid; else (a parse from before A-10, no mesh) the sides of the box
-        vertical_area, vf_note = None, None
+        # faces standing up (formwork to the sides and ends of a footing, A-10, a column or a beam, D-02):
+        # from the closed mesh, less the part against another solid; else (a parse from before, no mesh)
+        # the sides of the box
+        vertical_area, vf_note, soffit_area, sf_note = None, None, None, None
         vf = g.get("verticalFaces")
+        upright = member_box(obb, obb_axes) if cls != "IfcFooting" else None
         if cls in VERTICAL_FACE_CLASSES:
-            if vf and closed:
+            if vf and closed and "with" in vf:
+                # columns and beams: the contacts are kept per element, deducted once the materials are known
+                vertical_area, prov["vertical_face_area"] = vf["area"], "geometry"
+                src["vertical_face_area"] = source("vertical_faces")
+                pending_faces.setdefault(el["id"], {})["vertical_face_area"] = vf
+            elif vf and closed:
                 vertical_area, prov["vertical_face_area"] = max(0.0, vf["area"] - vf["contact"]), "geometry"
                 src["vertical_face_area"] = source("vertical_faces")
                 vf_note = (f"vertical faces {fmt(round(vf['area'], 3))} m2"
                            + (f" less {fmt(round(vf['contact'], 3))} m2 against other elements" if vf["contact"] else "")
                            + f" = {fmt(round(vertical_area, 3))} m2")
-            elif length and width and height:
+            elif upright:
+                e1, e2, h = upright
+                vertical_area, prov["vertical_face_area"] = 2 * (e1 + e2) * h, "derived"
+                src["vertical_face_area"] = source("box_sides")
+                vf_note = (f"vertical faces = 2 x ({fmt(round(e1, 3))} + {fmt(round(e2, 3))}) x {fmt(round(h, 3))} "
+                           f"= {fmt(round(vertical_area, 3))} m2 (the box; no mesh faces)")
+            elif cls == "IfcFooting" and length and width and height:
                 vertical_area, prov["vertical_face_area"] = 2 * (length + width) * height, "derived"
                 src["vertical_face_area"] = source("box_sides", uses=("length", "width", "height"))
                 vf_note = (f"vertical faces = 2 x (length + width) x height = 2 x ({fmt(round(length, 3))} + "
                            f"{fmt(round(width, 3))}) x {fmt(round(height, 3))} = {fmt(round(vertical_area, 3))} m2 (no mesh faces)")
+        if cls in SOFFIT_CLASSES:
+            df = g.get("downFaces")
+            if df and closed:
+                soffit_area, prov["soffit_area"] = df["area"], "geometry"
+                src["soffit_area"] = source("down_faces")
+                pending_faces.setdefault(el["id"], {})["soffit_area"] = df
+            elif upright:
+                e1, e2, _ = upright
+                soffit_area, prov["soffit_area"] = e1 * e2, "derived"
+                src["soffit_area"] = source("box_plan")
+                sf_note = f"soffit = {fmt(round(e1, 3))} x {fmt(round(e2, 3))} = {fmt(round(soffit_area, 3))} m2 (the box; no mesh faces)"
 
         # profile & mass
         profile = hints.pop("profile", None)
@@ -805,7 +871,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
             "gross_area": gross_area, "net_area": net_area,
             "footprint_area": roof_plan if roof_plan is not None else (net_area if cls not in PLANAR_VERTICAL else None),
             "developed_area": net_area if cls not in PLANAR_VERTICAL else None,
-            "vertical_face_area": vertical_area,
+            "vertical_face_area": vertical_area, "soffit_area": soffit_area,
             "faces": faces,
             "gross_volume": gross_volume, "net_volume": net_volume,
             "perimeter": perimeter, "perimeter_outer": perim_outer, "perimeter_openings": perim_openings,
@@ -852,6 +918,8 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
             bits.append(p_note)
         if vf_note:
             bits.append(vf_note)
+        if sf_note:
+            bits.append(sf_note)
         if f_note:
             bits.append(f_note)
         if ops:
@@ -862,6 +930,8 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
             code="log.measure.adopted", params=dict(name=el.get('name') or el['id'], quantities=bits))
     roll_up_parts(out, {e["id"] for e in parsed["elements"] if e["quantities"]["geometry"].get("hasBody")}, log)
     measured = {m["guid"]: m for m in out}
+    for guid, faces in pending_faces.items():
+        formed_faces(measured[guid], faces, measured, log)
     for m in out:
         for x in by_id[m["guid"]]["quantities"]["geometry"].get("intersections", []):
             if x["elementId"] in measured:

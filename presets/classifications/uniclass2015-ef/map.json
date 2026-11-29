@@ -64,7 +64,9 @@
         "ruleId": [
           "steel-sections",
           "linear-other",
-          "rebar"
+          "rebar",
+          "columns-concrete",
+          "beams-concrete"
         ]
       },
       "code": "EF_20_10"

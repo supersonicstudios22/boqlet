@@ -258,6 +258,7 @@
         "log.measure.plausibility",
         "log.measure.adopted",
         "log.measure.embedded",
+        "log.measure.formwork_faces",
         "log.measure.room",
         "log.measure.aggregate",
         "log.measure.building",
@@ -1235,6 +1236,7 @@
         "footprint_area",
         "developed_area",
         "vertical_face_area",
+        "soffit_area",
         "floor_area",
         "ceiling_area",
         "wall_area",
@@ -2429,6 +2431,7 @@
         "up_faces",
         "surface",
         "vertical_faces",
+        "down_faces",
         "volume_thickness",
         "volume_area",
         "plus_openings",
@@ -2436,6 +2439,7 @@
         "openings",
         "surface_volume",
         "box_sides",
+        "box_plan",
         "same",
         "area_thickness",
         "face",
@@ -2443,7 +2447,7 @@
         "material",
         "name"
       ],
-      "description": "How a measured value was found (review C-10). Stated: `property` (a property or quantity set; `from` names \"Set.Property\"), `attribute` (the element's own attribute, e.g. OverallHeight), `layer_set` (the material layer set's total). Geometry: `mesh` (the closed body's volume), `parts` (its parts' bodies), `faces` (the mean of its two measured faces), `sides` (volume / mean side area), `box` (an oriented-box extent), `extent` (an axis-aligned extent), `up_faces` (the faces looking up), `surface` (an open surface model's area), `vertical_faces` (the faces standing up, less contacts). Computed: `volume_thickness`, `volume_area`, `plus_openings` (net + the openings), `less_openings`, `openings` (the openings' edges), `surface_volume` (a prism's perimeter from its surface and volume), `box_sides` (2 x (length + width) x height), `same` (repeats the field in `uses`). A breakdown part's own: `area_thickness` (a layer's volume: the element's area x the layer's thickness), `face` (one face's area; `from` its side). `profile` (nominal kg/m of the section in `from`), `material` (the density of the dictionary term in `from`), `name` (read from the element's name)."
+      "description": "How a measured value was found (review C-10). Stated: `property` (a property or quantity set; `from` names \"Set.Property\"), `attribute` (the element's own attribute, e.g. OverallHeight), `layer_set` (the material layer set's total). Geometry: `mesh` (the closed body's volume), `parts` (its parts' bodies), `faces` (the mean of its two measured faces), `sides` (volume / mean side area), `box` (an oriented-box extent), `extent` (an axis-aligned extent), `up_faces` (the faces looking up), `surface` (an open surface model's area), `vertical_faces` (the faces standing up, less contacts), `down_faces` (the faces looking down, less contacts). Computed: `volume_thickness`, `volume_area`, `plus_openings` (net + the openings), `less_openings`, `openings` (the openings' edges), `surface_volume` (a prism's perimeter from its surface and volume), `box_sides` (2 x (length + width) x height), `box_plan` (the box's two plan extents multiplied), `same` (repeats the field in `uses`). A breakdown part's own: `area_thickness` (a layer's volume: the element's area x the layer's thickness), `face` (one face's area; `from` its side). `profile` (nominal kg/m of the section in `from`), `material` (the density of the dictionary term in `from`), `name` (read from the element's name)."
     },
     "TraceStep": {
       "type": "object",
