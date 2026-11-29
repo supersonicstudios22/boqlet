@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { api } from "@/api/client";
+import { useQuota } from "@/api/hooks/billing";
 import { isApiError } from "@/api/errors";
 import { keys } from "@/api/keys";
 import { useErrorMessage } from "@/components/errors/use-error-message";
@@ -19,6 +21,8 @@ import { LIMITS } from "@/lib/limits";
 /** S06: a new project; currency, units and language default to the org's (F02 §1). */
 export default function NewProjectPage() {
   const t = useTranslations("projects.new");
+  // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  const metricOnly = useTranslations("common")("metricOnly");
   const message = useErrorMessage();
   const { org } = useOrg();
   const router = useRouter();
@@ -54,6 +58,7 @@ export default function NewProjectPage() {
     onError: () => {},
   });
   const limit = isApiError(create.error) && create.error.status === 402;
+  const projects = useQuota(org.id, "activeProjects");
 
   return (
     <form
@@ -87,7 +92,7 @@ export default function NewProjectPage() {
         <Field id="project-currency" label={t("currency")}>
           <CurrencyPicker id="project-currency" value={form.currency} onChange={(currency) => setForm((f) => ({ ...f, currency }))} />
         </Field>
-        <Field id="project-units" label={t("units")}>
+        <Field id="project-units" label={t("units")} hint={metricOnly}>
           <NativeSelect id="project-units" value={form.unitSystem} onChange={set("unitSystem")}>
             <option value="metric">{t("metric")}</option>
             <option value="imperial">{t("imperial")}</option>
@@ -95,13 +100,27 @@ export default function NewProjectPage() {
         </Field>
       </div>
       <p className="prose-text text-muted-foreground">{t("defaultsNote")}</p>
+      {/* Review C-44: the project quota before the form is sent, and the way to free a place. */}
+      {projects && (
+        <p className={projects.full ? "text-error" : "text-muted-foreground"} data-testid="project-quota" data-full={projects.full}>
+          {projects.full ? t("quotaFull", { used: projects.used, max: projects.max }) : t("quota", { used: projects.used, max: projects.max })}
+          {projects.full && (
+            <>
+              {" "}
+              <Link href={`/${org.slug}/projects`} className="text-link underline underline-offset-2">
+                {t("quotaArchive")}
+              </Link>
+            </>
+          )}
+        </p>
+      )}
       {create.error && !limit && (
         <p role="alert" className="text-error">
           {message(create.error)}
         </p>
       )}
       <div>
-        <Button type="submit" disabled={!form.name.trim() || create.isPending} data-testid="create-project">
+        <Button type="submit" disabled={!form.name.trim() || create.isPending || !!projects?.full} data-testid="create-project">
           {t("create")}
         </Button>
       </div>

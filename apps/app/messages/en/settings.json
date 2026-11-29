@@ -85,7 +85,9 @@
       "accepted": "Accepted",
       "revoked": "Withdrawn",
       "expired": "Expired"
-    }
+    },
+    "seatsUsed": "{used} of {max} seats in use; pending invitations count.",
+    "seatsFull": "All {max} seats of your plan are in use, pending invitations included. Remove a member or an invitation, or change the plan, to invite someone."
   },
   "billing": {
     "ownerOnly": "Only the organisation's owner manages billing.",
@@ -108,10 +110,20 @@
       "approvalWorkflow": "Review and approval",
       "exportWatermark": "Watermark on exports",
       "libraryOrgPresets": "Company presets",
-      "ownedOrgsPerUser": "Organisations per person"
+      "ownedOrgsPerUser": "Organisations per person",
+      "auditLogRetentionDays": "Audit log history",
+      "shareLinks": "Share links"
     },
-    "usedOf": "{used} of {max}",
-    "usedUnlimited": "{used}, no limit",
+    "usedOf": {
+      "seats": "{used} of {max} seats",
+      "activeProjects": "{used} of {max} projects",
+      "processingMinutesPerMonth": "{used} of {max} min"
+    },
+    "usedUnlimited": {
+      "seats": "{used} seats, no limit",
+      "activeProjects": "{used} projects, no limit",
+      "processingMinutesPerMonth": "{used} min, no limit"
+    },
     "change": "Change plan",
     "choose": "Choose",
     "current": "Current plan",
@@ -122,15 +134,18 @@
       "seats": "{n}",
       "activeProjects": "{n}",
       "maxModelVersionMb": "{n} MB",
-      "maxModelsPerBoq": "{n}",
+      "maxModelsPerBoq": "{n} models",
       "processingMinutesPerMonth": "{n} min",
       "approvalWorkflow": "{n}",
       "exportWatermark": "{n}",
-      "libraryOrgPresets": "{n}",
-      "ownedOrgsPerUser": "{n}"
+      "libraryOrgPresets": "{n} per kind",
+      "ownedOrgsPerUser": "{n}",
+      "auditLogRetentionDays": "{n} days",
+      "shareLinks": "{n}"
     },
     "price": "{amount} per {period, select, year {year} other {month}}",
-    "noPrice": "Price on request"
+    "noPrice": "Price on request",
+    "free": "Free"
   },
   "usage": {
     "notAllowed": "Only owners and admins see the usage.",

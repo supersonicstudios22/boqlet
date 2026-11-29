@@ -3170,6 +3170,7 @@ components:
         name: { type: string }
         description: { type: string, description: "a line for the plan card; empty when the platform admin wrote none" }
         price: { $ref: "#/components/schemas/PlanPrice" }
+        default: { type: boolean, description: "The plan new orgs start on (review C-43: without a price it reads \"Free\"); only true is sent" }
         entitlements: { $ref: "#/components/schemas/Entitlements" }
     PlanPrice:
       type: object

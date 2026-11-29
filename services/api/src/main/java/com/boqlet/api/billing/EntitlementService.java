@@ -39,12 +39,13 @@ public class EntitlementService {
     /** The plans customers see (P57): public ones, in the platform admin's order, with the price in the platform currency. */
     public List<Plan> plans() {
         return database.query("""
-                SELECT p.id, p.name, p.description, p.entitlements::text, p.price_amount, p.price_period, s.currency
+                SELECT p.id, p.name, p.description, p.entitlements::text, p.price_amount, p.price_period, p.default_plan, s.currency
                 FROM plans p CROSS JOIN platform_settings s WHERE p.public ORDER BY p.position, p.created_at, p.id
                 """,
                 (row, index) -> {
                     var plan = new Plan(row.getString("id"), row.getString("name"),
                             json.read(row.getString("entitlements"), Entitlements.class)).description(row.getString("description"));
+                    if (row.getBoolean("default_plan")) plan.setDefault(true);      // review C-43
                     BigDecimal amount = row.getBigDecimal("price_amount");
                     if (amount != null) plan.price(new PlanPrice(amount, row.getString("currency"),
                             PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));

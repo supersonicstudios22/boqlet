@@ -65,6 +65,12 @@ export function LimitDialog() {
         )}
         {membership && !owner && <p className="text-ui text-muted-foreground" data-testid="limit-ask-owner">{t("errors.limit.askOwner")}</p>}
         <DialogFooter>
+          {/* Review C-44: an active project's place is freed by archiving one (plans-and-limits), no upgrade needed. */}
+          {limit === "activeProjects" && membership && (
+            <Button variant="outline" render={<Link href={`/${slug}/projects`} />} nativeButton={false} onClick={() => setError(null)} data-testid="limit-archive">
+              {t("errors.limit.archive")}
+            </Button>
+          )}
           {owner ? (
             <>
               <DialogClose render={<Button variant="outline" />}>{t("common.cancel")}</DialogClose>

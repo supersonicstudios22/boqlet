@@ -48,3 +48,15 @@ export function usePortal(orgId: string) {
     onSuccess: ({ url }) => window.location.assign(url),
   });
 }
+
+/**
+ * A metered limit before the action that uses it (review C-44): what is used, the plan's maximum and whether it is
+ * full, from `GET /orgs/{orgId}/entitlements`. `null` while loading or when the plan has no limit for it.
+ */
+export function useQuota(orgId: string | undefined, key: "seats" | "activeProjects"): { used: number; max: number; full: boolean } | null {
+  const entitlements = useEntitlements(orgId);
+  const max = (entitlements.data?.limits as Record<string, unknown> | undefined)?.[key];
+  const used = (entitlements.data?.usage as Record<string, unknown> | undefined)?.[key];
+  if (typeof max !== "number" || typeof used !== "number") return null;
+  return { used, max, full: used >= max };
+}

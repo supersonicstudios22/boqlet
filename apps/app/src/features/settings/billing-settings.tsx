@@ -16,8 +16,20 @@ const USAGE_OF: Record<(typeof METERED)[number], "seats" | "activeProjects" | "p
   activeProjects: "activeProjects",
   processingMinutesPerMonth: "processingMinutesThisMonth",
 };
-/** Other limits listed on the plan cards. */
-const LISTED = ["seats", "ownedOrgsPerUser", "activeProjects", "maxModelVersionMb", "maxModelsPerBoq", "processingMinutesPerMonth", "approvalWorkflow", "exportWatermark"] as const;
+/**
+ * Every limit the API enforces, as the plan cards list them (review C-43): the core keys of
+ * `EntitlementCatalogue.java`, in its order (`billing-settings.test.ts` checks the two agree).
+ */
+export const LISTED = [
+  "seats", "activeProjects", "ownedOrgsPerUser", "maxModelVersionMb", "maxModelsPerBoq", "processingMinutesPerMonth",
+  "libraryOrgPresets", "auditLogRetentionDays", "shareLinks", "approvalWorkflow", "exportWatermark",
+] as const;
+
+/** A plan's price in words: its price, "Free" for a price of 0 or for the default plan without one (C-43). */
+export function priceKind(p: Pick<Plan, "price" | "default">): "price" | "free" | "onRequest" {
+  if (p.price) return p.price.amount === 0 ? "free" : "price";
+  return p.default ? "free" : "onRequest";
+}
 
 /** S23 (owner): current plan, status, limits with usage, change plan (checkout), manage billing (portal). F14. */
 export function BillingSettings() {
@@ -46,9 +58,12 @@ export function BillingSettings() {
         <h2 className="text-title">{t("plan", { name: current?.name ?? billing.data.planId })}</h2>
         <span className="label-caps text-muted-foreground">{t(`status.${billing.data.status}`)}</span>
         {billing.data.currentPeriodEnd && <span className="text-muted-foreground">{t("renews", { date: format.dateTime(new Date(billing.data.currentPeriodEnd), { dateStyle: "medium" }) })}</span>}
-        <Button variant="outline" className="ml-auto" onClick={() => portal.mutate(here())} disabled={portal.isPending} data-testid="billing-portal">
-          {t("manage")}
-        </Button>
+        {/* Review C-44: billing is manual (D7), so there is no portal to manage it in yet. */}
+        {billing.data.provider !== "manual" && (
+          <Button variant="outline" className="ml-auto" onClick={() => portal.mutate(here())} disabled={portal.isPending} data-testid="billing-portal">
+            {t("manage")}
+          </Button>
+        )}
       </section>
 
       <section className="flex flex-col gap-3">
@@ -64,7 +79,9 @@ export function BillingSettings() {
                 <dd className="h-2 bg-muted" aria-hidden>
                   <div className={cn("h-2", share >= 1 ? "bg-attention" : "bg-[var(--link)]")} style={{ width: `${share * 100}%` }} />
                 </dd>
-                <dd className="tabular-nums">{typeof max === "number" ? t("usedOf", { used: format.number(used), max: format.number(max) }) : t("usedUnlimited", { used: format.number(used) })}</dd>
+                <dd className="whitespace-nowrap tabular-nums">
+                  {typeof max === "number" ? t(`usedOf.${key}`, { used: format.number(used), max: format.number(max) }) : t(`usedUnlimited.${key}`, { used: format.number(used) })}
+                </dd>
               </div>
             );
           })}
@@ -82,16 +99,18 @@ export function BillingSettings() {
                 <h4 className="font-semibold">{p.name}</h4>
                 {/* The price as the platform admin set it, in the platform currency (P57); shown only, not charged (D7). */}
                 <p className="tabular-nums" data-testid="plan-price">
-                  {p.price
-                    ? t("price", { amount: format.number(p.price.amount, { style: "currency", currency: p.price.currency }), period: p.price.period })
-                    : t("noPrice")}
+                  {priceKind(p) === "price"
+                    ? t("price", { amount: format.number(p.price!.amount, { style: "currency", currency: p.price!.currency }), period: p.price!.period })
+                    : priceKind(p) === "free"
+                      ? t("free")
+                      : t("noPrice")}
                 </p>
                 {p.description && <p className="text-muted-foreground">{p.description}</p>}
                 <dl className="flex flex-col gap-1">
                   {LISTED.map((key) => (
-                    <div key={key} className="flex justify-between gap-2">
+                    <div key={key} className="flex justify-between gap-2" data-testid={`plan-limit-${key}`}>
                       <dt className="text-muted-foreground">{t(`limitNames.${key}`)}</dt>
-                      <dd className="tabular-nums">{value(key, e[key])}</dd>
+                      <dd className="whitespace-nowrap text-right tabular-nums">{value(key, e[key])}</dd>
                     </div>
                   ))}
                 </dl>

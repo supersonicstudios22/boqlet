@@ -31,5 +31,6 @@
     "admin": "Admin",
     "library_editor": "Library editor",
     "member": "Member"
-  }
+  },
+  "metricOnly": "Quantities are output in metric for now; imperial is kept for when it is supported."
 }

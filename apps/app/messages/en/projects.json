@@ -65,7 +65,10 @@
     "imperial": "Imperial",
     "optional": "Optional",
     "defaultsNote": "New BoQs start from your organisation's default rule set, dictionary and classification. You can change them per project or per BoQ.",
-    "create": "Create project"
+    "create": "Create project",
+    "quota": "{used} of {max} active projects on your plan (samples don't count).",
+    "quotaFull": "All {max} active projects of your plan are in use. Archive a project to free its place, or change the plan.",
+    "quotaArchive": "Open the projects"
   },
   "header": {
     "archived": "This project is archived: everything is read-only. A lead can restore it in Settings.",

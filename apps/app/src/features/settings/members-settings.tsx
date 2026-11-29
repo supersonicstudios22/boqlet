@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { toast } from "sonner";
 import { api } from "@/api/client";
+import { useQuota } from "@/api/hooks/billing";
 import { isApiError } from "@/api/errors";
 import { keys } from "@/api/keys";
 import { useMe } from "@/api/hooks/me";
@@ -89,6 +90,7 @@ export function MembersSettings() {
     onSuccess: refresh,
   });
 
+  const seats = useQuota(org.id, "seats");
   const inviteError = invite.error && !(isApiError(invite.error) && invite.error.status === 402) ? message(invite.error) : null;
 
   return (
@@ -114,10 +116,16 @@ export function MembersSettings() {
               ))}
             </NativeSelect>
           </Field>
-          <Button type="submit" disabled={invite.isPending} data-testid="invite-submit">
+          <Button type="submit" disabled={invite.isPending || !!seats?.full} data-testid="invite-submit">
             {t("invite")}
           </Button>
         </form>
+      )}
+      {/* Review C-44: the seat quota beside the invite, and why it is disabled when the plan is full. */}
+      {manage && seats && (
+        <p className={seats.full ? "-mt-8 max-w-2xl text-error" : "-mt-8 text-muted-foreground"} data-testid="invite-quota" data-full={seats.full}>
+          {seats.full ? t("seatsFull", { used: seats.used, max: seats.max }) : t("seatsUsed", { used: seats.used, max: seats.max })}
+        </p>
       )}
 
       <section className="flex flex-col gap-3">

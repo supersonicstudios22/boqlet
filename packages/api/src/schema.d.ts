@@ -3319,6 +3319,8 @@ export interface components {
             /** @description a line for the plan card; empty when the platform admin wrote none */
             description?: string;
             price?: components["schemas"]["PlanPrice"];
+            /** @description The plan new orgs start on (review C-43: without a price it reads "Free"); only true is sent */
+            default?: boolean;
             entitlements: components["schemas"]["Entitlements"];
         };
         /** @description The plan's price as shown to customers, in the platform's one currency (P57). Shown only; no payment provider charges it yet (D7). A plan without `price` shows none. */
