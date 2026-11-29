@@ -10,7 +10,8 @@ import { saveFile } from "@/api/hooks/exports";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import { VirtualRows } from "@/components/virtual-rows";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 
@@ -56,6 +57,7 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
   const actors = useAuditActors(scope);
   const csv = useMutation({ mutationFn: async () => saveFile(await auditCsv(scope, filters), fileName), onError: () => {} });
   const items = pages.data?.pages.flatMap((p) => p.items) ?? [];
+  const grid = scope.kind === "org" ? ORG_GRID : PROJECT_GRID;
   const actionText = (a: string) => {
     const key = `actions.${a.replaceAll(".", "_")}`;
     // An action this build has no label for reads "Another change" (the code in its title), never the raw code.
@@ -130,50 +132,51 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
       {(pages.error ?? csv.error) ? <InlineError error={pages.error ?? csv.error} onRetry={pages.error ? () => pages.refetch() : undefined} /> : null}
       {pages.isPending && <LoadingLines />}
       {pages.data && items.length === 0 && <p className="text-muted-foreground">{any ? t("noneFiltered") : ta("empty")}</p>}
+      {/* Review C-57: a virtual list as tall as the window, with a sticky header; more pages load as you scroll. */}
       {items.length > 0 && (
-        <Table data-testid="audit-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="label-caps">{t("when")}</TableHead>
-              <TableHead className="label-caps">{t("actor")}</TableHead>
-              <TableHead className="label-caps">{t("action")}</TableHead>
-              <TableHead className="label-caps">{t("entity")}</TableHead>
-              {scope.kind === "org" && <TableHead className="label-caps">{t("project")}</TableHead>}
-              <TableHead className="label-caps">{t("details")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((e) => (
-              <TableRow key={e.id} data-testid="audit-row" data-action={e.action}>
-                <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">{format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}</TableCell>
-                <TableCell>{e.actor?.name ?? ta("system")}</TableCell>
-                <TableCell title={e.action}>{actionText(e.action)}</TableCell>
-                <TableCell className="text-muted-foreground">{entityText(e.entityType)}</TableCell>
-                {scope.kind === "org" && (
-                  <TableCell>
-                    {e.projectId && projectHref ? (
-                      <Link href={projectHref(e.projectId)} className="text-link hover:underline">
-                        {t("open")}
-                      </Link>
-                    ) : null}
-                  </TableCell>
-                )}
-                <TableCell className="max-w-[360px] truncate text-muted-foreground" title={JSON.stringify(e.data ?? {})}>
-                  {details(e.data)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
-      {pages.hasNextPage && (
-        <Button variant="outline" className="self-start" onClick={() => pages.fetchNextPage()} disabled={pages.isFetchingNextPage} data-testid="audit-more">
-          {t("more")}
-        </Button>
+        <VirtualRows
+          testId="audit-table"
+          items={items}
+          rowKey={(e) => e.id}
+          hasMore={pages.hasNextPage}
+          loadingMore={pages.isFetchingNextPage}
+          onMore={() => void pages.fetchNextPage()}
+          header={
+            <div className={cn(grid, "label-caps py-1 text-muted-foreground")}>
+              <span>{t("when")}</span>
+              <span>{t("actor")}</span>
+              <span>{t("action")}</span>
+              <span>{t("entity")}</span>
+              {scope.kind === "org" && <span>{t("project")}</span>}
+              <span>{t("details")}</span>
+            </div>
+          }
+          renderRow={(e) => (
+            <div className={cn(grid, "border-b border-border py-1.5")} data-testid="audit-row" data-action={e.action}>
+              <span className="whitespace-nowrap tabular-nums text-muted-foreground">{format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}</span>
+              <span className="truncate">{e.actor?.name ?? ta("system")}</span>
+              <span>{actionText(e.action)}</span>
+              <span className="text-muted-foreground">{entityText(e.entityType)}</span>
+              {scope.kind === "org" && (
+                <span>
+                  {e.projectId && projectHref ? (
+                    <Link href={projectHref(e.projectId)} className="text-link hover:underline">
+                      {t("open")}
+                    </Link>
+                  ) : null}
+                </span>
+              )}
+              <span className="truncate text-muted-foreground">{details(e.data)}</span>
+            </div>
+          )}
+        />
       )}
     </div>
   );
 }
+
+const ORG_GRID = "grid grid-cols-[10rem_8rem_minmax(0,1fr)_7rem_4rem_minmax(0,1fr)] gap-3 px-1";
+const PROJECT_GRID = "grid grid-cols-[10rem_8rem_minmax(0,1fr)_7rem_minmax(0,1fr)] gap-3 px-1";
 
 /** A short line from an event's data: its values, in order (names, labels, reasons). */
 function details(data: Record<string, unknown> | undefined) {

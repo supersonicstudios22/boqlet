@@ -9,8 +9,9 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusTag } from "@/components/ui/status-tag";
+import { VirtualRows } from "@/components/virtual-rows";
+import { cn } from "@/lib/utils";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { AnswerControl } from "@/features/questions/answer-control";
@@ -27,6 +28,9 @@ import { LoadingLines } from "@/components/loading";
  * runs used it; edit, clear, promote (library editors) and the CSV export. A name answer whose term
  * is in none of the project's dictionaries any more is marked (F05 edge cases).
  */
+/** Kind · question · answer · decided · note · used · actions. */
+const DECISION_GRID = "grid grid-cols-[8rem_minmax(0,1.6fr)_minmax(0,1fr)_11rem_minmax(0,1fr)_3rem_auto] items-start gap-3 px-1";
+
 export function DecisionsTable() {
   const t = useTranslations("questions.decisions");
   const tq = useTranslations("questions");
@@ -101,30 +105,34 @@ export function DecisionsTable() {
           {t("empty")}
         </p>
       ) : (
-        <Table data-testid="decisions-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="label-caps">{t("kind")}</TableHead>
-              <TableHead className="label-caps">{t("question")}</TableHead>
-              <TableHead className="label-caps">{t("answer")}</TableHead>
-              <TableHead className="label-caps">{t("decided")}</TableHead>
-              <TableHead className="label-caps">{t("note")}</TableHead>
-              <TableHead className="label-caps">{t("used")}</TableHead>
-              <TableHead className="sr-only">{t("actions")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {shown.map((d) => {
+        // Review C-57: a virtual list as tall as the window, with a sticky header.
+        <VirtualRows
+          testId="decisions-table"
+          items={shown}
+          rowKey={(d) => d.id}
+          estimate={56}
+          header={
+            <div className={cn(DECISION_GRID, "label-caps py-1 text-muted-foreground")}>
+              <span>{t("kind")}</span>
+              <span>{t("question")}</span>
+              <span>{t("answer")}</span>
+              <span>{t("decided")}</span>
+              <span>{t("note")}</span>
+              <span>{t("used")}</span>
+              <span className="sr-only">{t("actions")}</span>
+            </div>
+          }
+          renderRow={(d) => {
               const shownAnswer = describeAnswer(d.answer, d.answerType, { terms: byId, locale });
               const termGone = d.kind === "unknown_name" && typeof d.answer === "string" && terms.isSuccess && !byId.has(d.answer);
               const promotable = orgCan("promoteDecisions") && d.kind === "unknown_name" && typeof d.answer === "string";
               return (
-                <TableRow key={d.id} data-testid="decision-row" data-question-id={d.questionId}>
-                  <TableCell className="whitespace-nowrap">{tq.has(`kinds.${d.kind}`) ? tq(`kinds.${d.kind}`) : d.kind}</TableCell>
-                  <TableCell className="max-w-md whitespace-normal" data-testid="decision-question" title={d.questionId}>
+                <div className={cn(DECISION_GRID, "border-b border-border py-1.5")} data-testid="decision-row" data-question-id={d.questionId}>
+                  <span className="whitespace-nowrap">{tq.has(`kinds.${d.kind}`) ? tq(`kinds.${d.kind}`) : d.kind}</span>
+                  <span className="max-w-md whitespace-normal" data-testid="decision-question">
                     {sentence(decisionMessage(d)).text}
-                  </TableCell>
-                  <TableCell className="whitespace-normal">
+                  </span>
+                  <span className="whitespace-normal">
                     <span data-testid="decision-answer">{"text" in shownAnswer ? shownAnswer.text : tq(`special.${shownAnswer.special}`)}</span>
                     {termGone && (
                       <StatusTag kind="error" className="ml-2" data-testid="term-gone">
@@ -132,13 +140,13 @@ export function DecisionsTable() {
                       </StatusTag>
                     )}
                     {d.promotedToPresetVersionId && <StatusTag kind="quiet" className="ml-2">{t("promoted")}</StatusTag>}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                  </span>
+                  <span className="whitespace-nowrap text-muted-foreground">
                     {t("decidedBy", { name: d.decidedBy?.name ?? "", when: format.dateTime(new Date(d.decidedAt), { dateStyle: "medium", timeStyle: "short" }) })}
-                  </TableCell>
-                  <TableCell className="max-w-xs whitespace-normal text-muted-foreground">{d.note ?? ""}</TableCell>
-                  <TableCell data-testid="decision-used">{d.usedByLatestRuns ? t("yes") : t("no")}</TableCell>
-                  <TableCell className="whitespace-nowrap text-right">
+                  </span>
+                  <span className="max-w-xs whitespace-normal text-muted-foreground">{d.note ?? ""}</span>
+                  <span data-testid="decision-used">{d.usedByLatestRuns ? t("yes") : t("no")}</span>
+                  <span className="whitespace-nowrap text-right">
                     {canAnswer && (
                       <>
                         <Button variant="ghost" onClick={() => setEditing(d)} data-testid="decision-edit">
@@ -154,12 +162,11 @@ export function DecisionsTable() {
                         {tq("promoteAction")}
                       </Button>
                     )}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+                  </span>
+                </div>
+              )
+          }}
+        />
       )}
       {editing && <EditDialog decision={editing} terms={terms.data ?? []} busy={flow.busy} onSave={(answer, note) => flow.submit({ decisions: [{ questionId: editing.questionId, kind: editing.kind, answer, ...(note ? { note } : {}) }] }, () => setEditing(null), [editing])} onClose={() => setEditing(null)} />}
       {promoting && <PromoteDialog orgId={org.id} projectId={project.id} decisionIds={[promoting]} open onOpenChange={(open) => !open && setPromoting(null)} />}

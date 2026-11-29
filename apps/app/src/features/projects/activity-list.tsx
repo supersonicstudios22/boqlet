@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useProjectAudit } from "@/api/hooks/projects";
 import { InlineError } from "@/components/errors/inline-error";
+import { VirtualRows } from "@/components/virtual-rows";
 import { useOrgScope } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 
@@ -37,10 +38,8 @@ export function ActivityList({ projectId, limit }: { projectId: string; limit?: 
   };
   const items = (audit.data?.items ?? []).slice(0, limit);
   if (audit.data && items.length === 0) return <p className="text-muted-foreground">{t("empty")}</p>;
-  return (
-    <ul className="flex flex-col divide-y divide-border" data-testid="activity-list">
-      {items.map((e) => (
-        <li key={e.id} className="flex items-baseline gap-4 py-2" data-testid="activity-row">
+  const row = (e: (typeof items)[number]) => (
+        <div className="flex items-baseline gap-4 border-b border-border py-2" data-testid="activity-row">
           {/* Review C-51: relative, with the exact time on hover and focus; never wrapped. */}
           <time dateTime={e.at} title={format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })} className="w-32 shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
             {relativeTime(e.at)}
@@ -61,7 +60,14 @@ export function ActivityList({ projectId, limit }: { projectId: string; limit?: 
               </>
             )}
           </span>
-        </li>
+        </div>
+  );
+  // Review C-57: the Activity page's full list is virtual; the overview's ten stay a plain list.
+  if (!limit) return <VirtualRows testId="activity-list" items={items} rowKey={(e) => e.id} renderRow={row} estimate={40} />;
+  return (
+    <ul className="flex flex-col" data-testid="activity-list">
+      {items.map((e) => (
+        <li key={e.id}>{row(e)}</li>
       ))}
     </ul>
   );
