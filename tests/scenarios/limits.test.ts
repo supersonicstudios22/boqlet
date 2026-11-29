@@ -105,6 +105,17 @@ describe("limits on a Free org (F14-AC1)", () => {
     limited(await api.PATCH("/revisions/{revisionId}", { params: { path: { revisionId: revision.id } }, body: { inputs: { models } } }), "maxModelsPerBoq");
   }, 300_000);
 
+  it("maxModelVersionMb counts decimal MB and states the size rounded up to one decimal (review C-40)", async () => {
+    const create = (sizeBytes: number) =>
+      api.POST("/models/{modelId}/versions", { params: { path: { modelId } }, body: { fileName: "S10.ifc", sizeBytes } });
+    // S10 (65,078,748 bytes) was "62.06393051147461 of 50": MiB against the plan table's MB, unrounded.
+    const s10 = await create(65_078_748);
+    limited(s10, "maxModelVersionMb");
+    expect(s10.error).toMatchObject({ details: { current: 65.1, max: 50 } });
+    // One byte over the limit is over it, and never reads "50 of 50".
+    expect((await create(50_000_001)).error).toMatchObject({ details: { current: 50.1, max: 50 } });
+  });
+
   it("approvalWorkflow: four-eyes review is 402 on Free", async () => {
     limited(await api.PATCH("/orgs/{orgId}", { params: { path: { orgId } }, body: { settings: { fourEyes: true } } }), "approvalWorkflow");
   });

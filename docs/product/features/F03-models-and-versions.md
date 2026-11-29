@@ -29,7 +29,8 @@ background, and show what is in them and what is wrong with them before any BoQ 
    in the org's federation settings), optional scope. The discipline is suggested from the first
    version's `disciplineGuess` if the user leaves it as "detect".
 2. **Upload a version** (direct to storage, see `docs/architecture/storage-jobs-realtime.md`):
-   1. Client validates: extension `.ifc` (`.ifczip` later), size ≤ `maxModelVersionMb`.
+   1. Client validates: extension `.ifc` (`.ifczip` later), size ≤ `maxModelVersionMb` (decimal MB, as the API counts it; the
+      refusal names both sizes next to the upload, review C-40). Sizes are shown in B, KB (below 0.1 MB), MB or GB.
    2. `POST /models/{id}/versions {fileName, sizeBytes, sha256?, note?}` → `{version, upload: {url, method, headers}}`.
       Checks entitlements (`402 limit_reached`, `maxModelVersionMb`, `processingMinutesPerMonth`).
    3. Client PUTs the file to `upload.url` with progress. Over 100 MiB, `upload.parts` holds one signed

@@ -2,15 +2,22 @@ import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import { idempotencyHeaders } from "@/api/idempotency";
+import { MB } from "@/lib/file-size";
 
 type Instructions = Schemas["UploadInstructions"];
 
-/** Client-side checks before anything is sent (F03 §2.1, F03-AC6). */
+/** Client-side checks before anything is sent (F03 §2.1, F03-AC6). The plan's MB are decimal, as the API's (C-40). */
 export function checkFile(file: File, maxMb: number | undefined): "not_ifc" | "too_large" | null {
   if (!/\.ifc$/i.test(file.name)) return "not_ifc";
-  if (maxMb !== undefined && file.size > maxMb * 1024 * 1024) return "too_large";
+  if (maxMb !== undefined && file.size > maxMb * MB) return "too_large";
   return null;
 }
+
+/**
+ * A file's size in MB as a refusal states it: rounded up to one decimal, as the API reports it (C-40), so a
+ * file just over the limit never reads as exactly the limit ("50.1 MB; your plan allows files up to 50 MB").
+ */
+export const refusedMb = (bytes: number) => Math.ceil(bytes / (MB / 10)) / 10;
 
 /** One PUT of the upload: the whole file, or one part of a multipart upload (bytes `[start, end)`). */
 export interface PlannedPart {

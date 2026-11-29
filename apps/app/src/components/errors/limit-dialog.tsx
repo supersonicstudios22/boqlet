@@ -55,6 +55,9 @@ export function LimitDialog() {
             {limit === "ownedOrgsPerUser"
               ? // Creating an org (P57): there is no org yet whose plan could be upgraded.
                 t("errors.limit.ownedOrgs", { max: Number(max) })
+              : limit === "maxModelVersionMb"
+              ? // C-40: a file too big, not a limit "in use".
+                t("errors.limit.fileSize", { size: Number(current), max: Number(max) })
               : FEATURE_LIMITS.has(String(limit))
               ? t("errors.limit.feature", { limit: limitName(String(limit)) })
               : t("errors.limit.detail", { limit: limitName(String(limit)), current: Number(current), max: Number(max) })}

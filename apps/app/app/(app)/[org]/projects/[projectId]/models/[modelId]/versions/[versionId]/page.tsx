@@ -13,12 +13,14 @@ import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { useFileSize } from "@/lib/file-size";
 
 /** S10: one version: live processing, then the input-check report and the names preview (F03 §5). */
 export default function ModelVersionPage({ params }: { params: Promise<{ modelId: string; versionId: string }> }) {
   const { modelId, versionId } = use(params);
   const t = useTranslations("models.report");
   const format = useFormatter();
+  const fileSize = useFileSize();
   const model = useModel(modelId);
   const version = useModelVersion(versionId);
   const { org } = useOrg();
@@ -37,7 +39,7 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
         <h2 className="text-title">{t("title", { model: model.data?.name ?? "", number: v.number })}</h2>
         <dl className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-6 gap-y-2">
           <Meta label={t("file")} value={v.fileName} />
-          <Meta label={t("size")} value={t("mb", { mb: format.number(v.sizeBytes / (1024 * 1024), { maximumFractionDigits: 1 }) })} />
+          <Meta label={t("size")} value={fileSize(v.sizeBytes)} />
           {v.summary && <Meta label={t("schema")} value={v.summary.ifcSchema} />}
           {v.summary?.authoringApp && <Meta label={t("app")} value={v.summary.authoringApp} />}
           <Meta label={t("uploaded")} value={`${v.uploadedBy?.name ?? ""} · ${format.dateTime(new Date(v.uploadedAt), { dateStyle: "medium", timeStyle: "short" })}`} />

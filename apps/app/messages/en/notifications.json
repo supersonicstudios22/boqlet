@@ -16,6 +16,7 @@
     "project_member_added": "{by} added you to {project}",
     "limit_near": "Your plan is nearly used up: {limit}, {current} of {max}",
     "limit_reached": "Your plan's limit is reached: {limit}, {current} of {max}",
+    "limit_reached_file": "A {current, number} MB file was refused: your plan allows files up to {max, number} MB.",
     "decision_replaced": "{by} changed {count, plural, one {your answer about “{subject}”} other {# of your answers}} in {project}"
   },
   "title": "Notifications",

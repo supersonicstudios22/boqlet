@@ -34,3 +34,9 @@ describe("notification kinds (F13)", () => {
     expect(render("kinds.limit_near", { limit: "Active projects", current: 8, max: 10 })).toBe("Your plan is nearly used up: Active projects, 8 of 10");
   });
 });
+
+describe("a refused file (review C-40)", () => {
+  it("says the file was too big, in decimal MB with one decimal", () => {
+    expect(render("kinds.limit_reached_file", { current: 65.1, max: 50 })).toBe("A 65.1 MB file was refused: your plan allows files up to 50 MB.");
+  });
+});

@@ -43,7 +43,6 @@ public class Models {
             SELECT m.*, (SELECT count(*) FROM model_versions v WHERE v.model_id = m.id AND v.deleted_at IS NULL) AS version_count
             FROM models m WHERE true
             """;
-    private static final BigDecimal MIB = BigDecimal.valueOf(1L << 20);
 
     private final JdbcTemplate database;
     private final StoredJson json;
@@ -162,7 +161,7 @@ public class Models {
         if (size <= 0) throw failure(HttpStatus.BAD_REQUEST, "invalid_body", "Model file must not be empty.");
         if (size > uploadLimit) throw failure(HttpStatus.PAYLOAD_TOO_LARGE, "model_too_large", "The file exceeds the worker upload limit.");
         UUID org = project.getOrgId();
-        limits.checkSize(org, actor, "maxModelVersionMb", BigDecimal.valueOf(size).divide(MIB));
+        limits.checkSize(org, actor, "maxModelVersionMb", megabytes(size));
         // F03: refused before any bytes go to storage, not only when the parse is enqueued (TF-076).
         limits.checkConsumption(org, actor, "processingMinutesPerMonth",
                 limits.processingMillis(org, java.time.YearMonth.now(java.time.ZoneOffset.UTC)), 60_000);
@@ -467,6 +466,14 @@ public class Models {
     }
 
     static final String DETECT = "detect";
+
+    /**
+     * A file's size as the plan limit counts it (review C-40): decimal MB, as the plan table's "50 MB", rounded
+     * up to one decimal, so the refusal and its message agree (a file of 50,000,001 bytes is 50.1 MB, over 50).
+     */
+    static BigDecimal megabytes(long bytes) {
+        return BigDecimal.valueOf(bytes).movePointLeft(6).setScale(1, java.math.RoundingMode.CEILING);
+    }
 
     /**
      * The disciplines a model may have (F03 §1): the keys of the federation settings the org can use (the

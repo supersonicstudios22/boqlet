@@ -11,6 +11,8 @@ export function useNotificationText() {
   const root = useTranslations();
   const limitName = useLimitName();
   return (n: { kind: string; params?: Record<string, unknown> }) => {
+    // C-40: a refused file is "too big", not a limit "reached" ("A 65.1 MB file was refused: …").
+    if (n.kind === "limit.reached" && n.params?.limit === "maxModelVersionMb") return t("kinds.limit_reached_file", { current: Number(n.params.current), max: Number(n.params.max) });
     const params = Object.fromEntries(Object.entries(n.params ?? {}).map(([k, v]) => [k, typeof v === "number" ? v : String(v ?? "")]));
     // A plan limit by name, as the limit dialog names it (TF-098).
     if (typeof params.limit === "string" && n.kind.startsWith("limit.")) params.limit = limitName(params.limit);

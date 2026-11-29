@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { isApiError } from "@/api/errors";
 import { usePlans } from "@/api/hooks/models";
@@ -10,7 +10,7 @@ import { DimensionRule } from "@/components/dimension-rule";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/features/orgs/org-context";
-import { checkFile, sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
+import { checkFile, refusedMb, sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
 
 /** Choose an IFC file, check it, upload it with progress; an interrupted upload resumes where it stopped (F03 §2, A-40). */
 export function UploadButton({
@@ -25,6 +25,7 @@ export function UploadButton({
   variant?: "default" | "outline";
 }) {
   const t = useTranslations("models.upload");
+  const format = useFormatter();
   const message = useErrorMessage();
   const { org } = useOrg();
   const plans = usePlans();
@@ -70,7 +71,9 @@ export function UploadButton({
     setStopped(null);
     const problem = checkFile(file, maxMb);
     if (input.current) input.current.value = "";
-    if (problem) return setError(problem === "not_ifc" ? t("notIfc") : t("tooLarge", { max: maxMb ?? 0 }));
+    if (problem === "not_ifc") return setError(t("notIfc"));
+    // C-40: the file's size and the plan's, in the same decimal MB, next to the button.
+    if (problem) return setError(t("tooLarge", { size: format.number(refusedMb(file.size), { maximumFractionDigits: 1 }), max: format.number(maxMb ?? 0) }));
     let session: UploadSession;
     setShare(0);
     try {

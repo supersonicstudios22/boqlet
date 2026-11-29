@@ -6,6 +6,12 @@
   "close": "Close",
   "cancel": "Cancel",
   "ok": "OK",
+  "fileSize": {
+    "B": "{n} B",
+    "KB": "{n} KB",
+    "MB": "{n} MB",
+    "GB": "{n} GB"
+  },
   "notFound": {
     "code": "404",
     "title": "Not found",

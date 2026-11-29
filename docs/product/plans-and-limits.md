@@ -97,7 +97,7 @@ The org settings show usage for the current month against limits (F14).
   org's plan (`PUT /admin/orgs/{id}/subscription`, F19). `subscriptions.provider` is `manual`.
 - **Enforced** (`402 limit_reached`, `services/api/src/main/java/com/boqlet/api/billing/EntitlementService.java`
   and callers): `ownedOrgsPerUser` at org create (P57); `seats` at invite; `activeProjects` at create and unarchive (sample projects
-  excluded); `maxModelVersionMb` at upload; `maxModelsPerBoq` at BoQ inputs; `libraryOrgPresets`
+  excluded); `maxModelVersionMb` at upload (decimal MB, as in the table: 50 MB = 50,000,000 bytes; a refusal states the file's size rounded up to one decimal, "This file is 65.1 MB; your plan allows files up to 50 MB", review C-40); `maxModelsPerBoq` at BoQ inputs; `libraryOrgPresets`
   at preset create; `processingMinutesPerMonth` at job enqueue (`worker/Jobs.java`); the features
   `shareLinks` and `approvalWorkflow`. `exportWatermark` and `auditLogRetentionDays` are applied
   (exports and share pages; maintenance purge). The watermark (review C-21): "Made with boqlet (Free

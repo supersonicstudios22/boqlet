@@ -18,7 +18,7 @@
   },
   "upload": {
     "notIfc": "Choose an IFC file (.ifc).",
-    "tooLarge": "This file is larger than your plan allows ({max} MB).",
+    "tooLarge": "This file is {size} MB; your plan allows files up to {max} MB.",
     "uploading": "Uploading {pct} %",
     "retrying": "Uploading {pct} %: the connection dropped, trying again…",
     "stopped": "The upload of {name} stopped at {pct} %.",
@@ -78,7 +78,6 @@
     "title": "{model} · v{number}",
     "file": "File",
     "size": "Size",
-    "mb": "{mb} MB",
     "schema": "Schema",
     "app": "Authoring tool",
     "uploaded": "Uploaded",
