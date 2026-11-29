@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusTag } from "@/components/ui/status-tag";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
@@ -168,7 +169,7 @@ export function PublicSharePage({ token }: { token: string }) {
           {/* A working version says so once, in words, above the sheet: no watermark under the line detail (review C-27). */}
           {working && (
             <p role="note" className="flex flex-wrap items-baseline gap-x-2 rounded-[var(--radius)] border border-[var(--status-attention)] px-3 py-2" data-testid="share-working">
-              <span className="label-caps">{t("working")}</span>
+              <StatusTag kind="working">{t("working")}</StatusTag>
               <span>{t("workingBanner")}</span>
             </p>
           )}

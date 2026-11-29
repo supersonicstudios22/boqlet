@@ -53,6 +53,11 @@ focusable trigger; for a control's name or a full text, never for what one must 
 shadcn Select was removed). Not built: Combobox / Command, Sheet, Tabs (each screen has its URL-bound tab
 bar), Progress, Checkbox, Radio group, Switch (native inputs), Resizable panels.
 
+**Status tags** (C-54): one `StatusTag` (`components/ui/status-tag.tsx`) with one look per meaning:
+blocking (attention fill, ink text), working (ink outline), confirmed (filled ink), attention (attention
+outline), error (error outline), quiet (muted outline). The sheet gutter's letters keep their own marks
+(C-02).
+
 **Disabled actions say why** (C-52): a disabled primary has its reason as visible text beside it (a name
 still to give, a model to pick, a plan without the feature, a quota used up), not in a tooltip a disabled
 button can't show. Placeholders read as examples ("For example: Tender BoQ"), never as a filled value.

@@ -10,7 +10,7 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tag } from "@/features/boqs/boq-header";
+import { StatusTag } from "@/components/ui/status-tag";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { AnswerControl } from "@/features/questions/answer-control";
@@ -127,11 +127,11 @@ export function DecisionsTable() {
                   <TableCell className="whitespace-normal">
                     <span data-testid="decision-answer">{"text" in shownAnswer ? shownAnswer.text : tq(`special.${shownAnswer.special}`)}</span>
                     {termGone && (
-                      <Tag className="ml-2 border-[var(--status-error)]" data-testid="term-gone">
+                      <StatusTag kind="error" className="ml-2" data-testid="term-gone">
                         {t("termGone")}
-                      </Tag>
+                      </StatusTag>
                     )}
-                    {d.promotedToPresetVersionId && <Tag className="ml-2 border-muted-foreground text-muted-foreground">{t("promoted")}</Tag>}
+                    {d.promotedToPresetVersionId && <StatusTag kind="quiet" className="ml-2">{t("promoted")}</StatusTag>}
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">
                     {t("decidedBy", { name: d.decidedBy?.name ?? "", when: format.dateTime(new Date(d.decidedAt), { dateStyle: "medium", timeStyle: "short" }) })}

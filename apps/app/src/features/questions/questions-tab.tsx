@@ -10,7 +10,7 @@ import { useQuestions, type Answer, type Question } from "@/api/hooks/decisions"
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
-import { Tag } from "@/features/boqs/boq-header";
+import { StatusTag } from "@/components/ui/status-tag";
 import { useOrg } from "@/features/orgs/org-context";
 import { showIn3dHref } from "@/features/viewer/viewer-tab";
 import { useEngineMessage } from "@/i18n/engine-message";
@@ -284,9 +284,10 @@ function QuestionRow({
         className="mt-1.5 accent-[var(--link)]"
         data-testid="question-select"
       />
-      <Tag filled={q.blocking && !answered} className={cn("mt-0.5 self-start", !q.blocking && "border-muted-foreground text-muted-foreground")}>
+      {/* Review C-54: blocking is the attention fill, never the filled ink of "confirmed". */}
+      <StatusTag kind={q.blocking && !answered ? "blocking" : q.blocking ? "working" : "quiet"} className="mt-0.5 self-start">
         {q.blocking ? t("blocking") : t("info")}
-      </Tag>
+      </StatusTag>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="text-foreground" data-testid="question-message" data-message={message.source}>
           {message.text}
@@ -304,12 +305,12 @@ function QuestionRow({
             </span>
           )}
           {q.answeredAfterRun && (
-            <Tag className="border-[var(--status-attention)]" data-testid="answered-after-run">
+            <StatusTag kind="attention" data-testid="answered-after-run">
               {answered ? t("changedAfterRun") : t("clearedAfterRun")}
-            </Tag>
+            </StatusTag>
           )}
           {/* a choice marks its suggested option itself: one label, not two (review C-15) */}
-          {!answered && initial.suggested && q.answer.kind !== "choice" && <Tag className="border-muted-foreground text-muted-foreground">{t("suggested")}</Tag>}
+          {!answered && initial.suggested && q.answer.kind !== "choice" && <StatusTag kind="quiet">{t("suggested")}</StatusTag>}
         </div>
         {q.affectedLines && (
           <p className="text-muted-foreground" data-testid="question-affects">

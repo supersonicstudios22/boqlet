@@ -7,7 +7,7 @@ import { useBoqs } from "@/api/hooks/boqs";
 import { useModels } from "@/api/hooks/models";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tag } from "@/features/boqs/boq-header";
+import { StatusTag } from "@/components/ui/status-tag";
 import { CreateBoqDialog } from "@/features/boqs/create-boq-dialog";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
@@ -72,11 +72,11 @@ export default function BoqsPage() {
                     <Link href={`${base}/${b.id}`} className="hover:underline">
                       {b.name}
                     </Link>
-                    {b.archived && <Tag className="ml-2 border-muted-foreground text-muted-foreground">{t("list.archived")}</Tag>}
+                    {b.archived && <StatusTag kind="quiet" className="ml-2">{t("list.archived")}</StatusTag>}
                     {b.newModelVersionsAvailable && !b.archived && (
-                      <Tag className="ml-2 border-[var(--status-attention)]" data-testid="boq-new-version">
+                      <StatusTag kind="attention" className="ml-2" data-testid="boq-new-version">
                         {t("newVersion.listBadge")}
-                      </Tag>
+                      </StatusTag>
                     )}
                   </TableCell>
                   <TableCell>

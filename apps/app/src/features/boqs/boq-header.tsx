@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusTag } from "@/components/ui/status-tag";
 import { Tooltip } from "@/components/ui/tooltip";
 import Link from "next/link";
 import { Check, Ellipsis } from "lucide-react";
@@ -16,7 +17,6 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useRelativeTime } from "@/i18n/use-relative-time";
-import { cn } from "@/lib/utils";
 import { counts } from "@/features/questions/model";
 import { useOpenQuestions } from "@/features/questions/use-open-questions";
 import { useRevisions } from "@/api/hooks/diffs";
@@ -36,13 +36,6 @@ import { useRefocusWhenLost } from "@/lib/focus";
 import { useRouter } from "next/navigation";
 import { useRegisterCommands } from "@/features/command-palette/commands";
 
-export function Tag({ children, filled, className, ...rest }: { children: React.ReactNode; filled?: boolean; className?: string; "data-testid"?: string }) {
-  return (
-    <span className={cn("label-caps rounded-[var(--radius)] border border-foreground px-1", filled && "bg-foreground text-background", className)} {...rest}>
-      {children}
-    </span>
-  );
-}
 
 /**
  * The BoQ workspace header (S12, F04 "States shown in the BoQ workspace header"): name and state,
@@ -252,12 +245,12 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
         <h2 className="text-title shrink-0" data-testid="boq-title">
           {boq.name}
         </h2>
-        <Tag className="shrink-0" data-testid="revision-status">
+        <StatusTag kind="working" className="shrink-0" data-testid="revision-status">
           {revision.label} · {t(`status.${revision.status}`)}
           {lastSaved ? ` · ${t("versions.lastSaved", { label: lastSaved })}` : ""}
-        </Tag>
-        {boq.status === "confirmed" && <Tag filled>{t("status.confirmed")}</Tag>}
-        {boq.archived && <Tag className="border-muted-foreground text-muted-foreground">{t("status.archived")}</Tag>}
+        </StatusTag>
+        {boq.status === "confirmed" && <StatusTag kind="confirmed">{t("status.confirmed")}</StatusTag>}
+        {boq.archived && <StatusTag kind="quiet">{t("status.archived")}</StatusTag>}
         <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 xl:flex-1 xl:flex-nowrap" data-testid="run-state">
           {state.kind === "none" && <p className="text-muted-foreground">{t("run.notGenerated")}</p>}
           {state.kind === "active" && (
