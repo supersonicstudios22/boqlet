@@ -52,7 +52,7 @@ export function ActivityList({ projectId, limit }: { projectId: string; limit?: 
               <>
                 {" "}
                 {e.subject.path && org ? (
-                  <Link href={`/${org}/${e.subject.path}`} className="text-link hover:underline" data-testid="activity-subject">
+                  <Link href={`/${org}/${e.subject.path}`} className="text-link underline underline-offset-2" data-testid="activity-subject">
                     {t("subject", { name: e.entityType === "decision" ? questionSubject(e.subject.name) : e.subject.name })}
                   </Link>
                 ) : (

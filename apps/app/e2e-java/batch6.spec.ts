@@ -32,11 +32,14 @@ async function sampleBoq(name: string): Promise<{ owner: Person; org: { id: stri
 test("TF-005, TF-101: on Free, a plan limit opens the limit dialog with the way to upgrade; plan-gated toggles are off with the reason @b6 @b6-limits", async ({ page }) => {
   const owner = await newPerson("Fran Free");
   const org = await createOrg(owner, "Free Firm");
-  // Free allows one active project (sample projects don't count).
-  await apiAs(owner, "POST", `/orgs/${org.id}/projects`, { name: "The one project" });
   await useSession(page.context(), owner);
 
+  // Free allows one active project (sample projects don't count). The form shows the quota before it is sent and
+  // is disabled when it is full (review C-44, orgs.spec @c10); the dialog is for the place taken meanwhile, here
+  // by another tab while this form is open.
   await page.goto(`/${org.slug}/projects/new`);
+  await expect(page.getByTestId("project-quota")).toHaveAttribute("data-full", "false");
+  await apiAs(owner, "POST", `/orgs/${org.id}/projects`, { name: "The one project" });
   await page.getByTestId("project-name").fill("One too many");
   const refused = page.waitForResponse((r) => r.url().endsWith(`/orgs/${org.id}/projects`) && r.request().method() === "POST");
   await page.getByTestId("create-project").click();
