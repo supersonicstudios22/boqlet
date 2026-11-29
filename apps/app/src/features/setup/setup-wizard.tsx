@@ -182,7 +182,11 @@ function Wizard({ setup, onStep }: { setup: OrgSetup; onStep: (step: Step) => vo
   const rules = usePreset(setup.ruleSetPresetId!);
   const items = usePreset(setup.classificationPresetId!);
   const names = usePreset(setup.dictionaryPresetId!);
-  const model = useModelOf(setup.modelVersionId ?? null);
+  const stored = useModelOf(setup.modelVersionId ?? null);
+  // C-36 fix: a setup started before the sample Duplex finished parsing (right after sign-up) stored no model; it
+  // previews on the sample once that is ready, as "Make it ours" promises (DEC-39).
+  const sample = useSampleModel(org.id);
+  const model = stored ?? (setup.modelVersionId ? null : sample);
   // A new step or screen: focus its heading when the button that led there went away (TF-160).
   const stepBox = useRef<HTMLDivElement>(null);
   useRefocusWhenLost(() => stepBox.current?.querySelector<HTMLElement>("h1, h2, h3"), [step, screen]);
