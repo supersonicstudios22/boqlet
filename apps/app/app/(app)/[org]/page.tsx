@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import Link from "next/link";
@@ -73,6 +73,8 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
               <Button variant="outline" render={<Link href={item.url} />} nativeButton={false}>
                 {t("open")}
               </Button>
+              {/* C-39 (DEC-51): a failed job can be taken off the list; the job and its error stay. */}
+              {item.jobId && <DismissJob jobId={item.jobId} orgId={org.id} />}
             </li>
           ))}
         </ul>
@@ -154,5 +156,20 @@ function NotAddedYet({ canCreate }: { canCreate: boolean }) {
       </div>
       <Poster variant={2} className="hidden w-full md:grid" />
     </div>
+  );
+}
+
+/** "Dismiss" on a failed job in Needs you (review C-39, DEC-51): `POST /jobs/{jobId}/dismiss`. */
+function DismissJob({ jobId, orgId }: { jobId: string; orgId: string }) {
+  const t = useTranslations("projects.dashboard");
+  const client = useQueryClient();
+  const dismiss = useMutation({
+    mutationFn: async () => api.POST("/jobs/{jobId}/dismiss", { params: { path: { jobId } } }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["attention", orgId] }),
+  });
+  return (
+    <Button variant="ghost" onClick={() => dismiss.mutate()} disabled={dismiss.isPending} data-testid="needs-you-dismiss">
+      {t("dismiss")}
+    </Button>
   );
 }

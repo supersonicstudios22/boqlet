@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/api/client", () => ({ api: {} }));
 
 import type { Schemas } from "@ifc-boq/api";
-import { planParts, sendModelUpload, UploadInterrupted, type PutAnswer, type UploadSession } from "./upload";
+import { looksLikeIfc, planParts, sendModelUpload, UploadInterrupted, type PutAnswer, type UploadSession } from "./upload";
 
 const MIB = 1024 * 1024;
 const PART = 16 * MIB;
@@ -134,5 +134,19 @@ describe("sendModelUpload", () => {
     const stopped = await sendModelUpload(session(file, { method: "PUT", url: "https://s3/single" }), () => {}, { ...quick, put, complete: vi.fn() }).catch((e: unknown) => e);
     expect(stopped).toBeInstanceOf(UploadInterrupted);
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("looksLikeIfc (review C-39)", () => {
+  const named = (text: string | Uint8Array, name: string) => Object.assign(new Blob([text as BlobPart]), { name });
+  it("takes a STEP file after a byte-order mark or white space, and a zip named .ifczip", async () => {
+    expect(await looksLikeIfc(named("ISO-10303-21;\nHEADER;", "a.ifc"))).toBe(true);
+    expect(await looksLikeIfc(named("﻿ \r\nISO-10303-21;", "a.ifc"))).toBe(true);
+    expect(await looksLikeIfc(named(new Uint8Array([0x50, 0x4b, 3, 4, 0]), "a.ifczip"))).toBe(true);
+  });
+  it("refuses a text file named .ifc (S14) and a STEP file named .ifczip", async () => {
+    expect(await looksLikeIfc(named("This is a plain text file pretending to be an IFC model. It is not STEP.", "S14.ifc"))).toBe(false);
+    expect(await looksLikeIfc(named("ISO-10303-21;", "a.ifczip"))).toBe(false);
+    expect(await looksLikeIfc(named("", "empty.ifc"))).toBe(false);
   });
 });

@@ -1888,6 +1888,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/{jobId}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: components["parameters"]["JobId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a failed job off the caller's "Needs you" list (review C-39, DEC-51)
+         * @description Only the person who started the job (the one whose list shows it) may dismiss it; anyone else gets 404. Dismissing is idempotent. A job that hasn't failed answers `409 invalid_transition` with its state. The job, its error and the audit stay; a failed parse also leaves the list on its own once its version is removed or parsed again.
+         */
+        post: operations["dismissJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events": {
         parameters: {
             query?: never;
@@ -3438,12 +3460,18 @@ export interface components {
             projectName: string;
             /** @description i18n params are in `params`; title is a fallback */
             title: string;
+            /** @description job_failed of a parse also has `model`, `version` (number) and `file` (review C-39) */
             params?: {
                 [key: string]: unknown;
             };
             url: string;
             /** Format: date-time */
             at?: string;
+            /**
+             * Format: uuid
+             * @description job_failed: the job, which `dismissJob` takes off the list (review C-39)
+             */
+            jobId?: string;
         };
         AuditEvent: {
             /** Format: uuid */
@@ -3474,7 +3502,10 @@ export interface components {
             name: string;
             discipline: string;
             scope?: components["schemas"]["ModelScope"];
+            /** @description The newest ready version (what a new BoQ takes) */
             latestVersion?: components["schemas"]["ModelVersion"];
+            /** @description The newest version when it is newer than `latestVersion` and not ready: waiting for its file, processing, or failed (review C-39: the models list says "v2 failed: file damaged" instead of "no version yet") */
+            latestAttempt?: components["schemas"]["ModelVersion"];
             versionCount?: number;
             archived: boolean;
         };
@@ -8335,6 +8366,28 @@ export interface operations {
                     "application/json": components["schemas"]["Job"];
                 };
             };
+            409: components["responses"]["Conflict"];
+        };
+    };
+    dismissJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: components["parameters"]["JobId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dismissed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
         };
     };

@@ -427,7 +427,18 @@ public class Models {
     }
 
     private Model withLatest(ModelRow row) {
-        if (row.latest() != null) row.tree().setLatestVersion(version(row.latest()).tree());
+        Integer latestNumber = null;
+        if (row.latest() != null) {
+            var latest = version(row.latest()).tree();
+            row.tree().setLatestVersion(latest);
+            latestNumber = latest.getNumber();
+        }
+        // Review C-39: the newest version when it is newer than the ready one and not ready (waiting, processing,
+        // failed). The latest version is the newest ready one, so nothing above it is ready; a failure before it is
+        // history, not news.
+        database.query(VERSION_QUERY + " AND v.model_id = ? AND v.number > ? ORDER BY v.number DESC LIMIT 1", this::versionRow,
+                row.tree().getId(), latestNumber == null ? 0 : latestNumber).stream().findFirst()
+                .ifPresent(attempt -> row.tree().setLatestAttempt(attempt.tree()));
         return row.tree();
     }
 

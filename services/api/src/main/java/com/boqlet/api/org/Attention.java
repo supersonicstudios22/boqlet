@@ -39,18 +39,18 @@ class Attention {
                 )
                 SELECT * FROM (
                     SELECT 'review_requested' AS kind, r.project, r.project_name, 'Review ' || r.boq || ' ' || r.label AS title,
-                        jsonb_build_object('boq', r.boq, 'revision', r.label) AS params, r.url || '?tab=review' AS url, r.submitted_at AS at
+                        jsonb_build_object('boq', r.boq, 'revision', r.label) AS params, r.url || '?tab=review' AS url, r.submitted_at AS at, NULL::uuid AS job
                     FROM active_revisions r WHERE status = 'in_review' AND :user = ANY(r.reviewers) AND r.submitted_by <> :user
                     UNION ALL
                     SELECT 'changes_requested', r.project, r.project_name, 'Changes requested on ' || r.boq || ' ' || r.label,
-                        jsonb_build_object('boq', r.boq, 'revision', r.label), r.url || '?tab=review', c.created_at
+                        jsonb_build_object('boq', r.boq, 'revision', r.label), r.url || '?tab=review', c.created_at, NULL::uuid
                     FROM active_revisions r JOIN LATERAL (
                         SELECT outcome, created_at FROM review_comments c WHERE c.revision_id = r.id AND c.outcome IS NOT NULL
                         ORDER BY c.created_at DESC LIMIT 1
                     ) c ON c.outcome = 'changes_requested' WHERE status = 'draft' AND r.submitted_by = :user
                     UNION ALL
                     SELECT 'needs_input', r.project, r.project_name, r.boq || ' needs answers',
-                        jsonb_build_object('boq', r.boq), r.url || '?tab=questions', n.finished_at
+                        jsonb_build_object('boq', r.boq), r.url || '?tab=questions', n.finished_at, NULL::uuid
                     FROM active_revisions r JOIN runs n ON n.id = r.current_run_id
                     WHERE n.status = 'needs_input' AND n.created_by = :user AND EXISTS(
                         SELECT 1 FROM run_questions q WHERE q.run_id = n.id AND (q.question->>'blocking')::boolean
@@ -59,20 +59,32 @@ class Attention {
                     UNION ALL
                     SELECT 'new_model_version', r.project, r.project_name, m.name || ' v' || latest.number || ' for ' || r.boq,
                         jsonb_build_object('boq', r.boq, 'model', m.name, 'version', latest.number), r.url || '?tab=setup',
-                        latest.uploaded_at FROM active_revisions r
+                        latest.uploaded_at, NULL::uuid FROM active_revisions r
                     CROSS JOIN LATERAL jsonb_array_elements(r.inputs->'models') chosen
                     JOIN models m ON m.id = (chosen->>'modelId')::uuid AND NOT m.archived
                     JOIN model_versions old ON old.id = (chosen->>'modelVersionId')::uuid
                     JOIN model_versions latest ON latest.id = m.latest_version_id AND latest.number > old.number
                     WHERE r.created_by = :user AND r.status <> 'issued'
                     UNION ALL
-                    SELECT 'job_failed', p.id, p.name, 'A ' || j.type || ' job failed',
-                        jsonb_strip_nulls(jsonb_build_object('type', j.type, 'code', j.error->>'code')),
-                        p.url, j.finished_at FROM projects_visible p JOIN jobs j ON j.project_id = p.id
+                    -- Review C-39 (DEC-51): a failed parse names its model, version and file and opens the version; it
+                    -- leaves the list when dismissed, when its version is removed, or when the version was parsed again.
+                    SELECT 'job_failed', p.id, p.name,
+                        CASE WHEN v.id IS NULL THEN 'A ' || j.type || ' job failed'
+                             ELSE m.name || ' v' || v.number || ' could not be processed' END,
+                        jsonb_strip_nulls(jsonb_build_object('type', j.type, 'code', j.error->>'code',
+                            'model', m.name, 'version', v.number, 'file', v.file_name)),
+                        CASE WHEN v.id IS NULL THEN p.url ELSE p.url || '/models/' || m.id || '/versions/' || v.id END,
+                        j.finished_at, j.id FROM projects_visible p JOIN jobs j ON j.project_id = p.id
+                    LEFT JOIN model_versions v ON j.type = 'parse' AND j.subject_type = 'modelVersion' AND v.id = j.subject_id
+                    LEFT JOIN models m ON m.id = v.model_id
                     WHERE j.created_by = :user AND j.status = 'failed' AND j.finished_at >= now() - interval '7 days'
+                        AND j.dismissed_at IS NULL
+                        AND NOT (j.type = 'parse' AND (v.id IS NULL OR v.deleted_at IS NOT NULL OR m.archived
+                            OR v.parse_job_id IS DISTINCT FROM j.id))
                 ) attention ORDER BY at DESC NULLS LAST, project, kind
                 """, Map.of("org", org, "user", user), (row, index) -> new AttentionItem(row.getString("kind"),
                     row.getObject("project", UUID.class), row.getString("project_name"), row.getString("title"), row.getString("url"))
-                .params(json.read(row.getString("params"), Map.class)).at(row.getObject("at", OffsetDateTime.class)));
+                .params(json.read(row.getString("params"), Map.class)).at(row.getObject("at", OffsetDateTime.class))
+                .jobId(row.getObject("job", UUID.class)));
     }
 }

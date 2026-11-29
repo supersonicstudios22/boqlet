@@ -1690,6 +1690,21 @@ paths:
       responses:
         "200": { description: Cancel requested, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
         "409": { $ref: "#/components/responses/Conflict" }
+  /jobs/{jobId}/dismiss:
+    parameters: [{ $ref: "#/components/parameters/JobId" }]
+    post:
+      tags: [jobs]
+      operationId: dismissJob
+      summary: Take a failed job off the caller's "Needs you" list (review C-39, DEC-51)
+      description: >-
+        Only the person who started the job (the one whose list shows it) may dismiss it; anyone else gets 404.
+        Dismissing is idempotent. A job that hasn't failed answers `409 invalid_transition` with its state. The job,
+        its error and the audit stay; a failed parse also leaves the list on its own once its version is removed
+        or parsed again.
+      responses:
+        "204": { description: Dismissed }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /events:
     get:
       tags: [events]
@@ -3301,9 +3316,10 @@ components:
         projectId: { type: string, format: uuid }
         projectName: { type: string }
         title: { type: string, description: i18n params are in `params`; title is a fallback }
-        params: { type: object, additionalProperties: true }
+        params: { type: object, additionalProperties: true, description: "job_failed of a parse also has `model`, `version` (number) and `file` (review C-39)" }
         url: { type: string }
         at: { type: string, format: date-time }
+        jobId: { type: string, format: uuid, description: "job_failed: the job, which `dismissJob` takes off the list (review C-39)" }
     AuditEvent:
       type: object
       required: [id, action, entityType, entityId, at]
@@ -3334,7 +3350,12 @@ components:
         name: { type: string }
         discipline: { type: string }
         scope: { $ref: "../types/schema/run-request.schema.json#/definitions/ModelScope" }
-        latestVersion: { $ref: "#/components/schemas/ModelVersion" }
+        latestVersion: { $ref: "#/components/schemas/ModelVersion", description: The newest ready version (what a new BoQ takes) }
+        latestAttempt:
+          $ref: "#/components/schemas/ModelVersion"
+          description: >-
+            The newest version when it is newer than `latestVersion` and not ready: waiting for its file, processing,
+            or failed (review C-39: the models list says "v2 failed: file damaged" instead of "no version yet")
         versionCount: { type: integer }
         archived: { type: boolean }
     ModelCreate:

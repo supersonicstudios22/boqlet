@@ -14,7 +14,10 @@ import { idempotencyHeaders } from "@/api/idempotency";
 /** Failures a new attempt can't fix: the file itself is wrong. */
 const FINAL = new Set(["not_ifc", "unsupported_schema"]);
 
-/** A version's state: a tag, live processing stages as a dimension line, or the failure with retry (F03 §2.5, §4). */
+/**
+ * A version's state: a tag, live processing stages as a dimension line, or the failure with its reason, what to do
+ * about it (review C-39) and retry (F03 §2.5, §4).
+ */
 export function VersionStatus({ version, detailed = false }: { version: Schemas["ModelVersion"]; detailed?: boolean }) {
   const t = useTranslations("models.status");
   const progress = useJobProgress(version.status === "queued" || version.status === "processing" ? version.parseJobId : null);
@@ -31,6 +34,7 @@ export function VersionStatus({ version, detailed = false }: { version: Schemas[
   const retryable = (version.error?.details as { retryable?: unknown } | undefined)?.retryable;
   const offerRetry = canRetry && (retryable === true || (retryable === undefined && !FINAL.has(version.error?.code ?? "")));
   const stage = progress.data?.stage;
+  const code = version.error?.code;
   return (
     <div className="flex flex-col gap-2" data-testid={`version-status-${version.id}`} data-status={version.status}>
       <span
@@ -50,9 +54,15 @@ export function VersionStatus({ version, detailed = false }: { version: Schemas[
       )}
       {version.status === "failed" && detailed && (
         <div className="flex flex-col gap-2">
-          <p role="alert" className="text-error">
-            {version.error?.code && t.has(`errors.${version.error.code}`) ? t(`errors.${version.error.code}`) : version.error?.message}
+          <p role="alert" className="text-error" data-testid="version-error">
+            {code && t.has(`errors.${code}`) ? t(`errors.${code}`) : version.error?.message}
           </p>
+          {/* C-39: what to do about it, where the reason alone doesn't say. */}
+          {code && t.has(`hints.${code}`) && (
+            <p className="max-w-prose text-muted-foreground" data-testid="version-error-hint">
+              {t(`hints.${code}`)}
+            </p>
+          )}
           {offerRetry && (
             <Button variant="outline" className="self-start" onClick={() => retry.mutate()} disabled={retry.isPending} data-testid="version-retry">
               {t("retry")}
@@ -62,4 +72,10 @@ export function VersionStatus({ version, detailed = false }: { version: Schemas[
       )}
     </div>
   );
+}
+
+/** A failure in a few words for lists ("file damaged", review C-39): `models.status.short`. */
+export function useFailureShort() {
+  const t = useTranslations("models.status");
+  return (version: Schemas["ModelVersion"]) => t("short", { code: version.error?.code ?? "other" });
 }

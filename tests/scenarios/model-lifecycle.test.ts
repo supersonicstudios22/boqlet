@@ -149,6 +149,56 @@ describe("model versions (state-machines.md ModelVersion)", () => {
   }, 240_000);
 });
 
+describe("failed uploads (review C-39, DEC-51)", () => {
+  const attention = async () => (await api.GET("/orgs/{orgId}/attention", { params: { path: { orgId } } })).data!;
+  const modelOf = async (modelId: string) => (await api.GET("/models/{modelId}", { params: { path: { modelId } } })).data!;
+
+  it("a truncated file (S13) fails as truncated_file: the model shows the attempt, Needs you names it and can dismiss it", async () => {
+    const { data: model } = await newModel("Cut short", { discipline: "architecture" });
+    const truncated = (await duplexBytes()).slice(0, 1_000_000);         // S13: the first 1,000,000 bytes of the Duplex
+    const version = await waitForVersion(owner, (await uploadVersion(owner, model!.id, truncated, "Duplex_cut.ifc")).id);
+    expect(version).toMatchObject({ status: "failed", error: { code: "truncated_file" } });
+    // The list said "No version uploaded yet" after a failure: the attempt is there now, the ready version isn't.
+    const listed = (await api.GET("/projects/{projectId}/models", { params: { path: { projectId } } })).data!.find((m) => m.id === model!.id)!;
+    expect(listed.latestVersion).toBeUndefined();
+    expect(listed.latestAttempt).toMatchObject({ id: version.id, number: 1, status: "failed", error: { code: "truncated_file" } });
+    const item = (await attention()).find((a) => a.kind === "job_failed" && a.jobId === version.parseJobId);
+    expect(item).toMatchObject({ params: { type: "parse", model: "Cut short", version: 1, file: "Duplex_cut.ifc" } });
+    expect(item!.url).toMatch(new RegExp(`/models/${model!.id}/versions/${version.id}$`));
+    expect((await api.POST("/jobs/{jobId}/dismiss", { params: { path: { jobId: version.parseJobId! } } })).response.status).toBe(204);
+    expect((await api.POST("/jobs/{jobId}/dismiss", { params: { path: { jobId: version.parseJobId! } } })).response.status).toBe(204);
+    expect((await attention()).some((a) => a.jobId === version.parseJobId)).toBe(false);
+    // Removing the failed version takes it off the model; its number stays used (DEC-51).
+    expect((await api.DELETE("/model-versions/{versionId}", { params: { path: { versionId: version.id } } })).response.status).toBe(204);
+    expect((await modelOf(model!.id)).latestAttempt).toBeUndefined();
+  }, 240_000);
+
+  it("a file that isn't IFC (S14) fails at once as not_ifc and shows beside the ready version", async () => {
+    const { data: model } = await newModel("Not a model", { discipline: "architecture" });
+    const ready = await waitForVersion(owner, (await uploadVersion(owner, model!.id, await duplexBytes(), "Duplex.ifc")).id);
+    expect(ready.status).toBe("ready");
+    const text = new TextEncoder().encode("This is a plain text file pretending to be an IFC model. It is not STEP.");
+    const failed = await uploadVersion(owner, model!.id, text, "notes.ifc");
+    expect(failed).toMatchObject({ status: "failed", number: 2, error: { code: "not_ifc", details: { retryable: false } } });
+    expect(await modelOf(model!.id)).toMatchObject({ latestVersion: { id: ready.id }, latestAttempt: { id: failed.id, status: "failed" } });
+  }, 240_000);
+
+  it("removing a failed version takes its failed parse off Needs you; only a failed job can be dismissed", async () => {
+    const { data: model } = await newModel("Removed attempt", { discipline: "architecture" });
+    const truncated = (await duplexBytes()).slice(0, 1_000_000);
+    const version = await waitForVersion(owner, (await uploadVersion(owner, model!.id, truncated, "cut.ifc")).id);
+    expect((await attention()).some((a) => a.jobId === version.parseJobId)).toBe(true);
+    expect((await api.DELETE("/model-versions/{versionId}", { params: { path: { versionId: version.id } } })).response.status).toBe(204);
+    expect((await attention()).some((a) => a.jobId === version.parseJobId)).toBe(false);
+    const sample = (await api.GET("/orgs/{orgId}/projects", { params: { path: { orgId } } })).data!.find((p) => p.sample)!;
+    const sampleModel = (await api.GET("/projects/{projectId}/models", { params: { path: { projectId: sample.id } } })).data![0]!;
+    const parsed = (await api.GET("/models/{modelId}/versions", { params: { path: { modelId: sampleModel.id } } })).data!.find((v) => v.parseJobId)!;
+    const refused = await api.POST("/jobs/{jobId}/dismiss", { params: { path: { jobId: parsed.parseJobId! } } });
+    expect(refused.response.status).toBe(409);
+    expect(refused.error).toMatchObject({ code: "invalid_transition", details: { state: "succeeded" } });
+  }, 240_000);
+});
+
 describe("runs (F04, BR-22)", () => {
   let boq: Schemas["Boq"];
   beforeAll(async () => {

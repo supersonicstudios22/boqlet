@@ -10,7 +10,7 @@ import { DimensionRule } from "@/components/dimension-rule";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/features/orgs/org-context";
-import { checkFile, refusedMb, sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
+import { checkFile, looksLikeIfc, refusedMb, sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
 
 /** Choose an IFC file, check it, upload it with progress; an interrupted upload resumes where it stopped (F03 §2, A-40). */
 export function UploadButton({
@@ -74,6 +74,8 @@ export function UploadButton({
     if (problem === "not_ifc") return setError(t("notIfc"));
     // C-40: the file's size and the plan's, in the same decimal MB, next to the button.
     if (problem) return setError(t("tooLarge", { size: format.number(refusedMb(file.size), { maximumFractionDigits: 1 }), max: format.number(maxMb ?? 0) }));
+    // C-39: a file that doesn't start like IFC fails here, before a version number is used up.
+    if (!(await looksLikeIfc(file))) return setError(t("notIfcContent", { name: file.name }));
     let session: UploadSession;
     setShare(0);
     try {

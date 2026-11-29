@@ -16,7 +16,7 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UploadButton } from "@/features/models/upload-button";
-import { VersionStatus } from "@/features/models/version-status";
+import { useFailureShort, VersionStatus } from "@/features/models/version-status";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { LIMITS } from "@/lib/limits";
@@ -31,6 +31,7 @@ export default function ModelsPage() {
   const { project, can } = useProjectScope();
   const models = useModels(project.id);
   const federation = useFederationDisciplines(org.id);
+  const failure = useFailureShort();
   const router = useRouter();
   const client = useQueryClient();
   const base = `/${org.slug}/projects/${project.id}/models`;
@@ -90,16 +91,29 @@ export default function ModelsPage() {
                 </Link>
                 <span className="label-caps text-muted-foreground">{t.has(`disciplines.${m.discipline}`) ? t(`disciplines.${m.discipline}`) : m.discipline}</span>
               </div>
-              {m.latestVersion ? (
+              {m.latestVersion && (
                 <div className="flex flex-col gap-1">
                   <Link href={`${base}/${m.id}/versions/${m.latestVersion.id}`} className="text-muted-foreground hover:underline">
                     {t("list.latest", { number: m.latestVersion.number, file: m.latestVersion.fileName })}
                   </Link>
                   <VersionStatus version={m.latestVersion} detailed />
                 </div>
-              ) : (
-                <p className="text-muted-foreground">{t("list.noVersion")}</p>
               )}
+              {/* C-39: a newer attempt that isn't ready: "v2 failed — file damaged", or its processing. */}
+              {m.latestAttempt &&
+                (m.latestAttempt.status === "failed" ? (
+                  <Link href={`${base}/${m.id}/versions/${m.latestAttempt.id}`} className="self-start text-error hover:underline" data-testid={`model-attempt-${m.name}`}>
+                    {t("list.attemptFailed", { number: m.latestAttempt.number, reason: failure(m.latestAttempt) })}
+                  </Link>
+                ) : (
+                  <div className="flex flex-col gap-1">
+                    <Link href={`${base}/${m.id}/versions/${m.latestAttempt.id}`} className="text-muted-foreground hover:underline">
+                      {t("list.latest", { number: m.latestAttempt.number, file: m.latestAttempt.fileName })}
+                    </Link>
+                    <VersionStatus version={m.latestAttempt} detailed />
+                  </div>
+                ))}
+              {!m.latestVersion && !m.latestAttempt && <p className="text-muted-foreground">{t("list.noVersion")}</p>}
             </div>
             {can("editModels") && (
               <UploadButton

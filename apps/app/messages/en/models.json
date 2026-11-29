@@ -13,11 +13,13 @@
     "empty": "No models yet. Add one, then upload its IFC file.",
     "latest": "v{number} · {file}",
     "noVersion": "No version uploaded yet.",
+    "attemptFailed": "v{number} failed — {reason}",
     "upload": "Upload IFC",
     "uploadNew": "Upload new version"
   },
   "upload": {
     "notIfc": "Choose an IFC file (.ifc).",
+    "notIfcContent": "{name} doesn't look like an IFC file: an IFC file starts with \"ISO-10303-21\". Export the model as IFC from your authoring tool and choose that file.",
     "tooLarge": "This file is {size} MB; your plan allows files up to {max} MB.",
     "uploading": "Uploading {pct} %",
     "retrying": "Uploading {pct} %: the connection dropped, trying again…",
@@ -40,6 +42,15 @@
       "waiting_for_worker": "Waiting for the processing service"
     },
     "retry": "Try again",
+    "short": "{code, select, not_ifc {not an IFC file} unsupported_schema {IFC version not supported} corrupt_file {file damaged} truncated_file {file cut short} no_project {not a whole model} too_complex {too large to process} too_large {file too large} parse_timeout {took too long} upload_expired {upload not finished} cancelled {cancelled} other {could not be processed}}",
+    "hints": {
+      "not_ifc": "An IFC file is text that starts with \"ISO-10303-21\" (or a zip of one, .ifczip). Export the model as IFC from your authoring tool and upload that file.",
+      "unsupported_schema": "Export the model as IFC2X3 or IFC4, which most authoring tools offer, and upload that file.",
+      "corrupt_file": "Export the model again from your authoring tool and upload the new file. If it fails again, check that it opens in an IFC viewer.",
+      "parse_timeout": "Large models take longest. Split the model by storey or discipline, or try again later.",
+      "parse_error": "Export the model again and upload the new file. If it fails again, tell us about it: the file may have something boqlet doesn't read yet.",
+      "upload_expired": "Upload the file again; the upload has to finish within 24 hours."
+    },
     "errors": {
       "not_ifc": "This file is not an IFC file.",
       "unsupported_schema": "This IFC version is not supported yet.",
@@ -71,6 +82,7 @@
     "elements": "Elements",
     "v": "v{number}",
     "identical": "identical to v{number}",
+    "failedAttempt": "failed attempt",
     "save": "Save",
     "none": "No version yet. Upload the model's IFC file to start."
   },
@@ -137,6 +149,13 @@
     "elements": "Elements",
     "willAsk": "Will ask",
     "unresolved": "Not resolved"
+  },
+  "failed": {
+    "uploadOther": "Upload a different file",
+    "remove": "Remove this version",
+    "removeTitle": "Remove v{number}?",
+    "removeBody": "This failed attempt leaves the list of versions. Its number isn't used again, so notifications and the activity log keep pointing at the right version.",
+    "removed": "v{number} was removed."
   },
   "remove": {
     "action": "Remove model",

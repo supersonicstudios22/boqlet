@@ -38,9 +38,10 @@ export default function ProjectOverviewPage() {
                 <Link href={`${base}/models/${m.id}`} className="flex-1 hover:underline">
                   {m.name}
                 </Link>
-                {m.latestVersion && (
-                  <span className="text-muted-foreground">
-                    {tm("versions.v", { number: m.latestVersion.number })} · {tm(`status.${m.latestVersion.status}`)}
+                {/* C-39: the newest attempt when it isn't ready (a failure shows here, not "no version"). */}
+                {(m.latestAttempt ?? m.latestVersion) && (
+                  <span className={m.latestAttempt?.status === "failed" ? "text-error" : "text-muted-foreground"}>
+                    {tm("versions.v", { number: (m.latestAttempt ?? m.latestVersion)!.number })} · {tm(`status.${(m.latestAttempt ?? m.latestVersion)!.status}`)}
                   </span>
                 )}
               </li>

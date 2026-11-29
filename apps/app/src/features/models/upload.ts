@@ -14,6 +14,17 @@ export function checkFile(file: File, maxMb: number | undefined): "not_ifc" | "t
 }
 
 /**
+ * Whether a file's first bytes look like IFC (review C-39), as the API checks after the upload
+ * (`ObjectStorage.hasHeader`): a STEP file starts with `ISO-10303-21;` (after a byte-order mark or white
+ * space), an `.ifczip` is a zip (`PK\x03\x04`). A text file named `.ifc` is refused before anything is sent.
+ */
+export async function looksLikeIfc(file: Blob & { name: string }): Promise<boolean> {
+  const start = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
+  if (/\.ifczip$/i.test(file.name)) return start[0] === 0x50 && start[1] === 0x4b && start[2] === 3 && start[3] === 4;
+  return new TextDecoder().decode(start).replace(/^﻿/, "").trimStart().startsWith("ISO-10303-21;");
+}
+
+/**
  * A file's size in MB as a refusal states it: rounded up to one decimal, as the API reports it (C-40), so a
  * file just over the limit never reads as exactly the limit ("50.1 MB; your plan allows files up to 50 MB").
  */

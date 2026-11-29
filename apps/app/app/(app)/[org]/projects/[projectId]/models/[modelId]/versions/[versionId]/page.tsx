@@ -1,11 +1,14 @@
 "use client";
 
 import { use, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useModel, useModelVersion } from "@/api/hooks/models";
 import { InputCheckReport } from "@/features/models/input-check-report";
 import { ModelViewer } from "@/features/viewer/model-viewer";
 import { NamesPreview } from "@/features/models/names-preview";
+import { RemoveVersion } from "@/features/models/remove-version";
+import { UploadButton } from "@/features/models/upload-button";
 import { VersionStatus } from "@/features/models/version-status";
 import { Button } from "@/components/ui/button";
 import { CreateBoqDialog } from "@/features/boqs/create-boq-dialog";
@@ -19,6 +22,8 @@ import { useFileSize } from "@/lib/file-size";
 export default function ModelVersionPage({ params }: { params: Promise<{ modelId: string; versionId: string }> }) {
   const { modelId, versionId } = use(params);
   const t = useTranslations("models.report");
+  const tf = useTranslations("models.failed");
+  const router = useRouter();
   const format = useFormatter();
   const fileSize = useFileSize();
   const model = useModel(modelId);
@@ -57,6 +62,22 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
           </Button>
         )}
       </div>
+      {v.status === "failed" && can("editModels") && (
+        // C-39: a failure has a way on: another file (the model's next version), or remove this attempt.
+        <div className="flex flex-wrap items-start gap-3" data-testid="failed-actions">
+          <UploadButton
+            modelId={modelId}
+            label={tf("uploadOther")}
+            onUploaded={(next) => router.push(`/${org.slug}/projects/${project.id}/models/${modelId}/versions/${next.id}`)}
+          />
+          <RemoveVersion
+            versionId={v.id}
+            modelId={modelId}
+            number={v.number}
+            onRemoved={() => router.push(`/${org.slug}/projects/${project.id}/models/${modelId}`)}
+          />
+        </div>
+      )}
       {can("editBoqs") && (
         <CreateBoqDialog orgSlug={org.slug} orgId={org.id} project={project} open={generating} onOpenChange={setGenerating} fromModel={{ modelId, versionId: v.id }} returnFocus={generate} />
       )}

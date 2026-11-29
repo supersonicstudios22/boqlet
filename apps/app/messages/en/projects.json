@@ -4,6 +4,7 @@
     "needsYou": "Needs you",
     "nothingNeedsYou": "Nothing needs you right now.",
     "open": "Open",
+    "dismiss": "Dismiss",
     "projects": "Projects",
     "newProject": "New project",
     "emptyTitle": "Start your first project",
@@ -20,7 +21,7 @@
       "changes_requested": "Changes requested on {boq} {revision}",
       "needs_input": "{boq} needs answers",
       "new_model_version": "{model} v{version} is ready for {boq}",
-      "job_failed": "A {type} job failed"
+      "job_failed": "{type, select, parse {{model} v{version} could not be processed} other {A {type} job failed}}"
     }
   },
   "card": {

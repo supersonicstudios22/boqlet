@@ -48,7 +48,8 @@ who works on it.
 5. **Dashboard** (`/{org}`): project cards with name, code, status, last activity, and counts:
    blocking questions, versions in review, BoQs confirmed / working. A "Needs you" list
    aggregates: reviews assigned to me, runs of mine that need input, new model versions for my BoQs,
-   failed jobs. A member who sees only their own projects and has none yet reads "You haven't
+   failed jobs (a failed parse names its model and version and opens it; any failed job can be dismissed,
+   and a failed parse leaves on its own once its version is removed or parsed again, review C-39). A member who sees only their own projects and has none yet reads "You haven't
    been added to a project yet", with the org's owners and admins by name to ask, and the private
    sample to learn with; "Start your first project" is the owners' and admins' empty state
    (review C-32).

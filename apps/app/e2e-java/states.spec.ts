@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { expect, test, type Page } from "./fixtures";
 import { APP, apiAs, createOrg, newPerson, useSession, waitFor, type Person } from "./helpers";
 
@@ -7,7 +9,12 @@ import { APP, apiAs, createOrg, newPerson, useSession, waitFor, type Person } fr
  * - TF-103: the Item code picker's list is above the next rows; a mouse pick works.
  * - TF-106: without WebGL the viewer says so and lists the elements.
  * - TF-017/TF-019: a project that can't be loaded says so with Try again, and recovers.
+ * - Review C-39: failed uploads (S13 cut short, S14 not IFC) say why, offer another file and removing the attempt.
  */
+
+const DUPLEX = path.resolve(__dirname, "..", "..", "..", "fixtures", "ifc", "Ifc2x3_Duplex_Architecture.ifc");
+/** S14 of the review samples: a text file named `.ifc`. */
+const NOT_IFC = Buffer.from("This is a plain text file pretending to be an IFC model. It is not STEP.");
 
 test.describe.configure({ timeout: 360_000 });
 
@@ -89,4 +96,53 @@ test("TF-017 / TF-019: a project the API can't load says so with Try again, and 
   down = false;
   await page.getByTestId("inline-error-retry").click();
   await expect(page.getByTestId("overview-models")).toBeVisible();
+});
+
+test("review C-39: failed uploads say why and what to do; a failed version can be removed and dismissed", async ({ page }) => {
+  const owner = await newPerson("Fay Failure");
+  const org = await createOrg(owner, "Failure Firm");
+  const project = await apiAs<{ id: string }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Uploads" });
+  const model = await apiAs<{ id: string }>(owner, "POST", `/projects/${project.id}/models`, { name: "Architecture", discipline: "architecture" });
+  const modelUrl = `/${org.slug}/projects/${project.id}/models/${model.id}`;
+  await useSession(page.context(), owner);
+
+  // S14 from the browser: refused before anything is sent (no version number used).
+  await page.goto(`/${org.slug}/projects/${project.id}/models`);
+  const input = page.getByTestId(`upload-input-${model.id}`);
+  await input.setInputFiles({ name: "S14-not-an-ifc.ifc", mimeType: "application/octet-stream", buffer: NOT_IFC });
+  await expect(page.getByTestId("upload-error")).toContainText("doesn't look like an IFC file");
+  expect(await apiAs<unknown[]>(owner, "GET", `/models/${model.id}/versions`)).toHaveLength(0);
+
+  // S13 from the browser: the parse fails as truncated_file; the page says so with both ways on.
+  await input.setInputFiles({ name: "S13-truncated-duplex.ifc", mimeType: "application/octet-stream", buffer: (await readFile(DUPLEX)).subarray(0, 1_000_000) });
+  await expect(page.getByTestId("version-page")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("version-error")).toContainText("cut short", { timeout: 240_000 });
+  const actions = page.getByTestId("failed-actions");
+  await expect(actions.getByTestId(`upload-${model.id}`)).toHaveText("Upload a different file");
+  await expect(actions.getByTestId("remove-version-1")).toBeVisible();
+  // The models list names the attempt instead of "No version uploaded yet".
+  await page.goto(`/${org.slug}/projects/${project.id}/models`);
+  await expect(page.getByTestId("model-attempt-Architecture")).toHaveText("v1 failed — file cut short");
+  // Needs you names the model and version, and the failure can be dismissed.
+  await page.goto(`/${org.slug}`);
+  const item = page.getByTestId("needs-you").locator("li", { hasText: "Architecture v1 could not be processed" });
+  await expect(item).toBeVisible();
+  await item.getByTestId("needs-you-dismiss").click();
+  await expect(item).toHaveCount(0);
+
+  // S14 through the API (a client without the browser's check): not_ifc with the hint, and both actions.
+  const created = await apiAs<{ version: { id: string }; upload: { url: string; method: string; headers?: Record<string, string> } }>(
+    owner, "POST", `/models/${model.id}/versions`, { fileName: "S14-not-an-ifc.ifc", sizeBytes: NOT_IFC.byteLength });
+  expect((await fetch(created.upload.url, { method: created.upload.method, headers: created.upload.headers, body: NOT_IFC })).ok).toBe(true);
+  await apiAs(owner, "POST", `/model-versions/${created.version.id}/complete`, {});
+  await page.goto(`${modelUrl}/versions/${created.version.id}`);
+  await expect(page.getByTestId("version-error")).toHaveText("This file is not an IFC file.");
+  await expect(page.getByTestId("version-error-hint")).toContainText("ISO-10303-21");
+  await expect(page.getByTestId("failed-actions").getByTestId(`upload-${model.id}`)).toBeVisible();
+  // Remove this version: back on the model, where v1 stays a failed attempt and v2 is gone.
+  await page.getByTestId("remove-version-2").click();
+  await page.getByTestId("remove-version-confirm").click();
+  await expect(page).toHaveURL(new RegExp(`${modelUrl}$`));
+  await expect(page.getByTestId("version-row-1")).toContainText("failed attempt");
+  await expect(page.getByTestId("version-row-2")).toHaveCount(0);
 });

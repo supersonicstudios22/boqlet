@@ -52,3 +52,19 @@ describe("TF-020 VersionStatus retry", () => {
     expect(retryShown(failed({ code: "not_ifc", message: "x" }))).toBe(false);
   });
 });
+
+describe("review C-39: a failure says why and what to do", () => {
+  function shown(version: never) {
+    const host = document.createElement("div");
+    root = createRoot(host);
+    act(() => root!.render(<VersionStatus version={version} detailed />));
+    return { reason: host.querySelector("[data-testid=version-error]")?.textContent, hint: host.querySelector("[data-testid=version-error-hint]")?.textContent };
+  }
+  it("names S13's truncated file and S14's wrong file with their own words", () => {
+    expect(shown(failed({ code: "truncated_file", message: "x" })).reason).toBe(models.status.errors.truncated_file);
+    expect(shown(failed({ code: "not_ifc", message: "x" }))).toEqual({ reason: models.status.errors.not_ifc, hint: models.status.hints.not_ifc });
+  });
+  it("falls back to the API's message for a code it doesn't know, without a hint", () => {
+    expect(shown(failed({ code: "something_new", message: "The API's words." }))).toEqual({ reason: "The API's words.", hint: undefined });
+  });
+});

@@ -24,4 +24,10 @@ class JobController implements JobsApi {
     public ResponseEntity<Job> cancelJob(UUID job) {
         return ResponseEntity.ok(jobs.cancel(job, Login.current().userId()));
     }
+
+    @Override
+    public ResponseEntity<Void> dismissJob(UUID job) {
+        jobs.dismiss(job, Login.current().userId());
+        return ResponseEntity.noContent().build();
+    }
 }

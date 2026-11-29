@@ -152,6 +152,24 @@ public class Jobs {
         return record(id).job();
     }
 
+    /**
+     * Takes a failed job off its starter's "Needs you" list (review C-39, DEC-51). Only the starter's list shows it,
+     * so anyone else gets 404, as for a job they can't see; a job that hasn't failed is 409 with its state.
+     */
+    @Transactional
+    public void dismiss(UUID id, UUID actor) {
+        var row = record(id);
+        readable(row, actor);
+        if (!actor.equals(database.queryForObject("SELECT created_by FROM jobs WHERE id = ?", UUID.class, id))) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "not_found", "The job was not found.", Map.of());
+        }
+        if (row.job().getStatus() != JobStatus.FAILED) {
+            throw new ApiException(HttpStatus.CONFLICT, "invalid_transition", "Only a failed job can be dismissed.",
+                    Map.of("state", row.job().getStatus().getValue()));
+        }
+        database.update("UPDATE jobs SET dismissed_at = coalesce(dismissed_at, now()) WHERE id = ?", id);
+    }
+
     @Transactional
     public Attempt claim(UUID dispatcher) {
         var available = database.query("""

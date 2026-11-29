@@ -16,8 +16,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RemoveModel } from "@/features/models/remove-model";
+import { RemoveVersion } from "@/features/models/remove-version";
 import { UploadButton } from "@/features/models/upload-button";
-import { VersionStatus } from "@/features/models/version-status";
+import { useFailureShort, VersionStatus } from "@/features/models/version-status";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { LIMITS } from "@/lib/limits";
@@ -33,6 +34,7 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
   const { project, can } = useProjectScope();
   const model = useModel(modelId);
   const versions = useModelVersions(modelId);
+  const failure = useFailureShort();
   const router = useRouter();
   const base = `/${org.slug}/projects/${project.id}/models/${modelId}`;
 
@@ -72,6 +74,8 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
                 <Link href={`${base}/versions/${v.id}`} className="hover:underline">
                   {t("versions.v", { number: v.number })}
                 </Link>
+                {/* C-39 (DEC-51): a failed version keeps its number and says what it was. */}
+                {v.status === "failed" && <span className="ml-2 text-muted-foreground">{t("versions.failedAttempt")}</span>}
               </TableCell>
               <TableCell>
                 <span>{v.fileName}</span>
@@ -80,7 +84,13 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
               <TableCell className="tabular-nums">{format.dateTime(new Date(v.uploadedAt), { dateStyle: "medium", timeStyle: "short" })}</TableCell>
               <TableCell>{v.uploadedBy?.name}</TableCell>
               <TableCell>
-                <VersionStatus version={v} />
+                <div className="flex items-center gap-3">
+                  <VersionStatus version={v} />
+                  {v.status === "failed" && <span className="text-muted-foreground">{failure(v)}</span>}
+                  {v.status === "failed" && can("editModels") && !v.usedBy?.length && (
+                    <RemoveVersion versionId={v.id} modelId={modelId} number={v.number} variant="ghost" />
+                  )}
+                </div>
               </TableCell>
               <TableCell className="text-right tabular-nums">{v.summary ? format.number(v.summary.elementCount) : null}</TableCell>
             </TableRow>
