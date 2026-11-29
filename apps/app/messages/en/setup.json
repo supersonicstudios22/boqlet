@@ -82,7 +82,20 @@
     "current": "{n, plural, one {# name} other {# names}} in your company dictionary so far.",
     "none": "No names of your own yet: the first BoQ will ask about the ones it needs.",
     "later": "Teach names later",
-    "open": "Open the names in the Library"
+    "open": "All names in the Library…",
+    "worthIntro": "The names in the preview model that change a line and that the engine didn't understand: say what each one means. Each answer goes into your company dictionary, and the preview changes.",
+    "loading": "Running the preview…",
+    "noneWorth": "No name in this model needs an answer: every name that changes a line is understood.",
+    "allTaught": "{n, plural, one {# name taught} other {# names taught}}; nothing else in this model needs an answer.",
+    "feeds": "{lines, plural, one {feeds # line} other {feeds # lines}} · {elements, plural, one {# element} other {# elements}}",
+    "fields": {
+      "material": "Material",
+      "type": "Type",
+      "space": "Space"
+    },
+    "otherTerm": "Another meaning…",
+    "otherTermFor": "Another meaning for {name}",
+    "assign": "Use"
   },
   "review": {
     "title": "Review and publish",
@@ -119,5 +132,15 @@
       "names": "The names in your models",
       "review": "Check and publish"
     }
+  },
+  "inProgress": {
+    "title": "Setup in progress by {name}",
+    "body": "They last worked on it {when}. Open it to work in the same drafts together, or start your own copy.",
+    "open": "Open",
+    "separate": "Start separately",
+    "starting": "Copying…",
+    "separateHint": "Starting separately copies the three drafts into new presets of your own; theirs stay in the Library. Whoever publishes sets the firm's setup.",
+    "copyName": "{name} ({person})",
+    "notLoaded": "The drafts couldn't be loaded. Try again."
   }
 }

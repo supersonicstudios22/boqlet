@@ -3072,7 +3072,9 @@ components:
         ruleSetPresetId: { type: string, format: uuid }
         classificationPresetId: { type: string, format: uuid }
         dictionaryPresetId: { type: string, format: uuid }
-        startedBy: { $ref: "#/components/schemas/UserRef" }
+        startedBy:
+          $ref: "#/components/schemas/UserRef"
+          description: Who started the setup on its current drafts (review C-36); a start on other drafts makes it its starter's
         updatedAt: { type: string, format: date-time }
         completedAt: { type: string, format: date-time }
     OrgSetupUpdate:
@@ -4166,6 +4168,16 @@ components:
             properties:
               code: { type: string }
               text: { type: string }
+    PreviewName:
+      type: object
+      required: [field, raw, occurrences, lines, blocking]
+      properties:
+        field: { type: string, description: "material, layer_material, type_name or space_name" }
+        raw: { type: string, description: The name as the model has it }
+        occurrences: { type: integer, description: Elements with the name }
+        lines: { type: integer, description: Lines of the preview its elements feed }
+        blocking: { type: boolean }
+        candidates: { type: array, items: { type: string }, description: "Term ids that fit the name, best first (review C-16)" }
     PreviewResult:
       type: object
       description: >-
@@ -4178,6 +4190,13 @@ components:
         lines: { type: array, items: { $ref: "#/components/schemas/PreviewLine" } }
         questions: { type: integer }
         blockingQuestions: { type: integer }
+        names:
+          type: array
+          description: >-
+            The names the preview run asks about that change a line on the preview model (review C-36): its
+            `unknown_name` questions that a rule reads (not `noEffect`) and whose elements feed at least one line,
+            most lines first. The setup wizard's names step lists these.
+          items: { $ref: "#/components/schemas/PreviewName" }
         warnings: { type: integer }
         compare:
           type: [object, "null"]

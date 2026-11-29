@@ -9,6 +9,8 @@ import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { useLibraryPresets, usePreset, type Preset } from "@/api/hooks/library";
 import { useOrgSetup, useSaveOrgSetup, type OrgSetup } from "@/api/hooks/setup";
+import { useMe } from "@/api/hooks/me";
+import { useRelativeTime } from "@/i18n/use-relative-time";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
@@ -24,6 +26,7 @@ import type { PreviewResult } from "@/api/hooks/library";
 import { MeasureStep } from "./measure-step";
 import { WizardHeader } from "./wizard-header";
 import { ReviewStep } from "./review-step";
+import { NamesStep } from "./names-step";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { Poster } from "@/components/poster";
@@ -49,6 +52,9 @@ export function SetupWizard() {
   const save = useSaveOrgSetup(org.id);
   const router = useRouter();
   const [restart, setRestart] = useState(false);
+  const me = useMe();
+  // Review C-36: someone else's setup in progress is said before anyone works in it ("Open" joins it).
+  const [joined, setJoined] = useState(false);
   // "Start" (or running it again) swaps the whole step: focus goes to the wizard's heading (TF-160).
   useRefocusWhenLost(() => document.querySelector<HTMLElement>("[data-testid=setup-wizard] h1, [data-testid=setup-done] h1"), [setup.data?.ruleSetPresetId, restart]);
   if (!can("finishSetup")) return <p className="text-muted-foreground">{t("notAllowed")}</p>;
@@ -88,7 +94,83 @@ export function SetupWizard() {
       />
     );
   }
+  const by = current!.startedBy;
+  if (by && me.data && by.id !== me.data.user.id && !joined) {
+    return (
+      <InProgressBy
+        setup={current!}
+        onOpen={() => setJoined(true)}
+        onSeparate={async (ids) => {
+          await save.mutateAsync({ status: "in_progress", step: "measure", ...ids });
+          setJoined(true);
+        }}
+      />
+    );
+  }
   return <Wizard setup={current!} onStep={(step) => save.mutate({ step })} />;
+}
+
+/**
+ * "Setup in progress by {name}" (F16 edge cases, review C-36): one `Org.setup` per org. "Open" works in the same
+ * drafts (the Library's ETag rules keep two editors from overwriting each other); "Start separately" copies the
+ * three drafts into new presets of one's own and makes them the setup (the first person's drafts stay in the
+ * Library). On a plan with one company preset per kind the copy is refused with the limit dialog.
+ */
+function InProgressBy({ setup, onOpen, onSeparate }: {
+  setup: OrgSetup;
+  onOpen: () => void;
+  onSeparate: (ids: { ruleSetPresetId: string; classificationPresetId: string; dictionaryPresetId: string }) => Promise<void>;
+}) {
+  const t = useTranslations("setup.inProgress");
+  const message = useErrorMessage();
+  const relativeTime = useRelativeTime();
+  const { org } = useOrg();
+  const me = useMe();
+  const rules = usePreset(setup.ruleSetPresetId!);
+  const items = usePreset(setup.classificationPresetId!);
+  const names = usePreset(setup.dictionaryPresetId!);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const separate = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const copy = async (p: Preset | undefined) => {
+        const from = p?.draft?.id ?? p?.latestPublishedVersion?.id;
+        if (!p || !from) throw new Error(t("notLoaded"));
+        const name = t("copyName", { name: p.name, person: me.data?.user.name ?? "" }).slice(0, LIMITS.name);
+        return (await api.POST("/orgs/{orgId}/presets", { params: { path: { orgId: org.id } }, body: { kind: p.kind, name, start: { mode: "copy", fromVersionId: from } } })).data!.id;
+      };
+      const ruleSetPresetId = await copy(rules.data);
+      const classificationPresetId = await copy(items.data);
+      const dictionaryPresetId = await copy(names.data);
+      await onSeparate({ ruleSetPresetId, classificationPresetId, dictionaryPresetId });
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex max-w-2xl flex-col gap-4" data-testid="setup-in-progress">
+      <h1 className="text-title">{t("title", { name: setup.startedBy?.name ?? "" })}</h1>
+      <p className="prose-text text-muted-foreground">{t("body", { when: relativeTime(setup.updatedAt) })}</p>
+      {!!error && (
+        <p role="alert" className="text-error">
+          {message(error)}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={onOpen} disabled={busy} data-testid="setup-in-progress-open">
+          {t("open")}
+        </Button>
+        <Button variant="outline" onClick={separate} disabled={busy || !rules.data || !items.data || !names.data} data-testid="setup-in-progress-separate">
+          {busy ? t("starting") : t("separate")}
+        </Button>
+      </div>
+      <p className="text-muted-foreground">{t("separateHint")}</p>
+    </div>
+  );
 }
 
 function Wizard({ setup, onStep }: { setup: OrgSetup; onStep: (step: Step) => void }) {
@@ -148,9 +230,10 @@ function Wizard({ setup, onStep }: { setup: OrgSetup; onStep: (step: Step) => vo
                 otherInputs={{ ruleSetVersionId: rules.data.draft?.id ?? rules.data.latestPublishedVersion?.id, ...(items.data.draft || items.data.latestPublishedVersion ? { classificationVersionIds: [(items.data.draft ?? items.data.latestPublishedVersion)!.id] } : {}) }}
                 onResult={setPreviewResult}
                 render={(draft) => (
-                  <SummaryStep
-                    kind="names"
-                    current={countNames(draft.doc)}
+                  // Review C-36: the names worth asking on the preview model, answered here.
+                  <NamesStep
+                    draft={draft}
+                    hasModel={!!model}
                     href={`/${org.slug}/library/dictionary/${names.data!.id}`}
                     onNext={async () => {
                       await draft.flush();
@@ -195,13 +278,12 @@ function DraftStep({ preset, render, preview, otherInputs, onResult }: {
 }
 
 const countCodes = (doc: unknown) => (doc as { codeList?: { codes?: unknown[] } } | undefined)?.codeList?.codes?.length ?? 0;
-const countNames = (doc: unknown) => (doc as { entries?: unknown[] } | undefined)?.entries?.length ?? 0;
 
 /**
  * Steps 2 and 3 (review C-35, DEC-39): a summary card, not the Library's editor: what the draft holds, the
  * way to the Library (import a code list, teach names) and "later". Neither step changes a quantity.
  */
-function SummaryStep({ kind, current, href, onNext }: { kind: "items" | "names"; current: number; href: string; onNext: () => void }) {
+function SummaryStep({ kind, current, href, onNext }: { kind: "items"; current: number; href: string; onNext: () => void }) {
   const t = useTranslations(`setup.${kind}`);
   return (
     <div className="flex flex-col gap-4" data-testid={`setup-card-${kind}`}>

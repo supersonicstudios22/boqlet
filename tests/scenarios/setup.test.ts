@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { client } from "../support/env";
 import { invitationToken } from "../support/mail";
-import { allowSeats } from "../support/plans";
+import { allowSeats, setPlan } from "../support/plans";
 import { signUp, uniqueEmail } from "../support/users";
 
 /** F16 setup progress (FE-028): `GET/PUT /orgs/{orgId}/setup`; the presets themselves are Library presets. */
@@ -37,5 +37,27 @@ describe("F16 setup progress", () => {
     expect(done.completedAt).toBeTruthy();
     const me = (await api.GET("/me")).data!;
     expect(me.memberships.find((m) => m.org.id === org.id)!.org.setup).toMatchObject({ status: "done" });
+  });
+
+  it("review C-36: a second admin opens the same drafts as they are, or starts separately and becomes the starter", async () => {
+    const owner = await signUp("Setup First", uniqueEmail("setup-first"));
+    const api = client(owner.token);
+    const org = (await api.POST("/orgs", { body: { name: "Two Admins", slug: slug("two-admins") } })).data!;
+    await allowSeats(org.id);
+    await setPlan(owner, org.id, "professional");      // a copy is a second company rule set (Free allows one)
+    const rules = (await api.POST("/orgs/{orgId}/presets", { params: { path: { orgId: org.id } }, body: { kind: "rule_set", name: "First rules", start: { mode: "empty" } } })).data!;
+    await api.PUT("/orgs/{orgId}/setup", { params: { path: { orgId: org.id } }, body: { status: "in_progress", step: "measure", ruleSetPresetId: rules.id } });
+    const email = uniqueEmail("setup-second");
+    await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId: org.id } }, body: { email, role: "admin" } });
+    const second = await signUp("Setup Second", email);
+    const other = client(second.token);
+    await other.POST("/invitations/{token}/accept", { params: { path: { token: await invitationToken(email) } } });
+    // Working in the same drafts (a step saved) keeps the first person as the starter.
+    const joined = await other.PUT("/orgs/{orgId}/setup", { params: { path: { orgId: org.id } }, body: { step: "items", ruleSetPresetId: rules.id } });
+    expect(joined.data).toMatchObject({ step: "items", startedBy: { id: owner.id } });
+    // "Start separately": a copy of the draft becomes the setup, and its starter is the second admin.
+    const copy = (await other.POST("/orgs/{orgId}/presets", { params: { path: { orgId: org.id } }, body: { kind: "rule_set", name: "First rules (Setup Second)", start: { mode: "copy", fromVersionId: rules.draft!.id } } })).data!;
+    const separate = await other.PUT("/orgs/{orgId}/setup", { params: { path: { orgId: org.id } }, body: { status: "in_progress", step: "measure", ruleSetPresetId: copy.id } });
+    expect(separate.data).toMatchObject({ ruleSetPresetId: copy.id, startedBy: { id: second.id, name: "Setup Second" } });
   });
 });

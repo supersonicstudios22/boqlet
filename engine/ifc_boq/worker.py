@@ -296,12 +296,24 @@ def _preview(job, storage, prefix, progress):
     return result, {}
 
 
+def preview_names(questions: list[dict]) -> list[dict]:
+    """The names a preview run asks about that change a line on its model (review C-36): `unknown_name`
+    questions in a field some rule reads (not `noEffect`) whose elements feed at least one line, most lines
+    first. The setup wizard's names step asks these and no others."""
+    names = [{"field": q["field"], "raw": q["raw"], "occurrences": q.get("occurrences", 0),
+              "lines": q.get("affectedLineCount", 0), "blocking": bool(q.get("blocking")),
+              **({"candidates": q["candidates"]} if q.get("candidates") else {})}
+             for q in questions
+             if q.get("kind") == "unknown_name" and not q.get("noEffect") and q.get("affectedLineCount", 0) > 0]
+    return sorted(names, key=lambda n: (-n["lines"], -n["occurrences"], n["field"], n["raw"].lower()))
+
+
 def _preview_report(storage, prefix, result, comparison=None, changes=()):
     comparison = ({**comparison, **{kind: sum(change["change"] == kind for change in changes)
                                    for kind in ("added", "removed", "changed")}} if comparison else None)
     report = {"lines": [sample(line) for line in result["lines"]], "questions": len(result["questions"]),
               "blockingQuestions": sum(q["blocking"] for q in result["questions"]), "warnings": len(result["warnings"]),
-              "compare": comparison, "changes": list(changes)}
+              "names": preview_names(result["questions"]), "compare": comparison, "changes": list(changes)}
     key = prefix + "preview.json"
     storage.put_bytes(key, json.dumps(report, ensure_ascii=False).encode("utf-8"))
     return {"previewKey": key, "lineCount": len(report["lines"]), "compare": comparison}

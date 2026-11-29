@@ -3204,6 +3204,7 @@ export interface components {
             classificationPresetId?: string;
             /** Format: uuid */
             dictionaryPresetId?: string;
+            /** @description Who started the setup on its current drafts (review C-36); a start on other drafts makes it its starter's */
             startedBy?: components["schemas"]["UserRef"];
             /** Format: date-time */
             updatedAt: string;
@@ -4293,11 +4294,26 @@ export interface components {
                 };
             };
         };
+        PreviewName: {
+            /** @description material, layer_material, type_name or space_name */
+            field: string;
+            /** @description The name as the model has it */
+            raw: string;
+            /** @description Elements with the name */
+            occurrences: number;
+            /** @description Lines of the preview its elements feed */
+            lines: number;
+            blocking: boolean;
+            /** @description Term ids that fit the name, best first (review C-16) */
+            candidates?: string[];
+        };
         /** @description What a `preview` job's `output.previewResultUrl` (a signed GET URL, 7 days) returns (F10 §6): the lines of the previewed document and, when compared, what changed against the latest published version, by line key. The job's output also carries `presetVersionId` (what was previewed), `lines` (count) and `compare` (the counts). */
         PreviewResult: {
             lines: components["schemas"]["PreviewLine"][];
             questions: number;
             blockingQuestions: number;
+            /** @description The names the preview run asks about that change a line on the preview model (review C-36): its `unknown_name` questions that a rule reads (not `noEffect`) and whose elements feed at least one line, most lines first. The setup wizard's names step lists these. */
+            names?: components["schemas"]["PreviewName"][];
             warnings: number;
             compare: {
                 /** Format: uuid */

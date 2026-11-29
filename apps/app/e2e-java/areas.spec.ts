@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { apiAs, createOrg, makePlatformAdmin, newPerson, rawAs, useSession, waitFor, type Person } from "./helpers";
+import { apiAs, createOrg, invitationToken, makePlatformAdmin, newPerson, rawAs, useSession, waitFor, type Person } from "./helpers";
 
 /**
  * Browser coverage of the areas the smoke suite did not reach (review B-06b, FM-81): notifications, the 3D viewer,
@@ -189,4 +189,36 @@ test("F16: the wizard off its suggested answers: a switch turned, a step back, p
   const rules = (await apiAs<Preset[]>(person, "GET", `/orgs/${fresh.id}/presets?kind=rule_set&layer=org`))[0]!;
   const version = await apiAs<{ doc: { params?: Record<string, { value?: unknown }> } }>(person, "GET", `/preset-versions/${rules.latestPublishedVersion!.id}`);
   expect(version.doc.params?.[slot]?.value).toBe(!suggested);
+});
+
+test("@c8b review C-36: a second admin sees whose setup is in progress and opens it; the names step asks only names that change a line", async ({ page, browser }) => {
+  const first = await newPerson("Fran First");
+  const fresh = await createOrg(first, "Two Admins Firm", { setupDone: false });
+  const second = await newPerson("Sam Second");
+  await apiAs(first, "POST", `/orgs/${fresh.id}/invitations`, { email: second.email, role: "admin" });
+  await apiAs(second, "POST", `/invitations/${await invitationToken(second.email)}/accept`);
+
+  // The first admin starts "Make it ours" on the sample Duplex.
+  await useSession(page.context(), first);
+  await page.goto(`/${fresh.slug}/setup`, { waitUntil: "domcontentloaded" });
+  await page.getByTestId("setup-make-ours").click();
+  await page.getByTestId("setup-start-go").click();
+  await expect(page.getByTestId("setup-wizard")).toHaveAttribute("data-step", "measure", { timeout: 60_000 });
+
+  // The second admin is told whose setup it is, and "Open" works in the same drafts.
+  const other = await browser.newContext();
+  const theirs = await other.newPage();
+  await useSession(other, second);
+  await theirs.goto(`/${fresh.slug}/setup`, { waitUntil: "domcontentloaded" });
+  await expect(theirs.getByTestId("setup-in-progress")).toContainText("Setup in progress by Fran First", { timeout: 60_000 });
+  await theirs.getByTestId("setup-in-progress-open").click();
+  await expect(theirs.getByTestId("setup-wizard")).toBeVisible();
+  await other.close();
+
+  // The names step on the sample: the Duplex's unknown names ("Roof", "Room") feed no line, so none is asked.
+  await apiAs(first, "PUT", `/orgs/${fresh.id}/setup`, { step: "names" });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("setup-wizard")).toHaveAttribute("data-step", "names", { timeout: 60_000 });
+  await expect(page.getByTestId("setup-names-none")).toBeVisible({ timeout: 180_000 });
+  await expect(page.getByTestId("setup-name")).toHaveCount(0);
 });

@@ -131,6 +131,12 @@ public class Orgs {
         if (update.getStatus() != null) current.setStatus(OrgSetup.StatusEnum.fromValue(update.getStatus().getValue()));
         if (update.getStep() != null) current.setStep(OrgSetup.StepEnum.fromValue(update.getStep().getValue()));
         if (update.getModelVersionId().isPresent()) current.setModelVersionId(update.getModelVersionId().get());
+        // Review C-36: a setup started on other drafts ("Start separately", or running it again) is its starter's:
+        // "Setup in progress by {name}" names the person whose drafts these are.
+        if (update.getRuleSetPresetId() != null && !update.getRuleSetPresetId().equals(current.getRuleSetPresetId())) {
+            User by = identities.user(actor);
+            current.setStartedBy(new UserRef(by.getId(), by.getName()).email(by.getEmail()));
+        }
         if (update.getRuleSetPresetId() != null) current.setRuleSetPresetId(update.getRuleSetPresetId());
         if (update.getClassificationPresetId() != null) current.setClassificationPresetId(update.getClassificationPresetId());
         if (update.getDictionaryPresetId() != null) current.setDictionaryPresetId(update.getDictionaryPresetId());
