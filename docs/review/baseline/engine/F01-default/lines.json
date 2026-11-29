@@ -60,47 +60,35 @@
   "elements": 4
  },
  {
-  "key": "steel-sections | None |  | t",
-  "ruleId": "steel-sections",
-  "description": "Structural steel -",
-  "unit": "t",
-  "quantity": 3.92,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "C.01"
-  },
-  "elements": 23
- },
- {
   "key": "steel-sections | 200PFC |  | t",
   "ruleId": "steel-sections",
   "description": "Structural steel 200PFC",
   "unit": "t",
-  "quantity": 0.07,
+  "quantity": 1.71,
   "source": "measured",
   "codes": {
    "acme-cost-codes": "C.01"
   },
-  "elements": 1
+  "elements": 7
  },
  {
   "key": "steel-sections | 200UB25.4 |  | t",
   "ruleId": "steel-sections",
   "description": "Structural steel 200UB25.4",
   "unit": "t",
-  "quantity": 3.94,
+  "quantity": 6.39,
   "source": "measured",
   "codes": {
    "acme-cost-codes": "C.01"
   },
-  "elements": 35
+  "elements": 52
  },
  {
-  "key": "steel-sections | HSS63 |  | t",
+  "key": "steel-sections | HSS63.5X63.5X7.9 |  | t",
   "ruleId": "steel-sections",
-  "description": "Structural steel HSS63",
+  "description": "Structural steel HSS63.5X63.5X7.9",
   "unit": "t",
-  "quantity": 0.46,
+  "quantity": 0.42,
   "source": "measured",
   "codes": {
    "acme-cost-codes": "C.01"
@@ -214,6 +202,30 @@
    "acme-cost-codes": "C.02"
   },
   "elements": 2
+ },
+ {
+  "key": "columns-concrete | 450 x 450mm |  | m3",
+  "ruleId": "columns-concrete",
+  "description": "Concrete columns, 450 x 450mm",
+  "unit": "m3",
+  "quantity": 0.61,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "C.02"
+  },
+  "elements": 1
+ },
+ {
+  "key": "columns-concrete | M_1000 |  | m3",
+  "ruleId": "columns-concrete",
+  "description": "Concrete columns, M_1000",
+  "unit": "m3",
+  "quantity": 4.1,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "C.02"
+  },
+  "elements": 1
  },
  {
   "key": "rebar | None |  | t",
@@ -336,6 +348,30 @@
   "elements": 2
  },
  {
+  "key": "formwork-columns | columns-concrete | 450 x 450mm |  | m3 | m2",
+  "ruleId": "formwork-columns",
+  "description": "Formwork to columns, 450 x 450mm",
+  "unit": "m2",
+  "quantity": 5.4,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.04"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-columns | columns-concrete | M_1000 |  | m3 | m2",
+  "ruleId": "formwork-columns",
+  "description": "Formwork to columns, M_1000",
+  "unit": "m2",
+  "quantity": 18.06,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.04"
+  },
+  "elements": 1
+ },
+ {
   "key": "linear-other | IfcBeam | 30mm |  | m",
   "ruleId": "linear-other",
   "description": "IfcBeam, 30mm",
@@ -406,30 +442,6 @@
    "acme-cost-codes": "C.05"
   },
   "elements": 106
- },
- {
-  "key": "linear-other | IfcColumn | 450 x 450mm |  | m",
-  "ruleId": "linear-other",
-  "description": "IfcColumn, 450 x 450mm",
-  "unit": "m",
-  "quantity": 3.0,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "C.05"
-  },
-  "elements": 1
- },
- {
-  "key": "linear-other | IfcColumn | M_1000 |  | m",
-  "ruleId": "linear-other",
-  "description": "IfcColumn, M_1000",
-  "unit": "m",
-  "quantity": 4.53,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "C.05"
-  },
-  "elements": 1
  },
  {
   "key": "linear-other | IfcMember | Stringer:Stringer - 50 mm Width |  | m",

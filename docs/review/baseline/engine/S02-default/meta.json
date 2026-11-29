@@ -23,13 +23,13 @@
    "S02": 0.05
   },
   "runSeconds": 0.02,
-  "totalSeconds": 0.51
+  "totalSeconds": 0.48
  },
  "outcome": "result",
  "status": "complete",
  "ruleSet": {
   "id": "as-modelled",
-  "version": "1.3.0"
+  "version": "1.4.0"
  },
  "counts": {
   "elements": 1,
@@ -43,7 +43,7 @@
   "blockingQuestions": 0,
   "warnings": 0
  },
- "peakMemoryMB": 91.6,
+ "peakMemoryMB": 91.4,
  "versions": {
   "python": "3.10.7",
   "ifcopenshell": "0.9.0"

@@ -322,6 +322,11 @@ item. The package's PROGRESS.md row points here.
 | DEC-183 | WP-C12b C-57 | **One `VirtualRows` for the four lists, loading the next page as the end comes into view instead of "Load more"; rows are `div`s, not table rows.** A virtual `<table>` needs spacer rows and fixed column widths that fight the header; a CSS grid per row with a sticky header keeps the columns aligned and rows measured. Column names for screen readers are left as N-67. The overview's short Activity (a `limit`) stays a plain list. | Same library as the sheet (TanStack Virtual). |
 | DEC-184 | WP-C12b C-58b | **The glossary is tooltips on the Library's kind tabs and the rule-set editor's Settings tab, not a `Term` component across the app; the wizard keeps its own explaining texts.** The words are first met in those tabs, and the Library already had a one-line hint per kind (`library.hints`); the wizard's steps already explain each part in their intros. As modelled 1.3.0 changes only its name and description. | One recapture (every As modelled run echoes name, version and description). |
 | DEC-185 | WP-C12b C-56 | **The dictionary editor's `scrollable-region-focusable` stays on the axe allow-list, with its reason, as a false positive; C-56's "empty allow-list" is met but for it.** Its names table's box is now a focusable region (checked in a browser: reached by Tab, scrolled by the arrow keys), but a read-only preset's editor is inside `<fieldset disabled>` and axe-core's `focusDisabled` treats every descendant of one as disabled, while HTML disables only form controls there. Removing it means replacing the read-only fieldset with per-control disabling in every Library editor (N-68), too wide for this package. | `axe-known.json` carries the reason in `why`. |
+| DEC-186 | WP-D1 D-01 | **D-01 is blocked, not skipped.** No professional reference BoQ for a model is available (open question Q36; the item needs pilot firms' BoQs with permission). The other four items do not depend on it; the harness and the accuracy table wait for the owner's reference projects. | The item's own risk note; the entry check says to mark it blocked and continue. |
+| DEC-187 | WP-D1 D-02 | **A column's or beam's face is deducted only against concrete or masonry, and only solid members get their faces measured.** S08's 450 x 450 column had four timber joists butting its sides (5.36 m2 with every contact deducted, 5.4 m2 by the acceptance): a joist fixed after the pour leaves the face formed, so the parser lists contacts per element and measure keeps the concrete and masonry ones. Measuring every member's faces tripled S08's parse (22.8 -> 69.3 s), so only sections at least 0.15 m both ways that fill 70 % of their box (a concrete member, not a joist, a rolled section or a tube) are measured; the rest use their box. The new switch `concrete_frame_items` is on, so the wizard's checklist has 15 switches. | Acceptance (5.4 m2), parse time (B-24, B-23), D143. |
+| DEC-188 | WP-D1 D-03 | **No section table; "dictionary terms for section families" not added.** UB/UC, IPE/HE and PFC mass tables are standard content (rule 8): masses come from what the designation states, the IFC profile's dimensions, or a hollow section's or angle's dimensions in its name; IPE 200 or 200PFC without dimensions fall back with a note naming the section. The families are recognised by `data/sections.json`'s patterns; no rule keys on a family, so dictionary terms for them would change nothing today (N-72). The seed's profile extractor was fixed in passing (it cut HSS63.5X63.5X7.9 to HSS63 and missed 200UB25.4). | D144; rule 8. |
+| DEC-189 | WP-D1 D-04 | **The S01/S09 acceptance is met on built walls; the material answer acts on measuring.** After A-21 neither S01 (no type) nor S09 (Wall-Ext with IsExternal true) has an IsExternal clash, and no sample has one, so the IsExternal question is tested on hand-built walls (one question per type; answers change codes only, quantities identical). The material question's "name" answer sets the element's material, like the other contradiction answers that decide how an element is measured; parts of an aggregate are not asked (S09's 20 curtain-wall mullions named "...Glazing" would have been noise). | D145; rule 6. |
+| DEC-190 | WP-D1 D-05 | **The envelope is used only where it closes; no lines move.** An open outline (S09's three flagged walls: 23 m3) is refused and the slab method stays, with the reason in the log; S07 and S09 keep the slab method. IfcSpace volumes are net, so they are not used for a gross volume. No As modelled line reads `building.gross_volume`, so the expected "every line using it" moves nothing. | D146; acceptance (Duplex 1,011.42 vs hand 1,011.4 m3). |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -1709,7 +1714,7 @@ here (coverage table, section 7). Subscription and quota logic is built behind a
 stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split by the session that takes them
 (execution rule 5).
 
-#### D-01 · Accuracy validated against professional BoQs  (WP-D1)
+#### D-01 · Accuracy validated against professional BoQs  (WP-D1b)
 - **Sources:** PRD-007 · FM-83 · DEC-76 · 04 §4, 05 "Realistic time saved"
 - **Problem:** the only reference is the Duplex hand BoQ (walls circular until B-03); `known-limitations.md:18` calls accuracy on real projects "the biggest open question"; O1/O3 marked "Built".
 - **Why it matters:** selling the outcome before proving it; first pilots become the QA.
@@ -2715,7 +2720,7 @@ means compare-baseline must report 0 differences.
 ### Phase D packages
 
 #### WP-D1 · Accuracy validation and measuring depth I
-- **Items:** D-01, D-02, D-03, D-04, D-05
+- **Items:** D-02, D-03, D-04, D-05 (the accuracy validation split to WP-D1b: blocked on reference BoQs, DEC-186)
 - **Requires:** WP-B1
 - **Touches:** `engine/tests/reference/`, `docs/testing/engine-validation.md`, `presets/rules/*`, `engine/ifc_boq/measure.py`, `classify.py`, `pipeline.py`, `data/sections.json`, `packages/types/src`.
 - **Entry check:** standard; reference BoQs available (D-01 is blocked, not skipped, without them — mark it blocked and continue with D-02…D-05).
@@ -2841,6 +2846,14 @@ means compare-baseline must report 0 differences.
 - **Entry check:** standard; ArchUnit green.
 - **Exit check:** standard; core passes with the module removed; security review of the vendor access kind recorded.
 - **Expected baseline changes:** none.
+
+#### WP-D1b · Accuracy validation against professional BoQs (split from WP-D1)
+- **Items:** D-01
+- **Requires:** WP-D1; the owner's reference projects (models with a QS's BoQ, with permission; open question Q36)
+- **Touches:** `engine/tests/reference/` (new), `docs/testing/engine-validation.md`, `docs/product/known-limitations.md`, `docs/product/overview.md`.
+- **Entry check:** standard; at least two reference projects available (fetched by SHA like the review samples if not licence-clean). Without them the package stays blocked.
+- **Exit check:** standard; the accuracy table per family written, each family within a stated tolerance or listed as a known gap with an item.
+- **Expected baseline changes:** none (the harness is manual/nightly, not part of the baseline).
 
 ### Phase E packages
 

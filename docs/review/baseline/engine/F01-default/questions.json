@@ -1243,6 +1243,57 @@
   ]
  },
  {
+  "id": "contradiction:material:IfcRoof:SG Metal Panels roof",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "2cgXCjpDT0ZxBvxMSr3pfm"
+  ],
+  "occurrences": 1,
+  "suggestion": "layers",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "layers",
+     "label": "Its own material (board.plasterboard, membrane, timber, timber.lumber)",
+     "recommended": true
+    },
+    {
+     "value": "name",
+     "label": "The type name's material (metal)",
+     "recommended": false
+    }
+   ]
+  },
+  "code": "question.contradiction_material",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcRoof",
+   "typeName": "SG Metal Panels roof",
+   "nameMaterial": "metal",
+   "materials": [
+    "board.plasterboard",
+    "membrane",
+    "timber",
+    "timber.lumber"
+   ]
+  },
+  "message": "1 x IfcRoof 'SG Metal Panels roof': the type name says metal, but its material is board.plasterboard, membrane, timber, timber.lumber. Until you answer, its own material is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "roofs | SG Metal Panels roof |  |  | m2",
+    "description": "Roof, SG Metal Panels roof",
+    "unit": "m2",
+    "quantity": 173.14
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
   "id": "contradiction:area:IfcSlab:Pad 2",
   "kind": "contradiction",
   "blocking": true,

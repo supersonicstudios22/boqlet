@@ -204,6 +204,18 @@
   "elements": 1
  },
  {
+  "key": "columns-concrete | M_1000 |  | m3",
+  "ruleId": "columns-concrete",
+  "description": "Concrete columns, M_1000",
+  "unit": "m3",
+  "quantity": 4.1,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "C.02"
+  },
+  "elements": 1
+ },
+ {
   "key": "formwork-slab-edges | slab-concrete | 150mm Foundation Slab |  | m3 | m2",
   "ruleId": "formwork-slab-edges",
   "description": "Edge formwork to slabs, 150mm Foundation Slab",
@@ -216,14 +228,14 @@
   "elements": 1
  },
  {
-  "key": "linear-other | IfcColumn | M_1000 |  | m",
-  "ruleId": "linear-other",
-  "description": "IfcColumn, M_1000",
-  "unit": "m",
-  "quantity": 4.53,
-  "source": "measured",
+  "key": "formwork-columns | columns-concrete | M_1000 |  | m3 | m2",
+  "ruleId": "formwork-columns",
+  "description": "Formwork to columns",
+  "unit": "m2",
+  "quantity": 18.06,
+  "source": "derived",
   "codes": {
-   "acme-cost-codes": "C.05"
+   "acme-cost-codes": "C.04"
   },
   "elements": 1
  },

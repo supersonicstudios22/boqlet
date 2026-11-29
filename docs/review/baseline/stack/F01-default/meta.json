@@ -45,12 +45,12 @@
    "S08": 0.1
   },
   "runSeconds": 6.2,
-  "totalSeconds": 23.7
+  "totalSeconds": 23.6
  },
  "runJob": "succeeded",
  "status": "needs_input",
  "outcome": "result",
  "counts": {
-  "lines": 74
+  "lines": 75
  }
 }

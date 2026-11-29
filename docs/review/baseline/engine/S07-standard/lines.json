@@ -132,11 +132,11 @@
   "elements": 2
  },
  {
-  "key": "linear-other | IfcColumn | M_1000 |  | m",
-  "ruleId": "linear-other",
-  "description": "IfcColumn, M_1000",
-  "unit": "m",
-  "quantity": 4.53,
+  "key": "columns-concrete | M_1000 |  | m3",
+  "ruleId": "columns-concrete",
+  "description": "Concrete columns, M_1000",
+  "unit": "m3",
+  "quantity": 4.1,
   "source": "measured",
   "codes": {
    "demo-trades": "01"
@@ -336,6 +336,18 @@
   "elements": 2
  },
  {
+  "key": "formwork-columns | columns-concrete | M_1000 |  | m3 | m2",
+  "ruleId": "formwork-columns",
+  "description": "Formwork to columns",
+  "unit": "m2",
+  "quantity": 18.06,
+  "source": "derived",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
   "key": "rebar-estimate-slabs | slab-concrete | 150mm Foundation Slab |  | m3 | t",
   "ruleId": "rebar-estimate-slabs",
   "description": "Reinforcement to slabs (estimated), 150mm Foundation Slab",
@@ -377,6 +389,18 @@
   "description": "Reinforcement to slabs (estimated), Insitu Concrete 225mm",
   "unit": "t",
   "quantity": 1.68,
+  "source": "derived",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "rebar-estimate-frames | t",
+  "ruleId": "rebar-estimate-frames",
+  "description": "Reinforcement to columns and beams (estimated)",
+  "unit": "t",
+  "quantity": 0.62,
   "source": "derived",
   "codes": {
    "demo-trades": "01"

@@ -190,10 +190,11 @@ CHECKS = [
     # after the pour: not deducted, D-02)
     dict(id="S08-column-formwork", sample="S08", rule="formwork-columns", line="", guids=["3OQjd9jwr1COqcP44Fm6HA"],
          what="column formwork m2", script=("vert_faces", ["3OQjd9jwr1COqcP44Fm6HA"]), hand=5.400),
-    # S08 beam 1116461 "200UB25.4": the designation states 25.4 kg/m; extrusion 5.8672 m (= Qto Length).
-    # 5.8672 x 25.4 = 149.027 kg. Before WP-D1 D-03 the app took volume x density (145.38 kg)
-    dict(id="S08-ub-mass", sample="S08", rule="steel-sections", line="200UB25.4", guids=["21cfJqjBrAYPx7_nmylwiu"],
-         what="IfcBeam mass t", script=("length_x:25.4", ["21cfJqjBrAYPx7_nmylwiu"]), hand=0.149027, tol=(0.0005, 0.005)),
+    # S08 beam 1116436 "200UB25.4": the designation states 25.4 kg/m; Qto Length 13.500 m (its body 13.487 m: the
+    # S08 UBs are cut back at their connections, shorter beams by up to 0.23 m, and the stated length is used, A-17).
+    # 13.500 x 25.4 = 342.9 kg. Before WP-D1 D-03 the app took volume x density
+    dict(id="S08-ub-mass", sample="S08", rule="steel-sections", line="200UB25.4", guids=["21cfJqjBrAYPx7_nmylwi1"],
+         what="IfcBeam mass t", script=("length_x:25.4", ["21cfJqjBrAYPx7_nmylwi1"]), hand=0.3429, tol=(0.0005, 0.005)),
     # S08 pile cap 1175183 (IfcSlab BASESLAB): profile 3800 x 3800 mm, depth 1000 mm.
     # plan (top) 3.800 x 3.800 = 14.440 m2. The file's Qto_SlabBaseQuantities.NetArea = 44.08 is the
     # exporter's total surface (2 x 14.44 + 4 x 3.8 x 1.0); FIXED by WP-A1 A-03 (NetArea > GrossArea skipped).

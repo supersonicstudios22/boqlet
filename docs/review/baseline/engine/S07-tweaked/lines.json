@@ -168,11 +168,11 @@
   "elements": 2
  },
  {
-  "key": "linear-other | IfcColumn | M_1000 |  | m",
-  "ruleId": "linear-other",
-  "description": "IfcColumn, M_1000",
-  "unit": "m",
-  "quantity": 4.53,
+  "key": "columns-concrete | M_1000 |  | m3",
+  "ruleId": "columns-concrete",
+  "description": "Concrete columns, M_1000",
+  "unit": "m3",
+  "quantity": 4.1,
   "source": "measured",
   "codes": {
    "demo-trades": "01"
@@ -238,6 +238,18 @@
    "demo-trades": "01"
   },
   "elements": 2
+ },
+ {
+  "key": "formwork-columns | columns-concrete | M_1000 |  | m3 | m2",
+  "ruleId": "formwork-columns",
+  "description": "Formwork to columns",
+  "unit": "m2",
+  "quantity": 18.06,
+  "source": "derived",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
  },
  {
   "key": "walls | Interior - 165 Partition (1-hr) | False |  | m2",
