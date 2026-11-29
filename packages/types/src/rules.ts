@@ -65,6 +65,11 @@ export type Param =
       /** Allowed range of the answer; Check reports an answer outside it. */
       min?: number;
       max?: number;
+      /**
+       * The answer is a factor that people state as a percentage over 1 (review N-64): editors show and take
+       * 1.05 as "5 %". Display only: the value stays the factor, and formulas use it as such.
+       */
+      asPercent?: boolean;
     })
   | (SlotPrompt & {
       type: "choice";

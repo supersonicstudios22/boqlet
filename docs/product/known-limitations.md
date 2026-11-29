@@ -121,7 +121,7 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   was switched on, keep working and can still be edited; nothing revokes them (review A-46, D105).
 - Setup wizard is simpler than F16: steps 2 and 3 are summary cards that lead to the Library (no
   "Suggest codes", no list of names worth asking), no "setup in progress by {name}" or "Start
-  separately" (review C-36, WP-C8b); allowance factors are typed as factors, not as % (N-64).
+  separately" (review C-36, WP-C8b).
 - Audit action names differ from the F09 list (for example `model_version.created`,
   `revision.inputs_updated`, `run.completed`, `line.edited`, `org.setup_done`); no `edits.imported`.
 

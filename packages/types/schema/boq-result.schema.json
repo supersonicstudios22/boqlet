@@ -549,6 +549,10 @@
             "max": {
               "type": "number"
             },
+            "asPercent": {
+              "type": "boolean",
+              "description": "The answer is a factor that people state as a percentage over 1 (review N-64): editors show and take 1.05 as \"5 %\". Display only: the value stays the factor, and formulas use it as such."
+            },
             "label": {
               "type": "string",
               "description": "Short name, used in tables and next to fields bound to the slot."

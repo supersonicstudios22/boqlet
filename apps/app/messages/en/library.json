@@ -750,7 +750,9 @@
     "addGroup": "+ Group",
     "filter": "Filter",
     "addItem": "+ Add",
-    "nothingYet": "Nothing here yet."
+    "nothingYet": "Nothing here yet.",
+    "noAllowance": "none",
+    "percent": "{n} %"
   },
   "json": {
     "note": "The draft exactly as it is saved. Edit and apply; the forms update from it.",

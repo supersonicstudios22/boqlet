@@ -215,12 +215,25 @@ export function fmtAnswer(fmt: (p: Param | undefined) => string, p: Param, v: Va
   return fmt({ ...p, value: v } as Param);
 }
 
+/** An allowance factor as the percentage over 1 people say (1.05 → 5), without float noise (1.1 → 10, not 10.000000000000009). */
+export const factorToPercent = (factor: number) => Math.round((factor - 1) * 1e6) / 1e4;
+/** A percentage back to the factor the rules use (5 → 1.05). */
+export const percentToFactor = (percent: number) => Math.round((1 + percent / 100) * 1e6) / 1e6;
+
 /** The control for one slot's value, by slot type. Also used by the questions setup. */
 export function Answer({ p, slots, onChange }: { p: Param; slots?: Slots; onChange: (v: Value) => void }) {
   const t = useTranslations("ruleSetEditor.questions");
   const label = p.question ?? p.label;
   switch (p.type) {
     case "number":
+      // Review N-64: an allowance factor is typed as a percentage (1.05 ↔ 5 %); the slot keeps the factor.
+      if (p.asPercent)
+        return (
+          <span className="flex items-center gap-2">
+            <Num value={factorToPercent(p.value)} onChange={(v) => onChange(percentToFactor(v ?? 0))} aria-label={label} />
+            <span className="text-muted-foreground">%</span>
+          </span>
+        );
       return (
         <span className="flex items-center gap-2">
           <Num value={p.value} onChange={(v) => onChange(v ?? 0)} aria-label={label} />

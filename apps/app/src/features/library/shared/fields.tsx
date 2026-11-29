@@ -494,6 +494,8 @@ export function useFmtParam() {
     if (p.type === "boolean") return p.value ? t("yes") : t("no");
     if (p.type === "choice") return p.optionLabels?.[p.value] ?? p.value.replace(/_/g, " ");
     if (p.type === "formula") return p.choices?.find((c) => sameFormula(c.value, p.value))?.label ?? (p.value ? t("customFormula") : t("emptyFormula"));
+    // Review N-64: an allowance factor reads as its percentage ("5 %", "none" for 1).
+    if (p.type === "number" && p.asPercent) return p.value === 1 ? t("noAllowance") : t("percent", { n: Math.round((p.value - 1) * 1e6) / 1e4 });
     const v = String(p.value);
     return "unit" in p && p.unit ? `${v} ${p.unit}` : v;
   };

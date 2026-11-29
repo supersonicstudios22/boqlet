@@ -4,7 +4,6 @@
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - Steps 2 and 3 are summary cards that link to the Library: no "Suggest codes", the names not listed or filtered to those worth asking (review C-36, WP-C8b); the review step shows counts.
 > - "Setup in progress by {name}" and "Start separately" are not built (review C-36, WP-C8b).
-> - Factor answers ("1 = none, 1.05 = 5 %") are typed as factors, not percentages (review N-64, WP-C8b).
 > - F16-AC1 (a person new to the app, under 15 minutes) has not been checked by a person.
 
 ## Purpose

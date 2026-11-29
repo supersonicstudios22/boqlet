@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "as-modelled",
   "name": "As modelled (master template)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "meta": {
     "unitSystem": "metric",
     "locale": "en",
@@ -231,9 +231,10 @@
     "formwork_factor": {
       "type": "number",
       "value": 1,
-      "label": "Formwork allowance factor",
+      "label": "Formwork allowance",
       "section": "concrete",
-      "question": "Do you add an allowance to formwork areas? (1 = none, 1.05 = 5 %)",
+      "question": "Do you add an allowance to formwork areas? In percent; 0 = none.",
+      "asPercent": true,
       "dependsOn": {
         "param": "formwork_separate",
         "values": [
@@ -434,7 +435,7 @@
         "smaller": "The smaller face",
         "mean": "Average of both faces"
       },
-      "help": "The engine does not measure each face separately yet, so all choices except 'both sides' currently give the same area."
+      "help": "Each face of a wall is measured on its own (side a and side b), so the choice changes the area wherever the two faces differ: at ends, junctions and openings. 'Both sides' adds them; 'larger', 'smaller' and 'average' compare them per wall."
     },
     "wall_opening_mode": {
       "setup": "wall-openings",
@@ -1016,7 +1017,8 @@
       "value": 1,
       "label": "Allowance for fittings",
       "section": "mep",
-      "question": "Do you add an allowance for fittings to pipe and duct lengths? (1 = none, 1.1 = 10 %)",
+      "question": "Do you add an allowance for fittings to pipe and duct lengths? In percent; 0 = none.",
+      "asPercent": true,
       "dependsOn": {
         "param": "include_mep",
         "values": [
