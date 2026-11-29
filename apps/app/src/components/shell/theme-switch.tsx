@@ -21,7 +21,7 @@ export function ThemeSwitch() {
   const { theme, setTheme } = useTheme();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("label")} data-testid="theme-switch" />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label={t("label")} data-testid="theme-switch" />}>
         <SunIcon className="dark:hidden" aria-hidden />
         <MoonIcon className="hidden dark:block" aria-hidden />
       </DropdownMenuTrigger>
@@ -38,5 +38,23 @@ export function ThemeSwitch() {
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** The theme choice inside another menu (the user menu below 640 px, review C-56). */
+export function ThemeMenuItems({ className }: { className?: string }) {
+  const t = useTranslations("shell.theme");
+  const { theme, setTheme } = useTheme();
+  return (
+    <DropdownMenuGroup className={className}>
+      <DropdownMenuLabel className="label-caps">{t("label")}</DropdownMenuLabel>
+      <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={(value) => setTheme(String(value))}>
+        {THEMES.map((value) => (
+          <DropdownMenuRadioItem key={value} value={value} data-testid={`menu-theme-${value}`}>
+            {t(value)}
+          </DropdownMenuRadioItem>
+        ))}
+      </DropdownMenuRadioGroup>
+    </DropdownMenuGroup>
   );
 }

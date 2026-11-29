@@ -1,13 +1,35 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 
+/**
+ * A table in a container that scrolls sideways when the table is wider. Only then is the container a labelled,
+ * focusable region (review C-56, axe `scrollable-region-focusable`), so keyboard users can scroll it; a table
+ * that fits adds no tab stop.
+ */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  // The root translator: unit tests mock next-intl per namespace, and the label is only read when the table scrolls.
+  const t = useTranslations()
+  const box = React.useRef<HTMLDivElement>(null)
+  const [scrolls, setScrolls] = React.useState(false)
+  React.useLayoutEffect(() => {
+    const el = box.current
+    if (!el || typeof ResizeObserver === "undefined") return
+    const check = () => setScrolls(el.scrollWidth > el.clientWidth + 1)
+    check()
+    const observer = new ResizeObserver(check)
+    observer.observe(el)
+    if (el.firstElementChild) observer.observe(el.firstElementChild)
+    return () => observer.disconnect()
+  }, [])
   return (
     <div
+      ref={box}
       data-slot="table-container"
       className="relative w-full overflow-x-auto"
+      {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": t("common.scrollableTable") } : {})}
     >
       <table
         data-slot="table"

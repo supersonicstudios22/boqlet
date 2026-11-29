@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeMenuItems } from "./theme-switch";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
@@ -52,6 +53,9 @@ export function UserMenu() {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {/* Review C-56: below 640 px the theme switch lives here. */}
+        <ThemeMenuItems className="sm:hidden" />
+        <DropdownMenuSeparator className="sm:hidden" />
         <DropdownMenuItem render={<Link href="/account" />} data-testid="account-link">
           {t("account")}
         </DropdownMenuItem>

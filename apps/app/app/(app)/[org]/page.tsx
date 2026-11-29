@@ -64,7 +64,7 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
         {attention.data?.length === 0 && <p className="text-muted-foreground">{t("nothingNeedsYou")}</p>}
         <ul className="flex flex-col divide-y divide-border">
           {attention.data?.map((item) => (
-            <li key={`${item.kind}-${item.url}`} className="flex items-center gap-4 py-2">
+            <li key={`${item.kind}-${item.url}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
               {/* Review C-50 (WCAG 2.4.9): the row's title is its link, so every link says where it goes. */}
               <Link href={item.url} className="flex-1 hover:underline" data-testid="needs-you-item" data-kind={item.kind}>
                 {t.has(`attention.${item.kind}`) ? t(`attention.${item.kind}`, (item.params ?? {}) as Record<string, string | number>) : item.title}

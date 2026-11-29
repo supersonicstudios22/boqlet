@@ -32,5 +32,12 @@
     "library_editor": "Library editor",
     "member": "Member"
   },
-  "metricOnly": "Quantities are output in metric for now; imperial is kept for when it is supported."
+  "metricOnly": "Quantities are output in metric for now; imperial is kept for when it is supported.",
+  "scrollableTable": "Table, scrolls sideways",
+  "virtualRows": {
+    "label": "List, scrolls",
+    "all": "{n, plural, one {# entry} other {# entries}}",
+    "loadedSoFar": "{n} entries so far; more load as you scroll.",
+    "loadingMore": "Loading more…"
+  }
 }
