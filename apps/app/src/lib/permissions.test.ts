@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { can, orgCan } from "./permissions";
+import { can, ORG_READ_ACTIONS, orgCan, readOnly } from "./permissions";
 
 describe("can", () => {
   it("is true only for actions the API marks true", () => {
@@ -39,5 +39,19 @@ describe("TF-024: roles become permissions in one place", () => {
       });
     const hits = walk(root).flatMap((f) => [...readFileSync(f, "utf8").matchAll(/(?:myRole|membership\?\.role|\brole) === "owner"/g)].map((m) => `${path.relative(root, f)}: ${m[0]}`));
     expect(hits).toEqual([]);
+  });
+});
+
+describe("a suspended org is read-only (review C-46)", () => {
+  it("keeps only the reads of a permissions map", () => {
+    expect(readOnly({ view: true, seeAudit: true, preview: true, editLines: true, editBoqs: true, share: true, edit: false })).toEqual({
+      view: true, seeAudit: true, preview: true, editLines: false, editBoqs: false, share: false, edit: false,
+    });
+    expect(readOnly(undefined)).toBeUndefined();
+  });
+  it("keeps the org's reads and billing, not its writes", () => {
+    expect([...ORG_READ_ACTIONS].sort()).toEqual(["manageBilling", "seeAllProjects", "seeAudit", "seeUsage", "viewLibrary"]);
+    expect(ORG_READ_ACTIONS.has("createProjects")).toBe(false);
+    expect(ORG_READ_ACTIONS.has("editLibrary")).toBe(false);
   });
 });

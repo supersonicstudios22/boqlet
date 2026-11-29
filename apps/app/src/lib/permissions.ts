@@ -39,3 +39,18 @@ export type OrgAction = keyof typeof ORG_ACTIONS;
 export function orgCan(role: OrgRole | null | undefined, action: OrgAction): boolean {
   return !!role && (ORG_ACTIONS[action] as readonly OrgRole[]).includes(role);
 }
+
+/** Org actions that only read (review C-46): what a suspended org keeps. Billing stays, to resolve the suspension. */
+export const ORG_READ_ACTIONS: ReadonlySet<OrgAction> = new Set<OrgAction>(["manageBilling", "seeAllProjects", "viewLibrary", "seeUsage", "seeAudit"]);
+
+/** Permissions of a project, BoQ or preset that only read (review C-46). */
+const READ_PERMISSIONS = new Set(["view", "seeAudit", "preview"]);
+
+/**
+ * A suspended org is read-only (F19; every change answers `409 org_suspended`): the permissions the API sent with a
+ * project, BoQ or preset keep only their reads, so every write action hides or disables as it does for a viewer.
+ */
+export function readOnly<P extends Permissions | null | undefined>(permissions: P): P {
+  if (!permissions) return permissions;
+  return Object.fromEntries(Object.entries(permissions).map(([k, v]) => [k, v === true && READ_PERMISSIONS.has(k)])) as P;
+}

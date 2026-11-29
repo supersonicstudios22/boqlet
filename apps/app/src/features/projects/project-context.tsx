@@ -3,7 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { Schemas } from "@ifc-boq/api";
 import { useProject } from "@/api/hooks/projects";
-import { can } from "@/lib/permissions";
+import { can, readOnly } from "@/lib/permissions";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { useOrgScope } from "@/features/orgs/org-context";
@@ -44,7 +44,9 @@ export function ProjectProvider({ projectId, children }: { projectId: string; ch
   // A project of another org, opened under this org's URL: not found here, never inside the wrong org's
   // navigation (F01-AC6, TF-116).
   if (org && project.data.orgId !== org.id) return <NotFoundView />;
-  const scope: ProjectScope = { project: project.data, can: (p) => can(project.data.permissions, p) };
+  // Review C-46: in a suspended org the project's permissions keep their reads only.
+  const permissions = org?.status === "suspended" ? readOnly(project.data.permissions) : project.data.permissions;
+  const scope: ProjectScope = { project: project.data, can: (p) => can(permissions, p) };
   return <ProjectContext.Provider value={scope}>{children}</ProjectContext.Provider>;
 }
 

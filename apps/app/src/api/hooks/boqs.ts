@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
+import { useOrgScope } from "@/features/orgs/org-context";
+import { readOnly } from "@/lib/permissions";
 import { keys } from "@/api/keys";
 import { idempotencyHeaders } from "@/api/idempotency";
 
@@ -22,9 +24,12 @@ export function useBoqs(projectId: string) {
 }
 
 export function useBoq(boqId: string) {
+  const suspended = useOrgScope()?.org.status === "suspended";
   return useQuery({
     queryKey: keys.boq(boqId),
     queryFn: async () => (await api.GET("/boqs/{boqId}", { params: { path: { boqId } } })).data!,
+    // Review C-46: a suspended org's BoQ is read-only in the app as it is in the API.
+    select: suspended ? (boq) => ({ ...boq, currentRevision: { ...boq.currentRevision, permissions: readOnly(boq.currentRevision.permissions) } }) : undefined,
   });
 }
 

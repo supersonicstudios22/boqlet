@@ -3,6 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
+import { useOrgScope } from "@/features/orgs/org-context";
+import { readOnly } from "@/lib/permissions";
 import { keys } from "@/api/keys";
 import { idempotencyHeaders } from "@/api/idempotency";
 import { jobError, waitForJob } from "@/api/jobs";
@@ -24,6 +26,7 @@ export interface PresetFilters {
 
 /** The Library's list: system plus the org's presets, or a project's own with `projectId`. */
 export function useLibraryPresets(orgId: string, projectId: string | undefined, filters: PresetFilters) {
+  const suspended = useOrgScope()?.org.status === "suspended";
   return useQuery({
     queryKey: [...keys.presets(orgId, projectId), filters],
     queryFn: async () =>
@@ -32,14 +35,18 @@ export function useLibraryPresets(orgId: string, projectId: string | undefined, 
           params: { path: { orgId }, query: { ...filters, ...(projectId ? { projectId } : {}) } },
         })
       ).data!,
+    // Review C-46: a suspended org's presets are read-only.
+    select: suspended ? (list) => list.map((p) => ({ ...p, permissions: readOnly(p.permissions) })) : undefined,
   });
 }
 
 export function usePreset(presetId: string) {
+  const suspended = useOrgScope()?.org.status === "suspended";
   return useQuery({
     queryKey: keys.preset(presetId),
     enabled: !!presetId,
     queryFn: async () => (await api.GET("/presets/{presetId}", { params: { path: { presetId } } })).data!,
+    select: suspended ? (p) => ({ ...p, permissions: readOnly(p.permissions) }) : undefined,
   });
 }
 

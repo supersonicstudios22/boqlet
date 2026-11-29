@@ -5,7 +5,7 @@ import type { Schemas } from "@ifc-boq/api";
 import { useTranslations } from "next-intl";
 import { useMe } from "@/api/hooks/me";
 import { NotFoundView } from "@/components/errors/not-found-view";
-import { orgCan, type OrgAction, type OrgRole } from "@/lib/permissions";
+import { ORG_READ_ACTIONS, orgCan, type OrgAction, type OrgRole } from "@/lib/permissions";
 import { InlineError } from "@/components/errors/inline-error";
 import { usePageTitle } from "@/lib/page-title";
 
@@ -62,7 +62,9 @@ export function OrgProvider({ slug, children }: { slug: string; children: ReactN
       </main>
     );
   }
-  const scope: OrgScope = { org: membership.org, role: membership.role, can: (action) => orgCan(membership.role, action) };
+  // Review C-46: a suspended org keeps its reads only, so write actions hide as for a role without them.
+  const suspended = membership.org.status === "suspended";
+  const scope: OrgScope = { org: membership.org, role: membership.role, can: (action) => orgCan(membership.role, action) && (!suspended || ORG_READ_ACTIONS.has(action)) };
   return (
     <OrgContext.Provider value={scope}>
       {membership.org.status === "suspended" && <SuspendedBanner />}

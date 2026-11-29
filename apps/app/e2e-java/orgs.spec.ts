@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { apiAs, createOrg, invitationToken, mailLinks, newEmail, newPerson, rawAs, setDefaultPlan, unique, useSession, waitFor } from "./helpers";
+import { apiAs, createOrg, invitationToken, mailLinks, makePlatformAdmin, newEmail, newPerson, rawAs, setDefaultPlan, unique, useSession, waitFor } from "./helpers";
 
 /** Smoke against Java: invitations, plan limits, owners and several orgs (F01, F14). */
 
@@ -113,4 +113,31 @@ test("C-30: on a plan with seats, onboarding offers to invite colleagues; on Fre
   await page.getByTestId("create-org").click();
   await expect(page).toHaveURL(/\/setup$/);
   await expect(page.getByTestId("invite-step")).toHaveCount(0);
+});
+
+test("@c10 review C-44, C-46: quotas before the wall on Free; a suspended org is read-only", async ({ page }) => {
+  const owner = await newPerson("Quinn Quota");
+  const org = await createOrg(owner, "Quota Firm", { seats: null });       // Free as it is: one seat, one project
+  await apiAs(owner, "POST", `/orgs/${org.id}/projects`, { name: "The one project" });
+  await useSession(page.context(), owner);
+  // C-44: the invite says the seat is used and is disabled; the new project form says the project is used.
+  await page.goto(`/${org.slug}/settings/members`);
+  await expect(page.getByTestId("invite-quota")).toHaveAttribute("data-full", "true");
+  await expect(page.getByTestId("invite-submit")).toBeDisabled();
+  await page.goto(`/${org.slug}/projects/new`);
+  await expect(page.getByTestId("project-quota")).toContainText("Archive a project");
+  await page.getByTestId("project-name").fill("A second one");
+  await expect(page.getByTestId("create-project")).toBeDisabled();
+
+  // C-46: suspended by a platform admin, the org shows the banner and no write action.
+  const admin = await newPerson("Pat Platform");
+  await makePlatformAdmin(admin.id);
+  await apiAs(admin, "PATCH", `/admin/orgs/${org.id}`, { status: "suspended", reason: "Shared smoke suite: C-46" });
+  const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => !p.sample)!;
+  await page.goto(`/${org.slug}`);
+  await expect(page.getByTestId("org-suspended")).toBeVisible();
+  await expect(page.getByTestId("new-project")).toHaveCount(0);
+  await page.goto(`/${org.slug}/projects/${project.id}/models`);
+  await expect(page.getByTestId("models-list")).toBeVisible();
+  await expect(page.getByTestId("model-drop-zone")).toHaveCount(0);
 });
