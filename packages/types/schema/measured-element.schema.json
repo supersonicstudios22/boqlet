@@ -541,6 +541,13 @@
           },
           "description": "Open `contradiction` questions about this element's stated quantities (their ids): its quantity rests on the engine's choice until someone answers, so the lines it feeds are `toConfirm` (A-05)."
         },
+        "code_contradictions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "`contradiction` questions about this element whose answer decides only its codes, never a quantity (review D-04): IsExternal against its wall type (`contradiction:external:<class>:<type>`). Classification reads the answer (\"name\": IsExternal follows the type; \"property\": IsExternal decides)."
+        },
         "decisions": {
           "type": "array",
           "items": {

@@ -500,7 +500,7 @@
         },
         "verticalFaces": {
           "$ref": "#/definitions/FacesAgainst",
-          "description": "Footings, columns and beams: area of the mesh faces standing up (|normal z| < 0.1: sides and ends) and the part of it against or inside another closed footing, wall, slab, column, pile or beam (sampled 2 cm outside the face). Formwork goes on `area - contact` (A-10); columns and beams also list the contact per touching element (`with`, D-02), and measure deducts only the concrete and masonry ones. Absent in parses made before it: measure falls back."
+          "description": "Footings, and columns and beams with a solid section (both sides at least 0.15 m, the body filling at least 70 % of its oriented box: concrete members, not joists, rolled sections or tubes; D-02): area of the mesh faces standing up (|normal z| < 0.1: sides and ends) and the part of it against or inside another closed footing, wall, slab, column, pile or beam (sampled 2 cm outside the face). Formwork goes on `area - contact` (A-10); columns and beams also list the contact per touching element (`with`, D-02), and measure deducts only the concrete and masonry ones. Absent in parses made before it: measure falls back."
         },
         "downFaces": {
           "$ref": "#/definitions/FacesAgainst",

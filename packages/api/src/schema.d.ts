@@ -4811,7 +4811,7 @@ export interface components {
          * @description Stable IDs for engine messages. The English fallback remains in each result.
          * @enum {string}
          */
-        QuestionCode: "question.unknown_name" | "question.unmatched" | "question.contradiction" | "question.unclassified" | "question.classification_conflict" | "question.missing_data" | "question.orphan_override" | "question.overlap" | "question.double_claim" | "question.duplicate_conflict";
+        QuestionCode: "question.unknown_name" | "question.unmatched" | "question.contradiction" | "question.contradiction_external" | "question.contradiction_material" | "question.unclassified" | "question.classification_conflict" | "question.missing_data" | "question.orphan_override" | "question.overlap" | "question.double_claim" | "question.duplicate_conflict";
         guids: string[];
         /** @description For unknown_name: the field and raw text. */
         field: string;

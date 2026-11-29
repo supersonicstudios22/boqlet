@@ -24,6 +24,8 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
   "question.unknown_name": { field: "space_name", raw: "Roof", count: 1, blocking: false },
   "question.unmatched": { count: 2, ifcClass: "IfcBeam", name: "W310X60" },
   "question.contradiction": { count: 3, ifcClass: "IfcWall", typeName: "Party Wall", quantity: "thickness", minDifference: -0.1554, maxDifference: -0.1036, reported: 0.55, geometry: 0.493, source: "material layer set", unit: "m" },
+  "question.contradiction_external": { count: 2, ifcClass: "IfcWall", typeName: "Exterior wall 300", says: "external", isExternal: false },
+  "question.contradiction_material": { count: 1, ifcClass: "IfcRoof", typeName: "SG Metal Panels roof", nameMaterial: "metal", materials: ["board.plasterboard", "timber"] },
   "question.unclassified": { system: "ACME cost codes", description: "Concrete (-) in IfcFooting" },
   "question.classification_conflict": { system: "ACME cost codes", description: "Walls", rules: ["a", "b"], priority: 2 },
   "question.missing_data": { rule: "Walls", name: "Wall 1", reason: "no area", unit: "m2" },

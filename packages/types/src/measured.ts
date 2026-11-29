@@ -273,6 +273,12 @@ export interface MeasuredElement {
    * rests on the engine's choice until someone answers, so the lines it feeds are `toConfirm` (A-05).
    */
   contradictions?: string[];
+  /**
+   * `contradiction` questions about this element whose answer decides only its codes, never a quantity
+   * (review D-04): IsExternal against its wall type (`contradiction:external:<class>:<type>`). Classification
+   * reads the answer ("name": IsExternal follows the type; "property": IsExternal decides).
+   */
+  code_contradictions?: string[];
   /** The `contradiction` answers (question ids) that decided how this element was measured (A-06). */
   decisions?: string[];
 }

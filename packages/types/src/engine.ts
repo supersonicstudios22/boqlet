@@ -252,7 +252,7 @@ export type QuestionKind =
   | "unclassified"            // a line no map rule codes (onUnmapped: "ask")
   | "classification_conflict"
   | "orphan_override"        // a previously edited line no longer exists
-  | "contradiction"           // file contradicts itself (reported vs geometry etc.)
+  | "contradiction"           // file contradicts itself (reported vs geometry, IsExternal vs the type, a type name's material, D-04)
   | "overlap"                 // federation: the same IFC class from two models in one place
   | "duplicate_conflict";     // federation: copies of one GlobalId in several models disagree (review A-18)
 

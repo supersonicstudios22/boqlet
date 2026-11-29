@@ -4,6 +4,8 @@ export type QuestionCode =
   | "question.unknown_name"
   | "question.unmatched"
   | "question.contradiction"
+  | "question.contradiction_external"
+  | "question.contradiction_material"
   | "question.unclassified"
   | "question.classification_conflict"
   | "question.missing_data"

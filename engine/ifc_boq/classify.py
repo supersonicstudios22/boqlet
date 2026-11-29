@@ -104,6 +104,14 @@ def classify(lines: list[dict], code_list: dict, cmap: dict, x: Expr, log: CalcL
     ordered = sorted(lines, key=lambda l: l["ruleKind"] == "derived")       # sources before derived
     for line in ordered:
         fields = line_fields(line)
+        # an answered IsExternal contradiction (D-04) decides what the map reads: "name" makes IsExternal follow
+        # the wall's type, "property" lets IsExternal decide (the type is read as a plain wall). Codes only.
+        for qid in sorted({q for p in line.get("_parts", ()) for q in p.get("code_contradictions", ())}):
+            ans = decisions.get(qid)
+            if ans == "name":
+                fields["is_external"] = bool(x.under(fields.get("element_type"), "wall.external"))
+            elif ans == "property":
+                fields["element_type"] = "wall"
         edit = (overrides or {}).get(line["key"], {}).get("codes", {}).get(system)
         manual = line.get("_manual_codes", {}).get(system)
         code, src, rule_id, why = None, None, None, ""
@@ -130,8 +138,13 @@ def classify(lines: list[dict], code_list: dict, cmap: dict, x: Expr, log: CalcL
                 top = max(r.get("priority", 0) for r in cands)
                 best = [r for r in cands if r.get("priority", 0) == top]
                 rule = best[0]
+                qid = f"classconflict:{system}:{line['key']}"
+                if len(best) > 1 and decisions.get(qid) in codes:
+                    # the answer to the conflict chooses the code (review D-04): classification only
+                    code, src, why = decisions[qid], "decision", "user answer to a code conflict"
+                    break
                 if len(best) > 1 and cmap.get("onConflict") == "ask" and edit not in codes:
-                    questions.append({"id": f"classconflict:{system}:{line['key']}", "kind": "classification_conflict",
+                    questions.append({"id": qid, "kind": "classification_conflict",
                                       "code": "question.classification_conflict",
                                       "params": {"system": code_list["name"], "description": line["description"],
                                                  "rules": [r["id"] for r in best], "priority": top},

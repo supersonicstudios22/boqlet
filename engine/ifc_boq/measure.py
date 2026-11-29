@@ -100,6 +100,7 @@ QUANTITY_UNIT = {"volume": "m3", "area": "m2", "length": "m", "thickness": "m"}
 PLANAR_VERTICAL = ("IfcWall", "IfcCurtainWall", "IfcPlate")
 LINEAR_VERTICAL = ("IfcColumn", "IfcPile")
 VERTICAL_FACE_CLASSES = ("IfcFooting", "IfcColumn", "IfcBeam")   # formwork to their sides and ends: vertical_face_area (A-10, D-02)
+INTERNAL_WALL_TERMS = ("wall.internal", "wall.partition", "wall.lining")   # a type that says the wall is internal
 SOFFIT_CLASSES = ("IfcBeam",)             # formwork to the faces looking down: soffit_area (D-02)
 # a column's or beam's face against one of these is cast against it, not formed; against a timber joist or a
 # steel beam fixed later, it is still formed (D-02)
@@ -512,6 +513,23 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         typ = rv.resolve("type_name", type_name, ctx) if type_name else None
         if typ:
             resolutions.append({**typ, "ctx": ctx, "guid": el["id"]})
+        # the type name names a material the element's own materials do not have (D-04): asked per class and
+        # type; answered "name", the type name's material is the element's material. Parts of an aggregate are
+        # left out (a curtain wall's mullions carry the wall's type name, "...Glazing")
+        if type_name and not el.get("parentId"):
+            said = rv.resolve("material", type_name, ctx).get("term")
+            own = sorted(({l["term"] for l in layer_res if l["term"]} | ({mat["term"]} if mat and mat["term"] else set()))
+                         - {"unspecified"})
+            if said and said != "unspecified" and own and not any(o.split(".")[0] == said.split(".")[0] for o in own):
+                qid = contradiction_id("material", cls, type_name)
+                if answers.get(qid) == "name":
+                    mat = {**(mat or {}), "term": said}
+                    decided.append(qid)
+                    notes.append(f"material {said} from the type name '{type_name}' (answer), not {', '.join(own)}")
+                elif answers.get(qid) == "layers":
+                    decided.append(qid)
+                else:
+                    ask_about(asked, qid, "material", cls, type_name, el["id"], {"nameMaterial": said, "materials": own})
 
         # ---------- geometry & reported values ----------
         g = el["quantities"]["geometry"]
@@ -951,6 +969,19 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
             status = STATUS_MAP.get(str(common_pset(el).get("Status") or "").upper(), "new")
 
         common = common_pset(el)
+        # IsExternal against the wall's dictionary type (D-04): asked per class and type; the answer decides only
+        # the codes (classify reads it through `code_contradictions`), never a quantity (rule 6)
+        code_contradictions = []
+        is_ext, et = common.get("IsExternal"), typ["term"] if typ else None
+        if cls == "IfcWall" and isinstance(is_ext, bool) and et:
+            says = True if rv.under(et, "wall.external") else (
+                False if any(rv.under(et, t) for t in INTERNAL_WALL_TERMS) else None)
+            if says is not None and says != is_ext:
+                qid = contradiction_id("external", cls, type_name or el.get("name"))
+                code_contradictions.append(qid)
+                if qid not in answers:
+                    ask_about(asked, qid, "external", cls, type_name or el.get("name"), el["id"],
+                              {"says": "external" if says else "internal", "isExternal": is_ext})
         storey = spatial.get(el.get("storeyId"), {})
         props = {}
         for bucket in (el.get("typePsets", {}), el["psets"]):
@@ -1001,6 +1032,8 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
             m["unit_scale"] = unit_scaled
         if decided:
             m["decisions"] = decided
+        if code_contradictions:
+            m["code_contradictions"] = code_contradictions
         for k, v in hints.items():                       # name hints only fill gaps (geometry wins)
             if m.get(k) is None:
                 m[k] = v
@@ -1050,6 +1083,8 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                 ))
     out += measure_rooms(parsed, rooms, out, model_id, model_discipline, log)
     for q in asked.values():                         # open questions about an element's stated quantities (A-05)
+        if q["_what"] == "external":                 # codes only (D-04): no quantity rests on it
+            continue
         for g in q["guids"]:
             if g in measured and q["id"] not in measured[g].setdefault("contradictions", []):
                 measured[g]["contradictions"].append(q["id"])
@@ -1125,10 +1160,53 @@ def render_contradiction(q: dict) -> None:
                     f"({spread}). " + tail + "Which should we use?")
 
 
+def ask_about(asked: dict, qid: str, what: str, cls: str, type_name: str | None, guid: str, detail: dict) -> None:
+    """One `contradiction` question per (what, class, type) between two things the file says about an element
+    (D-04): `external` (IsExternal against the wall's type), `material` (the type name's material against the
+    element's own). `detail` is the first element's; later ones add their guid."""
+    q = asked.get(qid)
+    if q is None:
+        q = asked[qid] = {"id": qid, "kind": "contradiction", "blocking": False, "guids": [], "occurrences": 0,
+                          "_what": what, "_cls": cls, "_type": type_name, "_detail": detail}
+    q["guids"].append(guid)
+    q["occurrences"] += 1
+    render_property_question(q)
+
+
+def render_property_question(q: dict) -> None:
+    what, cls, type_name, d, n = q["_what"], q["_cls"], q["_type"], q["_detail"], q["occurrences"]
+    head = f"{n} x {cls} '{type_name or ''}'"
+    if what == "external":
+        name_side = "External" if d["says"] == "external" else "Internal"
+        q["suggestion"] = "name"
+        q["answer"] = {"kind": "choice", "options": [
+            {"value": "name", "label": f"{name_side}, as the type name says", "recommended": True},
+            {"value": "property", "label": f"{'External' if d['isExternal'] else 'Internal'}, as IsExternal says "
+                                           f"({'true' if d['isExternal'] else 'false'})", "recommended": False}]}
+        q["code"] = "question.contradiction_external"
+        q["params"] = {"count": n, "ifcClass": cls, "typeName": type_name, "says": d["says"], "isExternal": d["isExternal"]}
+        q["message"] = (f"{head}: the type name says {d['says']}, but IsExternal is {'true' if d['isExternal'] else 'false'}. "
+                        "Until you answer, the type name decides. Which is right? It changes the code, not a quantity.")
+    else:
+        own = ", ".join(d["materials"])
+        q["suggestion"] = "layers"
+        q["answer"] = {"kind": "choice", "options": [
+            {"value": "layers", "label": f"Its own material ({own})", "recommended": True},
+            {"value": "name", "label": f"The type name's material ({d['nameMaterial']})", "recommended": False}]}
+        q["code"] = "question.contradiction_material"
+        q["params"] = {"count": n, "ifcClass": cls, "typeName": type_name, "nameMaterial": d["nameMaterial"],
+                       "materials": d["materials"]}
+        q["message"] = (f"{head}: the type name says {d['nameMaterial']}, but its material is {own}. "
+                        "Until you answer, its own material is used. Which should we use?")
+
+
 def merge_question(existing: dict, q: dict) -> None:
     """The same contradiction raised in another model of a federation: one question for both."""
     existing["guids"] += q["guids"]
     existing["occurrences"] += q["occurrences"]
+    if "_detail" in existing:                        # IsExternal or material (D-04)
+        render_property_question(existing)
+        return
     existing["_range"] = [min(existing["_range"][0], q["_range"][0]), max(existing["_range"][1], q["_range"][1])]
     existing["_used"] |= q["_used"]
     existing["_scale"] = existing["_scale"] or q["_scale"]
