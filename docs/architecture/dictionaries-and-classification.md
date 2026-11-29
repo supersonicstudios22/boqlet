@@ -83,7 +83,8 @@ dictionary), and the question then never appears on any project using it.
 
 | File | Layer | Content |
 |---|---|---|
-| `global-seed.json` | global | 46 terms (28 materials, 7 spaces, 6 element types, 5 products), 45 entries (Revit defaults plus multilingual synonyms), 6 extractors |
+| `global-seed.json` | global | 80 terms (materials, spaces, element types, products; English labels with some translations), 98 entries (Revit defaults, English vocabulary incl. furniture, appliances, planting and entourage on proxies and furniture, plus the older multilingual synonyms), 6 extractors |
+| `seed-nl.json`, `seed-de.json`, `seed-fr.json`, `seed-sr.json` | global | Language seeds (review D-06, D147): entries only, onto the global seed's terms; the local words for materials, wall types and rooms (Serbian in Latin and Cyrillic). Used beside the global seed, never alone; a new project gets the one of its locale's language |
 | `acme-company.json` | company | An office code (Z-25), "CT" on coverings, a brick brand family, a regional screed name |
 | `project-duplex.json` | project | "Roofing - Barrier" and "CT" on slabs, as if answered by an estimator |
 
@@ -92,7 +93,15 @@ Tested results: on the Duplex every material resolves (18 Revit defaults from th
 roof space called "Roof" and the stair space mislabelled "Room"). Of 26 messy multilingual names
 ("BETON MB30", "Gipsana ploča", "Ytong 25cm", "Stahl S355", "Kupatilo", "Porotherm"), all expected
 ones resolve, strength classes and profiles are extracted, and "CT" resolves differently on
-coverings and slabs and stays a question on walls.
+coverings and slabs and stays a question on walls. The language cases in `messy_names.json` (`expect`,
+`seed`) check each language seed; on the review samples (D-06) S07's blocking names fall from 51 to 15
+with the global seed, the Dutch S10's from 111 to 14 with `seed-nl`, and the German S11 runs complete
+with `seed-de`.
+
+Language seeds follow two rules of RE2 (`user_regex.py`): `` and `\w` are ASCII, so a Cyrillic word's
+boundary is written `(?:^|\PL)` / `(?:\PL|$)` and its ending `\pL*`. Within the global layer the
+dictionaries' order decides between two matching regex entries of the same method: the global seed
+comes first, then the language seed, so a language seed refines what the global seed leaves open.
 
 ### Public sources for growing the global layer
 

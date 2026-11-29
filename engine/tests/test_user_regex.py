@@ -116,6 +116,8 @@ def test_every_shipped_pattern_gives_the_same_matches_as_before():
     """Python `re`, as the resolver used it before A-35 (three spellings of the name), against RE2."""
     corpus, checked = _corpus(), 0
     for did, eid, rx, ignore_case, accents in _shipped_patterns():
+        if "\\p" in rx or "\\P" in rx:     # RE2-only syntax (\pL, review D-06's Cyrillic): never ran on Python `re`
+            continue
         old = re.compile(re.sub(r"\(\?<(?![=!])", "(?P<", rx), re.I if ignore_case else 0)
         for raw in corpus:
             if accents is None:            # an extractor: the raw name, and the groups it captures

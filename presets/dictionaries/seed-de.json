@@ -1,0 +1,652 @@
+{
+  "schemaVersion": "1.0",
+  "id": "seed-de",
+  "name": "German names",
+  "version": "1.0.0",
+  "layer": "global",
+  "locales": [
+    "de"
+  ],
+  "entries": [
+    {
+      "id": "de-placeholder",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "^\\s*(standard|kein|keine|unbekannt|neues material)\\s*$"
+      },
+      "term": "unspecified",
+      "source": "seed"
+    },
+    {
+      "id": "de-aac",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(porenbeton|gasbeton|ytong)"
+      },
+      "term": "masonry.block.aac",
+      "source": "seed"
+    },
+    {
+      "id": "de-in-situ",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(ortbeton|stahlbeton ortbeton|vor ort betoniert)"
+      },
+      "term": "concrete.in_situ",
+      "source": "seed"
+    },
+    {
+      "id": "de-precast",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(fertigteil\\w*|halbfertigteil\\w*|elementdecke|filigrandecke|hohldiele\\w*|spannbetonhohl\\w*)"
+      },
+      "term": "concrete.precast",
+      "source": "seed"
+    },
+    {
+      "id": "de-screed",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(estrich\\w*|zementestrich|anhydritestrich|calciumsulfat\\w*)"
+      },
+      "term": "concrete.screed",
+      "source": "seed"
+    },
+    {
+      "id": "de-rebar",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(betonstahl\\w*|bewehrung\\w*|baustahlmatte\\w*|betonstahlmatte\\w*)"
+      },
+      "term": "metal.steel",
+      "source": "seed"
+    },
+    {
+      "id": "de-concrete",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(\\w*beton\\w*)"
+      },
+      "term": "concrete",
+      "source": "seed",
+      "note": "Stahlbeton, Leichtbeton, Sichtbeton ..."
+    },
+    {
+      "id": "de-calcium-silicate",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(kalksandstein\\w*|\\bks\\b|\\bksl\\b)"
+      },
+      "term": "masonry.calcium_silicate",
+      "source": "seed",
+      "note": "KS = Kalksandstein (calcium silicate masonry)."
+    },
+    {
+      "id": "de-gypsum-block",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(gipswandbauplatte\\w*|gipsdiele\\w*)"
+      },
+      "term": "masonry.gypsum_block",
+      "source": "seed"
+    },
+    {
+      "id": "de-roof-tile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(dachziegel\\w*|dachstein\\w*|dachpfanne\\w*|biberschwanz\\w*)"
+      },
+      "term": "finish.roof_tile",
+      "source": "seed"
+    },
+    {
+      "id": "de-brick",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(\\w*ziegel\\w*|klinker\\w*|\\bhlz\\b|poroton|vormauer\\w*)"
+      },
+      "term": "masonry.brick",
+      "source": "seed"
+    },
+    {
+      "id": "de-masonry",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(mauerwerk\\w*|\\bmw\\b)"
+      },
+      "term": "masonry",
+      "source": "seed",
+      "note": "MW = Mauerwerk."
+    },
+    {
+      "id": "de-mortar",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(\\w*m[oö]rtel\\w*)"
+      },
+      "term": "masonry.mortar",
+      "source": "seed"
+    },
+    {
+      "id": "de-stainless",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(edelstahl|nirosta|\\bv2a\\b|\\bv4a\\b|rostfrei\\w*)"
+      },
+      "term": "metal.steel.stainless",
+      "source": "seed"
+    },
+    {
+      "id": "de-steel",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(\\w*stahl\\w*)"
+      },
+      "term": "metal.steel",
+      "source": "seed",
+      "note": "Baustahl, Betonstahl, Stahlprofil ..."
+    },
+    {
+      "id": "de-iron",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(gusseisen|guss\\b)"
+      },
+      "term": "metal.iron",
+      "source": "seed"
+    },
+    {
+      "id": "de-metal",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(blech|kupfer\\w*|zink\\w*|titanzink|blei)\\b"
+      },
+      "term": "metal",
+      "source": "seed"
+    },
+    {
+      "id": "de-plasterboard",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(gipskarton\\w*|gipsplatte\\w*|\\bgk[bfi]?\\b|gipsfaser\\w*|trockenbau\\w*)"
+      },
+      "term": "board.plasterboard",
+      "source": "seed"
+    },
+    {
+      "id": "de-board",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(spanplatte\\w*|holzfaserplatte\\w*|osb\\w*|mdf|faserzement\\w*)\\b"
+      },
+      "term": "board",
+      "source": "seed"
+    },
+    {
+      "id": "de-plywood",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(sperrholz\\w*|mehrschichtplatte\\w*|furniersperrholz)"
+      },
+      "term": "timber.plywood",
+      "source": "seed"
+    },
+    {
+      "id": "de-veneer",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\bfurnier\\w*\\b"
+      },
+      "term": "timber.veneer",
+      "source": "seed"
+    },
+    {
+      "id": "de-lumber",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(bsh|brettschichtholz|kvh|konstruktionsvollholz|bauholz|kantholz|latten?|lattung|konterlattung|sparren)\\b"
+      },
+      "term": "timber.lumber",
+      "source": "seed"
+    },
+    {
+      "id": "de-flooring",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(parkett\\w*|dielen\\w*|holzboden)"
+      },
+      "term": "timber.flooring",
+      "source": "seed"
+    },
+    {
+      "id": "de-timber",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(\\w*holz\\w*)"
+      },
+      "term": "timber",
+      "source": "seed"
+    },
+    {
+      "id": "de-mineral-wool",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(mineralwolle|steinwolle|glaswolle|mineralfaser\\w*)"
+      },
+      "term": "insulation.mineral_wool",
+      "source": "seed"
+    },
+    {
+      "id": "de-insulation",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(\\w*d[aä]mm\\w*|\\bwdvs\\b|\\bwdv\\b)"
+      },
+      "term": "insulation",
+      "source": "seed",
+      "note": "Wärmedämmung, Dämmplatte, WDVS ..."
+    },
+    {
+      "id": "de-vapour",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(dampfbremse|dampfsperre|luftdicht\\w*)"
+      },
+      "term": "membrane.vapour_control",
+      "source": "seed"
+    },
+    {
+      "id": "de-damp-proof",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(abdichtung\\w*|sperrschicht|horizontalsperre)"
+      },
+      "term": "membrane.damp_proof",
+      "source": "seed"
+    },
+    {
+      "id": "de-bituminous",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(bitumen\\w*|schwei[sß]bahn\\w*|asphalt\\w*|gussasphalt)"
+      },
+      "term": "bituminous",
+      "source": "seed"
+    },
+    {
+      "id": "de-membrane",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(folie|dachbahn\\w*|kunststoffbahn\\w*)"
+      },
+      "term": "membrane",
+      "source": "seed"
+    },
+    {
+      "id": "de-tile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(fliese\\w*|feinsteinzeug|steinzeug|keramik\\w*)"
+      },
+      "term": "finish.ceramic_tile",
+      "source": "seed"
+    },
+    {
+      "id": "de-plaster",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(\\w*putz\\w*|spachtel\\w*)"
+      },
+      "term": "finish.plaster",
+      "source": "seed"
+    },
+    {
+      "id": "de-paint",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(anstrich|farbe|dispersion\\w*|lack|lasur)\\b"
+      },
+      "term": "finish.paint",
+      "source": "seed"
+    },
+    {
+      "id": "de-carpet",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(teppich\\w*|textilbelag)\\b"
+      },
+      "term": "finish.carpet",
+      "source": "seed"
+    },
+    {
+      "id": "de-vinyl",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(linoleum|vinyl\\w*|kautschuk|pvc[ -]?belag)\\b"
+      },
+      "term": "finish.vinyl",
+      "source": "seed"
+    },
+    {
+      "id": "de-glass",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(glas|verglasung|isolierglas|sicherheitsglas|vsg|esg)\\b"
+      },
+      "term": "glass",
+      "source": "seed"
+    },
+    {
+      "id": "de-stone",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(naturstein\\w*|granit|marmor|sandstein|kalkstein|travertin|schiefer)"
+      },
+      "term": "masonry.stone",
+      "source": "seed"
+    },
+    {
+      "id": "de-aggregate",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(kies|schotter|splitt|sand|frostschutz\\w*|recycling\\w*)\\b"
+      },
+      "term": "aggregate",
+      "source": "seed"
+    },
+    {
+      "id": "de-soil",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(erdreich|mutterboden|lehm)\\b"
+      },
+      "term": "earth",
+      "source": "seed"
+    },
+    {
+      "id": "de-plastic",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(kunststoff\\w*|pvc|acryl\\w*)\\b"
+      },
+      "term": "plastic",
+      "source": "seed"
+    },
+    {
+      "id": "de-fire",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(brandschutz\\w*|feuerschutz\\w*|dämmschichtbildner)"
+      },
+      "term": "fire_protection",
+      "source": "seed"
+    },
+    {
+      "id": "de-external-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(au[sß]enwand|au[sß]enmauer|fassade|\\baw\\b)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.external",
+      "source": "seed"
+    },
+    {
+      "id": "de-party-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(wohnungstrennwand|haustrennwand|gebäudetrennwand)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.party",
+      "source": "seed"
+    },
+    {
+      "id": "de-partition",
+      "field": "type_name",
+      "match": {
+        "regex": "(trennwand|ständerwand|metallständer\\w*|leichtbauwand|trockenbauwand)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.partition",
+      "source": "seed"
+    },
+    {
+      "id": "de-lining",
+      "field": "type_name",
+      "match": {
+        "regex": "(vorsatzschale|vorwand\\w*|installationswand)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.lining",
+      "source": "seed"
+    },
+    {
+      "id": "de-retaining",
+      "field": "type_name",
+      "match": {
+        "regex": "(stützwand|stützmauer|winkelstütz\\w*)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.retaining",
+      "source": "seed"
+    },
+    {
+      "id": "de-foundation-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(kellerwand|kelleraussenwand|kelleraußenwand|fundamentwand|streifenfundament)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.foundation",
+      "source": "seed"
+    },
+    {
+      "id": "de-internal-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(innenwand|tragende wand|\\biw\\b)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.internal",
+      "source": "seed"
+    },
+    {
+      "id": "de-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(wand|mauer)\\b"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall",
+      "source": "seed"
+    },
+    {
+      "id": "de-bath",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(bad|badezimmer|duschbad|dusche|wc|toilette|gäste-?wc)\\b"
+      },
+      "term": "space.bathroom",
+      "source": "seed"
+    },
+    {
+      "id": "de-kitchen",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(küche|kueche|kochnische|teeküche)\\b"
+      },
+      "term": "space.kitchen",
+      "source": "seed"
+    },
+    {
+      "id": "de-bedroom",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(schlafzimmer|schlafen|kinderzimmer)\\b"
+      },
+      "term": "space.bedroom",
+      "source": "seed"
+    },
+    {
+      "id": "de-living",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(wohnzimmer|wohnen|wohn-?/?essbereich|essen|wohnküche)\\b"
+      },
+      "term": "space.living",
+      "source": "seed"
+    },
+    {
+      "id": "de-circulation",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(flur|diele|gang|eingang|windfang|treppenhaus|foyer)\\b"
+      },
+      "term": "space.circulation",
+      "source": "seed"
+    },
+    {
+      "id": "de-stair",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(treppe|treppenraum)\\b"
+      },
+      "term": "space.stair",
+      "source": "seed"
+    },
+    {
+      "id": "de-utility",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(abstellraum|abstellen|hauswirtschaftsraum|hwr|technik\\w*|hausanschluss\\w*|keller(raum)?|lager)\\b"
+      },
+      "term": "space.utility",
+      "source": "seed"
+    }
+  ]
+}

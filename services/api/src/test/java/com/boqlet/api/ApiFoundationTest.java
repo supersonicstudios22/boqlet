@@ -206,10 +206,13 @@ class ApiFoundationTest {
         UUID guestId = database.queryForObject("SELECT id FROM users WHERE auth_subject = 'guest'", UUID.class);
         UUID orgId = UUID.fromString(json.readTree(created).path("id").asText());
         var projectResponse = http.perform(auth(post(org + "/projects"), "owner", owner)
-                .content("{\"name\":\"Architecture\"}")).andExpect(status().isCreated())
+                .content("{\"name\":\"Architecture\",\"locale\":\"nl-NL\"}")).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.currency").value("GBP")).andExpect(jsonPath("$.projectDictionaryId").exists())
                 .andExpect(jsonPath("$.defaults.ruleSetVersionId").exists())
-                .andExpect(jsonPath("$.defaults.dictionaryVersionIds[0]").exists())
+                // review D-06: the global seed, then the seed of the project's language
+                .andExpect(jsonPath("$.defaults.dictionaryVersionIds.length()").value(2))
+                .andExpect(jsonPath("$.defaults.dictionaryVersionIds[0]").value(systemVersion("global-seed")))
+                .andExpect(jsonPath("$.defaults.dictionaryVersionIds[1]").value(systemVersion("seed-nl")))
                 .andExpect(jsonPath("$.permissions.editModels").value(true)).andReturn().getResponse().getContentAsString();
         UUID projectId = UUID.fromString(json.readTree(projectResponse).path("id").asText());
         String project = "/api/v1/projects/" + projectId;
@@ -417,6 +420,12 @@ class ApiFoundationTest {
         assertThat(usage.path("processingMinutes").asDouble()).isZero();
         assertThat(usage.path("byProject").get(0).path("projectId").asText()).isEqualTo(project);
         assertThat(usage.path("byProject").get(0).path("minutes").asDouble()).isZero();
+    }
+
+    private String systemVersion(String slug) {
+        return database.queryForObject("""
+                SELECT latest_published_version_id::text FROM presets WHERE layer = 'system' AND kind = 'dictionary' AND slug = ?
+                """, String.class, slug);
     }
 
     private Cookie session(String token) throws Exception {

@@ -34,7 +34,7 @@ here first (with "Blocks: <task>") and then asked (`docs/development/workflow.md
 
 | # | Question | Notes |
 |---|---|---|
-| Q8 | How should unknown local-language names be handled at scale: per-language seed dictionaries, bSDD, or AI suggestions with confirmation? | docs/product/known-limitations.md marks this as the main blocker on real files. AI suggestions are out of v1 (03-v1-scope) but may need to come early if Q2 shows many names |
+| Q8 | How should unknown local-language names be handled at scale: per-language seed dictionaries, bSDD, or AI suggestions with confirmation? | **Answered in part (review D-06, D147):** all three, in that order. Language seeds ship as system dictionaries (`seed-nl`, `seed-de`, `seed-fr`, `seed-sr`; own words, no licensed lists) beside the English global seed, and a project gets the one of its locale; they resolve names, nothing is suggested. A bSDD lookup and AI suggestions only ever *propose* a term that a person confirms (opt-in per org, only the name sent): review WP-D2b. Still open: which further languages, by pilot demand |
 | Q9 | ~~Which first rulebook preset ships beside "As modelled"?~~ | Closed by P35: no market is built in; firms build theirs with the setup wizard and the Library |
 | Q10 | Are MEP models in scope for the first pilots? | Federation runs on MEP untested (docs/product/known-limitations.md); affects ownership defaults |
 | Q11 | Is coordinate alignment needed for v1 pilots (models exported with different origins)? | Out of v1; check pilots' export practice |

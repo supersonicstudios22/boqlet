@@ -33,7 +33,8 @@ who works on it.
    Defaults prefill new BoQs. Initial defaults: the org presets a library editor chose as
    **Default for new projects** (one rule set; any number of classifications and dictionaries;
    review A-45, D107), else the system "As modelled" rule set, the global seed dictionary and
-   no classification. Starring is only a favourite and saving a draft never changes the
+   no classification. The global seed is always first; when the project's locale has a language seed
+   (`seed-nl`, `seed-de`, `seed-fr`, `seed-sr`: "nl-NL" gives `seed-nl`) it follows (review D-06, D147). Starring is only a favourite and saving a draft never changes the
    choice. After the setup wizard (F16) the defaults are the presets it published. Defaults only prefill:
    every BoQ can use other presets (F04 §1–2, P19). Defaults are **versions**, never "the
    latest" (BR-07, DEC-44, D106): project settings › **Defaults for new BoQs** picks the

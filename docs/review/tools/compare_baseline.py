@@ -87,6 +87,9 @@ CONFIGS = {
     "duplexproject": {"rules": "acme-house-rules", "dicts": ["global-seed", "acme-company", "project-duplex"],
                       "classes": ["acme-cost-codes"]},
     "noclass": {"rules": "as-modelled", "dicts": ["global-seed"], "classes": []},
+    # review D-06: the language seed a project in that language gets beside the global seed
+    "nl": {"rules": "as-modelled", "dicts": ["global-seed", "seed-nl"], "classes": ["acme-cost-codes"]},
+    "de": {"rules": "as-modelled", "dicts": ["global-seed", "seed-de"], "classes": ["acme-cost-codes"]},
 }
 
 # Engine runs: id -> (samples with disciplines, config). One sample = single model; several = federation.
@@ -98,6 +101,8 @@ for sid in ["S03", "S05", "S07", "S09"]:
         RUNS[f"{sid}-{cfg}"] = ([(sid, None)], cfg)
 RUNS["S05-duplexproject"] = ([("S05", None)], "duplexproject")
 RUNS["S05-noclass"] = ([("S05", None)], "noclass")
+RUNS["S10-nl"] = ([("S10", None)], "nl")            # a Dutch model (D-06)
+RUNS["S11-de"] = ([("S11", None)], "de")            # a German model (D-06)
 RUNS["F01-default"] = ([("S07", "architecture"), ("S08", "structure")], "default")
 RUNS["F02-default"] = ([("S05", "architecture"), ("S06", "mep")], "default")
 RUNS["F01-house"] = ([("S07", "architecture"), ("S08", "structure")], "house")

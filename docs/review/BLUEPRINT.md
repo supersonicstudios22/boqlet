@@ -2420,7 +2420,7 @@ docs/review/tools/compare-baseline --layer engine --parse-cache   # expect 0 dif
    feature's status block, `docs/decisions.md` when a decision was made.
 
 Baseline notation: engine runs are `<sample>-<config>` (configs `default`, `house`, `standard`, `tweaked`,
-`duplexproject`, `noclass`; F01 = S07+S08, F02 = S05+S06); stack runs are `stack:<run>`. "No baseline change"
+`duplexproject`, `noclass`, and from WP-D2 `nl` / `de` for S10-nl and S11-de, the language seeds; F01 = S07+S08, F02 = S05+S06); stack runs are `stack:<run>`. "No baseline change"
 means compare-baseline must report 0 differences.
 
 ### Phase A packages

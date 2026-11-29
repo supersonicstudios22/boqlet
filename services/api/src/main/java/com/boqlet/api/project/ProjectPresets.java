@@ -21,10 +21,16 @@ class ProjectPresets {
         this.json = json;
     }
 
-    ProjectDefaults defaults(UUID org) {
+    /**
+     * A new project's presets. `locale` is the project's (BCP 47): when a system seed exists for its language
+     * ("seed-nl" for "nl-NL", review D-06), it follows the global seed, so local names resolve from the first run.
+     */
+    ProjectDefaults defaults(UUID org, String locale) {
         // Review A-45: the presets library editors chose as "Default for new projects" (one rule set), not the starred ones.
         List<UUID> rules = chosen(org, "rule_set", "name, id");
         var dictionaries = new ArrayList<>(system("dictionary", "global-seed"));
+        String language = locale == null ? "" : locale.split("[-_]", 2)[0].toLowerCase(java.util.Locale.ROOT);
+        if (language.matches("[a-z]{2,3}") && !language.equals("en")) dictionaries.addAll(system("dictionary", "seed-" + language));
         dictionaries.addAll(chosen(org, "dictionary", "name, id"));
         return new ProjectDefaults()
                 .ruleSetVersionId((rules.isEmpty() ? system("rule_set", "as-modelled") : rules).stream().findFirst().orElse(null))

@@ -100,8 +100,9 @@ public class Projects {
         UUID project = Ids.newId();
         UUID dictionary = Ids.newId();
         String name = name(request.getName());
+        String locale = first(request.getLocale(), settings.getDefaultLocale(), "en");
         ProjectDefaults defaults = sample ? presets.sampleDefaults()
-                : request.getDefaults() == null ? presets.defaults(org) : request.getDefaults();
+                : request.getDefaults() == null ? presets.defaults(org, locale) : request.getDefaults();
         presets.validate(org, project, defaults);
         database.update("""
                 INSERT INTO projects (id, org_id, name, code, client, location, currency, unit_system, locale,
@@ -111,7 +112,7 @@ public class Projects {
                 first(request.getCurrency(), settings.getDefaultCurrency(), "EUR"),
                 first(request.getUnitSystem() == null ? null : request.getUnitSystem().getValue(),
                         settings.getDefaultUnitSystem() == null ? null : settings.getDefaultUnitSystem().getValue(), "metric"),
-                first(request.getLocale(), settings.getDefaultLocale(), "en"), encode(defaults), dictionary, sample);
+                locale, encode(defaults), dictionary, sample);
         presets.createDictionary(org, project, actor, dictionary, name);
         database.update("INSERT INTO project_members (org_id, project_id, user_id, role) VALUES (?, ?, ?, 'lead')", org, project, actor);
         record(org, project, actor, "project.created", "project", project, Map.of("name", name, "sample", sample));

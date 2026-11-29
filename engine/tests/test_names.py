@@ -26,6 +26,26 @@ def test_multilingual_names_resolve():
     assert got[("Material X9", "IfcWall")] is None
 
 
+def test_language_seeds_resolve_their_names():
+    """Review D-06: the English vocabulary is in the global seed; each language seed (seed-nl, seed-de, seed-fr,
+    seed-sr) is a global-layer dictionary used beside it. A name the seeds can't place stays unresolved (None)."""
+    wrong = []
+    for x in [x for x in MESSY if "expect" in x]:
+        rv = resolver("global-seed", *([x["seed"]] if "seed" in x else []))
+        got = rv.resolve(x["field"], x["raw"], x["ctx"])
+        if got["term"] != x["expect"]:
+            wrong.append((x.get("seed", "global-seed"), x["raw"], x["expect"], got["term"], got.get("entryId")))
+    assert not wrong
+
+
+def test_language_seeds_are_valid_and_only_name_known_terms():
+    for slug in ("seed-nl", "seed-de", "seed-fr", "seed-sr"):
+        doc = presets.load_dictionary(slug)
+        assert doc["layer"] == "global" and doc["locales"] and not doc.get("terms"), slug
+        assert presets.check("dictionaries", doc) == [], slug
+        resolver("global-seed", slug)              # every pattern compiles on RE2
+
+
 def test_decision_layer_wins():
     rv = resolver("global-seed", decisions=[{"questionId": "name:material:Material X9", "answer": "masonry.brick"}])
     assert rv.resolve("material", "Material X9", {"ifc_class": "IfcWall"})["term"] == "masonry.brick"

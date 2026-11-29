@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "global-seed",
   "name": "Global seed dictionary",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "layer": "global",
   "locales": [
     "en",
@@ -12,7 +12,8 @@
     "it",
     "sr",
     "hr",
-    "bs"
+    "bs",
+    "nl"
   ],
   "terms": [
     {
@@ -584,6 +585,295 @@
       ]
     },
     {
+      "id": "metal.steel.stainless",
+      "category": "material",
+      "label": "Stainless steel",
+      "labels": {
+        "de": "Edelstahl",
+        "nl": "Roestvast staal",
+        "fr": "Acier inoxydable",
+        "sr": "Nerđajući čelik"
+      },
+      "aliases": [
+        "stainless",
+        "inox",
+        "rvs",
+        "Edelstahl",
+        "Nirosta"
+      ],
+      "broader": "metal.steel"
+    },
+    {
+      "id": "metal.iron",
+      "category": "material",
+      "label": "Iron (cast or wrought)",
+      "labels": {
+        "de": "Gusseisen",
+        "nl": "Gietijzer"
+      },
+      "aliases": [
+        "cast iron",
+        "wrought iron",
+        "Gusseisen",
+        "fonte"
+      ],
+      "broader": "metal",
+      "props": {
+        "density_kg_m3": 7200
+      }
+    },
+    {
+      "id": "timber.veneer",
+      "category": "material",
+      "label": "Timber veneer",
+      "labels": {
+        "de": "Furnier",
+        "nl": "Fineer"
+      },
+      "aliases": [
+        "veneer",
+        "Furnier",
+        "fineer",
+        "placage"
+      ],
+      "broader": "timber"
+    },
+    {
+      "id": "masonry.gypsum_block",
+      "category": "material",
+      "label": "Gypsum block",
+      "labels": {
+        "de": "Gipswandbauplatte",
+        "nl": "Gipsblok"
+      },
+      "aliases": [
+        "gypsum block",
+        "gipsblok",
+        "Gipsdiele",
+        "carreau de plâtre"
+      ],
+      "broader": "masonry"
+    },
+    {
+      "id": "finish.roof_tile",
+      "category": "product",
+      "label": "Roof tile",
+      "labels": {
+        "de": "Dachziegel",
+        "nl": "Dakpan",
+        "fr": "Tuile",
+        "sr": "Crep"
+      },
+      "aliases": [
+        "roof tile",
+        "roofing tile",
+        "Dachziegel",
+        "Dachstein",
+        "dakpan",
+        "tuile",
+        "crep"
+      ],
+      "broader": "finish"
+    },
+    {
+      "id": "plastic",
+      "category": "material",
+      "label": "Plastic",
+      "labels": {
+        "de": "Kunststoff",
+        "nl": "Kunststof",
+        "fr": "Plastique",
+        "sr": "Plastika"
+      },
+      "aliases": [
+        "plastic",
+        "acetal",
+        "acrylic",
+        "polycarbonate",
+        "nylon",
+        "Kunststoff",
+        "kunststof"
+      ]
+    },
+    {
+      "id": "textile",
+      "category": "material",
+      "label": "Upholstery: fabric and leather",
+      "labels": {
+        "de": "Stoff und Leder",
+        "nl": "Stof en leer"
+      },
+      "aliases": [
+        "fabric",
+        "textile",
+        "upholstery",
+        "leather",
+        "Stoff",
+        "Leder",
+        "stof",
+        "leer"
+      ]
+    },
+    {
+      "id": "ceramic",
+      "category": "material",
+      "label": "Ceramic and porcelain (sanitaryware, tableware)",
+      "labels": {
+        "de": "Keramik und Porzellan",
+        "nl": "Keramiek en porselein"
+      },
+      "aliases": [
+        "porcelain",
+        "vitreous china",
+        "Porzellan",
+        "porselein"
+      ]
+    },
+    {
+      "id": "water",
+      "category": "material",
+      "label": "Water (pools, water features)",
+      "labels": {
+        "de": "Wasser",
+        "nl": "Water",
+        "fr": "Eau",
+        "sr": "Voda"
+      }
+    },
+    {
+      "id": "fire_protection",
+      "category": "material",
+      "label": "Fire protection and fire stopping",
+      "labels": {
+        "de": "Brandschutz",
+        "nl": "Brandwering",
+        "fr": "Protection incendie",
+        "sr": "Protivpožarna zaštita"
+      },
+      "aliases": [
+        "fire stopping",
+        "firestop",
+        "intumescent",
+        "Brandschutz",
+        "brandwering"
+      ]
+    },
+    {
+      "id": "wall.retaining",
+      "category": "element_type",
+      "label": "Retaining wall",
+      "labels": {
+        "de": "Stützwand",
+        "nl": "Keermuur",
+        "fr": "Mur de soutènement",
+        "sr": "Potporni zid"
+      },
+      "aliases": [
+        "retaining",
+        "Stützwand",
+        "Stützmauer",
+        "keermuur"
+      ],
+      "broader": "wall"
+    },
+    {
+      "id": "furnishing",
+      "category": "element_type",
+      "label": "Furniture and furnishings",
+      "labels": {
+        "de": "Möbel",
+        "nl": "Meubilair"
+      },
+      "aliases": [
+        "furniture",
+        "furnishing",
+        "Möbel",
+        "meubel"
+      ]
+    },
+    {
+      "id": "furnishing.appliance",
+      "category": "element_type",
+      "label": "Appliance (kitchen, laundry)",
+      "labels": {
+        "de": "Haushaltsgerät",
+        "nl": "Huishoudapparaat"
+      },
+      "aliases": [
+        "appliance",
+        "dishwasher",
+        "fridge",
+        "oven",
+        "washing machine",
+        "Haushaltsgerät"
+      ],
+      "broader": "furnishing"
+    },
+    {
+      "id": "furnishing.decor",
+      "category": "element_type",
+      "label": "Decorative objects and tableware",
+      "labels": {
+        "de": "Dekoration",
+        "nl": "Decoratie"
+      },
+      "aliases": [
+        "decor",
+        "tableware",
+        "vase",
+        "ornament"
+      ],
+      "broader": "furnishing"
+    },
+    {
+      "id": "entourage",
+      "category": "element_type",
+      "label": "Entourage (people, vehicles, display props)",
+      "labels": {
+        "de": "Staffage",
+        "nl": "Stoffage"
+      },
+      "aliases": [
+        "entourage",
+        "RPC",
+        "people",
+        "vehicle",
+        "car"
+      ]
+    },
+    {
+      "id": "planting",
+      "category": "element_type",
+      "label": "Trees and plants",
+      "labels": {
+        "de": "Bäume und Pflanzen",
+        "nl": "Bomen en planten"
+      },
+      "aliases": [
+        "tree",
+        "plant",
+        "shrub",
+        "Baum",
+        "boom"
+      ]
+    },
+    {
+      "id": "solar_panel",
+      "category": "element_type",
+      "label": "Solar (PV) panel",
+      "labels": {
+        "de": "Solarmodul",
+        "nl": "Zonnepaneel"
+      },
+      "aliases": [
+        "solar",
+        "photovoltaic",
+        "PV",
+        "Solarmodul",
+        "zonnepaneel"
+      ]
+    },
+    {
       "id": "unspecified",
       "category": "other",
       "label": "Not relevant",
@@ -808,13 +1098,13 @@
         "startsWith": [
           "Metal - Steel",
           "Steel",
-          "Stahl",
           "Čelik",
           "Celik"
         ]
       },
       "term": "metal.steel",
-      "source": "seed"
+      "source": "seed",
+      "note": "Not 'Stahl': 'Stahlbeton' is reinforced concrete (rx-concrete); 'Stahl S355' is found by rx-steel."
     },
     {
       "id": "pfx-roofing-membrane",
@@ -866,6 +1156,18 @@
       "term": "concrete",
       "source": "seed",
       "note": "Concrete strength classes (EN 206 'C30/37', ex-YU 'MB30')"
+    },
+    {
+      "id": "rx-roof-tile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(roof(ing)? tiles?|clay tiles?|concrete roof tiles?)\\b"
+      },
+      "term": "finish.roof_tile",
+      "source": "seed"
     },
     {
       "id": "rx-concrete-masonry",
@@ -937,7 +1239,7 @@
         "layer_material"
       ],
       "match": {
-        "regex": "\\b(concrete|beton|b[eé]ton|hormig[oó]n|calcestruzzo|betong)\\b"
+        "regex": "\\b(concrete|beton|b[eé]ton|hormig[oó]n|calcestruzzo|betong|stahlbeton|ortbeton)\\b"
       },
       "term": "concrete",
       "source": "seed"
@@ -1110,6 +1412,18 @@
         "regex": "\\b(alumin(i)?um|aluminij)\\b"
       },
       "term": "metal.aluminium",
+      "source": "seed"
+    },
+    {
+      "id": "rx-stainless",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(stainless|inox)\\b"
+      },
+      "term": "metal.steel.stainless",
       "source": "seed"
     },
     {
@@ -1385,7 +1699,7 @@
       "id": "rx-external-wall",
       "field": "type_name",
       "match": {
-        "regex": "(exterior|external|fasad|au[sß]enwand)|\\b(ext|extn)\\b"
+        "regex": "(exterior|external|outer wall|outside wall|fasad|au[sß]enwand)|\\b(ext|extn)\\b"
       },
       "when": "ifc_class = \"IfcWall\"",
       "term": "wall.external",
@@ -1395,7 +1709,7 @@
       "id": "rx-internal-wall",
       "field": "type_name",
       "match": {
-        "regex": "(interior|internal|innenwand|unutra[sš]nj)|\\b(int|intl)\\b"
+        "regex": "(interior|internal|inner wall|inside wall|innenwand|unutra[sš]nj)|\\b(int|intl)\\b"
       },
       "term": "wall.internal",
       "when": "ifc_class = \"IfcWall\"",
@@ -1546,6 +1860,201 @@
         "regex": "\\b(softwood|hardwood)\\b"
       },
       "term": "timber",
+      "source": "seed"
+    },
+    {
+      "id": "rx-component-placeholder",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "^\\s*(door|window)\\s*-?\\s*(frame|panel|handle|leaf|sash|hardware|trim|casing)\\s*$"
+      },
+      "term": "unspecified",
+      "source": "seed",
+      "note": "Authoring tools' default door and window part materials ('Door - Frame', 'Window Frame') say which part, not what it is made of; treated as not relevant (asked, never blocking), as 'Default' is."
+    },
+    {
+      "id": "rx-iron",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(cast[ -]iron|iron,? cast|wrought[ -]iron|iron)\\b"
+      },
+      "term": "metal.iron",
+      "source": "seed"
+    },
+    {
+      "id": "rx-metal-finish",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(chrome|chromed|chromium|brass|bronze|nickel)\\b"
+      },
+      "term": "metal",
+      "source": "seed"
+    },
+    {
+      "id": "rx-coated-steel",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(colorbond|zincalume|galvalume|galvani[sz]ed|corrugated (iron|steel))\\b"
+      },
+      "term": "metal.steel",
+      "source": "seed",
+      "note": "Pre-painted and metallic-coated steel sheet sold under trade names."
+    },
+    {
+      "id": "rx-veneer",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\bveneer\\b"
+      },
+      "term": "timber.veneer",
+      "source": "seed"
+    },
+    {
+      "id": "rx-plastic",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(plastics?|acetal|acrylic|polycarbonate|nylon|polypropylene|polyethylene|abs)\\b"
+      },
+      "term": "plastic",
+      "source": "seed"
+    },
+    {
+      "id": "rx-textile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(fabric|textile|upholster\\w*|leather|velvet)\\b"
+      },
+      "term": "textile",
+      "source": "seed"
+    },
+    {
+      "id": "rx-ceramic",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(porcelain|vitreous china|stoneware|earthenware|sanitaryware)\\b"
+      },
+      "term": "ceramic",
+      "source": "seed"
+    },
+    {
+      "id": "water",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": [
+          "Water",
+          "Pool water",
+          "Water - Pool"
+        ]
+      },
+      "term": "water",
+      "source": "seed"
+    },
+    {
+      "id": "rx-fire-protection",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(fire[ -]?stop\\w*|fire[ -]?protection|intumescent)"
+      },
+      "term": "fire_protection",
+      "source": "seed"
+    },
+    {
+      "id": "rx-retaining-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "\\bretaining\\b"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.retaining",
+      "source": "seed"
+    },
+    {
+      "id": "rx-tree",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(trees?|oak|maple|ash|aspen|poplar|locust|hawthorn|birch|pine|spruce|fir|willow|elm|beech|cherry|palm|cypress|cedar|linden|magnolia|olive|plane tree|shrubs?|bush(es)?|hedge|plants?)\\b"
+      },
+      "when": "ifc_class = \"IfcBuildingElementProxy\" OR ifc_class = \"IfcFurniture\" OR ifc_class = \"IfcFurnishingElement\" OR ifc_class = \"IfcSystemFurnitureElement\"",
+      "term": "planting",
+      "source": "seed"
+    },
+    {
+      "id": "rx-entourage",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(rpc|entourage|people|person|vehicle|car|bicycle|bike)\\b"
+      },
+      "when": "ifc_class = \"IfcBuildingElementProxy\" OR ifc_class = \"IfcFurniture\" OR ifc_class = \"IfcFurnishingElement\" OR ifc_class = \"IfcSystemFurnitureElement\"",
+      "term": "entourage",
+      "source": "seed"
+    },
+    {
+      "id": "rx-appliance",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(dish ?washer|fridge|freezer|refrigerator|cook ?top|hob|oven|microwave|(tumble )?dryer|washing machine|washer|range ?hood|cooker hood|cooker|extractor hood)\\b"
+      },
+      "when": "ifc_class = \"IfcBuildingElementProxy\" OR ifc_class = \"IfcFurniture\" OR ifc_class = \"IfcFurnishingElement\" OR ifc_class = \"IfcSystemFurnitureElement\"",
+      "term": "furnishing.appliance",
+      "source": "seed"
+    },
+    {
+      "id": "rx-solar",
+      "field": "type_name",
+      "match": {
+        "regex": "(photovoltaic|\\bsolar ?(panels?|modules?|pv|collectors?|arrays?)\\b|\\bpv ?(panels?|modules?)\\b|sunmodule)"
+      },
+      "term": "solar_panel",
+      "source": "seed"
+    },
+    {
+      "id": "rx-furniture",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(furniture|chairs?|tables?|desks?|sofas?|couch|beds?|wardrobes?|cabinets?|shel(f|ves)|bookcases?|stools?|benches?|armchairs?|dressers?)\\b"
+      },
+      "when": "ifc_class = \"IfcBuildingElementProxy\" OR ifc_class = \"IfcFurniture\" OR ifc_class = \"IfcFurnishingElement\" OR ifc_class = \"IfcSystemFurnitureElement\"",
+      "term": "furnishing",
+      "source": "seed"
+    },
+    {
+      "id": "rx-decor",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(plates?|glass(es)?|bottles?|vases?|cups?|bowls?|cushions?|books?|ornaments?|artwork|painting|picture|candles?|china)\\b"
+      },
+      "when": "ifc_class = \"IfcBuildingElementProxy\" OR ifc_class = \"IfcFurniture\" OR ifc_class = \"IfcFurnishingElement\" OR ifc_class = \"IfcSystemFurnitureElement\"",
+      "term": "furnishing.decor",
       "source": "seed"
     }
   ],
