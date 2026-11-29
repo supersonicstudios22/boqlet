@@ -222,3 +222,31 @@ test("@c8b review C-36: a second admin sees whose setup is in progress and opens
   await expect(page.getByTestId("setup-names-none")).toBeVisible({ timeout: 180_000 });
   await expect(page.getByTestId("setup-name")).toHaveCount(0);
 });
+
+test("@c11-titles review C-47: every route has its own title; deep project pages show breadcrumbs", async ({ page }) => {
+  await useSession(page.context(), owner);
+  const models = await apiAs<{ id: string; latestVersion?: { id: string } }[]>(owner, "GET", `/projects/${project.id}/models`);
+  const model = models[0]!;
+  const rules = (await apiAs<Preset[]>(owner, "GET", `/orgs/${org.id}/presets?kind=rule_set`))[0]!;
+  const base = `/${org.slug}/projects/${project.id}`;
+  const routes = [
+    `/${org.slug}`, `/${org.slug}/projects`, `/${org.slug}/projects/new`, base, `${base}/models`, `${base}/models/${model.id}`,
+    `${base}/models/${model.id}/versions/${model.latestVersion!.id}`, `${base}/boqs`, `${base}/boqs/${boq.id}`, `/${org.slug}/library`,
+    `/${org.slug}/library/rule_set/${rules.id}`, `/${org.slug}/library/rule_set/new`, `/${org.slug}/settings/general`, "/account", "/notifications",
+  ];
+  const titles = new Map<string, string>();
+  for (const route of routes) {
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+    await expect.poll(() => page.title(), { timeout: 60_000 }).not.toBe("boqlet");
+    await page.waitForTimeout(300);      // the deepest title settles after the page's data
+    titles.set(route, await page.title());
+  }
+  const seen = new Map<string, string>();
+  for (const [route, title] of titles) {
+    expect(seen.get(title), `${route} and ${seen.get(title)} share "${title}"`).toBeUndefined();
+    seen.set(title, route);
+  }
+  await page.goto(`${base}/models/${model.id}/versions/${model.latestVersion!.id}`, { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("breadcrumb")).toContainText("Models");
+  await expect(page.getByTestId("breadcrumb").locator('[aria-current="page"]')).toHaveText("v1");
+});

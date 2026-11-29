@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { api } from "@/api/client";
+import { usePageTitle } from "@/lib/page-title";
 import { useQuota } from "@/api/hooks/billing";
 import { isApiError } from "@/api/errors";
 import { keys } from "@/api/keys";
@@ -21,6 +22,7 @@ import { LIMITS } from "@/lib/limits";
 /** S06: a new project; currency, units and language default to the org's (F02 §1). */
 export default function NewProjectPage() {
   const t = useTranslations("projects.new");
+  usePageTitle(2, t("title"), useOrg().org.name);      // review C-47: "New project · Firm · boqlet"
   // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
   const metricOnly = useTranslations("common")("metricOnly");
   const message = useErrorMessage();

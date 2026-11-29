@@ -421,7 +421,8 @@
     "notAllowed": "You can view and pick presets here, but creating them is for library editors (and, in a project, its leads and estimators).",
     "licenceTitle": "Bring your own licence",
     "licence": "Rules built on a measurement standard are yours: write them from a copy of the standard you are licensed to use. boqlet ships no standard's rules or texts, and never says a BoQ complies with one.",
-    "licenceOk": "Understood"
+    "licenceOk": "Understood",
+    "pageTitle": "New {kind}"
   },
   "edit": {
     "draftSaved": "Draft, saved {when}.",

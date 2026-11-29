@@ -61,5 +61,6 @@
       "account": "Your account",
       "notifications": "Notifications"
     }
-  }
+  },
+  "breadcrumb": "Breadcrumb"
 }

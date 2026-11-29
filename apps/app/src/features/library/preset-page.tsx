@@ -1,5 +1,8 @@
 "use client";
 
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { usePageTitle } from "@/lib/page-title";
+
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -44,6 +47,8 @@ export function PresetPage({ presetId }: { presetId: string }) {
   const t = useTranslations("library");
   const { org, can } = useOrg();
   const preset = usePreset(presetId);
+  // Review C-47: "ACME cost codes · Library · Firm · boqlet", and where it sits.
+  usePageTitle(3, preset.data?.name, t("home.title"), org.name);
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -65,6 +70,7 @@ export function PresetPage({ presetId }: { presetId: string }) {
   const editable = p.permissions?.edit === true;
   return (
     <div className="flex flex-col gap-6" data-testid="preset-page" data-preset={p.id}>
+      <Breadcrumb items={[{ label: t("home.title"), href: `/${org.slug}/library` }, { label: t(`kinds.${p.kind}`), href: `/${org.slug}/library?kind=${p.kind}` }, { label: p.name }]} />
       <PresetHeader preset={p} canCopy={can("editLibrary")} orgId={org.id} orgSlug={org.slug} />
       <nav aria-label={t("preset.tabs")} className="flex gap-6 border-b border-border">
         {TABS.map((k) => (

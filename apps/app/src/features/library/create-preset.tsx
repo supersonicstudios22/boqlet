@@ -1,5 +1,7 @@
 "use client";
 
+import { usePageTitle } from "@/lib/page-title";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -32,6 +34,8 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
   const router = useRouter();
   const params = useSearchParams();
   const { org, can } = useOrg();
+  // Review C-47: "New rule set · Library · Firm · boqlet".
+  usePageTitle(3, t("create.pageTitle", { kind: t(`kindsOne.${kind}`) }), t("home.title"), org.name);
   const projectId = params.get("project") ?? undefined;
   const project = useProject(projectId ?? "", !!projectId);
   const fromParam = params.get("from") ?? undefined;

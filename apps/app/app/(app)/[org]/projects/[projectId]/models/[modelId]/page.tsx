@@ -24,6 +24,8 @@ import { useProjectScope } from "@/features/projects/project-context";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { usePageTitle } from "@/lib/page-title";
 
 /** S09: a model's versions and settings (F03 §6, §7). Scope rules come with the Library selectors (FE-021). */
 export default function ModelPage({ params }: { params: Promise<{ modelId: string }> }) {
@@ -35,6 +37,9 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
   const model = useModel(modelId);
   const versions = useModelVersions(modelId);
   const failure = useFailureShort();
+  const tp = useTranslations("projects.header.sections");
+  // Review C-47: "Duplex architecture · Models · Duplex (sample) · boqlet".
+  usePageTitle(3, model.data?.name, tp("models"), project.name);
   const discipline = useDisciplineLabel();
   const router = useRouter();
   const base = `/${org.slug}/projects/${project.id}/models/${modelId}`;
@@ -43,6 +48,7 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
   if (!model.data) return <LoadingLines />;
   return (
     <div className="flex flex-col gap-8">
+      <Breadcrumb items={[{ label: project.name, href: `/${org.slug}/projects/${project.id}` }, { label: tp("models"), href: `/${org.slug}/projects/${project.id}/models` }, { label: model.data.name }]} />
       <div className="flex items-start gap-6">
         <div className="flex flex-1 flex-col gap-1">
           <h2 className="text-title" data-testid="model-title">

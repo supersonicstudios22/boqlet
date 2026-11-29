@@ -16,6 +16,8 @@ import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { usePageTitle } from "@/lib/page-title";
 import { useFileSize } from "@/lib/file-size";
 import { useDisciplineLabel } from "@/features/models/disciplines";
 
@@ -34,6 +36,10 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
   const [generating, setGenerating] = useState(false);
   const generate = useRef<HTMLButtonElement>(null);
   const discipline = useDisciplineLabel();
+  const tp = useTranslations("projects.header.sections");
+  const tv = useTranslations("models.versions");
+  // Review C-47: "v1 · Duplex architecture · Duplex (sample) · boqlet".
+  usePageTitle(3, version.data ? tv("v", { number: version.data.number }) : null, model.data?.name, project.name);
   // The 3D view of this version (F07 §7: no run, so no coverage), open on a check's elements or on all.
   const [viewer, setViewer] = useState<{ guids: string[] | null } | null>(null);
 
@@ -42,6 +48,14 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
   const v = version.data;
   return (
     <div className="flex flex-col gap-8" data-testid="version-page">
+      <Breadcrumb
+        items={[
+          { label: project.name, href: `/${org.slug}/projects/${project.id}` },
+          { label: tp("models"), href: `/${org.slug}/projects/${project.id}/models` },
+          { label: model.data?.name ?? "", href: `/${org.slug}/projects/${project.id}/models/${modelId}` },
+          { label: tv("v", { number: v.number }) },
+        ]}
+      />
       <div className="flex flex-col gap-2">
         {/* C-41: one header row: title · status · View in 3D · Generate a BoQ. */}
         <div className="flex flex-wrap items-center gap-4" data-testid="version-header">
