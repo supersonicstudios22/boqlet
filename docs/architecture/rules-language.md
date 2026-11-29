@@ -210,7 +210,12 @@ Every formula can read `building.<field>` (`BuildingMeasures` in `measured.ts`):
 `net_floor_area`, `footprint_area`, `gross_volume`, `space_volume`, `height`, `storeys`. They come from
 the IFC building's own quantities (`Qto_BuildingBaseQuantities`) where present, else are derived from
 all models of the run (floor slab plan areas, room areas and volumes, storey heights; marked
-approximate). `BoqResult.building` holds them with their provenance, and the log says how each was
+approximate). `gross_volume` is the envelope first (review D-05): the plan outline of the external walls
+and curtain walls (IsExternal true or a `wall.external` type, foundation walls left out; gaps up to 0.1 m
+closed, holes filled) over each height band they cover, from their base to the top of the roof (a parapet
+above it and the space under a pitched roof above the walls are not counted), per model, needing the mesh
+sidecar. When the walls do not close an outline at every height, or there are none, it is the floor slabs'
+plan area x storey height as before, and the log says why. `BoqResult.building` holds them with their provenance, and the log says how each was
 found. A manual item may take its quantity from a `formula` over answers and building values, e.g.
 `building.gross_volume / 100` for an item priced per 100 m3 of building.
 

@@ -15,7 +15,12 @@ DUPLEX = FIXTURES / "ifc" / "Ifc2x3_Duplex_Architecture.ifc"
 
 
 @pytest.fixture(scope="session")
-def duplex_parsed(tmp_path_factory):
-    """Parse the Duplex once per test session (about 5 s)."""
-    doc, _ = parse_file(str(DUPLEX))
-    return doc
+def duplex_parse(tmp_path_factory):
+    """Parse the Duplex once per test session (about 5 s): (document, meshes)."""
+    doc, parser = parse_file(str(DUPLEX))
+    return doc, parser.meshes
+
+
+@pytest.fixture(scope="session")
+def duplex_parsed(duplex_parse):
+    return duplex_parse[0]

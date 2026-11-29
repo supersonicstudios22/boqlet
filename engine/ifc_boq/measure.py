@@ -1478,10 +1478,79 @@ BUILDING_FIELDS = ("gross_floor_area", "net_floor_area", "footprint_area", "gros
 FLOOR_SLAB_EXCLUDE = ("ROOF", "LANDING")
 
 
-def building_measures(elements: list[dict], parsed_models: list[dict], log: CalcLog) -> dict:
+ENVELOPE_CLASSES = ("IfcWall", "IfcCurtainWall")
+ENVELOPE_GAP = 0.05    # m: half the gap between two external walls still read as joined (D-05)
+ENVELOPE_CLOSED = 2.0  # the outline encloses at least this x the walls' own plan area at every height, else it is open
+
+
+def envelope_volume(elements: list[dict], models: list[dict]) -> tuple[float | None, str | None]:
+    """Gross volume enclosed by the external walls (review D-05): the plan outline of the external walls and
+    curtain walls (IsExternal true or a `wall.external` type; foundation walls left out), holes filled, over
+    each height band they cover, from their base up to the top of the roof (a parapet above it is left out; the
+    space under a pitched roof above the walls is not counted). Walls that leave a height band open (the outline
+    encloses less than ENVELOPE_CLOSED x their own area) give no envelope: the slab method is used. Per model (federated models may sit in other
+    coordinates); the largest wins. (volume, note); the volume is None without external walls, without the
+    mesh sidecar or with an open outline (the note then says why)."""
+    from shapely.geometry import MultiPoint, Polygon
+    from shapely.ops import unary_union
+
+    best, why = None, None
+    for model in models:
+        meshes = model.get("meshes") or {}
+        mine = [e for e in elements if e.get("model_id") == model["id"] and e["guid"] in meshes]
+        pieces = []
+        for e in mine:
+            term = e.get("element_type") or ""
+            external = e.get("is_external") is True or term == "wall.external" or term.startswith("wall.external.")
+            if e["ifc_class"] not in ENVELOPE_CLASSES or not external or term.startswith("wall.foundation"):
+                continue
+            v = meshes[e["guid"]].vertices
+            hull = MultiPoint([tuple(p) for p in v[:, :2]]).convex_hull if len(v) >= 3 else None
+            if hull is not None and hull.area > 0:
+                pieces.append((hull, float(v[:, 2].min()), float(v[:, 2].max())))
+        if not pieces:
+            continue
+        roof_ids = {e["guid"] for e in mine if e["ifc_class"] == "IfcRoof"}
+        roofs = [e for e in mine if e["ifc_class"] == "IfcRoof" or (e.get("predefined_type") or "").upper() == "ROOF"
+                 or e.get("parent_guid") in roof_ids]
+        base = min(lo for _, lo, _ in pieces)
+        top = max(hi for _, _, hi in pieces)
+        roof_top = max((float(meshes[e["guid"]].vertices[:, 2].max()) for e in roofs), default=None)
+        if roof_top is not None and roof_top > base:
+            top = roof_top
+        zs = sorted({min(max(z, base), top) for _, lo, hi in pieces for z in (lo, hi)} | {top})
+        vol, plan, closed = 0.0, 0.0, True
+        for a, b in zip(zs, zs[1:]):
+            if b - a < 1e-6:
+                continue
+            band = [p for p, lo, hi in pieces if lo <= (a + b) / 2 <= hi]
+            if not band:
+                continue
+            # walls that meet at a corner rarely touch exactly: close gaps up to 2 x ENVELOPE_GAP, fill the
+            # holes (the rooms inside), and take the gap back
+            u = unary_union([p.buffer(ENVELOPE_GAP, join_style="mitre") for p in band])
+            filled = unary_union([Polygon(g.exterior) for g in getattr(u, "geoms", [u]) if hasattr(g, "exterior")])
+            area = filled.buffer(-ENVELOPE_GAP, join_style="mitre").area
+            if area < ENVELOPE_CLOSED * unary_union(band).area:
+                closed = False                       # the walls enclose nothing at this height: not an envelope
+                why = (f"the {len(pieces)} external wall(s) do not close an outline between {fmt(round(a, 3))} and "
+                       f"{fmt(round(b, 3))} m, so the gross volume is not taken from the envelope")
+                break
+            vol += area * (b - a)
+            plan = max(plan, area)
+        if closed and vol > 0 and (best is None or vol > best[0]):
+            best = (vol, f"gross_volume = the outline of {len(pieces)} external wall(s) over their height bands, "
+                         f"{fmt(round(base, 3))} to {fmt(round(top, 3))} m (largest plan {fmt(round(plan, 2))} m2)"
+                         + (f", model {model['id']}" if len(models) > 1 else ""))
+    return (best[0], best[1]) if best else (None, why)
+
+
+def building_measures(elements: list[dict], parsed_models: list[dict], log: CalcLog,
+                      models: list[dict] | None = None) -> dict:
     """BuildingMeasures for building.<field> in formulas: the IFC building's own quantities
     (Qto_BuildingBaseQuantities) where a model has them, else derived from the measured elements
-    of all models. Derived values are approximations and say so in `notes`."""
+    of all models. Derived values are approximations and say so in `notes`. `models` (with their
+    `meshes`) lets the gross volume come from the envelope (D-05)."""
     out = {"provenance": {}, "notes": []}
     for parsed in parsed_models:                          # first model that reports a value wins
         for s in parsed.get("spatial", []):
@@ -1524,6 +1593,12 @@ def building_measures(elements: list[dict], parsed_models: list[dict], log: Calc
         out["provenance"]["height"] = "derived"
         out["notes"].append("height = highest element top - lowest element base")
 
+    if "gross_volume" not in out:
+        env, env_note = envelope_volume(elements, models or [])
+        if env is not None:
+            out["gross_volume"], out["provenance"]["gross_volume"] = env, "derived"
+        if env_note:
+            out["notes"].append(env_note)
     plan = defaultdict(float)                             # floor slab plan area per storey
     for e in elements:
         if e["ifc_class"] == "IfcSlab" and (e.get("predefined_type") or "").upper() not in FLOOR_SLAB_EXCLUDE:

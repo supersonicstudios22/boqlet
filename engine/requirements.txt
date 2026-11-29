@@ -11,6 +11,7 @@ uvicorn>=0.30
 boto3>=1.35,<2
 psycopg[binary]>=3.2,<4  # the PostgreSQL queue worker (worker_queue.py)
 google-re2>=1.1,<2  # user regexes in linear time (user_regex.py, review A-35)
+shapely>=2.0  # building gross volume from the envelope (measure.envelope_volume, review D-05)
 # dev
 pytest>=8
 httpx>=0.27,<1

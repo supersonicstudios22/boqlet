@@ -290,7 +290,7 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
         log.warn("match", w["message"],
             code="log.match.rule_set_problem", params=dict(problem=w['message']))
     warnings += fed_warnings                                # federation logged its own
-    building = building_measures(elements, [m["parsed"] for m in models], log)
+    building = building_measures(elements, [m["parsed"] for m in models], log, models=models)
     eng = RuleEngine(flat, elements, rv.expr, log, answers, building)
     eng.run_items()
     eng.finalize_lines()
