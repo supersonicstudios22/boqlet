@@ -24,6 +24,8 @@ import { LIMITS } from "@/lib/limits";
 /** S02: create the firm's organisation (F01 §4). The setup wizard follows from FE-028 on. */
 export default function OnboardingPage() {
   const t = useTranslations("orgs.onboarding");
+  // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  const metricOnly = useTranslations("common")("metricOnly");
   const message = useErrorMessage();
   const router = useRouter();
   const client = useQueryClient();
@@ -141,7 +143,7 @@ export default function OnboardingPage() {
           <Field id="org-country" label={t("country")} hint={t("optional")}>
             <CountryPicker id="org-country" value={country} onChange={setCountry} optional data-testid="org-country" />
           </Field>
-          <Field id="org-units" label={t("units")}>
+          <Field id="org-units" label={t("units")} hint={metricOnly}>
             <select
               id="org-units"
               className="h-8 rounded-[var(--radius)] border border-input bg-transparent px-2"

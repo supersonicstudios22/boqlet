@@ -53,6 +53,8 @@ function useRefreshProject() {
 
 function GeneralForm() {
   const t = useTranslations("projects.settings");
+  // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  const metricOnly = useTranslations("common")("metricOnly");
   const message = useErrorMessage();
   const { project, can } = useProjectScope();
   const refresh = useRefreshProject();
@@ -119,7 +121,7 @@ function GeneralForm() {
           <Field id="p-currency" label={t("currency")}>
             <CurrencyPicker id="p-currency" value={form.currency} onChange={(currency) => setForm((f) => ({ ...f, currency }))} />
           </Field>
-          <Field id="p-units" label={t("units")} hint={t("unitsHint")}>
+          <Field id="p-units" label={t("units")} hint={`${t("unitsHint")} ${metricOnly}`}>
             <NativeSelect id="p-units" value={form.unitSystem} onChange={set("unitSystem")}>
               <option value="metric">{t("metric")}</option>
               <option value="imperial">{t("imperial")}</option>

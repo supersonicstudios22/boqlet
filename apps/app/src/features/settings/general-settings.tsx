@@ -37,6 +37,8 @@ const THOUSANDS = [" ", " ", ",", ".", "'", ""] as const;
 /** S21: rename, address, defaults for new projects, formats, sharing and approval (F01, F15, F09). */
 export function GeneralSettings() {
   const t = useTranslations("settings.general");
+  // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  const metricOnly = useTranslations("common")("metricOnly");
   const message = useErrorMessage();
   const { org, can } = useOrg();
   const editable = can("editOrgSettings");
@@ -97,7 +99,7 @@ export function GeneralSettings() {
               <Field id="org-country" label={t("country")}>
                 <CountryPicker id="org-country" value={settings.defaultCountry ?? ""} onChange={(code) => set("defaultCountry", code)} optional />
               </Field>
-              <Field id="org-units" label={t("units")}>
+              <Field id="org-units" label={t("units")} hint={metricOnly}>
                 <NativeSelect id="org-units" value={settings.defaultUnitSystem ?? "metric"} onChange={(e) => set("defaultUnitSystem", e.target.value as "metric" | "imperial")}>
                   <option value="metric">{t("metric")}</option>
                   <option value="imperial">{t("imperial")}</option>

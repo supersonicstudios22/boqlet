@@ -22,6 +22,8 @@ const LOCALE_EXAMPLE = "en";
 
 export function Overview({ doc, onChange, slots, parent }: { doc: OurRuleType; onChange: (d: OurRuleType) => void; slots: Slots; parent: RuleSet | null }) {
   const t = useTranslations("ruleSetEditor.about");
+  // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  const metricOnly = useTranslations("common")("metricOnly");
   const vocab = useVocab();
   const meta = doc.meta ?? {};
   const setMeta = (k: string, v: string | undefined) => onChange({ ...doc, meta: put(meta as Record<string, string>, k, v) } as OurRuleType);
@@ -62,7 +64,7 @@ export function Overview({ doc, onChange, slots, parent }: { doc: OurRuleType; o
         <Field label={t("locale")}>
           <Text value={meta.locale} onChange={(v) => setMeta("locale", v)} placeholder={LOCALE_EXAMPLE} />
         </Field>
-        <Field label={t("unitSystem")}>
+        <Field label={t("unitSystem")} hint={metricOnly}>
           <Select value={meta.unitSystem} options={["metric", "imperial"] as const} labels={(o) => t(`unitSystems.${o}`)} empty={patch ? t("fromParent") : undefined} onChange={(v) => setMeta("unitSystem", v)} />
         </Field>
       </Section>
