@@ -27,10 +27,10 @@
  },
  "timing": {
   "parseSeconds": {
-   "S10": 59.2
+   "S10": 40.2
   },
-  "runSeconds": 10.9,
-  "totalSeconds": 91.3
+  "runSeconds": 6.2,
+  "totalSeconds": 61.7
  },
  "runJob": "succeeded",
  "status": "needs_input",
