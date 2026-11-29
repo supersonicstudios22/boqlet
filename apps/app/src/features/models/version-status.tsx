@@ -18,7 +18,7 @@ const FINAL = new Set(["not_ifc", "unsupported_schema"]);
  * A version's state: a tag, live processing stages as a dimension line, or the failure with its reason, what to do
  * about it (review C-39) and retry (F03 §2.5, §4).
  */
-export function VersionStatus({ version, detailed = false }: { version: Schemas["ModelVersion"]; detailed?: boolean }) {
+export function VersionStatus({ version, detailed = false, tag = true }: { version: Schemas["ModelVersion"]; detailed?: boolean; tag?: boolean }) {
   const t = useTranslations("models.status");
   const progress = useJobProgress(version.status === "queued" || version.status === "processing" ? version.parseJobId : null);
   const client = useQueryClient();
@@ -37,14 +37,16 @@ export function VersionStatus({ version, detailed = false }: { version: Schemas[
   const code = version.error?.code;
   return (
     <div className="flex flex-col gap-2" data-testid={`version-status-${version.id}`} data-status={version.status}>
-      <span
-        className={cn(
-          "label-caps self-start rounded-[var(--radius)] border px-1",
-          version.status === "failed" ? "border-[var(--status-error)] text-error" : "border-border",
-        )}
-      >
-        {t(version.status)}
-      </span>
+      {tag && (
+        <span
+          className={cn(
+            "label-caps self-start rounded-[var(--radius)] border px-1",
+            version.status === "failed" ? "border-[var(--status-error)] text-error" : "border-border",
+          )}
+        >
+          {t(version.status)}
+        </span>
+      )}
       {busy && detailed && (
         <DimensionRule
           progress={(progress.data?.pct ?? 0) / 100}

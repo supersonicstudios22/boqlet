@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { affectsQuantities, PLAIN_CLASSES } from "./check-impact";
 
 type Summary = Schemas["ModelSummary"];
 interface CheckDetail {
@@ -16,8 +17,9 @@ interface CheckDetail {
 }
 
 /**
- * The input-check report (F03 §5): storeys, counts by IFC class (sortable), and the checks grouped
- * by code with severity and the affected GlobalIds, which open in 3D (F07 §7, FE-016).
+ * The input-check report (F03 §5): one plain summary first (review C-41: how many checks may affect quantities),
+ * counts by kind of element with the IFC class beside it (sortable), storeys, and the technical checks grouped by
+ * code with severity, labelled counts and the affected GlobalIds, which open in 3D (F07 §7, FE-016).
  */
 export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; onShowIn3d?: (guids: string[]) => void }) {
   const t = useTranslations("models.report");
@@ -38,11 +40,33 @@ export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; on
       g.elements.push(...d.elementIds);
       byCode.set(d.code, g);
     }
-    return [...byCode.values()].sort((a, b) => b.count - a.count);
+    return [...byCode.values()]
+      .map((g) => ({ ...g, affects: affectsQuantities(g.code, g.severity) }))
+      .sort((a, b) => Number(b.affects) - Number(a.affects) || b.count - a.count);
   }, [summary.checks, summary.checkDetails]);
+  const affecting = groups.filter((g) => g.affects).length;
+  const checks = useRef<HTMLDetailsElement>(null);
+  const plain = (cls: string) => (PLAIN_CLASSES.has(cls) ? t(`classes.${cls}`) : cls);
 
   return (
-    <div className="grid grid-cols-1 gap-10 xl:grid-cols-2" data-testid="input-check-report">
+    <div className="flex flex-col gap-8" data-testid="input-check-report">
+      <p className="text-title" data-testid="check-summary">
+        {t("summary", { n: affecting })}{" "}
+        {groups.length > 0 && (
+          <button
+            type="button"
+            className="text-ui text-link hover:underline"
+            onClick={() => {
+              if (checks.current) checks.current.open = true;
+              checks.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            data-testid="check-summary-show"
+          >
+            {t("summaryShow")}
+          </button>
+        )}
+      </p>
+    <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
       <section className="flex flex-col gap-3">
         <h3 className="label-caps">{t("counts")}</h3>
         <dl className="flex flex-wrap gap-8">
@@ -56,7 +80,7 @@ export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; on
             <TableRow>
               <TableHead>
                 <button type="button" className="label-caps hover:text-foreground" onClick={() => setSort("class")} aria-pressed={sort === "class"}>
-                  {t("ifcClass")}
+                  {t("what")}
                 </button>
               </TableHead>
               <TableHead className="text-right">
@@ -68,8 +92,11 @@ export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; on
           </TableHeader>
           <TableBody>
             {classes.map(([cls, n]) => (
-              <TableRow key={cls}>
-                <TableCell>{cls}</TableCell>
+              <TableRow key={cls} data-testid={`class-${cls}`}>
+                <TableCell>
+                  {plain(cls)}
+                  {plain(cls) !== cls && <span className="ml-2 font-mono text-muted-foreground">{cls}</span>}
+                </TableCell>
                 <TableCell className="text-right tabular-nums">{format.number(n)}</TableCell>
               </TableRow>
             ))}
@@ -77,8 +104,8 @@ export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; on
         </Table>
       </section>
       <div className="flex flex-col gap-10">
-        <section className="flex flex-col gap-3" data-testid="checks">
-          <h3 className="label-caps">{t("checks")}</h3>
+        <details ref={checks} className="flex flex-col gap-3" data-testid="checks">
+          <summary className="label-caps cursor-pointer">{t("technicalChecks")}</summary>
           {groups.length === 0 && <p>{t("noProblems")}</p>}
           <ul className="flex flex-col divide-y divide-border border-y border-border">
             {groups.map((g) => (
@@ -93,8 +120,13 @@ export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; on
                     {t(`severity.${g.severity === "error" ? "error" : g.severity === "info" ? "info" : "warning"}`)}
                   </span>
                   <span className="flex-1">{t.has(`checkCodes.${g.code}`) ? t(`checkCodes.${g.code}`) : g.code}</span>
-                  <span className="tabular-nums">{format.number(g.count)}</span>
+                  {/* C-41: a count says what it counts ("38 pairs · 76 elements"). */}
+                  <span className="tabular-nums" data-testid="check-count">
+                    {t("checkCount", { code: g.code, count: g.count })}
+                    {g.elements.length > 0 && g.elements.length !== g.count && ` · ${t("affected", { n: format.number(g.elements.length) })}`}
+                  </span>
                 </div>
+                <span className="text-muted-foreground">{t(g.affects ? "mayAffect" : "infoOnly")}</span>
                 {g.elements.length > 0 && (
                   <details>
                     <summary className="cursor-pointer text-muted-foreground">{t("affected", { n: g.elements.length })}</summary>
@@ -109,7 +141,7 @@ export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; on
               </li>
             ))}
           </ul>
-        </section>
+        </details>
         <section className="flex flex-col gap-3">
           <h3 className="label-caps">{t("storeys")}</h3>
           <ul className="flex flex-col divide-y divide-border">
@@ -122,6 +154,7 @@ export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; on
           </ul>
         </section>
       </div>
+    </div>
     </div>
   );
 }

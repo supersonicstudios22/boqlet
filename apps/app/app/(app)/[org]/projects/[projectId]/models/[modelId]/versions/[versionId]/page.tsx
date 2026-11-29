@@ -17,6 +17,7 @@ import { useProjectScope } from "@/features/projects/project-context";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { useFileSize } from "@/lib/file-size";
+import { useDisciplineLabel } from "@/features/models/disciplines";
 
 /** S10: one version: live processing, then the input-check report and the names preview (F03 §5). */
 export default function ModelVersionPage({ params }: { params: Promise<{ modelId: string; versionId: string }> }) {
@@ -32,6 +33,7 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
   const { project, can } = useProjectScope();
   const [generating, setGenerating] = useState(false);
   const generate = useRef<HTMLButtonElement>(null);
+  const discipline = useDisciplineLabel();
   // The 3D view of this version (F07 §7: no run, so no coverage), open on a check's elements or on all.
   const [viewer, setViewer] = useState<{ guids: string[] | null } | null>(null);
 
@@ -41,9 +43,26 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
   return (
     <div className="flex flex-col gap-8" data-testid="version-page">
       <div className="flex flex-col gap-2">
-        <h2 className="text-title">{t("title", { model: model.data?.name ?? "", number: v.number })}</h2>
+        {/* C-41: one header row: title · status · View in 3D · Generate a BoQ. */}
+        <div className="flex flex-wrap items-center gap-4" data-testid="version-header">
+          <h2 className="text-title">{t("title", { model: model.data?.name ?? "", number: v.number })}</h2>
+          <VersionStatus version={v} />
+          <span className="flex-1" />
+          {v.status === "ready" && v.summary && (
+            <Button variant="outline" onClick={() => setViewer(viewer ? null : { guids: null })} data-testid="version-view-3d">
+              {viewer ? t("close3d") : t("view3d")}
+            </Button>
+          )}
+          {v.status === "ready" && can("editBoqs") && (
+            // F04 §1 "From a model": presets are chosen per BoQ, never per upload.
+            <Button ref={generate} onClick={() => setGenerating(true)} data-testid="generate-boq-from-model">
+              {t("generateBoq")}
+            </Button>
+          )}
+        </div>
         <dl className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-6 gap-y-2">
           <Meta label={t("file")} value={v.fileName} />
+          {model.data && <Meta label={t("discipline")} value={discipline(model.data.discipline, v.summary?.disciplineGuess)} />}
           <Meta label={t("size")} value={fileSize(v.sizeBytes)} />
           {v.summary && <Meta label={t("schema")} value={v.summary.ifcSchema} />}
           {v.summary?.authoringApp && <Meta label={t("app")} value={v.summary.authoringApp} />}
@@ -53,15 +72,7 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
           {v.identicalToVersion && <Meta label={t("identical")} value={t("identicalTo", { number: v.identicalToVersion })} />}
         </dl>
       </div>
-      <div className="flex items-start gap-6">
-        <VersionStatus version={v} detailed />
-        {v.status === "ready" && can("editBoqs") && (
-          // F04 §1 "From a model": presets are chosen per BoQ, never per upload.
-          <Button ref={generate} className="ml-auto" onClick={() => setGenerating(true)} data-testid="generate-boq-from-model">
-            {t("generateBoq")}
-          </Button>
-        )}
-      </div>
+      {v.status !== "ready" && <VersionStatus version={v} detailed tag={false} />}
       {v.status === "failed" && can("editModels") && (
         // C-39: a failure has a way on: another file (the model's next version), or remove this attempt.
         <div className="flex flex-wrap items-start gap-3" data-testid="failed-actions">
@@ -83,19 +94,14 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
       )}
       {v.status === "ready" && v.summary && (
         <>
-          <div className="flex flex-col gap-3">
-            <Button variant="outline" className="self-start" onClick={() => setViewer(viewer ? null : { guids: null })} data-testid="version-view-3d">
-              {viewer ? t("close3d") : t("view3d")}
-            </Button>
-            {viewer && (
-              <ModelViewer
-                key={viewer.guids?.join(",") ?? "all"}
-                models={[{ versionId: v.id, label: v.fileName }]}
-                focusGuids={viewer.guids}
-                className="h-[640px]"
-              />
-            )}
-          </div>
+          {viewer && (
+            <ModelViewer
+              key={viewer.guids?.join(",") ?? "all"}
+              models={[{ versionId: v.id, label: v.fileName }]}
+              focusGuids={viewer.guids}
+              className="h-[640px]"
+            />
+          )}
           <InputCheckReport
             summary={v.summary}
             onShowIn3d={(guids) => {

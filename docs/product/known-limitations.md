@@ -89,11 +89,14 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 
 **Models, BoQs, sheet, viewer**
 - An interrupted upload resumes only in the tab that started it (A-40 keeps the parts sent in
-  memory); after a reload the file goes up again as a new version. The app refuses `.ifczip`,
-  which Java accepts.
+  memory); after a reload the file goes up again as a new version.
 - Scope rules per model / BoQ are shown, not editable. A model can be removed (archived) from its
-  page (TF-080), but a model version can't be deleted from the UI (the endpoint exists and answers
-  `409 version_in_use` with what uses it, TF-032); no note column.
+  page (TF-080); a failed version can be removed from its page or the versions table (review C-39), a
+  ready one only through the API (`DELETE /model-versions/{id}`, `409 version_in_use` with what uses it,
+  TF-032); no note column.
+- The version page's summary ("3 checks may affect quantities", review C-41) sorts checks by their code
+  (`features/models/check-impact.ts`), not by whether this BoQ's rules read the elements: an overlap of
+  two objects no rule measures still counts.
 - No default-preset pickers in project creation or settings (F02).
 - A project's unit system (metric/imperial, F02, F15 §7) is stored but has no effect yet: the engine
   outputs metric (EN-imperial, deferred in the test campaign as TF-050).

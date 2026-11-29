@@ -10,7 +10,7 @@ import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import { useFederationDisciplines, useModels } from "@/api/hooks/models";
 import { isApiError } from "@/api/errors";
-import { disciplineOptions } from "@/features/models/disciplines";
+import { disciplineOptions, useDisciplineLabel } from "@/features/models/disciplines";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
@@ -68,6 +68,7 @@ export default function ModelsPage() {
 function ModelRow({ model: m, base, canUpload }: { model: Schemas["Model"]; base: string; canUpload: boolean }) {
   const t = useTranslations("models");
   const failure = useFailureShort();
+  const discipline = useDisciplineLabel();
   const router = useRouter();
   const upload = useVersionUpload(m.id, (v) => router.push(`${base}/${m.id}/versions/${v.id}`));
   const [over, setOver] = useState(false);
@@ -94,7 +95,7 @@ function ModelRow({ model: m, base, canUpload }: { model: Schemas["Model"]; base
           <Link href={`${base}/${m.id}`} className="text-title hover:underline">
             {m.name}
           </Link>
-          <span className="label-caps text-muted-foreground">{t.has(`disciplines.${m.discipline}`) ? t(`disciplines.${m.discipline}`) : m.discipline}</span>
+          <span className="label-caps text-muted-foreground">{discipline(m.discipline, m.latestVersion?.summary?.disciplineGuess)}</span>
         </div>
         {m.latestVersion && (
           <div className="flex flex-col gap-1">

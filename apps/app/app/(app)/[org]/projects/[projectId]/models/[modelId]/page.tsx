@@ -8,7 +8,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { api } from "@/api/client";
 import { useFederationDisciplines, useModel, useModelVersions } from "@/api/hooks/models";
 import { isApiError } from "@/api/errors";
-import { disciplineOptions } from "@/features/models/disciplines";
+import { disciplineOptions, useDisciplineLabel } from "@/features/models/disciplines";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
@@ -35,6 +35,7 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
   const model = useModel(modelId);
   const versions = useModelVersions(modelId);
   const failure = useFailureShort();
+  const discipline = useDisciplineLabel();
   const router = useRouter();
   const base = `/${org.slug}/projects/${project.id}/models/${modelId}`;
 
@@ -47,7 +48,7 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
           <h2 className="text-title" data-testid="model-title">
             {model.data.name}
           </h2>
-          <span className="label-caps text-muted-foreground">{t.has(`disciplines.${model.data.discipline}`) ? t(`disciplines.${model.data.discipline}`) : model.data.discipline}</span>
+          <span className="label-caps text-muted-foreground" data-testid="model-discipline-label">{discipline(model.data.discipline, model.data.latestVersion?.summary?.disciplineGuess)}</span>
         </div>
         {can("editModels") && (
           <div className="flex items-center gap-2">
