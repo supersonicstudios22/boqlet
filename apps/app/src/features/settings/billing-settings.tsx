@@ -114,8 +114,9 @@ export function BillingSettings() {
                     </div>
                   ))}
                 </dl>
+                {/* Review C-53: one primary per screen; no plan is recommended, so every Choose is secondary. */}
                 <Button
-                  variant={isCurrent ? "outline" : "default"}
+                  variant="outline"
                   disabled={isCurrent || checkout.isPending}
                   onClick={() => checkout.mutate({ planId: p.id, returnUrl: here() })}
                   className="mt-auto"

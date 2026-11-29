@@ -82,7 +82,8 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
         <div className="flex items-center gap-4">
           <h2 className="label-caps flex-1">{t("projects")}</h2>
           {!!own.length && <ExploreSample org={org} variant="ghost" />}
-          {canCreate && (
+          {/* Review C-53: while the empty card shows, its "Create your first project" is the one primary. */}
+          {canCreate && own.length > 0 && (
             <Button render={<Link href={`/${org.slug}/projects/new`} />} nativeButton={false} data-testid="new-project">
               {t("newProject")}
             </Button>

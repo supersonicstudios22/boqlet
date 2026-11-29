@@ -187,7 +187,7 @@ export function ManualLineDialog({
             <div className="flex gap-4">
               {(["quantity", "formula"] as const).map((m) => (
                 <label key={m} className="flex items-center gap-1.5">
-                  <input type="radio" name="manual-mode" checked={mode === m} onChange={() => setMode(m)} className="accent-[var(--link)]" />
+                  <input type="radio" name="manual-mode" checked={mode === m} onChange={() => setMode(m)} />
                   {t(`modes.${m}`)}
                 </label>
               ))}

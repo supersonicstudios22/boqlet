@@ -261,6 +261,11 @@
     @apply bg-background text-foreground text-ui;
     font-variant-numeric: tabular-nums;
   }
+  /* Review C-53: one checkbox and radio look, in ink: the browser's blue read as the status blue. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--foreground);
+  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

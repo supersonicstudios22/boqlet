@@ -53,6 +53,12 @@ focusable trigger; for a control's name or a full text, never for what one must 
 shadcn Select was removed). Not built: Combobox / Command, Sheet, Tabs (each screen has its URL-bound tab
 bar), Progress, Checkbox, Radio group, Switch (native inputs), Resizable panels.
 
+**One primary per screen, one control look** (C-53): the empty dashboard's "Create your first project" is
+its only primary (the header's "New project" waits for the first project), every plan's "Choose" and
+"Export Excel" are secondary; checkboxes and radios are ink (`accent-color: var(--foreground)` in
+`globals.css`, the browser blue read as the status blue); inputs are 32 px with the page background
+(`components/ui/input.tsx`), the height of the buttons beside them.
+
 **Status tags** (C-54): one `StatusTag` (`components/ui/status-tag.tsx`) with one look per meaning:
 blocking (attention fill, ink text), working (ink outline), confirmed (filled ink), attention (attention
 outline), error (error outline), quiet (muted outline). The sheet gutter's letters keep their own marks

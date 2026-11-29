@@ -1525,7 +1525,7 @@ function SheetGrid({
       <div role="row" className="sticky top-0 z-10 grid min-w-fit border-b border-border bg-background" style={{ gridTemplateColumns: template, height: ROW }} data-row-height={ROW}>
         {editable && (
           <div role="columnheader" className="flex items-center justify-center">
-            <input type="checkbox" tabIndex={-1} aria-label={checkAllLabel} aria-keyshortcuts="Control+A" checked={allChecked} onChange={(e) => onCheckAll(e.target.checked)} className="accent-[var(--link)]" data-testid="check-all" />
+            <input type="checkbox" tabIndex={-1} aria-label={checkAllLabel} aria-keyshortcuts="Control+A" checked={allChecked} onChange={(e) => onCheckAll(e.target.checked)} data-testid="check-all" />
           </div>
         )}
         {columns.map((c) => {
@@ -1843,7 +1843,7 @@ const LineRowView = memo(function LineRowView({
             disabled={line.pending}
             onChange={() => {}}
             onClick={(e) => api.check(line.key, e.shiftKey)}
-            className="accent-[var(--link)]"
+           
             data-testid="line-check"
           />
         </div>

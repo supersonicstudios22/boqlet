@@ -148,7 +148,7 @@ function ChoiceAnswer({ options, value, onPick, disabled, label, testId }: { opt
             onClick={() => {
               if (value === o.value) onPick(o.value);
             }}
-            className="accent-[var(--link)]"
+           
           />
           <span>{o.label}</span>
           {o.recommended && <span className="label-caps text-muted-foreground">{t("recommended")}</span>}

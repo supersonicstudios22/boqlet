@@ -136,7 +136,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
                   </NativeSelect>
                 </label>
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={byModel} onChange={(e) => setByModel(e.target.checked)} className="accent-[var(--link)]" data-testid="questions-by-model" />
+                  <input type="checkbox" checked={byModel} onChange={(e) => setByModel(e.target.checked)} data-testid="questions-by-model" />
                   <span>{t("filters.groupByModel")}</span>
                 </label>
               </>
@@ -160,7 +160,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
 
       {canAnswer && nameQuestions && (
         <label className="flex items-center gap-2 self-start">
-          <input type="checkbox" checked={toDictionary} onChange={(e) => setToDictionary(e.target.checked)} className="accent-[var(--link)]" data-testid="to-project-dictionary" />
+          <input type="checkbox" checked={toDictionary} onChange={(e) => setToDictionary(e.target.checked)} data-testid="to-project-dictionary" />
           <span>{t("toProjectDictionary")}</span>
         </label>
       )}
@@ -281,7 +281,7 @@ function QuestionRow({
         checked={checked}
         disabled={!canAnswer || (!checked && !canSelect)}
         onChange={onToggle}
-        className="mt-1.5 accent-[var(--link)]"
+        className="mt-1.5"
         data-testid="question-select"
       />
       {/* Review C-54: blocking is the attention fill, never the filled ink of "confirmed". */}

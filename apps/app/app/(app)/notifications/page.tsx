@@ -39,7 +39,7 @@ function NotificationsPage() {
       <div className="flex flex-wrap items-center gap-4">
         <h1 className="text-title flex-1">{t("title")}</h1>
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} className="accent-[var(--link)]" data-testid="notifications-unread-only" />
+          <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} data-testid="notifications-unread-only" />
           {t("unreadOnly")}
         </label>
         <Button variant="outline" disabled={unread === 0 || markAll.isPending} onClick={() => markAll.mutate()} data-testid="notifications-page-read-all">

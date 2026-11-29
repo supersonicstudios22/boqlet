@@ -24,7 +24,7 @@ export function EmailPreferences() {
             <label className="flex items-start gap-3">
               <input
                 type="checkbox"
-                className="mt-1 accent-[var(--link)]"
+                className="mt-1"
                 checked={email[category] === true}
                 onChange={(e) => {
                   const on = e.target.checked;

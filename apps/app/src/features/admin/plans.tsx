@@ -214,7 +214,7 @@ function Editor({ plan, keys, currency, position }: { plan: AdminPlan | undefine
           <Input id="plan-position" inputMode="numeric" className="w-32" value={draft.position} onChange={(e) => set({ position: e.target.value })} data-testid="plan-position" />
         </Field>
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={draft.public} onChange={(e) => set({ public: e.target.checked })} className="accent-[var(--link)]" data-testid="plan-public" />
+          <input type="checkbox" checked={draft.public} onChange={(e) => set({ public: e.target.checked })} data-testid="plan-public" />
           {t("publicField")}
         </label>
         <label className="flex items-center gap-2">
@@ -224,7 +224,7 @@ function Editor({ plan, keys, currency, position }: { plan: AdminPlan | undefine
             // The default plan can only be replaced, never unset (default_plan_required).
             disabled={plan?.defaultPlan}
             onChange={(e) => set({ defaultPlan: e.target.checked })}
-            className="accent-[var(--link)]"
+           
             data-testid="plan-default"
           />
           {t("defaultField")}
@@ -242,7 +242,7 @@ function Editor({ plan, keys, currency, position }: { plan: AdminPlan | undefine
                 <span>{limitName(key)}</span>
                 {typeof entry === "boolean" ? (
                   <label className="col-span-2 flex items-center gap-2">
-                    <input type="checkbox" checked={entry} onChange={(e) => setEntitlement(key, e.target.checked)} className="accent-[var(--link)]" data-testid={`plan-feature-${key}`} />
+                    <input type="checkbox" checked={entry} onChange={(e) => setEntitlement(key, e.target.checked)} data-testid={`plan-feature-${key}`} />
                     {t(switchLabel(key))}
                   </label>
                 ) : (
@@ -261,7 +261,7 @@ function Editor({ plan, keys, currency, position }: { plan: AdminPlan | undefine
                         type="checkbox"
                         checked={entry.unlimited}
                         onChange={(e) => setEntitlement(key, { unlimited: e.target.checked, value: entry.value })}
-                        className="accent-[var(--link)]"
+                       
                         data-testid={`plan-unlimited-${key}`}
                       />
                       {t("unlimited")}

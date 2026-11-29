@@ -41,7 +41,7 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
       </Field>
       <div className="flex flex-col gap-1.5">
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="accent-[var(--link)]" data-testid="platform-public-sign-up" />
+          <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} data-testid="platform-public-sign-up" />
           {t("publicSignUp")}
         </label>
         <p className="text-muted-foreground">{t(open ? "publicSignUpOn" : "publicSignUpOff")}</p>

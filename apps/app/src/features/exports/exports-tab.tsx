@@ -95,7 +95,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
                 ))}
               </NativeSelect>
             </label>
-            <Button onClick={exportExcel} disabled={!run || exporting.isPending} data-testid="exports-new">
+            <Button variant="outline" onClick={exportExcel} disabled={!run || exporting.isPending} data-testid="exports-new">
               <Download aria-hidden />
               {t("excel")}
             </Button>
