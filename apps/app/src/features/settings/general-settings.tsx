@@ -147,7 +147,8 @@ export function GeneralSettings() {
               </NativeSelect>
             </Field>
             <Toggle id="org-approval" checked={settings.approvalRequired ?? false} onChange={(v) => set("approvalRequired", v)} label={t("approval")} disabled={!inPlan("approvalWorkflow") && !settings.approvalRequired} hint={inPlan("approvalWorkflow") ? undefined : t("notInPlan")} />
-            <Toggle id="org-four-eyes" checked={settings.fourEyes ?? false} onChange={(v) => set("fourEyes", v)} label={t("fourEyes")} disabled={!settings.approvalRequired || !inPlan("approvalWorkflow")} />
+            <Toggle id="org-four-eyes" checked={settings.fourEyes ?? false} onChange={(v) => set("fourEyes", v)} label={t("fourEyes")} disabled={!settings.approvalRequired || !inPlan("approvalWorkflow")}
+              hint={!inPlan("approvalWorkflow") ? t("notInPlan") : !settings.approvalRequired ? t("fourEyesNeedsApproval") : undefined} />
           </section>
           {save.error && !slugTaken && (
             <p role="alert" className="text-error">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip } from "@/components/ui/tooltip";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -348,9 +349,9 @@ function QuestionRow({
           {offered.length > 0 && (
             <span className="flex flex-wrap items-center gap-1" role="group" aria-label={t("candidates")} data-testid="question-candidates">
               {offered.map((id) => (
-                <Button key={id} variant="outline" size="sm" disabled={busy} onClick={() => onAnswer(id)} title={termPath(id, byId, locale).join(" › ")} data-testid="question-candidate" data-term={id}>
+                <Tooltip key={id} content={termPath(id, byId, locale).join(" › ")}><Button variant="outline" size="sm" disabled={busy} onClick={() => onAnswer(id)} data-testid="question-candidate" data-term={id}>
                   {termPath(id, byId, locale).at(-1)}
-                </Button>
+                </Button></Tooltip>
               ))}
             </span>
           )}

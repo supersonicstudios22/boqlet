@@ -175,6 +175,8 @@ export function CreateBoqDialog({
           {hasExamples(all) && <ShowExamples checked={showExamples} onChange={setShowExamples} testId="create-boq-show-examples" />}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
+            {/* Review C-52: a disabled primary says why, beside it. */}
+            {!name.trim() && <span className="self-center text-muted-foreground" data-testid="create-boq-reason">{t("nameNeeded")}</span>}
             <Button type="submit" disabled={!name.trim() || create.isPending} data-testid="create-boq-submit">
               {fromModel ? t("createAndGenerate") : t("create")}
             </Button>

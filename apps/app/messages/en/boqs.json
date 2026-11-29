@@ -18,7 +18,7 @@
     "fromModelTitle": "Generate a BoQ",
     "description": "The project's presets are preselected. You can change every input later in Setup.",
     "name": "Name",
-    "namePlaceholder": "Tender BoQ",
+    "namePlaceholder": "For example: Tender BoQ",
     "notes": "Description",
     "optional": "Optional",
     "models": "Models",
@@ -28,7 +28,8 @@
     "create": "Create BoQ",
     "createAndGenerate": "Create and generate",
     "cancel": "Cancel",
-    "projectDefault": "The project's default"
+    "projectDefault": "The project's default",
+    "nameNeeded": "Give the BoQ a name to create it."
   },
   "status": {
     "working": "Working",

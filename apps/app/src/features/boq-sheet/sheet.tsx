@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip } from "@/components/ui/tooltip";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { getCoreRowModel, useReactTable, type ColumnDef, type VisibilityState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -996,10 +997,10 @@ function FullSheet({ run, boq, readOnly = false, frozen }: SheetProps) {
           <div className="hidden items-center gap-2 xl:flex">
             {editable && (
               <>
-                <Button variant="outline" onClick={undoLast} disabled={undoStack.length === 0 || editLines.isPending} title={te("undoHint")} data-testid="undo-edit">
+                <Tooltip content={te("undoHint")}><Button variant="outline" onClick={undoLast} disabled={undoStack.length === 0 || editLines.isPending} data-testid="undo-edit">
                   <Undo2 aria-hidden />
                   {te("undo")}
-                </Button>
+                </Button></Tooltip>
                 <Button variant="outline" onClick={() => setManualDialog({})} data-testid="add-line">
                   <Plus aria-hidden />
                   {te("addLine")}
@@ -1010,10 +1011,10 @@ function FullSheet({ run, boq, readOnly = false, frozen }: SheetProps) {
               <Download aria-hidden />
               {t("exportExcel")}
             </Button>
-            <Button variant="outline" aria-pressed={split && hasModels} onClick={() => setSplit(!split)} disabled={!hasModels} title={hasModels ? t("modelToggleHint") : t("modelNone")} data-testid="toggle-model">
+            <Tooltip content={hasModels ? t("modelToggleHint") : t("modelNone")}><Button variant="outline" aria-pressed={split && hasModels} onClick={() => setSplit(!split)} disabled={!hasModels} data-testid="toggle-model">
               <Box aria-hidden />
               {t("model3d")}
-            </Button>
+            </Button></Tooltip>
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" data-testid="columns-menu" />}>
                 <Columns3 aria-hidden />
@@ -1542,10 +1543,10 @@ function SheetGrid({
                 <span className="sr-only">{name}</span>
               ) : c.sort ? (
                 // The grid is one Tab stop (TF-161): a click sorts; by keyboard the same choice is in the Columns menu.
-                <button type="button" tabIndex={-1} className={cn("flex min-w-0 items-center gap-1 uppercase hover:text-foreground", dir && "text-foreground")} onClick={() => onSort(c.sort!)} title={sortLabels.sortBy(name)} data-testid={`sort-${c.id}`}>
+                <Tooltip content={sortLabels.sortBy(name)}><button type="button" tabIndex={-1} className={cn("flex min-w-0 items-center gap-1 uppercase hover:text-foreground", dir && "text-foreground")} onClick={() => onSort(c.sort!)} data-testid={`sort-${c.id}`}>
                   <span className="truncate">{name}</span>
                   {dir === "asc" ? <ArrowUp aria-hidden className="size-3 shrink-0" /> : dir === "desc" ? <ArrowDown aria-hidden className="size-3 shrink-0" /> : null}
-                </button>
+                </button></Tooltip>
               ) : (
                 <span className="truncate">{name}</span>
               )}
@@ -1696,16 +1697,16 @@ const GroupRowView = memo(function GroupRowView({
           <span className="ml-2 font-normal text-muted-foreground">{labels.lines(row.lineCount)}</span>
         </button>
         {editable && (
-          <button
+          <Tooltip content={labels.addLine(name)}><button
             className="ml-2 flex size-6 shrink-0 items-center justify-center rounded-[var(--radius)] font-normal text-muted-foreground opacity-0 group-hover/row:opacity-100 hover:bg-muted hover:text-foreground focus-visible:opacity-100"
             aria-label={labels.addLine(name)}
-            title={labels.addLine(name)}
+           
             onClick={() => api.addToGroup(row)}
             tabIndex={-1}
             data-testid="group-add-line"
           >
             <Plus aria-hidden className="size-3.5" />
-          </button>
+          </button></Tooltip>
         )}
       </div>
       {unitIndex >= 0 && <div role="gridcell" className="flex items-center px-2 font-normal">{row.unit ? unitLabel(row.unit) : null}</div>}

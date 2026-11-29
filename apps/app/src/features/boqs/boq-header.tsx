@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip } from "@/components/ui/tooltip";
 import Link from "next/link";
 import { Check, Ellipsis } from "lucide-react";
 import { Fragment, useState, useRef } from "react";
@@ -159,15 +160,15 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
       key: "save",
       step: saveStep,
       node: (
-        <Button
+        <Tooltip content={blocked === "pending" ? t("actions.saveBlockedPending") : blocked === "noRun" ? t("actions.saveBlockedNoRun") : undefined}><Button
           variant={variant(saveStep)}
           onClick={() => setDialog(saveStep)}
           disabled={blocked !== null}
-          title={blocked === "pending" ? t("actions.saveBlockedPending") : blocked === "noRun" ? t("actions.saveBlockedNoRun") : undefined}
+         
           data-testid={saveStep === "submit" ? "submit-for-review" : "save-version"}
         >
           {saveStep === "submit" ? t("actions.submit") : t("actions.saveVersion")}
-        </Button>
+        </Button></Tooltip>
       ),
     });
   if (can("saveApproved"))

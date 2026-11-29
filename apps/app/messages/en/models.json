@@ -7,7 +7,7 @@
   },
   "list": {
     "name": "Model name",
-    "namePlaceholder": "Architecture",
+    "namePlaceholder": "For example: Architecture",
     "discipline": "Discipline",
     "add": "Add model",
     "addEmpty": "Add an empty model…",
@@ -18,7 +18,8 @@
     "noVersion": "No version uploaded yet.",
     "attemptFailed": "v{number} failed — {reason}",
     "upload": "Upload IFC",
-    "uploadNew": "Upload new version"
+    "uploadNew": "Upload new version",
+    "nameNeeded": "Give the model a name to add it."
   },
   "drop": {
     "title": "Drop IFC files here",

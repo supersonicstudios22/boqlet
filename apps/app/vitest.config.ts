@@ -25,6 +25,9 @@ export default defineConfig({
   test: {
     // Hoisted to the workspace root: transformed here, so their React imports get the aliases above.
     server: { deps: { inline: ["next-intl", "use-intl", "@tanstack/react-virtual"] } },
+    // Base UI's tooltip loads React through a CommonJS shim that the aliases above can't reach (the root has React
+    // 18); unit tests render the trigger alone, the browser suite tests the tooltip itself (review C-52).
+    setupFiles: ["src/test-setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs"],
     environment: "node",
     testTimeout: 30_000,

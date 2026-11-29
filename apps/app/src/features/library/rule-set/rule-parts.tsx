@@ -5,6 +5,7 @@
  * quantity specs (recursive: choose / when nest other specs), deductions, rounding and
  * missing-value handling. Strings: `ruleSetEditor.parts` (F15).
  */
+import { Tooltip } from "@/components/ui/tooltip";
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { DeductionRule, ElementFamily, OnMissing, QuantitySpec, Rounding, Selector, SelectorOp, Value } from "@ifc-boq/types";
@@ -36,9 +37,9 @@ import type { Slots } from "./model";
 /** The small × button of a row. */
 export function RemoveButton({ label, onClick, disabled, className }: { label: string; onClick: () => void; disabled?: boolean; className?: string }) {
   return (
-    <button type="button" className={cn("h-8 shrink-0 px-1 text-muted-foreground hover:text-foreground disabled:opacity-40", className)} aria-label={label} title={label} disabled={disabled} onClick={onClick}>
+    <Tooltip content={label}><button type="button" className={cn("h-8 shrink-0 px-1 text-muted-foreground hover:text-foreground disabled:opacity-40", className)} aria-label={label} disabled={disabled} onClick={onClick}>
       ×
-    </button>
+    </button></Tooltip>
   );
 }
 

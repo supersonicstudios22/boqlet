@@ -10,6 +10,7 @@
  * "starts with" entry for several similar names, optionally only on some IFC classes. The engine
  * resolves the names (`POST /model-versions/{id}/names`); nothing is matched in the browser.
  */
+import { Tooltip } from "@/components/ui/tooltip";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -412,9 +413,9 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
                               })}
                             </span>
                             {mine && use.method === "exact" && (
-                              <button type="button" className={linkButton} title={t("removeHereTitle")} data-testid="name-forget" onClick={() => onChange(forgetName(doc, r))}>
+                              <Tooltip content={t("removeHereTitle")}><button type="button" className={linkButton} data-testid="name-forget" onClick={() => onChange(forgetName(doc, r))}>
                                 {t("removeHere")}
-                              </button>
+                              </button></Tooltip>
                             )}
                             {higher && <span className="text-muted-foreground">{t("higher", { layer: words.layer(use.layer!) })}</span>}
                           </div>

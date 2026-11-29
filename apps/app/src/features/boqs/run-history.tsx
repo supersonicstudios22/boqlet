@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip } from "@/components/ui/tooltip";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -31,9 +32,9 @@ export function RunHistory({ runs, currentRunId, base, canCompare }: { runs: Run
       <div className="flex items-center gap-3">
         <h3 className="label-caps flex-1">{t("versions.runs")}</h3>
         {canCompare && (runs?.filter(finished).length ?? 0) > 1 && (
-          <Button variant="outline" disabled={ticked.length !== 2} onClick={compare} title={t("versions.compareHint")} data-testid="compare-runs">
+          <Tooltip content={t("versions.compareHint")}><Button variant="outline" disabled={ticked.length !== 2} onClick={compare} data-testid="compare-runs">
             {t("versions.compare")}
-          </Button>
+          </Button></Tooltip>
         )}
       </div>
       {runs.length === 0 ? (

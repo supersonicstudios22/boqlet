@@ -155,6 +155,7 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
         <Button type="submit" disabled={!canSubmit} data-testid="create-preset-submit">
           {t("create.submit")}
         </Button>
+        {!canSubmit && !create.isPending && <span className="self-center text-muted-foreground">{t("create.nameNeeded")}</span>}
         <Button variant="outline" render={<Link href={back} />} nativeButton={false}>
           {t("create.cancel")}
         </Button>

@@ -175,6 +175,7 @@ function AddEmptyModel({ onDone }: { onDone: () => void }) {
       <Button type="button" variant="ghost" onClick={onDone}>
         {t("list.cancelAdd")}
       </Button>
+      {!name.trim() && <span className="basis-full text-muted-foreground">{t("list.nameNeeded")}</span>}
     </form>
   );
 }

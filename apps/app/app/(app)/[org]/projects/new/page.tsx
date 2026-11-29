@@ -121,10 +121,12 @@ export default function NewProjectPage() {
           {message(create.error)}
         </p>
       )}
-      <div>
+      <div className="flex items-center gap-3">
         <Button type="submit" disabled={!form.name.trim() || create.isPending || !!projects?.full} data-testid="create-project">
           {t("create")}
         </Button>
+        {/* Review C-52: a disabled primary says why (the quota's reason is above). */}
+        {!form.name.trim() && !projects?.full && <span className="text-muted-foreground">{t("nameNeeded")}</span>}
       </div>
     </form>
   );

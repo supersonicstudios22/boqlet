@@ -58,7 +58,8 @@
       "cancel": "Cancel",
       "confirm": "Delete"
     },
-    "notInPlan": "Not part of your plan. The owner can change the plan in Billing."
+    "notInPlan": "Not part of your plan. The owner can change the plan in Billing.",
+    "fourEyesNeedsApproval": "Turn on the approval above first: four eyes is a rule of the approval."
   },
   "members": {
     "email": "Email",

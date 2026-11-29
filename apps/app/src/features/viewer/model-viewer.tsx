@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip } from "@/components/ui/tooltip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Box as BoxIcon, EyeOff, Focus, Maximize, RotateCcw, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -320,22 +321,22 @@ export function ModelViewer({
           </p>
         )}
         <div className="absolute right-2 top-2 flex gap-1">
-          <Button variant="outline" size="icon" title={t("fit")} aria-label={t("fit")} onClick={() => view.current?.fit(selection.size ? selection : undefined)} data-testid="viewer-fit">
+          <Tooltip content={t("fit")}><Button variant="outline" size="icon" aria-label={t("fit")} onClick={() => view.current?.fit(selection.size ? selection : undefined)} data-testid="viewer-fit">
             <Maximize aria-hidden />
-          </Button>
-          <Button variant="outline" size="icon" title={t("isolate")} aria-label={t("isolate")} disabled={!selection.size} onClick={() => act((v) => v.isolate(selection))} data-testid="viewer-isolate">
+          </Button></Tooltip>
+          <Tooltip content={t("isolate")}><Button variant="outline" size="icon" aria-label={t("isolate")} disabled={!selection.size} onClick={() => act((v) => v.isolate(selection))} data-testid="viewer-isolate">
             <Focus aria-hidden />
-          </Button>
-          <Button variant="outline" size="icon" title={t("hide")} aria-label={t("hide")} disabled={!picked.size} onClick={() => act((v) => (v.hide(pickedMeshes), setPicked(new Set())))} data-testid="viewer-hide">
+          </Button></Tooltip>
+          <Tooltip content={t("hide")}><Button variant="outline" size="icon" aria-label={t("hide")} disabled={!picked.size} onClick={() => act((v) => (v.hide(pickedMeshes), setPicked(new Set())))} data-testid="viewer-hide">
             <EyeOff aria-hidden />
-          </Button>
-          <Button variant="outline" size="icon" title={t("section")} aria-label={t("section")} aria-pressed={!!section} onClick={toggleSection} data-testid="viewer-section">
+          </Button></Tooltip>
+          <Tooltip content={t("section")}><Button variant="outline" size="icon" aria-label={t("section")} aria-pressed={!!section} onClick={toggleSection} data-testid="viewer-section">
             <BoxIcon aria-hidden />
-          </Button>
-          <Button
+          </Button></Tooltip>
+          <Tooltip content={t("showAll")}><Button
             variant="outline"
             size="icon"
-            title={t("showAll")}
+           
             aria-label={t("showAll")}
             onClick={() => {
               setStorey("");
@@ -345,7 +346,7 @@ export function ModelViewer({
             data-testid="viewer-reset"
           >
             <RotateCcw aria-hidden />
-          </Button>
+          </Button></Tooltip>
         </div>
       </div>
 
@@ -453,9 +454,9 @@ export function ModelViewer({
             <ul className="flex max-h-64 flex-col overflow-auto">
               {links.elementsOf(focusLineRow.key).map((g) => (
                 <li key={g}>
-                  <button className="min-h-6 w-full truncate text-left text-link hover:underline" title={g} onClick={() => setPicked(new Set([g]))} data-testid="viewer-line-element">
+                  <Tooltip content={g}><button className="min-h-6 w-full truncate text-left text-link hover:underline" onClick={() => setPicked(new Set([g]))} data-testid="viewer-line-element">
                     {elements[g]?.name ?? g}
-                  </button>
+                  </button></Tooltip>
                 </li>
               ))}
             </ul>
@@ -466,9 +467,9 @@ export function ModelViewer({
           <section className="flex flex-col gap-2" data-testid="viewer-selection">
             <div className="flex items-center gap-2">
               <p className="flex-1">{t("picked", { elements: picked.size, lines: changedLines ? changedLines.length : pickedLines.length })}</p>
-              <Button variant="ghost" size="icon" aria-label={t("clearSelection")} title={t("clearSelection")} onClick={() => setPicked(new Set())}>
+              <Tooltip content={t("clearSelection")}><Button variant="ghost" size="icon" aria-label={t("clearSelection")} onClick={() => setPicked(new Set())}>
                 <X aria-hidden />
-              </Button>
+              </Button></Tooltip>
             </div>
             {changedLines && <ChangedLines rows={changedLines} onOpenLine={onOpenLine} />}
             {single ? (

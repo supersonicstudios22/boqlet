@@ -5,6 +5,7 @@
  * becomes a BoQ line, in one list of three kinds (measured from the model, calculated from other
  * items, entered by hand), with the selected one's form beside it.
  */
+import { Tooltip } from "@/components/ui/tooltip";
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { ItemRule } from "@ifc-boq/types";
@@ -92,9 +93,9 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts }
   const tools = (
     <span className="flex flex-wrap gap-1">
       {groups.map((x) => (
-        <Button key={x.key} type="button" variant="outline" size="sm" onClick={() => add(x)} title={t(`groups.${x.key}.hint`)} data-testid={`add-${x.key}`}>
+        <Tooltip key={x.key} content={t(`groups.${x.key}.hint`)}><Button type="button" variant="outline" size="sm" onClick={() => add(x)} data-testid={`add-${x.key}`}>
           {t(`groups.${x.key}.add`)}
-        </Button>
+        </Button></Tooltip>
       ))}
     </span>
   );

@@ -9,6 +9,7 @@
  * question in this set" copies one here to reword it. Sections of the parent can be retitled and
  * new ones added (a patch's `sections` merge by id).
  */
+import { Tooltip } from "@/components/ui/tooltip";
 import { useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -389,9 +390,9 @@ function TypeSettings({ p, set, slots, onRenameOption }: {
 
 function MoveUp({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
   return (
-    <button type="button" className="h-8 shrink-0 px-1 text-muted-foreground hover:text-foreground disabled:opacity-40" aria-label={label} title={label} disabled={disabled} onClick={onClick}>
+    <Tooltip content={label}><button type="button" className="h-8 shrink-0 px-1 text-muted-foreground hover:text-foreground disabled:opacity-40" aria-label={label} disabled={disabled} onClick={onClick}>
       <ArrowUp className="size-3.5" aria-hidden />
-    </button>
+    </button></Tooltip>
   );
 }
 
@@ -440,9 +441,9 @@ function SectionsEditor({ doc, onChange, parent, slots }: { doc: OurRuleType; on
                 {!patch && <MoveUp label={t("moveUp")} disabled={i <= 0} onClick={() => setMine(move(mine, i, -1))} />}
                 {fromParent ? (
                   i >= 0 && (
-                    <button type="button" className={linkButton} onClick={() => setMine(removeAt(mine, i))} title={t("resetTitle")}>
+                    <Tooltip content={t("resetTitle")}><button type="button" className={linkButton} onClick={() => setMine(removeAt(mine, i))}>
                       {t("reset")}
-                    </button>
+                    </button></Tooltip>
                   )
                 ) : (
                   <RemoveButton

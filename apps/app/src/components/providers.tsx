@@ -1,5 +1,6 @@
 "use client";
 
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { useEffect, useState, type ReactNode } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -27,7 +28,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={client}>
-      {children}
+      <TooltipProvider>{children}</TooltipProvider>
       <LimitDialog />
       <Toaster position="bottom-right" containerAriaLabel={tc("toasts")} />
     </QueryClientProvider>

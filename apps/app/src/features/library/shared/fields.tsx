@@ -6,6 +6,7 @@
  * text here (shown with readable names) and only ever parsed by the engine (BR-01, CLAUDE.md rule 4).
  * Every string comes from `library.fields` (F15).
  */
+import { Tooltip } from "@/components/ui/tooltip";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Param, ParamRef, Value } from "@ifc-boq/types";
@@ -398,15 +399,15 @@ export function ExprInput({ value, onChange, placeholder, rows = 1, slots, ...re
         ) : (
           <textarea ref={area} className={cn(textareaClass, error && "border-error")} rows={rows} value={draft} placeholder={ph} spellCheck={false} onChange={(e) => edit(e.target.value)} aria-invalid={!!error} {...rest} />
         )}
-        <button type="button" className={btn(panel === "names")} aria-expanded={panel === "names"} title={t("fields.namesTitle")} onClick={() => toggle("names")}>
+        <Tooltip content={t("fields.namesTitle")}><button type="button" className={btn(panel === "names")} aria-expanded={panel === "names"} onClick={() => toggle("names")}>
           {t("fields.names")}
-        </button>
-        <button type="button" className={btn(panel === "help")} aria-expanded={panel === "help"} title={t("fields.syntaxTitle")} onClick={() => toggle("help")}>
+        </button></Tooltip>
+        <Tooltip content={t("fields.syntaxTitle")}><button type="button" className={btn(panel === "help")} aria-expanded={panel === "help"} onClick={() => toggle("help")}>
           {t("fields.fx")}
-        </button>
-        <button type="button" className={btn(code)} aria-pressed={code} title={t("fields.codeTitle")} onClick={() => setCode(!code)}>
+        </button></Tooltip>
+        <Tooltip content={t("fields.codeTitle")}><button type="button" className={btn(code)} aria-pressed={code} onClick={() => setCode(!code)}>
           {t("fields.code")}
-        </button>
+        </button></Tooltip>
       </div>
       {error && !code && (
         <span className="text-error" role="alert">
@@ -436,9 +437,9 @@ function NamesList({ lex, slots, onPick }: { lex: Lexicon; slots: Record<string,
   const building = BUILDING_FIELDS.map((f) => ({ raw: `building.${f}`, text: `${vocab.nameLabel("building")} › ${vocab.nameLabel(f)}`, name: f })).filter((b) => matches(q, b.raw, b.text));
   const item = (key: string, text: string, raw: string, meta: ReactNode) => (
     <li key={key}>
-      <button type="button" className={linkButton} onClick={() => onPick(`[${text}]`, raw)} title={raw}>
+      <Tooltip content={raw}><button type="button" className={linkButton} onClick={() => onPick(`[${text}]`, raw)}>
         {text}
-      </button>
+      </button></Tooltip>
       {meta}
     </li>
   );
@@ -540,15 +541,15 @@ export function ValueField<T>({ value, onChange, slots, slotType, children }: {
         <div className="min-w-0 flex-1">{children(value as T | undefined, onChange as (v: T | undefined) => void)}</div>
       )}
       {(ref || candidates.length > 0) && (
-        <button
+        <Tooltip content={ref ? t("useFixed") : t("useSlot")}><button
           type="button"
           className={segmentClass(!!ref, "h-8 px-2 text-ui")}
           aria-pressed={!!ref}
           onClick={toggle}
-          title={ref ? t("useFixed") : t("useSlot")}
+         
         >
           {t("slotToggle")}
-        </button>
+        </button></Tooltip>
       )}
     </div>
   );

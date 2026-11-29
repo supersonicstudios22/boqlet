@@ -103,6 +103,7 @@ export function PreviewPanel({ preset, saves, onResult, fixed, otherInputs }: {
         </Button>
       </div>
       {fixed === undefined && <ModelVersionPicker projectId={preset.projectId} value={picked} onChange={choose} />}
+      {!picked && <p className="text-muted-foreground" data-testid="preview-reason">{t("needsModel")}</p>}
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} data-testid="preview-follow" />
         {t("follow")}

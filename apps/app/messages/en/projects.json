@@ -70,7 +70,8 @@
     "create": "Create project",
     "quota": "{used} of {max} active projects on your plan (samples don't count).",
     "quotaFull": "All {max} active projects of your plan are in use. Archive a project to free its place, or change the plan.",
-    "quotaArchive": "Open the projects"
+    "quotaArchive": "Open the projects",
+    "nameNeeded": "Give the project a name to create it."
   },
   "header": {
     "archived": "This project is archived: everything is read-only. A lead can restore it in Settings.",

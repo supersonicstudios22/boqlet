@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip } from "@/components/ui/tooltip";
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
@@ -318,9 +319,9 @@ function LineRow({ line: l, qty, format, openInSheet }: { line: LineChange; qty:
     <TableRow data-testid="change-line" data-key={l.lineKey} data-change={l.change}>
       <TableCell className="max-w-[420px]">
         {openInSheet ? (
-          <button type="button" className="text-left hover:underline" onClick={openInSheet} title={l.lineKey}>
+          <Tooltip content={l.lineKey}><button type="button" className="text-left hover:underline" onClick={openInSheet}>
             {side.description}
-          </button>
+          </button></Tooltip>
         ) : (
           <span title={l.lineKey}>{side.description}</span>
         )}

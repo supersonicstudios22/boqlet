@@ -46,10 +46,16 @@ What exists today (checked against the code in review B-17, UX-047); "not built"
 component: a screen that needs one uses a native element or its own markup.
 
 **shadcn/ui primitives** (`components/ui`, restyled to the tokens above): built: Alert dialog, Badge,
-Button, Dialog, Dropdown menu, Input, Label, Separator, Skeleton, Toasts (Sonner), Table. Selects are
-native (`components/native-select.tsx`; the unused shadcn Select was removed). Not built: Combobox /
-Command, Sheet, Popover, Tabs (each screen has its URL-bound tab bar), Tooltip, Breadcrumb, Progress,
-Checkbox, Radio group, Switch (native inputs), Resizable panels.
+Button, Dialog, Dropdown menu, Input, Label, Popover, Separator, Skeleton, Toasts (Sonner), Table, Tooltip
+(`components/ui/tooltip.tsx`, review C-52: hover and keyboard focus, Esc, hoverable, WCAG 1.4.13; on a
+focusable trigger; for a control's name or a full text, never for what one must read to act) and Breadcrumb
+(`components/ui/breadcrumb.tsx`, C-47). Selects are native (`components/native-select.tsx`; the unused
+shadcn Select was removed). Not built: Combobox / Command, Sheet, Tabs (each screen has its URL-bound tab
+bar), Progress, Checkbox, Radio group, Switch (native inputs), Resizable panels.
+
+**Disabled actions say why** (C-52): a disabled primary has its reason as visible text beside it (a name
+still to give, a model to pick, a plan without the feature, a quota used up), not in a tooltip a disabled
+button can't show. Placeholders read as examples ("For example: Tender BoQ"), never as a filled value.
 
 **Product components.** Built: App shell (top bar with org switcher, notifications bell, theme switch
 and user menu; left nav; project sub-nav), Data table (the BoQ sheet: virtualised, sticky header,
@@ -61,7 +67,7 @@ scope rules and the Library, Readable formula display, Diff cells (before → af
 report), Inline edit with edit marker and restore (F06 §6), "How it is calculated" step list (F06 §5),
 Shared filter (sheet + 3D, F07 §9), the setup wizard's step frame (F16), Session takeover screen
 (F01 §10). Not built: Progress with job stages, a shared Empty state, Form fields for decimal money,
-date-time with timezone and a light markdown editor, Keyboard shortcut hints, Breadcrumbs, a resizable
+date-time with timezone and a light markdown editor, Keyboard shortcut hints, a resizable
 detail panel, Comparison cell (rate, amount, flags; pricing module, not built).
 
 ## Accessibility

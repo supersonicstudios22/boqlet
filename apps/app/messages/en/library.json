@@ -422,7 +422,8 @@
     "licenceTitle": "Bring your own licence",
     "licence": "Rules built on a measurement standard are yours: write them from a copy of the standard you are licensed to use. boqlet ships no standard's rules or texts, and never says a BoQ complies with one.",
     "licenceOk": "Understood",
-    "pageTitle": "New {kind}"
+    "pageTitle": "New {kind}",
+    "nameNeeded": "Give the preset a name, and pick what it starts from, to create it."
   },
   "edit": {
     "draftSaved": "Draft, saved {when}.",
@@ -803,7 +804,8 @@
     "toConfirm": "to confirm",
     "added": "new",
     "changedAgainst": "Against {name}: {added} added, {removed} removed, {changed} changed.",
-    "useSample": "Preview on the sample Duplex"
+    "useSample": "Preview on the sample Duplex",
+    "needsModel": "Pick a model version to run the preview on."
   },
   "publish": {
     "open": "Publish version {n}",
