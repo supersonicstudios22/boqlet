@@ -39,7 +39,7 @@ type Tab = "table" | "codes" | "advanced";
 type AdvancedTab = "rules" | "settings" | "json";
 
 /** The rule set whose items the table lists by default: the master template, as in the PoC. */
-const MASTER_NAME = "As modelled (master template)";
+const MASTER_NAME = "As modelled";
 const MASTER_SLUG = "as-modelled";
 
 /**

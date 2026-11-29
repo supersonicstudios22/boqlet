@@ -188,7 +188,7 @@ describe("F10 §6 preview (fake until EN-005)", () => {
   it("previews a patch with nothing published against the version it is based on, and refuses models it can't see", async () => {
     const preset = await newPatch(`Unpublished ${slug("u")}`);
     const { result } = await preview(preset.id);
-    expect(result.compare).toMatchObject({ versionId: asModelled, presetName: "As modelled (master template)", added: 0, removed: 0, changed: 0 });
+    expect(result.compare).toMatchObject({ versionId: asModelled, presetName: "As modelled", added: 0, removed: 0, changed: 0 });
     expect(result.changes).toEqual([]);
     // Ivana edits the Library but isn't on this project.
     const outsider = await api(ivana).POST("/presets/{presetId}/preview", { params: { path: { presetId: preset.id } }, body: { modelVersionIds: [versionId] } });

@@ -10,7 +10,8 @@
     "advancedLabel": "Advanced",
     "about": "About and defaults",
     "setup": "Questions setup ({n})",
-    "json": "JSON"
+    "json": "JSON",
+    "settingsHint": "A setting is a question the rule set answers once, such as \"walls in m² or m³\"; every item that refers to it follows the answer."
   },
   "items": {
     "intro": "Everything that becomes a line in the BoQ: <b>from the model</b> (elements measured), <b>calculated</b> from other items (formwork, paint, reinforcement estimates) and <b>entered by hand</b> (preliminaries, sums). Settings answers point into these; change an item here only when no answer covers what you need.",

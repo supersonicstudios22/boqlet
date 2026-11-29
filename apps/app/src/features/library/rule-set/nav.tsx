@@ -6,6 +6,7 @@
  * every button in it, and they must still be able to move around (the PoC did the same for the
  * item sentences).
  */
+import { Tooltip } from "@/components/ui/tooltip";
 import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { segmentClass, tabClass } from "@/components/nav-styles";
@@ -28,7 +29,8 @@ export function NavLink({ onClick, children, title, className, ...rest }: { onCl
 
 /** A row of tabs. */
 export function TabBar<T extends string>({ tabs, value, onChange, label, quiet }: {
-  tabs: { id: T; label: ReactNode; testId?: string }[];
+  /** `hint`: what the tab's word means, as a tooltip on the (focusable) tab (review C-58b, the glossary). */
+  tabs: { id: T; label: ReactNode; testId?: string; hint?: string }[];
   value: T;
   onChange: (id: T) => void;
   label: string;
@@ -40,8 +42,8 @@ export function TabBar<T extends string>({ tabs, value, onChange, label, quiet }
       {tabs.map((tab) => {
         const on = tab.id === value;
         return (
+          <Tooltip key={tab.id} content={tab.hint}>
           <span
-            key={tab.id}
             role="tab"
             tabIndex={on ? 0 : -1}
             aria-selected={on}
@@ -58,6 +60,7 @@ export function TabBar<T extends string>({ tabs, value, onChange, label, quiet }
           >
             {tab.label}
           </span>
+          </Tooltip>
         );
       })}
     </div>

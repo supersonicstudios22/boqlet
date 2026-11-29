@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip } from "@/components/ui/tooltip";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -113,15 +114,18 @@ export function LibraryList({ projectId, canCreate }: { projectId?: string; canC
                 {t("home.advanced")}
               </span>
             )}
-            <button
-              type="button"
-              onClick={() => setParam("kind", k === "rule_set" ? null : k)}
-              aria-current={k === kind ? "page" : undefined}
-              data-testid={`library-kind-${k}`}
-              className={tabClass(k === kind)}
-            >
-              {t(`kinds.${k}`)}
-            </button>
+            {/* Review C-58b: each kind explains itself on hover and focus (the glossary). */}
+            <Tooltip content={t(`hints.${k}`)}>
+              <button
+                type="button"
+                onClick={() => setParam("kind", k === "rule_set" ? null : k)}
+                aria-current={k === kind ? "page" : undefined}
+                data-testid={`library-kind-${k}`}
+                className={tabClass(k === kind)}
+              >
+                {t(`kinds.${k}`)}
+              </button>
+            </Tooltip>
           </span>
         ))}
       </nav>

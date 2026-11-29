@@ -9,7 +9,7 @@ reference behind it is [rules-language.md](../../architecture/rules-language.md)
 
 - A **rule set** decides how quantities are measured: which elements become which BoQ lines, in
   which unit, what is deducted, how lines are split. Change a rule set and the numbers change.
-- You do not write one from scratch. **As modelled** is the master template: every item is already
+- You do not write one from scratch. **As modelled** is the starting point: every item is already
   there, and everything a measurement standard decides is asked as a **question** with a neutral
   answer. Your rule set is **As modelled plus your answers**; only answers that differ are stored.
 - Classifications (codes and grouping) and dictionaries (what names in the model mean) are the

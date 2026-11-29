@@ -152,7 +152,7 @@ export function RuleSetEditor({ doc, onChange, parent, question }: EditorProps<O
         value={tab}
         onChange={setTab}
         tabs={[
-          { id: "settings", label: t("tabs.settings"), testId: "rule-tab-settings" },
+          { id: "settings", label: t("tabs.settings"), testId: "rule-tab-settings", hint: t("tabs.settingsHint") },
           { id: "items", label: t("tabs.items", { n: entries.length }), testId: "rule-tab-items" },
           { id: "advanced", label: t("tabs.advanced"), testId: "rule-tab-advanced" },
         ]}

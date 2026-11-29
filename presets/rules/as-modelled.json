@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0",
   "id": "as-modelled",
-  "name": "As modelled (master template)",
-  "version": "1.2.0",
+  "name": "As modelled",
+  "version": "1.3.0",
   "meta": {
     "unitSystem": "metric",
     "locale": "en",
-    "description": "The master template: the questions a measurement standard answers, with neutral 'as modelled' answers as defaults. Build your own standard by extending it and changing only the answers that differ."
+    "description": "The starting point: the questions a measurement standard answers, with neutral 'as modelled' answers as defaults. Build your own standard by extending it and changing only the answers that differ."
   },
   "defaults": {
     "rounding": {
