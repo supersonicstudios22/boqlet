@@ -15,11 +15,18 @@ class BoqController implements BoqsApi {
     private final Boqs boqs;
     private final BoqAccess access;
     private final Idempotency idempotency;
+    private final SetupFromBoq setupFromBoq;
 
-    BoqController(Boqs boqs, BoqAccess access, Idempotency idempotency) {
+    BoqController(Boqs boqs, BoqAccess access, Idempotency idempotency, SetupFromBoq setupFromBoq) {
         this.boqs = boqs;
         this.access = access;
         this.idempotency = idempotency;
+        this.setupFromBoq = setupFromBoq;
+    }
+
+    @Override
+    public ResponseEntity<SetupFromBoq200Response> setupFromBoq(UUID org, SetupFromBoqRequest request) {
+        return ResponseEntity.ok(setupFromBoq.start(org, actor(), request));
     }
 
     @Override

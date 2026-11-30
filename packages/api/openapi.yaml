@@ -186,6 +186,52 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/OrgSetup" } } } }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /orgs/{orgId}/setup/from-boq:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }]
+    post:
+      tags: [boqs]
+      operationId: setupFromBoq
+      description: >-
+        The setup wizard's "Start from a BoQ you made" (F16, review D-39): the three setup drafts from a BoQ of the
+        org. A kind the org already has is continued (its draft); otherwise the preset is created as a draft: the rule
+        set as a patch of the BoQ's rule set version, the classification as a copy of the BoQ's first one (empty
+        without), the dictionary as a copy of the BoQ's first company or project dictionary (empty without). The
+        name answers of the BoQ's project are added to the dictionary's draft as entries (as a promotion would, but
+        unpublished). Nothing is published; the wizard's steps and "Publish all" follow. Owners, admins and library
+        editors who can see the BoQ's project; `404` for a BoQ they can't see or of another org.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [boqId]
+              properties:
+                boqId: { type: string, format: uuid }
+                names:
+                  type: object
+                  description: Names for the presets the call creates (a kind the org has keeps its name)
+                  properties:
+                    ruleSet: { type: string, minLength: 1, maxLength: 200 }
+                    classification: { type: string, minLength: 1, maxLength: 200 }
+                    dictionary: { type: string, minLength: 1, maxLength: 200 }
+      responses:
+        "200":
+          description: The setup's three presets, each with a draft
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ruleSetPresetId, classificationPresetId, dictionaryPresetId, created, answers]
+                properties:
+                  ruleSetPresetId: { type: string, format: uuid }
+                  classificationPresetId: { type: string, format: uuid }
+                  dictionaryPresetId: { type: string, format: uuid }
+                  created: { type: array, items: { type: string, enum: [rule_set, classification, dictionary] }, description: "the kinds made from the BoQ (the others were the org's own, continued)" }
+                  answers: { type: integer, description: "name answers of the BoQ's project added to the dictionary draft" }
+        "402": { $ref: "#/components/responses/LimitReached" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /orgs/{orgId}/members:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
     get:

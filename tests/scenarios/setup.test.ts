@@ -61,3 +61,50 @@ describe("F16 setup progress", () => {
     expect(separate.data).toMatchObject({ ruleSetPresetId: copy.id, startedBy: { id: second.id, name: "Setup Second" } });
   });
 });
+
+describe("start from your last BoQ (review D-39)", () => {
+  it("a second-project wizard copies the first BoQ's setup as drafts: its presets and its project's name answers", async () => {
+    const owner = await signUp("Setup Again", uniqueEmail("setup-boq"));
+    const api = client(owner.token);
+    const org = (await api.POST("/orgs", { body: { name: "Repeat Firm", slug: slug("repeat") } })).data!;
+    const project = (await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } }, body: { name: "First house" } })).data!;
+    const codes = (await api.GET("/orgs/{orgId}/presets", { params: { path: { orgId: org.id }, query: { kind: "classification" } } })).data!
+      .find((p) => p.slug === "acme-cost-codes")!.latestPublishedVersion!.id;
+    const boq = (await api.POST("/projects/{projectId}/boqs", { params: { path: { projectId: project.id } }, body: { name: "House BoQ", inputs: { classificationVersionIds: [codes] } } })).data!;
+    const answered = await api.POST("/projects/{projectId}/decisions", {
+      params: { path: { projectId: project.id } },
+      body: { decisions: [{ questionId: "name:material:Beton C25", kind: "unknown_name", answer: "concrete" }], addToProjectDictionary: false },
+    });
+    expect(answered.response.status).toBeLessThan(300);
+
+    const started = await api.POST("/orgs/{orgId}/setup/from-boq", { params: { path: { orgId: org.id } }, body: { boqId: boq.id, names: { ruleSet: "Our rules" } } });
+    expect(started.response.status).toBe(200);
+    expect(started.data!.created).toEqual(["rule_set", "classification", "dictionary"]);
+    expect(started.data!.answers).toBe(1);
+    const preset = async (id: string) => (await api.GET("/presets/{presetId}", { params: { path: { presetId: id } } })).data!;
+    const draftDoc = async (id: string) => {
+      const p = await preset(id);
+      expect(p.draft).toBeTruthy();
+      expect(p.latestPublishedVersion ?? null).toBeNull();          // nothing published
+      return (await api.GET("/preset-versions/{presetVersionId}", { params: { path: { presetVersionId: p.draft!.id } } })).data!.doc as Record<string, unknown>;
+    };
+    const rules = await preset(started.data!.ruleSetPresetId);
+    expect(rules.name).toBe("Our rules");
+    const items = await draftDoc(started.data!.classificationPresetId) as { codeList: { codes: { code: string }[] } };
+    expect(items.codeList.codes.map((c) => c.code)).toContain("A.01");
+    const names = await draftDoc(started.data!.dictionaryPresetId) as { entries: { id: string; term: string }[] };
+    expect(names.entries).toContainEqual(expect.objectContaining({ id: "answer:material:Beton C25", term: "concrete" }));
+
+    // The wizard then continues these drafts (PUT setup), as after "Make it ours".
+    const saved = await api.PUT("/orgs/{orgId}/setup", { params: { path: { orgId: org.id } }, body: { status: "in_progress", step: "measure", ruleSetPresetId: started.data!.ruleSetPresetId, classificationPresetId: started.data!.classificationPresetId, dictionaryPresetId: started.data!.dictionaryPresetId } });
+    expect(saved.response.status).toBe(200);
+    // Run again: the org's own presets are continued, not copied twice.
+    const again = await api.POST("/orgs/{orgId}/setup/from-boq", { params: { path: { orgId: org.id } }, body: { boqId: boq.id } });
+    expect(again.data).toMatchObject({ created: [], ruleSetPresetId: started.data!.ruleSetPresetId, answers: 1 });
+
+    const stranger = await signUp("Other Firm", uniqueEmail("setup-boq-other"));
+    const theirs = (await client(stranger.token).POST("/orgs", { body: { name: "Other Firm", slug: slug("other") } })).data!;
+    const foreign = await client(stranger.token).POST("/orgs/{orgId}/setup/from-boq", { params: { path: { orgId: theirs.id } }, body: { boqId: boq.id } });
+    expect(foreign.response.status).toBe(404);
+  }, 120_000);
+});

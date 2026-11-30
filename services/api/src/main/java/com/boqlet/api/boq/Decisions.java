@@ -285,6 +285,16 @@ public class Decisions {
         }).toList();
     }
 
+    /** The project's name answers as dictionary entries (review D-39: the setup wizard's "start from a BoQ"). */
+    List<ObjectNode> nameEntries(UUID project, UUID actor, OffsetDateTime at) {
+        String by = access.user(actor).getName();
+        var out = new ArrayList<ObjectNode>();
+        for (Saved row : active(project)) {
+            if (promotable(row.kind(), row.answer(), row.key())) out.add(entry(json, row.key(), row.answer(), row.note(), by, at));
+        }
+        return out;
+    }
+
     private List<Saved> active(UUID project) {
         return database.query("""
                 SELECT * FROM decisions WHERE project_id = ? AND superseded_at IS NULL ORDER BY decided_at DESC, id DESC

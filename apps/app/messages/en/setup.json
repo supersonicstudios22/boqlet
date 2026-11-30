@@ -20,6 +20,9 @@
     "model": "Model to try it on",
     "modelHint": "Optional. The preview shows its BoQ lines under your answers.",
     "startFrom": "Start from",
+    "fromBoq": "Or from a BoQ you made",
+    "fromBoqHint": "Its rule set, item list and dictionary become your drafts, with the names answered in its project. Nothing is published until you finish; presets you already have are continued.",
+    "fromBoqOption": "{boq} · {project}",
     "basedOn": "Based on: {text}",
     "names": {
       "rules": "Name of your rules",

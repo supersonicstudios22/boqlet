@@ -284,6 +284,21 @@ function DraftStep({ preset, render, preview, otherInputs, onResult }: {
 }
 
 
+/** The org's BoQs (newest projects first, at most 50), for "start from a BoQ you made" (review D-39). */
+function useOrgBoqs(orgId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["setupBoqs", orgId],
+    enabled,
+    queryFn: async () => {
+      const projects = (await api.GET("/orgs/{orgId}/projects", { params: { path: { orgId } } })).data ?? [];
+      const lists = await Promise.all(
+        projects.slice(0, 20).map(async (p) => ((await api.GET("/projects/{projectId}/boqs", { params: { path: { projectId: p.id } } })).data ?? []).map((b) => ({ id: b.id, name: b.name, project: p.name }))),
+      );
+      return lists.flat().slice(0, 50);
+    },
+  });
+}
+
 /** The project and model of a model version (the wizard keeps only the version's id in `Org.setup`). */
 function useModelOf(versionId: string | null): PickedModelVersion | null {
   const q = useQuery({
@@ -321,6 +336,9 @@ function StartStep({ onStarted, onSuggested }: {
   const [picked, setPicked] = useState<PickedModelVersion | null | undefined>(undefined);
   const model = picked === undefined ? sample : picked;
   const [from, setFrom] = useState<string | null>(null);
+  // Review D-39: "start from your last BoQ": its presets and its project's name answers as the setup's drafts.
+  const [fromBoq, setFromBoq] = useState<string | null>(null);
+  const boqs = useOrgBoqs(org.id, ours);
   const [names, setNames] = useState({ rules: t("defaultRules", { org: org.name }), items: t("defaultItems", { org: org.name }), dict: t("defaultNames", { org: org.name }) });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -338,6 +356,14 @@ function StartStep({ onStarted, onSuggested }: {
         if (found) return found.id;
         return (await api.POST("/orgs/{orgId}/presets", { params: { path: { orgId: org.id } }, body: { kind, name, start: body } })).data!.id;
       };
+      if (fromBoq) {
+        const ids = (await api.POST("/orgs/{orgId}/setup/from-boq", {
+          params: { path: { orgId: org.id } },
+          body: { boqId: fromBoq, names: { ruleSet: names.rules.trim(), classification: names.items.trim(), dictionary: names.dict.trim() } },
+        })).data!;
+        await onStarted({ ruleSetPresetId: ids.ruleSetPresetId, classificationPresetId: ids.classificationPresetId, dictionaryPresetId: ids.dictionaryPresetId }, model?.versionId ?? null);
+        return;
+      }
       const ruleSetPresetId = await make("rule_set", names.rules.trim(), { mode: "patch", fromVersionId: startFrom });
       const classificationPresetId = await make("classification", names.items.trim(), { mode: "empty" });
       const dictionaryPresetId = await make("dictionary", names.dict.trim(), { mode: "empty" });
@@ -418,7 +444,7 @@ function StartStep({ onStarted, onSuggested }: {
         <legend className="label-caps mb-1.5 text-muted-foreground">{t("startFrom")}</legend>
         {ruleSets.map((p) => (
           <label key={p.id} className="flex items-start gap-2">
-            <input type="radio" name="setup-from" className="mt-1" checked={startFrom === p.latestPublishedVersion!.id} onChange={() => setFrom(p.latestPublishedVersion!.id)} data-testid="setup-from" data-slug={p.slug} />
+            <input type="radio" name="setup-from" className="mt-1" checked={!fromBoq && startFrom === p.latestPublishedVersion!.id} onChange={() => { setFrom(p.latestPublishedVersion!.id); setFromBoq(null); }} data-testid="setup-from" data-slug={p.slug} />
             <span className="flex flex-col">
               <span>{p.name}</span>
               {p.basedOn && <span className="text-muted-foreground">{t("basedOn", { text: p.basedOn })}</span>}
@@ -426,6 +452,18 @@ function StartStep({ onStarted, onSuggested }: {
           </label>
         ))}
       </fieldset>
+      {(boqs.data?.length ?? 0) > 0 && (
+        <fieldset className="flex flex-col gap-2" data-testid="setup-from-boqs">
+          <legend className="label-caps mb-1.5 text-muted-foreground">{t("fromBoq")}</legend>
+          {boqs.data!.map((b) => (
+            <label key={b.id} className="flex items-start gap-2">
+              <input type="radio" name="setup-from" className="mt-1" checked={fromBoq === b.id} onChange={() => setFromBoq(b.id)} data-testid="setup-from-boq" />
+              <span>{t("fromBoqOption", { boq: b.name, project: b.project })}</span>
+            </label>
+          ))}
+          <span className="text-muted-foreground">{t("fromBoqHint")}</span>
+        </fieldset>
+      )}
       {(["rules", "items", "dict"] as const).map((k) => {
         const kind = k === "rules" ? "rule_set" : k === "items" ? "classification" : "dictionary";
         const found = existing(kind);

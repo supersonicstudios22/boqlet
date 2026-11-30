@@ -19,6 +19,9 @@
     "intro": "Vaša pravila polaze od šablona Kako je modelovano; menjate samo ono što vaša firma radi drugačije. Uz svako pitanje ide predloženi odgovor, a pretpregled pokazuje kako se stavke predmera menjaju dok odgovarate.",
     "model": "Model za isprobavanje",
     "modelHint": "Nije obavezno. Pretpregled prikazuje stavke predmera tog modela ispod vaših odgovora.",
+    "fromBoq": "Ili od predmera koji ste napravili",
+    "fromBoqHint": "Njegov skup pravila, spisak stavki i rečnik postaju vaši nacrti, sa nazivima odgovorenim u njegovom projektu. Ništa se ne objavljuje dok ne završite; podešavanja koja već imate se nastavljaju.",
+    "fromBoqOption": "{boq} · {project}",
     "startFrom": "Polazna osnova",
     "basedOn": "Na osnovu: {text}",
     "names": {

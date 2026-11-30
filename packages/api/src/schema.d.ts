@@ -110,6 +110,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orgs/{orgId}/setup/from-boq": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The setup wizard's "Start from a BoQ you made" (F16, review D-39): the three setup drafts from a BoQ of the org. A kind the org already has is continued (its draft); otherwise the preset is created as a draft: the rule set as a patch of the BoQ's rule set version, the classification as a copy of the BoQ's first one (empty without), the dictionary as a copy of the BoQ's first company or project dictionary (empty without). The name answers of the BoQ's project are added to the dictionary's draft as entries (as a promotion would, but unpublished). Nothing is published; the wizard's steps and "Publish all" follow. Owners, admins and library editors who can see the BoQ's project; `404` for a BoQ they can't see or of another org. */
+        post: operations["setupFromBoq"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orgs/{orgId}/members": {
         parameters: {
             query?: never;
@@ -6327,6 +6346,55 @@ export interface operations {
                 };
             };
             403: components["responses"]["Forbidden"];
+        };
+    };
+    setupFromBoq: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    boqId: string;
+                    /** @description Names for the presets the call creates (a kind the org has keeps its name) */
+                    names?: {
+                        ruleSet?: string;
+                        classification?: string;
+                        dictionary?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The setup's three presets, each with a draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        ruleSetPresetId: string;
+                        /** Format: uuid */
+                        classificationPresetId: string;
+                        /** Format: uuid */
+                        dictionaryPresetId: string;
+                        /** @description the kinds made from the BoQ (the others were the org's own, continued) */
+                        created: ("rule_set" | "classification" | "dictionary")[];
+                        /** @description name answers of the BoQ's project added to the dictionary draft */
+                        answers: number;
+                    };
+                };
+            };
+            402: components["responses"]["LimitReached"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listMembers: {
