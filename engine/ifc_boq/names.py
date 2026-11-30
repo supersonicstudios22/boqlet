@@ -12,6 +12,7 @@ First match wins. Unresolved names become `unknown_name` questions (pipeline.py)
 """
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from collections import defaultdict
@@ -217,6 +218,122 @@ class TermIndex:
             if score > 0:
                 scored.append((-score, -k.count("."), k))
         return [k for *_, k in sorted(scored)[:limit]]
+
+    def named(self, text: str, category: str | None) -> str | None:
+        """The term `text` names outright: the same words as the term's id (its last part, or all of it), label,
+        a translation or an alias ("Concrete" -> concrete, never the aerated-concrete block that only contains
+        the word). Shallowest term first, then by id. For outside sources (review D-06b), where a near match
+        would be a wrong proposal."""
+        want = sorted(set(words(text)))
+        if not want:
+            return None
+        found = []
+        for k, t in self.terms.items():
+            if category and t.get("category") != category:
+                continue
+            names = [k, k.rsplit(".", 1)[-1], t.get("label") or "", *(t.get("labels") or {}).values(), *(t.get("aliases") or [])]
+            if any(sorted(set(words(n.replace(".", " ").replace("_", " ")))) == want for n in names):
+                found.append((k.count("."), k))
+        return min(found)[1] if found else None
+
+
+# Proposals for a name question from outside sources (review D-06b, D-07): what bSDD's search or an operator's AI
+# suggester returned, turned into the project's own term ids. Offered to a person, never applied.
+NAME_FIELDS = ("material", "layer_material", "type_name", "space_name")
+PROPOSALS_PER_SOURCE = 3
+BSDD_READ = 50            # bSDD classes read, in bSDD's own order
+BSDD_RELATED_READ = 20    # relatedIfcEntityNames read per class
+AI_READ = 10              # AI suggestions read
+REASON_MAX = 500
+
+
+def term_category(field: str) -> str:
+    """The term category a name field is answered with (as the unknown_name question says)."""
+    return "element_type" if field == "type_name" else ("space" if field == "space_name" else "material")
+
+
+def _optional_str(item: dict[str, object], key: str, where: str) -> str | None:
+    value = item.get(key)
+    if value is None or isinstance(value, str):
+        return value
+    raise ValueError(f"{where}.{key} must be a string")
+
+
+def _items(value: object, where: str, cap: int) -> list[dict[str, object]]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ValueError(f"{where} must be a list")
+    items = value[:cap]
+    if not all(isinstance(x, dict) for x in items):
+        raise ValueError(f"{where} must hold objects")
+    return items
+
+
+def name_proposals(index: TermIndex, field: object, raw: object, bsdd: object, ai: object) -> list[dict[str, object]]:
+    """Proposals for the name `raw` of `field`: bSDD classes first (bSDD's order, the first class to reach each term,
+    at most 3), then the AI's suggestions that are known terms of the field's category (its order, at most 3).
+    A term both sources reach is proposed once by each. Raises ValueError on a wrong shape."""
+    if field not in NAME_FIELDS:
+        raise ValueError("field must be one of " + ", ".join(NAME_FIELDS))
+    if not isinstance(raw, str):
+        raise ValueError("raw must be a string")
+    category = term_category(field)
+    out: list[dict[str, object]] = []
+
+    taken: set[str] = set()
+    for item in _items(bsdd, "bsdd", BSDD_READ):
+        name, uri = item.get("name"), item.get("uri")
+        if not isinstance(name, str) or not isinstance(uri, str):
+            raise ValueError("bsdd: every class needs a name and a uri (strings)")
+        code = _optional_str(item, "code", "bsdd")
+        dictionary = _optional_str(item, "dictionary", "bsdd")
+        _optional_str(item, "description", "bsdd")
+        related = item.get("relatedIfcEntityNames")
+        if related is None:
+            related = []
+        if not isinstance(related, list) or not all(isinstance(x, str) for x in related):
+            raise ValueError("bsdd.relatedIfcEntityNames must be a list of strings")
+        if len(taken) >= PROPOSALS_PER_SOURCE:
+            continue                      # still checks the rest of the shape
+        # A class maps only to a term it names outright (its own name, else its IFC entity such as IfcWall ->
+        # "wall"): a near match would be a wrong proposal ("Concrete" is not the aerated-concrete block).
+        named = index.named(name, category)
+        for entity in related[:BSDD_RELATED_READ]:
+            if named:
+                break
+            named = index.named(re.sub(r"^Ifc|(StandardCase|ElementedCase)$", "", entity), category)
+        hits = [named] if named else []
+        if not hits or hits[0] in taken:
+            continue
+        taken.add(hits[0])
+        evidence: dict[str, object] = {"name": name, **({"code": code} if code is not None else {}), "uri": uri,
+                                       **({"dictionary": dictionary} if dictionary is not None else {})}
+        out.append({"term": hits[0], "source": "bsdd", "evidence": evidence})
+
+    suggested: set[str] = set()
+    for item in _items(ai, "ai", AI_READ):
+        term = item.get("term")
+        if not isinstance(term, str):
+            raise ValueError("ai: every suggestion needs a term (a string)")
+        confidence = item.get("confidence")
+        if confidence is not None and (isinstance(confidence, bool) or not isinstance(confidence, (int, float))
+                                       or not math.isfinite(confidence)):
+            raise ValueError("ai.confidence must be a number")
+        reason = _optional_str(item, "reason", "ai")
+        known = index.terms.get(term)
+        if known is None or known.get("category") != category or term in suggested:
+            continue                      # never an id the project's dictionaries don't have for this field
+        if len(suggested) >= PROPOSALS_PER_SOURCE:
+            continue
+        suggested.add(term)
+        proposal: dict[str, object] = {"term": term, "source": "ai"}
+        if confidence is not None:
+            proposal["confidence"] = min(1.0, max(0.0, float(confidence)))
+        if reason:
+            proposal["reason"] = reason[:REASON_MAX]
+        out.append(proposal)
+    return out
 
 
 def decision_entries(decisions: list[dict]) -> list[dict]:

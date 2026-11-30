@@ -63,7 +63,12 @@
     "security": "Security",
     "sessionIdle": "Sign members out after inactivity",
     "sessionIdleHint": "A member is signed out after this long without using boqlet. It only shortens boqlet's own limit; someone in several organisations gets the shortest.",
-    "sessionIdlePlatform": "boqlet's setting"
+    "sessionIdlePlatform": "boqlet's setting",
+    "nameSuggestions": "Name suggestions",
+    "bsddLookup": "Look up unknown names in bSDD",
+    "bsddLookupHint": "Only the name is sent to buildingSMART's public dictionary. Proposals still need a click.",
+    "aiNameSuggestions": "Suggest terms with the platform's name suggester",
+    "aiNameSuggestionsHint": "Only the name, its field and your term list are sent. Proposals still need a click."
   },
   "members": {
     "email": "Email",

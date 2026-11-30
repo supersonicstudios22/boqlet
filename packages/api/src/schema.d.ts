@@ -1106,6 +1106,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectId}/name-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Terms proposed for a name no dictionary resolves (reviews D-06b, D-07): from bSDD (the classes its public search finds for the name, mapped to the project's terms) and from the name suggester the operator configured, each only where the org opted in (`OrgSettings.bsddLookup`, `aiNameSuggestions`). Nothing is applied: a proposal becomes an answer only when a person picks it (`POST /projects/{projectId}/decisions`). With both settings off no outbound call is made and `sources` says why. Only the name (and, for the suggester, its field and the term list) leaves boqlet; bSDD answers are cached per name for 30 days. Anyone who can see the project's questions; at most 60 lookups a minute per person (`429 rate_limited`). */
+        post: operations["proposeNameTerms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectId}/decisions": {
         parameters: {
             query?: never;
@@ -3375,6 +3394,10 @@ export interface components {
             dateFormat?: string;
             /** @description en when not set (no `default`: a partial settings PATCH would reset it, TF-191) */
             defaultLanguage?: string;
+            /** @description Name questions may look the name up in the buildingSMART Data Dictionary (bSDD) and propose the terms its classes map to (review D-06b). Only the name is sent. Off when not set (no `default`, TF-191) */
+            bsddLookup?: boolean;
+            /** @description Name questions may ask the name suggester the platform operator configured to propose a term (review D-07). Only the name, its field and the term list are sent. Off when not set (no `default`, TF-191) */
+            aiNameSuggestions?: boolean;
             /** @description Members' sessions expire after this many idle minutes when it is shorter than the platform's `sessionIdleMinutes` (review D-13; 15 at least). Not set: the platform's; 0 in a PATCH removes it. A person in several orgs gets the shortest */
             sessionIdleMinutes?: number;
         };
@@ -3878,6 +3901,37 @@ export interface components {
             revisionLabel: string;
             revisionStatus: components["schemas"]["RevisionStatus"];
             presetVersionNumber: number;
+        };
+        NameProposals: {
+            /** @description best first; at most 3 per source */
+            proposals: components["schemas"]["NameProposal"][];
+            sources: {
+                bsdd: components["schemas"]["ProposalSourceState"];
+                ai: components["schemas"]["ProposalSourceState"];
+            };
+        };
+        /**
+         * @description `used`: asked now; `cached`: answered from the cache (bSDD); `off`: the org has not opted in; `unconfigured`: no suggester configured on this platform; `unavailable`: the service did not answer (nothing else fails)
+         * @enum {string}
+         */
+        ProposalSourceState: "used" | "cached" | "off" | "unconfigured" | "unavailable";
+        NameProposal: {
+            /** @description a term id of the project's dictionaries, in the question's category */
+            term: string;
+            /** @enum {string} */
+            source: "bsdd" | "ai";
+            /** @description the suggester's own confidence (ai); bSDD proposals have none */
+            confidence?: number;
+            /** @description why the suggester proposes it (ai), in its words */
+            reason?: string;
+            /** @description the bSDD class the term was mapped from */
+            evidence?: {
+                name: string;
+                code?: string;
+                uri: string;
+                /** @description the bSDD dictionary's name, e.g. IFC */
+                dictionary?: string;
+            };
         };
         TermInfo: {
             /** @description e.g. concrete.in_situ */
@@ -7201,6 +7255,43 @@ export interface operations {
                     "application/json": components["schemas"]["CodeListBuildResponse"];
                 };
             };
+        };
+    };
+    proposeNameTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description the name question's field
+                     * @enum {string}
+                     */
+                    field: "type_name" | "material" | "layer_material" | "space_name";
+                    /** @description the name as the model writes it */
+                    raw: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NameProposals"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["RateLimited"];
         };
     };
     listDecisions: {

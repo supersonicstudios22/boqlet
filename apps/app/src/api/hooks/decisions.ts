@@ -88,6 +88,21 @@ export function useClearDecision(projectId: string) {
   });
 }
 
+export type NameProposals = Schemas["NameProposals"];
+export type NameProposal = Schemas["NameProposal"];
+export type NameField = "type_name" | "material" | "layer_material" | "space_name";
+
+/**
+ * Reviews D-06b, D-07: terms proposed for a name from bSDD and the platform's name suggester, each only where the
+ * org opted in. Nothing is applied: a proposal becomes an answer only when a person picks it.
+ */
+export function useNameProposals(projectId: string) {
+  return useMutation({
+    mutationFn: async (body: { field: NameField; raw: string }) => (await api.POST("/projects/{projectId}/name-proposals", { params: { path: { projectId } }, body })).data!,
+    onError: () => {},
+  });
+}
+
 /** F05 §6: each decision into the chosen org dictionary (one request per decision). */
 export function usePromote(projectId: string) {
   const refresh = useRefreshAfterDecisions(projectId);

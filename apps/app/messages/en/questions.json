@@ -24,6 +24,32 @@
   "dismiss": "Dismiss",
   "notRelevant": "Not relevant",
   "candidates": "Terms that fit this name",
+  "proposals": {
+    "suggest": "Suggest terms",
+    "looking": "Looking up…",
+    "label": "Proposed terms",
+    "source": {
+      "bsdd": "bSDD",
+      "ai": "Suggested"
+    },
+    "openBsdd": "Open the bSDD class",
+    "evidence": {
+      "bsdd": "bSDD class {name}{dictionary, select, none {} other { ({dictionary})}}{code, select, none {} other {, code {code}}}",
+      "aiWithReason": "{confidence, number, percent} confident: {reason}",
+      "aiConfidence": "{confidence, number, percent} confident",
+      "aiReason": "{reason}"
+    },
+    "why": {
+      "none": "No terms proposed.",
+      "notInTerms": "No proposed term is in this project's term list.",
+      "bsddNothing": "bSDD found nothing that matches.",
+      "bsddUnavailable": "bSDD didn't answer; try again later.",
+      "bsddUnconfigured": "bSDD lookup isn't set up on this platform.",
+      "aiNothing": "The suggester proposed no term.",
+      "aiUnavailable": "The suggester didn't answer; try again later.",
+      "aiUnconfigured": "The suggester isn't set up on this platform."
+    }
+  },
   "clear": "Clear",
   "promoteAction": "Promote…",
   "promoteAgain": "Promote again…",

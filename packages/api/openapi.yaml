@@ -1079,6 +1079,35 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/CodeListBuildResponse" } } } }
 
   # ───────────────────────────── decisions ─────────────────────────────
+  /projects/{projectId}/name-proposals:
+    parameters: [{ $ref: "#/components/parameters/ProjectId" }]
+    post:
+      tags: [decisions]
+      operationId: proposeNameTerms
+      description: >-
+        Terms proposed for a name no dictionary resolves (reviews D-06b, D-07): from bSDD (the classes
+        its public search finds for the name, mapped to the project's terms) and from the name
+        suggester the operator configured, each only where the org opted in (`OrgSettings.bsddLookup`,
+        `aiNameSuggestions`). Nothing is applied: a proposal becomes an answer only when a person picks
+        it (`POST /projects/{projectId}/decisions`). With both settings off no outbound call is made and
+        `sources` says why. Only the name (and, for the suggester, its field and the term list) leaves
+        boqlet; bSDD answers are cached per name for 30 days. Anyone who can see the project's
+        questions; at most 60 lookups a minute per person (`429 rate_limited`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [field, raw]
+              properties:
+                field: { type: string, enum: [type_name, material, layer_material, space_name], description: "the name question's field" }
+                raw: { type: string, minLength: 1, maxLength: 500, description: "the name as the model writes it" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/NameProposals" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
   /projects/{projectId}/decisions:
     parameters: [{ $ref: "#/components/parameters/ProjectId" }]
     get:
@@ -3216,6 +3245,8 @@ components:
             thousands: { type: string, enum: [",", ".", " ", " ", "'", ""], description: "U+202F (narrow no-break space) is the default for new orgs (F15)" }
         dateFormat: { type: string, maxLength: 64, description: "e.g. dd.MM.yyyy (P35)" }
         defaultLanguage: { type: string, maxLength: 64, description: "en when not set (no `default`: a partial settings PATCH would reset it, TF-191)" }
+        bsddLookup: { type: boolean, description: "Name questions may look the name up in the buildingSMART Data Dictionary (bSDD) and propose the terms its classes map to (review D-06b). Only the name is sent. Off when not set (no `default`, TF-191)" }
+        aiNameSuggestions: { type: boolean, description: "Name questions may ask the name suggester the platform operator configured to propose a term (review D-07). Only the name, its field and the term list are sent. Off when not set (no `default`, TF-191)" }
         sessionIdleMinutes: { type: integer, minimum: 0, maximum: 10080, description: "Members' sessions expire after this many idle minutes when it is shorter than the platform's `sessionIdleMinutes` (review D-13; 15 at least). Not set: the platform's; 0 in a PATCH removes it. A person in several orgs gets the shortest" }
     OrgCreate:
       type: object
@@ -3723,6 +3754,38 @@ components:
         revisionLabel: { type: string }
         revisionStatus: { $ref: "#/components/schemas/RevisionStatus" }
         presetVersionNumber: { type: integer }
+    NameProposals:
+      type: object
+      required: [proposals, sources]
+      properties:
+        proposals: { type: array, items: { $ref: "#/components/schemas/NameProposal" }, description: "best first; at most 3 per source" }
+        sources:
+          type: object
+          required: [bsdd, ai]
+          properties:
+            bsdd: { $ref: "#/components/schemas/ProposalSourceState" }
+            ai: { $ref: "#/components/schemas/ProposalSourceState" }
+    ProposalSourceState:
+      type: string
+      enum: [used, cached, "off", unconfigured, unavailable]
+      description: "`used`: asked now; `cached`: answered from the cache (bSDD); `off`: the org has not opted in; `unconfigured`: no suggester configured on this platform; `unavailable`: the service did not answer (nothing else fails)"
+    NameProposal:
+      type: object
+      required: [term, source]
+      properties:
+        term: { type: string, description: "a term id of the project's dictionaries, in the question's category" }
+        source: { type: string, enum: [bsdd, ai] }
+        confidence: { type: number, minimum: 0, maximum: 1, description: "the suggester's own confidence (ai); bSDD proposals have none" }
+        reason: { type: string, maxLength: 500, description: "why the suggester proposes it (ai), in its words" }
+        evidence:
+          type: object
+          description: "the bSDD class the term was mapped from"
+          required: [name, uri]
+          properties:
+            name: { type: string }
+            code: { type: string }
+            uri: { type: string }
+            dictionary: { type: string, description: "the bSDD dictionary's name, e.g. IFC" }
     TermInfo:
       type: object
       required: [id, label, category]

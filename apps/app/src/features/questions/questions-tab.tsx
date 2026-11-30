@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { AnswerControl, type AnswerContext } from "./answer-control";
 import { useAnswerFlow } from "./answer-flow";
 import { counts, describeAnswer, elementCount, filterQuestions, groupByModel, initialValue, kindsOf, NOT_RELEVANT, selectable, splitByEffect, termPath, type AnswerState } from "./model";
+import { NameProposalsControl } from "./name-proposals";
 import { PromoteDialog } from "./promote-dialog";
 import { useAnswerContext } from "./use-answer-context";
 import { InlineError } from "@/components/errors/inline-error";
@@ -89,6 +90,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
     <QuestionRow
       key={`${q.id}:${q.decision?.id ?? "open"}`}
       question={q}
+      projectId={boq.projectId}
       context={context}
       canAnswer={canAnswer}
       checked={selected.has(q.id)}
@@ -235,6 +237,7 @@ const SHOWN_LINES = 3;
 
 function QuestionRow({
   question: q,
+  projectId,
   context,
   canAnswer,
   checked,
@@ -247,6 +250,7 @@ function QuestionRow({
   onPromote,
 }: {
   question: Question;
+  projectId: string;
   context: AnswerContext;
   canAnswer: boolean;
   checked: boolean;
@@ -358,6 +362,8 @@ function QuestionRow({
               ))}
             </span>
           )}
+          {/* reviews D-06b, D-07: bSDD and the name suggester, where the org opted in; a proposal is a click like a candidate */}
+          {!answered && q.kind === "unknown_name" && <NameProposalsControl projectId={projectId} field={q.field} raw={q.raw} terms={byId} locale={locale} busy={busy} onAnswer={onAnswer} />}
           {!answered && q.kind === "unknown_name" && q.suggestion !== NOT_RELEVANT && (
             <Button variant="ghost" disabled={busy} onClick={() => onAnswer(NOT_RELEVANT)} data-testid="not-relevant">
               {t("notRelevant")}

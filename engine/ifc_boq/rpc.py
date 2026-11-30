@@ -8,13 +8,14 @@ from threading import BoundedSemaphore
 from . import codelist_import, presets
 from . import templates as item_texts
 from .expr import Expr, syntax_problem
+from .names import Resolver, TermIndex, name_proposals
 from .pipeline import names_in_model
 from .storage import Storage, read_json_gzip
 from .worker import validate
 
 TEMPLATE_OPERATIONS = {"template-export", "template-import"}
-OPERATIONS = {"check", "names", "codelist-read", "codelist-build", "expr-check", "item-text-sample",
-              "rename-param"} | TEMPLATE_OPERATIONS
+OPERATIONS = {"check", "names", "name-proposals", "codelist-read", "codelist-build", "expr-check",
+              "item-text-sample", "rename-param"} | TEMPLATE_OPERATIONS
 ITEM_TEXT_SAMPLES_MAX = 500  # one Library page of codes (review B-13)
 # A user's workbook may take a few hundred MB while it is read (TF-039 caps one at 64 MB expanded, about
 # 500 MB in memory at worst), so the rpc engine reads at most this many at once (TF-187).
@@ -64,6 +65,16 @@ def call(op: str, request: dict, storage: Storage) -> dict:
         optional = {"layer", "dictionary", "entryId"}
         return {"names": [{k: v for k, v in name.items() if v is not None or k not in optional}
                           for name in names]}
+    if op == "name-proposals":
+        # What bSDD and an AI suggester returned for a name question, as the project's own terms (D-06b, D-07)
+        dictionaries = request.get("dictionaries", [])
+        if not isinstance(dictionaries, list):
+            raise ValueError("dictionaries must be a list")
+        for doc in dictionaries:
+            validate(doc, "dictionary")
+        index = TermIndex(Resolver(dictionaries).terms)
+        return {"proposals": name_proposals(index, request.get("field"), request.get("raw"),
+                                            request.get("bsdd"), request.get("ai"))}
     if op == "codelist-read":
         key = request["fileKey"]
         data = storage.get_bytes(key)

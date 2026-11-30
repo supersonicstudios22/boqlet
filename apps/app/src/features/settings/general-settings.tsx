@@ -172,6 +172,12 @@ export function GeneralSettings() {
               </NativeSelect>
             </Field>
           </section>
+          {/* Reviews D-06b, D-07: off until the org opts in; only the name (and for the suggester its field and the term list) leaves boqlet */}
+          <section className="flex flex-col gap-3">
+            <h2 className="label-caps">{t("nameSuggestions")}</h2>
+            <Toggle id="org-bsdd-lookup" checked={settings.bsddLookup ?? false} onChange={(v) => set("bsddLookup", v)} label={t("bsddLookup")} hint={t("bsddLookupHint")} />
+            <Toggle id="org-ai-names" checked={settings.aiNameSuggestions ?? false} onChange={(v) => set("aiNameSuggestions", v)} label={t("aiNameSuggestions")} hint={t("aiNameSuggestionsHint")} />
+          </section>
           {save.error && !slugTaken && (
             <p role="alert" className="text-error">
               {message(save.error)}

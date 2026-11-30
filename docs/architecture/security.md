@@ -165,6 +165,20 @@ provider sessions are also revoked through `ProviderSessionRevocations` when con
   deletion per BR-52 (org status `deleting`, purge after `BOQLET_ORG_PURGE_HOURS`). **Planned:**
   data export per org (a zip of projects, BoQs, decisions and exports), user account deletion
   that keeps audit references as "deleted user".
+- **Data sent to outside services** (reviews D-06b, D-07): only where an org opted in, and only names.
+  - *bSDD lookup* (`OrgSettings.bsddLookup`, off by default): the name from an unknown-name question
+    goes to buildingSMART's public search (`GET https://api.bsdd.buildingsmart.org/api/TextSearch/v2`,
+    no account, `BOQLET_BSDD_URL` to change it); no project, model or person data. Answers are cached
+    per name for 30 days (`name_lookups`). bSDD publishes no API terms we could find (checked
+    2026-11-30); the owner checks them before enabling it for pilot orgs.
+  - *Name suggester* (`OrgSettings.aiNameSuggestions`, off by default, and only when the operator set
+    `BOQLET_NAME_SUGGESTER_URL`, with `BOQLET_NAME_SUGGESTER_TOKEN` as its bearer token): the name, its
+    field and category, and the project's term ids and labels go to the operator's service; whatever
+    model sits behind it is the operator's choice and needs a data-protection review before it is
+    enabled on the pilot. Nothing is cached.
+  - With both off, no outbound call is made (`NameProposalsTest`). A proposal is never applied: a
+    person picks it, and it is stored as their decision. Lookups count against the 60-a-minute rpc
+    limit per person.
 - Region: cloud-neutral (P09). The deployment chooses the region. EU hosting is recommended for
   European customers.
 

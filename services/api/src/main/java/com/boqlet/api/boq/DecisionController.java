@@ -11,8 +11,22 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class DecisionController implements DecisionsApi {
     private final Decisions decisions;
+    private final NameProposalService proposals;
+    private final com.boqlet.api.http.RateLimits rates;
 
-    DecisionController(Decisions decisions) { this.decisions = decisions; }
+    DecisionController(Decisions decisions, NameProposalService proposals, com.boqlet.api.http.RateLimits rates) {
+        this.decisions = decisions;
+        this.proposals = proposals;
+        this.rates = rates;
+    }
+
+    /** Reviews D-06b/D-07: counted against the engine rpc limit, 60 a minute per person (TF-043). */
+    @Override
+    public ResponseEntity<NameProposals> proposeNameTerms(UUID project, ProposeNameTermsRequest request) {
+        UUID user = actor();
+        rates.take("rpc:" + user, 60, java.time.Duration.ofMinutes(1));
+        return ResponseEntity.ok(proposals.propose(project, user, request));
+    }
 
     @Override
     public ResponseEntity<List<Decision>> listDecisions(UUID project, String kind) {

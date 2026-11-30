@@ -102,6 +102,11 @@ public class Library {
         return termsFor(catalog.visibleHeads(org, project), query, category);
     }
 
+    /** The project's visible terms of one category (reviews D-06b/D-07: the list the name suggester picks from). */
+    public List<TermInfo> termsOf(UUID org, UUID project, String category) {
+        return termsFor(catalog.visibleHeads(org, project), null, category);
+    }
+
     /** Each visible term's label by id, for text written outside the app (the decisions CSV, review C-18). */
     public Map<String, String> termLabels(UUID org, UUID project) {
         var out = new HashMap<String, String>();
