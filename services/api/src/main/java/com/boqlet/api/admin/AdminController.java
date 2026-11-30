@@ -45,6 +45,14 @@ class AdminController implements AdminApi {
         return ok(funnel);
     }
 
+    /** Review D-23: the pilot success measures, metadata only (P27). */
+    @Override
+    public ResponseEntity<AdminMeasures> adminMeasures(LocalDate from, LocalDate to) {
+        var measures = reports.measures(from, to);
+        viewed("admin.measures_viewed", "platform", null, period(from, to));
+        return ok(measures);
+    }
+
     /** Review D-19: plans owners asked for, for the operator to act on. */
     @Override
     public ResponseEntity<List<PlanRequest>> adminListPlanRequests(Boolean open) {

@@ -52,6 +52,7 @@
     "count": "Broj",
     "conversion": "Od prethodnog",
     "median": "Medijana vremena od prethodnog",
+    "minutes": "{n} min",
     "hours": "{n} h",
     "days": "{n} d",
     "stuck": "Zastale ovde",
@@ -65,6 +66,31 @@
       "first_boq": "Prvi predmer obračunat",
       "first_saved_version": "Prva sačuvana verzija",
       "first_export_or_share": "Prvi izvoz ili link za deljenje"
+    }
+  },
+  "measures": {
+    "title": "Pokazatelji pilota",
+    "intro": "Pokazatelji uspeha pilota iz pregleda proizvoda, samo iz metapodataka: vreme između događaja, brojevi i statistika samih obračuna. Primer-projekti se ne računaju.",
+    "measure": "Pokazatelj",
+    "value": "Vrednost",
+    "basedOn": "Osnova",
+    "names": {
+      "uploadToFirstSaved": "Od prvog otpremanja modela do prve sačuvane verzije (medijana, po projektu)",
+      "modelVersionToSaved": "Od nove verzije modela do sledeće sačuvane verzije (medijana)",
+      "measuredShare": "Stavke sa količinom iz modela (bez oznake)",
+      "questionsByVersion": "Pitanja pri prvom obračunu verzije modela (prosek, po verziji)",
+      "confirmedBoqs": "Potvrđeni predmeri po aktivnom projektu (sada)",
+      "setupWizard": "Novi korisnik završava čarobnjak za podešavanje na Duplex modelu za manje od 15 minuta"
+    },
+    "versionQuestions": "{version, plural, =5 {v5+} other {v#}}: {n}",
+    "personCheck": "Provera sa osobom",
+    "basis": {
+      "projects": "{n, plural, one {# projekat je sačuvao} few {# projekta su sačuvala} other {# projekata je sačuvalo}} prvu verziju u periodu",
+      "versions": "{saved} od {n, plural, one {# nove verzije modela} few {# nove verzije modela} other {# novih verzija modela}} praćeno sačuvanom verzijom",
+      "lines": "{lines, plural, one {# stavka} few {# stavke} other {# stavki}} u {runs, plural, one {# obračunu} other {# obračuna}}",
+      "runs": "{n, plural, one {# obračun} few {# obračuna} other {# obračuna}}",
+      "confirmed": "{confirmed} potvrđeno, {projects, plural, one {# aktivan projekat} few {# aktivna projekta} other {# aktivnih projekata}}",
+      "personCheck": "Posmatra se na sesiji sa osobom; aplikacija ovo ne meri"
     }
   },
   "orgs": {

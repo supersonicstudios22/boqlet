@@ -2521,6 +2521,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/measures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Review D-23: the pilot success measures of docs/product/overview.md ("How we know it's working"), from metadata only (P27): counts, durations and run statistics, never content. */
+        get: operations["adminMeasures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/orgs": {
         parameters: {
             query?: never;
@@ -2970,12 +2987,53 @@ export interface components {
             /** @description ISO 4217, the platform setting `currency`: the unit of the revenue tile (review D-21) */
             currency?: string;
         };
+        /** @description Review D-23. Sample projects and orgs being deleted are left out. */
+        AdminMeasures: {
+            period: {
+                /** Format: date */
+                from?: string;
+                /** Format: date */
+                to?: string;
+            };
+            /** @description projects whose first saved BoQ version is in the period; the median time from the project's first ready model version to it */
+            uploadToFirstSaved: {
+                projects: number;
+                medianMinutes?: number | null;
+            };
+            /** @description model versions after a model's first (not identical re-uploads) uploaded in the period; how many were followed by a saved version in their project, and the median time to it */
+            modelVersionToSaved: {
+                versions: number;
+                saved: number;
+                medianMinutes?: number | null;
+            };
+            /** @description runs finished in the period; their lines and flagged lines (the run's stats); measuredPct = lines not flagged / lines */
+            measuredShare: {
+                runs: number;
+                lines: number;
+                flaggedLines: number;
+                measuredPct?: number | null;
+            };
+            /** @description the first finished run of each BoQ on each set of model versions, finished in the period, by the highest model version number in it (5 = the fifth and later); questions per run on average */
+            questionsByVersion: {
+                version: number;
+                runs: number;
+                averageQuestions: number;
+            }[];
+            /** @description now, not in the period; confirmed BoQs in active projects per active project */
+            confirmedBoqs: {
+                confirmed: number;
+                activeProjects: number;
+                perActiveProject?: number | null;
+            };
+        };
         AdminFunnel: {
             steps?: {
                 step: components["schemas"]["AdminFunnelStep"];
                 orgs: number;
                 conversionPct?: number;
                 medianHoursFromPrevious?: number | null;
+                /** @description review D-23: the same median in minutes, so a step taken within the hour doesn't read 0 h */
+                medianMinutesFromPrevious?: number | null;
             }[];
             cohorts?: {
                 week?: string;
@@ -9878,6 +9936,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminFunnel"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminMeasures: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMeasures"];
                 };
             };
             404: components["responses"]["NotFound"];

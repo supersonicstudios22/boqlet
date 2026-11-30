@@ -2315,6 +2315,17 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AdminFunnel" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
+  /admin/measures:
+    get:
+      tags: [admin]
+      operationId: adminMeasures
+      description: "Review D-23: the pilot success measures of docs/product/overview.md (\"How we know it's working\"), from metadata only (P27): counts, durations and run statistics, never content."
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AdminMeasures" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /admin/orgs:
     get:
       tags: [admin]
@@ -2883,6 +2894,54 @@ components:
               series: { type: array, items: { type: number } }
         orgsByPlan: { type: object, additionalProperties: { type: integer } }
         currency: { type: string, description: "ISO 4217, the platform setting `currency`: the unit of the revenue tile (review D-21)" }
+    AdminMeasures:
+      type: object
+      description: Review D-23. Sample projects and orgs being deleted are left out.
+      required: [period, uploadToFirstSaved, modelVersionToSaved, measuredShare, questionsByVersion, confirmedBoqs]
+      properties:
+        period: { type: object, properties: { from: { type: string, format: date }, to: { type: string, format: date } } }
+        uploadToFirstSaved:
+          type: object
+          description: projects whose first saved BoQ version is in the period; the median time from the project's first ready model version to it
+          required: [projects]
+          properties:
+            projects: { type: integer }
+            medianMinutes: { type: [number, "null"] }
+        modelVersionToSaved:
+          type: object
+          description: model versions after a model's first (not identical re-uploads) uploaded in the period; how many were followed by a saved version in their project, and the median time to it
+          required: [versions, saved]
+          properties:
+            versions: { type: integer }
+            saved: { type: integer }
+            medianMinutes: { type: [number, "null"] }
+        measuredShare:
+          type: object
+          description: runs finished in the period; their lines and flagged lines (the run's stats); measuredPct = lines not flagged / lines
+          required: [runs, lines, flaggedLines]
+          properties:
+            runs: { type: integer }
+            lines: { type: integer }
+            flaggedLines: { type: integer }
+            measuredPct: { type: [number, "null"] }
+        questionsByVersion:
+          type: array
+          description: the first finished run of each BoQ on each set of model versions, finished in the period, by the highest model version number in it (5 = the fifth and later); questions per run on average
+          items:
+            type: object
+            required: [version, runs, averageQuestions]
+            properties:
+              version: { type: integer }
+              runs: { type: integer }
+              averageQuestions: { type: number }
+        confirmedBoqs:
+          type: object
+          description: now, not in the period; confirmed BoQs in active projects per active project
+          required: [confirmed, activeProjects]
+          properties:
+            confirmed: { type: integer }
+            activeProjects: { type: integer }
+            perActiveProject: { type: [number, "null"] }
     AdminFunnel:
       type: object
       properties:
@@ -2896,6 +2955,7 @@ components:
               orgs: { type: integer }
               conversionPct: { type: number }
               medianHoursFromPrevious: { type: [number, "null"] }
+              medianMinutesFromPrevious: { type: [number, "null"], description: "review D-23: the same median in minutes, so a step taken within the hour doesn't read 0 h" }
         cohorts:
           type: array
           items:

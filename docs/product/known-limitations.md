@@ -74,6 +74,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   log (`plan.updated` with before and after).
 - `ownedOrgsPerUser` (Free: one owned org per person, P57) counts orgs on one plan; an org override
   can't lift it (it is checked against the plan, review D-14).
+- **The pilot measures are approximations from metadata** (review D-23): "medium project" is not told
+  apart (every project counts); a new model version's "next saved version" is the next one in its
+  project, whatever it was saved for; the share of lines counts every finished run in the period
+  (reruns too); the setup-wizard time is a person check, not measured.
 - **Admin revenue is the configured prices, not money received** (review D-21): the overview's revenue
   is the plan prices per month of the orgs on a priced plan (trials apart); nothing is charged, and an
   org given a priced plan for free (comped) counts like one billed by hand, since no flag tells them apart.

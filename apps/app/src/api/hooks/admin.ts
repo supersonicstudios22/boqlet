@@ -54,6 +54,15 @@ export function useAdminFunnel(period: Period) {
   });
 }
 
+/** Review D-23: the pilot success measures for a period. */
+export function useAdminMeasures(period: Period) {
+  const query = clean(period);
+  return useQuery({
+    queryKey: keys.adminMeasures(query),
+    queryFn: async () => (await api.GET("/admin/measures", { params: { query } })).data!,
+  });
+}
+
 /** The orgs table, 100 rows a page. */
 export function useAdminOrgs(filters: AdminOrgFilters) {
   const query = clean(filters);

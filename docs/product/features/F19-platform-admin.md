@@ -38,8 +38,12 @@ a customer.
    modules add their tiles through `admin.metrics` (pricing: vendors, pricebooks, offer requests).
 2. **Activation funnel:** sign-up → org created → setup wizard finished → first model ready →
    first BoQ generated → first saved version → first export or share link. Conversion per step
-   and median time between steps, by sign-up week (cohorts). Click a step to list the orgs
-   stuck at it.
+   and median time between steps (minutes under an hour, review D-23), by sign-up week (cohorts).
+   Click a step to list the orgs stuck at it. Below it, the **pilot measures** of the product
+   overview for the same period (review D-23, `GET /admin/measures`): upload to first saved version,
+   new model version to the next saved version, the share of lines not flagged, questions on a
+   model version's first run by version, confirmed BoQs per active project, and the setup-wizard
+   measure marked a person check.
 3. **Orgs:** table with name, country, plan, subscription status, trial end, seats used /
    limit, active projects / limit, processing minutes this month / limit, limit hits in the last
    30 days, last activity, created, owner email, tags. Sort, filter (plan, status, country, tag,

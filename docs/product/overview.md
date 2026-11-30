@@ -167,14 +167,17 @@ legal) are in [open-questions.md](open-questions.md).
 
 **For users (pilot success measures, P-level targets):**
 
-| Measure | Target | Instrumented? |
+Sources are in the admin console (Funnel → Pilot measures, `GET /admin/measures`, review D-23), from
+metadata only (P27), for the period chosen; sample projects are left out.
+
+| Measure | Target | Source |
 |---|---|---|
-| Time from first upload to first saved BoQ version, medium project | < 1 working day | Approximated by the admin funnel (model → saved, median hours) |
-| Time to a new saved version after a new model version | < 1 hour | No |
-| Share of lines with a quantity from the model (measured or derived) vs flagged | Baseline from pilots | Per run in the result's stats; not aggregated |
-| Questions per new model version after the first | Falls with every version | No |
-| BoQs confirmed per active project | Baseline from pilots | No |
-| A person new to the app finishes the setup wizard on the Duplex | < 15 minutes (v1 criterion 12) | Person check still open |
+| Time from first upload to first saved BoQ version, medium project | < 1 working day | Pilot measures: first ready model version to first saved version, median per project whose first save is in the period (all project sizes; the funnel's "first saved version" step shows the same per org, in minutes) |
+| Time to a new saved version after a new model version | < 1 hour | Pilot measures: each model version after a model's first (identical re-uploads left out) to the next saved version in its project; median, and how many got one |
+| Share of lines with a quantity from the model (measured or derived) vs flagged | Baseline from pilots | Pilot measures: lines not flagged / lines over the runs finished in the period (each run's stats) |
+| Questions per new model version after the first | Falls with every version | Pilot measures: questions on each BoQ's first run on a set of model versions, averaged by the highest version number in it (v1 … v5+) |
+| BoQs confirmed per active project | Baseline from pilots | Pilot measures: confirmed BoQs in active projects / active projects, now |
+| A person new to the app finishes the setup wizard on the Duplex | < 15 minutes (v1 criterion 12) | Person check (watched in a session; still open). The funnel's "setup finished" median is a hint, not the measure |
 
 **For the product as built:** the 17 v1 acceptance criteria ([scope-and-acceptance.md](scope-and-acceptance.md)),
 the NFR targets ([../architecture/nfr.md](../architecture/nfr.md)), and the standing checks: the Duplex

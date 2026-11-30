@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { client } from "../support/env";
+import { duplexBytes, uploadVersion, waitForVersion } from "../support/models";
 import { inSession, signUp, uniqueEmail, user, type TestUser } from "../support/users";
 
 /** F19 platform admin console (FE-038): criteria 2–5 and FL-12, against seed data and fresh orgs. */
@@ -206,6 +207,50 @@ describe("F19 overview, funnel, health", () => {
       expect((await admin().DELETE("/admin/plans/{planId}", { params: { path: { planId } }, body: { reason: "Suite" } })).response.status).toBe(204);
     }
   });
+
+  it("lists the pilot measures from metadata; a new run counts in the lines and the questions by version; funnel medians in minutes (review D-23)", async () => {
+    const measures = async () => {
+      const { data, response } = await admin().GET("/admin/measures");
+      expect(response.status).toBe(200);
+      return data!;
+    };
+    const before = await measures();
+    const { owner, org } = await freshOrg("measures");
+    const api = client(owner.token);
+    expect((await api.GET("/admin/measures")).response.status).toBe(404);
+    const { data: project } = await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } }, body: { name: "Measured" } });
+    const { data: model } = await api.POST("/projects/{projectId}/models", { params: { path: { projectId: project!.id } }, body: { name: "Architecture", discipline: "architecture" } });
+    const version = await uploadVersion(owner, model!.id, await duplexBytes(), "Duplex_A.ifc");
+    expect((await waitForVersion(owner, version.id)).status).toBe("ready");
+    const boq = (await api.POST("/projects/{projectId}/boqs", { params: { path: { projectId: project!.id } }, body: { name: "Tender" } })).data!;
+    const { data: started } = await api.POST("/revisions/{revisionId}/runs", { params: { path: { revisionId: boq.currentRevision.id } } });
+    const deadline = Date.now() + 120_000;
+    for (;;) {
+      const { data } = await api.GET("/jobs/{jobId}", { params: { path: { jobId: started!.job.id } } });
+      if (data && data.status !== "queued" && data.status !== "running") break;
+      if (Date.now() > deadline) throw new Error("the run did not finish");
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    const after = await measures();
+    // Creating the BoQ may start its first run too; the first run on these model versions counts once by version.
+    expect(after.measuredShare.runs).toBeGreaterThan(before.measuredShare.runs);
+    expect(after.measuredShare.lines).toBeGreaterThan(before.measuredShare.lines);
+    const { lines, flaggedLines, measuredPct } = after.measuredShare;
+    expect(flaggedLines).toBeLessThanOrEqual(lines);
+    expect(measuredPct).toBeCloseTo((100 * (lines - flaggedLines)) / lines, 2);
+    const v1 = (m: typeof before) => m.questionsByVersion.find((q) => q.version === 1)?.runs ?? 0;
+    expect(v1(after)).toBe(v1(before) + 1);
+    expect(after.questionsByVersion.every((q) => q.version >= 1 && q.version <= 5)).toBe(true);
+    expect(after.confirmedBoqs.activeProjects).toBe(before.confirmedBoqs.activeProjects + 1);
+    expect(after.uploadToFirstSaved.projects).toBe(before.uploadToFirstSaved.projects);
+
+    const funnel = (await admin().GET("/admin/funnel")).data!;
+    for (const step of funnel.steps!) {
+      if (step.medianMinutesFromPrevious == null) expect(step.medianHoursFromPrevious ?? null).toBeNull();
+      else expect(step.medianHoursFromPrevious!).toBeCloseTo(step.medianMinutesFromPrevious / 60, 1);
+    }
+    expect((await admin().GET("/admin/measures", { params: { query: { from: "2026-02-01", to: "2026-01-01" } } })).response.status).toBe(400);
+  }, 300_000);
 
   it("health has failed jobs per day and job durations", async () => {
     const { data } = await admin().GET("/admin/health");

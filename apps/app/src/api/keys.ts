@@ -55,6 +55,7 @@ export const keys = {
   notificationPreferences: () => ["notificationPreferences"] as const,
   adminOverview: (period: object) => ["adminOverview", period] as const,
   adminFunnel: (period: object) => ["adminFunnel", period] as const,
+  adminMeasures: (period: object) => ["adminMeasures", period] as const,
   adminOrgs: (filters: object) => ["adminOrgs", filters] as const,
   adminOrg: (orgId: string) => ["adminOrg", orgId] as const,
   adminNotes: (orgId: string) => ["adminNotes", orgId] as const,

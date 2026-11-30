@@ -133,14 +133,17 @@ class AdminReports {
                         cohort[index]++;
                         counts[index]++;
                         if (before != null && !at.isBefore(before)) {
-                            waits.get(index).add(Duration.between(before, at).toMillis() / 3_600_000.0);
+                            waits.get(index).add(Duration.between(before, at).toMillis() / 60_000.0);
                         }
                         before = at;
                     }
                 }, beginning(period.start()), beginning(period.end()));
         var steps = new ArrayList<AdminFunnelStepsInner>();
         for (int index = 0; index < definitions.length; index++) {
-            var step = new AdminFunnelStepsInner(definitions[index], counts[index]).medianHoursFromPrevious(median(waits.get(index)));
+            // Review D-23: minutes too, so a step taken within the hour doesn't read "0 h".
+            BigDecimal minutes = median(waits.get(index));
+            var step = new AdminFunnelStepsInner(definitions[index], counts[index]).medianMinutesFromPrevious(minutes)
+                    .medianHoursFromPrevious(minutes == null ? null : minutes.divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP));
             if (index > 0) {
                 step.conversionPct(counts[index - 1] == 0 ? BigDecimal.ZERO
                         : round(BigDecimal.valueOf(100.0 * counts[index] / counts[index - 1])));
@@ -149,6 +152,82 @@ class AdminReports {
         }
         return new AdminFunnel().steps(steps).cohorts(cohorts.entrySet().stream().map(entry ->
                 new AdminFunnelCohortsInner().week(entry.getKey()).counts(Arrays.stream(entry.getValue()).boxed().toList())).toList());
+    }
+
+    /**
+     * Review D-23 (PRD-017): the pilot success measures of overview.md "How we know it's working", from metadata only
+     * (P27): times between events, counts and the runs' own statistics. Sample projects and orgs being deleted are left out.
+     */
+    AdminMeasures measures(LocalDate from, LocalDate to) {
+        var period = period(from, to);
+        var start = beginning(period.start());
+        var end = beginning(period.end());
+        var result = new AdminMeasures().period(new AdminOverviewPeriod().from(period.start()).to(period.end().minusDays(1)));
+        database.query("""
+                WITH firsts AS (
+                    SELECT (SELECT min(v.uploaded_at) FROM model_versions v JOIN models m ON m.id = v.model_id
+                            WHERE m.project_id = p.id AND v.status = 'ready') AS uploaded,
+                           (SELECT min(a.created_at) FROM audit_events a WHERE a.project_id = p.id AND a.action = 'version.saved') AS saved
+                    FROM projects p JOIN orgs o ON o.id = p.org_id WHERE NOT p.sample AND o.status <> 'deleting'
+                )
+                SELECT count(*) AS projects, percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM saved - uploaded) / 60) AS median
+                FROM firsts WHERE saved >= ? AND saved < ? AND uploaded <= saved
+                """, row -> { result.uploadToFirstSaved(new AdminMeasuresUploadToFirstSaved(row.getInt("projects"))
+                        .medianMinutes(decimal(row, "median"))); }, start, end);
+        database.query("""
+                SELECT count(*) AS versions, count(x.saved) AS saved,
+                       percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM x.saved - x.uploaded) / 60) AS median
+                FROM (SELECT v.uploaded_at AS uploaded,
+                             (SELECT min(a.created_at) FROM audit_events a WHERE a.project_id = m.project_id
+                                  AND a.action = 'version.saved' AND a.created_at >= v.uploaded_at) AS saved
+                      FROM model_versions v JOIN models m ON m.id = v.model_id JOIN projects p ON p.id = m.project_id
+                      JOIN orgs o ON o.id = p.org_id
+                      WHERE v.number > 1 AND v.status = 'ready' AND v.identical_to_number IS NULL AND NOT p.sample
+                          AND o.status <> 'deleting' AND v.uploaded_at >= ? AND v.uploaded_at < ?) x
+                """, row -> { result.modelVersionToSaved(new AdminMeasuresModelVersionToSaved(row.getInt("versions"), row.getInt("saved"))
+                        .medianMinutes(decimal(row, "median"))); }, start, end);
+        String finishedRuns = """
+                FROM runs r JOIN boq_revisions v ON v.id = r.revision_id JOIN boqs b ON b.id = v.boq_id
+                JOIN projects p ON p.id = b.project_id JOIN orgs o ON o.id = r.org_id
+                WHERE r.status IN ('complete', 'needs_input') AND NOT p.sample AND o.status <> 'deleting'
+                """;
+        database.query("""
+                SELECT count(*) AS runs, coalesce(sum((r.stats->>'lines')::bigint), 0) AS lines,
+                       coalesce(sum((r.stats->>'flaggedLines')::bigint), 0) AS flagged
+                """ + finishedRuns + " AND r.stats->>'lines' IS NOT NULL AND r.finished_at >= ? AND r.finished_at < ?", row -> {
+                    long lines = row.getLong("lines");
+                    long flagged = row.getLong("flagged");
+                    result.measuredShare(new AdminMeasuresMeasuredShare(row.getInt("runs"), Math.toIntExact(lines), Math.toIntExact(flagged))
+                            .measuredPct(lines == 0 ? null : round(BigDecimal.valueOf(100.0 * (lines - flagged) / lines))));
+                }, start, end);
+        result.questionsByVersion(database.query("""
+                SELECT least(x.version, 5) AS version, count(*) AS runs, avg(x.questions) AS average FROM (
+                    SELECT DISTINCT ON (b.id, r.snapshot_versions->'models') r.finished_at, (r.stats->>'questions')::int AS questions,
+                           (SELECT max(mv.number) FROM jsonb_array_elements(r.snapshot_versions->'models') e
+                            JOIN model_versions mv ON mv.id = (e->>'modelVersionId')::uuid) AS version
+                """ + finishedRuns + """
+                     AND r.stats->>'questions' IS NOT NULL
+                    ORDER BY b.id, r.snapshot_versions->'models', r.finished_at, r.id
+                ) x WHERE x.finished_at >= ? AND x.finished_at < ? AND x.version IS NOT NULL GROUP BY 1 ORDER BY 1
+                """, (row, index) -> new AdminMeasuresQuestionsByVersionInner(row.getInt("version"), row.getInt("runs"),
+                        round(row.getBigDecimal("average"))), start, end));
+        database.query("""
+                SELECT (SELECT count(*) FROM boqs b JOIN projects p ON p.id = b.project_id JOIN orgs o ON o.id = p.org_id
+                        WHERE b.status = 'confirmed' AND p.status = 'active' AND NOT p.sample AND o.status <> 'deleting') AS confirmed,
+                       (SELECT count(*) FROM projects p JOIN orgs o ON o.id = p.org_id
+                        WHERE p.status = 'active' AND NOT p.sample AND o.status <> 'deleting') AS projects
+                """, row -> {
+                    int confirmed = row.getInt("confirmed");
+                    int projects = row.getInt("projects");
+                    result.confirmedBoqs(new AdminMeasuresConfirmedBoqs(confirmed, projects)
+                            .perActiveProject(projects == 0 ? null : round(BigDecimal.valueOf((double) confirmed / projects))));
+                });
+        return result;
+    }
+
+    private static BigDecimal decimal(java.sql.ResultSet row, String column) throws java.sql.SQLException {
+        BigDecimal value = row.getBigDecimal(column);
+        return value == null ? null : round(value);
     }
 
     AdminHealth200Response health() {
