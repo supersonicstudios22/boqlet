@@ -192,9 +192,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   rolls out the new `ops/pilot/compose.yaml` on the host** ([../operations/pilot.md](../operations/pilot.md));
   until then a run waits behind a parse on the pilot. Locally the HTTP worker has one process, so a
   run can still wait behind a parse there.
-- Usage minutes on the queue transport are the engine's own job time (`durationMs`), not the
-  wall-clock of the job's process (its start-up is left out, TF-009); `plans-and-limits.md` says
-  "wall-clock".
+- Usage minutes are the engine's own job time (`durationMs`), not the wall-clock of the job's
+  process (its start-up is left out, TF-009; DEC-66), as `plans-and-limits.md` and the usage page say.
+  Per member (review D-22), a job's minutes go to the person who started it: a parse to the uploader,
+  a run to whoever pressed Generate; the CSV is the month per member only (no per-project or per-day rows).
 - There is no demo without a backend: running the app needs Docker ([../development/local-setup.md](../development/local-setup.md)).
 
 **Pricing module** (P48): only `openapi-pricing.yaml` and the core's extension points exist. Its only

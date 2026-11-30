@@ -25,6 +25,12 @@ export function useUsage(orgId: string, month?: string) {
   });
 }
 
+/** The month's usage per member as CSV (review D-22). */
+export async function usageCsv(orgId: string, month: string): Promise<Blob> {
+  const { data } = await api.GET("/orgs/{orgId}/usage.csv", { params: { path: { orgId }, query: { month } }, parseAs: "blob" });
+  return data as unknown as Blob;
+}
+
 /** The subscription and the plans to choose from (S23). */
 export function useBilling(orgId: string) {
   return useQuery({

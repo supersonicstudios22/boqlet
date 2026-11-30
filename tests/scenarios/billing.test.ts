@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { hasTestClock } from "../support/clock";
-import { API_URL, ROOT_URL, client } from "../support/env";
+import { API_URL, ROOT_URL, authentication, client } from "../support/env";
 import { invitationToken, mailsTo } from "../support/mail";
+import { duplexBytes, uploadVersion, waitForVersion } from "../support/models";
 import { allowSeats, setPlan } from "../support/plans";
 import { signUp, uniqueEmail, user } from "../support/users";
 
@@ -120,7 +121,8 @@ describe("F14 entitlements and billing", () => {
 
     const refused = [
       await send("stub", changed),
-      await send("stub", changed, (await sign(changed)).replace(/v1=./, "v1=0")),
+      // One hex digit changed (a signature starting with 0 gets a 1: "v1=0" alone was valid 1 time in 16).
+      await send("stub", changed, (await sign(changed)).replace(/v1=(.)/, (_, c: string) => `v1=${c === "0" ? "1" : "0"}`)),
       await send("acme-pay", changed, await sign(changed)),
     ];
     const ghost = JSON.stringify({ id: `${eventId}-ghost`, type: "subscription.cancelled", orgId: "0193a5d0-0000-7000-8000-00000000dead" });
@@ -155,6 +157,57 @@ describe("F14 entitlements and billing", () => {
     expect(usage.month).toMatch(/^\d{4}-\d{2}$/);
     expect(usage).toMatchObject({ processingMinutes: 0, byProject: [], byKind: {} });
   });
+});
+
+describe("usage over time, per member, as CSV (review D-22, LEAD-017)", () => {
+  it("shows 12 months, a row per member with their runs and minutes, and the month per member as CSV", async () => {
+    const { owner, org } = await freeOrg();
+    const api = client(owner.token);
+    await allowSeats(org.id);
+    const email = uniqueEmail("usage-member");
+    await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId: org.id } }, body: { email, role: "member" } });
+    const member = await signUp("Usage Member", email);
+    await client(member.token).POST("/invitations/{token}/accept", { params: { path: { token: await invitationToken(email) } } });
+
+    const { data: project } = await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } }, body: { name: "Usage" } });
+    const { data: model } = await api.POST("/projects/{projectId}/models", { params: { path: { projectId: project!.id } }, body: { name: "Architecture", discipline: "architecture" } });
+    const version = await uploadVersion(owner, model!.id, await duplexBytes(), "Duplex_A.ifc");
+    expect((await waitForVersion(owner, version.id)).status).toBe("ready");
+    const boq = (await api.POST("/projects/{projectId}/boqs", { params: { path: { projectId: project!.id } }, body: { name: "Tender" } })).data!;
+    const { data: started } = await api.POST("/revisions/{revisionId}/runs", { params: { path: { revisionId: boq.currentRevision.id } } });
+    const deadline = Date.now() + 120_000;
+    for (;;) {
+      const { data } = await api.GET("/jobs/{jobId}", { params: { path: { jobId: started!.job.id } } });
+      if (data && data.status !== "queued" && data.status !== "running") break;
+      if (Date.now() > deadline) throw new Error("the run did not finish");
+      await new Promise((r) => setTimeout(r, 200));
+    }
+
+    const usage = (await api.GET("/orgs/{orgId}/usage", { params: { path: { orgId: org.id } } })).data!;
+    expect(usage.history).toHaveLength(12);
+    expect(usage.history!.at(-1)).toEqual({ month: usage.month, minutes: usage.processingMinutes });
+    expect(usage.processingMinutes).toBeGreaterThanOrEqual(0);
+    const rows = usage.byMember!;
+    // Creating the BoQ may start its first run, so the owner started at least one.
+    const mine = rows.find((r) => r.userId === owner.id)!;
+    expect(mine).toMatchObject({ member: true, minutes: usage.processingMinutes });
+    expect(mine.runs).toBeGreaterThanOrEqual(1);
+    expect(rows.find((r) => r.userId === member.id)).toMatchObject({ runs: 0, edits: 0, savedVersions: 0, minutes: 0, member: true });
+
+    // An earlier month: the 12 months end there, and nobody did anything.
+    const old = (await api.GET("/orgs/{orgId}/usage", { params: { path: { orgId: org.id }, query: { month: "2020-03" } } })).data!;
+    expect(old.history!.map((h) => h.month)).toEqual(["2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03"]);
+    expect(old.byMember!.every((r) => r.runs === 0 && r.minutes === 0)).toBe(true);
+
+    const csv = await fetch(`${API_URL}/orgs/${org.id}/usage.csv?month=${usage.month}`, { headers: await authentication(owner.token) });
+    expect(csv.status).toBe(200);
+    expect(csv.headers.get("content-type")).toContain("text/csv");
+    const lines = (await csv.text()).replace(/^\uFEFF/, "").trim().split("\r\n");
+    expect(lines[0]).toBe("month,member,email,current_member,processing_minutes,runs,edits,saved_versions");
+    expect(lines.find((l) => l.includes(owner.email))).toMatch(new RegExp(`^${usage.month},.*,true,[0-9.]+,${mine.runs},0,0$`));
+    expect(lines).toHaveLength(1 + rows.length);
+    expect((await client(member.token).GET("/orgs/{orgId}/usage.csv", { params: { path: { orgId: org.id } }, parseAs: "text" })).response.status).toBe(403);
+  }, 300_000);
 });
 
 describe("limit and membership notifications (F13, FE-034)", () => {

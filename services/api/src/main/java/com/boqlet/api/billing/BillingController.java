@@ -55,6 +55,12 @@ class BillingController implements BillingApi {
     }
 
     @Override
+    public ResponseEntity<String> exportUsageCsv(UUID org, String month) {
+        OrgAccess.checkRole(access.require(org, Login.current().userId()).role(), OWNER, ADMIN);
+        return billing.usageCsv(org, month).download("usage-" + (month == null ? "current" : month.replaceAll("[^0-9-]", "")) + ".csv");
+    }
+
+    @Override
     public ResponseEntity<Subscription> getBilling(UUID org) {
         OrgAccess.checkRole(access.require(org, Login.current().userId()).role(), OWNER);
         return ResponseEntity.ok(billing.subscription(org));

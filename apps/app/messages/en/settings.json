@@ -189,6 +189,18 @@
       "parse": "Reading models",
       "run": "Generating BoQs",
       "preview": "Previews"
-    }
+    },
+    "month": "Month",
+    "csv": "Download CSV",
+    "csvFailed": "The CSV couldn't be downloaded. Try again.",
+    "minutesMeaning": "Processing minutes are the time the engine spends reading models, generating BoQs and previews; time a job waits in the queue does not count.",
+    "history": "Processing, last 12 months",
+    "historyBar": "{month}: {minutes}",
+    "byMember": "By member",
+    "member": "Member",
+    "runs": "Runs",
+    "edits": "Line edits",
+    "savedVersions": "Saved versions",
+    "formerMember": "no longer a member"
   }
 }

@@ -389,6 +389,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orgs/{orgId}/usage.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /** @description Review D-22: the month's usage per member as CSV (member, email, processing minutes, runs, edits, saved versions); owner and admin. */
+        get: operations["exportUsageCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orgs/{orgId}/billing": {
         parameters: {
             query?: never;
@@ -3534,6 +3553,24 @@ export interface components {
             byKind: {
                 [key: string]: number;
             };
+            /** @description Review D-22: processing minutes of the 12 months ending with `month`, oldest first */
+            history?: {
+                month: string;
+                minutes: number;
+            }[];
+            /** @description Review D-22: per person in the month: the org's members (also with nothing to show) and anyone else who did something in it; processing minutes of the jobs they started, runs they started, line edits (edited, restored, manual lines) and saved versions */
+            byMember?: {
+                /** Format: uuid */
+                userId: string;
+                name: string;
+                email?: string;
+                /** @description false: no longer a member of the org */
+                member?: boolean;
+                minutes: number;
+                runs: number;
+                edits: number;
+                savedVersions: number;
+            }[];
         };
         Subscription: {
             planId: string;
@@ -5971,6 +6008,32 @@ export interface operations {
                     "application/json": components["schemas"]["UsageResponse"];
                 };
             };
+        };
+    };
+    exportUsageCsv: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM, default current */
+                month?: string;
+            };
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            403: components["responses"]["Forbidden"];
         };
     };
     getBilling: {

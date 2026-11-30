@@ -388,6 +388,17 @@ paths:
         - { name: month, in: query, description: "YYYY-MM, default current", schema: { type: string } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/UsageResponse" } } } }
+  /orgs/{orgId}/usage.csv:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }]
+    get:
+      tags: [billing]
+      operationId: exportUsageCsv
+      description: "Review D-22: the month's usage per member as CSV (member, email, processing minutes, runs, edits, saved versions); owner and admin."
+      parameters:
+        - { name: month, in: query, description: "YYYY-MM, default current", schema: { type: string } }
+      responses:
+        "200": { description: CSV, content: { text/csv: { schema: { type: string } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /orgs/{orgId}/billing:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
     get:
@@ -3396,6 +3407,30 @@ components:
         byKind:
           type: object
           additionalProperties: { type: number }
+        history:
+          type: array
+          description: "Review D-22: processing minutes of the 12 months ending with `month`, oldest first"
+          items:
+            type: object
+            required: [month, minutes]
+            properties:
+              month: { type: string }
+              minutes: { type: number }
+        byMember:
+          type: array
+          description: "Review D-22: per person in the month: the org's members (also with nothing to show) and anyone else who did something in it; processing minutes of the jobs they started, runs they started, line edits (edited, restored, manual lines) and saved versions"
+          items:
+            type: object
+            required: [userId, name, minutes, runs, edits, savedVersions]
+            properties:
+              userId: { type: string, format: uuid }
+              name: { type: string }
+              email: { type: string }
+              member: { type: boolean, description: "false: no longer a member of the org" }
+              minutes: { type: number }
+              runs: { type: integer }
+              edits: { type: integer }
+              savedVersions: { type: integer }
     Subscription:
       type: object
       required: [planId, status, provider]

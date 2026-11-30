@@ -189,6 +189,18 @@
       "parse": "Obrada modela",
       "run": "Obračun predmera",
       "preview": "Pretpregledi"
-    }
+    },
+    "month": "Mesec",
+    "csv": "Preuzmi CSV",
+    "csvFailed": "CSV nije mogao da se preuzme. Pokušajte ponovo.",
+    "minutesMeaning": "Minuti obrade su vreme koje mehanizam obračuna provede čitajući modele, računajući predmere i pretpreglede; vreme koje posao čeka u redu se ne računa.",
+    "history": "Obrada, poslednjih 12 meseci",
+    "historyBar": "{month}: {minutes}",
+    "byMember": "Po članu",
+    "member": "Član",
+    "runs": "Obračuni",
+    "edits": "Izmene stavki",
+    "savedVersions": "Sačuvane verzije",
+    "formerMember": "više nije član"
   }
 }

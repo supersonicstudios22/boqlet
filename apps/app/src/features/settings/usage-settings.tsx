@@ -1,32 +1,77 @@
 "use client";
 
+import { useMemo, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
-import { useEntitlements, useUsage } from "@/api/hooks/billing";
+import type { Schemas } from "@ifc-boq/api";
+import { usageCsv, useEntitlements, useUsage } from "@/api/hooks/billing";
+import { saveFile } from "@/api/hooks/exports";
+import { Field } from "@/components/field";
+import { NativeSelect } from "@/components/native-select";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOrg } from "@/features/orgs/org-context";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { cn } from "@/lib/utils";
 
-/** S24 (owner, admin): this month's processing minutes by project and by kind, seats, active projects. F14. */
+type Usage = Schemas["UsageResponse"];
+
+/**
+ * S24 (owner, admin): a month's processing minutes by project, by kind and by member, the last 12 months,
+ * seats and active projects, and the month per member as CSV (F14; review D-22).
+ */
 export function UsageSettings() {
   const t = useTranslations("settings.usage");
   const format = useFormatter();
   const { org, can } = useOrg();
-  const usage = useUsage(org.id);
+  const [month, setMonth] = useState<string | undefined>(undefined);
+  const usage = useUsage(org.id, month);
   const entitlements = useEntitlements(org.id);
+  const months = useMemo(() => lastMonths(12, new Date()), []);
+  const csv = useMutation({
+    mutationFn: async (m: string) => saveFile(await usageCsv(org.id, m), `usage-${m}.csv`),
+    onError: () => {},
+  });
   if (!can("seeUsage")) return <p className="text-muted-foreground">{t("notAllowed")}</p>;
   if (usage.isError) return <InlineError error={usage.error} onRetry={() => usage.refetch()} />;
   if (!usage.data) return <LoadingLines />;
   const u = usage.data;
   const ent = entitlements.data?.usage;
   const mins = (v: number) => minutesText(v, (n) => format.number(n, { maximumFractionDigits: 1 }), t);
+  const monthName = (m: string, style: "long" | "short" = "long") =>
+    format.dateTime(new Date(`${m}-01T00:00:00Z`), { month: style, year: style === "long" ? "numeric" : undefined, timeZone: "UTC" });
+  const options = months.includes(u.month) ? months : [u.month, ...months];
   return (
-    <div className="flex max-w-3xl flex-col gap-8" data-testid="usage-settings">
+    <div className="flex max-w-3xl flex-col gap-8" data-testid="usage-settings" data-month={u.month}>
+      <div className="flex flex-wrap items-end gap-4">
+        <Field id="usage-month" label={t("month")}>
+          <NativeSelect id="usage-month" value={u.month} onChange={(e) => setMonth(e.target.value)} data-testid="usage-month">
+            {options.map((m) => (
+              <option key={m} value={m}>
+                {monthName(m)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Button variant="outline" onClick={() => csv.mutate(u.month)} disabled={csv.isPending} data-testid="usage-csv">
+          {t("csv")}
+        </Button>
+        {csv.isError && <p role="alert" className="text-error">{t("csvFailed")}</p>}
+      </div>
       <dl className="flex flex-wrap gap-10">
-        <Figure label={t("processing", { month: u.month })} value={mins(u.processingMinutes)} testId="usage-minutes" />
+        <Figure label={t("processing", { month: monthName(u.month) })} value={mins(u.processingMinutes)} testId="usage-minutes" />
         {ent?.seats !== undefined && <Figure label={t("seats")} value={format.number(ent.seats)} testId="usage-seats" />}
         {ent?.activeProjects !== undefined && <Figure label={t("activeProjects")} value={format.number(ent.activeProjects)} testId="usage-projects" />}
       </dl>
+      <p className="-mt-4 max-w-2xl text-muted-foreground">{t("minutesMeaning")}</p>
+      {u.history && u.history.length > 0 && (
+        <History history={u.history} selected={u.month} label={(m) => monthName(m, "short")} longLabel={monthName} minutes={mins} onSelect={setMonth} />
+      )}
+      <section className="flex flex-col gap-3">
+        <h3 className="label-caps">{t("byMember")}</h3>
+        <Members rows={u.byMember ?? []} minutes={mins} />
+      </section>
       <section className="flex flex-col gap-3">
         <h3 className="label-caps">{t("byProject")}</h3>
         {u.byProject.length === 0 ? (
@@ -62,6 +107,16 @@ export function UsageSettings() {
   );
 }
 
+/** The `n` months up to the one `now` is in (UTC), newest first, as YYYY-MM (review D-22's month picker). */
+export function lastMonths(n: number, now: Date): string[] {
+  const result: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    result.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`);
+  }
+  return result;
+}
+
 /**
  * Minutes to one decimal, the same for the total, each project and each kind; an amount under 0.1 says
  * "under 0.1 min", never 0 or a rounded-up 0.1 that the parts don't add up to (TF-120).
@@ -69,6 +124,92 @@ export function UsageSettings() {
 export function minutesText(v: number, number: (n: number) => string, t: (key: "minutes" | "minutesUnder", values: { n: string }) => string): string {
   if (v > 0 && v < 0.1) return t("minutesUnder", { n: number(0.1) });
   return t("minutes", { n: number(Math.round(v * 10) / 10) });
+}
+
+/**
+ * The last 12 months' processing as bars (one series, so no legend; the heading names it). Each bar is a button
+ * that opens its month and says its value; the chosen month is marked by its label too, not by colour alone.
+ */
+function History({ history, selected, label, longLabel, minutes, onSelect }: {
+  history: NonNullable<Usage["history"]>;
+  selected: string;
+  label: (m: string) => string;
+  longLabel: (m: string) => string;
+  minutes: (v: number) => string;
+  onSelect: (m: string) => void;
+}) {
+  const t = useTranslations("settings.usage");
+  const max = Math.max(...history.map((h) => h.minutes), 0);
+  return (
+    <section className="flex flex-col gap-3" data-testid="usage-history">
+      <h3 className="label-caps">{t("history")}</h3>
+      <ol className="grid h-40 grid-cols-12 items-end gap-0.5 border-b border-border">
+        {history.map((h) => {
+          const current = h.month === selected;
+          const text = t("historyBar", { month: longLabel(h.month), minutes: minutes(h.minutes) });
+          return (
+            <li key={h.month} className="flex h-full flex-col justify-end">
+              <button
+                type="button"
+                className="group flex h-full w-full flex-col justify-end outline-offset-2"
+                onClick={() => onSelect(h.month)}
+                aria-label={text}
+                aria-current={current ? "date" : undefined}
+                title={text}
+                data-testid="usage-history-bar"
+                data-month={h.month}
+                data-minutes={h.minutes}
+              >
+                <span
+                  className={cn("block w-full rounded-t-[4px] bg-[var(--link)] group-hover:opacity-80", !current && "opacity-60")}
+                  style={{ height: max > 0 ? `${Math.max((h.minutes / max) * 100, h.minutes > 0 ? 2 : 0)}%` : 0 }}
+                />
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <ol className="grid grid-cols-12 gap-0.5 text-center text-xs text-muted-foreground" aria-hidden>
+        {history.map((h) => (
+          <li key={h.month} className={cn("truncate", h.month === selected && "font-semibold text-foreground")}>
+            {label(h.month)}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Members({ rows, minutes }: { rows: NonNullable<Usage["byMember"]>; minutes: (v: number) => string }) {
+  const t = useTranslations("settings.usage");
+  const format = useFormatter();
+  return (
+    <Table data-testid="usage-by-member">
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t("member")}</TableHead>
+          <TableHead className="text-right">{t("time")}</TableHead>
+          <TableHead className="text-right">{t("runs")}</TableHead>
+          <TableHead className="text-right">{t("edits")}</TableHead>
+          <TableHead className="text-right">{t("savedVersions")}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((r) => (
+          <TableRow key={r.userId} data-testid="usage-member" data-user={r.userId}>
+            <TableCell>
+              {r.name}
+              {r.member === false && <span className="text-muted-foreground"> · {t("formerMember")}</span>}
+            </TableCell>
+            <TableCell className="text-right tabular-nums">{minutes(r.minutes)}</TableCell>
+            <TableCell className="text-right tabular-nums">{format.number(r.runs)}</TableCell>
+            <TableCell className="text-right tabular-nums">{format.number(r.edits)}</TableCell>
+            <TableCell className="text-right tabular-nums">{format.number(r.savedVersions)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
 }
 
 function Figure({ label, value, testId }: { label: string; value: string; testId?: string }) {

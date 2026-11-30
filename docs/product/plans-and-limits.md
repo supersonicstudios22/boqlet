@@ -99,7 +99,10 @@ org of its fallback plan, so a trial of Team is still the person's one Free org.
 
 Every parse, run and preview job writes one `UsageEvent` when it ends:
 `{orgId, projectId, jobId, kind, startedAt, durationMs, modelBytes, elementCount, outcome}`.
-The org settings show usage for the current month against limits (F14).
+The org settings show usage for the current month against limits (F14). The usage page (owners
+and admins) picks any month, shows the last 12 months' processing, and a row per member: the
+processing minutes of the jobs they started, the runs they started, their line edits (edited,
+restored, manual lines) and saved versions; the month per member downloads as CSV (review D-22).
 
 ## As built (2026-11-21)
 

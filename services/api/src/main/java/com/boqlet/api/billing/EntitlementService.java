@@ -2,6 +2,7 @@ package com.boqlet.api.billing;
 
 import com.boqlet.api.db.Ids;
 import com.boqlet.api.db.StoredJson;
+import com.boqlet.api.http.Csv;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.contract.model.Entitlements;
 import com.boqlet.contract.model.EntitlementsResponse;
@@ -10,7 +11,9 @@ import com.boqlet.contract.model.Plan;
 import com.boqlet.contract.model.PlanPrice;
 import com.boqlet.contract.model.Subscription;
 import com.boqlet.contract.model.UsageResponse;
+import com.boqlet.contract.model.UsageResponseByMemberInner;
 import com.boqlet.contract.model.UsageResponseByProjectInner;
+import com.boqlet.contract.model.UsageResponseHistoryInner;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -207,7 +210,61 @@ public class EntitlementService {
         var byKind = new LinkedHashMap<String, BigDecimal>();
         kinds.forEach(entry -> byKind.put(entry.getKey(), minutes(entry.getValue())));
         BigDecimal total = kinds.stream().map(Map.Entry::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
-        return new UsageResponse(period.toString(), minutes(total), byProject, byKind);
+        return new UsageResponse(period.toString(), minutes(total), byProject, byKind)
+                .history(history(org, period)).byMember(byMember(org, start, end));
+    }
+
+    /** Review D-22: the month's usage per member as CSV, the same rows as `byMember`. */
+    public Csv usageCsv(UUID org, String month) {
+        YearMonth period = period(month);
+        var out = new Csv().row("month", "member", "email", "current_member", "processing_minutes", "runs", "edits", "saved_versions");
+        for (var row : byMember(org, start(period), start(period.plusMonths(1)))) {
+            out.row(period.toString(), row.getName(), row.getEmail(), row.getMember(), row.getMinutes(), row.getRuns(), row.getEdits(),
+                    row.getSavedVersions());
+        }
+        return out;
+    }
+
+    /** Processing minutes of the 12 months ending with `last`, oldest first (review D-22). */
+    private List<UsageResponseHistoryInner> history(UUID org, YearMonth last) {
+        YearMonth first = last.minusMonths(11);
+        var millis = new LinkedHashMap<String, BigDecimal>();
+        database.query("""
+                SELECT to_char(date_trunc('month', at AT TIME ZONE 'UTC'), 'YYYY-MM') AS month, sum(duration_ms) AS millis
+                FROM usage_events WHERE org_id = ? AND at >= ? AND at < ? GROUP BY 1
+                """, row -> { millis.put(row.getString("month"), row.getBigDecimal("millis")); }, org, start(first), start(last.plusMonths(1)));
+        var months = new java.util.ArrayList<UsageResponseHistoryInner>();
+        for (YearMonth month = first; !month.isAfter(last); month = month.plusMonths(1)) {
+            months.add(new UsageResponseHistoryInner(month.toString(), minutes(millis.getOrDefault(month.toString(), BigDecimal.ZERO))));
+        }
+        return months;
+    }
+
+    /**
+     * Per person in the month (review D-22, LEAD-017): every member, and anyone else who did something in the org then;
+     * the processing time of the jobs they started, the runs they started, line edits and saved versions (audit).
+     */
+    private List<UsageResponseByMemberInner> byMember(UUID org, OffsetDateTime start, OffsetDateTime end) {
+        return database.query("""
+                WITH activity AS (
+                    SELECT j.created_by AS user_id, u.duration_ms AS millis, 0 AS runs, 0 AS edits, 0 AS saved
+                    FROM usage_events u JOIN jobs j ON j.id = u.job_id WHERE u.org_id = ? AND u.at >= ? AND u.at < ?
+                    UNION ALL SELECT created_by, 0, 1, 0, 0 FROM runs WHERE org_id = ? AND created_at >= ? AND created_at < ?
+                    UNION ALL SELECT actor_id, 0, 0, CASE WHEN action = 'version.saved' THEN 0 ELSE 1 END,
+                                     CASE WHEN action = 'version.saved' THEN 1 ELSE 0 END
+                    FROM audit_events WHERE org_id = ? AND created_at >= ? AND created_at < ? AND actor_kind = 'user'
+                        AND action IN ('line.edited', 'line.restored', 'manual_line.added', 'manual_line.updated',
+                                       'manual_line.removed', 'version.saved')
+                    UNION ALL SELECT user_id, 0, 0, 0, 0 FROM memberships WHERE org_id = ?
+                )
+                SELECT p.id, p.name, p.email, EXISTS (SELECT 1 FROM memberships m WHERE m.org_id = ? AND m.user_id = p.id) AS member,
+                       sum(a.millis) AS millis, sum(a.runs) AS runs, sum(a.edits) AS edits, sum(a.saved) AS saved
+                FROM activity a JOIN users p ON p.id = a.user_id
+                GROUP BY p.id, p.name, p.email ORDER BY millis DESC, runs DESC, edits DESC, p.name, p.id
+                """, (row, index) -> new UsageResponseByMemberInner(row.getObject("id", UUID.class), row.getString("name"),
+                        minutes(row.getBigDecimal("millis")), row.getInt("runs"), row.getInt("edits"), row.getInt("saved"))
+                        .email(row.getString("email")).member(row.getBoolean("member")),
+                org, start, end, org, start, end, org, start, end, org, org);
     }
 
     public BigDecimal processingMillis(UUID org, YearMonth month) {
