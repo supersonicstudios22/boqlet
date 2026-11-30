@@ -1,6 +1,8 @@
 """Line-level decisions applied by the engine."""
 from __future__ import annotations
 
+from collections.abc import Collection
+
 from .expr import fmt
 from .log import CalcLog
 
@@ -33,18 +35,18 @@ def apply_quantity(line: dict, edit: dict) -> None:
         line["quantity"] = edit["quantity"]
 
 
-def _moved(at, now) -> bool:
+def _moved(at: float | None, now: float | None) -> bool:
     if at is None or now is None:
         return (at is None) != (now is None)
-    return abs(now - at) > max(STALE_FLOOR, STALE_SHARE * abs(at))
+    return bool(abs(now - at) > max(STALE_FLOOR, STALE_SHARE * abs(at)))
 
 
-def stale_question_id(key: str, now) -> str:
+def stale_question_id(key: str, now: float | None) -> str:
     """Deterministic (rule 9): the line and the engine value the answer was given for, so "keep" holds until it moves."""
     return f"stale_override:{key}:{'none' if now is None else format(round(now, 6), 'g')}"
 
 
-def _stale(line: dict, edit: dict, details: dict, answered) -> dict | None:
+def _stale(line: dict, edit: dict, details: dict, answered: Collection[str]) -> dict | None:
     """Review D-36: a quantity edit whose engine value moved since the edit, unless someone said the edit still holds."""
     if "quantity" not in details.get("fields", ()) or "engineQuantityAtEdit" not in edit:
         return None
@@ -56,7 +58,8 @@ def _stale(line: dict, edit: dict, details: dict, answered) -> dict | None:
     if qid in answered:
         return None
     details["stale"] = True
-    shown = lambda v: "none" if v is None else f"{fmt(v)} {line['unit']}"
+    def shown(v: float | None) -> str:
+        return "none" if v is None else f"{fmt(v)} {line['unit']}"
     edited = details.get("quantity")
     return {"id": qid, "kind": "stale_override", "blocking": False, "code": "question.stale_override",
             "params": {"lineKey": line["key"], "description": line["description"], "unit": line["unit"],
@@ -98,7 +101,7 @@ def _finish(line: dict, edit: dict, log: CalcLog) -> None:
              code="log.decision.line_override", params={"description": line["description"], **details})
 
 
-def apply_final(lines: list[dict], overrides: dict[str, dict], log: CalcLog, answered=()) -> list[dict]:
+def apply_final(lines: list[dict], overrides: dict[str, dict], log: CalcLog, answered: Collection[str] = ()) -> list[dict]:
     """The edits' last step, and their questions: an edit whose line is gone (`orphan_override`) and a quantity edit
     whose engine value moved since the edit (`stale_override`, review D-36). `answered`: the question ids decided."""
     remaining = set(overrides)

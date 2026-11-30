@@ -133,6 +133,7 @@
     "library_approval_required": "Vaša organizacija traži drugu osobu za izmene u Biblioteci: pošaljite nacrt na odobrenje ili predložite odgovor.",
     "library_approval_off": "Ovaj šablon ne traži odobrenje: objavite nacrt.",
     "draft_submitted": "Nacrt je poslat na odobrenje. Povucite ga ili sačekajte da bude vraćen pre nego što ga menjate.",
-    "not_submitted": "Nacrt više nije poslat na odobrenje. Osvežite stranicu da ga vidite."
+    "not_submitted": "Nacrt više nije poslat na odobrenje. Osvežite stranicu da ga vidite.",
+    "team_name_taken": "Drugi tim već ima ovaj naziv."
   }
 }

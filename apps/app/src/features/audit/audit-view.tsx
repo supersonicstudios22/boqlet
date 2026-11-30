@@ -22,7 +22,7 @@ import { LoadingLines } from "@/components/loading";
 export const AUDIT_ACTIONS = [
   "org.created", "org.updated", "org.setup_done", "member.invited", "member.invitation_resent", "member.invitation_revoked", "member.joined", "member.role_changed", "member.removed", "session.replaced",
   "project.created", "project.updated", "project.archived", "project.restored", "project.member_added", "project.member_role_changed", "project.member_removed",
-  "model.created", "model.updated", "model.archived", "model_version.created", "model_version.queued", "model_version.ready", "model_version.failed", "model_version.deleted",
+  "model.created", "model.updated", "model.archived", "model_version.created", "model_version.queued", "model_version.ready", "model_version.failed", "model_version.deleted", "model_version.updated",
   "boq.created", "boq.updated", "boq.archived", "boq.restored", "boq.confirmed", "boq.reopened",
   "revision.inputs_updated", "revision.submitted", "revision.changes_requested", "revision.approved", "revision.review_withdrawn", "version.saved",
   "run.created", "run.completed", "decision.set", "decision.cleared", "decision.promoted", "decision.proposed", "decision.proposal_accepted", "decision.proposal_declined",

@@ -15,9 +15,13 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { hasExamples, pickable, ShowExamples } from "@/features/library/shared/examples";
-import { ScopeDialog, scopeCount } from "@/features/models/scope-dialog";
+import dynamic from "next/dynamic";
+import { scopeCount } from "@/features/models/scope-count";
 
 const DISCIPLINES = ["architecture", "structure", "mep"];
+// The selector editor is the Library's; loaded only when a scope is edited (bundle budgets, DEC-197).
+const ScopeDialog = dynamic(() => import("@/features/models/scope-dialog").then((m) => m.ScopeDialog), { ssr: false });
+
 
 /**
  * S12f Setup (F04 §2): the working version's inputs. Every change is saved at once; the header then

@@ -255,7 +255,12 @@
       "plan_updated": "Izmenjen plan (administrator platforme)",
       "plan_deleted": "Obrisan plan (administrator platforme)",
       "platform_settings_changed": "Izmenjena podešavanja platforme (administrator platforme)",
-      "platform_legal_published": "Objavljeni uslovi korišćenja ili obaveštenje o privatnosti (administrator platforme)"
+      "platform_legal_published": "Objavljeni uslovi korišćenja ili obaveštenje o privatnosti (administrator platforme)",
+      "model_version_updated": "Izmenjena napomena verzije modela",
+      "preset_unarchived": "Vraćen šablon",
+      "team_created": "Napravljen tim",
+      "team_updated": "Izmenjen tim",
+      "team_deleted": "Obrisan tim"
     },
     "unknownAction": "Druga izmena",
     "subject": "„{name}“"

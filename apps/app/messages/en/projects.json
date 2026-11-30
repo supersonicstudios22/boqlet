@@ -255,7 +255,12 @@
       "plan_updated": "Changed a plan (platform admin)",
       "plan_deleted": "Deleted a plan (platform admin)",
       "platform_settings_changed": "Changed the platform settings (platform admin)",
-      "platform_legal_published": "Published the terms of use or the privacy notice (platform admin)"
+      "platform_legal_published": "Published the terms of use or the privacy notice (platform admin)",
+      "model_version_updated": "Edited a model version's note",
+      "preset_unarchived": "Brought back a preset",
+      "team_created": "Created a team",
+      "team_updated": "Edited a team",
+      "team_deleted": "Deleted a team"
     },
     "unknownAction": "Another change",
     "subject": "“{name}”"

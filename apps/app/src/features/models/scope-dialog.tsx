@@ -12,12 +12,6 @@ import { ClassPicker, SelectorLeaf } from "@/features/library/rule-set/rule-part
 const NO_SLOTS = {};
 const BLANK: Selector = { field: "material", op: "under", value: "" };
 
-/** "Whole model" or "N scope rules" (review D-34: the same count everywhere a scope is shown). */
-export function scopeCount(scope: ModelScope | Record<string, unknown> | null | undefined): number {
-  const s = (scope ?? {}) as ModelScope;
-  return (s.exclude?.length ?? 0) + (s.include?.length ?? 0);
-}
-
 /** Drops empty lists, so a scope with no rules is stored as `{}` (the whole model). */
 export function cleanScope(scope: ModelScope): ModelScope {
   return { ...(scope.exclude?.length ? { exclude: scope.exclude } : {}), ...(scope.include?.length ? { include: scope.include } : {}) };

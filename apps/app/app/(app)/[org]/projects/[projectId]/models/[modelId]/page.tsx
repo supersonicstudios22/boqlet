@@ -19,7 +19,8 @@ import { RemoveModel } from "@/features/models/remove-model";
 import { RemoveVersion } from "@/features/models/remove-version";
 import { VersionComparePanel } from "@/features/models/version-compare-panel";
 import { UsedBy } from "@/features/models/version-usage";
-import { ScopeDialog, scopeCount } from "@/features/models/scope-dialog";
+import dynamic from "next/dynamic";
+import { scopeCount } from "@/features/models/scope-count";
 import { UploadButton } from "@/features/models/upload-button";
 import { useFailureShort, VersionStatus } from "@/features/models/version-status";
 import { useOrg } from "@/features/orgs/org-context";
@@ -29,6 +30,9 @@ import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { usePageTitle } from "@/lib/page-title";
+
+// The selector editor is the Library's; loaded only when a scope is edited (bundle budgets, DEC-197).
+const ScopeDialog = dynamic(() => import("@/features/models/scope-dialog").then((m) => m.ScopeDialog), { ssr: false });
 
 /**
  * S09: a model's versions and settings (F03 §6, §7; the scope new BoQs take, review D-34). Review D-32: each version says where it is used and can be removed
