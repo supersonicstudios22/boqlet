@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { advanceDays, hasTestClock, resetClock, serverNow } from "../support/clock";
-import { ROOT_URL, client } from "../support/env";
+import { API_URL, ROOT_URL, client } from "../support/env";
 import { invitationToken } from "../support/mail";
 import { setPlan } from "../support/plans";
 import { signUp, uniqueEmail, user, type TestUser } from "../support/users";
@@ -266,5 +266,97 @@ describe("D-16 trials and passes", () => {
     const kept = await admin().PUT("/admin/orgs/{orgId}/subscription", { params: { path: { orgId: org.id } }, body: { endsAt: null, reason: "Suite" } });
     expect(kept.data).toMatchObject({ planId: "team" });
     expect(kept.data!.endsAt ?? null).toBeNull();
+  });
+});
+
+/**
+ * Review D-18 (FM-56): plan versions. A change of a plan's terms is a new version that new orgs get; the orgs
+ * already on the plan get it now (P57), at their renewal, or never (they keep theirs). Plans of their own, so
+ * Free and the default are never changed.
+ */
+describe("D-18 plan versions", () => {
+  type Entitlements = Record<string, number | boolean>;
+  const save = (id: string, entitlements: Entitlements, apply?: "now" | "renewal" | "never") =>
+    admin().PUT("/admin/plans/{planId}", { params: { path: { planId: id } }, body: { ...plan(id, entitlements), id: undefined, ...(apply ? { apply } : {}) } as never });
+  const limitsOf = async (token: string, orgId: string) =>
+    (await client(token).GET("/orgs/{orgId}/entitlements", { params: { path: { orgId } } })).data!.limits;
+  const billingOf = async (token: string, orgId: string) => (await client(token).GET("/orgs/{orgId}/billing", { params: { path: { orgId } } })).data!;
+  /** As in D-16: runs the job `days` from now by the test clock, then puts the clock back. */
+  const jobAt = async (days: number) => {
+    try {
+      await advanceDays(days);
+      expect((await fetch(`${ROOT_URL}/_test/billing/terms`, { method: "POST" })).status).toBe(200);
+    } finally {
+      await resetClock();
+    }
+  };
+  const cleanUp = async (id: string, orgs: { owner: TestUser; org: { id: string } }[]) => {
+    for (const { owner, org } of orgs) await setPlan(owner, org.id, "free");
+    expect((await admin().DELETE("/admin/plans/{planId}", { params: { path: { planId: id } }, body: { reason: "Suite" } })).response.status).toBe(204);
+  };
+
+  it("an org on v1 keeps v1 limits when v2 is published with 'never'; new orgs get v2; 'now' moves every org on the plan", async () => {
+    const id = slug("suite-versions");
+    expect((await admin().POST("/admin/plans", { body: plan(id, { seats: 3, activeProjects: 2 }) })).response.status).toBe(201);
+    const first = await freshOrg("v1-org");
+    const orgs = [first];
+    try {
+      await setPlan(first.owner, first.org.id, id);
+      // A change that leaves the terms alone is no new version.
+      const renamed = await admin().PUT("/admin/plans/{planId}", { params: { path: { planId: id } }, body: { ...plan(id, { seats: 3, activeProjects: 2 }), name: "Suite renamed", id: undefined } as never });
+      expect(renamed.data).toMatchObject({ name: "Suite renamed", version: 1 });
+
+      const v2 = await save(id, { seats: 5, activeProjects: 4 }, "never");
+      expect(v2.response.status).toBe(200);
+      expect(v2.data).toMatchObject({ version: 2, entitlements: { seats: 5, activeProjects: 4 } });
+      expect(v2.data!.versions!.map((v) => [v.version, v.apply ?? null, v.orgCount])).toEqual([[2, "never", 0], [1, null, 1]]);
+      expect(await limitsOf(first.owner.token, first.org.id)).toMatchObject({ seats: 3, activeProjects: 2 });
+      expect(await billingOf(first.owner.token, first.org.id)).toMatchObject({ planId: id, planVersion: 1 });
+      expect((await admin().GET("/admin/orgs/{orgId}", { params: { path: { orgId: first.org.id } } })).data).toMatchObject({ planVersion: 1, entitlements: { seats: 3 } });
+
+      // A new org on the plan gets v2.
+      const second = await freshOrg("v2-org");
+      orgs.push(second);
+      await setPlan(second.owner, second.org.id, id);
+      expect(await limitsOf(second.owner.token, second.org.id)).toMatchObject({ seats: 5, activeProjects: 4 });
+
+      // The platform admin moves one org to the current version; v3 with "now" reaches every org on the plan.
+      const moved = await admin().PUT("/admin/orgs/{orgId}/subscription", { params: { path: { orgId: first.org.id } }, body: { planId: id, reason: "Shared scenario suite: current terms" } });
+      expect(moved.data).toMatchObject({ planVersion: 2 });
+      expect(await limitsOf(first.owner.token, first.org.id)).toMatchObject({ seats: 5 });
+      const v3 = await save(id, { seats: 6, activeProjects: 4 });
+      expect(v3.data).toMatchObject({ version: 3 });
+      for (const { owner, org } of orgs) expect(await limitsOf(owner.token, org.id)).toMatchObject({ seats: 6 });
+      const audit = (await client(first.owner.token).GET("/orgs/{orgId}/audit", { params: { path: { orgId: first.org.id }, query: { action: "org.plan_version_changed" } } })).data!.items;
+      expect(audit[0]!.data).toMatchObject({ planId: id, from: 1, to: 2, kind: "admin" });
+    } finally {
+      await cleanUp(id, orgs);
+    }
+  });
+
+  it.runIf(hasTestClock)("'at renewal' waits for the end of the org's billing period", async () => {
+    const id = slug("suite-renewal");
+    expect((await admin().POST("/admin/plans", { body: plan(id, { seats: 3 }) })).response.status).toBe(201);
+    const { owner, org } = await freshOrg("renewal-org");
+    try {
+      // A billing provider's subscription with a period ending in two days.
+      const end = new Date((await serverNow()).getTime() + 2 * 86_400_000).toISOString();
+      const body = JSON.stringify({ id: `evt-${slug("renewal")}`, type: "subscription.changed", orgId: org.id, planId: id, currentPeriodEnd: end });
+      const signature = ((await (await fetch(`${ROOT_URL}/_test/billing/sign`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body }) })).json()) as { signature: string }).signature;
+      expect((await fetch(`${API_URL}/webhooks/billing/stub`, { method: "POST", headers: { "Content-Type": "application/json", "Boqlet-Signature": signature }, body })).status).toBe(200);
+
+      expect((await save(id, { seats: 7 }, "renewal")).data).toMatchObject({ version: 2, versions: [{ version: 2, orgCount: 0, pendingOrgCount: 1 }, { version: 1 }] });
+      expect(await billingOf(owner.token, org.id)).toMatchObject({ planVersion: 1, nextPlanVersion: 2 });
+      expect(await limitsOf(owner.token, org.id)).toMatchObject({ seats: 3 });
+      await jobAt(1);
+      expect(await limitsOf(owner.token, org.id)).toMatchObject({ seats: 3 });
+      await jobAt(2.5);
+      expect(await limitsOf(owner.token, org.id)).toMatchObject({ seats: 7 });
+      const after = await billingOf(owner.token, org.id);
+      expect(after.planVersion).toBe(2);
+      expect(after.nextPlanVersion ?? null).toBeNull();
+    } finally {
+      await cleanUp(id, [{ owner, org }]);
+    }
   });
 });

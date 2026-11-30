@@ -88,7 +88,8 @@ class AdminReports {
                        coalesce(sum(r.monthly) FILTER (WHERE r.priced), 0) AS revenue
                 FROM (SELECT s.status, s.provider, s.status = 'active' AND coalesce(p.price_amount, 0) > 0 AS priced,
                              CASE p.price_period WHEN 'year' THEN p.price_amount / 12 ELSE p.price_amount END AS monthly
-                      FROM subscriptions s JOIN plans p ON p.id = s.plan_id JOIN orgs o ON o.id = s.org_id
+                      FROM subscriptions s JOIN plan_versions p ON p.plan_id = s.plan_id AND p.version = s.plan_version
+                      JOIN orgs o ON o.id = s.org_id
                       WHERE o.status <> 'deleting') r
                 """, row -> {
                     tiles.put("pricedOrgs", snapshot(row.getBigDecimal("priced")));

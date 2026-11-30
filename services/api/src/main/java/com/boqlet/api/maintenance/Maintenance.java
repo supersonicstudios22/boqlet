@@ -88,7 +88,7 @@ public class Maintenance {
     private void pruneAudit() {
         database.update("""
                 WITH policy AS (SELECT s.org_id, (p.entitlements || s.overrides)->'auditLogRetentionDays' AS days
-                    FROM subscriptions s JOIN plans p ON p.id = s.plan_id)
+                    FROM subscriptions s JOIN plan_versions p ON p.plan_id = s.plan_id AND p.version = s.plan_version)
                 DELETE FROM audit_events WHERE id IN (
                     SELECT a.id FROM audit_events a JOIN policy r ON r.org_id = a.org_id
                     WHERE jsonb_typeof(r.days) = 'number' AND a.created_at < now() -

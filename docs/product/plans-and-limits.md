@@ -127,10 +127,20 @@ restored, manual lines) and saved versions; the month per member downloads as CS
   currency, `platform_settings.currency`; shown on the billing page, not charged), order
   (`position`), whether customers see it (`public`), whether new orgs start on it (`default_plan`,
   exactly one), and entitlements: only the keys of `EntitlementCatalogue` (Java), a number a
-  whole number of zero or more, left out for unlimited, a feature true or false. A change
-  applies to every org on the plan at once and deletes nothing; the impact preview counts the
-  orgs over a lowered metered limit (seats, active projects, processing minutes) or losing a
-  feature. Org overrides accept the same keys and values. Changes are audited.
+  whole number of zero or more, left out for unlimited, a feature true or false. A change of the
+  terms (entitlements or price) is a new **version** of the plan (review D-18, D166): new orgs get
+  it, and the orgs already on the plan get it as the platform admin chooses, **now** (the default,
+  as P57), **at renewal** (each org at the end of its current billing period, `currentPeriodEnd`,
+  once that end is after the version was published; an org without one, billed by hand, keeps its
+  version until it has one) or **never** (they keep their version: grandfathering). Name,
+  description, order, visibility, the default and the trial are not versioned. An org keeps its
+  version's limits and price (the billing page shows them for its plan) until the admin moves it
+  to the current version on its page, a version is published "now", or it changes plan (a new plan
+  is always its current version). Nothing is deleted; the impact preview counts the orgs over a
+  lowered metered limit (seats, active projects, processing minutes) or losing a feature, were the
+  change applied now. Org overrides accept the same keys and values. Changes are audited
+  (`plan.updated` with the version and how it applies; `org.plan_version_changed` when an org moves
+  at renewal or by the admin).
 - **Plans** were seeded by `services/api/src/main/resources/db/migration/V3__plans_and_invitation_outbox.sql`
   (and V23: Free has 1 seat and `ownedOrgsPerUser` 1, P57) with the placeholder limits above: `free` (default), `professional`, `team`, `enterprise` (no
   limits, so unlimited). There is no `pricingModule`, `vendorsPerRequest` or `openOfferRequests`

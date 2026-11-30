@@ -110,6 +110,7 @@
       "cancelled": "Otkazan"
     },
     "renews": "Obnavlja se {date}",
+    "nextTerms": "Novi uslovi ovog plana važe od vaše sledeće obnove.",
     "trialEnds": "Probni period ističe {date}; zatim {plan}",
     "passEnds": "Plan ističe {date}; zatim {plan}",
     "manage": "Upravljaj naplatom",

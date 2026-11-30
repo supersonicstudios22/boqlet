@@ -91,6 +91,44 @@ public class SubscriptionTerms {
         for (UUID org : database.queryForList("SELECT org_id FROM subscriptions WHERE ends_at <= now() ORDER BY org_id", UUID.class)) {
             transactions.executeWithoutResult(status -> end(org));
         }
+        for (UUID org : database.queryForList(RENEWED + " ORDER BY s.org_id", UUID.class)) {
+            transactions.executeWithoutResult(status -> renew(org));
+        }
+    }
+
+    /**
+     * Review D-18: orgs with newer terms of their plan due at renewal whose billing period ended since the version was
+     * published. Without a period end (manual billing) the org keeps its version until it has one.
+     */
+    private static final String RENEWED = """
+            SELECT s.org_id FROM subscriptions s JOIN plan_versions v ON v.plan_id = s.plan_id AND v.version = s.next_plan_version
+            WHERE s.current_period_end <= now() AND s.current_period_end >= v.created_at
+            """;
+
+    private void renew(UUID org) {
+        if (locked(org) == null || database.queryForList(RENEWED + " AND s.org_id = ?", UUID.class, org).isEmpty()) return;
+        nextVersion(org, "renewal");
+    }
+
+    /**
+     * Review D-18: moves the org to the plan version it was to get at renewal (the job, or a billing webhook that
+     * starts a new period), audited `org.plan_version_changed`; its projects follow the new limits (review D-17).
+     */
+    public void nextVersion(UUID org, String kind) {
+        var versions = database.queryForMap("SELECT plan_id, plan_version, next_plan_version FROM subscriptions WHERE org_id = ?", org);
+        if (versions.get("next_plan_version") == null) return;
+        database.update("""
+                UPDATE subscriptions SET plan_version = next_plan_version, next_plan_version = NULL, updated_at = now() WHERE org_id = ?
+                """, org);
+        String plan = (String) versions.get("plan_id");
+        var data = new LinkedHashMap<String, Object>();
+        data.put("planId", plan);
+        data.put("from", versions.get("plan_version"));
+        data.put("to", versions.get("next_plan_version"));
+        data.put("kind", kind);
+        audit.record(new RequestContext(null, null, org, null), AuditWriter.ActorKind.SYSTEM, null, "org.plan_version_changed", "org", org,
+                json.object(data));
+        listeners.orderedStream().forEach(listener -> listener.planChanged(org, plan, plan));
     }
 
     private void notice(UUID org, String notice) {

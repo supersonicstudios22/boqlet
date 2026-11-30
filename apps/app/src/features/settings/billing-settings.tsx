@@ -74,6 +74,12 @@ export function BillingSettings() {
           </span>
         )}
         {billing.data.currentPeriodEnd && <span className="text-muted-foreground">{t("renews", { date: format.dateTime(new Date(billing.data.currentPeriodEnd), { dateStyle: "medium" }) })}</span>}
+        {/* Review D-18: the platform admin published newer terms of this plan for the org's next renewal. */}
+        {billing.data.nextPlanVersion && (
+          <span className="text-muted-foreground" data-testid="plan-next-terms">
+            {t("nextTerms")}
+          </span>
+        )}
         {/* Review C-44, D-15: only a payment provider with a customer portal has one to open. */}
         {billing.data.portal && (
           <Button variant="outline" className="ml-auto" onClick={() => portal.mutate(here())} disabled={portal.isPending} data-testid="billing-portal">

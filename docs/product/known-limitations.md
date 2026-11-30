@@ -69,9 +69,11 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   and `/privacy` say so, sign-up still asks people to accept the terms and records version 0, and
   the console warns before sign-up is opened. Accounts made before D-10 have no recorded acceptance;
   they are asked once version 1 is published.
-- **Plan prices are shown, not charged** (P57, D7); one currency for every plan. A plan change
-  reaches every org on it at once: no plan versions or grandfathering, its history is the audit
-  log (`plan.updated` with before and after).
+- **Plan prices are shown, not charged** (P57, D7); one currency for every plan. A change of a plan's
+  terms is a version applied now, at renewal or never (review D-18); "at renewal" needs a billing
+  period end, which only a payment provider sets, so with manual billing it waits like "never" until
+  the admin moves the org. Name, description and visibility changes reach every org at once. An older
+  image (rollback) reads the current version's terms for every org while it runs.
 - `ownedOrgsPerUser` (Free: one owned org per person, P57) counts orgs on one plan; an org override
   can't lift it (it is checked against the plan, review D-14).
 - **The pilot measures are approximations from metadata** (review D-23): "medium project" is not told

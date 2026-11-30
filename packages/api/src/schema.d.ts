@@ -2600,7 +2600,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Change plan, trial or pass through the `manual` billing provider (F14). Audited, visible in the org's audit log. Review D-16: a future `trialEndsAt` or `endsAt` ends the plan then, and the org drops to `fallbackPlanId` (default: the default plan); `trialEndsAt` also marks it a trial. `null` clears the end (the org stays on the plan). */
+        /** @description Change plan, trial or pass through the `manual` billing provider (F14). Audited, visible in the org's audit log. Review D-16: a future `trialEndsAt` or `endsAt` ends the plan then, and the org drops to `fallbackPlanId` (default: the default plan); `trialEndsAt` also marks it a trial. `null` clears the end (the org stays on the plan). Review D-18: `planId` of the org's own plan while the org keeps an earlier version of it moves the org to the plan's current version. */
         put: operations["adminSetSubscription"];
         post?: never;
         delete?: never;
@@ -2673,7 +2673,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Replaces the plan's settings; every org on it gets the new limits at once (P57). Nothing is deleted: an org over a new limit keeps what it has, and new use past it is refused. Audited (`plan.updated`, before and after). `409 default_plan_required` when the default plan would stop being default without another taking its place. */
+        /** @description Replaces the plan's settings. Review D-18: a change of its terms (entitlements or price) publishes a new version of the plan, which new orgs get; `apply` says what the orgs already on the plan get: `now` (the default, as P57: every org on the plan at once), `renewal` (each org at its next renewal, the end of its current billing period; an org without one keeps its version until it has one) or `never` (they keep their version). Nothing is deleted: an org over a new limit keeps what it has, new use past it is refused, and projects beyond `activeProjects` become read-only (review D-17). Audited (`plan.updated`, before and after, with the version and `apply`). `409 default_plan_required` when the default plan would stop being default without another taking its place. */
         put: operations["adminUpdatePlan"];
         post?: never;
         /** @description Deletes a plan no org is on. Audited (`plan.deleted`). `409 plan_in_use` while orgs are on it, `409 default_plan_required` for the default plan. */
@@ -3105,6 +3105,10 @@ export interface components {
             endsAt?: string | null;
             /** @description review D-16: the plan the org then drops to */
             fallbackPlanId?: string | null;
+            /** @description review D-18: the version of its plan the org is on */
+            planVersion?: number;
+            /** @description review D-18: the version it moves to at its renewal */
+            nextPlanVersion?: number | null;
             entitlements?: {
                 [key: string]: unknown;
             };
@@ -3199,10 +3203,31 @@ export interface components {
             /** @description review D-16: new orgs on this plan start on a trial of that plan */
             trialPlanId?: string | null;
             trialDays?: number | null;
+            /** @description review D-18: the plan's current version (its terms above), the one new orgs get */
+            version?: number;
+            /** @description review D-18: every version of the plan's terms, newest first, with how many orgs are on each */
+            versions?: components["schemas"]["PlanVersion"][];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        /** @description Review D-18: a version of a plan's terms. Orgs on an earlier version keep its limits and price. */
+        PlanVersion: {
+            version: number;
+            entitlements: components["schemas"]["Entitlements"];
+            price?: components["schemas"]["PlanPrice"];
+            /**
+             * @description how it was published to the orgs already on the plan; absent for the first version
+             * @enum {string}
+             */
+            apply?: "now" | "renewal" | "never";
+            /** @description orgs on this version now */
+            orgCount: number;
+            /** @description orgs that move to this version at their renewal */
+            pendingOrgCount?: number;
+            /** Format: date-time */
+            createdAt: string;
         };
         AdminPlans: {
             currency: string;
@@ -3214,7 +3239,7 @@ export interface components {
             /** @enum {string} */
             period: "month" | "year";
         };
-        /** @description Everything a plan holds; a save replaces all of it and applies to every org on the plan at once (P57). `entitlements` may hold only the keys of `AdminPlans.entitlementKeys`: a number is a non-negative whole number (left out: unlimited), a feature true or false. */
+        /** @description Everything a plan holds; a save replaces all of it. A change of the terms (entitlements or price) is a new version of the plan, applied to the orgs on it as `apply` says (review D-18; default now, as P57). `entitlements` may hold only the keys of `AdminPlans.entitlementKeys`: a number is a non-negative whole number (left out: unlimited), a feature true or false. */
         AdminPlanInput: {
             name: string;
             description?: string;
@@ -3229,6 +3254,12 @@ export interface components {
             /** @description review D-16: an org that starts on this plan (the default plan) starts on a trial of this plan instead, for `trialDays`, then drops back; null: no trial */
             trialPlanId?: string | null;
             trialDays?: number | null;
+            /**
+             * @description review D-18: when the terms (entitlements or price) change, what the orgs already on the plan get: the new version now, at their renewal, or never (they keep theirs); ignored when the terms don't change
+             * @default now
+             * @enum {string}
+             */
+            apply?: "now" | "renewal" | "never";
             reason: string;
         };
         AdminPlanCreate: {
@@ -3647,6 +3678,10 @@ export interface components {
              */
             endsAt?: string | null;
             fallbackPlanId?: string | null;
+            /** @description review D-18: the version of the plan's terms the org is on; its entry in `plans` shows that version's limits and price */
+            planVersion?: number;
+            /** @description review D-18: newer terms of the plan the org gets at its renewal (`currentPeriodEnd`) */
+            nextPlanVersion?: number | null;
             /** @description who set the plan: manual (the platform admin), or the payment provider's id (stub, ...) */
             provider: string;
             /** @description the payment provider has a customer portal (`createBillingPortal`); false for the stub (review D-15) */

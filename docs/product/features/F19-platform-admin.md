@@ -69,8 +69,10 @@ a customer.
    default plan; it can only be replaced, never unset), and every limit and feature the backend
    enforces (`EntitlementCatalogue`; a number or no limit, a feature on or off). Before saving,
    the editor shows what the change does to the orgs on the plan (over a lowered limit, losing a
-   feature; overrides counted). A save applies to every org on the plan at once and deletes
-   nothing; a plan no org is on can be deleted. Settings: the platform currency (ISO 4217),
+   feature; overrides counted). A save of new terms (limits or price) publishes a new version of
+   the plan, which the orgs already on it get now, at their renewal or never (review D-18); the
+   editor lists the versions with the orgs on each, and an org's page shows its version and moves
+   it to the current one. Nothing is deleted; a plan no org is on can be deleted. Settings: the platform currency (ISO 4217),
    whether anyone may sign up, and after how many idle hours a session expires (15 minutes to
    7 days, 12 h by default; orgs may shorten it, review D-13). Terms and privacy: the owner's texts
    in Markdown, each publish a new version (`PUT /admin/legal/{kind}`, audited
@@ -119,6 +121,6 @@ of delay, the org detail is live.
 - [ ] The org table's seats, active projects and processing minutes equal the org's own usage page (automated on seed data).
 - [ ] An org that hit `activeProjects` appears under "hit a limit" with the time of the hit.
 - [ ] Changing an org's plan from the console needs a reason, takes effect at once, and shows in the org's audit log.
-- [ ] A plan change applies at once to every org on it; the editor shows the orgs over a lowered limit before saving; the default plan can't be unset or deleted (`tests/scenarios/plans.test.ts`).
+- [ ] A plan change applies at once to every org on it, or, for new terms, at their renewal or never (review D-18: a new version); the editor shows the orgs over a lowered limit before saving; the default plan can't be unset or deleted (`tests/scenarios/plans.test.ts`).
 - [ ] A plan or an override accepts only the keys the backend enforces (`tests/scenarios/plans.test.ts`).
 - [ ] No `/admin/*` response contains project names, file names, line descriptions or prices (automated check on seed data).

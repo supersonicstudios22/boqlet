@@ -179,6 +179,7 @@
       "org_trial_changed": "Changed the trial (platform admin)",
       "org_pass_changed": "Changed the plan's end date (platform admin)",
       "org_plan_ended": "The trial or pass ended; the plan dropped back",
+      "org_plan_version_changed": "Moved to another version of the plan's terms",
       "admin_plan_requests_listed": "Viewed the plan requests (platform admin)",
       "billing_webhook_applied": "The payment provider changed the plan",
       "billing_webhook_rejected": "A payment-provider webhook was refused",

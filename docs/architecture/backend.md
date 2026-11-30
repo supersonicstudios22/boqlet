@@ -129,6 +129,15 @@ code that no provider changes.
   webhook). `project/ProjectPlanLocks` archives the active projects beyond `activeProjects` by the plan
   (`projects.plan_locked_at`, V38; least recently active first) or, with room, restores them; they are
   ordinary archived projects for every write check, so no other code tells them apart.
+- **Plan versions** (review D-18, V39): `plan_versions` holds every version of a plan's terms
+  (entitlements, price); `plans.version` is the current one, whose terms `plans` keeps too (the customer
+  catalogue, and an older image on rollback) and a trigger mirrors into its version row; a subscription
+  points at `plan_version` (a trigger sets the plan's current version on insert and plan change) and may
+  carry `next_plan_version` (at renewal). Every reader of an org's limits joins the subscription's version:
+  `EntitlementService.effective`, `org_seats`, `admin_org_rows`, the impact preview, the audit retention
+  purge, the admin revenue. `SubscriptionTerms` moves an org to `next_plan_version` once its
+  `current_period_end` (after the version was published) has passed; a billing webhook with a later period
+  of the same plan does so at once.
 
 ## Testing (backend)
 

@@ -85,13 +85,27 @@ public class EntitlementService {
     }
 
     public Subscription subscription(UUID org) {
-        return database.queryForObject("SELECT * FROM subscriptions WHERE org_id = ?", (row, index) ->
+        var subscription = database.queryForObject("SELECT * FROM subscriptions WHERE org_id = ?", (row, index) ->
                 new Subscription(row.getString("plan_id"), Subscription.StatusEnum.fromValue(row.getString("status")),
                         row.getString("provider")).trialEndsAt(row.getObject("trial_ends_at", OffsetDateTime.class))
                         .currentPeriodEnd(row.getObject("current_period_end", OffsetDateTime.class))
                         .endsAt(row.getObject("ends_at", OffsetDateTime.class)).fallbackPlanId(row.getString("fallback_plan_id"))
+                        .planVersion(row.getInt("plan_version")).nextPlanVersion((Integer) row.getObject("next_plan_version"))
                         .portal(providers.current().hasPortal()).checkout(providers.current().hasCheckout())
                         .request(requests.open(org)).plans(plans()), org);
+        // Review D-18: the org's own plan shows the terms of the version it is on, which may be an earlier one.
+        database.query("""
+                SELECT v.entitlements::text, v.price_amount, v.price_period, c.currency FROM subscriptions s
+                JOIN plan_versions v ON v.plan_id = s.plan_id AND v.version = s.plan_version
+                JOIN plans p ON p.id = s.plan_id AND p.version <> s.plan_version CROSS JOIN platform_settings c WHERE s.org_id = ?
+                """, row -> {
+                    var terms = json.read(row.getString(1), Entitlements.class);
+                    BigDecimal amount = row.getBigDecimal(2);
+                    var price = amount == null ? null : new PlanPrice(amount, row.getString(4), PlanPrice.PeriodEnum.fromValue(row.getString(3)));
+                    subscription.getPlans().stream().filter(plan -> plan.getId().equals(subscription.getPlanId()))
+                            .forEach(plan -> plan.entitlements(terms).price(price));
+                }, org);
+        return subscription;
     }
 
     public EntitlementsResponse snapshot(UUID org) {
@@ -285,10 +299,11 @@ public class EntitlementService {
                 """, BigDecimal.class, org, start(month), start(month.plusMonths(1)));
     }
 
+    /** The org's limits: the terms of the plan version its subscription is on (review D-18), with its overrides. */
     private Effective effective(UUID org) {
         return database.queryForObject("""
-                SELECT p.id, (p.entitlements || s.overrides)::text AS limits FROM subscriptions s
-                JOIN plans p ON p.id = s.plan_id WHERE s.org_id = ?
+                SELECT s.plan_id AS id, (v.entitlements || s.overrides)::text AS limits FROM subscriptions s
+                JOIN plan_versions v ON v.plan_id = s.plan_id AND v.version = s.plan_version WHERE s.org_id = ?
                 """, (row, index) -> new Effective(row.getString("id"), row.getString("limits")), org);
     }
 

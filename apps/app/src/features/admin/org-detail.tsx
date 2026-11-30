@@ -100,6 +100,12 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
                 ? t("endsThen", { date: trialDay(o.endsAt, (d, options) => format.dateTime(d, options)), plan: o.fallbackPlanId })
                 : t("noEnd")}
             </dd>
+            {/* Review D-18: the version of its plan's terms the org is on, and newer terms due at its renewal. */}
+            <dt className="text-muted-foreground">{t("planVersion")}</dt>
+            <dd data-testid="admin-org-plan-version">
+              {t("planVersionValue", { v: o.planVersion ?? 1 })}
+              {o.nextPlanVersion ? ` · ${t("planVersionNext", { v: o.nextPlanVersion })}` : ""}
+            </dd>
           </dl>
           <h3 className="label-caps text-muted-foreground">{t("planHistory")}</h3>
           {(o.planHistory ?? []).length === 0 ? (
@@ -281,6 +287,8 @@ function Actions({ org }: { org: AdminOrgDetail }) {
   const parsed = parseOverrideValue(value);
   const saved = () => toast.success(t("saved"));
   const fromTrial = org.trialEndsAt && org.trialEndsAt > new Date().toISOString() ? new Date(org.trialEndsAt) : new Date();
+  // Review D-18: an org that kept an earlier version of its plan can be moved to the current one.
+  const currentVersion = plans.data?.plans.find((p) => p.id === org.planId)?.version ?? 1;
   return (
     <Section title={t("actions")}>
       <div className="flex flex-wrap gap-2" data-testid="admin-org-actions">
@@ -322,6 +330,20 @@ function Actions({ org }: { org: AdminOrgDetail }) {
             </NativeSelect>
           </Field>
         </ReasonDialog>
+
+        {(org.planVersion ?? 1) < currentVersion && (
+          <ReasonDialog
+            testId="admin-plan-version"
+            trigger={<Button variant="outline" data-testid="admin-plan-version">{t("moveToVersion", { v: currentVersion })}</Button>}
+            title={t("moveToVersion", { v: currentVersion })}
+            body={t("moveToVersionBody", { from: org.planVersion ?? 1, v: currentVersion })}
+            submit={t("save")}
+            onSubmit={async (reason) => {
+              await subscription.mutateAsync({ planId: org.planId, reason });
+              saved();
+            }}
+          />
+        )}
 
         <ReasonDialog
           testId="admin-trial"

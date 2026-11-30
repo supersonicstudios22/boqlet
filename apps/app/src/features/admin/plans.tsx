@@ -27,6 +27,18 @@ import { LIMITS } from "@/lib/limits";
 import { ReasonDialog } from "./reason-dialog";
 import { draftEntitlements, parsePrice, savedEntitlements, type EntitlementDraft } from "./values";
 
+type Apply = "now" | "renewal" | "never";
+
+/** Review D-18: whether the draft changes the plan's terms (entitlements or price), which makes a new version. */
+function termsChanged(plan: AdminPlan, entitlements: Record<string, unknown> | undefined, amount: number | null | undefined, period: string): boolean {
+  if (!entitlements) return false;
+  const saved = plan.entitlements as Record<string, unknown>;
+  const keys = new Set([...Object.keys(saved), ...Object.keys(entitlements)]);
+  if ([...keys].some((key) => saved[key] !== entitlements[key])) return true;
+  const price = plan.price ? `${Number(plan.price.amount)} ${plan.price.period}` : "";
+  return price !== (amount === null || amount === undefined ? "" : `${amount} ${period}`);
+}
+
 /** The limits shown in the plans table; every key is in the editor. */
 const COLUMNS = ["seats", "ownedOrgsPerUser", "activeProjects", "processingMinutesPerMonth"] as const;
 
@@ -82,6 +94,7 @@ export function AdminPlansView() {
                     {p.name}
                   </Link>
                   <span className="ml-2 text-muted-foreground">{p.id}</span>
+                  {(p.version ?? 1) > 1 && <span className="ml-2 text-muted-foreground" data-testid="admin-plan-version">{t("versionShort", { v: p.version! })}</span>}
                   {p.defaultPlan && (
                     <Badge variant="outline" className="ml-2" data-testid="admin-plan-default">
                       {t("default")}
@@ -173,6 +186,9 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
     return () => clearTimeout(timer);
   }, [entitlements]);
   const impact = useAdminPlanImpact(plan && asked ? plan.id : null, asked ?? {});
+  // Review D-18: new terms are a new version; the orgs already on the plan get it now, at their renewal or never.
+  const [apply, setApply] = useState<Apply>("now");
+  const newTerms = plan !== undefined && termsChanged(plan, entitlements, amount, draft.period);
 
   const body = () => ({
     name: draft.name.trim(),
@@ -184,6 +200,7 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
     entitlements: entitlements!,
     trialPlanId: draft.trialPlanId === "" ? null : draft.trialPlanId,
     trialDays: draft.trialPlanId === "" ? null : trialDays!,
+    ...(newTerms ? { apply } : {}),
   });
 
   return (
@@ -193,7 +210,7 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
           {t("back")}
         </Link>
         <h1 className="text-title">{plan ? plan.name : t("new")}</h1>
-        {plan && <p className="text-muted-foreground">{t("orgsOn", { n: plan.orgCount })}</p>}
+        {plan && <p className="text-muted-foreground">{t("orgsOn", { n: plan.orgCount })} {t("versionOf", { v: plan.version ?? 1 })}</p>}
       </div>
 
       <section className="grid max-w-2xl gap-4">
@@ -312,15 +329,26 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
             </ul>
           )}
           <p className="max-w-2xl text-muted-foreground">{t("impactRule")}</p>
+          {newTerms && (
+            <Field id="plan-apply" label={t("apply")} hint={t("applyHint")}>
+              <NativeSelect id="plan-apply" value={apply} onChange={(e) => setApply(e.target.value as Apply)} data-testid="plan-apply">
+                <option value="now">{t("applyNow")}</option>
+                <option value="renewal">{t("applyRenewal")}</option>
+                <option value="never">{t("applyNever")}</option>
+              </NativeSelect>
+            </Field>
+          )}
         </section>
       )}
+
+      {plan && (plan.versions ?? []).length > 1 && <Versions plan={plan} />}
 
       <div className="flex flex-wrap gap-2">
         <ReasonDialog
           testId="plan-save"
           trigger={<Button disabled={!valid} data-testid="plan-save">{plan ? t("save") : t("create")}</Button>}
           title={plan ? t("saveTitle", { name: plan.name }) : t("create")}
-          body={plan ? t("saveBody", { n: plan.orgCount }) : undefined}
+          body={plan ? (newTerms ? t("saveBodyApply", { n: plan.orgCount, apply }) : t("saveBodyOther")) : undefined}
           submit={plan ? t("save") : t("create")}
           canSubmit={valid}
           onSubmit={async (reason) => {
@@ -349,5 +377,54 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
         )}
       </div>
     </div>
+  );
+}
+
+/** Review D-18: the plan's versions, newest first: when each was published, how, and the orgs on it (or moving to it at renewal). */
+function Versions({ plan }: { plan: AdminPlan }) {
+  const t = useTranslations("admin.plans");
+  const format = useFormatter();
+  const limitName = useLimitName();
+  return (
+    <section className="flex flex-col gap-2" data-testid="plan-versions">
+      <h2 className="label-caps">{t("versions")}</h2>
+      <p className="max-w-2xl text-muted-foreground">{t("versionsIntro")}</p>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("versionColumn")}</TableHead>
+            <TableHead>{t("versionPublished")}</TableHead>
+            <TableHead>{t("versionApplied")}</TableHead>
+            <TableHead className="text-right">{t("orgs")}</TableHead>
+            {COLUMNS.map((key) => (
+              <TableHead key={key} className="text-right">
+                {limitName(key)}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {(plan.versions ?? []).map((v) => {
+            const e = v.entitlements as Record<string, unknown>;
+            return (
+              <TableRow key={v.version} data-testid="plan-version-row" data-version={v.version}>
+                <TableCell className="tabular-nums">{t("versionShort", { v: v.version })}</TableCell>
+                <TableCell>{format.dateTime(new Date(v.createdAt), { dateStyle: "medium" })}</TableCell>
+                <TableCell>{t("versionApply", { apply: v.apply ?? "first" })}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {format.number(v.orgCount)}
+                  {(v.pendingOrgCount ?? 0) > 0 && <span className="ml-1 text-muted-foreground">{t("versionPending", { n: v.pendingOrgCount! })}</span>}
+                </TableCell>
+                {COLUMNS.map((key) => (
+                  <TableCell key={key} className="text-right tabular-nums">
+                    {typeof e[key] === "number" ? format.number(e[key] as number) : t("unlimited")}
+                  </TableCell>
+                ))}
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </section>
   );
 }

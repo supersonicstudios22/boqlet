@@ -146,6 +146,21 @@ class AdminOrganisations {
                     """, plan, org, plan) == 0) throw missing("plan");
             record(actor, org, "org.plan_changed", "org", org, Map.of("from", current.getPlanId(), "to", plan, "reason", reason));
             planRequests.handle(org);      // review D-19: the operator acted on the org's plan
+        } else if (plan != null) {
+            // Review D-18: the org's own plan again moves an org that kept an earlier version to the current one.
+            var versions = database.queryForMap("""
+                    SELECT s.plan_version AS from_version, p.version AS to_version FROM subscriptions s JOIN plans p ON p.id = s.plan_id
+                    WHERE s.org_id = ?
+                    """, org);
+            if (!versions.get("from_version").equals(versions.get("to_version"))) {
+                database.update("""
+                        UPDATE subscriptions s SET plan_version = p.version, next_plan_version = NULL, updated_at = now()
+                        FROM plans p WHERE p.id = s.plan_id AND s.org_id = ?
+                        """, org);
+                record(actor, org, "org.plan_version_changed", "org", org, Map.of("planId", plan, "from", versions.get("from_version"),
+                        "to", versions.get("to_version"), "kind", "admin", "reason", reason));
+                listeners.orderedStream().forEach(listener -> listener.planChanged(org, plan, plan));
+            }
         }
         // Review D-16: a future end (a trial's or a pass's) ends the plan then and drops the org to the fallback;
         // a past or null one clears it (the org stays on its plan).
@@ -240,7 +255,7 @@ class AdminOrganisations {
         var detail = json.read(json.object(row).toString(), AdminOrgDetail.class);
         database.query("""
                 SELECT o.settings::text, o.setup::text, v.entitlements::text, s.overrides::text, s.provider, s.current_period_end,
-                       s.ends_at, s.fallback_plan_id
+                       s.ends_at, s.fallback_plan_id, s.plan_version, s.next_plan_version
                 FROM orgs o JOIN admin_org_rows v ON v.id = o.id JOIN subscriptions s ON s.org_id = o.id WHERE o.id = ?
                 """, r -> {
                     detail.settings(json.read(r.getString("settings"), OrgSettings.class));
@@ -251,6 +266,7 @@ class AdminOrganisations {
                     detail.currentPeriodEnd(time(r, "current_period_end"));
                     detail.endsAt(time(r, "ends_at"));
                     detail.fallbackPlanId(r.getString("fallback_plan_id"));
+                    detail.planVersion(r.getInt("plan_version")).nextPlanVersion((Integer) r.getObject("next_plan_version"));
                 }, org);
         detail.members(database.query("""
                 SELECT u.id, u.name, u.email, m.role, greatest(m.last_active_at,

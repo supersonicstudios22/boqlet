@@ -2404,7 +2404,8 @@ paths:
         Change plan, trial or pass through the `manual` billing provider (F14). Audited, visible in the
         org's audit log. Review D-16: a future `trialEndsAt` or `endsAt` ends the plan then, and the org
         drops to `fallbackPlanId` (default: the default plan); `trialEndsAt` also marks it a trial. `null`
-        clears the end (the org stays on the plan).
+        clears the end (the org stays on the plan). Review D-18: `planId` of the org's own plan while the org
+        keeps an earlier version of it moves the org to the plan's current version.
       requestBody:
         required: true
         content:
@@ -2484,10 +2485,15 @@ paths:
       tags: [admin]
       operationId: adminUpdatePlan
       description: >-
-        Replaces the plan's settings; every org on it gets the new limits at once (P57). Nothing is
-        deleted: an org over a new limit keeps what it has, and new use past it is refused.
-        Audited (`plan.updated`, before and after). `409 default_plan_required` when the default
-        plan would stop being default without another taking its place.
+        Replaces the plan's settings. Review D-18: a change of its terms (entitlements or price) publishes
+        a new version of the plan, which new orgs get; `apply` says what the orgs already on the plan get:
+        `now` (the default, as P57: every org on the plan at once), `renewal` (each org at its next
+        renewal, the end of its current billing period; an org without one keeps its version until it
+        has one) or `never` (they keep their version). Nothing is deleted: an org over a new limit keeps
+        what it has, new use past it is refused, and projects beyond `activeProjects` become read-only
+        (review D-17). Audited (`plan.updated`, before and after, with the version and `apply`).
+        `409 default_plan_required` when the default plan would stop being default without another
+        taking its place.
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/AdminPlanInput" } } }
@@ -3021,6 +3027,8 @@ components:
             currentPeriodEnd: { type: [string, "null"], format: date-time }
             endsAt: { type: [string, "null"], format: date-time, description: "review D-16: when the trial or pass ends" }
             fallbackPlanId: { type: [string, "null"], description: "review D-16: the plan the org then drops to" }
+            planVersion: { type: integer, description: "review D-18: the version of its plan the org is on" }
+            nextPlanVersion: { type: [integer, "null"], description: "review D-18: the version it moves to at its renewal" }
             entitlements: { type: object, additionalProperties: true }
             overrides: { type: object, additionalProperties: true }
             planHistory: { type: array, items: { type: object, properties: { planId: { type: string }, at: { type: string, format: date-time }, by: { type: string } } } }
@@ -3081,8 +3089,25 @@ components:
         orgCount: { type: integer, description: "orgs on this plan now" }
         trialPlanId: { type: [string, "null"], description: "review D-16: new orgs on this plan start on a trial of that plan" }
         trialDays: { type: [integer, "null"] }
+        version: { type: integer, description: "review D-18: the plan's current version (its terms above), the one new orgs get" }
+        versions:
+          type: array
+          description: "review D-18: every version of the plan's terms, newest first, with how many orgs are on each"
+          items: { $ref: "#/components/schemas/PlanVersion" }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+    PlanVersion:
+      type: object
+      description: "Review D-18: a version of a plan's terms. Orgs on an earlier version keep its limits and price."
+      required: [version, entitlements, orgCount, createdAt]
+      properties:
+        version: { type: integer }
+        entitlements: { $ref: "#/components/schemas/Entitlements" }
+        price: { $ref: "#/components/schemas/PlanPrice" }
+        apply: { type: string, enum: [now, renewal, never], description: "how it was published to the orgs already on the plan; absent for the first version" }
+        orgCount: { type: integer, description: "orgs on this version now" }
+        pendingOrgCount: { type: integer, description: "orgs that move to this version at their renewal" }
+        createdAt: { type: string, format: date-time }
     AdminPlans:
       type: object
       required: [currency, entitlementKeys, plans]
@@ -3099,8 +3124,9 @@ components:
     AdminPlanInput:
       type: object
       description: >-
-        Everything a plan holds; a save replaces all of it and applies to every org on the plan at
-        once (P57). `entitlements` may hold only the keys of `AdminPlans.entitlementKeys`: a number
+        Everything a plan holds; a save replaces all of it. A change of the terms (entitlements or
+        price) is a new version of the plan, applied to the orgs on it as `apply` says (review D-18;
+        default now, as P57). `entitlements` may hold only the keys of `AdminPlans.entitlementKeys`: a number
         is a non-negative whole number (left out: unlimited), a feature true or false.
       required: [name, public, defaultPlan, position, entitlements, reason]
       properties:
@@ -3113,6 +3139,7 @@ components:
         entitlements: { type: object, additionalProperties: true }
         trialPlanId: { type: [string, "null"], maxLength: 64, description: "review D-16: an org that starts on this plan (the default plan) starts on a trial of this plan instead, for `trialDays`, then drops back; null: no trial" }
         trialDays: { type: [integer, "null"], minimum: 1, maximum: 365 }
+        apply: { type: string, enum: [now, renewal, never], default: now, description: "review D-18: when the terms (entitlements or price) change, what the orgs already on the plan get: the new version now, at their renewal, or never (they keep theirs); ignored when the terms don't change" }
         reason: { type: string, minLength: 1, maxLength: 4000 }
     AdminPlanCreate:
       type: object
@@ -3503,6 +3530,8 @@ components:
         currentPeriodEnd: { type: [string, "null"], format: date-time }
         endsAt: { type: [string, "null"], format: date-time, description: "review D-16: when the trial or pass ends; the org then drops to `fallbackPlanId`" }
         fallbackPlanId: { type: [string, "null"] }
+        planVersion: { type: integer, description: "review D-18: the version of the plan's terms the org is on; its entry in `plans` shows that version's limits and price" }
+        nextPlanVersion: { type: [integer, "null"], description: "review D-18: newer terms of the plan the org gets at its renewal (`currentPeriodEnd`)" }
         provider: { type: string, description: "who set the plan: manual (the platform admin), or the payment provider's id (stub, ...)" }
         portal: { type: boolean, description: "the payment provider has a customer portal (`createBillingPortal`); false for the stub (review D-15)" }
         checkout: { type: boolean, description: "the payment provider has a hosted checkout; false for the stub, where choosing a plan sends a request (review D-19)" }

@@ -110,6 +110,7 @@
       "cancelled": "Cancelled"
     },
     "renews": "Renews on {date}",
+    "nextTerms": "New terms of this plan apply from your next renewal.",
     "trialEnds": "The trial ends on {date}; then {plan}",
     "passEnds": "The plan ends on {date}; then {plan}",
     "manage": "Manage billing",

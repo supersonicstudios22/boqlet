@@ -179,6 +179,7 @@
       "org_trial_changed": "Izmenjen probni period (administrator platforme)",
       "org_pass_changed": "Promenjen datum isteka plana (administrator platforme)",
       "org_plan_ended": "Probni period ili propusnica je istekla; plan je vraćen",
+      "org_plan_version_changed": "Prebačeno na drugu verziju uslova plana",
       "admin_plan_requests_listed": "Pregledani zahtevi za plan (administrator platforme)",
       "billing_webhook_applied": "Platni servis je promenio plan",
       "billing_webhook_rejected": "Odbijen je poziv platnog servisa",

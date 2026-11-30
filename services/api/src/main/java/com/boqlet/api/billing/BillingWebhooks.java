@@ -24,10 +24,12 @@ class BillingWebhooks {
     private final EntitlementService entitlements;
     private final PlanRequests requests;
     private final ObjectProvider<SubscriptionTerms.PlanChangeListener> listeners;
+    private final SubscriptionTerms terms;
 
     BillingWebhooks(JdbcTemplate database, AuditWriter audit, StoredJson json, EntitlementService entitlements, PlanRequests requests,
-                    ObjectProvider<SubscriptionTerms.PlanChangeListener> listeners) {
+                    ObjectProvider<SubscriptionTerms.PlanChangeListener> listeners, SubscriptionTerms terms) {
         this.listeners = listeners;
+        this.terms = terms;
         this.database = database;
         this.audit = audit;
         this.json = json;
@@ -40,6 +42,12 @@ class BillingWebhooks {
     boolean apply(String provider, PaymentProvider.BillingEvent event) {
         var current = database.query("SELECT plan_id, status FROM subscriptions WHERE org_id = ? FOR UPDATE",
                 (row, index) -> Map.of("plan", row.getString(1), "status", row.getString(2)), event.org());
+        // Review D-18: a new billing period of the same plan is the renewal that brings newer terms due at renewal.
+        boolean renewal = !current.isEmpty() && event.currentPeriodEnd() != null && current.getFirst().get("plan").equals(event.planId())
+                && Boolean.TRUE.equals(database.queryForObject("""
+                        SELECT next_plan_version IS NOT NULL AND current_period_end IS NOT NULL AND current_period_end < ?
+                        FROM subscriptions WHERE org_id = ?
+                        """, Boolean.class, event.currentPeriodEnd(), event.org()));
         if (current.isEmpty()) return false;
         if (event.planId() != null && database.queryForObject("SELECT count(*) FROM plans WHERE id = ?", Long.class, event.planId()) == 0) {
             return false;
@@ -61,6 +69,7 @@ class BillingWebhooks {
             default -> throw new IllegalStateException(event.type());
         }
         String after = database.queryForObject("SELECT plan_id FROM subscriptions WHERE org_id = ?", String.class, event.org());
+        if (renewal && !event.type().equals("subscription.past_due")) terms.nextVersion(event.org(), "renewal");
         if (!event.type().equals("subscription.past_due")) {
             requests.handle(event.org());
             // Review D-17: the org's projects follow its plan (a downgrade makes the excess read-only, an upgrade restores it).

@@ -25,14 +25,15 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Plans and the platform settings, configured by the platform admin (P57, F19 §9). A plan is data:
  * name, description, price, order, whether customers see it, whether new orgs start on it, and its
- * entitlements (only the catalogue's keys). A change applies to every org on the plan at once;
- * nothing is deleted, and use past a lowered limit is refused from then on.
+ * entitlements (only the catalogue's keys). A change of its terms (entitlements, price) is a new version
+ * (review D-18) that new orgs get and the orgs on the plan get now, at their renewal or never; nothing
+ * is deleted, and use past a lowered limit is refused from then on.
  */
 @Service
 class PlanAdministration {
     private static final String SELECT = """
             SELECT p.id, p.name, p.description, p.public, p.default_plan, p.position, p.price_amount, p.price_period,
-                   p.entitlements::text, p.created_at, p.updated_at, s.currency, p.trial_plan_id, p.trial_days,
+                   p.entitlements::text, p.created_at, p.updated_at, s.currency, p.trial_plan_id, p.trial_days, p.version,
                    (SELECT count(*) FROM subscriptions x JOIN orgs o ON o.id = x.org_id
                     WHERE x.plan_id = p.id AND o.status <> 'deleting') AS org_count
             FROM plans p CROSS JOIN platform_settings s
@@ -63,8 +64,9 @@ class PlanAdministration {
     com.boqlet.contract.model.AdminPlans list() {
         var keys = catalogue.keys().entrySet().stream().map(e -> new EntitlementKey(e.getKey(),
                 e.getValue() == EntitlementType.BOOLEAN ? EntitlementKey.TypeEnum.BOOLEAN : EntitlementKey.TypeEnum.NUMBER)).toList();
-        return new com.boqlet.contract.model.AdminPlans(platform.read().currency(), keys,
-                database.query(SELECT + " ORDER BY p.position, p.created_at, p.id", (row, index) -> plan(row)));
+        var plans = database.query(SELECT + " ORDER BY p.position, p.created_at, p.id", (row, index) -> plan(row));
+        plans.forEach(this::withVersions);
+        return new com.boqlet.contract.model.AdminPlans(platform.read().currency(), keys, plans);
     }
 
     @Transactional
@@ -87,6 +89,7 @@ class PlanAdministration {
             throw new ApiException(HttpStatus.CONFLICT, "plan_exists", "A plan with this id exists.", Map.of());
         }
         if (Boolean.TRUE.equals(input.defaultPlan())) makeDefault(id);
+        database.update("UPDATE plan_versions SET created_by = ? WHERE plan_id = ? AND version = 1", actor, id);
         var created = require(id);
         audit.record(actor, null, "plan.created", "plan", null, Map.of("planId", id, "plan", snapshot(created), "reason", values.reason()));
         return created;
@@ -101,25 +104,55 @@ class PlanAdministration {
         var before = require(id);
         if (before.getDefaultPlan() && !Boolean.TRUE.equals(input.defaultPlan())) throw defaultRequired();
         var trial = trial(id, request.getTrialPlanId().orElse(null), request.getTrialDays().orElse(null));
+        // Review D-18: new terms (entitlements or price) are a new version of the plan; the rest is edited in place.
+        boolean terms = !Boolean.TRUE.equals(database.queryForObject("""
+                SELECT entitlements = CAST(? AS jsonb) AND price_amount IS NOT DISTINCT FROM ? AND price_period IS NOT DISTINCT FROM ?
+                FROM plans WHERE id = ?
+                """, Boolean.class, values.entitlements().toString(), values.amount(), values.period(), id));
+        String apply = request.getApply() == null ? "now" : request.getApply().getValue();
         database.update("""
                 UPDATE plans SET name = ?, description = ?, public = ?, position = ?, price_amount = ?, price_period = ?,
-                    entitlements = CAST(? AS jsonb), trial_plan_id = ?, trial_days = ?, updated_at = now() WHERE id = ?
+                    entitlements = CAST(? AS jsonb), trial_plan_id = ?, trial_days = ?, version = version + ?, updated_at = now() WHERE id = ?
                 """, values.name(), values.description(), values.visible(), values.position(), values.amount(), values.period(),
-                values.entitlements().toString(), trial.plan(), trial.days(), id);
+                values.entitlements().toString(), trial.plan(), trial.days(), terms ? 1 : 0, id);
         if (Boolean.TRUE.equals(input.defaultPlan()) && !before.getDefaultPlan()) makeDefault(id);
+        if (terms) publish(actor, id, apply);
         var after = require(id);
-        audit.record(actor, null, "plan.updated", "plan", null,
-                Map.of("planId", id, "from", snapshot(before), "to", snapshot(after), "reason", values.reason()));
-        // Review D-17: a lowered activeProjects makes the excess of every org on the plan read-only; a raised one restores.
-        if (!before.getEntitlements().equals(after.getEntitlements())) {
-            for (UUID org : database.queryForList("""
-                    SELECT s.org_id FROM subscriptions s JOIN orgs o ON o.id = s.org_id
-                    WHERE s.plan_id = ? AND o.status <> 'deleting' ORDER BY s.org_id
-                    """, UUID.class, id)) {
-                listeners.orderedStream().forEach(listener -> listener.planChanged(org, id, id));
-            }
-        }
+        var data = new LinkedHashMap<String, Object>();
+        data.put("planId", id);
+        data.put("from", snapshot(before));
+        data.put("to", snapshot(after));
+        if (terms) data.put("apply", apply);
+        data.put("reason", values.reason());
+        audit.record(actor, null, "plan.updated", "plan", null, data);
         return after;
+    }
+
+    /**
+     * Review D-18: the plan's new current version (the trigger of V39 wrote its terms) reaches the orgs on the plan as
+     * `apply` says: `now` moves every one of them to it (and their projects follow its `activeProjects`, review D-17),
+     * `renewal` marks it for each org's next renewal (`SubscriptionTerms`, billing webhooks), `never` leaves them.
+     */
+    private void publish(UUID actor, String id, String apply) {
+        int version = database.queryForObject("SELECT version FROM plans WHERE id = ?", Integer.class, id);
+        database.update("UPDATE plan_versions SET apply = ?, created_by = ?, created_at = now() WHERE plan_id = ? AND version = ?",
+                apply, actor, id, version);
+        switch (apply) {
+            case "now" -> {
+                database.update("UPDATE subscriptions SET plan_version = ?, next_plan_version = NULL, updated_at = now() WHERE plan_id = ?",
+                        version, id);
+                for (UUID org : database.queryForList("""
+                        SELECT s.org_id FROM subscriptions s JOIN orgs o ON o.id = s.org_id
+                        WHERE s.plan_id = ? AND o.status <> 'deleting' ORDER BY s.org_id
+                        """, UUID.class, id)) {
+                    listeners.orderedStream().forEach(listener -> listener.planChanged(org, id, id));
+                }
+            }
+            case "renewal" -> database.update("""
+                    UPDATE subscriptions SET next_plan_version = ?, updated_at = now() WHERE plan_id = ? AND plan_version <> ?
+                    """, version, id, version);
+            default -> { }
+        }
     }
 
     @Transactional
@@ -143,7 +176,8 @@ class PlanAdministration {
         var affected = new LinkedHashMap<String, Integer>();
         var orgs = database.query("""
                 SELECT r.seats, r.active_projects, r.processing_minutes, s.overrides::text, p.entitlements::text
-                FROM admin_org_rows r JOIN subscriptions s ON s.org_id = r.id JOIN plans p ON p.id = s.plan_id WHERE r.plan_id = ?
+                FROM admin_org_rows r JOIN subscriptions s ON s.org_id = r.id
+                JOIN plan_versions p ON p.plan_id = s.plan_id AND p.version = s.plan_version WHERE r.plan_id = ?
                 """, (row, index) -> new Org(Map.of("seats", row.getBigDecimal("seats"), "active_projects", row.getBigDecimal("active_projects"),
                         "processing_minutes", row.getBigDecimal("processing_minutes")),
                         json.read(row.getString(4), ObjectNode.class), json.read(row.getString(5), ObjectNode.class)), id);
@@ -277,15 +311,35 @@ class PlanAdministration {
     }
 
     private AdminPlan require(String id) {
-        return database.query(SELECT + " WHERE p.id = ?", (row, index) -> plan(row), id).stream().findFirst()
-                .orElseThrow(() -> AdminOrganisations.missing("plan"));
+        return withVersions(database.query(SELECT + " WHERE p.id = ?", (row, index) -> plan(row), id).stream().findFirst()
+                .orElseThrow(() -> AdminOrganisations.missing("plan")));
+    }
+
+    /** Review D-18: every version of the plan's terms, newest first, with the orgs on it and those moving to it at renewal. */
+    private AdminPlan withVersions(AdminPlan plan) {
+        return plan.versions(database.query("""
+                SELECT v.version, v.entitlements::text, v.price_amount, v.price_period, v.apply, v.created_at, c.currency,
+                       (SELECT count(*) FROM subscriptions s JOIN orgs o ON o.id = s.org_id
+                        WHERE s.plan_id = v.plan_id AND s.plan_version = v.version AND o.status <> 'deleting') AS orgs,
+                       (SELECT count(*) FROM subscriptions s JOIN orgs o ON o.id = s.org_id
+                        WHERE s.plan_id = v.plan_id AND s.next_plan_version = v.version AND o.status <> 'deleting') AS pending
+                FROM plan_versions v CROSS JOIN platform_settings c WHERE v.plan_id = ? ORDER BY v.version DESC
+                """, (row, index) -> {
+                    var version = new PlanVersion(row.getInt("version"), json.read(row.getString("entitlements"), Entitlements.class),
+                            row.getInt("orgs"), row.getObject("created_at", OffsetDateTime.class)).pendingOrgCount(row.getInt("pending"));
+                    if (row.getString("apply") != null) version.apply(PlanVersion.ApplyEnum.fromValue(row.getString("apply")));
+                    BigDecimal amount = row.getBigDecimal("price_amount");
+                    if (amount != null) version.price(new PlanPrice(amount, row.getString("currency"),
+                            PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
+                    return version;
+                }, plan.getId()));
     }
 
     private AdminPlan plan(java.sql.ResultSet row) throws java.sql.SQLException {
         var plan = new AdminPlan().id(row.getString("id")).name(row.getString("name")).description(row.getString("description"))
                 ._public(row.getBoolean("public")).defaultPlan(row.getBoolean("default_plan")).position(row.getInt("position"))
                 .entitlements(json.read(row.getString("entitlements"), Entitlements.class)).orgCount(row.getInt("org_count"))
-                .trialPlanId(row.getString("trial_plan_id")).trialDays((Integer) row.getObject("trial_days"))
+                .trialPlanId(row.getString("trial_plan_id")).trialDays((Integer) row.getObject("trial_days")).version(row.getInt("version"))
                 .createdAt(row.getObject("created_at", OffsetDateTime.class)).updatedAt(row.getObject("updated_at", OffsetDateTime.class));
         BigDecimal amount = row.getBigDecimal("price_amount");
         if (amount != null) plan.price(new PlanPrice(amount, row.getString("currency"), PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
@@ -303,6 +357,7 @@ class PlanAdministration {
         data.put("entitlements", json.object(plan.getEntitlements()));
         data.put("trialPlanId", plan.getTrialPlanId().orElse(null));
         data.put("trialDays", plan.getTrialDays().orElse(null));
+        data.put("version", plan.getVersion());
         return data;
     }
 
