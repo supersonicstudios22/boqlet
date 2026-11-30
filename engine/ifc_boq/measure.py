@@ -84,6 +84,17 @@ from .names import Resolver
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAMILIES = json.load(open(os.path.join(HERE, "data", "families.json"), encoding="utf-8"))["IFC_FAMILIES"]
 SOURCES = json.load(open(os.path.join(HERE, "data", "quantity_sources.json"), encoding="utf-8"))
+# review D-44: authoring tools' status properties (ArchiCAD's renovation status), as data
+STATUS_SOURCES = json.load(open(os.path.join(HERE, "data", "status_sources.json"), encoding="utf-8"))["sources"]
+
+
+def tool_status(el: dict) -> str | None:
+    """An element's status from an authoring tool's own property (data/status_sources.json), else None."""
+    for src in STATUS_SOURCES:
+        value = ((el.get("psets") or {}).get(src["pset"]) or {}).get(src["property"])
+        if value not in (None, ""):
+            return str(src["values"].get(str(value).strip().lower(), "new"))
+    return None
 SECTIONS = json.load(open(os.path.join(HERE, "data", "sections.json"), encoding="utf-8"))["families"]
 SECTION_PATTERNS = [(f, re.compile(f["pattern"], re.IGNORECASE)) for f in SECTIONS]
 MATERIAL_SOURCES = json.load(open(os.path.join(HERE, "data", "material_sources.json"), encoding="utf-8"))["material"]
@@ -980,6 +991,8 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
             status = "demolish"
         elif phase:
             status = PHASE_MAP.get(str(phase).lower(), "new")
+        elif (by_tool := tool_status(el)) is not None:
+            status = by_tool
         else:
             status = STATUS_MAP.get(str(common_pset(el).get("Status") or "").upper(), "new")
 

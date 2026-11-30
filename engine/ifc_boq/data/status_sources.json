@@ -1,0 +1,19 @@
+{
+  "_doc": "Where an element's status (new, existing, demolish, temporary) is read, in order, after Revit's phases (PSet_Revit_Phasing) and before Pset_<Element>Common.Status (review D-44). Each entry: a property set, a property and its values (compared case-insensitively) mapped to a status; a value not listed counts as new. Add authoring tools here, not in code. ArchiCAD's renovation status was checked on an export (S11: 'Existing'); its other values are ArchiCAD's own names in English and German.",
+  "sources": [
+    {
+      "pset": "AC_Pset_RenovationAndPhasing",
+      "property": "Renovation Status",
+      "values": {
+        "existing": "existing",
+        "new": "new",
+        "to be demolished": "demolish",
+        "demolished": "demolish",
+        "bestand": "existing",
+        "neu": "new",
+        "abzubrechen": "demolish",
+        "abbruch": "demolish"
+      }
+    }
+  ]
+}
