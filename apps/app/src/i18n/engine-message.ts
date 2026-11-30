@@ -46,6 +46,8 @@ const quantities: Derive = (p) => ({ quantities: joined(p.quantities) });
  * so that the catalogue text stays plain ICU.
  */
 const DERIVED: Record<string, Derive> = {
+  // Review D-36: any of the three quantities may be null (a flagged line).
+  "question.stale_override": (p) => ({ atEditGiven: given(p.atEdit), nowGiven: given(p.now), editedGiven: given(p.edited) }),
   "question.contradiction": (p, format) => {
     const lo = Number(p.minDifference ?? 0);
     const hi = Number(p.maxDifference ?? lo);

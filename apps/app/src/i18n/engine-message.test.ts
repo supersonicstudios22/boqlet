@@ -30,6 +30,7 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
   "question.classification_conflict": { system: "ACME cost codes", description: "Walls", rules: ["a", "b"], priority: 2 },
   "question.missing_data": { rule: "Walls", name: "Wall 1", reason: "no area", unit: "m2" },
   "question.orphan_override": { lineKey: "walls|brick" },
+  "question.stale_override": { lineKey: "walls|brick", description: "Brick wall", unit: "m2", atEdit: 512, now: 600.25, edited: 520 },
   "question.overlap": { first: "architecture", second: "structure", count: 4, ifcClass: "IfcColumn", percent: 80 },
   "question.double_claim": { count: 2, ifcClass: "IfcSlab", name: "Floor", claim: "slab", rules: ["Slabs", "Floors"] },
   "question.duplicate_conflict": {

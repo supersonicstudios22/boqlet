@@ -636,7 +636,8 @@
     "notSavedSignedOut": "{count, plural, one {Your last change was not saved: you were signed out.} other {Your last # changes were not saved: you were signed out.}} Save it now, or discard it.",
     "retry": "Save again",
     "discard": "Discard",
-    "codeCell": "Item code"
+    "codeCell": "Item code",
+    "staleTitle": "The model moved this line since the edit: the engine gave {atEdit} then and gives {now} now. The edit still applies; answer the question or restore the line."
   },
   "manual": {
     "addTitle": "Add a line",

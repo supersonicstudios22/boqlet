@@ -11,7 +11,8 @@
     "orphan_override": "The edit for “{lineKey}” has no matching line in this run.",
     "overlap": "{count} {ifcClass} appear in both the {first} and the {second} model (overlapping by {percent}% or more). Which model should provide them?",
     "double_claim": "{count, plural, one {# element} other {# elements}} (e.g. {ifcClass} “{name}”) {count, plural, one {is} other {are}} claimed for “{claim}” by {ruleCount} rules ({rules}): {count, plural, one {it is} other {they are}} counted {ruleCount} times. Which rule should measure {count, plural, one {it} other {them}}?",
-    "duplicate_conflict": "{ifcClass} “{name}” is in {count} models under one GlobalId, and the copies differ in {fieldList}: {copyList}. Which copy should be measured? Unanswered, the {kept} copy is used."
+    "duplicate_conflict": "{ifcClass} “{name}” is in {count} models under one GlobalId, and the copies differ in {fieldList}: {copyList}. Which copy should be measured? Unanswered, the {kept} copy is used.",
+    "stale_override": "The model changed under the edit of “{description}”: the engine gave {atEditGiven, select, true {{atEdit, number} {unit}} other {no quantity}} when it was edited and gives {nowGiven, select, true {{now, number} {unit}} other {no quantity}} now. The edit ({editedGiven, select, true {{edited, number} {unit}} other {to confirm}}) still applies. Keep it, or restore the line in the sheet to take the new value."
   },
   "field": {
     "class": "class",

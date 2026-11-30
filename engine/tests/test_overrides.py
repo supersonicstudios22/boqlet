@@ -111,3 +111,32 @@ def test_a_unit_edit_note_names_both_units(duplex_parsed):
     result = run(duplex_parsed, decisions=[edit(steel["key"], quantity=905, unit="kg", reason="Supplier list")])
     line = next(line for line in result["lines"] if line["key"] == steel["key"])
     assert any(note.startswith("quantity edited:") and f" {steel['unit']} → 905 kg" in note for note in line["notes"]), line["notes"]
+
+
+def test_an_edit_whose_engine_quantity_moved_is_stale_until_kept(duplex_parsed):
+    """Review D-36 (ENG-019, BR-09): the engine value at the edit is kept with it; a move beyond 0.5 % marks the line
+    and asks, non-blocking; "keep" for that value settles it until the value moves again."""
+    from ifc_boq.overrides import stale_question_id
+    before = run(duplex_parsed)
+    wall = next(line for line in before["lines"] if line["ruleId"] == "walls" and line["quantity"])
+    now = wall["quantity"]
+
+    def edited(at, *more):
+        result = run(duplex_parsed, decisions=[edit(wall["key"], quantity=123.0, reason="Site", engineQuantityAtEdit=at), *more])
+        line = next(x for x in result["lines"] if x["key"] == wall["key"])
+        return line, [q for q in result["questions"] if q["kind"] == "stale_override"]
+
+    line, asked = edited(now)
+    assert line["overridden"]["engineQuantityAtEdit"] == pytest.approx(now) and "stale" not in line["overridden"]
+    assert asked == []
+    assert edited(now * 1.004)[1] == []                       # within 0.5 %: the same value
+    line, asked = edited(now * 0.8)
+    assert line["overridden"]["stale"] is True and line["quantity"] == 123.0
+    assert [q["id"] for q in asked] == [stale_question_id(wall["key"], now)]
+    assert asked[0]["blocking"] is False and asked[0]["params"]["atEdit"] == pytest.approx(now * 0.8)
+    kept = {"scope": "project", "questionId": asked[0]["id"], "answer": "keep"}
+    line, asked = edited(now * 0.8, kept)
+    assert asked == [] and "stale" not in line["overridden"]
+    # An edit from before D-36 carries no value at the edit: never stale.
+    plain = run(duplex_parsed, decisions=[edit(wall["key"], quantity=123.0, reason="Site")])
+    assert "engineQuantityAtEdit" not in next(x for x in plain["lines"] if x["key"] == wall["key"])["overridden"]

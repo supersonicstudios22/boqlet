@@ -406,7 +406,7 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
         progress("classify", 85, "Classifying lines")
     for code_list, cmap in classifications:
         classify(lines, code_list, cmap, rv.expr, log, answers, questions, warnings, overrides=overrides)
-    questions.extend(apply_final(lines, overrides, log))
+    questions.extend(apply_final(lines, overrides, log, answers))
     fill_item_texts(lines, classifications, rv.expr, {"p": eng.params, "building": building}, warnings)
 
     # 6. questions & decisions ----------------------------------------------------------

@@ -39,7 +39,7 @@ translate (no Python-only tricks where a plain loop would do). Formulas are eval
 | `rules.py` | Executing a rule set over measured elements | Measure geometry or read IFC |
 | `classify.py` | Codes per line per system | Change quantities |
 | `federation.py` | Combining several models' measured elements: storeys, same GlobalId, ownership, overlaps, aggregates, links across models (fillings, rooms, embedded) | Read files or know about rules |
-| `overrides.py` | Line edits (quantity, text, unit, section, order, exclude) applied to the run's lines; `orphan_override` questions | Change how anything is measured |
+| `overrides.py` | Line edits (quantity, text, unit, section, order, exclude) applied to the run's lines; `orphan_override` and `stale_override` (review D-36) questions | Change how anything is measured |
 | `templates.py` | Brace templates (`{thickness}`) in rule descriptions and classification item texts (P14) | |
 | `trace_steps.py` | Structured steps of each line's quantity ("How it is calculated", EN-013) | |
 | `pipeline.py` | Order of stages, coverage, questions, stats; `names_in_model` | Contain stage logic |
@@ -313,6 +313,7 @@ bounding box: no wall is reduced by it (federation's `federation_unhosted` cover
 | `overlap` | federation, same IFC class from two models in one place | `overlap:{model a}\|{model b}:{ifc_class}` | yes, unless the federation settings' `overlapBlocking` is false (D87) | choice: a model key, or `both` | elements of the other model dropped |
 | `duplicate_conflict` | federation, copies of one GlobalId in several models that differ in class, type, material, or thickness / volume / area / length beyond `contradictionWarnPct` (D86) | `duplicate_conflict:{guid}` | when a quantity differs by more than `contradictionBlockPct` | choice: a model key (the copy to measure); `suggestion` = the copy used unanswered (the owning discipline's) | that model's copy is measured; the trace names the decision |
 | `orphan_override` | overrides, a line edit whose line is not in this run | `orphan:{lineKey}` | no | choice: `dismiss` | the edit is dropped (BR-09) |
+| `stale_override` | overrides, a quantity edit whose engine quantity moved more than 0.5 % from `engineQuantityAtEdit` (review D-36); the line's `overridden.stale` | `stale_override:{lineKey}:{engine quantity now}` | no | choice: `keep` | the edit stays; asked again only when the engine value moves again (BR-09) |
 
 A result never holds two questions with one id (the pipeline merges a repeat into the first, BR-04; the API's
 `run_questions` key would refuse it, and a result it refuses fails as `result_invalid`, not retried).
@@ -382,7 +383,7 @@ keeps parsed.json, result.json and summary.json per file to compare runs after a
 | `test_faces_rooms.py` | Wall sides, faces per room, rooms with net wall area and skirting |
 | `test_measurement_defaults.py` | Review WP-A3: walls by their faces (notched, prismatic, curved and open fallbacks), footings' vertical faces (pad, ring, strip against its neighbours), paint per face by the opening rule, reveals once per face, slab perimeters outer and openings |
 | `test_scope_recess_building.py` | Model scopes, recess deductions, derived `building.*` values |
-| `test_overrides.py` | Line edits applied to a run; `orphan_override` |
+| `test_overrides.py` | Line edits applied to a run; `orphan_override`; `stale_override` (review D-36) |
 | `test_diff.py` | Change report on the Duplex revision; 40k lines in under 5 s |
 | `test_item_texts.py`, `test_preset_templates.py` | Item texts on codes (P14); preset Excel templates round trip (P24) |
 | `test_codelist_import.py` | Code lists from spreadsheets |

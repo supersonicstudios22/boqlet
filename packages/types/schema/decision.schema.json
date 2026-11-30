@@ -79,6 +79,13 @@
         },
         "reason": {
           "type": "string"
+        },
+        "engineQuantityAtEdit": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The engine's quantity of the line when the quantity was edited (review D-36), set by the backend from the run the edit was made on. When the engine's quantity moves from it by more than 0.5 %, the line is marked `stale` and a non-blocking `stale_override` question asks whether the edit still holds (BR-09)."
         }
       },
       "additionalProperties": false,

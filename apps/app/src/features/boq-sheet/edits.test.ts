@@ -140,3 +140,15 @@ describe("an earlier run's own edits (review D-33)", () => {
     expect(shown!.edit).toMatchObject({ fields: ["quantity", "description", "codes", "excluded"], engine: { quantity: 10 } });
   });
 });
+
+describe("a stale quantity edit (review D-36)", () => {
+  const ran = line("a", { quantity: 12, overridden: { fields: ["quantity"], engineQuantity: 15, quantity: 12, engineQuantityAtEdit: 10, stale: true } });
+  it("is marked while the edit shown is the one the run judged", () => {
+    const [l] = effectiveLines([ran], [ov("a", { quantity: 12, reason: "site", engineQuantityAtEdit: 10 })], [], lists);
+    expect(l!.stale).toEqual({ atEdit: 10, now: 15 });
+  });
+  it("is not marked once the quantity is edited again on this run", () => {
+    const [l] = effectiveLines([ran], [ov("a", { quantity: 14, reason: "site", engineQuantityAtEdit: 15 })], [], lists);
+    expect(l!.stale).toBeUndefined();
+  });
+});

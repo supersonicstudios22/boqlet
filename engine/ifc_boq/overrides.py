@@ -4,6 +4,11 @@ from __future__ import annotations
 from .expr import fmt
 from .log import CalcLog
 
+#: How far the engine's quantity may move from its value at the edit before the edit is "stale" (review D-36, BR-09):
+#: 0.5 % of that value, and never less than this absolute amount.
+STALE_SHARE = 0.005
+STALE_FLOOR = 1e-6
+
 
 def from_decisions(decisions: list[dict]) -> dict[str, dict]:
     overrides = {}
@@ -26,6 +31,39 @@ def apply_quantity(line: dict, edit: dict) -> None:
     if "quantity" in edit:
         line["overridden"] = {"fields": ["quantity"], "engineQuantity": line["quantity"], "quantity": edit["quantity"]}
         line["quantity"] = edit["quantity"]
+
+
+def _moved(at, now) -> bool:
+    if at is None or now is None:
+        return (at is None) != (now is None)
+    return abs(now - at) > max(STALE_FLOOR, STALE_SHARE * abs(at))
+
+
+def stale_question_id(key: str, now) -> str:
+    """Deterministic (rule 9): the line and the engine value the answer was given for, so "keep" holds until it moves."""
+    return f"stale_override:{key}:{'none' if now is None else format(round(now, 6), 'g')}"
+
+
+def _stale(line: dict, edit: dict, details: dict, answered) -> dict | None:
+    """Review D-36: a quantity edit whose engine value moved since the edit, unless someone said the edit still holds."""
+    if "quantity" not in details.get("fields", ()) or "engineQuantityAtEdit" not in edit:
+        return None
+    at, now = edit["engineQuantityAtEdit"], details.get("engineQuantity")
+    details["engineQuantityAtEdit"] = at
+    if not _moved(at, now):
+        return None
+    qid = stale_question_id(line["key"], now)
+    if qid in answered:
+        return None
+    details["stale"] = True
+    shown = lambda v: "none" if v is None else f"{fmt(v)} {line['unit']}"
+    edited = details.get("quantity")
+    return {"id": qid, "kind": "stale_override", "blocking": False, "code": "question.stale_override",
+            "params": {"lineKey": line["key"], "description": line["description"], "unit": line["unit"],
+                       "atEdit": at, "now": now, "edited": edited},
+            "message": (f"The model changed under the edit of '{line['description']}': the engine gave {shown(at)} when it "
+                        f"was edited and gives {shown(now)} now. The edit ({shown(edited)}) still applies."),
+            "answer": {"kind": "choice", "options": [{"value": "keep", "label": "Keep the edit"}]}}
 
 
 def _finish(line: dict, edit: dict, log: CalcLog) -> None:
@@ -60,13 +98,19 @@ def _finish(line: dict, edit: dict, log: CalcLog) -> None:
              code="log.decision.line_override", params={"description": line["description"], **details})
 
 
-def apply_final(lines: list[dict], overrides: dict[str, dict], log: CalcLog) -> list[dict]:
+def apply_final(lines: list[dict], overrides: dict[str, dict], log: CalcLog, answered=()) -> list[dict]:
+    """The edits' last step, and their questions: an edit whose line is gone (`orphan_override`) and a quantity edit
+    whose engine value moved since the edit (`stale_override`, review D-36). `answered`: the question ids decided."""
     remaining = set(overrides)
+    stale = []
     for line in lines:
         if line["key"] in remaining:
             _finish(line, overrides[line["key"]], log)
+            question = _stale(line, overrides[line["key"]], line.get("overridden", {}), answered)
+            if question:
+                stale.append(question)
             remaining.remove(line["key"])
-    return [
+    return stale + [
         {"id": "orphan:" + key, "kind": "orphan_override", "blocking": False,
          "code": "question.orphan_override", "params": {"lineKey": key},
          "message": f"The edit for '{key}' has no matching line in this run.",

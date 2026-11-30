@@ -24,6 +24,7 @@ project: …"), and the colleague is told (`decision.replaced`).
 | `contradiction` | Wall W-3 reports 12.1 m³; geometry gives 9.8 m³; a slab states 1000× its volume (a unit error: the geometry is used) | choice (reported / geometry), recommended marked (the geometry when the stated value is a unit error or implausible) | when the difference is above the block threshold (resolution settings, default 50%), unless a unit error |
 | `overlap` | Wall W-3 (Architecture) and W-77 (Structure) overlap 96% | choice (keep A / keep B / keep both) | yes |
 | `orphan_override` (new, EN-003) | Your override on line "…" no longer matches a line | choice (remove override / keep for later) | no |
+| `stale_override` (review D-36) | The model changed under the edit of "…": the engine gave x then and y now; the edit still applies | choice (keep the edit; restore the line in the sheet to take the new value) | no |
 
 ## Stories
 

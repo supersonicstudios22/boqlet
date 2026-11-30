@@ -195,6 +195,36 @@ describe("line edits survive a changed model version (F06-AC3, F08-AC3, TF-008)"
   }, 600_000);
 });
 
+describe("an edit the model moved (review D-36, BR-09)", () => {
+  it("a v1 quantity edit keeps the engine value; v2 changes the wall: the line is marked and asked, until kept", async () => {
+    const boq = await newBoq("Stale");
+    const v1 = (await api.GET("/models/{modelId}/versions", { params: { path: { modelId } } })).data!.find((v) => v.number === 1)!;
+    await useVersion(boq.id, v1.id);
+    const engine = (await linesOf((await generate(boq.id)).id)).find((l) => l.key === PARTITION)!.quantity!;
+    const saved = await setOverride(boq.id, { lineKey: PARTITION, quantity: 117.04, reason: "Site survey" });
+    expect(saved.data!.engineQuantityAtEdit).toBeCloseTo(engine, 6);
+    // The same model again: nothing moved, nothing asked.
+    const same = await generate(boq.id);
+    expect((await questionsOf(same.id)).filter((q) => q.kind === "stale_override")).toEqual([]);
+    expect((await linesOf(same.id)).find((l) => l.key === PARTITION)!.overridden!.stale).toBeUndefined();
+
+    await useVersion(boq.id, v2Id);
+    const moved = await generate(boq.id);
+    const asked = (await questionsOf(moved.id)).filter((q) => q.kind === "stale_override");
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toMatchObject({ blocking: false, params: { lineKey: PARTITION, edited: 117.04 } });
+    const line = (await linesOf(moved.id)).find((l) => l.key === PARTITION)!;
+    expect(line).toMatchObject({ quantity: 117.04, overridden: { stale: true } });
+    expect(line.overridden!.engineQuantity).not.toBeCloseTo(engine, 2);
+
+    const kept = await api.POST("/projects/{projectId}/decisions", { params: { path: { projectId } }, body: { decisions: [{ questionId: asked[0]!.id, kind: "stale_override", answer: "keep" }] } });
+    expect(kept.response.status).toBe(200);
+    const after = await generate(boq.id);
+    expect((await questionsOf(after.id)).filter((q) => q.kind === "stale_override" && !q.decision)).toEqual([]);
+    expect((await linesOf(after.id)).find((l) => l.key === PARTITION)!.overridden!.stale).toBeUndefined();
+  }, 600_000);
+});
+
 describe("an edit whose line goes away (BR-09, TF-100)", () => {
   let boqId: string;
   let structure: string;

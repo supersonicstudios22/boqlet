@@ -2318,6 +2318,17 @@
             },
             "reason": {
               "type": "string"
+            },
+            "engineQuantityAtEdit": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "The engine's quantity when the quantity was edited, when the backend knew it (review D-36)."
+            },
+            "stale": {
+              "type": "boolean",
+              "description": "The engine's quantity has moved since the edit and no one has said the edit still holds (`stale_override`)."
             }
           },
           "required": [
@@ -2684,6 +2695,7 @@
         "unclassified",
         "classification_conflict",
         "orphan_override",
+        "stale_override",
         "contradiction",
         "overlap",
         "duplicate_conflict"
@@ -2701,6 +2713,7 @@
         "question.classification_conflict",
         "question.missing_data",
         "question.orphan_override",
+        "question.stale_override",
         "question.overlap",
         "question.double_claim",
         "question.duplicate_conflict"

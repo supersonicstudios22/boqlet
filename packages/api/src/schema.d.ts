@@ -4839,6 +4839,8 @@ export interface components {
             sortAfter?: string | null;
             excluded?: boolean;
             reason?: string;
+            /** @description Read-only (review D-36): the engine's quantity of the line in the run the quantity edit was made on. When a later run's engine quantity moves from it by more than 0.5 %, the run line's `overridden.stale` is true and a non-blocking `stale_override` question asks whether the edit holds (BR-09). Absent on edits from before, or without a run */
+            engineQuantityAtEdit?: number | null;
             createdBy?: components["schemas"]["UserRef"];
             /** Format: date-time */
             createdAt: string;
@@ -4949,6 +4951,10 @@ export interface components {
                     [key: string]: string | null;
                 };
                 reason?: string;
+                /** @description The engine's quantity when the quantity was edited (review D-36) */
+                engineQuantityAtEdit?: number | null;
+                /** @description The engine's quantity moved from engineQuantityAtEdit by more than 0.5 % and no one kept the edit (a `stale_override` question is open; review D-36, BR-09) */
+                stale?: boolean;
             };
             /** @description Excluded by a line edit: out of totals and the exports' BoQ sheet, still listed (BR-03, BR-09) */
             excluded?: boolean;
@@ -5657,7 +5663,7 @@ export interface components {
         };
         id: string;
         /** @enum {string} */
-        QuestionKind: "unknown_name" | "missing_data" | "unmatched" | "double_claim" | "unclassified" | "classification_conflict" | "orphan_override" | "contradiction" | "overlap" | "duplicate_conflict";
+        QuestionKind: "unknown_name" | "missing_data" | "unmatched" | "double_claim" | "unclassified" | "classification_conflict" | "orphan_override" | "stale_override" | "contradiction" | "overlap" | "duplicate_conflict";
         /** @description Blocking questions stop the BoQ from being "complete"; others are informative. */
         blocking: boolean;
         message: string;
@@ -5665,7 +5671,7 @@ export interface components {
          * @description Stable IDs for engine messages. The English fallback remains in each result.
          * @enum {string}
          */
-        QuestionCode: "question.unknown_name" | "question.unmatched" | "question.contradiction" | "question.contradiction_external" | "question.contradiction_material" | "question.unclassified" | "question.classification_conflict" | "question.missing_data" | "question.orphan_override" | "question.overlap" | "question.double_claim" | "question.duplicate_conflict";
+        QuestionCode: "question.unknown_name" | "question.unmatched" | "question.contradiction" | "question.contradiction_external" | "question.contradiction_material" | "question.unclassified" | "question.classification_conflict" | "question.missing_data" | "question.orphan_override" | "question.stale_override" | "question.overlap" | "question.double_claim" | "question.duplicate_conflict";
         guids: string[];
         /** @description For unknown_name: the field and raw text. */
         field: string;

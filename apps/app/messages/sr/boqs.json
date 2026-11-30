@@ -636,7 +636,8 @@
     "notSavedSignedOut": "{count, plural, one {Vaša poslednja izmena nije sačuvana: odjavljeni ste.} few {Vaše poslednje # izmene nisu sačuvane: odjavljeni ste.} other {Vaših poslednjih # izmena nije sačuvano: odjavljeni ste.}} Sačuvajte sada ili odbacite.",
     "retry": "Sačuvaj ponovo",
     "discard": "Odbaci",
-    "codeCell": "Šifra stavke"
+    "codeCell": "Šifra stavke",
+    "staleTitle": "Model je pomerio ovu stavku posle izmene: proračun je tada dao {atEdit}, a sada daje {now}. Izmena i dalje važi; odgovorite na pitanje ili vratite stavku."
   },
   "manual": {
     "addTitle": "Dodaj stavku",

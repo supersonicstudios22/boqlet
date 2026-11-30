@@ -4675,6 +4675,9 @@ components:
         sortAfter: { type: [string, "null"] }
         excluded: { type: boolean }
         reason: { type: string }
+        engineQuantityAtEdit:
+          type: [number, "null"]
+          description: "Read-only (review D-36): the engine's quantity of the line in the run the quantity edit was made on. When a later run's engine quantity moves from it by more than 0.5 %, the run line's `overridden.stale` is true and a non-blocking `stale_override` question asks whether the edit holds (BR-09). Absent on edits from before, or without a run"
         createdBy: { $ref: "#/components/schemas/UserRef" }
         createdAt: { type: string, format: date-time }
     ManualItemInput:
@@ -4797,6 +4800,8 @@ components:
             engineUnit: { type: string }
             engineCodes: { type: object, additionalProperties: { type: [string, "null"] }, description: "classification id → the engine's code (null: none)" }
             reason: { type: string }
+            engineQuantityAtEdit: { type: [number, "null"], description: "The engine's quantity when the quantity was edited (review D-36)" }
+            stale: { type: boolean, description: "The engine's quantity moved from engineQuantityAtEdit by more than 0.5 % and no one kept the edit (a `stale_override` question is open; review D-36, BR-09)" }
         excluded: { type: boolean, description: "Excluded by a line edit: out of totals and the exports' BoQ sheet, still listed (BR-03, BR-09)" }
     LineGroup:
       type: object

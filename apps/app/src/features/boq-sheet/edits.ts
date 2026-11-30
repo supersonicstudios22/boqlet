@@ -35,6 +35,11 @@ export interface SheetLine extends RunLine {
   manual?: ManualItemRecord;
   /** A manual line saved since the run: it gets its quantity and codes on the next run. */
   pending?: boolean;
+  /**
+   * Review D-36: the run found the engine's quantity moved since this quantity edit (`overridden.stale`), and the
+   * edit shown is still that one (the same engine value at the edit); the value then and now, for the mark's title.
+   */
+  stale?: { atEdit: number | null; now: number | null };
 }
 
 /** A code on a line the way the engine puts it there: with its path, following `parent` (classify.py). */
@@ -133,6 +138,10 @@ export function effectiveLines(lines: readonly RunLine[], overrides: readonly Li
       if (o.sortAfter !== undefined) next.sortAfter = o.sortAfter;
       const fields = editedFields(o);
       if (fields.length) next.edit = { override: o, fields, engine };
+      const ran = line.overridden;
+      if (ran?.stale && o.quantity !== undefined && (o.engineQuantityAtEdit ?? null) === (ran.engineQuantityAtEdit ?? null)) {
+        next.stale = { atEdit: ran.engineQuantityAtEdit ?? null, now: ran.engineQuantity ?? null };
+      }
     }
     // The engine's display values (review D-09) belong to the run's quantity and unit: an edit made since the run
     // shows in the line's own unit until the next run converts it (the app never converts).

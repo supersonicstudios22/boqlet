@@ -86,7 +86,8 @@
     "orphan_override": "Edit without a line",
     "contradiction": "Contradiction",
     "overlap": "Overlap",
-    "duplicate_conflict": "Copies differ"
+    "duplicate_conflict": "Copies differ",
+    "stale_override": "Edit the model moved"
   },
   "special": {
     "dismissed": "left as it is",

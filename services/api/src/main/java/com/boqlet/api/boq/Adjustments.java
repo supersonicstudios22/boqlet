@@ -241,7 +241,27 @@ class Adjustments {
             throw bad("reason_required", "A quantity edit or exclusion needs a reason.");
         }
         if (input.getReason() != null && !input.getReason().isBlank()) output.put("reason", input.getReason().strip());
+        if (suppliedQuantity) engineQuantityAtEdit(scope, key, output);
         return output;
+    }
+
+    /**
+     * Review D-36 (BR-09): a quantity edit keeps the engine's quantity of the line in the run it was made on (the
+     * engine's own value, under any earlier edit), so a later run can say when the model moved it. Unknown (no run,
+     * or a line the run doesn't have) leaves it out: such an edit is never called stale.
+     */
+    private void engineQuantityAtEdit(BoqAccess.Scope scope, String key, ObjectNode output) {
+        UUID run = scope.revision().run();
+        if (run == null) return;
+        database.query("""
+                SELECT CASE WHEN jsonb_exists(line->'overridden'->'fields', 'quantity') THEN line->'overridden'->'engineQuantity'
+                            ELSE line->'quantity' END
+                FROM run_lines WHERE run_id = ? AND line_key = ?
+                """, row -> {
+            JsonNode value = json.read(row.getString(1), JsonNode.class);
+            if (value == null || value.isNull()) output.putNull("engineQuantityAtEdit");
+            else if (value.isNumber()) output.set("engineQuantityAtEdit", value);
+        }, run, key);
     }
 
     private ObjectNode manual(BoqAccess.Scope scope, UUID id, ManualItemInput input) {

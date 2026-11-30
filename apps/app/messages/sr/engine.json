@@ -11,7 +11,8 @@
     "orphan_override": "Izmena za „{lineKey}“ nema odgovarajuću stavku u ovom obračunu.",
     "overlap": "Elementi {ifcClass} ({count}) nalaze se i u modelu {first} i u modelu {second} (preklapanje {percent}% ili više). Iz kog modela da se uzmu?",
     "double_claim": "{count, plural, one {# element} few {# elementa} other {# elemenata}} (npr. {ifcClass} „{name}“) {count, plural, one {nalazi se} few {nalaze se} other {nalazi se}} u prisvajanju „{claim}“ kod {ruleCount} pravila ({rules}): {count, plural, one {računa se} few {računaju se} other {računa se}} {ruleCount} puta. Koje pravilo treba da {count, plural, one {ga} other {ih}} meri?",
-    "duplicate_conflict": "{ifcClass} „{name}“ nalazi se u {count} modela pod istim GlobalId, a kopije se razlikuju ({fieldList}): {copyList}. Koju kopiju treba meriti? Bez odgovora koristi se kopija iz modela {kept}."
+    "duplicate_conflict": "{ifcClass} „{name}“ nalazi se u {count} modela pod istim GlobalId, a kopije se razlikuju ({fieldList}): {copyList}. Koju kopiju treba meriti? Bez odgovora koristi se kopija iz modela {kept}.",
+    "stale_override": "Model se promenio ispod izmene stavke „{description}“: proračun je dao {atEditGiven, select, true {{atEdit, number} {unit}} other {bez količine}} kada je izmenjena, a sada daje {nowGiven, select, true {{now, number} {unit}} other {bez količine}}. Izmena ({editedGiven, select, true {{edited, number} {unit}} other {za potvrdu}}) i dalje važi. Zadržite je ili vratite stavku u tabeli da biste uzeli novu vrednost."
   },
   "field": {
     "class": "klasa",

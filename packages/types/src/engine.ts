@@ -154,6 +154,12 @@ export interface LineOverrideEdit {
   codes?: Record<string, string>;
   excluded?: boolean;
   reason?: string;
+  /**
+   * The engine's quantity of the line when the quantity was edited (review D-36), set by the backend from the run
+   * the edit was made on. When the engine's quantity moves from it by more than 0.5 %, the line is marked `stale`
+   * and a non-blocking `stale_override` question asks whether the edit still holds (BR-09).
+   */
+  engineQuantityAtEdit?: number | null;
 }
 
 /* ============================================================================
@@ -247,6 +253,10 @@ export interface BoqLine {
     engineUnit?: Unit;
     engineCodes?: Record<string, string | null>;
     reason?: string;
+    /** The engine's quantity when the quantity was edited, when the backend knew it (review D-36). */
+    engineQuantityAtEdit?: number | null;
+    /** The engine's quantity has moved since the edit and no one has said the edit still holds (`stale_override`). */
+    stale?: boolean;
   };
   excluded?: boolean;
 }
@@ -259,6 +269,7 @@ export type QuestionKind =
   | "unclassified"            // a line no map rule codes (onUnmapped: "ask")
   | "classification_conflict"
   | "orphan_override"        // a previously edited line no longer exists
+  | "stale_override"         // an edited quantity whose engine value moved since the edit (review D-36)
   | "contradiction"           // file contradicts itself (reported vs geometry, IsExternal vs the type, a type name's material, D-04)
   | "overlap"                 // federation: the same IFC class from two models in one place
   | "duplicate_conflict";     // federation: copies of one GlobalId in several models disagree (review A-18)

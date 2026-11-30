@@ -393,6 +393,11 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   // firm's number format and the project's locale (F15 §6, §11, TF-021).
   const boqFormat = useBoqFormat();
   const num = useMemo(() => (v: number) => boqFormat.quantity(v), [boqFormat]);
+  // Review D-36: the stale mark's title, with the engine's quantity at the edit and now.
+  const staleTitle = useCallback(
+    (stale: NonNullable<SheetLine["stale"]>) => te("staleTitle", { atEdit: stale.atEdit === null ? "—" : num(stale.atEdit), now: stale.now === null ? "—" : num(stale.now) }),
+    [te, num],
+  );
   // Lists in a cell (storeys, tags) in the person's language, not a literal ", " (TF-023).
   const format = useFormatter();
   const list = useCallback((items: string[]) => format.list(items, { type: "unit" }), [format]);
@@ -870,6 +875,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
       label={t("tableLabel")}
       checkAllLabel={te("selectAll")}
       pendingLabel={te("pending")}
+      staleTitle={staleTitle}
       editingBy={markers}
       activeColumn={editable ? shownActive : null}
       editableColumns={editable ? editableColumns : []}
@@ -1359,6 +1365,7 @@ function SheetGrid({
   label,
   checkAllLabel,
   pendingLabel,
+  staleTitle,
   editingBy,
   activeColumn,
   editableColumns,
@@ -1394,6 +1401,7 @@ function SheetGrid({
   label: string;
   checkAllLabel: string;
   pendingLabel: string;
+  staleTitle: (stale: NonNullable<SheetLine["stale"]>) => string;
   /** Lines others are editing (F06 §14), line key → the marker's text. */
   editingBy: ReadonlyMap<string, string>;
   /** The selected line's active cell (TF-159), null when the sheet can't be edited. */
@@ -1609,6 +1617,7 @@ function SheetGrid({
               codeItems={codeItems}
               api={api}
               pendingLabel={pendingLabel}
+              staleTitle={staleTitle}
               editingBy={editingBy.get(row.id)}
             />
           );
@@ -1754,6 +1763,7 @@ const LineRowView = memo(function LineRowView({
   codeItems,
   api,
   pendingLabel,
+  staleTitle,
   editingBy,
   activeColumn,
 }: {
@@ -1774,6 +1784,7 @@ const LineRowView = memo(function LineRowView({
   codeItems: { value: string; label: string; hint?: string }[];
   api: RowApi;
   pendingLabel: string;
+  staleTitle: (stale: NonNullable<SheetLine["stale"]>) => string;
   editingBy?: string;
   /** This (selected) line's active cell, edited by F2 or Enter. */
   activeColumn: EditableColumn | null;
@@ -1851,6 +1862,7 @@ const LineRowView = memo(function LineRowView({
       data-edited={line.edit ? line.edit.fields.join(" ") : undefined}
       data-excluded={line.excluded ? "true" : undefined}
       data-pending={line.pending ? "true" : undefined}
+      data-stale={line.stale ? "true" : undefined}
     >
       {editable && (
         <div role="gridcell" className="flex items-center justify-center gap-0.5" onClick={(e) => e.stopPropagation()}>
@@ -1872,6 +1884,8 @@ const LineRowView = memo(function LineRowView({
       {columns.map((c) => {
         const field = c.editable ? FIELD_OF[c.editable] : undefined;
         const edited = !!field && !!line.edit?.fields.includes(field) && (field !== "codes" || !!c.engine?.(line));
+        // Review D-36: an edited quantity the model has moved since: the mark turns to the attention colour and says so.
+        const stale = edited && field === "quantity" && !!line.stale;
         const active = canEdit && !!c.editable && c.editable === activeColumn;
         if (editingColumn && c.editable === editingColumn) {
           return (
@@ -1888,11 +1902,12 @@ const LineRowView = memo(function LineRowView({
           <div
             key={c.id}
             role="gridcell"
-            className={cn("relative flex items-center truncate px-2", c.align === "right" && "justify-end tabular-nums", c.cellClass, active && "outline-2 -outline-offset-2 outline-[var(--link)]", edited && "after:absolute after:top-1 after:right-1 after:size-1.5 after:rounded-full after:bg-change")}
+            className={cn("relative flex items-center truncate px-2", c.align === "right" && "justify-end tabular-nums", c.cellClass, active && "outline-2 -outline-offset-2 outline-[var(--link)]", edited && "after:absolute after:top-1 after:right-1 after:size-1.5 after:rounded-full after:bg-change", stale && "after:bg-attention")}
             style={c.id === "description" ? { paddingLeft: `${0.5 + depth}rem` } : undefined}
-            title={edited ? c.engine?.(line) : undefined}
+            title={stale ? staleTitle(line.stale!) : edited ? c.engine?.(line) : undefined}
             data-editable-column={canEdit ? c.editable : undefined}
             data-edited={edited ? "true" : undefined}
+            data-stale={stale ? "true" : undefined}
             data-active={active ? "true" : undefined}
             aria-selected={c.editable ? active : undefined}
             data-column={c.id}

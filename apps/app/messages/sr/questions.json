@@ -86,7 +86,8 @@
     "orphan_override": "Izmena bez stavke",
     "contradiction": "Neslaganje",
     "overlap": "Preklapanje",
-    "duplicate_conflict": "Kopije se razlikuju"
+    "duplicate_conflict": "Kopije se razlikuju",
+    "stale_override": "Izmena koju je model pomerio"
   },
   "special": {
     "dismissed": "ostavljeno kako jeste",

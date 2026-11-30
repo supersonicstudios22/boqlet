@@ -10,6 +10,7 @@ export type QuestionCode =
   | "question.classification_conflict"
   | "question.missing_data"
   | "question.orphan_override"
+  | "question.stale_override"
   | "question.overlap"
   | "question.double_claim"
   | "question.duplicate_conflict";
