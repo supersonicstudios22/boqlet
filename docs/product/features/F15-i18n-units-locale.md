@@ -2,9 +2,8 @@
 
 > **Status (2026-11-29):** Partly built. An imperial project's quantities are shown and exported in ft, ft², yd³, lb and short tons, converted by the engine after measuring and rounding (review D-09, D156); every unit-system choice says so (C-45). Every UI string goes through next-intl (`apps/app/messages/en`, pseudo-locale `en-XA`); the org's number and date formats apply everywhere numbers show: sheet, line detail, changes, viewer, previews, the share page and exports (TF-021); units and currency are built; a user's locale must be a BCP 47 tag (TF-121).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
-> - Only English (and the pseudo-locale) ship.
-> - Engine log entries, some warnings and engine answer options stay in the engine's English (`apps/app/src/i18n/engine-message.ts`).
-> - The browser pseudo-locale check (F15-AC1) was deleted with the mock (P53); only unit tests remain.
+> - English and Serbian (Latin script, `sr`, formatted as `sr-Latn`) ship, with the pseudo-locale (review D-08); the Serbian text awaits a native review. A device without the language cookie takes the account's language (`LocaleSync`); every translated catalogue is checked against English's keys, arguments and tags (`scripts/check-locale.mjs`, `locale-catalogues.test.ts`); the browser sweep runs the core screens in `en-XA` and `sr` (`sweep.spec.ts`, B-06).
+> - Four engine log codes, two warnings, engine answer options and line notes stay in the engine's English (`apps/app/src/i18n/engine-message.ts`).
 
 ## Requirements
 

@@ -13,11 +13,39 @@ export type RenderedMessage = { text: string; source: "key" | "fallback" };
 type Translate = { (key: string, values?: Record<string, string | number>): string; has(key: string): boolean };
 type Format = { number(value: number, options?: Intl.NumberFormatOptions): string; list(value: Iterable<string>, options?: Intl.ListFormatOptions): string };
 
+type Derive = (p: Record<string, unknown>, format: Format, t: Translate) => Record<string, string | number>;
+
+/** "true" when the engine gave a value (its params carry null for "none"), for a catalogue `select`. */
+const given = (v: unknown) => (v === null || v === undefined || v === "" ? "false" : "true");
+
+/** English parts the engine lists (a measure log's quantities), joined as the engine joins them. */
+const joined = (v: unknown, separator = "; ") => (Array.isArray(v) ? v.map(String).join(separator) : String(v ?? ""));
+
+/** A catalogue label (`{block}.{id}`) for an id, else the id. */
+const label = (t: Translate, block: string, id: unknown) => (t.has(`${block}.${String(id)}`) ? t(`${block}.${String(id)}`) : String(id ?? ""));
+
+/**
+ * Another catalogue entry's text, for a log entry that writes a warning's or a question's message with the
+ * same params. Throws when the catalogue has no entry or a param is missing, so the engine's English is shown.
+ */
+function translated(code: string, params: Record<string, unknown>, format: Format, t: Translate): string {
+  if (!t.has(code)) throw new Error(`no catalogue entry for ${code}`);
+  const text = t(code, values(code, params, format, t));
+  if (text === code || text === `engine.${code}`) throw new Error(`a param of ${code} is missing`);
+  return text;
+}
+const same = (code: string): Derive => (p, format, t) => ({ text: translated(code, p, format, t) });
+
+/** A measured quantity the engine may give as null (a flagged line, a missing value). */
+const quantity: Derive = (p) => ({ hasQuantity: given(p.quantity) });
+/** The English parts of a measure log entry, joined with "; " as the engine joins them. */
+const quantities: Derive = (p) => ({ quantities: joined(p.quantities) });
+
 /**
  * Values a message needs that the engine's params carry only in raw form. Each one is computed here
  * so that the catalogue text stays plain ICU.
  */
-const DERIVED: Record<string, (p: Record<string, unknown>, format: Format, t: Translate) => Record<string, string | number>> = {
+const DERIVED: Record<string, Derive> = {
   "question.contradiction": (p, format) => {
     const lo = Number(p.minDifference ?? 0);
     const hi = Number(p.maxDifference ?? lo);
@@ -66,7 +94,74 @@ const DERIVED: Record<string, (p: Record<string, unknown>, format: Format, t: Tr
   // Plausibility warnings (review A-07, A-08): an absent width or wall reads "none" for the catalogue's select.
   implausible: (p, format) => ({ width: typeof p.width === "number" ? format.number(p.width) : "none" }),
   unhosted_opening: (p) => ({ wall: typeof p.wall === "string" && p.wall ? p.wall : "none" }),
+
+  // The calculation log (review D-08): each entry by its code. Params holding English the engine composed
+  // (a measure entry's quantities, a calculation, a note) are shown as they are.
+  "log.parse.model": (p) => ({
+    hasApp: given(p.authoringApp),
+    // the discipline a model runs as, when it is not the one guessed from the file
+    runAs: p.discipline && p.discipline !== p.disciplineGuess ? "true" : "false",
+  }),
+  "log.parse.verification": (p) => ({
+    checkList: Object.entries((p.checks as Record<string, unknown> | null) ?? {}).map(([check, n]) => `${check} ×${String(n)}`).join(", "),
+  }),
+  "log.names.dictionaries": (p, _format, t) => ({
+    dictionaryList: (Array.isArray(p.dictionaries) ? (p.dictionaries as Record<string, unknown>[]) : [])
+      .map((d) => `${String(d.id)} (${label(t, "layer", d.layer)})`).join(", "),
+  }),
+  "log.match.rule_set": (p) => ({ chain: joined(p.chain, " → ") }),
+  "log.decision.answer_applied": (p, format) => ({
+    answer: typeof p.answer === "string" ? `“${p.answer}”` : typeof p.answer === "number" ? format.number(p.answer) : p.answer == null ? "–" : JSON.stringify(p.answer),
+  }),
+  "log.decision.line_override": (p, format, t) => {
+    const fields = Array.isArray(p.fields) ? p.fields.map(String) : [];
+    // A unit edit says the new unit, which the params don't carry: the engine's English is shown.
+    if (fields.includes("unit")) throw new Error("the new unit is not in the params");
+    return {
+      edited: fields.includes("quantity") ? "quantity" : "fields",
+      beforeKnown: given(p.engineQuantity), afterKnown: given(p.quantity),
+      fieldList: format.list(fields.map((f) => label(t, "field", f)), { type: "conjunction" }),
+      hasReason: given(p.reason),
+    };
+  },
+  "log.decision.duplicate_copy": (p, format, t) => ({
+    fieldList: format.list((Array.isArray(p.fields) ? p.fields : []).map((f) => label(t, "field", f)), { type: "conjunction" }),
+  }),
+  "log.match.double_count": same("double_count"),
+  "log.quantity.element": (p) => ({ hasPart: given(p.part), hasQuantity: given(p.quantity) }),
+  "log.quantity.line": quantity,
+  "log.derived.line": quantity,
+  "log.manual.line": quantity,
+  "log.measure.plausibility": (p, format, t) => {
+    const { warning, ...params } = p;
+    return { text: translated(String(warning), params, format, t) };
+  },
+  "log.measure.volume_conflict": (p, format) => ({
+    differencePercent: format.number(Number(p.difference), { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "always" }),
+  }),
+  "log.measure.formwork_faces": (p) => ({ faces: joined(p.faces) }),
+  "log.measure.adopted": quantities,
+  "log.measure.room": quantities,
+  "log.measure.aggregate": quantities,
+  "log.measure.building": (p) => ({ hasQuantities: given(p.quantities) }),
+  "log.federation.models": (p, _format, t) => ({
+    modelList: (Array.isArray(p.models) ? (p.models as Record<string, unknown>[]) : [])
+      .map((m) => t("logPart.federation_model", { name: String(m.name ?? ""), discipline: label(t, "discipline", m.discipline), elements: Number(m.elements ?? 0) }))
+      .join("; "),
+  }),
+  "log.federation.storey_warning": same("federation_storeys"),
+  "log.federation.coordinate_warning": same("federation_coordinates"),
+  "log.federation.overlap": same("question.overlap"),
+  "log.federation.unhosted": same("federation_unhosted"),
+  "log.federation.linked_opening": (p) => ({ hasOldHost: given(p.oldHost) }),
+  "log.federation.embedded_failed": (p) => ({
+    pairList: (Array.isArray(p.pairs) ? p.pairs : []).slice(0, 20).map((pair) => joined(pair, " / ")).join(", "),
+    more: Number(p.count ?? 0) > 20 ? "true" : "false",
+  }),
 };
+
+/** Params that hold an id the catalogue names (a discipline, a dictionary layer): the block of its labels. */
+const LABELLED: Record<string, string> = { discipline: "discipline", disciplineGuess: "discipline", layer: "layer" };
 
 /** Params as ICU values: lists in the user's language, booleans for `select`, units with superscripts, empty for null. */
 function values(code: string, params: Record<string, unknown>, format: Format, t: Translate): Record<string, string | number> {
@@ -76,7 +171,7 @@ function values(code: string, params: Record<string, unknown>, format: Format, t
     else if (typeof v === "number") out[name] = v;
     else if (typeof v === "boolean") out[name] = v ? "true" : "false";
     else if (Array.isArray(v)) out[name] = format.list(v.map(String), { type: "conjunction" });
-    else if (typeof v === "string") out[name] = name === "unit" ? displayUnit(v) : v;
+    else if (typeof v === "string") out[name] = name === "unit" ? displayUnit(v) : LABELLED[name] ? label(t, LABELLED[name], v) : v;
     else out[name] = JSON.stringify(v);
   }
   return { ...out, ...(DERIVED[code]?.(params, format, t) ?? {}) };

@@ -20,7 +20,29 @@
     "thickness": "thickness",
     "volume": "volume",
     "area": "area",
-    "length": "length"
+    "length": "length",
+    "quantity": "quantity",
+    "unit": "unit",
+    "description": "description",
+    "codes": "codes",
+    "excluded": "excluded"
+  },
+  "discipline": {
+    "architecture": "architecture",
+    "structure": "structure",
+    "mep": "building services",
+    "infrastructure": "infrastructure",
+    "mixed": "mixed",
+    "unknown": "unknown"
+  },
+  "layer": {
+    "decision": "answer",
+    "project": "project",
+    "company": "company",
+    "global": "global"
+  },
+  "logPart": {
+    "federation_model": "{name} as {discipline} ({elements, plural, one {# element} other {# elements}})"
   },
   "unknown_code": "{kind, select, rule {[{system}] Map rule “{mapRuleId}” gives the code “{code}”, which is not in the code list.} edit {[{system}] The edit moving “{description}” to the code “{code}” is not applied: the code is not in the code list.} other {[{system}] Line “{description}” got the code “{code}”, which is not in the code list.}}",
   "mixed_line": "[{system}] “{description}” mixes elements with different {fields}; map rule “{mapRuleId}” depends on it. Add the field to the rule’s line key so the line splits.",
@@ -33,5 +55,99 @@
   "double_claim": "{count, plural, one {# element} other {# elements}}: rules {rules} all claim “{claim}” (possible double count).",
   "double_count": "{count, plural, one {# element} other {# elements}} (e.g. {ifcClass} “{name}”) {count, plural, one {is} other {are}} measured as {family, select, count {a count} length {a length} area {an area} volume {a volume} mass {a mass} other {{family}}} by {ruleCount} rules ({rules}) that don’t declare what they claim: possibly counted twice. Give each rule a claim, or narrow their matches.",
   "implausible": "{check, select, slab_thickness {{count} × {ifcClass} “{typeName}”: {thickness, number} m thick{width, select, none {, more than {max, number} m} other { but {width} m wide}}. Is it a slab? Check the class before pricing it as one.} slab_name {{count} × {ifcClass} “{typeName}”: the name says “{word}”. Is it a slab? Check the class before pricing it as one.} line_area {“{description}”: {area, number} m², more than the building’s footprint × storeys ({limit, number} m²).} storey_area {Storey “{storey}”: {area, number} m² of floor slabs, more than {factor, number} × the footprint ({footprint, number} m²).} other {A value looks implausible.}}",
-  "unhosted_opening": "{ifcClass} “{name}” fills no opening: no wall is reduced by it{wall, select, none {.} other { (nearest wall: “{wall}”).}}"
+  "unhosted_opening": "{ifcClass} “{name}” fills no opening: no wall is reduced by it{wall, select, none {.} other { (nearest wall: “{wall}”).}}",
+  "log": {
+    "parse": {
+      "model": "{fileName}: {schema}, {hasApp, select, true {{authoringApp}} other {unknown tool}}, {elements, plural, one {# element} other {# elements}}, {openings, plural, one {# opening} other {# openings}}, {spaces, plural, one {# space} other {# spaces}} (discipline guess: {disciplineGuess}{runAs, select, true {, run as {discipline}} other {}})",
+      "verification": "Verification: {checkList}"
+    },
+    "names": {
+      "dictionaries": "Dictionaries: {dictionaryList}{decisions, plural, =0 {} one {; # name answer from decisions} other {; # name answers from decisions}}",
+      "resolved": "{field, select, material {material} layer_material {layer material} type_name {type name} space_name {space name} other {{field}}} “{raw}” → {term} ({method, select, exact {exact} startsWith {starts-with} regex {regex} contains {contains} other {{method}}} match, {layer} layer, dictionary {dictionary}, entry {entryId}) ×{count}",
+      "unresolved": "{field, select, material {material} layer_material {layer material} type_name {type name} space_name {space name} other {{field}}} “{raw}” → unresolved ×{count}",
+      "summary": "{resolved} of {total} distinct names resolved"
+    },
+    "match": {
+      "rule_set": "Rule set “{name}” ({chain}): {items, plural, one {# item rule} other {# item rules}}, {derived} derived, {manual} manual",
+      "rule_set_problem": "{problem}",
+      "coverage": "Coverage: {measured} measured, {covered} covered by their parent or parts, {excluded} excluded, {unmatched} unmatched",
+      "out_of_scope": "{count, plural, one {# element} other {# elements}} left out of this BoQ by the rule set’s scope",
+      "measured_by_parts": "{name} ({ifcClass}): no rule gets a quantity for the whole; measured through its {parts, plural, one {# part} other {# parts}}",
+      "rule_selected": "Rule “{ruleId}” ({label}) takes {count, plural, one {# element} other {# elements}}",
+      "rule_disabled": "Rule “{ruleId}” is disabled: {count, plural, one {# element} other {# elements}} excluded",
+      "double_count": "{text}"
+    },
+    "decision": {
+      "answer_applied": "Answer applied: {questionId} = {answer}",
+      "line_override": "{description}: {edited, select, quantity {quantity edited: {beforeKnown, select, true {{engineQuantity, number}} other {to confirm}} → {afterKnown, select, true {{quantity, number}} other {to confirm}}} other {edited {fieldList}}}{hasReason, select, true { ({reason})} other {}}",
+      "edit_not_applied": "[{system}] The edit moving “{description}” to the code “{code}” is not applied: the code is not in the code list.",
+      "duplicate_copy": "{name}: the copies differ ({fieldList}); the {model} copy is used (answer)",
+      "overlap_owner": "Overlap {first} / {second} on {count} {ifcClass}: kept from {model}",
+      "overlap_both": "Overlap {first} / {second} on {count} {ifcClass}: both kept (answer)",
+      "excluded": "{count, plural, one {# element} other {# elements}} excluded by user answers",
+      "claim_selected": "{count, plural, one {# element} other {# elements}} claimed for “{claim}” by {rules}: measured by “{selected}” only (answer)",
+      "claim_all": "{count, plural, one {# element} other {# elements}} claimed for “{claim}” by {rules}: all kept (answer)"
+    },
+    "summary": {
+      "question": "Question ({blocking, select, true {blocking} other {info}}): {message}",
+      "result": "{lines, plural, one {# line} other {# lines}} ({flagged} flagged), {questions, plural, one {# open question} other {# open questions}} ({blocking} blocking) → {status, select, needs_input {needs input} complete {complete} other {{status}}}"
+    },
+    "classify": {
+      "assigned": "[{system}] “{description}” → {code} {title} ({source, select, item {code supplied by the manual item} decision {user answer or edit} ifc {from the IFC classification} map {map rule “{mapRuleId}”} default {default for unmapped lines} other {{source}}})",
+      "unassigned": "[{system}] “{description}” → no code",
+      "summary": "[{system}] {coded} of {total} lines coded"
+    },
+    "federation": {
+      "models": "Federation: {modelList}",
+      "duplicate": "{name}: same GlobalId in {count} models; kept from {kept}, dropped from {dropped}",
+      "scope": "{name}: excluded by the scope of {fileName}",
+      "owner": "{name} ({ifcClass}): left to {fileName} ({discipline}), which has it as {match}",
+      "aggregate_part": "{name} ({ifcClass}): taken with the aggregate it is part of",
+      "detached_part": "{name}: its parent {parent} was kept from {fileName}; measured on its own",
+      "overlap_method": "Overlap tests between models: {byMesh} by solid intersection{byBox, plural, =0 {} other {, # by bounding boxes (no closed mesh)}}",
+      "model_report": "{fileName} ({discipline}): {taken} of {elements} elements taken{leftToOthers, plural, =0 {} other {, # left to other models}}{duplicates, plural, =0 {} one {, # duplicate GlobalId} other {, # duplicate GlobalIds}}{excludedByScope, plural, =0 {} other {, # excluded by scope}}{takenWithoutOwner, plural, =0 {} other {, # taken although another discipline owns them}}",
+      "aligned_storey": "Storey “{source}” ({sourceElevation, number} m) of {fileName} is “{target}” ({targetElevation, number} m)",
+      "storey_warning": "{text}",
+      "coordinate_warning": "{text}",
+      "overlap": "{text}",
+      "aggregate_excluded": "{name} ({ifcClass}): all {omitted} of its parts are measured elsewhere or excluded; left to the other models",
+      "aggregate_resummed": "{name} ({ifcClass}): {omitted, plural, one {# of its parts is} other {# of its parts are}} measured elsewhere or excluded; its quantities are summed again from the {kept} kept",
+      "aggregate_summary": "{count, plural, one {# aggregate} other {# aggregates}} re-summed from the parts kept after federation",
+      "missing_meshes": "No meshes for {models}: rooms on other models’ walls and elements passing through other models’ elements are not linked",
+      "linked_opening": "{name} ({ifcClass}, {fileName}) fills opening {opening} of {host} ({hostFileName}){hasOldHost, select, true {; its own host {oldHost} is not taken} other {}}",
+      "opening_summary": "{count, plural, one {# door or window} other {# doors or windows}} placed in openings of another model’s elements",
+      "unhosted": "{text}",
+      "room_summary": "{count, plural, one {# element bounds} other {# elements bound}} rooms of another model",
+      "embedded": "{name} ({ifcClass}, {fileName}) passes through {host} ({hostFileName}): {volume, number} m³ shared",
+      "embedded_summary": "{count, plural, one {# element passes} other {# elements pass}} through elements of another model (embedded)",
+      "embedded_failed": "{count, plural, one {# element pair} other {# element pairs}} of different models could not be intersected (open or broken meshes), so nothing is deducted for them: {pairList}{more, select, true { …} other {}}"
+    },
+    "quantity": {
+      "skipped": "{name}: {reason}; skipped (onMissing: skip)",
+      "parts_volume": "{name}: its {parts} {breakdown, select, layer {layer} material {material} other {{breakdown}}} parts add up to {total, number} m³, the element is {element, number} m³ (layer area × thickness; a notched or stepped element)",
+      "element": "{name}{hasPart, select, true { [{part}]} other {}}: {calculation} → {hasQuantity, select, true {{quantity, number} {unit}} other {missing}}",
+      "line": "Line “{description}”: {hasQuantity, select, true {{quantity, number} {unit}} other {no quantity (flagged)}} from {elements, plural, one {# element} other {# elements}}"
+    },
+    "derived": {
+      "disabled": "Derived rule “{ruleId}” disabled",
+      "source": "{ruleId} from {source}: {calculation}",
+      "no_sources": "Derived rule “{ruleId}” produced no lines (no matching sources)",
+      "line": "Line “{description}”: {hasQuantity, select, true {{quantity, number} {unit}} other {no quantity (flagged)}}"
+    },
+    "manual": {
+      "line": "Manual item “{description}” ({kind, select, preliminary {preliminary} provisional_sum {provisional sum} lump_sum {lump sum} daywork {daywork} other {{kind}}}): {hasQuantity, select, true {{quantity, number} {unit}} other {quantity to be entered}}"
+    },
+    "measure": {
+      "volume_conflict": "{name}: geometry volume {geometry, number} m³ vs reported {reported, number} m³ ({differencePercent}). Using reported (join-aware).",
+      "unit_scale": "{name}: stated {quantity, select, volume {volume} area {area} length {length} thickness {thickness} other {{quantity}}} {stated, number} {unit} ({source}) looks like a unit error (×{scale} the geometry): geometry {geometry, number} {unit} used",
+      "plausibility": "{text}",
+      "adopted": "{name}: {quantities}",
+      "embedded": "{name}: {count, plural, one {# element passes} other {# elements pass}} through it, {volume, number} m³ shared",
+      "formwork_faces": "{name}: formwork faces: {faces}",
+      "room": "{name}: {quantities}; bounded by {boundedBy, plural, one {# element} other {# elements}}",
+      "aggregate": "{name}: no body of its own; {quantities}",
+      "building": "Building values for formulas: {hasQuantities, select, true {{quantities}} other {none}}",
+      "building_note": "Building: {note}"
+    }
+  }
 }

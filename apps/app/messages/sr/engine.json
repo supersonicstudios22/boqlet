@@ -1,0 +1,153 @@
+{
+  "question": {
+    "unknown_name": "{placeholder, select, true {„{raw}“ ({field, select, material {materijal} layer_material {materijal sloja} type_name {naziv tipa} space_name {naziv prostorije} other {{field}}}) izgleda kao privremeni naziv i smatra se nebitnim dok ne odgovorite. Šta je to?} other {Šta je „{raw}“ ({field, select, material {materijal} layer_material {materijal sloja} type_name {naziv tipa} space_name {naziv prostorije} other {{field}}})?}}",
+    "unmatched": "{count} × {ifcClass} „{name}“ ne meri nijedno pravilo. Dodelite pravilo ili isključite.",
+    "contradiction": "{count} × {ifcClass} „{typeName}“: {quantity, select, thickness {datoteka navodi debljinu {reported, number} {unit}} other {datoteka navodi {quantity, select, volume {zapreminu} area {površinu} length {dužinu} other {{quantity}}} {reported, number} {unit}}}; geometrija meri {geometry, number} {unit} ({examplePercent}{same, select, true {} other {; od {minPercent} do {maxPercent} kod svih {count}}}). {unitError, select, true {Navedena vrednost izgleda kao greška u jedinici mere (×{scale}), pa se do vašeg odgovora koristi izmerena vrednost.} other {Do vašeg odgovora koristi se {used, select, geometry {izmerena} other {navedena}} vrednost{joins, select, true { (navedena zapremina obično uzima u obzir spojeve)} other {}}.}} Koju vrednost da koristimo?",
+    "contradiction_external": "{count} × {ifcClass} „{typeName}“: naziv tipa kaže {says, select, external {spoljašnji} other {unutrašnji}}, ali IsExternal je {isExternal, select, true {true} other {false}}. Do vašeg odgovora odlučuje naziv tipa. Šta je tačno? To menja šifru, ne količinu.",
+    "contradiction_material": "{count} × {ifcClass} „{typeName}“: naziv tipa navodi {nameMaterial}, ali je materijal {materials}. Do vašeg odgovora koristi se materijal iz modela. Koji da koristimo?",
+    "unclassified": "[{system}] Nema šifre za „{description}“.",
+    "classification_conflict": "[{system}] „{description}“: sva pravila mapiranja {rules} se podudaraju, sa istim prioritetom {priority}.",
+    "missing_data": "Pravilu „{rule}“ potrebna je količina za {name}: {reason}. Unesite je u {unit}.",
+    "orphan_override": "Izmena za „{lineKey}“ nema odgovarajuću stavku u ovom obračunu.",
+    "overlap": "Elementi {ifcClass} ({count}) nalaze se i u modelu {first} i u modelu {second} (preklapanje {percent}% ili više). Iz kog modela da se uzmu?",
+    "double_claim": "{count, plural, one {# element} few {# elementa} other {# elemenata}} (npr. {ifcClass} „{name}“) {count, plural, one {nalazi se} few {nalaze se} other {nalazi se}} u prisvajanju „{claim}“ kod {ruleCount} pravila ({rules}): {count, plural, one {računa se} few {računaju se} other {računa se}} {ruleCount} puta. Koje pravilo treba da {count, plural, one {ga} other {ih}} meri?",
+    "duplicate_conflict": "{ifcClass} „{name}“ nalazi se u {count} modela pod istim GlobalId, a kopije se razlikuju ({fieldList}): {copyList}. Koju kopiju treba meriti? Bez odgovora koristi se kopija iz modela {kept}."
+  },
+  "field": {
+    "class": "klasa",
+    "type": "tip",
+    "material": "materijal",
+    "thickness": "debljina",
+    "volume": "zapremina",
+    "area": "površina",
+    "length": "dužina",
+    "quantity": "količina",
+    "unit": "jedinica mere",
+    "description": "opis",
+    "codes": "šifre",
+    "excluded": "isključenje"
+  },
+  "discipline": {
+    "architecture": "arhitektura",
+    "structure": "konstrukcija",
+    "mep": "instalacije",
+    "infrastructure": "infrastruktura",
+    "mixed": "mešovito",
+    "unknown": "nepoznato"
+  },
+  "layer": {
+    "decision": "odgovor",
+    "project": "projektni",
+    "company": "kompanijski",
+    "global": "globalni"
+  },
+  "logPart": {
+    "federation_model": "{name} kao {discipline} ({elements, plural, one {# element} few {# elementa} other {# elemenata}})"
+  },
+  "unknown_code": "{kind, select, rule {[{system}] Pravilo mapiranja „{mapRuleId}“ daje šifru „{code}“, koje nema u šifarniku.} edit {[{system}] Izmena kojom se „{description}“ premešta na šifru „{code}“ nije primenjena: te šifre nema u šifarniku.} other {[{system}] Stavka „{description}“ dobila je šifru „{code}“, koje nema u šifarniku.}}",
+  "mixed_line": "[{system}] „{description}“ objedinjuje elemente koji se razlikuju po: {fields}; od toga zavisi pravilo mapiranja „{mapRuleId}“. Dodajte to polje u ključ stavke pravila da bi se stavka podelila.",
+  "item_text_blank": "[{system}] „{description}“: nema vrednosti za {blankRef}.",
+  "code_check": "[{system}] Stavka „{description}“ dobila je šifru {code} iz pravila mapiranja „{mapRuleId}“, ali ne ispunjava proveru tog pravila ({expect}): šifra je u suprotnosti s modelom. Proverite model ili izmenite šifru stavke.",
+  "federation_storeys": "Naziv sprata „{name}“ koristi se na različitim visinama u različitim modelima ({levels}).",
+  "federation_coordinates": "Modeli {first} i {second} se ne preklapaju u prostoru: različiti koordinatni sistemi? Duplikati i preklapanja između njih ne mogu se pronaći.",
+  "federation_overlap": "Elementi {ifcClass} ({count}) možda su uračunati dva puta ({first} i {second}).",
+  "federation_unhosted": "{count, plural, one {# element vrata ili prozora ostao je} few {# elementa vrata ili prozora ostala su} other {# elemenata vrata ili prozora ostalo je}} bez nosioca, jer se nosilac uzima iz drugog modela, a on na {count, plural, one {njegovom} other {njihovom}} mestu nema otvor (zid je možda neprobijen u modelu iz kog se uzima).",
+  "double_claim": "{count, plural, one {# element} few {# elementa} other {# elemenata}}: pravila {rules} prisvajaju isto „{claim}“ (moguće dvostruko računanje).",
+  "double_count": "{count, plural, one {# element} few {# elementa} other {# elemenata}} (npr. {ifcClass} „{name}“) {count, plural, one {meri se} few {mere se} other {meri se}} kao {family, select, count {broj komada} length {dužina} area {površina} volume {zapremina} mass {masa} other {{family}}} kod {ruleCount} pravila ({rules}) koja ne navode svoj obuhvat: moguće dvostruko računanje. Navedite prisvajanje za svako pravilo ili suzite izbor elemenata koje biraju.",
+  "implausible": "{check, select, slab_thickness {{count} × {ifcClass} „{typeName}“: debljina {thickness, number} m{width, select, none {, više od {max, number} m} other {, a širina {width} m}}. Da li je to ploča? Proverite klasu pre nego što joj odredite cenu kao ploči.} slab_name {{count} × {ifcClass} „{typeName}“: naziv kaže „{word}“. Da li je to ploča? Proverite klasu pre nego što joj odredite cenu kao ploči.} line_area {„{description}“: {area, number} m², više od površine osnove zgrade × broja spratova ({limit, number} m²).} storey_area {Sprat „{storey}“: {area, number} m² podnih ploča, više od {factor, number} × površine osnove ({footprint, number} m²).} other {Vrednost ne izgleda verodostojno.}}",
+  "unhosted_opening": "{ifcClass} „{name}“ ne popunjava nijedan otvor: zbog njega se ne umanjuje nijedan zid{wall, select, none {.} other { (najbliži zid: „{wall}“).}}",
+  "log": {
+    "parse": {
+      "model": "{fileName}: {schema}, {hasApp, select, true {{authoringApp}} other {nepoznat alat}}, {elements, plural, one {# element} few {# elementa} other {# elemenata}}, {openings, plural, one {# otvor} few {# otvora} other {# otvora}}, {spaces, plural, one {# prostorija} few {# prostorije} other {# prostorija}} (pretpostavljena disciplina: {disciplineGuess}{runAs, select, true {, u obračunu kao {discipline}} other {}})",
+      "verification": "Provera: {checkList}"
+    },
+    "names": {
+      "dictionaries": "Rečnici: {dictionaryList}{decisions, plural, =0 {} one {; # odgovor o nazivu iz odluka} few {; # odgovora o nazivima iz odluka} other {; # odgovora o nazivima iz odluka}}",
+      "resolved": "{field, select, material {materijal} layer_material {materijal sloja} type_name {naziv tipa} space_name {naziv prostorije} other {{field}}} „{raw}“ → {term} (podudaranje: {method, select, exact {tačno} startsWith {počinje sa} regex {regularni izraz} contains {sadrži} other {{method}}}, {layer} sloj, rečnik {dictionary}, unos {entryId}) ×{count}",
+      "unresolved": "{field, select, material {materijal} layer_material {materijal sloja} type_name {naziv tipa} space_name {naziv prostorije} other {{field}}} „{raw}“ → nije prepoznat ×{count}",
+      "summary": "Prepoznato je {resolved} od {total} različitih naziva"
+    },
+    "match": {
+      "rule_set": "Skup pravila „{name}“ ({chain}): {items, plural, one {# stavka pravila} few {# stavke pravila} other {# stavki pravila}}, izvedenih: {derived}, ručnih: {manual}",
+      "rule_set_problem": "{problem}",
+      "coverage": "Pokrivenost: izmereno {measured}, pokriveno preko nadređenog elementa ili delova {covered}, isključeno {excluded}, nepokriveno {unmatched}",
+      "out_of_scope": "{count, plural, one {# element je izostavljen} few {# elementa su izostavljena} other {# elemenata je izostavljeno}} iz ovog predmera prema obuhvatu skupa pravila",
+      "measured_by_parts": "{name} ({ifcClass}): nijedno pravilo ne daje količinu za celinu; meri se preko {parts, plural, one {# dela} few {# dela} other {# delova}}",
+      "rule_selected": "Pravilo „{ruleId}“ ({label}) uzima {count, plural, one {# element} few {# elementa} other {# elemenata}}",
+      "rule_disabled": "Pravilo „{ruleId}“ je isključeno: {count, plural, one {# element je izostavljen} few {# elementa su izostavljena} other {# elemenata je izostavljeno}}",
+      "double_count": "{text}"
+    },
+    "decision": {
+      "answer_applied": "Primenjen odgovor: {questionId} = {answer}",
+      "line_override": "{description}: {edited, select, quantity {izmenjena količina: {beforeKnown, select, true {{engineQuantity, number}} other {za potvrdu}} → {afterKnown, select, true {{quantity, number}} other {za potvrdu}}} other {izmenjeno: {fieldList}}}{hasReason, select, true { ({reason})} other {}}",
+      "edit_not_applied": "[{system}] Izmena kojom se „{description}“ premešta na šifru „{code}“ nije primenjena: te šifre nema u šifarniku.",
+      "duplicate_copy": "{name}: kopije se razlikuju ({fieldList}); koristi se kopija iz modela {model} (odgovor)",
+      "overlap_owner": "Preklapanje {first} / {second}, elementi {ifcClass} ({count}): zadržani iz modela {model}",
+      "overlap_both": "Preklapanje {first} / {second}, elementi {ifcClass} ({count}): zadržane su obe kopije (odgovor)",
+      "excluded": "{count, plural, one {# element je isključen} few {# elementa su isključena} other {# elemenata je isključeno}} odgovorima korisnika",
+      "claim_selected": "{count, plural, one {# element} few {# elementa} other {# elemenata}} u prisvajanju „{claim}“ kod pravila {rules}: meri samo pravilo „{selected}“ (odgovor)",
+      "claim_all": "{count, plural, one {# element} few {# elementa} other {# elemenata}} u prisvajanju „{claim}“ kod pravila {rules}: sva pravila su zadržana (odgovor)"
+    },
+    "summary": {
+      "question": "Pitanje ({blocking, select, true {blokirajuće} other {informativno}}): {message}",
+      "result": "{lines, plural, one {# stavka} few {# stavke} other {# stavki}} (za potvrdu: {flagged}), {questions, plural, one {# otvoreno pitanje} few {# otvorena pitanja} other {# otvorenih pitanja}} (blokirajućih: {blocking}) → {status, select, needs_input {potreban je unos} complete {završeno} other {{status}}}"
+    },
+    "classify": {
+      "assigned": "[{system}] „{description}“ → {code} {title} ({source, select, item {šifru daje ručno dodata stavka} decision {odgovor ili izmena korisnika} ifc {iz IFC klasifikacije} map {pravilo mapiranja „{mapRuleId}“} default {podrazumevana šifra za nemapirane stavke} other {{source}}})",
+      "unassigned": "[{system}] „{description}“ → nema šifre",
+      "summary": "[{system}] šifru ima {coded} od {total} stavki"
+    },
+    "federation": {
+      "models": "Spajanje modela: {modelList}",
+      "duplicate": "{name}: isti GlobalId u {count} modela; zadržan iz {kept}, izostavljen iz {dropped}",
+      "scope": "{name}: isključen obuhvatom modela {fileName}",
+      "owner": "{name} ({ifcClass}): prepušten modelu {fileName} ({discipline}), u kom je to {match}",
+      "aggregate_part": "{name} ({ifcClass}): uzima se zajedno sa sklopom kome pripada",
+      "detached_part": "{name}: njegov nadređeni element {parent} zadržan je iz {fileName}; meri se zasebno",
+      "overlap_method": "Provere preklapanja između modela: presekom tela {byMesh}{byBox, plural, =0 {} other {, preko graničnih kvadara # (nema zatvorene mreže)}}",
+      "model_report": "{fileName} ({discipline}): uzeto {taken} od {elements} elemenata{leftToOthers, plural, =0 {} other {, prepušteno drugim modelima: #}}{duplicates, plural, =0 {} other {, dupli GlobalId: #}}{excludedByScope, plural, =0 {} other {, isključeno obuhvatom: #}}{takenWithoutOwner, plural, =0 {} other {, uzeto iako ih poseduje druga disciplina: #}}",
+      "aligned_storey": "Sprat „{source}“ ({sourceElevation, number} m) iz {fileName} je „{target}“ ({targetElevation, number} m)",
+      "storey_warning": "{text}",
+      "coordinate_warning": "{text}",
+      "overlap": "{text}",
+      "aggregate_excluded": "{name} ({ifcClass}): svi njegovi delovi ({omitted}) mere se drugde ili su isključeni; prepušten je drugim modelima",
+      "aggregate_resummed": "{name} ({ifcClass}): {omitted, plural, one {# njegov deo meri se drugde ili je isključen} few {# njegova dela mere se drugde ili su isključena} other {# njegovih delova meri se drugde ili je isključeno}}; količine se ponovo sabiraju iz zadržanih ({kept})",
+      "aggregate_summary": "{count, plural, one {# sklop je ponovo sabran} few {# sklopa su ponovo sabrana} other {# sklopova je ponovo sabrano}} iz delova zadržanih posle spajanja modela",
+      "missing_meshes": "Nema mreža za {models}: prostorije na zidovima drugih modela i elementi koji prolaze kroz elemente drugih modela nisu povezani",
+      "linked_opening": "{name} ({ifcClass}, {fileName}) popunjava otvor {opening} u elementu {host} ({hostFileName}){hasOldHost, select, true {; njegov nosilac {oldHost} nije uzet} other {}}",
+      "opening_summary": "{count, plural, one {# element vrata ili prozora postavljen je} few {# elementa vrata ili prozora postavljena su} other {# elemenata vrata ili prozora postavljeno je}} u otvore elemenata drugog modela",
+      "unhosted": "{text}",
+      "room_summary": "{count, plural, one {# element ograničava} few {# elementa ograničavaju} other {# elemenata ograničava}} prostorije drugog modela",
+      "embedded": "{name} ({ifcClass}, {fileName}) prolazi kroz {host} ({hostFileName}): zajednička zapremina {volume, number} m³",
+      "embedded_summary": "{count, plural, one {# element prolazi} few {# elementa prolaze} other {# elemenata prolazi}} kroz elemente drugog modela (ugrađeni elementi)",
+      "embedded_failed": "{count, plural, one {# par elemenata} few {# para elemenata} other {# parova elemenata}} iz različitih modela nije moguće preseći (otvorene ili oštećene mreže), pa se za njih ništa ne odbija: {pairList}{more, select, true { …} other {}}"
+    },
+    "quantity": {
+      "skipped": "{name}: {reason}; preskočeno (onMissing: skip)",
+      "parts_volume": "{name}: njegovi delovi ({parts}, po {breakdown, select, layer {slojevima} material {materijalima} other {{breakdown}}}) daju ukupno {total, number} m³, a element ima {element, number} m³ (površina sloja × debljina; zasečen ili stepenast element)",
+      "element": "{name}{hasPart, select, true { [{part}]} other {}}: {calculation} → {hasQuantity, select, true {{quantity, number} {unit}} other {nedostaje}}",
+      "line": "Stavka „{description}“: {hasQuantity, select, true {{quantity, number} {unit}} other {nema količine (za potvrdu)}} iz {elements, plural, one {# elementa} few {# elementa} other {# elemenata}}"
+    },
+    "derived": {
+      "disabled": "Izvedeno pravilo „{ruleId}“ je isključeno",
+      "source": "{ruleId} iz {source}: {calculation}",
+      "no_sources": "Izvedeno pravilo „{ruleId}“ nije dalo nijednu stavku (nema odgovarajućih izvora)",
+      "line": "Stavka „{description}“: {hasQuantity, select, true {{quantity, number} {unit}} other {nema količine (za potvrdu)}}"
+    },
+    "manual": {
+      "line": "Ručno dodata stavka „{description}“ ({kind, select, preliminary {pripremni radovi} provisional_sum {rezervisani iznos} lump_sum {paušalni iznos} daywork {režijski rad} other {{kind}}}): {hasQuantity, select, true {{quantity, number} {unit}} other {količinu treba uneti}}"
+    },
+    "measure": {
+      "volume_conflict": "{name}: zapremina po geometriji {geometry, number} m³, a navedena {reported, number} m³ ({differencePercent}). Koristi se navedena (uzima u obzir spojeve).",
+      "unit_scale": "{name}: navedena {quantity, select, volume {zapremina} area {površina} length {dužina} thickness {debljina} other {{quantity}}} {stated, number} {unit} ({source}) izgleda kao greška u jedinici mere (×{scale} u odnosu na geometriju): koristi se geometrija, {geometry, number} {unit}",
+      "plausibility": "{text}",
+      "adopted": "{name}: {quantities}",
+      "embedded": "{name}: kroz njega {count, plural, one {prolazi # element} few {prolaze # elementa} other {prolazi # elemenata}}, zajednička zapremina {volume, number} m³",
+      "formwork_faces": "{name}: površine oplate: {faces}",
+      "room": "{name}: {quantities}; {boundedBy, plural, one {# granični element} few {# granična elementa} other {# graničnih elemenata}}",
+      "aggregate": "{name}: nema sopstveno telo; {quantities}",
+      "building": "Vrednosti zgrade za formule: {hasQuantities, select, true {{quantities}} other {nema}}",
+      "building_note": "Zgrada: {note}"
+    }
+  }
+}

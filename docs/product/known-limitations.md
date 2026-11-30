@@ -137,13 +137,17 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   `revision.inputs_updated`, `run.completed`, `line.edited`, `org.setup_done`); no `edits.imported`.
 
 **i18n**
-- Engine log entries carry a stable `code` (`log.*`), but the app's catalogue has no `log.*` keys
-  yet, so the Log tab shows every entry in the engine's English (questions and warnings render from
-  their keys; TF-141). Some warnings (`rule_set`, `federation_hole`), the answer options of engine
-  questions and engine line notes are English text without a code
-  (`apps/app/src/i18n/engine-message.ts`). This matters once a second language is added (P07).
-- The UI ships English and the pseudo-locale only; emails follow the recipient's locale, so English
-  while the UI is, with Serbian templates kept for an `sr` UI (`mail/EmailDelivery.java`, DEC-69).
+- The Log tab renders 70 of the 74 engine log codes from the catalogue (review D-08); four keep the
+  engine's English because their params lack what the message says (`log.invariants.violation`,
+  `log.federation.missing_owner`, `log.federation.duplicate_conflict`, `log.federation.room_contact`:
+  `LOGS_ON_FALLBACK` in `engine-message.test.ts`), and a few entries show English the engine passes as
+  a param (a rule-set problem, a measure note). The warnings `rule_set` and `federation_hole`, the
+  answer options of engine questions, line notes and the Excel workbook's own text are still English.
+- **Two UI languages: English and Serbian (Latin script)** (review D-08). The Serbian catalogue was
+  machine-assisted and needs a native review (`docs/development/translation-sr.md` is its glossary);
+  dictionary terms, rule descriptions and code titles are data and stay as written. Emails exist in
+  English and Serbian and follow the recipient's UI language (an invitation: the invitee's, else the
+  inviter's). More languages are a catalogue folder each, by pilot demand.
 
 **Security**
 - User regexes run on RE2 (D97): ``, `\w` and `\d` know only A-Z and 0-9, so a pattern for a

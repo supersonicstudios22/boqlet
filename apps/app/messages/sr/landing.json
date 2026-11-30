@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "title": "{appName}: predmeri iz IFC modela",
+    "description": "Otpremite model zgrade, izaberite način merenja i dobijte predmer u Excelu. Svaki broj pokazuje svoju formulu i elemente iz kojih potiče."
+  },
+  "nav": {
+    "label": "Glavni meni",
+    "home": "{appName}, početna",
+    "what": "Šta je to",
+    "how": "Kako radi",
+    "signIn": "Prijavi se"
+  },
+  "rail": {
+    "s0": "00",
+    "s1": "01",
+    "s2": "02",
+    "s3": "03",
+    "s4": "04",
+    "s5": "05"
+  },
+  "hero": {
+    "label": "IFC → predmer · predmeri iz modela",
+    "title": "Količine koje možete da proverite.",
+    "lead": "Otpremite model zgrade, izaberite način merenja i dobijte predmer u Excelu. Svaki broj pokazuje svoju formulu i elemente iz kojih potiče.",
+    "seeHow": "Pogledajte kako radi",
+    "toAccess": "Kako do pristupa",
+    "area": "267,16 m²",
+    "elements": "12 elemenata"
+  },
+  "what": {
+    "label": "01 — Šta je to",
+    "title": "Obračun koji pokazuje svoj postupak.",
+    "lead": "{appName} čita IFC model i sastavlja predmer kakav bi sastavio kalkulant, a zatim pokazuje kako je došao do svakog broja.",
+    "items": {
+      "traceable": {
+        "title": "Svaki broj ima poreklo",
+        "body": "Otvorite bilo koju količinu: formula, vrednosti koje je koristila i elementi modela iz kojih potiče."
+      },
+      "asks": {
+        "title": "Pita umesto da nagađa",
+        "body": "Zid sa dve debljine, naziv koji ne poznaje: pita vas, jednom. Odgovor se pamti za sledeći put."
+      },
+      "rules": {
+        "title": "Pravila vaše firme",
+        "body": "Merite onako kako meri vaša firma. Pravila, šifre i opisi stavki su vaši podaci, sa verzijama, i možete ih menjati."
+      },
+      "revisions": {
+        "title": "Nova verzija, bez muke",
+        "body": "Nova verzija modela koristi sve dosadašnje odgovore. Ponovno merenje traje nekoliko minuta, a promene su navedene stavku po stavku."
+      }
+    }
+  },
+  "how": {
+    "label": "02 — Kako radi",
+    "title": "Ulaz: model. Izlaz: količine.",
+    "step": "Korak {n}",
+    "steps": {
+      "upload": {
+        "title": "Otpremite model",
+        "body": "IFC datoteka iz bilo kog programa za modelovanje. Modeli više disciplina mogu činiti jedan predmer."
+      },
+      "measure": {
+        "title": "Izaberite način merenja",
+        "body": "Izaberite skup pravila i klasifikaciju. Obračun meri svaki element prema njima."
+      },
+      "answer": {
+        "title": "Odgovorite na ono što ne može da zna",
+        "body": "Nejasni nazivi i vrednosti postaju kratka pitanja, svako sa predloženim odgovorom."
+      },
+      "excel": {
+        "title": "Prenesite u Excel",
+        "body": "Odeljci, međuzbirovi i obračun svake stavke. Izmenite predmer tamo i vratite izmene nazad."
+      }
+    }
+  },
+  "calc": {
+    "label": "03 — Kako je izračunato",
+    "title": "Izaberite bilo koju stavku. Vidite odakle potiče.",
+    "caption": "Primeri stavki predmera iz modela Duplex",
+    "columns": {
+      "code": "Šifra",
+      "description": "Opis",
+      "qty": "Kol.",
+      "unit": "Jed. mere",
+      "source": "Izvor"
+    },
+    "rows": {
+      "wall": "Zid, spoljni – opeka na bloku, 417 mm",
+      "footing": "Temeljna traka, 900 × 300",
+      "slab": "Ploča na tlu, 127 mm",
+      "formwork": "Oplata zidova, obe strane",
+      "site": "Organizacija gradilišta"
+    },
+    "units": {
+      "m2": "m²",
+      "m3": "m³",
+      "item": "pauš."
+    },
+    "derived": "Izvedeno",
+    "toConfirm": "Za proveru",
+    "heading": "Kako je izračunato",
+    "gross": "Površina, bruto, 12 elemenata",
+    "openings": "Minus 26 otvora, svi odbijeni",
+    "rounded": "Zaokruženo prema skupu pravila",
+    "result": "267,16 m²",
+    "amount": "{value} m²",
+    "formula": "Formula: area (main, gross) − openings[all]",
+    "footnote": "Iz primera Duplex, stvarnog modela zgrade. Na njemu se obračun poklapa sa ručno urađenim predmerom, stavku po stavku."
+  },
+  "notes": {
+    "label": "04 — Opšte napomene",
+    "title": "Jasno o tome šta radi.",
+    "number": "{n}.",
+    "items": {
+      "modelled": "Meri ono što je u modelu. Radovi koji nisu modelovani, kao što su zemljani radovi, malterisanje ili skele, ulaze u predmer samo ako ih vaša pravila izvode ili ih vi dodate.",
+      "standards": "Ne isporučuje pravila ni tekstove nijednog standarda i nikada ne tvrdi da je predmer u skladu sa nekim od njih. Svoja pravila donosite sami.",
+      "formats": "Čita IFC2x3 i IFC4. Testirano na 309 datoteka iz 30 programa za modelovanje.",
+      "draft": "Rezultat je nacrt koji proverava i odobrava stručno lice."
+    }
+  },
+  "access": {
+    "label": "05 — Pristup",
+    "title": "Izmerite svoj sledeći model uz {appName}.",
+    "openBody": "{appName} je u zatvorenom pilot-programu, a registracija je otvorena. Napravite nalog sa poslovnom adresom e-pošte i poslaćemo vam link za početak.",
+    "openAction": "Napravi nalog",
+    "closedBody": "{appName} je u zatvorenom pilot-programu i nalozi se za sada otvaraju na poziv. Ako ste pozvani, otvorite link iz e-pošte ili se prijavite.",
+    "closedAction": "Prijavi se",
+    "lines": "Primer Duplex · 41 stavka, svaka sa poreklom"
+  },
+  "footer": {
+    "drawing": "Crtež",
+    "drawingValue": "IFC → predmer",
+    "sheet": "List",
+    "sheetValue": "01 od 01",
+    "scale": "Razmera",
+    "scaleValue": "1 : 1",
+    "copyright": "©",
+    "copyrightValue": "{year} {appName}",
+    "account": "Nalog",
+    "signIn": "Prijavi se"
+  }
+}

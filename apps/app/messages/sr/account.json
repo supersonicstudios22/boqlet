@@ -1,0 +1,19 @@
+{
+  "home": "Početna strana aplikacije {appName}",
+  "title": "Nalog",
+  "profile": "Profil",
+  "name": "Ime",
+  "email": "E-pošta",
+  "emailHint": "Promenite je kod servisa preko kog se prijavljujete.",
+  "language": "Jezik",
+  "languages": {
+    "en": "English",
+    "sr": "Srpski (latinica)",
+    "en-XA": "Pseudo-locale (layout testing)"
+  },
+  "save": "Sačuvaj",
+  "saved": "Sačuvano",
+  "orgs": "Moje organizacije",
+  "noOrgs": "Niste član nijedne organizacije.",
+  "leave": "Napusti"
+}

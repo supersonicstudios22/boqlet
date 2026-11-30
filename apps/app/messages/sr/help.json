@@ -1,0 +1,62 @@
+{
+  "menu": "Pomoć",
+  "guide": "Vodič",
+  "measuring": "Kako boqlet meri",
+  "contact": "Kontaktirajte podršku",
+  "contactNone": "Zatražite pomoć od tima boqlet",
+  "supportLine": "Potrebna vam je pomoć? Pišite na <link>{email}</link>.",
+  "supportLineNone": "Potrebna vam je pomoć? Obratite se timu boqlet ili kolegi koji vas je pozvao.",
+  "helpLink": "Pomoć za ovu stranicu",
+  "terms": "Uslovi korišćenja",
+  "privacy": "Privatnost",
+  "guideTitle": "Vodič",
+  "guideIntro": "Kratak vodič za izradu predmera pomoću alata boqlet, od modela do Excel datoteke koju šaljete.",
+  "measuringTitle": "Kako boqlet meri",
+  "measuringIntro": "Odakle potiče svaki broj u predmeru i šta boqlet radi kada model to ne kaže.",
+  "sections": {
+    "start": {
+      "title": "Početak: modeli i projekat",
+      "body": "**Projekat** sadrži modele jedne zgrade: arhitekturu, konstrukciju, instalacije. Otpremite IFC datoteku svake discipline kao **model**; novi izvoz iste datoteke je nova **verzija** tog modela, a boqlet umesto vas upoređuje verzije.\n\nPrilikom prvog korišćenja, **početno podešavanje** pita kako vaša firma meri, kojim šiframa označava i kako naziva stvari. Predloženo podešavanje je jedan klik: meri ono što model sadrži, sa neutralnim odgovorima koje kasnije možete promeniti u **Biblioteci**."
+    },
+    "questions": {
+      "title": "Pitanja",
+      "body": "boqlet pita kada model ne može da odredi broj: element koji nijedno pravilo ne meri, naziv koji ne poznaje, dva izvora koja se ne slažu (količina iz datoteke i geometrija), vrednost koja nedostaje.\n\n- **Blokirajuća** pitanja sprečavaju da predmer bude potpun dok neko na njih ne odgovori.\n- Svako pitanje navodi na koje stavke utiče i šta bi svaki odgovor uradio.\n- Odgovor je **odluka**: beleži se ko ju je doneo i kada, i ponovo se primenjuje na sledeću verziju modela."
+    },
+    "boq": {
+      "title": "Tabela predmera",
+      "body": "Svaka stavka prikazuje količinu, jedinicu mere, šifru i opis. Otvorite stavku da vidite **kako je izračunata**: formulu, vrednosti koje su u nju ušle i elemente iza nje, koje možete prikazati u 3D prikazu.\n\nStavku možete izmeniti (izmena je označena i čuva se kroz obračune), dodati stavke za radove kojih nema u modelu i grupisati tabelu po šifri, spratu ili načinu merenja stavke."
+    },
+    "versions": {
+      "title": "Verzije, pregled i deljenje",
+      "body": "Sačuvajte **verziju** predmera kada je spreman za slanje; ako je odobravanje uključeno, recenzent je prvo odobrava. Kartica **Promene** upoređuje dva obračuna ili dve verzije, stavku po stavku.\n\n**Link za deljenje** prikazuje predmer nekome ko nema nalog, samo za čitanje. Izvoz ide u Excel, u radnom obliku ili u obliku za slanje."
+    },
+    "billing": {
+      "title": "Planovi i ograničenja",
+      "body": "Plan vaše organizacije određuje njena ograničenja: korisnička mesta, aktivne projekte, veličinu modela, minute obrade i funkcije kao što su linkovi za deljenje i odobravanje. **Podešavanja › Naplata** prikazuje svako ograničenje i koliko je od njega iskorišćeno. Kada je ograničenje dostignuto, radnja to kaže pre nego što počne; arhiviranjem projekta oslobađa se njegovo mesto. Da biste promenili plan, obratite se podršci."
+    },
+    "support": {
+      "title": "Kako do pomoći",
+      "body": "U gornjoj traci, pod **Pomoć**, nalaze se ovaj vodič i adresa podrške. Kada pišete, navedite na koji projekat i predmer mislite i šta ste očekivali da vidite."
+    },
+    "sources": {
+      "title": "Dva izvora za svaku količinu",
+      "body": "IFC model može da sadrži količine koje je upisao program u kom je napravljen (njegove skupove količina), a uvek sadrži geometriju. boqlet čita i jedno i drugo. Kada se slažu, koristi se količina iz datoteke. Kada se razlikuju za više od male tolerancije, boqlet meri geometriju, preporučuje verodostojnu vrednost i pita vas koju da koristi; stavka je označena dok ne odgovorite."
+    },
+    "rules": {
+      "title": "Pravila biraju, ne mere",
+      "body": "**Skup pravila** određuje koji elementi postaju koje stavke, u kojoj jedinici mere, šta se odbija i kako se stavke dele. On samo bira i kombinuje izmerene vrednosti; nikada ne izmišlja broj. Svaka formula je prikazana na stavci koju daje."
+    },
+    "nothing": {
+      "title": "Ništa se ne izostavlja prećutno",
+      "body": "Element koji nijedno pravilo ne meri postaje pitanje, a ne stavka koja nedostaje. Vrednost koja nedostaje postaje označena stavka ili pitanje. Svaka odluka je u dnevniku, sa svojim autorom."
+    },
+    "codes": {
+      "title": "Šifre nikada ne menjaju broj",
+      "body": "**Klasifikacija** daje stavkama šifre i grupe. Njena promena menja način na koji je predmer organizovan, nikada količinu."
+    },
+    "limits": {
+      "title": "Šta boqlet ne može da zna",
+      "body": "boqlet meri ono što je modelovano. Radovi kojih nema u modelu (privremeni radovi, pripremni radovi, stavke ispod nivoa detalja modela) dodaju se kao vaše sopstvene stavke. Pogrešan model daje predmer koji je pogrešan na isti način: proverite pitanja i upozorenja o verodostojnosti pre nego što ga pošaljete."
+    }
+  }
+}

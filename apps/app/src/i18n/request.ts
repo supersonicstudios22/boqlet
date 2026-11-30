@@ -10,9 +10,15 @@ export async function loadMessages(locale: Locale) {
   return Object.fromEntries(entries);
 }
 
+/**
+ * The locale numbers, dates and lists are formatted in (and `<html lang>`): the catalogue's name, except where
+ * that alone would pick another script. Plain `sr` formats lists with Cyrillic "и"; the UI is Latin (review D-08).
+ */
+export const FORMAT_LOCALE: Partial<Record<Locale, string>> = { sr: "sr-Latn" };
+
 // No locale in the URL: the app's routes are /{org}/..., and the language is the user's choice.
 export default getRequestConfig(async () => {
   const fromCookie = (await cookies()).get(LOCALE_COOKIE)?.value;
   const locale: Locale = isLocale(fromCookie) ? fromCookie : DEFAULT_LOCALE;
-  return { locale, messages: await loadMessages(locale) };
+  return { locale: FORMAT_LOCALE[locale] ?? locale, messages: await loadMessages(locale) };
 });

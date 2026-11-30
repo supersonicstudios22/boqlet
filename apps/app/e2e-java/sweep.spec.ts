@@ -121,34 +121,42 @@ test("axe: no serious or critical violation beyond the known list on the app's s
 
 const CORE = ["dashboard", "projects", "project-overview", "models", "boqs", "boq-sheet", "boq-questions", "library", "settings-general", "settings-members", "account", "notifications"];
 // A message key in place of its text, as next-intl shows a missing one: `namespace.key.path`.
-const KEY = /^(common|shell|errors|units|auth|orgs|settings|account|projects|models|boqs|questions|library|ruleSetEditor|classificationEditor|dictionaryEditor|setup|notifications|viewer|audit|shares|admin|engine)\.[A-Za-z0-9_.]+$/;
+const KEY = /^(common|shell|errors|units|auth|orgs|settings|account|projects|models|boqs|questions|library|ruleSetEditor|classificationEditor|dictionaryEditor|setup|notifications|viewer|audit|shares|admin|engine|landing|legal|help)\.[A-Za-z0-9_.]+$/;
 
-test("en-XA: the core screens show no message keys, no missing messages and no horizontal overflow @sweep", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await useSession(page.context(), owner);
-  await page.context().addCookies([{ name: "boqlet-locale", value: "en-XA", domain: new URL(APP).hostname, path: "/" }]);
-  const missing: string[] = [];
-  page.on("console", (m) => {
-    if (m.type() === "error" && /MISSING_MESSAGE/.test(m.text())) missing.push(m.text().slice(0, 200));
+// B-06 (pseudo-locale) and review D-08 (the second UI language): the same screens, each in a locale it must show.
+for (const { locale, applied } of [
+  { locale: "en-XA", applied: "pseudo" },
+  { locale: "sr", applied: "lang" },
+] as const) {
+  test(`${locale}: the core screens show no message keys, no missing messages and no horizontal overflow @sweep`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await useSession(page.context(), owner);
+    await page.context().addCookies([{ name: "boqlet-locale", value: locale, domain: new URL(APP).hostname, path: "/" }]);
+    const missing: string[] = [];
+    page.on("console", (m) => {
+      if (m.type() === "error" && /MISSING_MESSAGE/.test(m.text())) missing.push(m.text().slice(0, 200));
+    });
+    const problems: string[] = [];
+    for (const screen of screens.filter((s) => CORE.includes(s.name))) {
+      await open(page, screen);
+      const state = await page.evaluate((pattern) => {
+        const key = new RegExp(pattern);
+        const texts: string[] = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = node.textContent?.trim() ?? "";
+          if (key.test(text)) texts.push(text);
+        }
+        const root = document.documentElement;
+        return { keys: texts, overflow: root.scrollWidth - root.clientWidth, pseudo: /\[[^\]]*~+\]/.test(document.body.innerText), lang: root.lang };
+      }, KEY.source);
+      // `sr` is formatted as `sr-Latn` (the Latin script), so the page's lang starts with the locale.
+      const shown = applied === "pseudo" ? state.pseudo : state.lang.split("-")[0] === locale;
+      if (!shown) problems.push(`${screen.name}: the ${locale} locale did not apply`);
+      if (state.keys.length) problems.push(`${screen.name}: message keys shown: ${state.keys.slice(0, 5).join(", ")}`);
+      if (state.overflow > 1) problems.push(`${screen.name}: ${state.overflow} px wider than the window`);
+    }
+    expect(problems, `${locale} problems`).toEqual([]);
+    expect(missing, "missing messages").toEqual([]);
   });
-  const problems: string[] = [];
-  for (const screen of screens.filter((s) => CORE.includes(s.name))) {
-    await open(page, screen);
-    const state = await page.evaluate((pattern) => {
-      const key = new RegExp(pattern);
-      const texts: string[] = [];
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const text = node.textContent?.trim() ?? "";
-        if (key.test(text)) texts.push(text);
-      }
-      const root = document.documentElement;
-      return { keys: texts, overflow: root.scrollWidth - root.clientWidth, pseudo: /\[[^\]]*~+\]/.test(document.body.innerText) };
-    }, KEY.source);
-    if (!state.pseudo) problems.push(`${screen.name}: no en-XA text (the locale did not apply)`);
-    if (state.keys.length) problems.push(`${screen.name}: message keys shown: ${state.keys.slice(0, 5).join(", ")}`);
-    if (state.overflow > 1) problems.push(`${screen.name}: ${state.overflow} px wider than the window`);
-  }
-  expect(problems, "en-XA problems").toEqual([]);
-  expect(missing, "missing messages").toEqual([]);
-});
+}

@@ -104,12 +104,15 @@ class EmailDelivery {
 
     /**
      * An invitation (review C-31): who invited, to which org, in which role, and one line on what boqlet is,
-     * so a new person knows what they are joining.
+     * so a new person knows what they are joining. In the invitee's UI language when they have an account,
+     * else the inviter's (review D-08: emails follow the UI locale; the org's `defaultLanguage` was never settable).
      */
     private Text invitation(Item item) {
         UUID nonce = UUID.fromString(item.payload().path("nonce").asText());
         return database.query("""
-                SELECT o.name, i.expires_at, i.role, u.name AS inviter, o.settings->>'defaultLanguage' AS locale
+                SELECT o.name, i.expires_at, i.role, u.name AS inviter,
+                    coalesce((SELECT v.locale FROM users v WHERE lower(v.email) = lower(i.email) AND v.deleted_at IS NULL LIMIT 1),
+                             u.locale) AS locale
                 FROM org_invitations i
                 JOIN orgs o ON o.id = i.org_id AND o.status = 'active'
                 JOIN users u ON u.id = i.invited_by

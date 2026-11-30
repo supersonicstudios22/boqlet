@@ -1,0 +1,112 @@
+{
+  "title": "Deljenje: {name}",
+  "intro": "Link samo za čitanje koji svako može da otvori bez naloga: tabela i ono što uključite ispod.",
+  "what": "Šta",
+  "mode": {
+    "pinned": "Ova verzija u trenutnom stanju ({label})",
+    "latest_issued": "Uvek poslednja sačuvana verzija"
+  },
+  "workingRestricted": "Ovde mogu da se dele samo sačuvane verzije: {reason} Podelite poslednju sačuvanu verziju ili prvo sačuvajte ovu.",
+  "workingReason": {
+    "approval": "kada je odobravanje obavezno, verziju koja nije sačuvana deli rukovodilac projekta ili odobravalac.",
+    "savedOnly": "ova organizacija deli samo sačuvane verzije."
+  },
+  "modeHint": {
+    "pinned": "I dalje prikazuje ovaj obračun, čak i kada ponovo obračunate predmer.",
+    "latest_issued": "Prelazi na svaku verziju koju sačuvate; ne prikazuje ništa dok se neka ne sačuva."
+  },
+  "includes": "Uključuje",
+  "include": {
+    "sheet": "Tabela",
+    "lineDetail": "Kako je izračunata svaka stavka",
+    "viewer": "3D prikaz",
+    "log": "Dnevnik obračuna",
+    "excel": "Preuzimanje Excel datoteke",
+    "editMarks": "Prikaži oznake izmena i izmerenu vrednost",
+    "noEditMarks": "bez oznaka izmena"
+  },
+  "excelProfile": "Excel za preuzimanje",
+  "excelProfiles": {
+    "issue": "Za slanje: naslovna strana i predmer (sa obračunom ako su detalji stavki uključeni)",
+    "working": "Radna sveska (listovi uključeni iznad)"
+  },
+  "groupBy": "Grupisano po",
+  "expires": "Ističe",
+  "expiry": {
+    "never": "Nikad",
+    "7": "Za 7 dana",
+    "30": "Za 30 dana",
+    "90": "Za 90 dana"
+  },
+  "keepExpiry": "Zadrži kako jeste",
+  "label": "Oznaka (za vašu listu)",
+  "labelPlaceholder": "Za naručioca, dokumentacija za dozvolu…",
+  "anyone": "Svako ko ima link može da ga otvori, zato ga šaljite samo osobama koje treba da vide ovaj predmer. Možete ga opozvati u bilo kom trenutku.",
+  "create": "Napravi link",
+  "createdHint": "Kopirajte link sada: iz bezbednosnih razloga prikazuje se samo jednom.",
+  "copy": "Kopiraj",
+  "copied": "Kopirano",
+  "links": "Linkovi ovog predmera",
+  "noLinks": "Još nema linkova.",
+  "unlabelled": "Link",
+  "status": {
+    "active": "Aktivan",
+    "revoked": "Opozvan",
+    "expired": "Istekao",
+    "suspended": "Isključen (podešavanje organizacije)"
+  },
+  "shows": "prikazuje verziju {label}",
+  "follows": "prati poslednju sačuvanu verziju ({label})",
+  "nothingSaved": "još nijedna nije sačuvana",
+  "sheet": "Tabela",
+  "by": "autor: {name}",
+  "expiresOn": "ističe {date}",
+  "noExpiry": "bez roka važenja",
+  "views": "{count, plural, =0 {još nije otvoren} one {otvoren # put, poslednji put {when}} few {otvoren # puta, poslednji put {when}} other {otvoren # puta, poslednji put {when}}}",
+  "edit": "Izmeni",
+  "save": "Sačuvaj",
+  "revoke": "Opozovi",
+  "revokeTitle": "Opozvati ovaj link?",
+  "revokeBody": "Link odmah prestaje da radi. Ko god ga ima, videće da više nije dostupan.",
+  "share": "Podeli",
+  "orgTitle": "Linkovi za deljenje",
+  "orgIntro": "Svi javni linkovi predmera organizacije. Opoziv linka ga odmah zaustavlja; isključivanje javnih linkova u odeljku Opšte zaustavlja sve.",
+  "linkUrl": "Adresa linka",
+  "notAllowed": "Linkove za deljenje organizacije vide samo njeni vlasnici i administratori.",
+  "noOrgLinks": "Još nema linkova za deljenje.",
+  "public": {
+    "working": "RADNA VERZIJA",
+    "workingHint": "Ovo je radna verzija: još može da se menja.",
+    "saved": "Verzija {label}",
+    "run": "Obračunato {date}",
+    "search": "Pretraži stavke",
+    "lines": "{count, plural, one {# stavka} few {# stavke} other {# stavki}}",
+    "no": "Br.",
+    "mark": "Oznaka",
+    "description": "Opis",
+    "unit": "Jed. mere",
+    "quantity": "Količina",
+    "edited": "Izmenjeno (izmereno: {engine})",
+    "toConfirm": "Za proveru",
+    "noLines": "Nijedna stavka ne odgovara.",
+    "detail": "Kako je izračunato",
+    "close": "Zatvori",
+    "viewer": "3D prikaz",
+    "excel": "Preuzmi Excel",
+    "nothingSaved": "Još ništa nije sačuvano. Ovaj link će prikazati poslednju sačuvanu verziju kada bude postojala.",
+    "gone": "Ovaj link više nije dostupan",
+    "goneHint": "Opozvan je, istekao je ili nikada nije postojao. Zatražite novi od osobe koja vam ga je poslala.",
+    "madeWith": "Napravljeno u alatu boqlet",
+    "madeWithCta": "Isprobajte",
+    "readOnly": "Samo za čitanje. Količine su preuzete isključivo iz modela: radovi koji nisu modelovani kao objekti uključeni su samo ako su izvedeni ili ručno dodati.",
+    "viewerModel": "Model {n}",
+    "legend": {
+      "derived": "Izvedeno iz druge stavke",
+      "manual": "Ručno dodato",
+      "flagged": "Za proveru: nisu izmereni svi elementi ili postoji otvoreno pitanje",
+      "measured": "Stavke bez oznake izmerene su iz modela."
+    },
+    "workingBanner": "Na ovoj verziji se još radi: njene količine mogu da se promene.",
+    "noDetail": "Za ovu stavku nije podeljeno objašnjenje."
+  }
+}

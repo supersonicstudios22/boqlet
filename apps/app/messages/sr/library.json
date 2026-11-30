@@ -1,0 +1,891 @@
+{
+  "names": {
+    "storey_elevation": {
+      "label": "Kota sprata"
+    },
+    "length": {
+      "label": "Dužina",
+      "help": "Duž ose elementa"
+    },
+    "width": {
+      "label": "Širina"
+    },
+    "height": {
+      "label": "Visina"
+    },
+    "thickness": {
+      "label": "Debljina"
+    },
+    "depth": {
+      "label": "Dubina"
+    },
+    "diameter": {
+      "label": "Prečnik"
+    },
+    "cross_section_area": {
+      "label": "Površina preseka"
+    },
+    "slope": {
+      "label": "Nagib"
+    },
+    "elevation_base": {
+      "label": "Kota dna"
+    },
+    "elevation_top": {
+      "label": "Kota vrha"
+    },
+    "profile_girth": {
+      "label": "Razvijena širina profila",
+      "help": "Razvijena širina profila (opšivke, oluci)"
+    },
+    "gross_area": {
+      "label": "Bruto površina",
+      "help": "Glavno lice, pre odbitka otvora"
+    },
+    "net_area": {
+      "label": "Neto površina",
+      "help": "Glavno lice, posle odbitka svih otvora"
+    },
+    "footprint_area": {
+      "label": "Površina u osnovi",
+      "help": "Projekcija na osnovu"
+    },
+    "developed_area": {
+      "label": "Razvijena površina",
+      "help": "Stvarna kosa ili razvijena površina (krovovi, stepeništa)"
+    },
+    "vertical_face_area": {
+      "label": "Površina vertikalnih lica",
+      "help": "Temelji, stubovi i grede: bočne i čeone strane iz oblika, umanjene za delove gde dodiruju drugi element"
+    },
+    "soffit_area": {
+      "label": "Površina podgleda",
+      "help": "Samo grede: donja strana iz oblika, umanjena za deo kojim naleže na drugi element"
+    },
+    "floor_area": {
+      "label": "Površina poda prostorije",
+      "help": "Samo prostorije"
+    },
+    "ceiling_area": {
+      "label": "Površina plafona prostorije",
+      "help": "Samo prostorije"
+    },
+    "wall_area": {
+      "label": "Površina zidova prostorije",
+      "help": "Samo prostorije, pre odbitka otvora"
+    },
+    "wall_area_net": {
+      "label": "Površina zidova prostorije, neto",
+      "help": "Samo prostorije, umanjeno za vrata i prozore"
+    },
+    "skirting_length": {
+      "label": "Dužina sokle prostorije",
+      "help": "Samo prostorije, obim umanjen za širine vrata"
+    },
+    "gross_volume": {
+      "label": "Bruto zapremina",
+      "help": "Pre odbitka otvora"
+    },
+    "net_volume": {
+      "label": "Neto zapremina",
+      "help": "Posle odbitka otvora"
+    },
+    "perimeter": {
+      "label": "Obim",
+      "help": "Spoljna ivica i ivice otvora zajedno"
+    },
+    "perimeter_outer": {
+      "label": "Spoljni obim",
+      "help": "Samo spoljna ivica, bez ivica otvora"
+    },
+    "perimeter_openings": {
+      "label": "Obim otvora",
+      "help": "Ivice otvora kroz element"
+    },
+    "mass": {
+      "label": "Masa",
+      "help": "Kako je navedena u modelu, ako postoji"
+    },
+    "nominal_mass_per_length": {
+      "label": "Nazivna masa po metru",
+      "help": "Iz oznake preseka"
+    },
+    "density": {
+      "label": "Gustina"
+    },
+    "bar_diameter": {
+      "label": "Prečnik šipke"
+    },
+    "bar_count": {
+      "label": "Broj šipki"
+    },
+    "bar_length": {
+      "label": "Dužina šipke",
+      "help": "Po šipki"
+    },
+    "insulation_thickness": {
+      "label": "Debljina izolacije"
+    },
+    "connection_count": {
+      "label": "Broj veza"
+    },
+    "ifc_class": {
+      "label": "IFC klasa",
+      "help": "npr. \"IfcWall\""
+    },
+    "predefined_type": {
+      "label": "Predefinisani tip",
+      "help": "npr. \"FLOORING\""
+    },
+    "type_name": {
+      "label": "Naziv tipa"
+    },
+    "family": {
+      "label": "Vrsta merenja",
+      "help": "linear, planar, volumetric, countable…"
+    },
+    "family_name": {
+      "label": "Naziv familije",
+      "help": "Familija iz alata za modelovanje, npr. Revit familija"
+    },
+    "name": {
+      "label": "Naziv"
+    },
+    "material": {
+      "label": "Materijal",
+      "help": "Termin iz rečnika, npr. UNDER([Materijal], \"concrete\")"
+    },
+    "material_raw": {
+      "label": "Materijal iz modela"
+    },
+    "element_type": {
+      "label": "Tip elementa",
+      "help": "Termin iz rečnika, prema nazivu tipa"
+    },
+    "strength_class": {
+      "label": "Klasa čvrstoće",
+      "help": "npr. \"C30/37\""
+    },
+    "space_type": {
+      "label": "Tip prostorije",
+      "help": "Termin iz rečnika, prema nazivu prostorije"
+    },
+    "discipline": {
+      "label": "Disciplina"
+    },
+    "storey": {
+      "label": "Sprat"
+    },
+    "space": {
+      "label": "Prostorija"
+    },
+    "space_name": {
+      "label": "Naziv prostorije"
+    },
+    "zone": {
+      "label": "Zona"
+    },
+    "status": {
+      "label": "Status",
+      "help": "new, existing, demolish, temporary"
+    },
+    "is_external": {
+      "label": "Spoljni",
+      "help": "true / false"
+    },
+    "load_bearing": {
+      "label": "Noseći",
+      "help": "true / false"
+    },
+    "system": {
+      "label": "Sistem"
+    },
+    "profile": {
+      "label": "Profil",
+      "help": "Oznaka preseka, npr. \"IPE200\""
+    },
+    "nominal_size": {
+      "label": "Nazivna mera",
+      "help": "npr. \"DN50\""
+    },
+    "tag": {
+      "label": "Oznaka"
+    },
+    "guid": {
+      "label": "GlobalId"
+    },
+    "openings": {
+      "label": "Otvori",
+      "help": "Vrata, prozori i šupljine u elementu"
+    },
+    "layers": {
+      "label": "Slojevi",
+      "help": "Slojevi materijala u sklopu"
+    },
+    "faces": {
+      "label": "Lica",
+      "help": "Strane elementa (zidovi: strana a i b, sa prostorijom uz svaku)"
+    },
+    "children": {
+      "label": "Delovi",
+      "help": "Delovi sklopa (stepenišni kraci, krovne ploče)"
+    },
+    "kind": {
+      "label": "Vrsta otvora",
+      "help": "\"door\", \"window\", \"void\" ili \"recess\""
+    },
+    "area": {
+      "label": "Površina"
+    },
+    "volume": {
+      "label": "Zapremina"
+    },
+    "side": {
+      "label": "Strana lica",
+      "help": "\"a\", \"b\", \"top\", \"bottom\", \"edge\""
+    },
+    "index": {
+      "label": "Redni broj sloja",
+      "help": "0 = prvi sloj"
+    },
+    "function": {
+      "label": "Funkcija sloja",
+      "help": "structure, insulation, finish, membrane, air_gap"
+    },
+    "qty": {
+      "label": "Količina stavke",
+      "help": "Količina izvorne stavke"
+    },
+    "unit": {
+      "label": "Jedinica mere stavke"
+    },
+    "building": {
+      "label": "Zgrada",
+      "help": "Vrednosti za celu zgradu; dnevnik obračuna navodi da li je svaka iz modela ili izvedena"
+    },
+    "gross_floor_area": {
+      "label": "Bruto površina podova",
+      "help": "Zgrada: površine podnih ploča u osnovi, ili vrednost iz samog modela"
+    },
+    "net_floor_area": {
+      "label": "Neto površina podova",
+      "help": "Zgrada: zbir površina podova prostorija, ili vrednost iz samog modela"
+    },
+    "space_volume": {
+      "label": "Zapremina prostorija",
+      "help": "Zgrada: zbir zapremina prostorija"
+    },
+    "model": {
+      "label": "Model"
+    },
+    "embedded": {
+      "label": "Elementi koji prolaze",
+      "help": "Stubovi i grede kroz ploču ili zid"
+    },
+    "filling_class": {
+      "label": "Klasa ispune",
+      "help": "IFC klasa vrata ili prozora u otvoru"
+    },
+    "keys": {
+      "label": "Ključ stavke",
+      "help": "Vrednosti koje dele izvornu stavku, npr. Ključ stavke › Naziv tipa"
+    },
+    "storeys": {
+      "label": "Broj spratova"
+    }
+  },
+  "formula": {
+    "unclosed": "„{text}“ nema zatvarajuću ]",
+    "unknown": "Nepoznat naziv {label}. Izaberite jedan iz Naziva."
+  },
+  "kinds": {
+    "rule_set": "Skupovi pravila",
+    "classification": "Klasifikacije",
+    "dictionary": "Rečnici",
+    "federation": "Spajanje modela",
+    "resolution": "Razrešavanje"
+  },
+  "kindsOne": {
+    "rule_set": "Skup pravila",
+    "classification": "Klasifikacija",
+    "dictionary": "Rečnik",
+    "federation": "Podešavanja spajanja modela",
+    "resolution": "Podešavanja razrešavanja"
+  },
+  "layers": {
+    "system": "Sistem",
+    "org": "Firma",
+    "project": "Projekat"
+  },
+  "hints": {
+    "rule_set": "Kako se mere količine. Menja brojeve.",
+    "classification": "Šifre, grupisanje i opisi stavki. Nikada ne menja broj.",
+    "dictionary": "Šta znače nazivi u vašim modelima.",
+    "federation": "Model koje discipline je merodavan za koje elemente kada se više modela spaja u jedan predmer.",
+    "resolution": "Kako se nazivi povezuju sa značenjima i kada treba pitati."
+  },
+  "home": {
+    "title": "Biblioteka",
+    "intro": "Znanje vaše firme o merenju, kao podaci koji pripadaju vama: skupovi pravila, klasifikacije i rečnici, sa verzijama i zajednički za sve projekte.",
+    "projectIntro": "Šabloni koji pripadaju samo ovom projektu, na primer njegov sopstveni rečnik ili izmene skupa pravila firme.",
+    "kinds": "Vrste",
+    "layer": "Nivo",
+    "allLayers": "Svi nivoi",
+    "showArchived": "Prikaži arhivirane",
+    "empty": "Ovde još nema ničega. Napravite šablon dugmetom za novi šablon iznad ili prepustite čarobnjaku za početno podešavanje da napravi prve šablone firme.",
+    "emptyProject": "Ovaj projekat nema sopstvene šablone: koristi šablone organizacije. Napravite šablon ovde kada je ovom projektu potreban sopstveni.",
+    "new": {
+      "rule_set": "Novi skup pravila",
+      "classification": "Nova klasifikacija",
+      "dictionary": "Novi rečnik",
+      "federation": "Nova podešavanja spajanja modela",
+      "resolution": "Nova podešavanja razrešavanja"
+    },
+    "advanced": "Napredno"
+  },
+  "columns": {
+    "name": "Naziv",
+    "layer": "Nivo",
+    "basedOn": "Zasnovano na",
+    "version": "Verzija",
+    "edited": "Poslednja izmena",
+    "usedBy": "Koristi se u"
+  },
+  "preset": {
+    "tabs": "Šablon",
+    "tab": {
+      "edit": "Izmena",
+      "versions": "Verzije",
+      "usage": "Gde se koristi"
+    },
+    "backToLibrary": "‹ Biblioteka",
+    "backToProject": "‹ Biblioteka projekta",
+    "versionN": "Verzija {n}",
+    "unpublished": "Još nije objavljeno",
+    "draft": "Nacrt",
+    "draftProblems": "Nacrt · {n, plural, one {# problem} few {# problema} other {# problema}}",
+    "problems": "{n, plural, one {# problem} few {# problema} other {# problema}}",
+    "noProblems": "nema problema",
+    "basedOn": "Zasnovano na",
+    "latest": "Najnovija",
+    "lastEdit": "Poslednja izmena",
+    "editedBy": "{name}, {when}",
+    "starred": "Označeno zvezdicom",
+    "starredHint": "Omiljeni šablon. Podrazumevani šabloni za nove projekte biraju se posebno.",
+    "star": "Označi zvezdicom",
+    "unstar": "Ukloni zvezdicu",
+    "archived": "Arhivirano",
+    "archivedNote": "Ovaj šablon je arhiviran: skriven je iz lista za izbor i ne može se menjati. Predmeri koji su ga koristili zadržavaju svoje brojeve.",
+    "unavailable": "Nije preuzeto",
+    "makeCopy": "Napravi kopiju",
+    "editDetails": "Izmeni podatke",
+    "detailsHint": "Naziv i napomene koje korisnici vide u Biblioteci i na kartici Podešavanje predmera.",
+    "save": "Sačuvaj",
+    "archive": "Arhiviraj",
+    "archiveTitle": "Arhivirati {name}?",
+    "archiveBody": "Nestaje iz Biblioteke i iz svih lista za izbor. Predmeri i sačuvane verzije koji su ga koristili zadržavaju svoje brojeve i svoju kopiju šablona.",
+    "archivedToast": "Šablon {name} je arhiviran",
+    "default": "Podrazumevano za nove projekte",
+    "defaultHint": "Novi projekti polaze od njegove najnovije verzije. Postojeći projekti zadržavaju svoja podrazumevana podešavanja.",
+    "defaultRuleSet": "Podrazumevano za nove projekte (jedan skup pravila; izborom ovog zamenjuje se trenutni podrazumevani)",
+    "defaultMany": "Podrazumevano za nove projekte",
+    "defaultNeedsVersion": "Najpre objavite verziju."
+  },
+  "create": {
+    "title": {
+      "rule_set": "Novi skup pravila",
+      "classification": "Nova klasifikacija",
+      "dictionary": "Novi rečnik",
+      "federation": "Nova podešavanja spajanja modela",
+      "resolution": "Nova podešavanja razrešavanja"
+    },
+    "forProject": "Za projekat {project}",
+    "name": "Naziv",
+    "description": "Napomene",
+    "optional": "nije obavezno",
+    "basedOn": "Zasnovano na",
+    "basedOnHint": "Slobodan tekst, za vašu evidenciju, npr. pravilnik koji primenjujete. boqlet ga ne proverava ni prema jednom standardu.",
+    "start": "Polazna osnova",
+    "modes": {
+      "empty": "Prazno",
+      "copy": "Kopija",
+      "patch": "Izmene skupa pravila"
+    },
+    "modeHints": {
+      "empty": "Počnite od nule i dodajte ono što vam treba.",
+      "copy": "Nezavisna kopija jedne verzije. Kasnije izmene originala se na nju ne prenose.",
+      "patch": "Čuvaju se samo vaše izmene. Prati buduće verzije originala."
+    },
+    "copyOf": "Kopija od",
+    "patchOn": "Izmene na",
+    "version": "Verzija",
+    "copyName": "{name} (kopija)",
+    "submit": "Napravi",
+    "cancel": "Otkaži",
+    "notAllowed": "Ovde možete da pregledate i birate šablone, ali pravljenje šablona je za urednike biblioteke (a u projektu i za njegove rukovodioce i procenitelje).",
+    "licenceTitle": "Koristite sopstvenu licencu",
+    "licence": "Pravila zasnovana na standardu za merenje su vaša: pišite ih prema primerku standarda za koji imate licencu. boqlet ne isporučuje pravila ni tekstove nijednog standarda i nikada ne tvrdi da je predmer usklađen sa nekim standardom.",
+    "licenceOk": "Razumem",
+    "pageTitle": "Novo: {kind}",
+    "nameNeeded": "Dajte šablonu naziv i izaberite polaznu osnovu da biste ga napravili."
+  },
+  "edit": {
+    "draftSaved": "Nacrt, sačuvan {when}.",
+    "draftOver": "Verzija {n} ostaje u upotrebi dok se nacrt ne objavi.",
+    "noDraft": "Verzija {n} je najnovija. Vaša prva izmena započinje nacrt; verzija {n} ostaje u upotrebi dok se nacrt ne objavi.",
+    "system": "Sistemski šabloni su samo za čitanje. Napravite kopiju da biste ih menjali.",
+    "discard": "Odbaci nacrt",
+    "discardTitle": "Odbaciti nacrt?",
+    "discardBody": "Njegove izmene se gube. Objavljene verzije ostaju nepromenjene.",
+    "discardBodyNoVersion": "Njegove izmene se gube. Šablon nema objavljenu verziju, pa ostaje prazan dok ne počnete ponovo.",
+    "readOnly": "Samo za čitanje. Urednici biblioteke menjaju šablone firme; rukovodioci i procenitelji projekta menjaju šablone tog projekta.",
+    "problems": "{n, plural, one {# problem} few {# problema} other {# problema}} za rešavanje pre objavljivanja",
+    "problemsHint": "Pronašla ih je provera mehanizma obračuna kada je nacrt sačuvan.",
+    "statusIdle": "Izmene se čuvaju dok radite.",
+    "statusPending": "Nesačuvane izmene…",
+    "statusSaving": "Čuva se…",
+    "statusSaved": "Sve izmene su sačuvane.",
+    "statusConflict": "Nije sačuvano: nacrt je izmenjen na drugom mestu.",
+    "statusError": "Nije sačuvano.",
+    "conflictTitle": "Neko drugi je sačuvao ovaj nacrt",
+    "conflictBody": "Nacrt je sačuvan na drugoj kartici ili ga je sačuvao kolega nakon što ste ga otvorili. Učitajte njihovu verziju (vaše nesačuvane izmene se gube) ili sačuvajte svoju preko nje.",
+    "conflictReload": "Učitaj njihovu",
+    "conflictOverwrite": "Zadrži moju",
+    "behind": "Verzija {n} je objavljena nakon što je ovaj nacrt započet od verzije {base}.",
+    "behindDictionary": "Objavljivanjem se dodaje ono što je dodala verzija {n}. Gde ste oboje izmenili isti unos, izaberite šta zadržavate.",
+    "behindOther": "Objavljivanje nije moguće dok ne izaberete: zadržite svoj nacrt povrh verzije {n} ili počnite ponovo od verzije {n}.",
+    "keepMine": "Zadrži moj nacrt",
+    "takeTheirs": "Počni ponovo od verzije {n}",
+    "takeTheirsDictionary": "Preuzmi unose verzije {n}",
+    "takeTheirsTitle": "Početi ponovo od verzije {n}?",
+    "takeTheirsBody": "Izmene vašeg nacrta zamenjuju se verzijom {n}. Objavljene verzije ostaju nepromenjene.",
+    "takeTheirsBodyDictionary": "Gde su vaš nacrt i verzija {n} izmenili isti unos, zadržava se unos verzije {n}. Vaše ostale izmene ostaju.",
+    "rebased": "Nacrt sada polazi od verzije {n}."
+  },
+  "versions": {
+    "hint": "Objavljene verzije se nikada ne menjaju. Označite dve da biste ih uporedili.",
+    "none": "Još nema verzija.",
+    "compare": "Uporedi",
+    "pick": "Izaberi",
+    "pickOne": "Izaberite {version} za poređenje",
+    "version": "Verzija",
+    "note": "Napomena o izmeni",
+    "by": "Autor",
+    "at": "Kada",
+    "view": "Prikaži",
+    "readOnly": "Samo za čitanje. Vratite je kao nacrt da biste radili na njoj.",
+    "restore": "Vrati kao nacrt",
+    "restoreTitle": "Vratiti verziju {n} kao nacrt?",
+    "restoreBody": "Trenutni nacrt se zamenjuje dokumentom verzije {n}.",
+    "restored": "Verzija {n} je sada nacrt",
+    "diffTitle": "{older} → {newer}",
+    "diffSame": "Dve verzije su iste.",
+    "diffSummary": "{added, plural, one {# red dodat} few {# reda dodata} other {# redova dodato}}, {removed, plural, one {# red uklonjen} few {# reda uklonjena} other {# redova uklonjeno}}",
+    "diffSkip": "{n, plural, one {# neizmenjen red} few {# neizmenjena reda} other {# neizmenjenih redova}}"
+  },
+  "usage": {
+    "none": "Nijedan predmer još ne koristi ovaj šablon.",
+    "project": "Projekat",
+    "boq": "Predmer",
+    "revision": "Revizija",
+    "status": "Status",
+    "version": "Korišćena verzija",
+    "statuses": {
+      "draft": "Radni",
+      "in_review": "Na pregledu",
+      "approved": "Odobren",
+      "issued": "Izdat"
+    },
+    "moveIntro": "Neki radni predmeri koriste stariju verziju. Sačuvane verzije zadržavaju svoju; radni se prebacuju samo kada to zatražite.",
+    "moveDefaults": "Prebaci i podrazumevana podešavanja projekata (za njihove nove predmere)",
+    "move": "Prebaci radne predmere na verziju {n}",
+    "moved": "{boqs, plural, =0 {Nijedan predmer nije prebačen} one {# predmer prebačen} few {# predmera prebačena} other {# predmera prebačeno}}, {projects, plural, =0 {bez podrazumevanih podešavanja projekata} one {podrazumevana podešavanja # projekta} few {podrazumevana podešavanja # projekta} other {podrazumevana podešavanja # projekata}}. Ponovo obračunajte predmere da biste videli nove brojeve.",
+    "skipped": {
+      "no_permission": "{name}: nemate pravo da ga menjate",
+      "in_review": "{name}: na pregledu je; prebacuje se posle pregleda",
+      "project_archived": "{name}: projekat je arhiviran"
+    }
+  },
+  "document": {
+    "title": "Dokument",
+    "download": "Preuzmi JSON",
+    "truncated": "Prikazano je prvih {shown} od {total} redova"
+  },
+  "vocab": {
+    "ops": {
+      "eq": "je",
+      "neq": "nije",
+      "in": "je jedno od",
+      "not_in": "nije nijedno od",
+      "gt": ">",
+      "gte": "≥",
+      "lt": "<",
+      "lte": "≤",
+      "between": "između",
+      "contains": "sadrži",
+      "starts_with": "počinje sa",
+      "matches": "odgovara regularnom izrazu",
+      "exists": "je popunjeno",
+      "missing": "nedostaje",
+      "under": "spada u"
+    },
+    "quantityKinds": {
+      "count": "Broj",
+      "length": "Dužina",
+      "area": "Površina",
+      "volume": "Zapremina",
+      "mass": "Masa",
+      "perimeter": "Obim",
+      "choose": "Izbor po podešavanju",
+      "when": "Ako / inače",
+      "formula": "Formula"
+    },
+    "quantityKindWords": {
+      "count": "Prebroj ih",
+      "length": "Dužina",
+      "area": "Površina",
+      "volume": "Zapremina",
+      "mass": "Težina",
+      "perimeter": "Obim",
+      "formula": "Moja formula",
+      "when": "Zavisi od uslova (ako / inače)",
+      "choose": "Neka izabere odgovor iz Podešavanja"
+    },
+    "surfaces": {
+      "main": "glavno lice",
+      "side_a": "jedno lice (strana a)",
+      "side_b": "drugo lice (strana b)",
+      "both": "oba lica",
+      "larger": "veće lice",
+      "smaller": "manje lice",
+      "mean": "prosek oba lica",
+      "top": "gornja strana",
+      "bottom": "donja strana",
+      "edges": "ivice",
+      "footprint": "površina u osnovi",
+      "developed": "stvarna kosa / razvijena površina"
+    },
+    "lengthBases": {
+      "axis": "duž ose",
+      "overall": "ukupno, sa preklopima",
+      "clear": "svetli raspon",
+      "centreline": "po osovini",
+      "girth": "razvijena širina",
+      "perimeter": "obim"
+    },
+    "massBases": {
+      "nominal_per_length": "dužina × kg/m preseka",
+      "volume_density": "zapremina × gustina",
+      "reported": "kako je navedeno u modelu"
+    },
+    "start": {
+      "gross": "bruto, otvori nisu odbijeni",
+      "net": "neto, otvori iz modela su odbijeni"
+    },
+    "deductWhat": {
+      "openings": "otvore",
+      "doors": "vrata",
+      "windows": "prozore",
+      "voids": "šupljine bez vrata ili prozora",
+      "embedded": "elemente koji prolaze",
+      "recesses": "niše"
+    },
+    "deductModes": {
+      "none": "nikada",
+      "all": "sve",
+      "over_threshold": "samo one veće od zadate veličine, u celosti",
+      "excess_only": "samo deo iznad zadate veličine",
+      "per_element_sum": "sve, kada zajedno prelaze zadatu veličinu"
+    },
+    "breakdowns": {
+      "element": "celi elementi",
+      "layer": "svaki sloj materijala",
+      "face": "svako lice (strana)",
+      "material": "svaki materijal",
+      "child": "svaki deo sklopa"
+    },
+    "nameGroups": {
+      "measured": "Mereno na elementu",
+      "describes": "Opisuje element",
+      "lists": "Liste (koristite sa SUM, COUNT, MIN, MAX, AVG)",
+      "items": "Polja elemenata liste (unutar WHERE ili posle liste: Otvori › Površina)",
+      "line": "Na stavci predmera (za izračunate stavke po stavci)",
+      "building": "Cela zgrada (posle Zgrada ›, npr. [Zgrada › Bruto zapremina])"
+    },
+    "classGroups": {
+      "building": "Zgrada",
+      "structure": "Konstrukcija",
+      "services": "Instalacije (MEP)",
+      "rooms": "Prostorije",
+      "furniture": "Nameštaj i oprema",
+      "site": "Infrastruktura i teren"
+    },
+    "classWords": {
+      "IfcBeam": "grede",
+      "IfcBearing": "ležišta",
+      "IfcBuildingElementPart": "delovi elemenata",
+      "IfcBuildingElementProxy": "neklasifikovani objekti (proxy)",
+      "IfcCableCarrierFitting": "fazonski komadi nosača kablova",
+      "IfcCableCarrierSegment": "kablovski regali",
+      "IfcCableFitting": "kablovski pribor",
+      "IfcCableSegment": "kablovi",
+      "IfcCaissonFoundation": "kesonski temelji",
+      "IfcChimney": "dimnjaci",
+      "IfcColumn": "stubovi",
+      "IfcCourse": "slojevi kolovozne konstrukcije",
+      "IfcCovering": "obloge (završne obrade, fasadne obloge)",
+      "IfcCurtainWall": "zid-zavese",
+      "IfcDeepFoundation": "duboki temelji",
+      "IfcDiscreteAccessory": "pojedinačni dodaci",
+      "IfcDistributionChamberElement": "šahtovi i jame",
+      "IfcDistributionControlElement": "senzori i upravljački elementi",
+      "IfcDoor": "vrata",
+      "IfcDuctFitting": "fazonski komadi kanala",
+      "IfcDuctSegment": "kanali",
+      "IfcEarthworksCut": "iskopi",
+      "IfcEarthworksFill": "nasipi",
+      "IfcElementAssembly": "sklopovi elemenata",
+      "IfcEnergyConversionDevice": "kotlovi, čileri, toplotne pumpe",
+      "IfcFastener": "spojna sredstva",
+      "IfcFlowController": "ventili, klapne, prekidači",
+      "IfcFlowFitting": "fazonski komadi",
+      "IfcFlowMovingDevice": "pumpe i ventilatori",
+      "IfcFlowSegment": "cevi i kanali (opšte)",
+      "IfcFlowStorageDevice": "rezervoari",
+      "IfcFlowTerminal": "krajnji elementi (sanitarije, svetiljke, utičnice)",
+      "IfcFlowTreatmentDevice": "uređaji za prečišćavanje",
+      "IfcFooting": "temelji",
+      "IfcFurnishingElement": "oprema enterijera",
+      "IfcFurniture": "nameštaj",
+      "IfcGeographicElement": "drveće i elementi terena",
+      "IfcJunctionBox": "razvodne kutije",
+      "IfcKerb": "ivičnjaci",
+      "IfcMechanicalFastener": "mehanička spojna sredstva",
+      "IfcMember": "štapni elementi (stubići, rogovi, prečke)",
+      "IfcOpeningElement": "otvori",
+      "IfcPavement": "kolovozi",
+      "IfcPile": "šipovi",
+      "IfcPipeFitting": "cevni fitinzi",
+      "IfcPipeSegment": "cevi",
+      "IfcPlate": "pločasti elementi i paneli",
+      "IfcRail": "šine",
+      "IfcRailing": "ograde",
+      "IfcRamp": "rampe",
+      "IfcRampFlight": "kraci rampi",
+      "IfcReinforcedSoil": "armirano tlo",
+      "IfcReinforcingBar": "armaturne šipke",
+      "IfcReinforcingMesh": "armaturne mreže",
+      "IfcRoof": "krovovi",
+      "IfcShadingDevice": "elementi za zasenčenje",
+      "IfcSign": "znakovi",
+      "IfcSignal": "signali",
+      "IfcSlab": "ploče",
+      "IfcSpace": "prostorije",
+      "IfcStair": "stepeništa",
+      "IfcStairFlight": "stepenišni kraci",
+      "IfcSurfaceFeature": "površinski elementi",
+      "IfcSystemFurnitureElement": "elementi sistemskog nameštaja",
+      "IfcTendon": "kablovi za prednaprezanje",
+      "IfcTendonAnchor": "kotve kablova za prednaprezanje",
+      "IfcTrackElement": "elementi koloseka",
+      "IfcTransportElement": "liftovi i pokretne stepenice",
+      "IfcVibrationIsolator": "antivibracioni izolatori",
+      "IfcVoidingFeature": "udubljenja i zasecanja",
+      "IfcWall": "zidovi",
+      "IfcWindow": "prozori",
+      "IfcZone": "zone"
+    }
+  },
+  "fields": {
+    "unknownOption": "{value} (nepoznato)",
+    "remove": "Ukloni {what}",
+    "add": "Dodaj…",
+    "key": "Ključ",
+    "value": "Vrednost",
+    "removeRow": "Ukloni red",
+    "addRow": "+ Dodaj red",
+    "exprHelp": {
+      "operators": {
+        "term": "operatori",
+        "text": "+ - * / ( ) = != > >= < <= AND OR NOT"
+      },
+      "functions": {
+        "term": "funkcije",
+        "text": "IF(uslov, onda, inače) MIN MAX ROUND(x, korak) CEIL FLOOR ABS SQRT PI() COALESCE UNDER(termin, \"koren\") CONTAINS(tekst, \"x\") LOWER"
+      },
+      "lists": {
+        "term": "liste",
+        "text": "SUM([Otvori › Površina] WHERE [Površina] > 0.5) · COUNT([Otvori] WHERE [Vrsta otvora] = \"door\") · takođe AVG, MIN, MAX"
+      },
+      "names": {
+        "term": "nazivi",
+        "text": "U uglastim zagradama, kako su navedeni pod Nazivi. Tekst pod navodnicima uzima se doslovno. Proverava ih i izračunava samo mehanizam obračuna."
+      }
+    },
+    "example": "npr. {text}",
+    "formula": "formula",
+    "namesTitle": "Nazivi koje formula može da koristi",
+    "names": "Nazivi",
+    "syntaxTitle": "Sintaksa formule",
+    "fx": "fx",
+    "codeTitle": "Prikaži formulu tačno kako je sačuvana",
+    "code": "kod",
+    "findName": "Pronađi naziv",
+    "answersHere": "Odgovori u ovom skupu pravila",
+    "now": "sada {value}",
+    "propertySets": "Skupovi svojstava: props[\"Pset_WallCommon.FireRating\"]. Vrednost koju element nema računa se kao prazna.",
+    "notDefined": "nije definisano",
+    "yes": "da",
+    "no": "ne",
+    "customFormula": "sopstvena formula",
+    "emptyFormula": "(prazna formula)",
+    "slot": "Podešavanje",
+    "slotNotDefined": "{name} (nije definisano)",
+    "useFixed": "Umesto toga koristi fiksnu vrednost",
+    "useSlot": "Preuzmi ovu vrednost iz podešavanja",
+    "slotToggle": "podešavanje",
+    "andMore": "+ i…",
+    "removeCondition": "Ukloni uslov",
+    "groupType": "Vrsta grupe",
+    "allOf": "Sve od navedenog",
+    "anyOf": "Bilo šta od navedenog",
+    "noneOf": "Ništa od navedenog",
+    "removeGroup": "Ukloni grupu",
+    "ungroup": "razgrupiši",
+    "addCondition": "+ Uslov",
+    "addGroup": "+ Grupa",
+    "filter": "Filter",
+    "addItem": "+ Dodaj",
+    "nothingYet": "Ovde još nema ničega.",
+    "noAllowance": "nema",
+    "percent": "{n} %"
+  },
+  "json": {
+    "note": "Nacrt tačno onako kako je sačuvan. Izmenite ga i primenite; obrasci se ažuriraju prema njemu.",
+    "label": "Dokument kao JSON",
+    "apply": "Primeni JSON",
+    "discard": "Odbaci",
+    "invalid": "Nije ispravan JSON: {error}"
+  },
+  "story": {
+    "and": "{head} i {last}",
+    "or": "{head} ili {last}",
+    "comma": ", ",
+    "property": "svojstvo {name}",
+    "isFilledIn": "je popunjeno",
+    "isEmpty": "je prazno",
+    "orWord": "ili",
+    "kindOf": "{what} spada u {term}",
+    "classIs": "vrsta elementa je {classes}",
+    "classIsNot": "vrsta elementa nije {classes}",
+    "logic": {
+      "and": "i",
+      "or": "ili",
+      "not": "ne"
+    }
+  },
+  "preview": {
+    "title": "Pretpregled",
+    "run": "Pretpregled",
+    "running": "Obračunava se…",
+    "project": "Projekat",
+    "model": "Model",
+    "version": "Verzija modela",
+    "pickProject": "Izaberite projekat…",
+    "pickModel": "Izaberite model…",
+    "pickVersion": "Izaberite verziju…",
+    "noReadyVersion": "Nema spremne verzije",
+    "versionN": "v{n}",
+    "follow": "Prati moje izmene (ponovo se pokreće posle svakog čuvanja)",
+    "hint": "Izaberite verziju modela da biste videli stavke predmera koje daje ovaj nacrt i šta menja u odnosu na objavljenu verziju.",
+    "summary": "{lines, plural, one {# stavka} few {# stavke} other {# stavki}}, {questions, plural, =0 {bez pitanja} one {# pitanje} few {# pitanja} other {# pitanja}}.",
+    "changed": "U odnosu na verziju {n}: dodato {added}, uklonjeno {removed}, izmenjeno {changed}.",
+    "noCompare": "Još ništa nije objavljeno za poređenje.",
+    "onlyChanged": "Samo izmenjene stavke",
+    "description": "Opis",
+    "quantity": "Količina",
+    "unit": "Jedinica mere",
+    "toConfirm": "za potvrdu",
+    "added": "novo",
+    "changedAgainst": "U odnosu na {name}: dodato {added}, uklonjeno {removed}, izmenjeno {changed}.",
+    "useSample": "Pretpregled na primeru Duplex",
+    "needsModel": "Izaberite verziju modela za pretpregled."
+  },
+  "publish": {
+    "open": "Objavi verziju {n}",
+    "title": "Objavi {name} kao verziju {n}",
+    "body": "Verzija {n} se posle ne može menjati. Predmeri zadržavaju verziju koju koriste dok neko ne izabere novu.",
+    "note": "Šta je izmenjeno",
+    "noteHint": "Prikazuje se u istoriji verzija, npr. „Otvori do 0,5 m² ostaju u zidovima“.",
+    "cancel": "Otkaži",
+    "confirm": "Objavi verziju {n}",
+    "done": "Verzija {n} je objavljena",
+    "problems": "{n, plural, one {Nacrt ima problem} few {Nacrt ima # problema} other {Nacrt ima # problema}} koje najpre treba rešiti (navedeni su iznad uređivača).",
+    "conflict": "Nacrt je izmenjen na drugom mestu. Najpre ponovo učitajte ili zadržite svoj.",
+    "merged": "{n, plural, one {# izmena iz verzije {v} je zadržana} few {# izmene iz verzije {v} su zadržane} other {# izmena iz verzije {v} je zadržano}} u novoj verziji."
+  },
+  "clone": {
+    "open": "Napravi kopiju",
+    "title": "Napravite kopiju: {name}",
+    "copyName": "{name} (kopija)",
+    "name": "Naziv",
+    "how": "Način",
+    "body": "Kopija u Biblioteci vaše firme, kao nacrt. Kasnije izmene originala se na nju ne prenose.",
+    "bodyRuleSet": "Novi skup pravila u Biblioteci vaše firme, kao nacrt.",
+    "modes": {
+      "patch": "Zasnovano na njemu",
+      "copy": "Nezavisna kopija"
+    },
+    "modeHints": {
+      "patch": "Čuva samo vaše izmene i prati buduće verzije originala.",
+      "copy": "Potpuna kopija. Kasnije izmene originala se na nju ne prenose."
+    },
+    "cancel": "Otkaži",
+    "confirm": "Napravi kopiju"
+  },
+  "template": {
+    "download": "Preuzmi kao Excel",
+    "upload": "Otpremi iz Excela",
+    "reading": "Čita se…",
+    "emptyTemplate": "Preuzmi prazan predložak",
+    "reviewTitle": "Izmene iz radne sveske",
+    "changes": "{n, plural, one {# izmena} few {# izmene} other {# izmena}} za primenu na nacrt. Ništa se ne čuva dok ne primenite.",
+    "noChanges": "Radna sveska ne menja ništa u nacrtu.",
+    "problems": "{n, plural, one {# red nije mogao da se pročita} few {# reda nisu mogla da se pročitaju} other {# redova nije moglo da se pročita}}",
+    "problemsHint": "Redovi sa problemom su izostavljeni. Ispravite ih u Excelu i ponovo otpremite ili primenite ostalo.",
+    "where": "{hasRow, select, yes {List {sheet}, red {row}, kolona {column}: } other {List {sheet}: }}",
+    "cancel": "Otkaži",
+    "apply": "Primeni na nacrt"
+  },
+  "guided": {
+    "open": "Vođeni režim",
+    "full": "Otvori u punom uređivaču",
+    "itemsIntro": "Uvezite svoj šifarnik (Šifarnik › Uvezi iz Excela ili CSV-a), zatim izaberite stavku šifarnika koju dobija svaka vrsta stavke predmera (Šifre po stavci). Sve ostalo je pod Napredno."
+  },
+  "resolution": {
+    "contradictions": "Navedene količine u odnosu na geometriju",
+    "contradictionsHint": "Kada se zapremina, površina ili debljina navedena u datoteci ne slaže sa onom izmerenom iz geometrije modela, predmer pita koju vrednost da koristi. Navedena vrednost 1000 puta veća od geometrijske smatra se greškom u jedinici mere i nikada ne blokira.",
+    "warnPct": "Pitaj iznad (%)",
+    "warnPctHint": "Razlika veća od ove pokreće pitanje koju vrednost koristiti. Prazno: {n} %.",
+    "blockPct": "Blokiraj iznad (%)",
+    "blockPctHint": "Iznad ove vrednosti pitanje mora da dobije odgovor pre nego što predmer bude završen. Prazno: {n} %. Ne manje od „Pitaj iznad“."
+  },
+  "newer": {
+    "available": "{kind} {name}: objavljena je verzija {newer} (ovde se koristi verzija {current})",
+    "archived": "{kind} {name} je u arhivi. I dalje se koristi; izaberite zamenu.",
+    "use": "Koristi verziju {n}",
+    "kinds": {
+      "rule_set": "Skup pravila",
+      "classification": "Klasifikacija",
+      "dictionary": "Rečnik",
+      "federation": "Podešavanja spajanja modela",
+      "resolution": "Podešavanja razrešavanja"
+    }
+  },
+  "examples": {
+    "show": "Prikaži primere",
+    "tag": "Primer",
+    "title": "Primeri ({n})",
+    "hint": "Demonstracioni šabloni koji dolaze uz boqlet: izmišljene firme i struke koje pokazuju šta šablon može. To nisu standardi. Otvorite neki da vidite kako radi ili napravite kopiju da biste započeli svoj."
+  }
+}

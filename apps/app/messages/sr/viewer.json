@@ -1,0 +1,99 @@
+{
+  "title": "3D prikaz",
+  "loading": "Učitavanje: {name}…",
+  "elements": "{count, plural, one {# element} few {# elementa} other {# elemenata}}",
+  "shown": "Prikazano {shown} od {total}",
+  "failed": "Učitavanje nije uspelo: {name}.",
+  "noWebgl": "Ovaj pregledač ne može da iscrta 3D prikaz (WebGL je isključen ili nije podržan). Umesto toga navedeni su elementi modela: izaberite jedan da biste videli stavke u koje ulazi.",
+  "elementList": "Elementi modela",
+  "models": "Modeli",
+  "colour": "Boja",
+  "modes": {
+    "type": "Po tipu elementa",
+    "coverage": "Pokrivenost",
+    "code": "Grupa šifara",
+    "source": "Izvor",
+    "edited": "Izmenjeno",
+    "model": "Model",
+    "changes": "Promene"
+  },
+  "system": "Klasifikacija",
+  "storey": "Sprat",
+  "allStoreys": "Svi spratovi",
+  "fit": "Uklopi",
+  "isolate": "Izdvoji",
+  "hide": "Sakrij",
+  "showAll": "Prikaži sve",
+  "section": "Kutija preseka",
+  "sectionAxes": {
+    "x": "Istok–zapad",
+    "y": "Gore–dole",
+    "z": "Sever–jug"
+  },
+  "sectionFrom": "{axis} od",
+  "sectionTo": "{axis} do",
+  "clearSelection": "Poništi izbor",
+  "legend": {
+    "coverage": {
+      "measured": "Izmereno",
+      "coveredByParent": "Pokriveno nadređenim elementom",
+      "excluded": "Izuzeto",
+      "unmatched": "Nepokriveno (pitanje)"
+    },
+    "source": {
+      "measured": "Izmereno",
+      "derived": "Samo u izvedenim stavkama",
+      "edited": "U izmenjenoj stavci"
+    },
+    "code": {
+      "none": "Bez šifre"
+    },
+    "edited": {
+      "edited": "U izmenjenoj stavci",
+      "unedited": "Nije menjano"
+    },
+    "changes": {
+      "added": "Dodato",
+      "changed": "Promenjeno",
+      "removed": "Uklonjeno (iz starije verzije)"
+    }
+  },
+  "line": "Stavka",
+  "lineElements": "{count, plural, one {# element ove stavke} few {# elementa ove stavke} other {# elemenata ove stavke}}",
+  "focusElements": "{count, plural, one {# element prikazan} few {# elementa prikazana} other {# elemenata prikazano}}",
+  "element": {
+    "title": "Element",
+    "class": "IFC klasa",
+    "name": "Naziv",
+    "type": "Tip",
+    "storey": "Sprat",
+    "model": "Model",
+    "status": "Status",
+    "lines": "Stavke u koje ulazi",
+    "noLines": "Ovaj element ne ulazi ni u jednu stavku.",
+    "share": "Podeli",
+    "statuses": {
+      "measured": "Izmereno",
+      "excluded": "Izuzeto",
+      "unmatched": "Nepokriveno",
+      "covered_by_parent": "Pokriveno nadređenim elementom"
+    },
+    "globalId": "GlobalId"
+  },
+  "picked": "{elements, plural, one {# element izabran} few {# elementa izabrana} other {# elemenata izabrano}} · {lines, plural, one {# stavka} few {# stavke} other {# stavki}}",
+  "openInSheet": "Otvori u tabeli",
+  "showIn3d": "Prikaži u 3D",
+  "shortcuts": "Shift i prevlačenje bira okvirom · Esc poništava · F uokviruje · H sakriva · I izdvaja",
+  "changedLines": {
+    "title": "Njegove stavke, pre i posle",
+    "none": "Ovaj element ne ulazi ni u jednu stavku ni u jednom od dva obračuna.",
+    "change": {
+      "added": "Nova stavka",
+      "removed": "Stavka uklonjena",
+      "changed": "Promenjeno",
+      "unchanged": "Bez promene"
+    },
+    "beforeAfter": "{before} → {after} {unit}",
+    "delta": "Δ {delta}"
+  }
+}

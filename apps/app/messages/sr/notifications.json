@@ -1,0 +1,56 @@
+{
+  "open": "Otvori",
+  "kinds": {
+    "model_version_ready": "Model {model} v{version} je spreman",
+    "run_needs_input": "{boq}: {count, plural, one {# pitanje čeka} few {# pitanja čekaju} other {# pitanja čeka}} odgovor",
+    "job_failed": "{type, select, parse {Model {model} v{version} ({fileName}) nije moguće obraditi{code, select, not_ifc {: nije IFC datoteka} unsupported_schema {: verzija IFC-a nije podržana} corrupt_file {: datoteka je oštećena} truncated_file {: datoteka je nepotpuna} no_project {: nije celovit model} too_complex {: prevelik za obradu} too_large {: datoteka je prevelika} parse_timeout {: obrada je trajala predugo} other {}}} run {{boq}: obračun nije uspeo} export_xlsx {{boq}: izvoz u Excel {file} nije uspeo} other {{boq, select, other {Posao nije uspeo}}}}",
+    "job_succeeded": "{type, select, run {Predmer {boq} je obračunat} export_xlsx {Datoteka {file} je spremna} other {Posao je završen}}",
+    "boq_new_version_available": "{boq}: dostupan je model {model} v{version}",
+    "version_saved": "{boq}: sačuvana je verzija {label}",
+    "boq_confirmed": "Predmer {boq} je potvrđen",
+    "boq_reopened": "Predmer {boq} je ponovo otvoren: {reason}",
+    "revision_review_requested": "{by} traži da pregledate verziju {revision} predmera {boq}",
+    "revision_changes_requested": "{by} traži izmene verzije {revision} predmera {boq}",
+    "revision_approved": "Odobrena je verzija {revision} predmera {boq} ({by})",
+    "revision_review_withdrawn": "Povučen je zahtev za pregled verzije {revision} predmera {boq} ({by})",
+    "project_member_added": "Dodati ste u projekat {project} ({by})",
+    "limit_near": "Vaš plan je skoro iskorišćen: {limit}, {current} od {max}",
+    "limit_reached": "Dostignuto je ograničenje vašeg plana: {limit}, {current} od {max}",
+    "limit_reached_file": "Datoteka od {current, number} MB je odbijena: vaš plan dozvoljava datoteke do {max, number} MB.",
+    "decision_replaced": "{count, plural, one {Vaš odgovor o „{subject}“ je promenjen} few {# vaša odgovora su promenjena} other {# vaših odgovora je promenjeno}} u projektu {project} ({by})"
+  },
+  "title": "Obaveštenja",
+  "bell": "{count, plural, =0 {Obaveštenja} one {Obaveštenja, # nepročitano} few {Obaveštenja, # nepročitana} other {Obaveštenja, # nepročitanih}}",
+  "markAllRead": "Označi sve kao pročitano",
+  "markRead": "Označi kao pročitano",
+  "empty": "Još ništa.",
+  "all": "Sva obaveštenja",
+  "unreadOnly": "Samo nepročitana",
+  "more": "Prikaži još",
+  "preferences": {
+    "title": "E-pošta",
+    "intro": "Izaberite šta vam se šalje i e-poštom. Sve se uvek prikazuje ispod zvonca.",
+    "categories": {
+      "jobs": {
+        "label": "Poslovi",
+        "hint": "Kada obračun predmera ili čitanje modela ne uspe"
+      },
+      "versions": {
+        "label": "Verzije",
+        "hint": "Kada je predmer potvrđen ili ponovo otvoren"
+      },
+      "reviews": {
+        "label": "Pregledi",
+        "hint": "Zahtevi za pregled, odobrenja i tražene izmene"
+      },
+      "membership": {
+        "label": "Projekti",
+        "hint": "Kada ste dodati u projekat"
+      },
+      "limits": {
+        "label": "Ograničenja plana",
+        "hint": "Kada se vaša organizacija približi ograničenju ili ga dostigne"
+      }
+    }
+  }
+}

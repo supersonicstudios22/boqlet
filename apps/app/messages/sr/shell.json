@@ -1,0 +1,66 @@
+{
+  "skipToContent": "Preskoči na sadržaj",
+  "mainNav": "Glavna navigacija",
+  "openNav": "Meni",
+  "nav": {
+    "dashboard": "Početna strana",
+    "projects": "Projekti",
+    "library": "Biblioteka",
+    "settings": "Podešavanja"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Svetla",
+    "dark": "Tamna",
+    "system": "Prati sistem"
+  },
+  "home": "{appName}, početna strana",
+  "user": {
+    "menu": "meni naloga",
+    "signOut": "Odjavi se",
+    "account": "Nalog",
+    "admin": "Administracija platforme"
+  },
+  "palette": {
+    "open": "Pretražite ili pređite na…",
+    "title": "Pretraga i komande",
+    "description": "Pronađite projekat, predmer, model, šablon ili stranicu, ili ovde pokrenite radnju. {key} ovo otvara sa bilo kog mesta.",
+    "placeholder": "Projekti, predmeri, modeli, šabloni, stranice, radnje…",
+    "results": "Rezultati",
+    "inProject": "u projektu {project}",
+    "archived": "arhivirano",
+    "empty": "Ništa ne odgovara upitu „{q}“.",
+    "searching": "Pretraga…",
+    "error": "Pretraga nije odgovorila. Stranice i radnje i dalje rade.",
+    "groups": {
+      "actions": "Ovde",
+      "project": "Projekti",
+      "boq": "Predmeri",
+      "model": "Modeli",
+      "preset": "Biblioteka",
+      "pages": "Stranice"
+    },
+    "presetKinds": {
+      "rule_set": "Skup pravila",
+      "classification": "Klasifikacija",
+      "dictionary": "Rečnik",
+      "federation": "Podešavanja spajanja modela",
+      "resolution": "Podešavanja razrešavanja"
+    },
+    "pages": {
+      "dashboard": "Početna strana",
+      "projects": "Projekti",
+      "newProject": "Novi projekat",
+      "library": "Biblioteka",
+      "general": "Podešavanja: opšte",
+      "members": "Podešavanja: članovi",
+      "billing": "Podešavanja: naplata",
+      "usage": "Podešavanja: potrošnja",
+      "shares": "Podešavanja: linkovi za deljenje",
+      "audit": "Podešavanja: dnevnik promena",
+      "account": "Vaš nalog",
+      "notifications": "Obaveštenja"
+    }
+  },
+  "breadcrumb": "Putanja"
+}

@@ -8,6 +8,7 @@
   "language": "Language",
   "languages": {
     "en": "English",
+    "sr": "Srpski (latinica)",
     "en-XA": "Pseudo-locale (layout testing)"
   },
   "save": "Save",

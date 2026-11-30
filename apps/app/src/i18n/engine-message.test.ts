@@ -53,6 +53,94 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
   unhosted_opening: { ifcClass: "IfcWindow", name: "Window 1", wall: "Basic Wall:Exterior" },
 };
 
+/**
+ * Log entries whose params don't carry what the engine's English says: they keep the engine's English.
+ * - invariants.violation: the check's numbers and rules are only in the message (params: check, id).
+ * - federation.missing_owner: the class, the model and the owning disciplines (params: count), as the federation_hole warning.
+ * - federation.duplicate_conflict: the question's text, with each copy's values (params: name, fields, kept, blocking).
+ * - federation.room_contact: the rooms' names (params name only each contact's space GlobalId).
+ */
+const LOGS_ON_FALLBACK: Record<string, Record<string, unknown>> = {
+  "log.invariants.violation": { check: "line_sum", id: "walls|brick" },
+  "log.federation.missing_owner": { count: 3 },
+  "log.federation.duplicate_conflict": { name: "CL_W1", fields: ["type", "area"], kept: "structure", blocking: false },
+  "log.federation.room_contact": { name: "Wall 1", fileName: "arch.ifc", contacts: [{ spaceId: "2O2Fr$t4X7Zf8NOew3FK80", side: "a", area: 11.2 }] },
+};
+
+/** Params as the engine writes them in the calculation log (`engine/ifc_boq`, `log.add(code=, params=)`), one example per code. */
+const LOG_EXAMPLES: Record<string, Record<string, unknown>> = {
+  "log.parse.model": { fileName: "Duplex_A.ifc", schema: "IFC2X3", authoringApp: "Autodesk Revit 2011", elements: 286, openings: 43, spaces: 21, disciplineGuess: "architecture", discipline: "architecture" },
+  "log.parse.verification": { checks: { volume_mismatch: 3, open_mesh: 1 } },
+  "log.names.dictionaries": { dictionaries: [{ id: "global-materials", layer: "global" }, { id: "acme", layer: "company" }], decisions: 2 },
+  "log.names.resolved": { field: "material", raw: "Concrete C30/37", term: "concrete", method: "startsWith", layer: "global", dictionary: "global-materials", entryId: "concrete", count: 12 },
+  "log.names.unresolved": { field: "type_name", raw: "Pad 2", count: 2 },
+  "log.names.summary": { resolved: 18, total: 21 },
+  "log.match.rule_set": { name: "Duplex", chain: ["base", "duplex"], items: 14, derived: 3, manual: 1 },
+  "log.match.rule_set_problem": { problem: "derived rule 'formwork' reads a rule that does not exist: 'beams'" },
+  "log.match.coverage": { measured: 240, covered: 12, excluded: 4, unmatched: 2 },
+  "log.decision.answer_applied": { questionId: "name:material:Beton", answer: "concrete" },
+  "log.decision.line_override": { description: "Walls", fields: ["quantity"], engineQuantity: 12.5, quantity: 13, reason: "Site measure" },
+  "log.decision.edit_not_applied": { system: "ACME cost codes", description: "Walls", code: "Z.99" },
+  "log.summary.question": { blocking: true, questionCode: "question.unmatched", message: "2 x IfcBeam 'W310X60' not measured by any rule. Assign a rule or exclude." },
+  "log.summary.result": { lines: 42, flagged: 3, questions: 5, blocking: 1, status: "needs_input" },
+  "log.classify.assigned": { system: "acme", description: "Walls", code: "D.02", title: "Internal walls", source: "map", mapRuleId: "internal-walls" },
+  "log.classify.unassigned": { system: "acme", description: "Railings" },
+  "log.classify.summary": { system: "ACME cost codes", coded: 40, total: 42 },
+  "log.federation.models": { models: [{ name: "arch.ifc", discipline: "architecture", elements: 286 }, { name: "str.ifc", discipline: "structure", elements: 1 }] },
+  "log.federation.duplicate": { name: "CL_W1", count: 2, kept: "str.ifc", dropped: ["arch.ifc"] },
+  "log.decision.duplicate_copy": { name: "CL_W1", model: "structure", fields: ["type", "area"] },
+  "log.federation.scope": { name: "Grid A", fileName: "str.ifc" },
+  "log.federation.owner": { name: "Column C1", ifcClass: "IfcColumn", fileName: "str.ifc", discipline: "structure", match: "1hQ9$Kq0D0kRmR4bEKmD5g" },
+  "log.federation.aggregate_part": { name: "Mullion 3", ifcClass: "IfcMember" },
+  "log.federation.detached_part": { name: "Stringer 1", parent: "0NWseyvsH7_gBW225aGtuD", fileName: "str.ifc" },
+  "log.federation.overlap_method": { byMesh: 120, byBox: 4 },
+  "log.federation.model_report": { fileName: "arch.ifc", discipline: "architecture", taken: 250, elements: 286, leftToOthers: 30, duplicates: 1, excludedByScope: 5, takenWithoutOwner: 0 },
+  "log.federation.aligned_storey": { source: "L1", sourceElevation: 3.05, fileName: "str.ifc", target: "Level 1", targetElevation: 3 },
+  "log.federation.storey_warning": { name: "Level 1", levels: ["Level 1", "Level 1 (structure)"] },
+  "log.federation.coordinate_warning": { first: "arch.ifc", second: "str.ifc" },
+  "log.decision.overlap_owner": { first: "architecture", second: "structure", count: 4, ifcClass: "IfcColumn", model: "structure" },
+  "log.decision.overlap_both": { first: "architecture", second: "structure", count: 4, ifcClass: "IfcColumn" },
+  "log.federation.overlap": { first: "architecture", second: "structure", count: 4, ifcClass: "IfcColumn", percent: 80 },
+  "log.federation.aggregate_excluded": { name: "Roof", ifcClass: "IfcRoof", omitted: 3 },
+  "log.federation.aggregate_resummed": { name: "Stair 1", ifcClass: "IfcStair", omitted: 2, kept: 5 },
+  "log.federation.aggregate_summary": { count: 1 },
+  "log.federation.missing_meshes": { models: ["mep.ifc"] },
+  "log.federation.linked_opening": { name: "Door 7", ifcClass: "IfcDoor", fileName: "arch.ifc", opening: "3cUkl32yn9qRSPvBJVyWYp", host: "Wall W2", hostFileName: "str.ifc", oldHost: "2O2Fr$t4X7Zf8NOew3FK80" },
+  "log.federation.opening_summary": { count: 6 },
+  "log.federation.unhosted": { count: 2 },
+  "log.federation.room_summary": { count: 9 },
+  "log.federation.embedded": { name: "Column C1", ifcClass: "IfcColumn", fileName: "str.ifc", host: "Slab 2", hostFileName: "arch.ifc", volume: 0.0864 },
+  "log.federation.embedded_summary": { count: 14 },
+  "log.federation.embedded_failed": { count: 2, pairs: [["0NWseyvsH7_gBW225aGtuD", "1hQ9$Kq0D0kRmR4bEKmD5g"], ["3cUkl32yn9qRSPvBJVyWYp", "2O2Fr$t4X7Zf8NOew3FK80"]] },
+  "log.match.out_of_scope": { count: 7 },
+  "log.match.measured_by_parts": { name: "Roof", ifcClass: "IfcRoof", parts: 2 },
+  "log.match.rule_selected": { ruleId: "walls", label: "Walls", count: 36 },
+  "log.match.rule_disabled": { ruleId: "finishes", count: 12 },
+  "log.decision.excluded": { count: 3 },
+  "log.decision.claim_selected": { count: 2, claim: "slab", rules: ["slabs", "floors"], selected: "slabs" },
+  "log.decision.claim_all": { count: 2, claim: "slab", rules: ["slabs", "floors"] },
+  "log.match.double_count": { count: 228, family: "area", rules: ["Walls", "All walls"], ruleIds: ["all-walls", "walls"], ifcClass: "IfcWall", name: "Basic Wall" },
+  "log.quantity.skipped": { name: "Wall 1", reason: "no area" },
+  "log.quantity.parts_volume": { name: "Wall 1", breakdown: "layer", parts: 3, total: 4.912, element: 4.587 },
+  "log.quantity.element": { name: "Wall 1", part: "Brick", calculation: "net area 11 m2 x thickness 0.1 m", quantity: 1.1, unit: "m3" },
+  "log.quantity.line": { description: "Brick walls", quantity: 24.6, unit: "m3", elements: 12 },
+  "log.derived.disabled": { ruleId: "formwork" },
+  "log.derived.source": { ruleId: "formwork", source: "Column C1", calculation: "vertical_face_area = 4.8" },
+  "log.derived.no_sources": { ruleId: "formwork" },
+  "log.derived.line": { description: "Formwork to columns", quantity: 96.4, unit: "m2" },
+  "log.manual.line": { description: "Site set-up", kind: "lump_sum", quantity: 1, unit: "item" },
+  "log.measure.volume_conflict": { name: "Wall 1", geometry: 4.4, reported: 5, difference: -0.12 },
+  "log.measure.unit_scale": { name: "Simple floor", quantity: "volume", stated: 13243.372, geometry: 13.243, scale: "1000", source: "BaseQuantities.GrossVolume", unit: "m3" },
+  "log.measure.plausibility": { warning: "implausible", ...EXAMPLES.implausible },
+  "log.measure.adopted": { name: "Wall 1", quantities: ["volume 4.587 m3 from PSet_Revit_Dimensions.Volume", "net area = (11 + 11) / 2 = 11 m2"] },
+  "log.measure.embedded": { name: "Slab 2", count: 3, volume: 0.259 },
+  "log.measure.formwork_faces": { name: "Column C1", faces: ["vertical faces 4.8 m2 = 4.8 m2", "soffit 0.16 m2 = 0.16 m2"] },
+  "log.measure.room": { name: "Kitchen (room -> kitchen)", quantities: ["floor 12.4 m2", "ceiling 12.4 m2"], boundedBy: 6 },
+  "log.measure.aggregate": { name: "Roof", quantities: ["area = sum of 2 planar part(s) = 40 + 40 = 80 m2"] },
+  "log.measure.building": { quantities: "gross_floor_area 240.5 (derived), height 7.2 (stated)" },
+  "log.measure.building_note": { note: "footprint_area = largest floor slab plan area of one storey (approximate)" },
+};
+
 describe("engine messages (F15 §4, contract change C01)", () => {
   it("has a catalogue entry for every question code and every warning code but the listed ones", () => {
     for (const code of [...union("QuestionCode"), ...union("WarningCode").filter((c) => !WARNINGS_ON_FALLBACK.includes(c))]) {
@@ -61,8 +149,19 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     }
   });
 
+  it("has a catalogue entry for every log code but the listed ones (review D-08)", () => {
+    for (const code of union("LogCode")) {
+      if (code in LOGS_ON_FALLBACK) {
+        expect(t.has(code as never), code).toBe(false);
+        continue;
+      }
+      expect(t.has(code as never), code).toBe(true);
+      expect(LOG_EXAMPLES[code], `example params for ${code}`).toBeDefined();
+    }
+  });
+
   it("renders every catalogue entry from the engine's params, without the fallback", () => {
-    for (const [code, params] of Object.entries(EXAMPLES)) {
+    for (const [code, params] of Object.entries({ ...EXAMPLES, ...LOG_EXAMPLES })) {
       const shown = render({ code, params, message: "FALLBACK" });
       expect(shown.source, code).toBe("key");
       expect(shown.text, code).not.toMatch(/FALLBACK|engine\./);
@@ -118,10 +217,52 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     expect(render({ code: "unhosted_opening", params: { ...EXAMPLES.unhosted_opening, wall: null }, message: "" }).text).toBe("IfcWindow “Window 1” fills no opening: no wall is reduced by it.");
   });
 
+  it("writes the calculation log in the user's language (review D-08)", () => {
+    const log = (code: string, params: Record<string, unknown> = LOG_EXAMPLES[code]!) => render({ code, params, message: "FALLBACK" }).text;
+    expect(log("log.parse.model")).toBe("Duplex_A.ifc: IFC2X3, Autodesk Revit 2011, 286 elements, 43 openings, 21 spaces (discipline guess: architecture)");
+    expect(log("log.parse.model", { ...LOG_EXAMPLES["log.parse.model"], authoringApp: null, elements: 1, discipline: "structure" })).toBe(
+      "Duplex_A.ifc: IFC2X3, unknown tool, 1 element, 43 openings, 21 spaces (discipline guess: architecture, run as structure)",
+    );
+    expect(log("log.parse.verification")).toBe("Verification: volume_mismatch ×3, open_mesh ×1");
+    expect(log("log.names.dictionaries")).toBe("Dictionaries: global-materials (global), acme (company); 2 name answers from decisions");
+    expect(log("log.names.dictionaries", { ...LOG_EXAMPLES["log.names.dictionaries"], decisions: 0 })).toBe("Dictionaries: global-materials (global), acme (company)");
+    expect(log("log.names.resolved")).toBe("material “Concrete C30/37” → concrete (starts-with match, global layer, dictionary global-materials, entry concrete) ×12");
+    expect(log("log.match.rule_set")).toBe("Rule set “Duplex” (base → duplex): 14 item rules, 3 derived, 1 manual");
+    expect(log("log.summary.result")).toBe("42 lines (3 flagged), 5 open questions (1 blocking) → needs input");
+    expect(log("log.federation.models")).toBe("Federation: arch.ifc as architecture (286 elements); str.ifc as structure (1 element)");
+    expect(log("log.federation.model_report")).toBe(
+      "arch.ifc (architecture): 250 of 286 elements taken, 30 left to other models, 1 duplicate GlobalId, 5 excluded by scope",
+    );
+    expect(log("log.federation.embedded_failed")).toBe(
+      "2 element pairs of different models could not be intersected (open or broken meshes), so nothing is deducted for them: 0NWseyvsH7_gBW225aGtuD / 1hQ9$Kq0D0kRmR4bEKmD5g, 3cUkl32yn9qRSPvBJVyWYp / 2O2Fr$t4X7Zf8NOew3FK80",
+    );
+    expect(log("log.quantity.element")).toBe("Wall 1 [Brick]: net area 11 m² x thickness 0.1 m → 1.1 m³");
+    expect(log("log.quantity.element", { ...LOG_EXAMPLES["log.quantity.element"], part: null, quantity: null })).toBe("Wall 1: net area 11 m² x thickness 0.1 m → missing");
+    expect(log("log.quantity.line", { ...LOG_EXAMPLES["log.quantity.line"], quantity: null })).toBe("Line “Brick walls”: no quantity (flagged) from 12 elements");
+    expect(log("log.measure.volume_conflict")).toBe("Wall 1: geometry volume 4.4 m³ vs reported 5 m³ (-12.0%). Using reported (join-aware).");
+    expect(log("log.measure.adopted")).toBe("Wall 1: volume 4.587 m³ from PSet_Revit_Dimensions.Volume; net area = (11 + 11) / 2 = 11 m²");
+    expect(log("log.decision.line_override")).toBe("Walls: quantity edited: 12.5 → 13 (Site measure)");
+    expect(log("log.decision.line_override", { description: "Walls", fields: ["description", "codes"], engineDescription: "Wall" })).toBe("Walls: edited description and codes");
+    // A log entry repeating a warning's or a question's text says the same as it
+    expect(log("log.measure.plausibility")).toBe(render({ code: "implausible", params: EXAMPLES.implausible, message: "" }).text);
+    expect(log("log.match.double_count")).toBe(render({ code: "double_count", params: EXAMPLES.double_count, message: "" }).text);
+    expect(log("log.federation.overlap")).toBe(render({ code: "question.overlap", params: EXAMPLES["question.overlap"], message: "" }).text);
+  });
+
+  it("keeps the engine's English for a log entry whose params don't carry the message", () => {
+    for (const [code, params] of Object.entries(LOGS_ON_FALLBACK)) expect(render({ code, params, message: "FALLBACK" }).source, code).toBe("fallback");
+    // a unit edit names the new unit, which the params don't carry
+    expect(render({ code: "log.decision.line_override", message: "Walls: quantity edited: 5 m2 → 6 m3 (fix)", params: {
+      description: "Walls", fields: ["quantity", "unit"], engineQuantity: 5, quantity: 6, engineUnit: "m2", reason: "fix",
+    } })).toEqual({ text: "Walls: quantity edited: 5 m² → 6 m³ (fix)", source: "fallback" });
+    // a plausibility warning the catalogue doesn't know yet
+    expect(render({ code: "log.measure.plausibility", params: { warning: "not_yet_known" }, message: "Newer engine" }).source).toBe("fallback");
+  });
+
   it("falls back to the engine's English without a code, for an unknown code, and when a param is missing", () => {
     expect(render({ message: "Old run" })).toEqual({ text: "Old run", source: "fallback" });
     expect(render({ code: "question.not_yet_known", params: {}, message: "Newer engine" })).toEqual({ text: "Newer engine", source: "fallback" });
-    expect(render({ code: "log.parse.model", params: { fileName: "a.ifc" }, message: "a.ifc: IFC2X3" }).source).toBe("fallback");
+    expect(render({ code: "log.parse.model", params: { fileName: "a.ifc" }, message: "a.ifc: IFC2X3" })).toEqual({ text: "a.ifc: IFC2X3", source: "fallback" });
     expect(render({ code: "question.unmatched", params: { count: 2 }, message: "2 x IfcBeam" })).toEqual({ text: "2 x IfcBeam", source: "fallback" });
   });
 });
