@@ -15,8 +15,8 @@ export default function LibraryPage() {
   usePageTitle(2, t("title"), org.name);
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start gap-4">
-        <div className="flex flex-1 flex-col gap-1">
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="flex min-w-[16rem] flex-1 flex-col gap-1">
           <h1 className="text-title">{t("title")}</h1>
           <p className="text-muted-foreground">{t("intro")}</p>
         </div>
