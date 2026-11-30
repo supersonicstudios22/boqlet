@@ -41,8 +41,8 @@ const THOUSANDS = [" ", " ", ",", ".", "'", ""] as const;
 export function GeneralSettings() {
   const t = useTranslations("settings.general");
   // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  const metricOnly = useTranslations("common")("metricOnly");
   const common = useTranslations("common");
-  const metricOnly = common("metricOnly");
   const message = useErrorMessage();
   const { org, can } = useOrg();
   const editable = can("editOrgSettings");

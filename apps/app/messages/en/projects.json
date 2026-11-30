@@ -177,6 +177,7 @@
       "user_deleted": "Deleted an account",
       "user_password_set": "Set a password and created the account",
       "user_password_reset": "Reset the password",
+      "user_terms_accepted": "Accepted the terms of use",
       "auth_sign_in_failed": "A sign-in failed",
       "admin_note_added": "Added an admin note",
       "admin_org_tagged": "Tagged the organisation",
