@@ -332,6 +332,7 @@ item. The package's PROGRESS.md row points here.
 | DEC-193 | WP-D2 D-06 | **A new project gets the seed of its locale's language; existing projects and BoQs are not changed.** The project locale ("nl-NL") is the only signal of the modellers' language at creation; English has no separate seed. Existing projects keep their pinned defaults (BR-07); a firm adds a seed in the BoQ setup or the project's defaults. Defaults sent with the request (`ProjectCreate.defaults`) are taken as they are. | Defaults only prefill (P19, F02); no silent change to a pinned BoQ. |
 | DEC-194 | WP-D2 D-06 | **Door and window part materials ("Door - Frame", "Window Frame") are placeholders, and blocking is unchanged otherwise.** They name a part, not a material, like "Default": asked, never blocking (C-16's placeholder rule), not given a made-up material. N-51's rule (block only names that can change a measured quantity) was not adopted here: DEC-32 keeps blocking as it is, and the seeds alone meet the acceptance; N-51 stays for WP-E1. The global seed's `startsWith "Stahl"` was dropped in D-06 (it made "Stahlbeton" steel; no sample had it). | DEC-32; rule 5 (nothing silently dropped). |
 | DEC-195 | WP-D1b | **WP-D1b is skipped, the owner's decision (2026-11-30).** There is no reference project (a model with a quantity surveyor's BoQ and permission to use it, Q36), so D-01's accuracy table is not made in this review. `skipped` is a new tracker status for a package the owner chose not to do; WP-E1 treats it like `done` when deciding whether it can start. Accuracy against professional BoQs stays an open product question (Q36) and a known limitation; N-71 stays open for WP-E1. |
+| DEC-196 | process (owner, 2026-11-30) | **Check economy: checks a change cannot affect are recorded, not run; packages without baseline changes share one exit check.** Most of a package's time went on re-running long checks on code they could not see: the entry check repeating the last exit on the same commit, the engine layer (≈ 30 min) after Java-only changes, `mvn verify` (≈ 45 min) after app-only ones, and a full exit per package for runs of packages that change no number. The owner asked for a permanent faster process without losing quality; the rules are in §5.0 ("Check economy"). Every skip is proven by a `git diff` recorded in PROGRESS.md; batches never include a package that moves quantities (DEC-74); targeted checks still run per item, so a failure is found in the item that caused it or, at worst, in the batch's one full check. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -2435,6 +2436,33 @@ docs/review/tools/compare-baseline --layer engine --parse-cache   # expect 0 dif
 6. CLAUDE.md after-task duties per item: `docs/changelog.md` row, `docs/product/known-limitations.md`, the
    feature's status block, `docs/decisions.md` when a decision was made.
 
+**Check economy** (DEC-196, the owner, 2026-11-30; applies to every package from WP-D3 on). A check exists to
+catch what a change can break; a check the change cannot affect is **recorded, not run** (the command that proves
+it and its output go in the package's PROGRESS.md notes). Nothing here lowers what a check must find.
+
+1. **Entry check**: skipped when the previous package's exit check passed on the commit this package starts from
+   (no commit since); record "entry = exit of WP-xx at `<commit>`". Otherwise run it as above.
+2. **Engine layer of compare-baseline** (the entry's `--parse-cache` run and the exit's full run): only when an
+   engine input changed since the last full engine run: `engine/`, `presets/`, `packages/types/`,
+   `docs/review/baseline/`, the engine part of `docs/review/tools/compare_baseline.py`, the samples. The proof:
+   `git diff --stat <commit of the last full engine run>..HEAD -- engine presets packages/types docs/review/baseline docs/review/tools/compare_baseline.py`
+   empty, or touching only the stack part of `compare_baseline.py` (say which lines). `verify-quantities` always
+   runs (≈ 10 s with the parse cache).
+3. **Stack layer of compare-baseline**: when `services/api`, the worker, the export, `ops/local`, the account flow
+   the tool uses, or an engine input changed; always after `npm run local:up`.
+4. **`mvn verify` with the CI variables**: when `services/api` or `packages/api/openapi.yaml` changed since the
+   last green full run. An app-only change runs its browser specs instead (`-Dtest=NativeWorkerTest` with
+   `BOQLET_BROWSER_SMOKE_FILTER`) and its scenario files (`npm run local:suites -- --filter …`) when it calls
+   the API differently.
+5. **Batching**: consecutive packages whose expected baseline changes are "none" (or only new runs) may share one
+   exit check. Per item: the checks it touches (its Java test classes, `npm run local:suites -- --filter <its
+   scenario files>`, the browser specs it changes, unit tests, typecheck and lint). At the end of the batch: one
+   full exit check (rules 2–4 applied to the whole batch's diff). A batched package stays `in progress` with
+   "exit batched with WP-xx" until that check is green, then every package of the batch is marked `done`. A
+   package that moves quantities or recaptures the baseline is never batched (differences must stay
+   attributable, DEC-74): the batch closes before it and it gets its own exit check.
+6. Never run a long check beside `mvn verify` (DEC-07): a timeout under load costs more than it saves.
+
 Baseline notation: engine runs are `<sample>-<config>` (configs `default`, `house`, `standard`, `tweaked`,
 `duplexproject`, `noclass`, and from WP-D2 `nl` / `de` for S10-nl and S11-de, the language seeds; F01 = S07+S08, F02 = S05+S06); stack runs are `stack:<run>`. "No baseline change"
 means compare-baseline must report 0 differences.
@@ -2947,6 +2975,8 @@ documented fallback or mark the item `blocked` and continue with the rest of the
   verify-quantities 22 OK / 8 KNOWN, exit 0. The 8 KNOWN rows are S04-footing-formwork, S05-beam-mass,
   S05-partywall-area, S05-partywall-line, S08-pilecap-area, S08-pilecap-edge-formwork, S09-slab-area,
   S09-floor-volume; Phase A turns each FIXED (WP-A1, WP-A3, WP-A4).
+- **Check economy** (DEC-196, §5.0): skip what a change cannot affect and record why; batch consecutive
+  packages with no expected baseline change behind one full exit check.
 - **Java suites are timing-sensitive under load** (DEC-07): run `mvn verify` on a quiet machine (no parallel
   compare-baseline or dev server compiling); re-run a timeout-only failure once, targeted
   (`-Dtest=NativeWorkerTest`, `BOQLET_SCENARIO_FILTER=…`, `BOQLET_BROWSER_SMOKE_FILTER=…`) before calling it red.

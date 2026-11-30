@@ -10,7 +10,9 @@ Tracker for `docs/review/BLUEPRINT.md`. One row per work package; every package 
 2. **Run its entry check, then work through its items, committing once per item** (on `main`, CLAUDE.md;
    message `WP-xx A-nn: <title>` plus the reason when numbers change on purpose, rule 7). Each item's commit
    includes its tests, its doc changes (section 3.5) and the CLAUDE.md after-task duties.
-3. **Run the exit check**: run `docs/review/tools/compare-baseline` and `docs/review/tools/verify-quantities`,
+3. **Run the exit check** (with BLUEPRINT.md §5.0's "Check economy", DEC-196: a check the package's diff cannot
+   affect is recorded with its proof instead of run, and consecutive packages without baseline changes may share
+   one exit check): run `docs/review/tools/compare-baseline` and `docs/review/tools/verify-quantities`,
    and record each baseline difference in PROGRESS.md's "Baseline differences log" as **intended** (with the
    item id) or treat it as a **regression** and fix it. When a package intentionally changes output, update
    the baseline in the same commit as the change that causes it (`docs/review/tools/compare-baseline
