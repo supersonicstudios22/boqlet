@@ -4,7 +4,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { getCoreRowModel, useReactTable, type ColumnDef, type VisibilityState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp, Box, ChevronDown, ChevronRight, Columns3, Download, Ellipsis, GripVertical, ListFilter, Plus, Undo2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Box, ChevronDown, ChevronRight, Columns3, Download, Ellipsis, FileUp, GripVertical, ListFilter, Plus, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -34,6 +34,7 @@ import { ModelViewer } from "@/features/viewer/model-viewer";
 import { showIn3dHref, viewerModels } from "@/features/viewer/viewer-tab";
 import { cn } from "@/lib/utils";
 import { ManualLineDialog, ReasonDialog } from "./edit-dialogs";
+import { LineImportDialog } from "./line-import-dialog";
 import { exportChoice } from "./export-choice";
 import { ExportStaleDialog } from "./export-dialog";
 import { batchFor, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
@@ -287,6 +288,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   // An in-cell edit or its reason dialog closes: focus goes back to the grid, so the arrows go on working (TF-160).
   const gridRef = useRef<HTMLDivElement>(null);
   useRefocusWhenLost(gridRef, [editing, prompt]);
+  const [lineImport, setLineImport] = useState(false);
   const [manualDialog, setManualDialog] = useState<{ record?: ManualItemRecord; defaults?: { codes?: Record<string, string>; sortHint?: string } } | null>(null);
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
   // Edits the API never answered (a restart or deploy, TF-183): kept here and sent again, never dropped.
@@ -1029,6 +1031,10 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
                   <Plus aria-hidden />
                   {te("addLine")}
                 </Button>
+                <Button variant="outline" onClick={() => setLineImport(true)} data-testid="import-lines">
+                  <FileUp aria-hidden />
+                  {te("importLines")}
+                </Button>
               </>
             )}
             <Button variant="outline" onClick={exportExcel} disabled={exporting.isPending || regenerating} data-testid="export-xlsx">
@@ -1064,6 +1070,10 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
                   <DropdownMenuItem onClick={() => setManualDialog({})} data-testid="more-add-line">
                     <Plus aria-hidden />
                     {te("addLine")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setLineImport(true)} data-testid="more-import-lines">
+                    <FileUp aria-hidden />
+                    {te("importLines")}
                   </DropdownMenuItem>
                 </>
               )}
@@ -1248,6 +1258,17 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
           }}
         />
       )}
+      {lineImport && (
+        <LineImportDialog
+          boqId={boq.id}
+          system={systems[0] ? { id: systems[0].id, name: systems[0].name } : undefined}
+          onClose={() => setLineImport(false)}
+          onAdded={(n) => {
+            setLineImport(false);
+            toast.success(te("importedLines", { n }));
+          }}
+        />
+      )}
       {manualDialog && (
         <ManualLineDialog
           run={run}
@@ -1255,6 +1276,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
           lists={lists}
           record={manualDialog.record}
           defaults={manualDialog.defaults}
+          lines={all.filter((l) => !l.pending && l.key !== manualDialog.record?.item.id)}
           saving={saveManual.isPending}
           error={saveManual.error}
           onClose={() => {

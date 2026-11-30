@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { SearchPicker } from "@/features/questions/search-picker";
 import type { CodeLists } from "./edits";
+import { lineRef, templateFrom } from "./manual-line";
 import { NotInModelsText } from "./not-in-models";
 import { UNIT_CHOICES } from "@/i18n/unit-choices";
 import { useUnit } from "@/i18n/units";
@@ -81,6 +82,7 @@ export function ManualLineDialog({
   lists,
   record,
   defaults,
+  lines = [],
   saving,
   error,
   onSave,
@@ -91,6 +93,8 @@ export function ManualLineDialog({
   lists: CodeLists;
   record?: ManualItemRecord;
   defaults?: { codes?: Record<string, string>; sortHint?: string };
+  /** The run's lines a formula may read (review D-37). */
+  lines?: readonly { key: string; description: string; unit: string; quantity: number | null }[];
   saving: boolean;
   error: unknown;
   onSave: (input: ManualItemInput) => void;
@@ -202,6 +206,17 @@ export function ManualLineDialog({
               <>
                 <Input value={formula} onChange={(e) => setFormula(e.target.value)} placeholder={t("formulaPlaceholder")} aria-label={t("formula")} className="font-mono" data-testid="manual-formula" />
                 <p className="text-muted-foreground">{t("formulaHelp")}</p>
+                {lines.length > 0 && (
+                  <SearchPicker
+                    items={lines.map((l) => ({ value: l.key, label: l.description, hint: l.quantity === null ? unitLabel(l.unit) : `${l.quantity} ${unitLabel(l.unit)}` }))}
+                    value={undefined}
+                    onPick={(key) => setFormula((f) => (f.trim() ? `${f.trim()} ` : "") + lineRef(key))}
+                    label={t("insertLine")}
+                    placeholder={t("insertLinePlaceholder")}
+                    empty={t("noLine")}
+                    data-testid="manual-insert-line"
+                  />
+                )}
               </>
             )}
           </fieldset>
@@ -214,7 +229,13 @@ export function ManualLineDialog({
                 <SearchPicker
                   items={items}
                   value={codes[s.id]}
-                  onPick={(code) => setCodes((c) => ({ ...c, [s.id]: code }))}
+                  onPick={(code) => {
+                    setCodes((c) => ({ ...c, [s.id]: code }));
+                    if (record) return;
+                    const template = templateFrom(list?.get(code), UNIT_CHOICES);
+                    if (template.description && description.trim() === "") setDescription(template.description);
+                    if (template.unit) setUnit(template.unit);
+                  }}
                   label={s.name}
                   placeholder={t("pickCode")}
                   empty={t("noCode")}
@@ -223,6 +244,7 @@ export function ManualLineDialog({
               </label>
             );
           })}
+          {!record && systems.length > 0 && <p className="text-muted-foreground">{t("fromCode")}</p>}
           {problems.length > 0 && (
             <ul role="alert" className="flex flex-col gap-1 text-error" data-testid="manual-problems">
               {problems.map((p) => (

@@ -231,6 +231,8 @@ export interface BoqLine {
       inputs?: TraceInput[];
     }[];
     sourceLine?: string;           // derived lines: the line they were derived from
+    /** Manual lines whose formula reads other lines (review D-37): the keys of the lines it read. */
+    sourceLines?: string[];
     /** "How it is calculated" in steps (P25, F06 §5, EN-013): the values of the steps before `result` add up to it. */
     steps?: TraceStep[];
   };

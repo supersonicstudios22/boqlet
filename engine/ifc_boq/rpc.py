@@ -10,11 +10,12 @@ from . import templates as item_texts
 from .expr import Expr, syntax_problem
 from .names import Resolver, TermIndex, name_proposals
 from .pipeline import names_in_model
+from .sheets import line_import
 from .storage import Storage, read_json_gzip
 from .worker import validate
 
 TEMPLATE_OPERATIONS = {"template-export", "template-import"}
-OPERATIONS = {"check", "names", "name-proposals", "codelist-read", "codelist-build", "expr-check",
+OPERATIONS = {"check", "names", "name-proposals", "codelist-read", "codelist-build", "lines-read", "lines-build", "expr-check",
               "item-text-sample", "rename-param"} | TEMPLATE_OPERATIONS
 ITEM_TEXT_SAMPLES_MAX = 500  # one Library page of codes (review B-13)
 # A user's workbook may take a few hundred MB while it is read (TF-039 caps one at 64 MB expanded, about
@@ -93,6 +94,21 @@ def call(op: str, request: dict, storage: Storage) -> dict:
             raise ValueError("Choose the code column and the title column")
         return codelist_import.build_codes(request["rows"], request.get("headerRow", 0), mapping,
                                            request.get("hierarchy", "separator"), request.get("separator"))
+    if op == "lines-read":
+        # "Import lines" (review D-37): the sheet, number cells in the firm's format, and a column guess
+        key = request["fileKey"]
+        data = storage.get_bytes(key)
+        with _workbook_slot():
+            try:
+                return line_import.read(request.get("fileName", key), data, request.get("numberFormat"))
+            except ValueError:
+                raise
+            except Exception as exc:
+                raise ValueError(f"Could not read the file: {exc}") from exc
+    if op == "lines-build":
+        return line_import.build(request["rows"], request.get("headerRow", 0), dict(request["mapping"]),
+                                 request.get("numberFormat"), request.get("system"), request.get("kind") or "other",
+                                 request.get("defaultUnit"))
     if op == "expr-check":
         if request["context"] not in {"line", "element", "building"}:
             raise ValueError("Unknown expression context")

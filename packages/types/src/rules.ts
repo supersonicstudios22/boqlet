@@ -438,7 +438,12 @@ export interface ManualItem {
   /** Empty (and no formula) = flagged line for the user to fill. */
   quantity?: Value<number>;
   /** Quantity from a formula over answers (p.*) and whole-building values (building.*), e.g.
-   *  "building.gross_volume / 100" for an item priced per 100 m3 of building. Wins over `quantity`. */
+   *  "building.gross_volume / 100" for an item priced per 100 m3 of building. Wins over `quantity`.
+   *  Review D-37: it may also read other lines: `LINE("line key")` is a line's quantity after its edits
+   *  (an excluded line counts 0), `LINES("rule id", "unit")` the sum of a rule's lines (the unit is needed
+   *  when the rule's lines differ in unit). Manual lines read each other in dependency order; a cycle, a
+   *  missing or unquantified line flags the line with a note. Only manual formulas read lines: elsewhere
+   *  LINE and LINES are null. */
   formula?: Value<Expr>;
   /** Provisional and lump sums may carry an amount instead of a quantity. */
   amount?: Value<number>;

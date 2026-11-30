@@ -1860,6 +1860,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/boqs/{boqId}/line-import/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                boqId: components["parameters"]["BoqId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description "Import lines" (review D-37), step 1: the engine reads a CSV, TSV or Excel sheet of lines with no model behind them and guesses the description, unit, quantity and code columns (`guess`). Number cells are written in the org's number format, so the build step reads them as typed text. Nothing is stored. Needs the right to edit the BoQ's lines; the BoQ must be open. */
+        post: operations["readLineImportFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boqs/{boqId}/line-import/build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                boqId: components["parameters"]["BoqId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description "Import lines" (review D-37), step 2: the rows and the column mapping become manual lines (`ManualItemInput`), quantities read with the org's number format (review A-30). A row whose unit or quantity can't be read is a problem, never a 0; headings and blank rows are skipped. Nothing is stored: the app adds the lines with `applyLineEdits` (all or nothing). Ids come from each row's content, so the same file gives the same ids. */
+        post: operations["buildLineImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/boqs/{boqId}/manual-items": {
         parameters: {
             query?: never;
@@ -4646,6 +4684,40 @@ export interface components {
                 };
             }[];
         };
+        /** @description Mirrors LineImportBuildRequest in packages/types/src/api.ts (review D-37) */
+        LineImportBuildRequest: {
+            rows: string[][];
+            headerRow: number;
+            /** @description column index of the line's description */
+            description: number;
+            unit?: number;
+            quantity?: number;
+            /** @description column index of a code of `system` */
+            code?: number;
+            /** @description the classification (code list id) the code column belongs to */
+            system?: string;
+            /** @enum {string} */
+            kind?: "other" | "preliminary" | "provisional_sum" | "lump_sum" | "daywork";
+            /** @description the unit of rows that have a quantity but no unit */
+            defaultUnit?: string;
+        };
+        LineImportBuildResponse: {
+            items: {
+                input: components["schemas"]["ManualItemInput"];
+                /** @description the sheet's row number (1 = the first row) */
+                row: number;
+            }[];
+            problems: {
+                row: number;
+                message: string;
+            }[];
+            stats: {
+                lines: number;
+                toConfirm: number;
+                skipped: number;
+                problems: number;
+            };
+        };
         /** @description Mirrors CodeListBuildRequest in packages/types/src/api.ts */
         CodeListBuildRequest: {
             rows: string[][];
@@ -5530,6 +5602,8 @@ export interface components {
             level?: number;
             /** @description The item text (P14, BR-11): the written description of the BoQ item that is priced, a template with blanks the engine fills per line, same syntax as a rule's line text (`{thickness}`, `{thickness*1000}`, `{expr: …}`). Its lines show the filled text (`LineCode.text`). */
             description?: string;
+            /** @description The unit lines under this code are priced in (review D-37/D-38), e.g. "m2" from a client's BoQ: Add line offers it with the item text. A label like the rest: it never converts or changes a quantity (rule 6). */
+            unit?: string;
             /** @description Translations of the title, by locale. */
             titles?: {
                 [key: string]: string;
@@ -5627,7 +5701,7 @@ export interface components {
             unit: components["schemas"]["Unit"];
             /** @description Empty (and no formula) = flagged line for the user to fill. */
             quantity?: components["schemas"]["Value<number>"];
-            /** @description Quantity from a formula over answers (p.*) and whole-building values (building.*), e.g. "building.gross_volume / 100" for an item priced per 100 m3 of building. Wins over `quantity`. */
+            /** @description Quantity from a formula over answers (p.*) and whole-building values (building.*), e.g. "building.gross_volume / 100" for an item priced per 100 m3 of building. Wins over `quantity`. Review D-37: it may also read other lines: `LINE("line key")` is a line's quantity after its edits (an excluded line counts 0), `LINES("rule id", "unit")` the sum of a rule's lines (the unit is needed when the rule's lines differ in unit). Manual lines read each other in dependency order; a cycle, a missing or unquantified line flags the line with a note. Only manual formulas read lines: elsewhere LINE and LINES are null. */
             formula?: components["schemas"]["Value<Expr>"];
             /** @description Provisional and lump sums may carry an amount instead of a quantity. */
             amount?: components["schemas"]["Value<number>"];
@@ -5721,6 +5795,8 @@ export interface components {
                 inputs?: components["schemas"]["TraceInput"][];
             }[];
             sourceLine?: string;
+            /** @description Manual lines whose formula reads other lines (review D-37): the keys of the lines it read. */
+            sourceLines?: string[];
             /** @description "How it is calculated" in steps (P25, F06 §5, EN-013): the values of the steps before `result` add up to it. */
             steps?: components["schemas"]["TraceStep"][];
         };
@@ -9410,6 +9486,67 @@ export interface operations {
                 };
                 content?: never;
             };
+            409: components["responses"]["Conflict"];
+        };
+    };
+    readLineImportFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                boqId: components["parameters"]["BoqId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableReadResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    buildLineImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                boqId: components["parameters"]["BoqId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineImportBuildRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineImportBuildResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
         };
     };

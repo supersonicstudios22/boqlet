@@ -64,7 +64,7 @@ def _read_csv(data: bytes) -> list[list[str]]:
     return [[c.strip() for c in row] for row in csv.reader(io.StringIO(text), delimiter=delim)]
 
 
-def _read_xlsx(data: bytes) -> list[tuple[str, list[list[str]]]]:
+def _read_xlsx(data: bytes, cell=_text) -> list[tuple[str, list[list[str]]]]:
     from .sheets.xlsx_guard import open_workbook, uncached_formulas
     wb = open_workbook(data)
     if blank := uncached_formulas(wb, limit=10):
@@ -76,7 +76,7 @@ def _read_xlsx(data: bytes) -> list[tuple[str, list[list[str]]]]:
     for ws in wb.worksheets:
         rows = []
         for r in ws.iter_rows(values_only=True):
-            rows.append([_text(v) for v in r])
+            rows.append([cell(v) for v in r])
             if len(rows) >= MAX_ROWS:
                 break
         out.append((ws.title, rows))
@@ -84,14 +84,15 @@ def _read_xlsx(data: bytes) -> list[tuple[str, list[list[str]]]]:
     return out
 
 
-def read_table(file_name: str, data: bytes) -> dict:
-    """{ sheets: [ { name, rows, guess } ] }. Raises ValueError for unsupported files."""
+def read_table(file_name: str, data: bytes, cell=_text) -> dict:
+    """{ sheets: [ { name, rows, guess } ] }. Raises ValueError for unsupported files. `cell` writes an Excel cell's
+    value as text (the line import writes number cells in the firm's format, review D-37)."""
     name = file_name.lower()
     if name.endswith(".xlsm"):
         from .sheets.xlsx_guard import MACROS
         raise ValueError(MACROS)
     if name.endswith(".xlsx"):
-        raw = _read_xlsx(data)
+        raw = _read_xlsx(data, cell)
     elif name.endswith((".csv", ".tsv", ".txt")):
         raw = [(file_name, _read_csv(data))]
     elif name.endswith(".xls"):

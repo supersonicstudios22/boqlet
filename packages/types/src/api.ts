@@ -141,6 +141,31 @@ export interface CodeListBuildRequest {
   keepOtherColumns?: boolean;
 }
 
+/**
+ * Review D-37, "Import lines": POST /boqs/{boqId}/line-import/read (a TableReadResponse whose guess names
+ * description / unit / quantity / code) and /line-import/build (LineImportBuildRequest -> LineImportBuildResponse).
+ */
+export interface LineImportBuildRequest {
+  rows: string[][];
+  headerRow: number;
+  /** Column indexes; description is required. */
+  description: number;
+  unit?: number;
+  quantity?: number;
+  code?: number;
+  /** The code list id the code column belongs to. */
+  system?: string;
+  kind?: "other" | "preliminary" | "provisional_sum" | "lump_sum" | "daywork";
+  /** The unit of rows with a quantity and no unit. */
+  defaultUnit?: string;
+}
+
+export interface LineImportBuildResponse {
+  items: { input: { item: import("./rules").ManualItem; codes?: Record<string, string> }; row: number }[];
+  problems: { row: number; message: string }[];
+  stats: { lines: number; toConfirm: number; skipped: number; problems: number };
+}
+
 export interface CodeListBuildResponse {
   codes: Code[];
   problems: string[];

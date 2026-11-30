@@ -14,6 +14,10 @@ export interface CodeEntry {
   code: string;
   title: string;
   parent?: string;
+  /** The item text (a template; review D-37 offers it in Add line when it has no blanks). */
+  description?: string;
+  /** The default unit of lines under the code (review D-37/D-38). */
+  unit?: string;
 }
 /** Code lists by system id (the key of a line's `codes`), each by code. */
 export type CodeLists = ReadonlyMap<string, ReadonlyMap<string, CodeEntry>>;

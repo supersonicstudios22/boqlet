@@ -120,6 +120,12 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   (`apps/app/messages/en/landing.json`). Change them when the engine or the corpus changes.
 
 **Models, BoQs, sheet, viewer**
+- **Work not in the models is entered, not measured** (review D-37): manual lines take a number, a formula over
+  `building.*` and other lines (`line("key")`, `LINES("rule", "unit")`), a CSV/Excel block ("Import lines") and a
+  code's item text and unit as a template. `LINES` sums a rule's lines, not a classification code's (codes are
+  given after the lines are measured, and a code may read a quantity); there is no 2D/PDF takeoff (a second tool
+  still measures drawings), and an imported block is not linked to its file (importing it again adds the rows
+  that changed as new lines, the unchanged ones keep their ids).
 - An interrupted upload resumes only in the tab that started it (A-40 keeps the parts sent in
   memory); after a reload the file goes up again as a new version.
 - Scope rules are edited per model (the default for new BoQs) and per BoQ (review D-34); the scope dialog

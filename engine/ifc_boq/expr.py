@@ -6,6 +6,8 @@ Spec (also in packages/types/src/rules.ts, `Expr`):
   operators    + - * /  ( )  = != > >= < <=  AND OR NOT
   functions    IF(c,a,b) MIN(a,b,..) MAX(a,b,..) ROUND(x,step) CEIL(x,step) FLOOR(x,step)
                ABS(x) SQRT(x) PI() COALESCE(a,b,..) UNDER(term,"root") CONTAINS(text,"x") LOWER(x)
+               LINE("line key") LINES("rule id"[, "unit"])   (review D-37: only a manual line's formula reads
+               other lines; everywhere else they are null)
   variables    dotted paths into the context: net_area, src.length, p.opening_threshold,
                keys.type_name, props["Pset_WallCommon.FireRating"]
   aggregates   SUM | COUNT | AVG | MIN | MAX over a list, with optional WHERE evaluated per item:
@@ -358,7 +360,13 @@ def default_functions(broader: dict[str, str | None] | None = None) -> dict[str,
         "UNDER": under,
         "CONTAINS": lambda a, b: a is not None and b is not None and str(b).lower() in str(a).lower(),
         "LOWER": lambda a: None if a is None else str(a).lower(),
+        # Review D-37: a manual line's formula reads other lines; the rule engine binds these per manual line.
+        "LINE": lambda *a: None,
+        "LINES": lambda *a: None,
     }
+
+
+RECORDED_CALLS = {"LINE", "LINES"}      # calls whose value `explain` shows, like an aggregate's
 
 
 class Evaluator:
@@ -415,7 +423,10 @@ class Evaluator:
             f = self.fn.get(node[1])
             if f is None:
                 raise ExprError(f"Unknown function {node[1]}")
-            return f(*[self.eval(a, ctx, record) for a in node[2]])
+            v = f(*[self.eval(a, ctx, record) for a in node[2]])
+            if record is not None and node[1] in RECORDED_CALLS:
+                record.append((node[3], node[4], v, True))
+            return v
         if t == "agg":
             v = self._agg(node, ctx)
             if record is not None:
@@ -477,10 +488,12 @@ class Expr:
     def evaluate(self, src: str, ctx: dict) -> Any:
         return self.ev.eval(compile_expr(src), ctx)
 
-    def explain(self, src: str, ctx: dict) -> tuple[Any, str]:
-        """(value, "expression with values substituted = value")."""
+    def explain(self, src: str, ctx: dict, functions: dict[str, Callable] | None = None) -> tuple[Any, str]:
+        """(value, "expression with values substituted = value"). `functions` adds or replaces functions for this
+        call only (a manual line's LINE / LINES, review D-37)."""
         record: list = []
-        val = self.ev.eval(compile_expr(src), ctx, record)
+        ev = Evaluator({**self.functions, **functions}) if functions else self.ev
+        val = ev.eval(compile_expr(src), ctx, record)
         text = src
         # replace from the end so earlier offsets stay valid; skip spans inside aggregate spans
         spans = sorted(record, key=lambda r: (r[0], -r[1]))

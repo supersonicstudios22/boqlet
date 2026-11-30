@@ -272,3 +272,58 @@ describe("the Excel of a run while an edit waits for the next run (review A-41, 
     expect(fresh.meta.fileName).not.toBe(last.meta.fileName);
   }, 300_000);
 });
+
+describe("work beyond the model (review D-37)", () => {
+  it("a manual line \"10 % of line X\" updates when X changes, and its trace names X", async () => {
+    const api = client(owner.token);
+    const { lines: current } = await generate(api);
+    const x = current.find((l) => l.quantity !== null && l.quantity > 0 && !l.overridden && !l.excluded && l.ruleKind !== "manual")!;
+    const id = slug("tenth");
+    const formula = `line("${x.key.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}") * 0.1`;
+    const added = await api.POST("/boqs/{boqId}/manual-items", { params: { path: { boqId: boq.id } }, body: { item: { id, kind: "other", description: "Ten per cent", unit: x.unit as never, formula } } });
+    expect(added.response.status).toBe(201);
+    const first = (await generate(api)).lines.find((l) => l.key === id)!;
+    expect(first.quantity).toBeCloseTo(x.quantity! * 0.1, 4);
+    expect(first.source).toBe("manual");
+    const edited = await setOverride(api, { lineKey: x.key, quantity: 200, reason: "Measured on site" });
+    expect(edited.response.status).toBe(200);
+    const after = (await generate(api)).lines.find((l) => l.key === id)!;
+    expect(after.quantity).toBeCloseTo(20, 6);
+    expect((await api.DELETE("/overrides/{overrideId}", { params: { path: { overrideId: edited.data!.id } } })).response.status).toBe(204);
+    expect((await api.DELETE("/manual-items/{itemId}", { params: { path: { itemId: added.data!.id } } })).response.status).toBe(204);
+  }, 300_000);
+
+  it("a CSV of 20 lines imports as manual lines (read, map, add all at once)", async () => {
+    const api = client(owner.token);
+    const csv = ["Ref;Description;Unit;Qty", ...Array.from({ length: 20 }, (_, i) => `A.01;Imported item ${i + 1};m2;${i + 1}.5`)].join("\n");
+    const read = await api.POST("/boqs/{boqId}/line-import/read", {
+      params: { path: { boqId: boq.id } },
+      body: { file: "block.csv" },
+      bodySerializer: () => {
+        const form = new FormData();
+        form.append("file", new Blob([csv]), "block.csv");
+        return form;
+      },
+    });
+    expect(read.response.status).toBe(200);
+    const sheet = read.data!.sheets[0]!;
+    expect(sheet.guess).toMatchObject({ headerRow: 0, code: 0, description: 1, unit: 2, quantity: 3 });
+    const built = await api.POST("/boqs/{boqId}/line-import/build", {
+      params: { path: { boqId: boq.id } },
+      body: { rows: sheet.rows, headerRow: 0, description: 1, unit: 2, quantity: 3, code: 0, system: SYSTEM },
+    });
+    expect(built.response.status).toBe(200);
+    expect(built.data!.problems).toEqual([]);
+    expect(built.data!.items).toHaveLength(20);
+    const applied = await api.POST("/boqs/{boqId}/overrides/batch", { params: { path: { boqId: boq.id } }, body: { manualItems: built.data!.items.map((i) => i.input) } });
+    expect(applied.response.status).toBe(200);
+    const ids = built.data!.items.map((i) => i.input.item.id);
+    const after = (await generate(api)).lines.filter((l) => ids.includes(l.key));
+    expect(after).toHaveLength(20);
+    expect(after.find((l) => l.description === "Imported item 1")).toMatchObject({ quantity: 1.5, unit: "m2", source: "manual" });
+    expect(after.every((l) => l.codes[SYSTEM]?.code === "A.01")).toBe(true);
+    for (const record of applied.data!.manualItems ?? []) {
+      expect((await api.DELETE("/manual-items/{itemId}", { params: { path: { itemId: record.id } } })).response.status).toBe(204);
+    }
+  }, 300_000);
+});

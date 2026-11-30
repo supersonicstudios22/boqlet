@@ -12,8 +12,22 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class AdjustmentController implements AdjustmentsApi {
     private final Adjustments adjustments;
+    private final LineImports lineImports;
 
-    AdjustmentController(Adjustments adjustments) { this.adjustments = adjustments; }
+    AdjustmentController(Adjustments adjustments, LineImports lineImports) {
+        this.adjustments = adjustments;
+        this.lineImports = lineImports;
+    }
+
+    @Override
+    public ResponseEntity<TableReadResponse> readLineImportFile(UUID boq, org.springframework.web.multipart.MultipartFile file) {
+        return ResponseEntity.ok(lineImports.read(boq, actor(), file));
+    }
+
+    @Override
+    public ResponseEntity<LineImportBuildResponse> buildLineImport(UUID boq, LineImportBuildRequest request) {
+        return ResponseEntity.ok(lineImports.build(boq, actor(), request));
+    }
 
     @Override
     public ResponseEntity<List<LineOverride>> listOverrides(UUID boq) {

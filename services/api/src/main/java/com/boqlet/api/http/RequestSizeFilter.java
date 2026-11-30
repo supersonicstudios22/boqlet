@@ -33,7 +33,7 @@ final class RequestSizeFilter extends OncePerRequestFilter {
     static final long DEFAULT_LIMIT = 1L << 20;
     static final long DOCUMENT_LIMIT = 32L << 20;
     private static final Pattern DOCUMENTS = Pattern.compile("/api/v1/(presets/[^/]+/draft|presets/check|codelists/build"
-            + "|model-versions/[^/]+/names|projects/[^/]+/decisions|boqs/[^/]+/overrides/batch)/?");
+            + "|model-versions/[^/]+/names|projects/[^/]+/decisions|boqs/[^/]+/overrides/batch|boqs/[^/]+/line-import/build)/?");
 
     private final ObjectMapper json;
 

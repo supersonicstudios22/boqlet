@@ -19,9 +19,10 @@ from functools import cache
 from itertools import combinations
 
 from . import user_regex
-from .expr import Expr, fmt, step_round
+from .expr import Expr, ExprError, compile_expr, fmt, step_round
 from .log import CalcLog
 from .measure import scale_label
+from .overrides import apply_quantity
 from .paths import SCHEMAS
 from .templates import render as render_template
 from .trace_steps import collect, quantity_delta, slot, step
@@ -1263,37 +1264,121 @@ class RuleEngine:
         return lines
 
     # ---------------------------------------------------------------- manual
-    def run_manual(self, keys: dict[str, str]) -> list[dict]:
-        lines = []
-        for m in self.rules.get("manual", []):
-            if not self.enabled(m):
-                continue
-            q = self.val(m.get("quantity"))
-            amount = self.val(m.get("amount"))
-            formula = "manual item"
-            if m.get("formula"):
-                v, txt = self.x.explain(self.val(m["formula"]) or "", self.ctx({}))
-                q = float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
-                formula = self.formula_text(m["formula"]) + f"   ->   {txt}"
-            line = {"key": keys.get(m["id"], m["id"]), "ruleId": m["id"], "ruleKind": "manual", "description": self.render(m["description"], {}),
-                    "unit": m["unit"], "quantity": float(q) if q is not None else None,
-                    "source": "manual" if q is not None else "flagged", "keys": {},
-                    "trace": {"formula": formula, "params": self.params_used(m) if m.get("formula") else {}, "elements": []},
-                    "tags": m.get("tags", []), "notes": [f"amount {fmt(amount)}"] if amount is not None else
-                    ([] if q is not None else ["no model behind this line: quantity to be entered"]),
-                    "_fields": {"manual_kind": m["kind"]}, "_mixed": [], "_manual_kind": m["kind"],
-                    "_manual_codes": m.get("codes", {}), "location": {}}
-            collect(line, [step("start", "manual" if q is not None else "manual.missing", line["quantity"],
-                                {"formula": formula} if m.get("formula") else {})])
-            lines.append(line)
-            self.log.info("manual", f"manual item '{line['description']}' ({m['kind']}): "
-                          f"{fmt(line['quantity']) + ' ' + line['unit'] if q is not None else 'quantity to be entered'}",
-                          ruleId=m["id"], lineKey=line["key"],
-                code="log.manual.line", params=dict(
-                    description=line['description'], kind=m['kind'], quantity=line['quantity'],
-                    unit=line['unit'],
-                ))
-        return lines
+    def run_manual(self, keys: dict[str, str], lines: list[dict] | None = None,
+                   overrides: dict[str, dict] | None = None) -> list[dict]:
+        """Manual lines. A formula may read other lines (review D-37): `LINE("key")` is a line's quantity as it stands
+        after its edits (an excluded line counts 0), `LINES("rule id"[, "unit"])` the sum of a rule's lines. `lines` are
+        the run's item and derived lines; manual lines read each other in dependency order, and each one's own edit
+        (`overrides`, by line key) applies before a line that reads it. A cycle, a missing line, a flagged line or
+        mixed units flag the line with a note, never a silent zero."""
+        overrides = overrides or {}
+        by_key = {l["key"]: l for l in lines or ()}
+        by_rule: dict[str, list[dict]] = defaultdict(list)
+        for l in lines or ():
+            by_rule[l["ruleId"]].append(l)
+        todo = [m for m in self.rules.get("manual", []) if self.enabled(m)]
+        key_of = {m["id"]: keys.get(m["id"], m["id"]) for m in todo}
+        manual_keys = set(key_of.values())
+        needs = {m["id"]: line_refs(self.val(m.get("formula")) or "") & manual_keys for m in todo}   # itself = a cycle
+        done: dict[str, dict] = {}
+        while todo:
+            ready = [m for m in todo if needs[m["id"]] <= set(done)]
+            cycle = not ready
+            for m in ready or todo:
+                line = self._manual_line(m, key_of[m["id"]], {**by_key, **done}, by_rule, cycle)
+                if (edit := overrides.get(line["key"])) is not None:
+                    apply_quantity(line, edit)
+                    if edit.get("excluded"):
+                        line["_excluded"] = True
+                done[line["key"]] = line
+            todo = [m for m in todo if key_of[m["id"]] not in done]
+        order = {m["id"]: n for n, m in enumerate(self.rules.get("manual", []))}
+        return sorted(done.values(), key=lambda l: order[l["ruleId"]])
+
+    def _manual_line(self, m: dict, key: str, by_key: dict[str, dict], by_rule: dict[str, list[dict]], cycle: bool) -> dict:
+        q = self.val(m.get("quantity"))
+        amount = self.val(m.get("amount"))
+        formula = "manual item"
+        problems: list[str] = []
+        read: list[dict] = []
+
+        def quantity_of(l: dict):
+            read.append(l)
+            if l.get("_excluded"):
+                return 0.0
+            if l["quantity"] is None:
+                problems.append(f"line '{l['description']}' has no quantity")
+            return l["quantity"]
+
+        def one(k=None):
+            if cycle:
+                problems.append("circular reference: lines that read each other can't be calculated")
+                return None
+            l = by_key.get(k) if isinstance(k, str) else None
+            if l is None:
+                problems.append(f"line '{k}' is not in this run")
+                return None
+            return quantity_of(l)
+
+        def many(rule_id=None, unit=None):
+            ls = [l for l in by_rule.get(rule_id, []) if unit is None or l["unit"] == unit] if isinstance(rule_id, str) else []
+            if not ls:
+                problems.append(f"no lines from rule '{rule_id}'" + (f" in {unit}" if unit else "") + " in this run")
+                return None
+            if len({l["unit"] for l in ls}) > 1:
+                problems.append(f"rule '{rule_id}' has lines in different units ({', '.join(sorted({l['unit'] for l in ls}))}); "
+                                "name the unit: LINES(\"rule\", \"unit\")")
+                return None
+            vals = [quantity_of(l) for l in ls]
+            return None if any(v is None for v in vals) else float(sum(vals))
+
+        if m.get("formula"):
+            v, txt = self.x.explain(self.val(m["formula"]) or "", self.ctx({}), {"LINE": one, "LINES": many})
+            q = float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and not problems else None
+            formula = self.formula_text(m["formula"]) + f"   ->   {txt}"
+        notes = [f"amount {fmt(amount)}"] if amount is not None else             ([] if q is not None else ["no model behind this line: quantity to be entered"] if not problems else [])
+        notes += sorted(set(problems))
+        line = {"key": key, "ruleId": m["id"], "ruleKind": "manual", "description": self.render(m["description"], {}),
+                "unit": m["unit"], "quantity": float(q) if q is not None else None,
+                "source": "manual" if q is not None else "flagged", "keys": {},
+                "trace": {"formula": formula, "params": self.params_used(m) if m.get("formula") else {}, "elements": []},
+                "tags": m.get("tags", []), "notes": notes,
+                "_fields": {"manual_kind": m["kind"]}, "_mixed": [], "_manual_kind": m["kind"],
+                "_manual_codes": m.get("codes", {}), "location": {}}
+        sources = list(dict.fromkeys(l["key"] for l in read))
+        if sources:
+            line["trace"]["sourceLines"] = sources
+        confirm = [l for l in read if l.get("toConfirm")]
+        if q is not None and confirm:                        # follows the lines it reads (A-05)
+            line["toConfirm"] = {"measured": len(sources) - len(confirm), "elements": len(sources)}
+        collect(line, [step("start", "manual" if q is not None else "manual.missing", line["quantity"],
+                            {"formula": formula, **({"sourceLines": sources} if sources else {})} if m.get("formula") else {})])
+        self.log.info("manual", f"manual item '{line['description']}' ({m['kind']}): "
+                      f"{fmt(line['quantity']) + ' ' + line['unit'] if q is not None else 'quantity to be entered'}",
+                      ruleId=m["id"], lineKey=line["key"],
+            code="log.manual.line", params=dict(
+                description=line['description'], kind=m['kind'], quantity=line['quantity'],
+                unit=line['unit'],
+            ))
+        return line
+
+
+def line_refs(src: str) -> set[str]:
+    """The line keys a formula names literally in LINE("key") (review D-37), for the manual lines' order."""
+    if not isinstance(src, str) or "(" not in src:
+        return set()
+    try:
+        node = compile_expr(src)
+    except ExprError:
+        return set()
+    out, stack = set(), [node]
+    while stack:
+        n = stack.pop()
+        if isinstance(n, tuple):
+            if n and n[0] == "call" and n[1] == "LINE" and n[2] and n[2][0][0] == "lit" and isinstance(n[2][0][1], str):
+                out.add(n[2][0][1])
+            stack.extend(x for x in n if isinstance(x, tuple))
+    return out
 
 
 def unmatched_id(e: dict) -> str:

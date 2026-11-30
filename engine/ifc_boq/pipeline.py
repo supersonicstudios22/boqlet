@@ -308,10 +308,13 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
                 line["_excluded"] = True
     eng.double_counts(item_lines)                          # BR-13 (A-20): after edits, so excluded lines are left out
     derived_lines = eng.run_derived()
-    manual_lines = eng.run_manual(manual_keys)
-    for line in derived_lines + manual_lines:
+    for line in derived_lines:
         if (edit := overrides.get(line["key"])) is not None:
             apply_quantity(line, edit)
+            if edit.get("excluded"):                        # a manual line reading it counts 0 (D-37)
+                line["_excluded"] = True
+    # manual lines last: their formulas may read the lines above, as edited (review D-37); each applies its own edit
+    manual_lines = eng.run_manual(manual_keys, item_lines + derived_lines, overrides)
     lines = item_lines + derived_lines + manual_lines
     warnings += eng.warnings
     # plausibility (A-07, A-08): what an element is and how big it is; warnings only, never a number

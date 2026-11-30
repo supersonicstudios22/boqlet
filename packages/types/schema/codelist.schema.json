@@ -104,6 +104,10 @@
           "type": "string",
           "description": "The item text (P14, BR-11): the written description of the BoQ item that is priced, a template with blanks the engine fills per line, same syntax as a rule's line text (`{thickness}`, `{thickness*1000}`, `{expr: …}`). Its lines show the filled text (`LineCode.text`)."
         },
+        "unit": {
+          "type": "string",
+          "description": "The unit lines under this code are priced in (review D-37/D-38), e.g. \"m2\" from a client's BoQ: Add line offers it with the item text. A label like the rest: it never converts or changes a quantity (rule 6)."
+        },
         "titles": {
           "type": "object",
           "additionalProperties": {

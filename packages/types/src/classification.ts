@@ -34,6 +34,11 @@ export interface Code {
    * `{thickness*1000}`, `{expr: …}`). Its lines show the filled text (`LineCode.text`).
    */
   description?: string;
+  /**
+   * The unit lines under this code are priced in (review D-37/D-38), e.g. "m2" from a client's BoQ: Add line
+   * offers it with the item text. A label like the rest: it never converts or changes a quantity (rule 6).
+   */
+  unit?: string;
   /** Translations of the title, by locale. */
   titles?: Record<string, string>;
   deprecated?: boolean;
