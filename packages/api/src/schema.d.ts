@@ -1590,6 +1590,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Back to `draft` with a comment. With the org option `onlyChosenReviewers`, only the reviewers the version was sent to (`403 not_chosen_reviewer`, review D-28); the submitter and the other chosen reviewers are told. */
         post: operations["requestRevisionChanges"];
         delete?: never;
         options?: never;
@@ -1608,6 +1609,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description `in_review` → `approved` (F09 §4): an approver or lead; `403 four_eyes` for the submitter with `fourEyes`; with `onlyChosenReviewers` only the reviewers the version was sent to (`403 not_chosen_reviewer`, review D-28). The submitter and the other chosen reviewers are told. */
         post: operations["approveRevision"];
         delete?: never;
         options?: never;
@@ -1628,7 +1630,7 @@ export interface paths {
         put?: never;
         /**
          * Save version (P29)
-         * @description Locks the working version as a saved version and opens the next working version. With `approvalRequired` the revision must be `approved`. Open blocking questions are allowed and recorded.
+         * @description Locks the working version as a saved version and opens the next working version. With `approvalRequired` the revision must be `approved`, and with `approverNotSaver` someone other than its approver saves it (`403 approver_not_saver`, review D-28). Open blocking questions are allowed and recorded.
          */
         post: operations["issueRevision"];
         delete?: never;
@@ -3681,7 +3683,12 @@ export interface components {
             dictionaryPresetId?: string;
         };
         OrgSettings: {
+            /** @description With approval on, the submitter can't approve or save their own submission (`403 four_eyes`, F09 §4) */
             fourEyes?: boolean;
+            /** @description With approval on, only the reviewers a version was sent to approve it or request changes (review D-28, DEC-61; `403 not_chosen_reviewer`); the others chosen are told when one of them does. Off when not set: any approver or lead (no `default`, TF-191) */
+            onlyChosenReviewers?: boolean;
+            /** @description Strict four-eyes (review D-28, DEC-61): with approval on, the approved version is saved by someone other than its approver (`403 approver_not_saver`). Off when not set (no `default`, TF-191) */
+            approverNotSaver?: boolean;
             defaultLocale?: string;
             defaultCurrency?: string;
             /** @enum {string} */
@@ -8660,6 +8667,7 @@ export interface operations {
                     "application/json": components["schemas"]["BoqRevision"];
                 };
             };
+            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
         };
     };

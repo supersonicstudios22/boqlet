@@ -136,6 +136,30 @@ public class BoqAccess {
                 && Boolean.TRUE.equals(loads.org(scope.project().getOrgId()).org().getSettings().getFourEyes());
     }
 
+    /**
+     * Review D-28 (DEC-61, LEAD-009): with the org option "Only the chosen reviewers may approve", a reviewer who was not
+     * asked can't approve or request changes (the default lets any approver or lead, F09 §4).
+     */
+    boolean notChosen(Scope scope, UUID actor) {
+        return notChosen(scope, new Loads(actor));
+    }
+
+    private boolean notChosen(Scope scope, Loads loads) {
+        return approval(scope.project(), loads)
+                && Boolean.TRUE.equals(loads.org(scope.project().getOrgId()).org().getSettings().getOnlyChosenReviewers())
+                && !scope.revision().reviewers().contains(loads.actor);
+    }
+
+    /** Review D-28 (DEC-61): strict four-eyes, "approver ≠ saver": the approved version is saved by someone else. */
+    boolean approverSaves(Scope scope, UUID actor) {
+        return approverSaves(scope, new Loads(actor));
+    }
+
+    private boolean approverSaves(Scope scope, Loads loads) {
+        return loads.actor.equals(scope.revision().approver()) && approval(scope.project(), loads)
+                && Boolean.TRUE.equals(loads.org(scope.project().getOrgId()).org().getSettings().getApproverNotSaver());
+    }
+
     List<Boq> list(UUID project, UUID actor) {
         Project visible = projects.require(project, actor);
         var bills = database.query("SELECT * FROM boqs WHERE project_id = ? AND NOT archived ORDER BY created_at, id",
@@ -427,8 +451,8 @@ public class BoqAccess {
         boolean approver = allowed(base, "approve");
         out.put("saveVersion", live && draft && estimator && !requiresApproval);
         out.put("submit", live && draft && estimator && requiresApproval);
-        out.put("approve", live && inReview && approver && requiresApproval && !four);
-        out.put("saveApproved", live && approved && approver && requiresApproval && !four);
+        out.put("approve", live && inReview && approver && requiresApproval && !four && !notChosen(scope, loads));
+        out.put("saveApproved", live && approved && approver && requiresApproval && !four && !approverSaves(scope, loads));
         out.put("withdraw", live && (inReview || approved) && (estimator || approver || actor.equals(rev.submitter())));
         out.put("comment", live && inReview && (estimator || approver || rev.reviewers().contains(actor)));
         out.put("confirm", live && !inReview && allowed(base, "confirm")

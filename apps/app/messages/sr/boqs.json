@@ -791,6 +791,7 @@
     "waiting": "Čeka se na recenzente.",
     "readOnly": "Dok je na pregledu, ova verzija ne može da se menja.",
     "editHint": "Da biste je promenili, prvo povucite pregled.",
+    "otherSaves": "Čuva je neko drugi, a ne odobravalac (strogo pravilo četiri oka).",
     "title": "Pregled",
     "changes": "Promene u odnosu na poslednju sačuvanu verziju",
     "comments": "Komentari",

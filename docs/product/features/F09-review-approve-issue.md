@@ -1,6 +1,6 @@
 # F09 Versions, confirmation, optional approval, audit
 
-> **Status (2026-11-22):** Built. Working version, Save version, Confirm/Reopen, optional review and approval with four-eyes, project and org audit are built (`services/api/src/main/java/com/boqlet/api/boq/Boqs.java`, `apps/app/src/features/versions`). A confirmed BoQ may be archived and restored (P54 Q54, TF-096). Cancelled jobs, failed parses, failed or cancelled runs and review comments are audited (TF-034, TF-091); every `403` names the required role (TF-013); events past the plan's `auditLogRetentionDays` are deleted (BR-51, Q45). The review screen names who made each line edit and when (review WP-C3, C-13). Audit events say what changed (before and after of answers, line edits, manual lines; a published version and its note), §6 lists the names the code writes, an Excel import is `edits.imported`, and a question's earlier answers are on the Decisions page and in its CSV (review D-25, D168).
+> **Status (2026-11-22):** Built. Working version, Save version, Confirm/Reopen, optional review and approval with four-eyes, project and org audit are built (`services/api/src/main/java/com/boqlet/api/boq/Boqs.java`, `apps/app/src/features/versions`). A confirmed BoQ may be archived and restored (P54 Q54, TF-096). Cancelled jobs, failed parses, failed or cancelled runs and review comments are audited (TF-034, TF-091); every `403` names the required role (TF-013); events past the plan's `auditLogRetentionDays` are deleted (BR-51, Q45). The review screen names who made each line edit and when (review WP-C3, C-13). A firm may leave the approval to the chosen reviewers and ask for strict four-eyes (approver ≠ saver); the other chosen reviewers are told who approved (review D-28, D171). Audit events say what changed (before and after of answers, line edits, manual lines; a published version and its note), §6 lists the names the code writes, an Excel import is `edits.imported`, and a question's earlier answers are on the Decisions page and in its CSV (review D-25, D168).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - With approval on, the working version is read-only while in review (the warning before an edit is the Withdraw button).
 > - The Changes tab is hidden from viewers without `seeAudit`/`editBoqs` (`boqs/[boqId]/page.tsx`).
@@ -54,6 +54,14 @@ active.
    - **Request changes** (comment required) → back to `draft`. **Approve** → `approved`.
      **Save** (approver or lead) → `issued` as in §2. With `fourEyes` on, the submitter cannot
      approve or save their own submission.
+   - **Approval policy** (review D-28, DEC-61, LEAD-009), two more org options under the approval, both off by
+     default: **Only the chosen reviewers may approve** (`onlyChosenReviewers`): Approve and Request changes are left
+     to the reviewers the version was sent to (`403 not_chosen_reviewer` for an owner, admin, lead or approver who
+     wasn't asked; they see "Waiting for the reviewers"); **strict four-eyes** (`approverNotSaver`): the approved
+     version is saved by another approver or lead, not by its approver (`403 approver_not_saver`). Whoever approves
+     or requests changes, the submitter and the other chosen reviewers are told (`revision.approved`,
+     `revision.changes_requested`); `revision.submitted` names the reviewers (`reviewerIds`, `reviewerNames`) and
+     `revision.approved` / `revision.changes_requested` say whether the reviewer was one of them (`chosenReviewer`).
    - Any edit while `in_review` or `approved` warns, then returns the revision to `draft` and
      tells the reviewers the review was withdrawn (BR-23).
    - **Share links follow the check** (review A-46, DEC-42, D105): while approval is on, a link to
@@ -126,5 +134,6 @@ and not built (P48).
 - [ ] With approval off, "Save version" from the working version locks a labelled snapshot and work continues in a new working version without any other step.
 - [ ] A saved version stays byte-identical (sheet, position numbers, Excel) while the working version changes.
 - [ ] With approval on, Save is replaced by Submit → Approve → Save, and with four-eyes on the submitter cannot approve (`403` with `code: four_eyes`).
+- [ ] With "Only the chosen reviewers may approve", an org admin who wasn't chosen gets `403 not_chosen_reviewer`; with strict four-eyes the approver gets `403 approver_not_saver` on Save; the other chosen reviewers are told who approved (review D-28, `versions-roles.test.ts`).
 - [ ] Confirming a BoQ makes every write to it return `409 boq_confirmed`, including for an owner; Reopen (with a reason) restores a working version and is audited.
 - [ ] Every transition writes an audit event with actor and time, visible in the project activity.

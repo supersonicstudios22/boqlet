@@ -791,6 +791,7 @@
     "waiting": "Waiting for the reviewers.",
     "readOnly": "While it is in review, this version can't be changed.",
     "editHint": "To change it, withdraw the review first.",
+    "otherSaves": "Someone other than the approver saves it (strict four eyes).",
     "title": "Review",
     "changes": "Changes against the last saved version",
     "comments": "Comments",

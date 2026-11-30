@@ -1575,6 +1575,9 @@ paths:
     post:
       tags: [boqs]
       operationId: requestRevisionChanges
+      description: >-
+        Back to `draft` with a comment. With the org option `onlyChosenReviewers`, only the reviewers the version was sent to
+        (`403 not_chosen_reviewer`, review D-28); the submitter and the other chosen reviewers are told.
       requestBody:
         required: true
         content:
@@ -1586,12 +1589,17 @@ paths:
                 comment: { type: string, maxLength: 4000 }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/BoqRevision" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
   /revisions/{revisionId}/approve:
     parameters: [{ $ref: "#/components/parameters/RevisionId" }]
     post:
       tags: [boqs]
       operationId: approveRevision
+      description: >-
+        `in_review` → `approved` (F09 §4): an approver or lead; `403 four_eyes` for the submitter with `fourEyes`; with
+        `onlyChosenReviewers` only the reviewers the version was sent to (`403 not_chosen_reviewer`, review D-28). The
+        submitter and the other chosen reviewers are told.
       requestBody:
         content:
           application/json:
@@ -1610,7 +1618,7 @@ paths:
       operationId: issueRevision
       parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
       summary: Save version (P29)
-      description: Locks the working version as a saved version and opens the next working version. With `approvalRequired` the revision must be `approved`. Open blocking questions are allowed and recorded.
+      description: Locks the working version as a saved version and opens the next working version. With `approvalRequired` the revision must be `approved`, and with `approverNotSaver` someone other than its approver saves it (`403 approver_not_saver`, review D-28). Open blocking questions are allowed and recorded.
       requestBody:
         required: true
         content:
@@ -3548,7 +3556,9 @@ components:
     OrgSettings:
       type: object
       properties:
-        fourEyes: { type: boolean }
+        fourEyes: { type: boolean, description: "With approval on, the submitter can't approve or save their own submission (`403 four_eyes`, F09 §4)" }
+        onlyChosenReviewers: { type: boolean, description: "With approval on, only the reviewers a version was sent to approve it or request changes (review D-28, DEC-61; `403 not_chosen_reviewer`); the others chosen are told when one of them does. Off when not set: any approver or lead (no `default`, TF-191)" }
+        approverNotSaver: { type: boolean, description: "Strict four-eyes (review D-28, DEC-61): with approval on, the approved version is saved by someone other than its approver (`403 approver_not_saver`). Off when not set (no `default`, TF-191)" }
         defaultLocale: { type: string, maxLength: 64 }
         defaultCurrency: { type: string, maxLength: 64 }
         defaultUnitSystem: { type: string, enum: [metric, imperial] }

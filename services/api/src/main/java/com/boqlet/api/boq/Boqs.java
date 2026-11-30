@@ -121,6 +121,11 @@ public class Boqs {
         if (approval) {
             if (scope.revision().status() != RevisionStatus.APPROVED) throw conflict("not_approved", "Approve this version before saving.");
             fourEyes(scope, actor);
+            if (access.approverSaves(scope, actor)) {
+                // Review D-28 (DEC-61): strict four-eyes, the approver doesn't also save.
+                throw new ApiException(HttpStatus.FORBIDDEN, "approver_not_saver", "Someone other than the approver saves this version.",
+                        Map.of("required", "approver"));
+            }
         } else {
             if (scope.revision().status() != RevisionStatus.DRAFT) throw conflict("revision_in_review", "This version is in review.");
             confirmManual(request.getNotModelledConfirmed());
@@ -157,7 +162,10 @@ public class Boqs {
         if (request.getMessage() != null && !request.getMessage().isBlank()) {
             addComment(id, actor, request.getMessage().strip(), null, null);
         }
-        event(scope, actor, "revision.submitted", "revision", id, Map.of("reviewers", reviewers.size()));
+        // Review D-28 (and D-25's "what changed"): the event names whom the version was sent to.
+        var names = reviewers.stream().map(access::user).filter(Objects::nonNull).map(UserRef::getName).toList();
+        event(scope, actor, "revision.submitted", "revision", id, Map.of("reviewers", reviewers.size(),
+                "reviewerIds", List.copyOf(reviewers), "reviewerNames", String.join(", ", names)));
         for (UUID reviewer : reviewers) if (!reviewer.equals(actor)) notify(scope, reviewer, "revision.review_requested", "reviews", "review", actor, Map.of());
         return revision(id, actor);
     }
@@ -167,6 +175,11 @@ public class Boqs {
         var scope = access.lockRevision(id, actor, "approve");
         live(scope);
         if (scope.revision().status() != RevisionStatus.IN_REVIEW) throw transition("This version is not in review.", scope.revision().status().getValue());
+        if (access.notChosen(scope, actor)) {
+            // Review D-28 (DEC-61): the org asks for the named checker; who was asked is in the details.
+            throw new ApiException(HttpStatus.FORBIDDEN, "not_chosen_reviewer", "Only the reviewers this version was sent to may approve it or request changes.",
+                    Map.of("required", "approver", "reviewerIds", scope.revision().reviewers()));
+        }
         if (approve) {
             fourEyes(scope, actor);
             ready(scope);
@@ -180,10 +193,15 @@ public class Boqs {
                     UPDATE boq_revisions SET status = 'draft', approved_by = NULL, approved_at = NULL, updated_at = now() WHERE id = ?
                     """, id);
         }
-        event(scope, actor, approve ? "revision.approved" : "revision.changes_requested", "revision", id, Map.of());
+        String kind = approve ? "revision.approved" : "revision.changes_requested";
+        boolean chosen = scope.revision().reviewers().contains(actor);
+        event(scope, actor, kind, "revision", id, Map.of("chosenReviewer", chosen));
         if (scope.revision().submitter() != null && !scope.revision().submitter().equals(actor)) {
-            notify(scope, scope.revision().submitter(), approve ? "revision.approved" : "revision.changes_requested", "reviews", "review",
-                    actor, Map.of());
+            notify(scope, scope.revision().submitter(), kind, "reviews", "review", actor, Map.of());
+        }
+        // Review D-28 (LEAD-009): the other chosen reviewers learn that someone handled the review.
+        for (UUID reviewer : scope.revision().reviewers()) {
+            if (!reviewer.equals(actor) && !reviewer.equals(scope.revision().submitter())) notify(scope, reviewer, kind, "reviews", "review", actor, Map.of());
         }
         return revision(id, actor);
     }

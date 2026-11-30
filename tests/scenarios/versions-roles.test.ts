@@ -72,7 +72,7 @@ beforeAll(async () => {
   const { data: org } = await api().POST("/orgs", { body: { name: "Roles Firm", slug: slug("roles") } });
   orgId = org!.id;
   const billing = (await api().GET("/orgs/{orgId}/billing", { params: { path: { orgId } } })).data!;
-  await setPlan(people.owner, orgId, billing.plans!.find((p) => (p.entitlements.seats ?? 99) >= 6 && p.entitlements.shareLinks !== false)!.id);
+  await setPlan(people.owner, orgId, billing.plans!.find((p) => (p.entitlements.seats ?? 99) >= 6 && p.entitlements.shareLinks !== false && p.entitlements.approvalWorkflow === true)!.id);
   const { data: project } = await api().POST("/orgs/{orgId}/projects", { params: { path: { orgId } }, body: { name: "Duplex" } });
   projectId = project!.id;
   // An org admin listed as an estimator still acts as lead (DEC-27, review B-14).
@@ -108,6 +108,65 @@ describe("B-14: the reviewer picker offers whom the API accepts (ENG-016, DEC-27
     for (const role of ["estimator", "viewer", "stranger"] as const) expect(byId.has(people[role].id)).toBe(false);
     expect((await as("stranger").GET("/revisions/{revisionId}/reviewer-candidates", { params: { path: { revisionId } } })).response.status).toBe(404);
   });
+});
+
+describe("D-28: an approval policy the firm chooses (LEAD-009, DEC-61)", () => {
+  type Settings = Schemas["OrgSettings"];
+  const policy = (settings: Settings) => api().PATCH("/orgs/{orgId}", { params: { path: { orgId } }, body: { settings } });
+  const revisionAs = async (role: Role, revisionId: string) => (await as(role).GET("/revisions/{revisionId}", { params: { path: { revisionId } } })).data!;
+  const notices = async (role: Role, kind: string, revisionId: string) =>
+    (await as(role).GET("/notifications", { params: { query: { limit: 200 } } })).data!.items.filter((n) => n.kind === kind && n.entityId === revisionId);
+
+  it("only the chosen reviewers approve, the others chosen are told, and strict four eyes leaves the save to someone else", async () => {
+    try {
+      expect((await policy({ approvalRequired: true, fourEyes: true, onlyChosenReviewers: true, approverNotSaver: true })).response.status).toBe(200);
+      const boqId = await newBoq("Policy");
+      const revisionId = (await boqOf(boqId)).currentRevision.id;
+      const submitted = await as("estimator").POST("/revisions/{revisionId}/submit", { params: { path: { revisionId } }, body: { reviewerIds: [people.approver.id, people.lead.id], notModelledConfirmed: true } });
+      expect(submitted.response.status, JSON.stringify(submitted.error)).toBe(200);
+      // The audit names whom it was sent to (D-25's "what changed", left to D-28).
+      const sent = (await api().GET("/projects/{projectId}/audit", { params: { path: { projectId }, query: { action: "revision.submitted" } } })).data!.items.find((e) => e.entityId === revisionId)!;
+      expect(sent.data).toMatchObject({ reviewers: 2, reviewerIds: [people.approver.id, people.lead.id], reviewerNames: "Approver Person, Lead Person" });
+
+      // The org admin acts as lead on every project, but wasn't asked (the LEAD-009 repro).
+      expect((await revisionAs("admin", revisionId)).permissions.approve).toBe(false);
+      const refused = await as("admin").POST("/revisions/{revisionId}/approve", { params: { path: { revisionId } }, body: {} });
+      expect(refused.response.status).toBe(403);
+      expect(refused.error).toMatchObject({ code: "not_chosen_reviewer", details: { required: "approver" } });
+      expect((await as("admin").POST("/revisions/{revisionId}/request-changes", { params: { path: { revisionId } }, body: { comment: "Not mine" } })).error)
+        .toMatchObject({ code: "not_chosen_reviewer" });
+      expect((await revisionAs("approver", revisionId)).permissions.approve).toBe(true);
+
+      const approved = await as("approver").POST("/revisions/{revisionId}/approve", { params: { path: { revisionId } }, body: {} });
+      expect(approved.response.status, JSON.stringify(approved.error)).toBe(200);
+      // The other chosen reviewer and the submitter are told who approved it.
+      expect((await notices("lead", "revision.approved", revisionId))[0]?.params).toMatchObject({ by: "Approver Person" });
+      expect(await notices("estimator", "revision.approved", revisionId)).toHaveLength(1);
+      expect(await notices("admin", "revision.approved", revisionId)).toHaveLength(0);
+
+      // Strict four eyes: the approver doesn't also save; the lead does.
+      expect((await revisionAs("approver", revisionId)).permissions.saveApproved).toBe(false);
+      const self = await as("approver").POST("/revisions/{revisionId}/issue", { params: { path: { revisionId } }, body: { notModelledConfirmed: true } });
+      expect(self.response.status).toBe(403);
+      expect(self.error).toMatchObject({ code: "approver_not_saver" });
+      expect((await revisionAs("lead", revisionId)).permissions.saveApproved).toBe(true);
+      const saved = await as("lead").POST("/revisions/{revisionId}/issue", { params: { path: { revisionId } }, body: { notModelledConfirmed: true } });
+      expect(saved.response.status, JSON.stringify(saved.error)).toBe(200);
+      expect(saved.data!.status).toBe("issued");
+
+      // The options off (the default, F09 §4): any approver or lead approves, and the approver saves.
+      expect((await policy({ onlyChosenReviewers: false, approverNotSaver: false })).response.status).toBe(200);
+      const next = (await boqOf(boqId)).currentRevision.id;
+      expect((await as("estimator").POST("/revisions/{revisionId}/submit", { params: { path: { revisionId: next } }, body: { reviewerIds: [people.approver.id], notModelledConfirmed: true } })).response.status).toBe(200);
+      expect((await as("admin").POST("/revisions/{revisionId}/approve", { params: { path: { revisionId: next } }, body: {} })).response.status).toBe(200);
+      const event = (await api().GET("/projects/{projectId}/audit", { params: { path: { projectId }, query: { action: "revision.approved" } } })).data!.items.find((e) => e.entityId === next)!;
+      expect(event.data).toMatchObject({ chosenReviewer: false });
+      expect(await notices("approver", "revision.approved", next)).toHaveLength(1);
+      expect((await as("admin").POST("/revisions/{revisionId}/issue", { params: { path: { revisionId: next } }, body: { notModelledConfirmed: true } })).response.status).toBe(200);
+    } finally {
+      await policy({ approvalRequired: false, fourEyes: false, onlyChosenReviewers: false, approverNotSaver: false });
+    }
+  }, 420_000);
 });
 
 describe("C-14: everyone who can view the BoQ reads the change report (LEAD-020, DEC-60, D120)", () => {

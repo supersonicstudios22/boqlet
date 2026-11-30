@@ -24,7 +24,7 @@ isn't built (P48), so the vendor sections below are specification only.
 
 | Action | owner | admin | library_editor | member |
 |---|---|---|---|---|
-| Rename org, change settings (incl. `approvalRequired`, `fourEyes`, `libraryApproval`, `publicLinksAllowed`, formats) | ✓ | ✓ | | |
+| Rename org, change settings (incl. `approvalRequired`, `fourEyes`, `onlyChosenReviewers`, `approverNotSaver`, `libraryApproval`, `publicLinksAllowed`, formats) | ✓ | ✓ | | |
 | Billing, plan, see invoices | ✓ | | | |
 | Delete org | ✓ | | | |
 | Invite / remove members, change roles | ✓ | ✓ | | |
@@ -104,7 +104,12 @@ project is archived except `archive` and `revokeShares` (above; added in FE-006)
 | `seeAudit` | Project audit log |
 
 Four-eyes (org setting `fourEyes`, plan feature `approvalWorkflow`, only with approval on): the
-user who submitted a version cannot approve or save it, even as lead. Library changes have their own switch
+user who submitted a version cannot approve or save it, even as lead. Two more options of the approval (review D-28,
+DEC-61, LEAD-009): **Only the chosen reviewers may approve** (`onlyChosenReviewers`): approving and requesting changes
+are left to the reviewers the version was sent to, so an owner or admin who wasn't asked gets `403 not_chosen_reviewer`
+(the revision's `approve` permission is `false` for them); **strict four-eyes** (`approverNotSaver`): the approved
+version is saved by another approver or lead, not its approver (`403 approver_not_saver`, `saveApproved` `false`).
+Both are off by default: any approver or lead approves, as F09 §4 has it. Library changes have their own switch
 (`libraryApproval`, any plan; review D-27): a company preset is submitted and approved by another owner, admin or
 library editor, and a promotion is a proposal someone other than its proposer accepts.
 

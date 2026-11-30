@@ -155,6 +155,11 @@ export function GeneralSettings() {
             <Toggle id="org-library-approval" checked={settings.libraryApproval ?? false} onChange={(v) => set("libraryApproval", v)} label={t("libraryApproval")} hint={t("libraryApprovalHint")} />
             <Toggle id="org-four-eyes" checked={settings.fourEyes ?? false} onChange={(v) => set("fourEyes", v)} label={t("fourEyes")} disabled={!settings.approvalRequired || !inPlan("approvalWorkflow")}
               hint={!inPlan("approvalWorkflow") ? t("notInPlan") : !settings.approvalRequired ? t("fourEyesNeedsApproval") : undefined} />
+            {/* Review D-28 (DEC-61): a named checker, and strict four-eyes (the approver doesn't also save) */}
+            <Toggle id="org-chosen-reviewers" checked={settings.onlyChosenReviewers ?? false} onChange={(v) => set("onlyChosenReviewers", v)} label={t("onlyChosenReviewers")} disabled={!settings.approvalRequired || !inPlan("approvalWorkflow")}
+              hint={!inPlan("approvalWorkflow") ? t("notInPlan") : !settings.approvalRequired ? t("fourEyesNeedsApproval") : t("onlyChosenReviewersHint")} />
+            <Toggle id="org-approver-not-saver" checked={settings.approverNotSaver ?? false} onChange={(v) => set("approverNotSaver", v)} label={t("approverNotSaver")} disabled={!settings.approvalRequired || !inPlan("approvalWorkflow")}
+              hint={!inPlan("approvalWorkflow") ? t("notInPlan") : !settings.approvalRequired ? t("fourEyesNeedsApproval") : t("approverNotSaverHint")} />
           </section>
           <section className="flex flex-col gap-3">
             <h2 className="label-caps">{t("security")}</h2>

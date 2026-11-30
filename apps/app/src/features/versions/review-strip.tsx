@@ -8,6 +8,7 @@ import { useApprove, useWithdrawReview } from "@/api/hooks/versions";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
+import { useOrg } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { RequestChangesDialog } from "./version-dialogs";
 
@@ -21,6 +22,7 @@ export function ReviewStrip({ boq, base, compact }: { boq: Boq; base: string; co
   const format = useFormatter();
   const relative = useRelativeTime();
   const message = useErrorMessage();
+  const { org } = useOrg();
   const revision = boq.currentRevision;
   const p = revision.permissions;
   const approve = useApprove(revision.id, boq.id, boq.projectId);
@@ -72,6 +74,8 @@ export function ReviewStrip({ boq, base, compact }: { boq: Boq; base: string; co
         )}
       </div>
       {!p.withdraw && !p.approve && <p className="text-muted-foreground">{t("readOnly")}</p>}
+      {/* Review D-28: under strict four-eyes the approver leaves the save to someone else */}
+      {revision.status === "approved" && !p.saveApproved && org.settings?.approverNotSaver && <p className="text-muted-foreground" data-testid="other-saves">{t("otherSaves")}</p>}
       {p.withdraw && <p className="text-muted-foreground">{t("editHint")}</p>}
       {error ? (
         <p role="alert" className="text-error">
