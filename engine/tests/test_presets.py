@@ -142,7 +142,7 @@ def test_setup_markers_use_the_shipped_rule_data():
     checklist = [name for name, slot in master["params"].items()
                  if slot["type"] == "boolean" and not slot.get("dependsOn") and name in switches
                  and slot.get("setup") != "skip"]
-    assert len(checklist) == 15                  # D-02 added concrete_frame_items
+    assert len(checklist) == 16                  # D-02 added concrete_frame_items, D-43 measure_terrain
     patch = {"id": "pilot", "schemaVersion": "1.0", "name": "Pilot", "version": "1", "extends": master["id"],
              "params": {"window_measure": {"value": master["params"]["window_measure"]["value"], "setup": "walls"}}}
     flat = presets.flattened(patch, list(library.values()))
