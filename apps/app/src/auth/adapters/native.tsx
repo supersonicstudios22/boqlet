@@ -16,7 +16,7 @@ import { useRelativeTime } from "@/i18n/use-relative-time";
 import { ResetRequest, SignUpLink, SignUpRequest } from "./native-links";
 import { MIN_PASSWORD, passwordLength } from "../password-rule";
 import { sessionDevice } from "../session-device";
-import { TermsCheckbox, useTermsVersion } from "@/features/legal/legal-documents";
+import { TermsCheckbox, useTermsVersion } from "@/features/legal/terms-checkbox";
 
 const LOADING: Session = { status: "loading" };
 const ANONYMOUS: Session = { status: "anonymous" };

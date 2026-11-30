@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { api } from "@/api/client";
+import { API_BASE_URL } from "@/config";
 
 /** `GET /support` (review D-11): the platform's support address, or null while none is set. */
 export function useSupportEmail() {
   return useQuery({
     queryKey: ["support"],
-    queryFn: async () => (await api.GET("/support")).data!.email ?? null,
+    // A plain fetch: the sign-in pages' footer uses this, without the API client (bundle budgets).
+    queryFn: async () => {
+      const r = await fetch(`${API_BASE_URL}/support`, { credentials: "same-origin", cache: "no-store" });
+      return r.ok ? (((await r.json()) as { email?: string | null }).email ?? null) : null;
+    },
     staleTime: 5 * 60_000,
   });
 }

@@ -18,7 +18,8 @@ export function HelpMenu() {
   const email = useSupportEmail().data;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" data-testid="help-menu" />}>{t("menu")}</DropdownMenuTrigger>
+      {/* Review C-56: below 640 px the top bar has no room; the user menu carries these items there (HelpMenuItems). */}
+      <DropdownMenuTrigger render={<Button variant="ghost" className="hidden sm:inline-flex" data-testid="help-menu" />}>{t("menu")}</DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem render={<Link href="/help" />} data-testid="help-guide">{t("guide")}</DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/help/measuring" />} data-testid="help-measuring">{t("measuring")}</DropdownMenuItem>
@@ -30,5 +31,19 @@ export function HelpMenu() {
         )}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** The help items inside another menu (the user menu below 640 px, review C-56). */
+export function HelpMenuItems({ className }: { className?: string }) {
+  const t = useTranslations("help");
+  const email = useSupportEmail().data;
+  return (
+    <>
+      <DropdownMenuItem className={className} render={<Link href="/help" />}>{t("guide")}</DropdownMenuItem>
+      <DropdownMenuItem className={className} render={<Link href="/help/measuring" />}>{t("measuring")}</DropdownMenuItem>
+      {email && <DropdownMenuItem className={className} render={<a href={`mailto:${email}`} />}>{t("contact")}</DropdownMenuItem>}
+      <DropdownMenuSeparator className={className} />
+    </>
   );
 }

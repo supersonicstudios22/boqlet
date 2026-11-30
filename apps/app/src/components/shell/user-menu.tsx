@@ -1,6 +1,7 @@
 "use client";
 
 import { ThemeMenuItems } from "./theme-switch";
+import { HelpMenuItems } from "@/features/help/help-menu";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
@@ -56,6 +57,8 @@ export function UserMenu() {
         {/* Review C-56: below 640 px the theme switch lives here. */}
         <ThemeMenuItems className="sm:hidden" />
         <DropdownMenuSeparator className="sm:hidden" />
+        {/* Review D-11: Help's items, where the top bar has no room for its menu. */}
+        <HelpMenuItems className="sm:hidden" />
         <DropdownMenuItem render={<Link href="/account" />} data-testid="account-link">
           {t("account")}
         </DropdownMenuItem>

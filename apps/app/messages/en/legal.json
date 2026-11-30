@@ -5,7 +5,7 @@
   "placeholder": "This text has not been published yet. Until it is, ask the boqlet team for the terms that apply to your account.",
   "loading": "Loading the text…",
   "unavailable": "The text can't be loaded right now. Try again in a moment.",
-  "otherDocument": "See also: {link}",
+  "otherDocument": "See also: <link>{document}</link>",
   "accept": "I accept the <terms>terms of use</terms> and have read the <privacy>privacy notice</privacy>.",
   "acceptRequired": "Accept the terms of use to create your account.",
   "updatedTitle": "The terms of use have changed",

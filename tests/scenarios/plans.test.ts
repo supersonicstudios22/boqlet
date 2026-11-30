@@ -151,7 +151,8 @@ describe("P57 platform settings", () => {
     const before = (await admin().GET("/admin/settings")).data!;
     expect(before.currency).toMatch(/^[A-Z]{3}$/);
     const opened = await admin().PUT("/admin/settings", { body: { publicSignUp: true, reason: "Suite" } });
-    expect(opened.data).toEqual({ currency: before.currency, publicSignUp: true });
+    // Other settings (the session idle expiry, the support email, review D-11/D-13) come along unchanged.
+    expect(opened.data).toEqual({ ...before, publicSignUp: true });
     expect((await admin().PUT("/admin/settings", { body: { currency: "eur", reason: "Suite" } })).response.status).toBe(400);
     expect((await admin().PUT("/admin/settings", { body: { publicSignUp: true } as never })).response.status).toBe(400);
     const closed = await admin().PUT("/admin/settings", { body: { publicSignUp: before.publicSignUp, reason: "Suite" } });

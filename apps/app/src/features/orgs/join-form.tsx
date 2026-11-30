@@ -10,7 +10,7 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LIMITS } from "@/lib/limits";
-import { TermsCheckbox, useTermsVersion } from "@/features/legal/legal-documents";
+import { TermsCheckbox, useTermsVersion } from "@/features/legal/terms-checkbox";
 
 /**
  * Joining from an invitation in one screen (review C-31): an address without an account gives a name
