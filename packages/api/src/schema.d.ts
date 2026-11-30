@@ -20,6 +20,23 @@ export interface paths {
         patch: operations["updateMe"];
         trace?: never;
     };
+    "/me/terms-acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Accepts the terms of use in their current version (review D-10), when `Me.terms.required` says a newer version than the one the account accepted is published. `version` is the version the person read; `409 terms_changed` when another was published since. Audited (`user.terms_accepted`). */
+        post: operations["acceptTerms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notification-preferences": {
         parameters: {
             query?: never;
@@ -2028,6 +2045,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/legal/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["LegalKind"];
+            };
+            cookie?: never;
+        };
+        /** @description The current terms of use or privacy notice (review D-10). `version` 0 and no `body` while the platform admin has published none: the page is a placeholder then, and sign-up still records acceptance of version 0. */
+        get: operations["getLegalDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/sign-up": {
         parameters: {
             query?: never;
@@ -2592,6 +2628,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/legal/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["LegalKind"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Publishes a new version of the terms of use or the privacy notice (review D-10): owner-supplied Markdown, never written by boqlet. A new terms version asks every account to accept it again (`Me.terms.required`); a new privacy version is shown, not accepted. Audited (`platform.legal_published`). */
+        put: operations["adminPublishLegalDocument"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users": {
         parameters: {
             query?: never;
@@ -3057,8 +3112,30 @@ export interface components {
             currency: string;
             /** @description anyone may create an account at /sign-up (P57); off: accounts come only from setup links and invitations */
             publicSignUp: boolean;
+            /** @description the terms of use or the privacy notice has no published text yet (review D-10): opening public sign-up should wait for them */
+            readonly legalPlaceholders?: boolean;
             /** @description a session without a request for this long expires (review D-13; 720 = 12 h, the default); an org may set a shorter one (`OrgSettings.sessionIdleMinutes`) */
             sessionIdleMinutes: number;
+        };
+        LegalDocument: {
+            /** @enum {string} */
+            kind: "terms" | "privacy";
+            /** @description 0: none published yet (a placeholder) */
+            version: number;
+            /** @description Markdown; null while a placeholder */
+            body?: string | null;
+            /** Format: date-time */
+            publishedAt?: string | null;
+        };
+        TermsAcceptance: {
+            /** @description the published terms version (0: placeholder texts) */
+            current: number;
+            /** @description the version this account accepted; null if it never did (accounts made before review D-10) */
+            accepted?: number | null;
+            /** Format: date-time */
+            acceptedAt?: string | null;
+            /** @description a published version (1 or later) newer than the accepted one: the app asks the person to accept it */
+            required: boolean;
         };
         SignUpStatus: {
             open: boolean;
@@ -3144,6 +3221,7 @@ export interface components {
                 role: components["schemas"]["OrgRole"];
             }[];
             session?: components["schemas"]["Session"];
+            terms?: components["schemas"]["TermsAcceptance"];
             /** @description Fields added by installed modules under their key (e.g. `pricing`); empty when none are installed (P36). */
             modules?: {
                 [key: string]: {
@@ -4957,6 +5035,7 @@ export interface components {
         IdempotencyKey: string;
         OrgId: string;
         UserId: string;
+        LegalKind: "terms" | "privacy";
         InvitationId: string;
         Token: string;
         ProjectId: string;
@@ -5032,6 +5111,32 @@ export interface operations {
                     "application/json": components["schemas"]["User"];
                 };
             };
+        };
+    };
+    acceptTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            409: components["responses"]["Conflict"];
         };
     };
     getNotificationPreferences: {
@@ -8609,6 +8714,10 @@ export interface operations {
                     signIn?: boolean;
                     /** @description the session's device, with `signIn` */
                     deviceLabel?: string | null;
+                    /** @description the person accepts the terms of use and has read the privacy notice (review D-10): required when the token makes a new account (a setup link or an invitation), `400 terms_required` without it; not asked on a reset */
+                    acceptTerms?: boolean;
+                    /** @description the terms version the form showed; `409 terms_changed` when another was published since (0 while the texts are placeholders) */
+                    termsVersion?: number;
                 };
             };
         };
@@ -8641,6 +8750,15 @@ export interface operations {
             };
             /** @description This backend doesn't run native sign-in (`native_auth_disabled`) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The terms were published in a new version since the form was shown (`terms_changed`): show them again */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8695,6 +8813,28 @@ export interface operations {
                 };
             };
             429: components["responses"]["AuthThrottled"];
+        };
+    };
+    getLegalDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["LegalKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalDocument"];
+                };
+            };
         };
     };
     getSignUpStatus: {
@@ -9859,6 +9999,38 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+        };
+    };
+    adminPublishLegalDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["parameters"]["LegalKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Markdown: headings, paragraphs, lists, bold, italic, links */
+                    body: string;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Published */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalDocument"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
         };
     };
     adminListUsers: {

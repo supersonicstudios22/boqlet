@@ -56,7 +56,7 @@ export async function createAccount(apiUrl, name, email) {
   const res = await fetch(`${apiUrl}/auth/set-password`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: localOrigin() },
-    body: JSON.stringify({ token, password: localPassword(), name }),
+    body: JSON.stringify({ token, password: localPassword(), name, acceptTerms: true }),
   });
   if (res.status === 429) {
     resetAuthLimits();

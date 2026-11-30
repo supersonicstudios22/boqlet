@@ -29,13 +29,16 @@ class MeController implements MeApi {
     private final ObjectMapper json;
     private final OrgAccess orgs;
     private final CoreModules modules;
+    private final LegalDocuments legal;
 
-    MeController(IdentityService identities, JdbcTemplate database, ObjectMapper json, OrgAccess orgs, CoreModules modules) {
+    MeController(IdentityService identities, JdbcTemplate database, ObjectMapper json, OrgAccess orgs, CoreModules modules,
+                 LegalDocuments legal) {
         this.identities = identities;
         this.database = database;
         this.json = json;
         this.orgs = orgs;
         this.modules = modules;
+        this.legal = legal;
     }
 
     @Override
@@ -45,7 +48,18 @@ class MeController implements MeApi {
                 .map(membership -> new MeMembershipsInner(membership.org(), membership.role())).toList();
         return ResponseEntity.ok(new Me().user(identities.user(login.userId())).memberships(memberships)
                 .preferences(interfacePreferences(login.userId()))
-                .session(login.session()).modules(modules.profile(login.userId())));
+                .session(login.session()).terms(legal.acceptance(login.userId())).modules(modules.profile(login.userId())));
+    }
+
+    /** Review D-10: accepts the current terms (the version the person read). */
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public ResponseEntity<Void> acceptTerms(com.boqlet.contract.model.AcceptTermsRequest request) {
+        if (request.getVersion() == null || request.getVersion() < 0) {
+            throw IdentityService.failure(HttpStatus.BAD_REQUEST, "invalid_body", "Say which version of the terms you accept.");
+        }
+        legal.accept(Login.current().userId(), request.getVersion(), "re_acceptance");
+        return ResponseEntity.noContent().build();
     }
 
     @Override

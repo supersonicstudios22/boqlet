@@ -28,7 +28,7 @@ import static com.boqlet.contract.model.OrgRole.*;
 public class Orgs {
     private static final Set<String> RESERVED = Set.of("admin", "account", "api", "app", "invite",
             "notifications", "onboarding", "s", "session-conflict", "sign-in", "sign-up", "settings",
-            "help", "support", "docs", "status", "www", "static", "public", "areas");
+            "help", "support", "docs", "status", "www", "static", "public", "areas", "terms", "privacy", "legal");
     private static final Map<String, Object> DEFAULT_SETTINGS = Map.of(
             "fourEyes", false, "approvalRequired", false, "publicLinksAllowed", true,
             "defaultLocale", "en", "defaultLanguage", "en", "defaultCurrency", "EUR", "defaultUnitSystem", "metric",

@@ -110,7 +110,7 @@ def seed():
                     expires_at = excluded.expires_at, purpose = 'setup', nonce = NULL;
                 """, email=email, digest=digest)
             client.api("/auth/set-password", "POST", {
-                "token": token, "name": account["name"], "password": account["password"],
+                "token": token, "name": account["name"], "password": account["password"], "acceptTerms": True,
             }, status=204)
         client.login(account)
         account["id"] = client.api("/me")["user"]["id"]

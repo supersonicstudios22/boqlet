@@ -294,6 +294,18 @@
     "publicSignUpOff": "Sign-up is closed: accounts come only from setup links and invitations.",
     "openingBody": "From now on anyone can create an account. Check the default plan's limits first.",
     "closingBody": "New people can no longer create accounts. Existing accounts and invitations are not affected.",
+    "legalPlaceholders": "The terms of use or the privacy notice is still a placeholder. People who sign up accept the terms; publish the owner's texts below before opening sign-up.",
+    "legal": {
+      "title": "Terms and privacy",
+      "intro": "The owner's texts, in Markdown (headings with #, lists with -, **bold**, [links](https://…)). boqlet doesn't write them. Each publish is a new version.",
+      "placeholder": "Not published: the page is a placeholder.",
+      "current": "Version {version}, published {date}.",
+      "publish": "Publish a new version",
+      "publishTitle": "Publish the {document}",
+      "publishTermsBody": "Everyone with an account will be asked to accept the new version the next time they use boqlet.",
+      "publishPrivacyBody": "The new version is shown at /privacy and linked from sign-up; nobody is asked to accept it.",
+      "published": "Published"
+    },
     "sessionIdle": "Sign people out after inactivity (hours)",
     "sessionIdleHint": "A session without any request for this long expires. Organisations can choose a shorter time for their members.",
     "sessionIdleInvalid": "Use 0.25 (15 minutes) to 168 (7 days) hours.",

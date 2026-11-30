@@ -65,7 +65,7 @@ export async function rawAs(person: Pick<Person, "session">, method: string, pat
 export async function newAccount(name: string, email = newEmail("person")): Promise<{ name: string; email: string }> {
   await resetAuthLimits();
   const token = await setupLink(email);
-  const res = await call("POST", "/auth/set-password", { body: { token, password: PASSWORD, name } });
+  const res = await call("POST", "/auth/set-password", { body: { token, password: PASSWORD, name, acceptTerms: true } });
   if (res.status !== 204) throw new Error(`set-password answered ${res.status}: ${await res.text()}`);
   return { name, email };
 }
@@ -179,6 +179,8 @@ export async function setPasswordWithForm(page: Page, name: string, email: strin
   await page.locator('input[name="password"]').fill(PASSWORD);
   // Review C-28: the form names the address the link is for, and setting the password signs in.
   await expect(page.getByTestId("link-email")).toHaveText(`For ${email}`);
+  // Review D-10: a new account accepts the terms.
+  await page.getByTestId("accept-terms").check();
   await page.locator('button[type="submit"]').click();
   if (opts.landing) await expect(page).toHaveURL(opts.landing);
   else await expect(page.locator("html")).toHaveAttribute("data-session", "active");

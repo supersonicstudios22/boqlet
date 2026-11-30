@@ -5,6 +5,7 @@ import com.boqlet.api.billing.PlatformConfig;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.extension.CoreModule.EntitlementType;
 import com.boqlet.api.http.ApiException;
+import com.boqlet.api.identity.LegalDocuments;
 import com.boqlet.contract.model.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -43,8 +44,11 @@ class PlanAdministration {
     private final EntitlementCatalogue catalogue;
     private final PlatformConfig platform;
     private final AdminOrganisations audit;
+    private final LegalDocuments legal;
 
-    PlanAdministration(JdbcTemplate database, StoredJson json, EntitlementCatalogue catalogue, PlatformConfig platform, AdminOrganisations audit) {
+    PlanAdministration(JdbcTemplate database, StoredJson json, EntitlementCatalogue catalogue, PlatformConfig platform, AdminOrganisations audit,
+                       LegalDocuments legal) {
+        this.legal = legal;
         this.database = database;
         this.json = json;
         this.catalogue = catalogue;
@@ -144,7 +148,19 @@ class PlanAdministration {
 
     PlatformSettings settings() {
         var values = platform.read();
-        return new PlatformSettings(values.currency(), values.publicSignUp(), values.sessionIdleMinutes());
+        return new PlatformSettings(values.currency(), values.publicSignUp(), values.sessionIdleMinutes())
+                .legalPlaceholders(legal.placeholders());
+    }
+
+    /** Review D-10: a new version of the terms or the privacy notice, audited with its reason. */
+    @Transactional
+    LegalDocument publishLegal(UUID actor, String kind, String body, String reason) {
+        if (!java.util.Set.of(LegalDocuments.TERMS, LegalDocuments.PRIVACY).contains(kind)) throw AdminOrganisations.missing("document");
+        String why = reason(reason);
+        var published = legal.publish(kind, body, actor);
+        audit.record(actor, null, "platform.legal_published", "platform", null,
+                Map.of("kind", kind, "version", published.getVersion(), "characters", body.strip().length(), "reason", why));
+        return published;
     }
 
     @Transactional

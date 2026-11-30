@@ -151,6 +151,12 @@ class AdminController implements AdminApi {
     }
 
     @Override
+    public ResponseEntity<com.boqlet.contract.model.LegalDocument> adminPublishLegalDocument(String kind,
+            com.boqlet.contract.model.AdminPublishLegalDocumentRequest request) {
+        return ok(plans.publishLegal(actor(), kind, request.getBody(), request.getReason()));
+    }
+
+    @Override
     public ResponseEntity<AdminListUsers200Response> adminListUsers(String cursor, Integer limit, String query) {
         int start = offset(cursor);
         int size = size(limit);

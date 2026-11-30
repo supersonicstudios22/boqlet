@@ -66,7 +66,10 @@ a customer.
    feature; overrides counted). A save applies to every org on the plan at once and deletes
    nothing; a plan no org is on can be deleted. Settings: the platform currency (ISO 4217),
    whether anyone may sign up, and after how many idle hours a session expires (15 minutes to
-   7 days, 12 h by default; orgs may shorten it, review D-13). Every change needs a reason and is audited (`plan.created`,
+   7 days, 12 h by default; orgs may shorten it, review D-13). Terms and privacy: the owner's texts
+   in Markdown, each publish a new version (`PUT /admin/legal/{kind}`, audited
+   `platform.legal_published`); a new terms version asks every account to accept it; while either
+   text is unpublished the sign-up switch warns (review D-10). Every change needs a reason and is audited (`plan.created`,
    `plan.updated`, `plan.deleted`, `platform.settings_changed`). The org detail's plan picker lists
    hidden plans too, and its override picker every catalogue key.
 

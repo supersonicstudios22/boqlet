@@ -92,7 +92,7 @@ class ErrorResponsesTest {
         String token = "e".repeat(43);
         var hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
         db.update("INSERT INTO native_setup_links VALUES (?, ?, now() + interval '1 hour', 'setup')", EMAIL, hash);
-        var setup = send(post("/api/v1/auth/set-password", Map.of("token", token, "password", PASSWORD, "name", "Errors")));
+        var setup = send(post("/api/v1/auth/set-password", Map.of("token", token, "password", PASSWORD, "name", "Errors", "acceptTerms", "true")));
         assertThat(setup.statusCode()).isEqualTo(204);
         var signIn = send(post("/api/v1/auth/sign-in", Map.of("email", EMAIL, "password", PASSWORD, "deviceLabel", "Test")));
         assertThat(signIn.statusCode()).isEqualTo(201);

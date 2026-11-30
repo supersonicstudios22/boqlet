@@ -30,6 +30,7 @@ test("F06-AC10: an invited colleague joins; two browsers on one BoQ see each oth
   await hydrated(page2);
   await page2.getByTestId("join-name").fill("Carl Colleague");
   await page2.getByTestId("join-password").fill(PASSWORD);
+  await page2.getByTestId("accept-terms").check();
   await resetAuthLimits();
   await page2.getByTestId("join-submit").click();
   await expect(page2).toHaveURL(new RegExp(`/${org.slug}$`));

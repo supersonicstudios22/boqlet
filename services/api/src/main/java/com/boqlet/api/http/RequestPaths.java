@@ -21,14 +21,14 @@ public final class RequestPaths {
 
     /**
      * The routes anyone may read without a session (permissions.md): `/plans`, `/public/*`,
-     * `/invitations/*`. HEAD is a GET without the body (RFC 9110), so it is public too (TF-083).
+     * `/invitations/*`, `/legal/*` (the terms and privacy notice, review D-10). HEAD is a GET without the body (RFC 9110), so it is public too (TF-083).
      */
     public static boolean publicRead(HttpServletRequest request) {
         String method = request.getMethod();
         if (!"GET".equals(method) && !"HEAD".equals(method)) return false;
         String path = of(request);
         return path.equals("/api/v1/plans") || path.equals("/api/v1/auth/sign-up") || path.startsWith("/api/v1/public/")
-                || path.startsWith("/api/v1/invitations/");
+                || path.startsWith("/api/v1/invitations/") || path.startsWith("/api/v1/legal/");
     }
 
     /** The native sign-in routes anyone may POST to without a session (P50, P57); the Origin check still applies. */

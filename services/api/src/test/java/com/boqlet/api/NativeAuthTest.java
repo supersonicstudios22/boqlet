@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -111,7 +112,7 @@ class NativeAuthTest {
         assertThat(db.queryForObject("SELECT purpose FROM native_setup_links WHERE email = ?", String.class, email)).isEqualTo("setup");
         String token = links.token((java.util.UUID) mails.getFirst().get("entity_id"));
         http.perform(post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("token", token, "password", PASSWORD, "name", "Signed Up"))))
+                .content(json.writeValueAsString(Map.of("token", token, "password", PASSWORD, "name", "Signed Up", "acceptTerms", true))))
                 .andExpect(status().isNoContent());
         assertThat(db.queryForObject("""
                 SELECT a.data->>'via' FROM audit_events a JOIN users u ON u.id = a.entity_id
@@ -266,6 +267,78 @@ class NativeAuthTest {
     }
 
     /**
+     * Review D-10: a new account accepts the terms (400 terms_required without, the link stays usable),
+     * in the version the form showed (409 terms_changed otherwise), audited; while no text is published
+     * the version is 0 and nobody is asked again. A platform admin publishes a version; a newer terms
+     * version asks every account to accept it (`Me.terms.required`), a reset never asks.
+     */
+    @Test
+    void newAccountsAcceptTheTermsAndANewVersionIsAcceptedAgain() throws Exception {
+        String email = "accepts-terms@example.test";
+        String token = "t".repeat(43);
+        http.perform(get("/api/v1/legal/terms")).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(0))
+                .andExpect(jsonPath("$.body").doesNotExist());
+        http.perform(get("/api/v1/legal/other")).andExpect(status().isNotFound());
+        issue(email, token, "setup");
+        http.perform(post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("token", token, "password", PASSWORD, "name", "Accepts"))))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("terms_required"));
+        http.perform(post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("token", token, "password", PASSWORD, "name", "Accepts",
+                        "acceptTerms", true, "termsVersion", 3))))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("terms_changed"));
+        Cookie session = http.perform(post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("token", token, "password", PASSWORD, "name", "Accepts",
+                        "acceptTerms", true, "termsVersion", 0, "signIn", true, "deviceLabel", "Test browser"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
+        assertThat(db.queryForObject("SELECT terms_version FROM users WHERE email = ?", Integer.class, email)).isZero();
+        assertThat(db.queryForObject("""
+                SELECT a.data->>'via' FROM audit_events a JOIN users u ON u.id = a.entity_id
+                WHERE a.action = 'user.terms_accepted' AND u.email = ?
+                """, String.class, email)).isEqualTo("setup_link");
+        http.perform(get("/api/v1/me").cookie(session)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.terms.current").value(0)).andExpect(jsonPath("$.terms.required").value(false));
+
+        // The platform admin publishes the owner's texts; anyone reads them.
+        db.update("UPDATE users SET platform_role = 'admin' WHERE email = ?", email);
+        try {
+            http.perform(put("/api/v1/admin/legal/terms").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"body\":\"# Terms\\n\\nThe owner's text.\",\"reason\":\"First version\"}"))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1));
+            http.perform(get("/api/v1/admin/settings").cookie(session)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.legalPlaceholders").value(true));
+            http.perform(put("/api/v1/admin/legal/privacy").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"body\":\"Privacy text\",\"reason\":\"First version\"}")).andExpect(status().isOk());
+            http.perform(get("/api/v1/admin/settings").cookie(session)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.legalPlaceholders").value(false));
+        } finally {
+            db.update("UPDATE users SET platform_role = NULL WHERE email = ?", email);
+        }
+        http.perform(get("/api/v1/legal/terms")).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1))
+                .andExpect(jsonPath("$.body").value("# Terms\n\nThe owner's text."));
+        assertThat(db.queryForObject("SELECT count(*) FROM audit_events WHERE action = 'platform.legal_published'", Long.class))
+                .isEqualTo(2);
+        http.perform(put("/api/v1/admin/legal/terms").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"body\":\"x\",\"reason\":\"not an admin\"}")).andExpect(status().isNotFound());
+
+        // Version 1 is newer than the accepted 0: the account is asked, and accepts what it read.
+        http.perform(get("/api/v1/me").cookie(session)).andExpect(jsonPath("$.terms.required").value(true))
+                .andExpect(jsonPath("$.terms.accepted").value(0));
+        http.perform(post("/api/v1/me/terms-acceptance").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"version\":0}")).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("terms_changed"));
+        http.perform(post("/api/v1/me/terms-acceptance").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"version\":1}")).andExpect(status().isNoContent());
+        http.perform(get("/api/v1/me").cookie(session)).andExpect(jsonPath("$.terms.required").value(false))
+                .andExpect(jsonPath("$.terms.accepted").value(1));
+
+        // A reset is not a new account: no acceptance asked.
+        String reset = "u".repeat(43);
+        issue(email, reset, "reset");
+        http.perform(setup(reset, "a new password for the terms test")).andExpect(status().isNoContent());
+        db.update("DELETE FROM legal_documents");
+    }
+
+    /**
      * Review C-28: the set-password form learns which address a link is for (without using it up), and
      * setting the password with `signIn` signs the account in at once: 201, the session cookie, `/me`
      * answers. A reset that signs in ends the other session first (P22: one session, no takeover question).
@@ -327,7 +400,7 @@ class NativeAuthTest {
 
     private MockHttpServletRequestBuilder setupSigningIn(String token, String password, String name) throws Exception {
         var body = new java.util.LinkedHashMap<String, Object>(Map.of("token", token, "password", password,
-                "signIn", true, "deviceLabel", "Test browser"));
+                "signIn", true, "deviceLabel", "Test browser", "acceptTerms", true));
         if (name != null) body.put("name", name);
         return post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(body));
@@ -335,7 +408,7 @@ class NativeAuthTest {
 
     private MockHttpServletRequestBuilder setup(String token, String password) throws Exception {
         return post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("token", token, "password", password, "name", "Native Pilot")));
+                .content(json.writeValueAsString(Map.of("token", token, "password", password, "name", "Native Pilot", "acceptTerms", true)));
     }
 
     private MockHttpServletRequestBuilder signIn(String password, boolean takeover) throws Exception {

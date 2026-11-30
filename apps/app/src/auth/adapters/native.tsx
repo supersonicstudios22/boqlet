@@ -16,6 +16,7 @@ import { useRelativeTime } from "@/i18n/use-relative-time";
 import { ResetRequest, SignUpLink, SignUpRequest } from "./native-links";
 import { MIN_PASSWORD, passwordLength } from "../password-rule";
 import { sessionDevice } from "../session-device";
+import { TermsCheckbox, useTermsVersion } from "@/features/legal/legal-documents";
 
 const LOADING: Session = { status: "loading" };
 const ANONYMOUS: Session = { status: "anonymous" };
@@ -130,9 +131,10 @@ export const nativeAuthAdapter: AuthAdapter = {
       window.location.assign(localAuthUrl(opts));
     }
   },
-  async createAccountFromInvitation(token, name, password) {
-    // Review C-31: set the password from the invitation and sign in, in one call (C-28's `signIn`).
-    const response = await authPost("/auth/set-password", { token, name, password, signIn: true, deviceLabel: "Web browser" })
+  async createAccountFromInvitation(token, name, password, termsVersion) {
+    // Review C-31: set the password from the invitation and sign in, in one call (C-28's `signIn`);
+    // the person accepted the terms in the form (review D-10).
+    const response = await authPost("/auth/set-password", { token, name, password, signIn: true, deviceLabel: "Web browser", acceptTerms: true, termsVersion })
       .catch(() => null);
     if (!response) return { ok: false };
     if (response.ok) {
@@ -179,6 +181,10 @@ function NativeForm({ setup }: { setup: boolean }) {
   // Review C-28: the rule is checked here, in words, not by the browser's bubble (the form is noValidate).
   const [length, setLength] = useState(0);
   const [tooShort, setTooShort] = useState(false);
+  // Review D-10: a new account accepts the terms, in the version this form showed.
+  const [termsMissing, setTermsMissing] = useState(false);
+  const newAccount = setup && !reset;
+  const terms = useTermsVersion(newAccount);
   const linkEmail = useLinkEmail(setup ? token : null);
   const session = useNativeSession();
   // Until React runs the form, its submit would be a native GET with the password in the URL (TF-188).
@@ -191,9 +197,15 @@ function NativeForm({ setup }: { setup: boolean }) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const count = passwordLength(String(data.get("password") ?? ""));
+    const accepted = data.get("acceptTerms") === "on";
     if (setup && count < MIN_PASSWORD) {
       setLength(count);
       setTooShort(true);
+      if (newAccount && !accepted) setTermsMissing(true);
+      return;
+    }
+    if (newAccount && !accepted) {
+      setTermsMissing(true);
       return;
     }
     setBusy(true);
@@ -202,6 +214,7 @@ function NativeForm({ setup }: { setup: boolean }) {
       const response = setup
         ? await authPost("/auth/set-password", {
             token, password: data.get("password"), name: data.get("name"), signIn: true, deviceLabel: "Web browser",
+            ...(newAccount ? { acceptTerms: true, termsVersion: terms.version } : {}),
           })
         : await authPost("/auth/sign-in", {
             email: data.get("email"), password: data.get("password"), takeover: conflict, deviceLabel: "Web browser",
@@ -218,6 +231,7 @@ function NativeForm({ setup }: { setup: boolean }) {
         setActive(failure.activeSession);
         return;
       }
+      if (failure.code === "terms_changed") terms.refresh();
       // By code from the catalogue (api-conventions.md, TF-077); the server's English only as a last resort.
       const known = failure.code ? `codes.${failure.code}` : null;
       setError(failure.code === "unauthenticated" ? t("invalidLogin") : known && te.has(known) ? te(known) : (failure.message ?? t("retry")));
@@ -260,6 +274,7 @@ function NativeForm({ setup }: { setup: boolean }) {
               {tooShort ? t("passwordShort", { min: MIN_PASSWORD, count: length }) : t("passwordCount", { min: MIN_PASSWORD, count: length })}
             </p>
           )}
+          {newAccount && <TermsCheckbox invalid={termsMissing} onChange={(checked) => checked && setTermsMissing(false)} />}
           {error && <p role="alert" className="text-error">{error}</p>}
           {conflict && active && (
             <div role="alert" className="flex flex-col gap-2 border-l-2 border-[var(--status-attention)] pl-3" data-testid="takeover-question">

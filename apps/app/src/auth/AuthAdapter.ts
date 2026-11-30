@@ -45,7 +45,8 @@ export interface AuthAdapter {
    * Makes the invited address's account from the invitation's token and signs it in, in one step
    * (review C-31), for providers whose passwords live in the app. A failure carries the API's code.
    */
-  createAccountFromInvitation?(token: string, name: string, password: string): Promise<{ ok: boolean; code?: string }>;
+  /** `termsVersion`: the terms version the form showed, which the person accepted (review D-10). */
+  createAccountFromInvitation?(token: string, name: string, password: string, termsVersion?: number): Promise<{ ok: boolean; code?: string }>;
 }
 
 /**

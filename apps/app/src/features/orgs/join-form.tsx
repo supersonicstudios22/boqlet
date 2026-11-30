@@ -10,6 +10,7 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LIMITS } from "@/lib/limits";
+import { TermsCheckbox, useTermsVersion } from "@/features/legal/legal-documents";
 
 /**
  * Joining from an invitation in one screen (review C-31): an address without an account gives a name
@@ -26,21 +27,28 @@ export function JoinForm({ token, onSignIn }: { token: string; onSignIn: () => v
   const [tooShort, setTooShort] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Review D-10: the account is made here, so the terms are accepted here.
+  const [termsMissing, setTermsMissing] = useState(false);
+  const terms = useTermsVersion(true);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const password = String(data.get("password") ?? "");
     const count = passwordLength(password);
+    const accepted = data.get("acceptTerms") === "on";
+    if (!accepted) setTermsMissing(true);
     if (count < MIN_PASSWORD) {
       setLength(count);
       setTooShort(true);
       return;
     }
+    if (!accepted) return;
     setBusy(true);
     setError("");
-    const made = await auth.createAccountFromInvitation!(token, String(data.get("name") ?? ""), password);
+    const made = await auth.createAccountFromInvitation!(token, String(data.get("name") ?? ""), password, terms.version);
     if (!made.ok) {
+      if (made.code === "terms_changed") terms.refresh();
       const known = made.code ? `codes.${made.code}` : null;
       setError(known && te.has(known) ? te(known) : ta("retry"));
       setBusy(false);
@@ -86,6 +94,7 @@ export function JoinForm({ token, onSignIn }: { token: string; onSignIn: () => v
       <p id="join-password-rule" aria-live="polite" className={tooShort ? "text-error" : "text-muted-foreground"} data-testid="join-password-rule">
         {tooShort ? ta("passwordShort", { min: MIN_PASSWORD, count: length }) : ta("passwordCount", { min: MIN_PASSWORD, count: length })}
       </p>
+      <TermsCheckbox invalid={termsMissing} onChange={(checked) => checked && setTermsMissing(false)} />
       {error && (
         <p role="alert" className="text-error">
           {error}

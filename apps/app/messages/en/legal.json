@@ -1,0 +1,16 @@
+{
+  "terms": "Terms of use",
+  "privacy": "Privacy notice",
+  "version": "Version {version}, published {date}",
+  "placeholder": "This text has not been published yet. Until it is, ask the boqlet team for the terms that apply to your account.",
+  "loading": "Loading the text…",
+  "unavailable": "The text can't be loaded right now. Try again in a moment.",
+  "otherDocument": "See also: {link}",
+  "accept": "I accept the <terms>terms of use</terms> and have read the <privacy>privacy notice</privacy>.",
+  "acceptRequired": "Accept the terms of use to create your account.",
+  "updatedTitle": "The terms of use have changed",
+  "updatedBody": "Please read the new <terms>terms of use</terms> (version {version}) and accept them to go on using boqlet. The <privacy>privacy notice</privacy> says how your data is handled.",
+  "acceptUpdated": "Accept and continue",
+  "signOut": "Sign out",
+  "changedSince": "The terms were updated while you were reading. Open them again to see the new version."
+}

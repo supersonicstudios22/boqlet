@@ -45,6 +45,8 @@ tags:
       answers `404 native_auth_disabled`.
   - name: sharing
   - name: public
+  - name: legal
+    description: The terms of use and the privacy notice (review D-10), published by the platform admin.
   - name: admin
 
 paths:
@@ -72,6 +74,28 @@ paths:
                 preferences: { $ref: "#/components/schemas/UserPreferences", description: "merged into the stored preferences: a key left out keeps its value (Q55, TF-109)" }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+  /me/terms-acceptance:
+    post:
+      tags: [me]
+      operationId: acceptTerms
+      description: >-
+        Accepts the terms of use in their current version (review D-10), when `Me.terms.required`
+        says a newer version than the one the account accepted is published. `version` is the
+        version the person read; `409 terms_changed` when another was published since. Audited
+        (`user.terms_accepted`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: { type: integer, minimum: 0 }
+      responses:
+        "204": { description: Accepted }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /me/notification-preferences:
     get:
       tags: [me]
@@ -1807,10 +1831,13 @@ paths:
                 name: { type: [string, "null"], maxLength: 120 }
                 signIn: { type: boolean, default: false, description: "sign the account in: `201` with the session instead of `204`" }
                 deviceLabel: { type: [string, "null"], maxLength: 120, description: "the session's device, with `signIn`" }
+                acceptTerms: { type: boolean, description: "the person accepts the terms of use and has read the privacy notice (review D-10): required when the token makes a new account (a setup link or an invitation), `400 terms_required` without it; not asked on a reset" }
+                termsVersion: { type: integer, minimum: 0, description: "the terms version the form showed; `409 terms_changed` when another was published since (0 while the texts are placeholders)" }
       responses:
         "201": { description: Password set and signed in (with `signIn`); the session cookie is set, content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
         "204": { description: Password set }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { description: "The terms were published in a new version since the form was shown (`terms_changed`): show them again", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "403": { description: Not from the app's origin (`invalid_origin`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "404": { description: This backend doesn't run native sign-in (`native_auth_disabled`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "429": { $ref: "#/components/responses/AuthThrottled" }
@@ -1839,6 +1866,18 @@ paths:
         "403": { description: Not from the app's origin (`invalid_origin`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "404": { description: This backend doesn't run native sign-in (`native_auth_disabled`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "429": { $ref: "#/components/responses/AuthThrottled" }
+  /legal/{kind}:
+    parameters: [{ $ref: "#/components/parameters/LegalKind" }]
+    get:
+      tags: [legal]
+      operationId: getLegalDocument
+      security: []
+      description: >-
+        The current terms of use or privacy notice (review D-10). `version` 0 and no `body` while
+        the platform admin has published none: the page is a placeholder then, and sign-up still
+        records acceptance of version 0.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/LegalDocument" } } } }
   /auth/sign-up:
     get:
       tags: [auth]
@@ -2421,6 +2460,29 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PlatformSettings" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
+  /admin/legal/{kind}:
+    parameters: [{ $ref: "#/components/parameters/LegalKind" }]
+    put:
+      tags: [admin]
+      operationId: adminPublishLegalDocument
+      description: >-
+        Publishes a new version of the terms of use or the privacy notice (review D-10): owner-supplied
+        Markdown, never written by boqlet. A new terms version asks every account to accept it again
+        (`Me.terms.required`); a new privacy version is shown, not accepted. Audited (`platform.legal_published`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body, reason]
+              properties:
+                body: { type: string, minLength: 1, maxLength: 200000, description: "Markdown: headings, paragraphs, lists, bold, italic, links" }
+                reason: { type: string, minLength: 1, maxLength: 4000 }
+      responses:
+        "200": { description: Published, content: { application/json: { schema: { $ref: "#/components/schemas/LegalDocument" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /admin/users:
     get:
       tags: [admin]
@@ -2497,6 +2559,7 @@ components:
         instead of starting another job or sending another email (TF-073).
     OrgId: { name: orgId, in: path, required: true, schema: { type: string, format: uuid } }
     UserId: { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+    LegalKind: { name: kind, in: path, required: true, schema: { type: string, enum: [terms, privacy] } }
     InvitationId: { name: invitationId, in: path, required: true, schema: { type: string, format: uuid } }
     Token: { name: token, in: path, required: true, schema: { type: string } }
     ProjectId: { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -2933,7 +2996,24 @@ components:
       properties:
         currency: { type: string, description: "ISO 4217 code of every plan price" }
         publicSignUp: { type: boolean, description: "anyone may create an account at /sign-up (P57); off: accounts come only from setup links and invitations" }
+        legalPlaceholders: { type: boolean, readOnly: true, description: "the terms of use or the privacy notice has no published text yet (review D-10): opening public sign-up should wait for them" }
         sessionIdleMinutes: { type: integer, minimum: 15, maximum: 10080, description: "a session without a request for this long expires (review D-13; 720 = 12 h, the default); an org may set a shorter one (`OrgSettings.sessionIdleMinutes`)" }
+    LegalDocument:
+      type: object
+      required: [kind, version]
+      properties:
+        kind: { type: string, enum: [terms, privacy] }
+        version: { type: integer, minimum: 0, description: "0: none published yet (a placeholder)" }
+        body: { type: [string, "null"], description: "Markdown; null while a placeholder" }
+        publishedAt: { type: [string, "null"], format: date-time }
+    TermsAcceptance:
+      type: object
+      required: [current, required]
+      properties:
+        current: { type: integer, minimum: 0, description: "the published terms version (0: placeholder texts)" }
+        accepted: { type: [integer, "null"], description: "the version this account accepted; null if it never did (accounts made before review D-10)" }
+        acceptedAt: { type: [string, "null"], format: date-time }
+        required: { type: boolean, description: "a published version (1 or later) newer than the accepted one: the app asks the person to accept it" }
     SignUpStatus:
       type: object
       required: [open]
@@ -3031,6 +3111,7 @@ components:
               org: { $ref: "#/components/schemas/Org" }
               role: { $ref: "#/components/schemas/OrgRole" }
         session: { $ref: "#/components/schemas/Session" }
+        terms: { $ref: "#/components/schemas/TermsAcceptance" }
         modules:
           type: object
           description: Fields added by installed modules under their key (e.g. `pricing`); empty when none are installed (P36).

@@ -139,10 +139,10 @@ class NativeAuthController {
         try {
             if (signIn) {
                 String device = body.deviceLabel() == null || body.deviceLabel().isBlank() ? "Web browser" : body.deviceLabel().strip();
-                session = credentials.setPasswordAndSignIn(body.token(), body.password(), body.name(), secret, device,
+                session = credentials.setPasswordAndSignIn(body.token(), body.password(), body.name(), terms(body), secret, device,
                         UserAgents.client(request.getHeader(HttpHeaders.USER_AGENT)));
             } else {
-                credentials.setPassword(body.token(), body.password(), body.name());
+                credentials.setPassword(body.token(), body.password(), body.name(), terms(body));
             }
         } catch (com.boqlet.api.http.ApiException refused) {
             if ("invalid_setup".equals(refused.body().code())) credentials.count("source:" + address);
@@ -167,6 +167,10 @@ class NativeAuthController {
         }
     }
 
+    private static NativeCredentials.Terms terms(Setup body) {
+        return new NativeCredentials.Terms(Boolean.TRUE.equals(body.acceptTerms()), body.termsVersion());
+    }
+
     private String sessionCookie(String secret) {
         return ResponseCookie.from(SessionController.COOKIE, secret).secure(secure).httpOnly(true)
                 .sameSite("Lax").path("/api/v1").build().toString();
@@ -181,6 +185,7 @@ class NativeAuthController {
     record SignIn(String email, String password, String deviceLabel, boolean takeover) {}
     record SignUp(String email, String locale, String website, Long elapsedMs, String formToken, String challengeResponse) {}
     record Reset(String email) {}
-    record Setup(String token, String password, String name, Boolean signIn, String deviceLabel) {}
+    record Setup(String token, String password, String name, Boolean signIn, String deviceLabel, Boolean acceptTerms,
+                 Integer termsVersion) {}
     record Link(String token) {}
 }

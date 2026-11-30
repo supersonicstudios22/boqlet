@@ -46,7 +46,7 @@ def api(path, method="GET", data=None, expected=200):
 def verify(fixture, email, password, setup_token):
     session = {"email": email, "password": password, "deviceLabel": "Pilot qualification"}
     api("/auth/sign-in", "POST", session, 401)
-    setup = {"token": setup_token, "password": password, "name": "Boqlet verification"}
+    setup = {"token": setup_token, "password": password, "name": "Boqlet verification", "acceptTerms": True}
     api("/auth/set-password", "POST", setup, 204)
     api("/auth/set-password", "POST", setup, 400)
     api("/auth/sign-in", "POST", session, 201)

@@ -489,7 +489,7 @@ def stack_session(api: Api) -> dict:
     digest = hashlib.sha256(token.encode()).hexdigest()
     sql("INSERT INTO native_setup_links (email, token_hash, expires_at, purpose) VALUES "
         f"('{email}', '{digest}', now() + interval '1 hour', 'setup')")
-    api.call("POST", "/auth/set-password", {"token": token, "password": password, "name": "Review Baseline"},
+    api.call("POST", "/auth/set-password", {"token": token, "password": password, "name": "Review Baseline", "acceptTerms": True},
              expect=(204,))
     api.call("POST", "/auth/sign-in", {"email": email, "password": password, "takeover": True,
                                        "deviceLabel": "review baseline"}, expect=(201,))

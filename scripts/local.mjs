@@ -211,7 +211,7 @@ switch (cmd) {
       const token = randomBytes(32).toString("base64url");
       sql(`INSERT INTO native_setup_links (email, token_hash, expires_at, purpose)
            VALUES (${quote(email)}, ${quote(createHash("sha256").update(token).digest("hex"))}, now() + interval '1 hour', 'setup')`);
-      await call("POST", "/auth/set-password", { token, password, name: "Local Check" }, 204);
+      await call("POST", "/auth/set-password", { token, password, name: "Local Check", acceptTerms: true }, 204);
       const signIn = await call("POST", "/auth/sign-in", { email, password, takeover: false, deviceLabel: "local check" }, 201);
       cookie = signIn.headers.getSetCookie().find((c) => c.startsWith("boqlet_session="))?.split(";")[0].slice("boqlet_session=".length) ?? "";
       if (!cookie) throw new Error("sign-in set no session cookie");
@@ -273,7 +273,7 @@ switch (cmd) {
     let landing = "";
     try {
       const { token, exists } = issueLink(email);
-      await api.call("POST", "/auth/set-password", { token, password, name: "Demo User" }, [204]);
+      await api.call("POST", "/auth/set-password", { token, password, name: "Demo User", acceptTerms: true }, [204]);
       console.log(`[demo] ${exists ? "reset the password of" : "created"} ${email}`);
       if (withOrg) {
         await api.call("POST", "/auth/sign-in", { email, password, takeover: true, deviceLabel: "local demo setup" }, [201]);

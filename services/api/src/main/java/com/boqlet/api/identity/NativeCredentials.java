@@ -24,14 +24,16 @@ public class NativeCredentials {
     private final JdbcTemplate db;
     private final Sessions sessions;
     private final LinkTokens links;
+    private final LegalDocuments legal;
     private final Argon2PasswordEncoder passwords = new Argon2PasswordEncoder(16, 32, 1, 19 * 1024, 2);
     private final String dummy = passwords.encode(token());
     private final Semaphore passwordSlots = new Semaphore(4);
 
-    NativeCredentials(JdbcTemplate db, Sessions sessions, LinkTokens links) {
+    NativeCredentials(JdbcTemplate db, Sessions sessions, LinkTokens links, LegalDocuments legal) {
         this.db = db;
         this.sessions = sessions;
         this.links = links;
+        this.legal = legal;
     }
 
     /**
@@ -101,9 +103,9 @@ public class NativeCredentials {
      * no other session and a reset has just ended them, so P22 holds without a takeover question.
      */
     @Transactional
-    public com.boqlet.contract.model.Session setPasswordAndSignIn(String rawToken, String password, String name,
+    public com.boqlet.contract.model.Session setPasswordAndSignIn(String rawToken, String password, String name, Terms terms,
                                                                  String cookie, String device, UserAgents.Client client) {
-        UUID user = setPassword(rawToken, password, name);
+        UUID user = setPassword(rawToken, password, name, terms);
         return sessions.open(new Login(user, secret(cookie), null), device, client, false);
     }
 
@@ -125,9 +127,20 @@ public class NativeCredentials {
                 .stream().findFirst().orElseThrow(NativeCredentials::invalidLink);
     }
 
-    /** Sets the password from a setup, reset or invitation token; the account's user id. */
+    /**
+     * What the form said about the terms (review D-10): whether the person accepted them, and the
+     * version it showed (null: whatever is current).
+     */
+    public record Terms(boolean accepted, Integer version) {
+        public static final Terms NONE = new Terms(false, null);
+    }
+
+    /**
+     * Sets the password from a setup, reset or invitation token; the account's user id. A token that
+     * makes a new account needs the terms accepted (`400 terms_required`, review D-10); a reset doesn't.
+     */
     @Transactional
-    public UUID setPassword(String rawToken, String password, String name) {
+    public UUID setPassword(String rawToken, String password, String name, Terms terms) {
         if (rawToken == null || !rawToken.matches("[A-Za-z0-9_-]{43}") || password == null
                 || password.length() > 256 || password.codePointCount(0, password.length()) < 15
                 || password.codePointCount(0, password.length()) > 128 || password.isBlank()
@@ -147,6 +160,11 @@ public class NativeCredentials {
                 FOR SHARE OF i, o
                 """, (row, index) -> row.getString(1), digest).stream().findFirst().orElseThrow(NativeCredentials::invalidLink)
                 : operator.email();
+        boolean newAccount = operator == null || !operator.reset();
+        if (newAccount && !terms.accepted()) {
+            throw IdentityService.failure(HttpStatus.BAD_REQUEST, "terms_required",
+                    "Accept the terms of use to create your account.");
+        }
         acquirePasswordSlot();
         String encoded;
         try {
@@ -170,8 +188,9 @@ public class NativeCredentials {
                 user, "native:" + user, email, name == null || name.isBlank() ? email : name.strip());
         if (created != 1) throw invalidLink();
         db.update("INSERT INTO native_credentials (user_id, password_hash) VALUES (?, ?)", user, encoded);
-        sessions.record(user, null, "user.password_set", user, JsonNodeFactory.instance.objectNode()
-                .put("via", operator == null ? "invitation" : operator.emailed() ? "sign_up" : "setup_link"));
+        String via = operator == null ? "invitation" : operator.emailed() ? "sign_up" : "setup_link";
+        sessions.record(user, null, "user.password_set", user, JsonNodeFactory.instance.objectNode().put("via", via));
+        legal.accept(user, terms.version(), via);
         return user;
     }
 

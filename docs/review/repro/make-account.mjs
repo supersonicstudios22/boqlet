@@ -28,7 +28,7 @@ const token = randomBytes(32).toString("base64url");
 const exists = sql(`SELECT count(*) FROM users WHERE lower(email) = ${quote(email)}`) !== "0";
 sql(`INSERT INTO native_setup_links (email, token_hash, expires_at, purpose) VALUES (${quote(email)}, ${quote(createHash("sha256").update(token).digest("hex"))}, now() + interval '1 hour', ${quote(exists ? "reset" : "setup")})
      ON CONFLICT (email) DO UPDATE SET token_hash = excluded.token_hash, expires_at = excluded.expires_at, purpose = excluded.purpose`);
-await call("POST", "/auth/set-password", { token, password, name: email.split("@")[0] }, [204]);
+await call("POST", "/auth/set-password", { token, password, name: email.split("@")[0], acceptTerms: true }, [204]);
 if (admin) sql(`UPDATE users SET platform_role = 'admin' WHERE lower(email) = ${quote(email)}`);
 if (orgName) {
   await call("POST", "/auth/sign-in", { email, password, takeover: true, deviceLabel: "review setup" }, [201]);

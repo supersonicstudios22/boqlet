@@ -10,13 +10,19 @@ import { LoadingLines } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ReasonDialog } from "./reason-dialog";
+import { LegalTexts } from "./legal-texts";
 
 /** S36 platform settings (F19 §9, P57): the currency of every plan price, whether public sign-up is open, the session idle expiry (D-13). */
 export function AdminSettingsView() {
   const settings = useAdminSettings();
   if (settings.isError) return <InlineError error={settings.error} onRetry={() => settings.refetch()} />;
   if (!settings.data) return <LoadingLines />;
-  return <SettingsForm key={`${settings.data.currency}:${settings.data.publicSignUp}:${settings.data.sessionIdleMinutes}`} saved={settings.data} />;
+  return (
+    <div className="flex max-w-2xl flex-col gap-10">
+      <SettingsForm key={`${settings.data.currency}:${settings.data.publicSignUp}:${settings.data.sessionIdleMinutes}`} saved={settings.data} />
+      <LegalTexts />
+    </div>
+  );
 }
 
 function SettingsForm({ saved }: { saved: PlatformSettings }) {
@@ -50,6 +56,10 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
           {t("publicSignUp")}
         </label>
         <p className="text-muted-foreground">{t(open ? "publicSignUpOn" : "publicSignUpOff")}</p>
+        {/* Review D-10: sign-up asks people to accept the terms; until the owner's texts are published they are placeholders. */}
+        {saved.legalPlaceholders && (
+          <p className="border-l-2 border-[var(--status-attention)] pl-3" data-testid="legal-placeholders-warning">{t("legalPlaceholders")}</p>
+        )}
       </div>
       <Field id="platform-session-idle" label={t("sessionIdle")} hint={t("sessionIdleHint")} error={validIdle ? undefined : t("sessionIdleInvalid")}>
         <Input
@@ -69,7 +79,9 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
           </Button>
         }
         title={t("save")}
-        body={open !== saved.publicSignUp ? t(open ? "openingBody" : "closingBody") : undefined}
+        body={open !== saved.publicSignUp
+          ? [t(open ? "openingBody" : "closingBody"), open && saved.legalPlaceholders ? t("legalPlaceholders") : ""].filter(Boolean).join(" ")
+          : undefined}
         submit={t("save")}
         canSubmit={changed && valid}
         onSubmit={async (reason) => {

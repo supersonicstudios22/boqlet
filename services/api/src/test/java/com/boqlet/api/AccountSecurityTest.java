@@ -424,7 +424,8 @@ class AccountSecurityTest {
     }
 
     private MockHttpServletRequestBuilder setPassword(String token, String password, String name) throws Exception {
-        var body = name == null ? Map.of("token", token, "password", password) : Map.of("token", token, "password", password, "name", name);
+        var body = name == null ? Map.of("token", token, "password", password)
+                : Map.of("token", token, "password", password, "name", name, "acceptTerms", true);
         return post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(body));
     }

@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import auth from "../../../messages/en/auth.json";
 import errors from "../../../messages/en/errors.json";
+import legal from "../../../messages/en/legal.json";
 
 /**
  * TF-113 (F01 §10, S31): when the account is open elsewhere, the sign-in form says where and since when,
@@ -12,7 +13,7 @@ import errors from "../../../messages/en/errors.json";
 vi.mock("next-intl", async () => {
   const { createTranslator } = await import("use-intl/core");
   return {
-    useTranslations: (namespace: string) => createTranslator({ locale: "en", messages: { auth, errors } as never, namespace: namespace as never }),
+    useTranslations: (namespace: string) => createTranslator({ locale: "en", messages: { auth, errors, legal } as never, namespace: namespace as never }),
   };
 });
 vi.mock("@/i18n/use-relative-time", () => ({ useRelativeTime: () => () => "5 minutes ago" }));
@@ -73,6 +74,7 @@ describe("native sign-in form", () => {
         calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : {} });
         if (String(url).endsWith("/auth/setup-link")) return Response.json({ email: "new@example.test", purpose: "setup" });
         if (String(url).endsWith("/auth/set-password")) return Response.json({ id: "s", status: "active" }, { status: 201 });
+        if (String(url).endsWith("/legal/terms")) return Response.json({ kind: "terms", version: 2 });
         return new Response("{}", { status: 401 });
       }),
     );
@@ -96,9 +98,14 @@ describe("native sign-in form", () => {
     expect(calls.some((c) => c.url.endsWith("/auth/set-password"))).toBe(false);
 
     password.value = "a long enough password";
+    // Review D-10: a new account accepts the terms first, in the version the form read.
+    await act(async () => form.requestSubmit());
+    expect(host.querySelector("#accept-terms-error")!.textContent).toBe(legal.acceptRequired);
+    expect(calls.some((c) => c.url.endsWith("/auth/set-password"))).toBe(false);
+    host.querySelector<HTMLInputElement>("[data-testid=accept-terms]")!.checked = true;
     await act(async () => form.requestSubmit());
     const sent = calls.find((c) => c.url.endsWith("/auth/set-password"))!;
-    expect(sent.body).toMatchObject({ token: "t".repeat(43), password: "a long enough password", signIn: true });
+    expect(sent.body).toMatchObject({ token: "t".repeat(43), password: "a long enough password", signIn: true, acceptTerms: true, termsVersion: 2 });
     host.remove();
   });
 });

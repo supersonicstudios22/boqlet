@@ -59,7 +59,12 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   3 s measured by the server from a signed form token (review D-12) and throttling (20 sign-up or
   reset requests per address and 3 per email in 15 minutes). No captcha or proof-of-work provider
   is plugged in (`HumanCheck` is the interface for one); to add before sign-up gets traffic. Sign-up is off until the platform admin opens it (Settings in the
-  console). Sign-up asks for no terms or privacy acceptance: there are no such pages yet.
+  console).
+- **The terms of use and the privacy notice are placeholders** until the owner supplies the texts
+  and a platform admin publishes them (Settings in the console; review D-10). Until then `/terms`
+  and `/privacy` say so, sign-up still asks people to accept the terms and records version 0, and
+  the console warns before sign-up is opened. Accounts made before D-10 have no recorded acceptance;
+  they are asked once version 1 is published.
 - **Plan prices are shown, not charged** (P57, D7); one currency for every plan. A plan change
   reaches every org on it at once: no plan versions or grandfathering, its history is the audit
   log (`plan.updated` with before and after).
