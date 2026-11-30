@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "as-modelled",
   "name": "As modelled",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "meta": {
     "unitSystem": "metric",
     "locale": "en",
@@ -1215,6 +1215,14 @@
           "over_threshold"
         ]
       }
+    },
+    "measure_terrain": {
+      "type": "boolean",
+      "value": false,
+      "label": "Terrain and planting by area",
+      "section": "general",
+      "question": "Should terrain and planting (IfcGeographicElement) be measured by their area?",
+      "help": "Off: they are counted with the other components. On: each is measured by its plan area (the surface looking up, projected), for grass, soil or paving modelled as terrain."
     }
   },
   "items": [
@@ -2158,19 +2166,54 @@
       ]
     },
     {
+      "id": "terrain",
+      "label": "Terrain and planting",
+      "family": "countable",
+      "enabled": {
+        "param": "measure_terrain"
+      },
+      "match": {
+        "ifcClass": [
+          "IfcGeographicElement"
+        ]
+      },
+      "quantity": {
+        "kind": "formula",
+        "expr": "footprint_area",
+        "unit": "m2"
+      },
+      "lineKey": [
+        "ifc_class",
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "{ifc_class}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "onMissing": "flag",
+      "claims": [
+        "body"
+      ]
+    },
+    {
       "id": "other-components",
       "label": "Other components",
       "family": "countable",
       "match": {
-        "ifcClass": [
-          "IfcChimney",
-          "IfcDiscreteAccessory",
-          "IfcMechanicalFastener",
-          "IfcFastener",
-          "IfcBearing",
-          "IfcSign",
-          "IfcTrackElement",
-          "IfcGeographicElement"
+        "all": [
+          {
+            "ifcClass": [
+              "IfcChimney",
+              "IfcDiscreteAccessory",
+              "IfcMechanicalFastener",
+              "IfcFastener",
+              "IfcBearing",
+              "IfcSign",
+              "IfcTrackElement",
+              "IfcGeographicElement"
+            ]
+          },
+          {
+            "expr": "NOT (p.measure_terrain AND ifc_class = \"IfcGeographicElement\")"
+          }
         ]
       },
       "quantity": {

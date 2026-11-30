@@ -1105,6 +1105,10 @@
         "storeyId": {
           "type": "string"
         },
+        "partId": {
+          "type": "string",
+          "description": "Review D-43: no storey: the nearest IfcFacilityPart, else IfcFacility, holding it (IFC4.3)."
+        },
         "parentId": {
           "type": "string"
         },

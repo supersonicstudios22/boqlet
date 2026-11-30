@@ -237,7 +237,9 @@ export interface BoqLine {
     steps?: TraceStep[];
   };
   codes: Record<string, LineCode>; // keyed by CodeList.id
-  location?: { storey?: string; storeys?: string[] };
+  /** Where the line's elements are: their storey, or (review D-43) the facility part of elements with no storey
+   *  (an IFC4.3 bridge or road part). */
+  location?: { storey?: string; storeys?: string[]; part?: string; parts?: string[] };
   tags: string[];
   notes: string[];
   /**

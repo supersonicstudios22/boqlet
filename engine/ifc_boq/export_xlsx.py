@@ -205,7 +205,8 @@ def section_path(line: dict, grouping: str | None, primary: str | None, rule_lab
     "none" section."""
     if grouping == GROUP_STOREY:
         location = line.get("location") or {}
-        storeys = location.get("storeys") or []
+        # review D-43: elements with no storey are located by their facility part (a bridge or road part)
+        storeys = location.get("storeys") or ([location["part"]] if location.get("part") else location.get("parts") or [])
         storey = location.get("storey") or (storeys[0] if len(storeys) == 1 else None)
         if storey:
             return [{"code": str(storey), "title": str(storey)}]

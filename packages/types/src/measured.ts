@@ -160,6 +160,8 @@ export interface MeasuredElement {
   site?: string;
   building?: string;
   storey?: string;
+  /** Review D-43: an element with no storey: the IfcFacilityPart (else IfcFacility) holding it, by name. */
+  part?: string;
   storey_elevation?: number;
   spaces: string[];
   zone?: string;

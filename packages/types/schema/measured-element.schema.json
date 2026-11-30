@@ -74,6 +74,10 @@
         "storey": {
           "type": "string"
         },
+        "part": {
+          "type": "string",
+          "description": "Review D-43: an element with no storey: the IfcFacilityPart (else IfcFacility) holding it, by name."
+        },
         "storey_elevation": {
           "type": "number"
         },

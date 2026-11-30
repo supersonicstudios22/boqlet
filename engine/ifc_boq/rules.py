@@ -1136,6 +1136,10 @@ class RuleEngine:
             line["_mixed"] = sorted(f for f, c in vals.items() if len(c) > 1)
             storeys = sorted({p.get("storey") for p in parts if p.get("storey")})
             line["location"] = {"storey": storeys[0]} if len(storeys) == 1 else ({"storeys": storeys} if storeys else {})
+            # review D-43: elements with no storey (infrastructure) are located by their facility part
+            located = sorted({p.get("part") for p in parts if p.get("part") and not p.get("storey")})
+            if located:
+                line["location"].update({"part": located[0]} if len(located) == 1 else {"parts": located})
             line["_parts"] = parts
             self.log.info("quantity", f"line '{line['description']}' = {fmt(line['quantity']) if line['quantity'] is not None else 'FLAGGED'} "
                           f"{line['unit']} from {n} element(s)", ruleId=line["ruleId"], lineKey=line["key"],

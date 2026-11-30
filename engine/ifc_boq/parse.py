@@ -59,7 +59,7 @@ VERTICAL_FACE_CLASSES = ("IfcFooting", "IfcColumn", "IfcBeam")      # elements w
 DOWN_FACE_CLASSES = ("IfcBeam",)                                    # elements whose faces looking down are measured (D-02)
 MEMBER_FACES_MIN = 0.15   # m: a column or beam has its faces measured when both sides of its section are this thick
 MEMBER_FILL_MIN = 0.7     # ... and its body fills this share of its oriented box (solid, not an I or a tube)
-UP_FACE_CLASSES = ("IfcRoof",)                                      # elements whose faces looking up are measured
+UP_FACE_CLASSES = ("IfcRoof", "IfcGeographicElement")       # (terrain: its surface, open or closed, review D-43)                                      # elements whose faces looking up are measured
 # solids a footing's, column's or beam's face can lie against (any material: the parser does not resolve materials)
 CONTACT_CLASSES = ("IfcFooting", "IfcWall", "IfcSlab", "IfcColumn", "IfcPile", "IfcBeam")
 SPATIAL_KIND = {"IfcProject": "project", "IfcSite": "site", "IfcBuilding": "building",
@@ -595,6 +595,24 @@ class Parser:
             c = ue.get_aggregate(e)
         return self.storey_of(c, seen) if c is not None else None
 
+    def part_of(self, e, seen=None):
+        """Review D-43: the nearest IfcFacilityPart (a bridge or road part), else the IfcFacility, that holds an element
+        with no storey: an infrastructure model's location level. IFC4.3 only (older schemas have neither)."""
+        if self.schema in ("IFC2X3", "IFC4"):
+            return None
+        seen = seen or set()
+        found = None
+        x = e
+        while x is not None and x.id() not in seen:
+            seen.add(x.id())
+            if x.is_a("IfcFacilityPart"):
+                return x
+            if found is None and x.is_a("IfcFacility"):
+                found = x
+            c = ue.get_container(x) if not x.is_a("IfcSpatialElement") else None
+            x = c if c is not None else ue.get_aggregate(x)
+        return found
+
     # ----- main -----
     def parse(self, progress=None):
         t0 = time.time()
@@ -748,12 +766,18 @@ class Parser:
         for rel in f.by_type("IfcRelAssignsToGroup"):
             if rel.RelatingGroup.is_a("IfcZone"):
                 zone_members.setdefault(rel.RelatingGroup.GlobalId, []).extend(o.GlobalId for o in rel.RelatedObjects)
+        listed: set[str] = set()
         for cls, kind in SPATIAL_KIND.items():
             try:
-                items = f.by_type(cls, include_subtypes=False)
+                # facilities and their parts by any subtype (IfcBridge, IfcRoadPart, review D-43); IfcBuilding, an
+                # IfcFacility in IFC4.3, is listed once, as a building
+                items = f.by_type(cls, include_subtypes=kind in ("facility", "facility_part"))
             except RuntimeError:
                 continue
             for s in items:
+                if s.GlobalId in listed:
+                    continue
+                listed.add(s.GlobalId)
                 psets, qtos = self.definitions(s)
                 parent = ue.get_aggregate(s) if kind != "zone" else None
                 kids = [o.GlobalId for rel in (getattr(s, "IsDecomposedBy", None) or []) for o in rel.RelatedObjects]
@@ -783,6 +807,7 @@ class Parser:
             t = ue.get_type(e)
             container = ue.get_container(e)
             storey = self.storey_of(e)
+            part = None if storey is not None else self.part_of(e)      # review D-43: infrastructure's location level
             parent = ue.get_aggregate(e)
             host = None
             fills = None
@@ -824,6 +849,7 @@ class Parser:
                          ("tag", e.Tag), ("typeId", t.GlobalId if t and getattr(t, "GlobalId", None) else None),
                          ("containerId", container.GlobalId if container else None),
                          ("storeyId", storey.GlobalId if storey else None),
+                         ("partId", part.GlobalId if part else None),
                          ("parentId", parent.GlobalId if parent and parent.is_a("IfcElement") else None),
                          ("hostId", host.GlobalId if host else None),
                          ("fillsOpeningId", fills.GlobalId if fills else None)):
@@ -1072,7 +1098,9 @@ class Parser:
         # roofs with a body of their own: the faces looking up (their area when there is no layer set, A-15)
         for e in elements:
             g = e["quantities"]["geometry"]
-            if e["ifcClassBase"] not in UP_FACE_CLASSES or e["id"] not in self.meshes or not g.get("closed"):
+            if e["ifcClassBase"] not in UP_FACE_CLASSES or e["id"] not in self.meshes:
+                continue
+            if not g.get("closed") and e["ifcClassBase"] != "IfcGeographicElement":     # terrain is often a surface
                 continue
             up = geometry.up_faces(self.meshes[e["id"]])
             g["upFaces"] = {"area": r6(up["area"]), "plan": r6(up["plan"])}

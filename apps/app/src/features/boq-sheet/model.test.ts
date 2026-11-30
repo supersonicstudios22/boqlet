@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { RunLine } from "@/api/hooks/sheet";
-import { buildRows, codeSystemOf, compareLines, countsBySource, GROUP_RULE, GROUP_STOREY, groupPath, MANUAL_LINES, nextSort, SEVERAL_STOREYS, displayUnit, facets, filterLines, linesInGroup, shown, shownGroup, shownInOtherUnit, shownSource, stepDecisions, subtotal, topGroups, UNCLASSIFIED, type GroupRow } from "./model";
+import { buildRows, codeSystemOf, compareLines, countsBySource, GROUP_RULE, GROUP_STOREY, groupPath, MANUAL_LINES, nextSort, SEVERAL_STOREYS, displayUnit, facets, filterLines, linesInGroup, shown, shownGroup, shownInOtherUnit, shownSource, stepDecisions, storeysOf, subtotal, topGroups, UNCLASSIFIED, type GroupRow } from "./model";
 
 let n = 0;
 function line(path: [string, string][] | null, fields: Partial<RunLine> = {}): RunLine {
@@ -303,5 +303,16 @@ describe("grouping without a classification (review C-07)", () => {
     expect(codeSystemOf(GROUP_RULE, [])).toBeNull();
     expect(codeSystemOf("other", [{ id: "acme" }])).toBe("other");
     expect(groupPath(lines[0]!, "acme").map((p) => p.code)).toEqual(["2", "2.5"]);
+  });
+});
+
+describe("facility parts stand in for storeys (review D-43)", () => {
+  it("groups, filters and lists a line by its part when it has no storey", () => {
+    expect(storeysOf({ part: "Superstructure" })).toEqual(["Superstructure"]);
+    expect(storeysOf({ storey: "Level 1", part: "Ignored" })).toEqual(["Level 1"]);
+    expect(storeysOf({ parts: ["Deck", "Pier"] })).toEqual(["Deck", "Pier"]);
+    expect(storeysOf(undefined)).toEqual([]);
+    const line = { codes: {}, location: { part: "Superstructure" }, ruleId: "slabs", ruleKind: "item" } as never;
+    expect(groupPath(line, GROUP_STOREY)).toEqual([{ code: "Superstructure", title: "Superstructure" }]);
   });
 });

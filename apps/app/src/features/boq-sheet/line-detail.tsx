@@ -14,7 +14,7 @@ import { useOrg } from "@/features/orgs/org-context";
 import { labelUnits, useEngineMessage } from "@/i18n/engine-message";
 import { HowCalculated } from "./how-calculated";
 import { SourceTag } from "./source-tag";
-import { shown, shownInOtherUnit } from "./model";
+import { shown, shownInOtherUnit, storeysOf } from "./model";
 import { useUnit } from "@/i18n/units";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { InlineError } from "@/components/errors/inline-error";
@@ -282,9 +282,9 @@ export function LineDetailBody({
                 </Section>
               )}
 
-              {(line.location?.storey || line.location?.storeys?.length) && (
+              {storeysOf(line.location).length > 0 && (
                 <Section title={t("location")}>
-                  <p>{line.location?.storey ?? line.location?.storeys?.join(", ")}</p>
+                  <p>{storeysOf(line.location).join(", ")}</p>
                 </Section>
               )}
               {(line.notes.length > 0 || (line.quantity === null && line.source === "flagged")) && (

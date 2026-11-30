@@ -265,6 +265,8 @@ export interface ParsedElement {
   typeId?: string;
   containerId?: string;             // spatial node directly containing it
   storeyId?: string;                // resolved storey (through parents if needed)
+  /** Review D-43: no storey: the nearest IfcFacilityPart, else IfcFacility, holding it (IFC4.3). */
+  partId?: string;
   parentId?: string;                // aggregate parent (roof, stair, curtain wall)
   childIds: string[];
   hostId?: string;                  // for doors/windows: the element whose opening they fill

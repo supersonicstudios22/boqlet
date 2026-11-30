@@ -45,7 +45,7 @@ import { LargeSheet } from "./large-sheet";
 import { LineDetailPanel } from "./line-detail";
 import { LineEdits, type LineActions } from "./line-edits";
 import { SystemRulesHint } from "@/features/setup/system-rules-hint";
-import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, type SourceFilter, shownDescription, shown, shownInOtherUnit } from "./model";
+import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, type SourceFilter, shownDescription, shown, shownInOtherUnit, storeysOf } from "./model";
 import { columnTrack, DENSITIES, fitWidth, readColumnWidths, rowHeight, saveColumnWidths, clampWidth, selectedRowHeight, type ColumnWidths, type Density } from "./sheet-layout";
 import { StatusMark } from "./status-mark";
 import { useCodeLists, useCodeListSeparators } from "./use-code-lists";
@@ -252,7 +252,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   // "Group by": a classification, or by storey or "measured as" (review C-07, DEC-58). Without a classification the
   // sheet opens by storey when its lines have storeys, so it reads in sections rather than as one flat list.
   const [groupChoice, setGroupChoice] = useState<string | null | undefined>(undefined);
-  const hasStoreys = useMemo(() => (lines.data ?? []).some((l) => l.location?.storey || l.location?.storeys?.length), [lines.data]);
+  const hasStoreys = useMemo(() => (lines.data ?? []).some((l) => storeysOf(l.location).length > 0), [lines.data]);
   const groupBy = groupChoice !== undefined ? groupChoice : (systems[0]?.id ?? (hasStoreys ? GROUP_STOREY : null));
   // Codes, item texts and position numbers come from a classification: the grouping one, or the first under a built-in grouping.
   const codeSystem = codeSystemOf(groupBy, systems);
@@ -448,7 +448,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
         },
         engine: (l) => engine(l, "quantity", l.edit?.engine.quantity === null || l.edit?.engine.quantity === undefined ? toConfirm : shownInOtherUnit(l) ? `${num(l.edit.engine.quantity)} ${unitLabel(l.edit.engine.unit)}` : num(l.edit.engine.quantity)),
       }),
-      col("storey", t("col.storey"), { width: "8rem", optional: true, sort: "storey", cell: (l) => l.location?.storey ?? (l.location?.storeys ? list(l.location.storeys) : undefined) }),
+      col("storey", t("col.storey"), { width: "8rem", optional: true, sort: "storey", cell: (l) => { const s = storeysOf(l.location); return s.length ? (s.length === 1 ? s[0] : list(s)) : undefined; } }),
       col("family", t("col.family"), { width: "7rem", optional: true, sort: "family", cell: (l) => (l.family && t.has(`families.${l.family}`) ? t(`families.${l.family}`) : l.family) }),
       col("tags", t("col.tags"), { width: "8rem", optional: true, cell: (l) => list(l.tags) }),
       col("notes", t("col.notes"), { width: "12rem", optional: true, cell: (l) => l.notes.join(" ") }),

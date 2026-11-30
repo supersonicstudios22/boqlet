@@ -2240,9 +2240,19 @@
               "items": {
                 "type": "string"
               }
+            },
+            "part": {
+              "type": "string"
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Where the line's elements are: their storey, or (review D-43) the facility part of elements with no storey (an IFC4.3 bridge or road part)."
         },
         "tags": {
           "type": "array",

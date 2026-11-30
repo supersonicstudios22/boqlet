@@ -699,6 +699,13 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         # thickness thick (a curved or bent wall's faces are not all found by their normal)
         wall_faces = bool(cls in PLANAR_VERTICAL and side_mean and thickness and abs(sides["axis"][2]) < 0.5
                           and obb[2] <= WALL_FACES_BOX * thickness)
+        if cls == "IfcGeographicElement" and (g.get("upFaces") or {}).get("area"):
+            # terrain and planting (review D-43): the surface looking up, and its plan (the footprint)
+            up = g["upFaces"]
+            net_area, prov["net_area"] = up["area"], "geometry"
+            src["net_area"] = source("up_faces")
+            roof_plan = up["plan"]
+            a_note = f"surface {fmt(round(up['area'], 3))} m2 looking up (plan {fmt(round(up['plan'], 3))} m2)"
         if fam in ("planar", "assembly") or cls in ("IfcRoof",):
             if wall_faces:
                 net_area, prov["net_area"] = side_mean, "geometry"
@@ -991,6 +998,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                     ask_about(asked, qid, "external", cls, type_name or el.get("name"), el["id"],
                               {"says": "external" if says else "internal", "isExternal": is_ext})
         storey = spatial.get(el.get("storeyId"), {})
+        part = spatial.get(el.get("partId"), {})
         props = {}
         for bucket in (el.get("typePsets", {}), el["psets"]):
             for ps, vals in bucket.items():
@@ -1008,6 +1016,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
             "profile": profile, "nominal_size": hints.pop("nominal_size", None),
             "strength_class": hints.pop("strength_class", None),
             "storey": storey.get("name"), "storey_elevation": storey.get("elevation"),
+            **({"part": part.get("name") or part.get("longName") or el.get("partId")} if el.get("partId") else {}),
             "spaces": sp, "status": status,
             "is_external": common.get("IsExternal"), "load_bearing": common.get("LoadBearing"),
             "count": 1,

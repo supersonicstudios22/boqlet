@@ -82,12 +82,22 @@ type Segment = { code: string; title: string | null };
  * The sections a line goes under (the Excel's `section_path`): its code path in the grouping classification, or one
  * storey or rule section; empty for the "none" section (Unclassified, or No storey).
  */
+/**
+ * A line's storeys, or (review D-43) the facility parts of elements with no storey (a bridge or road part): what the
+ * Storey column, its filter and the Storey grouping show.
+ */
+export function storeysOf(location: SheetLine["location"] | undefined): string[] {
+  if (location?.storey) return [location.storey];
+  if (location?.storeys?.length) return location.storeys;
+  if (location?.part) return [location.part];
+  return location?.parts ?? [];
+}
+
 export function groupPath(l: Pick<SheetLine, "codes" | "location" | "ruleId" | "ruleKind">, grouping: string | null, ruleLabels?: ReadonlyMap<string, string>): Segment[] {
   if (!grouping) return [];
   if (grouping === GROUP_STOREY) {
-    const storeys = l.location?.storeys ?? [];
-    const storey = l.location?.storey ?? (storeys.length === 1 ? storeys[0] : undefined);
-    if (storey) return [{ code: storey, title: storey }];
+    const storeys = storeysOf(l.location);
+    if (storeys.length === 1) return [{ code: storeys[0]!, title: storeys[0]! }];
     return storeys.length ? [{ code: SEVERAL_STOREYS, title: null }] : [];
   }
   if (grouping === GROUP_RULE) {
@@ -114,7 +124,7 @@ export function filterLines(lines: SheetLine[], f: SheetFilters, system: string 
     if (f.keys && !f.keys.has(l.key)) return false;
     if (group && (l.codes[system!]?.path[0]?.code ?? UNCLASSIFIED) !== group) return false;
     if (f.source === "edited" ? !l.edit : f.source === "excluded" ? !l.excluded : f.source && shownSource(l) !== f.source) return false;
-    if (f.storey && l.location?.storey !== f.storey && !l.location?.storeys?.includes(f.storey)) return false;
+    if (f.storey && !storeysOf(l.location).includes(f.storey)) return false;
     if (f.family && l.family !== f.family) return false;
     if (f.model && !l.trace.elements.some((e) => e.model === f.model)) return false;
     if (q && !l.description.toLowerCase().includes(q) && !Object.values(l.codes).some((c) => c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || !!c.text?.toLowerCase().includes(q))) return false;
@@ -154,8 +164,7 @@ export function facets(lines: SheetLine[]) {
   const families = new Set<string>();
   const models = new Set<string>();
   for (const l of lines) {
-    if (l.location?.storey) storeys.add(l.location.storey);
-    for (const s of l.location?.storeys ?? []) storeys.add(s);
+    for (const s of storeysOf(l.location)) storeys.add(s);
     if (l.family) families.add(l.family);
     for (const e of l.trace.elements) if (e.model) models.add(e.model);
   }
@@ -249,7 +258,7 @@ function sortValue(l: SheetLine, column: SortColumn, system: string | null): str
     case "quantity":
       return l.quantity ?? undefined;
     case "storey":
-      return l.location?.storey ?? l.location?.storeys?.[0];
+      return storeysOf(l.location)[0];
     case "family":
       return l.family;
   }
