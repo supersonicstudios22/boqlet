@@ -9,6 +9,7 @@ import { ModelViewer } from "@/features/viewer/model-viewer";
 import { NamesPreview } from "@/features/models/names-preview";
 import { RemoveVersion } from "@/features/models/remove-version";
 import { UploadButton } from "@/features/models/upload-button";
+import { UsedBy, VersionNote } from "@/features/models/version-usage";
 import { VersionStatus } from "@/features/models/version-status";
 import { Button } from "@/components/ui/button";
 import { CreateBoqDialog } from "@/features/boqs/create-boq-dialog";
@@ -38,6 +39,7 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
   const discipline = useDisciplineLabel();
   const tp = useTranslations("projects.header.sections");
   const tv = useTranslations("models.versions");
+  const tu = useTranslations("models.usage");
   // Review C-47: "v1 · Duplex architecture · Duplex (sample) · boqlet".
   usePageTitle(3, version.data ? tv("v", { number: version.data.number }) : null, model.data?.name, project.name);
   // The 3D view of this version (F07 §7: no run, so no coverage), open on a check's elements or on all.
@@ -82,10 +84,27 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
           {v.summary?.authoringApp && <Meta label={t("app")} value={v.summary.authoringApp} />}
           <Meta label={t("uploaded")} value={`${v.uploadedBy?.name ?? ""} · ${format.dateTime(new Date(v.uploadedAt), { dateStyle: "medium", timeStyle: "short" })}`} />
           {v.summary?.parseMs !== undefined && <Meta label={t("parseTime")} value={t("seconds", { s: format.number(v.summary.parseMs / 1000, { maximumFractionDigits: 1 }) })} />}
-          {v.note && <Meta label={t("note")} value={v.note} />}
+          {v.note && !can("editModels") && <Meta label={t("note")} value={v.note} />}
           {v.identicalToVersion && <Meta label={t("identical")} value={t("identicalTo", { number: v.identicalToVersion })} />}
         </dl>
       </div>
+      {/* Review D-32: where the version is used, its note, and removing it when nothing uses it. */}
+      <div className="flex flex-col gap-1" data-testid="version-used-by">
+        <span className="label-caps text-muted-foreground">{tu("usedBy")}</span>
+        <UsedBy version={v} boqHref={(boqId) => `/${org.slug}/projects/${project.id}/boqs/${boqId}`} />
+      </div>
+      {can("editModels") && <VersionNote key={v.note ?? ""} version={v} modelId={modelId} />}
+      {v.status === "ready" && can("editModels") && !v.usedBy?.length && (
+        <div>
+          <RemoveVersion
+            versionId={v.id}
+            modelId={modelId}
+            number={v.number}
+            failed={false}
+            onRemoved={() => router.push(`/${org.slug}/projects/${project.id}/models/${modelId}`)}
+          />
+        </div>
+      )}
       {v.status !== "ready" && <VersionStatus version={v} detailed tag={false} />}
       {v.status === "failed" && can("editModels") && (
         // C-39: a failure has a way on: another file (the model's next version), or remove this attempt.

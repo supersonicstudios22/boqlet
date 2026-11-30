@@ -726,10 +726,12 @@ export interface paths {
         get: operations["getModelVersion"];
         put?: never;
         post?: never;
+        /** @description Delete a version no BoQ uses (review D-32): any status but `queued` and `processing`. Its number is not used again. A version a BoQ's inputs or one of its runs uses stays (`409 version_in_use` with `details.usedBy`, TF-032). */
         delete: operations["deleteModelVersion"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** @description Edit a version's note (review D-32): what changed in this upload, for the people who pick a version. An empty note removes it. Needs `editModels`; the model must not be removed. */
+        patch: operations["updateModelVersion"];
         trace?: never;
     };
     "/model-versions/{versionId}/complete": {
@@ -4227,6 +4229,7 @@ export interface components {
             uploadedBy?: components["schemas"]["UserRef"];
             /** Format: date-time */
             uploadedAt: string;
+            /** @description The BoQ versions whose inputs or runs use this version, by BoQ name and version number (review D-32: a used version shows where, an unused one can be deleted) */
             usedBy?: components["schemas"]["RevisionRef"][];
         };
         /** @description Mirrors ModelSummary in packages/types/src/api.ts (minus modelId, cached) */
@@ -7255,13 +7258,41 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `version_in_use`: a BoQ uses this version (TF-032) */
+            /** @description `version_in_use`: a BoQ uses this version (TF-032); `invalid_transition` while it is queued or processing */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateModelVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelVersion"];
                 };
             };
         };

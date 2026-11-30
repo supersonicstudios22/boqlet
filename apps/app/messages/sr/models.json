@@ -97,7 +97,8 @@
     "identical": "isto kao v{number}",
     "failedAttempt": "neuspeo pokušaj",
     "save": "Sačuvaj",
-    "none": "Još nema verzije. Otpremite IFC datoteku modela da biste počeli."
+    "none": "Još nema verzije. Otpremite IFC datoteku modela da biste počeli.",
+    "usedBy": "Koristi"
   },
   "report": {
     "title": "{model} · v{number}",
@@ -223,12 +224,37 @@
     "remove": "Ukloni ovu verziju",
     "removeTitle": "Ukloniti v{number}?",
     "removeBody": "Ovaj neuspeli pokušaj nestaje sa spiska verzija. Njegov broj se više ne koristi, pa obaveštenja i dnevnik aktivnosti i dalje upućuju na pravu verziju.",
-    "removed": "v{number} je uklonjena."
+    "removed": "v{number} je uklonjena.",
+    "removeUnusedBody": "Nijedan predmer ne koristi v{number}, pa se može ukloniti. Njen broj se više ne koristi, pa obaveštenja i dnevnik aktivnosti i dalje upućuju na pravu verziju."
   },
   "remove": {
     "action": "Ukloni model",
     "title": "Ukloniti {name}?",
     "body": "Model nestaje sa spiska modela i ne može da primi nove verzije. Predmeri i sačuvane verzije koji koriste njegove verzije zadržavaju ih.",
     "done": "Uklonjeno: {name}."
+  },
+  "usage": {
+    "usedBy": "Koristi",
+    "unused": "Ne koristi se",
+    "ref": "{boq} · {label}",
+    "more": "još {n}",
+    "note": "Napomena",
+    "noteHint": "Šta se promenilo u ovom otpremanju, za onoga ko bira verziju. Ostavite prazno da biste je uklonili.",
+    "saveNote": "Sačuvaj napomenu"
+  },
+  "compare": {
+    "pick": "Uporedi",
+    "pickVersion": "Uporedi v{number}",
+    "pickAnother": "Označite još jednu spremnu verziju da biste ih uporedili.",
+    "title": "v{from} → v{to}",
+    "hint": "Brojevi iz provere ulaza svake verzije. Šta se pomerilo u predmeru piše u izveštaju o promenama tog predmera.",
+    "what": "Šta",
+    "v": "v{number}",
+    "change": "Promena",
+    "classes": "Vrste elemenata",
+    "checks": "Provere",
+    "noneChanged": "{same, plural, =0 {Nema ih ni u jednoj verziji.} one {Bez promene; # ista.} few {Bez promene; # iste.} other {Bez promene; # istih.}}",
+    "othersSame": "{same, plural, =0 {Ništa drugo.} one {Još # ista.} few {Još # iste.} other {Još # istih.}}",
+    "close": "Zatvori"
   }
 }

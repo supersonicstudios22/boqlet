@@ -264,3 +264,33 @@ describe("change report, uncached (F08-AC4, TF-100)", () => {
     expect(lines.data!.items.length).toBeGreaterThan(0);
   }, 300_000);
 });
+
+describe("the version list: used by, notes, delete (review D-32)", () => {
+  it("a used version says where and stays; an unused one takes a note and can be deleted", async () => {
+    const boq = await newBoq("Used by");
+    const used = (await revisionOf(boq.id)).inputs.models[0]!.modelVersionId;
+    const extra = await uploadVersion(owner, modelId, await duplexBytes(), "Ifc2x3_Duplex_Architecture_copy.ifc");
+    expect((await waitForVersion(owner, extra.id)).status).toBe("ready");
+
+    const list = (await api.GET("/models/{modelId}/versions", { params: { path: { modelId } } })).data!;
+    expect(list.find((v) => v.id === used)!.usedBy!.map((r) => r.boqName)).toContain("Used by");
+    expect(list.find((v) => v.id === extra.id)!.usedBy).toEqual([]);
+
+    const noted = await api.PATCH("/model-versions/{versionId}", { params: { path: { versionId: extra.id } }, body: { note: "  Same file, uploaded again for the check  " } });
+    expect(noted.response.status).toBe(200);
+    expect(noted.data!.note).toBe("Same file, uploaded again for the check");
+    const cleared = await api.PATCH("/model-versions/{versionId}", { params: { path: { versionId: extra.id } }, body: { note: " " } });
+    expect(cleared.data!.note ?? null).toBeNull();
+
+    const refused = await api.DELETE("/model-versions/{versionId}", { params: { path: { versionId: used } } });
+    expect(refused.response.status).toBe(409);
+    expect(refused.error).toMatchObject({ code: "version_in_use" });
+    expect(JSON.stringify(refused.error)).toContain("Used by");
+
+    const deleted = await api.DELETE("/model-versions/{versionId}", { params: { path: { versionId: extra.id } } });
+    expect(deleted.response.status).toBe(204);
+    const after = (await api.GET("/models/{modelId}/versions", { params: { path: { modelId } } })).data!;
+    expect(after.some((v) => v.id === extra.id)).toBe(false);
+    expect((await api.GET("/models/{modelId}", { params: { path: { modelId } } })).data!.latestVersion!.id).toBe(used);
+  }, 300_000);
+});

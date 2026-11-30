@@ -97,7 +97,8 @@
     "identical": "identical to v{number}",
     "failedAttempt": "failed attempt",
     "save": "Save",
-    "none": "No version yet. Upload the model's IFC file to start."
+    "none": "No version yet. Upload the model's IFC file to start.",
+    "usedBy": "Used by"
   },
   "report": {
     "title": "{model} · v{number}",
@@ -223,12 +224,37 @@
     "remove": "Remove this version",
     "removeTitle": "Remove v{number}?",
     "removeBody": "This failed attempt leaves the list of versions. Its number isn't used again, so notifications and the activity log keep pointing at the right version.",
-    "removed": "v{number} was removed."
+    "removed": "v{number} was removed.",
+    "removeUnusedBody": "No BoQ uses v{number}, so it can go. Its number isn't used again, so notifications and the activity log keep pointing at the right version."
   },
   "remove": {
     "action": "Remove model",
     "title": "Remove {name}?",
     "body": "The model leaves the models list and can't take new versions. BoQs and saved versions that use its versions keep them.",
     "done": "{name} was removed."
+  },
+  "usage": {
+    "usedBy": "Used by",
+    "unused": "Not used",
+    "ref": "{boq} · {label}",
+    "more": "+{n} more",
+    "note": "Note",
+    "noteHint": "What changed in this upload, for whoever picks a version. Leave it empty to remove it.",
+    "saveNote": "Save note"
+  },
+  "compare": {
+    "pick": "Compare",
+    "pickVersion": "Compare v{number}",
+    "pickAnother": "Tick a second ready version to compare the two.",
+    "title": "v{from} → v{to}",
+    "hint": "Counts from each version's input check. What moved in a BoQ is in that BoQ's change report.",
+    "what": "What",
+    "v": "v{number}",
+    "change": "Change",
+    "classes": "Kinds of element",
+    "checks": "Checks",
+    "noneChanged": "{same, plural, =0 {None in either version.} one {No change; # the same.} other {No change; # the same.}}",
+    "othersSame": "{same, plural, =0 {Nothing else.} one {# more the same.} other {# more the same.}}",
+    "close": "Close"
   }
 }

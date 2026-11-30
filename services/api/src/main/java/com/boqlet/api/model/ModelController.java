@@ -82,6 +82,11 @@ class ModelController implements ModelsApi {
     }
 
     @Override
+    public ResponseEntity<ModelVersion> updateModelVersion(UUID id, UpdateModelVersionRequest request) {
+        return ResponseEntity.ok(models.updateVersion(id, actor(), request));
+    }
+
+    @Override
     public ResponseEntity<Void> deleteModelVersion(UUID id) {
         models.delete(id, actor());
         return ResponseEntity.noContent().build();

@@ -123,9 +123,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - An interrupted upload resumes only in the tab that started it (A-40 keeps the parts sent in
   memory); after a reload the file goes up again as a new version.
 - Scope rules per model / BoQ are shown, not editable. A model can be removed (archived) from its
-  page (TF-080); a failed version can be removed from its page or the versions table (review C-39), a
-  ready one only through the API (`DELETE /model-versions/{id}`, `409 version_in_use` with what uses it,
-  TF-032); no note column.
+  page (TF-080); a version no BoQ uses can be removed from its page or the versions table (review C-39,
+  D-32); a used one can't (`409 version_in_use` with what uses it, TF-032) and is not archived either
+  (F03 §8). Comparing two versions compares their input-check counts, not elements (the element diff is
+  a BoQ's change report).
 - The version page's summary ("3 checks may affect quantities", review C-41) sorts checks by their code
   (`features/models/check-impact.ts`), not by whether this BoQ's rules read the elements: an overlap of
   two objects no rule measures still counts.

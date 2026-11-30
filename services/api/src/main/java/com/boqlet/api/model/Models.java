@@ -283,6 +283,18 @@ public class Models {
         return enqueue(project, row, actor);
     }
 
+    /** Review D-32: a version's note is editable after the upload; blank removes it. */
+    @Transactional
+    public ModelVersion updateVersion(UUID id, UUID actor, UpdateModelVersionRequest request) {
+        Project project = projects.lock(version(id).project(), actor, "editModels");
+        var row = version(id);
+        checkModelActive(model(row.tree().getModelId()));
+        String note = request.getNote().strip();
+        database.update("UPDATE model_versions SET note = ? WHERE id = ?", note.isEmpty() ? null : note, id);
+        event(project, actor, "model_version.updated", "modelVersion", id);
+        return withUsage(version(id));
+    }
+
     @Transactional
     public void delete(UUID id, UUID actor) {
         Project project = projects.lock(version(id).project(), actor, "editModels");

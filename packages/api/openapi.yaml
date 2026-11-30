@@ -712,12 +712,28 @@ paths:
       operationId: getModelVersion
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ModelVersion" } } } }
+    patch:
+      tags: [models]
+      operationId: updateModelVersion
+      description: "Edit a version's note (review D-32): what changed in this upload, for the people who pick a version. An empty note removes it. Needs `editModels`; the model must not be removed."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note: { type: string, maxLength: 4000 }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ModelVersion" } } } }
     delete:
       tags: [models]
       operationId: deleteModelVersion
+      description: "Delete a version no BoQ uses (review D-32): any status but `queued` and `processing`. Its number is not used again. A version a BoQ's inputs or one of its runs uses stays (`409 version_in_use` with `details.usedBy`, TF-032)."
       responses:
         "204": { description: Deleted or archived }
-        "409": { description: "`version_in_use`: a BoQ uses this version (TF-032)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: "`version_in_use`: a BoQ uses this version (TF-032); `invalid_transition` while it is queued or processing", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /model-versions/{versionId}/complete:
     parameters: [{ $ref: "#/components/parameters/VersionId" }]
     post:
@@ -4068,6 +4084,7 @@ components:
         uploadedAt: { type: string, format: date-time }
         usedBy:
           type: array
+          description: "The BoQ versions whose inputs or runs use this version, by BoQ name and version number (review D-32: a used version shows where, an unused one can be deleted)"
           items: { $ref: "#/components/schemas/RevisionRef" }
     ModelSummary:
       type: object

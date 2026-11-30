@@ -32,8 +32,9 @@ export function useModelVersion(versionId: string) {
   return useQuery({
     queryKey: keys.modelVersion(versionId),
     queryFn: async () => (await api.GET("/model-versions/{versionId}", { params: { path: { versionId } } })).data!,
-    // A ready version never changes again (architecture.md, data layer rule 3).
-    staleTime: (q) => (q.state.data?.status === "ready" ? Infinity : 30_000),
+    // A ready version's content never changes (architecture.md, data layer rule 3); its note and where it is used do
+    // (review D-32), and the note editor writes its answer into this cache.
+    staleTime: (q) => (q.state.data?.status === "ready" ? 60_000 : 30_000),
   });
 }
 

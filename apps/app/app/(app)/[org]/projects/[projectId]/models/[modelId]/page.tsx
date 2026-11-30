@@ -17,6 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RemoveModel } from "@/features/models/remove-model";
 import { RemoveVersion } from "@/features/models/remove-version";
+import { VersionComparePanel } from "@/features/models/version-compare-panel";
+import { UsedBy } from "@/features/models/version-usage";
 import { UploadButton } from "@/features/models/upload-button";
 import { useFailureShort, VersionStatus } from "@/features/models/version-status";
 import { useOrg } from "@/features/orgs/org-context";
@@ -27,7 +29,10 @@ import { LoadingLines } from "@/components/loading";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { usePageTitle } from "@/lib/page-title";
 
-/** S09: a model's versions and settings (F03 §6, §7). Scope rules come with the Library selectors (FE-021). */
+/**
+ * S09: a model's versions and settings (F03 §6, §7). Review D-32: each version says where it is used and can be removed
+ * when nothing uses it; two ready versions can be compared by their input-check summaries.
+ */
 export default function ModelPage({ params }: { params: Promise<{ modelId: string }> }) {
   const { modelId } = use(params);
   const t = useTranslations("models");
@@ -43,6 +48,10 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
   const discipline = useDisciplineLabel();
   const router = useRouter();
   const base = `/${org.slug}/projects/${project.id}/models/${modelId}`;
+  const boqHref = (boqId: string) => `/${org.slug}/projects/${project.id}/boqs/${boqId}`;
+  const [picked, setPicked] = useState<string[]>([]);
+  const pick = (id: string, on: boolean) => setPicked((now) => (on ? [...now.filter((p) => p !== id), id].slice(-2) : now.filter((p) => p !== id)));
+  const compared = picked.map((id) => versions.data?.find((v) => v.id === id)).filter((v): v is NonNullable<typeof v> => !!v?.summary);
 
   if (model.isError) return <InlineError error={model.error} onRetry={() => model.refetch()} />;
   if (!model.data) return <LoadingLines />;
@@ -66,17 +75,32 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
       <Table data-testid="versions-table">
         <TableHeader>
           <TableRow>
+            <TableHead className="w-8">
+              <span className="sr-only">{t("compare.pick")}</span>
+            </TableHead>
             <TableHead className="label-caps">{t("versions.number")}</TableHead>
             <TableHead className="label-caps">{t("versions.file")}</TableHead>
             <TableHead className="label-caps">{t("versions.uploaded")}</TableHead>
             <TableHead className="label-caps">{t("versions.by")}</TableHead>
             <TableHead className="label-caps">{t("versions.status")}</TableHead>
+            <TableHead className="label-caps">{t("versions.usedBy")}</TableHead>
             <TableHead className="label-caps text-right">{t("versions.elements")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {versions.data?.map((v) => (
             <TableRow key={v.id} data-testid={`version-row-${v.number}`}>
+              <TableCell>
+                {v.status === "ready" && v.summary && (
+                  <input
+                    type="checkbox"
+                    checked={picked.includes(v.id)}
+                    onChange={(e) => pick(v.id, e.target.checked)}
+                    aria-label={t("compare.pickVersion", { number: v.number })}
+                    data-testid={`compare-pick-${v.number}`}
+                  />
+                )}
+              </TableCell>
               <TableCell>
                 <Link href={`${base}/versions/${v.id}`} className="hover:underline">
                   {t("versions.v", { number: v.number })}
@@ -87,6 +111,11 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
               <TableCell>
                 <span>{v.fileName}</span>
                 {v.identicalToVersion && <span className="ml-2 text-muted-foreground">{t("versions.identical", { number: v.identicalToVersion })}</span>}
+                {v.note && (
+                  <p className="max-w-md truncate text-muted-foreground" title={v.note} data-testid={`version-note-${v.number}`}>
+                    {v.note}
+                  </p>
+                )}
               </TableCell>
               <TableCell className="tabular-nums">{format.dateTime(new Date(v.uploadedAt), { dateStyle: "medium", timeStyle: "short" })}</TableCell>
               <TableCell>{v.uploadedBy?.name}</TableCell>
@@ -94,16 +123,28 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
                 <div className="flex items-center gap-3">
                   <VersionStatus version={v} />
                   {v.status === "failed" && <span className="text-muted-foreground">{failure(v)}</span>}
-                  {v.status === "failed" && can("editModels") && !v.usedBy?.length && (
-                    <RemoveVersion versionId={v.id} modelId={modelId} number={v.number} variant="ghost" />
+                  {v.status !== "queued" && v.status !== "processing" && can("editModels") && !v.usedBy?.length && (
+                    <RemoveVersion
+                      versionId={v.id}
+                      modelId={modelId}
+                      number={v.number}
+                      failed={v.status === "failed"}
+                      onRemoved={() => setPicked((now) => now.filter((p) => p !== v.id))}
+                      variant="ghost"
+                    />
                   )}
                 </div>
+              </TableCell>
+              <TableCell>
+                <UsedBy version={v} boqHref={boqHref} compact />
               </TableCell>
               <TableCell className="text-right tabular-nums">{v.summary ? format.number(v.summary.elementCount) : null}</TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+      {compared.length === 1 && <p className="text-muted-foreground" data-testid="compare-pick-another">{t("compare.pickAnother")}</p>}
+      {compared.length === 2 && <VersionComparePanel from={compared[0]!} to={compared[1]!} onClose={() => setPicked([])} />}
       {versions.isError && <InlineError error={versions.error} onRetry={() => versions.refetch()} />}
       {versions.isPending && <LoadingLines />}
       {versions.data?.length === 0 && <p className="text-muted-foreground">{t("versions.none")}</p>}

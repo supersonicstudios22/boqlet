@@ -1,11 +1,10 @@
 # F03 Models and versions
 
-> **Status (2026-11-29):** Partly built. Models, versions, browser upload to signed URLs (files over 100 MiB in 16 MiB parts, each retried, resumable in the same tab, review A-40), parse jobs with live progress and the input-check report are built. Every check row opens the viewer with its affected elements (TF-125); "Remove model" archives a model (P54 Q50, TF-080); a discipline is `detect` or one of the org's federation keys, and the model forms offer those (TF-128); processing minutes are checked before any upload (TF-076); a version a BoQ uses can't be deleted (`409 version_in_use`, TF-032). A failed version keeps its number, says why and what to do, and offers another file or its removal; the models list shows the newest failed or processing attempt; a failed parse can be dismissed from Needs you (review C-39, D135). Uploads start from one drop zone (files become models; a file on a row is its next version) and `.ifczip` is accepted in the browser (review C-38, D136). The version page opens with one summary line (how many checks may affect quantities) and plain names for the kinds of elements; the checks sit under "Technical checks" (review C-41).
+> **Status (2026-11-30):** Partly built. Models, versions, browser upload to signed URLs (files over 100 MiB in 16 MiB parts, each retried, resumable in the same tab, review A-40), parse jobs with live progress and the input-check report are built. Every check row opens the viewer with its affected elements (TF-125); "Remove model" archives a model (P54 Q50, TF-080); a discipline is `detect` or one of the org's federation keys, and the model forms offer those (TF-128); processing minutes are checked before any upload (TF-076); a version a BoQ uses can't be deleted (`409 version_in_use`, TF-032). A failed version keeps its number, says why and what to do, and offers another file or its removal; the models list shows the newest failed or processing attempt; a failed parse can be dismissed from Needs you (review C-39, D135). Uploads start from one drop zone (files become models; a file on a row is its next version) and `.ifczip` is accepted in the browser (review C-38, D136). The version page opens with one summary line (how many checks may affect quantities) and plain names for the kinds of elements; the checks sit under "Technical checks" (review C-41). The versions table shows each version's note and the BoQ versions that use it (links); a version nothing uses can be removed from the table or its page; the note is editable on the version page (`PATCH /model-versions/{id}`); ticking two ready versions compares their input-check summaries (totals, then only the kinds of element and checks that changed, with how many stayed the same) (review D-32).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - An interrupted upload resumes only in the tab that started it (the parts sent and their ETags are kept in memory); after a reload the file is uploaded again as a new version.
-> - `.ifczip` is accepted by Java (`Models.java`) but refused by the app (`upload-button.tsx` accepts `.ifc` only).
 > - Scope rules per model or BoQ can't be edited; the UI shows "Whole model / N rules" only (`apps/app/src/features/boqs/setup-tab.tsx`).
-> - Version list: no "used by", note column, comparison of two versions' summaries, or delete button (`DELETE /model-versions/{id}` exists; the app never calls it).
+> - A used version can't be deleted or archived (`409 version_in_use` lists what uses it); §8's "archived, hidden from pickers" is not built.
 
 ## Purpose
 
@@ -94,7 +93,7 @@ background, and show what is in them and what is wrong with them before any BoQ 
 `GET /projects/{projectId}/models`, `POST /projects/{projectId}/models`, `GET /models/{modelId}`,
 `PATCH /models/{modelId}`, `DELETE /models/{modelId}`, `GET /models/{modelId}/versions`,
 `POST /models/{modelId}/versions`, `GET /model-versions/{versionId}`,
-`DELETE /model-versions/{versionId}`, `POST /model-versions/{versionId}/complete`,
+`PATCH /model-versions/{versionId}` (note), `DELETE /model-versions/{versionId}`, `POST /model-versions/{versionId}/complete`,
 `POST /model-versions/{versionId}/retry`, `GET /model-versions/{versionId}/geometry`,
 `GET /model-versions/{versionId}/scene`, `POST /model-versions/{versionId}/names`,
 `GET /jobs/{jobId}`, `POST /jobs/{jobId}/cancel`, SSE `GET /events`.
