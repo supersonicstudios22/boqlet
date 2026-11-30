@@ -147,14 +147,21 @@ public class Projects {
     @Transactional
     public Project status(UUID project, UUID actor, Project.StatusEnum status) {
         Project current = access.lock(project, actor, "archive");
-        if (current.getStatus() == status) return current;
         UUID org = current.getOrgId();
+        boolean planLocked = Boolean.TRUE.equals(current.getLockedByPlan());
+        if (current.getStatus() == status) {
+            // Review D-17: archiving a project the plan made read-only makes it a person's archive: an upgrade leaves it.
+            if (!planLocked) return current;
+            database.update("UPDATE projects SET plan_locked_at = NULL, updated_at = now() WHERE id = ?", project);
+            record(org, project, actor, "project.archived", "project", project, Map.of("lockedByPlan", true));
+            return access.require(project, actor);
+        }
         if (status == Project.StatusEnum.ACTIVE && !Boolean.TRUE.equals(current.getSample())) {
             limits.checkCapacity(org, actor, "activeProjects", limits.activeProjects(org));
         }
-        database.update("UPDATE projects SET status = ?, updated_at = now() WHERE id = ?", status.getValue(), project);
+        database.update("UPDATE projects SET status = ?, plan_locked_at = NULL, updated_at = now() WHERE id = ?", status.getValue(), project);
         record(org, project, actor, status == Project.StatusEnum.ACTIVE ? "project.restored" : "project.archived",
-                "project", project, Map.of());
+                "project", project, planLocked ? Map.of("lockedByPlan", true) : Map.of());
         return access.require(project, actor);
     }
 

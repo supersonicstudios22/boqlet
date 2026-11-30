@@ -5,6 +5,7 @@ import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.RequestContext;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -22,8 +23,11 @@ class BillingWebhooks {
     private final StoredJson json;
     private final EntitlementService entitlements;
     private final PlanRequests requests;
+    private final ObjectProvider<SubscriptionTerms.PlanChangeListener> listeners;
 
-    BillingWebhooks(JdbcTemplate database, AuditWriter audit, StoredJson json, EntitlementService entitlements, PlanRequests requests) {
+    BillingWebhooks(JdbcTemplate database, AuditWriter audit, StoredJson json, EntitlementService entitlements, PlanRequests requests,
+                    ObjectProvider<SubscriptionTerms.PlanChangeListener> listeners) {
+        this.listeners = listeners;
         this.database = database;
         this.audit = audit;
         this.json = json;
@@ -56,13 +60,18 @@ class BillingWebhooks {
                     """, entitlements.defaultPlan(), event.org());
             default -> throw new IllegalStateException(event.type());
         }
-        if (!event.type().equals("subscription.past_due")) requests.handle(event.org());
+        String after = database.queryForObject("SELECT plan_id FROM subscriptions WHERE org_id = ?", String.class, event.org());
+        if (!event.type().equals("subscription.past_due")) {
+            requests.handle(event.org());
+            // Review D-17: the org's projects follow its plan (a downgrade makes the excess read-only, an upgrade restores it).
+            listeners.orderedStream().forEach(listener -> listener.planChanged(event.org(), current.getFirst().get("plan"), after));
+        }
         var data = new LinkedHashMap<String, Object>();
         data.put("provider", provider);
         data.put("eventId", event.id());
         data.put("type", event.type());
         data.put("from", current.getFirst());
-        data.put("planId", database.queryForObject("SELECT plan_id FROM subscriptions WHERE org_id = ?", String.class, event.org()));
+        data.put("planId", after);
         audit.record(new RequestContext(null, null, event.org(), null), AuditWriter.ActorKind.SYSTEM, null,
                 "billing.webhook_applied", "org", event.org(), json.object(data));
         return true;

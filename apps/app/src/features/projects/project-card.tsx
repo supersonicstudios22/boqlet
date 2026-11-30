@@ -32,7 +32,11 @@ export function ProjectCard({ org, project }: { org: string; project: Schemas["P
         </div>
         <div className="flex flex-wrap gap-2">
           {project.sample && <span className="label-caps rounded-[var(--radius)] border border-border px-1">{t("sample")}</span>}
-          {project.status === "archived" && <span className="label-caps rounded-[var(--radius)] border border-border px-1">{t("archived")}</span>}
+          {project.status === "archived" && (
+            <span className="label-caps rounded-[var(--radius)] border border-border px-1" data-testid="project-card-status">
+              {project.lockedByPlan ? t("lockedByPlan") : t("archived")}
+            </span>
+          )}
         </div>
       </div>
       {/* Review C-50: one label and value per row (they ran together in three columns), with the BoQ tabs' counts. */}

@@ -77,6 +77,21 @@ Definitions:
 - Downgrading never deletes data: excess projects become read-only until archived or upgraded;
   excess members keep access but no new invites can be sent.
 
+**As built (review D-17, D165):** after every plan change (a trial or pass ending, the platform admin's
+plan or override change, a plan edit applied to the org, a billing webhook) the org's active projects
+follow its `activeProjects`. Over it, the least recently active projects beyond the limit (activity as
+the project list orders it; the sample never counts) are **archived by the plan**: status `archived`
+with `lockedByPlan`, so every write check that keeps an archived project read-only keeps them read-only
+(`409 project_archived`), they don't count as active, and nothing is deleted; each is audited
+`project.locked` and the owners and admins get `plan.projects_locked`. The owner chooses which stay
+writable: a lead archives a project and makes a read-only one writable (`unarchive`, which needs room,
+like a restore); archiving a read-only one turns it into a person's archive. When the limit has room
+again (a larger plan, a raised limit or override), the projects the plan archived are made writable,
+most recently active first (`project.unlocked`); a person's archive stays. Every page of the org shows a
+banner while projects are read-only or the org uses more seats than its plan has, with what to do.
+Over the seats, an invitation that needs a seat is refused (TF-076; on a plan with free viewer or
+approver seats a member invitation needs none, D-20).
+
 ## Trial
 
 A new org starts on **Free**. A 14-day **trial of Team** may be switched on by plan
@@ -139,5 +154,6 @@ restored, manual lines) and saved versions; the month per member downloads as CS
   plan)" in the header of every sheet of an exported workbook, so on every printed page, and a small
   "Made with boqlet" note on the org's share pages; never a cell of the workbook. `exportWatermark` is named by its effect everywhere
   ("Watermark on exports"; the admin plan editor's switch reads "On", not "Included", review A-42).
-- **Not built:** downgrade handling (excess projects read-only, invites blocked). Trials and passes
-  are built (Trial above, review D-16).
+- **Downgrades** are built (review D-17, the rules above): excess projects read-only and reversible,
+  invitations that need a seat refused while over the seats, a banner. Trials and passes are built
+  (Trial above, review D-16).

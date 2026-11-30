@@ -62,5 +62,12 @@
       "notifications": "Notifications"
     }
   },
+  "plan": {
+    "projectsLocked": "{count, plural, one {# project is} other {# projects are}} read-only: the plan allows {max} active {max, plural, one {project} other {projects}}. Nothing was deleted.",
+    "projectsWhat": "To choose which stay writable, archive a project you no longer need and make a read-only one writable in its Settings. A larger plan makes them all writable again.",
+    "seatsOver": "The organisation uses {used} of its {max} {max, plural, one {seat} other {seats}}.",
+    "seatsWhat": "Invitations that need a seat wait until one is free: remove a member, or move to a larger plan.",
+    "billing": "Plans and billing"
+  },
   "breadcrumb": "Breadcrumb"
 }

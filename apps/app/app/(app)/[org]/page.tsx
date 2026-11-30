@@ -42,7 +42,9 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
   const t = useTranslations("projects.dashboard");
   const relativeTime = useRelativeTime();
   const { org, can } = useOrg();
-  const projects = useProjects(org.id, { status: "active" });
+  // Review D-17: the projects the plan made read-only stay on the dashboard, marked, beside the active ones.
+  const listed = useProjects(org.id);
+  const projects = { ...listed, data: listed.data?.filter((p) => p.status === "active" || p.lockedByPlan) };
   const attention = useAttention(org.id);
   const canCreate = useCanCreateProjects();
   // Review C-32: someone who sees only their own projects and has none yet hasn't been added to one.

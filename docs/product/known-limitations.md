@@ -92,8 +92,11 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   webhooks change a subscription (refusals are audited and counted). A real provider waits for paid
   self-service (BE-D7, DEC-04). A plan request is handled only by changing the org's plan (no dismiss).
   Trials and passes end by an hourly job (review D-16), so an org may keep its plan up to an hour past the
-  end; trials set before V36 keep their date as a label until the admin sets it again. No downgrade
-  handling (excess projects don't become read-only).
+  end; trials set before V36 keep their date as a label until the admin sets it again.
+- **A downgrade picks the read-only projects by last activity** (review D-17): the most recently active
+  stay writable, the others are archived by the plan at once (no grace period); the owner then swaps by
+  archiving one and making another writable. They are listed with the active projects, marked, and count
+  in the admin console as archived. Over its seats, an org keeps its members; only new seats are refused.
 - The session takeover question names the other session's browser and system from its User-Agent
   ("Chrome on Windows"), not a town: there is no IP geolocation (review D-13).
 

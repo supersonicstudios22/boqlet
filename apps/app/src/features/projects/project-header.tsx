@@ -54,7 +54,8 @@ export function ProjectHeader({ org }: { org: string }) {
       </div>
       {project.status === "archived" && (
         <p className="rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status" data-testid="archived-banner">
-          {t("archived")}
+          {/* Review D-17: read-only because the org has more active projects than its plan allows. */}
+          {project.lockedByPlan ? t("lockedByPlan") : t("archived")}
         </p>
       )}
     </div>

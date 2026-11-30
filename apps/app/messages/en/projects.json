@@ -27,6 +27,7 @@
   "card": {
     "sample": "Sample",
     "archived": "Archived",
+    "lockedByPlan": "Read-only (plan)",
     "boqs": "BoQs",
     "questions": "Questions",
     "inReview": "In review",
@@ -41,6 +42,7 @@
     "status": "Status",
     "active": "Active",
     "archived": "Archived",
+    "lockedByPlan": "Read-only (plan)",
     "empty": "No projects here. Start one with “New project”, or change the search or the filter.",
     "name": "Name",
     "code": "Code",
@@ -75,6 +77,7 @@
   },
   "header": {
     "archived": "This project is archived: everything is read-only. A lead can restore it in Settings.",
+    "lockedByPlan": "This project is read-only: the organisation has more active projects than its plan allows. Nothing was deleted. A lead can make it writable in Settings when the plan has room (archive another project first), and a larger plan makes it writable again.",
     "nav": "Project",
     "sections": {
       "overview": "Overview",
@@ -106,6 +109,8 @@
       "project_updated": "Changed the project's settings",
       "project_archived": "Archived the project",
       "project_restored": "Restored the project",
+      "project_locked": "The plan made the project read-only",
+      "project_unlocked": "The plan made the project writable again",
       "project_member_added": "Added a member",
       "project_member_role_changed": "Changed a member's role",
       "project_member_removed": "Removed a member",
@@ -237,6 +242,9 @@
     "restoreTitle": "Restore project",
     "restoreBody": "Makes the project editable again, if your plan has room for another active project.",
     "restore": "Restore project",
+    "unlockTitle": "Make writable",
+    "unlockBody": "The plan made this project read-only because the organisation has more active projects than it allows. Make it writable once the plan has room: archive a project you no longer need first, or move to a larger plan.",
+    "unlock": "Make writable",
     "defaults": "Defaults for new BoQs",
     "defaultsHint": "New BoQs in this project start from these preset versions. BoQs already made keep theirs: move them from their Setup tab or from the preset's Where used.",
     "defaultsSaved": "Defaults saved"

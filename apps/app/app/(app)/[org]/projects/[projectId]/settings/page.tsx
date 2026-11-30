@@ -355,8 +355,10 @@ function ArchiveSection() {
   if (!can("archive")) return null;
   return (
     <section className="flex flex-col gap-3 border-t border-border pt-6">
-      <h2 className="label-caps">{project.status === "archived" ? t("restoreTitle") : t("archiveTitle")}</h2>
-      <p className="prose-text text-muted-foreground">{project.status === "archived" ? t("restoreBody") : t("archiveBody")}</p>
+      <h2 className="label-caps">{project.lockedByPlan ? t("unlockTitle") : project.status === "archived" ? t("restoreTitle") : t("archiveTitle")}</h2>
+      <p className="prose-text text-muted-foreground">
+        {project.lockedByPlan ? t("unlockBody") : project.status === "archived" ? t("restoreBody") : t("archiveBody")}
+      </p>
       {toggle.error && (
         <p role="alert" className="text-error">
           {message(toggle.error)}
@@ -364,7 +366,7 @@ function ArchiveSection() {
       )}
       <div>
         <Button variant="outline" onClick={() => toggle.mutate()} disabled={toggle.isPending} data-testid="archive-toggle">
-          {project.status === "archived" ? t("restore") : t("archive")}
+          {project.lockedByPlan ? t("unlock") : project.status === "archived" ? t("restore") : t("archive")}
         </Button>
       </div>
     </section>

@@ -25,7 +25,9 @@ export default function ProjectsPage() {
   usePageTitle(2, t("title"), org.name);
   const [status, setStatus] = useState<"active" | "archived">("active");
   const [q, setQ] = useState("");
-  const projects = useProjects(org.id, { status, ...(q ? { q } : {}) });
+  // Review D-17: a project the plan made read-only is listed with the active ones (marked), not with the archive.
+  const listed = useProjects(org.id, q ? { q } : {});
+  const projects = { ...listed, data: listed.data?.filter((p) => (status === "active") === (p.status === "active" || !!p.lockedByPlan)) };
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-4">
@@ -67,6 +69,7 @@ export default function ProjectsPage() {
                   <Link href={`/${org.slug}/projects/${p.id}`} className="hover:underline">
                     {p.name}
                   </Link>
+                  {p.lockedByPlan && <span className="label-caps ml-2 rounded-[var(--radius)] border border-border px-1">{t("lockedByPlan")}</span>}
                 </TableCell>
                 <TableCell className="text-muted-foreground">{p.code}</TableCell>
                 <TableCell className="text-muted-foreground">{p.client}</TableCell>

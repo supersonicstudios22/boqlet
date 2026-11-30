@@ -523,6 +523,7 @@ paths:
     post:
       tags: [projects]
       operationId: unarchiveProject
+      description: "Restores an archived project, or makes one the plan made read-only (`lockedByPlan`, review D-17) writable again; either needs room under `activeProjects`"
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } }
         "402": { $ref: "#/components/responses/LimitReached" }
@@ -3449,6 +3450,7 @@ components:
           properties:
             seats: { type: integer }
             activeProjects: { type: integer }
+            lockedProjects: { type: integer, description: "review D-17: projects the plan made read-only (`Project.lockedByPlan`) because the org has more active projects than `activeProjects` allows" }
             processingMinutesThisMonth: { type: number }
     UsageResponse:
       type: object
@@ -3564,6 +3566,7 @@ components:
         unitSystem: { type: string, enum: [metric, imperial] }
         locale: { type: string }
         status: { type: string, enum: [active, archived] }
+        lockedByPlan: { type: boolean, description: "review D-17: archived by the plan, not by a person: the org has more active projects than its plan allows, so this one is read-only like an archived project (nothing is deleted). `unarchive` makes it writable when the plan has room; a larger plan does so by itself" }
         sample: { type: boolean }
         defaults: { $ref: "#/components/schemas/ProjectDefaults" }
         defaultPresets:

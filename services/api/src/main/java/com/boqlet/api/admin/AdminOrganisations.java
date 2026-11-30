@@ -204,6 +204,9 @@ class AdminOrganisations {
         });
         database.update("UPDATE subscriptions SET overrides = ?::jsonb, updated_at = now() WHERE org_id = ?", changes.toString(), org);
         record(actor, org, "org.entitlements_overridden", "org", org, Map.of("from", current, "to", changes, "reason", reason));
+        // Review D-17: an override of activeProjects moves the org's projects like a plan change.
+        String plan = database.queryForObject("SELECT plan_id FROM subscriptions WHERE org_id = ?", String.class, org);
+        listeners.orderedStream().forEach(listener -> listener.planChanged(org, plan, plan));
         return detail(org);
     }
 

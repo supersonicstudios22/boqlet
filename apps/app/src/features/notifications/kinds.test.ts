@@ -10,7 +10,7 @@ const kinds = [
   "job.succeeded", "job.failed", "model_version.ready", "run.needs_input",
   "boq.new_version_available", "version.saved", "boq.confirmed", "boq.reopened",
   "revision.review_requested", "revision.changes_requested", "revision.approved", "revision.review_withdrawn",
-  "project_member.added", "limit.near", "limit.reached", "plan.ending", "plan.ended",
+  "project_member.added", "limit.near", "limit.reached", "plan.ending", "plan.ended", "plan.projects_locked",
 ];
 
 const t = createTranslator({ locale: "en", messages: { notifications: messages }, namespace: "notifications" });

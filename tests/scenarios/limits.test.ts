@@ -13,7 +13,8 @@ import { xlsxPageHeaders, xlsxRows } from "../support/xlsx";
  * (orgs.test), activeProjects at creation (projects.test, billing.test), maxModelVersionMb (models.test),
  * maxModelsPerBoq at creation (boqs.test) and approvalRequired (versions.test) are tested there.
  * The platform admin's entitlement overrides (F14 §5) stand in for usage that would take an hour to make.
- * Seats by role (review D-20) use a plan of their own, so Free is never changed.
+ * Seats by role (review D-20) and a downgrade's read-only projects (review D-17) use plans of their own, so Free is
+ * never changed. Invitations stay blocked while an org is over its seats (TF-076): the seats-by-role test shows it.
  */
 
 const slug = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -251,6 +252,80 @@ describe("seats by role (review D-20, LEAD-011)", () => {
     } finally {
       await setPlan(firm, seatsOrg, "free");
       expect((await admin.DELETE("/admin/plans/{planId}", { params: { path: { planId } }, body: { reason: "Suite" } })).response.status).toBe(204);
+    }
+  });
+});
+
+describe("downgrade: the projects beyond the plan become read-only, nothing is deleted (review D-17, PRD-004)", () => {
+  it("3 projects moved to a 1-project plan: 1 writable, 2 read-only with their data; the owner chooses; a larger plan restores them", async () => {
+    const admin = client((await user("pat")).token);
+    const three = slug("suite-three");
+    const one = slug("suite-one");
+    for (const [id, activeProjects] of [[three, 3], [one, 1]] as const) {
+      const made = await admin.POST("/admin/plans", {
+        body: { id, name: `Suite ${id}`, public: false, defaultPlan: false, position: 500, entitlements: { seats: 5, activeProjects }, reason: "Shared scenario suite: downgrade" },
+      });
+      expect(made.response.status).toBe(201);
+    }
+    const firm = await signUp("Downgrade Owner", uniqueEmail("downgrade"));
+    const own = client(firm.token);
+    const { data: org } = await own.POST("/orgs", { body: { name: "Downgrade Firm", slug: slug("downgrade") } });
+    const target = org!.id;
+    const projects = async () =>
+      (await own.GET("/orgs/{orgId}/projects", { params: { path: { orgId: target } } })).data!.filter((p) => !p.sample);
+    const usage = async () => (await own.GET("/orgs/{orgId}/entitlements", { params: { path: { orgId: target } } })).data!.usage;
+    await setPlan(firm, target, three);
+    try {
+      const ids: Record<string, string> = {};
+      for (const name of ["First", "Second", "Third"]) {
+        const { data: project } = await own.POST("/orgs/{orgId}/projects", { params: { path: { orgId: target } }, body: { name } });
+        ids[name] = project!.id;
+        expect((await own.POST("/projects/{projectId}/boqs", { params: { path: { projectId: project!.id } }, body: { name: `${name} tender` } })).response.status).toBe(201);
+      }
+      // The most recently active project stays writable, whatever its age.
+      expect((await own.PATCH("/projects/{projectId}", { params: { path: { projectId: ids.First } }, body: { code: "D-17" } })).response.status).toBe(200);
+
+      await setPlan(firm, target, one);
+      const after = await projects();
+      expect(after.filter((p) => p.status === "active").map((p) => p.id)).toEqual([ids.First]);
+      const locked = after.filter((p) => p.lockedByPlan);
+      expect(locked.map((p) => p.id).sort()).toEqual([ids.Second, ids.Third].sort());
+      for (const project of locked) {
+        expect(project.status).toBe("archived");
+        expect(project.permissions).toMatchObject({ view: true, editBoqs: false, editModels: false, archive: true });
+        const boqs = (await own.GET("/projects/{projectId}/boqs", { params: { path: { projectId: project.id } } })).data!;
+        expect(boqs.map((b) => b.name)).toEqual([`${project.name} tender`]);
+        const write = await own.POST("/projects/{projectId}/boqs", { params: { path: { projectId: project.id } }, body: { name: "More" } });
+        expect(write.response.status).toBe(409);
+        expect(write.error).toMatchObject({ code: "project_archived" });
+      }
+      expect(await usage()).toMatchObject({ activeProjects: 1, lockedProjects: 2 });
+      const notices = (await own.GET("/notifications", { params: { query: { limit: 50 } } })).data!.items.filter((n) => n.kind === "plan.projects_locked");
+      expect(notices).toHaveLength(1);
+      expect(notices[0].params).toMatchObject({ count: 2, max: 1 });
+
+      // The owner chooses: making a read-only one writable needs room; archiving the writable one makes it.
+      limited(await own.POST("/projects/{projectId}/unarchive", { params: { path: { projectId: ids.Second } } }), "activeProjects");
+      expect((await own.POST("/projects/{projectId}/archive", { params: { path: { projectId: ids.First } } })).response.status).toBe(200);
+      const chosen = await own.POST("/projects/{projectId}/unarchive", { params: { path: { projectId: ids.Second } } });
+      expect(chosen.response.status).toBe(200);
+      expect(chosen.data).toMatchObject({ status: "active", lockedByPlan: false });
+      expect(await usage()).toMatchObject({ activeProjects: 1, lockedProjects: 1 });
+
+      // A larger plan makes the rest writable; the project a person archived stays archived.
+      await setPlan(firm, target, three);
+      const upgraded = Object.fromEntries((await projects()).map((p) => [p.id, p]));
+      expect(upgraded[ids.Third]).toMatchObject({ status: "active", lockedByPlan: false });
+      expect(upgraded[ids.Second]).toMatchObject({ status: "active" });
+      expect(upgraded[ids.First]).toMatchObject({ status: "archived", lockedByPlan: false });
+      expect(await usage()).toMatchObject({ activeProjects: 2, lockedProjects: 0 });
+      const actions = (await own.GET("/projects/{projectId}/audit", { params: { path: { projectId: ids.Third } } })).data!.items.map((e) => e.action);
+      expect(actions).toEqual(expect.arrayContaining(["project.locked", "project.unlocked"]));
+    } finally {
+      await setPlan(firm, target, "free");
+      for (const planId of [three, one]) {
+        expect((await admin.DELETE("/admin/plans/{planId}", { params: { path: { planId } }, body: { reason: "Suite" } })).response.status).toBe(204);
+      }
     }
   });
 });

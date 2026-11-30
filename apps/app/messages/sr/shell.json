@@ -62,5 +62,12 @@
       "notifications": "Obaveštenja"
     }
   },
+  "plan": {
+    "projectsLocked": "{count, plural, one {# projekat je} few {# projekta su} other {# projekata je}} samo za čitanje: plan dozvoljava {max, plural, one {# aktivan projekat} few {# aktivna projekta} other {# aktivnih projekata}}. Ništa nije obrisano.",
+    "projectsWhat": "Da biste izabrali koji ostaju za izmene, arhivirajte projekat koji vam više ne treba i omogućite izmene drugog u njegovim Podešavanjima. Veći plan ponovo omogućava izmene svih.",
+    "seatsOver": "Organizacija koristi {used} od {max, plural, one {# mesta} few {# mesta} other {# mesta}}.",
+    "seatsWhat": "Pozivnice kojima treba mesto čekaju da se mesto oslobodi: uklonite člana ili pređite na veći plan.",
+    "billing": "Planovi i naplata"
+  },
   "breadcrumb": "Putanja"
 }

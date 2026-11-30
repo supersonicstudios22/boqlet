@@ -19,6 +19,7 @@
     "limit_reached_file": "Datoteka od {current, number} MB je odbijena: vaš plan dozvoljava datoteke do {max, number} MB.",
     "plan_ending": "{kind, select, trial {Probni period plana {plan}} other {Plan {plan}}} ističe za {days, plural, one {# dan} few {# dana} other {# dana}}; zatim prelazite na {fallback}",
     "plan_ended": "{kind, select, trial {Probni period plana {plan}} other {Plan {plan}}} je istekao: sada koristite {fallback}. Ništa nije obrisano.",
+    "plan_projects_locked": "{count, plural, one {# projekat je} few {# projekta su} other {# projekata je}} sada samo za čitanje: vaš plan dozvoljava {max, plural, one {# aktivan projekat} few {# aktivna projekta} other {# aktivnih projekata}}. Ništa nije obrisano; izaberite koji ostaju za izmene ili pređite na veći plan.",
     "decision_replaced": "{count, plural, one {Vaš odgovor o „{subject}“ je promenjen} few {# vaša odgovora su promenjena} other {# vaših odgovora je promenjeno}} u projektu {project} ({by})"
   },
   "title": "Obaveštenja",

@@ -97,7 +97,7 @@ public class EntitlementService {
     public EntitlementsResponse snapshot(UUID org) {
         var plan = effective(org);
         var usage = new EntitlementsResponseUsage().seats(Math.toIntExact(seats(org)))
-                .activeProjects(Math.toIntExact(activeProjects(org)))
+                .activeProjects(Math.toIntExact(activeProjects(org))).lockedProjects(Math.toIntExact(lockedProjects(org)))
                 .processingMinutesThisMonth(minutes(processingMillis(org, YearMonth.now(ZoneOffset.UTC))));
         return new EntitlementsResponse(plan.id(), json.read(plan.limits(), Entitlements.class), usage);
     }
@@ -181,6 +181,18 @@ public class EntitlementService {
     public long activeProjects(UUID org) {
         return database.queryForObject("SELECT count(*) FROM projects WHERE org_id = ? AND status = 'active' AND NOT sample",
                 Long.class, org);
+    }
+
+    /** Projects the plan made read-only after a downgrade (review D-17, `ProjectPlanLocks`). */
+    public long lockedProjects(UUID org) {
+        return database.queryForObject(
+                "SELECT count(*) FROM projects WHERE org_id = ? AND status = 'archived' AND plan_locked_at IS NOT NULL", Long.class, org);
+    }
+
+    /** The org's maximum for a numeric limit, overrides included; null when the plan sets none (unlimited). */
+    public BigDecimal maximum(UUID org, String key) {
+        JsonNode maximum = json.read(effective(org).limits(), JsonNode.class).path(key);
+        return maximum.isNumber() ? maximum.decimalValue() : null;
     }
 
     public void recordUsage(UUID org, UUID project, UUID job, String kind, OffsetDateTime startedAt,

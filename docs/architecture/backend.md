@@ -124,6 +124,11 @@ code that no provider changes.
   date, `subscription_notices`) and ends what has passed (drop to the fallback, audit `org.plan_ended`,
   `plan.ended` notice, `PlanChangeListener`s). Times are the database's, so the harness's test clock moves
   them; `/_test/billing/terms` runs the job at once.
+- **Downgrades** (review D-17): every plan change calls the `PlanChangeListener`s in its transaction (the
+  job's end, the admin's plan and override changes, a plan edit for each org on the plan, a billing
+  webhook). `project/ProjectPlanLocks` archives the active projects beyond `activeProjects` by the plan
+  (`projects.plan_locked_at`, V38; least recently active first) or, with room, restores them; they are
+  ordinary archived projects for every write check, so no other code tells them apart.
 
 ## Testing (backend)
 

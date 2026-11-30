@@ -2,6 +2,7 @@ package com.boqlet.api.admin;
 
 import com.boqlet.api.billing.EntitlementCatalogue;
 import com.boqlet.api.billing.PlatformConfig;
+import com.boqlet.api.billing.SubscriptionTerms;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.extension.CoreModule.EntitlementType;
 import com.boqlet.api.http.ApiException;
@@ -14,6 +15,7 @@ import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -45,10 +47,12 @@ class PlanAdministration {
     private final PlatformConfig platform;
     private final AdminOrganisations audit;
     private final LegalDocuments legal;
+    private final ObjectProvider<SubscriptionTerms.PlanChangeListener> listeners;
 
     PlanAdministration(JdbcTemplate database, StoredJson json, EntitlementCatalogue catalogue, PlatformConfig platform, AdminOrganisations audit,
-                       LegalDocuments legal) {
+                       LegalDocuments legal, ObjectProvider<SubscriptionTerms.PlanChangeListener> listeners) {
         this.legal = legal;
+        this.listeners = listeners;
         this.database = database;
         this.json = json;
         this.catalogue = catalogue;
@@ -106,6 +110,15 @@ class PlanAdministration {
         var after = require(id);
         audit.record(actor, null, "plan.updated", "plan", null,
                 Map.of("planId", id, "from", snapshot(before), "to", snapshot(after), "reason", values.reason()));
+        // Review D-17: a lowered activeProjects makes the excess of every org on the plan read-only; a raised one restores.
+        if (!before.getEntitlements().equals(after.getEntitlements())) {
+            for (UUID org : database.queryForList("""
+                    SELECT s.org_id FROM subscriptions s JOIN orgs o ON o.id = s.org_id
+                    WHERE s.plan_id = ? AND o.status <> 'deleting' ORDER BY s.org_id
+                    """, UUID.class, id)) {
+                listeners.orderedStream().forEach(listener -> listener.planChanged(org, id, id));
+            }
+        }
         return after;
     }
 

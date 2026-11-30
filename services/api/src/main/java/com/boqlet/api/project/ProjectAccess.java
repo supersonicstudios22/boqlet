@@ -39,6 +39,8 @@ public class ProjectAccess {
     /**
      * What an archived project still allows (permissions.md, P54): reading, unarchiving it (`archive`, Q53) and
      * revoking its share links (`revokeShares`, Q42). Promoting a name answer is an org action and stays allowed too.
+     * A project the plan made read-only after a downgrade is archived too (`lockedByPlan`, review D-17), so the same
+     * checks, here, in `BoqAccess`, `Decisions` and `PresetMoves`, keep it read-only.
      */
     private static final Set<String> ARCHIVED_ACTIONS = Set.of("view", "seeAudit", "archive", "revokeShares");
     private static final Set<ProjectRole> EDITING = Set.of(LEAD, ESTIMATOR);
@@ -171,6 +173,7 @@ public class ProjectAccess {
         var project = new Project(row.getObject("id", UUID.class), row.getObject("org_id", UUID.class),
                 row.getString("name"), row.getString("currency"), Project.UnitSystemEnum.fromValue(row.getString("unit_system")),
                 row.getString("locale"), status, json.read(row.getString("defaults"), ProjectDefaults.class), permissions)
+                .lockedByPlan(status == Project.StatusEnum.ARCHIVED && row.getObject("plan_locked_at") != null)      // review D-17
                 .myRole(projectRole).code(row.getString("code")).client(row.getString("client"))
                 .location(json.read(row.getString("location"), ProjectLocation.class)).sample(row.getBoolean("sample"))
                 .projectDictionaryId(row.getObject("project_dictionary_id", UUID.class))

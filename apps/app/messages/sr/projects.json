@@ -27,6 +27,7 @@
   "card": {
     "sample": "Primer",
     "archived": "Arhiviran",
+    "lockedByPlan": "Samo za čitanje (plan)",
     "boqs": "Predmeri",
     "questions": "Pitanja",
     "inReview": "Na pregledu",
@@ -41,6 +42,7 @@
     "status": "Status",
     "active": "Aktivni",
     "archived": "Arhivirani",
+    "lockedByPlan": "Samo za čitanje (plan)",
     "empty": "Ovde nema projekata. Započnite jedan dugmetom „Novi projekat“ ili promenite pretragu ili filter.",
     "name": "Naziv",
     "code": "Šifra",
@@ -75,6 +77,7 @@
   },
   "header": {
     "archived": "Ovaj projekat je arhiviran: sve je samo za čitanje. Rukovodilac projekta može da ga vrati u Podešavanjima.",
+    "lockedByPlan": "Ovaj projekat je samo za čitanje: organizacija ima više aktivnih projekata nego što plan dozvoljava. Ništa nije obrisano. Rukovodilac projekta može ponovo da omogući izmene u Podešavanjima kada plan ima mesta (prvo arhivirajte drugi projekat), a veći plan to radi sam.",
     "nav": "Projekat",
     "sections": {
       "overview": "Pregled",
@@ -106,6 +109,8 @@
       "project_updated": "Izmenjena podešavanja projekta",
       "project_archived": "Arhiviran projekat",
       "project_restored": "Vraćen projekat",
+      "project_locked": "Plan je projekat učinio samo za čitanje",
+      "project_unlocked": "Plan je ponovo omogućio izmene projekta",
       "project_member_added": "Dodat član",
       "project_member_role_changed": "Promenjena uloga člana",
       "project_member_removed": "Uklonjen član",
@@ -237,6 +242,9 @@
     "restoreTitle": "Vrati projekat",
     "restoreBody": "Projekat ponovo može da se menja, ako vaš plan ima mesta za još jedan aktivan projekat.",
     "restore": "Vrati projekat",
+    "unlockTitle": "Omogući izmene",
+    "unlockBody": "Plan je ovaj projekat učinio samo za čitanje jer organizacija ima više aktivnih projekata nego što dozvoljava. Omogućite izmene kada plan ima mesta: prvo arhivirajte projekat koji vam više ne treba, ili pređite na veći plan.",
+    "unlock": "Omogući izmene",
     "defaults": "Podrazumevano za nove predmere",
     "defaultsHint": "Novi predmeri u ovom projektu počinju od ovih verzija šablona. Već napravljeni predmeri zadržavaju svoje: prebacite ih na kartici „Podešavanje“ predmera ili u odeljku „Gde se koristi“ šablona.",
     "defaultsSaved": "Podrazumevane vrednosti su sačuvane"

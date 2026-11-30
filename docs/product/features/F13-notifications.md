@@ -43,6 +43,7 @@
 | `offer_invitation.closed` | vendor | ✓ | no |
 | `limit.near` (80% of a limit) / `limit.reached` | owner, admins | ✓ | yes |
 | `plan.ending` (a trial or pass ends in 7 days, and in 1 day) / `plan.ended` (review D-16) | owner, admins | ✓ | yes |
+| `plan.projects_locked` (a plan change made projects beyond `activeProjects` read-only, review D-17) | owner, admins | ✓ | yes |
 
 ## Behaviour
 

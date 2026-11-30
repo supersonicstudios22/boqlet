@@ -19,6 +19,7 @@
     "limit_reached_file": "A {current, number} MB file was refused: your plan allows files up to {max, number} MB.",
     "plan_ending": "{kind, select, trial {Your {plan} trial} other {Your {plan} plan}} ends in {days, plural, one {# day} other {# days}}; then you are on {fallback}",
     "plan_ended": "{kind, select, trial {Your {plan} trial} other {Your {plan} plan}} has ended: you are on {fallback}. Nothing was deleted.",
+    "plan_projects_locked": "{count, plural, one {# project is} other {# projects are}} now read-only: your plan allows {max} active {max, plural, one {project} other {projects}}. Nothing was deleted; choose which stay writable, or move to a larger plan.",
     "decision_replaced": "{by} changed {count, plural, one {your answer about “{subject}”} other {# of your answers}} in {project}"
   },
   "title": "Notifications",

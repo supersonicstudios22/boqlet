@@ -548,6 +548,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Restores an archived project, or makes one the plan made read-only (`lockedByPlan`, review D-17) writable again; either needs room under `activeProjects` */
         post: operations["unarchiveProject"];
         delete?: never;
         options?: never;
@@ -3596,6 +3597,8 @@ export interface components {
             usage: {
                 seats?: number;
                 activeProjects?: number;
+                /** @description review D-17: projects the plan made read-only (`Project.lockedByPlan`) because the org has more active projects than `activeProjects` allows */
+                lockedProjects?: number;
                 processingMinutesThisMonth?: number;
             };
         };
@@ -3712,6 +3715,8 @@ export interface components {
             locale: string;
             /** @enum {string} */
             status: "active" | "archived";
+            /** @description review D-17: archived by the plan, not by a person: the org has more active projects than its plan allows, so this one is read-only like an archived project (nothing is deleted). `unarchive` makes it writable when the plan has room; a larger plan does so by itself */
+            lockedByPlan?: boolean;
             sample?: boolean;
             defaults: components["schemas"]["ProjectDefaults"];
             /** @description The presets of `defaults`, each with a newer published version and whether it is archived (review A-44); read-only */
