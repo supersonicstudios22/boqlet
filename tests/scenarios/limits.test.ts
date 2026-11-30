@@ -3,7 +3,7 @@ import type { Schemas } from "@ifc-boq/api";
 import { client } from "../support/env";
 import { invitationToken } from "../support/mail";
 import { duplexBytes, uploadVersion, waitForVersion } from "../support/models";
-import { allowSeats } from "../support/plans";
+import { allowSeats, setPlan } from "../support/plans";
 import { signUp, uniqueEmail, user, type TestUser } from "../support/users";
 import { xlsxPageHeaders, xlsxRows } from "../support/xlsx";
 
@@ -13,6 +13,7 @@ import { xlsxPageHeaders, xlsxRows } from "../support/xlsx";
  * (orgs.test), activeProjects at creation (projects.test, billing.test), maxModelVersionMb (models.test),
  * maxModelsPerBoq at creation (boqs.test) and approvalRequired (versions.test) are tested there.
  * The platform admin's entitlement overrides (F14 §5) stand in for usage that would take an hour to make.
+ * Seats by role (review D-20) use a plan of their own, so Free is never changed.
  */
 
 const slug = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -192,5 +193,64 @@ describe("ownedOrgsPerUser on ownership changes (review D-14, DEC-70)", () => {
     const { person, token } = await memberWhoOwnsAnOrg(orgId, "owner");
     limited(await client(person.token).POST("/invitations/{token}/accept", { params: { path: { token } } }), "ownedOrgsPerUser");
     expect((await client(null).GET("/invitations/{token}", { params: { path: { token } } })).data?.status).toBe("pending");
+  });
+});
+
+describe("seats by role (review D-20, LEAD-011)", () => {
+  it("on a plan where viewers use no seat, a viewer joins beyond the seat count; a role that needs a seat is 402", async () => {
+    const pat = await user("pat");
+    const admin = client(pat.token);
+    const planId = slug("suite-seats");
+    const made = await admin.POST("/admin/plans", {
+      body: { id: planId, name: `Suite ${planId}`, public: false, defaultPlan: false, position: 500, entitlements: { seats: 2, viewerSeatsFree: true }, reason: "Shared scenario suite: seats by role" },
+    });
+    expect(made.response.status).toBe(201);
+    const firm = await signUp("Seats Owner", uniqueEmail("seats"));
+    const own = client(firm.token);
+    const { data: org } = await own.POST("/orgs", { body: { name: "Seats Firm", slug: slug("seats") } });
+    const seatsOrg = org!.id;
+    const seats = async () => (await own.GET("/orgs/{orgId}/entitlements", { params: { path: { orgId: seatsOrg } } })).data!.usage.seats;
+    const join = async (name: string, role: "admin" | "member") => {
+      const email = uniqueEmail(name.toLowerCase().replace(/ /g, "-"));
+      const person = await signUp(name, email);
+      const invited = await own.POST("/orgs/{orgId}/invitations", { params: { path: { orgId: seatsOrg } }, body: { email, role } });
+      return { person, email, invited };
+    };
+    await setPlan(firm, seatsOrg, planId);
+    try {
+      // The owner and an admin fill both seats.
+      const colleague = await join("Seats Admin", "admin");
+      expect(colleague.invited.response.status).toBe(201);
+      expect((await client(colleague.person.token).POST("/invitations/{token}/accept", { params: { path: { token: await invitationToken(colleague.email) } } })).response.status).toBe(200);
+      expect(await seats()).toBe(2);
+      limited((await join("Seats Second Admin", "admin")).invited, "seats");
+
+      // A member needs no seat until given a project role that isn't free.
+      const viewer = await join("Seats Viewer", "member");
+      expect(viewer.invited.response.status).toBe(201);
+      expect((await client(viewer.person.token).POST("/invitations/{token}/accept", { params: { path: { token: await invitationToken(viewer.email) } } })).response.status).toBe(200);
+      const { data: project } = await own.POST("/orgs/{orgId}/projects", { params: { path: { orgId: seatsOrg } }, body: { name: "Tower" } });
+      const projectId = project!.id;
+      const added = await own.POST("/projects/{projectId}/members", { params: { path: { projectId } }, body: { userId: viewer.person.id, role: "viewer" } });
+      expect(added.response.status).toBe(201);
+      expect(await seats()).toBe(2);
+      const admin2 = (await admin.GET("/admin/orgs/{orgId}", { params: { path: { orgId: seatsOrg } } })).data!;
+      expect(admin2.seats).toMatchObject({ used: 2, max: 2 });
+
+      // Estimator, or org admin: one seat more than the plan has.
+      limited(await own.PATCH("/projects/{projectId}/members/{userId}", { params: { path: { projectId, userId: viewer.person.id } }, body: { role: "estimator" } }), "seats");
+      limited(await own.PATCH("/orgs/{orgId}/members/{userId}", { params: { path: { orgId: seatsOrg, userId: viewer.person.id } }, body: { role: "admin" } }), "seats");
+      const roles = (await own.GET("/projects/{projectId}/members", { params: { path: { projectId } } })).data!;
+      expect(roles.find((m) => m.user.id === viewer.person.id)?.role).toBe("viewer");
+
+      // Without the plan's switch, every member counts again: the org is over, and a member invitation is 402.
+      const off = await admin.PUT("/admin/orgs/{orgId}/entitlement-overrides", { params: { path: { orgId: seatsOrg } }, body: { overrides: { viewerSeatsFree: false }, reason: "Shared scenario suite: seats by role" } });
+      expect(off.response.status).toBe(200);
+      expect(await seats()).toBe(3);
+      limited((await join("Seats Member", "member")).invited, "seats");
+    } finally {
+      await setPlan(firm, seatsOrg, "free");
+      expect((await admin.DELETE("/admin/plans/{planId}", { params: { path: { planId } }, body: { reason: "Suite" } })).response.status).toBe(204);
+    }
   });
 });

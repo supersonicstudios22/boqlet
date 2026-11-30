@@ -99,7 +99,7 @@ public class Invitations {
                 """, org, email)) {
             throw Orgs.failure(HttpStatus.CONFLICT, "already_invited", "This address already has a pending invitation.");
         }
-        limits.checkCapacity(org, actor, "seats", limits.seats(org));
+        if (needsSeat(org, request.getRole())) limits.checkCapacity(org, actor, "seats", limits.seats(org));
         UUID id = Ids.newId();
         UUID nonce = UUID.randomUUID();
         database.update("""
@@ -119,11 +119,12 @@ public class Invitations {
         if (!Set.of("pending", "expired").contains(row.storedStatus())) throw invalidStatus(row.storedStatus());
         // TF-076: a resend or an acceptance needs a seat under the plan. A pending invitation already holds
         // one (seats() counts it), so it is refused only when the org is over its seats, e.g. after a downgrade.
-        if (row.invitation().getStatus() == OrgInvitation.StatusEnum.PENDING) {
+        boolean seat = needsSeat(org, row.invitation().getRole());
+        if (seat && row.invitation().getStatus() == OrgInvitation.StatusEnum.PENDING) {
             limits.checkCapacity(org, actor, "seats", limits.seats(org) - 1);
         }
         if (row.invitation().getStatus() == OrgInvitation.StatusEnum.EXPIRED) {
-            limits.checkCapacity(org, actor, "seats", limits.seats(org));
+            if (seat) limits.checkCapacity(org, actor, "seats", limits.seats(org));
             if (exists("""
                     SELECT EXISTS (SELECT 1 FROM org_invitations WHERE org_id = ? AND lower(email) = ?
                     AND status = 'pending' AND expires_at > now())
@@ -183,7 +184,7 @@ public class Invitations {
             throw new ApiException(HttpStatus.CONFLICT, "email_mismatch",
                     "The invitation was sent to another email address.", Map.of("invitedEmail", invite.getEmail()));
         }
-        limits.checkCapacity(row.org(), actor, "seats", limits.seats(row.org()) - 1);
+        if (needsSeat(row.org(), invite.getRole())) limits.checkCapacity(row.org(), actor, "seats", limits.seats(row.org()) - 1);
         // Review D-14: joining as an owner counts against the person's `ownedOrgsPerUser` on the org's plan.
         if (invite.getRole() == OWNER) limits.checkOwnedOrgs(actor, orgs.plan(row.org()));
         int joined = database.update("""
@@ -195,6 +196,14 @@ public class Invitations {
         orgs.record(row.org(), actor, "member.joined", "user", actor,
                 Map.of("role", invite.getRole().getValue(), "invitationId", invite.getId()));
         return orgs.member(row.org(), actor);
+    }
+
+    /**
+     * Review D-20: on a plan where viewers or approvers use no seat, a new `member` holds no project role yet, so
+     * their invitation and joining need no seat; the project role that needs one is checked when it is given.
+     */
+    private boolean needsSeat(UUID org, OrgRole role) {
+        return role != OrgRole.MEMBER || !limits.freeSeatRoles(org);
     }
 
     public String deliveryToken(UUID invitation, UUID nonce) {

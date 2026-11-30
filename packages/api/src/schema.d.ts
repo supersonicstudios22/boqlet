@@ -3486,6 +3486,10 @@ export interface components {
             approvalWorkflow?: boolean;
             shareLinks?: boolean;
             exportWatermark?: boolean;
+            /** @description an org member whose project roles are all viewer (or who has none yet) uses no seat; absent = false (review D-20) */
+            viewerSeatsFree?: boolean;
+            /** @description the same for approver; with both on, viewers and approvers use no seat (review D-20) */
+            approverSeatsFree?: boolean;
         } & {
             [key: string]: unknown;
         };
@@ -5599,6 +5603,7 @@ export interface operations {
                     "application/json": components["schemas"]["Membership"];
                 };
             };
+            402: components["responses"]["LimitReached"];
             409: components["responses"]["Conflict"];
         };
     };
@@ -6291,6 +6296,7 @@ export interface operations {
                     "application/json": components["schemas"]["ProjectMember"];
                 };
             };
+            402: components["responses"]["LimitReached"];
         };
     };
     removeProjectMember: {
@@ -6341,6 +6347,7 @@ export interface operations {
                     "application/json": components["schemas"]["ProjectMember"];
                 };
             };
+            402: components["responses"]["LimitReached"];
         };
     };
     listProjectAudit: {

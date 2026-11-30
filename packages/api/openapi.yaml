@@ -209,6 +209,7 @@ paths:
                 role: { $ref: "#/components/schemas/OrgRole" }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Membership" } } } }
+        "402": { $ref: "#/components/responses/LimitReached" }
         "409": { $ref: "#/components/responses/Conflict" }
     delete:
       tags: [orgs]
@@ -537,6 +538,7 @@ paths:
                 role: { $ref: "#/components/schemas/ProjectRole" }
       responses:
         "201": { description: Added, content: { application/json: { schema: { $ref: "#/components/schemas/ProjectMember" } } } }
+        "402": { $ref: "#/components/responses/LimitReached" }
   /projects/{projectId}/members/{userId}:
     parameters: [{ $ref: "#/components/parameters/ProjectId" }, { $ref: "#/components/parameters/UserId" }]
     patch:
@@ -553,6 +555,7 @@ paths:
                 role: { $ref: "#/components/schemas/ProjectRole" }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProjectMember" } } } }
+        "402": { $ref: "#/components/responses/LimitReached" }
     delete:
       tags: [projects]
       operationId: removeProjectMember
@@ -3343,6 +3346,8 @@ components:
         approvalWorkflow: { type: boolean }
         shareLinks: { type: boolean }
         exportWatermark: { type: boolean }
+        viewerSeatsFree: { type: boolean, description: "an org member whose project roles are all viewer (or who has none yet) uses no seat; absent = false (review D-20)" }
+        approverSeatsFree: { type: boolean, description: "the same for approver; with both on, viewers and approvers use no seat (review D-20)" }
     Plan:
       type: object
       required: [id, name, entitlements]

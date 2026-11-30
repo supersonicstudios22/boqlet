@@ -144,11 +144,35 @@ public class EntitlementService {
         }
     }
 
+    /**
+     * The org's seats in use (review D-20): every membership and pending invitation, or, when the plan lets viewers
+     * or approvers use no seat, only the people who need one (`org_seats`, V37, shared with the admin console).
+     */
     public long seats(UUID org) {
-        return database.queryForObject("""
-                SELECT (SELECT count(*) FROM memberships WHERE org_id = ?)
-                     + (SELECT count(*) FROM org_invitations WHERE org_id = ? AND status = 'pending' AND expires_at > now())
-                """, Long.class, org, org);
+        return database.queryForObject("SELECT org_seats(?)", Long.class, org);
+    }
+
+    /**
+     * Whether the plan lets some project roles use no seat (`viewerSeatsFree`, `approverSeatsFree`, review D-20):
+     * then an org `member` needs a seat only once they hold a project role that isn't free, so inviting one needs none.
+     */
+    public boolean freeSeatRoles(UUID org) {
+        JsonNode limits = json.read(effective(org).limits(), JsonNode.class);
+        return limits.path("viewerSeatsFree").asBoolean(false) || limits.path("approverSeatsFree").asBoolean(false);
+    }
+
+    /**
+     * After a grant in the caller's transaction (an org role, a project role): `402 limit_reached` (`seats`) when it
+     * took the org past its seats (review D-20). `before` is `seats(org)` before the grant; a change that adds no
+     * seat passes even in an org already over its seats, e.g. after a downgrade.
+     */
+    public void checkSeatsAdded(UUID org, UUID actor, long before) {
+        long after = seats(org);
+        if (after <= before) return;
+        JsonNode maximum = json.read(effective(org).limits(), JsonNode.class).path("seats");
+        if (maximum.isNumber() && BigDecimal.valueOf(after).compareTo(maximum.decimalValue()) > 0) {
+            throw new LimitReached(org, actor, "seats", BigDecimal.valueOf(before), maximum.decimalValue());
+        }
     }
 
     public long activeProjects(UUID org) {

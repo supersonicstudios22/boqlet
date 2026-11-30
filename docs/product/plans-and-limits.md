@@ -43,6 +43,8 @@ the decision.
 | `approvalWorkflow` (feature: review, approval, four-eyes) | no | yes | yes | yes |
 | `exportWatermark` (setting: yes = exports and share pages carry the watermark) | yes | no | no | no |
 | `auditLogRetentionDays` | 30 | 365 | 365 | custom |
+| `viewerSeatsFree` (setting: viewers use no seat, review D-20) | off | off | off | off |
+| `approverSeatsFree` (setting: approvers use no seat, review D-20) | off | off | off | off |
 
 Definitions:
 
@@ -52,6 +54,17 @@ Definitions:
   owner invitation; the org's plan is counted, review D-14). Being a member of others' orgs doesn't
   count. An org override doesn't lift it (the limit is the plan's); moving an org to another plan does.
 
+- **Seat** (review D-20, D161): every org membership and every pending, unexpired invitation, unless
+  the plan switches on `viewerSeatsFree` or `approverSeatsFree` (seat roles as plan data, LEAD-011).
+  With either on, owners, admins and library editors use a seat, and an org `member` uses one only
+  while holding a project role that isn't free (a member who is only a viewer, or only a viewer or
+  approver with both on, uses none; a role on the sample project doesn't count); a pending invitation
+  uses one unless it is to join as a member, who holds no project role yet. One SQL function,
+  `org_seats` (V37), counts them for the API, the billing and members pages and the admin console.
+  Every grant that can add a seat checks it: inviting and accepting (not as a member on such a
+  plan), changing an org role, creating a project (its creator becomes lead), adding a project member
+  and changing a project role. A grant is refused only when it adds a seat past the plan's, so an
+  org already over its seats after a downgrade can still make changes that add none.
 - **Active project**: status `active`. Archived projects stay readable and don't count.
 - **Processing minute**: the engine's processing time of parse, run and preview jobs (the job's
   `durationMs`, with a retried job's earlier attempts), summed per calendar month (UTC); time a job
@@ -115,7 +128,7 @@ The org settings show usage for the current month against limits (F14).
   `stub`), refused webhooks are audited and counted on the admin health page. A platform admin sets an
   org's plan (`PUT /admin/orgs/{id}/subscription`, F19); `subscriptions.provider` is then `manual`.
 - **Enforced** (`402 limit_reached`, `services/api/src/main/java/com/boqlet/api/billing/EntitlementService.java`
-  and callers): `ownedOrgsPerUser` at org create (P57) and when someone becomes owner (role change, owner invitation; D-14); `seats` at invite; `activeProjects` at create and unarchive (sample projects
+  and callers): `ownedOrgsPerUser` at org create (P57) and when someone becomes owner (role change, owner invitation; D-14); `seats` at invite and acceptance, and, on a plan with free viewer or approver seats, at every org or project role that adds a seat (D-20); `activeProjects` at create and unarchive (sample projects
   excluded); `maxModelVersionMb` at upload (decimal MB, as in the table: 50 MB = 50,000,000 bytes; a refusal states the file's size rounded up to one decimal, "This file is 65.1 MB; your plan allows files up to 50 MB", review C-40); `maxModelsPerBoq` at BoQ inputs; `libraryOrgPresets`
   at preset create; `processingMinutesPerMonth` at job enqueue (`worker/Jobs.java`); the features
   `shareLinks` and `approvalWorkflow`. `exportWatermark` and `auditLogRetentionDays` are applied

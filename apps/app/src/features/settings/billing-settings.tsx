@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Field } from "@/components/field";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { HelpLink, SupportLine } from "@/features/help/support";
-import { useBilling, useCheckout, useEntitlements, usePortal, type Plan } from "@/api/hooks/billing";
+import { freeSeatRoles, useBilling, useCheckout, useEntitlements, usePortal, type Plan } from "@/api/hooks/billing";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/features/orgs/org-context";
@@ -26,7 +26,8 @@ const USAGE_OF: Record<(typeof METERED)[number], "seats" | "activeProjects" | "p
  */
 export const LISTED = [
   "seats", "activeProjects", "ownedOrgsPerUser", "maxModelVersionMb", "maxModelsPerBoq", "processingMinutesPerMonth",
-  "libraryOrgPresets", "auditLogRetentionDays", "shareLinks", "approvalWorkflow", "exportWatermark",
+  "libraryOrgPresets", "auditLogRetentionDays", "shareLinks", "approvalWorkflow", "exportWatermark", "viewerSeatsFree",
+  "approverSeatsFree",
 ] as const;
 
 /** A plan's price in words: its price, "Free" for a price of 0 or for the default plan without one (C-43). */
@@ -52,6 +53,7 @@ export function BillingSettings() {
   const current = billing.data.plans?.find((p) => p.id === billing.data.planId);
   const limits = entitlements.data.limits as Record<string, number | boolean | undefined>;
   const usage = entitlements.data.usage as Record<string, number | undefined>;
+  const free = freeSeatRoles(limits);
   const here = () => window.location.href;
   const value = (key: string, v: unknown) =>
     typeof v === "boolean" ? (v ? t("yes") : t("no")) : typeof v === "number" ? t(`units.${key}`, { n: format.number(v) }) : t("unlimited");
@@ -100,6 +102,12 @@ export function BillingSettings() {
             );
           })}
         </dl>
+        {/* Review D-20: on this plan viewers and/or approvers use no seat. */}
+        {free && (
+          <p className="max-w-2xl text-muted-foreground" data-testid="free-seat-roles" data-roles={free}>
+            {t("freeSeats", { roles: free })}
+          </p>
+        )}
       </section>
 
       <section className="flex flex-col gap-3">

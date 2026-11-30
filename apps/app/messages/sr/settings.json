@@ -97,7 +97,8 @@
       "expired": "Istekla"
     },
     "seatsUsed": "Zauzeto je {used} od {max} mesta; računaju se i pozivnice na čekanju.",
-    "seatsFull": "Sva mesta vašeg plana ({max}) su zauzeta, uključujući pozivnice na čekanju. Uklonite člana ili pozivnicu, ili promenite plan, da biste nekoga pozvali."
+    "seatsFull": "Sva mesta vašeg plana ({max}) su zauzeta, uključujući pozivnice na čekanju. Uklonite člana ili pozivnicu, ili promenite plan, da biste nekoga pozvali.",
+    "seatsFree": "{roles, select, viewer {Članovi koji samo pregledaju projekte ne zauzimaju mesto.} approver {Članovi koji na projektima samo odobravaju ne zauzimaju mesto.} other {Članovi koji na projektima samo pregledaju ili odobravaju ne zauzimaju mesto.}}"
   },
   "billing": {
     "ownerOnly": "Naplatom upravlja samo vlasnik organizacije.",
@@ -124,7 +125,9 @@
       "libraryOrgPresets": "Šabloni firme",
       "ownedOrgsPerUser": "Organizacija po osobi",
       "auditLogRetentionDays": "Istorija dnevnika promena",
-      "shareLinks": "Linkovi za deljenje"
+      "shareLinks": "Linkovi za deljenje",
+      "viewerSeatsFree": "Posmatrači ne zauzimaju mesto",
+      "approverSeatsFree": "Odobravaoci ne zauzimaju mesto"
     },
     "usedOf": {
       "seats": "{used} od {max} mesta",
@@ -161,11 +164,14 @@
       "libraryOrgPresets": "{n} po vrsti",
       "ownedOrgsPerUser": "{n}",
       "auditLogRetentionDays": "{n} dana",
-      "shareLinks": "{n}"
+      "shareLinks": "{n}",
+      "viewerSeatsFree": "{n}",
+      "approverSeatsFree": "{n}"
     },
     "price": "{amount} {period, select, year {godišnje} other {mesečno}}",
     "noPrice": "Cena na upit",
-    "free": "Besplatno"
+    "free": "Besplatno",
+    "freeSeats": "{roles, select, viewer {Na ovom planu član čije su sve uloge na projektima Posmatrač ne zauzima mesto.} approver {Na ovom planu član čije su sve uloge na projektima Odobravalac ne zauzima mesto.} other {Na ovom planu član čije su sve uloge na projektima Posmatrač ili Odobravalac ne zauzima mesto.}} Vlasnici, administratori i urednici biblioteke uvek zauzimaju mesto."
   },
   "usage": {
     "notAllowed": "Potrošnju vide samo vlasnici i administratori.",

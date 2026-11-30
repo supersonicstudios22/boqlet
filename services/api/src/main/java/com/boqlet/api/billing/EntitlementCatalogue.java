@@ -24,7 +24,7 @@ public class EntitlementCatalogue {
                 "processingMinutesPerMonth", "libraryOrgPresets", "auditLogRetentionDays"}) {
             core.put(key, EntitlementType.NUMBER);
         }
-        for (String key : new String[] {"shareLinks", "approvalWorkflow", "exportWatermark"}) {
+        for (String key : new String[] {"shareLinks", "approvalWorkflow", "exportWatermark", "viewerSeatsFree", "approverSeatsFree"}) {
             core.put(key, EntitlementType.BOOLEAN);
         }
         CORE = Collections.unmodifiableMap(core);

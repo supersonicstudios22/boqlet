@@ -114,7 +114,9 @@ public class Projects {
                         settings.getDefaultUnitSystem() == null ? null : settings.getDefaultUnitSystem().getValue(), "metric"),
                 locale, encode(defaults), dictionary, sample);
         presets.createDictionary(org, project, actor, dictionary, name);
+        long seats = limits.seats(org);
         database.update("INSERT INTO project_members (org_id, project_id, user_id, role) VALUES (?, ?, ?, 'lead')", org, project, actor);
+        limits.checkSeatsAdded(org, actor, seats);
         record(org, project, actor, "project.created", "project", project, Map.of("name", name, "sample", sample));
         var created = access.require(project, actor);
         if (sample) {
@@ -165,6 +167,7 @@ public class Projects {
     public ProjectMember addMember(UUID project, UUID actor, UUID user, ProjectRole role) {
         Project visible = access.lock(project, actor, "manageMembers");
         UUID org = visible.getOrgId();
+        long seats = limits.seats(org);
         int joined = database.update("""
                 INSERT INTO project_members (org_id, project_id, user_id, role, added_by)
                 SELECT m.org_id, ?, m.user_id, ?, ? FROM memberships m JOIN users u ON u.id = m.user_id
@@ -177,6 +180,8 @@ public class Projects {
             }
             throw ProjectAccess.error(HttpStatus.CONFLICT, "already_member", "Already a project member.");
         }
+        // Review D-20: on a plan with free viewer or approver seats, a member's first other project role needs a seat.
+        limits.checkSeatsAdded(org, actor, seats);
         record(org, project, actor, "project.member_added", "user", user, Map.of("role", role.getValue()));
         if (!actor.equals(user)) {
             String by = database.queryForObject("SELECT name FROM users WHERE id = ?", String.class, actor);
@@ -192,8 +197,10 @@ public class Projects {
         UUID org = access.lock(project, actor, "manageMembers").getOrgId();
         ProjectRole previous = member(project, user).getRole();
         if (role != ProjectRole.LEAD) keepLead(project, previous);
+        long seats = limits.seats(org);
         database.update("UPDATE project_members SET role = ? WHERE project_id = ? AND user_id = ?",
                 role.getValue(), project, user);
+        limits.checkSeatsAdded(org, actor, seats);
         record(org, project, actor, "project.member_role_changed", "user", user,
                 Map.of("from", previous.getValue(), "to", role.getValue()));
         return member(project, user);

@@ -8,11 +8,11 @@ const catalogue = readFileSync(path.resolve(__dirname, "../../../../../services/
 const keysIn = (block: RegExp) => [...catalogue.match(block)![1]!.matchAll(/"([A-Za-z]+)"/g)].map((m) => m[1]);
 
 describe("billing settings", () => {
-  it("lists the catalogue's core limits, in its order (11)", () => {
+  it("lists the catalogue's core limits, in its order (13)", () => {
     const numbers = keysIn(/new String\[\] \{([^}]*)\}\) \{\s*core\.put\(key, EntitlementType\.NUMBER\)/);
     const switches = keysIn(/new String\[\] \{([^}]*)\}\) \{\s*core\.put\(key, EntitlementType\.BOOLEAN\)/);
     expect([...LISTED]).toEqual([...numbers, ...switches]);
-    expect(LISTED).toHaveLength(11);
+    expect(LISTED).toHaveLength(13);
   });
 
   it("says Free for a price of 0 or the default plan without a price, and Price on request otherwise", () => {

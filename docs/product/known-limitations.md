@@ -74,6 +74,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   log (`plan.updated` with before and after).
 - `ownedOrgsPerUser` (Free: one owned org per person, P57) counts orgs on one plan; an org override
   can't lift it (it is checked against the plan, review D-14).
+- **Seats by role are two switches, viewers and approvers** (review D-20): an org admin or library
+  editor always uses a seat, a member uses one once any project role isn't free, and the billing and
+  members pages show one seat count (no separate count of the members who use none). Turning a switch
+  off can leave an org over its seats; nothing is taken away, only new seats are refused.
 - **Billing is manual, behind a payment-provider seam with a stub** (review D-15): checkout, portal and
   webhooks go through `PaymentProvider`; the only provider is the stub, so "Request this plan" records a
   request for the boqlet team (emailed to the support address or the platform admins, listed in the admin

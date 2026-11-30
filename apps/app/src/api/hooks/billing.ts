@@ -60,6 +60,16 @@ export function usePortal(orgId: string) {
  * A metered limit before the action that uses it (review C-44): what is used, the plan's maximum and whether it is
  * full, from `GET /orgs/{orgId}/entitlements`. `null` while loading or when the plan has no limit for it.
  */
+/**
+ * The project roles that use no seat on a plan (review D-20: `viewerSeatsFree`, `approverSeatsFree`), or null when
+ * every member uses one. Then an org member uses a seat only once they hold a project role that isn't free.
+ */
+export function freeSeatRoles(limits: Record<string, unknown> | undefined): "viewer" | "approver" | "both" | null {
+  const viewer = limits?.viewerSeatsFree === true;
+  const approver = limits?.approverSeatsFree === true;
+  return viewer && approver ? "both" : viewer ? "viewer" : approver ? "approver" : null;
+}
+
 export function useQuota(orgId: string | undefined, key: "seats" | "activeProjects"): { used: number; max: number; full: boolean } | null {
   const entitlements = useEntitlements(orgId);
   const max = (entitlements.data?.limits as Record<string, unknown> | undefined)?.[key];

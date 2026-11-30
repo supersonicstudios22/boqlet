@@ -9,7 +9,7 @@
     "detail": "{limit}: u upotrebi {current} od {max}.",
     "feature": "{limit}: nije uključeno u vaš plan.",
     "fileSize": "Ova datoteka ima {size, number} MB; vaš plan dozvoljava datoteke do {max, number} MB.",
-    "name": "{limit, select, seats {Korisnička mesta} activeProjects {Aktivni projekti} ownedOrgsPerUser {Organizacije čiji ste vlasnik na ovom planu} maxModelVersionMb {Veličina datoteke modela (MB)} maxModelsPerBoq {Modeli u jednom predmeru} processingMinutesPerMonth {Minuti obrade ovog meseca} libraryOrgPresets {Šabloni firme} auditLogRetentionDays {Istorija dnevnika promena (dana)} approvalWorkflow {Pregled i odobravanje} shareLinks {Linkovi za deljenje} exportWatermark {Vodeni žig na izvozima} other {Ograničenje plana}}",
+    "name": "{limit, select, seats {Korisnička mesta} activeProjects {Aktivni projekti} ownedOrgsPerUser {Organizacije čiji ste vlasnik na ovom planu} maxModelVersionMb {Veličina datoteke modela (MB)} maxModelsPerBoq {Modeli u jednom predmeru} processingMinutesPerMonth {Minuti obrade ovog meseca} libraryOrgPresets {Šabloni firme} auditLogRetentionDays {Istorija dnevnika promena (dana)} approvalWorkflow {Pregled i odobravanje} shareLinks {Linkovi za deljenje} exportWatermark {Vodeni žig na izvozima} viewerSeatsFree {Posmatrači ne zauzimaju mesto} approverSeatsFree {Odobravaoci ne zauzimaju mesto} other {Ograničenje plana}}",
     "upgrade": "Uporedi planove",
     "askOwner": "Zamolite vlasnika organizacije da promeni plan.",
     "ownedOrgsOther": "Ova osoba već poseduje {max, plural, one {# organizaciju} few {# organizacije} other {# organizacija}} na planu ove organizacije, koliko on najviše dozvoljava. Izaberite nekog drugog ili promenite plan ove organizacije.",

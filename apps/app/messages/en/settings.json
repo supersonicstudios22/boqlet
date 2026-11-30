@@ -97,7 +97,8 @@
       "expired": "Expired"
     },
     "seatsUsed": "{used} of {max} seats in use; pending invitations count.",
-    "seatsFull": "All {max} seats of your plan are in use, pending invitations included. Remove a member or an invitation, or change the plan, to invite someone."
+    "seatsFull": "All {max} seats of your plan are in use, pending invitations included. Remove a member or an invitation, or change the plan, to invite someone.",
+    "seatsFree": "{roles, select, viewer {Members who only view projects use no seat.} approver {Members who only approve in projects use no seat.} other {Members who only view or approve in projects use no seat.}}"
   },
   "billing": {
     "ownerOnly": "Only the organisation's owner manages billing.",
@@ -124,7 +125,9 @@
       "libraryOrgPresets": "Company presets",
       "ownedOrgsPerUser": "Organisations per person",
       "auditLogRetentionDays": "Audit log history",
-      "shareLinks": "Share links"
+      "shareLinks": "Share links",
+      "viewerSeatsFree": "Viewers use no seat",
+      "approverSeatsFree": "Approvers use no seat"
     },
     "usedOf": {
       "seats": "{used} of {max} seats",
@@ -161,11 +164,14 @@
       "libraryOrgPresets": "{n} per kind",
       "ownedOrgsPerUser": "{n}",
       "auditLogRetentionDays": "{n} days",
-      "shareLinks": "{n}"
+      "shareLinks": "{n}",
+      "viewerSeatsFree": "{n}",
+      "approverSeatsFree": "{n}"
     },
     "price": "{amount} per {period, select, year {year} other {month}}",
     "noPrice": "Price on request",
-    "free": "Free"
+    "free": "Free",
+    "freeSeats": "{roles, select, viewer {On this plan a member whose project roles are all Viewer uses no seat.} approver {On this plan a member whose project roles are all Approver uses no seat.} other {On this plan a member whose project roles are all Viewer or Approver uses no seat.}} Owners, admins and library editors always use one."
   },
   "usage": {
     "notAllowed": "Only owners and admins see the usage.",

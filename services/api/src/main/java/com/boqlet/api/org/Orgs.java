@@ -174,7 +174,10 @@ public class Orgs {
         if (oldRole == OWNER && newRole != OWNER) keepOwner(org);
         // Review D-14 (DEC-70): making someone an owner counts against their `ownedOrgsPerUser`, as creating an org does.
         if (newRole == OWNER && oldRole != OWNER) limits.checkOwnedOrgs(user, plan(org));
+        long seats = limits.seats(org);
         database.update("UPDATE memberships SET role = ? WHERE org_id = ? AND user_id = ?", newRole.getValue(), org, user);
+        // Review D-20: on a plan with free viewer or approver seats, a member who becomes an admin needs a seat.
+        limits.checkSeatsAdded(org, actor, seats);
         record(org, actor, "member.role_changed", "user", user, Map.of("from", oldRole.getValue(), "to", newRole.getValue()));
         return member(org, user);
     }

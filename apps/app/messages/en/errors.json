@@ -9,7 +9,7 @@
     "detail": "{limit}: {current} of {max} in use.",
     "feature": "{limit} isn't part of your plan.",
     "fileSize": "This file is {size, number} MB; your plan allows files up to {max, number} MB.",
-    "name": "{limit, select, seats {Seats} activeProjects {Active projects} ownedOrgsPerUser {Organisations you own on this plan} maxModelVersionMb {Model file size (MB)} maxModelsPerBoq {Models in one BoQ} processingMinutesPerMonth {Processing minutes this month} libraryOrgPresets {Company presets} auditLogRetentionDays {Audit log history (days)} approvalWorkflow {Review and approval} shareLinks {Share links} exportWatermark {Watermark on exports} other {A plan limit}}",
+    "name": "{limit, select, seats {Seats} activeProjects {Active projects} ownedOrgsPerUser {Organisations you own on this plan} maxModelVersionMb {Model file size (MB)} maxModelsPerBoq {Models in one BoQ} processingMinutesPerMonth {Processing minutes this month} libraryOrgPresets {Company presets} auditLogRetentionDays {Audit log history (days)} approvalWorkflow {Review and approval} shareLinks {Share links} exportWatermark {Watermark on exports} viewerSeatsFree {Viewers use no seat} approverSeatsFree {Approvers use no seat} other {A plan limit}}",
     "upgrade": "Compare plans",
     "askOwner": "Ask your organisation's owner to change the plan.",
     "ownedOrgsOther": "This person already owns {max, plural, one {an organisation} other {# organisations}} on this organisation's plan, the most it allows. Choose someone else, or change this organisation's plan.",
