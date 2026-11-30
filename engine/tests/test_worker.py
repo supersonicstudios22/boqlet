@@ -208,3 +208,35 @@ def test_a_cut_short_file_and_one_without_a_project_get_their_own_codes(tmp_path
     storage.put_bytes("uploads/fragment.ifc", no_project)
     frag = execute(envelope("parse", {"modelVersionId": "f", "sourceKey": "uploads/fragment.ifc", "fileName": "f.ifc"}, "f/"), storage)
     assert frag["status"] == "failed" and frag["error"]["code"] == "no_project", frag
+
+
+def test_a_cancel_inside_a_long_native_call_frees_the_worker_within_seconds(tmp_path, monkeypatch):
+    """Review D-45: the HTTP worker parses in a process of its own and terminates it on cancel, so a cancel during
+    native geometry (here a parse held for 60 s before it starts) frees the slot within CANCEL_GRACE_S."""
+    import threading
+    import time
+
+    storage = LocalStorage(tmp_path)
+    monkeypatch.setattr(worker_http, "storage", lambda: storage)
+    monkeypatch.setenv("IFC_BOQ_TEST_PARSE_DELAY_S", "60")
+    storage.put_file("uploads/source.ifc", DUPLEX)
+    job = envelope("parse", {"modelVersionId": "duplex", "sourceKey": "uploads/source.ifc", "fileName": DUPLEX.name}, "parsed/c/")
+    cancelled = threading.Event()
+    threading.Timer(3.0, cancelled.set).start()
+    started = time.monotonic()
+    result = worker_http.execute_isolated(job, lambda *a: None, cancelled)
+    assert result["status"] == "cancelled"
+    assert time.monotonic() - started < 3.0 + worker_http.CANCEL_GRACE_S + 2
+
+
+def test_an_isolated_parse_succeeds_and_relays_progress(tmp_path, monkeypatch):
+    import threading
+
+    storage = LocalStorage(tmp_path)
+    monkeypatch.setattr(worker_http, "storage", lambda: storage)
+    storage.put_file("uploads/source.ifc", DUPLEX)
+    job = envelope("parse", {"modelVersionId": "duplex", "sourceKey": "uploads/source.ifc", "fileName": DUPLEX.name}, "parsed/i/")
+    stages = []
+    result = worker_http.execute_isolated(job, lambda stage, pct, message: stages.append(stage), threading.Event())
+    assert result["status"] == "succeeded", result
+    assert "geometry" in stages and storage.exists(result["output"]["artifacts"]["parsedKey"])

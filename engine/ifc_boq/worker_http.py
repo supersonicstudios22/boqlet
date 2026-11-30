@@ -61,6 +61,62 @@ def storage() -> Storage:
     raise RuntimeError("ENGINE_STORAGE must be file://<directory> or s3://<bucket>")
 
 
+# Review D-45: a parse spends minutes in native geometry calls that never reach a cancel checkpoint; it runs in a
+# process of its own (the queue worker's, one per job) that a cancel terminates, so the slot is free within seconds.
+ISOLATED = {"parse"}
+CANCEL_GRACE_S = 5.0
+
+
+def _isolated(envelope: dict, send, local: Storage | None) -> None:
+    """The child's side: `execute` with progress sent back over the pipe."""
+    def progress(stage, pct, message):
+        send.send({"stage": stage, "pct": pct, "message": message})
+
+    with send:
+        send.send(execute(envelope, local or storage(), progress))
+
+
+def execute_isolated(envelope: dict, progress, cancelled: Event) -> dict:
+    """`execute` in a child process: its progress relayed, and the process terminated as soon as the job is
+    cancelled (the caller went away) or `progress` raises JobCancelled."""
+    from .worker_queue import _failure, _job_context
+
+    context = _job_context()
+    receive, send = context.Pipe(duplex=False)
+    backend = storage()
+    local = backend if isinstance(backend, LocalStorage) else None       # an S3 client is rebuilt in the child
+    child = context.Process(target=_isolated, args=(envelope, send, local), daemon=True)
+    child.start()
+    send.close()
+    try:
+        with receive:
+            while True:
+                if cancelled.is_set():
+                    return {"jobId": envelope["jobId"], "status": "cancelled"}
+                if receive.poll(0.25):
+                    try:
+                        update = receive.recv()
+                    except EOFError:
+                        break
+                    if "status" in update:
+                        return dict(update)
+                    try:
+                        progress(update.get("stage"), update.get("pct"), update.get("message"))
+                    except JobCancelled:
+                        return {"jobId": envelope["jobId"], "status": "cancelled"}
+                elif not child.is_alive():
+                    break
+        return dict(_failure(envelope, "engine_process_failed", "The engine process exited before returning a result."))
+    finally:
+        if child.is_alive():
+            child.terminate()
+            child.join(CANCEL_GRACE_S)
+        if child.is_alive():
+            child.kill()
+            child.join()
+        child.close()
+
+
 @app.post("/jobs/{kind}", dependencies=[Depends(authorised)])
 async def jobs(kind: str, envelope: dict, request: Request):
     if kind not in JOB_TYPES:
@@ -84,7 +140,10 @@ async def jobs(kind: str, envelope: dict, request: Request):
         async def run():
             async with request.app.state.slots:
                 if not cancelled.is_set():
-                    result = await asyncio.to_thread(execute, envelope, backend, progress)
+                    if kind in ISOLATED:
+                        result = await asyncio.to_thread(execute_isolated, envelope, progress, cancelled)
+                    else:
+                        result = await asyncio.to_thread(execute, envelope, backend, progress)
                     messages.put_nowait(result)
 
         task = asyncio.create_task(run())

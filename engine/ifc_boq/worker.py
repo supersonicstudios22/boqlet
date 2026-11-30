@@ -128,6 +128,8 @@ def _parse(job, storage, prefix, progress):
                 raise JobError("not_ifc", "Missing IFC STEP header")
 
         try:
+            if delay := float(os.environ.get("IFC_BOQ_TEST_PARSE_DELAY_S") or 0):   # tests: a long native call (D-45)
+                time.sleep(delay)
             parsed, parser = parse_file(str(ifc), overlaps=job.get("options", {}).get("overlaps", True),
                                         progress=progress)
         except JobCancelled:
