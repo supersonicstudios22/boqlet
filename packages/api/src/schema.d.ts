@@ -4727,6 +4727,8 @@ export interface components {
             parent?: number;
             description?: number;
             level?: number;
+            /** @description column index of the codes' unit (review D-38, a client's BoQ): read as a registry unit ("m²" is m2), one boqlet doesn't know is a problem */
+            unit?: number;
             /** @enum {string} */
             hierarchy: "separator" | "parent" | "level" | "flat";
             separator?: string | null;

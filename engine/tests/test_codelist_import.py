@@ -69,3 +69,64 @@ def test_keep_other_columns_keeps_every_unmapped_column_under_its_header():
     # Without it only the columns named in `extra` are kept, as before.
     plain = build_codes(rows, 0, {"code": 0, "title": 1, "extra": [3]}, "separator", ".")
     assert plain["codes"][1]["extra"] == {"Unit": "m3"} and "extra" not in plain["codes"][0]
+
+
+def client_workbook() -> bytes:
+    """A client's tender BoQ, as QS-led firms receive it: a title block, numbered items with their texts, units,
+    an empty quantity column to price, rate and amount; sections without a unit."""
+    openpyxl = pytest.importorskip("openpyxl")
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Bill 2"
+    ws.append(["Client tender - Bill No. 2: Building works"])
+    ws.append([])
+    ws.append(["Item", "Description", "Unit", "Qty", "Rate", "Amount"])
+    for row in (["2", "SUBSTRUCTURE", None, None, None, None],
+                ["2.1", "Concrete in foundations", None, None, None, None],
+                ["2.1.1", "Reinforced concrete C30/37 in strip footings,\nincluding formwork to edges", "m³", None, None, None],
+                ["2.2", "Walls below ground", "m2", None, None, None],
+                ["3", "SUPERSTRUCTURE", None, None, None, None],
+                ["3.1", "External walls, as drawing A-201", "m2", None, None, None],
+                ["3.10", "Internal partitions", "m2", None, None, None],
+                ["3.2", "Doors, complete with frames", "nr", None, None, None],
+                [None, "(continued on next page)", None, None, None, None]):
+        ws.append(row)
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def test_a_client_workbook_becomes_a_classification_a_boq_uses(duplex_parsed):
+    """Review D-38: codes, item texts and units from a client's BoQ; the description doubles as the title (its first
+    line); a file whose order is not the codes' order says so; a BoQ files its lines under the client's codes."""
+    from ifc_boq import presets
+    from ifc_boq.pipeline import get_boq
+    sheet = read_table("client-bill-2.xlsx", client_workbook())["sheets"][0]
+    g = sheet["guess"]
+    assert (g["headerRow"], g["code"], g["description"], g["title"], g["unit"], g["separator"]) == (2, 0, 1, 1, 2, ".")
+    out = build_codes(sheet["rows"], g["headerRow"], {k: g[k] for k in ("code", "title", "description", "unit")}, "separator", g["separator"])
+    by = {c["code"]: c for c in out["codes"]}
+    assert [c["code"] for c in out["codes"]] == ["2", "2.1", "2.1.1", "2.2", "3", "3.1", "3.10", "3.2"]   # the file's order
+    assert by["2.1.1"]["title"] == "Reinforced concrete C30/37 in strip footings,"
+    assert by["2.1.1"]["description"].endswith("including formwork to edges") and by["2.1.1"]["unit"] == "m3"
+    assert by["3.1"]["parent"] == "3" and "unit" not in by["2"]
+    assert any("order" in p for p in out["problems"])          # 3.10 before 3.2: the BoQ lists codes in code order
+    assert any("1 row(s) without a code" in p for p in out["problems"])
+
+    code_list = {"schemaVersion": "1.0", "id": "client-bill-2", "name": "Client Bill 2", "kind": "client", "separator": ".",
+                 "codes": out["codes"]}
+    cmap = {"schemaVersion": "1.0", "id": "client-bill-2-map", "name": "Lines to Bill 2", "version": "1", "codeList": "client-bill-2",
+            "sources": ["decision", "map"], "rules": [{"id": "walls", "match": {"ruleId": "walls"}, "code": "3.1"}]}
+    rs, lib = presets.load_rule_set("as-modelled")
+    result = get_boq(duplex_parsed, rs, [(code_list, cmap)], [presets.load_dictionary("global-seed")], presets.resolution(), [], lib)
+    walls = [l for l in result["lines"] if l["ruleId"] == "walls"]
+    assert walls and all(l["codes"]["client-bill-2"]["code"] == "3.1" for l in walls)
+    assert walls[0]["codes"]["client-bill-2"]["text"] == "External walls, as drawing A-201"
+    assert [p["code"] for p in walls[0]["codes"]["client-bill-2"]["path"]] == ["3", "3.1"]
+
+
+def test_an_unknown_unit_is_a_problem_not_a_code_unit():
+    rows = [["Code", "Title", "Unit"], ["A", "Site", "furlong"], ["B", "Walls", "m²"]]
+    out = build_codes(rows, 0, {"code": 0, "title": 1, "unit": 2}, "flat")
+    assert "unit" not in out["codes"][0] and out["codes"][1]["unit"] == "m2"
+    assert any("furlong" in p for p in out["problems"])

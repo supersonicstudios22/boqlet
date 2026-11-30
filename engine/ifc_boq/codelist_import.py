@@ -19,6 +19,8 @@ import io
 import re
 from collections import Counter
 
+from .units import unit_of
+
 MAX_ROWS = 100_000
 MAX_COLS = 80
 
@@ -28,7 +30,9 @@ HEADER_GUESS = {
     "parent": r"parent|nadređen|nadreden|übergeordnet",
     "description": r"^(description|desc|opis|beschreibung|langtext|notes?)$|descr",
     "level": r"^(level|lvl|razina|nivo|ebene|depth)$",
+    "unit": r"^(unit|units|uom|u\.?m\.?|einheit|me|jedinica( mere)?|j\.?m\.?|unité|unidad)$",
 }
+TITLE_FROM_TEXT = 120      # a title taken from an item text (one column for both): its first line, this long at most
 
 
 # ---------------------------------------------------------------------------- reading
@@ -121,7 +125,7 @@ def guess(rows: list[list[str]]) -> dict:
     head = [c.lower() for c in rows[header]] if rows else []
     out: dict = {"headerRow": header}
     taken: set[int] = set()
-    for key in ("parent", "level", "code", "description", "title"):   # "Parent code" is a parent, not a code
+    for key in ("parent", "level", "code", "description", "title", "unit"):   # "Parent code" is a parent, not a code
         for i, h in enumerate(head):
             if i not in taken and h and re.search(HEADER_GUESS[key], h):
                 out[key] = i
@@ -136,6 +140,8 @@ def guess(rows: list[list[str]]) -> dict:
         if best is not None and codeish(best) > 0.5:
             out["code"] = best
             taken.add(best)
+    if "title" not in out and "description" in out:   # a client's BoQ: one text column is title and item text (D-38)
+        out["title"] = out["description"]
     if "title" not in out and body:         # the longest text column
         lens = {i: sum(len(r[i]) for r in body[:200] if i < len(r)) for i in range(len(head)) if i not in taken}
         if lens:
@@ -157,6 +163,22 @@ def guess_separator(codes: list[str]) -> str | None:
 
 
 # ---------------------------------------------------------------------------- building
+def natural(code: str) -> list:
+    """Codes in the sheet's and the Excel's order: digit runs compare as numbers, "2" before "10"."""
+    return [(0, int(part), "") if part.isdigit() else (1, 0, part.lower()) for part in re.findall(r"\d+|\D+", code)]
+
+
+def out_of_order(codes: list[dict]) -> str | None:
+    """The first code the file lists after a sibling that sorts after it (review D-38), else None."""
+    last: dict[str | None, str] = {}
+    for c in codes:
+        parent = c.get("parent")
+        if parent in last and natural(c["code"]) < natural(last[parent]):
+            return str(c["code"])
+        last[parent] = c["code"]
+    return None
+
+
 def derive_hierarchy(codes: list[dict], separator: str | None) -> None:
     """Fill `parent` from the separator where missing, then `level` for every code (in place)."""
     known = {c["code"] for c in codes}
@@ -182,17 +204,21 @@ def derive_hierarchy(codes: list[dict], separator: str | None) -> None:
 
 def build_codes(rows: list[list[str]], header_row: int, mapping: dict, hierarchy: str = "separator",
                 separator: str | None = None) -> dict:
-    """mapping: { code, title, parent?, description?, level?, extra?: [col], keepOther?: bool } as column indexes.
-    `keepOther` (review D-35) keeps every column the mapping doesn't use, as each code's `extra` under its header."""
+    """mapping: { code, title, parent?, description?, level?, unit?, extra?: [col], keepOther?: bool } as column
+    indexes. `keepOther` (review D-35) keeps every column the mapping doesn't use, as each code's `extra` under its
+    header. `unit` (review D-38) is read as a registry unit ("m²" is m2); one it doesn't know is a problem. When the
+    title and the item text are one column (a client's BoQ), the title is the text's first line."""
     head = rows[header_row] if 0 <= header_row < len(rows) else []
     extra_cols = list(mapping.get("extra") or [])
     if mapping.get("keepOther"):
-        used = {v for k, v in mapping.items() if k in ("code", "title", "parent", "description", "level") and v is not None}
+        used = {v for k, v in mapping.items() if k in ("code", "title", "parent", "description", "level", "unit") and v is not None}
         width = max((len(r) for r in rows[header_row:]), default=0)
         extra_cols = [i for i in range(width) if i not in used]
     col = lambda r, k: (r[mapping[k]].strip() if mapping.get(k) is not None and mapping[k] < len(r) else "")
     codes, seen, problems = [], set(), []
     skipped = dup = untitled = 0
+    bad_units: list[str] = []
+    title_is_text = mapping.get("title") is not None and mapping.get("title") == mapping.get("description")
     stack: list[tuple[int, str]] = []                # (level, code) for hierarchy = "level"
     for n, r in enumerate(rows[header_row + 1:], start=header_row + 2):
         code, title = col(r, "code"), col(r, "title")
@@ -207,9 +233,17 @@ def build_codes(rows: list[list[str]], header_row: int, mapping: dict, hierarchy
         seen.add(code)
         if not title:
             untitled += 1
+        if title_is_text:
+            first = title.splitlines()[0].strip() if title else ""
+            title = first if len(first) <= TITLE_FROM_TEXT else first[:TITLE_FROM_TEXT - 1].rstrip() + "…"
         c: dict = {"code": code, "title": title}
         if col(r, "description"):
             c["description"] = col(r, "description")
+        if unit_text := col(r, "unit"):
+            if unit := unit_of(unit_text):
+                c["unit"] = unit
+            else:
+                bad_units.append(f"code {code}: \"{unit_text}\" is not a unit boqlet knows, left out")
         extra = {(head[i].strip() if i < len(head) else "") or f"column {i + 1}": r[i].strip() for i in extra_cols
                  if i < len(r) and r[i].strip()}
         if extra:
@@ -240,6 +274,10 @@ def build_codes(rows: list[list[str]], header_row: int, mapping: dict, hierarchy
         problems.append(f"{untitled} code(s) have no title")
     if skipped:
         problems.append(f"{skipped} row(s) without a code were skipped")
+    problems += bad_units[:5] + ([f"... and {len(bad_units) - 5} more units boqlet doesn't know"] if len(bad_units) > 5 else [])
+    if (unordered := out_of_order(codes)):
+        problems.append(f"The file lists {unordered} after a code that sorts later; a BoQ lists codes in code order "
+                        "(2.9 before 2.10), not the file's")
     levels = Counter(c["level"] for c in codes)
     return {"codes": codes, "problems": problems,
             "stats": {"codes": len(codes), "top": levels.get(0, 0), "levels": len(levels), "skipped": skipped, "duplicates": dup}}

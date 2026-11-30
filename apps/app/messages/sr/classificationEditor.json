@@ -190,7 +190,7 @@
   "import": {
     "title": "Uvezi šifre iz tabele",
     "titleFile": "Uvezi šifre iz <mono>{name}</mono>",
-    "hint": "Excel (.xlsx) ili CSV / TSV. Bilo koji raspored: u sledećem koraku birate koja kolona je šifra, naziv i nadređena šifra.",
+    "hint": "Excel (.xlsx) ili CSV / TSV, uključujući predmer naručioca (brojevi pozicija, opisi i jedinice mere). Bilo koji raspored: u sledećem koraku birate koja kolona je šifra, naziv i nadređena šifra.",
     "drop": "Prevucite datoteku ovde",
     "orClick": "ili kliknite da ga izaberete",
     "reading": "Čitanje…",
@@ -203,7 +203,9 @@
     "codeColumn": "Kolona šifre",
     "titleColumn": "Kolona naziva",
     "descriptionColumn": "Kolona opisa stavke",
-    "descriptionColumnHint": "Pisani opis šifre (opis stavke), ako ga datoteka ima.",
+    "descriptionColumnHint": "Pisani opis šifre (opis stavke), ako ga datoteka ima. Ista kolona kao naziv: naziv je njen prvi red.",
+    "unitColumn": "Kolona jedinice mere",
+    "unitColumnHint": "Jedinica mere u kojoj se ceni stavka pod šifrom (predmer naručioca). Dodavanje stavke je nudi uz opis stavke.",
     "hierarchy": "Hijerarhija",
     "hierarchies": {
       "separator": "iz šifara (B.01 je ispod B)",
@@ -220,6 +222,7 @@
     "none": "(nema)",
     "choose": "izaberite…",
     "roles": {
+      "unit": "jedinica mere",
       "code": "šifra",
       "title": "naziv",
       "parent": "nadređena",

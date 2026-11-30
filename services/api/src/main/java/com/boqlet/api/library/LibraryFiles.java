@@ -73,6 +73,7 @@ class LibraryFiles {
         if (request.getParent() != null) mapping.put("parent", request.getParent());
         if (request.getDescription() != null) mapping.put("description", request.getDescription());
         if (request.getLevel() != null) mapping.put("level", request.getLevel());
+        if (request.getUnit() != null) mapping.put("unit", request.getUnit());   // review D-38
         var input = new LinkedHashMap<String, Object>(Map.of("rows", request.getRows(), "headerRow", request.getHeaderRow(),
                 "hierarchy", request.getHierarchy().getValue(), "mapping", mapping));
         input.put("separator", request.getSeparator().orElse(null));

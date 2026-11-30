@@ -190,7 +190,7 @@
   "import": {
     "title": "Import codes from a spreadsheet",
     "titleFile": "Import codes from <mono>{name}</mono>",
-    "hint": "Excel (.xlsx) or CSV / TSV. Any layout: you will choose which column is the code, the title and the parent on the next step.",
+    "hint": "Excel (.xlsx) or CSV / TSV, including a client's BoQ workbook (item numbers, texts and units). Any layout: you will choose which column is the code, the title and the parent on the next step.",
     "drop": "Drop a file here",
     "orClick": "or click to choose one",
     "reading": "Reading…",
@@ -203,7 +203,9 @@
     "codeColumn": "Code column",
     "titleColumn": "Title column",
     "descriptionColumn": "Item text column",
-    "descriptionColumnHint": "The code's written description (item text), if the file has one.",
+    "descriptionColumnHint": "The code's written description (item text), if the file has one. The same column as the title: the title is its first line.",
+    "unitColumn": "Unit column",
+    "unitColumnHint": "The unit lines under each code are priced in (a client's BoQ). Add line offers it with the item text.",
     "hierarchy": "Hierarchy",
     "hierarchies": {
       "separator": "from the codes (B.01 is under B)",
@@ -220,6 +222,7 @@
     "none": "(none)",
     "choose": "choose…",
     "roles": {
+      "unit": "unit",
       "code": "code",
       "title": "title",
       "parent": "parent",

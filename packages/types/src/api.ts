@@ -120,6 +120,9 @@ export interface TableColumnGuess {
   parent?: number;
   description?: number;
   level?: number;
+  /** Review D-38: the unit column (a client's BoQ); the line import also guesses `quantity`. */
+  unit?: number;
+  quantity?: number;
   /** Separator that derives parents from codes, if one fits ("." for B.01 under B). */
   separator?: string | null;
 }
@@ -134,7 +137,7 @@ export interface CodeListBuildRequest {
   rows: string[][];
   headerRow: number;
   /** Column indexes. code and title are required; extra columns are kept as Code.extra. */
-  mapping: { code: number; title: number; parent?: number; description?: number; level?: number; extra?: number[] };
+  mapping: { code: number; title: number; parent?: number; description?: number; level?: number; unit?: number; extra?: number[] };
   hierarchy: CodeHierarchy;
   separator?: string | null;
   /** Review D-35: keep every column the mapping doesn't use as Code.extra, under its header. */

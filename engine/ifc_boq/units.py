@@ -48,3 +48,24 @@ def display(quantity: float | None, unit, unit_system: str) -> dict | None:
     target = IMPERIAL_DISPLAY[unit]
     value = None if quantity is None else round(quantity * PER_SI[target] / PER_SI[unit], 6)
     return {"unit": target, "quantity": value}
+
+
+# Spellings seen in BoQ sheets for the registry's units (the registry's own symbols always pass).
+UNIT_ALIASES = {
+    "m²": "m2", "sqm": "m2", "sq m": "m2", "m^2": "m2", "m³": "m3", "cum": "m3", "cu m": "m3", "m^3": "m3",
+    "lm": "m", "rm": "m", "no": "nr", "no.": "nr", "nr.": "nr", "pcs": "nr", "pc": "nr", "ea": "nr", "each": "nr",
+    "kom": "nr", "kom.": "nr", "stk": "nr", "st": "nr", "stück": "nr", "ls": "item", "lump": "item",
+    "lump sum": "item", "psch": "item", "pauš.": "item", "paušal": "item", "hr": "h", "hrs": "h", "std": "h",
+    "kg.": "kg", "ton": "t", "tonne": "t", "mm²": "mm2", "cm²": "cm2", "ft²": "ft2", "ft³": "ft3",
+}
+
+
+def unit_of(text: str) -> str | None:
+    """The registry unit a sheet's unit cell means ("m²", "pcs", "LS"), or None (review D-37, D-38)."""
+    s = text.strip()
+    if s in UNITS:
+        return s
+    low = s.lower()
+    if low in UNITS:
+        return low
+    return UNIT_ALIASES.get(low)

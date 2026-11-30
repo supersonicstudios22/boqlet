@@ -19,8 +19,8 @@ import { Field, Select, inputClass, linkButton } from "../shared/fields";
 import { mergeCodes } from "./model";
 
 type Sheet = Schemas["TableReadResponse"]["sheets"][number];
-type Role = "code" | "title" | "parent" | "description" | "level";
-const ROLES = ["code", "title", "parent", "description", "level"] as const satisfies readonly Role[];
+type Role = "code" | "title" | "parent" | "description" | "level" | "unit";
+const ROLES = ["code", "title", "parent", "description", "level", "unit"] as const satisfies readonly Role[];
 const HIERARCHIES = ["separator", "parent", "level", "flat"] as const satisfies readonly CodeHierarchy[];
 
 interface Params {
@@ -41,7 +41,7 @@ export function paramsFromGuess(sheetIdx: number, g: TableColumnGuess): Params {
   return {
     sheetIdx,
     headerRow: g.headerRow ?? 0,
-    mapping: { code: g.code, title: g.title, parent: g.parent, description: g.description, level: g.level },
+    mapping: { code: g.code, title: g.title, parent: g.parent, description: g.description, level: g.level, unit: g.unit },
     hierarchy: g.parent !== undefined ? "parent" : g.level !== undefined ? "level" : g.separator ? "separator" : "flat",
     separator: g.separator ?? "",
   };
@@ -74,7 +74,7 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
     clearTimeout(timer.current);
     const sheet = all[p.sheetIdx];
     const n = ++seq.current;
-    const { code, title, parent, description, level } = p.mapping;
+    const { code, title, parent, description, level, unit } = p.mapping;
     if (!sheet || code === undefined || title === undefined) {
       setResult(null);
       return;
@@ -83,7 +83,7 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
       setBusy(true);
       api
         .POST("/codelists/build", {
-          body: { rows: sheet.rows, headerRow: p.headerRow, code, title, parent, description, level, hierarchy: p.hierarchy, separator: p.hierarchy === "separator" ? p.separator || null : null, ...(p.keepOther ? { keepOtherColumns: true } : {}) },
+          body: { rows: sheet.rows, headerRow: p.headerRow, code, title, parent, description, level, unit, hierarchy: p.hierarchy, separator: p.hierarchy === "separator" ? p.separator || null : null, ...(p.keepOther ? { keepOtherColumns: true } : {}) },
         })
         .then(({ data }) => {
           if (n !== seq.current) return;
@@ -241,6 +241,9 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
         <Field label={t("descriptionColumn")} hint={t("descriptionColumnHint")}>
           {colSelect("description", true)}
         </Field>
+        <Field label={t("unitColumn")} hint={t("unitColumnHint")}>
+          {colSelect("unit", true)}
+        </Field>
         <Field label={t("hierarchy")}>
           <Select value={hierarchy} options={HIERARCHIES} labels={(h) => t(`hierarchies.${h}`)} onChange={(h) => update({ hierarchy: h ?? "flat" })} data-testid="code-import-hierarchy" />
         </Field>
@@ -304,6 +307,7 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
               <div key={c.code} style={{ paddingLeft: (c.level ?? 0) * 18 }} className={cn(!c.level && "font-semibold")}>
                 <span className="mr-2 font-mono">{c.code}</span>
                 {c.title || <span className="text-muted-foreground">{t("noTitle")}</span>}
+                {c.unit && <span className="ml-2 text-muted-foreground">{c.unit}</span>}
               </div>
             ))}
             {result.codes.length > PREVIEW_CODES && <div className="text-muted-foreground">{t("more", { n: result.codes.length - PREVIEW_CODES })}</div>}

@@ -4600,6 +4600,7 @@ components:
         parent: { type: integer }
         description: { type: integer }
         level: { type: integer }
+        unit: { type: integer, description: "column index of the codes' unit (review D-38, a client's BoQ): read as a registry unit (\"m²\" is m2), one boqlet doesn't know is a problem" }
         hierarchy: { type: string, enum: [separator, parent, level, flat] }
         separator: { type: [string, "null"], maxLength: 64 }
         keepOtherColumns: { type: boolean, description: "Keep every column not mapped to code, title, parent, description or level as each code's `extra`, under the column's header (\"column n\" without one); review D-35" }

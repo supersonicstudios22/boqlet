@@ -20,7 +20,7 @@ from hashlib import sha256
 from typing import Any
 
 from .. import codelist_import
-from ..units import UNITS
+from ..units import UNITS, unit_of
 from .boq_import import parse_number
 
 MAX_LINES = 20_000          # the batch endpoint's limit
@@ -32,27 +32,6 @@ HEADER_GUESS = {
     "code": r"^(code|ref(erence)?|item|item no\.?|no\.?|nr\.?|pos(ition)?|oz|šifra|sifra|poz\.?|pozicija)$|code|ref",
     "description": r"^(description|desc|text|beschreibung|opis|kurztext|désignation|descripción)$|descr|opis|text",
 }
-
-# Spellings seen in BoQ sheets for the registry's units (the registry's own symbols always pass).
-UNIT_ALIASES = {
-    "m²": "m2", "sqm": "m2", "sq m": "m2", "m^2": "m2", "m³": "m3", "cum": "m3", "cu m": "m3", "m^3": "m3",
-    "lm": "m", "rm": "m", "no": "nr", "no.": "nr", "nr.": "nr", "pcs": "nr", "pc": "nr", "ea": "nr", "each": "nr",
-    "kom": "nr", "kom.": "nr", "stk": "nr", "st": "nr", "stück": "nr", "ls": "item", "lump": "item",
-    "lump sum": "item", "psch": "item", "pauš.": "item", "paušal": "item", "hr": "h", "hrs": "h", "std": "h",
-    "kg.": "kg", "ton": "t", "tonne": "t", "mm²": "mm2", "cm²": "cm2", "ft²": "ft2", "ft³": "ft3",
-}
-
-
-def unit_of(text: str) -> str | None:
-    """The registry unit a sheet's unit cell means, or None."""
-    s = text.strip()
-    if s in UNITS:
-        return s
-    low = s.lower()
-    if low in UNITS:
-        return low
-    return UNIT_ALIASES.get(low)
-
 
 def _render(v: object, number_format: dict[str, Any] | None) -> str:
     """A number cell in the firm's format (no thousands mark), so `parse_number` reads it as it reads typed text."""
