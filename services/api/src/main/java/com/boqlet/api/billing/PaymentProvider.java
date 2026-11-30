@@ -25,6 +25,9 @@ public interface PaymentProvider {
     /** Whether {@link #portalUrl} can answer, for the billing page (`Subscription.portal`). */
     boolean hasPortal();
 
+    /** Whether {@link #checkoutUrl} gives a page; without, the billing page asks for the plan (`Subscription.checkout`, review D-19). */
+    boolean hasCheckout();
+
     /** Verifies the signature over the raw body and maps it to an event; throws {@link InvalidWebhook} otherwise. */
     BillingEvent parseWebhook(Map<String, String> headers, byte[] body) throws InvalidWebhook;
 

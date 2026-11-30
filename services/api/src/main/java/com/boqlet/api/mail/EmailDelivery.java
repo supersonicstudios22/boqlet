@@ -77,6 +77,7 @@ class EmailDelivery {
                 case "org_deleted" -> deletedOrganisation(item);
                 case "account_link" -> accountLink(item);
                 case "account_exists" -> accountExists(item);
+                case "plan_request" -> planRequest(item);
                 default -> null;
             };
             if (text == null) {
@@ -187,6 +188,38 @@ class EmailDelivery {
         return new Text("You already have an account | boqlet",
                 "Someone asked to create a boqlet account with this address, and it already has one.\n\nSign in: " + app + "/sign-in"
                 + "\nForgot your password? " + app + "/reset-password\n\nIf this wasn't you, ignore this email.");
+    }
+
+    /**
+     * Review D-19: an owner asked for a plan; the operator (the support address, or each platform admin)
+     * is told who, which org and plan, and their message, with the org's admin page. Sent while the
+     * request is open; in the recipient's language when the address is an account's.
+     */
+    private Text planRequest(Item item) {
+        return database.query("""
+                SELECT o.name AS org, p.name AS plan, c.name AS current_plan, u.name AS person, u.email, r.message,
+                    (SELECT v.locale FROM users v WHERE lower(v.email) = lower(?) AND v.deleted_at IS NULL LIMIT 1) AS locale
+                FROM plan_requests r JOIN orgs o ON o.id = r.org_id JOIN plans p ON p.id = r.plan_id
+                JOIN subscriptions s ON s.org_id = r.org_id JOIN plans c ON c.id = s.plan_id
+                LEFT JOIN users u ON u.id = r.user_id
+                WHERE r.id = ? AND r.org_id = ? AND r.handled_at IS NULL
+                """, (row, index) -> {
+                    boolean sr = serbian(row.getString("locale"));
+                    String who = row.getString("person") == null ? (sr ? "Vlasnik" : "An owner")
+                            : row.getString("person") + " (" + row.getString("email") + ")";
+                    String message = row.getString("message");
+                    String link = app + "/admin/orgs/" + item.org();
+                    if (sr) return new Text("Zahtev za plan: " + row.getString("org") + " traži " + row.getString("plan") + " | boqlet",
+                            who + " traži plan " + row.getString("plan") + " za organizaciju " + row.getString("org")
+                            + " (sada: " + row.getString("current_plan") + ")."
+                            + (message == null ? "" : "\n\nPoruka: " + message)
+                            + "\n\nPostavite plan u administraciji: " + link);
+                    return new Text("Plan request: " + row.getString("org") + " asks for " + row.getString("plan") + " | boqlet",
+                            who + " asked for the " + row.getString("plan") + " plan for " + row.getString("org")
+                            + " (now on " + row.getString("current_plan") + ")."
+                            + (message == null ? "" : "\n\nMessage: " + message)
+                            + "\n\nSet the plan in the admin console: " + link);
+                }, item.email(), item.entity(), item.org()).stream().findFirst().orElse(null);
     }
 
     private Text notification(Item item) {

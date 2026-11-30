@@ -139,6 +139,14 @@ export function useAdminEndSession() {
   });
 }
 
+/** Review D-19: plans owners asked for; the open ones by default. */
+export function useAdminPlanRequests(open = true) {
+  return useQuery({
+    queryKey: keys.adminPlanRequests(open),
+    queryFn: async () => (await api.GET("/admin/plan-requests", { params: { query: { open } } })).data!,
+  });
+}
+
 export function useAdminHealth() {
   return useQuery({
     queryKey: keys.adminHealth(),

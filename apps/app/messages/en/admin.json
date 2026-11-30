@@ -198,6 +198,21 @@
     "reactivateBody": "Members can work again at once.",
     "saved": "Saved"
   },
+  "planRequests": {
+    "title": "Plan requests",
+    "none": "No open plan requests.",
+    "noneOrg": "No plan requests.",
+    "at": "When",
+    "org": "Organisation",
+    "plan": "Plan",
+    "from": "{from} → {to}",
+    "by": "Asked by",
+    "unknown": "A former member",
+    "message": "Message",
+    "status": "Status",
+    "open": "Open",
+    "handled": "Handled {date}"
+  },
   "users": {
     "title": "Users",
     "search": "Search name or email",

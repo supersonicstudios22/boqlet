@@ -31,11 +31,13 @@ public class EntitlementService {
     private final JdbcTemplate database;
     private final StoredJson json;
     private final PaymentProviders providers;
+    private final PlanRequests requests;
 
-    EntitlementService(JdbcTemplate database, StoredJson json, PaymentProviders providers) {
+    EntitlementService(JdbcTemplate database, StoredJson json, PaymentProviders providers, PlanRequests requests) {
         this.database = database;
         this.json = json;
         this.providers = providers;
+        this.requests = requests;
     }
 
     /** The plans customers see (P57): public ones, in the platform admin's order, with the price in the platform currency. */
@@ -84,7 +86,8 @@ public class EntitlementService {
                 new Subscription(row.getString("plan_id"), Subscription.StatusEnum.fromValue(row.getString("status")),
                         row.getString("provider")).trialEndsAt(row.getObject("trial_ends_at", OffsetDateTime.class))
                         .currentPeriodEnd(row.getObject("current_period_end", OffsetDateTime.class))
-                        .portal(providers.current().hasPortal()).plans(plans()), org);
+                        .portal(providers.current().hasPortal()).checkout(providers.current().hasCheckout())
+                        .request(requests.open(org)).plans(plans()), org);
     }
 
     public EntitlementsResponse snapshot(UUID org) {

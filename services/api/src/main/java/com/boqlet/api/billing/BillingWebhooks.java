@@ -21,12 +21,14 @@ class BillingWebhooks {
     private final AuditWriter audit;
     private final StoredJson json;
     private final EntitlementService entitlements;
+    private final PlanRequests requests;
 
-    BillingWebhooks(JdbcTemplate database, AuditWriter audit, StoredJson json, EntitlementService entitlements) {
+    BillingWebhooks(JdbcTemplate database, AuditWriter audit, StoredJson json, EntitlementService entitlements, PlanRequests requests) {
         this.database = database;
         this.audit = audit;
         this.json = json;
         this.entitlements = entitlements;
+        this.requests = requests;
     }
 
     /** Applies the event; false when its org or plan doesn't exist (the caller refuses it). */
@@ -54,6 +56,7 @@ class BillingWebhooks {
                     """, entitlements.defaultPlan(), event.org());
             default -> throw new IllegalStateException(event.type());
         }
+        if (!event.type().equals("subscription.past_due")) requests.handle(event.org());
         var data = new LinkedHashMap<String, Object>();
         data.put("provider", provider);
         data.put("eventId", event.id());

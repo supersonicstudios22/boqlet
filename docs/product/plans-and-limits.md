@@ -95,7 +95,10 @@ The org settings show usage for the current month against limits (F14).
   row, so unlimited.
 - **Billing is manual** (D7) behind a payment-provider seam (review D-15, D158): `PaymentProvider`
   with one implementation, the stub (`BOQLET_BILLING_PROVIDER=stub`). Checkout of a public plan answers
-  `requested` and records a `plan_requests` row for the platform admin (the stub has no checkout page),
+  `requested` and records a `plan_requests` row for the platform admin (the stub has no checkout page):
+  "Request this plan" with an optional message; the operator is emailed (the platform's support address,
+  else every platform admin), the request is listed on the admin overview and the org's admin page, and the
+  owner's billing page says "You asked for … on …" until the plan changes (review D-19, D159),
   the portal `409 portal_unavailable`; a signed stub webhook sets an org's plan (`subscriptions.provider`
   `stub`), refused webhooks are audited and counted on the admin health page. A platform admin sets an
   org's plan (`PUT /admin/orgs/{id}/subscription`, F19); `subscriptions.provider` is then `manual`.

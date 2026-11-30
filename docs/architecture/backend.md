@@ -103,7 +103,11 @@ code that no provider changes.
 
 - **Checkout** (`POST /orgs/{o}/billing/checkout`, owner): a public plan other than the current one. A provider
   with a hosted page answers `outcome: redirect` and its URL; the stub has none, so the core records a
-  `plan_requests` row and answers `outcome: requested` with its time.
+  `plan_requests` row and answers `outcome: requested` with its time (`PlanRequests`, review D-19): one open
+  request per org (the same plan again changes nothing, another plan replaces it), an `email_outbox` row of
+  kind `plan_request` per operator address (the support address, else every platform admin), handled when
+  the org's plan changes (the admin's `adminSetSubscription`, a webhook). `GET /admin/plan-requests` lists them;
+  `Subscription.request` and `Subscription.checkout` tell the billing page.
 - **Portal**: `Subscription.portal` says whether the provider has one; the stub has none
   (`409 portal_unavailable`).
 - **Webhooks** (`POST /webhooks/billing/{provider}`, no session, no Origin): `WebhookBodyFilter` keeps the raw

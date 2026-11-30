@@ -56,6 +56,8 @@ public class StubPaymentProvider implements PaymentProvider {
 
     @Override public boolean hasPortal() { return false; }
 
+    @Override public boolean hasCheckout() { return false; }
+
     @Override public void cancel(UUID org) {
         // Nothing to end: the stub keeps no subscriptions of its own.
     }

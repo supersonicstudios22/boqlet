@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hasTestClock } from "../support/clock";
 import { API_URL, ROOT_URL, client } from "../support/env";
-import { invitationToken } from "../support/mail";
+import { invitationToken, mailsTo } from "../support/mail";
 import { allowSeats, setPlan } from "../support/plans";
 import { signUp, uniqueEmail, user } from "../support/users";
 
@@ -51,6 +51,45 @@ describe("F14 entitlements and billing", () => {
     const portal = await api.POST("/orgs/{orgId}/billing/portal", { params: { path: { orgId: org.id } }, body: { returnUrl: "http://localhost:3000/back" } });
     expect(portal.response.status).toBe(409);
     expect(portal.error).toMatchObject({ code: "portal_unavailable" });
+  });
+
+  /** Review D-19: with no checkout page, choosing a plan is a request that reaches the operator. */
+  it("a Free owner's plan request appears in /admin and is emailed; the owner sees it until the plan changes", async () => {
+    const { owner, org } = await freeOrg();
+    const api = client(owner.token);
+    const pat = client((await user("pat")).token);
+    const billing = async () => (await api.GET("/orgs/{orgId}/billing", { params: { path: { orgId: org.id } } })).data!;
+    expect(await billing()).toMatchObject({ checkout: false, portal: false });
+    expect((await billing()).request).toBeUndefined();
+
+    const ask = (planId: string, message?: string) =>
+      api.POST("/orgs/{orgId}/billing/checkout", { params: { path: { orgId: org.id } }, body: { planId, returnUrl: "http://localhost:3000/back", message } });
+    const first = await ask("team", "We are five estimators; we need approval.");
+    expect(first.data).toMatchObject({ outcome: "requested" });
+    expect((await billing()).request).toEqual({ planId: "team", requestedAt: first.data!.requestedAt });
+    // Asking again for the same plan changes nothing (no second request, no second email).
+    expect((await ask("team")).data!.requestedAt).toBe(first.data!.requestedAt);
+
+    const open = (await pat.GET("/admin/plan-requests")).data!.filter((r) => r.orgId === org.id);
+    expect(open).toHaveLength(1);
+    expect(open[0]).toMatchObject({ orgName: "Billing Firm", currentPlanId: "free", planId: "team", planName: "Team",
+      message: "We are five estimators; we need approval.", requestedBy: { id: owner.id, email: owner.email }, handledAt: null });
+
+    const support = (await pat.GET("/admin/settings")).data!.supportEmail;
+    const operator = support ?? (await user("pat")).email;
+    const mails = (await mailsTo(operator)).filter((m) => m.subject.includes("Billing Firm") && m.links.some((l) => l.endsWith(`/admin/orgs/${org.id}`)));
+    expect(mails).toHaveLength(1);
+    expect(mails[0]!.subject).toContain("Team");
+
+    // Another plan replaces the open request; the platform admin setting the plan handles it.
+    await ask("professional");
+    const detail = async () => (await pat.GET("/admin/orgs/{orgId}", { params: { path: { orgId: org.id } } })).data!;
+    expect((await detail()).planRequests!.map((r) => [r.planId, r.handledAt === null])).toEqual([["professional", true], ["team", false]]);
+    await setPlan(owner, org.id, "professional");
+    expect((await billing()).request).toBeUndefined();
+    expect((await detail()).planRequests!.every((r) => r.handledAt !== null)).toBe(true);
+    expect((await pat.GET("/admin/plan-requests")).data!.some((r) => r.orgId === org.id)).toBe(false);
+    expect((await pat.GET("/admin/plan-requests", { params: { query: { open: false } } })).data!.filter((r) => r.orgId === org.id)).toHaveLength(2);
   });
 
   /** Review D-15: the stub provider's signed webhooks change a subscription; anything else is refused and counted. */

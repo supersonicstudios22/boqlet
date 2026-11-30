@@ -42,8 +42,11 @@ class AdminOrganisations {
     private final AuditWriter audit;
     private final EntitlementCatalogue catalogue;
 
+    private final com.boqlet.api.billing.PlanRequests planRequests;
+
     AdminOrganisations(JdbcTemplate database, NamedParameterJdbcTemplate named, StoredJson json, AuditWriter audit,
-                       EntitlementCatalogue catalogue) {
+                       EntitlementCatalogue catalogue, com.boqlet.api.billing.PlanRequests planRequests) {
+        this.planRequests = planRequests;
         this.database = database;
         this.named = named;
         this.json = json;
@@ -130,6 +133,7 @@ class AdminOrganisations {
                     WHERE org_id = ? AND EXISTS(SELECT 1 FROM plans WHERE id = ?)
                     """, plan, org, plan) == 0) throw missing("plan");
             record(actor, org, "org.plan_changed", "org", org, Map.of("from", current.getPlanId(), "to", plan, "reason", reason));
+            planRequests.handle(org);      // review D-19: the operator acted on the org's plan
         }
         if (request.getTrialEndsAt().isPresent()) {
             var end = request.getTrialEndsAt().orElse(null);
@@ -235,6 +239,7 @@ class AdminOrganisations {
                 WHERE org_id = ? GROUP BY month, kind ORDER BY month DESC, kind
                 """, (r, index) -> new AdminOrgDetailAllOfUsageByMonth().month(r.getString("month"))
                 .kind(r.getString("kind")).minutes(r.getBigDecimal("minutes")), org));
+        detail.planRequests(planRequests.list(org, false));
         return detail.counts(counts(org));
     }
 

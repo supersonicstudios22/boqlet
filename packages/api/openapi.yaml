@@ -402,7 +402,9 @@ paths:
       description: >-
         Choose a plan through the payment provider (F14, review D-15). A provider with a hosted checkout
         answers `redirect` and its page; one without (the stub, manual billing, D7) answers `requested`:
-        the choice is recorded for the platform admin, who sets the plan (`adminSetSubscription`).
+        the choice is recorded for the platform admin, who is emailed and sets the plan
+        (`adminSetSubscription`, review D-19). Asking again for the plan already asked for changes
+        nothing; asking for another plan replaces the open request.
       requestBody:
         required: true
         content:
@@ -413,6 +415,7 @@ paths:
               properties:
                 planId: { type: string, maxLength: 64 }
                 returnUrl: { type: string, maxLength: 2048 }
+                message: { type: string, maxLength: 2000, description: "for the boqlet team, with a request (review D-19)" }
       responses:
         "200": { description: Where to go next, content: { application/json: { schema: { $ref: "#/components/schemas/CheckoutResult" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -2278,6 +2281,16 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AdminOverview" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
+  /admin/plan-requests:
+    get:
+      tags: [admin]
+      operationId: adminListPlanRequests
+      description: Plans owners asked for (review D-19), newest first; open ones by default.
+      parameters:
+        - { name: open, in: query, schema: { type: boolean, default: true } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/PlanRequest" } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /admin/funnel:
     get:
       tags: [admin]
@@ -2942,6 +2955,7 @@ components:
             usageByMonth: { type: array, items: { type: object, properties: { month: { type: string }, kind: { type: string }, minutes: { type: number } } } }
             limitEvents: { type: array, items: { type: object, properties: { limit: { type: string }, current: { type: number }, max: { type: number }, action: { type: string }, at: { type: string, format: date-time } } } }
             setup: { $ref: "#/components/schemas/OrgSetup" }
+            planRequests: { type: array, items: { $ref: "#/components/schemas/PlanRequest" }, description: "newest first (review D-19)" }
     AdminUserRow:
       type: object
       required: [id, name, email]
@@ -3372,7 +3386,31 @@ components:
         currentPeriodEnd: { type: [string, "null"], format: date-time }
         provider: { type: string, description: "who set the plan: manual (the platform admin), or the payment provider's id (stub, ...)" }
         portal: { type: boolean, description: "the payment provider has a customer portal (`createBillingPortal`); false for the stub (review D-15)" }
+        checkout: { type: boolean, description: "the payment provider has a hosted checkout; false for the stub, where choosing a plan sends a request (review D-19)" }
+        request: { $ref: "#/components/schemas/PlanRequestSummary" }
         plans: { type: array, items: { $ref: "#/components/schemas/Plan" } }
+    PlanRequestSummary:
+      type: object
+      description: "The org's open plan request (review D-19): the plan asked for and when; gone once the plan changes"
+      required: [planId, requestedAt]
+      properties:
+        planId: { type: string }
+        requestedAt: { type: string, format: date-time }
+    PlanRequest:
+      type: object
+      description: "A plan an owner asked for (review D-19), for the platform admin; `handledAt` once the org's plan changed or another request replaced it"
+      required: [id, orgId, orgName, planId, planName, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        orgId: { type: string, format: uuid }
+        orgName: { type: string }
+        currentPlanId: { type: string }
+        planId: { type: string }
+        planName: { type: string }
+        requestedBy: { $ref: "#/components/schemas/UserRef" }
+        message: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+        handledAt: { type: [string, "null"], format: date-time }
     CheckoutResult:
       type: object
       required: [outcome]

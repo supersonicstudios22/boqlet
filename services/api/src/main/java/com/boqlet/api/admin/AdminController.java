@@ -20,8 +20,11 @@ class AdminController implements AdminApi {
     private final AdminUsers users;
     private final AdminReports reports;
     private final PlanAdministration plans;
+    private final com.boqlet.api.billing.PlanRequests planRequests;
 
-    AdminController(AdminOrganisations orgs, AdminUsers users, AdminReports reports, PlanAdministration plans) {
+    AdminController(AdminOrganisations orgs, AdminUsers users, AdminReports reports, PlanAdministration plans,
+                    com.boqlet.api.billing.PlanRequests planRequests) {
+        this.planRequests = planRequests;
         this.orgs = orgs;
         this.users = users;
         this.reports = reports;
@@ -40,6 +43,15 @@ class AdminController implements AdminApi {
         var funnel = reports.funnel(from, to);
         viewed("admin.funnel_viewed", "platform", null, period(from, to));
         return ok(funnel);
+    }
+
+    /** Review D-19: plans owners asked for, for the operator to act on. */
+    @Override
+    public ResponseEntity<List<PlanRequest>> adminListPlanRequests(Boolean open) {
+        boolean openOnly = !Boolean.FALSE.equals(open);
+        var requests = planRequests.list(null, openOnly);
+        viewed("admin.plan_requests_listed", "platform", null, Map.of("open", openOnly, "count", requests.size()));
+        return ok(requests);
     }
 
     @Override

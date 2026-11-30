@@ -418,7 +418,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Choose a plan through the payment provider (F14, review D-15). A provider with a hosted checkout answers `redirect` and its page; one without (the stub, manual billing, D7) answers `requested`: the choice is recorded for the platform admin, who sets the plan (`adminSetSubscription`). */
+        /** @description Choose a plan through the payment provider (F14, review D-15). A provider with a hosted checkout answers `redirect` and its page; one without (the stub, manual billing, D7) answers `requested`: the choice is recorded for the platform admin, who is emailed and sets the plan (`adminSetSubscription`, review D-19). Asking again for the plan already asked for changes nothing; asking for another plan replaces the open request. */
         post: operations["createCheckout"];
         delete?: never;
         options?: never;
@@ -2469,6 +2469,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/plan-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Plans owners asked for (review D-19), newest first; open ones by default. */
+        get: operations["adminListPlanRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/funnel": {
         parameters: {
             query?: never;
@@ -3041,6 +3058,8 @@ export interface components {
                 at?: string;
             }[];
             setup?: components["schemas"]["OrgSetup"];
+            /** @description newest first (review D-19) */
+            planRequests?: components["schemas"]["PlanRequest"][];
         };
         AdminUserRow: {
             /** Format: uuid */
@@ -3506,7 +3525,33 @@ export interface components {
             provider: string;
             /** @description the payment provider has a customer portal (`createBillingPortal`); false for the stub (review D-15) */
             portal?: boolean;
+            /** @description the payment provider has a hosted checkout; false for the stub, where choosing a plan sends a request (review D-19) */
+            checkout?: boolean;
+            request?: components["schemas"]["PlanRequestSummary"];
             plans?: components["schemas"]["Plan"][];
+        };
+        /** @description The org's open plan request (review D-19): the plan asked for and when; gone once the plan changes */
+        PlanRequestSummary: {
+            planId: string;
+            /** Format: date-time */
+            requestedAt: string;
+        };
+        /** @description A plan an owner asked for (review D-19), for the platform admin; `handledAt` once the org's plan changed or another request replaced it */
+        PlanRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orgId: string;
+            orgName: string;
+            currentPlanId?: string;
+            planId: string;
+            planName: string;
+            requestedBy?: components["schemas"]["UserRef"];
+            message?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            handledAt?: string | null;
         };
         /** @description review D-15: `redirect` goes to the provider's checkout `url`; `requested` means the choice was recorded for the platform admin at `requestedAt` */
         CheckoutResult: {
@@ -5935,6 +5980,8 @@ export interface operations {
                 "application/json": {
                     planId: string;
                     returnUrl: string;
+                    /** @description for the boqlet team, with a request (review D-19) */
+                    message?: string;
                 };
             };
         };
@@ -9690,6 +9737,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOverview"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminListPlanRequests: {
+        parameters: {
+            query?: {
+                open?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanRequest"][];
                 };
             };
             404: components["responses"]["NotFound"];

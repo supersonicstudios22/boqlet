@@ -75,10 +75,11 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - `ownedOrgsPerUser` (Free: one owned org per person, P57) counts orgs on one plan; an org override
   can't lift it (it is checked against the plan, review D-14).
 - **Billing is manual, behind a payment-provider seam with a stub** (review D-15): checkout, portal and
-  webhooks go through `PaymentProvider`; the only provider is the stub, so "Choose" records a request for
-  the boqlet team instead of opening a checkout page, there is no billing portal, and only signed stub
+  webhooks go through `PaymentProvider`; the only provider is the stub, so "Request this plan" records a
+  request for the boqlet team (emailed to the support address or the platform admins, listed in the admin
+  console, review D-19) instead of opening a checkout page, there is no billing portal, and only signed stub
   webhooks change a subscription (refusals are audited and counted). A real provider waits for paid
-  self-service (BE-D7, DEC-04). No trial automation (admins set `trialEndsAt`; nothing drops an org to Free),
+  self-service (BE-D7, DEC-04). A plan request is handled only by changing the org's plan (no dismiss). No trial automation (admins set `trialEndsAt`; nothing drops an org to Free),
   no downgrade handling (excess projects don't become read-only).
 - The session takeover question names the other session's browser and system from its User-Agent
   ("Chrome on Windows"), not a town: there is no IP geolocation (review D-13).

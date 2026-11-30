@@ -40,8 +40,8 @@ export function useBilling(orgId: string) {
 export function useCheckout(orgId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ planId, returnUrl }: { planId: string; returnUrl: string }) =>
-      (await api.POST("/orgs/{orgId}/billing/checkout", { params: { path: { orgId } }, body: { planId, returnUrl } })).data!,
+    mutationFn: async ({ planId, returnUrl, message }: { planId: string; returnUrl: string; message?: string }) =>
+      (await api.POST("/orgs/{orgId}/billing/checkout", { params: { path: { orgId } }, body: { planId, returnUrl, ...(message ? { message } : {}) } })).data!,
     onSuccess: (result) => {
       if (result.outcome === "redirect" && result.url) window.location.assign(result.url);
       else void queryClient.invalidateQueries({ queryKey: keys.billing(orgId) });

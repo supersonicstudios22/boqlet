@@ -75,7 +75,7 @@ class BillingController implements BillingApi {
         var provider = providers.current();
         var page = provider.checkoutUrl(new PaymentProvider.CheckoutIntent(org, request.getPlanId(), actor, returnUrl));
         if (page.isPresent()) return ResponseEntity.ok(new CheckoutResult(CheckoutResult.OutcomeEnum.REDIRECT).url(page.get()));
-        var at = requests.record(org, request.getPlanId(), actor, provider.id());
+        var at = requests.record(org, request.getPlanId(), actor, provider.id(), request.getMessage());
         return ResponseEntity.ok(new CheckoutResult(CheckoutResult.OutcomeEnum.REQUESTED).requestedAt(at));
     }
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useAdminOverview } from "@/api/hooks/admin";
+import { useAdminOverview, useAdminPlanRequests } from "@/api/hooks/admin";
+import { PlanRequestsTable } from "./plan-requests";
 import { PeriodSelect, usePeriod } from "./period-select";
 import { Sparkline } from "./sparkline";
 import { InlineError } from "@/components/errors/inline-error";
@@ -16,6 +17,8 @@ export function AdminOverviewView() {
   const format = useFormatter();
   const period = usePeriod();
   const overview = useAdminOverview(period.period);
+  const requests = useAdminPlanRequests();
+  const tr = useTranslations("admin.planRequests");
   const num = (v: number | null | undefined) => (v === null || v === undefined ? t("noValue") : format.number(v, { maximumFractionDigits: 1 }));
   return (
     <div className="flex flex-col gap-6" data-testid="admin-overview">
@@ -48,6 +51,15 @@ export function AdminOverviewView() {
               );
             })}
           </ul>
+          {/* Review D-19: what owners asked for, for the operator to act on. */}
+          <section className="flex flex-col gap-3" data-testid="admin-plan-requests">
+            <h2 className="label-caps">{tr("title")}</h2>
+            {requests.data && requests.data.length > 0 ? (
+              <PlanRequestsTable requests={requests.data} showOrg testId="admin-plan-requests-table" />
+            ) : (
+              <p className="text-muted-foreground">{requests.data ? tr("none") : ""}</p>
+            )}
+          </section>
           <section className="flex flex-col gap-3">
             <h2 className="label-caps">{t("orgsByPlan")}</h2>
             <dl className="flex flex-wrap gap-10" data-testid="admin-orgs-by-plan">

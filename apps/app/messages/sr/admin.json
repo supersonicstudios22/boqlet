@@ -198,6 +198,21 @@
     "reactivateBody": "Članovi odmah ponovo mogu da rade.",
     "saved": "Sačuvano"
   },
+  "planRequests": {
+    "title": "Zahtevi za plan",
+    "none": "Nema otvorenih zahteva za plan.",
+    "noneOrg": "Nema zahteva za plan.",
+    "at": "Kada",
+    "org": "Organizacija",
+    "plan": "Plan",
+    "from": "{from} → {to}",
+    "by": "Ko traži",
+    "unknown": "Bivši član",
+    "message": "Poruka",
+    "status": "Stanje",
+    "open": "Otvoren",
+    "handled": "Rešen {date}"
+  },
   "users": {
     "title": "Korisnici",
     "search": "Pretraga po imenu ili e-pošti",

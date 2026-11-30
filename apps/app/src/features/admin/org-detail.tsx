@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ReasonDialog } from "./reason-dialog";
+import { PlanRequestsTable } from "./plan-requests";
 import { parseOverrideValue, parseTags, trialDay, trialEnd } from "./values";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
@@ -45,6 +46,7 @@ function Section({ title, children, testId }: { title: ReactNode; children: Reac
 export function AdminOrgDetailView({ orgId }: { orgId: string }) {
   const t = useTranslations("admin.org");
   const to = useTranslations("admin.orgs");
+  const tr = useTranslations("admin.planRequests");
   const format = useFormatter();
   const org = useAdminOrg(orgId);
   if (org.isError)
@@ -197,6 +199,13 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
                 ))}
               </TableBody>
             </Table>
+          )}
+        </Section>
+        <Section title={tr("title")} testId="admin-org-plan-requests">
+          {(o.planRequests ?? []).length === 0 ? (
+            <p className="text-muted-foreground">{tr("noneOrg")}</p>
+          ) : (
+            <PlanRequestsTable requests={o.planRequests ?? []} showOrg={false} testId="admin-org-plan-requests-table" />
           )}
         </Section>
         <Section title={t("limitEvents")} testId="admin-org-limit-events">

@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { Field } from "@/components/field";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { HelpLink, SupportLine } from "@/features/help/support";
 import { useBilling, useCheckout, useEntitlements, usePortal, type Plan } from "@/api/hooks/billing";
 import { useErrorMessage } from "@/components/errors/use-error-message";
@@ -117,25 +120,35 @@ export function BillingSettings() {
                   ))}
                 </dl>
                 {/* Review C-53: one primary per screen; no plan is recommended, so every Choose is secondary. */}
-                <Button
-                  variant="outline"
-                  disabled={isCurrent || checkout.isPending}
-                  onClick={() => checkout.mutate({ planId: p.id, returnUrl: here() })}
-                  className="mt-auto"
-                  data-testid="choose-plan"
-                >
-                  {isCurrent ? t("current") : t("choose")}
-                </Button>
+                {isCurrent || billing.data.checkout ? (
+                  <Button
+                    variant="outline"
+                    disabled={isCurrent || checkout.isPending}
+                    onClick={() => checkout.mutate({ planId: p.id, returnUrl: here() })}
+                    className="mt-auto"
+                    data-testid="choose-plan"
+                  >
+                    {isCurrent ? t("current") : t("choose")}
+                  </Button>
+                ) : (
+                  <RequestPlan
+                    plan={p}
+                    requested={billing.data.request?.planId === p.id}
+                    pending={checkout.isPending}
+                    onRequest={(message) => checkout.mutateAsync({ planId: p.id, returnUrl: here(), message })}
+                  />
+                )}
               </li>
             );
           })}
         </ul>
-        {checkout.data?.outcome === "requested" && (
-          <div className="flex flex-col gap-1" role="status" data-testid="plan-requested">
+        {/* Review D-19: the open request stays visible until the boqlet team changes the plan. */}
+        {billing.data.request && (
+          <div className="flex flex-col gap-1" role="status" data-testid="plan-requested" data-plan={billing.data.request.planId}>
             <p>
               {t("requested", {
-                plan: billing.data.plans?.find((p) => p.id === checkout.variables?.planId)?.name ?? checkout.variables?.planId ?? "",
-                date: checkout.data.requestedAt ? format.dateTime(new Date(checkout.data.requestedAt), { dateStyle: "medium" }) : "",
+                plan: billing.data.plans?.find((p) => p.id === billing.data.request!.planId)?.name ?? billing.data.request.planId,
+                date: format.dateTime(new Date(billing.data.request.requestedAt), { dateStyle: "medium" }),
               })}
             </p>
             <SupportLine className="text-muted-foreground" />
@@ -152,5 +165,62 @@ export function BillingSettings() {
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * Review D-19: without a checkout page (manual billing) a plan is asked for: an optional message for the
+ * boqlet team, who are emailed and set the plan. Asking again for the plan already asked for changes nothing.
+ */
+function RequestPlan({ plan, requested, pending, onRequest }: { plan: Plan; requested: boolean; pending: boolean; onRequest: (message: string) => Promise<unknown> }) {
+  const t = useTranslations("settings.billing");
+  const tc = useTranslations("common");
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  return (
+    <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
+      <DialogTrigger render={<Button variant="outline" className="mt-auto" disabled={requested || pending} data-testid="choose-plan" />}>
+        {requested ? t("requestSent") : t("request")}
+      </DialogTrigger>
+      <DialogContent data-testid="request-plan-dialog">
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              await onRequest(message.trim());
+              setOpen(false);
+              setMessage("");
+            } catch {
+              // the page shows the error; the dialog stays open
+            }
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{t("requestTitle", { plan: plan.name })}</DialogTitle>
+            <DialogDescription>{t("requestBody")}</DialogDescription>
+          </DialogHeader>
+          <Field id={`request-${plan.id}`} label={t("requestMessage")} hint={t("requestMessageHint")}>
+            <textarea
+              id={`request-${plan.id}`}
+              maxLength={2000}
+              rows={4}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-testid="request-plan-message"
+            />
+          </Field>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>
+              {tc("cancel")}
+            </Button>
+            <Button type="submit" disabled={pending} data-testid="request-plan-submit">
+              {t("requestSend")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
