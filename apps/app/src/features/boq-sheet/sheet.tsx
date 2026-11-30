@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
 import { ManualLineDialog, ReasonDialog } from "./edit-dialogs";
 import { exportChoice } from "./export-choice";
 import { ExportStaleDialog } from "./export-dialog";
-import { batchFor, effectiveLines, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
+import { batchFor, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
 import { LargeSheet } from "./large-sheet";
 import { LineDetailPanel } from "./line-detail";
 import { LineEdits, type LineActions } from "./line-edits";
@@ -153,7 +153,17 @@ type Prompt = { title: string; summary: string; initial?: string; apply: (reason
  * scroll re-renders neither the toolbar nor the rows already on screen (`LineRowView` is memoised
  * and gets only stable props).
  */
-type SheetProps = { run: Run; boq: Boq; readOnly?: boolean; frozen?: { overrides?: LineOverride[]; manualItems?: ManualItemRecord[] } };
+/** Stable for the memo below: an earlier run shows no manual line saved since (review D-33). */
+const NO_MANUAL: ManualItemRecord[] = [];
+
+type SheetProps = {
+  run: Run;
+  boq: Boq;
+  readOnly?: boolean;
+  frozen?: { overrides?: LineOverride[]; manualItems?: ManualItemRecord[] };
+  /** An earlier run opened read-only (review D-33): its lines with the edits it ran with, none of today's. */
+  asRun?: boolean;
+};
 
 /**
  * The BoQ sheet: every line in the browser up to `SERVER_GROUPED_ABOVE` lines (F06 §1); above that, grouped on the
@@ -172,7 +182,7 @@ export function Sheet(props: SheetProps) {
   return <FullSheet {...props} />;
 }
 
-function FullSheet({ run, boq, readOnly = false, frozen }: SheetProps) {
+function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetProps) {
   const unitLabel = useUnit();
   const t = useTranslations("boqs.sheet");
   const te = useTranslations("boqs.edits");
@@ -325,9 +335,11 @@ function FullSheet({ run, boq, readOnly = false, frozen }: SheetProps) {
   const anchor = useRef<string | null>(null);
 
   const current = useMemo(() => new Map((overrides.data ?? []).map((o) => [o.lineKey, o])), [overrides.data]);
-  // A saved version shows the edits it was saved with (BR-25), never the working version's.
-  const shownOverrides = frozen ? frozen.overrides : overrides.data;
-  const shownManual = frozen ? frozen.manualItems : manual.data;
+  // A saved version shows the edits it was saved with (BR-25), never the working version's; an earlier run the edits
+  // it ran with (review D-33).
+  const runEdits = useMemo(() => (asRun ? overridesOfRun(lines.data ?? [], boq.id, run.createdAt) : undefined), [asRun, lines.data, boq.id, run.createdAt]);
+  const shownOverrides = asRun ? runEdits : frozen ? frozen.overrides : overrides.data;
+  const shownManual = asRun ? NO_MANUAL : frozen ? frozen.manualItems : manual.data;
   const all = useMemo(() => effectiveLines(lines.data ?? [], shownOverrides ?? [], shownManual ?? [], lists), [lines.data, shownOverrides, shownManual, lists]);
   const byKey = useMemo(() => new Map(all.map((l) => [l.key, l])), [all]);
   const byKeyRef = useRef(byKey);

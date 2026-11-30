@@ -1,8 +1,8 @@
 # F04 BoQs and runs
 
-> **Status (2026-11-30):** Built. BoQs, inputs, runs as jobs, needs-input state, run history and comparison are built. An org may keep BoQ inputs on its own or listed presets, and the Setup tab marks an input that differs from the project default (review D-29, D172). A second Generate with changed inputs runs beside the active run, and the newest finished run becomes current (TF-094). An unanswered federation overlap keeps the run in needs input (federation settings `overlapBlocking`, default on; review A-19, D87).
+> **Status (2026-11-30):** Built. BoQs, inputs, runs as jobs, needs-input state, run history and comparison are built; an earlier finished run of the working version opens read-only from the Versions tab (`?run=`: Sheet, Viewer and Log, with its own lines and edits; review D-33). An org may keep BoQ inputs on its own or listed presets, and the Setup tab marks an input that differs from the project default (review D-29, D172). A second Generate with changed inputs runs beside the active run, and the newest finished run becomes current (TF-094). An unanswered federation overlap keeps the run in needs input (federation settings `overlapBlocking`, default on; review A-19, D87).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
-> - An earlier run can't be opened read-only (FE-048, deferred): see [known limitations](../known-limitations.md).
+> - An earlier run opens read-only only for the working version's runs (a saved version opens as itself, F09 §3); its edits are rebuilt from its lines, so an edit that only moved a line shows no mark (the order is the run's).
 
 ## Purpose
 

@@ -2,6 +2,7 @@
 
 import { Tooltip } from "@/components/ui/tooltip";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
@@ -13,7 +14,8 @@ import { LoadingLines } from "@/components/loading";
 
 /**
  * S12h, basic (F04 §5): the runs of the working version, newest first. Saved versions come with F09.
- * Two finished runs can be ticked and compared (F08 §6): the Changes tab, older against newer.
+ * Two finished runs can be ticked and compared (F08 §6): the Changes tab, older against newer. An earlier finished
+ * run opens read-only (`?run=`, review D-33).
  */
 export function RunHistory({ runs, currentRunId, base, canCompare }: { runs: Run[] | undefined; currentRunId?: string; base: string; canCompare: boolean }) {
   const t = useTranslations("boqs");
@@ -50,6 +52,7 @@ export function RunHistory({ runs, currentRunId, base, canCompare }: { runs: Run
               <TableHead className="label-caps text-right">{t("versions.lines")}</TableHead>
               <TableHead className="label-caps text-right">{t("versions.flagged")}</TableHead>
               <TableHead className="label-caps text-right">{t("versions.duration")}</TableHead>
+              <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -79,6 +82,13 @@ export function RunHistory({ runs, currentRunId, base, canCompare }: { runs: Run
                 <TableCell className="text-right tabular-nums">{r.stats ? format.number(r.stats.flaggedLines ?? 0) : "—"}</TableCell>
                 <TableCell className="text-right tabular-nums">
                   {r.finishedAt ? t("sheet.seconds", { s: format.number((new Date(r.finishedAt).getTime() - new Date(r.createdAt).getTime()) / 1000, { maximumFractionDigits: 1 }) }) : "—"}
+                </TableCell>
+                <TableCell className="text-right">
+                  {finished(r) && r.id !== currentRunId && (
+                    <Link href={`${base}?${new URLSearchParams({ tab: "sheet", run: r.id }).toString()}`} className="text-link hover:underline" data-testid="open-run">
+                      {t("versions.openRun")}
+                    </Link>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

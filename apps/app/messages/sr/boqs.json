@@ -402,7 +402,9 @@
       "requestText": "Verzija se vraća u radno stanje, a podnosilac dobija obaveštenje šta treba da promeni.",
       "comment": "Šta treba promeniti?",
       "requestChanges": "Zatraži izmene"
-    }
+    },
+    "viewingRun": "Gledate raniji obračun (samo za čitanje), pokrenut {when}, korisnik: {by}. Stavke i izmene su kakve su tada bile.",
+    "openRun": "Otvori"
   },
   "detail": {
     "title": "Detalji stavke",

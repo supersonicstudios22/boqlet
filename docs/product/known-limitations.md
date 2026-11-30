@@ -133,8 +133,8 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - No default-preset pickers in project creation or settings (F02).
 - Imperial projects (review D-09, D156) show and export quantities converted from the measured unit; the Changes tab, questions' affected lines and the viewer's line lists still show the measured unit (they carry no `display`). Rates and amounts in an imperial workbook are per shown unit. The registry's factors have 9 significant digits (100 m² shows as 1,076.39104 ft², about 2e-6 off). No imperial presets or descriptions: a rule written in m² stays an m² rule.
 - The command palette (⌘K, review C-09) searches names of projects, BoQs, models and presets, not
-  elements, line texts or codes; an earlier run can't be opened read-only (FE-048, F04 §5,
-  TF-095): the sheet shows the current run and saved versions.
+  elements, line texts or codes. An earlier run opens read-only (review D-33) only among the working
+  version's runs; a move-only edit of that run shows no edit mark.
 - The sheet loads every line and groups in the browser up to 20,000 lines; above that it opens
   grouped on the server, read-only (no inline edits, moves, manual lines or the shared 3D filter
   there yet, nor grouping by storey or "measured as" (C-07, N-44); the Changes tab and the Excel edits import still load every line; review B-19, N-40).

@@ -402,7 +402,9 @@
       "requestText": "The version goes back to the working state and the submitter is told what to change.",
       "comment": "What should change?",
       "requestChanges": "Request changes"
-    }
+    },
+    "viewingRun": "You are looking at an earlier run (read-only), generated {when} by {by}: the lines and edits as they were then.",
+    "openRun": "Open"
   },
   "detail": {
     "title": "Line detail",

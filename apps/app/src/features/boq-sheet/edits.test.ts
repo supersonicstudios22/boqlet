@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LineOverride, ManualItemRecord } from "@/api/hooks/edits";
 import type { RunLine } from "@/api/hooks/sheet";
-import { batchFor, effectiveLines, engineValues, orderSection, restoreField, takeLinesFromUndo, withChange, type CodeLists } from "./edits";
+import { batchFor, effectiveLines, engineValues, orderSection, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists } from "./edits";
 
 const S = "acme";
 const lists: CodeLists = new Map([
@@ -126,5 +126,17 @@ describe("takeLinesFromUndo (F06 §14, BR-29)", () => {
     const { stack: next, mine } = takeLinesFromUndo(stack, new Set(["z"]));
     expect(next).toEqual(stack);
     expect(mine.size).toBe(0);
+  });
+});
+
+describe("an earlier run's own edits (review D-33)", () => {
+  it("rebuilds the edits a run applied from its lines, so the run reads as it was", () => {
+    const applied = line("a", { quantity: 12, description: "Old edit", codes: { [S]: code("B.01") }, excluded: true, overridden: { fields: ["quantity", "description", "codes", "excluded"], engineQuantity: 10, engineDescription: "Line a", engineCodes: { [S]: "C.01" }, reason: "site" } });
+    const moved = line("m", { overridden: { fields: ["order"] } });
+    const edits = overridesOfRun([applied, line("b"), moved], "boq", "2026-11-30T10:00:00Z");
+    expect(edits).toEqual([{ id: "run:a", boqId: "boq", lineKey: "a", createdAt: "2026-11-30T10:00:00Z", quantity: 12, description: "Old edit", codes: { [S]: "B.01" }, excluded: true, reason: "site" }]);
+    const [shown] = effectiveLines([applied], edits, [], lists);
+    expect(shown).toMatchObject({ quantity: 12, description: "Old edit", excluded: true });
+    expect(shown!.edit).toMatchObject({ fields: ["quantity", "description", "codes", "excluded"], engine: { quantity: 10 } });
   });
 });

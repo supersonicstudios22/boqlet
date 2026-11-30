@@ -33,7 +33,7 @@ import { tabClass } from "@/components/nav-styles";
 import { cn } from "@/lib/utils";
 
 const TABS = ["review", "sheet", "questions", "viewer", "changes", "log", "setup", "exports", "versions"] as const;
-/** Tabs that show a saved version opened read-only (`?version=`, F09 §3). */
+/** Tabs that show a saved version (`?version=`, F09 §3) or an earlier run (`?run=`, review D-33) opened read-only. */
 const VERSION_TABS: readonly Tab[] = ["sheet", "viewer", "log"];
 type Tab = (typeof TABS)[number];
 
@@ -60,12 +60,17 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
   // F09 §3: a saved version opened read-only.
   const versionId = search.get("version");
   const viewing = versionId ? revisions.data?.find((r) => r.id === versionId && r.status === "issued") : undefined;
+  // Review D-33: an earlier finished run of the working version, opened read-only.
+  const runId = search.get("run");
+  const workingRun = boq.data?.currentRevision.currentRun?.id;
+  const pastRun = !viewing && runId && runId !== workingRun ? runs.data?.find((r) => r.id === runId && (r.status === "complete" || r.status === "needs_input")) : undefined;
+  const readOnlyView = !!viewing || !!pastRun;
   const status = boq.data?.currentRevision.status;
   // S12d: the change report is for everyone who can view the BoQ, read-only managers included (review
   // C-14, D120; the API always allowed it). The review screen shows while a version is in review or approved (F09 §4).
-  const tabs = TABS.filter((k) => (k !== "review" || status === "in_review" || status === "approved") && (!viewing || VERSION_TABS.includes(k)));
+  const tabs = TABS.filter((k) => (k !== "review" || status === "in_review" || status === "approved") && (!readOnlyView || VERSION_TABS.includes(k)));
   // Module tabs (`boq.workspaceTabs`, P36) after the core's; not on a saved version opened read-only.
-  const moduleTabs = viewing ? [] : extensions("boq.workspaceTabs").filter((m) => !m.visible || m.visible({ ...orgScope, projectPermissions: project.permissions ?? {} }));
+  const moduleTabs = readOnlyView ? [] : extensions("boq.workspaceTabs").filter((m) => !m.visible || m.visible({ ...orgScope, projectPermissions: project.permissions ?? {} }));
   const moduleTab = moduleTabs.find((m) => m.id === requested);
   const tab: Tab | null = moduleTab ? null : requested && (tabs as readonly string[]).includes(requested) ? requested : "sheet";
   const base = `/${org.slug}/projects/${project.id}/boqs/${boqId}`;
@@ -83,8 +88,8 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
       </div>
     );
   if (!boq.data) return <LoadingLines />;
-  const current = viewing ? viewing.currentRun : boq.data.currentRevision.currentRun;
-  const href = (key: string) => `${base}?${new URLSearchParams({ tab: key, ...(viewing ? { version: viewing.id } : {}) }).toString()}`;
+  const current = viewing ? viewing.currentRun : (pastRun ?? boq.data.currentRevision.currentRun);
+  const href = (key: string) => `${base}?${new URLSearchParams({ tab: key, ...(viewing ? { version: viewing.id } : {}), ...(pastRun ? { run: pastRun.id } : {}) }).toString()}`;
   return (
     // F06 §14: everyone with the BoQ open sees who else is in it.
     <BoqPresenceProvider boqId={boqId}>
@@ -102,6 +107,14 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
           </Link>
         </p>
       )}
+      {pastRun && (
+        <p className="flex flex-wrap items-center gap-x-3 border-l-2 border-foreground pl-3" role="status" data-testid="viewing-run">
+          <span>{t("versions.viewingRun", { when: boqFormat.dateTime(new Date(pastRun.createdAt), { dateStyle: "medium", timeStyle: "short" }), by: pastRun.createdBy?.name ?? "" })}</span>
+          <Link href={`${base}?tab=sheet`} className="text-link hover:underline" data-testid="back-to-working">
+            {t("versions.backToWorking")}
+          </Link>
+        </p>
+      )}
       <div className="flex flex-wrap items-end gap-x-6 gap-y-1 border-b border-border">
       <nav aria-label={t("tabs.label")} className="flex flex-wrap gap-x-6 gap-y-2">
         {tabs.map((key) => (
@@ -113,7 +126,7 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
             data-testid={`tab-${key}`}
           >
             {t(`tabs.${key}`)}
-            {key === "questions" && !viewing && openQuestions > 0 && (
+            {key === "questions" && !readOnlyView && openQuestions > 0 && (
               <>
                 <span aria-hidden className={cn("ml-1.5 inline-grid h-4 min-w-4 place-items-center rounded-[var(--radius)] border px-1 font-bold tracking-normal", questionCounts.blocking > 0 ? "border-attention bg-attention text-on-fill" : "border-muted-foreground text-muted-foreground")} data-testid="open-questions-count">
                   {openQuestions}
@@ -144,7 +157,7 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
       {tab === "review" && <ReviewTab boq={boq.data} runs={runs.data} base={base} />}
       {tab === "sheet" &&
         (current ? (
-          <Sheet key={`${current.id}|${viewing?.id ?? ""}`} run={current} boq={boq.data} readOnly={!!viewing} {...(viewing ? { frozen: { overrides: viewing.frozen?.adjustments?.overrides ?? [], manualItems: viewing.frozen?.adjustments?.manualItems ?? [] } } : {})} />
+          <Sheet key={`${current.id}|${viewing?.id ?? ""}`} run={current} boq={boq.data} readOnly={readOnlyView} asRun={!!pastRun} {...(viewing ? { frozen: { overrides: viewing.frozen?.adjustments?.overrides ?? [], manualItems: viewing.frozen?.adjustments?.manualItems ?? [] } } : {})} />
         ) : (
           // No finished run yet: the first run's skeleton while it works, else what to do (review C-05).
           <SheetPlaceholder generating={headerState(boq.data, runs.data).kind === "active"} />

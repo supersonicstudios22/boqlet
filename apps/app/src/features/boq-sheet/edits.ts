@@ -230,3 +230,27 @@ export function takeLinesFromUndo<E extends { kind: string }>(stack: readonly (E
   }
   return { stack: next, mine };
 }
+
+/**
+ * Review D-33: the edits a run was generated with, rebuilt from its lines' `overridden` (the run keeps the engine's
+ * values there and its own value on the line), so an earlier run opened read-only shows its lines as they were, with
+ * the edit marks of that time and none of today's. A move (`order`) has no target in the line and is left out: the
+ * run's line order already has it.
+ */
+export function overridesOfRun(lines: readonly RunLine[], boqId: string, at: string): LineOverride[] {
+  const out: LineOverride[] = [];
+  for (const line of lines) {
+    const o = line.overridden;
+    if (!o) continue;
+    const has = (f: EditField) => o.fields.includes(f);
+    const record: LineOverride = { id: `run:${line.key}`, boqId, lineKey: line.key, createdAt: at };
+    if (has("quantity")) record.quantity = line.quantity;
+    if (has("description")) record.description = line.description;
+    if (has("unit")) record.unit = line.unit;
+    if (has("codes")) record.codes = Object.fromEntries(Object.keys(o.engineCodes ?? {}).flatMap((s) => (line.codes[s] ? [[s, line.codes[s]!.code]] : [])));
+    if (has("excluded") || line.excluded) record.excluded = true;
+    if (o.reason) record.reason = o.reason;
+    if (editedFields(record).length) out.push(record);
+  }
+  return out;
+}

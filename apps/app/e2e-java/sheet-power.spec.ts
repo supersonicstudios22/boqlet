@@ -12,6 +12,8 @@ import { apiAs, createOrg, newPerson, useSession, waitFor, type Person } from ".
  *   generates; afterwards it is gone.
  * - C-09: Ctrl+K opens the command palette anywhere; it finds a BoQ by name in another project and opens it, and
  *   lists the BoQ page's own actions. (Who sees which names: the isolation scenario.)
+ * - D-33 (review WP-D8): an earlier run opens read-only from the Versions tab, with its own lines and edits and only
+ *   the read-only tabs; "Back to the working version" returns to today's edits.
  */
 
 test.describe.configure({ timeout: 360_000 });
@@ -246,5 +248,41 @@ test("@c2-palette C-09: Ctrl+K finds a BoQ across projects and opens it; the pag
   await page.getByTestId("palette-input").fill("members");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/settings\/members$/);
+  await context.close();
+});
+
+test("@d8-run D-33: an earlier run opens read-only with its own lines and edits", async ({ browser }) => {
+  const { owner, boq, url } = await sampleBoq("Rita Runs");
+  const first = boq.currentRevision.currentRun!.id;
+  const lines = (await apiAs<{ items: { key: string; source: string; quantity: number | null }[] }>(owner, "GET", `/runs/${first}/lines?limit=2000`)).items;
+  const measured = lines.find((l) => l.source === "measured" && l.quantity !== null)!;
+  // An edit, then a second run: the working sheet shows the edit, the first run doesn't.
+  await apiAs(owner, "POST", `/boqs/${boq.id}/overrides`, { lineKey: measured.key, quantity: 123.45, reason: "Measured on site" });
+  await apiAs(owner, "POST", `/revisions/${boq.currentRevision.id}/runs`, {});
+  await waitFor("the second run", async () => {
+    const b = await apiAs<Boq>(owner, "GET", `/boqs/${boq.id}`);
+    const run = b.currentRevision.currentRun;
+    return run && run.id !== first && (run.status === "complete" || run.status === "needs_input") ? run : undefined;
+  });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await useSession(context, owner);
+  const page = await context.newPage();
+  await page.goto(`${url}?tab=versions`, { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("open-run")).toHaveCount(1, { timeout: 60_000 });
+  await page.getByTestId("open-run").click();
+  await expect(page).toHaveURL(new RegExp(`run=${first}`));
+  await expect(page.getByTestId("viewing-run")).toBeVisible();
+  await expect(page.getByTestId("sheet-grid")).toBeVisible({ timeout: 60_000 });
+  // Only the read-only tabs, and the line as the first run had it: no edit.
+  await expect(page.getByTestId("tab-setup")).toHaveCount(0);
+  await expect(page.getByTestId("tab-questions")).toHaveCount(0);
+  const row = page.locator(`[data-testid="sheet-line"][data-key="${measured.key}"]`);
+  await row.scrollIntoViewIfNeeded();
+  await expect(row).not.toHaveAttribute("data-edited", /quantity/);
+  await expect(page.getByTestId("pending-banner")).toHaveCount(0);
+  // Back to the working version: the edit is there.
+  await page.getByTestId("back-to-working").click();
+  await expect(page.getByTestId("viewing-run")).toHaveCount(0);
+  await expect(page.locator(`[data-testid="sheet-line"][data-key="${measured.key}"]`)).toHaveAttribute("data-edited", /quantity/, { timeout: 60_000 });
   await context.close();
 });
