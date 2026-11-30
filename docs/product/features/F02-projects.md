@@ -1,6 +1,6 @@
 # F02 Projects
 
-> **Status (2026-11-29):** Partly built. Dashboard cards list their counts as label and value rows: BoQs with the confirmed ones, questions open with the blocking ones (`counts.openQuestions`), reviews when there are some; each Needs-you row's title is its link (review C-50). Create, settings (with the default presets, review A-44), members, archive, dashboard "Needs you" and the sample project are built. Every new org gets the sample Duplex when it is created (review C-34): its one example decision is by the system user "boqlet sample", the party wall's volume contradiction is left open, and it uses "Duplex project answers"; "Explore the sample" is on the dashboard and the projects list. An archived project keeps `archive` (to restore it) and still allows revoking share links and promoting a name answer (P54 Q42, Q53; `permissions.md`).
+> **Status (2026-11-30):** Partly built. Dashboard cards list their counts as label and value rows: BoQs with the confirmed ones, questions open with the blocking ones (`counts.openQuestions`), reviews when there are some; each Needs-you row's title is its link (review C-50). A team view for owners, admins and leads, and an opt-in project-wide "Needs you" (review D-30, D173). Create, settings (with the default presets, review A-44), members, archive, dashboard "Needs you" and the sample project are built. Every new org gets the sample Duplex when it is created (review C-34): its one example decision is by the system user "boqlet sample", the party wall's volume contradiction is left open, and it uses "Duplex project answers"; "Explore the sample" is on the dashboard and the projects list. An archived project keeps `archive` (to restore it) and still allows revoking share links and promoting a name answer (P54 Q42, Q53; `permissions.md`).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - No default-preset pickers at creation (`apps/app/app/(app)/[org]/projects/new/page.tsx`): a new project takes the org's defaults; change them in the project's settings afterwards.
 > - The project's unit system has no effect yet (EN-imperial, deferred): see [known limitations](../known-limitations.md).
@@ -50,10 +50,19 @@ who works on it.
    blocking questions, versions in review, BoQs confirmed / working. A "Needs you" list
    aggregates: reviews assigned to me, runs of mine that need input, new model versions for my BoQs,
    failed jobs (a failed parse names its model and version and opens it; any failed job can be dismissed,
-   and a failed parse leaves on its own once its version is removed or parsed again, review C-39). A member who sees only their own projects and has none yet reads "You haven't
+   and a failed parse leaves on its own once its version is removed or parsed again, review C-39). Someone who
+   leads a project (owners and admins lead every one) may tick "Also my projects' reviews and questions" (the
+   preference `needsYouProjectWide`, review D-30): every review waiting and every run needing answers in those
+   projects is listed too, not only what is addressed to them. A member who sees only their own projects and has none yet reads "You haven't
    been added to a project yet", with the org's owners and admins by name to ask, and the private
    sample to learn with; "Start your first project" is the owners' and admins' empty state
    (review C-32).
+5a. **Team view** (`/{org}/team`, review D-30, LEAD-010): for owners and admins over every active project, for a
+   member over the projects they lead (the nav shows "Team" to them only; others `403`): open reviews (who submitted
+   to whom, in review or approved and not saved, since when), BoQs with unanswered blocking questions, BoQs whose
+   working version uses an older model version than the latest, and the confirmations of the last 30 days; filters
+   by project and by person (who submitted, reviews, approved, generated, created or confirmed). Sample projects are
+   left out. `GET /orgs/{orgId}/team`.
 6. **Project overview** (`/{org}/projects/{id}`): models with latest version and status, BoQs
    with status (working, with the last saved version's label, or confirmed), recent activity
    (from the audit log). Modules may add cards (extension point `project.overviewCards`).
@@ -79,7 +88,7 @@ who works on it.
 `POST /projects/{projectId}/unarchive`, `GET /projects/{projectId}/members`,
 `POST /projects/{projectId}/members`, `PATCH /projects/{projectId}/members/{userId}`,
 `DELETE /projects/{projectId}/members/{userId}`, `GET /projects/{projectId}/audit`,
-`GET /orgs/{orgId}/attention` (the "Needs you" list).
+`GET /orgs/{orgId}/attention` (the "Needs you" list), `GET /orgs/{orgId}/team` (the team view, review D-30).
 
 ## Acceptance criteria
 
@@ -88,3 +97,4 @@ who works on it.
 - [ ] Adding a project member accepts org members only; an email of someone outside the org is refused with a hint to use a share link.
 - [ ] An archived project rejects writes with `409 project_archived` and shows a read-only banner.
 - [ ] The dashboard's "Needs you" list shows a review request within 5 seconds of submission (live update).
+- [ ] An owner sees every open review of the org in the team view, a lead those of the projects they lead; with "Also my projects' reviews and questions", Needs you lists them too (review D-30, `orgs.test.ts`).

@@ -147,6 +147,9 @@ class MeController implements MeApi {
         if (stored != null && stored.path("sheetWrapText").isBoolean()) {
             preferences.sheetWrapText(stored.path("sheetWrapText").asBoolean());
         }
+        if (stored != null && stored.path("needsYouProjectWide").isBoolean()) {
+            preferences.needsYouProjectWide(stored.path("needsYouProjectWide").asBoolean());
+        }
         return preferences;
     }
 

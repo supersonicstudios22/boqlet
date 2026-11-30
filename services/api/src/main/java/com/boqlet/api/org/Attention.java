@@ -21,18 +21,29 @@ class Attention {
         this.json = json;
     }
 
+    /**
+     * Review D-30 (LEAD-010): with the preference `needsYouProjectWide`, "Needs you" also lists every review waiting and
+     * every run needing answers in the projects the user leads (owners and admins: every project), not only theirs.
+     */
+    private boolean wide(UUID user) {
+        return Boolean.TRUE.equals(database.queryForObject("""
+                SELECT coalesce((preferences->>'needsYouProjectWide')::boolean, false) FROM users WHERE id = :user
+                """, Map.of("user", user), Boolean.class));
+    }
+
     List<AttentionItem> list(UUID org, UUID user) {
         access.require(org, user);
         return database.query("""
                 WITH projects_visible AS (
-                    SELECT p.id, p.name, '/' || o.slug || '/projects/' || p.id AS url
+                    SELECT p.id, p.name, '/' || o.slug || '/projects/' || p.id AS url,
+                        (m.role IN ('owner','admin') OR pm.role = 'lead') AS lead
                     FROM projects p JOIN orgs o ON o.id = p.org_id
                     JOIN memberships m ON m.org_id = p.org_id AND m.user_id = :user
                     LEFT JOIN project_members pm ON pm.project_id = p.id AND pm.user_id = m.user_id
                     WHERE p.org_id = :org AND p.status = 'active'
                         AND (m.role IN ('owner','admin') OR pm.user_id IS NOT NULL)
                 ), active_revisions AS (
-                    SELECT p.id AS project, p.name AS project_name, b.name AS boq, b.created_by,
+                    SELECT p.id AS project, p.name AS project_name, b.name AS boq, b.created_by, p.lead,
                         p.url || '/boqs/' || b.id AS url, r.* FROM projects_visible p
                     JOIN boqs b ON b.project_id = p.id AND NOT b.archived
                     JOIN boq_revisions r ON r.id = b.current_revision_id
@@ -40,7 +51,8 @@ class Attention {
                 SELECT * FROM (
                     SELECT 'review_requested' AS kind, r.project, r.project_name, 'Review ' || r.boq || ' ' || r.label AS title,
                         jsonb_build_object('boq', r.boq, 'revision', r.label) AS params, r.url || '?tab=review' AS url, r.submitted_at AS at, NULL::uuid AS job
-                    FROM active_revisions r WHERE status = 'in_review' AND :user = ANY(r.reviewers) AND r.submitted_by <> :user
+                    FROM active_revisions r WHERE status = 'in_review' AND r.submitted_by <> :user
+                        AND (:user = ANY(r.reviewers) OR (:wide AND r.lead))
                     UNION ALL
                     SELECT 'changes_requested', r.project, r.project_name, 'Changes requested on ' || r.boq || ' ' || r.label,
                         jsonb_build_object('boq', r.boq, 'revision', r.label), r.url || '?tab=review', c.created_at, NULL::uuid
@@ -52,7 +64,7 @@ class Attention {
                     SELECT 'needs_input', r.project, r.project_name, r.boq || ' needs answers',
                         jsonb_build_object('boq', r.boq), r.url || '?tab=questions', n.finished_at, NULL::uuid
                     FROM active_revisions r JOIN runs n ON n.id = r.current_run_id
-                    WHERE n.status = 'needs_input' AND n.created_by = :user AND EXISTS(
+                    WHERE n.status = 'needs_input' AND (n.created_by = :user OR (:wide AND r.lead)) AND EXISTS(
                         SELECT 1 FROM run_questions q WHERE q.run_id = n.id AND (q.question->>'blocking')::boolean
                         AND NOT EXISTS (SELECT 1 FROM decisions d WHERE d.project_id = r.project
                             AND d.question_id = q.question_id AND d.superseded_at IS NULL))
@@ -82,7 +94,7 @@ class Attention {
                         AND NOT (j.type = 'parse' AND (v.id IS NULL OR v.deleted_at IS NOT NULL OR m.archived
                             OR v.parse_job_id IS DISTINCT FROM j.id))
                 ) attention ORDER BY at DESC NULLS LAST, project, kind
-                """, Map.of("org", org, "user", user), (row, index) -> new AttentionItem(row.getString("kind"),
+                """, Map.of("org", org, "user", user, "wide", wide(user)), (row, index) -> new AttentionItem(row.getString("kind"),
                     row.getObject("project", UUID.class), row.getString("project_name"), row.getString("title"), row.getString("url"))
                 .params(json.read(row.getString("params"), Map.class)).at(row.getObject("at", OffsetDateTime.class))
                 .jobId(row.getObject("job", UUID.class)));

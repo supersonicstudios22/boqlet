@@ -235,6 +235,8 @@ interface Phase { name: "off" | "on" | "archived"; approval: boolean; archived?:
 interface Row {
   id: string; table: "org" | "project"; action: string; allow: string[] | ((ph: Phase) => string[]); write?: boolean; extra?: boolean;
   in?: Phase["name"][]; last?: boolean; reuse?: boolean; allowedState?: string[]; visible?: (p: Persona) => boolean;
+  /** Org rows allowed by persona rather than org role (review D-30: a member who leads a project). */
+  allowPersonas?: Persona[];
   target?: { get(): Promise<any>; consume(): void; peek(): any }; prepare?: (t: any) => Promise<unknown>;
   call: (a: Api, target: any, p: Persona) => Promise<Res>; after?: (r: Res, target: any, p: Persona) => Promise<unknown>;
 }
@@ -276,6 +278,8 @@ const ROWS: Row[] = [
   { id: "O13b", table: "org", action: "See org audit log (CSV)", allow: ["owner", "admin", "library_editor"], call: (a) => a.get(`/orgs/${S.org.id}/audit.csv`) },
   { id: "O14a", table: "org", action: "See every share link of the org", allow: ["owner", "admin"], call: (a) => a.get(`/orgs/${S.org.id}/share-links`) },
   { id: "O14b", table: "org", action: "Revoke any share link of the org (in a project they aren't on)", allow: ["owner", "admin"], target: T.hiddenLink, visible: (p) => ["OWN", "ADM"].includes(p), call: (a, id) => a.del(`/share-links/${id}`) },
+  // review D-30: owners and admins over the org, a member over the projects they lead (LEAD leads the matrix project)
+  { id: "O15", table: "org", action: "Team view", allow: ["owner", "admin"], allowPersonas: ["OWN", "ADM", "LEAD"], call: (a) => a.get(`/orgs/${S.org.id}/team`) },
   { id: "Ox1", table: "org", extra: true, action: "(extra) See the org", allow: ALL_ORG, call: (a) => a.get(`/orgs/${S.org.id}`) },
   { id: "Ox2", table: "org", extra: true, action: "(extra) List org members", allow: ALL_ORG, call: (a) => a.get(`/orgs/${S.org.id}/members`) },
   { id: "Ox3", table: "org", extra: true, action: "(extra) Entitlements", allow: ALL_ORG, call: (a) => a.get(`/orgs/${S.org.id}/entitlements`) },
@@ -372,13 +376,13 @@ const ROWS: Row[] = [
 ];
 
 /** Expected answer of a row for a persona: `ok` (2xx or an allowed state code) or a status (and code). */
-function expected(row: Pick<Row, "table" | "allow" | "write" | "visible">, p: Persona, phase: Phase): { ok: true } | { status: number[]; code?: string } {
+function expected(row: Pick<Row, "table" | "allow" | "write" | "visible" | "allowPersonas">, p: Persona, phase: Phase): { ok: true } | { status: number[]; code?: string } {
   if (p === "ANON") return { status: [401] };
   if (p === "PADM" || p === "X") return { status: [404] };
   const allow = typeof row.allow === "function" ? row.allow(phase) : row.allow;
   if (row.table === "org") {
     if (row.visible && !row.visible(p)) return { status: [404] };
-    const ok = allow.includes(ORG_ROLE[p]!);
+    const ok = row.allowPersonas ? row.allowPersonas.includes(p) : allow.includes(ORG_ROLE[p]!);
     if (phase.archived && row.write) return ok ? { status: [409], code: "project_archived" } : { status: [403, 409] };
     return ok ? { ok: true } : { status: [403] };
   }

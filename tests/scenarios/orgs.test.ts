@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { advanceDays, hasTestClock, resetClock } from "../support/clock";
 import { API_URL, client } from "../support/env";
 import { invitationToken } from "../support/mail";
-import { allowSeats } from "../support/plans";
+import { duplexBytes, uploadVersion, waitForVersion } from "../support/models";
+import { allowSeats, setPlan } from "../support/plans";
 import { SMALL_FIRM_SLUG, STUDIO_SLUG, signUp, uniqueEmail, user, type TestUser } from "../support/users";
 
 /** F01 accounts, organisations, members: acceptance criteria and behaviour, through the API only. */
@@ -227,4 +228,83 @@ describe("F01 roles and members", () => {
   it("TF-083: HEAD on a public route answers as GET does", async () => {
     expect((await fetch(`${API_URL}/plans`, { method: "HEAD" })).status).toBe(200);
   });
+});
+
+describe("D-30: the team view and a project-wide \"Needs you\" (LEAD-010)", () => {
+  it("the owner sees every open review in the org, a lead the projects they lead; Needs you lists the projects' reviews on request", async () => {
+    const { owner, org } = await newOwnerWithOrg("team");
+    const own = client(owner.token);
+    const billing = (await own.GET("/orgs/{orgId}/billing", { params: { path: { orgId: org.id } } })).data!;
+    await setPlan(owner, org.id, billing.plans!.find((p) => p.entitlements.approvalWorkflow === true && (p.entitlements.activeProjects ?? 99) >= 2)!.id);
+    expect((await own.PATCH("/orgs/{orgId}", { params: { path: { orgId: org.id } }, body: { settings: { approvalRequired: true } } })).response.status).toBe(200);
+    const project = async (name: string) => (await own.POST("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } }, body: { name } })).data!.id;
+    const led = await project("Led by Lea");
+    const other = await project("Another");
+    const lea = await inviteAndJoin(owner, org.id);
+    const est = await inviteAndJoin(owner, org.id);
+    const apr = await inviteAndJoin(owner, org.id);
+    const add = async (projectId: string, userId: string, role: "lead" | "estimator" | "approver") =>
+      expect((await own.POST("/projects/{projectId}/members", { params: { path: { projectId } }, body: { userId, role } })).response.status).toBe(201);
+    await add(led, lea.id, "lead");
+    await add(led, est.id, "estimator");
+    await add(other, est.id, "estimator");
+    await add(led, apr.id, "approver");
+
+    const model = (await own.POST("/projects/{projectId}/models", { params: { path: { projectId: led } }, body: { name: "Architecture", discipline: "architecture" } })).data!;
+    const v1 = await uploadVersion(owner, model.id, await duplexBytes(), "Duplex_A.ifc");
+    expect((await waitForVersion(owner, v1.id)).status).toBe("ready");
+    const boq = (await client(est.token).POST("/projects/{projectId}/boqs", { params: { path: { projectId: led } }, body: { name: "Tender" } })).data!;
+    const revisionId = boq.currentRevision.id;
+    const started = await client(est.token).POST("/revisions/{revisionId}/runs", { params: { path: { revisionId } } });
+    const deadline = Date.now() + 180_000;
+    let run = (await own.GET("/runs/{runId}", { params: { path: { runId: started.data!.run.id } } })).data!;
+    while ((run.status === "queued" || run.status === "running") && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 250));
+      run = (await own.GET("/runs/{runId}", { params: { path: { runId: run.id } } })).data!;
+    }
+    expect(["complete", "needs_input"]).toContain(run.status);
+    const submitted = await client(est.token).POST("/revisions/{revisionId}/submit", { params: { path: { revisionId } }, body: { reviewerIds: [apr.id], notModelledConfirmed: true } });
+    expect(submitted.response.status, JSON.stringify(submitted.error)).toBe(200);
+    // A newer model version the BoQ doesn't use yet.
+    const v2 = await uploadVersion(owner, model.id, await duplexBytes(), "Duplex_B.ifc");
+    expect((await waitForVersion(owner, v2.id)).status).toBe("ready");
+
+    // The LEAD-010 repro: the owner's Needs you is personal, so the review addressed to someone else isn't there.
+    const needs = async (u: TestUser) => (await client(u.token).GET("/orgs/{orgId}/attention", { params: { path: { orgId: org.id } } })).data!;
+    expect((await needs(owner)).filter((i) => i.kind === "review_requested")).toHaveLength(0);
+    const team = await own.GET("/orgs/{orgId}/team", { params: { path: { orgId: org.id } } });
+    expect(team.response.status).toBe(200);
+    expect(team.data!.scope).toBe("org");
+    expect(team.data!.projects.map((p) => p.id).sort()).toEqual([led, other].sort());
+    expect(team.data!.reviews).toEqual([expect.objectContaining({ projectId: led, boqId: boq.id, revisionId, status: "in_review", submittedBy: expect.objectContaining({ id: est.id }), reviewers: [expect.objectContaining({ id: apr.id })] })]);
+    expect(team.data!.reviews[0]!.submittedAt).toBeTruthy();
+    expect(team.data!.outdated).toEqual([expect.objectContaining({ boqId: boq.id, model: "Architecture", usedVersion: 1, latestVersion: 2, owner: expect.objectContaining({ id: est.id }) })]);
+    if ((run.stats?.blockingQuestions ?? 0) > 0) expect(team.data!.questions).toEqual([expect.objectContaining({ boqId: boq.id, blocking: run.stats!.blockingQuestions })]);
+
+    // A lead sees the projects they lead; a member who leads none is refused.
+    const leads = await client(lea.token).GET("/orgs/{orgId}/team", { params: { path: { orgId: org.id } } });
+    expect(leads.data!.scope).toBe("led_projects");
+    expect(leads.data!.projects.map((p) => p.id)).toEqual([led]);
+    expect(leads.data!.reviews.map((r) => r.revisionId)).toEqual([revisionId]);
+    const refused = await client(est.token).GET("/orgs/{orgId}/team", { params: { path: { orgId: org.id } } });
+    expect(refused.response.status).toBe(403);
+    expect(refused.error).toMatchObject({ code: "forbidden", details: { required: "lead" } });
+
+    // Opt in: Needs you lists every review waiting in the projects one leads.
+    for (const u of [owner, lea]) {
+      expect((await needs(u)).filter((i) => i.kind === "review_requested")).toHaveLength(0);
+      expect((await client(u.token).PATCH("/me", { body: { preferences: { needsYouProjectWide: true } } })).response.status).toBe(200);
+      expect((await client(u.token).GET("/me")).data!.preferences?.needsYouProjectWide).toBe(true);
+      expect((await needs(u)).filter((i) => i.kind === "review_requested").map((i) => i.projectId)).toEqual([led]);
+    }
+    // The approver approves and saves, and confirms: the review leaves, the confirmation shows.
+    expect((await client(apr.token).POST("/revisions/{revisionId}/approve", { params: { path: { revisionId } }, body: {} })).response.status).toBe(200);
+    expect((await client(apr.token).POST("/revisions/{revisionId}/issue", { params: { path: { revisionId } }, body: { notModelledConfirmed: true } })).response.status).toBe(200);
+    expect((await client(apr.token).POST("/boqs/{boqId}/confirm", { params: { path: { boqId: boq.id } }, body: { notModelledConfirmed: true } })).response.status).toBe(200);
+    const after = (await own.GET("/orgs/{orgId}/team", { params: { path: { orgId: org.id } } })).data!;
+    expect(after.reviews).toEqual([]);
+    expect(after.outdated).toEqual([]);
+    expect(after.confirmations).toEqual([expect.objectContaining({ boqId: boq.id, confirmedBy: expect.objectContaining({ id: apr.id }) })]);
+    expect((await needs(owner)).filter((i) => i.kind === "review_requested")).toHaveLength(0);
+  }, 420_000);
 });

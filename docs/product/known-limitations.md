@@ -167,6 +167,9 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   their presets (marked "not allowed for new choices" in the Setup tab), and nothing lists them for the owner to
   move. A new project's automatic defaults (the global seed dictionary, "As modelled" when no rule set is a default)
   are not checked. The list names presets, not versions; a project-only preset is "the firm's own" but can't be listed.
+- The team view (review D-30) is read when the page opens (no live update) and has no workload figures (BoQs or
+  hours per person) or age thresholds; "not regenerated" means the working version uses an older model version, not
+  that the inputs changed since the last run.
 
 **i18n**
 - The Log tab renders 70 of the 74 engine log codes from the catalogue (review D-08); four keep the

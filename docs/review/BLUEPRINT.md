@@ -348,6 +348,8 @@ item. The package's PROGRESS.md row points here.
 | DEC-209 | WP-D6 D-27 | **Library approval has its own endpoints and is on every plan; a submitted draft is frozen.** The item says "reusing the review flow": the BoQ review is revisions with reviewers, comments and four-eyes in `Boqs.java`, which a preset version doesn't have, so the Library mirrors its shape (submit with the note, approve publishes, request changes with a comment, the submitter withdraws, the approver is not the submitter) with three calls of its own. A submitted draft can't be saved or rebased, as a revision in review can't be edited, so what is approved is what was submitted; the clone drafts a parent's publish rebases lose their submission. The switch isn't tied to the plan's `approvalWorkflow` (that gates the BoQ review); governance of the firm's standards matters on any plan. | D-27; LEAD-008, A-45, D-24. |
 | DEC-210 | WP-D7 D-28 | **"Only the chosen reviewers" covers the verdict (approve and request changes), not the save; strict four-eyes is "approver ≠ saver" beside `fourEyes`.** The named check is the approval: once a chosen reviewer approved, any approver or lead may save (with strict four-eyes, not the approver), so a firm doesn't need two chosen reviewers to finish. The options are org settings under the approval (no plan feature of their own); notices go to the other chosen reviewers for both verdicts, reusing `revision.approved` and `revision.changes_requested` (their texts name who). `revision.submitted` now names the reviewers (WP-D6 left that to D-28). | D-28; DEC-61, LEAD-009. |
 | DEC-211 | WP-D7 D-29 | **The preset policy is a mode per kind (any / firm / listed), checks only new choices, and lives in the org settings.** "Firm presets only" counts project presets as the firm's; "list" may name system presets (a firm that standardises on a shipped code list). A choice the BoQ or project already had is never refused, so switching a policy on doesn't stop work in progress; a new BoQ may take the project's defaults (the lead's choice, checked when it was made after the policy). The org's automatic defaults (global seed dictionary, "as modelled" when no rule set is a default) aren't checked at project creation: they are the platform's starting point, not a choice. The "differs" mark is the app's (it compares the project's default presets), not an API field. | D-29; LEAD-015, DEC-161. |
+| DEC-212 | WP-D7 D-30 | **"Leads opting in" means two things, both built: a lead (project role) gets the team page over the projects they lead without asking, and opts in to a project-wide "Needs you".** The team page is a read of state they already see project by project, so it needs no opt-in; the opt-in is the dashboard list, which would otherwise fill with other people's work. "Not regenerated after a new model version" is read as "the working version uses an older version of a model than its latest" (the same test as the BoQ's "new version available"); filters run in the app over the one response (a lead's scope is tens of BoQs). | D-30; LEAD-010. |
+| DEC-213 | WP-D7 | **WP-D7 does D-28, D-29 and D-30; D-31 moves to WP-D7b.** D-31 is the package's one L item (teams as a new table with a default role, five membership operations, invitations with projects, the permission matrix) and the one with "permission edge cases" as its risk; the three done items are the governance layer (who approves, which presets, what a lead sees) and share no code with staffing. A session of its own keeps the seat checks WP-D5 put on every membership grant in view and lets the batch's exit check run on what is done. WP-D12's D-51 maps SCIM groups to D-31's teams: WP-D7b comes later in the order, so D-51's SCIM part waits for it (the package already allows splitting SSO from SCIM). | D-28, D-29, D-30, D-31, D-51. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -2046,7 +2048,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** scenario `orgs.test.ts`.
 - **Effort:** M · **Depends on:** — · **Risk:** none.
 
-#### D-31 · Teams, bulk staffing and copying members  (WP-D7)
+#### D-31 · Teams, bulk staffing and copying members  (WP-D7b)
 - **Sources:** LEAD-014 · FM-101
 - **Problem:** `POST /projects/{id}/members` takes one `{userId, role}`; invitations `{email, role}` only; no groups.
 - **Why it matters:** staffing and offboarding 20–30 people is manual and error-prone.
@@ -2254,7 +2256,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Files:** `services/api/.../identity/*`, `org/*`, a Flyway migration, `packages/api/openapi.yaml` + `npm run api:gen`.
 - **Acceptance:** an org signs in through a test IdP; SCIM deprovisioning removes membership.
 - **Tests:** JUnit with a mock IdP.
-- **Effort:** L · **Depends on:** D-47, D-31, B-16 · **Risk:** large; split SSO and SCIM.
+- **Effort:** L · **Depends on:** D-47, B-16; its SCIM part also on the teams of WP-D7b (DEC-213) · **Risk:** large; split SSO and SCIM.
 
 #### D-52 · Coordinate alignment between federated models  (WP-D13)
 - **Sources:** FM-20 · Q11
@@ -2827,7 +2829,7 @@ means compare-baseline must report 0 differences.
 - **Expected baseline changes:** none.
 
 #### WP-D7 · Team governance II: approval policy, preset policy, team view, staffing
-- **Items:** D-28, D-29, D-30, D-31
+- **Items:** D-28, D-29, D-30
 - **Requires:** WP-A11, WP-B4, WP-C8
 - **Touches:** `boq/Boqs.java`, `project/ProjectAccess.java`, `boq/BoqInputs.java`, `org/Attention.java`, org/project membership, migrations, `realtime/Notifications.java`, `packages/api/openapi.yaml`, Setup tab, team page, project settings, members settings, F09.
 - **Entry check:** standard.
@@ -2938,6 +2940,14 @@ means compare-baseline must report 0 differences.
 - **Entry check:** standard; `npm run local:up`.
 - **Exit check:** standard (contract + Java + migrations); the D-17 and D-18 acceptance as scenario tests (`limits.test.ts`, `plans.test.ts`).
 - **Expected baseline changes:** none (enterprise-plan orgs in the stack tool).
+
+#### WP-D7b · Teams, bulk staffing and copying members (split from WP-D7)
+- **Items:** D-31
+- **Requires:** WP-A11, WP-B4, WP-C8
+- **Touches:** `services/api/.../org/*` (teams), `project/Projects.java` and `project/ProjectAccess.java` (members: add a team or many people, copy from a project, bulk remove; keep WP-D5's seat checks before and after every grant, `org_seats`), `org/Invitations.java` (projects chosen when inviting), a Flyway migration (the next free number after V42), `packages/api/openapi.yaml`, project settings' members, `apps/app/src/features/settings/members-settings.tsx`, `docs/domain/permissions.md` and `tests/scenarios/permissions.test.ts` (who manages teams), F01, F02.
+- **Entry check:** standard.
+- **Exit check:** standard (contract + Java + migrations); "adding a team adds all its members with the team's role" as a scenario test (`projects.test.ts`); the permission matrix green.
+- **Expected baseline changes:** none.
 
 ### Phase E packages
 

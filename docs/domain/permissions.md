@@ -31,6 +31,7 @@ isn't built (P48), so the vendor sections below are specification only.
 | Make someone owner | ✓ | | | |
 | Create projects (org setting `projectCreation`; with `leads_and_admins`, a library editor or member only while they lead an active project of the org; a sample project always, review C-32) | ✓ | ✓ | ✓ | ✓ |
 | See all projects | ✓ | ✓ | | |
+| Team view (`GET /orgs/{orgId}/team`, review D-30): owners and admins every active project; a library editor or member the projects they lead, else `403` | ✓ | ✓ | lead | lead |
 | Library: view org presets | ✓ | ✓ | ✓ | ✓ |
 | Library: where a preset is used, in every project (names; a library editor opens only projects they are on; review D-26) | ✓ | ✓ | ✓ | projects they are on |
 | Library: create, edit, publish, archive org presets (with `libraryApproval` on, publish is submit; review D-27) | ✓ | ✓ | ✓ | |

@@ -249,8 +249,33 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** The "Needs you" list for the current user in this org */
+        /**
+         * The "Needs you" list for the current user in this org
+         * @description What waits for the caller: reviews they were asked for, changes requested on their submissions, their runs that need answers, newer model versions for their BoQs, their failed jobs. With the preference `needsYouProjectWide` (review D-30) it also lists every review waiting and every run needing answers in the projects they lead (owners and admins: every project).
+         */
         get: operations["getAttention"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{orgId}/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The team view (review D-30)
+         * @description The state of the department for its lead (LEAD-010): open reviews with who submitted them to whom and since when, unanswered blocking questions per BoQ, BoQs whose models have a newer version than the one they use, and the confirmations of the last 30 days. Owners and admins see every active project (sample projects left out); a member who leads projects sees those (`scope: led_projects`); anyone else `403 forbidden` (`required: lead`). The app filters by person and project.
+         */
+        get: operations["getTeamOverview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3627,6 +3652,8 @@ export interface components {
             sheetDensity?: "compact" | "default" | "comfortable";
             /** @description the BoQ sheet's descriptions wrap to at most three lines instead of one (F06 §2, review C-06); unset: one line */
             sheetWrapText?: boolean;
+            /** @description "Needs you" also lists every review waiting and every run needing answers in the projects the user leads (review D-30); unset: only what is addressed to them */
+            needsYouProjectWide?: boolean;
         };
         /** @enum {string} */
         OrgRole: "owner" | "admin" | "library_editor" | "member";
@@ -4039,6 +4066,92 @@ export interface components {
              * @description job_failed: the job, which `dismissJob` takes off the list (review C-39)
              */
             jobId?: string;
+        };
+        /** @description The team view (review D-30); each list is ordered oldest first (reviews, questions) or newest first (the others) */
+        TeamOverview: {
+            /**
+             * @description `org`: owners and admins, every active project; `led_projects`: the projects the caller leads
+             * @enum {string}
+             */
+            scope: "org" | "led_projects";
+            /** @description The projects in scope, for the project filter */
+            projects: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
+            reviews: components["schemas"]["TeamReview"][];
+            questions: components["schemas"]["TeamQuestions"][];
+            outdated: components["schemas"]["TeamOutdated"][];
+            confirmations: components["schemas"]["TeamConfirmation"][];
+        };
+        /** @description A working version in review or approved and not yet saved */
+        TeamReview: {
+            /** Format: uuid */
+            projectId: string;
+            projectName: string;
+            /** Format: uuid */
+            boqId: string;
+            boqName: string;
+            /** Format: uuid */
+            revisionId: string;
+            label: string;
+            /** @enum {string} */
+            status: "in_review" | "approved";
+            submittedBy?: components["schemas"]["UserRef"];
+            /** Format: date-time */
+            submittedAt?: string;
+            reviewers: components["schemas"]["UserRef"][];
+            approvedBy?: components["schemas"]["UserRef"];
+            /** Format: date-time */
+            approvedAt?: string;
+            url: string;
+        };
+        /** @description A BoQ whose current run has unanswered blocking questions */
+        TeamQuestions: {
+            /** Format: uuid */
+            projectId: string;
+            projectName: string;
+            /** Format: uuid */
+            boqId: string;
+            boqName: string;
+            /** @description Blocking questions of the current run that no answer covers */
+            blocking: number;
+            runBy?: components["schemas"]["UserRef"];
+            /**
+             * Format: date-time
+             * @description When the run finished
+             */
+            since?: string;
+            url: string;
+        };
+        /** @description A BoQ whose working version uses an older version of a model than its latest */
+        TeamOutdated: {
+            /** Format: uuid */
+            projectId: string;
+            projectName: string;
+            /** Format: uuid */
+            boqId: string;
+            boqName: string;
+            model: string;
+            usedVersion: number;
+            latestVersion: number;
+            /** Format: date-time */
+            latestAt?: string;
+            owner?: components["schemas"]["UserRef"];
+            url: string;
+        };
+        TeamConfirmation: {
+            /** Format: uuid */
+            projectId: string;
+            projectName: string;
+            /** Format: uuid */
+            boqId: string;
+            boqName: string;
+            confirmedBy?: components["schemas"]["UserRef"];
+            /** Format: date-time */
+            confirmedAt: string;
+            url: string;
         };
         AuditEvent: {
             /** Format: uuid */
@@ -6243,6 +6356,29 @@ export interface operations {
                     "application/json": components["schemas"]["AttentionItem"][];
                 };
             };
+        };
+    };
+    getTeamOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOverview"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
         };
     };
     searchOrg: {

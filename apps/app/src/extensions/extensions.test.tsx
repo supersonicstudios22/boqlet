@@ -30,6 +30,8 @@ const org = vi.hoisted(() => ({ role: "owner" as OrgRole }));
 vi.mock("@/features/orgs/org-context", () => ({
   useOrg: () => ({ org: { id: "o1", name: "Acme", slug: "acme", planId: "free", settings: {} }, role: org.role, can: (a: Parameters<typeof orgCan>[1]) => orgCan(org.role, a) }),
 }));
+// Review D-30: the Team item shows for owners, admins and project leads (a member here leads none).
+vi.mock("@/features/team/leads", () => ({ useLeadsProjects: () => org.role === "owner" || org.role === "admin" }));
 
 const messages = { common, shell, settings, notifications, testModule: { ready: "Report {name} is ready" } };
 const wrap = ({ children }: { children: ReactNode }) => (

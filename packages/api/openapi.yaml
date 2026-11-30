@@ -300,8 +300,28 @@ paths:
       tags: [orgs]
       operationId: getAttention
       summary: The "Needs you" list for the current user in this org
+      description: >-
+        What waits for the caller: reviews they were asked for, changes requested on their submissions, their runs that
+        need answers, newer model versions for their BoQs, their failed jobs. With the preference
+        `needsYouProjectWide` (review D-30) it also lists every review waiting and every run needing answers in the
+        projects they lead (owners and admins: every project).
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AttentionItem" } } } } }
+  /orgs/{orgId}/team:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }]
+    get:
+      tags: [orgs]
+      operationId: getTeamOverview
+      summary: The team view (review D-30)
+      description: >-
+        The state of the department for its lead (LEAD-010): open reviews with who submitted them to whom and since
+        when, unanswered blocking questions per BoQ, BoQs whose models have a newer version than the one they use, and
+        the confirmations of the last 30 days. Owners and admins see every active project (sample projects left out);
+        a member who leads projects sees those (`scope: led_projects`); anyone else `403 forbidden` (`required: lead`).
+        The app filters by person and project.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/TeamOverview" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /orgs/{orgId}/search:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
     get:
@@ -3521,6 +3541,7 @@ components:
         sheetSplit: { type: integer, minimum: 30, maximum: 75, description: "the sheet's share of the width beside the model, in percent (review C-03); unset: 65" }
         sheetDensity: { type: string, enum: [compact, default, comfortable], description: "the BoQ sheet's row height: 28, 32 or 36 px (design guidelines, review C-06); unset: default" }
         sheetWrapText: { type: boolean, description: "the BoQ sheet's descriptions wrap to at most three lines instead of one (F06 §2, review C-06); unset: one line" }
+        needsYouProjectWide: { type: boolean, description: "\"Needs you\" also lists every review waiting and every run needing answers in the projects the user leads (review D-30); unset: only what is addressed to them" }
     OrgRole: { type: string, enum: [owner, admin, library_editor, member] }
     Org:
       type: object
@@ -3891,6 +3912,77 @@ components:
         url: { type: string }
         at: { type: string, format: date-time }
         jobId: { type: string, format: uuid, description: "job_failed: the job, which `dismissJob` takes off the list (review C-39)" }
+    TeamOverview:
+      type: object
+      description: The team view (review D-30); each list is ordered oldest first (reviews, questions) or newest first (the others)
+      required: [scope, projects, reviews, questions, outdated, confirmations]
+      properties:
+        scope: { type: string, enum: [org, led_projects], description: "`org`: owners and admins, every active project; `led_projects`: the projects the caller leads" }
+        projects:
+          type: array
+          description: The projects in scope, for the project filter
+          items: { type: object, required: [id, name], properties: { id: { type: string, format: uuid }, name: { type: string } } }
+        reviews: { type: array, items: { $ref: "#/components/schemas/TeamReview" } }
+        questions: { type: array, items: { $ref: "#/components/schemas/TeamQuestions" } }
+        outdated: { type: array, items: { $ref: "#/components/schemas/TeamOutdated" } }
+        confirmations: { type: array, items: { $ref: "#/components/schemas/TeamConfirmation" } }
+    TeamReview:
+      type: object
+      description: A working version in review or approved and not yet saved
+      required: [projectId, projectName, boqId, boqName, revisionId, label, status, reviewers, url]
+      properties:
+        projectId: { type: string, format: uuid }
+        projectName: { type: string }
+        boqId: { type: string, format: uuid }
+        boqName: { type: string }
+        revisionId: { type: string, format: uuid }
+        label: { type: string }
+        status: { type: string, enum: [in_review, approved] }
+        submittedBy: { $ref: "#/components/schemas/UserRef" }
+        submittedAt: { type: string, format: date-time }
+        reviewers: { type: array, items: { $ref: "#/components/schemas/UserRef" } }
+        approvedBy: { $ref: "#/components/schemas/UserRef" }
+        approvedAt: { type: string, format: date-time }
+        url: { type: string }
+    TeamQuestions:
+      type: object
+      description: A BoQ whose current run has unanswered blocking questions
+      required: [projectId, projectName, boqId, boqName, blocking, url]
+      properties:
+        projectId: { type: string, format: uuid }
+        projectName: { type: string }
+        boqId: { type: string, format: uuid }
+        boqName: { type: string }
+        blocking: { type: integer, description: "Blocking questions of the current run that no answer covers" }
+        runBy: { $ref: "#/components/schemas/UserRef" }
+        since: { type: string, format: date-time, description: When the run finished }
+        url: { type: string }
+    TeamOutdated:
+      type: object
+      description: A BoQ whose working version uses an older version of a model than its latest
+      required: [projectId, projectName, boqId, boqName, model, usedVersion, latestVersion, url]
+      properties:
+        projectId: { type: string, format: uuid }
+        projectName: { type: string }
+        boqId: { type: string, format: uuid }
+        boqName: { type: string }
+        model: { type: string }
+        usedVersion: { type: integer }
+        latestVersion: { type: integer }
+        latestAt: { type: string, format: date-time }
+        owner: { $ref: "#/components/schemas/UserRef" }
+        url: { type: string }
+    TeamConfirmation:
+      type: object
+      required: [projectId, projectName, boqId, boqName, confirmedAt, url]
+      properties:
+        projectId: { type: string, format: uuid }
+        projectName: { type: string }
+        boqId: { type: string, format: uuid }
+        boqName: { type: string }
+        confirmedBy: { $ref: "#/components/schemas/UserRef" }
+        confirmedAt: { type: string, format: date-time }
+        url: { type: string }
     AuditEvent:
       type: object
       required: [id, action, entityType, entityId, at]

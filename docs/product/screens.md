@@ -25,6 +25,7 @@ a setup, reset or invitation link, and without a link the public sign-up form wh
 | S04 | `/account` | user | `GET/PATCH /me`, notification prefs | edit profile, prefs, leave org |
 | S05 | `/{org}` | member | projects, attention | open project, new project |
 | S40 | `/{org}/projects` | member | projects (active or archived), search | open, filter, new project (F02) |
+| S47 | `/{org}/team` | owner, admin; a project lead (their projects) | `GET /orgs/{orgId}/team` | open reviews, blocking questions, BoQs behind a model version, recent confirmations; filter by project and person (review D-30, F02 §5a) |
 | S06 | `/{org}/projects/new` | member | entitlements, presets | create |
 | S07 | `/{org}/projects/[p]` | project roles | project, models, boqs (working / confirmed), activity | navigate |
 | S08 | `/{org}/projects/[p]/models` | lead, estimator, approver, viewer | models + latest versions | add model, upload |

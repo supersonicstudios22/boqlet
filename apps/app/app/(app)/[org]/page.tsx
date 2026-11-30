@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { useAttention, useProjects } from "@/api/hooks/projects";
+import { useMe, useUpdatePreferences } from "@/api/hooks/me";
+import { useLeadsProjects } from "@/features/team/leads";
 import { Poster } from "@/components/poster";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/features/orgs/org-context";
@@ -60,7 +62,10 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
         </p>
       )}
       <section className="flex flex-col gap-3" data-testid="needs-you">
-        <h2 className="label-caps">{t("needsYou")}</h2>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <h2 className="label-caps flex-1">{t("needsYou")}</h2>
+          <ProjectWide orgSlug={org.slug} />
+        </div>
         {attention.isError && <InlineError error={attention.error} onRetry={() => attention.refetch()} />}
         {attention.isPending && <LoadingLines lines={2} />}
         {attention.data?.length === 0 && <p className="text-muted-foreground">{t("nothingNeedsYou")}</p>}
@@ -157,6 +162,38 @@ function NotAddedYet({ canCreate }: { canCreate: boolean }) {
       </div>
       <Poster variant={2} className="hidden w-full md:grid" />
     </div>
+  );
+}
+
+/**
+ * Review D-30 (LEAD-010): a lead may have "Needs you" list every review waiting and every run needing answers in the
+ * projects they lead (a preference, `needsYouProjectWide`), and open the team view.
+ */
+function ProjectWide({ orgSlug }: { orgSlug: string }) {
+  const t = useTranslations("projects.dashboard");
+  const client = useQueryClient();
+  const me = useMe();
+  const save = useUpdatePreferences();
+  const leads = useLeadsProjects();
+  if (!leads) return null;
+  const on = me.data?.preferences?.needsYouProjectWide === true;
+  return (
+    <>
+      <label className="flex items-center gap-2 text-muted-foreground">
+        <input
+          type="checkbox"
+          className="size-4 accent-[var(--foreground)]"
+          checked={on}
+          disabled={save.isPending || !me.data}
+          onChange={(e) => save.mutate({ needsYouProjectWide: e.target.checked }, { onSettled: () => client.invalidateQueries({ queryKey: ["attention"] }) })}
+          data-testid="needs-you-project-wide"
+        />
+        {t("projectWide")}
+      </label>
+      <Link href={`/${orgSlug}/team`} className="text-link hover:underline" data-testid="open-team">
+        {t("teamView")}
+      </Link>
+    </>
   );
 }
 

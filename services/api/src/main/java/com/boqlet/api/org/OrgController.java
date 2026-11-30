@@ -19,6 +19,7 @@ class OrgController implements OrgsApi {
     private final Invitations invitations;
     private final AuditReader audit;
     private final Attention attention;
+    private final TeamView team;
     private final Idempotency idempotency;
     private final com.boqlet.api.project.OrgSearch search;
     private final com.boqlet.api.project.Projects projects;
@@ -26,8 +27,9 @@ class OrgController implements OrgsApi {
     /** The sample project's name, as the app names the one "Try with a sample project" makes. */
     static final String SAMPLE_NAME = "Duplex (sample)";
 
-    OrgController(OrgAccess access, Orgs orgs, Invitations invitations, AuditReader audit, Attention attention,
+    OrgController(OrgAccess access, Orgs orgs, Invitations invitations, AuditReader audit, Attention attention, TeamView team,
                   Idempotency idempotency, com.boqlet.api.project.OrgSearch search, com.boqlet.api.project.Projects projects) {
+        this.team = team;
         this.search = search;
         this.projects = projects;
         this.access = access;
@@ -155,6 +157,11 @@ class OrgController implements OrgsApi {
     @Override
     public ResponseEntity<List<AttentionItem>> getAttention(UUID org) {
         return ResponseEntity.ok(attention.list(org, actor()));
+    }
+
+    @Override
+    public ResponseEntity<TeamOverview> getTeamOverview(UUID org) {
+        return ResponseEntity.ok(team.overview(org, actor()));
     }
 
     private static UUID actor() {
