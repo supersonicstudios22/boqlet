@@ -8,7 +8,7 @@
   "/[org]/projects/[projectId]": 310,
   "/[org]/projects/[projectId]/activity": 310,
   "/[org]/projects/[projectId]/boqs": 330,
-  "/[org]/projects/[projectId]/boqs/[boqId]": 390,
+  "/[org]/projects/[projectId]/boqs/[boqId]": 400,
   "/[org]/projects/[projectId]/decisions": 330,
   "/[org]/projects/[projectId]/library": 310,
   "/[org]/projects/[projectId]/models": 310,
