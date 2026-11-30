@@ -16,6 +16,12 @@ public final class LogContext {
         if (user != null) MDC.put("userId", user.toString());
     }
 
+    /** The signed-in person of the current request, once the identity filter has run (review D-49), else null. */
+    public static UUID currentUser() {
+        String user = MDC.get("userId");
+        return user == null ? null : UUID.fromString(user);
+    }
+
     public static void org(UUID org) {
         if (org != null) MDC.put("orgId", org.toString());
     }

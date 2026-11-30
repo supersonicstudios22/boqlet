@@ -249,6 +249,11 @@ class AdminReports {
         response.billingWebhookFailures(database.queryForObject("""
                 SELECT count(*) FROM audit_events WHERE action = 'billing.webhook_rejected' AND created_at >= now() - interval '30 days'
                 """, Integer.class));
+        // Review D-49: refused calls (403/404) by signed-in people in the last 24 hours, one audit row a minute per
+        // person and route.
+        response.deniedAccess24h(database.queryForObject("""
+                SELECT count(*) FROM audit_events WHERE action = 'access.denied' AND created_at >= now() - interval '24 hours'
+                """, Integer.class));
         return response;
     }
 

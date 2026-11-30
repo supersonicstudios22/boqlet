@@ -12299,6 +12299,8 @@ export interface operations {
                         };
                         billingWebhookFailures?: number;
                         emailBounces?: number;
+                        /** @description Review D-49: `access.denied` audit rows of the last 24 hours (a signed-in person's refused call, 403 or 404; at most one a minute per person, method and route) */
+                        deniedAccess24h?: number;
                     };
                 };
             };

@@ -3185,6 +3185,7 @@ paths:
                   jobDurationsMs: { type: object, additionalProperties: { type: object, properties: { p50: { type: number }, p95: { type: number } } } }
                   billingWebhookFailures: { type: integer }
                   emailBounces: { type: integer }
+                  deniedAccess24h: { type: integer, description: "Review D-49: `access.denied` audit rows of the last 24 hours (a signed-in person's refused call, 403 or 404; at most one a minute per person, method and route)" }
         "404": { $ref: "#/components/responses/NotFound" }
 
 components:

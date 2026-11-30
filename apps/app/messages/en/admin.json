@@ -287,6 +287,7 @@
     "ms": "{n} ms",
     "s": "{n} s",
     "billingWebhookFailures": "Billing webhook failures",
+    "deniedAccess": "Refused calls, last 24 h",
     "emailBounces": "Email bounces",
     "notTracked": "not tracked yet"
   },

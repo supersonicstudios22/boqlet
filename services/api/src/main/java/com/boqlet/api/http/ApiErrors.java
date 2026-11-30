@@ -5,6 +5,8 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -23,6 +25,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -32,9 +35,24 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
 class ApiErrors {
     private static final Logger log = LoggerFactory.getLogger(ApiErrors.class);
+    private final ObjectProvider<DeniedAccess> denied;
+
+    ApiErrors(ObjectProvider<DeniedAccess> denied) {
+        this.denied = denied;
+    }
 
     @ExceptionHandler(ApiException.class)
-    ResponseEntity<ApiError> apiFailure(ApiException failure) {
+    ResponseEntity<ApiError> apiFailure(ApiException failure, HttpServletRequest request) {
+        if (failure.status() == HttpStatus.FORBIDDEN || failure.status() == HttpStatus.NOT_FOUND) {
+            // Review D-49: a refused call is audited (rate-limited; the route pattern, never the ids tried).
+            Object route = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+            try {
+                denied.ifAvailable(d -> d.denied(request.getMethod(), route == null ? null : route.toString(),
+                        failure.status().value(), failure.body().code()));
+            } catch (RuntimeException error) {
+                log.warn("Could not audit a refused call", error);       // the refusal still answers
+            }
+        }
         return ResponseEntity.status(failure.status()).body(failure.body());
     }
 

@@ -30,6 +30,10 @@ export function AdminHealthView() {
           <dd className="text-title tabular-nums" data-testid="health-webhook-failures">{tracked(h.billingWebhookFailures)}</dd>
         </div>
         <div className="flex flex-col">
+          <dt className="label-caps text-muted-foreground">{t("deniedAccess")}</dt>
+          <dd className="text-title tabular-nums" data-testid="health-denied-access">{tracked(h.deniedAccess24h)}</dd>
+        </div>
+        <div className="flex flex-col">
           <dt className="label-caps text-muted-foreground">{t("emailBounces")}</dt>
           <dd className="text-title tabular-nums" data-testid="health-email-bounces">{tracked(h.emailBounces)}</dd>
         </div>
