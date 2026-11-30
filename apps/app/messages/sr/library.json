@@ -390,7 +390,9 @@
     "defaultHint": "Novi projekti polaze od njegove najnovije verzije. Postojeći projekti zadržavaju svoja podrazumevana podešavanja.",
     "defaultRuleSet": "Podrazumevano za nove projekte (jedan skup pravila; izborom ovog zamenjuje se trenutni podrazumevani)",
     "defaultMany": "Podrazumevano za nove projekte",
-    "defaultNeedsVersion": "Najpre objavite verziju."
+    "defaultNeedsVersion": "Najpre objavite verziju.",
+    "unarchive": "Vrati",
+    "unarchivedToast": "{name} je ponovo u biblioteci. Ponovo ga označite kao podrazumevani ako je to bio."
   },
   "create": {
     "title": {
@@ -482,7 +484,53 @@
     "diffTitle": "{older} → {newer}",
     "diffSame": "Dve verzije su iste.",
     "diffSummary": "{added, plural, one {# red dodat} few {# reda dodata} other {# redova dodato}}, {removed, plural, one {# red uklonjen} few {# reda uklonjena} other {# redova uklonjeno}}",
-    "diffSkip": "{n, plural, one {# neizmenjen red} few {# neizmenjena reda} other {# neizmenjenih redova}}"
+    "diffSkip": "{n, plural, one {# neizmenjen red} few {# neizmenjena reda} other {# neizmenjenih redova}}",
+    "jsonDiff": "Prikaži JSON razliku",
+    "whatChanged": "Šta se promenilo",
+    "noEntryChanged": "Nijedno pravilo, šifra, unos ni podešavanje nije promenjeno; razlikuje se samo raspored dokumenta.",
+    "settingsChanged": "Promenjeno je i:",
+    "fields": "({fields})",
+    "unchanged": "{n, plural, one {još # nepromenjen} few {još # nepromenjena} other {još # nepromenjenih}}",
+    "change": {
+      "added": "Dodato",
+      "changed": "Promenjeno",
+      "removed": "Uklonjeno"
+    },
+    "sections": {
+      "items": "Pravila stavki",
+      "derived": "Stavke iz drugih stavki",
+      "manual": "Ručne stavke",
+      "params": "Podešavanja",
+      "codes": "Šifre",
+      "maps": "Pravila mapiranja",
+      "entries": "Unosi rečnika",
+      "terms": "Pojmovi",
+      "extractors": "Izdvajači",
+      "sections": "Odeljci",
+      "setupSteps": "Koraci podešavanja",
+      "lineKeyWords": "Reči ključa stavke",
+      "disciplines": "Struke",
+      "name": "Naziv",
+      "description": "Opis",
+      "meta": "Detalji",
+      "scope": "Obuhvat",
+      "defaults": "Podrazumevano",
+      "remove": "Uklonjeno iz nadređenog",
+      "extends": "Zasnovano na",
+      "levels": "Nivoi",
+      "separator": "Razdvajač",
+      "licence": "Licenca",
+      "locales": "Jezici",
+      "layer": "Sloj",
+      "publisher": "Izdavač",
+      "kind": "Vrsta",
+      "codeList": "Lista šifara",
+      "map": "Mapiranje",
+      "rules": "Pravila mapiranja",
+      "sources": "Odakle dolaze šifre",
+      "ifc": "Šifre u IFC-u",
+      "id": "Oznaka"
+    }
   },
   "usage": {
     "none": "Nijedan predmer još ne koristi ovaj šablon.",

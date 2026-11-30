@@ -352,6 +352,7 @@ item. The package's PROGRESS.md row points here.
 | DEC-212 | WP-D7 D-30 | **"Leads opting in" means two things, both built: a lead (project role) gets the team page over the projects they lead without asking, and opts in to a project-wide "Needs you".** The team page is a read of state they already see project by project, so it needs no opt-in; the opt-in is the dashboard list, which would otherwise fill with other people's work. "Not regenerated after a new model version" is read as "the working version uses an older version of a model than its latest" (the same test as the BoQ's "new version available"); filters run in the app over the one response (a lead's scope is tens of BoQs). | D-30; LEAD-010. |
 | DEC-213 | WP-D7 | **WP-D7 does D-28, D-29 and D-30; D-31 moves to WP-D7b.** D-31 is the package's one L item (teams as a new table with a default role, five membership operations, invitations with projects, the permission matrix) and the one with "permission edge cases" as its risk; the three done items are the governance layer (who approves, which presets, what a lead sees) and share no code with staffing. A session of its own keeps the seat checks WP-D5 put on every membership grant in view and lets the batch's exit check run on what is done. WP-D12's D-51 maps SCIM groups to D-31's teams: WP-D7b comes later in the order, so D-51's SCIM part waits for it (the package already allows splitting SSO from SCIM). | D-28, D-29, D-30, D-31, D-51. |
 | DEC-215 | WP-D8 D-33 | **An earlier run opens in the workspace with `?run=`, not on a new `…/runs/{runId}` route; its edits come from its own lines.** The item names a new route; the workspace already opens a saved version read-only with `?version=` (F09 §3) and keeps the header, the tabs and the Sheet, Viewer and Log as they are, so the run takes the same path (one read-only mode, not a second page to keep in step). Which edits to show: today's edits laid over an old run would show numbers the run never had, and the run's input snapshot is not in the API; each line's `overridden` holds what the run applied (fields and the engine's values), so the edits are rebuilt from it (`overridesOfRun`). A move has no target there and shows no mark; the order is the run's. Only the working version's runs are listed (a saved version opens as itself). |
+| DEC-216 | WP-D8 D-35 | **D-35 does unarchive, the structured version diff and "keep other columns"; the manual rebase of a "Based on it" clone and the id rename across documents move to WP-D8b (D-35b).** The item is L and says "split per sub-feature if large" (rule 5). The three done are each self-contained and close a gap a library editor meets every day (a preset archived by mistake, "what changed in v4?", a code list's NRM column); the two moved need engine work (a reference-aware id rename like `renamePresetParam`) and a conflict flow for patches (A-43's, for clones), and the package also holds D-36. Unarchive does not restore the favourite mark or "default for new projects" archiving cleared (a default is a deliberate, audited choice, A-45); the new `permissions.unarchive` is computed only for archived presets so lists pay no extra lookup. The structured diff is one function over the document's shape (lists of objects matched by `id`/`code`/`key`, objects of objects by key, nested objects one level deep), not one per kind, so a new kind needs no code. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -2110,6 +2111,16 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** `test_overrides.py`; scenario `line-edits.test.ts`.
 - **Effort:** M · **Depends on:** — · **Risk:** none.
 
+#### D-35b · Library depth II: rebase a "Based on it" clone on the latest original; rename ids across documents  (WP-D8b)
+- **Sources:** FM-41 (rest) · split from D-35 (DEC-216)
+- **Problem:** a "Based on it" clone (a patch on an original preset) is rebased only when the original publishes and the clone has an open draft (TF-140); a clone pinned to an older original version has no "rebase on latest" of its own. An item, derived-rule or term id can't be renamed with its references (derived rules' sources, map rules' `ruleId`, `remove`, question setups, dictionary entries' terms) in one step.
+- **Why it matters:** library editors keep office patches on a system preset that moves on; ids are the keys line edits and decisions hang on.
+- **Change and approach:** a "Rebase on version n" action on a clone (A-43's machinery: keep mine / take theirs per conflicting entry, a new draft extending the latest original); an id rename through an engine RPC that parses every reference (as `renamePresetParam`, B-13), across the preset's documents, with a list of what it changed and a warning that line edits and decisions keyed by the old id stop matching.
+- **Files:** `services/api/.../library/Library.java`, `engine/ifc_boq/rpc.py`, `packages/api/openapi.yaml` + `npm run api:gen`, `apps/app/src/features/library/*`.
+- **Acceptance:** a clone of As modelled pinned to an older version is rebased on the latest from its page; renaming an item id updates every reference and the preset still checks clean.
+- **Tests:** scenario `library.test.ts`; engine RPC test.
+- **Effort:** M · **Depends on:** D-35 · **Risk:** an id rename orphans line edits keyed by the old id (say so in the dialog).
+
 #### D-37 · Measurement aids for work not in the model: lines from other lines, block import, item templates  (WP-D9)
 - **Sources:** PRD-008 · FM-123 (partial) · verify-product PRD-008
 - **Problem:** derived rules and manual-line formulas over `building.*` and answers exist; missing: manual-line formulas over other lines, a CSV/Excel block import outside the round trip, firm item templates; no 2D/PDF.
@@ -2839,7 +2850,7 @@ means compare-baseline must report 0 differences.
 - **Expected baseline changes:** none.
 
 #### WP-D8 · Models, runs and library depth
-- **Items:** D-32, D-33, D-34, D-35, D-36
+- **Items:** D-32, D-33, D-34, D-35 (unarchive, structured diff, keep other columns; the clone rebase and id rename split to WP-D8b, DEC-216), D-36
 - **Requires:** WP-C9, WP-A11, WP-B4
 - **Touches:** models feature, `model/Models.java`, new run route, versions feature, Setup tab scope editor, `boq/BoqInputs.java`, `library/Library.java`, `engine/ifc_boq/codelist_import.py`, `overrides.py`, `boq/Adjustments.java`, `packages/types/src`, `packages/api/openapi.yaml`, BR-09.
 - **Entry check:** standard.
@@ -2949,6 +2960,14 @@ means compare-baseline must report 0 differences.
 - **Touches:** `services/api/.../org/*` (teams), `project/Projects.java` and `project/ProjectAccess.java` (members: add a team or many people, copy from a project, bulk remove; keep WP-D5's seat checks before and after every grant, `org_seats`), `org/Invitations.java` (projects chosen when inviting), a Flyway migration (the next free number after V42), `packages/api/openapi.yaml`, project settings' members, `apps/app/src/features/settings/members-settings.tsx`, `docs/domain/permissions.md` and `tests/scenarios/permissions.test.ts` (who manages teams), F01, F02.
 - **Entry check:** standard.
 - **Exit check:** standard (contract + Java + migrations); "adding a team adds all its members with the team's role" as a scenario test (`projects.test.ts`); the permission matrix green.
+- **Expected baseline changes:** none.
+
+#### WP-D8b · Library depth II: rebase a clone, rename ids (split from WP-D8)
+- **Items:** D-35b
+- **Requires:** WP-D8
+- **Touches:** `services/api/.../library/Library.java`, `engine/ifc_boq/rpc.py`, `packages/api/openapi.yaml`, `apps/app/src/features/library/*`.
+- **Entry check:** standard.
+- **Exit check:** standard (contract + Java + engine RPC).
 - **Expected baseline changes:** none.
 
 ### Phase E packages
@@ -3278,7 +3297,7 @@ Status is 00-context's, with the verifiers' corrections (FM-19, FM-70, FM-123 pa
 | FM-38 | Audit action names as specified (F09 §6); `edits.imported` event | diverges | D-25 |
 | FM-39 | Changes tab for viewers | diverges | C-14 |
 | FM-40 | Library: rule sets, classifications, dictionaries, resolution; drafts, versions… | built | built — no item |
-| FM-41 | Library: manual "rebase on latest", unarchive, rename ids across documents, str… | missing | A-43, D-35 |
+| FM-41 | Library: manual "rebase on latest", unarchive, rename ids across documents, str… | missing | A-43, D-35, D-35b |
 | FM-42 | Item text "Reads as" sample without a preview run | partial | B-13 |
 | FM-43 | Pricing module: offer requests and offers | missing (deferred P48) | D-63 |
 | FM-44 | Excel exports: run, frozen saved version, change report; edits import | built | built — no item |

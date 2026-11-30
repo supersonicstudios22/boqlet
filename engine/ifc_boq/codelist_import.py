@@ -181,8 +181,14 @@ def derive_hierarchy(codes: list[dict], separator: str | None) -> None:
 
 def build_codes(rows: list[list[str]], header_row: int, mapping: dict, hierarchy: str = "separator",
                 separator: str | None = None) -> dict:
-    """mapping: { code, title, parent?, description?, level?, extra?: [col] } as column indexes."""
+    """mapping: { code, title, parent?, description?, level?, extra?: [col], keepOther?: bool } as column indexes.
+    `keepOther` (review D-35) keeps every column the mapping doesn't use, as each code's `extra` under its header."""
     head = rows[header_row] if 0 <= header_row < len(rows) else []
+    extra_cols = list(mapping.get("extra") or [])
+    if mapping.get("keepOther"):
+        used = {v for k, v in mapping.items() if k in ("code", "title", "parent", "description", "level") and v is not None}
+        width = max((len(r) for r in rows[header_row:]), default=0)
+        extra_cols = [i for i in range(width) if i not in used]
     col = lambda r, k: (r[mapping[k]].strip() if mapping.get(k) is not None and mapping[k] < len(r) else "")
     codes, seen, problems = [], set(), []
     skipped = dup = untitled = 0
@@ -203,7 +209,7 @@ def build_codes(rows: list[list[str]], header_row: int, mapping: dict, hierarchy
         c: dict = {"code": code, "title": title}
         if col(r, "description"):
             c["description"] = col(r, "description")
-        extra = {head[i] or f"column {i + 1}": r[i].strip() for i in mapping.get("extra") or []
+        extra = {(head[i].strip() if i < len(head) else "") or f"column {i + 1}": r[i].strip() for i in extra_cols
                  if i < len(r) and r[i].strip()}
         if extra:
             c["extra"] = extra

@@ -902,6 +902,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/presets/{presetId}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Bring an archived preset back (review D-35): it is listed and offered in the pickers again. Archiving cleared its favourite mark and "default for new projects"; they stay cleared. The rights to archive it (an archived preset's `permissions.unarchive`); audited `preset.unarchived`. A preset that isn't archived is returned unchanged. */
+        post: operations["unarchivePreset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/presets/{presetId}/versions": {
         parameters: {
             query?: never;
@@ -4518,6 +4537,8 @@ export interface components {
             /** @enum {string} */
             hierarchy: "separator" | "parent" | "level" | "flat";
             separator?: string | null;
+            /** @description Keep every column not mapped to code, title, parent, description or level as each code's `extra`, under the column's header ("column n" without one); review D-35 */
+            keepOtherColumns?: boolean;
         };
         CodeListBuildResponse: {
             codes: components["schemas"]["Code"][];
@@ -7576,6 +7597,28 @@ export interface operations {
         };
     };
     archivePreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preset"];
+                };
+            };
+        };
+    };
+    unarchivePreset: {
         parameters: {
             query?: never;
             header?: never;

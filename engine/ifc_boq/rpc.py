@@ -86,7 +86,9 @@ def call(op: str, request: dict, storage: Storage) -> dict:
             except Exception as exc:
                 raise ValueError(f"Could not read the file: {exc}") from exc
     if op == "codelist-build":
-        mapping = request["mapping"]
+        mapping = dict(request["mapping"])
+        if request.get("keepOtherColumns"):
+            mapping["keepOther"] = True
         if mapping.get("code") is None or mapping.get("title") is None:
             raise ValueError("Choose the code column and the title column")
         return codelist_import.build_codes(request["rows"], request.get("headerRow", 0), mapping,

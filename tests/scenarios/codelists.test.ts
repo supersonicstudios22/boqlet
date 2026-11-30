@@ -76,6 +76,13 @@ describe("F10 code-list import", () => {
     expect(byCode.get("10.20")).toMatchObject({ title: "Foundations", parent: "10", level: 1 });
     expect(byCode.get("10.20.30")).toMatchObject({ parent: "10.20", level: 2, description: "Concrete strip footings, {thickness} thick" });
     expect(built!.problems.some((p) => p.includes("10.20") && p.includes("again"))).toBe(true);
+    // Review D-35: "keep the other columns" keeps what isn't mapped (here the description, left unmapped) as `extra`.
+    const { data: kept } = await client(ivana.token).POST("/codelists/build", {
+      body: { rows: sheet.rows, headerRow: 0, code: 0, title: 1, hierarchy: "separator", separator: ".", keepOtherColumns: true },
+    });
+    const footings = kept!.codes.find((c) => c.code === "10.20.30")!;
+    expect(footings.extra).toEqual({ Description: "Concrete strip footings, {thickness} thick" });
+    expect(footings.description).toBeUndefined();
   });
 
   it("reads a CSV and builds a hierarchy from a level column", async () => {

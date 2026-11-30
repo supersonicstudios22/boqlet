@@ -595,6 +595,18 @@ public class Library {
         return view(catalog.head(id), false, actor);
     }
 
+    /** Review D-35: an archived preset back in the Library; its favourite mark and default stay cleared. */
+    @Transactional
+    public Preset unarchive(UUID id, UUID actor) {
+        var head = lock(id, actor);
+        if (head.archived()) {
+            database.update("UPDATE presets SET archived = false, updated_by = ?, updated_at = now() WHERE id = ?", actor, id);
+            event(head, actor, "preset.unarchived");
+        }
+        var back = access(id, actor);
+        return view(back.head(), back.edit(), actor);
+    }
+
     /**
      * Review A-45 (DEC-45): "Default for new projects" is set deliberately by a library editor and audited
      * (`preset.default_set` / `preset.default_cleared`); one rule set per org (choosing one clears the other),
@@ -660,12 +672,16 @@ public class Library {
 
     private Access access(UUID id, UUID actor) {
         var head = catalog.head(id);
-        boolean edit = switch (head.layer()) {
+        return new Access(head, rights(head, actor) && !head.archived());
+    }
+
+    /** Whether the actor may edit the preset's layer, archived or not (an archived preset is edited only after un-archiving). */
+    private boolean rights(PresetCatalog.Head head, UUID actor) {
+        return switch (head.layer()) {
             case SYSTEM -> false;
             case ORG -> canEdit(orgs.require(head.org(), actor).role());
             case PROJECT -> Boolean.TRUE.equals(projects.require(head.project(), actor).getPermissions().get("editPresets"));
         };
-        return new Access(head, edit && !head.archived());
     }
 
     private Preset view(PresetCatalog.Head head, boolean edit, UUID actor) {
@@ -687,7 +703,9 @@ public class Library {
         boolean approval = edit && needsApproval(head);
         var draft = head.draft() == null ? null : catalog.version(head.draft());
         boolean submitted = draft != null && draft.submitted();
-        return Map.of("edit", edit, "archive", edit, "publish", edit && !approval, "preview", head.unavailable() == null,
+        // Review D-35: who may bring an archived preset back (looked up only for archived ones, so lists pay nothing).
+        boolean unarchive = head.archived() && rights(head, actor);
+        return Map.of("edit", edit, "archive", edit, "unarchive", unarchive, "publish", edit && !approval, "preview", head.unavailable() == null,
                 "submit", approval && draft != null && !submitted, "approve", edit && submitted && !actor.equals(draft.submitterId()));
     }
 

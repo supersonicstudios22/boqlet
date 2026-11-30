@@ -137,6 +137,8 @@ export interface CodeListBuildRequest {
   mapping: { code: number; title: number; parent?: number; description?: number; level?: number; extra?: number[] };
   hierarchy: CodeHierarchy;
   separator?: string | null;
+  /** Review D-35: keep every column the mapping doesn't use as Code.extra, under its header. */
+  keepOtherColumns?: boolean;
 }
 
 export interface CodeListBuildResponse {

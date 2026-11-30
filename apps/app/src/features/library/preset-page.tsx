@@ -8,7 +8,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { useArchivePreset, useDiscardDraft, usePreset, useRebaseDraft, useReviewPreset, useUpdatePreset, type Preset, type PreviewResult } from "@/api/hooks/library";
+import { useArchivePreset, useUnarchivePreset, useDiscardDraft, usePreset, useRebaseDraft, useReviewPreset, useUpdatePreset, type Preset, type PreviewResult } from "@/api/hooks/library";
 import { useMe } from "@/api/hooks/me";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -102,6 +102,7 @@ function PresetHeader({ preset: p, canCopy, orgId, orgSlug }: { preset: Preset; 
   const editable = p.permissions?.edit === true;
   const update = useUpdatePreset(p.id);
   const archive = useArchivePreset(p.id);
+  const unarchive = useUnarchivePreset(p.id);
   const back = p.projectId ? `/${orgSlug}/projects/${p.projectId}/library?kind=${p.kind}` : `/${orgSlug}/library?kind=${p.kind}`;
   const copyFrom = p.latestPublishedVersion?.id ?? p.draft?.id;
   return (
@@ -149,9 +150,23 @@ function PresetHeader({ preset: p, canCopy, orgId, orgSlug }: { preset: Preset; 
         )}
       </dl>
       {p.archived && (
-        <p className="rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status">
-          {t("preset.archivedNote")}
-        </p>
+        <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status">
+          <span className="flex-1">{t("preset.archivedNote")}</span>
+          {/* Review D-35: archiving is not the end of a preset. */}
+          {p.permissions?.unarchive && (
+            <Button
+              variant="outline"
+              disabled={unarchive.isPending}
+              onClick={async () => {
+                await unarchive.mutateAsync();
+                toast(t("preset.unarchivedToast", { name: p.name }));
+              }}
+              data-testid="preset-unarchive"
+            >
+              {t("preset.unarchive")}
+            </Button>
+          )}
+        </div>
       )}
       <div className="flex flex-wrap gap-2">
         {editable && <DetailsDialog preset={p} />}

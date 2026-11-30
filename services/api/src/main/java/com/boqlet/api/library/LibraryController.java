@@ -59,6 +59,11 @@ class LibraryController implements LibraryApi {
     }
 
     @Override
+    public ResponseEntity<Preset> unarchivePreset(UUID preset) {
+        return ResponseEntity.ok(library.unarchive(preset, actor()));
+    }
+
+    @Override
     public ResponseEntity<List<PresetUsage>> getPresetUsage(UUID preset) {
         return ResponseEntity.ok(library.usage(preset, actor()));
     }

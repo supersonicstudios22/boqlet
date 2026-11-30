@@ -11,12 +11,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils";
 import { DocumentView } from "./document-view";
 import { diffDocs } from "./json-diff";
+import { structuredDiff, type StructuredDiff } from "./structured-diff";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 
 /**
  * Versions (F10 §5): the history (number, note, by, at), any version read-only (`?version=`), two
- * versions compared as a JSON diff (`?compare=a,b`), and "Restore as draft" for editors.
+ * versions compared (`?compare=a,b`): what changed entry by entry (review D-35), then the JSON diff; and "Restore as
+ * draft" for editors.
  */
 export function PresetVersions({ preset, editable }: { preset: Preset; editable: boolean }) {
   const t = useTranslations("library");
@@ -148,11 +150,14 @@ function VersionDiff({ preset, older, newer, label }: { preset: Preset; older: s
   return (
     <section className="flex flex-col gap-3" data-testid="version-diff">
       <h2 className="label-caps">{t("diffTitle", { older: label(older), newer: label(newer) })}</h2>
+      {added + removed > 0 && <StructuredDiffView diff={structuredDiff(a.data.doc, b.data.doc)} />}
       <p className="text-muted-foreground" data-testid="diff-summary">
         {added + removed === 0 ? t("diffSame") : t("diffSummary", { added, removed })}
       </p>
       {added + removed > 0 && (
-        <div className="max-h-[60vh] overflow-auto rounded-[var(--radius)] border border-border text-ui">
+        <details>
+        <summary className="label-caps cursor-pointer" data-testid="json-diff-toggle">{t("jsonDiff")}</summary>
+        <div className="mt-2 max-h-[60vh] overflow-auto rounded-[var(--radius)] border border-border text-ui">
           <table className="w-full border-collapse font-mono">
             <tbody>
               {rows.map((r, i) =>
@@ -174,7 +179,45 @@ function VersionDiff({ preset, older, newer, label }: { preset: Preset; older: s
             </tbody>
           </table>
         </div>
+        </details>
       )}
     </section>
+  );
+}
+
+/** Review D-35: the entries each version adds, changes and removes, by section, and the settings that differ. */
+function StructuredDiffView({ diff }: { diff: StructuredDiff }) {
+  const t = useTranslations("library.versions");
+  // A nested key reads as "Code list › Codes" (`codeList.codes`).
+  const word = (part: string) => (t.has(`sections.${part}`) ? t(`sections.${part}`) : part);
+  const section = (key: string) => key.split(".").map(word).join(" › ");
+  const changed = diff.sections.filter((s) => s.entries.length > 0);
+  return (
+    <div className="flex flex-col gap-4" data-testid="structured-diff">
+      <h3 className="text-title">{t("whatChanged")}</h3>
+      {changed.length === 0 && diff.settings.length === 0 && <p className="text-muted-foreground">{t("noEntryChanged")}</p>}
+      {changed.map((s) => (
+        <div key={s.key} className="flex flex-col gap-1" data-testid={`diff-section-${s.key}`}>
+          <h4 className="label-caps">{section(s.key)}</h4>
+          <ul className="flex flex-col gap-0.5">
+            {s.entries.map((e) => (
+              <li key={`${e.change}:${e.id}`} className="flex flex-wrap gap-x-2" data-change={e.change} data-testid="diff-entry">
+                <span className={cn("label-caps w-20 shrink-0", e.change === "added" && "text-change", e.change === "removed" && "text-error")}>{t(`change.${e.change}`)}</span>
+                <span>{e.label ?? e.id}</span>
+                {e.label && e.label !== e.id && <span className="font-mono text-muted-foreground">{e.id}</span>}
+                {e.fields && e.fields.length > 0 && <span className="text-muted-foreground">{t("fields", { fields: e.fields.join(", ") })}</span>}
+              </li>
+            ))}
+          </ul>
+          {s.unchanged > 0 && <p className="text-muted-foreground">{t("unchanged", { n: s.unchanged })}</p>}
+        </div>
+      ))}
+      {diff.settings.length > 0 && (
+        <p data-testid="diff-settings">
+          <span className="label-caps mr-2">{t("settingsChanged")}</span>
+          {diff.settings.map(section).join(", ")}
+        </p>
+      )}
+    </div>
   );
 }

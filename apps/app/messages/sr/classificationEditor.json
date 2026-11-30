@@ -235,7 +235,9 @@
     "replace": "zameni sve postojeće šifre",
     "apply": "Uvezi {n, plural, =0 {šifre} one {# šifru} few {# šifre} other {# šifara}}",
     "another": "Izaberi drugu datoteku",
-    "working": "u toku…"
+    "working": "u toku…",
+    "keepOther": "Zadrži ostale kolone",
+    "keepOtherHint": "Svaka kolona koja nije izabrana gore ostaje uz svaku šifru pod svojim naslovom (šifra troška, jedinica), za čitanje i izvoz. Ništa se njima ne meri."
   },
   "rules": {
     "hint": "Pravila za ono što jedna šifra po stavci pravila ne može da izrazi: stavke iz stavki pravila sa oznakom, stavke čiji je materijal ili vrsta elementa nešto određeno, ručno dodate stavke određene vrste. Kada više pravila daje šifru stavci, pobeđuje viši prioritet (redovi tabele imaju 5, podeljeni redovi 6); između jednakih prioriteta pobeđuje ono koje je više na ovoj listi{ask, select, yes {, ili se za stavku postavlja pitanje} other {}}.",

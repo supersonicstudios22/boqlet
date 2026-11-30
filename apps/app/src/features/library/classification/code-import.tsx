@@ -29,6 +29,8 @@ interface Params {
   mapping: Partial<Record<Role, number>>;
   hierarchy: CodeHierarchy;
   separator: string;
+  /** Review D-35: every column not mapped is kept as the codes' `extra`. */
+  keepOther?: boolean;
 }
 
 /** Spreadsheet column letters: A … Z, AA … */
@@ -81,7 +83,7 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
       setBusy(true);
       api
         .POST("/codelists/build", {
-          body: { rows: sheet.rows, headerRow: p.headerRow, code, title, parent, description, level, hierarchy: p.hierarchy, separator: p.hierarchy === "separator" ? p.separator || null : null },
+          body: { rows: sheet.rows, headerRow: p.headerRow, code, title, parent, description, level, hierarchy: p.hierarchy, separator: p.hierarchy === "separator" ? p.separator || null : null, ...(p.keepOther ? { keepOtherColumns: true } : {}) },
         })
         .then(({ data }) => {
           if (n !== seq.current) return;
@@ -249,6 +251,9 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
         )}
         {hierarchy === "parent" && <Field label={t("parentColumn")}>{colSelect("parent", false)}</Field>}
         {hierarchy === "level" && <Field label={t("levelColumn")}>{colSelect("level", false)}</Field>}
+        <Field label={t("keepOther")} hint={t("keepOtherHint")}>
+          <input type="checkbox" checked={params.keepOther === true} onChange={(e) => update({ keepOther: e.target.checked })} aria-label={t("keepOther")} data-testid="code-import-keep-other" />
+        </Field>
       </div>
 
       <div className="flex flex-col gap-1">

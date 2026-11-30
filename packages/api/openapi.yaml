@@ -872,6 +872,14 @@ paths:
       operationId: archivePreset
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Preset" } } } }
+  /presets/{presetId}/unarchive:
+    parameters: [{ $ref: "#/components/parameters/PresetId" }]
+    post:
+      tags: [library]
+      operationId: unarchivePreset
+      description: "Bring an archived preset back (review D-35): it is listed and offered in the pickers again. Archiving cleared its favourite mark and \"default for new projects\"; they stay cleared. The rights to archive it (an archived preset's `permissions.unarchive`); audited `preset.unarchived`. A preset that isn't archived is returned unchanged."
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Preset" } } } }
   /presets/{presetId}/versions:
     parameters: [{ $ref: "#/components/parameters/PresetId" }]
     get:
@@ -4369,6 +4377,7 @@ components:
         level: { type: integer }
         hierarchy: { type: string, enum: [separator, parent, level, flat] }
         separator: { type: [string, "null"], maxLength: 64 }
+        keepOtherColumns: { type: boolean, description: "Keep every column not mapped to code, title, parent, description or level as each code's `extra`, under the column's header (\"column n\" without one); review D-35" }
     CodeListBuildResponse:
       type: object
       required: [codes, problems, stats]

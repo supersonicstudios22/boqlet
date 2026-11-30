@@ -235,7 +235,9 @@
     "replace": "replace all existing codes",
     "apply": "Import {n, plural, =0 {codes} one {# code} other {# codes}}",
     "another": "Choose another file",
-    "working": "working…"
+    "working": "working…",
+    "keepOther": "Keep the other columns",
+    "keepOtherHint": "Every column not chosen above stays with each code under its heading (a cost code, a unit), to read and to export. Nothing measures with them."
   },
   "rules": {
     "hint": "Rules for what one code per BoQ item cannot say: lines of items with a tag, lines whose material or element type is something, hand-entered lines of a kind. When several rules give a line a code, the higher priority wins (table rows have 5, split rows 6); between equal priorities the one higher in this list wins{ask, select, yes {, or the line is asked about} other {}}.",

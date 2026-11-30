@@ -115,6 +115,15 @@ export function useUpdatePreset(presetId: string) {
   });
 }
 
+/** Review D-35: an archived preset back in the Library. */
+export function useUnarchivePreset(presetId: string) {
+  const refresh = useRefreshPreset();
+  return useMutation({
+    mutationFn: async () => (await api.POST("/presets/{presetId}/unarchive", { params: { path: { presetId } } })).data!,
+    onSuccess: async () => refresh(presetId),
+  });
+}
+
 export function useArchivePreset(presetId: string) {
   const refresh = useRefreshPreset();
   return useMutation({

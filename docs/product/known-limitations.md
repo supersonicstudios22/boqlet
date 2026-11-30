@@ -145,9 +145,8 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - Library: no manual "rebase on latest" of a "Based on it" clone onto a newer original (its draft is rebased
   when the original is published, TF-140; a draft behind its own preset's newer version is rebased by
   hand, A-43), a dictionary conflict is settled for all conflicting entries at once in the app (the API
-  takes a choice per entry), no un-archive (not in the contract), no rename of ids across
-  documents, a JSON line diff instead of a structured version diff, no "keep other columns" on
-  code-list import.
+  takes a choice per entry), no rename of ids across documents (review D-35b, WP-D8b). An
+  un-archived preset is not a default or a favourite again until someone marks it.
 - A new project takes the org's default presets; pickers come in its settings, not in the creation form
   (review A-44). "Move working BoQs to version n" skips versions in review rather than withdraw them.
 - Share links to a version that is not saved, made before approval (or "Share only saved versions")

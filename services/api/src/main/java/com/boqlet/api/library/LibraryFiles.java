@@ -76,6 +76,7 @@ class LibraryFiles {
         var input = new LinkedHashMap<String, Object>(Map.of("rows", request.getRows(), "headerRow", request.getHeaderRow(),
                 "hierarchy", request.getHierarchy().getValue(), "mapping", mapping));
         input.put("separator", request.getSeparator().orElse(null));
+        if (Boolean.TRUE.equals(request.getKeepOtherColumns())) input.put("keepOtherColumns", true);   // review D-35
         return worker.rpc("codelist-build", input, CodeListBuildResponse.class);
     }
 

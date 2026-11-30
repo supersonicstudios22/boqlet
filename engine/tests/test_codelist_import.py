@@ -57,3 +57,15 @@ def test_separator_guess_and_unsupported_files():
         read_table("old.xls", b"")
     with pytest.raises(ValueError):
         read_table("codes.pdf", b"%PDF")
+
+
+def test_keep_other_columns_keeps_every_unmapped_column_under_its_header():
+    # Review D-35: "keep other columns" on import; the mapped ones and blank cells are left out.
+    rows = [["Code", "Title", "NRM", "Unit", ""], ["B", "Substructure", "1", "", "x"], ["B.01", "Foundations", "1.1", "m3", ""]]
+    out = build_codes(rows, 0, {"code": 0, "title": 1, "keepOther": True}, "separator", ".")
+    assert out["codes"][0]["extra"] == {"NRM": "1", "column 5": "x"}
+    assert out["codes"][1]["extra"] == {"NRM": "1.1", "Unit": "m3"}
+    assert out["codes"][1]["parent"] == "B"
+    # Without it only the columns named in `extra` are kept, as before.
+    plain = build_codes(rows, 0, {"code": 0, "title": 1, "extra": [3]}, "separator", ".")
+    assert plain["codes"][1]["extra"] == {"Unit": "m3"} and "extra" not in plain["codes"][0]

@@ -136,6 +136,15 @@ describe("F10 Library shell", () => {
     // Archiving twice is fine; the preset and its versions stay readable.
     expect((await api.POST("/presets/{presetId}/archive", { params: { path: { presetId: preset.id } } })).response.status).toBe(200);
     expect((await api.GET("/presets/{presetId}", { params: { path: { presetId: preset.id } } })).data!.archived).toBe(true);
+    // Review D-35: an editor brings it back; a member can't; its favourite mark stays cleared.
+    expect((await api.GET("/presets/{presetId}", { params: { path: { presetId: preset.id } } })).data!.permissions?.unarchive).toBe(true);
+    expect((await client(marko.token).POST("/presets/{presetId}/unarchive", { params: { path: { presetId: preset.id } } })).response.status).toBe(403);
+    const back = (await api.POST("/presets/{presetId}/unarchive", { params: { path: { presetId: preset.id } } })).data!;
+    expect(back).toMatchObject({ archived: false, permissions: { edit: true, unarchive: false } });
+    expect(back.starred).toBeUndefined();
+    expect((await list(ivana)).some((p) => p.id === preset.id)).toBe(true);
+    expect((await api.PATCH("/presets/{presetId}", { params: { path: { presetId: preset.id } }, body: { name: `${preset.name} (back)` } })).response.status).toBe(200);
+    expect((await api.POST("/presets/{presetId}/unarchive", { params: { path: { presetId: preset.id } } })).response.status).toBe(200);
   });
 
   it("saves a draft with the engine's problems, refuses a stale ETag, and discards it", async () => {

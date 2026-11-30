@@ -390,7 +390,9 @@
     "defaultHint": "New projects start from its latest version. Existing projects keep their defaults.",
     "defaultRuleSet": "Default for new projects (one rule set; choosing this one replaces the current default)",
     "defaultMany": "Default for new projects",
-    "defaultNeedsVersion": "Publish a version first."
+    "defaultNeedsVersion": "Publish a version first.",
+    "unarchive": "Bring back",
+    "unarchivedToast": "{name} is back in the Library. Mark it as a default again if it was one."
   },
   "create": {
     "title": {
@@ -482,7 +484,53 @@
     "diffTitle": "{older} → {newer}",
     "diffSame": "The two versions are the same.",
     "diffSummary": "{added, plural, one {# line added} other {# lines added}}, {removed, plural, one {# line removed} other {# lines removed}}",
-    "diffSkip": "{n, plural, one {# unchanged line} other {# unchanged lines}}"
+    "diffSkip": "{n, plural, one {# unchanged line} other {# unchanged lines}}",
+    "jsonDiff": "Show the JSON diff",
+    "whatChanged": "What changed",
+    "noEntryChanged": "No rule, code, entry or setting changed; only the document's layout differs.",
+    "settingsChanged": "Also changed:",
+    "fields": "({fields})",
+    "unchanged": "{n, plural, one {# more unchanged} other {# more unchanged}}",
+    "change": {
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed"
+    },
+    "sections": {
+      "items": "Item rules",
+      "derived": "Lines from other lines",
+      "manual": "Manual items",
+      "params": "Settings",
+      "codes": "Codes",
+      "maps": "Mapping rules",
+      "entries": "Dictionary entries",
+      "terms": "Terms",
+      "extractors": "Extractors",
+      "sections": "Sections",
+      "setupSteps": "Setup steps",
+      "lineKeyWords": "Line key words",
+      "disciplines": "Disciplines",
+      "name": "Name",
+      "description": "Description",
+      "meta": "Details",
+      "scope": "Scope",
+      "defaults": "Defaults",
+      "remove": "Removed from the parent",
+      "extends": "Based on",
+      "levels": "Levels",
+      "separator": "Separator",
+      "licence": "Licence",
+      "locales": "Languages",
+      "layer": "Layer",
+      "publisher": "Publisher",
+      "kind": "Kind",
+      "codeList": "Code list",
+      "map": "Mapping",
+      "rules": "Mapping rules",
+      "sources": "Where codes come from",
+      "ifc": "Codes in the IFC",
+      "id": "Id"
+    }
   },
   "usage": {
     "none": "No BoQ uses this preset yet.",
