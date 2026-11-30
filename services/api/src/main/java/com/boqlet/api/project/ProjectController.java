@@ -83,6 +83,16 @@ class ProjectController implements ProjectsApi {
     }
 
     @Override
+    public ResponseEntity<ProjectMembersAdded> addProjectMembers(UUID project, AddProjectMembersRequest request) {
+        return ResponseEntity.ok(projects.addMembers(project, actor(), request));
+    }
+
+    @Override
+    public ResponseEntity<ProjectMembersRemoved> removeProjectMembers(UUID project, RemoveProjectMembersRequest request) {
+        return ResponseEntity.ok(projects.removeMembers(project, actor(), request.getUserIds()));
+    }
+
+    @Override
     public ResponseEntity<Void> removeProjectMember(UUID project, UUID user) {
         projects.removeMember(project, actor(), user);
         return ResponseEntity.noContent().build();

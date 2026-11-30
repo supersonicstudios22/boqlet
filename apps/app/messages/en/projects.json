@@ -294,6 +294,19 @@
     "unlock": "Make writable",
     "defaults": "Defaults for new BoQs",
     "defaultsHint": "New BoQs in this project start from these preset versions. BoQs already made keep theirs: move them from their Setup tab or from the preset's Where used.",
-    "defaultsSaved": "Defaults saved"
+    "defaultsSaved": "Defaults saved",
+    "addTeam": "Add a team",
+    "addTeamHint": "Its people join with the team's role; anyone already here keeps theirs.",
+    "chooseTeam": "Choose a team",
+    "noTeams": "No teams yet (Settings › Members)",
+    "teamOption": "{name} · {n, plural, one {# person} other {# people}} · {role}",
+    "copyFrom": "Copy members from",
+    "chooseProject": "Choose a project",
+    "copy": "Copy",
+    "staffed": "{added, plural, =0 {No one added} one {# person added} other {# people added}}{kept, plural, =0 {} one {; # already here kept their role} other {; # already here kept their roles}}.",
+    "removeSelected": "Remove {n, plural, one {# person} other {# people}}",
+    "removedMany": "{n, plural, one {# person} other {# people}} removed.",
+    "pick": "Select",
+    "pickOne": "Select {name}"
   }
 }

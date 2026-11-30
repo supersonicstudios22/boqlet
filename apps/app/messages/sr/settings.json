@@ -115,7 +115,11 @@
     },
     "seatsUsed": "Zauzeto je {used} od {max} mesta; računaju se i pozivnice na čekanju.",
     "seatsFull": "Sva mesta vašeg plana ({max}) su zauzeta, uključujući pozivnice na čekanju. Uklonite člana ili pozivnicu, ili promenite plan, da biste nekoga pozvali.",
-    "seatsFree": "{roles, select, viewer {Članovi koji samo pregledaju projekte ne zauzimaju mesto.} approver {Članovi koji na projektima samo odobravaju ne zauzimaju mesto.} other {Članovi koji na projektima samo pregledaju ili odobravaju ne zauzimaju mesto.}}"
+    "seatsFree": "{roles, select, viewer {Članovi koji samo pregledaju projekte ne zauzimaju mesto.} approver {Članovi koji na projektima samo odobravaju ne zauzimaju mesto.} other {Članovi koji na projektima samo pregledaju ili odobravaju ne zauzimaju mesto.}}",
+    "inviteProjects": "Dodaj i u projekte",
+    "inviteProjectsChosen": "{n, plural, one {Dodaje se i u # projekat} few {Dodaje se i u # projekta} other {Dodaje se i u # projekata}}",
+    "inviteProjectRole": "Uloga na tim projektima",
+    "invitationProjects": "Pridružuje se: {projects}"
   },
   "billing": {
     "ownerOnly": "Naplatom upravlja samo vlasnik organizacije.",
@@ -220,5 +224,24 @@
     "edits": "Izmene stavki",
     "savedVersions": "Sačuvane verzije",
     "formerMember": "više nije član"
+  },
+  "teams": {
+    "title": "Timovi",
+    "hint": "Tim popunjava projekte u jednom koraku: njegovi članovi dobijaju podrazumevanu ulogu tima. Kasnija izmena tima ne menja projekte koje je popunio.",
+    "none": "Još nema timova.",
+    "name": "Naziv",
+    "defaultRole": "Podrazumevana uloga na projektu",
+    "defaultRoleHint": "Ljudi zadržavaju ulogu koju već imaju na projektu.",
+    "members": "Ljudi",
+    "empty": "Još niko",
+    "new": "Novi tim",
+    "newTitle": "Novi tim",
+    "edit": "Izmeni",
+    "editTitle": "Izmena: {name}",
+    "delete": "Obriši",
+    "deleteTitle": "Obrisati {name}?",
+    "deleteBody": "Tim se briše; njegovi članovi ostaju na projektima koje je popunio.",
+    "cancel": "Otkaži",
+    "save": "Sačuvaj"
   }
 }

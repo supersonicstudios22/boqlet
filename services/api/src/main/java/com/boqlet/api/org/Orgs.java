@@ -215,6 +215,11 @@ public class Orgs {
         record(org, actor, action, type, subject, json.object(data));
     }
 
+    /** An event of one of the org's projects (its activity shows it), e.g. a project joined through an invitation. */
+    void recordInProject(UUID org, UUID project, UUID actor, String action, String type, UUID subject, Map<String, ?> data) {
+        audit.record(new RequestContext(actor, null, org, null), AuditWriter.ActorKind.USER, project, action, type, subject, json.object(data));
+    }
+
     private void record(UUID org, UUID actor, String action, String type, UUID subject, ObjectNode data) {
         audit.record(new RequestContext(actor, null, org, null), AuditWriter.ActorKind.USER, null, action, type, subject, data);
     }

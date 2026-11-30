@@ -29,6 +29,7 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V16__limit_event_actions` | *`admin_org_rows`* replaced (limit-event actions) |
 | `V26__run_log_measure_by_guid` | index `run_log_measure_by_guid` on `run_log_entries (run_id, entry->>'guid')` for measure-stage entries (a line's detail lists its elements' measuring, review C-10) |
 | `V23__plan_admin_and_public_sign_up` | `platform_settings` (one row: plan price `currency`, `public_sign_up`); columns `plans.description`, `position`, `price_amount`, `price_period`, `updated_at` (Free: 1 seat, `ownedOrgsPerUser` 1); `native_setup_links.nonce` (emailed links); `email_outbox.org_id` nullable (sign-up and reset mail; P57) |
+| `V43__teams` | `teams` (org_id, name unique per org case-insensitively, default_role), `team_members` (team_id, user_id; cascades with the membership); column `org_invitations.projects jsonb` (`[{projectId, role}]` joined on accepting; review D-31) |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes (its checksum
 covers every shipped preset file): a system preset whose file differs from its latest published version, or whose
@@ -58,7 +59,9 @@ migration wins**; tables added during the build are listed above but not all are
 | `limit_events` | id, org_id, user_id, limit_name, current, max, action, at | idx(org_id, at), idx(at) |
 | `admin_notes` | id, org_id, author_id, text | idx(org_id, created_at desc) |
 | `memberships` | org_id, user_id, role, last_active_at | pk(org_id, user_id), idx(user_id) |
-| `org_invitations` | id, org_id, email (PII), role, token_hash, status, expires_at, invited_by | idx(org_id, status), unique(token_hash) |
+| `org_invitations` | id, org_id, email (PII), role, token_hash, status, expires_at, invited_by, projects jsonb (V43) | idx(org_id, status), unique(token_hash) |
+| `teams` | id, org_id, name, default_role, created_by | unique(org_id, lower(name)) (V43) |
+| `team_members` | org_id, team_id, user_id, added_at | pk(team_id, user_id), idx(org_id, user_id); fk (org_id, user_id) → memberships on delete cascade (V43) |
 | `plans` | id text, name, entitlements jsonb, public bool | pk(id) |
 | `subscriptions` | org_id, plan_id, status, trial_ends_at, current_period_end, provider, provider_customer_id, provider_subscription_id, overrides jsonb | pk(org_id) |
 | `usage_events` | id, org_id, project_id, job_id, kind, duration_ms, model_bytes, element_count, outcome, at | idx(org_id, at) |

@@ -5,12 +5,15 @@ import com.boqlet.api.db.Ids;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RateLimits;
 import com.boqlet.api.identity.IdentityService;
+import com.boqlet.contract.model.InvitationProject;
 import com.boqlet.contract.model.InviteMemberRequest;
 import com.boqlet.contract.model.Membership;
 import com.boqlet.contract.model.OrgInvitation;
 import com.boqlet.contract.model.OrgRole;
 import com.boqlet.contract.model.PreviewOrgInvitation200Response;
+import com.boqlet.contract.model.ProjectRole;
 import com.boqlet.contract.model.UserRef;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
@@ -18,6 +21,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
@@ -40,7 +44,11 @@ public class Invitations {
     private static final String SELECT = """
             SELECT i.*, o.name AS org_name, o.status AS org_status, u.name AS inviter_name, u.email AS inviter_email,
                    CASE WHEN i.status = 'pending' AND i.expires_at <= now() THEN 'expired'
-                        ELSE i.status END AS effective_status
+                        ELSE i.status END AS effective_status,
+                   (SELECT coalesce(jsonb_agg(jsonb_build_object('projectId', e.x->>'projectId', 'role', e.x->>'role', 'projectName', p.name)
+                                              ORDER BY e.n), '[]')
+                    FROM jsonb_array_elements(i.projects) WITH ORDINALITY AS e(x, n)
+                    JOIN projects p ON p.id = CAST(e.x->>'projectId' AS uuid)) AS project_list
             FROM org_invitations i JOIN orgs o ON o.id = i.org_id
             JOIN users u ON u.id = i.invited_by WHERE o.status <> 'deleting'
             """;
@@ -100,12 +108,13 @@ public class Invitations {
             throw Orgs.failure(HttpStatus.CONFLICT, "already_invited", "This address already has a pending invitation.");
         }
         if (needsSeat(org, request.getRole())) limits.checkCapacity(org, actor, "seats", limits.seats(org));
+        String projects = projects(org, request.getProjects());
         UUID id = Ids.newId();
         UUID nonce = UUID.randomUUID();
         database.update("""
-                INSERT INTO org_invitations (id, org_id, email, role, token_hash, expires_at, invited_by, delivery_nonce)
-                VALUES (?, ?, ?, ?, ?, now() + interval '14 days', ?, ?)
-                """, id, org, email, request.getRole().getValue(), hash(deliveryToken(id, nonce)), actor, nonce);
+                INSERT INTO org_invitations (id, org_id, email, role, token_hash, expires_at, invited_by, delivery_nonce, projects)
+                VALUES (?, ?, ?, ?, ?, now() + interval '14 days', ?, ?, CAST(? AS jsonb))
+                """, id, org, email, request.getRole().getValue(), hash(deliveryToken(id, nonce)), actor, nonce, projects);
         orgs.enqueueEmail(org, "invitation", id, email, Map.of("nonce", nonce));
         orgs.record(org, actor, "member.invited", "invitation", id, Map.of("email", email, "role", request.getRole().getValue()));
         return get(org, id).invitation();
@@ -192,10 +201,50 @@ public class Invitations {
                 """, row.org(), actor, invite.getRole().getValue());
         if (joined == 0) throw Orgs.failure(HttpStatus.CONFLICT, "already_member", "You already belong to this organisation.");
         database.update("UPDATE org_invitations SET status = 'accepted', updated_at = now() WHERE id = ?", invite.getId());
+        joinProjects(row.org(), actor, invite);
         cancelDelivery(row.org(), invite.getId());
         orgs.record(row.org(), actor, "member.joined", "user", actor,
                 Map.of("role", invite.getRole().getValue(), "invitationId", invite.getId()));
         return orgs.member(row.org(), actor);
+    }
+
+    /**
+     * Review D-31: the projects an invitation names, as stored JSON `[{projectId, role}]`: active projects of the org,
+     * each once (`400 invalid_body` for another).
+     */
+    private String projects(UUID org, List<InvitationProject> wanted) {
+        var out = READER.createArrayNode();
+        var seen = new HashSet<UUID>();
+        for (var project : wanted == null ? List.<InvitationProject>of() : wanted) {
+            if (!seen.add(project.getProjectId())) continue;
+            if (!Boolean.TRUE.equals(database.queryForObject("SELECT EXISTS (SELECT 1 FROM projects WHERE id = ? AND org_id = ? AND status = 'active')",
+                    Boolean.class, project.getProjectId(), org))) {
+                throw Orgs.failure(HttpStatus.BAD_REQUEST, "invalid_body", "Choose active projects of this organisation.");
+            }
+            out.addObject().put("projectId", project.getProjectId().toString()).put("role", project.getRole().getValue());
+        }
+        return out.toString();
+    }
+
+    /**
+     * Review D-31: on accepting, the person joins the projects the invitation names that are still active, with the role
+     * named, added by the inviter; told in each project's activity. The plan's seats are checked once for them (D-20).
+     */
+    private void joinProjects(UUID org, UUID actor, OrgInvitation invite) {
+        if (invite.getProjects() == null || invite.getProjects().isEmpty()) return;
+        long seats = limits.seats(org);
+        for (var project : invite.getProjects()) {
+            int joined = database.update("""
+                    INSERT INTO project_members (org_id, project_id, user_id, role, added_by)
+                    SELECT p.org_id, p.id, ?, ?, ? FROM projects p WHERE p.id = ? AND p.org_id = ? AND p.status = 'active'
+                    ON CONFLICT DO NOTHING
+                    """, actor, project.getRole().getValue(), invite.getInvitedBy().getId(), project.getProjectId(), org);
+            if (joined > 0) {
+                orgs.recordInProject(org, project.getProjectId(), actor, "project.member_added", "user", actor,
+                        Map.of("role", project.getRole().getValue(), "via", "invitation", "invitationId", invite.getId()));
+            }
+        }
+        limits.checkSeatsAdded(org, actor, seats);
     }
 
     /**
@@ -255,12 +304,22 @@ public class Invitations {
                 "The invitation is " + status + ".", Map.of("status", status));
     }
 
+    private static final com.fasterxml.jackson.databind.ObjectMapper READER = new com.fasterxml.jackson.databind.ObjectMapper();
+
     private static Row map(ResultSet row, int ignored) throws SQLException {
         var invite = new OrgInvitation(row.getObject("id", UUID.class), row.getString("email"),
                 OrgRole.fromValue(row.getString("role")), OrgInvitation.StatusEnum.fromValue(row.getString("effective_status")),
                 row.getObject("expires_at", OffsetDateTime.class))
                 .invitedBy(new UserRef(row.getObject("invited_by", UUID.class), row.getString("inviter_name"))
                         .email(row.getString("inviter_email")));
+        try {
+            for (JsonNode project : READER.readTree(row.getString("project_list"))) {
+                invite.addProjectsItem(new InvitationProject(UUID.fromString(project.path("projectId").asText()),
+                        ProjectRole.fromValue(project.path("role").asText())).projectName(project.path("projectName").asText()));
+            }
+        } catch (java.io.IOException unreadable) {
+            throw new IllegalStateException("An invitation's projects could not be read.", unreadable);
+        }
         return new Row(row.getObject("org_id", UUID.class), row.getString("org_name"), row.getString("org_status"),
                 row.getString("status"), invite);
     }

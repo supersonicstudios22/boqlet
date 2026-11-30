@@ -171,6 +171,9 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - The team view (review D-30) is read when the page opens (no live update) and has no workload figures (BoQs or
   hours per person) or age thresholds; "not regenerated" means the working version uses an older model version, not
   that the inputs changed since the last run.
+- Teams (review D-31) staff a project when they are added: a later change to a team doesn't follow into the projects
+  it staffed (D177). No custom roles. The invite form gives one project role to every project it names (the API
+  takes one per project).
 
 **i18n**
 - The Log tab renders 70 of the 74 engine log codes from the catalogue (review D-08); four keep the

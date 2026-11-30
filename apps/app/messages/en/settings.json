@@ -115,7 +115,11 @@
     },
     "seatsUsed": "{used} of {max} seats in use; pending invitations count.",
     "seatsFull": "All {max} seats of your plan are in use, pending invitations included. Remove a member or an invitation, or change the plan, to invite someone.",
-    "seatsFree": "{roles, select, viewer {Members who only view projects use no seat.} approver {Members who only approve in projects use no seat.} other {Members who only view or approve in projects use no seat.}}"
+    "seatsFree": "{roles, select, viewer {Members who only view projects use no seat.} approver {Members who only approve in projects use no seat.} other {Members who only view or approve in projects use no seat.}}",
+    "inviteProjects": "Also add to projects",
+    "inviteProjectsChosen": "{n, plural, one {Also added to # project} other {Also added to # projects}}",
+    "inviteProjectRole": "Role on those projects",
+    "invitationProjects": "Joins: {projects}"
   },
   "billing": {
     "ownerOnly": "Only the organisation's owner manages billing.",
@@ -220,5 +224,24 @@
     "edits": "Line edits",
     "savedVersions": "Saved versions",
     "formerMember": "no longer a member"
+  },
+  "teams": {
+    "title": "Teams",
+    "hint": "A team staffs projects in one step: its people join with the team's default role. Editing a team later doesn't change the projects it staffed.",
+    "none": "No teams yet.",
+    "name": "Name",
+    "defaultRole": "Default project role",
+    "defaultRoleHint": "People keep the role they already have on a project.",
+    "members": "People",
+    "empty": "No one yet",
+    "new": "New team",
+    "newTitle": "New team",
+    "edit": "Edit",
+    "editTitle": "Edit {name}",
+    "delete": "Delete",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "The team goes; its people stay on the projects it staffed.",
+    "cancel": "Cancel",
+    "save": "Save"
   }
 }

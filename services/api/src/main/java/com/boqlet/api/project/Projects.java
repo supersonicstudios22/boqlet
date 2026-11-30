@@ -10,6 +10,12 @@ import com.boqlet.api.model.Models;
 import com.boqlet.api.org.OrgAccess;
 import com.boqlet.api.realtime.Notifications;
 import com.boqlet.contract.model.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -202,6 +208,124 @@ public class Projects {
                     notifications.projectUrl(org, project), "project", project);
         }
         return member(project, user);
+    }
+
+    /**
+     * Review D-31 (LEAD-014): staff a project in one step: people (with the role chosen), teams (each person with the
+     * team's default role) and another project's members (with their role there); a role in the request applies to
+     * everyone. The first source that names a person decides their role. Someone already on the project keeps their
+     * role (a team's role is a default, the project role wins); someone not in the org is skipped. The seat check of
+     * D-20 runs once for the whole batch; each added person is told and audited, as with one.
+     */
+    @Transactional
+    public ProjectMembersAdded addMembers(UUID project, UUID actor, AddProjectMembersRequest request) {
+        Project visible = access.lock(project, actor, "manageMembers");
+        UUID org = visible.getOrgId();
+        ProjectRole forced = request.getRole();
+        var wanted = new LinkedHashMap<UUID, ProjectRole>();
+        var via = new HashMap<UUID, String>();
+        List<UUID> people = request.getUserIds() == null ? List.of() : request.getUserIds();
+        if (!people.isEmpty() && forced == null) {
+            throw ProjectAccess.error(HttpStatus.BAD_REQUEST, "invalid_body", "Choose the role for the people you add.");
+        }
+        for (UUID user : people) {
+            if (wanted.putIfAbsent(user, forced) == null) via.put(user, "people");
+        }
+        List<UUID> teams = request.getTeamIds() == null ? List.of() : List.copyOf(new LinkedHashSet<>(request.getTeamIds()));
+        if (!teams.isEmpty()) {
+            var found = database.queryForList("SELECT id FROM teams WHERE org_id = ? AND id = ANY (CAST(? AS uuid[]))", UUID.class,
+                    org, uuids(teams));
+            if (found.size() != teams.size()) throw ProjectAccess.error(HttpStatus.NOT_FOUND, "not_found", "The team was not found.");
+            for (UUID team : teams) {
+                database.query("""
+                        SELECT tm.user_id, t.default_role FROM team_members tm JOIN teams t ON t.id = tm.team_id
+                        JOIN users u ON u.id = tm.user_id AND u.deleted_at IS NULL
+                        WHERE tm.team_id = ? ORDER BY lower(u.name), u.id
+                        """, row -> {
+                    UUID user = row.getObject(1, UUID.class);
+                    if (wanted.putIfAbsent(user, forced != null ? forced : ProjectRole.fromValue(row.getString(2))) == null) via.put(user, "team");
+                }, team);
+            }
+        }
+        UUID source = request.getFromProjectId();
+        if (source != null) {
+            if (source.equals(project)) throw ProjectAccess.error(HttpStatus.BAD_REQUEST, "invalid_body", "Choose another project to copy from.");
+            if (!org.equals(access.require(source, actor).getOrgId())) {
+                throw ProjectAccess.error(HttpStatus.NOT_FOUND, "not_found", "The project was not found.");
+            }
+            database.query("""
+                    SELECT m.user_id, m.role FROM project_members m JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL
+                    WHERE m.project_id = ? ORDER BY lower(u.name), u.id
+                    """, row -> {
+                UUID user = row.getObject(1, UUID.class);
+                if (wanted.putIfAbsent(user, forced != null ? forced : ProjectRole.fromValue(row.getString(2))) == null) via.put(user, "project");
+            }, source);
+        }
+        if (wanted.isEmpty()) throw ProjectAccess.error(HttpStatus.BAD_REQUEST, "invalid_body", "There is no one to add.");
+        if (wanted.size() > MAX_BULK) {
+            throw ProjectAccess.error(HttpStatus.BAD_REQUEST, "invalid_body", "Add at most " + MAX_BULK + " people at once.");
+        }
+        var already = new HashSet<>(database.queryForList("SELECT user_id FROM project_members WHERE project_id = ?", UUID.class, project));
+        var inOrg = new HashSet<>(database.queryForList("""
+                SELECT m.user_id FROM memberships m JOIN users u ON u.id = m.user_id
+                WHERE m.org_id = ? AND u.deleted_at IS NULL AND m.user_id = ANY (CAST(? AS uuid[]))
+                """, UUID.class, org, uuids(wanted.keySet())));
+        long seats = limits.seats(org);
+        var added = new ArrayList<UUID>();
+        var skipped = new ArrayList<SkippedMember>();
+        for (var entry : wanted.entrySet()) {
+            UUID user = entry.getKey();
+            if (already.contains(user)) skipped.add(new SkippedMember(user, SkippedMember.ReasonEnum.ALREADY_MEMBER));
+            else if (!inOrg.contains(user)) skipped.add(new SkippedMember(user, SkippedMember.ReasonEnum.NOT_ORG_MEMBER));
+            else {
+                database.update("INSERT INTO project_members (org_id, project_id, user_id, role, added_by) VALUES (?, ?, ?, ?, ?)",
+                        org, project, user, entry.getValue().getValue(), actor);
+                added.add(user);
+            }
+        }
+        // Review D-20: one check for the batch, as for one person: refused as a whole when it goes over the plan's seats.
+        limits.checkSeatsAdded(org, actor, seats);
+        String by = database.queryForObject("SELECT name FROM users WHERE id = ?", String.class, actor);
+        for (UUID user : added) {
+            String role = wanted.get(user).getValue();
+            record(org, project, actor, "project.member_added", "user", user, Map.of("role", role, "via", via.get(user)));
+            if (!actor.equals(user)) {
+                notifications.send(user, org, project, "project_member.added", "membership",
+                        Map.of("project", visible.getName(), "role", role, "by", by == null ? "" : by),
+                        notifications.projectUrl(org, project), "project", project);
+            }
+        }
+        var members = queryMembers(project, null).stream().filter(m -> added.contains(m.getUser().getId())).toList();
+        return new ProjectMembersAdded(new ArrayList<>(members), skipped);
+    }
+
+    /**
+     * Review D-31: several people off a project at once (offboarding). The project keeps a lead (`409 last_lead`, nothing
+     * removed); people who weren't on it are ignored.
+     */
+    @Transactional
+    public ProjectMembersRemoved removeMembers(UUID project, UUID actor, List<UUID> users) {
+        UUID org = access.lock(project, actor, "manageMembers").getOrgId();
+        if (users == null || users.isEmpty()) throw ProjectAccess.error(HttpStatus.BAD_REQUEST, "invalid_body", "Choose who to remove.");
+        if (users.size() > MAX_BULK) {
+            throw ProjectAccess.error(HttpStatus.BAD_REQUEST, "invalid_body", "Remove at most " + MAX_BULK + " people at once.");
+        }
+        var removed = database.queryForList("""
+                DELETE FROM project_members WHERE project_id = ? AND user_id = ANY (CAST(? AS uuid[])) RETURNING user_id
+                """, UUID.class, project, uuids(new LinkedHashSet<>(users)));
+        if (database.queryForObject("SELECT count(*) FROM project_members WHERE project_id = ? AND role = 'lead'", Long.class, project) == 0) {
+            throw ProjectAccess.error(HttpStatus.CONFLICT, "last_lead", "A project needs at least one lead.");
+        }
+        for (UUID user : removed) record(org, project, actor, "project.member_removed", "user", user, Map.of("bulk", true));
+        return new ProjectMembersRemoved(new ArrayList<>(removed));
+    }
+
+    /** At most this many people in one bulk add or remove (the contract's `maxItems`). */
+    private static final int MAX_BULK = 500;
+
+    /** A uuid[] literal for `CAST(? AS uuid[])`, as the rest of the backend binds id lists. */
+    private static String uuids(Collection<UUID> ids) {
+        return "{" + String.join(",", ids.stream().map(UUID::toString).toList()) + "}";
     }
 
     @Transactional

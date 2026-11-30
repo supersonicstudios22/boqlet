@@ -27,7 +27,9 @@ isn't built (P48), so the vendor sections below are specification only.
 | Rename org, change settings (incl. `approvalRequired`, `fourEyes`, `onlyChosenReviewers`, `approverNotSaver`, `libraryApproval`, `presetPolicy`, `publicLinksAllowed`, formats) | ✓ | ✓ | | |
 | Billing, plan, see invoices | ✓ | | | |
 | Delete org | ✓ | | | |
-| Invite / remove members, change roles | ✓ | ✓ | | |
+| Invite / remove members, change roles (an invitation may name projects to join, with a project role; review D-31) | ✓ | ✓ | | |
+| Teams: create, edit (name, default project role, people), delete (`/orgs/{orgId}/teams`, `/teams/{teamId}`; review D-31) | ✓ | ✓ | | |
+| Teams: see them (to add one to a project) | ✓ | ✓ | ✓ | ✓ |
 | Make someone owner | ✓ | | | |
 | Create projects (org setting `projectCreation`; with `leads_and_admins`, a library editor or member only while they lead an active project of the org; a sample project always, review C-32) | ✓ | ✓ | ✓ | ✓ |
 | See all projects | ✓ | ✓ | | |
@@ -57,7 +59,7 @@ Org owners and admins act as `lead` on every project. The creator of a project b
 |---|---|---|---|---|
 | See project, models, BoQs (working and saved versions), explanations, viewer, change reports (compare runs, the Changes tab; review C-14), exports | ✓ | ✓ | ✓ | ✓ |
 | Edit project settings, defaults, archive | ✓ | | | |
-| Manage project members | ✓ | | | |
+| Manage project members: one at a time, or in one step people, a team or another project's members (`members/bulk`; someone already on the project keeps their role), and several off at once (`members/remove`, the project keeps a lead; review D-31) | ✓ | | | |
 | Create models, upload versions, edit scope | ✓ | ✓ | | |
 | Create BoQs, edit inputs, generate runs | ✓ | ✓ | | |
 | Answer questions (project decisions) | ✓ | ✓ | | |

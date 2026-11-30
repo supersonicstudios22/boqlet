@@ -23,12 +23,15 @@ class OrgController implements OrgsApi {
     private final Idempotency idempotency;
     private final com.boqlet.api.project.OrgSearch search;
     private final com.boqlet.api.project.Projects projects;
+    private final Teams teams;
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(OrgController.class);
     /** The sample project's name, as the app names the one "Try with a sample project" makes. */
     static final String SAMPLE_NAME = "Duplex (sample)";
 
     OrgController(OrgAccess access, Orgs orgs, Invitations invitations, AuditReader audit, Attention attention, TeamView team,
-                  Idempotency idempotency, com.boqlet.api.project.OrgSearch search, com.boqlet.api.project.Projects projects) {
+                  Idempotency idempotency, com.boqlet.api.project.OrgSearch search, com.boqlet.api.project.Projects projects,
+                  Teams teams) {
+        this.teams = teams;
         this.team = team;
         this.search = search;
         this.projects = projects;
@@ -162,6 +165,27 @@ class OrgController implements OrgsApi {
     @Override
     public ResponseEntity<TeamOverview> getTeamOverview(UUID org) {
         return ResponseEntity.ok(team.overview(org, actor()));
+    }
+
+    @Override
+    public ResponseEntity<List<Team>> listTeams(UUID org) {
+        return ResponseEntity.ok(teams.list(org, actor()));
+    }
+
+    @Override
+    public ResponseEntity<Team> createTeam(UUID org, TeamCreate request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(teams.create(org, actor(), request));
+    }
+
+    @Override
+    public ResponseEntity<Team> updateTeam(UUID id, TeamUpdate request) {
+        return ResponseEntity.ok(teams.update(id, actor(), request));
+    }
+
+    @Override
+    public ResponseEntity<Void> deleteTeam(UUID id) {
+        teams.delete(id, actor());
+        return ResponseEntity.noContent().build();
     }
 
     private static UUID actor() {

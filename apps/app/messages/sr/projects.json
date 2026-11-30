@@ -294,6 +294,19 @@
     "unlock": "Omogući izmene",
     "defaults": "Podrazumevano za nove predmere",
     "defaultsHint": "Novi predmeri u ovom projektu počinju od ovih verzija šablona. Već napravljeni predmeri zadržavaju svoje: prebacite ih na kartici „Podešavanje“ predmera ili u odeljku „Gde se koristi“ šablona.",
-    "defaultsSaved": "Podrazumevane vrednosti su sačuvane"
+    "defaultsSaved": "Podrazumevane vrednosti su sačuvane",
+    "addTeam": "Dodaj tim",
+    "addTeamHint": "Članovi tima dobijaju ulogu tima; ko je već ovde zadržava svoju.",
+    "chooseTeam": "Izaberite tim",
+    "noTeams": "Još nema timova (Podešavanja › Članovi)",
+    "teamOption": "{name} · {n, plural, one {# osoba} few {# osobe} other {# osoba}} · {role}",
+    "copyFrom": "Kopiraj članove iz",
+    "chooseProject": "Izaberite projekat",
+    "copy": "Kopiraj",
+    "staffed": "{added, plural, =0 {Niko nije dodat} one {Dodata je # osoba} few {Dodate su # osobe} other {Dodato je # osoba}}{kept, plural, =0 {} one {; # koja je već ovde zadržala je svoju ulogu} few {; # koje su već ovde zadržale su svoje uloge} other {; # koje su već ovde zadržale su svoje uloge}}.",
+    "removeSelected": "Ukloni {n, plural, one {# osobu} few {# osobe} other {# osoba}}",
+    "removedMany": "{n, plural, one {Uklonjena je # osoba} few {Uklonjene su # osobe} other {Uklonjeno je # osoba}}.",
+    "pick": "Izaberi",
+    "pickOne": "Izaberi: {name}"
   }
 }

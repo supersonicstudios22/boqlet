@@ -238,6 +238,11 @@ paths:
               properties:
                 email: { type: string, format: email, maxLength: 254 }
                 role: { $ref: "#/components/schemas/OrgRole" }
+                projects:
+                  type: array
+                  maxItems: 50
+                  description: "Review D-31: the projects the person joins when they accept, each with a project role (active projects of the org; one archived by then is skipped)"
+                  items: { $ref: "#/components/schemas/InvitationProject" }
       responses:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/OrgInvitation" } } } }
         "402": { $ref: "#/components/responses/LimitReached" }
@@ -307,6 +312,44 @@ paths:
         projects they lead (owners and admins: every project).
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AttentionItem" } } } } }
+  /orgs/{orgId}/teams:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }]
+    get:
+      tags: [orgs]
+      operationId: listTeams
+      description: "The org's teams with their members and default project role (review D-31). Every member of the org may read them, to add a team to a project."
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Team" } } } } }
+    post:
+      tags: [orgs]
+      operationId: createTeam
+      description: "A team: a name, a default project role and org members (review D-31). Owners and admins. `409 team_name_taken`; `400 not_org_member` with `details.userIds`. Audited `team.created`."
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/TeamCreate" } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Team" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /teams/{teamId}:
+    parameters: [{ name: teamId, in: path, required: true, schema: { type: string, format: uuid } }]
+    patch:
+      tags: [orgs]
+      operationId: updateTeam
+      description: "Rename a team, change its default role, or replace its members (`memberIds`, the whole list). Owners and admins; audited `team.updated` with what changed. Projects the team was added to keep their members: a team staffs, it doesn't follow."
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/TeamUpdate" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Team" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [orgs]
+      operationId: deleteTeam
+      description: "Delete a team (owners and admins; audited `team.deleted`). Its members stay on the projects it staffed."
+      responses:
+        "204": { description: Deleted }
   /orgs/{orgId}/team:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
     get:
@@ -579,6 +622,52 @@ paths:
       responses:
         "201": { description: Added, content: { application/json: { schema: { $ref: "#/components/schemas/ProjectMember" } } } }
         "402": { $ref: "#/components/responses/LimitReached" }
+  /projects/{projectId}/members/bulk:
+    parameters: [{ $ref: "#/components/parameters/ProjectId" }]
+    post:
+      tags: [projects]
+      operationId: addProjectMembers
+      description: >-
+        Staff a project in one step (review D-31): people (`userIds`, with `role`), teams (`teamIds`, each person with
+        the team's default role) and the members of another project of the org (`fromProjectId`, each with their role
+        there); `role`, when given, applies to everyone. The first source that names a person decides their role.
+        Someone already on the project keeps their role (`skipped` with `already_member`: the project role wins over a
+        team's default); someone not in the org is `skipped` with `not_org_member`. At most 500 people. Needs
+        `manageMembers`; the plan's seats are checked once for the batch (`402`). Each person added is told and audited
+        (`project.member_added`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userIds: { type: array, maxItems: 500, items: { type: string, format: uuid } }
+                teamIds: { type: array, maxItems: 50, items: { type: string, format: uuid } }
+                fromProjectId: { type: string, format: uuid }
+                role: { $ref: "#/components/schemas/ProjectRole" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProjectMembersAdded" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "402": { $ref: "#/components/responses/LimitReached" }
+  /projects/{projectId}/members/remove:
+    parameters: [{ $ref: "#/components/parameters/ProjectId" }]
+    post:
+      tags: [projects]
+      operationId: removeProjectMembers
+      description: "Take several people off a project at once (review D-31, offboarding). People not on it are ignored. The project keeps a lead: removing every lead is `409 last_lead` and nothing is removed. Needs `manageMembers`; each removal audited (`project.member_removed`)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userIds]
+              properties:
+                userIds: { type: array, minItems: 1, maxItems: 500, items: { type: string, format: uuid } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProjectMembersRemoved" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
   /projects/{projectId}/members/{userId}:
     parameters: [{ $ref: "#/components/parameters/ProjectId" }, { $ref: "#/components/parameters/UserId" }]
     patch:
@@ -3684,6 +3773,57 @@ components:
         status: { type: string, enum: [pending, accepted, revoked, expired] }
         expiresAt: { type: string, format: date-time }
         invitedBy: { $ref: "#/components/schemas/UserRef" }
+        projects:
+          type: array
+          description: "The projects the person joins on accepting (review D-31), with their names"
+          items: { $ref: "#/components/schemas/InvitationProject" }
+    InvitationProject:
+      type: object
+      required: [projectId, role]
+      properties:
+        projectId: { type: string, format: uuid }
+        role: { $ref: "#/components/schemas/ProjectRole" }
+        projectName: { type: string, description: Read-only }
+    Team:
+      type: object
+      description: "Review D-31: a named group of org members with a default project role, for staffing projects"
+      required: [id, orgId, name, defaultRole, members]
+      properties:
+        id: { type: string, format: uuid }
+        orgId: { type: string, format: uuid }
+        name: { type: string }
+        defaultRole: { $ref: "#/components/schemas/ProjectRole" }
+        members: { type: array, items: { $ref: "#/components/schemas/UserRef" } }
+    TeamCreate:
+      type: object
+      required: [name, defaultRole]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        defaultRole: { $ref: "#/components/schemas/ProjectRole" }
+        memberIds: { type: array, maxItems: 500, items: { type: string, format: uuid } }
+    TeamUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        defaultRole: { $ref: "#/components/schemas/ProjectRole" }
+        memberIds: { type: array, maxItems: 500, items: { type: string, format: uuid }, description: The whole list }
+    ProjectMembersAdded:
+      type: object
+      required: [added, skipped]
+      properties:
+        added: { type: array, items: { $ref: "#/components/schemas/ProjectMember" } }
+        skipped: { type: array, items: { $ref: "#/components/schemas/SkippedMember" } }
+    SkippedMember:
+      type: object
+      required: [userId, reason]
+      properties:
+        userId: { type: string, format: uuid }
+        reason: { type: string, enum: [already_member, not_org_member] }
+    ProjectMembersRemoved:
+      type: object
+      required: [removed]
+      properties:
+        removed: { type: array, items: { type: string, format: uuid } }
     NotificationPreferences:
       type: object
       properties:

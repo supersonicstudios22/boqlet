@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
-import { useProjectMembers } from "@/api/hooks/projects";
+import { useProjectMembers, useProjects } from "@/api/hooks/projects";
+import { useTeams } from "@/features/settings/teams-settings";
 import { usePresetCatalogue, type RevisionInputs } from "@/api/hooks/boqs";
 import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
 import { OrderedPresets, RuleSetSection } from "@/features/boqs/setup-tab";
@@ -234,6 +235,33 @@ function Members() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<ProjectRole>("estimator");
   const [hint, setHint] = useState<string | null>(null);
+  // Review D-31: a team or another project's members in one step, and several people off at once.
+  const teams = useTeams(org.id);
+  const projects = useProjects(org.id, { status: "active" });
+  const others = (projects.data ?? []).filter((p) => p.id !== project.id && !p.sample);
+  const [teamId, setTeamId] = useState("");
+  const [fromId, setFromId] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const bulk = useMutation({
+    mutationFn: async (body: { teamIds?: string[]; fromProjectId?: string }) =>
+      (await api.POST("/projects/{projectId}/members/bulk", { params: { path: { projectId: project.id } }, body })).data!,
+    onSuccess: async (result) => {
+      toast(t("staffed", { added: result.added.length, kept: result.skipped.filter((s) => s.reason === "already_member").length }));
+      setTeamId("");
+      setFromId("");
+      await refresh();
+    },
+    onError: (e) => toast.error(message(e)),
+  });
+  const removeMany = useMutation({
+    mutationFn: async (userIds: string[]) => (await api.POST("/projects/{projectId}/members/remove", { params: { path: { projectId: project.id } }, body: { userIds } })).data!,
+    onSuccess: async (result) => {
+      toast(t("removedMany", { n: result.removed.length }));
+      setPicked([]);
+      await refresh();
+    },
+    onError: (e) => toast.error(message(e)),
+  });
 
   const add = useMutation({
     mutationFn: async (userId: string) => api.POST("/projects/{projectId}/members", { params: { path: { projectId: project.id } }, body: { userId, role } }),
@@ -297,9 +325,53 @@ function Members() {
           </Button>
         </form>
       )}
+      {manage && (
+        <div className="flex flex-wrap items-end gap-3" data-testid="staff-project">
+          <Field id="pm-team" label={t("addTeam")} hint={t("addTeamHint")}>
+            <div className="flex gap-2">
+              <NativeSelect id="pm-team" value={teamId} onChange={(e) => setTeamId(e.target.value)} disabled={!teams.data?.length} data-testid="project-add-team">
+                <option value="">{teams.data?.length ? t("chooseTeam") : t("noTeams")}</option>
+                {teams.data?.map((team) => (
+                  <option key={team.id} value={team.id}>
+                    {t("teamOption", { name: team.name, n: team.members.length, role: roles(team.defaultRole) })}
+                  </option>
+                ))}
+              </NativeSelect>
+              <Button variant="outline" disabled={!teamId || bulk.isPending} onClick={() => bulk.mutate({ teamIds: [teamId] })} data-testid="project-add-team-submit">
+                {t("add")}
+              </Button>
+            </div>
+          </Field>
+          <Field id="pm-copy" label={t("copyFrom")}>
+            <div className="flex gap-2">
+              <NativeSelect id="pm-copy" value={fromId} onChange={(e) => setFromId(e.target.value)} disabled={!others.length} data-testid="project-copy-from">
+                <option value="">{t("chooseProject")}</option>
+                {others.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </NativeSelect>
+              <Button variant="outline" disabled={!fromId || bulk.isPending} onClick={() => bulk.mutate({ fromProjectId: fromId })} data-testid="project-copy-submit">
+                {t("copy")}
+              </Button>
+            </div>
+          </Field>
+          {picked.length > 0 && (
+            <Button variant="outline" className="ml-auto" disabled={removeMany.isPending} onClick={() => removeMany.mutate(picked)} data-testid="project-remove-selected">
+              {t("removeSelected", { n: picked.length })}
+            </Button>
+          )}
+        </div>
+      )}
       <Table data-testid="project-members">
         <TableHeader>
           <TableRow>
+            {manage && (
+              <TableHead className="w-8">
+                <span className="sr-only">{t("pick")}</span>
+              </TableHead>
+            )}
             <TableHead className="label-caps">{t("name")}</TableHead>
             <TableHead className="label-caps">{t("email")}</TableHead>
             <TableHead className="label-caps">{t("role")}</TableHead>
@@ -309,6 +381,17 @@ function Members() {
         <TableBody>
           {members.data?.map((m) => (
             <TableRow key={m.user.id} data-testid={`project-member-${m.user.email}`}>
+              {manage && (
+                <TableCell>
+                  <input
+                    type="checkbox"
+                    aria-label={t("pickOne", { name: m.user.name })}
+                    checked={picked.includes(m.user.id)}
+                    onChange={(e) => setPicked((now) => (e.target.checked ? [...now, m.user.id] : now.filter((id) => id !== m.user.id)))}
+                    data-testid={`project-member-pick-${m.user.email}`}
+                  />
+                </TableCell>
+              )}
               <TableCell>{m.user.name}</TableCell>
               <TableCell className="text-muted-foreground">{m.user.email}</TableCell>
               <TableCell>

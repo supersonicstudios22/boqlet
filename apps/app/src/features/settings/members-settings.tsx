@@ -20,13 +20,17 @@ import { useOrg } from "@/features/orgs/org-context";
 import { orgCan, type OrgRole } from "@/lib/permissions";
 import { InlineError } from "@/components/errors/inline-error";
 import { idempotencyHeaders } from "@/api/idempotency";
+import type { Schemas } from "@ifc-boq/api";
+import { useProjects } from "@/api/hooks/projects";
+import { PROJECT_ROLES, TeamsSettings } from "./teams-settings";
 
 const ROLES: OrgRole[] = ["owner", "admin", "library_editor", "member"];
 
-/** S22: members (role, remove) and invitations (invite, resend, revoke) (F01 §5–§8). */
+/** S22: members (role, remove), invitations (invite, resend, revoke; F01 §5–§8) and teams (review D-31). */
 export function MembersSettings() {
   const t = useTranslations("settings.members");
   const roles = useTranslations("common.roles");
+  const projectRoles = useTranslations("projects.list.roles");
   const format = useFormatter();
   const relativeTime = useRelativeTime();
   const message = useErrorMessage();
@@ -51,11 +55,19 @@ export function MembersSettings() {
 
   const [email, setEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<OrgRole>("member");
+  // Review D-31: the projects the person joins on accepting, all with one project role.
+  const [inviteProjects, setInviteProjects] = useState<string[]>([]);
+  const [projectRole, setProjectRole] = useState<Schemas["ProjectRole"]>("estimator");
+  const activeProjects = useProjects(org.id, { status: "active" });
   const invite = useMutation({
-    mutationFn: async () => (await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId: org.id } }, body: { email: email.trim(), role: inviteRole }, headers: idempotencyHeaders(`inviteMember:${org.id}`, { email: email.trim(), role: inviteRole }) })).data!,
+    mutationFn: async () => {
+      const body = { email: email.trim(), role: inviteRole, ...(inviteProjects.length ? { projects: inviteProjects.map((projectId) => ({ projectId, role: projectRole })) } : {}) };
+      return (await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId: org.id } }, body, headers: idempotencyHeaders(`inviteMember:${org.id}`, body) })).data!;
+    },
     onSuccess: async (inv) => {
       toast(t("invited", { email: inv.email }));
       setEmail("");
+      setInviteProjects([]);
       await refresh();
     },
     // 402 opens the limit dialog (global handler); other errors show under the form.
@@ -124,6 +136,35 @@ export function MembersSettings() {
           </Button>
         </form>
       )}
+      {manage && !!activeProjects.data?.length && (
+        <details className="-mt-8 max-w-2xl" data-testid="invite-projects">
+          <summary className="cursor-pointer text-link">{inviteProjects.length ? t("inviteProjectsChosen", { n: inviteProjects.length }) : t("inviteProjects")}</summary>
+          <div className="mt-2 flex flex-col gap-2">
+            <Field id="invite-project-role" label={t("inviteProjectRole")}>
+              <NativeSelect id="invite-project-role" value={projectRole} onChange={(e) => setProjectRole(e.target.value as Schemas["ProjectRole"])} data-testid="invite-project-role">
+                {PROJECT_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {projectRoles(r)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {activeProjects.data.filter((p) => !p.sample).map((p) => (
+                <label key={p.id} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={inviteProjects.includes(p.id)}
+                    onChange={(e) => setInviteProjects((now) => (e.target.checked ? [...now, p.id] : now.filter((id) => id !== p.id)))}
+                    data-testid={`invite-project-${p.name}`}
+                  />
+                  {p.name}
+                </label>
+              ))}
+            </div>
+          </div>
+        </details>
+      )}
       {/* Review C-44: the seat quota beside the invite, and why it is disabled when the plan is full. */}
       {manage && seats && (
         <p className={blocked ? "-mt-8 max-w-2xl text-error" : "-mt-8 max-w-2xl text-muted-foreground"} data-testid="invite-quota" data-full={seats.full}>
@@ -189,6 +230,8 @@ export function MembersSettings() {
         </Table>
       </section>
 
+      <TeamsSettings />
+
       {manage && (
         <section className="flex flex-col gap-3">
           <h2 className="label-caps">{t("invitations")}</h2>
@@ -207,7 +250,14 @@ export function MembersSettings() {
               <TableBody>
                 {invitations.data.map((inv) => (
                   <TableRow key={inv.id} data-testid={`invitation-${inv.email}`}>
-                    <TableCell>{inv.email}</TableCell>
+                    <TableCell>
+                      {inv.email}
+                      {!!inv.projects?.length && (
+                        <span className="block text-muted-foreground" data-testid="invitation-projects">
+                          {t("invitationProjects", { projects: inv.projects.map((p) => `${p.projectName ?? ""} (${projectRoles(p.role)})`).join(", ") })}
+                        </span>
+                      )}
+                    </TableCell>
                     <TableCell>{roles(inv.role)}</TableCell>
                     <TableCell>{t(`invitationStatus.${inv.status}`)}</TableCell>
                     <TableCell className="tabular-nums">{format.dateTime(new Date(inv.expiresAt), { dateStyle: "medium" })}</TableCell>

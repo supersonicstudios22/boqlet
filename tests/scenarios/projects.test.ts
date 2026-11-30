@@ -246,3 +246,94 @@ describe("A-44 project defaults and newer preset versions", () => {
     expect((await own.GET("/projects/{projectId}", { params: { path: { projectId: houseA.id } } })).data!.defaultPresets![0]).toMatchObject({ presetId: preset.id, archived: true });
   });
 });
+
+/**
+ * Review D-31 (LEAD-014, FM-101): teams with a default project role; a project staffed by people, teams or another
+ * project's members in one step (the project role wins over a team's default); several people removed at once, the
+ * project keeping a lead; an invitation that names the projects the person joins.
+ */
+describe("D-31 teams and bulk staffing", () => {
+  it("adding a team adds all its members with the team's role; copy from a project; bulk remove keeps a lead", async () => {
+    const { owner, org } = await freeOrg();
+    await allowSeats(org.id, 10);
+    await allowProjects(org.id, 10);
+    const api = client(owner.token);
+    const join = async (name: string) => {
+      const email = uniqueEmail(name.toLowerCase());
+      await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId: org.id } }, body: { email, role: "member" } });
+      const person = await signUp(name, email);
+      const token = await invitationToken(email);
+      expect((await client(person.token).POST("/invitations/{token}/accept", { params: { path: { token } } })).response.status).toBe(200);
+      return person;
+    };
+    const [mira, luka, ana] = [await join("Mira"), await join("Luka"), await join("Ana")];
+    const outsider = await signUp("Outsider", uniqueEmail("outsider"));
+
+    // Owners and admins manage teams; every member reads them.
+    const stranger = await api.POST("/orgs/{orgId}/teams", { params: { path: { orgId: org.id } }, body: { name: "Estimating", defaultRole: "estimator", memberIds: [outsider.id] } });
+    expect(stranger.response.status).toBe(400);
+    expect(stranger.error).toMatchObject({ code: "not_org_member" });
+    const { data: team, response } = await api.POST("/orgs/{orgId}/teams", { params: { path: { orgId: org.id } }, body: { name: "Estimating", defaultRole: "estimator", memberIds: [mira.id, luka.id] } });
+    expect(response.status).toBe(201);
+    expect(team!.members.map((m) => m.id).sort()).toEqual([mira.id, luka.id].sort());
+    expect((await api.POST("/orgs/{orgId}/teams", { params: { path: { orgId: org.id } }, body: { name: "estimating", defaultRole: "viewer" } })).error).toMatchObject({ code: "team_name_taken" });
+    expect((await client(mira.token).GET("/orgs/{orgId}/teams", { params: { path: { orgId: org.id } } })).data!.map((t) => t.name)).toEqual(["Estimating"]);
+    expect((await client(mira.token).POST("/orgs/{orgId}/teams", { params: { path: { orgId: org.id } }, body: { name: "Mine", defaultRole: "viewer" } })).response.status).toBe(403);
+
+    // A team on a project: its members with the team's role; Luka, already a viewer, keeps his role.
+    const { data: first } = await createProject(owner, org.id, "Tower A");
+    await api.POST("/projects/{projectId}/members", { params: { path: { projectId: first!.id } }, body: { userId: luka.id, role: "viewer" } });
+    const staffed = await api.POST("/projects/{projectId}/members/bulk", { params: { path: { projectId: first!.id } }, body: { teamIds: [team!.id] } });
+    expect(staffed.response.status).toBe(200);
+    expect(staffed.data!.added.map((m) => [m.user.id, m.role])).toEqual([[mira.id, "estimator"]]);
+    expect(staffed.data!.skipped).toEqual([{ userId: luka.id, reason: "already_member" }]);
+    const roles = async (projectId: string) =>
+      Object.fromEntries((await api.GET("/projects/{projectId}/members", { params: { path: { projectId } } })).data!.map((m) => [m.user.id, m.role]));
+    expect(await roles(first!.id)).toEqual({ [owner.id]: "lead", [mira.id]: "estimator", [luka.id]: "viewer" });
+    expect((await client(mira.token).GET("/projects/{projectId}", { params: { path: { projectId: first!.id } } })).data!.myRole).toBe("estimator");
+
+    // People need a role; another project's members come with theirs; an outsider is skipped.
+    const { data: second } = await createProject(owner, org.id, "Tower B");
+    expect((await api.POST("/projects/{projectId}/members/bulk", { params: { path: { projectId: second!.id } }, body: { userIds: [ana.id] } })).response.status).toBe(400);
+    const copied = await api.POST("/projects/{projectId}/members/bulk", { params: { path: { projectId: second!.id } }, body: { fromProjectId: first!.id } });
+    expect(copied.data!.skipped).toEqual([{ userId: owner.id, reason: "already_member" }]);
+    const people = await api.POST("/projects/{projectId}/members/bulk", { params: { path: { projectId: second!.id } }, body: { userIds: [ana.id, outsider.id], role: "approver" } });
+    expect(people.data!.skipped).toEqual([{ userId: outsider.id, reason: "not_org_member" }]);
+    expect(await roles(second!.id)).toEqual({ [owner.id]: "lead", [ana.id]: "approver", [mira.id]: "estimator", [luka.id]: "viewer" });
+    // Only those who manage members.
+    expect((await client(mira.token).POST("/projects/{projectId}/members/bulk", { params: { path: { projectId: second!.id } }, body: { teamIds: [team!.id] } })).response.status).toBe(403);
+
+    // Bulk remove: never the last lead (nothing removed), then the others in one call.
+    const lastLead = await api.POST("/projects/{projectId}/members/remove", { params: { path: { projectId: second!.id } }, body: { userIds: [owner.id, mira.id] } });
+    expect(lastLead.error).toMatchObject({ code: "last_lead" });
+    expect(Object.keys(await roles(second!.id))).toHaveLength(4);
+    const removed = await api.POST("/projects/{projectId}/members/remove", { params: { path: { projectId: second!.id } }, body: { userIds: [mira.id, luka.id, outsider.id] } });
+    expect(removed.data!.removed.sort()).toEqual([mira.id, luka.id].sort());
+    expect(await roles(second!.id)).toEqual({ [owner.id]: "lead", [ana.id]: "approver" });
+
+    // Editing and deleting a team doesn't touch the projects it staffed.
+    const renamed = await client(owner.token).PATCH("/teams/{teamId}", { params: { path: { teamId: team!.id } }, body: { name: "Cost team", defaultRole: "viewer", memberIds: [mira.id] } });
+    expect(renamed.data).toMatchObject({ name: "Cost team", defaultRole: "viewer", members: [{ id: mira.id }] });
+    expect((await api.DELETE("/teams/{teamId}", { params: { path: { teamId: team!.id } } })).response.status).toBe(204);
+    expect((await roles(first!.id))[mira.id]).toBe("estimator");
+  });
+
+  it("an invitation names projects; accepting joins them with their roles", async () => {
+    const { owner, org } = await freeOrg();
+    await allowSeats(org.id, 10);
+    await allowProjects(org.id, 10);
+    const { data: project } = await createProject(owner, org.id, "Station");
+    const email = uniqueEmail("staffed");
+    const invited = await client(owner.token).POST("/orgs/{orgId}/invitations", { params: { path: { orgId: org.id } }, body: { email, role: "member", projects: [{ projectId: project!.id, role: "estimator" }] } });
+    expect(invited.response.status).toBe(201);
+    expect(invited.data!.projects).toEqual([{ projectId: project!.id, role: "estimator", projectName: "Station" }]);
+    const person = await signUp("Petra", email);
+    const token = await invitationToken(email);
+    expect((await client(person.token).POST("/invitations/{token}/accept", { params: { path: { token } } })).response.status).toBe(200);
+    expect((await client(person.token).GET("/projects/{projectId}", { params: { path: { projectId: project!.id } } })).data!.myRole).toBe("estimator");
+    const elsewhere = await freeOrg();
+    const { data: foreign } = await createProject(elsewhere.owner, elsewhere.org.id, "Not yours");
+    const refused = await client(owner.token).POST("/orgs/{orgId}/invitations", { params: { path: { orgId: org.id } }, body: { email: uniqueEmail("nope"), role: "member", projects: [{ projectId: foreign!.id, role: "viewer" }] } });
+    expect(refused.response.status).toBe(400);
+  });
+});

@@ -262,6 +262,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orgs/{orgId}/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /** @description The org's teams with their members and default project role (review D-31). Every member of the org may read them, to add a team to a project. */
+        get: operations["listTeams"];
+        put?: never;
+        /** @description A team: a name, a default project role and org members (review D-31). Owners and admins. `409 team_name_taken`; `400 not_org_member` with `details.userIds`. Audited `team.created`. */
+        post: operations["createTeam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/{teamId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teamId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Delete a team (owners and admins; audited `team.deleted`). Its members stay on the projects it staffed. */
+        delete: operations["deleteTeam"];
+        options?: never;
+        head?: never;
+        /** @description Rename a team, change its default role, or replace its members (`memberIds`, the whole list). Owners and admins; audited `team.updated` with what changed. Projects the team was added to keep their members: a team staffs, it doesn't follow. */
+        patch: operations["updateTeam"];
+        trace?: never;
+    };
     "/orgs/{orgId}/team": {
         parameters: {
             query?: never;
@@ -596,6 +636,44 @@ export interface paths {
         put?: never;
         /** @description Add an org member by userId (project members are org members only, P28). */
         post: operations["addProjectMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectId}/members/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Staff a project in one step (review D-31): people (`userIds`, with `role`), teams (`teamIds`, each person with the team's default role) and the members of another project of the org (`fromProjectId`, each with their role there); `role`, when given, applies to everyone. The first source that names a person decides their role. Someone already on the project keeps their role (`skipped` with `already_member`: the project role wins over a team's default); someone not in the org is `skipped` with `not_org_member`. At most 500 people. Needs `manageMembers`; the plan's seats are checked once for the batch (`402`). Each person added is told and audited (`project.member_added`). */
+        post: operations["addProjectMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectId}/members/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Take several people off a project at once (review D-31, offboarding). People not on it are ignored. The project keeps a lead: removing every lead is `409 last_lead` and nothing is removed. Needs `manageMembers`; each removal audited (`project.member_removed`). */
+        post: operations["removeProjectMembers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3827,6 +3905,49 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             invitedBy?: components["schemas"]["UserRef"];
+            /** @description The projects the person joins on accepting (review D-31), with their names */
+            projects?: components["schemas"]["InvitationProject"][];
+        };
+        InvitationProject: {
+            /** Format: uuid */
+            projectId: string;
+            role: components["schemas"]["ProjectRole"];
+            /** @description Read-only */
+            projectName?: string;
+        };
+        /** @description Review D-31: a named group of org members with a default project role, for staffing projects */
+        Team: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orgId: string;
+            name: string;
+            defaultRole: components["schemas"]["ProjectRole"];
+            members: components["schemas"]["UserRef"][];
+        };
+        TeamCreate: {
+            name: string;
+            defaultRole: components["schemas"]["ProjectRole"];
+            memberIds?: string[];
+        };
+        TeamUpdate: {
+            name?: string;
+            defaultRole?: components["schemas"]["ProjectRole"];
+            /** @description The whole list */
+            memberIds?: string[];
+        };
+        ProjectMembersAdded: {
+            added: components["schemas"]["ProjectMember"][];
+            skipped: components["schemas"]["SkippedMember"][];
+        };
+        SkippedMember: {
+            /** Format: uuid */
+            userId: string;
+            /** @enum {string} */
+            reason: "already_member" | "not_org_member";
+        };
+        ProjectMembersRemoved: {
+            removed: string[];
         };
         NotificationPreferences: {
             /** @description Category → on/off. Core categories: jobs, versions, reviews, membership, limits; modules add theirs (e.g. pricing) */
@@ -6245,6 +6366,8 @@ export interface operations {
                     /** Format: email */
                     email: string;
                     role: components["schemas"]["OrgRole"];
+                    /** @description Review D-31: the projects the person joins when they accept, each with a project role (active projects of the org; one archived by then is skipped) */
+                    projects?: components["schemas"]["InvitationProject"][];
                 };
             };
         };
@@ -6387,6 +6510,104 @@ export interface operations {
                     "application/json": components["schemas"]["AttentionItem"][];
                 };
             };
+        };
+    };
+    listTeams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"][];
+                };
+            };
+        };
+    };
+    createTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamCreate"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teamId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teamId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Team"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            409: components["responses"]["Conflict"];
         };
     };
     getTeamOverview: {
@@ -6944,6 +7165,69 @@ export interface operations {
                 };
             };
             402: components["responses"]["LimitReached"];
+        };
+    };
+    addProjectMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    userIds?: string[];
+                    teamIds?: string[];
+                    /** Format: uuid */
+                    fromProjectId?: string;
+                    role?: components["schemas"]["ProjectRole"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMembersAdded"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            402: components["responses"]["LimitReached"];
+        };
+    };
+    removeProjectMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    userIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectMembersRemoved"];
+                };
+            };
+            409: components["responses"]["Conflict"];
         };
     };
     removeProjectMember: {
