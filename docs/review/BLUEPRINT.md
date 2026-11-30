@@ -360,6 +360,7 @@ item. The package's PROGRESS.md row points here.
 | DEC-221 | WP-D9 D-39 | **"Start from your last BoQ" is a server call that makes drafts; the old-workbook reading of F16 "Later" stays out.** The item says "a saved BoQ's presets and answers (as org drafts)": one endpoint (`setup/from-boq`) reads the BoQ's current inputs and makes the drafts the wizard already works in, so the steps, the preview and "Publish all" are unchanged. Answers: name answers are what a firm repeats project to project and have a dictionary form (a promotion's entry), so they go into the dictionary draft; other answers are project-specific (D-24 keeps them as proposals) and are not copied. A kind the org already has is continued, as "Make it ours" does, so the plan's company-preset limit is never hit by a second run; the BoQ's rule set then reaches the org only when the org has none. F16's "upload a BoQ you made before" (xlsx, Q23: how to match items to kinds of line) is the owner's open question and is not part of D-39. |
 | DEC-222 | WP-D10 D-40 | **ReportLab for the PDF; every format reads one layout; the dimension sheet is a workbook.** The item allows "a headless renderer or ReportLab" and names the risk "PDF engine weight in the worker image": ReportLab is pure Python with a small C accelerator (a few MB), where a headless browser or LibreOffice would add hundreds of MB to every worker. Rather than refactor the tested workbook writer, `export_formats.layout` walks the same groups with the workbook's own helpers (`_Group`, `section_path`, `position_numbers`, `shown`, `subtotal`), so the PDF and CSV can't order or total differently. The PDF shows the bill only (no Cover or Calculation pages; its header carries the Cover's facts) in Helvetica: a font with wider coverage is a later item (N-99). The CSV is data: lines only, the section in a column, the firm's decimal mark without thousands marks, `;` between columns where `,` is the decimal mark (Excel's own CSV convention in those locales), UTF-8 with a BOM. A dimension sheet for a second QS is a workbook (they tick it in Excel), named `_dimensions.xlsx`. The job type stays `export_xlsx` (its name is stored on jobs and handlers); `format` in its input picks the renderer and `fileKey` names the file. |
 | DEC-223 | WP-D10 D-41 | **IfcCostSchedule built; GAEB DA XML and ÖNORM A 2063 skipped as the owner's (the session's instruction: anything needing the owner is skipped).** The item puts a sourcing check first. IFC4 is buildingSMART's open schema and ifcopenshell is already a dependency, so the cost schedule is built and validated against the schema in the test. GAEB's terms for building its format into a sold product could not be verified here, ÖNORM A 2063 is a paid standard whose text may not be copied or fed to AI tools (rule 8), and whether DACH firms need either at launch is the owner's Q12: both go to WP-D10b (D-41b) with status `skipped`. |
+| DEC-224 | WP-D11 D-42 | **Faces from the opening body's reach; a one-face void is a recess; the embedded intersection and 2nd-level boundaries split to D-42b.** "Detect recesses as void features in the wall body" and "place each opening on the faces it cuts" are one measurement: an opening's body projected on the host's thin axis either reaches both faces (through), one (a niche) or none (an inner void). Measured sides already see a niche (its back face replaces the face it cut), so the only error was counting it as an opening: gross area and room faces were inflated. The tolerance (5 % of thickness, 5 mm minimum) absorbs exporters that stop the body at the face. A filled opening keeps door/window even when it reaches one face. Per-face embedded intersection (a column showing through one face of a wall) and 2nd-level space boundaries (IfcRelSpaceBoundary geometry) need face-level solid intersection and sample models carrying 2nd-level boundaries, which none of the review samples has: they become D-42b (WP-D11b) rather than guesses. No parse-format bump: `faces` is optional and measure falls back to "both". |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -2198,6 +2199,16 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** `test_faces_rooms.py`, `test_scope_recess_building.py`.
 - **Effort:** L · **Depends on:** A-09, A-11 · **Risk:** geometry robustness — fall back to today's method with a log entry.
 
+#### D-42b · Faces II: per-face embedded intersection, 2nd-level space boundaries  (WP-D11b)
+- **Sources:** FM-93 · QS-009 (follow-up) · split from D-42 (DEC-224)
+- **Problem:** an element embedded in a wall (a column showing through one face) does not reduce that face; rooms take their faces from mesh contact, not from `IfcRelSpaceBoundary` 2nd-level geometry where a model has it.
+- **Why it matters:** finishes on walls with columns, and rooms bounded at wall centre lines by some tools.
+- **Change and approach:** intersect each embedded element with the host's faces (the part of its body that reaches a face, on that face's plane) and take it off that face; read `IfcRelSpaceBoundary2ndLevel` connection surfaces (polygons on planes) as room contacts when present, mesh contact otherwise.
+- **Files:** `engine/ifc_boq/geometry.py`, `parse.py`, `measure.py`; a hand-written fixture with 2nd-level boundaries and a column through one face.
+- **Acceptance:** a column showing on one face of a wall reduces only that face by its footprint; a model with 2nd-level boundaries gives room faces equal to the boundary areas.
+- **Tests:** engine tests on the hand-written fixtures.
+- **Effort:** M · **Depends on:** D-42 · **Risk:** geometry robustness — fall back to today's method with a log entry.
+
 #### D-43 · Infrastructure parts get a location; terrain and planting measured by area/volume  (WP-D11)
 - **Sources:** FM-88, FM-89
 - **Problem:** IfcBridgePart/IfcRoadPart lines get no location (`parse.py:56-58`); `IfcGeographicElement` counted `nr` (`families.json:38`).
@@ -2891,7 +2902,7 @@ means compare-baseline must report 0 differences.
 - **Expected baseline changes:** none (xlsx unchanged; new formats are new outputs).
 
 #### WP-D11 · Engine measuring depth II
-- **Items:** D-42, D-43, D-44, D-45, D-46
+- **Items:** D-42 (per-face embedded intersection and 2nd-level space boundaries split to WP-D11b, DEC-224), D-43, D-44, D-45, D-46
 - **Requires:** WP-B6b, WP-D1
 - **Touches:** `engine/ifc_boq/measure.py`, `geometry.py`, `parse.py`, `worker.py`, `data/families.json`, `data/quantity_sources.json`, `presets/rules/as-modelled.json`, `packages/types/src`, models feature (IDS).
 - **Entry check:** standard.
@@ -2994,6 +3005,14 @@ means compare-baseline must report 0 differences.
 - **Entry check:** standard; the owner's Q12 answer and terms recorded first.
 - **Exit check:** standard (contract + Java); no licensed material in the repo (rule 8).
 - **Expected baseline changes:** none.
+
+#### WP-D11b · Faces II: embedded elements per face, 2nd-level space boundaries (split from WP-D11)
+- **Items:** D-42b
+- **Requires:** WP-D11
+- **Touches:** `engine/ifc_boq/geometry.py`, `parse.py`, `measure.py`.
+- **Entry check:** standard.
+- **Exit check:** standard; `test_duplex.py` green (update `HAND_BOQ` only with hand-derived reasons).
+- **Expected baseline changes:** finish faces of walls with embedded columns (S05-*, S07-*, F01-*; record); room faces where a sample has 2nd-level boundaries.
 
 ### Phase E packages
 

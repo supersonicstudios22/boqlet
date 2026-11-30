@@ -940,7 +940,7 @@ class Parser:
             rels.append({"kind": "space_covered", "spaceId": space.GlobalId,
                          "coveringIds": [c.GlobalId for c in r.RelatedCoverings]})
 
-        self.faces_and_rooms(elements, spatial)
+        self.faces_and_rooms(elements, spatial, openings)
 
         # verification ----------------------------------------------------
         if progress:
@@ -1007,7 +1007,7 @@ class Parser:
         return doc
 
     # ----- faces and rooms -----
-    def faces_and_rooms(self, elements, spatial):
+    def faces_and_rooms(self, elements, spatial, openings=()):
         """Geometry only (decisions are in measure.py; the measuring is in geometry.py):
         - spaces: floor, ceiling and wall surface of the room solid, floor perimeter, height
         - planar elements: area of the faces on each side of the thin axis (openings already cut),
@@ -1028,6 +1028,10 @@ class Parser:
                 v = geometry.shared_volume(self.meshes[s["id"]], self.meshes[c])
                 if v and v > geometry.SHARED_MIN:
                     s["geometry"].setdefault("intersections", []).append({"elementId": c, "volume": r6(v)})
+        hosted: dict[str, list[dict]] = {}
+        for o in openings:
+            if o.get("hostId"):
+                hosted.setdefault(o["hostId"], []).append(o)
         for e in elements:
             g = e["quantities"]["geometry"]
             if e["ifcClassBase"] not in FACE_CLASSES or e["id"] not in self.meshes or not g.get("obbAxes"):
@@ -1035,6 +1039,10 @@ class Parser:
             m = self.meshes[e["id"]]
             sides = geometry.element_sides(m, g["obbAxes"])
             g["sides"] = {"axis": vec(sides["axis"]), "a": r6(sides["a"]), "b": r6(sides["b"])}
+            # review D-42: the faces each of its openings cuts (a niche cuts one, a through opening both)
+            for o in hosted.get(e["id"], ()):
+                if (om := self.meshes.get(o["id"])) is not None:
+                    o["faces"] = geometry.opening_faces(m, om, sides["axis"])
             contacts = geometry.side_contacts(m, sides["axis"], g["obbAxes"], rooms) if rooms else []
             if contacts:
                 g["contacts"] = contacts

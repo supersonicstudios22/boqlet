@@ -77,7 +77,8 @@ export interface Face {
 export interface Opening {
   /** GlobalId of the IfcOpeningElement. */
   guid?: string;
-  /** recess: does not go through the host (IfcOpeningElement RECESS, or ObjectType "Recess"); not part of
+  /** recess: does not go through the host (IfcOpeningElement RECESS, ObjectType "Recess", or a body that reaches one
+   *  face of its host or none, review D-42); not part of
    *  net areas or room openings, deducted only by `what: "recesses"`. */
   kind: "door" | "window" | "void" | "recess";
   width: number;
@@ -88,6 +89,8 @@ export interface Opening {
   perimeter: number;
   filling_guid?: string;
   filling_class?: string;
+  /** Review D-42: the host faces it cuts (ParsedOpening.faces); absent: both. One face or none makes it a recess. */
+  faces?: ("a" | "b")[];
 }
 
 export interface Embedded {

@@ -662,7 +662,7 @@
             "void",
             "recess"
           ],
-          "description": "recess: does not go through the host (IfcOpeningElement RECESS, or ObjectType \"Recess\"); not part of net areas or room openings, deducted only by `what: \"recesses\"`."
+          "description": "recess: does not go through the host (IfcOpeningElement RECESS, ObjectType \"Recess\", or a body that reaches one face of its host or none, review D-42); not part of net areas or room openings, deducted only by `what: \"recesses\"`."
         },
         "width": {
           "type": "number"
@@ -685,6 +685,17 @@
         },
         "filling_class": {
           "type": "string"
+        },
+        "faces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "a",
+              "b"
+            ]
+          },
+          "description": "Review D-42: the host faces it cuts (ParsedOpening.faces); absent: both. One face or none makes it a recess."
         }
       },
       "required": [

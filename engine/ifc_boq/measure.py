@@ -392,11 +392,14 @@ def _unit_error(log: CalcLog, el: dict, what: str, stated: float, measured: floa
 
 
 def opening_kind(o: dict) -> str:
-    """door / window by filling; recess when marked so (IFC4 RECESS, IFC2x3 ObjectType "Recess"); else void."""
+    """door / window by filling; recess when marked so (IFC4 RECESS, IFC2x3 ObjectType "Recess") or when its body
+    reaches one face of its host or none (review D-42: a niche found from the geometry); else void."""
     kind = {"IfcDoor": "door", "IfcWindow": "window"}.get(o.get("fillingClass") or "")
     if kind:
         return kind
     if str(o.get("predefinedType") or "").upper() == "RECESS" or "recess" in str(o.get("objectType") or "").lower():
+        return "recess"
+    if o.get("faces") is not None and len(o["faces"]) < 2:
         return "recess"
     return "void"
 
@@ -407,7 +410,8 @@ def opening_record(o: dict, depth: float | None = None) -> dict:
     w, h = o.get("width"), o.get("height")
     return {"guid": o["id"], "kind": kind, "width": w, "height": h, "area": o.get("area"),
             "depth": o.get("depth") or depth, "perimeter": 2 * ((w or 0) + (h or 0)),
-            "filling_guid": o.get("fillingId"), "filling_class": o.get("fillingClass")}
+            "filling_guid": o.get("fillingId"), "filling_class": o.get("fillingClass"),
+            **({"faces": list(o["faces"])} if o.get("faces") is not None else {})}
 
 
 def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
@@ -937,7 +941,11 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         if net_area is not None:
             labels = ("a", "b") if cls in PLANAR_VERTICAL else ("top", "bottom")
             if sides and (sides["a"] or sides["b"]):
-                faces = side_faces(sides, g.get("contacts", []), labels, open_area, rooms, common_pset(el).get("IsExternal"))
+                # review D-42: each side's openings are those that cut it (a filled opening on one face only, the
+                # rare case: every unfilled one-sided opening is a recess); an older parse has no `faces`: both
+                open_side = {s: sum(o["area"] or 0 for o in ops if o["kind"] != "recess" and s in o.get("faces", ("a", "b")))
+                             for s in ("a", "b")}
+                faces = side_faces(sides, g.get("contacts", []), labels, open_side, rooms, common_pset(el).get("IsExternal"))
                 f_note = (f"faces {labels[0]} {fmt(round(sides['a'], 3))} / {labels[1]} {fmt(round(sides['b'], 3))} m2 net"
                           + (f", {len({f['space'] for f in faces if f.get('space')})} room(s) on them"
                              if any(f.get("space") for f in faces) else ""))
@@ -1286,14 +1294,15 @@ def keep_face_layers(old: list[dict], new: list[dict]) -> None:
     set_face_layers(new, on_face)
 
 
-def side_faces(sides: dict, contacts: list, labels: tuple, open_area: float, rooms: dict, is_external) -> list[dict]:
+def side_faces(sides: dict, contacts: list, labels: tuple, open_area: float | dict, rooms: dict, is_external) -> list[dict]:
     """Faces of a planar element from its measured sides: one per room lying on a side (the
-    room's contact area, openings shared in proportion) plus what no room covers."""
+    room's contact area, openings shared in proportion) plus what no room covers. `open_area` is the openings'
+    area, one figure for both sides or per side ({"a": .., "b": ..}, review D-42: the openings that cut it)."""
     axis = sides["axis"]
     faces = []
     for key, label, sign in (("a", labels[0], 1), ("b", labels[1], -1)):
         net = sides[key]
-        gross = net + open_area
+        gross = net + (open_area.get(key, 0.0) if isinstance(open_area, dict) else open_area)
         if gross <= 0:
             continue
         share = net / gross

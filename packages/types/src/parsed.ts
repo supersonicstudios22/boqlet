@@ -297,6 +297,12 @@ export interface ParsedOpening {
   predefinedType?: string;          // OPENING, RECESS
   /** IFC2x3 has no RECESS type; exporters write "Recess" here instead. */
   objectType?: string;
+  /**
+   * Review D-42: the host's faces the opening's body reaches along the host's thin axis ("a" the side the axis points
+   * to): both for a through opening, one for a niche, none for a void inside the body. Absent in older parses and for
+   * hosts without measured sides; measure.py then treats the opening as cutting both.
+   */
+  faces?: ("a" | "b")[];
   width?: number;
   height?: number;
   depth?: number;

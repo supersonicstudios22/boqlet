@@ -85,6 +85,17 @@ def element_sides(m: trimesh.Trimesh, obb_axes) -> dict:
             "b": float(m.area_faces[dots < -0.9].sum())}
 
 
+def opening_faces(host: trimesh.Trimesh, opening: trimesh.Trimesh, axis) -> list[str]:
+    """Review D-42: the host's faces an opening reaches along the host's thin axis: "a" (the side the axis points to),
+    "b", both (a through opening), or none (a void inside the body). An opening body usually reaches past the faces;
+    one that stops short of a face by more than 5 % of the thickness (at least 5 mm) does not cut it."""
+    n = np.asarray(axis, dtype=float)
+    hp, op = host.vertices @ n, opening.vertices @ n
+    lo, hi = float(hp.min()), float(hp.max())
+    tol = max(0.005, 0.05 * (hi - lo))
+    return [side for side, reaches in (("a", float(op.max()) >= hi - tol), ("b", float(op.min()) <= lo + tol)) if reaches]
+
+
 def _lattice(tris: np.ndarray, cell: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Centres, normals and areas of an equal-area subdivision of each triangle into k x k parts
     (k from its longest edge / cell, at most VERTICAL_K): a fixed, deterministic sample of a surface."""
