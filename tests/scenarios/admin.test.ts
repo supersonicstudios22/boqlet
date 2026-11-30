@@ -175,6 +175,38 @@ describe("F19 overview, funnel, health", () => {
     expect((await admin().GET("/admin/overview", { params: { query: { from: "2026-02-01", to: "2026-01-01" } } })).response.status).toBe(400);
   });
 
+  it("counts orgs on a priced plan from the configured prices, trials apart, and their prices per month as revenue (review D-21)", async () => {
+    const planId = slug("suite-priced");
+    const made = await admin().POST("/admin/plans", {
+      body: { id: planId, name: `Suite ${planId}`, public: false, defaultPlan: false, position: 500, entitlements: {}, price: { amount: 120, period: "year" }, reason: "Shared scenario suite: revenue" },
+    });
+    expect(made.response.status).toBe(201);
+    const tiles = async () => {
+      const { data } = await admin().GET("/admin/overview");
+      expect(data!.currency).toMatch(/^[A-Z]{3}$/);
+      const value = (key: string) => Number(data!.tiles![key]!.value);
+      return { priced: value("pricedOrgs"), trials: value("trialOrgs"), manual: value("manualOrgs"), revenue: value("revenue") };
+    };
+    const subscribe = (orgId: string, body: Record<string, unknown>) =>
+      admin().PUT("/admin/orgs/{orgId}/subscription", { params: { path: { orgId } }, body: { reason: "Shared scenario suite: revenue", ...body } as never });
+    const before = await tiles();
+    const { org: paying } = await freshOrg("priced");
+    const { org: trying } = await freshOrg("trial");
+    try {
+      expect((await subscribe(paying.id, { planId })).response.status).toBe(200);
+      const inTwoWeeks = new Date(Date.now() + 14 * 86_400_000).toISOString();
+      expect((await subscribe(trying.id, { planId, trialEndsAt: inTwoWeeks })).response.status).toBe(200);
+      const after = await tiles();
+      // 120 a year is 10 a month; the trial is counted apart and adds no revenue.
+      expect({ ...after, revenue: 0 }).toEqual({ priced: before.priced + 1, trials: before.trials + 1, manual: before.manual + 1, revenue: 0 });
+      expect(after.revenue).toBeCloseTo(before.revenue + 10, 2);
+    } finally {
+      expect((await subscribe(paying.id, { planId: "free" })).response.status).toBe(200);
+      expect((await subscribe(trying.id, { planId: "free", trialEndsAt: null })).response.status).toBe(200);
+      expect((await admin().DELETE("/admin/plans/{planId}", { params: { path: { planId } }, body: { reason: "Suite" } })).response.status).toBe(204);
+    }
+  });
+
   it("health has failed jobs per day and job durations", async () => {
     const { data } = await admin().GET("/admin/health");
     expect(Array.isArray(data!.failedJobsPerDay)).toBe(true);

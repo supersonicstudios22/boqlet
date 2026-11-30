@@ -3,7 +3,7 @@
 > **Status (2026-11-30):** Built (gaps). A suspended org shows its banner and the app hides every write action: the org actions keep reads and billing, the permissions of its projects, BoQs and presets keep their reads (review C-46). Overview, orgs, org detail, users, plans (list and editor with the effect on the orgs on a plan before saving; the watermark switch is "Watermark on exports: On", review A-42), platform settings (currency, public sign-up, session idle expiry, support email, terms and privacy texts; P57, D-10, D-11, D-13), funnel and health pages, plan requests from owners on the overview and the org page, a trial on the plan editor and a plan until a date (a pass) on the org page (review D-16) (review D-19; the operator is emailed, and setting the org's plan handles them) (`apps/app/app/(admin)/admin`, `services/api/src/main/java/com/boqlet/api/admin`), metadata only; every admin read and action is audited (P54 Q59, TF-156); a trial ends on a day in UTC (TF-153).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - Not built: the vendors section, links to ops dashboards, email bounces in health (the page says "not tracked yet", TF-154; refused billing webhooks are counted since review D-15), MFA. A plan request can't be dismissed without changing the plan (review D-19).
-> - Revenue is always empty (`AdminReports.java`).
+> - Revenue is the configured prices of the orgs on a priced plan, per month (review D-21): what the plans would bring, not money received (nothing is charged, P57, D7); there is no "comped" flag, so an org given a priced plan for free counts like one billed by hand.
 > - A suspended org's writes return `409 org_suspended` but the buttons stay visible.
 
 ## Purpose
@@ -30,8 +30,10 @@ a customer.
 ## Behaviour (`/admin`, its own layout, outside any org)
 
 1. **Overview:** period selector (7 / 30 / 90 days, custom). Tiles with trend lines: sign-ups,
-   new orgs, active orgs (any run in the period), orgs by plan, paying orgs, revenue from the
-   billing provider's events when available, seats used / available, active projects, models
+   new orgs, active orgs (any run in the period), orgs by plan, orgs on a priced plan (an active
+   subscription on a plan whose price is above 0), orgs on a trial, priced plans set by hand,
+   revenue per month at the configured prices (review D-21; from the billing provider's events once
+   one charges), seats used / available, active projects, models
    parsed, runs, processing minutes, Excel exports, share-link views, BoQs confirmed;
    modules add their tiles through `admin.metrics` (pricing: vendors, pricebooks, offer requests).
 2. **Activation funnel:** sign-up → org created → setup wizard finished → first model ready →

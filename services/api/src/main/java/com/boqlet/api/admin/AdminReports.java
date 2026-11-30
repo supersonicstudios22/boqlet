@@ -71,18 +71,31 @@ class AdminReports {
         tiles.put("activeOrgs", new AdminOverviewTilesValue().value(active.get(totalIndex))
                 .previous(active.get(totalIndex + 1)).series(active.subList(0, totalIndex)));
         database.query("""
-                SELECT count(*) FILTER (WHERE plan_id <> 'free' AND subscription_status = 'active') AS paid,
-                       coalesce(sum(seats), 0) AS seats, coalesce(sum(active_projects), 0) AS projects,
+                SELECT coalesce(sum(seats), 0) AS seats, coalesce(sum(active_projects), 0) AS projects,
                        coalesce(sum(CASE WHEN jsonb_typeof(entitlements->'seats') = 'number'
                             THEN greatest(0,(entitlements->>'seats')::numeric - seats) END), 0) AS available
                 FROM admin_org_rows
                 """, row -> {
-                    tiles.put("payingOrgs", snapshot(row.getBigDecimal("paid")));
                     tiles.put("seatsUsed", snapshot(row.getBigDecimal("seats")));
                     tiles.put("seatsAvailable", snapshot(row.getBigDecimal("available")));
                     tiles.put("activeProjects", snapshot(row.getBigDecimal("projects")));
                 });
-        tiles.put("revenue", snapshot(null));
+        // Review D-21 (FM-55): orgs on a plan with a price, from the configured prices, not a plan id; trials apart;
+        // revenue = those plans' prices per month, as configured (shown, not charged, P57).
+        database.query("""
+                SELECT count(*) FILTER (WHERE r.priced) AS priced, count(*) FILTER (WHERE r.status = 'trialing') AS trials,
+                       count(*) FILTER (WHERE r.priced AND r.provider = 'manual') AS manual,
+                       coalesce(sum(r.monthly) FILTER (WHERE r.priced), 0) AS revenue
+                FROM (SELECT s.status, s.provider, s.status = 'active' AND coalesce(p.price_amount, 0) > 0 AS priced,
+                             CASE p.price_period WHEN 'year' THEN p.price_amount / 12 ELSE p.price_amount END AS monthly
+                      FROM subscriptions s JOIN plans p ON p.id = s.plan_id JOIN orgs o ON o.id = s.org_id
+                      WHERE o.status <> 'deleting') r
+                """, row -> {
+                    tiles.put("pricedOrgs", snapshot(row.getBigDecimal("priced")));
+                    tiles.put("trialOrgs", snapshot(row.getBigDecimal("trials")));
+                    tiles.put("manualOrgs", snapshot(row.getBigDecimal("manual")));
+                    tiles.put("revenue", snapshot(round(row.getBigDecimal("revenue"))));
+                });
         for (var module : modules.installed()) {
             module.metrics(period.start(), period.end().minusDays(1)).forEach((name, metric) -> tiles.put(module.key() + "." + name, metric));
         }
@@ -90,7 +103,8 @@ class AdminReports {
         database.query("SELECT plan_id, count(*) AS count FROM admin_org_rows GROUP BY plan_id ORDER BY plan_id",
                 row -> { byPlan.put(row.getString("plan_id"), row.getInt("count")); });
         return new AdminOverview().period(new AdminOverviewPeriod().from(period.start()).to(period.end().minusDays(1)))
-                .tiles(tiles).orgsByPlan(byPlan);
+                .tiles(tiles).orgsByPlan(byPlan)
+                .currency(database.queryForObject("SELECT currency FROM platform_settings", String.class));
     }
 
     AdminFunnel funnel(LocalDate from, LocalDate to) {

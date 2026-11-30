@@ -6,7 +6,7 @@
 > - Trials and passes are built (review D-16): the default plan's `trialPlanId`/`trialDays` start new orgs on a trial, the admin can give a plan until a date, and an hourly job drops the org to its fallback plan with notices 7 days and 1 day before ([plans and limits](../plans-and-limits.md#trial)). Trials set before V36 keep their date as a label until set again.
 > - Downgrade handling (excess projects read-only) is not built; invitations over the seats are refused (TF-076).
 > - Seats by role are built (review D-20): a plan may let viewers and/or approvers use no seat (`viewerSeatsFree`, `approverSeatsFree`); the billing page says who uses no seat. The plans don't show a separate count of free seats, and an org admin or library editor always uses a seat.
-> - Admin revenue figures are always empty.
+> - Admin revenue is the configured prices per month of the orgs on a priced plan (review D-21), not money received.
 > - Prices are shown only: nothing charges them (D7); a change to a plan has no history beyond the audit log and no grandfathering (P57: it reaches every org at once).
 
 ## Purpose

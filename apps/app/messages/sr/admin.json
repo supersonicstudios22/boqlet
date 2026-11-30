@@ -28,8 +28,10 @@
       "signUps": "Novi nalozi",
       "newOrgs": "Nove organizacije",
       "activeOrgs": "Aktivne organizacije",
-      "payingOrgs": "Organizacije koje plaćaju",
-      "revenue": "Prihod",
+      "pricedOrgs": "Organizacije na plaćenom planu",
+      "trialOrgs": "Organizacije na probnom periodu",
+      "manualOrgs": "Plaćeni planovi postavljeni ručno",
+      "revenue": "Prihod mesečno",
       "seatsUsed": "Zauzeta mesta",
       "seatsAvailable": "Slobodna mesta",
       "activeProjects": "Aktivni projekti",
@@ -41,7 +43,7 @@
       "confirmedBoqs": "Potvrđeni predmeri",
       "shareLinkViews": "Otvaranja linkova za deljenje"
     },
-    "revenueNone": "Nema događaja iz servisa za naplatu"
+    "revenueNote": "Po cenama planova, bez probnih perioda; prikazano, ne naplaćeno"
   },
   "funnel": {
     "title": "Levak aktivacije",

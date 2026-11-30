@@ -2937,7 +2937,7 @@ export interface components {
                 /** Format: date */
                 to?: string;
             };
-            /** @description name → {value, previous, series[]}: signUps, newOrgs, activeOrgs, payingOrgs, revenue, seatsUsed, seatsAvailable, activeProjects, modelsParsed, runs, processingMinutes, exports, savedVersions, confirmedBoqs, shareLinkViews; modules add theirs (admin.metrics) */
+            /** @description name → {value, previous, series[]}: signUps, newOrgs, activeOrgs, pricedOrgs, trialOrgs, manualOrgs, revenue, seatsUsed, seatsAvailable, activeProjects, modelsParsed, runs, processingMinutes, exports, savedVersions, confirmedBoqs, shareLinkViews; modules add theirs (admin.metrics). Review D-21: pricedOrgs = active subscriptions on a plan whose price is above 0 (trials not included); trialOrgs = subscriptions on a trial; manualOrgs = priced orgs whose plan the platform admin set (billed by hand, D7); revenue = the priced orgs' plan prices per month (a yearly price / 12), in `currency`, as configured: shown, not charged (P57) */
             tiles?: {
                 [key: string]: {
                     value?: number | null;
@@ -2948,6 +2948,8 @@ export interface components {
             orgsByPlan?: {
                 [key: string]: number;
             };
+            /** @description ISO 4217, the platform setting `currency`: the unit of the revenue tile (review D-21) */
+            currency?: string;
         };
         AdminFunnel: {
             steps?: {

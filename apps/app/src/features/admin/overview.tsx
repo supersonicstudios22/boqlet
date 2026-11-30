@@ -9,7 +9,7 @@ import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 
 /** The tiles in the order F19 §1 lists them; modules add theirs through `admin.metrics` later (P36). */
-const TILES = ["signUps", "newOrgs", "activeOrgs", "payingOrgs", "revenue", "seatsUsed", "seatsAvailable", "activeProjects", "modelsParsed", "runs", "processingMinutes", "exports", "savedVersions", "confirmedBoqs", "shareLinkViews"] as const;
+const TILES = ["signUps", "newOrgs", "activeOrgs", "pricedOrgs", "trialOrgs", "manualOrgs", "revenue", "seatsUsed", "seatsAvailable", "activeProjects", "modelsParsed", "runs", "processingMinutes", "exports", "savedVersions", "confirmedBoqs", "shareLinkViews"] as const;
 
 /** S36 overview (F19 §1): a period, tiles with their trend, organisations by plan. */
 export function AdminOverviewView() {
@@ -39,10 +39,13 @@ export function AdminOverviewView() {
                 <li key={key} className="flex flex-col gap-1 bg-background p-4" data-testid={`admin-tile-${key}`}>
                   <span className="label-caps text-muted-foreground">{t(`tiles.${key}`)}</span>
                   <span className="text-title tabular-nums" data-testid={`admin-tile-${key}-value`}>
-                    {num(tile?.value)}
+                    {key === "revenue" && typeof tile?.value === "number" && overview.data.currency
+                      ? format.number(tile.value, { style: "currency", currency: overview.data.currency })
+                      : num(tile?.value)}
                   </span>
-                  {key === "revenue" && (tile?.value ?? null) === null ? (
-                    <span className="text-muted-foreground">{t("revenueNone")}</span>
+                  {/* Review D-21: the configured prices per month, not money received (P57). */}
+                  {key === "revenue" ? (
+                    <span className="text-muted-foreground">{t("revenueNote")}</span>
                   ) : (
                     tile?.previous !== null && tile?.previous !== undefined && <span className="text-muted-foreground tabular-nums">{t("previous", { value: num(tile.previous) })}</span>
                   )}

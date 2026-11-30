@@ -28,8 +28,10 @@
       "signUps": "Sign-ups",
       "newOrgs": "New organisations",
       "activeOrgs": "Active organisations",
-      "payingOrgs": "Paying organisations",
-      "revenue": "Revenue",
+      "pricedOrgs": "Organisations on a priced plan",
+      "trialOrgs": "Organisations on a trial",
+      "manualOrgs": "Priced plans set by hand",
+      "revenue": "Revenue per month",
       "seatsUsed": "Seats used",
       "seatsAvailable": "Seats available",
       "activeProjects": "Active projects",
@@ -41,7 +43,7 @@
       "confirmedBoqs": "BoQs confirmed",
       "shareLinkViews": "Share-link views"
     },
-    "revenueNone": "No billing provider events"
+    "revenueNote": "At the plans’ prices, trials not included; shown, not charged"
   },
   "funnel": {
     "title": "Activation funnel",
