@@ -62,7 +62,7 @@ Playwright (`npx playwright install chromium` in `apps/app`). This is what CI's 
 # bash
 export BOQLET_NATIVE_WORKER_PYTHON="$PWD/engine/.venv/bin/python"   # enables NativeWorkerTest
 export BOQLET_NATIVE_NODE="$(command -v node)"                     # runs the contract suite (and enables the next two)
-export BOQLET_NATIVE_SCENARIOS=1                                   # the scenario suite (≈ 25 min budget)
+export BOQLET_NATIVE_SCENARIOS=1                                   # the scenario suite (40 min budget, ×BOQLET_TEST_TIME_FACTOR)
 export BOQLET_BROWSER_SMOKE=1                                      # the browser smoke
 export IFC_BOQ_PYTHON="$BOQLET_NATIVE_WORKER_PYTHON"               # the duplex scenario reads HAND_BOQ with it
 export AWS_ACCESS_KEY_ID=boqlet-test AWS_SECRET_ACCESS_KEY=boqlet-local-test-only

@@ -195,6 +195,8 @@ describe("failed uploads (review C-39, DEC-51)", () => {
     const sample = (await api.GET("/orgs/{orgId}/projects", { params: { path: { orgId } } })).data!.find((p) => p.sample)!;
     const sampleModel = (await api.GET("/projects/{projectId}/models", { params: { path: { projectId: sample.id } } })).data![0]!;
     const parsed = (await api.GET("/models/{modelId}/versions", { params: { path: { modelId: sampleModel.id } } })).data!.find((v) => v.parseJobId)!;
+    // The sample's parse may still be queued or running on a loaded machine; only a finished one answers `succeeded` (N-93).
+    expect((await waitForVersion(owner, parsed.id)).status).toBe("ready");
     const refused = await api.POST("/jobs/{jobId}/dismiss", { params: { path: { jobId: parsed.parseJobId! } } });
     expect(refused.response.status).toBe(409);
     expect(refused.error).toMatchObject({ code: "invalid_transition", details: { state: "succeeded" } });

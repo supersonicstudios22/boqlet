@@ -368,7 +368,9 @@ class NativeWorkerTest {
     void sharedScenariosPassAgainstJava() throws Exception {
         assertThat(node()).as("BOQLET_NATIVE_NODE").isNotNull();
         if (POSTGRES_QUEUE) startQueueWorkers();
-        runSharedSuite("scenarios", System.getenv("BOQLET_SCENARIO_FILTER"), scaled(Duration.ofMinutes(25)));
+        // A guard against a hang, not a speed check (the perf suite is that): the suite takes about 20 minutes on the
+        // review machine and grows with every package, so 25 minutes was reached by a slow run (review N-93).
+        runSharedSuite("scenarios", System.getenv("BOQLET_SCENARIO_FILTER"), scaled(Duration.ofMinutes(40)));
     }
 
     /**
