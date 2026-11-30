@@ -163,6 +163,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   project that is asked it ("Use the firm's answer"), never applied by itself: the resolution settings have no
   slot the engine would apply by default (review D-24, DEC-208, N-92). A firm's answer is replaced by accepting
   another proposal; there is no "withdraw". Other projects' answers count only active, non-sample projects.
+- The org's preset policy (review D-29) checks new choices only: BoQs and project defaults chosen before it keep
+  their presets (marked "not allowed for new choices" in the Setup tab), and nothing lists them for the owner to
+  move. A new project's automatic defaults (the global seed dictionary, "As modelled" when no rule set is a default)
+  are not checked. The list names presets, not versions; a project-only preset is "the firm's own" but can't be listed.
 
 **i18n**
 - The Log tab renders 70 of the 74 engine log codes from the catalogue (review D-08); four keep the

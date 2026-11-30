@@ -15,10 +15,26 @@ import org.springframework.stereotype.Service;
 class ProjectPresets {
     private final JdbcTemplate database;
     private final StoredJson json;
+    private final com.boqlet.api.library.PresetPolicy policy;
 
-    ProjectPresets(JdbcTemplate database, StoredJson json) {
+    ProjectPresets(JdbcTemplate database, StoredJson json, com.boqlet.api.library.PresetPolicy policy) {
         this.database = database;
         this.json = json;
+        this.policy = policy;
+    }
+
+    /** Review D-29: a default newly chosen (not in `before`) must be allowed by the org's preset policy. */
+    void checkPolicy(UUID org, ProjectDefaults defaults, ProjectDefaults before) {
+        policy.checkNew(org, versions(defaults), before == null ? List.of() : versions(before));
+    }
+
+    private static List<UUID> versions(ProjectDefaults defaults) {
+        var ids = new ArrayList<UUID>();
+        ids.add(defaults.getRuleSetVersionId() == null ? null : defaults.getRuleSetVersionId().orElse(null));
+        ids.add(defaults.getFederationVersionId() == null ? null : defaults.getFederationVersionId().orElse(null));
+        if (defaults.getClassificationVersionIds() != null) ids.addAll(defaults.getClassificationVersionIds());
+        if (defaults.getDictionaryVersionIds() != null) ids.addAll(defaults.getDictionaryVersionIds());
+        return ids;
     }
 
     /**

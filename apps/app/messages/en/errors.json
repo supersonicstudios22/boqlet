@@ -61,6 +61,7 @@
     "not_approved": "With approval on, a version is saved once it is approved.",
     "not_chosen_reviewer": "Only the reviewers this version was sent to can approve it or request changes.",
     "approver_not_saver": "Someone other than the approver has to save this version (strict four-eyes).",
+    "preset_not_allowed": "Your organisation doesn't allow this preset for BoQs. Choose another, or ask an owner or admin.",
     "four_eyes": "Someone other than the person who submitted it has to approve or save this version (four-eyes).",
     "revision_in_review": "This version is in review. Withdraw the review to change it.",
     "approval_off": "Approval isn't switched on: save the version instead.",

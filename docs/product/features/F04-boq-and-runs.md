@@ -1,6 +1,6 @@
 # F04 BoQs and runs
 
-> **Status (2026-11-27):** Built. BoQs, inputs, runs as jobs, needs-input state, run history and comparison are built. A second Generate with changed inputs runs beside the active run, and the newest finished run becomes current (TF-094). An unanswered federation overlap keeps the run in needs input (federation settings `overlapBlocking`, default on; review A-19, D87).
+> **Status (2026-11-30):** Built. BoQs, inputs, runs as jobs, needs-input state, run history and comparison are built. An org may keep BoQ inputs on its own or listed presets, and the Setup tab marks an input that differs from the project default (review D-29, D172). A second Generate with changed inputs runs beside the active run, and the newest finished run becomes current (TF-094). An unanswered federation overlap keeps the run in needs input (federation settings `overlapBlocking`, default on; review A-19, D87).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - An earlier run can't be opened read-only (FE-048, deferred): see [known limitations](../known-limitations.md).
 
@@ -41,6 +41,14 @@ run. The result is either complete or needs input.
    - **Dictionaries:** ordered layers: global (system), company (org), project (always last,
      can't be removed).
    - **Federation settings** and **resolution settings:** advanced, default org/system.
+   - **The org's preset policy** (review D-29, LEAD-015): owners and admins choose per preset kind which presets a
+     BoQ or a project's defaults may newly choose (Settings > General, "Presets BoQs may use"): any (the default), the
+     firm's own (company and project presets, no system preset), or only the presets ticked
+     (`OrgSettings.presetPolicy`). The pickers leave out the others (`Preset.allowed: false`); the API refuses a new
+     choice outside the policy with `409 preset_not_allowed`, naming the preset. A policy isn't retroactive: what a BoQ
+     or project already uses keeps working (marked "not allowed for new choices"), and a new BoQ may keep the
+     project's defaults; the sample project is exempt. An input whose preset isn't among the project's defaults is
+     marked "differs from the project default".
 3. **Generate** (`POST /revisions/{id}/runs`):
    1. Backend resolves inputs into a **run job input** (`docs/architecture/engine-worker.md`):
       flattened preset docs (patches resolved against their exact parent versions), model
@@ -98,3 +106,4 @@ run. The result is either complete or needs input.
 - [ ] A run with blocking questions lands in `needs_input`, and the header links to the questions.
 - [ ] Changing any input shows "Inputs changed since this run" and disables Save version until regenerated.
 - [ ] Two runs with different classifications have identical quantities per line key (BR-02, automated).
+- [ ] With the policy "firm presets only", choosing a system example answers `409 preset_not_allowed` with a reason; a BoQ that used it before keeps it (review D-29, `boqs.test.ts`).

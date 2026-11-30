@@ -336,6 +336,9 @@
       "project": "Project"
     },
     "saving": "Saving…",
+    "differs": "differs from the project default",
+    "notAllowed": "not allowed for new choices",
+    "policyRefused": "{name} isn't allowed here: your organisation keeps BoQs on {allow, select, firm {its own presets} other {the presets it lists}}. Choose another, or ask an owner or admin.",
     "addTo": "Add to {title}…"
   },
   "versions": {

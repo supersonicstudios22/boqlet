@@ -336,6 +336,9 @@
       "project": "Projekat"
     },
     "saving": "Čuvanje…",
+    "differs": "razlikuje se od podrazumevanog za projekat",
+    "notAllowed": "nije dozvoljen za nove izbore",
+    "policyRefused": "{name} ovde nije dozvoljen: vaša organizacija drži predmere na {allow, select, firm {svojim šablonima} other {šablonima sa svog spiska}}. Izaberite drugi ili pitajte vlasnika ili administratora.",
     "addTo": "Dodaj u {title}…"
   },
   "versions": {

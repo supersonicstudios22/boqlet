@@ -39,6 +39,8 @@ vi.mock("@/features/orgs/org-context", () => ({
   rememberOrg: vi.fn(),
   useOrg: () => ({ org: { id: "o1", name: "Acme", slug: "acme", settings: { approvalRequired: plan.approvalOn } }, can: () => true }),
 }));
+// Review D-29: the preset policy reads the Library (its own query); not part of this test.
+vi.mock("./preset-policy", () => ({ PresetPolicyFields: () => null }));
 vi.mock("@/api/hooks/billing", () => ({ useEntitlements: () => ({ data: { planId: "x", limits: plan.limits, usage: {} } }) }));
 
 const { GeneralSettings } = await import("./general-settings");

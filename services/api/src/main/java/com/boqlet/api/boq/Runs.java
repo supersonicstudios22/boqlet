@@ -67,7 +67,7 @@ public class Runs {
         }
         Project project = scope.project();
         if (!metered && !Boolean.TRUE.equals(project.getSample())) throw new IllegalArgumentException("Expected a sample project.");
-        inputs.validate(project, actor, revisionInputs);
+        inputs.validate(project, actor, revisionInputs, revisionInputs);   // nothing new: the preset policy applies to choices (D-29)
         var snapshot = inputs.snapshot(project, scope.bill().id(), revisionInputs);
         var versions = new ArrayList<Map<String, Object>>();
         var workerModels = new ArrayList<Map<String, Object>>();

@@ -35,9 +35,12 @@ public class Library {
     private final WorkerClient worker;
     private final AuditWriter audit;
     private final com.boqlet.api.realtime.Notifications notifications;
+    private final PresetPolicy policy;
 
     Library(JdbcTemplate database, StoredJson json, PresetCatalog catalog, OrgAccess orgs, ProjectAccess projects,
-            EntitlementService limits, WorkerClient worker, AuditWriter audit, com.boqlet.api.realtime.Notifications notifications) {
+            EntitlementService limits, WorkerClient worker, AuditWriter audit, com.boqlet.api.realtime.Notifications notifications,
+            PresetPolicy policy) {
+        this.policy = policy;
         this.database = database;
         this.json = json;
         this.catalog = catalog;
@@ -64,13 +67,19 @@ public class Library {
         var role = orgs.require(org, actor).role();
         var projectDetails = project == null ? null : projects.require(project, actor);
         if (projectDetails != null && !org.equals(projectDetails.getOrgId())) throw PresetCatalog.missing();
+        // Review D-29: the pickers leave out what the org's preset policy doesn't let a new choice take.
+        var rules = policy.of(org);
         return catalog.visibleHeads(org, project).stream().filter(head ->
                 (kind == null || head.kind() == kind) && (layer == null || head.layer() == layer)
-                        && (includeArchived || !head.archived())).map(head -> view(head, switch (head.layer()) {
-                            case SYSTEM -> false;
-                            case ORG -> canEdit(role);
-                            case PROJECT -> Boolean.TRUE.equals(projectDetails.getPermissions().get("editPresets"));
-                        }, actor)).toList();
+                        && (includeArchived || !head.archived())).map(head -> {
+                    var view = view(head, switch (head.layer()) {
+                        case SYSTEM -> false;
+                        case ORG -> canEdit(role);
+                        case PROJECT -> Boolean.TRUE.equals(projectDetails.getPermissions().get("editPresets"));
+                    }, actor);
+                    if (!PresetPolicy.allows(rules, head)) view.setAllowed(false);
+                    return view;
+                }).toList();
     }
 
     Preset get(UUID id, UUID actor) {

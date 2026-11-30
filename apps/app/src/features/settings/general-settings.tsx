@@ -31,6 +31,7 @@ import { LIMITS } from "@/lib/limits";
 import { useEntitlements } from "@/api/hooks/billing";
 import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
 import { durationLabel } from "@/lib/duration";
+import { PresetPolicyFields } from "./preset-policy";
 
 type Settings = NonNullable<Schemas["Org"]["settings"]>;
 /** Review D-13: the idle expiries an org may choose; 0 is "boqlet's setting" (the platform's). */
@@ -161,6 +162,8 @@ export function GeneralSettings() {
             <Toggle id="org-approver-not-saver" checked={settings.approverNotSaver ?? false} onChange={(v) => set("approverNotSaver", v)} label={t("approverNotSaver")} disabled={!settings.approvalRequired || !inPlan("approvalWorkflow")}
               hint={!inPlan("approvalWorkflow") ? t("notInPlan") : !settings.approvalRequired ? t("fourEyesNeedsApproval") : t("approverNotSaverHint")} />
           </section>
+          {/* Review D-29: the presets BoQs and project defaults may choose */}
+          <PresetPolicyFields orgId={org.id} value={settings.presetPolicy} onChange={(policy) => set("presetPolicy", policy)} />
           <section className="flex flex-col gap-3">
             <h2 className="label-caps">{t("security")}</h2>
             <Field id="org-session-idle" label={t("sessionIdle")} hint={t("sessionIdleHint")}>

@@ -128,6 +128,56 @@ describe("BoQ create and inputs (F04 §1, §2)", () => {
   });
 });
 
+describe("D-29: the org's policy of allowed presets (LEAD-015)", () => {
+  it("with firm presets only, a system example is 409 preset_not_allowed with a reason; what was chosen before keeps working", async () => {
+    const api = client(owner.token);
+    const policy = (presetPolicy: Schemas["PresetPolicy"]) => api.PATCH("/orgs/{orgId}", { params: { path: { orgId } }, body: { settings: { presetPolicy } } });
+    const classifications = async () => (await api.GET("/orgs/{orgId}/presets", { params: { path: { orgId }, query: { kind: "classification", projectId } } })).data!;
+    const listed = await classifications();
+    const acme = listed.find((p) => p.slug === "acme-cost-codes")!;
+    const trades = listed.find((p) => p.slug === "demo-trades")!;
+    expect(acme.allowed).toBeUndefined();
+    const chosenBefore = await newBoq("Chosen before the policy", { inputs: { classificationVersionIds: [acme.latestPublishedVersion!.id] } });
+    try {
+      const set = await policy({ classification: { allow: "firm" } });
+      expect(set.response.status, JSON.stringify(set.error)).toBe(200);
+      expect(set.data!.settings?.presetPolicy).toMatchObject({ classification: { allow: "firm" } });
+      // The pickers' listing marks what a new choice can't take; other kinds are untouched.
+      expect((await classifications()).find((p) => p.id === acme.id)!.allowed).toBe(false);
+      const ruleSets = (await api.GET("/orgs/{orgId}/presets", { params: { path: { orgId }, query: { kind: "rule_set" } } })).data!;
+      expect(ruleSets.every((p) => p.allowed === undefined)).toBe(true);
+
+      const refused = await api.POST("/projects/{projectId}/boqs", { params: { path: { projectId } }, body: { name: "Off standard", inputs: { classificationVersionIds: [acme.latestPublishedVersion!.id] } } });
+      expect(refused.response.status).toBe(409);
+      expect(refused.error).toMatchObject({ code: "preset_not_allowed", details: { presetId: acme.id, kind: "classification", allow: "firm", name: acme.name } });
+      expect((refused.error as { message: string }).message).toContain(acme.name);
+      const fresh = await newBoq("On standard");
+      const switched = await api.PATCH("/revisions/{revisionId}", { params: { path: { revisionId: fresh.currentRevision.id } }, body: { inputs: { classificationVersionIds: [trades.latestPublishedVersion!.id] } } });
+      expect(switched.error).toMatchObject({ code: "preset_not_allowed", details: { presetId: trades.id } });
+
+      // Not retroactive: the BoQ that already used it keeps it through other changes.
+      const kept = await api.PATCH("/revisions/{revisionId}", { params: { path: { revisionId: chosenBefore.currentRevision.id } }, body: { inputs: { models: [{ modelId: models[0]!.modelId, modelVersionId: models[0]!.versionId, discipline: "architecture" }] } } });
+      expect(kept.response.status, JSON.stringify(kept.error)).toBe(200);
+      expect(kept.data!.inputs.classificationVersionIds).toEqual([acme.latestPublishedVersion!.id]);
+      // A project default newly chosen is checked too.
+      const defaults = await api.PATCH("/projects/{projectId}", { params: { path: { projectId } }, body: { defaults: { classificationVersionIds: [acme.latestPublishedVersion!.id] } } });
+      expect(defaults.error).toMatchObject({ code: "preset_not_allowed" });
+
+      // "Only these": the listed one is allowed, another is not.
+      expect((await policy({ classification: { allow: "listed", presetIds: [acme.id] } })).response.status).toBe(200);
+      expect((await api.POST("/projects/{projectId}/boqs", { params: { path: { projectId } }, body: { name: "Listed", inputs: { classificationVersionIds: [acme.latestPublishedVersion!.id] } } })).response.status).toBe(201);
+      expect((await api.POST("/projects/{projectId}/boqs", { params: { path: { projectId } }, body: { name: "Not listed", inputs: { classificationVersionIds: [trades.latestPublishedVersion!.id] } } })).error)
+        .toMatchObject({ code: "preset_not_allowed", details: { allow: "listed" } });
+      // A list names presets of its kind, and at least one.
+      expect((await policy({ classification: { allow: "listed", presetIds: [ruleSets[0]!.id] } })).error).toMatchObject({ code: "invalid_body" });
+      expect((await policy({ classification: { allow: "listed", presetIds: [] } })).error).toMatchObject({ code: "invalid_body" });
+    } finally {
+      const cleared = await policy({});
+      expect(cleared.data!.settings?.presetPolicy).toBeUndefined();
+    }
+  });
+});
+
 describe("Run and Job (F04 §3–5)", () => {
   let boq: Schemas["Boq"];
   let first: Run;

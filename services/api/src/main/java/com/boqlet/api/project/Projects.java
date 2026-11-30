@@ -104,6 +104,8 @@ public class Projects {
         ProjectDefaults defaults = sample ? presets.sampleDefaults()
                 : request.getDefaults() == null ? presets.defaults(org, locale) : request.getDefaults();
         presets.validate(org, project, defaults);
+        // Review D-29: defaults the request chose are checked against the org's preset policy; the org's own are not.
+        if (!sample && request.getDefaults() != null) presets.checkPolicy(org, defaults, presets.defaults(org, locale));
         database.update("""
                 INSERT INTO projects (id, org_id, name, code, client, location, currency, unit_system, locale,
                                       defaults, project_dictionary_id, sample)
@@ -131,7 +133,10 @@ public class Projects {
     public Project update(UUID project, UUID actor, ProjectUpdate request) {
         Project current = access.lock(project, actor, "edit");
         String name = request.getName() == null ? current.getName() : name(request.getName());
-        if (request.getDefaults() != null) presets.validate(current.getOrgId(), project, request.getDefaults());
+        if (request.getDefaults() != null) {
+            presets.validate(current.getOrgId(), project, request.getDefaults());
+            if (!Boolean.TRUE.equals(current.getSample())) presets.checkPolicy(current.getOrgId(), request.getDefaults(), current.getDefaults());
+        }
         database.update("""
                 UPDATE projects SET name = ?, code = coalesce(?, code), client = coalesce(?, client),
                     location = coalesce(CAST(? AS jsonb), location), currency = coalesce(?, currency),

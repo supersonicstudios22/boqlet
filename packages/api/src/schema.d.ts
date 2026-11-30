@@ -517,6 +517,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** @description A default preset newly chosen must be allowed by the org's preset policy (`409 preset_not_allowed`, review D-29). */
         patch: operations["updateProject"];
         trace?: never;
     };
@@ -1518,6 +1519,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** @description Changes some inputs of the working version. A preset version newly chosen here must be allowed by the org's preset policy (`409 preset_not_allowed`, naming it; review D-29); the ones it used before keep working. */
         patch: operations["updateRevisionInputs"];
         trace?: never;
     };
@@ -3728,8 +3730,26 @@ export interface components {
             aiNameSuggestions?: boolean;
             /** @description Library changes need approval (review D-27): a company preset's draft is submitted and another owner, admin or library editor approves it, which publishes it (`publishDraft` answers `409 library_approval_required`); a promotion becomes a proposal another person accepts. Off when not set (no `default`, TF-191) */
             libraryApproval?: boolean;
+            presetPolicy?: components["schemas"]["PresetPolicy"];
             /** @description Members' sessions expire after this many idle minutes when it is shorter than the platform's `sessionIdleMinutes` (review D-13; 15 at least). Not set: the platform's; 0 in a PATCH removes it. A person in several orgs gets the shortest */
             sessionIdleMinutes?: number;
+        };
+        /** @description Which presets a BoQ's inputs and a project's defaults may choose, per kind (review D-29, LEAD-015); a kind left out allows any. A PATCH replaces the whole policy (`{}` removes it). Only a new choice is checked (`409 preset_not_allowed`): what a BoQ or project already uses keeps working, and the sample project is exempt. The Library listing marks a preset a new choice can't take (`Preset.allowed: false`). */
+        PresetPolicy: {
+            ruleSet?: components["schemas"]["PresetKindPolicy"];
+            classification?: components["schemas"]["PresetKindPolicy"];
+            dictionary?: components["schemas"]["PresetKindPolicy"];
+            federation?: components["schemas"]["PresetKindPolicy"];
+            resolution?: components["schemas"]["PresetKindPolicy"];
+        };
+        PresetKindPolicy: {
+            /**
+             * @description `any`; `firm`: the org's own presets (company or project), no system preset; `listed`: only `presetIds`
+             * @enum {string}
+             */
+            allow: "any" | "firm" | "listed";
+            /** @description With `listed`: system presets or this org's, of this kind */
+            presetIds?: string[];
         };
         OrgCreate: {
             name: string;
@@ -4177,6 +4197,8 @@ export interface components {
             /** @description false when a code list must be downloaded first (e.g. Uniclass) */
             available?: boolean;
             unavailableReason?: string;
+            /** @description false when the org's preset policy keeps a new BoQ input or project default from choosing it (review D-29); absent otherwise */
+            allowed?: boolean;
             latestPublishedVersion?: components["schemas"]["PresetVersionInfo"];
             draft?: components["schemas"]["PresetVersionInfo"];
             usedByCount?: number;
@@ -8308,6 +8330,15 @@ export interface operations {
                 };
             };
             402: components["responses"]["LimitReached"];
+            /** @description `preset_not_allowed`: an input other than the project's defaults that the org's preset policy doesn't allow (review D-29) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     getBoq: {

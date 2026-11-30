@@ -42,9 +42,11 @@ public class Orgs {
     private final EntitlementService limits;
 
     private final com.boqlet.api.billing.SubscriptionTerms terms;
+    private final com.boqlet.api.library.PresetPolicy presetPolicy;
 
     Orgs(JdbcTemplate database, OrgAccess access, StoredJson json, IdentityService identities, AuditWriter audit,
-         EntitlementService limits, com.boqlet.api.billing.SubscriptionTerms terms) {
+         EntitlementService limits, com.boqlet.api.billing.SubscriptionTerms terms, com.boqlet.api.library.PresetPolicy presetPolicy) {
+        this.presetPolicy = presetPolicy;
         this.terms = terms;
         this.database = database;
         this.access = access;
@@ -60,6 +62,10 @@ public class Orgs {
         String name = name(request.getName());
         UUID org = Ids.newId();
         ObjectNode settings = merge(json.object(DEFAULT_SETTINGS), request.getSettings());
+        // Review D-29: a new org has no presets of its own, so a policy may only list system presets.
+        var policy = presetPolicy.validate(org, settings.get("presetPolicy"));
+        if (policy == null || policy.isEmpty()) settings.remove("presetPolicy");
+        else settings.set("presetPolicy", policy);
         // A taken address is the request's own problem: say so before any plan limit.
         if (Boolean.TRUE.equals(database.queryForObject("SELECT EXISTS(SELECT 1 FROM orgs WHERE slug = ?)", Boolean.class,
                 request.getSlug()))) throw slugTaken(request.getSlug());
@@ -85,6 +91,10 @@ public class Orgs {
         if (!slug.equals(current.getSlug())) checkSlug(slug);
         String displayName = request.getName() == null ? current.getName() : name(request.getName());
         ObjectNode settings = merge(json.object(current.getSettings()), request.getSettings());
+        // Review D-29: the preset policy names known kinds and this org's (or system) presets; an empty one is removed.
+        var policy = presetPolicy.validate(org, settings.get("presetPolicy"));
+        if (policy == null || policy.isEmpty()) settings.remove("presetPolicy");
+        else settings.set("presetPolicy", policy);
         if (approvalEnabled(settings) && !approvalEnabled(json.object(current.getSettings()))) {
             limits.requireFeature(org, actor, "approvalWorkflow");
         }

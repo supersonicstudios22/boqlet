@@ -7,6 +7,8 @@ import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import { usePresetCatalogue, useUpdateInputs, type Boq, type Preset, type PresetKind, type RevisionInputs } from "@/api/hooks/boqs";
 import { useModels } from "@/api/hooks/models";
+import { useProject } from "@/api/hooks/projects";
+import { isApiError } from "@/api/errors";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
@@ -28,18 +30,22 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
   const update = useUpdateInputs(revision.id, boq.id);
   const catalogue = usePresetCatalogue(orgId, boq.projectId);
   const change = (patch: Partial<RevisionInputs>) => update.mutate(patch);
+  // Review D-29: the project's defaults, to mark an input that differs from them; the org's policy names a refused preset.
+  const defaults = useProject(boq.projectId).data?.defaults;
+  const defaultPresets = (ids: (string | null | undefined)[]) => new Set(ids.map((id) => (id ? catalogue.byVersion.get(id)?.preset.id : undefined)).filter(Boolean) as string[]);
+  const refused = isApiError(update.error) && update.error.code === "preset_not_allowed" ? update.error.details : undefined;
 
   return (
     <div className="flex flex-col gap-10" data-testid="setup-tab" aria-busy={update.isPending}>
       {!editable && <p className="text-muted-foreground">{t("readOnly")}</p>}
       {update.error ? (
         <p role="alert" className="text-error">
-          {message(update.error)}
+          {refused ? t("policyRefused", { name: String(refused.name ?? ""), allow: String(refused.allow ?? "") }) : message(update.error)}
         </p>
       ) : null}
       <ModelsSection boq={boq} editable={editable} onChange={change} />
       {editable && hasExamples(catalogue.list) && <ShowExamples checked={catalogue.showExamples} onChange={catalogue.setShowExamples} />}
-      <RuleSetSection inputs={inputs} catalogue={catalogue} editable={editable} onChange={change} />
+      <RuleSetSection inputs={inputs} catalogue={catalogue} editable={editable} onChange={change} defaults={defaults && defaultPresets([defaults.ruleSetVersionId])} />
       <OrderedPresets
         kind="classification"
         title={t("classifications")}
@@ -48,6 +54,7 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
         catalogue={catalogue}
         editable={editable}
         onChange={(ids) => change({ classificationVersionIds: ids })}
+        defaults={defaults && defaultPresets(defaults.classificationVersionIds ?? [])}
       />
       <OrderedPresets
         kind="dictionary"
@@ -57,6 +64,7 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
         catalogue={catalogue}
         editable={editable}
         onChange={(ids) => change({ dictionaryVersionIds: ids })}
+        defaults={defaults && defaultPresets(defaults.dictionaryVersionIds ?? [])}
         fixedLast={catalogue.list.find((p) => p.kind === "dictionary" && p.layer === "project")}
       />
       <details className="flex flex-col gap-4" data-testid="setup-advanced">
@@ -194,10 +202,23 @@ function scopeSummary(scope: unknown, t: ReturnType<typeof useTranslations>) {
 
 const presetLabel = (p: Preset, t: ReturnType<typeof useTranslations>) => `${p.name} · ${t(`layers.${p.layer}`)}`;
 
-export function RuleSetSection({ inputs, catalogue, editable, onChange }: { inputs: RevisionInputs; catalogue: Catalogue; editable: boolean; onChange: (patch: Partial<RevisionInputs>) => void }) {
+export function RuleSetSection({
+  inputs,
+  catalogue,
+  editable,
+  onChange,
+  defaults,
+}: {
+  inputs: RevisionInputs;
+  catalogue: Catalogue;
+  editable: boolean;
+  onChange: (patch: Partial<RevisionInputs>) => void;
+  /** Review D-29: the project's default presets of this kind (preset ids), to mark a choice that differs. */
+  defaults?: Set<string>;
+}) {
   const t = useTranslations("boqs.setup");
   const current = catalogue.byVersion.get(inputs.ruleSetVersionId);
-  const ruleSets = pickable(catalogue.list, catalogue.showExamples, [current?.preset.id]).filter((p) => p.kind === "rule_set" && p.latestPublishedVersion);
+  const ruleSets = allowed(pickable(catalogue.list, catalogue.showExamples, [current?.preset.id]), [current?.preset.id]).filter((p) => p.kind === "rule_set" && p.latestPublishedVersion);
   const versions = current ? catalogue.versionsOf(current.preset.id) : [];
   const latestId = current?.preset.latestPublishedVersion?.id;
   const base = current?.preset.basedOn ? catalogue.list.find((p) => p.kind === "rule_set" && p.slug === current.preset.basedOn) : undefined;
@@ -232,6 +253,7 @@ export function RuleSetSection({ inputs, catalogue, editable, onChange }: { inpu
           </NativeSelect>
         )}
       </div>
+      {current && <Marks preset={current.preset} defaults={defaults} />}
       {current && (
         <div className="flex max-w-[72ch] flex-col gap-1 text-prose">
           {current.preset.basedOn && <p className="text-muted-foreground">{t("basedOn", { name: base?.name ?? current.preset.basedOn })}</p>}
@@ -251,6 +273,7 @@ export function OrderedPresets({
   editable,
   onChange,
   fixedLast,
+  defaults,
 }: {
   kind: PresetKind;
   title: string;
@@ -260,10 +283,12 @@ export function OrderedPresets({
   editable: boolean;
   onChange: (ids: string[]) => void;
   fixedLast?: Preset;
+  /** Review D-29: the project's default presets of this kind (preset ids), to mark a choice that differs. */
+  defaults?: Set<string>;
 }) {
   const t = useTranslations("boqs.setup");
   const chosenPresets = new Set(chosen.map((id) => catalogue.byVersion.get(id)?.preset.id));
-  const addable = pickable(catalogue.list, catalogue.showExamples).filter((p) => p.kind === kind && p.layer !== "project" && p.latestPublishedVersion && !chosenPresets.has(p.id));
+  const addable = allowed(pickable(catalogue.list, catalogue.showExamples)).filter((p) => p.kind === kind && p.layer !== "project" && p.latestPublishedVersion && !chosenPresets.has(p.id));
   const move = (i: number, by: number) => {
     const next = [...chosen];
     [next[i], next[i + by]] = [next[i + by]!, next[i]!];
@@ -280,6 +305,7 @@ export function OrderedPresets({
               <span className="flex-1">
                 {entry ? presetLabel(entry.preset, t) : id}
                 {entry?.version.number ? <span className="ml-2 text-muted-foreground">{t("versionPinned", { number: entry.version.number })}</span> : null}
+                {entry && <Marks preset={entry.preset} defaults={defaults} inline />}
               </span>
               {editable && (
                 <span className="flex gap-1">
@@ -344,8 +370,8 @@ function SinglePreset({
   onChange: (id: string | null) => void;
 }) {
   const t = useTranslations("boqs.setup");
-  const options = catalogue.list.filter((p) => p.kind === kind && p.latestPublishedVersion);
   const current = value ? catalogue.byVersion.get(value) : undefined;
+  const options = allowed(catalogue.list, [current?.preset.id]).filter((p) => p.kind === kind && p.latestPublishedVersion);
   return (
     <label className="flex flex-col gap-1.5">
       <span className="label-caps text-muted-foreground">{label}</span>
@@ -365,5 +391,31 @@ function SinglePreset({
         ))}
       </NativeSelect>
     </label>
+  );
+}
+
+/** Review D-29: the presets the org's policy lets a new choice take (`allowed: false` otherwise); `keep` stays listed. */
+function allowed<T extends { id: string; allowed?: boolean }>(list: readonly T[], keep: (string | undefined)[] = []): T[] {
+  return list.filter((p) => p.allowed !== false || keep.includes(p.id));
+}
+
+/** Review D-29: "differs from the project default", and "not allowed for new choices" under the org's policy. */
+function Marks({ preset, defaults, inline }: { preset: Preset; defaults?: Set<string>; inline?: boolean }) {
+  const t = useTranslations("boqs.setup");
+  const differs = defaults !== undefined && !defaults.has(preset.id);
+  if (!differs && preset.allowed !== false) return null;
+  return (
+    <span className={inline ? "ml-2 inline-flex gap-2" : "flex gap-2"}>
+      {differs && (
+        <span className="label-caps text-muted-foreground" data-testid="differs-from-default">
+          {t("differs")}
+        </span>
+      )}
+      {preset.allowed === false && (
+        <span className="label-caps text-error" data-testid="not-allowed">
+          {t("notAllowed")}
+        </span>
+      )}
+    </span>
   );
 }

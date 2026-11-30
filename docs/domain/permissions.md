@@ -24,7 +24,7 @@ isn't built (P48), so the vendor sections below are specification only.
 
 | Action | owner | admin | library_editor | member |
 |---|---|---|---|---|
-| Rename org, change settings (incl. `approvalRequired`, `fourEyes`, `onlyChosenReviewers`, `approverNotSaver`, `libraryApproval`, `publicLinksAllowed`, formats) | ✓ | ✓ | | |
+| Rename org, change settings (incl. `approvalRequired`, `fourEyes`, `onlyChosenReviewers`, `approverNotSaver`, `libraryApproval`, `presetPolicy`, `publicLinksAllowed`, formats) | ✓ | ✓ | | |
 | Billing, plan, see invoices | ✓ | | | |
 | Delete org | ✓ | | | |
 | Invite / remove members, change roles | ✓ | ✓ | | |

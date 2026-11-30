@@ -80,7 +80,8 @@ export function CreateBoqDialog({
   const [showExamples, setShowExamples] = useState(false);
   const all = presets.data ?? [];
   const chosenIds = all.filter((p) => p.latestPublishedVersion && (p.latestPublishedVersion.id === ruleSet || codeLists.includes(p.latestPublishedVersion.id))).map((p) => p.id);
-  const visible = pickable(all, showExamples, chosenIds);
+  // Review D-29: what the org's preset policy doesn't allow isn't offered (a project default stays listed).
+  const visible = pickable(all, showExamples, chosenIds).filter((p) => p.allowed !== false || chosenIds.includes(p.id));
   const ruleSets = visible.filter((p) => p.kind === "rule_set" && p.latestPublishedVersion);
   const classifications = visible.filter((p) => p.kind === "classification" && p.latestPublishedVersion);
 

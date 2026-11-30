@@ -20,9 +20,11 @@ class BoqInputs {
     private final PresetCatalog catalog;
     private final EntitlementService limits;
     private final com.boqlet.api.worker.WorkerClient worker;
+    private final com.boqlet.api.library.PresetPolicy policy;
 
     BoqInputs(JdbcTemplate database, StoredJson json, PresetCatalog catalog, EntitlementService limits,
-              com.boqlet.api.worker.WorkerClient worker) {
+              com.boqlet.api.worker.WorkerClient worker, com.boqlet.api.library.PresetPolicy policy) {
+        this.policy = policy;
         this.worker = worker;
         this.database = database;
         this.json = json;
@@ -88,7 +90,11 @@ class BoqInputs {
         return json.read(base.toString(), RevisionInputs.class);
     }
 
-    void validate(Project project, UUID actor, RevisionInputs input) {
+    /**
+     * `before`: the inputs the BoQ had (or, for a new BoQ, the project's defaults). A preset version not among them is a
+     * new choice, which the org's preset policy must allow (review D-29); the sample project is exempt.
+     */
+    void validate(Project project, UUID actor, RevisionInputs input, RevisionInputs before) {
         limits.checkSize(project.getOrgId(), actor, "maxModelsPerBoq", BigDecimal.valueOf(input.getModels().size()));
         var modelIds = new HashSet<UUID>();
         for (RevisionModelInput model : input.getModels()) {
@@ -113,6 +119,9 @@ class BoqInputs {
         }
         require(project, input.getFederationVersionId().orElse(null), PresetKind.FEDERATION);
         require(project, input.getResolutionVersionId().orElse(null), PresetKind.RESOLUTION);
+        if (!Boolean.TRUE.equals(project.getSample())) {
+            policy.checkNew(project.getOrgId(), presetIds(input), before == null ? List.of() : presetIds(before));
+        }
     }
 
     ObjectNode snapshot(Project project, UUID boq, RevisionInputs inputs) {

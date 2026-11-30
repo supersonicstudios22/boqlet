@@ -61,6 +61,7 @@
     "not_approved": "Kada je odobravanje uključeno, verzija se čuva tek kada bude odobrena.",
     "not_chosen_reviewer": "Ovu verziju mogu da odobre ili vrate na izmene samo recenzenti kojima je poslata.",
     "approver_not_saver": "Ovu verziju mora da sačuva neko drugi, a ne osoba koja ju je odobrila (strogo pravilo četiri oka).",
+    "preset_not_allowed": "Vaša organizacija ne dozvoljava ovaj šablon za predmere. Izaberite drugi ili pitajte vlasnika ili administratora.",
     "four_eyes": "Ovu verziju mora da odobri ili sačuva neko drugi, a ne osoba koja ju je podnela (princip četiri oka).",
     "revision_in_review": "Ova verzija je na pregledu. Povucite je sa pregleda da biste je menjali.",
     "approval_off": "Odobravanje nije uključeno: umesto toga sačuvajte verziju.",

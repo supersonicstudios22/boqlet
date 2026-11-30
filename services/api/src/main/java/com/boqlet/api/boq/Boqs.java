@@ -44,8 +44,9 @@ public class Boqs {
     @Transactional
     public Boq create(UUID project, UUID actor, CreateBoqRequest request) {
         var scope = projects.lock(project, actor, "editBoqs");
-        var parameters = inputs.merge(inputs.defaults(scope), request.getInputs());
-        inputs.validate(scope, actor, parameters);
+        var defaults = inputs.defaults(scope);
+        var parameters = inputs.merge(defaults, request.getInputs());
+        inputs.validate(scope, actor, parameters, defaults);
         if (request.getInputs() != null && request.getInputs().getModels() != null) inputs.scopes(parameters);
         UUID boq = Ids.newId();
         UUID revision = Ids.newId();
@@ -100,7 +101,7 @@ public class Boqs {
         var scope = access.lockRevision(revision, actor, "editBoqs");
         live(scope);
         var input = inputs.merge(scope.revision().inputs(), patch);
-        inputs.validate(scope.project(), actor, input);
+        inputs.validate(scope.project(), actor, input, scope.revision().inputs());
         // A scope given here is checked like a model's own (TF-074); the models' stored scopes were checked already.
         if (patch != null && patch.getModels() != null) inputs.scopes(input);
         if (!input.equals(scope.revision().inputs())) {

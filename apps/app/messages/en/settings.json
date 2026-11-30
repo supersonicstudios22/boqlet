@@ -50,6 +50,17 @@
     "onlyChosenReviewersHint": "Approving and requesting changes are left to the people the version was sent to; the others chosen are told when one of them does.",
     "approverNotSaver": "Strict four eyes: the approver doesn't also save",
     "approverNotSaverHint": "An approved version is saved by another approver or the project's lead.",
+    "presetPolicy": {
+      "title": "Presets BoQs may use",
+      "hint": "Keeps new choices on the firm's standard: a BoQ's setup and a project's defaults can only pick what is allowed here. What a BoQ or project already uses keeps working; the sample project is not affected.",
+      "any": "Any preset",
+      "firm": "The firm's own presets only",
+      "listed": "Only the presets ticked",
+      "listedLabel": "Allowed presets: {kind}",
+      "preset": "{name} ({layer, select, system {System} org {Organisation} other {Project}})",
+      "none": "No presets of this kind yet.",
+      "listOne": "Tick at least one preset, or allow any."
+    },
     "libraryApproval": "Library changes need approval",
     "libraryApprovalHint": "A company preset's new version is published only when another owner, admin or library editor approves it; promoting an answer becomes a proposal someone else accepts.",
     "save": "Save changes",
