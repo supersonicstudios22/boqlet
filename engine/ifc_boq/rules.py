@@ -84,6 +84,8 @@ def flatten(target: dict, library: dict[str, dict]) -> dict:
         base["scope"] = target["scope"]
     if "setupSteps" in target:
         base["setupSteps"] = target["setupSteps"]
+    if "inputRequirements" in target:                # review D-46: a patch's IDS replaces its parent's
+        base["inputRequirements"] = target["inputRequirements"]
     if target.get("lineKeyWords"):
         base["lineKeyWords"] = {**base.get("lineKeyWords", {}), **target["lineKeyWords"]}
     if target.get("sections"):
@@ -121,6 +123,12 @@ def integrity(rules: dict) -> list[str]:
             if ref not in params:
                 out.append(f"'{x['id']}' uses parameter '{ref}', which is not defined")
     out += unit_problems(rules)
+    if ids := (rules.get("inputRequirements") or {}).get("ids"):       # review D-46: an IDS that can't be read
+        from .ids_check import IdsError, parse_ids
+        try:
+            parse_ids(ids)
+        except IdsError as exc:
+            out.append(f"input requirements (IDS): {exc}")
     return sorted(set(out))
 
 

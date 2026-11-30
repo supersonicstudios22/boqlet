@@ -514,6 +514,12 @@ export interface RuleSet {
   sections?: RuleSection[];
   /** What the BoQ covers (elements left out). */
   scope?: RuleScope;
+  /**
+   * Review D-46: the models' input requirements as a buildingSMART IDS 1.0 document (XML text). Every run checks each
+   * model against it (facets entity, attribute, property, material; others are said to be unchecked) and lists the
+   * elements that fail a specification as an `ids` warning (Show in 3D). A patch's IDS replaces its parent's.
+   */
+  inputRequirements?: { ids: string; fileName?: string };
 
   items: ItemRule[];
   derived?: DerivedRule[];
@@ -549,6 +555,8 @@ export interface RuleSetPatch {
   sections?: RuleSection[];
   /** Replaces the parent's scope when present. */
   scope?: RuleScope;
+  /** Review D-46: replaces the parent's input requirements (IDS) when present. */
+  inputRequirements?: { ids: string; fileName?: string };
   items?: ItemRule[];
   derived?: DerivedRule[];
   manual?: ManualItem[];

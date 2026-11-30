@@ -57,6 +57,7 @@
   "double_count": "{count, plural, one {# element} few {# elementa} other {# elemenata}} (npr. {ifcClass} „{name}“) {count, plural, one {meri se} few {mere se} other {meri se}} kao {family, select, count {broj komada} length {dužina} area {površina} volume {zapremina} mass {masa} other {{family}}} kod {ruleCount} pravila ({rules}) koja ne navode svoj obuhvat: moguće dvostruko računanje. Navedite prisvajanje za svako pravilo ili suzite izbor elemenata koje biraju.",
   "implausible": "{check, select, slab_thickness {{count} × {ifcClass} „{typeName}“: debljina {thickness, number} m{width, select, none {, više od {max, number} m} other {, a širina {width} m}}. Da li je to ploča? Proverite klasu pre nego što joj odredite cenu kao ploči.} slab_name {{count} × {ifcClass} „{typeName}“: naziv kaže „{word}“. Da li je to ploča? Proverite klasu pre nego što joj odredite cenu kao ploči.} line_area {„{description}“: {area, number} m², više od površine osnove zgrade × broja spratova ({limit, number} m²).} storey_area {Sprat „{storey}“: {area, number} m² podnih ploča, više od {factor, number} × površine osnove ({footprint, number} m²).} other {Vrednost ne izgleda verodostojno.}}",
   "unhosted_opening": "{ifcClass} „{name}“ ne popunjava nijedan otvor: zbog njega se ne umanjuje nijedan zid{wall, select, none {.} other { (najbliži zid: „{wall}“).}}",
+  "ids": "IDS „{specification}“: {count} od {applicable} {applicable, plural, one {elementa} few {elementa} other {elemenata}} ne ispunjava zahtev{model, select, none {} other { (model {model})}}.",
   "log": {
     "parse": {
       "model": "{fileName}: {schema}, {hasApp, select, true {{authoringApp}} other {nepoznat alat}}, {elements, plural, one {# element} few {# elementa} other {# elemenata}}, {openings, plural, one {# otvor} few {# otvora} other {# otvora}}, {spaces, plural, one {# prostorija} few {# prostorije} other {# prostorija}} (pretpostavljena disciplina: {disciplineGuess}{runAs, select, true {, u obračunu kao {discipline}} other {}})",
@@ -71,6 +72,8 @@
     "match": {
       "rule_set": "Skup pravila „{name}“ ({chain}): {items, plural, one {# stavka pravila} few {# stavke pravila} other {# stavki pravila}}, izvedenih: {derived}, ručnih: {manual}",
       "rule_set_problem": "{problem}",
+      "ids": "IDS „{specification}“: {count} od {applicable} {applicable, plural, one {elementa} few {elementa} other {elemenata}} ne ispunjava zahtev",
+      "ids_note": "{note}",
       "coverage": "Pokrivenost: izmereno {measured}, pokriveno preko nadređenog elementa ili delova {covered}, isključeno {excluded}, nepokriveno {unmatched}",
       "out_of_scope": "{count, plural, one {# element je izostavljen} few {# elementa su izostavljena} other {# elemenata je izostavljeno}} iz ovog predmera prema obuhvatu skupa pravila",
       "measured_by_parts": "{name} ({ifcClass}): nijedno pravilo ne daje količinu za celinu; meri se preko {parts, plural, one {# dela} few {# dela} other {# delova}}",

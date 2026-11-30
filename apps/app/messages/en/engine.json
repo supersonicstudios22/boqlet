@@ -57,6 +57,7 @@
   "double_count": "{count, plural, one {# element} other {# elements}} (e.g. {ifcClass} “{name}”) {count, plural, one {is} other {are}} measured as {family, select, count {a count} length {a length} area {an area} volume {a volume} mass {a mass} other {{family}}} by {ruleCount} rules ({rules}) that don’t declare what they claim: possibly counted twice. Give each rule a claim, or narrow their matches.",
   "implausible": "{check, select, slab_thickness {{count} × {ifcClass} “{typeName}”: {thickness, number} m thick{width, select, none {, more than {max, number} m} other { but {width} m wide}}. Is it a slab? Check the class before pricing it as one.} slab_name {{count} × {ifcClass} “{typeName}”: the name says “{word}”. Is it a slab? Check the class before pricing it as one.} line_area {“{description}”: {area, number} m², more than the building’s footprint × storeys ({limit, number} m²).} storey_area {Storey “{storey}”: {area, number} m² of floor slabs, more than {factor, number} × the footprint ({footprint, number} m²).} other {A value looks implausible.}}",
   "unhosted_opening": "{ifcClass} “{name}” fills no opening: no wall is reduced by it{wall, select, none {.} other { (nearest wall: “{wall}”).}}",
+  "ids": "IDS “{specification}”: {count} of {applicable} {applicable, plural, one {element does} other {elements do}} not meet it{model, select, none {} other { (model {model})}}.",
   "log": {
     "parse": {
       "model": "{fileName}: {schema}, {hasApp, select, true {{authoringApp}} other {unknown tool}}, {elements, plural, one {# element} other {# elements}}, {openings, plural, one {# opening} other {# openings}}, {spaces, plural, one {# space} other {# spaces}} (discipline guess: {disciplineGuess}{runAs, select, true {, run as {discipline}} other {}})",
@@ -71,6 +72,8 @@
     "match": {
       "rule_set": "Rule set “{name}” ({chain}): {items, plural, one {# item rule} other {# item rules}}, {derived} derived, {manual} manual",
       "rule_set_problem": "{problem}",
+      "ids": "IDS “{specification}”: {count} of {applicable} {applicable, plural, one {element does} other {elements do}} not meet it",
+      "ids_note": "{note}",
       "coverage": "Coverage: {measured} measured, {covered} covered by their parent or parts, {excluded} excluded, {unmatched} unmatched",
       "out_of_scope": "{count, plural, one {# element} other {# elements}} left out of this BoQ by the rule set’s scope",
       "measured_by_parts": "{name} ({ifcClass}): no rule gets a quantity for the whole; measured through its {parts, plural, one {# part} other {# parts}}",

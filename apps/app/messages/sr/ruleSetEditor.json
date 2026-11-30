@@ -535,6 +535,15 @@
     "cancel": "Otkaži"
   },
   "about": {
+    "ids": "Zahtevi za ulazne podatke (IDS)",
+    "idsHint": "IDS datoteka (buildingSMART Information Delivery Specification) koju modeli treba da ispune. Svaki obračun proverava svaki model i navodi elemente koji je ne ispunjavaju, kao upozorenja sa „Prikaži u 3D“. Proveravaju se zahtevi za entitet, atribut, svojstvo i materijal; ostale vrste se navode kao neproverene.",
+    "idsPatchHint": "IDS ovog skupa pravila zamenjuje IDS skupa na kome se zasniva.",
+    "idsNone": "Nema IDS datoteke: modeli se ne proveravaju prema zahtevima.",
+    "idsSpecifications": "{n, plural, one {# specifikacija} few {# specifikacije} other {# specifikacija}}",
+    "idsAdd": "Dodaj IDS datoteku",
+    "idsReplace": "Zameni IDS datoteku",
+    "idsRemove": "Ukloni",
+    "idsTooLarge": "IDS datoteka je veća od 1 MB.",
     "identity": "Identitet",
     "name": "Naziv",
     "id": "ID",

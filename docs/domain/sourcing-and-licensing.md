@@ -138,7 +138,7 @@ Ten further parts were identified (priority in brackets), plus later additions. 
 
 | # | Part | What and why | Status |
 |---|---|---|---|
-| R1 | Input requirements check (Critical) | A defined minimum the IFC must meet, checked first; buildingSMART **IDS**, one per preset; failures become questions | Partly: verification checks and missing-data questions; no IDS |
+| R1 | Input requirements check (Critical) | A defined minimum the IFC must meet, checked first; buildingSMART **IDS**, one per preset; failures become questions | Partly: verification checks and missing-data questions; an IDS per rule set checked on every run (review D-46: entity, attribute, property, material facets) |
 | R2 | Multiple models at once (Critical) | Federated projects; architect and engineer both model the same walls; ownership rules, cross-model overlap detection | Built (`federation.py`): ownership, scopes, same GlobalId, overlap questions, links across models; shared coordinates assumed, no alignment |
 | R3 | Derived items (Critical) | Excavation, formwork, reinforcement (kg/m3), skirtings, paint, waterproofing; where QS judgement lives; editable factors, marked derived | Built (derived rules) |
 | R4 | IFC version differences (Needed) | IFC2x3, IFC4, IFC4.3 store things differently; normalise into one record | Parser written for all; buildingSMART IFC2x3 / IFC4 / IFC4.3 samples checked (`test_certification_samples.py`) and 309 corpus files run without engine errors ([catalogue](../testing/ifc-corpus-catalogue.md)) |

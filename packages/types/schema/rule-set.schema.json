@@ -59,6 +59,22 @@
           "$ref": "#/definitions/RuleScope",
           "description": "What the BoQ covers (elements left out)."
         },
+        "inputRequirements": {
+          "type": "object",
+          "properties": {
+            "ids": {
+              "type": "string"
+            },
+            "fileName": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ids"
+          ],
+          "additionalProperties": false,
+          "description": "Review D-46: the models' input requirements as a buildingSMART IDS 1.0 document (XML text). Every run checks each model against it (facets entity, attribute, property, material; others are said to be unchecked) and lists the elements that fail a specification as an `ids` warning (Show in 3D). A patch's IDS replaces its parent's."
+        },
         "items": {
           "type": "array",
           "items": {
@@ -1936,6 +1952,22 @@
         "scope": {
           "$ref": "#/definitions/RuleScope",
           "description": "Replaces the parent's scope when present."
+        },
+        "inputRequirements": {
+          "type": "object",
+          "properties": {
+            "ids": {
+              "type": "string"
+            },
+            "fileName": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ids"
+          ],
+          "additionalProperties": false,
+          "description": "Review D-46: replaces the parent's input requirements (IDS) when present."
         },
         "items": {
           "type": "array",

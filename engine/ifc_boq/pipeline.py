@@ -296,6 +296,19 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
         log.warn("match", w["message"],
             code="log.match.rule_set_problem", params=dict(problem=w['message']))
     warnings += fed_warnings                                # federation logged its own
+    if ids := (flat.get("inputRequirements") or {}).get("ids"):     # review D-46: the rule set's IDS input check
+        from .ids_check import IdsError
+        from .ids_check import check as ids_check
+        for m in models:
+            try:
+                found, notes = ids_check(m["parsed"], ids, m["id"] if len(models) > 1 else None)
+            except IdsError:
+                break                                          # integrity() already says why
+            for note in notes:
+                log.info("match", note, code="log.match.ids_note", params=dict(note=note))
+            for w in found:
+                log.warn("match", w["message"], code="log.match.ids", params=w["params"])
+            warnings += found
     building = building_measures(elements, [m["parsed"] for m in models], log, models=models)
     eng = RuleEngine(flat, elements, rv.expr, log, answers, building)
     eng.run_items()

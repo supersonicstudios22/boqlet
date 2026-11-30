@@ -535,6 +535,15 @@
     "cancel": "Cancel"
   },
   "about": {
+    "ids": "Input requirements (IDS)",
+    "idsHint": "An IDS file (buildingSMART Information Delivery Specification) the models should meet. Every run checks each model against it and lists the elements that don't, as warnings with Show in 3D. Entity, attribute, property and material requirements are checked; other kinds are named as not checked.",
+    "idsPatchHint": "This rule set's IDS replaces the one of the set it is based on.",
+    "idsNone": "No IDS: models are not checked against input requirements.",
+    "idsSpecifications": "{n, plural, one {# specification} other {# specifications}}",
+    "idsAdd": "Add an IDS file",
+    "idsReplace": "Replace the IDS file",
+    "idsRemove": "Remove",
+    "idsTooLarge": "The IDS file is larger than 1 MB.",
     "identity": "Identity",
     "name": "Name",
     "id": "Id",

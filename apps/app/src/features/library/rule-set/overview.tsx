@@ -7,6 +7,7 @@
  * In the product a patch's parent is fixed by the version it was created on, so "Extends" is shown,
  * not picked (the PoC's picker over rule-set ids is gone).
  */
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { OurRuleType, RuleSet, Selector } from "@ifc-boq/types";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,50 @@ import { useVocab } from "../shared/use-vocab";
 import { BREAKDOWNS } from "../shared/vocab";
 import type { Slots } from "./model";
 import { OnMissingEditor, RemoveButton, RoundingEditor, SelectorEditor } from "./rule-parts";
+
+/** Review D-46: the largest IDS file a rule set carries (the engine refuses larger ones). */
+const IDS_MAX_BYTES = 1_000_000;
+
+/**
+ * Review D-46: the models' input requirements as an IDS file. Every run checks each model against it and lists the
+ * elements that fail as warnings; the engine reads and checks the file when the draft is saved.
+ */
+function InputRequirements({ doc, onChange, patch }: { doc: OurRuleType; onChange: (d: OurRuleType) => void; patch: boolean }) {
+  const t = useTranslations("ruleSetEditor.about");
+  const ids = doc.inputRequirements;
+  const specs = ids ? (ids.ids.match(/<(?:\w+:)?specification\b/g) ?? []).length : 0;
+  const [tooLarge, setTooLarge] = useState(false);
+  const load = async (file: File | undefined) => {
+    if (!file) return;
+    setTooLarge(file.size > IDS_MAX_BYTES);
+    if (file.size > IDS_MAX_BYTES) return;
+    onChange({ ...doc, inputRequirements: { ids: await file.text(), fileName: file.name } } as OurRuleType);
+  };
+  return (
+    <Section title={t("ids")} hint={patch ? t("idsPatchHint") : t("idsHint")}>
+      {ids ? (
+        <p className="flex flex-wrap items-center gap-3" data-testid="ids-file">
+          <span className="font-mono">{ids.fileName ?? "ids.xml"}</span>
+          <span className="text-muted-foreground">{t("idsSpecifications", { n: specs })}</span>
+          <button type="button" className={linkButton} onClick={() => onChange(put(doc, "inputRequirements", undefined) as OurRuleType)} data-testid="ids-remove">
+            {t("idsRemove")}
+          </button>
+        </p>
+      ) : (
+        <p className="text-muted-foreground">{t("idsNone")}</p>
+      )}
+      <label className="flex flex-col gap-1">
+        <span className="label-caps text-muted-foreground">{ids ? t("idsReplace") : t("idsAdd")}</span>
+        <input type="file" accept=".ids,.xml" onChange={(e) => void load(e.target.files?.[0])} data-testid="ids-upload" />
+      </label>
+      {tooLarge && (
+        <p role="alert" className="text-error">
+          {t("idsTooLarge")}
+        </p>
+      )}
+    </Section>
+  );
+}
 
 /** A language code, as an example (code, not words). */
 const LOCALE_EXAMPLE = "en";
@@ -69,6 +114,7 @@ export function Overview({ doc, onChange, slots, parent }: { doc: OurRuleType; o
         </Field>
       </Section>
       <ScopeEditor doc={doc} onChange={onChange} slots={slots} />
+      <InputRequirements doc={doc} onChange={onChange} patch={patch} />
       <Section title={t("defaults")} hint={t("defaultsHint")}>
         <RoundingEditor value={defaults.rounding} onChange={(v) => setDefaults(put(defaults, "rounding", v))} slots={slots} inherit={patch ? t("parentDefault") : t("engineDefault")} />
         <OnMissingEditor value={defaults.onMissing} onChange={(v) => setDefaults(put(defaults, "onMissing", v))} slots={slots} empty={patch ? t("fromParent") : t("flagDefault")} />

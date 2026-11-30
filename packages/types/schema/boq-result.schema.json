@@ -197,6 +197,8 @@
         "log.names.summary",
         "log.match.rule_set",
         "log.match.rule_set_problem",
+        "log.match.ids",
+        "log.match.ids_note",
         "log.match.coverage",
         "log.decision.answer_applied",
         "log.decision.line_override",
@@ -315,6 +317,22 @@
         "scope": {
           "$ref": "#/definitions/RuleScope",
           "description": "What the BoQ covers (elements left out)."
+        },
+        "inputRequirements": {
+          "type": "object",
+          "properties": {
+            "ids": {
+              "type": "string"
+            },
+            "fileName": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ids"
+          ],
+          "additionalProperties": false,
+          "description": "Review D-46: the models' input requirements as a buildingSMART IDS 1.0 document (XML text). Every run checks each model against it (facets entity, attribute, property, material; others are said to be unchecked) and lists the elements that fail a specification as an `ids` warning (Show in 3D). A patch's IDS replaces its parent's."
         },
         "items": {
           "type": "array",
@@ -2911,6 +2929,7 @@
         "double_claim",
         "implausible",
         "unhosted_opening",
+        "ids",
         "double_count",
         "code_check"
       ],

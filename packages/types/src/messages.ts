@@ -29,6 +29,7 @@ export type WarningCode =
   | "double_claim"
   | "implausible"
   | "unhosted_opening"
+  | "ids"
   | "double_count"
   | "code_check";
 
@@ -41,6 +42,8 @@ export type LogCode =
   | "log.names.summary"
   | "log.match.rule_set"
   | "log.match.rule_set_problem"
+  | "log.match.ids"
+  | "log.match.ids_note"
   | "log.match.coverage"
   | "log.decision.answer_applied"
   | "log.decision.line_override"

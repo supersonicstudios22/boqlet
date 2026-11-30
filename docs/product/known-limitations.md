@@ -120,6 +120,9 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   (`apps/app/messages/en/landing.json`). Change them when the engine or the corpus changes.
 
 **Models, BoQs, sheet, viewer**
+- **IDS input checks read part of IDS 1.0** (review D-46): entity, attribute (Name, Description, ObjectType, Tag,
+  GlobalId), property and material facets with simple values and restrictions; `classification` and `partOf` are
+  named as not checked. The check runs with each BoQ run (it needs the rule set), not on the model page.
 - **No GAEB DA XML or ÖNORM A 2063 export** (review D-41): they wait for Q12 and their licence terms
   ([sourcing](../domain/sourcing-and-licensing.md)); a DACH tender gets the workbook, CSV, PDF or the IFC4 cost
   schedule. The PDF is the bill only (no Cover or Calculation pages) and uses the built-in Helvetica (text outside
