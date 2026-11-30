@@ -60,8 +60,8 @@ export function BillingSettings() {
         <span className="label-caps text-muted-foreground">{t(`status.${billing.data.status}`)}</span>
         <HelpLink section="billing" />
         {billing.data.currentPeriodEnd && <span className="text-muted-foreground">{t("renews", { date: format.dateTime(new Date(billing.data.currentPeriodEnd), { dateStyle: "medium" }) })}</span>}
-        {/* Review C-44: billing is manual (D7), so there is no portal to manage it in yet. */}
-        {billing.data.provider !== "manual" && (
+        {/* Review C-44, D-15: only a payment provider with a customer portal has one to open. */}
+        {billing.data.portal && (
           <Button variant="outline" className="ml-auto" onClick={() => portal.mutate(here())} disabled={portal.isPending} data-testid="billing-portal">
             {t("manage")}
           </Button>
@@ -130,6 +130,17 @@ export function BillingSettings() {
             );
           })}
         </ul>
+        {checkout.data?.outcome === "requested" && (
+          <div className="flex flex-col gap-1" role="status" data-testid="plan-requested">
+            <p>
+              {t("requested", {
+                plan: billing.data.plans?.find((p) => p.id === checkout.variables?.planId)?.name ?? checkout.variables?.planId ?? "",
+                date: checkout.data.requestedAt ? format.dateTime(new Date(checkout.data.requestedAt), { dateStyle: "medium" }) : "",
+              })}
+            </p>
+            <SupportLine className="text-muted-foreground" />
+          </div>
+        )}
         {(checkout.isError || portal.isError) && (
           <div className="flex flex-col gap-1">
             <p role="alert" className="text-error">

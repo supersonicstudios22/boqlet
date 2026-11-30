@@ -137,6 +137,7 @@
     "change": "Promeni plan",
     "choose": "Izaberi",
     "current": "Trenutni plan",
+    "requested": "Zatražili ste plan {plan} {date}. Tim boqlet ga podešava i javiće vam se.",
     "unlimited": "Bez ograničenja",
     "yes": "Da",
     "no": "Ne",

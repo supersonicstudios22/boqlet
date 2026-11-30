@@ -400,9 +400,9 @@ paths:
       tags: [billing]
       operationId: createCheckout
       description: >-
-        The billing provider's checkout page for a plan (F14). Without self-service billing (the
-        pilot's manual billing, D7) the platform admin sets plans (`adminSetSubscription`) and this
-        answers `409 checkout_unavailable`.
+        Choose a plan through the payment provider (F14, review D-15). A provider with a hosted checkout
+        answers `redirect` and its page; one without (the stub, manual billing, D7) answers `requested`:
+        the choice is recorded for the platform admin, who sets the plan (`adminSetSubscription`).
       requestBody:
         required: true
         content:
@@ -414,8 +414,10 @@ paths:
                 planId: { type: string, maxLength: 64 }
                 returnUrl: { type: string, maxLength: 2048 }
       responses:
-        "200": { description: Redirect target, content: { application/json: { schema: { $ref: "#/components/schemas/RedirectUrl" } } } }
-        "409": { description: No self-service checkout (`checkout_unavailable`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "200": { description: Where to go next, content: { application/json: { schema: { $ref: "#/components/schemas/CheckoutResult" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: "The org is on this plan already (`plan_current`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /orgs/{orgId}/billing/portal:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
     post:
@@ -430,8 +432,13 @@ paths:
               required: [returnUrl]
               properties:
                 returnUrl: { type: string, maxLength: 2048 }
+      description: >-
+        The payment provider's customer portal (cards, invoices, cancelling). `Subscription.portal` says
+        whether there is one; without (the stub, manual billing) this answers `409 portal_unavailable`.
       responses:
         "200": { description: Redirect target, content: { application/json: { schema: { $ref: "#/components/schemas/RedirectUrl" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { description: "The provider has no portal (`portal_unavailable`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /webhooks/billing/{provider}:
     parameters:
       - { name: provider, in: path, required: true, schema: { type: string } }
@@ -439,7 +446,11 @@ paths:
       tags: [billing]
       operationId: billingWebhook
       security: []
-      description: Called by the payment provider. Signature verified by the adapter.
+      description: >-
+        Called by the payment provider (review D-15). The provider's adapter verifies the signature over
+        the raw body and maps it to a subscription change; an event id already applied is accepted again
+        without effect. A refusal (`unsupported_provider`, `invalid_signature`, `invalid_event`) is
+        audited and counted on the admin health page.
       requestBody:
         required: true
         content: { application/json: { schema: { type: object } } }
@@ -3359,8 +3370,17 @@ components:
         status: { type: string, enum: [active, trialing, past_due, cancelled] }
         trialEndsAt: { type: [string, "null"], format: date-time }
         currentPeriodEnd: { type: [string, "null"], format: date-time }
-        provider: { type: string, description: "manual, paddle, ..." }
+        provider: { type: string, description: "who set the plan: manual (the platform admin), or the payment provider's id (stub, ...)" }
+        portal: { type: boolean, description: "the payment provider has a customer portal (`createBillingPortal`); false for the stub (review D-15)" }
         plans: { type: array, items: { $ref: "#/components/schemas/Plan" } }
+    CheckoutResult:
+      type: object
+      required: [outcome]
+      description: "review D-15: `redirect` goes to the provider's checkout `url`; `requested` means the choice was recorded for the platform admin at `requestedAt`"
+      properties:
+        outcome: { type: string, enum: [redirect, requested] }
+        url: { type: string }
+        requestedAt: { type: string, format: date-time }
 
     # ── projects ──
     ProjectRole: { type: string, enum: [lead, estimator, approver, viewer] }

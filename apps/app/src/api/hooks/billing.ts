@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
@@ -33,12 +33,19 @@ export function useBilling(orgId: string) {
   });
 }
 
-/** F14: the frontend only asks for the provider's page and goes there. */
+/**
+ * F14: the frontend only asks the provider for its checkout page and goes there (review D-15). A provider
+ * without one (the stub, manual billing) records the choice for the boqlet team: the page says so.
+ */
 export function useCheckout(orgId: string) {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ planId, returnUrl }: { planId: string; returnUrl: string }) =>
       (await api.POST("/orgs/{orgId}/billing/checkout", { params: { path: { orgId } }, body: { planId, returnUrl } })).data!,
-    onSuccess: ({ url }) => window.location.assign(url),
+    onSuccess: (result) => {
+      if (result.outcome === "redirect" && result.url) window.location.assign(result.url);
+      else void queryClient.invalidateQueries({ queryKey: keys.billing(orgId) });
+    },
   });
 }
 

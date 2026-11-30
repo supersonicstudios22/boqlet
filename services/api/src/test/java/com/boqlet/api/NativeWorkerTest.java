@@ -150,6 +150,7 @@ class NativeWorkerTest {
         SETTINGS.put("spring.mail.properties[mail.smtp.starttls.required]", false);
         SETTINGS.put("BOQLET_SMTP_FROM", "boqlet@example.test");
         SETTINGS.put("BOQLET_SMTP_POLL_MS", 250);
+        SETTINGS.put("BOQLET_BILLING_STUB_SECRET", com.boqlet.suite.SuiteSupport.BILLING_STUB_SECRET);
         SETTINGS.put("boqlet.storage.bucket", BUCKET);
         SETTINGS.put("boqlet.storage.region", "us-east-1");
         SETTINGS.put("boqlet.storage.endpoint", endpoint);

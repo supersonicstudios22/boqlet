@@ -93,9 +93,12 @@ The org settings show usage for the current month against limits (F14).
   limits, so unlimited). There is no `pricingModule`, `vendorsPerRequest` or `openOfferRequests`
   key (the pricing module isn't built, P48). Professional and Team have no `libraryOrgPresets`
   row, so unlimited.
-- **Billing is manual** (D7): no provider and no adapter. Checkout answers
-  `409 checkout_unavailable`, the webhook `400 unsupported_provider`; a platform admin sets an
-  org's plan (`PUT /admin/orgs/{id}/subscription`, F19). `subscriptions.provider` is `manual`.
+- **Billing is manual** (D7) behind a payment-provider seam (review D-15, D158): `PaymentProvider`
+  with one implementation, the stub (`BOQLET_BILLING_PROVIDER=stub`). Checkout of a public plan answers
+  `requested` and records a `plan_requests` row for the platform admin (the stub has no checkout page),
+  the portal `409 portal_unavailable`; a signed stub webhook sets an org's plan (`subscriptions.provider`
+  `stub`), refused webhooks are audited and counted on the admin health page. A platform admin sets an
+  org's plan (`PUT /admin/orgs/{id}/subscription`, F19); `subscriptions.provider` is then `manual`.
 - **Enforced** (`402 limit_reached`, `services/api/src/main/java/com/boqlet/api/billing/EntitlementService.java`
   and callers): `ownedOrgsPerUser` at org create (P57) and when someone becomes owner (role change, owner invitation; D-14); `seats` at invite; `activeProjects` at create and unarchive (sample projects
   excluded); `maxModelVersionMb` at upload (decimal MB, as in the table: 50 MB = 50,000,000 bytes; a refusal states the file's size rounded up to one decimal, "This file is 65.1 MB; your plan allows files up to 50 MB", review C-40); `maxModelsPerBoq` at BoQ inputs; `libraryOrgPresets`

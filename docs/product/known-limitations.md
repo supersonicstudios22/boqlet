@@ -74,9 +74,11 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   log (`plan.updated` with before and after).
 - `ownedOrgsPerUser` (Free: one owned org per person, P57) counts orgs on one plan; an org override
   can't lift it (it is checked against the plan, review D-14).
-- **Billing is manual**: checkout answers `409 checkout_unavailable`, the billing webhook
-  `400 unsupported_provider` (not audited), no provider adapter. A provider waits for paid
-  self-service (BE-D7). No trial automation (admins set `trialEndsAt`; nothing drops an org to Free),
+- **Billing is manual, behind a payment-provider seam with a stub** (review D-15): checkout, portal and
+  webhooks go through `PaymentProvider`; the only provider is the stub, so "Choose" records a request for
+  the boqlet team instead of opening a checkout page, there is no billing portal, and only signed stub
+  webhooks change a subscription (refusals are audited and counted). A real provider waits for paid
+  self-service (BE-D7, DEC-04). No trial automation (admins set `trialEndsAt`; nothing drops an org to Free),
   no downgrade handling (excess projects don't become read-only).
 - The session takeover question names the other session's browser and system from its User-Agent
   ("Chrome on Windows"), not a town: there is no IP geolocation (review D-13).
@@ -163,7 +165,7 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   operator has set `WORKER_TOKEN`, `docs/operations/pilot.md`). Before a wider rollout: a scoped
   storage identity ([../architecture/security.md](../architecture/security.md)).
 - Not built (TF-048): MFA (also for platform admins) and enterprise SSO; an audit row for a failed
-  permission check or a failed billing webhook; per-org data export and account deletion with
+  permission check (a refused billing webhook is audited since review D-15); per-org data export and account deletion with
   "deleted user" audit references. `auth_throttled` (sign-in, set-password) answers without
   `Retry-After`, and the 429 codes differ (`rate_limited` elsewhere) (TF-047).
 

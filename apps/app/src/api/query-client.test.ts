@@ -28,7 +28,7 @@ async function run409(code: string, ownOnError: boolean) {
 
 describe("409 handling", () => {
   it("a refusal with its own reason gets no concurrency toast", async () => {
-    for (const code of ["last_owner", "checkout_unavailable", "label_taken", "unit_needs_quantity"]) {
+    for (const code of ["last_owner", "plan_current", "label_taken", "unit_needs_quantity"]) {
       expect((await run409(code, true)).conflict, code).not.toHaveBeenCalled();
     }
     // Without a screen of its own, the generic error toast says the reason.

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { client } from "../support/env";
+import { hasTestClock } from "../support/clock";
+import { API_URL, ROOT_URL, client } from "../support/env";
 import { invitationToken } from "../support/mail";
 import { allowSeats, setPlan } from "../support/plans";
-import { signUp, uniqueEmail } from "../support/users";
+import { signUp, uniqueEmail, user } from "../support/users";
 
 /** F14 for the UI (FE-019): entitlements with usage, the 402 on a limit, checkout lifting it, usage. */
 
@@ -15,7 +16,7 @@ async function freeOrg() {
 }
 
 describe("F14 entitlements and billing", () => {
-  it("shows the plan's limits with their usage; a project over the limit is 402; checkout lifts it", async () => {
+  it("shows the plan's limits with their usage; a project over the limit is 402; a chosen plan lifts it", async () => {
     const { owner, org } = await freeOrg();
     const api = client(owner.token);
     const before = (await api.GET("/orgs/{orgId}/entitlements", { params: { path: { orgId: org.id } } })).data!;
@@ -32,14 +33,70 @@ describe("F14 entitlements and billing", () => {
     expect(billing).toMatchObject({ planId: "free", status: "active" });
     const paid = billing.plans!.find((p) => (p.entitlements.activeProjects ?? Infinity) > max)!;
     const checkout = await api.POST("/orgs/{orgId}/billing/checkout", { params: { path: { orgId: org.id } }, body: { planId: paid.id, returnUrl: "http://localhost:3000/back" } });
-    // The pilot has no self-service checkout: the platform admin sets plans (D7, C06).
-    expect(checkout.response.status).toBe(409);
-    expect(checkout.error).toMatchObject({ code: "checkout_unavailable" });
+    // Review D-15: the stub payment provider has no checkout page; the choice is recorded for the platform admin (D7).
+    expect(checkout.response.status).toBe(200);
+    expect(checkout.data).toMatchObject({ outcome: "requested" });
+    expect(Date.parse(checkout.data!.requestedAt!)).toBeGreaterThan(Date.now() - 10 * 60_000);
+    expect(checkout.data!.url).toBeUndefined();
     await setPlan(owner, org.id, paid.id);
     expect((await api.GET("/orgs/{orgId}/entitlements", { params: { path: { orgId: org.id } } })).data!.planId).toBe(paid.id);
     expect((await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } }, body: { name: "Now it fits" } })).response.status).toBe(201);
-    const { data: portal } = await api.POST("/orgs/{orgId}/billing/portal", { params: { path: { orgId: org.id } }, body: { returnUrl: "http://localhost:3000/back" } });
-    expect(portal!.url).toBeTruthy();
+    const same = await api.POST("/orgs/{orgId}/billing/checkout", { params: { path: { orgId: org.id } }, body: { planId: paid.id, returnUrl: "http://localhost:3000/back" } });
+    expect(same.response.status).toBe(409);
+    expect(same.error).toMatchObject({ code: "plan_current" });
+    const hidden = await api.POST("/orgs/{orgId}/billing/checkout", { params: { path: { orgId: org.id } }, body: { planId: "no-such-plan", returnUrl: "http://localhost:3000/back" } });
+    expect(hidden.response.status).toBe(404);
+    // No portal with the stub: the billing page hides "Manage billing" (`portal: false`).
+    expect((await api.GET("/orgs/{orgId}/billing", { params: { path: { orgId: org.id } } })).data!.portal).toBe(false);
+    const portal = await api.POST("/orgs/{orgId}/billing/portal", { params: { path: { orgId: org.id } }, body: { returnUrl: "http://localhost:3000/back" } });
+    expect(portal.response.status).toBe(409);
+    expect(portal.error).toMatchObject({ code: "portal_unavailable" });
+  });
+
+  /** Review D-15: the stub provider's signed webhooks change a subscription; anything else is refused and counted. */
+  it.runIf(hasTestClock)("a signed stub webhook changes the plan once; an unsigned or unknown one is refused, audited and counted", async () => {
+    const { owner, org } = await freeOrg();
+    const pat = client((await user("pat")).token);
+    const failuresBefore = (await pat.GET("/admin/health")).data!.billingWebhookFailures ?? 0;
+    const send = async (provider: string, text: string, signature?: string) =>
+      fetch(`${API_URL}/webhooks/billing/${provider}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(signature ? { "Boqlet-Signature": signature } : {}) },
+        body: text,
+      });
+    const sign = async (text: string) => {
+      const res = await fetch(`${ROOT_URL}/_test/billing/sign`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body: text }) });
+      return ((await res.json()) as { signature: string }).signature;
+    };
+    const eventId = `evt-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const changed = JSON.stringify({ id: eventId, type: "subscription.changed", orgId: org.id, planId: "team", currentPeriodEnd: "2027-01-31T00:00:00Z" });
+    expect((await send("stub", changed, await sign(changed))).status).toBe(200);
+    const billing = async () => (await client(owner.token).GET("/orgs/{orgId}/billing", { params: { path: { orgId: org.id } } })).data!;
+    expect(await billing()).toMatchObject({ planId: "team", status: "active", provider: "stub", currentPeriodEnd: "2027-01-31T00:00:00Z" });
+
+    // The same event again changes nothing, even after the plan moved on.
+    await setPlan(owner, org.id, "professional");
+    expect((await send("stub", changed, await sign(changed))).status).toBe(200);
+    expect((await billing()).planId).toBe("professional");
+
+    const refused = [
+      await send("stub", changed),
+      await send("stub", changed, (await sign(changed)).replace(/v1=./, "v1=0")),
+      await send("acme-pay", changed, await sign(changed)),
+    ];
+    const ghost = JSON.stringify({ id: `${eventId}-ghost`, type: "subscription.cancelled", orgId: "0193a5d0-0000-7000-8000-00000000dead" });
+    refused.push(await send("stub", ghost, await sign(ghost)));
+    expect(refused.map((r) => r.status)).toEqual([400, 400, 400, 400]);
+    expect(await Promise.all(refused.map(async (r) => ((await r.json()) as { code: string }).code)))
+      .toEqual(["invalid_signature", "invalid_signature", "unsupported_provider", "invalid_event"]);
+    expect((await pat.GET("/admin/health")).data!.billingWebhookFailures).toBeGreaterThanOrEqual(failuresBefore + 4);
+    expect((await billing()).planId).toBe("professional");
+
+    const cancelled = JSON.stringify({ id: `${eventId}-end`, type: "subscription.cancelled", orgId: org.id });
+    expect((await send("stub", cancelled, await sign(cancelled))).status).toBe(200);
+    expect(await billing()).toMatchObject({ planId: "free", provider: "manual" });
+    const applied = (await client(owner.token).GET("/orgs/{orgId}/audit", { params: { path: { orgId: org.id }, query: { action: "billing.webhook_applied" } } })).data!.items;
+    expect(applied.map((e) => (e.data as { type?: string }).type)).toEqual(["subscription.cancelled", "subscription.changed"]);
   });
 
   it("billing is the owner's; usage the owner's and admins'; members see neither", async () => {

@@ -86,6 +86,8 @@ services:
       BOQLET_SMTP_AUTH: "false"
       BOQLET_SMTP_STARTTLS: "false"
       BOQLET_SMTP_FROM: boqlet@localhost.test
+      # Review D-15: signed stub billing webhooks work locally (docs/architecture/backend.md "Payment provider").
+      BOQLET_BILLING_STUB_SECRET: boqlet-local-billing-stub-secret-not-for-production
       BOQLET_S3_BUCKET: boqlet-local
       BOQLET_S3_REGION: us-east-1
       BOQLET_S3_ENDPOINT: http://storage:8333

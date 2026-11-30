@@ -151,6 +151,10 @@ class AdminReports {
                 FROM jobs WHERE started_at IS NOT NULL AND finished_at >= now() - interval '30 days' GROUP BY type
                 """, row -> { response.putJobDurationsMsItem(row.getString("type"),
                     new AdminHealth200ResponseJobDurationsMsValue().p50(row.getBigDecimal("p50")).p95(row.getBigDecimal("p95"))); });
+        // Review D-15 (FM-76): webhooks refused in the last 30 days (bad signature, unknown provider or event).
+        response.billingWebhookFailures(database.queryForObject("""
+                SELECT count(*) FROM audit_events WHERE action = 'billing.webhook_rejected' AND created_at >= now() - interval '30 days'
+                """, Integer.class));
         return response;
     }
 

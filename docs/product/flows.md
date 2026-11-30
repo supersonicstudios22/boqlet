@@ -139,8 +139,9 @@ Unknown names are the most common blocker on real files (docs/product/known-limi
 1. Free org hits `activeProjects` creating a second project → `402` → limit dialog.
 2. Owner → "Upgrade" → plan cards → `POST /orgs/{o}/billing/checkout` → provider checkout →
    return URL → webhook updates the subscription → entitlements refresh → retry works.
-   **As built:** billing is manual (F14): checkout answers `409 checkout_unavailable` and the
-   billing page says why; a platform admin changes the plan (`PUT /admin/orgs/{id}/subscription`).
+   **As built:** billing is manual (F14) behind the payment-provider stub (review D-15): checkout
+   answers `requested`, the choice is recorded for the boqlet team and the billing page says so;
+   a platform admin changes the plan (`PUT /admin/orgs/{id}/subscription`).
 
 ## FL-9 Editing the BoQ with the model
 

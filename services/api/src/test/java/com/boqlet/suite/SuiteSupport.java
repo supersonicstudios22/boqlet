@@ -35,6 +35,8 @@ public class SuiteSupport {
      * `public`. Only a test installs it; no build or deployment has the schema.
      */
     public static final String SEARCH_PATH = "public, suite_clock, pg_catalog";
+    /** The stub payment provider's webhook secret in the harness (review D-15); `/_test/billing/sign` signs with it. */
+    public static final String BILLING_STUB_SECRET = "suite-billing-stub-secret-2026";
 
     public static void installClock(String jdbcUrl, String user, String password) throws java.sql.SQLException {
         try (var connection = java.sql.DriverManager.getConnection(jdbcUrl, user, password);
@@ -242,6 +244,18 @@ public class SuiteSupport {
         Map<String, Object> platformAdmin(@RequestBody Map<String, Object> body) {
             UUID user = UUID.fromString(String.valueOf(body.get("userId")));
             return Map.of("updated", database.update("UPDATE users SET platform_role = 'admin' WHERE id = ?", user));
+        }
+
+        /**
+         * Signs a stub payment-provider webhook body (review D-15), as a provider would: answers the
+         * `Boqlet-Signature` header for the exact body text sent, signed now, or `{at}` (unix seconds).
+         */
+        @PostMapping("/billing/sign")
+        Map<String, Object> signWebhook(@RequestBody Map<String, Object> body) {
+            String text = String.valueOf(body.get("body"));
+            String at = body.get("at") == null ? Long.toString(java.time.Instant.now().getEpochSecond()) : String.valueOf(body.get("at"));
+            return Map.of("signature", "t=" + at + ",v1=" + com.boqlet.api.billing.StubPaymentProvider.sign(BILLING_STUB_SECRET, at,
+                    text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         }
 
         /** Opens or closes public sign-up (P57), as the platform admin's setting does: `{open}`. */

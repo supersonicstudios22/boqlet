@@ -245,7 +245,7 @@ const ROWS: Row[] = [
   { id: "O1a", table: "org", action: "Rename org", allow: ["owner", "admin"], call: (a) => a.patch(`/orgs/${S.org.id}`, { name: S.org.name }) },
   { id: "O1b", table: "org", action: "Change org settings (publicLinksAllowed)", allow: ["owner", "admin"], call: (a) => a.patch(`/orgs/${S.org.id}`, { settings: { publicLinksAllowed: true } }) },
   { id: "O2a", table: "org", action: "Billing: see", allow: ["owner"], call: (a) => a.get(`/orgs/${S.org.id}/billing`) },
-  { id: "O2b", table: "org", action: "Billing: change plan (checkout)", allow: ["owner"], allowedState: ["checkout_unavailable"], call: (a) => a.post(`/orgs/${S.org.id}/billing/checkout`, { planId: "team", returnUrl: "http://localhost:3000/back" }) },
+  { id: "O2b", table: "org", action: "Billing: change plan (checkout)", allow: ["owner"], allowedState: ["plan_current"], call: (a) => a.post(`/orgs/${S.org.id}/billing/checkout`, { planId: "team", returnUrl: "http://localhost:3000/back" }) },
   { id: "O2c", table: "org", action: "Billing: invoices (portal)", allow: ["owner"], allowedState: ["checkout_unavailable", "portal_unavailable", "billing_unavailable"], call: (a) => a.post(`/orgs/${S.org.id}/billing/portal`, { returnUrl: "http://localhost:3000/back" }) },
   { id: "O4a", table: "org", action: "Invite members", allow: ["owner", "admin"], call: (a) => a.post(`/orgs/${S.org.id}/invitations`, { email: uniqueEmail("matrix-inv"), role: "member" }), after: async (r) => r.json?.id && own.del(`/orgs/${S.org.id}/invitations/${r.json.id}`) },
   { id: "O4b", table: "org", action: "Invitations: list", allow: ["owner", "admin"], call: (a) => a.get(`/orgs/${S.org.id}/invitations`) },

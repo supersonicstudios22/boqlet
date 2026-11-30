@@ -17,7 +17,7 @@ the ArchUnit test `CoreArchitectureTest` keeps the core free of module dependenc
 |---|---|---|
 | `identity` | users, sessions, native_credentials, native_setup_links, native_auth_limits, provider_session_revocations | Native sign-in and setup links (`NativeAuthController`, `NativeCredentials`, `NativeIdentityFilter`), the one active session and takeover (`SessionController`, `Sessions`, `SessionConflict`), `GET /me` (`MeController`, `IdentityService`); OIDC rollback (`OidcConfiguration`, `IdentityFilter`, `ProviderSessionRevocations`) |
 | `org` | orgs, memberships, org_invitations | Orgs, members, invitations, settings, setup progress, the "Needs you" attention list (`OrgController`, `Orgs`, `Invitations`, `Attention`, `OrgAccess`) |
-| `billing` | plans, subscriptions, limit_events, limit_notifications | Plans, effective entitlements and limit checks (`EntitlementService`, `LimitReached` → `402`), limit alerts, billing endpoints with manual billing only (`BillingController`) |
+| `billing` | plans, subscriptions, limit_events, limit_notifications, plan_requests, billing_webhook_events | Plans, effective entitlements and limit checks (`EntitlementService`, `LimitReached` → `402`), limit alerts, billing endpoints through the payment provider (`BillingController`, `PaymentProvider`, "Payment provider" below) |
 | `project` | projects, project_members, sample_projects | Projects, membership, defaults, archive, the sample Duplex project (`ProjectController`, `Projects`, `ProjectAccess`, `ProjectPresets`, `SampleProjects`) |
 | `model` | models, model_versions | Upload instructions, complete, dedupe by sha256, version lifecycle, scene and geometry URLs, names rpc (`ModelController`, `Models`, `ParseJob`) |
 | `library` | presets, preset_versions | CRUD, drafts with ETag, publish, check (rpc), preview job, templates, code-list import (`LibraryController`, `Library`, `LibraryPreview`, `PreviewJob`, `LibraryFiles`, `PresetCatalog`) |
@@ -93,6 +93,28 @@ Line edits are single-row upserts on `line_overrides` (one row per line key) wit
 `boq_presence` table with an expiry (the app renews it while the BoQ is open; expired rows are
 deleted by `Maintenance`) and fanned out as `boq.presence` events, so it works across
 instances.
+
+### Payment provider (review D-15)
+
+Checkout, the customer portal and webhooks go through `billing/PaymentProvider`; `BOQLET_BILLING_PROVIDER`
+picks the implementation (`PaymentProviders`), and the only one is `StubPaymentProvider` (a real provider is
+out of scope, DEC-04). Everything else about subscriptions (trials, passes, downgrades, plan requests) is core
+code that no provider changes.
+
+- **Checkout** (`POST /orgs/{o}/billing/checkout`, owner): a public plan other than the current one. A provider
+  with a hosted page answers `outcome: redirect` and its URL; the stub has none, so the core records a
+  `plan_requests` row and answers `outcome: requested` with its time.
+- **Portal**: `Subscription.portal` says whether the provider has one; the stub has none
+  (`409 portal_unavailable`).
+- **Webhooks** (`POST /webhooks/billing/{provider}`, no session, no Origin): `WebhookBodyFilter` keeps the raw
+  body, the provider verifies its signature and maps it to `subscription.activated | changed | past_due |
+  cancelled`; `BillingWebhooks` applies an event id once (`billing_webhook_events`) and audits it
+  (`billing.webhook_applied`, actor `system`). A refusal (`unsupported_provider`, `invalid_signature`,
+  `invalid_event`, including an unknown org or plan) is audited as `billing.webhook_rejected` in its own
+  transaction and counted on the admin health page (30 days). The stub's signature: header
+  `Boqlet-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "t.body">` with `BOQLET_BILLING_STUB_SECRET`,
+  at most five minutes old; without a secret every webhook is refused. The local stack sets a secret; the
+  harness signs through `/_test/billing/sign`.
 
 ## Testing (backend)
 

@@ -1,8 +1,8 @@
 # F14 Entitlements, usage and billing
 
-> **Status (2026-11-29):** Partly built (manual billing). The billing page lists every enforced limit (the 11 core keys of `EntitlementCatalogue`, with units), the default plan without a price reads "Free", and "Manage billing" is hidden while billing is manual (review C-43, C-44); the seat and project quotas show beside the invite and the new-project form, disabled with the reason when full, and the limit dialog offers "Archive a project" for the project limit (C-44). Plans are configured by the platform admin (P57, F19 §9): name, description, price (shown, in the one platform currency), order, visibility, the default plan, and every key of `EntitlementCatalogue`; a change applies to every org on the plan at once. The billing page shows each plan's price and description. Plans, entitlements, limit checks with `402 limit_reached` (every limit covered by `tests/scenarios/limits.test.ts`), usage events (sample-project jobs with zero minutes, P54 Q62) and the usage page are built (`services/api/src/main/java/com/boqlet/api/billing`).
+> **Status (2026-11-30):** Partly built (manual billing). The billing page lists every enforced limit (the 11 core keys of `EntitlementCatalogue`, with units), the default plan without a price reads "Free", and "Manage billing" is hidden while billing is manual (review C-43, C-44); the seat and project quotas show beside the invite and the new-project form, disabled with the reason when full, and the limit dialog offers "Archive a project" for the project limit (C-44). Plans are configured by the platform admin (P57, F19 §9): name, description, price (shown, in the one platform currency), order, visibility, the default plan, and every key of `EntitlementCatalogue`; a change applies to every org on the plan at once. The billing page shows each plan's price and description. Plans, entitlements, limit checks with `402 limit_reached` (every limit covered by `tests/scenarios/limits.test.ts`), usage events (sample-project jobs with zero minutes, P54 Q62) and the usage page are built (`services/api/src/main/java/com/boqlet/api/billing`).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
-> - No billing provider or adapter: checkout always answers `409 checkout_unavailable` and the webhook `400 unsupported_provider`, not audited (`BillingController.java`); `subscriptions.provider` is `manual`; the portal echoes the return URL.
+> - No real billing provider: checkout, portal and webhooks go through `PaymentProvider` (review D-15), whose only implementation is the stub. "Choose" records a plan request for the boqlet team (`outcome: requested`), there is no portal (`409 portal_unavailable`, "Manage billing" hidden), and signed stub webhooks change a subscription; refused webhooks are audited and counted on the admin health page (`billingWebhookFailures`).
 > - No trial by plan configuration (`trialPlanId`/`trialDays`): an admin sets `trialEndsAt` by hand and no job drops an org to Free when it ends.
 > - Downgrade handling (excess projects read-only) is not built; invitations over the seats are refused (TF-076).
 > - Admin revenue figures are always empty.
@@ -50,6 +50,11 @@ Interface the backend implements per provider:
 
 Also a `manual` provider for enterprise and pilots: an admin endpoint/CLI to set the plan.
 
+**As built (review D-15):** `services/api/.../billing/PaymentProvider.java` with `checkoutUrl` (empty when the
+provider has no hosted checkout: the choice becomes a plan request), `portalUrl`/`hasPortal`, `parseWebhook`
+(over the raw body) and `cancel`; `StubPaymentProvider` is the only implementation (DEC-04). `syncSubscription`
+is not built (no provider to pull from).
+
 The frontend only calls `POST /orgs/{orgId}/billing/checkout` and `/portal`, and redirects to
 the returned URL. It never loads provider SDKs except where the provider requires an overlay
 checkout. In that case it sits behind a `BillingClient` adapter in the frontend too.
@@ -74,5 +79,5 @@ checkout. In that case it sits behind a `BillingClient` adapter in the frontend 
 
 - [ ] Every limit in the plans table is enforced at the listed actions, and returns `402` with the limit name (automated per limit).
 - [ ] Switching the provider from `manual` to a real adapter needs no frontend change.
-- [ ] A webhook with an invalid signature is rejected and audited.
+- [x] A webhook with an invalid signature is rejected and audited (review D-15, `billing.test.ts`).
 - [ ] Usage minutes on the usage page equal the sum of job durations for the month (automated).

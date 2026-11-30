@@ -418,7 +418,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The billing provider's checkout page for a plan (F14). Without self-service billing (the pilot's manual billing, D7) the platform admin sets plans (`adminSetSubscription`) and this answers `409 checkout_unavailable`. */
+        /** @description Choose a plan through the payment provider (F14, review D-15). A provider with a hosted checkout answers `redirect` and its page; one without (the stub, manual billing, D7) answers `requested`: the choice is recorded for the platform admin, who sets the plan (`adminSetSubscription`). */
         post: operations["createCheckout"];
         delete?: never;
         options?: never;
@@ -437,6 +437,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description The payment provider's customer portal (cards, invoices, cancelling). `Subscription.portal` says whether there is one; without (the stub, manual billing) this answers `409 portal_unavailable`. */
         post: operations["createBillingPortal"];
         delete?: never;
         options?: never;
@@ -455,7 +456,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Called by the payment provider. Signature verified by the adapter. */
+        /** @description Called by the payment provider (review D-15). The provider's adapter verifies the signature over the raw body and maps it to a subscription change; an event id already applied is accepted again without effect. A refusal (`unsupported_provider`, `invalid_signature`, `invalid_event`) is audited and counted on the admin health page. */
         post: operations["billingWebhook"];
         delete?: never;
         options?: never;
@@ -3501,9 +3502,19 @@ export interface components {
             trialEndsAt?: string | null;
             /** Format: date-time */
             currentPeriodEnd?: string | null;
-            /** @description manual, paddle, ... */
+            /** @description who set the plan: manual (the platform admin), or the payment provider's id (stub, ...) */
             provider: string;
+            /** @description the payment provider has a customer portal (`createBillingPortal`); false for the stub (review D-15) */
+            portal?: boolean;
             plans?: components["schemas"]["Plan"][];
+        };
+        /** @description review D-15: `redirect` goes to the provider's checkout `url`; `requested` means the choice was recorded for the platform admin at `requestedAt` */
+        CheckoutResult: {
+            /** @enum {string} */
+            outcome: "redirect" | "requested";
+            url?: string;
+            /** Format: date-time */
+            requestedAt?: string;
         };
         /** @enum {string} */
         ProjectRole: "lead" | "estimator" | "approver" | "viewer";
@@ -5928,16 +5939,18 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Redirect target */
+            /** @description Where to go next */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RedirectUrl"];
+                    "application/json": components["schemas"]["CheckoutResult"];
                 };
             };
-            /** @description No self-service checkout (`checkout_unavailable`) */
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            /** @description The org is on this plan already (`plan_current`) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5972,6 +5985,16 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RedirectUrl"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description The provider has no portal (`portal_unavailable`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

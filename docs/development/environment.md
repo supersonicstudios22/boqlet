@@ -30,6 +30,7 @@ Full reference with what each does: [services/api/README.md](../../services/api/
 | Mail | `BOQLET_SMTP_HOST`, `_PORT` (587), `_USERNAME`, `_PASSWORD`, `_AUTH`, `_STARTTLS`, `_FROM`, `_POLL_MS` |
 | Object storage | `BOQLET_S3_BUCKET`, `BOQLET_S3_REGION`, `BOQLET_S3_ENDPOINT`, `BOQLET_S3_PUBLIC_ENDPOINT` (the address browsers use for signed URLs), plus `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` |
 | Engine | `BOQLET_ENGINE_TRANSPORT` (`http` default, or `postgres` for the queue), `BOQLET_ENGINE_HTTP_URL`, `BOQLET_WORKER_TOKEN` (the HTTP worker's shared secret, sent as a bearer token; the worker must have the same value), `BOQLET_ENGINE_HTTP_CONCURRENCY`, `BOQLET_ENGINE_JOB_TIMEOUT`, `BOQLET_ENGINE_MODEL_POOL`, `BOQLET_ENGINE_GENERAL_POOL`, `BOQLET_MAX_UPLOAD_MIB` |
+| Billing (review D-15) | `BOQLET_BILLING_PROVIDER` (`stub`, the only one: no checkout page, no portal; a chosen plan becomes a request for the platform admin), `BOQLET_BILLING_STUB_SECRET` (signs stub webhooks; unset, every webhook is refused) |
 | Observability | `BOQLET_LOG_FORMAT`, `BOQLET_TRACING_SAMPLING`, `BOQLET_MANAGEMENT_PORT`, `BOQLET_MANAGEMENT_ENDPOINTS` (OTLP endpoint through the standard OpenTelemetry settings) |
 | Limits and retention | `BOQLET_PUBLIC_SHARE_REQUESTS_PER_MINUTE` (300), `BOQLET_ORG_PURGE_HOURS` (24), `BOQLET_RUN_INDEX_DAYS` |
 | Scheduled-task intervals | `BOQLET_MAINTENANCE_POLL_MS`, `BOQLET_RETENTION_POLL_MS`, `BOQLET_SAMPLE_POLL_MS`, `BOQLET_ALERT_POLL_MS`, `BOQLET_LIMIT_ALERT_POLL_MS`, `BOQLET_JOB_METRICS_POLL_MS`, `BOQLET_OIDC_REVOCATION_POLL_MS` |

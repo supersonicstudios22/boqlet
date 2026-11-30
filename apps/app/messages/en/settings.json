@@ -137,6 +137,7 @@
     "change": "Change plan",
     "choose": "Choose",
     "current": "Current plan",
+    "requested": "You asked for the {plan} plan on {date}. The boqlet team sets it up and gets in touch with you.",
     "unlimited": "No limit",
     "yes": "Yes",
     "no": "No",
