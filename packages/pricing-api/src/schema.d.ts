@@ -1434,6 +1434,11 @@ export interface components {
                 limit: string;
                 current: number;
                 max: number;
+                /**
+                 * Format: uuid
+                 * @description `ownedOrgsPerUser`: the person whose owned orgs were counted (the one being made owner, review D-14)
+                 */
+                userId?: string;
             } & {
                 [key: string]: unknown;
             };

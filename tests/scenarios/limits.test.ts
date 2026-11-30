@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Schemas } from "@ifc-boq/api";
 import { client } from "../support/env";
+import { invitationToken } from "../support/mail";
 import { duplexBytes, uploadVersion, waitForVersion } from "../support/models";
+import { allowSeats } from "../support/plans";
 import { signUp, uniqueEmail, user, type TestUser } from "../support/users";
 import { xlsxPageHeaders, xlsxRows } from "../support/xlsx";
 
@@ -161,5 +163,34 @@ describe("processingMinutesPerMonth used up (BR-61, TF-132, TF-076)", () => {
     const open = (await api.GET("/runs/{runId}/questions", { params: { path: { runId } } })).data!.find((q) => !q.decision && q.kind === "contradiction")!;
     const answered = await api.POST("/projects/{projectId}/decisions", { params: { path: { projectId } }, body: { decisions: [{ questionId: open.id, kind: open.kind, answer: "geometry" }] } });
     expect(answered.response.status).toBe(200);
+  });
+});
+
+describe("ownedOrgsPerUser on ownership changes (review D-14, DEC-70)", () => {
+  /** A person who owns a Free org of their own, a member of `orgId` (a Free org with room for colleagues). */
+  async function memberWhoOwnsAnOrg(orgId: string, role: "member" | "owner") {
+    const email = uniqueEmail("owns-one");
+    const person = await signUp("Owns One", email);
+    expect((await client(person.token).POST("/orgs", { body: { name: "Own Firm", slug: slug("own") } })).response.status).toBe(201);
+    expect((await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId } }, body: { email, role } })).response.status).toBe(201);
+    return { person, token: await invitationToken(email) };
+  }
+
+  it("making a Free user who owns an org an owner is 402, naming that person; as admin it works", async () => {
+    await allowSeats(orgId, 10);
+    const { person, token } = await memberWhoOwnsAnOrg(orgId, "member");
+    expect((await client(person.token).POST("/invitations/{token}/accept", { params: { path: { token } } })).response.status).toBe(200);
+    const promote = (role: "owner" | "admin") =>
+      api.PATCH("/orgs/{orgId}/members/{userId}", { params: { path: { orgId, userId: person.id } }, body: { role } });
+    const refused = await promote("owner");
+    limited(refused, "ownedOrgsPerUser");
+    expect(refused.error).toMatchObject({ details: { current: 1, max: 1, userId: person.id } });
+    expect((await promote("admin")).response.status).toBe(200);
+  });
+
+  it("accepting an owner invitation while owning a Free org is 402; the invitation stays pending", async () => {
+    const { person, token } = await memberWhoOwnsAnOrg(orgId, "owner");
+    limited(await client(person.token).POST("/invitations/{token}/accept", { params: { path: { token } } }), "ownedOrgsPerUser");
+    expect((await client(null).GET("/invitations/{token}", { params: { path: { token } } })).data?.status).toBe("pending");
   });
 });

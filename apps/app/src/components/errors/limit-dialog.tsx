@@ -52,7 +52,10 @@ export function LimitDialog() {
         </DialogHeader>
         {limit !== undefined && current !== undefined && max !== undefined && (
           <p className="text-ui" data-testid="limit-detail">
-            {limit === "ownedOrgsPerUser"
+            {limit === "ownedOrgsPerUser" && error?.details?.userId !== undefined && me.data && error.details.userId !== me.data.user.id
+              ? // Review D-14: making someone else an owner counts the orgs they own on this org's plan.
+                t("errors.limit.ownedOrgsOther", { max: Number(max) })
+              : limit === "ownedOrgsPerUser"
               ? // Creating an org (P57): there is no org yet whose plan could be upgraded.
                 t("errors.limit.ownedOrgs", { max: Number(max) })
               : limit === "maxModelVersionMb"

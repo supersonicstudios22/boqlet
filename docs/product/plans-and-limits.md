@@ -48,8 +48,9 @@ Definitions:
 
 - **Owned orgs per person** (`ownedOrgsPerUser`): orgs on this plan where the person is an owner
   (an org being deleted doesn't count). Checked when someone creates an org, which starts on the
-  default plan; being invited to others' orgs doesn't count. An org override doesn't lift it (the
-  org doesn't exist yet); moving an org to another plan does.
+  default plan, and when someone becomes an owner of an existing org (made owner, or accepting an
+  owner invitation; the org's plan is counted, review D-14). Being a member of others' orgs doesn't
+  count. An org override doesn't lift it (the limit is the plan's); moving an org to another plan does.
 
 - **Active project**: status `active`. Archived projects stay readable and don't count.
 - **Processing minute**: the engine's processing time of parse, run and preview jobs (the job's
@@ -96,7 +97,7 @@ The org settings show usage for the current month against limits (F14).
   `409 checkout_unavailable`, the webhook `400 unsupported_provider`; a platform admin sets an
   org's plan (`PUT /admin/orgs/{id}/subscription`, F19). `subscriptions.provider` is `manual`.
 - **Enforced** (`402 limit_reached`, `services/api/src/main/java/com/boqlet/api/billing/EntitlementService.java`
-  and callers): `ownedOrgsPerUser` at org create (P57); `seats` at invite; `activeProjects` at create and unarchive (sample projects
+  and callers): `ownedOrgsPerUser` at org create (P57) and when someone becomes owner (role change, owner invitation; D-14); `seats` at invite; `activeProjects` at create and unarchive (sample projects
   excluded); `maxModelVersionMb` at upload (decimal MB, as in the table: 50 MB = 50,000,000 bytes; a refusal states the file's size rounded up to one decimal, "This file is 65.1 MB; your plan allows files up to 50 MB", review C-40); `maxModelsPerBoq` at BoQ inputs; `libraryOrgPresets`
   at preset create; `processingMinutesPerMonth` at job enqueue (`worker/Jobs.java`); the features
   `shareLinks` and `approvalWorkflow`. `exportWatermark` and `auditLogRetentionDays` are applied

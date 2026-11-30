@@ -63,8 +63,8 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - **Plan prices are shown, not charged** (P57, D7); one currency for every plan. A plan change
   reaches every org on it at once: no plan versions or grandfathering, its history is the audit
   log (`plan.updated` with before and after).
-- `ownedOrgsPerUser` (Free: one owned org per person, P57) is checked when an org is created, not
-  when ownership passes to someone ("make someone owner"), and an org override can't lift it.
+- `ownedOrgsPerUser` (Free: one owned org per person, P57) counts orgs on one plan; an org override
+  can't lift it (it is checked against the plan, review D-14).
 - **Billing is manual**: checkout answers `409 checkout_unavailable`, the billing webhook
   `400 unsupported_provider` (not audited), no provider adapter. A provider waits for paid
   self-service (BE-D7). No trial automation (admins set `trialEndsAt`; nothing drops an org to Free),

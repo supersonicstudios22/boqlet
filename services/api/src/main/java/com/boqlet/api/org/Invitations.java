@@ -184,6 +184,8 @@ public class Invitations {
                     "The invitation was sent to another email address.", Map.of("invitedEmail", invite.getEmail()));
         }
         limits.checkCapacity(row.org(), actor, "seats", limits.seats(row.org()) - 1);
+        // Review D-14: joining as an owner counts against the person's `ownedOrgsPerUser` on the org's plan.
+        if (invite.getRole() == OWNER) limits.checkOwnedOrgs(actor, orgs.plan(row.org()));
         int joined = database.update("""
                 INSERT INTO memberships (org_id, user_id, role) VALUES (?, ?, ?) ON CONFLICT DO NOTHING
                 """, row.org(), actor, invite.getRole().getValue());

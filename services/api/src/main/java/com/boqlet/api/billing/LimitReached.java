@@ -22,6 +22,11 @@ public final class LimitReached extends RuntimeException {
     }
 
     ApiError body() {
+        // Review D-14: who was counted, since making someone else an owner counts their orgs, not the caller's.
+        if (key.equals("ownedOrgsPerUser") && actor != null) {
+            return new ApiError("limit_reached", getMessage(), Map.of("limit", key, "current", current, "max", maximum,
+                    "userId", actor.toString()));
+        }
         return new ApiError("limit_reached", getMessage(), Map.of("limit", key, "current", current, "max", maximum));
     }
 }

@@ -12,6 +12,7 @@
     "name": "{limit, select, seats {Seats} activeProjects {Active projects} ownedOrgsPerUser {Organisations you own on this plan} maxModelVersionMb {Model file size (MB)} maxModelsPerBoq {Models in one BoQ} processingMinutesPerMonth {Processing minutes this month} libraryOrgPresets {Company presets} auditLogRetentionDays {Audit log history (days)} approvalWorkflow {Review and approval} shareLinks {Share links} exportWatermark {Watermark on exports} other {A plan limit}}",
     "upgrade": "Compare plans",
     "askOwner": "Ask your organisation's owner to change the plan.",
+    "ownedOrgsOther": "This person already owns {max, plural, one {an organisation} other {# organisations}} on this organisation's plan, the most it allows. Choose someone else, or change this organisation's plan.",
     "ownedOrgs": "You already own {max, plural, one {an organisation} other {# organisations}} on the plan new organisations start on. Open it from the organisation menu, or ask boqlet to change its plan.",
     "archive": "Archive a project"
   },

@@ -1,9 +1,8 @@
 # F01 Accounts, organisations, members
 
-> **Status (2026-11-22):** Partly built. Public sign-up and self-service password reset by email (P57; sign-up is a platform setting the platform admin opens, off by default; basic bot protection: a hidden field, a minimum fill time and throttling per address and per email; `NativeAuthController`, `apps/app/src/auth/adapters/native-links.tsx`). A person owns at most as many orgs on the default plan as it allows (`ownedOrgsPerUser`, Free: 1; `402 limit_reached` when creating another). Orgs, invitations (at most 20 invitation mails an hour per org; an invitation over the plan's seats is refused), roles, multi-org, single session and takeover are built (native sign-in, P50). Account events are audited (password set or reset, session opened and ended, failed sign-in); a takeover is written into each of the user's orgs with both device labels; the members list shows when each member was last active (TF-044, TF-114, TF-118, TF-043, TF-076).
+> **Status (2026-11-22):** Partly built. Public sign-up and self-service password reset by email (P57; sign-up is a platform setting the platform admin opens, off by default; basic bot protection: a hidden field, a minimum fill time and throttling per address and per email; `NativeAuthController`, `apps/app/src/auth/adapters/native-links.tsx`). A person owns at most as many orgs on a plan as it allows (`ownedOrgsPerUser`, Free: 1; `402 limit_reached` when creating another, and when someone is made owner of, or accepts an owner invitation to, an org on a plan where they already own that many; review D-14). Orgs, invitations (at most 20 invitation mails an hour per org; an invitation over the plan's seats is refused), roles, multi-org, single session and takeover are built (native sign-in, P50). Account events are audited (password set or reset, session opened and ended, failed sign-in); a takeover is written into each of the user's orgs with both device labels; the members list shows when each member was last active (TF-044, TF-114, TF-118, TF-043, TF-076).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - Bot protection is basic (P57): no captcha or proof of work; sign-up asks for no terms or privacy acceptance (there are no such pages yet).
-> - `ownedOrgsPerUser` is checked when someone creates an org, not when ownership changes hands ("make someone owner").
 > - The takeover question's place is always empty: `Sessions.java` has a `place` column nothing writes.
 > - The 12 h idle expiry is hard-coded (`interval '12 hours'` in `Sessions.java`), not configurable.
 > - Ownership transfer is "make someone owner" (owner only, `Orgs.java`); no separate transfer action.
@@ -66,7 +65,10 @@ across several orgs and, with the pricing module, as a vendor. There are no logg
    (C-28's `signIn`) and joined in one screen, then the org's page (review C-31). An address with
    an account signs in to accept, as before (`hasAccount` on the invitation preview).
 7. **Roles:** see `docs/domain/permissions.md`. Changing one's own role is not allowed. The
-   last owner can't be removed or demoted (`409 last_owner`).
+   last owner can't be removed or demoted (`409 last_owner`). Making someone owner (and accepting
+   an owner invitation) counts the orgs they already own on this org's plan: at the plan's
+   `ownedOrgsPerUser` it is `402 limit_reached` with that person's id in `details.userId`, and the
+   dialog says "This person already owns …" (review D-14, DEC-70).
 8. **Remove member:** their project memberships in this org are removed. Their past actions
    stay in the audit log with their name.
 9. **Delete org (owner):** type the org name to confirm. Status becomes `deleting`. Data is

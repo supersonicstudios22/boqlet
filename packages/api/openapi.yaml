@@ -2957,6 +2957,7 @@ components:
                 limit: { type: string, description: "the entitlement, e.g. activeProjects, seats, processingMinutesPerMonth" }
                 current: { type: number }
                 max: { type: number }
+                userId: { type: string, format: uuid, description: "`ownedOrgsPerUser`: the person whose owned orgs were counted (the one being made owner, review D-14)" }
     UserRef:
       type: object
       required: [id, name]

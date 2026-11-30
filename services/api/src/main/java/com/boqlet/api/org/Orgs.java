@@ -167,6 +167,8 @@ public class Orgs {
         if (actor.equals(user)) throw failure(HttpStatus.CONFLICT, "own_role", "You can't change your own role.");
         if (oldRole == OWNER || newRole == OWNER) OrgAccess.checkRole(scope.role(), OWNER);
         if (oldRole == OWNER && newRole != OWNER) keepOwner(org);
+        // Review D-14 (DEC-70): making someone an owner counts against their `ownedOrgsPerUser`, as creating an org does.
+        if (newRole == OWNER && oldRole != OWNER) limits.checkOwnedOrgs(user, plan(org));
         database.update("UPDATE memberships SET role = ? WHERE org_id = ? AND user_id = ?", newRole.getValue(), org, user);
         record(org, actor, "member.role_changed", "user", user, Map.of("from", oldRole.getValue(), "to", newRole.getValue()));
         return member(org, user);
@@ -183,6 +185,11 @@ public class Orgs {
         }
         database.update("DELETE FROM memberships WHERE org_id = ? AND user_id = ?", org, user);
         record(org, actor, "member.removed", "user", user, Map.of("role", oldRole.getValue(), "left", self));
+    }
+
+    /** The plan the org is on (its subscription's). */
+    String plan(UUID org) {
+        return database.queryForObject("SELECT plan_id FROM subscriptions WHERE org_id = ?", String.class, org);
     }
 
     void record(UUID org, UUID actor, String action, String type, UUID subject, Map<String, ?> data) {
