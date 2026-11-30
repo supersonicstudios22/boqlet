@@ -15,5 +15,19 @@
   "saved": "Saved",
   "orgs": "My organisations",
   "noOrgs": "You're not in an organisation.",
-  "leave": "Leave"
+  "leave": "Leave",
+  "twoStep": {
+    "title": "Two-step sign-in",
+    "off": "Off. Signing in needs only your password.",
+    "on": "On: signing in asks for the code from your authenticator app. {left, plural, one {# recovery code} other {# recovery codes}} left.",
+    "start": "Turn on two-step sign-in",
+    "addKey": "Add this key to an authenticator app (any app that makes six-digit codes), then enter the code it shows.",
+    "openInApp": "Open in an authenticator app on this device",
+    "code": "Code",
+    "confirm": "Turn on",
+    "codesIntro": "Your recovery codes: each signs you in once if you lose the app. Keep them somewhere safe; they are shown only now.",
+    "codeOrRecovery": "Current code or a recovery code",
+    "regenerate": "New recovery codes",
+    "disable": "Turn off"
+  }
 }

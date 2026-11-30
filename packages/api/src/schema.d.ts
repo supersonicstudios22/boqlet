@@ -37,6 +37,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Review D-47. Whether two-step sign-in (an authenticator app, TOTP) is on for the person, and how many recovery codes are left. */
+        get: operations["getMfa"];
+        put?: never;
+        /** @description Review D-47. Starts adding an authenticator: a new key (base32) and its `otpauth://` URI for the app. Nothing changes until `confirmMfa` proves the app shows the right code; starting again replaces an unconfirmed key. `409 mfa_enabled` while two-step sign-in is on. */
+        post: operations["startMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/mfa/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Review D-47. Turns two-step sign-in on with a code the app shows now and returns ten one-time recovery codes, shown this once (stored hashed). From then on sign-in asks for a code (`signInWithPassword.code`). `400 mfa_invalid` for a wrong code, `409 mfa_not_started` without `startMfa` first. */
+        post: operations["confirmMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/mfa/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Review D-47. Ten new recovery codes (the old ones stop working); needs a current code. */
+        post: operations["regenerateMfaRecoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/mfa/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Review D-47. Turns two-step sign-in off; needs a current code or a recovery code (a stolen session alone can't). A platform admin then can't use the admin console, and an org that requires it refuses the person's calls (`403 mfa_required_by_org`) until it is on again. A person who lost the app and the codes asks the operator (docs/operations/pilot.md). */
+        post: operations["disableMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notification-preferences": {
         parameters: {
             query?: never;
@@ -3867,7 +3936,26 @@ export interface components {
             /** Format: uuid */
             dictionaryPresetId?: string;
         };
+        MfaStatus: {
+            enabled: boolean;
+            recoveryCodesLeft: number;
+        };
+        MfaSetup: {
+            /** @description the key, base32, for typing into the app */
+            secret: string;
+            /** @description otpauth://totp/... for an app that reads a link or a QR code */
+            uri: string;
+        };
+        MfaCode: {
+            /** @description six digits from the app, or a recovery code */
+            code: string;
+        };
+        MfaRecoveryCodes: {
+            recoveryCodes: string[];
+        };
         OrgSettings: {
+            /** @description Review D-47: members must have two-step sign-in on; until they do, their calls are refused (`403 mfa_required_by_org`) except their account and sign-in. Turning it on needs the owner's or admin's own two-step sign-in (`409 mfa_not_enabled`). Off when not set */
+            requireMfa?: boolean;
             /** @description With approval on, the submitter can't approve or save their own submission (`403 four_eyes`, F09 §4) */
             fourEyes?: boolean;
             /** @description With approval on, only the reviewers a version was sent to approve it or request changes (review D-28, DEC-61; `403 not_chosen_reviewer`); the others chosen are told when one of them does. Off when not set: any approver or lead (no `default`, TF-191) */
@@ -6125,6 +6213,122 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaStatus"];
+                };
+            };
+        };
+    };
+    startMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The key to add to the app */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaSetup"];
+                };
+            };
+            409: components["responses"]["Conflict"];
+        };
+    };
+    confirmMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaCode"];
+            };
+        };
+        responses: {
+            /** @description On; the recovery codes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaRecoveryCodes"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    regenerateMfaRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaCode"];
+            };
+        };
+        responses: {
+            /** @description The new codes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaRecoveryCodes"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    disableMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaCode"];
+            };
+        };
+        responses: {
+            /** @description Off */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
         };
     };
     getNotificationPreferences: {
@@ -10327,6 +10531,8 @@ export interface operations {
                     deviceLabel: string;
                     /** @default false */
                     takeover?: boolean;
+                    /** @description review D-47: the authenticator's six digits or a recovery code, for an account with two-step sign-in */
+                    code?: string;
                 };
             };
         };
@@ -10341,7 +10547,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
-            /** @description Wrong email or password (`unauthenticated`) */
+            /** @description Wrong email or password (`unauthenticated`); review D-47: the password is right and the account has two-step sign-in: no code (`mfa_required`) or a wrong one (`mfa_invalid`) */
             401: {
                 headers: {
                     [name: string]: unknown;

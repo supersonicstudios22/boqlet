@@ -151,6 +151,8 @@ export function GeneralSettings() {
                 <option value="leads_and_admins">{t("projectCreationLeads")}</option>
               </NativeSelect>
             </Field>
+            {/* Review D-47: members must have two-step sign-in */}
+            <Toggle id="org-require-mfa" checked={settings.requireMfa ?? false} onChange={(v) => set("requireMfa", v)} label={t("requireMfa")} hint={t("requireMfaHint")} />
             <Toggle id="org-approval" checked={settings.approvalRequired ?? false} onChange={(v) => set("approvalRequired", v)} label={t("approval")} disabled={!inPlan("approvalWorkflow") && !settings.approvalRequired} hint={inPlan("approvalWorkflow") ? undefined : t("notInPlan")} />
             {/* review D-27: a company preset is published only when a second person approves it */}
             <Toggle id="org-library-approval" checked={settings.libraryApproval ?? false} onChange={(v) => set("libraryApproval", v)} label={t("libraryApproval")} hint={t("libraryApprovalHint")} />

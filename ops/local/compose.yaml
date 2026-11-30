@@ -78,6 +78,7 @@ services:
       BOQLET_DB_USER: boqlet
       BOQLET_DB_PASSWORD: boqlet-local
       BOQLET_NATIVE_AUTH: "true"
+      BOQLET_PLATFORM_ADMIN_MFA: "false"   # review D-47: the local admin (npm run local:admin) has no authenticator
       BOQLET_SECURE_COOKIE: "false"
       BOQLET_APP_URL: http://localhost:${LOCAL_APP_PORT:-3000}
       BOQLET_INVITATION_SECRET: boqlet-local-signing-secret-not-for-production

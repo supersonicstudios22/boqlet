@@ -15,5 +15,19 @@
   "saved": "Sačuvano",
   "orgs": "Moje organizacije",
   "noOrgs": "Niste član nijedne organizacije.",
-  "leave": "Napusti"
+  "leave": "Napusti",
+  "twoStep": {
+    "title": "Prijava u dva koraka",
+    "off": "Isključena. Za prijavu je potrebna samo lozinka.",
+    "on": "Uključena: prijava traži kôd iz aplikacije za potvrdu identiteta. {left, plural, one {Preostao je # kôd za oporavak} few {Preostala su # koda za oporavak} other {Preostalo je # kodova za oporavak}}.",
+    "start": "Uključi prijavu u dva koraka",
+    "addKey": "Dodajte ovaj ključ u aplikaciju za potvrdu identiteta (bilo koju koja pravi šestocifrene kodove), pa unesite kôd koji prikazuje.",
+    "openInApp": "Otvori u aplikaciji za potvrdu identiteta na ovom uređaju",
+    "code": "Kôd",
+    "confirm": "Uključi",
+    "codesIntro": "Vaši kodovi za oporavak: svaki vas jednom prijavljuje ako izgubite aplikaciju. Čuvajte ih na sigurnom; prikazuju se samo sada.",
+    "codeOrRecovery": "Trenutni kôd ili kôd za oporavak",
+    "regenerate": "Novi kodovi za oporavak",
+    "disable": "Isključi"
+  }
 }

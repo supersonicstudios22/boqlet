@@ -23,9 +23,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration(proxyBeanMethods = false)
 class PlatformAdminGate implements WebMvcConfigurer, HandlerInterceptor {
     private final IdentityService identities;
+    private final com.boqlet.api.identity.Mfa mfa;
 
-    PlatformAdminGate(IdentityService identities) {
+    PlatformAdminGate(IdentityService identities, com.boqlet.api.identity.Mfa mfa) {
         this.identities = identities;
+        this.mfa = mfa;
     }
 
     @Override
@@ -39,6 +41,11 @@ class PlatformAdminGate implements WebMvcConfigurer, HandlerInterceptor {
             Login login = Login.current();
             if (login == null || !identities.platformAdmin(login.userId())) {
                 throw new ApiException(HttpStatus.NOT_FOUND, "not_found", "The resource was not found.", Map.of());
+            }
+            // Review D-47: the console needs a second factor on the admin's account (so every admin sign-in asks it).
+            if (mfa.adminRequired() && !mfa.enabled(login.userId())) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "mfa_enrollment_required",
+                        "Turn on two-step sign-in on your account to use the admin console.", Map.of());
             }
         }
         return true;

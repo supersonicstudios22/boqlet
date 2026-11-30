@@ -46,6 +46,8 @@
     "projectCreationLeads": "Owners, admins and project leads",
     "approval": "Saving a version needs review and approval",
     "fourEyes": "Four eyes: the approver must be someone else",
+    "requireMfa": "Members must use two-step sign-in",
+    "requireMfaHint": "Until a member turns it on in their account, they can only reach their account. Turn it on for yourself first.",
     "onlyChosenReviewers": "Only the chosen reviewers may approve",
     "onlyChosenReviewersHint": "Approving and requesting changes are left to the people the version was sent to; the others chosen are told when one of them does.",
     "approverNotSaver": "Strict four eyes: the approver doesn't also save",

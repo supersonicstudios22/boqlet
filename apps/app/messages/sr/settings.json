@@ -46,6 +46,8 @@
     "projectCreationLeads": "Vlasnici, administratori i rukovodioci projekata",
     "approval": "Čuvanje verzije zahteva pregled i odobrenje",
     "fourEyes": "Četiri oka: odobravalac mora biti druga osoba",
+    "requireMfa": "Članovi moraju koristiti prijavu u dva koraka",
+    "requireMfaHint": "Dok je član ne uključi na svom nalogu, može da pristupi samo svom nalogu. Prvo je uključite za sebe.",
     "onlyChosenReviewers": "Odobravaju samo izabrani recenzenti",
     "onlyChosenReviewersHint": "Odobravanje i traženje izmena ostaje osobama kojima je verzija poslata; ostali izabrani dobijaju obaveštenje kad neko od njih to uradi.",
     "approverNotSaver": "Strogo pravilo četiri oka: odobravalac ne čuva verziju",

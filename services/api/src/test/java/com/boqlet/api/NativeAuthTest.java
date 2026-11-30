@@ -258,9 +258,14 @@ class NativeAuthTest {
                 .andExpect(status().isNotFound());
         http.perform(get("/api/v1/me").cookie(third)).andExpect(status().isOk());
         db.update("UPDATE users SET platform_role = 'admin' WHERE email = ?", EMAIL);
+        // Review D-47: the console needs the admin's second factor (on by default: boqlet.auth.platform-admin-mfa).
+        http.perform(get("/api/v1/admin/orgs").cookie(third)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("mfa_enrollment_required"));
+        db.update("INSERT INTO user_mfa (user_id, secret, confirmed_at) VALUES (?::uuid, 'JBSWY3DPEHPK3PXP', now())", self);
         http.perform(get("/api/v1/admin/orgs").cookie(third)).andExpect(status().isOk());
         http.perform(get(URI.create("/api/v1/%61dmin/orgs")).cookie(third)).andExpect(status().isOk());
         db.update("UPDATE users SET platform_role = NULL WHERE email = ?", EMAIL);
+        db.update("DELETE FROM user_mfa WHERE user_id = ?::uuid", self);
 
         http.perform(delete("/api/v1/sessions/current").header("Origin", ORIGIN).cookie(third)).andExpect(status().isNoContent());
         http.perform(get("/api/v1/me").cookie(third)).andExpect(status().isUnauthorized());
@@ -390,6 +395,77 @@ class NativeAuthTest {
         issue(email, setupToken, "reset");
         http.perform(setupSigningIn(setupToken, "too short", null)).andExpect(status().isBadRequest())
                 .andExpect(header().doesNotExist("Set-Cookie"));
+    }
+
+    /**
+     * Review D-47: two-step sign-in. Adding an authenticator needs a right code; then a right password alone answers
+     * {@code 401 mfa_required}, a wrong code {@code 401 mfa_invalid}, the app's code or a recovery code (once) signs in;
+     * a reset link sets the password without signing in; an org that requires it refuses a member without it; turning
+     * it off needs a code.
+     */
+    @Test
+    void twoStepSignInWithAnAuthenticatorAndRecoveryCodes() throws Exception {
+        String email = "two-step@example.test";
+        String token = "m".repeat(43);
+        issue(email, token, "setup");
+        Cookie session = http.perform(post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("token", token, "password", PASSWORD, "name", "Two Step",
+                        "acceptTerms", true, "termsVersion", 0, "signIn", true, "deviceLabel", "Test browser"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
+        http.perform(get("/api/v1/me/mfa").cookie(session)).andExpect(status().isOk()).andExpect(jsonPath("$.enabled").value(false));
+        var started = json.readTree(http.perform(post("/api/v1/me/mfa").header("Origin", ORIGIN).cookie(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        String secret = started.path("secret").asText();
+        assertThat(started.path("uri").asText()).startsWith("otpauth://totp/boqlet%3Atwo-step%40example.test?secret=" + secret);
+        http.perform(post("/api/v1/me/mfa/confirm").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"000000\"}")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("mfa_invalid"));
+        long step = com.boqlet.api.identity.Totp.step(java.time.Instant.now().getEpochSecond());
+        var confirmed = json.readTree(http.perform(post("/api/v1/me/mfa/confirm").header("Origin", ORIGIN).cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"" + com.boqlet.api.identity.Totp.code(secret, step) + "\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(confirmed.path("recoveryCodes")).hasSize(10);
+        String recovery = confirmed.path("recoveryCodes").get(0).asText();
+
+        var signIn = Map.of("email", email, "password", PASSWORD, "deviceLabel", "Other browser", "takeover", true);
+        http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(signIn))).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("mfa_required"));
+        var wrong = new java.util.HashMap<String, Object>(signIn);
+        wrong.put("code", "123456");
+        http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(wrong))).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("mfa_invalid"));
+        var withRecovery = new java.util.HashMap<String, Object>(signIn);
+        withRecovery.put("code", recovery);
+        Cookie second = http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(withRecovery))).andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
+        http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(withRecovery))).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("mfa_invalid"));
+        http.perform(get("/api/v1/me/mfa").cookie(second)).andExpect(jsonPath("$.recoveryCodesLeft").value(9));
+
+        // A reset link proves the email, not the second factor: the password is set, nobody is signed in.
+        String reset = "r".repeat(43);
+        issue(email, reset, "reset");
+        http.perform(post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("token", reset, "password", PASSWORD, "signIn", true, "deviceLabel", "Reset"))))
+                .andExpect(status().isNoContent());
+
+        // Turning it off needs a code.
+        http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(second).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"000000\"}")).andExpect(status().isBadRequest());
+        String user = db.queryForObject("SELECT id::text FROM users WHERE email = ?", String.class, email);
+        db.update("UPDATE user_mfa SET last_step = 0 WHERE user_id = ?::uuid", user);
+        long now = com.boqlet.api.identity.Totp.step(java.time.Instant.now().getEpochSecond());
+        http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(second).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"" + com.boqlet.api.identity.Totp.code(secret, now) + "\"}")).andExpect(status().isNoContent());
+
+        // An org that requires it refuses a member without it, except their account.
+        String org = db.queryForObject("""
+                INSERT INTO orgs (id, name, slug, settings) VALUES (gen_random_uuid(), 'Strict Firm', 'strict-firm-mfa', '{"requireMfa": true}'::jsonb)
+                RETURNING id::text""", String.class);
+        db.update("INSERT INTO memberships (org_id, user_id, role) VALUES (?::uuid, ?::uuid, 'member')", org, user);
+        http.perform(get("/api/v1/orgs/" + org + "/projects").cookie(second)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("mfa_required_by_org"));
+        http.perform(get("/api/v1/me").cookie(second)).andExpect(status().isOk());
+        http.perform(get("/api/v1/me/mfa").cookie(second)).andExpect(status().isOk());
     }
 
     private void issue(String token, String purpose) throws Exception {

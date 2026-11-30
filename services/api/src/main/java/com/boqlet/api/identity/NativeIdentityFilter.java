@@ -23,6 +23,10 @@ public final class NativeIdentityFilter extends OncePerRequestFilter {
     private final ObjectMapper json;
     private final String origin;
 
+    /** Review D-47: what a person without the second factor their org requires may still reach: their account and sign-in. */
+    private static final java.util.regex.Pattern MFA_EXEMPT =
+            java.util.regex.Pattern.compile("/api/v1/(me(/|$)|auth/|sessions(/|$)|legal(/|$))");
+
     public NativeIdentityFilter(NativeCredentials credentials, IdentityService identities, ObjectMapper json, String origin) {
         this.credentials = credentials;
         this.identities = identities;
@@ -49,6 +53,10 @@ public final class NativeIdentityFilter extends OncePerRequestFilter {
                     Login login = credentials.session(cookie == null ? null : cookie.getValue());
                     if (admin && !identities.platformAdmin(login.userId())) {
                         throw IdentityService.failure(HttpStatus.NOT_FOUND, "not_found", "The resource was not found.");
+                    }
+                    if (!admin && !MFA_EXEMPT.matcher(path).lookingAt() && credentials.mfaRequiredByOrg(login.userId())) {
+                        throw IdentityService.failure(HttpStatus.FORBIDDEN, "mfa_required_by_org",
+                                "Your organisation requires two-step sign-in: turn it on in your account.");
                     }
                     request.setAttribute(Login.ATTRIBUTE, login);
                     com.boqlet.api.http.LogContext.user(login.userId());

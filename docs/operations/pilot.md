@@ -94,6 +94,24 @@ lists, the share page's Excel) answers `503 engine_unavailable`:
 
 To rotate it, replace the line and repeat step 3. To roll back, empty the value and repeat step 3.
 
+## Two-step sign-in (review D-47)
+
+Platform admins need two-step sign-in (an authenticator app) to use the admin console: `BOQLET_PLATFORM_ADMIN_MFA`
+is on unless set to `false` (the local stack and the Java suite turn it off; never on the pilot). A new admin
+signs in, turns it on under Account, then opens the console. An org may require it of its members (Settings ›
+General); until a member turns it on, every call but their account, sign-in and sessions answers
+`403 mfa_required_by_org`.
+
+**Lost the app and the recovery codes.** After checking who is asking (a call back on a number the org has on
+file, never on the strength of an email alone), the operator removes the person's second factor on the
+database host, and the person turns it on again after signing in with the password:
+
+```sql
+DELETE FROM user_mfa WHERE user_id = (SELECT id FROM users WHERE lower(email) = lower('person@example.com'));
+```
+
+Write the reason in the support log; the person's next sign-in is audited as usual.
+
 ## Rolling back across a repeatable migration
 
 `deploy-release.sh` restores the previous image set when a new one fails verification, on the

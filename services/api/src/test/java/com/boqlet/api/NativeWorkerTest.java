@@ -49,7 +49,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "spring.threads.virtual.enabled=false")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {"spring.threads.virtual.enabled=false", "boqlet.auth.platform-admin-mfa=false"})
 @DirtiesContext
 @AutoConfigureMockMvc
 @Testcontainers
@@ -486,7 +486,8 @@ class NativeWorkerTest {
         allowBrowserUploads(app);
         var arguments = new java.util.ArrayList<String>(java.util.List.of("--server.port=0", "--spring.threads.virtual.enabled=false"));
         SETTINGS.forEach((name, value) -> arguments.add("--" + name + "=" + value));
-        arguments.addAll(java.util.List.of("--BOQLET_NATIVE_AUTH=true", "--BOQLET_APP_URL=" + app, "--boqlet.auth.secure-cookie=false"));
+        arguments.addAll(java.util.List.of("--BOQLET_NATIVE_AUTH=true", "--BOQLET_APP_URL=" + app, "--boqlet.auth.secure-cookie=false",
+                "--boqlet.auth.platform-admin-mfa=false"));      // review D-47: the suite's seeded admin has no authenticator
         try (var nativeApi = new org.springframework.boot.builder.SpringApplicationBuilder(BoqletApplication.class,
                 com.boqlet.suite.SuiteSupport.class).run(arguments.toArray(String[]::new))) {
             String api = "http://localhost:" + nativeApi.getEnvironment().getProperty("local.server.port");

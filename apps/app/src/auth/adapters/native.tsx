@@ -183,6 +183,8 @@ function NativeForm({ setup }: { setup: boolean }) {
   const [tooShort, setTooShort] = useState(false);
   // Review D-10: a new account accepts the terms, in the version this form showed.
   const [termsMissing, setTermsMissing] = useState(false);
+  // Review D-47: the password was right and the account has two-step sign-in: ask for the authenticator's code.
+  const [needsCode, setNeedsCode] = useState(false);
   const newAccount = setup && !reset;
   const terms = useTermsVersion(newAccount);
   const linkEmail = useLinkEmail(setup ? token : null);
@@ -218,7 +220,13 @@ function NativeForm({ setup }: { setup: boolean }) {
           })
         : await authPost("/auth/sign-in", {
             email: data.get("email"), password: data.get("password"), takeover: conflict, deviceLabel: "Web browser",
+            ...(needsCode ? { code: data.get("code") } : {}),
           });
+      if (setup && response.status === 204) {
+        // Review D-47: a link doesn't sign in an account with two-step sign-in; it signs in with its code.
+        window.location.replace("/sign-in?reason=password_set_two_step");
+        return;
+      }
       if (response.ok) {
         // A sign-in opens the app with the logo animation; setting a password signs in too (review C-28).
         requestSplash();
@@ -232,6 +240,11 @@ function NativeForm({ setup }: { setup: boolean }) {
         return;
       }
       if (failure.code === "terms_changed") terms.refresh();
+      if (failure.code === "mfa_required") {
+        setNeedsCode(true);
+        setError("");
+        return;
+      }
       // By code from the catalogue (api-conventions.md, TF-077); the server's English only as a last resort.
       const known = failure.code ? `codes.${failure.code}` : null;
       setError(failure.code === "unauthenticated" ? t("invalidLogin") : known && te.has(known) ? te(known) : (failure.message ?? t("retry")));
@@ -273,6 +286,13 @@ function NativeForm({ setup }: { setup: boolean }) {
               className={tooShort ? "text-error" : "text-muted-foreground"}>
               {tooShort ? t("passwordShort", { min: MIN_PASSWORD, count: length }) : t("passwordCount", { min: MIN_PASSWORD, count: length })}
             </p>
+          )}
+          {needsCode && !setup && (
+            <label className="grid gap-2" data-testid="mfa-code">
+              {t("mfaCode")}
+              <Input name="code" inputMode="text" autoComplete="one-time-code" maxLength={64} required autoFocus />
+              <span className="text-muted-foreground">{t("mfaCodeHint")}</span>
+            </label>
           )}
           {newAccount && <TermsCheckbox invalid={termsMissing} onChange={(checked) => checked && setTermsMissing(false)} />}
           {error && <p role="alert" className="text-error">{error}</p>}

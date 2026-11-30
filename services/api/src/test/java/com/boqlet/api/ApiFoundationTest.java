@@ -49,7 +49,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-@SpringBootTest(properties = "spring.threads.virtual.enabled=false")
+@SpringBootTest(properties = {"spring.threads.virtual.enabled=false", "boqlet.auth.platform-admin-mfa=false"})
 @DirtiesContext
 @AutoConfigureMockMvc
 @Testcontainers

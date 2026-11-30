@@ -16,6 +16,7 @@ import { LastOrgShell } from "@/components/shell/last-org-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmailPreferences } from "@/features/notifications/email-preferences";
+import { TwoStepSignIn } from "@/features/account/two-step";
 import { LOCALE_COOKIE, LOCALES } from "@/i18n/config";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
@@ -56,6 +57,7 @@ function AccountPage() {
       {me.isPending && <LoadingLines />}
       {me.data && <ProfileForm user={me.data.user} />}
       {me.data && <EmailPreferences />}
+      {me.data && <TwoStepSignIn />}
       <section className="flex flex-col gap-3">
         <h2 className="label-caps">{t("orgs")}</h2>
         {me.data?.memberships.length === 0 && <p className="text-muted-foreground">{t("noOrgs")}</p>}

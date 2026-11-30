@@ -39,6 +39,7 @@ tags:
   - name: events
   - name: sessions
   - name: auth
+  - name: mfa
     description: >-
       Native sign-in (P50): email and password on the boqlet domain. Served only by a backend that
       runs native sign-in (Java with `BOQLET_NATIVE_AUTH=true`); with it off, Java
@@ -96,6 +97,65 @@ paths:
         "204": { description: Accepted }
         "400": { $ref: "#/components/responses/BadRequest" }
         "409": { $ref: "#/components/responses/Conflict" }
+  /me/mfa:
+    get:
+      tags: [mfa]
+      operationId: getMfa
+      description: Review D-47. Whether two-step sign-in (an authenticator app, TOTP) is on for the person, and how many recovery codes are left.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MfaStatus" } } } }
+    post:
+      tags: [mfa]
+      operationId: startMfa
+      description: >-
+        Review D-47. Starts adding an authenticator: a new key (base32) and its `otpauth://` URI for the app. Nothing
+        changes until `confirmMfa` proves the app shows the right code; starting again replaces an unconfirmed key.
+        `409 mfa_enabled` while two-step sign-in is on.
+      responses:
+        "200": { description: The key to add to the app, content: { application/json: { schema: { $ref: "#/components/schemas/MfaSetup" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /me/mfa/confirm:
+    post:
+      tags: [mfa]
+      operationId: confirmMfa
+      description: >-
+        Review D-47. Turns two-step sign-in on with a code the app shows now and returns ten one-time recovery codes,
+        shown this once (stored hashed). From then on sign-in asks for a code (`signInWithPassword.code`).
+        `400 mfa_invalid` for a wrong code, `409 mfa_not_started` without `startMfa` first.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MfaCode" } } }
+      responses:
+        "200": { description: On; the recovery codes, content: { application/json: { schema: { $ref: "#/components/schemas/MfaRecoveryCodes" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /me/mfa/recovery-codes:
+    post:
+      tags: [mfa]
+      operationId: regenerateMfaRecoveryCodes
+      description: Review D-47. Ten new recovery codes (the old ones stop working); needs a current code.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MfaCode" } } }
+      responses:
+        "200": { description: The new codes, content: { application/json: { schema: { $ref: "#/components/schemas/MfaRecoveryCodes" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /me/mfa/disable:
+    post:
+      tags: [mfa]
+      operationId: disableMfa
+      description: >-
+        Review D-47. Turns two-step sign-in off; needs a current code or a recovery code (a stolen session alone
+        can't). A platform admin then can't use the admin console, and an org that requires it refuses the person's
+        calls (`403 mfa_required_by_org`) until it is on again. A person who lost the app and the codes asks the
+        operator (docs/operations/pilot.md).
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MfaCode" } } }
+      responses:
+        "204": { description: Off }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /me/notification-preferences:
     get:
       tags: [me]
@@ -2265,10 +2325,11 @@ paths:
                 password: { type: string, maxLength: 256 }
                 deviceLabel: { type: string, maxLength: 120 }
                 takeover: { type: boolean, default: false }
+                code: { type: string, maxLength: 64, description: "review D-47: the authenticator's six digits or a recovery code, for an account with two-step sign-in" }
       responses:
         "201": { description: Signed in; the session cookie is set, content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
-        "401": { description: Wrong email or password (`unauthenticated`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: "Wrong email or password (`unauthenticated`); review D-47: the password is right and the account has two-step sign-in: no code (`mfa_required`) or a wrong one (`mfa_invalid`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "403": { description: Not from the app's origin (`invalid_origin`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "404": { description: This backend doesn't run native sign-in (`native_auth_disabled`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "409": { description: Another session is active, content: { application/json: { schema: { $ref: "#/components/schemas/SessionConflict" } } } }
@@ -3786,9 +3847,32 @@ components:
         ruleSetPresetId: { type: string, format: uuid }
         classificationPresetId: { type: string, format: uuid }
         dictionaryPresetId: { type: string, format: uuid }
+    MfaStatus:
+      type: object
+      required: [enabled, recoveryCodesLeft]
+      properties:
+        enabled: { type: boolean }
+        recoveryCodesLeft: { type: integer }
+    MfaSetup:
+      type: object
+      required: [secret, uri]
+      properties:
+        secret: { type: string, description: "the key, base32, for typing into the app" }
+        uri: { type: string, description: "otpauth://totp/... for an app that reads a link or a QR code" }
+    MfaCode:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, maxLength: 64, description: "six digits from the app, or a recovery code" }
+    MfaRecoveryCodes:
+      type: object
+      required: [recoveryCodes]
+      properties:
+        recoveryCodes: { type: array, items: { type: string } }
     OrgSettings:
       type: object
       properties:
+        requireMfa: { type: boolean, description: "Review D-47: members must have two-step sign-in on; until they do, their calls are refused (`403 mfa_required_by_org`) except their account and sign-in. Turning it on needs the owner's or admin's own two-step sign-in (`409 mfa_not_enabled`). Off when not set" }
         fourEyes: { type: boolean, description: "With approval on, the submitter can't approve or save their own submission (`403 four_eyes`, F09 §4)" }
         onlyChosenReviewers: { type: boolean, description: "With approval on, only the reviewers a version was sent to approve it or request changes (review D-28, DEC-61; `403 not_chosen_reviewer`); the others chosen are told when one of them does. Off when not set: any approver or lead (no `default`, TF-191)" }
         approverNotSaver: { type: boolean, description: "Strict four-eyes (review D-28, DEC-61): with approval on, the approved version is saved by someone other than its approver (`403 approver_not_saver`). Off when not set (no `default`, TF-191)" }

@@ -105,10 +105,10 @@ class NativeAuthController {
         String secret = NativeCredentials.token();
         Session session;
         try {
-            session = credentials.signIn(email, body.password(), secret, body.deviceLabel(),
+            session = credentials.signIn(email, body.password(), body.code(), secret, body.deviceLabel(),
                     UserAgents.client(request.getHeader(HttpHeaders.USER_AGENT)), body.takeover());
         } catch (com.boqlet.api.http.ApiException refused) {
-            if ("unauthenticated".equals(refused.body().code())) {
+            if ("unauthenticated".equals(refused.body().code()) || "mfa_invalid".equals(refused.body().code())) {
                 credentials.count("source:" + address);
                 credentials.count(account);
                 credentials.signInFailed(email);
@@ -149,7 +149,8 @@ class NativeAuthController {
             throw refused;
         }
         credentials.count("source-ok:" + address);
-        if (!signIn) return ResponseEntity.noContent().header(HttpHeaders.CACHE_CONTROL, "no-store").build();
+        // Review D-47: an account with two-step sign-in is not signed in by a link: 204, then sign in with the code.
+        if (!signIn || session == null) return ResponseEntity.noContent().header(HttpHeaders.CACHE_CONTROL, "no-store").build();
         return ResponseEntity.status(HttpStatus.CREATED).header(HttpHeaders.SET_COOKIE, sessionCookie(secret))
                 .header(HttpHeaders.CACHE_CONTROL, "no-store").body(session);
     }
@@ -182,7 +183,7 @@ class NativeAuthController {
                 Map.of("code", "session_active", "message", failure.getMessage(), "activeSession", failure.active));
     }
 
-    record SignIn(String email, String password, String deviceLabel, boolean takeover) {}
+    record SignIn(String email, String password, String deviceLabel, boolean takeover, String code) {}
     record SignUp(String email, String locale, String website, Long elapsedMs, String formToken, String challengeResponse) {}
     record Reset(String email) {}
     record Setup(String token, String password, String name, Boolean signIn, String deviceLabel, Boolean acceptTerms,

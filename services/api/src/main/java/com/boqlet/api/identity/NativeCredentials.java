@@ -29,11 +29,14 @@ public class NativeCredentials {
     private final String dummy = passwords.encode(token());
     private final Semaphore passwordSlots = new Semaphore(4);
 
-    NativeCredentials(JdbcTemplate db, Sessions sessions, LinkTokens links, LegalDocuments legal) {
+    private final Mfa mfa;
+
+    NativeCredentials(JdbcTemplate db, Sessions sessions, LinkTokens links, LegalDocuments legal, Mfa mfa) {
         this.db = db;
         this.sessions = sessions;
         this.links = links;
         this.legal = legal;
+        this.mfa = mfa;
     }
 
     /**
@@ -82,6 +85,16 @@ public class NativeCredentials {
     @Transactional
     public com.boqlet.contract.model.Session signIn(String email, String password, String cookie, String device,
                                                     UserAgents.Client client, boolean takeover) {
+        return signIn(email, password, null, cookie, device, client, takeover);
+    }
+
+    /**
+     * Review D-47: with two-step sign-in on, a right password without a code answers {@code 401 mfa_required} (the
+     * app asks for the code and sends both again), a wrong code {@code 401 mfa_invalid} (counted as a failed sign-in).
+     */
+    @Transactional(noRollbackFor = com.boqlet.api.http.ApiException.class)
+    public com.boqlet.contract.model.Session signIn(String email, String password, String code, String cookie, String device,
+                                                    UserAgents.Client client, boolean takeover) {
         var credentials = db.query("""
                 SELECT users.id, password_hash FROM native_credentials JOIN users ON users.id = user_id
                 WHERE lower(email) = ? AND deleted_at IS NULL FOR NO KEY UPDATE OF users
@@ -92,6 +105,14 @@ public class NativeCredentials {
         try {
             boolean valid = passwords.matches(password, credentials == null ? dummy : credentials.hash());
             if (!valid || credentials == null) throw invalidLogin();
+            if (mfa.enabled(credentials.user())) {
+                if (code == null || code.isBlank()) {
+                    throw IdentityService.failure(HttpStatus.UNAUTHORIZED, "mfa_required", "Enter the code from your authenticator app.");
+                }
+                if (!mfa.verify(credentials.user(), code)) {
+                    throw IdentityService.failure(HttpStatus.UNAUTHORIZED, "mfa_invalid", "That code is not right.");
+                }
+            }
             return sessions.open(new Login(credentials.user(), secret(cookie), null), device, client, takeover);
         } finally {
             passwordSlots.release();
@@ -106,7 +127,21 @@ public class NativeCredentials {
     public com.boqlet.contract.model.Session setPasswordAndSignIn(String rawToken, String password, String name, Terms terms,
                                                                  String cookie, String device, UserAgents.Client client) {
         UUID user = setPassword(rawToken, password, name, terms);
+        // Review D-47: a reset link proves the email, not the second factor: the person then signs in with both.
+        if (mfa.enabled(user)) return null;
         return sessions.open(new Login(user, secret(cookie), null), device, client, false);
+    }
+
+    /**
+     * Review D-47: the person belongs to an org that requires two-step sign-in and hasn't turned it on. Everything but
+     * their account, sign-in and sessions is refused until they do (one check for every route, in the identity filter).
+     */
+    public boolean mfaRequiredByOrg(UUID user) {
+        return Boolean.TRUE.equals(db.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM memberships m JOIN orgs o ON o.id = m.org_id
+                              WHERE m.user_id = ? AND (o.settings->>'requireMfa')::boolean IS TRUE)
+                   AND NOT EXISTS(SELECT 1 FROM user_mfa WHERE user_id = ? AND confirmed_at IS NOT NULL)
+                """, Boolean.class, user, user));
     }
 
     /** Which address a setup, reset or invitation token is for, without consuming it (review C-28). */

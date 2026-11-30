@@ -95,6 +95,13 @@ public class Orgs {
         var policy = presetPolicy.validate(org, settings.get("presetPolicy"));
         if (policy == null || policy.isEmpty()) settings.remove("presetPolicy");
         else settings.set("presetPolicy", policy);
+        // Review D-47: requiring two-step sign-in of members needs it on the account of whoever turns it on.
+        if (settings.path("requireMfa").asBoolean() && !json.object(current.getSettings()).path("requireMfa").asBoolean()
+                && !Boolean.TRUE.equals(database.queryForObject(
+                        "SELECT EXISTS(SELECT 1 FROM user_mfa WHERE user_id = ? AND confirmed_at IS NOT NULL)", Boolean.class, actor))) {
+            throw new ApiException(HttpStatus.CONFLICT, "mfa_not_enabled",
+                    "Turn on two-step sign-in on your own account first.", Map.of());
+        }
         if (approvalEnabled(settings) && !approvalEnabled(json.object(current.getSettings()))) {
             limits.requireFeature(org, actor, "approvalWorkflow");
         }
