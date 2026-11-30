@@ -33,8 +33,11 @@ import { SearchPicker } from "@/features/questions/search-picker";
 import { ModelViewer } from "@/features/viewer/model-viewer";
 import { showIn3dHref, viewerModels } from "@/features/viewer/viewer-tab";
 import { cn } from "@/lib/utils";
-import { ManualLineDialog, ReasonDialog } from "./edit-dialogs";
-import { LineImportDialog } from "./line-import-dialog";
+import dynamic from "next/dynamic";
+import { ReasonDialog } from "./edit-dialogs";
+// Opened on demand: kept out of the workspace's first load (the page's bundle budget, DEC-197).
+const ManualLineDialog = dynamic(() => import("./edit-dialogs").then((m) => m.ManualLineDialog), { ssr: false });
+const LineImportDialog = dynamic(() => import("./line-import-dialog").then((m) => m.LineImportDialog), { ssr: false });
 import { exportChoice } from "./export-choice";
 import { ExportStaleDialog } from "./export-dialog";
 import { batchFor, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
