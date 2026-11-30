@@ -253,6 +253,22 @@ def position_numbers(lines: list[dict], system: str | None, separator: str = "."
     return out
 
 
+def shown(line: dict) -> dict:
+    """The line as the BoQ shows it (review D-09): in an imperial project its `display` unit and quantity, else as
+    measured. The BoQ sheet (lines and subtotals) and the excluded lines show this; the Calculation sheet stays in
+    the units lines are measured, rounded and keyed in (DEC-191), and the Lines sheet has both."""
+    d = line.get("display")
+    return {**line, "unit": d["unit"], "quantity": d["quantity"]} if d else line
+
+
+def _shown_decimals(line: dict) -> int:
+    """A shown quantity's decimals: a converted one keeps at least two, or the measured line's when it has more
+    (2,400 mm is 94.49 in, not 94); its cell keeps the full value, so sums stay exact."""
+    if "display" not in line:
+        return _decimals(line["quantity"])
+    return min(_decimals(line["display"]["quantity"]), max(2, _decimals(line["quantity"])))
+
+
 def _ref(position: str | None):
     """Review C-23 (QS-016): Ref is the item number, a number where it is one ("12"), text where it is a dotted code."""
     if position and position.isdigit() and not (len(position) > 1 and position.startswith("0")):
@@ -352,15 +368,17 @@ def export(result: dict, meta: dict) -> bytes:
         if not issue and (reason := l.get("overridden", {}).get("reason")):
             if not any(reason in note for note in notes):
                 notes = [*notes, "Reason: " + reason]
-        _row(ws, r, [_ref(positions.get(l["key"])), description, l["unit"], l["quantity"], None,
+        view = shown(l)                     # D-09: the display unit in an imperial project; rates are per that unit
+        _row(ws, r, [_ref(positions.get(l["key"])), description, view["unit"], view["quantity"], None,
                      f"=IF(OR(D{r}=\"\",E{r}=\"\"),0,D{r}*E{r})", l["source"], "; ".join(notes)],
              NORMAL, FLAG_FILL if flagged else None, wrap_cols=(2, 8), formula_cols=(6,))
-        ws.cell(row=r, column=4).number_format = _qfmt(l["quantity"])
+        ws.cell(row=r, column=4).number_format = _qfmt(view["quantity"], _shown_decimals(l))
         ws.cell(row=r, column=5).fill = IN_FILL
         ws.cell(row=r, column=5).font = INPUT
         ws.cell(row=r, column=5).number_format = NUM
         ws.cell(row=r, column=6).number_format = NUM
-        roundtrip_rows.append((r, l["key"], section))
+        # D-09: a row shown in a display unit records the unit the line is measured in, so the import converts back
+        roundtrip_rows.append((r, l["key"], section, l["unit"] if view is not l else None))
 
     def write_group(group, r, depth):
         """A section's heading, its lines, its sub-sections and its subtotal. SUBTOTAL skips the nested
@@ -378,7 +396,7 @@ def export(result: dict, meta: dict) -> bytes:
         for child in group.sorted_children(grouping):
             r = write_group(child, r, depth + 1)
         members = group.all_lines()
-        total = subtotal(members)
+        total = subtotal([shown(l) for l in members])     # in the units the lines show (D-09)
         # The unit only beside a sum: with nothing measured the cell would label an empty quantity.
         shared = total["unit"] if total["quantity"] is not None else None
         count = total["count"]
@@ -387,7 +405,7 @@ def export(result: dict, meta: dict) -> bytes:
              BOLD, SUB_FILL, formula_cols=(4, 6))
         ws.cell(row=r, column=2).alignment = Alignment(indent=depth)
         if shared:
-            ws.cell(row=r, column=4).number_format = _qfmt(None, max(_decimals(l["quantity"]) for l in members))
+            ws.cell(row=r, column=4).number_format = _qfmt(None, max(_shown_decimals(l) for l in members))
         ws.cell(row=r, column=6).number_format = NUM
         return r + 2
 
@@ -440,7 +458,8 @@ def export(result: dict, meta: dict) -> bytes:
         _header(we, 1, ["Key", "Description", "Unit", "Quantity", "Reason"], [34, 60, 10, 14, 58])
         we.freeze_panes = "A2"
         for i, line in enumerate(excluded, start=2):
-            _row(we, i, [line["key"], line["description"], line["unit"], line["quantity"],
+            view = shown(line)
+            _row(we, i, [line["key"], line["description"], view["unit"], view["quantity"],
                          line.get("overridden", {}).get("reason")])
 
     # ------------------------------------------------------------------ Calculation
@@ -476,6 +495,12 @@ def export(result: dict, meta: dict) -> bytes:
     wl = wb.create_sheet("Lines")
     cols = ["Key", "Rule", "Kind", "Description", "Unit", "Quantity", "Source"]
     widths = [40, 18, 9, 60, 7, 12, 10]
+    # Review D-09: the audit sheet keeps each line as measured (as the Calculation sheet and the line keys), and
+    # in an imperial project adds the unit and quantity the BoQ sheet shows beside them.
+    displayed = any("display" in l for l in lines)
+    if displayed:
+        cols[6:6] = ["Unit (shown)", "Quantity (shown)"]
+        widths[6:6] = [9, 14]
     for s in systems:
         cols += [f"{s['name']} code", f"{s['name']} title"]
         widths += [12, 30]
@@ -490,6 +515,8 @@ def export(result: dict, meta: dict) -> bytes:
     wl.freeze_panes = "A2"
     for i, l in enumerate(lines, 2):
         vals = [l["key"], l["ruleId"], l["ruleKind"], _description(l, primary), l["unit"], l["quantity"], l["source"]]
+        if displayed:
+            vals[6:6] = [shown(l)["unit"], shown(l)["quantity"]]
         for s in systems:
             c = l["codes"].get(s["id"])
             vals += [c["code"] if c else "", c["title"] if c else ""]
@@ -501,6 +528,8 @@ def export(result: dict, meta: dict) -> bytes:
                  "; ".join([*([to_confirm_note(l["toConfirm"])] if l.get("toConfirm") else []), *l.get("notes", [])])]
         _row(wl, i, vals)
         wl.cell(row=i, column=6).number_format = _qfmt(l["quantity"])
+        if displayed:
+            wl.cell(row=i, column=8).number_format = _qfmt(shown(l)["quantity"], _shown_decimals(l))
     wl.auto_filter.ref = f"A1:{get_column_letter(len(cols))}{len(lines) + 1}"
 
     # ------------------------------------------------------------------ Log

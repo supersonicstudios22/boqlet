@@ -10,7 +10,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FAMILY_INFO, IFC_FAMILIES } from "../src/families";
-import { KIND_DIMENSION, UNITS } from "../src/units";
+import { IMPERIAL_DISPLAY, KIND_DIMENSION, UNITS } from "../src/units";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pkg = resolve(here, "..");
@@ -57,5 +57,5 @@ writeIfChanged(famOut, { IFC_FAMILIES, FAMILY_INFO });
 console.log("data    engine/ifc_boq/data/families.json");
 
 const unitsOut = resolve(root, "engine/ifc_boq/data/units.json");
-writeIfChanged(unitsOut, { UNITS, KIND_DIMENSION });
+writeIfChanged(unitsOut, { UNITS, KIND_DIMENSION, IMPERIAL_DISPLAY });
 console.log("data    engine/ifc_boq/data/units.json");

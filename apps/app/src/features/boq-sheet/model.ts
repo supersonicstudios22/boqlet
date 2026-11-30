@@ -177,14 +177,38 @@ interface Node {
 
 const node = (id: string, code: string, title: string | null, seq = 0): Node => ({ seq, id, code, title, children: new Map(), lines: [], members: [] });
 
+/** A line's quantity and unit, and the engine's display values when the project shows imperial units (D-09). */
+export type ShowableLine = { unit: string; quantity: number | null; excluded?: boolean; display?: { unit: string; quantity: number | null } };
+
+/**
+ * What a line shows (review D-09): the engine's `display` (the project's imperial units, converted by the engine)
+ * when the line has one, else its own quantity and unit. Only for showing: edits, keys and rules stay in `unit`.
+ * The app never converts a quantity itself.
+ */
+export function shown(line: Pick<ShowableLine, "unit" | "quantity" | "display">): { unit: string; quantity: number | null } {
+  return line.display ? { unit: line.display.unit, quantity: line.display.quantity } : { unit: line.unit, quantity: line.quantity };
+}
+
+/** A grouped `/lines` group's subtotal as shown (D-09): the server's `displayUnit` and `displayQuantity` when set, else its own. */
+export function shownGroup(group: { unit?: string | null; quantity?: number | null; displayUnit?: string; displayQuantity?: number | null }): { unit: string | null; quantity: number | null } {
+  return group.displayUnit ? { unit: group.displayUnit, quantity: group.displayQuantity ?? null } : { unit: group.unit ?? null, quantity: group.quantity ?? null };
+}
+
+/** True when a line is shown in another unit than the one it is measured and edited in (D-09). */
+export function shownInOtherUnit(line: Pick<ShowableLine, "unit" | "display">): boolean {
+  return !!line.display && line.display.unit !== line.unit;
+}
+
 /**
  * A group's subtotal (BR-63, the same definition as the grouped `/lines` view and the Excel): the count of
  * the lines in the totals, their unit when they share one, and the sum of their quantities when they share
  * a unit and at least one is measured. Excluded lines are out of all three; a group with nothing measured
- * has no sum, because "0" would read as a quantity. Vectors: `fixtures/subtotals.json`.
+ * has no sum, because "0" would read as a quantity. Vectors: `fixtures/subtotals.json`. The lines' shown values
+ * count ({@link shown}, review D-09), like the grouped view's `displayUnit` and `displayQuantity`.
  */
-export function subtotal(lines: readonly { unit: string; quantity: number | null; excluded?: boolean }[]) {
-  const included = lines.filter((l) => !l.excluded);
+export function subtotal(lines: readonly ShowableLine[]) {
+  // Over the values the sheet shows (review D-09): in an imperial project, the engine's display quantities.
+  const included = lines.filter((l) => !l.excluded).map(shown);
   const units = new Set(included.map((l) => l.unit));
   const unit = units.size === 1 ? [...units][0]! : null;
   const measured = included.filter((l) => l.quantity !== null);

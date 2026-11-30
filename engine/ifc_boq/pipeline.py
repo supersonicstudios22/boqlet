@@ -40,6 +40,7 @@ from .overrides import apply_final, apply_quantity, from_decisions
 from .plausibility import element_warnings, line_warnings, unhosted_warnings
 from .rules import RuleEngine, enabled_view, flatten, integrity, referenced_fields, unmatched_id
 from .trace_steps import finish as finish_trace
+from .units import UNIT_SYSTEMS, display
 
 INTERNAL = ("_fields", "_mixed", "_parts", "_source_key", "_manual_kind", "_manual_codes", "_text_context", "_excluded")
 
@@ -174,7 +175,12 @@ def question_models(questions: list[dict], models: list[dict]) -> None:
 def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]], dictionaries: list[dict],
             resolution: dict | None = None, decisions: list[dict] | None = None,
             rule_library: dict[str, dict] | None = None, federation: dict | None = None,
-            progress=None, manual_items: list[dict] | None = None) -> dict:
+            progress=None, manual_items: list[dict] | None = None, unit_system: str = "metric") -> dict:
+    """The BoQ. `unit_system` is the project's (review D-09): "imperial" adds each line's `display` (its quantity in
+    the imperial counterpart of its unit) after every minimum, rounding and edit; lines stay measured and keyed in
+    their rule's unit (DEC-191). The worker and the CLI pass it alike (A-31)."""
+    if unit_system not in UNIT_SYSTEMS:
+        raise ValueError(f"Unknown unit system: {unit_system!r} (known: {', '.join(UNIT_SYSTEMS)})")
     t0 = time.time()
     log = CalcLog()
     resolution = resolution or {}
@@ -444,6 +450,8 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
             l["quantity"] = round(l["quantity"], 6)
         finish_trace(l)
         bl = {k: v for k, v in l.items() if k not in INTERNAL}
+        if shown := display(bl.get("quantity"), bl.get("unit"), unit_system):    # D-09: last, after rounding and edits
+            bl["display"] = shown
         bl.setdefault("codes", {})
         out_lines.append(bl)
     affected_lines(questions, out_lines)
@@ -464,6 +472,8 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
     ruleset_snapshot["meta"] = {**ruleset_snapshot.get("meta", {}), "chain": " -> ".join(flat["chain"]),
                                 # for people: names and versions, the rule set first (review A-34)
                                 "chainLabel": " \u2192 ".join(reversed(labels))}
+    if unit_system != "metric" or "unitSystem" in ruleset_snapshot["meta"]:     # the run's, as the worker states it
+        ruleset_snapshot["meta"]["unitSystem"] = unit_system
     result = {
         "status": status,
         "log": log.entries,

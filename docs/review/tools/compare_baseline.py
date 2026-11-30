@@ -90,6 +90,9 @@ CONFIGS = {
     # review D-06: the language seed a project in that language gets beside the global seed
     "nl": {"rules": "as-modelled", "dicts": ["global-seed", "seed-nl"], "classes": ["acme-cost-codes"]},
     "de": {"rules": "as-modelled", "dicts": ["global-seed", "seed-de"], "classes": ["acme-cost-codes"]},
+    # review D-09: the defaults in an imperial project (each line's display unit, the Excel in it)
+    "imperial": {"rules": "as-modelled", "dicts": ["global-seed"], "classes": ["acme-cost-codes"],
+                 "unitSystem": "imperial"},
 }
 
 # Engine runs: id -> (samples with disciplines, config). One sample = single model; several = federation.
@@ -103,6 +106,7 @@ RUNS["S05-duplexproject"] = ([("S05", None)], "duplexproject")
 RUNS["S05-noclass"] = ([("S05", None)], "noclass")
 RUNS["S10-nl"] = ([("S10", None)], "nl")            # a Dutch model (D-06)
 RUNS["S11-de"] = ([("S11", None)], "de")            # a German model (D-06)
+RUNS["S05-imperial"] = ([("S05", None)], "imperial")  # the Duplex in an imperial project (D-09)
 RUNS["F01-default"] = ([("S07", "architecture"), ("S08", "structure")], "default")
 RUNS["F02-default"] = ([("S05", "architecture"), ("S06", "mep")], "default")
 RUNS["F01-house"] = ([("S07", "architecture"), ("S08", "structure")], "house")
@@ -336,7 +340,7 @@ def engine_child(run_id: str, out_dir: str) -> int:
         systems = [presets.load_classification(c) for c in cfg["classes"]]
         tr = time.perf_counter()
         result = get_boq(models, rule_set, systems, dicts, presets.resolution(), [], lib,
-                         federation=presets.federation())
+                         federation=presets.federation(), unit_system=cfg.get("unitSystem", "metric"))
         meta["timing"] = {"parseSeconds": parse_s, "runSeconds": round(time.perf_counter() - tr, 2)}
         xmeta = {"modelName": " + ".join(m["parsed"]["header"]["source"]["fileName"] for m in models),
                  "modelId": ", ".join(m["parsed"]["header"]["source"]["sha256"] for m in models),

@@ -95,6 +95,10 @@
     "lb": {
       "dimension": "mass",
       "perSi": 2.20462262
+    },
+    "tn": {
+      "dimension": "mass",
+      "perSi": 0.00110231131
     }
   },
   "KIND_DIMENSION": {
@@ -104,5 +108,18 @@
     "area": "area",
     "volume": "volume",
     "mass": "mass"
+  },
+  "IMPERIAL_DISPLAY": {
+    "mm": "in",
+    "cm": "in",
+    "m": "ft",
+    "km": "ft",
+    "mm2": "ft2",
+    "cm2": "ft2",
+    "m2": "ft2",
+    "m3": "yd3",
+    "g": "lb",
+    "kg": "lb",
+    "t": "tn"
   }
 }

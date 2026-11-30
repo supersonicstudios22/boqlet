@@ -142,13 +142,17 @@ class RunReads {
      * count of the lines in the totals, their unit when they share one, and the sum of their quantities when
      * they share a unit and at least one is measured, else null. Excluded lines are out of all three; a group
      * whose lines are all excluded still lists, with a count of 0. Vectors: {@code fixtures/subtotals.json}.
+     * In an imperial project (review D-09) the group also carries the subtotal as the sheet shows it: over each
+     * line's {@code display} (the engine's conversion) or, without one, its own quantity and unit, by the same
+     * rule; {@code displayUnit} and {@code displayQuantity} are set only when a line in the totals has a
+     * {@code display} and the shown units are one. Java sums what the engine wrote; it converts nothing.
      * {@code filter} is the {@code FROM run_lines l WHERE ...} part; {@code args} carry {@code system} and {@code depth}.
      */
     static List<LineGroup> groups(NamedParameterJdbcTemplate named, String filter, MapSqlParameterSource args) {
         // Each line is read from its stored JSON once (jsonb_to_record): reading `l.line->...` five times per line
         // decompressed the whole line five times, 3.7 s for 25,000 lines (review B-19).
         String from = filter.replaceFirst(" FROM run_lines l WHERE ",
-                " FROM run_lines l CROSS JOIN LATERAL jsonb_to_record(l.line) AS r(codes jsonb, unit text, quantity numeric, excluded boolean) WHERE ");
+                " FROM run_lines l CROSS JOIN LATERAL jsonb_to_record(l.line) AS r(codes jsonb, unit text, quantity numeric, excluded boolean, display jsonb) WHERE ");
         if (from.equals(filter)) throw new IllegalArgumentException("Unexpected line filter: " + filter);
         String sql = """
                 SELECT grp.path, max(grp.code) AS code, max(grp.title) AS title,
@@ -156,19 +160,31 @@ class RunReads {
                     CASE WHEN count(DISTINCT grp.unit) FILTER (WHERE NOT grp.excluded) = 1
                          THEN min(grp.unit) FILTER (WHERE NOT grp.excluded) END AS unit,
                     CASE WHEN count(DISTINCT grp.unit) FILTER (WHERE NOT grp.excluded) = 1
-                         THEN sum(grp.quantity) FILTER (WHERE NOT grp.excluded) END AS quantity
+                         THEN sum(grp.quantity) FILTER (WHERE NOT grp.excluded) END AS quantity,
+                    CASE WHEN bool_or(grp.has_display) FILTER (WHERE NOT grp.excluded)
+                              AND count(DISTINCT grp.shown_unit) FILTER (WHERE NOT grp.excluded) = 1
+                         THEN min(grp.shown_unit) FILTER (WHERE NOT grp.excluded) END AS display_unit,
+                    CASE WHEN bool_or(grp.has_display) FILTER (WHERE NOT grp.excluded)
+                              AND count(DISTINCT grp.shown_unit) FILTER (WHERE NOT grp.excluded) = 1
+                         THEN sum(grp.shown_quantity) FILTER (WHERE NOT grp.excluded) END AS display_quantity
                 FROM (
                     SELECT coalesce((SELECT string_agg(part.value->>'code','/' ORDER BY part.ordinality)
                                FROM jsonb_array_elements(x.path) WITH ORDINALITY part
                                WHERE part.ordinality <= :depth), '') AS path,
                         x.path->(LEAST(:depth, jsonb_array_length(x.path)) - 1)->>'code' AS code,
                         x.path->(LEAST(:depth, jsonb_array_length(x.path)) - 1)->>'title' AS title,
-                        x.unit, x.excluded, x.quantity
-                    FROM (SELECT r.codes->CAST(:system AS text)->'path' AS path, r.unit, coalesce(r.excluded, false) AS excluded, r.quantity
+                        x.unit, x.excluded, x.quantity,
+                        coalesce(jsonb_typeof(x.display) = 'object', false) AS has_display,
+                        CASE WHEN jsonb_typeof(x.display) = 'object' THEN x.display->>'unit' ELSE x.unit END AS shown_unit,
+                        CASE WHEN jsonb_typeof(x.display) = 'object' THEN CAST(x.display->>'quantity' AS numeric) ELSE x.quantity END AS shown_quantity
+                    FROM (SELECT r.codes->CAST(:system AS text)->'path' AS path, r.unit, coalesce(r.excluded, false) AS excluded, r.quantity, r.display
                 """ + from + ") x) grp GROUP BY grp.path ORDER BY grp.path";
-        return named.query(sql, args, (row, index) -> new LineGroup(row.getString("path"),
-                Objects.toString(row.getString("title"), ""), row.getInt("count")).code(Objects.toString(row.getString("code"), ""))
-                .unit(row.getString("unit")).quantity(row.getBigDecimal("quantity")));
+        return named.query(sql, args, (row, index) -> {
+            var group = new LineGroup(row.getString("path"), Objects.toString(row.getString("title"), ""), row.getInt("count"))
+                    .code(Objects.toString(row.getString("code"), "")).unit(row.getString("unit")).quantity(row.getBigDecimal("quantity"));
+            String shownUnit = row.getString("display_unit");
+            return shownUnit == null ? group : group.displayUnit(shownUnit).displayQuantity(row.getBigDecimal("display_quantity"));
+        });
     }
 
     LineDetail detail(UUID id, UUID actor, String key) {

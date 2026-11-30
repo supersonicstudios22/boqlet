@@ -46,11 +46,66 @@ class GroupSubtotalTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("vectors")
     void aGroupSubtotalMatchesTheSharedVectors(String name, JsonNode vector) throws Exception {
+        var group = group(vector.get("lines"));
+        var expected = vector.get("expected");
+        assertThat(group.getLineCount()).isEqualTo(expected.get("count").asInt());
+        assertThat(group.getUnit().get()).isEqualTo(expected.get("unit").isNull() ? null : expected.get("unit").asText());
+        if (expected.get("quantity").isNull()) assertThat(group.getQuantity().get()).isNull();
+        else assertThat(group.getQuantity().get()).isEqualByComparingTo(new BigDecimal(expected.get("quantity").asText()));
+        // lines without the engine's display values have no shown subtotal of their own (review D-09)
+        assertThat(group.getDisplayUnit()).isNull();
+    }
+
+    /**
+     * Review D-09: the subtotal as an imperial project shows it, over each line's {@code display} or, without one, its
+     * own values; the same vectors run in the sheet (`model.test.ts`, "subtotal over shown values").
+     */
+    static Stream<Arguments> displayVectors() throws Exception {
+        return Stream.of(
+                Arguments.of("metric lines shown in imperial sum in the shown unit", """
+                        [{"unit": "m2", "quantity": 1, "display": {"unit": "ft2", "quantity": 10.76}},
+                         {"unit": "m2", "quantity": 2, "display": {"unit": "ft2", "quantity": 21.53}}]""",
+                        "m2", "3", "ft2", "32.29"),
+                Arguments.of("a line already in the shown unit joins the sum", """
+                        [{"unit": "m2", "quantity": 1, "display": {"unit": "ft2", "quantity": 10.76}}, {"unit": "ft2", "quantity": 5}]""",
+                        null, null, "ft2", "15.76"),
+                Arguments.of("mixed shown units have no shown sum", """
+                        [{"unit": "m3", "quantity": 1, "display": {"unit": "yd3", "quantity": 1.31}}, {"unit": "ft3", "quantity": 2}]""",
+                        null, null, null, null),
+                Arguments.of("an excluded line's display is out", """
+                        [{"unit": "m2", "quantity": 1, "display": {"unit": "ft2", "quantity": 10.76}},
+                         {"unit": "m3", "quantity": 1, "display": {"unit": "yd3", "quantity": 1.31}, "excluded": true}]""",
+                        "m2", "1", "ft2", "10.76"),
+                Arguments.of("a line to confirm adds nothing to the shown sum", """
+                        [{"unit": "m2", "quantity": null, "display": {"unit": "ft2", "quantity": null}},
+                         {"unit": "m2", "quantity": 2, "display": {"unit": "ft2", "quantity": 21.53}}]""",
+                        "m2", "2", "ft2", "21.53"),
+                Arguments.of("nothing measured is no shown sum, not zero", """
+                        [{"unit": "m2", "quantity": null, "display": {"unit": "ft2", "quantity": null}}]""",
+                        "m2", null, "ft2", null));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("displayVectors")
+    void aGroupCarriesItsSubtotalAsShown(String name, String lines, String unit, String quantity, String displayUnit,
+                                         String displayQuantity) throws Exception {
+        var group = group(JSON.readTree(lines));
+        assertThat(group.getUnit().get()).isEqualTo(unit);
+        if (quantity == null) assertThat(group.getQuantity().get()).isNull();
+        else assertThat(group.getQuantity().get()).isEqualByComparingTo(new BigDecimal(quantity));
+        assertThat(group.getDisplayUnit()).isEqualTo(displayUnit);
+        if (displayUnit == null) assertThat(group.getDisplayQuantity().isPresent()).isFalse();
+        else if (displayQuantity == null) assertThat(group.getDisplayQuantity().get()).isNull();
+        else assertThat(group.getDisplayQuantity().get()).isEqualByComparingTo(new BigDecimal(displayQuantity));
+    }
+
+    /** The one group the lines make, from the grouped view's SQL on PostgreSQL. */
+    private static com.boqlet.contract.model.LineGroup group(JsonNode lines) throws Exception {
         var source = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
         var named = new NamedParameterJdbcTemplate(source);
         named.getJdbcTemplate().execute("CREATE TABLE IF NOT EXISTS run_lines (run_id uuid NOT NULL, line jsonb NOT NULL)");
         UUID run = UUID.randomUUID();
-        for (var line : vector.get("lines")) {
+        for (var line : lines) {
             var stored = ((ObjectNode) line.deepCopy());
             stored.set("codes", JSON.readTree("{\"x\": {\"code\": \"1\", \"title\": \"One\", \"path\": [{\"code\": \"1\", \"title\": \"One\"}]}}"));
             named.update("INSERT INTO run_lines (run_id, line) VALUES (:run, CAST(:line AS jsonb))",
@@ -58,14 +113,8 @@ class GroupSubtotalTest {
         }
         var args = new MapSqlParameterSource().addValue("run", run).addValue("system", "x").addValue("depth", 1);
         List<com.boqlet.contract.model.LineGroup> groups = RunReads.groups(named, " FROM run_lines l WHERE l.run_id = :run", args);
-
-        var expected = vector.get("expected");
         assertThat(groups).hasSize(1);
-        var group = groups.getFirst();
-        assertThat(group.getPath()).isEqualTo("1");
-        assertThat(group.getLineCount()).isEqualTo(expected.get("count").asInt());
-        assertThat(group.getUnit().get()).isEqualTo(expected.get("unit").isNull() ? null : expected.get("unit").asText());
-        if (expected.get("quantity").isNull()) assertThat(group.getQuantity().get()).isNull();
-        else assertThat(group.getQuantity().get()).isEqualByComparingTo(new BigDecimal(expected.get("quantity").asText()));
+        assertThat(groups.getFirst().getPath()).isEqualTo("1");
+        return groups.getFirst();
     }
 }

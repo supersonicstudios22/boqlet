@@ -49,7 +49,7 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 | Item library / client templates | Item texts on classification codes (P14) and Excel edits import are built; the two example code lists (`acme-cost-codes`, `demo-trades`) carry illustrative item texts that wrap the line's description (review C-23); no GAEB, no "import a BoQ as template" | | New input or rule-set extension |
 | Export | Excel only | | GAEB, ÖNORM A 2063, CSV, IfcCostSchedule |
 | Renovation and design options | Renovation: as-modelled's `renovation_scope` / `measure_demolition` (rule-set `scope`, `scope: "out"` items); status read from Revit phasing or IFC `Status` only, other tools' own phase properties not mapped. Design options: field measured, unused | | Map more phase properties as they are met; design options: presets + selectors |
-| Units | Imperial output supported by conversion; no imperial presets or descriptions. Line units come from one registry (D93); a unit outside it (a firm's own label such as "pcs") is refused by the preset check, and the app's own unit tables are not yet read from it (B-15) | | Presets; B-15 |
+| Units | Imperial output by conversion after measuring (review D-09, D156); no imperial presets or descriptions. Line units come from one registry (D93); a unit outside it (a firm's own label such as "pcs") is refused by the preset check, and the app's own unit tables are not yet read from it (B-15) | | Presets; B-15 |
 | Rounding of derived lines | Uses the rule's rounding or the defaults | Fine; noted for QS review | |
 
 ## Product (app, Java backend, worker)
@@ -109,8 +109,7 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   (`features/models/check-impact.ts`), not by whether this BoQ's rules read the elements: an overlap of
   two objects no rule measures still counts.
 - No default-preset pickers in project creation or settings (F02).
-- A project's unit system (metric/imperial, F02, F15 §7) is stored but has no effect yet: the engine
-  outputs metric (EN-imperial, deferred in the test campaign as TF-050); every unit choice says so (review C-45).
+- Imperial projects (review D-09, D156) show and export quantities converted from the measured unit; the Changes tab, questions' affected lines and the viewer's line lists still show the measured unit (they carry no `display`). Rates and amounts in an imperial workbook are per shown unit. The registry's factors have 9 significant digits (100 m² shows as 1,076.39104 ft², about 2e-6 off). No imperial presets or descriptions: a rule written in m² stays an m² rule.
 - The command palette (⌘K, review C-09) searches names of projects, BoQs, models and presets, not
   elements, line texts or codes; an earlier run can't be opened read-only (FE-048, F04 §5,
   TF-095): the sheet shows the current run and saved versions.

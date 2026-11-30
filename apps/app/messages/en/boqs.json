@@ -172,6 +172,7 @@
     "moreActions": "More sheet actions",
     "noMatches": "No line matches these filters.",
     "groupLines": "{count, plural, one {# line} other {# lines}}",
+    "asMeasured": "{value} as measured",
     "col": {
       "positionNo": "No.",
       "item": "Item",
@@ -439,6 +440,7 @@
     "no": "no",
     "showIn3d": "Show in 3D",
     "measuredAs": "Measured as: {text}",
+    "asMeasured": "({value} as measured)",
     "inputsLabel": "Measured inputs",
     "elementLog": "How its elements were measured",
     "noElementLog": "No measuring entries for its elements.",
@@ -576,6 +578,7 @@
     "addToGroup": "Add a line to {name}",
     "pending": "Next run",
     "engineHover": "The engine's value: {value}",
+    "editUnit": "Edits are in {unit}, the unit the rule measures in",
     "noCode": "no code",
     "quantityTitle": "Why this quantity?",
     "quantitySummary": "{line}: {value}. A changed quantity needs a reason; it shows on the line and in the exports.",

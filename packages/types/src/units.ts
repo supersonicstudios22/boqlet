@@ -49,9 +49,30 @@ export const UNITS = {
   kg: { dimension: "mass", perSi: 1 },
   t: { dimension: "mass", perSi: 0.001 },
   lb: { dimension: "mass", perSi: 2.20462262 },
+  /** The short (US) ton, 2,000 lb (review D-09). `t` is the metric tonne. */
+  tn: { dimension: "mass", perSi: 0.00110231131 },
 } as const satisfies Record<string, UnitInfo>;
 
 export type RegisteredUnit = keyof typeof UNITS;
+
+/**
+ * The unit a line is shown and exported in when the project's unit system is imperial (review D-09): lines are
+ * measured, rounded and keyed in their rule's unit, and the engine adds `BoqLine.display` in this unit. Units
+ * not listed (counts, lumps, time, litres, units already imperial) are shown as they are.
+ */
+export const IMPERIAL_DISPLAY = {
+  mm: "in",
+  cm: "in",
+  m: "ft",
+  km: "ft",
+  mm2: "ft2",
+  cm2: "ft2",
+  m2: "ft2",
+  m3: "yd3",
+  g: "lb",
+  kg: "lb",
+  t: "tn",
+} as const satisfies Partial<Record<RegisteredUnit, RegisteredUnit>>;
 
 /** What each quantity kind measures; `formula`, derived and manual quantities may use any registered unit. */
 export const KIND_DIMENSION = {

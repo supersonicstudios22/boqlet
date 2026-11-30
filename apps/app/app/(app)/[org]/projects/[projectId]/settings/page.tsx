@@ -53,7 +53,7 @@ function useRefreshProject() {
 
 function GeneralForm() {
   const t = useTranslations("projects.settings");
-  // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  // Reviews C-45, D-09: the unit-system choice says what imperial does (shown and exported in imperial units).
   const metricOnly = useTranslations("common")("metricOnly");
   const message = useErrorMessage();
   const { project, can } = useProjectScope();

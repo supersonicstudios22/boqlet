@@ -20,7 +20,7 @@ import { useBoqFormat } from "@/i18n/boq-format";
 import { useUnit } from "@/i18n/units";
 import { cn } from "@/lib/utils";
 import { LineDetailPanel } from "./line-detail";
-import { shownDescription } from "./model";
+import { shown, shownDescription, shownGroup } from "./model";
 import { SourceTag } from "./source-tag";
 
 export function LargeSheet({ run, total, showIn3d }: { run: Run; total: number; showIn3d?: (key: string) => string | undefined }) {
@@ -110,15 +110,16 @@ function GroupHeading({ group }: { group: LineGroup }) {
   const t = useTranslations("boqs.sheet");
   const unitLabel = useUnit();
   const boqFormat = useBoqFormat();
-  const quantity = group.quantity ?? null;
+  // The server's subtotal as shown (review D-09): in the project's imperial units when the engine converted the lines.
+  const { unit, quantity } = shownGroup(group);
   return (
     <span className="flex flex-1 flex-wrap items-baseline gap-x-3 font-medium">
       <span className="font-mono">{group.path ? group.code : ""}</span>
       <span className="flex-1">{group.path ? group.title : t("unclassified")}</span>
       <span className="font-normal text-muted-foreground">{t("groupLines", { count: group.lineCount })}</span>
-      {group.unit && quantity !== null && (
+      {unit && quantity !== null && (
         <span className="tabular-nums" data-testid="sheet-group-subtotal">
-          {boqFormat.quantity(quantity)} {unitLabel(group.unit)}
+          {boqFormat.quantity(quantity)} {unitLabel(unit)}
         </span>
       )}
     </span>
@@ -147,27 +148,30 @@ function Lines({ run, system, path, onSelect, selected, remember }: RowProps & {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {lines.map((l) => (
-            <TableRow
-              key={l.key}
-              className={cn("cursor-pointer", selected === l.key && "bg-muted")}
-              onClick={() => onSelect(l.key)}
-              data-testid="sheet-line"
-              data-key={l.key}
-            >
-              <TableCell className="font-mono">{system ? (l.codes[system]?.code ?? "") : ""}</TableCell>
-              <TableCell>
-                <button type="button" className="text-left hover:underline" onClick={() => onSelect(l.key)}>
-                  {shownDescription(l, system)}
-                </button>
-              </TableCell>
-              <TableCell>{unitLabel(l.unit)}</TableCell>
-              <TableCell className="text-right tabular-nums">{l.quantity === null ? "—" : boqFormat.quantity(l.quantity)}</TableCell>
-              <TableCell>
-                <SourceTag source={l.source} toConfirm={l.toConfirm} />
-              </TableCell>
-            </TableRow>
-          ))}
+          {lines.map((l) => {
+            const own = shown(l);
+            return (
+              <TableRow
+                key={l.key}
+                className={cn("cursor-pointer", selected === l.key && "bg-muted")}
+                onClick={() => onSelect(l.key)}
+                data-testid="sheet-line"
+                data-key={l.key}
+              >
+                <TableCell className="font-mono">{system ? (l.codes[system]?.code ?? "") : ""}</TableCell>
+                <TableCell>
+                  <button type="button" className="text-left hover:underline" onClick={() => onSelect(l.key)}>
+                    {shownDescription(l, system)}
+                  </button>
+                </TableCell>
+                <TableCell>{unitLabel(own.unit)}</TableCell>
+                <TableCell className="text-right tabular-nums">{own.quantity === null ? "—" : boqFormat.quantity(own.quantity)}</TableCell>
+                <TableCell>
+                  <SourceTag source={l.source} toConfirm={l.toConfirm} />
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
       {pages.hasNextPage && (

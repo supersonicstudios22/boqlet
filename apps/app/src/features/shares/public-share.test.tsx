@@ -237,6 +237,22 @@ describe("TF-021 share page: the firm's number format", () => {
   });
 });
 
+describe("review D-09 share sheet: the project's imperial units", () => {
+  it("a line the engine converted shows its display unit and quantity; an edit's engine value names the measured unit", () => {
+    data.lines = [
+      { ...line("a", "Slab"), quantity: 11.47, display: { unit: "ft2", quantity: 123.46 } },
+      { ...line("b", "Doors"), unit: "nr", quantity: 4 },
+      { ...line("c", "Wall"), quantity: 12.5, display: { unit: "ft2", quantity: 134.55 }, overridden: { fields: ["quantity"], quantity: 12.5, engineQuantity: 10 } },
+    ];
+    const page = mount();
+    const rows = [...page.querySelectorAll("[data-testid=share-line]")];
+    expect(rows.map((r) => r.querySelector("[data-testid=share-unit]")!.textContent)).toEqual(["ft2", "nr", "ft2"]);
+    expect(rows[0]!.querySelector("[data-testid=share-quantity] span")!.textContent).toBe("123.46");
+    expect(rows[1]!.querySelector("[data-testid=share-quantity] span")!.textContent).toBe("4");
+    expect(rows[2]!.querySelector("[data-testid=share-edited]")!.textContent).toBe("Edited (measured: 10 m2)");
+  });
+});
+
 describe("TF-017 share page: an error that isn't the link's", () => {
   it("a link that is gone (404) says so", () => {
     data.shareError = new ApiError(404, "not_found", "");

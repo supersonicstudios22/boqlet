@@ -4124,6 +4124,7 @@ components:
         tags: { $ref: "../types/schema/boq-result.schema.json#/definitions/BoqLine/properties/tags" }
         notes: { $ref: "../types/schema/boq-result.schema.json#/definitions/BoqLine/properties/notes" }
         toConfirm: { $ref: "../types/schema/boq-result.schema.json#/definitions/BoqLine/properties/toConfirm" }
+        display: { $ref: "../types/schema/boq-result.schema.json#/definitions/BoqLine/properties/display" }
         sortIndex: { type: integer }
         positionNo: { type: string, description: "Position number in its section, e.g. 5.3 (P30); frozen in saved versions" }
         overridden:
@@ -4151,6 +4152,14 @@ components:
         lineCount: { type: integer, description: "Lines in the group's totals: excluded lines are not counted (BR-63)" }
         unit: { type: [string, "null"], description: "Set when all lines in the totals share one unit (BR-63)" }
         quantity: { type: [number, "null"], description: "Sum of the measured lines when unit is set; null when none is measured (BR-63)" }
+        displayUnit:
+          type: string
+          description: >-
+            Review D-09: the unit of the group's subtotal as an imperial project shows it, over each
+            line's `display` (the engine's conversion) or, without one, its own quantity and unit. Set
+            when a line in the totals has `display` and the shown units are one (BR-63's rule); not set
+            otherwise (then `unit` and `quantity` are what is shown).
+        displayQuantity: { type: [number, "null"], description: "Sum of the lines' shown quantities when displayUnit is set; null when none is measured (D-09)" }
     LinesPage:
       type: object
       required: [items]

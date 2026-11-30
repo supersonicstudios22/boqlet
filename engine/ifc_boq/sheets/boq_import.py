@@ -12,6 +12,7 @@ from zipfile import BadZipFile
 from openpyxl.styles import Protection
 from openpyxl.utils.exceptions import InvalidFileException
 
+from ..units import DIMENSION, PER_SI
 from .xlsx_guard import JOB_LIMIT, UNCACHED, WorkbookRefused, open_workbook, uncached_formulas
 
 KEY_COL = 9  # I, after Ref, Description, Unit, Quantity, Rate, Amount, Source, Notes
@@ -27,11 +28,16 @@ def annotate(wb, boq_id, primary, rows, grouping=None, separator=None):
     # `refs positions` (review C-23): a line's Ref is its position number (code, separator, number), not its code.
     snap.append(["boqId", boq_id, "primary", primary or "", *(["grouping", grouping] if grouping else []),
                  *(["refs", "positions", "separator", separator] if separator is not None else [])])
-    snap.append(["key", "ref", "description", "unit", "quantity", "top"])
+    # Review D-09: in an imperial project the BoQ sheet shows lines in their display unit; each such row records the
+    # unit its line is measured in ("measuredUnit"), and an edited quantity is read back into it. A workbook whose
+    # rows all show their own unit (any metric one) has no such column, as before.
+    shown = any(len(row) > 3 and row[3] for row in rows)
+    snap.append(["key", "ref", "description", "unit", "quantity", "top", *(["measuredUnit"] if shown else [])])
     unlocked = Protection(locked=False)
-    for row, key, top in rows:
+    for row, key, top, *measured in rows:
         ws.cell(row, KEY_COL, key).data_type = "s"
-        values = [key, *(ws.cell(row, column).value for column in range(1, 5)), top]
+        values = [key, *(ws.cell(row, column).value for column in range(1, 5)), top,
+                  *([measured[0] if measured else None] if shown else [])]
         snap.append(values)
         for cell in snap[snap.max_row]:
             if cell.data_type == "f":
@@ -117,6 +123,18 @@ def read(src, info):
 
 
 
+def _as_measured(q: float, was: dict, line: dict) -> float:
+    """A quantity typed in the unit its row showed, in the line's own (review D-09): an imperial project's BoQ sheet
+    shows a line in its display unit (ft2 for a line measured in m2) and records the measured unit in `_boqlet`; the
+    edit is stored in the line's unit, the inverse of `units.display` (exact via PER_SI, 6 decimals as a line).
+    A row that showed its own unit (no measured unit recorded: every metric workbook) is taken as typed, as before."""
+    shown, measured = str(was["unit"]).strip(), str(was.get("measuredUnit") or "").strip()
+    own = line.get("unit") or measured            # the line's unit now: an edit since the export moved it
+    if not measured or shown == own or own not in PER_SI or shown not in PER_SI or DIMENSION[shown] != DIMENSION[own]:
+        return q
+    return round(float(q * PER_SI[own] / PER_SI[shown]), 6)
+
+
 def _problem(report, row, column, message):
     report["problems"].append({"sheet": "BoQ", "row": row, "column": column, "message": message})
 
@@ -143,9 +161,10 @@ def _read(wb, info, report):
         report["problems"].append({"sheet": "BoQ", "row": 0, "message": "The workbook exceeds the maximum row count."})
         return report
     exported = {}
-    for row in snap.iter_rows(min_row=3, max_col=6, values_only=True):
+    for row in snap.iter_rows(min_row=3, max_col=7, values_only=True):
         if row[0]:
-            exported[str(row[0])] = {"ref": row[1] or "", "description": row[2] or "", "unit": row[3] or "", "quantity": row[4], "top": row[5] or ""}
+            exported[str(row[0])] = {"ref": row[1] or "", "description": row[2] or "", "unit": row[3] or "", "quantity": row[4], "top": row[5] or "",
+                                     "measuredUnit": (row[6] if len(row) > 6 else None) or ""}
     current = {line["key"]: line for line in info["lines"]}
     # The section rows the export writes: each level of the grouping code's path, and "Unclassified".
     headings = {("", "Unclassified")}
@@ -255,6 +274,8 @@ def _read(wb, info, report):
             if "quantity" not in edit:
                 edit["quantity"] = q
             changes.append("unit")
+        elif "quantity" in edit and q is not None:
+            edit["quantity"] = _as_measured(q, was, current[key])
         ref_s = str(ref or "").strip()
         if primary and (ref_s != str(was["ref"]).strip() or (heading and heading != str(was["top"]))):
             code = section_of(ref_s, str(was["ref"]).strip()) if ref_s != str(was["ref"]).strip() else heading

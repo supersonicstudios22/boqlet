@@ -198,6 +198,13 @@ export interface BoqLine {
   description: string;
   unit: Unit;
   quantity: number | null;         // null = flagged (could not be determined)
+  /**
+   * The line in the project's display units (review D-09): present when the unit system is imperial and the unit
+   * has an imperial counterpart (`IMPERIAL_DISPLAY`). `quantity` converted from the line's own, after its
+   * minimum and rounding; null when the line's is. The sheet, the share page and the Excel show it; edits,
+   * keys and rules stay in `unit`.
+   */
+  display?: { unit: Unit; quantity: number | null };
   source: LineSource;
   family?: ElementFamily;
   /** Values of the rule's lineKey fields for this line. */

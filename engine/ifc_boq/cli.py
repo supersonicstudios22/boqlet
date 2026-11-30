@@ -4,6 +4,7 @@ cli.py - run the engine without the web app.
     npm run boq -- fixtures/ifc/Ifc2x3_Duplex_Architecture.ifc --out boq.xlsx
     npm run boq -- arch.ifc str.ifc mep.ifc --disciplines architecture structure mep --out boq.xlsx
     python -m ifc_boq.cli model.ifc --rules demo-custom --class demo-trades --json result.json
+    python -m ifc_boq.cli model.ifc --units imperial --out boq.xlsx    # lines shown in ft, ft2, yd3, lb, tn
     python -m ifc_boq.cli model.ifc --rules my-rules.json --dict global-seed my-dict.json \
         --class "my-codes.json,my-map.json" --decisions answers.json --out boq.xlsx
 
@@ -23,6 +24,7 @@ from .export_xlsx import export
 from .geometry import load_meshes, save_meshes
 from .parse import parse_file
 from .pipeline import get_boq
+from .units import UNIT_SYSTEMS
 
 
 def main(argv=None) -> int:
@@ -34,6 +36,8 @@ def main(argv=None) -> int:
     ap.add_argument("--class", dest="classes", nargs="*", default=presets.DEFAULTS["classifications"],
                     help="classification ids, or 'codelist.json,map.json'")
     ap.add_argument("--decisions", help="JSON file: list of Decision")
+    ap.add_argument("--units", choices=UNIT_SYSTEMS, default="metric",
+                    help="the project's unit system; imperial adds each line's display quantity (review D-09)")
     ap.add_argument("--out", help="write Excel here")
     ap.add_argument("--json", help="write BoqResult JSON here")
     ap.add_argument("--save-parsed", help="also write the ParsedModel JSON here (reuse it as input next time; "
@@ -65,7 +69,7 @@ def main(argv=None) -> int:
     systems = [presets.load_classification(c) for c in a.classes]
     decisions = json.loads(Path(a.decisions).read_text(encoding="utf-8")) if a.decisions else []
     result = get_boq(parsed, rule_set, systems, dicts, presets.resolution(), decisions, lib,
-                     federation=presets.federation())
+                     federation=presets.federation(), unit_system=a.units)
 
     if not a.quiet:
         primary = systems[0][0]["id"] if systems else None

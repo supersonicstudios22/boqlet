@@ -230,7 +230,8 @@ def _run_result(job, storage, prefix, progress, *, check_result=True, models=Non
         models = _load_models(job, storage)
     try:
         result = get_boq(models, flat, classifications, dictionaries, job.get("resolution"), decisions,
-                         federation=job.get("federation"), progress=progress, manual_items=manual_items)
+                         federation=job.get("federation"), progress=progress, manual_items=manual_items,
+                         unit_system=unit_system)
     except InvariantError as exc:            # review B-01: the result can't be stored; running again gives the same
         raise JobError("result_invalid", f"The engine's result breaks its own rules: {exc}") from exc
     if check_result:

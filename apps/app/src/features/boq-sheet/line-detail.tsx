@@ -14,6 +14,7 @@ import { useOrg } from "@/features/orgs/org-context";
 import { labelUnits, useEngineMessage } from "@/i18n/engine-message";
 import { HowCalculated } from "./how-calculated";
 import { SourceTag } from "./source-tag";
+import { shown, shownInOtherUnit } from "./model";
 import { useUnit } from "@/i18n/units";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { InlineError } from "@/components/errors/inline-error";
@@ -149,6 +150,7 @@ export function LineDetailBody({
           const sum = elements.reduce((s, e) => s + (e.quantity ?? 0), 0);
           const params = Object.entries(line.trace.params);
           const texts = itemTexts(line, groupBy);
+          const shownAs = shown(line);
           return (
             <>
               {texts.length > 0 && (
@@ -166,8 +168,14 @@ export function LineDetailBody({
               )}
               <div className="flex items-baseline gap-3">
                 <span className="text-title tabular-nums" data-testid="detail-quantity">
-                  {line.quantity === null ? "—" : num(line.quantity)} {unitLabel(line.unit)}
+                  {shownAs.quantity === null ? "—" : num(shownAs.quantity)} {unitLabel(shownAs.unit)}
                 </span>
+                {/* Review D-09: in the project's imperial units, the value the rule measured and the elements' shares add up to. */}
+                {shownInOtherUnit(line) && line.quantity !== null && (
+                  <span className="tabular-nums text-muted-foreground" data-testid="detail-as-measured">
+                    {t("asMeasured", { value: `${num(line.quantity)} ${unitLabel(line.unit)}` })}
+                  </span>
+                )}
                 <SourceTag source={line.source} toConfirm={line.toConfirm} />
               </div>
 

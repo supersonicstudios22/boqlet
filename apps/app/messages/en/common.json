@@ -35,7 +35,7 @@
     "library_editor": "Library editor",
     "member": "Member"
   },
-  "metricOnly": "Quantities are output in metric for now; imperial is kept for when it is supported.",
+  "metricOnly": "Quantities are shown and exported in imperial units (ft, ft², yd³, lb, tn); rules and edits keep their own units.",
   "scrollableTable": "Table, scrolls sideways",
   "virtualRows": {
     "label": "List, scrolls",

@@ -23,7 +23,7 @@ import { LIMITS } from "@/lib/limits";
 export default function NewProjectPage() {
   const t = useTranslations("projects.new");
   usePageTitle(2, t("title"), useOrg().org.name);      // review C-47: "New project · Firm · boqlet"
-  // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  // Reviews C-45, D-09: the unit-system choice says what imperial does (shown and exported in imperial units).
   const metricOnly = useTranslations("common")("metricOnly");
   const message = useErrorMessage();
   const { org } = useOrg();

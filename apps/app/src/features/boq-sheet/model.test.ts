@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { RunLine } from "@/api/hooks/sheet";
-import { buildRows, codeSystemOf, compareLines, countsBySource, GROUP_RULE, GROUP_STOREY, groupPath, MANUAL_LINES, nextSort, SEVERAL_STOREYS, displayUnit, facets, filterLines, linesInGroup, shownSource, stepDecisions, subtotal, topGroups, UNCLASSIFIED, type GroupRow } from "./model";
+import { buildRows, codeSystemOf, compareLines, countsBySource, GROUP_RULE, GROUP_STOREY, groupPath, MANUAL_LINES, nextSort, SEVERAL_STOREYS, displayUnit, facets, filterLines, linesInGroup, shown, shownGroup, shownInOtherUnit, shownSource, stepDecisions, subtotal, topGroups, UNCLASSIFIED, type GroupRow } from "./model";
 
 let n = 0;
 function line(path: [string, string][] | null, fields: Partial<RunLine> = {}): RunLine {
@@ -86,6 +86,42 @@ describe("subtotal (BR-63)", () => {
       expect(rows[0]).toMatchObject({ kind: "group", lineCount: v.expected.count, unit: v.expected.unit });
       expect((rows[0] as GroupRow).quantity === null).toBe(v.expected.quantity === null);
     }
+  });
+});
+
+describe("shown values (review D-09)", () => {
+  it("a line shows the engine's display values when it has them, else its own", () => {
+    expect(shown({ unit: "m2", quantity: 10, display: { unit: "ft2", quantity: 107.64 } })).toEqual({ unit: "ft2", quantity: 107.64 });
+    expect(shown({ unit: "m2", quantity: null, display: { unit: "ft2", quantity: null } })).toEqual({ unit: "ft2", quantity: null });
+    expect(shown({ unit: "nr", quantity: 4 })).toEqual({ unit: "nr", quantity: 4 });
+    expect(shownInOtherUnit({ unit: "m2", display: { unit: "ft2", quantity: 1 } })).toBe(true);
+    expect(shownInOtherUnit({ unit: "nr" })).toBe(false);
+  });
+
+  it("a grouped view's group shows the server's display subtotal when it has one", () => {
+    expect(shownGroup({ unit: "m2", quantity: 3, displayUnit: "ft2", displayQuantity: 32.29 })).toEqual({ unit: "ft2", quantity: 32.29 });
+    expect(shownGroup({ unit: null, quantity: null, displayUnit: "ft2", displayQuantity: null })).toEqual({ unit: "ft2", quantity: null });
+    expect(shownGroup({ unit: "nr", quantity: 5 })).toEqual({ unit: "nr", quantity: 5 });
+    expect(shownGroup({})).toEqual({ unit: null, quantity: null });
+  });
+
+  // The same vectors as the grouped view's SQL (GroupSubtotalTest, "aGroupCarriesItsSubtotalAsShown"): the sheet's
+  // subtotal is the server's displayUnit/displayQuantity when set, else its unit/quantity.
+  const ft2 = (quantity: number | null) => ({ unit: "ft2", quantity });
+  it.each([
+    ["metric lines shown in imperial sum in the shown unit", [{ unit: "m2", quantity: 1, display: ft2(10.76) }, { unit: "m2", quantity: 2, display: ft2(21.53) }], { count: 2, unit: "ft2", quantity: 32.29 }],
+    ["a line already in the shown unit joins the sum", [{ unit: "m2", quantity: 1, display: ft2(10.76) }, { unit: "ft2", quantity: 5 }], { count: 2, unit: "ft2", quantity: 15.76 }],
+    ["mixed shown units have no shown sum", [{ unit: "m3", quantity: 1, display: { unit: "yd3", quantity: 1.31 } }, { unit: "ft3", quantity: 2 }], { count: 2, unit: null, quantity: null }],
+    ["an excluded line's display is out", [{ unit: "m2", quantity: 1, display: ft2(10.76) }, { unit: "m3", quantity: 1, display: { unit: "yd3", quantity: 1.31 }, excluded: true }], { count: 1, unit: "ft2", quantity: 10.76 }],
+    ["a line to confirm adds nothing to the shown sum", [{ unit: "m2", quantity: null, display: ft2(null) }, { unit: "m2", quantity: 2, display: ft2(21.53) }], { count: 2, unit: "ft2", quantity: 21.53 }],
+    ["nothing measured is no shown sum, not zero", [{ unit: "m2", quantity: null, display: ft2(null) }], { count: 1, unit: "ft2", quantity: null }],
+  ] as const)("subtotal over shown values: %s", (_, group, expected) => {
+    const got = subtotal(group);
+    expect({ count: got.count, unit: got.unit }).toEqual({ count: expected.count, unit: expected.unit });
+    if (expected.quantity === null) expect(got.quantity).toBeNull();
+    else expect(got.quantity).toBeCloseTo(expected.quantity, 9);
+    const rows = buildRows(group.map((l) => line([["1", "Group"]], l as Partial<RunLine>)), "acme");
+    expect(rows[0]).toMatchObject({ kind: "group", lineCount: expected.count, unit: expected.unit });
   });
 });
 

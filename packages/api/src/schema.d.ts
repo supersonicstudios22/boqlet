@@ -4263,6 +4263,7 @@ export interface components {
             tags: components["schemas"]["tags"];
             notes: components["schemas"]["notes"];
             toConfirm?: components["schemas"]["toConfirm"];
+            display?: components["schemas"]["display"];
             sortIndex: number;
             /** @description Position number in its section, e.g. 5.3 (P30); frozen in saved versions */
             positionNo?: string;
@@ -4293,6 +4294,10 @@ export interface components {
             unit?: string | null;
             /** @description Sum of the measured lines when unit is set; null when none is measured (BR-63) */
             quantity?: number | null;
+            /** @description Review D-09: the unit of the group's subtotal as an imperial project shows it, over each line's `display` (the engine's conversion) or, without one, its own quantity and unit. Set when a line in the totals has `display` and the shown units are one (BR-63's rule); not set otherwise (then `unit` and `quantity` are what is shown). */
+            displayUnit?: string;
+            /** @description Sum of the lines' shown quantities when displayUnit is set; null when none is measured (D-09) */
+            displayQuantity?: number | null;
         };
         LinesPage: {
             items: components["schemas"]["RunLine"][];
@@ -4682,7 +4687,7 @@ export interface components {
         };
         ExtractTarget: string;
         /** @enum {string} */
-        RegisteredUnit: "nr" | "item" | "sum" | "h" | "mm" | "cm" | "m" | "km" | "in" | "ft" | "yd" | "mm2" | "cm2" | "m2" | "ft2" | "yd2" | "l" | "m3" | "ft3" | "yd3" | "g" | "kg" | "t" | "lb";
+        RegisteredUnit: "nr" | "item" | "sum" | "h" | "mm" | "cm" | "m" | "km" | "in" | "ft" | "yd" | "mm2" | "cm2" | "m2" | "ft2" | "yd2" | "l" | "m3" | "ft3" | "yd3" | "g" | "kg" | "t" | "lb" | "tn";
         /** @description A unit from the registry (units.ts: nr, item, sum, h, mm, cm, m, km, in, ft, yd, mm2, cm2, m2, ft2, yd2, l, m3, ft3, yd3, g, kg, t, lb). The schema accepts any text so that a run of an older preset still reads; the preset check refuses a unit not in the registry or of the wrong dimension (review A-28). */
         Unit: components["schemas"]["RegisteredUnit"] | string;
         Extractor: {
@@ -4949,6 +4954,11 @@ export interface components {
             measured: number;
             elements: number;
             questions?: string[];
+        };
+        /** @description The line in the project's display units (review D-09): present when the unit system is imperial and the unit has an imperial counterpart (`IMPERIAL_DISPLAY`). `quantity` converted from the line's own, after its minimum and rounding; null when the line's is. The sheet, the share page and the Excel show it; edits, keys and rules stay in `unit`. */
+        display: {
+            unit: components["schemas"]["Unit"];
+            quantity: number | null;
         };
         /**
          * @description Calculation log: an ordered, human-readable record of what the engine did. Meant for developers and for users checking a number; not a debug dump.

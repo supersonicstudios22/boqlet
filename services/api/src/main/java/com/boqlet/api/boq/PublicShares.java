@@ -202,11 +202,18 @@ class PublicShares {
     }
 
     private ObjectNode line(String value, int index, boolean detail, boolean elements, String[] numbers, boolean marks) {
-        ObjectNode source = json.read(value, ObjectNode.class);
+        return publicLine(json.read(value, ObjectNode.class), index, detail, elements, numbers, marks);
+    }
+
+    /**
+     * A stored run line as the share shows it, changed in place: the fields the public may see (BR-56), with the
+     * engine's {@code display} values (review D-09), so the share shows the project's imperial units too.
+     */
+    static ObjectNode publicLine(ObjectNode source, int index, boolean detail, boolean elements, String[] numbers, boolean marks) {
         JsonNode edit = source.get("overridden");
         // An excluded line is shown as excluded, like the sheet shows it (TF-033); why stays private (BR-56).
         source.retain("key", "ruleId", "ruleKind", "description", "unit", "quantity", "source",
-                "family", "keys", "trace", "codes", "location", "tags", "excluded", "toConfirm");
+                "family", "keys", "trace", "codes", "location", "tags", "excluded", "toConfirm", "display");
         source.put("sortIndex", index);
         if (index < numbers.length && numbers[index] != null) source.put("positionNo", numbers[index]);
         // A line to confirm is marked so, and says how many of its elements were measured (review C-26);

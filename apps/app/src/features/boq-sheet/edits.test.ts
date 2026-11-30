@@ -36,6 +36,21 @@ describe("effective lines (F06 §6)", () => {
     expect(l!.edit).toBeUndefined();
   });
 
+  it("keeps the engine's display values for the run's quantity and drops them for an edit made since (review D-09)", () => {
+    const display = { unit: "ft2", quantity: 107.64 };
+    // the edit the run applied: the display values are the edited quantity's
+    const applied = line("a", { quantity: 10, display, overridden: { fields: ["quantity"], engineQuantity: 8 } });
+    const [kept, described] = effectiveLines([applied, line("b", { display })], [ov("a", { quantity: 10, reason: "site" }), ov("b", { description: "New text" })], [], lists);
+    expect(kept!.display).toEqual(display);
+    expect(described!.display).toEqual(display);
+    // a quantity edited, restored or a unit changed since the run: shown in the line's own unit until the next run
+    const [edited, restored, unit] = effectiveLines([line("c", { display }), applied, line("d", { display })], [ov("c", { quantity: 12, reason: "site" }), ov("d", { quantity: 10, unit: "m3", reason: "site" })], [], lists);
+    expect(edited!.display).toBeUndefined();
+    expect(restored).toMatchObject({ quantity: 8 });
+    expect(restored!.display).toBeUndefined();
+    expect(unit!.display).toBeUndefined();
+  });
+
   it("marks an excluded line and a line marked to confirm", () => {
     const [x, y] = effectiveLines([line("x"), line("y")], [ov("x", { excluded: true, reason: "client" }), ov("y", { quantity: null, reason: "check" })], [], lists);
     expect(x).toMatchObject({ excluded: true, quantity: 10 });

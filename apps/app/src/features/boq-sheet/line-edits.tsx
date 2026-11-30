@@ -5,6 +5,7 @@ import { useBoqFormat } from "@/i18n/boq-format";
 import { Button } from "@/components/ui/button";
 import type { EditField, SheetLine } from "./edits";
 import { useUnit } from "@/i18n/units";
+import { shownInOtherUnit } from "./model";
 
 export interface LineActions {
   restore: (line: SheetLine, field: EditField | "all") => void;
@@ -71,6 +72,12 @@ export function LineEdits({ line, editable, systemNames, actions }: { line: Shee
   return (
     <section className="flex flex-col gap-3 border-y border-border py-3" data-testid="line-edits">
       {line.pending && <p className="text-muted-foreground">{t("pendingManual")}</p>}
+      {/* Review D-09: the sheet shows the line in the project's imperial units; its edits stay in the measured unit. */}
+      {shownInOtherUnit(line) && (edit || editable) && (
+        <p className="text-muted-foreground" data-testid="edit-unit-note">
+          {t("editUnit", { unit: unitLabel(line.unit) })}
+        </p>
+      )}
       {edit && (
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">

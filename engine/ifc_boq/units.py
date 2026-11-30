@@ -32,3 +32,19 @@ def unit_problem(unit, kind: str | None = None) -> str | None:
         return (f"unit '{unit}' measures {DIMENSION[unit]}, but the quantity is a {kind} ({want}); "
                 f"use one of {', '.join(of_dimension(want))}")
     return None
+
+
+IMPERIAL_DISPLAY: dict[str, str] = _DATA["IMPERIAL_DISPLAY"]   # review D-09: metric unit -> the unit it is shown in
+UNIT_SYSTEMS = ("metric", "imperial")
+
+
+def display(quantity: float | None, unit, unit_system: str) -> dict | None:
+    """A line's quantity in the project's display unit (review D-09, DEC-191): {"unit", "quantity"}, or None when the
+    unit system is metric or the unit has no imperial counterpart (counts, lumps, time, litres, imperial units).
+    Exact via PER_SI, rounded to 6 decimals against float noise; a flagged (None) quantity stays None. Lines are
+    measured, rounded and keyed in their own unit: this converts after all of that and never feeds back."""
+    if unit_system != "imperial" or not isinstance(unit, str) or unit not in IMPERIAL_DISPLAY:
+        return None
+    target = IMPERIAL_DISPLAY[unit]
+    value = None if quantity is None else round(quantity * PER_SI[target] / PER_SI[unit], 6)
+    return {"unit": target, "quantity": value}

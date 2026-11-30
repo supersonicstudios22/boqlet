@@ -1,7 +1,7 @@
 "use client";
 
 import { Tooltip } from "@/components/ui/tooltip";
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { getCoreRowModel, useReactTable, type ColumnDef, type VisibilityState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp, Box, ChevronDown, ChevronRight, Columns3, Download, Ellipsis, GripVertical, ListFilter, Plus, Undo2, X } from "lucide-react";
@@ -41,7 +41,7 @@ import { LargeSheet } from "./large-sheet";
 import { LineDetailPanel } from "./line-detail";
 import { LineEdits, type LineActions } from "./line-edits";
 import { SystemRulesHint } from "@/features/setup/system-rules-hint";
-import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, type SourceFilter, shownDescription } from "./model";
+import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, type SourceFilter, shownDescription, shown, shownInOtherUnit } from "./model";
 import { columnTrack, DENSITIES, fitWidth, readColumnWidths, rowHeight, saveColumnWidths, clampWidth, selectedRowHeight, type ColumnWidths, type Density } from "./sheet-layout";
 import { StatusMark } from "./status-mark";
 import { useCodeLists, useCodeListSeparators } from "./use-code-lists";
@@ -411,14 +411,20 @@ function FullSheet({ run, boq, readOnly = false, frozen }: SheetProps) {
       // The item text of the Group-by system when its code has one (P14, F06 §2); an edited description wins.
       // Beside the model the description gives way first, so Quantity stays in view (TF-107).
       col("description", t("col.description"), { width: split && hasModels ? "minmax(10rem, 1fr)" : "minmax(16rem, 1fr)", editable: "description", sort: "description", cell: (l) => (badges[l.key] ? <>{shownDescription(l, codeSystem)} {badges[l.key]}</> : shownDescription(l, codeSystem)), engine: (l) => engine(l, "description", l.edit?.engine.description ?? "") }),
-      col("unit", t("col.unit"), { width: "4.5rem", editable: "unit", sort: "unit", cell: (l) => unitLabel(l.unit), engine: (l) => engine(l, "unit", unitLabel(l.edit?.engine.unit ?? "")) }),
+      // Shown in the project's display units when the engine converted the line (review D-09); edited in the line's own.
+      col("unit", t("col.unit"), { width: "4.5rem", editable: "unit", sort: "unit", cell: (l) => unitLabel(shown(l).unit), engine: (l) => engine(l, "unit", unitLabel(l.edit?.engine.unit ?? "")) }),
       col("quantity", t("col.quantity"), {
         width: "8rem",
         align: "right",
         editable: "quantity",
         sort: "quantity",
-        cell: (l) => (l.quantity === null ? <span title={l.notes[0] ?? toConfirm}>—</span> : num(l.quantity)),
-        engine: (l) => engine(l, "quantity", l.edit?.engine.quantity === null || l.edit?.engine.quantity === undefined ? toConfirm : num(l.edit.engine.quantity)),
+        cell: (l) => {
+          const { quantity } = shown(l);
+          if (quantity === null) return <span title={l.notes[0] ?? toConfirm}>—</span>;
+          // In another unit than measured (D-09): the measured value on hover.
+          return shownInOtherUnit(l) && l.quantity !== null ? <span title={t("asMeasured", { value: `${num(l.quantity)} ${unitLabel(l.unit)}` })}>{num(quantity)}</span> : num(quantity);
+        },
+        engine: (l) => engine(l, "quantity", l.edit?.engine.quantity === null || l.edit?.engine.quantity === undefined ? toConfirm : shownInOtherUnit(l) ? `${num(l.edit.engine.quantity)} ${unitLabel(l.edit.engine.unit)}` : num(l.edit.engine.quantity)),
       }),
       col("storey", t("col.storey"), { width: "8rem", optional: true, sort: "storey", cell: (l) => l.location?.storey ?? (l.location?.storeys ? list(l.location.storeys) : undefined) }),
       col("family", t("col.family"), { width: "7rem", optional: true, sort: "family", cell: (l) => (l.family && t.has(`families.${l.family}`) ? t(`families.${l.family}`) : l.family) }),
@@ -1763,7 +1769,10 @@ const LineRowView = memo(function LineRowView({
   const [over, setOver] = useState(false);
   const canEdit = editable && !line.pending;
   const te = useTranslations("boqs.edits");
+  const unitLabel = useUnit();
   const codeEditorLabel = te("codeCell");
+  // Shown in the project's imperial units (D-09), the line is still edited in its own unit: the editor says so.
+  const editUnit = shownInOtherUnit(line) ? te("editUnit", { unit: unitLabel(line.unit) }) : undefined;
   const firstCell = useRef<EditableColumn | null>(null);
   const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
@@ -1858,7 +1867,7 @@ const LineRowView = memo(function LineRowView({
               {c.editable === "item" ? (
                 <SearchPicker items={codeItems} value={undefined} onPick={(v) => api.commitEdit(line.key, "item", v)} onDismiss={api.cancelEdit} autoFocus portal label={codeEditorLabel} empty="—" className="min-w-0 flex-1" data-testid="cell-editor" />
               ) : (
-                <CellInput initial={c.editable === "quantity" ? (line.quantity === null ? "" : String(line.quantity)) : c.editable === "unit" ? line.unit : line.description} align={c.align} maxLength={c.editable === "description" ? LIMITS.lineText : undefined} onCommit={(v) => api.commitEdit(line.key, c.editable!, v)} onCancel={api.cancelEdit} />
+                <CellInput initial={c.editable === "quantity" ? (line.quantity === null ? "" : String(line.quantity)) : c.editable === "unit" ? line.unit : line.description} align={c.align} maxLength={c.editable === "description" ? LIMITS.lineText : undefined} note={c.editable === "quantity" || c.editable === "unit" ? editUnit : undefined} suffix={c.editable === "quantity" && editUnit ? unitLabel(line.unit) : undefined} onCommit={(v) => api.commitEdit(line.key, c.editable!, v)} onCancel={api.cancelEdit} />
               )}
             </div>
           );
@@ -1890,7 +1899,8 @@ const LineRowView = memo(function LineRowView({
 });
 
 /** An in-place cell editor: Enter or leaving the cell saves, Escape cancels. */
-function CellInput({ initial, align, maxLength, onCommit, onCancel }: { initial: string; align?: "right"; maxLength?: number; onCommit: (value: string) => void; onCancel: () => void }) {
+/** `note` (review D-09): why the value is in another unit than the cell showed, as the input's description; `suffix`: that unit, after the input. */
+function CellInput({ initial, align, maxLength, note, suffix, onCommit, onCancel }: { initial: string; align?: "right"; maxLength?: number; note?: string; suffix?: string; onCommit: (value: string) => void; onCancel: () => void }) {
   const [value, setValue] = useState(initial);
   const done = useRef(false);
   const finish = (save: boolean) => {
@@ -1899,7 +1909,8 @@ function CellInput({ initial, align, maxLength, onCommit, onCancel }: { initial:
     if (save) onCommit(value);
     else onCancel();
   };
-  return (
+  const noteId = useId();
+  const input = (
     <input
       autoFocus
       maxLength={maxLength}
@@ -1915,8 +1926,18 @@ function CellInput({ initial, align, maxLength, onCommit, onCancel }: { initial:
         } else if (e.key === "Escape") finish(false);
         e.stopPropagation();
       }}
+      title={note}
+      aria-describedby={note ? noteId : undefined}
       className={cn("h-7 w-full min-w-0 rounded-[var(--radius)] border border-[var(--link)] bg-background px-1.5 outline-none", align === "right" && "text-right tabular-nums")}
       data-testid="cell-editor"
     />
+  );
+  if (!note) return input;
+  return (
+    <span className="flex w-full min-w-0 items-center gap-1">
+      {input}
+      {suffix && <span className="shrink-0 text-xs text-muted-foreground" data-testid="cell-editor-unit">{suffix}</span>}
+      <span id={noteId} className="sr-only" data-testid="cell-editor-note">{note}</span>
+    </span>
   );
 }

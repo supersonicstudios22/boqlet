@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { localJobs } from "@/realtime/local-jobs";
 import { useUnit } from "@/i18n/units";
+import { shownInOtherUnit } from "@/features/boq-sheet/model";
 import { idempotencyHeaders } from "@/api/idempotency";
 import { waitForJob } from "@/api/jobs";
 
@@ -97,7 +98,10 @@ export function EditsImport({ boq }: { boq: Boq }) {
     const line = byKey.get(p.edit.lineKey);
     const parts: string[] = [];
     if (p.edit.excluded) parts.push(t("whatExcluded"));
-    if (p.edit.quantity !== undefined) parts.push(t("whatQuantity", { from: qty(line?.quantity), to: qty(p.edit.quantity) }));
+    // Edits are in the line's own unit (review D-09): when the sheet shows the line in imperial units, say which.
+    const other = !!line && shownInOtherUnit(line);
+    const withUnit = (v: number | null | undefined, unit: string) => (other && v !== null && v !== undefined ? `${qty(v)} ${unitLabel(unit)}` : qty(v));
+    if (p.edit.quantity !== undefined) parts.push(t("whatQuantity", { from: withUnit(line?.quantity, line?.unit ?? ""), to: withUnit(p.edit.quantity, p.edit.unit ?? line?.unit ?? "") }));
     if (p.edit.unit !== undefined) parts.push(t("whatUnit", { to: unitLabel(p.edit.unit) }));
     if (p.edit.description !== undefined) parts.push(t("whatDescription", { to: p.edit.description }));
     if (p.edit.codes) parts.push(t("whatMoved", { to: Object.values(p.edit.codes).join(", ") }));

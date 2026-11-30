@@ -24,7 +24,7 @@ import { LIMITS } from "@/lib/limits";
 /** S02: create the firm's organisation (F01 §4). The setup wizard follows from FE-028 on. */
 export default function OnboardingPage() {
   const t = useTranslations("orgs.onboarding");
-  // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  // Reviews C-45, D-09: the unit-system choice says what imperial does (shown and exported in imperial units).
   const metricOnly = useTranslations("common")("metricOnly");
   const message = useErrorMessage();
   const router = useRouter();

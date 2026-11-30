@@ -40,7 +40,7 @@ const THOUSANDS = [" ", " ", ",", ".", "'", ""] as const;
 /** S21: rename, address, defaults for new projects, formats, sharing and approval (F01, F15, F09). */
 export function GeneralSettings() {
   const t = useTranslations("settings.general");
-  // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  // Review C-45 (DEC-56), D-09: the note says what imperial does (shown and exported in imperial units).
   const metricOnly = useTranslations("common")("metricOnly");
   const common = useTranslations("common");
   const message = useErrorMessage();

@@ -5,6 +5,7 @@ import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { useTranslations } from "next-intl";
 import type { RunLine } from "@/api/hooks/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { shown, shownInOtherUnit } from "@/features/boq-sheet/model";
 import { StatusMark } from "@/features/boq-sheet/status-mark";
 import { useUnit } from "@/i18n/units";
 import { useBoqFormat } from "@/i18n/boq-format";
@@ -98,7 +99,7 @@ export function ShareTable({
                 selected={selected === row.line.key}
                 onOpen={onOpen}
                 lineButtons={lineButtons}
-                unit={unitLabel(row.line.unit)}
+                unit={unitLabel}
                 quantity={(v) => format.quantity(v)}
               />
             ),
@@ -132,11 +133,15 @@ function LineRow({
   selected: boolean;
   onOpen: (key: string, fromKeyboard: boolean) => void;
   lineButtons: MutableRefObject<Map<string, HTMLButtonElement>>;
-  unit: string;
+  unit: (unit: string) => string;
   quantity: (v: number) => string;
 }) {
   const t = useTranslations("shares.public");
   const edited = l.overridden?.fields?.includes("quantity");
+  // In the project's imperial units when the engine converted the line (review D-09); the measured value, which the
+  // edit and its engine value are in, then names its unit.
+  const own = shown(l);
+  const measured = (v: number) => (shownInOtherUnit(l) ? `${quantity(v)} ${unit(l.unit)}` : quantity(v));
   const toConfirm = l.source === "flagged" || !!l.toConfirm;
   return (
     <TableRow
@@ -178,11 +183,11 @@ function LineRow({
           text
         )}
       </TableCell>
-      <TableCell className="align-top">{unit}</TableCell>
+      <TableCell className="align-top" data-testid="share-unit">{unit(own.unit)}</TableCell>
       {/* Review C-26: wraps (the table's cells don't), so an edited line keeps its quantity on a phone. */}
       <TableCell className="align-top text-right whitespace-normal tabular-nums" data-testid="share-quantity">
-        <span className="whitespace-nowrap">{l.quantity === null ? "—" : quantity(l.quantity)}</span>
-        {l.quantity === null && toConfirm && (
+        <span className="whitespace-nowrap">{own.quantity === null ? "—" : quantity(own.quantity)}</span>
+        {own.quantity === null && toConfirm && (
           <span className="block text-xs text-muted-foreground" data-testid="share-to-confirm">
             {t("toConfirm")}
           </span>
@@ -190,7 +195,7 @@ function LineRow({
         {/* P54 Q52 (TF-086): an edited quantity says so, with the engine's value. */}
         {edited && (
           <span className="block text-xs text-muted-foreground" data-testid="share-edited">
-            {t("edited", { engine: l.overridden!.engineQuantity == null ? "—" : quantity(l.overridden!.engineQuantity) })}
+            {t("edited", { engine: l.overridden!.engineQuantity == null ? "—" : measured(l.overridden!.engineQuantity) })}
           </span>
         )}
       </TableCell>

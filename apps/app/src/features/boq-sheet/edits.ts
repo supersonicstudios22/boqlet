@@ -134,6 +134,9 @@ export function effectiveLines(lines: readonly RunLine[], overrides: readonly Li
       const fields = editedFields(o);
       if (fields.length) next.edit = { override: o, fields, engine };
     }
+    // The engine's display values (review D-09) belong to the run's quantity and unit: an edit made since the run
+    // shows in the line's own unit until the next run converts it (the app never converts).
+    if (next.display && (next.quantity !== line.quantity || next.unit !== line.unit)) delete next.display;
     return next;
   });
   const inRun = new Set(lines.filter((l) => l.ruleKind === "manual")

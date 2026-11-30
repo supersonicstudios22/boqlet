@@ -22,7 +22,7 @@ const LOCALE_EXAMPLE = "en";
 
 export function Overview({ doc, onChange, slots, parent }: { doc: OurRuleType; onChange: (d: OurRuleType) => void; slots: Slots; parent: RuleSet | null }) {
   const t = useTranslations("ruleSetEditor.about");
-  // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
+  // Review C-45 (DEC-56), D-09: the note says what imperial does (shown and exported in imperial units).
   const metricOnly = useTranslations("common")("metricOnly");
   const vocab = useVocab();
   const meta = doc.meta ?? {};
