@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { authAdapter, useSession } from "./index";
 import { openAppSession, type AppSession } from "./app-session";
+import { sessionDevice } from "./session-device";
 
 /**
  * S31 (F01 §10): "You're signed in on Chrome on Windows (Belgrade), last active 3 minutes ago.
@@ -65,8 +66,8 @@ export function SessionConflict() {
           <h1 className="text-title">{t("title")}</h1>
           <p className="prose-text" data-testid="session-conflict-text">
             {active.place
-              ? t("openElsewherePlace", { device: active.deviceLabel, place: active.place, when: relative(active.lastSeenAt) })
-              : t("openElsewhere", { device: active.deviceLabel, when: relative(active.lastSeenAt) })}
+              ? t("openElsewherePlace", { device: sessionDevice(t, active), place: active.place, when: relative(active.lastSeenAt) })
+              : t("openElsewhere", { device: sessionDevice(t, active), when: relative(active.lastSeenAt) })}
           </p>
           <p className="text-muted-foreground">{t("explain")}</p>
           <div className="flex gap-3">

@@ -3,8 +3,6 @@
 > **Status (2026-11-22):** Partly built. Public sign-up and self-service password reset by email (P57; sign-up is a platform setting the platform admin opens, off by default; basic bot protection: a hidden field, a minimum fill time and throttling per address and per email; `NativeAuthController`, `apps/app/src/auth/adapters/native-links.tsx`). A person owns at most as many orgs on a plan as it allows (`ownedOrgsPerUser`, Free: 1; `402 limit_reached` when creating another, and when someone is made owner of, or accepts an owner invitation to, an org on a plan where they already own that many; review D-14). Orgs, invitations (at most 20 invitation mails an hour per org; an invitation over the plan's seats is refused), roles, multi-org, single session and takeover are built (native sign-in, P50). Account events are audited (password set or reset, session opened and ended, failed sign-in); a takeover is written into each of the user's orgs with both device labels; the members list shows when each member was last active (TF-044, TF-114, TF-118, TF-043, TF-076).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - Bot protection is basic (P57): no captcha or proof of work; sign-up asks for no terms or privacy acceptance (there are no such pages yet).
-> - The takeover question's place is always empty: `Sessions.java` has a `place` column nothing writes.
-> - The 12 h idle expiry is hard-coded (`interval '12 hours'` in `Sessions.java`), not configurable.
 > - Ownership transfer is "make someone owner" (owner only, `Orgs.java`); no separate transfer action.
 
 ## Purpose
@@ -83,8 +81,11 @@ across several orgs and, with the pricing module, as a vendor. There are no logg
       next request gets `401 session_replaced`, and an SSE event `session.revoked` shows it
       "You were signed out because your account was opened on another device".
     - **Cancel** → signs out here; nothing changes on the other device.
-    A session counts as active until sign-out, takeover, or 12 hours without any request
-    (configurable). Tabs of one browser share one session. Applies to every account: members,
+    A session counts as active until sign-out, takeover, or a time without any request: 12 hours
+    by default, set by the platform admin (15 minutes to 7 days), and an org may choose a shorter
+    one for its members in General settings ("Sign members out after inactivity"; someone in
+    several orgs gets the shortest; review D-13). The question names the other session's
+    browser and system ("Chrome on Windows") from the User-Agent it was opened with. Tabs of one browser share one session. Applies to every account: members,
     vendors and platform admins. Takeovers are audited (`session.replaced`, both device
     labels) so an owner can see an account being passed around. The session is the backend's
     own record, whatever the auth provider (07-backend D1).

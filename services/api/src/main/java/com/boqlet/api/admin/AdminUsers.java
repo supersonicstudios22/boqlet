@@ -40,7 +40,7 @@ class AdminUsers {
                 UUID.class, user).isEmpty()) throw AdminOrganisations.missing("user");
         var sessions = database.queryForList("""
                 UPDATE sessions SET status = 'ended', ended_at = now() WHERE user_id = ? AND status = 'active'
-                    AND last_seen_at > now() - interval '12 hours' RETURNING id
+                    AND last_seen_at > now() - session_idle(user_id) RETURNING id
                 """, UUID.class, user);
         if (sessions.isEmpty()) throw AdminOrganisations.missing("session");
         orgs.record(actor, null, "admin.session_ended", "session", sessions.getFirst(), Map.of("userId", user));
@@ -56,11 +56,12 @@ class AdminUsers {
 
     private Session active(UUID user) {
         return database.query("""
-                SELECT id, device_label, place, last_seen_at, created_at FROM sessions
-                WHERE user_id = ? AND status = 'active' AND last_seen_at > now() - interval '12 hours'
+                SELECT id, device_label, place, browser, os, last_seen_at, created_at FROM sessions
+                WHERE user_id = ? AND status = 'active' AND last_seen_at > now() - session_idle(user_id)
                 """, (row, index) -> new Session(row.getObject("id", UUID.class), Session.StatusEnum.ACTIVE,
                     row.getString("device_label"), AdminOrganisations.time(row, "last_seen_at"))
-                    .place(row.getString("place")).createdAt(AdminOrganisations.time(row, "created_at")), user)
+                    .place(row.getString("place")).browser(row.getString("browser")).os(row.getString("os"))
+                    .createdAt(AdminOrganisations.time(row, "created_at")), user)
                 .stream().findFirst().orElse(null);
     }
 }

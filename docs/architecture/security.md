@@ -49,8 +49,11 @@ email and password on the boqlet domain; the Java API owns the credentials:
 created at sign-in, its id travels in the `boqlet_session` cookie, and every request checks it is
 the user's active session. A second sign-in gets `409 session_active` with the active session's
 details and may retry with `takeover: true`; takeover marks the old row `replaced` and publishes
-`session.revoked` on that user's SSE channel. Sessions expire after 12 hours idle (hard-coded in
-`identity/Sessions.java`, expired by `maintenance/Maintenance.java`). With the OIDC rollback,
+`session.revoked` on that user's SSE channel. Sessions expire after the platform's idle time (12 hours
+by default, Settings in the admin console), or an org's shorter one for its members (the shortest of
+a person's orgs): every check uses the SQL function `session_idle(user)` (V30, review D-13); expired
+by `maintenance/Maintenance.java`. A session records the browser and system named by its
+User-Agent (`UserAgents.java`; no versions, no IP geolocation) for the takeover question. With the OIDC rollback,
 provider sessions are also revoked through `ProviderSessionRevocations` when configured.
 
 ## Authorisation

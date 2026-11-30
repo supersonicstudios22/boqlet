@@ -40,7 +40,7 @@ public class Maintenance {
     public void expire() {
         leader(1, () -> database.update("""
                 WITH stale AS MATERIALIZED (
-                    SELECT id FROM sessions WHERE status = 'active' AND last_seen_at <= now() - interval '12 hours'
+                    SELECT id FROM sessions WHERE status = 'active' AND last_seen_at <= now() - session_idle(user_id)
                     LIMIT 1000 FOR NO KEY UPDATE SKIP LOCKED
                 )
                 UPDATE sessions SET status = 'expired', ended_at = now() FROM stale WHERE sessions.id = stale.id

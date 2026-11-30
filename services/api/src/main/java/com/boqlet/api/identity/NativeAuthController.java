@@ -94,7 +94,8 @@ class NativeAuthController {
         String secret = NativeCredentials.token();
         Session session;
         try {
-            session = credentials.signIn(email, body.password(), secret, body.deviceLabel(), body.takeover());
+            session = credentials.signIn(email, body.password(), secret, body.deviceLabel(),
+                    UserAgents.client(request.getHeader(HttpHeaders.USER_AGENT)), body.takeover());
         } catch (com.boqlet.api.http.ApiException refused) {
             if ("unauthenticated".equals(refused.body().code())) {
                 credentials.count("source:" + address);
@@ -127,7 +128,8 @@ class NativeAuthController {
         try {
             if (signIn) {
                 String device = body.deviceLabel() == null || body.deviceLabel().isBlank() ? "Web browser" : body.deviceLabel().strip();
-                session = credentials.setPasswordAndSignIn(body.token(), body.password(), body.name(), secret, device);
+                session = credentials.setPasswordAndSignIn(body.token(), body.password(), body.name(), secret, device,
+                        UserAgents.client(request.getHeader(HttpHeaders.USER_AGENT)));
             } else {
                 credentials.setPassword(body.token(), body.password(), body.name());
             }

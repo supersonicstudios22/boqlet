@@ -76,8 +76,9 @@ guests (P28): outsiders get share links (F18).
 | userId | uuid | at most one `active` per user (BR-54) |
 | status | `active` \| `ended` \| `replaced` \| `expired` | |
 | deviceLabel | string | "Chrome on Windows", from the user agent |
-| place | string? | approximate, from the IP (country, city), for the takeover question |
-| lastSeenAt | datetime | updated at most once a minute; idle > 12 h → `expired` |
+| place | string? | not written (no IP geolocation, review D-13) |
+| browser, os | string? | named by the User-Agent at sign-in ("Chrome", "Windows"), for the takeover question (D-13) |
+| lastSeenAt | datetime | updated at most once a minute; idle longer than `session_idle(user)` (platform setting, 12 h by default; an org's shorter one) → `expired` |
 | replacedBySessionId | uuid? | |
 | createdAt, endedAt | datetime | |
 

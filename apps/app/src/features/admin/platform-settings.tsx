@@ -11,12 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ReasonDialog } from "./reason-dialog";
 
-/** S36 platform settings (F19 §9, P57): the currency of every plan price, and whether public sign-up is open. */
+/** S36 platform settings (F19 §9, P57): the currency of every plan price, whether public sign-up is open, the session idle expiry (D-13). */
 export function AdminSettingsView() {
   const settings = useAdminSettings();
   if (settings.isError) return <InlineError error={settings.error} onRetry={() => settings.refetch()} />;
   if (!settings.data) return <LoadingLines />;
-  return <SettingsForm key={`${settings.data.currency}:${settings.data.publicSignUp}`} saved={settings.data} />;
+  return <SettingsForm key={`${settings.data.currency}:${settings.data.publicSignUp}:${settings.data.sessionIdleMinutes}`} saved={settings.data} />;
 }
 
 function SettingsForm({ saved }: { saved: PlatformSettings }) {
@@ -24,8 +24,13 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
   const update = useAdminUpdateSettings();
   const [currency, setCurrency] = useState(saved.currency);
   const [open, setOpen] = useState(saved.publicSignUp);
+  // Review D-13: the idle expiry in hours (15 minutes to 7 days; orgs may shorten it).
+  const [idleHours, setIdleHours] = useState(String(saved.sessionIdleMinutes / 60));
+  const idleMinutes = Math.round(Number(idleHours) * 60);
+  const validIdle = idleHours.trim() !== "" && Number.isFinite(idleMinutes) && idleMinutes >= 15 && idleMinutes <= 10080;
   const validCurrency = /^[A-Z]{3}$/.test(currency);
-  const changed = currency !== saved.currency || open !== saved.publicSignUp;
+  const changed = currency !== saved.currency || open !== saved.publicSignUp || (validIdle && idleMinutes !== saved.sessionIdleMinutes);
+  const valid = validCurrency && validIdle;
   return (
     <div className="flex max-w-2xl flex-col gap-6" data-testid="admin-settings">
       <h1 className="text-title">{t("title")}</h1>
@@ -46,19 +51,29 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
         </label>
         <p className="text-muted-foreground">{t(open ? "publicSignUpOn" : "publicSignUpOff")}</p>
       </div>
+      <Field id="platform-session-idle" label={t("sessionIdle")} hint={t("sessionIdleHint")} error={validIdle ? undefined : t("sessionIdleInvalid")}>
+        <Input
+          id="platform-session-idle"
+          className="w-28"
+          inputMode="decimal"
+          value={idleHours}
+          onChange={(e) => setIdleHours(e.target.value.replace(",", "."))}
+          data-testid="platform-session-idle"
+        />
+      </Field>
       <ReasonDialog
         testId="platform-settings-save"
         trigger={
-          <Button className="self-start" disabled={!changed || !validCurrency} data-testid="platform-settings-save">
+          <Button className="self-start" disabled={!changed || !valid} data-testid="platform-settings-save">
             {t("save")}
           </Button>
         }
         title={t("save")}
         body={open !== saved.publicSignUp ? t(open ? "openingBody" : "closingBody") : undefined}
         submit={t("save")}
-        canSubmit={changed && validCurrency}
+        canSubmit={changed && valid}
         onSubmit={async (reason) => {
-          await update.mutateAsync({ currency, publicSignUp: open, reason });
+          await update.mutateAsync({ currency, publicSignUp: open, sessionIdleMinutes: idleMinutes, reason });
           toast.success(t("saved"));
         }}
       />

@@ -119,7 +119,7 @@ lock (`maintenance/Maintenance.java` `leader(...)`). There is no separate schedu
 
 | Task | Every (default) | Action | Where |
 |---|---|---|---|
-| Expire sessions, invitations, journals | 15 min (`BOQLET_MAINTENANCE_POLL_MS`) | sessions idle > 12 h → `expired` (BR-54); pending invitations past `expires_at` → `expired`; delete old `realtime_events` (10 min), `boq_presence`, `idempotency_keys` (24 h) and old limit notifications | `Maintenance.expire` |
+| Expire sessions, invitations, journals | 15 min (`BOQLET_MAINTENANCE_POLL_MS`) | sessions idle longer than `session_idle(user)` (12 h by default, review D-13) → `expired` (BR-54); pending invitations past `expires_at` → `expired`; delete old `realtime_events` (10 min), `boq_presence`, `idempotency_keys` (24 h) and old limit notifications | `Maintenance.expire` |
 | Retention | 1 h (`BOQLET_RETENTION_POLL_MS`) | audit events past the plan's `auditLogRetentionDays`; run indexes older than `BOQLET_RUN_INDEX_DAYS`; abandoned `awaiting_upload` versions older than 24 h; exports older than 90 days; finished preview and edits-import jobs; org purge after `BOQLET_ORG_PURGE_HOURS` | `Maintenance.retain` |
 | Re-queue lost jobs | with the dispatcher | heartbeat older than 30 s | `worker/Jobs.java` |
 | Usage near limit | 1 h (`BOQLET_LIMIT_ALERT_POLL_MS`) | limit notifications | `billing/LimitAlerts.java` |

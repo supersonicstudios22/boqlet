@@ -212,7 +212,7 @@ class AdminOrganisations {
                 SELECT u.id, u.name, u.email, m.role, greatest(m.last_active_at,
                     (SELECT max(s.last_seen_at) FROM sessions s WHERE s.user_id = u.id)) AS active_at,
                     EXISTS(SELECT 1 FROM sessions s WHERE s.user_id = u.id AND s.status = 'active'
-                        AND s.last_seen_at > now() - interval '12 hours') AS active
+                        AND s.last_seen_at > now() - session_idle(s.user_id)) AS active
                 FROM memberships m JOIN users u ON u.id = m.user_id
                 WHERE m.org_id = ? AND u.deleted_at IS NULL ORDER BY lower(u.name), u.id
                 """, (r, index) -> new AdminOrgDetailAllOfMembers().userId(r.getObject("id", UUID.class))

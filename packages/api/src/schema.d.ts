@@ -2583,7 +2583,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["adminGetSettings"];
-        /** @description The platform's currency and whether public sign-up is open (P57). Audited (`platform.settings_changed`). */
+        /** @description The platform's currency, whether public sign-up is open (P57) and the session idle expiry (review D-13). Audited (`platform.settings_changed`). */
         put: operations["adminUpdateSettings"];
         post?: never;
         delete?: never;
@@ -2652,7 +2652,12 @@ export interface components {
             /** @enum {string} */
             status: "active" | "ended" | "replaced" | "expired";
             deviceLabel: string;
+            /** @description not written (no IP geolocation); the session's whereabouts are `browser` and `os` (review D-13) */
             place?: string;
+            /** @description the browser named by the User-Agent the session was opened with, e.g. Chrome (a name, no version; review D-13) */
+            browser?: string;
+            /** @description the operating system named by that User-Agent, e.g. Windows (review D-13) */
+            os?: string;
             /** Format: date-time */
             lastSeenAt: string;
             /** Format: date-time */
@@ -3052,6 +3057,8 @@ export interface components {
             currency: string;
             /** @description anyone may create an account at /sign-up (P57); off: accounts come only from setup links and invitations */
             publicSignUp: boolean;
+            /** @description a session without a request for this long expires (review D-13; 720 = 12 h, the default); an org may set a shorter one (`OrgSettings.sessionIdleMinutes`) */
+            sessionIdleMinutes: number;
         };
         SignUpStatus: {
             open: boolean;
@@ -3265,6 +3272,8 @@ export interface components {
             dateFormat?: string;
             /** @description en when not set (no `default`: a partial settings PATCH would reset it, TF-191) */
             defaultLanguage?: string;
+            /** @description Members' sessions expire after this many idle minutes when it is shorter than the platform's `sessionIdleMinutes` (review D-13; 15 at least). Not set: the platform's; 0 in a PATCH removes it. A person in several orgs gets the shortest */
+            sessionIdleMinutes?: number;
         };
         OrgCreate: {
             name: string;
@@ -9825,6 +9834,7 @@ export interface operations {
                 "application/json": {
                     currency?: string;
                     publicSignUp?: boolean;
+                    sessionIdleMinutes?: number;
                     reason: string;
                 };
             };

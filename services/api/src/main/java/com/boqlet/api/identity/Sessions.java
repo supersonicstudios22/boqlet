@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class Sessions {
-    private static final String VIEW = "id, status, device_label, place, last_seen_at, created_at";
+    private static final String VIEW = "id, status, device_label, place, browser, os, last_seen_at, created_at";
 
     private final JdbcTemplate database;
     private final AuditWriter audit;
@@ -28,12 +28,13 @@ public class Sessions {
         this.json = json;
     }
 
+    /** Opens the account's session; `client` is where it is (review D-13), from the request's User-Agent. */
     @Transactional
-    public Session open(Login login, String device, boolean takeover) {
+    public Session open(Login login, String device, UserAgents.Client client, boolean takeover) {
         database.queryForObject("SELECT id FROM users WHERE id = ? FOR NO KEY UPDATE", UUID.class, login.userId());
         database.update("""
                 UPDATE sessions SET status = 'expired', ended_at = now()
-                WHERE user_id = ? AND status = 'active' AND last_seen_at <= now() - interval '12 hours'
+                WHERE user_id = ? AND status = 'active' AND last_seen_at <= now() - session_idle(user_id)
                 """, login.userId());
         var active = database.query("SELECT provider_session, " + VIEW + """
                  FROM sessions WHERE user_id = ? AND status = 'active' FOR UPDATE
@@ -60,11 +61,12 @@ public class Sessions {
                     previous.view().getId());
         }
         Session created = database.queryForObject("""
-                INSERT INTO sessions (id, user_id, provider_session, status, device_label)
-                VALUES (?, ?, ?, 'active', ?) RETURNING
-                """ + VIEW, Sessions::map, id, login.userId(), login.providerSession(), device.trim());
+                INSERT INTO sessions (id, user_id, provider_session, status, device_label, browser, os)
+                VALUES (?, ?, ?, 'active', ?, ?, ?) RETURNING
+                """ + VIEW, Sessions::map, id, login.userId(), login.providerSession(), device.trim(), client.browser(), client.os());
         record(login.userId(), id, "session.opened", id, json.createObjectNode()
-                .put("deviceLabel", created.getDeviceLabel()).put("takeover", previous != null));
+                .put("deviceLabel", created.getDeviceLabel()).put("browser", client.browser()).put("os", client.os())
+                .put("takeover", previous != null));
         if (previous != null) {
             UUID replaced = previous.view().getId();
             database.update("UPDATE sessions SET replaced_by_session_id = ? WHERE id = ?", id, replaced);
@@ -99,7 +101,7 @@ public class Sessions {
                     WITH seen AS (
                         UPDATE sessions SET last_seen_at = now()
                         WHERE id = ? AND user_id = ? AND provider_session = ? AND status = 'active'
-                            AND last_seen_at > now() - interval '12 hours'
+                            AND last_seen_at > now() - session_idle(user_id)
                         RETURNING
                     """ + VIEW + """
                     ), active AS (
@@ -113,7 +115,7 @@ public class Sessions {
                 return current.getFirst();
             }
             var state = database.query("""
-                    SELECT CASE WHEN status = 'active' AND last_seen_at <= now() - interval '12 hours'
+                    SELECT CASE WHEN status = 'active' AND last_seen_at <= now() - session_idle(user_id)
                         THEN 'expired' ELSE status END AS effective
                     FROM sessions WHERE id = ? AND user_id = ? AND provider_session = ?
                     """, (row, index) -> row.getString("effective"), id, login.userId(), login.providerSession())
@@ -143,7 +145,8 @@ public class Sessions {
     private static Session map(ResultSet row, int index) throws SQLException {
         return new Session(row.getObject("id", UUID.class), Session.StatusEnum.fromValue(row.getString("status")),
                 row.getString("device_label"), row.getObject("last_seen_at", OffsetDateTime.class))
-                .place(row.getString("place")).createdAt(row.getObject("created_at", OffsetDateTime.class));
+                .place(row.getString("place")).browser(row.getString("browser")).os(row.getString("os"))
+                .createdAt(row.getObject("created_at", OffsetDateTime.class));
     }
 
     private record Active(String providerSession, Session view) {}

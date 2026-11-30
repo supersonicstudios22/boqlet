@@ -30,15 +30,19 @@ import { SLUG_PATTERN } from "@/features/orgs/slug";
 import { LIMITS } from "@/lib/limits";
 import { useEntitlements } from "@/api/hooks/billing";
 import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
+import { durationLabel } from "@/lib/duration";
 
 type Settings = NonNullable<Schemas["Org"]["settings"]>;
+/** Review D-13: the idle expiries an org may choose; 0 is "boqlet's setting" (the platform's). */
+const IDLE_MINUTES = [0, 15, 30, 60, 120, 240, 480, 720, 1440] as const;
 const THOUSANDS = [" ", " ", ",", ".", "'", ""] as const;
 
 /** S21: rename, address, defaults for new projects, formats, sharing and approval (F01, F15, F09). */
 export function GeneralSettings() {
   const t = useTranslations("settings.general");
   // Review C-45 (DEC-56): imperial is stored but the output is metric for now.
-  const metricOnly = useTranslations("common")("metricOnly");
+  const common = useTranslations("common");
+  const metricOnly = common("metricOnly");
   const message = useErrorMessage();
   const { org, can } = useOrg();
   const editable = can("editOrgSettings");
@@ -149,6 +153,24 @@ export function GeneralSettings() {
             <Toggle id="org-approval" checked={settings.approvalRequired ?? false} onChange={(v) => set("approvalRequired", v)} label={t("approval")} disabled={!inPlan("approvalWorkflow") && !settings.approvalRequired} hint={inPlan("approvalWorkflow") ? undefined : t("notInPlan")} />
             <Toggle id="org-four-eyes" checked={settings.fourEyes ?? false} onChange={(v) => set("fourEyes", v)} label={t("fourEyes")} disabled={!settings.approvalRequired || !inPlan("approvalWorkflow")}
               hint={!inPlan("approvalWorkflow") ? t("notInPlan") : !settings.approvalRequired ? t("fourEyesNeedsApproval") : undefined} />
+          </section>
+          <section className="flex flex-col gap-3">
+            <h2 className="label-caps">{t("security")}</h2>
+            <Field id="org-session-idle" label={t("sessionIdle")} hint={t("sessionIdleHint")}>
+              <NativeSelect
+                id="org-session-idle"
+                className="w-56"
+                value={String(settings.sessionIdleMinutes ?? 0)}
+                onChange={(e) => set("sessionIdleMinutes", Number(e.target.value))}
+                data-testid="settings-session-idle"
+              >
+                {IDLE_MINUTES.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes === 0 ? t("sessionIdlePlatform") : durationLabel(common, minutes)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
           </section>
           {save.error && !slugTaken && (
             <p role="alert" className="text-error">

@@ -294,6 +294,9 @@
     "publicSignUpOff": "Sign-up is closed: accounts come only from setup links and invitations.",
     "openingBody": "From now on anyone can create an account. Check the default plan's limits first.",
     "closingBody": "New people can no longer create accounts. Existing accounts and invitations are not affected.",
+    "sessionIdle": "Sign people out after inactivity (hours)",
+    "sessionIdleHint": "A session without any request for this long expires. Organisations can choose a shorter time for their members.",
+    "sessionIdleInvalid": "Use 0.25 (15 minutes) to 168 (7 days) hours.",
     "save": "Save settings",
     "saved": "Settings saved"
   }

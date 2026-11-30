@@ -1,6 +1,6 @@
 # F19 Platform admin console
 
-> **Status (2026-11-29):** Built (gaps). A suspended org shows its banner and the app hides every write action: the org actions keep reads and billing, the permissions of its projects, BoQs and presets keep their reads (review C-46). Overview, orgs, org detail, users, plans (list and editor with the effect on the orgs on a plan before saving; the watermark switch is "Watermark on exports: On", review A-42), platform settings (currency, public sign-up; P57), funnel and health pages (`apps/app/app/(admin)/admin`, `services/api/src/main/java/com/boqlet/api/admin`), metadata only; every admin read and action is audited (P54 Q59, TF-156); a trial ends on a day in UTC (TF-153).
+> **Status (2026-11-29):** Built (gaps). A suspended org shows its banner and the app hides every write action: the org actions keep reads and billing, the permissions of its projects, BoQs and presets keep their reads (review C-46). Overview, orgs, org detail, users, plans (list and editor with the effect on the orgs on a plan before saving; the watermark switch is "Watermark on exports: On", review A-42), platform settings (currency, public sign-up, session idle expiry; P57, D-13), funnel and health pages (`apps/app/app/(admin)/admin`, `services/api/src/main/java/com/boqlet/api/admin`), metadata only; every admin read and action is audited (P54 Q59, TF-156); a trial ends on a day in UTC (TF-153).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - Not built: the vendors section, links to ops dashboards, billing-webhook failures and email bounces in health (the page says "not tracked yet", TF-154; `AdminReports.health()` has failed jobs and durations only), MFA.
 > - Revenue is always empty (`AdminReports.java`).
@@ -64,8 +64,9 @@ a customer.
    enforces (`EntitlementCatalogue`; a number or no limit, a feature on or off). Before saving,
    the editor shows what the change does to the orgs on the plan (over a lowered limit, losing a
    feature; overrides counted). A save applies to every org on the plan at once and deletes
-   nothing; a plan no org is on can be deleted. Settings: the platform currency (ISO 4217) and
-   whether anyone may sign up. Every change needs a reason and is audited (`plan.created`,
+   nothing; a plan no org is on can be deleted. Settings: the platform currency (ISO 4217),
+   whether anyone may sign up, and after how many idle hours a session expires (15 minutes to
+   7 days, 12 h by default; orgs may shorten it, review D-13). Every change needs a reason and is audited (`plan.created`,
    `plan.updated`, `plan.deleted`, `platform.settings_changed`). The org detail's plan picker lists
    hidden plans too, and its override picker every catalogue key.
 

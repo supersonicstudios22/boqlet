@@ -119,7 +119,7 @@ public class Realtime {
                   AND (e.event_type = 'session.revoked' OR EXISTS(
                         SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
                         WHERE s.id = ? AND s.status = 'active'
-                          AND s.last_seen_at > now() - interval '12 hours' AND u.deleted_at IS NULL))
+                          AND s.last_seen_at > now() - session_idle(s.user_id) AND u.deleted_at IS NULL))
                   AND (e.org_id IS NULL OR EXISTS(
                         SELECT 1 FROM memberships m JOIN orgs o ON o.id = m.org_id
                         LEFT JOIN project_members p ON p.org_id = m.org_id AND p.user_id = m.user_id AND p.project_id = e.project_id
@@ -137,7 +137,7 @@ public class Realtime {
         return Boolean.TRUE.equals(database.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
                    WHERE s.id = ? AND s.user_id = ? AND s.status = 'active'
-                     AND s.last_seen_at > now() - interval '12 hours' AND u.deleted_at IS NULL)
+                     AND s.last_seen_at > now() - session_idle(s.user_id) AND u.deleted_at IS NULL)
                 """, Boolean.class, session, actor));
     }
 

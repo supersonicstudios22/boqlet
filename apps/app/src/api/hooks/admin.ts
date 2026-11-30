@@ -205,7 +205,7 @@ export function useAdminSettings() {
 export function useAdminUpdateSettings() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { currency?: string; publicSignUp?: boolean; reason: string }) => (await api.PUT("/admin/settings", { body })).data!,
+    mutationFn: async (body: { currency?: string; publicSignUp?: boolean; sessionIdleMinutes?: number; reason: string }) => (await api.PUT("/admin/settings", { body })).data!,
     onSuccess: (settings) => {
       client.setQueryData(keys.adminSettings(), settings);
       // The currency is in every plan price.

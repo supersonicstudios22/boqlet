@@ -8,6 +8,7 @@ import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.identity.IdentityService;
 import com.boqlet.contract.model.*;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -231,6 +232,16 @@ public class Orgs {
         json.object(patch).fields().forEachRemaining(field -> {
             if (!field.getValue().isNull()) target.set(field.getKey(), field.getValue());
         });
+        // Review D-13: the org's idle expiry, 15 minutes to 7 days; 0 removes it (the platform's applies).
+        JsonNode idle = target.get("sessionIdleMinutes");
+        if (idle != null) {
+            if (!idle.canConvertToExactIntegral() || idle.asInt() < 0 || idle.asInt() > 10080 || (idle.asInt() > 0 && idle.asInt() < 15)) {
+                throw failure(HttpStatus.BAD_REQUEST, "invalid_body",
+                        "Sessions expire after 15 minutes to 7 days (10,080 minutes) without activity; 0 uses the platform's setting.");
+            }
+            if (idle.asInt() == 0) target.remove("sessionIdleMinutes");
+            else target.put("sessionIdleMinutes", idle.asInt());
+        }
         return target;
     }
 
@@ -250,6 +261,13 @@ public class Orgs {
             if (!entry.getValue().equals(old)) {
                 settingsBefore.set(entry.getKey(), old == null ? com.fasterxml.jackson.databind.node.NullNode.getInstance() : old);
                 settingsAfter.set(entry.getKey(), entry.getValue());
+            }
+        });
+        // A setting removed (sessionIdleMinutes 0, review D-13) is null after.
+        previous.properties().forEach(entry -> {
+            if (!settings.has(entry.getKey())) {
+                settingsBefore.set(entry.getKey(), entry.getValue());
+                settingsAfter.set(entry.getKey(), com.fasterxml.jackson.databind.node.NullNode.getInstance());
             }
         });
         if (!settingsAfter.isEmpty()) {

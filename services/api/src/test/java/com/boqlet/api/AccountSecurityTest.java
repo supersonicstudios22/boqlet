@@ -300,6 +300,69 @@ class AccountSecurityTest {
     }
 
     @Test
+    void d13TheTakeoverQuestionNamesTheBrowserAndSystem() throws Exception {
+        String email = email("place");
+        account(email, "Web browser");
+        String chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+        Cookie first = http.perform(signIn(email, PASSWORD, "Web browser", true).header("User-Agent", chrome))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.browser").value("Chrome"))
+                .andExpect(jsonPath("$.os").value("Windows")).andReturn().getResponse().getCookie("boqlet_session");
+        assertThat(first).isNotNull();
+        String firefox = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14.6; rv:132.0) Gecko/20100101 Firefox/132.0";
+        http.perform(signIn(email, PASSWORD, "Web browser", false).header("User-Agent", firefox))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("session_active"))
+                .andExpect(jsonPath("$.activeSession.browser").value("Chrome"))
+                .andExpect(jsonPath("$.activeSession.os").value("Windows"));
+    }
+
+    @Test
+    void d13IdleExpiryFollowsThePlatformSettingAndAnOrgMayShortenIt() throws Exception {
+        String email = email("idle");
+        Cookie session = account(email, "Laptop");
+        UUID user = userId(email);
+        UUID org = org(session, "idle");
+        try {
+            db.update("UPDATE platform_settings SET session_idle_minutes = 60");
+            idle(user, 50);
+            http.perform(get("/api/v1/me").cookie(session)).andExpect(status().isOk());
+            // An org's shorter expiry applies to its members; a longer one than the platform's has no effect.
+            org(session, org, "{\"settings\":{\"sessionIdleMinutes\":10}}").andExpect(status().isBadRequest());
+            org(session, org, "{\"settings\":{\"sessionIdleMinutes\":30}}").andExpect(status().isOk())
+                    .andExpect(jsonPath("$.settings.sessionIdleMinutes").value(30));
+            idle(user, 31);
+            http.perform(get("/api/v1/me").cookie(session)).andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("session_expired"));
+
+            Cookie again = http.perform(signIn(email, PASSWORD, "Laptop", false)).andExpect(status().isCreated())
+                    .andReturn().getResponse().getCookie("boqlet_session");
+            idle(user, 29);
+            http.perform(get("/api/v1/me").cookie(again)).andExpect(status().isOk());
+            // 0 removes the org's own expiry: the platform's 60 minutes apply again.
+            org(again, org, "{\"settings\":{\"sessionIdleMinutes\":0}}").andExpect(status().isOk())
+                    .andExpect(jsonPath("$.settings.sessionIdleMinutes").doesNotExist());
+            idle(user, 45);
+            http.perform(get("/api/v1/me").cookie(again)).andExpect(status().isOk());
+            db.update("UPDATE platform_settings SET session_idle_minutes = 40");
+            idle(user, 45);
+            http.perform(get("/api/v1/me").cookie(again)).andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("session_expired"));
+        } finally {
+            db.update("UPDATE platform_settings SET session_idle_minutes = 720");
+        }
+    }
+
+    /** The account's active session was last seen `minutes` ago. */
+    private void idle(UUID user, int minutes) {
+        db.update("UPDATE sessions SET last_seen_at = now() - make_interval(mins => ?) WHERE user_id = ? AND status = 'active'",
+                minutes, user);
+    }
+
+    private org.springframework.test.web.servlet.ResultActions org(Cookie session, UUID org, String body) throws Exception {
+        return http.perform(patch("/api/v1/orgs/" + org).header("Origin", ORIGIN).cookie(session)
+                .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    @Test
     void tf076AnInvitationNeedsASeatUnderThePlan() throws Exception {
         Cookie owner = account(email("seats"), "Laptop");
         UUID org = org(owner, "seats");

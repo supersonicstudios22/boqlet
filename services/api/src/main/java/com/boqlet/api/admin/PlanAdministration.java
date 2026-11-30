@@ -144,7 +144,7 @@ class PlanAdministration {
 
     PlatformSettings settings() {
         var values = platform.read();
-        return new PlatformSettings(values.currency(), values.publicSignUp());
+        return new PlatformSettings(values.currency(), values.publicSignUp(), values.sessionIdleMinutes());
     }
 
     @Transactional
@@ -154,12 +154,17 @@ class PlanAdministration {
         String currency = request.getCurrency() == null ? before.currency() : request.getCurrency();
         if (!currency.matches("[A-Z]{3}")) throw AdminOrganisations.invalid("invalid_body", "Use a three-letter ISO 4217 currency code.");
         boolean open = request.getPublicSignUp() == null ? before.publicSignUp() : request.getPublicSignUp();
-        var after = new PlatformConfig.Values(currency, open);
+        int idle = request.getSessionIdleMinutes() == null ? before.sessionIdleMinutes() : request.getSessionIdleMinutes();
+        if (idle < 15 || idle > 10080) {
+            throw AdminOrganisations.invalid("invalid_body", "Sessions expire after 15 minutes to 7 days (10,080 minutes) without activity.");
+        }
+        var after = new PlatformConfig.Values(currency, open, idle);
         if (!after.equals(before)) {
             platform.write(after);
             audit.record(actor, null, "platform.settings_changed", "platform", null, Map.of(
-                    "from", Map.of("currency", before.currency(), "publicSignUp", before.publicSignUp()),
-                    "to", Map.of("currency", currency, "publicSignUp", open), "reason", why));
+                    "from", Map.of("currency", before.currency(), "publicSignUp", before.publicSignUp(),
+                            "sessionIdleMinutes", before.sessionIdleMinutes()),
+                    "to", Map.of("currency", currency, "publicSignUp", open, "sessionIdleMinutes", idle), "reason", why));
         }
         return settings();
     }

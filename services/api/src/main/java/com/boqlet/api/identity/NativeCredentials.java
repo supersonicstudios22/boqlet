@@ -78,7 +78,8 @@ public class NativeCredentials {
     }
 
     @Transactional
-    public com.boqlet.contract.model.Session signIn(String email, String password, String cookie, String device, boolean takeover) {
+    public com.boqlet.contract.model.Session signIn(String email, String password, String cookie, String device,
+                                                    UserAgents.Client client, boolean takeover) {
         var credentials = db.query("""
                 SELECT users.id, password_hash FROM native_credentials JOIN users ON users.id = user_id
                 WHERE lower(email) = ? AND deleted_at IS NULL FOR NO KEY UPDATE OF users
@@ -89,7 +90,7 @@ public class NativeCredentials {
         try {
             boolean valid = passwords.matches(password, credentials == null ? dummy : credentials.hash());
             if (!valid || credentials == null) throw invalidLogin();
-            return sessions.open(new Login(credentials.user(), secret(cookie), null), device, takeover);
+            return sessions.open(new Login(credentials.user(), secret(cookie), null), device, client, takeover);
         } finally {
             passwordSlots.release();
         }
@@ -101,9 +102,9 @@ public class NativeCredentials {
      */
     @Transactional
     public com.boqlet.contract.model.Session setPasswordAndSignIn(String rawToken, String password, String name,
-                                                                 String cookie, String device) {
+                                                                 String cookie, String device, UserAgents.Client client) {
         UUID user = setPassword(rawToken, password, name);
-        return sessions.open(new Login(user, secret(cookie), null), device, false);
+        return sessions.open(new Login(user, secret(cookie), null), device, client, false);
     }
 
     /** Which address a setup, reset or invitation token is for, without consuming it (review C-28). */

@@ -59,7 +59,11 @@
       "confirm": "Delete"
     },
     "notInPlan": "Not part of your plan. The owner can change the plan in Billing.",
-    "fourEyesNeedsApproval": "Turn on the approval above first: four eyes is a rule of the approval."
+    "fourEyesNeedsApproval": "Turn on the approval above first: four eyes is a rule of the approval.",
+    "security": "Security",
+    "sessionIdle": "Sign members out after inactivity",
+    "sessionIdleHint": "A member is signed out after this long without using boqlet. It only shortens boqlet's own limit; someone in several organisations gets the shortest.",
+    "sessionIdlePlatform": "boqlet's setting"
   },
   "members": {
     "email": "Email",

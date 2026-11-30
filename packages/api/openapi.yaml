@@ -2397,7 +2397,7 @@ paths:
     put:
       tags: [admin]
       operationId: adminUpdateSettings
-      description: The platform's currency and whether public sign-up is open (P57). Audited (`platform.settings_changed`).
+      description: The platform's currency, whether public sign-up is open (P57) and the session idle expiry (review D-13). Audited (`platform.settings_changed`).
       requestBody:
         required: true
         content:
@@ -2408,6 +2408,7 @@ paths:
               properties:
                 currency: { type: string, pattern: "^[A-Z]{3}$" }
                 publicSignUp: { type: boolean }
+                sessionIdleMinutes: { type: integer, minimum: 15, maximum: 10080 }
                 reason: { type: string, minLength: 1, maxLength: 4000 }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PlatformSettings" } } } }
@@ -2551,7 +2552,9 @@ components:
         id: { type: string, format: uuid }
         status: { type: string, enum: [active, ended, replaced, expired] }
         deviceLabel: { type: string }
-        place: { type: string }
+        place: { type: string, description: "not written (no IP geolocation); the session's whereabouts are `browser` and `os` (review D-13)" }
+        browser: { type: string, description: "the browser named by the User-Agent the session was opened with, e.g. Chrome (a name, no version; review D-13)" }
+        os: { type: string, description: "the operating system named by that User-Agent, e.g. Windows (review D-13)" }
         lastSeenAt: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
     SessionConflict:
@@ -2918,10 +2921,11 @@ components:
           description: "entitlement key → orgs the change affects: for a number, orgs whose use is over the new limit (they keep everything, new use is refused); for a feature, orgs that lose it. Overrides are taken into account"
     PlatformSettings:
       type: object
-      required: [currency, publicSignUp]
+      required: [currency, publicSignUp, sessionIdleMinutes]
       properties:
         currency: { type: string, description: "ISO 4217 code of every plan price" }
         publicSignUp: { type: boolean, description: "anyone may create an account at /sign-up (P57); off: accounts come only from setup links and invitations" }
+        sessionIdleMinutes: { type: integer, minimum: 15, maximum: 10080, description: "a session without a request for this long expires (review D-13; 720 = 12 h, the default); an org may set a shorter one (`OrgSettings.sessionIdleMinutes`)" }
     SignUpStatus:
       type: object
       required: [open]
@@ -3107,6 +3111,7 @@ components:
             thousands: { type: string, enum: [",", ".", " ", " ", "'", ""], description: "U+202F (narrow no-break space) is the default for new orgs (F15)" }
         dateFormat: { type: string, maxLength: 64, description: "e.g. dd.MM.yyyy (P35)" }
         defaultLanguage: { type: string, maxLength: 64, description: "en when not set (no `default`: a partial settings PATCH would reset it, TF-191)" }
+        sessionIdleMinutes: { type: integer, minimum: 0, maximum: 10080, description: "Members' sessions expire after this many idle minutes when it is shorter than the platform's `sessionIdleMinutes` (review D-13; 15 at least). Not set: the platform's; 0 in a PATCH removes it. A person in several orgs gets the shortest" }
     OrgCreate:
       type: object
       required: [name, slug]

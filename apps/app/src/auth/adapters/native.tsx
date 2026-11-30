@@ -15,6 +15,7 @@ import { useHydrated } from "@/components/hydration";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { ResetRequest, SignUpLink, SignUpRequest } from "./native-links";
 import { MIN_PASSWORD, passwordLength } from "../password-rule";
+import { sessionDevice } from "../session-device";
 
 const LOADING: Session = { status: "loading" };
 const ANONYMOUS: Session = { status: "anonymous" };
@@ -171,7 +172,7 @@ function NativeForm({ setup }: { setup: boolean }) {
   const [busy, setBusy] = useState(false);
   const [conflict, setConflict] = useState(false);
   // The session open elsewhere (409 session_active): where and when, as S31 says it (TF-113).
-  const [active, setActive] = useState<{ deviceLabel: string; place?: string; lastSeenAt: string } | null>(null);
+  const [active, setActive] = useState<{ deviceLabel: string; place?: string; browser?: string; os?: string; lastSeenAt: string } | null>(null);
   const ts = useTranslations("auth.session");
   const relative = useRelativeTime();
   const [error, setError] = useState("");
@@ -211,7 +212,7 @@ function NativeForm({ setup }: { setup: boolean }) {
         window.location.replace(returnTo);
         return;
       }
-      const failure = await response.json().catch(() => ({})) as { code?: string; message?: string; activeSession?: { deviceLabel: string; place?: string; lastSeenAt: string } };
+      const failure = await response.json().catch(() => ({})) as { code?: string; message?: string; activeSession?: { deviceLabel: string; place?: string; browser?: string; os?: string; lastSeenAt: string } };
       setConflict(failure.code === "session_active");
       if (failure.code === "session_active" && failure.activeSession) {
         setActive(failure.activeSession);
@@ -264,8 +265,8 @@ function NativeForm({ setup }: { setup: boolean }) {
             <div role="alert" className="flex flex-col gap-2 border-l-2 border-[var(--status-attention)] pl-3" data-testid="takeover-question">
               <p>
                 {active.place
-                  ? ts("openElsewherePlace", { device: active.deviceLabel, place: active.place, when: relative(active.lastSeenAt) })
-                  : ts("openElsewhere", { device: active.deviceLabel, when: relative(active.lastSeenAt) })}
+                  ? ts("openElsewherePlace", { device: sessionDevice(ts, active), place: active.place, when: relative(active.lastSeenAt) })
+                  : ts("openElsewhere", { device: sessionDevice(ts, active), when: relative(active.lastSeenAt) })}
               </p>
               <p className="text-muted-foreground">{ts("explain")}</p>
             </div>

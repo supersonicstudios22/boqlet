@@ -69,8 +69,8 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   `400 unsupported_provider` (not audited), no provider adapter. A provider waits for paid
   self-service (BE-D7). No trial automation (admins set `trialEndsAt`; nothing drops an org to Free),
   no downgrade handling (excess projects don't become read-only).
-- The session takeover question can't say where the other session is: `sessions.place` is never
-  written. The 12 h idle expiry is hard-coded (`identity/Sessions.java`), not configurable (F01).
+- The session takeover question names the other session's browser and system from its User-Agent
+  ("Chrome on Windows"), not a town: there is no IP geolocation (review D-13).
 
 **Landing page** (P58)
 - **No way to ask for access while sign-up is closed.** The closing action follows public sign-up
