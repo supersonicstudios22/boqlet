@@ -337,6 +337,7 @@ item. The package's PROGRESS.md row points here.
 | DEC-198 | WP-D2b | **D-06b and D-07 in one commit; a provider-agnostic suggester endpoint; exact-name bSDD mapping; the scenario replaced by a Java test.** The two items share the setting pattern, the endpoint, the engine op and the chips (DEC-191: "the same feature twice"), so one commit carries both. D-07's "model provider configured by the operator" is an HTTP contract the operator's service implements (D154), so no provider SDK or key lives in boqlet. The engine maps bSDD classes by exact names only (D153): the term index's fuzzy scoring proposed "Concrete" -> aerated-concrete block and "Glass" -> mineral wool. The blueprint's "scenario answering a proposal" would make CI call bSDD; `NameProposalsTest` (stubbed clients) proves off = no call, the cache, `unconfigured`/`unavailable`, and that nothing is written; answering a proposal is the existing decisions path. bSDD's API terms could not be found (2026-11-30): enabling it is left to the owner. |
 | DEC-199 | WP-D2c D-08 | **Serbian is the second locale; translated by parallel agents against one glossary, checked by a validator, reviewed by a person later.** "Pick by pilot demand": no demand is recorded, and Serbian is the only other language already in the product (emails, a seed), so it is the cheapest end-to-end proof that a new language is "a catalogue folder, no code change". The owner asked for the translation to be done by subagents in parallel (2026-11-30): eight agents, one shared glossary, `check-locale.mjs` as the gate, then one consistency pass. Quality risk stays the owner's review (the blueprint's "translation quality — owner review"). Four log codes stay English rather than invent text the params don't carry. |
 | DEC-200 | WP-D2c D-09 | **Group subtotals over shown values; edits in the measured unit; the Excel import converts back.** A group mixing lines converted to ft² and lines already in ft² shows one ft² subtotal (the one-unit rule over what each line shows), which the sheet, Java and the Excel compute alike. An edit is typed in the rule's unit (the field says so), so keys, edits and derived lines never change unit (DEC-191); a quantity typed into the Excel's display column is converted back on import from the row's recorded measured unit, never read as if it were metric. Lines sheet keeps measured units with shown columns beside them; Calculation stays measured. Changes, affected lines and the viewer stay in measured units (a limitation, not a conversion in the app). |
+| DEC-202 | WP-D4 | **WP-D4 does D-15, D-19 and D-16; D-17 and D-18 move to WP-D4b.** The three done items are one coherent layer (the provider seam, what a request does without a checkout page, and plans that end); D-17 needs a read-only state wired through every write check that today keys on `archived` (four places plus the project permissions) and an owner's choice of the writable projects, and D-18 changes what a subscription points at (a plan version). Each deserves its own focused session; D-16 already calls a `PlanChangeListener` on every plan change for D-17 to implement. Judgement calls made in the items: the stub has **no** "manual billing" portal page (D-15's text) but no portal at all, as C-44/C-52 already said ("hide Manage billing until the provider interface reports a portal"); the stub's checkout records the choice as a plan request, which D-19 makes reach the operator; the operator is the support address, else every platform admin; one open request per org; the trial is the default plan's setting (a new org starts on it), and trials set before V36 keep their date as a label so the deploy downgrades no pilot org; the end job is hourly rather than daily (the same idempotent pass, ends within the hour). | D-15, D-16, D-17, D-18, D-19; DEC-04, DEC-55. |
 | DEC-201 | WP-D2b/D2c exit check | **The BoQ workspace budget goes from 390 to 400 KiB.** The route grew to 393 KiB with two features that live on it: the name-proposal chips (D-06b, D-07) and the imperial display helpers in the sheet, line detail and large sheet (D-09). Both are small and always reachable from the sheet; splitting them out would add a loading step to answering a question. The exit check found it (`bundle:check`, DEC-197); the next growth of this route should move the Questions tab behind a dynamic import instead. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
@@ -1896,7 +1897,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** scenario `plans.test.ts` with a clock override.
 - **Effort:** M · **Depends on:** D-15 · **Risk:** time zones — UTC dates.
 
-#### D-17 · Downgrade handling: excess becomes read-only, invites blocked, users told  (WP-D4)
+#### D-17 · Downgrade handling: excess becomes read-only, invites blocked, users told  (WP-D4b)
 - **Sources:** PRD-004 · FM-54
 - **Problem:** orgs already sit over their limits (Free with 2/1 seats); plans-and-limits specifies read-only excess projects and no new invites; not built.
 - **Why it matters:** predictable downgrade behaviour to communicate.
@@ -1906,7 +1907,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** scenario `limits.test.ts`.
 - **Effort:** M · **Depends on:** D-16 · **Risk:** which projects stay writable — let the owner choose within a grace period.
 
-#### D-18 · Plan versions (grandfathering)  (WP-D4)
+#### D-18 · Plan versions (grandfathering)  (WP-D4b)
 - **Sources:** FM-56
 - **Problem:** a plan change applies to every org at once (P57).
 - **Why it matters:** price and limit changes can't respect existing customers' terms.
@@ -2793,7 +2794,7 @@ means compare-baseline must report 0 differences.
 - **Expected baseline changes:** none (if sign-up now requires acceptance, update `compare_baseline.py`'s account step in the same commit; 0 differences after).
 
 #### WP-D4 · Billing core behind a payment-provider interface (stub)
-- **Items:** D-15, D-16, D-17, D-18, D-19
+- **Items:** D-15, D-16, D-19 (downgrade handling and plan versions split to WP-D4b, DEC-202)
 - **Requires:** —
 - **Touches:** `services/api/.../billing/*`, `admin/AdminOrganisations.java`, `project/Projects.java`, `mail/EmailDelivery.java`, migrations, `packages/api/openapi.yaml`, admin plans and org pages, billing settings, shell banner, plans-and-limits, F14.
 - **Entry check:** standard; `npm run local:up`.
@@ -2920,6 +2921,14 @@ means compare-baseline must report 0 differences.
 - **Exit check:** standard (types, contract, Java); pseudo-locale and the second locale pass B-06; a Duplex BoQ in imperial equals the metric one converted.
 - **Expected baseline changes:** D-08: none in quantities (log entries already carry codes and params; any message text change is recorded). D-09: none (the baseline is metric); imperial runs are new.
 - **Note (WP-D2, DEC-191):** line keys carry the rule's unit and edits, minimums, rounding steps and derived lines are stated in it, so D-09 converts after them (a display unit beside the line's own) rather than changing the unit lines are computed in.
+
+#### WP-D4b · Downgrade handling and plan versions (split from WP-D4)
+- **Items:** D-17, D-18
+- **Requires:** WP-D4
+- **Touches:** `services/api/.../billing/*` (a `SubscriptionTerms.PlanChangeListener` for D-17: trial and pass ends, admin plan changes and webhooks already call it), `project/ProjectAccess.java`, `boq/BoqAccess.java`, `boq/Decisions.java`, `boq/PresetMoves.java` (the read-only checks, today keyed on `archived`), the project permissions, `admin/PlanAdministration.java`, migrations, `packages/api/openapi.yaml`, the shell banner, `apps/app/src/features/admin/plans.tsx`, plans-and-limits, F14.
+- **Entry check:** standard; `npm run local:up`.
+- **Exit check:** standard (contract + Java + migrations); the D-17 and D-18 acceptance as scenario tests (`limits.test.ts`, `plans.test.ts`).
+- **Expected baseline changes:** none (enterprise-plan orgs in the stack tool).
 
 ### Phase E packages
 
