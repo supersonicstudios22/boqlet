@@ -1222,7 +1222,8 @@
       "label": "Terrain and planting by area",
       "section": "general",
       "question": "Should terrain and planting (IfcGeographicElement) be measured by their area?",
-      "help": "Off: they are counted with the other components. On: each is measured by its plan area (the surface looking up, projected), for grass, soil or paving modelled as terrain."
+      "help": "Off: they are counted with the other components. On: each is measured by its plan area (the surface looking up, projected), for grass, soil or paving modelled as terrain.",
+      "setup": "skip"
     }
   },
   "items": [

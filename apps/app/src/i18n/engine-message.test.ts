@@ -52,6 +52,7 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
   double_count: { count: 228, family: "area", rules: ["Walls", "All walls"], ruleIds: ["all-walls", "walls"], ifcClass: "IfcWall", name: "Basic Wall" },
   implausible: { check: "slab_thickness", count: 11, ifcClass: "IfcSlab", typeName: "600mm Diameter", thickness: 6.002, width: 0.296, max: 1.5 },
   unhosted_opening: { ifcClass: "IfcWindow", name: "Window 1", wall: "Basic Wall:Exterior" },
+  ids: { specification: "Walls: IsExternal", count: 3, applicable: 12, model: "none" },
 };
 
 /**
@@ -78,6 +79,8 @@ const LOG_EXAMPLES: Record<string, Record<string, unknown>> = {
   "log.names.summary": { resolved: 18, total: 21 },
   "log.match.rule_set": { name: "Duplex", chain: ["base", "duplex"], items: 14, derived: 3, manual: 1 },
   "log.match.rule_set_problem": { problem: "derived rule 'formwork' reads a rule that does not exist: 'beams'" },
+  "log.match.ids": { specification: "Walls: IsExternal", count: 3, applicable: 12, model: "none" },
+  "log.match.ids_note": { note: "IDS facets not checked by boqlet: classification" },
   "log.match.coverage": { measured: 240, covered: 12, excluded: 4, unmatched: 2 },
   "log.decision.answer_applied": { questionId: "name:material:Beton", answer: "concrete" },
   "log.decision.line_override": { description: "Walls", fields: ["quantity"], engineQuantity: 12.5, quantity: 13, reason: "Site measure" },
