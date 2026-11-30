@@ -17,6 +17,8 @@
     "limit_near": "Your plan is nearly used up: {limit}, {current} of {max}",
     "limit_reached": "Your plan's limit is reached: {limit}, {current} of {max}",
     "limit_reached_file": "A {current, number} MB file was refused: your plan allows files up to {max, number} MB.",
+    "plan_ending": "{kind, select, trial {Your {plan} trial} other {Your {plan} plan}} ends in {days, plural, one {# day} other {# days}}; then you are on {fallback}",
+    "plan_ended": "{kind, select, trial {Your {plan} trial} other {Your {plan} plan}} has ended: you are on {fallback}. Nothing was deleted.",
     "decision_replaced": "{by} changed {count, plural, one {your answer about “{subject}”} other {# of your answers}} in {project}"
   },
   "title": "Notifications",

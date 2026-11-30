@@ -90,9 +90,12 @@ public class SuiteSupport {
         private final com.fasterxml.jackson.databind.ObjectMapper json;
         private final com.boqlet.api.storage.ObjectStorage storage;
         private final com.boqlet.api.boq.RunIndex runIndex;
+        private final com.boqlet.api.billing.SubscriptionTerms terms;
 
         SuiteController(JdbcTemplate database, com.fasterxml.jackson.databind.ObjectMapper json,
-                com.boqlet.api.storage.ObjectStorage storage, com.boqlet.api.boq.RunIndex runIndex) {
+                com.boqlet.api.storage.ObjectStorage storage, com.boqlet.api.boq.RunIndex runIndex,
+                com.boqlet.api.billing.SubscriptionTerms terms) {
+            this.terms = terms;
             this.database = database;
             this.json = json;
             this.storage = storage;
@@ -250,6 +253,13 @@ public class SuiteSupport {
          * Signs a stub payment-provider webhook body (review D-15), as a provider would: answers the
          * `Boqlet-Signature` header for the exact body text sent, signed now, or `{at}` (unix seconds).
          */
+        /** Runs the trials-and-passes job now (review D-16), after the test clock moved: notices, then ends. */
+        @PostMapping("/billing/terms")
+        Map<String, Object> runTerms() {
+            terms.run();
+            return Map.of("ran", true);
+        }
+
         @PostMapping("/billing/sign")
         Map<String, Object> signWebhook(@RequestBody Map<String, Object> body) {
             String text = String.valueOf(body.get("body"));

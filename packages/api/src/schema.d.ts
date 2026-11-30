@@ -2563,7 +2563,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Change plan or trial through the `manual` billing provider (F14). Audited, visible in the org's audit log. */
+        /** @description Change plan, trial or pass through the `manual` billing provider (F14). Audited, visible in the org's audit log. Review D-16: a future `trialEndsAt` or `endsAt` ends the plan then, and the org drops to `fallbackPlanId` (default: the default plan); `trialEndsAt` also marks it a trial. `null` clears the end (the org stays on the plan). */
         put: operations["adminSetSubscription"];
         post?: never;
         delete?: never;
@@ -3018,6 +3018,13 @@ export interface components {
             provider?: string;
             /** Format: date-time */
             currentPeriodEnd?: string | null;
+            /**
+             * Format: date-time
+             * @description review D-16: when the trial or pass ends
+             */
+            endsAt?: string | null;
+            /** @description review D-16: the plan the org then drops to */
+            fallbackPlanId?: string | null;
             entitlements?: {
                 [key: string]: unknown;
             };
@@ -3109,6 +3116,9 @@ export interface components {
             entitlements: components["schemas"]["Entitlements"];
             /** @description orgs on this plan now */
             orgCount: number;
+            /** @description review D-16: new orgs on this plan start on a trial of that plan */
+            trialPlanId?: string | null;
+            trialDays?: number | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -3136,6 +3146,9 @@ export interface components {
             entitlements: {
                 [key: string]: unknown;
             };
+            /** @description review D-16: an org that starts on this plan (the default plan) starts on a trial of this plan instead, for `trialDays`, then drops back; null: no trial */
+            trialPlanId?: string | null;
+            trialDays?: number | null;
             reason: string;
         };
         AdminPlanCreate: {
@@ -3150,6 +3163,9 @@ export interface components {
             entitlements: {
                 [key: string]: unknown;
             };
+            /** @description review D-16: an org that starts on this plan (the default plan) starts on a trial of this plan instead, for `trialDays`, then drops back; null: no trial */
+            trialPlanId?: string | null;
+            trialDays?: number | null;
             reason: string;
         };
         AdminPlanDelete: {
@@ -3521,6 +3537,12 @@ export interface components {
             trialEndsAt?: string | null;
             /** Format: date-time */
             currentPeriodEnd?: string | null;
+            /**
+             * Format: date-time
+             * @description review D-16: when the trial or pass ends; the org then drops to `fallbackPlanId`
+             */
+            endsAt?: string | null;
+            fallbackPlanId?: string | null;
             /** @description who set the plan: manual (the platform admin), or the payment provider's id (stub, ...) */
             provider: string;
             /** @description the payment provider has a customer portal (`createBillingPortal`); false for the stub (review D-15) */
@@ -9931,6 +9953,13 @@ export interface operations {
                     planId?: string;
                     /** Format: date-time */
                     trialEndsAt?: string | null;
+                    /**
+                     * Format: date-time
+                     * @description review D-16: a pass: the plan ends then
+                     */
+                    endsAt?: string | null;
+                    /** @description review D-16: the plan the org drops to when the trial or pass ends */
+                    fallbackPlanId?: string;
                     reason: string;
                 };
             };

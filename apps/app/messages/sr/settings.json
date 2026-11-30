@@ -109,6 +109,8 @@
       "cancelled": "Otkazan"
     },
     "renews": "Obnavlja se {date}",
+    "trialEnds": "Probni period ističe {date}; zatim {plan}",
+    "passEnds": "Plan ističe {date}; zatim {plan}",
     "manage": "Upravljaj naplatom",
     "limits": "Ograničenja",
     "limitNames": {

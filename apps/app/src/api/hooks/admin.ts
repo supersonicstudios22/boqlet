@@ -105,7 +105,7 @@ export function useAdminUpdateOrg(orgId: string) {
 }
 
 export function useAdminSetSubscription(orgId: string) {
-  return useOrgAction(orgId, async (body: { planId?: string; trialEndsAt?: string | null; reason: string }) => (await api.PUT("/admin/orgs/{orgId}/subscription", { params: { path: { orgId } }, body })).data!);
+  return useOrgAction(orgId, async (body: { planId?: string; trialEndsAt?: string | null; endsAt?: string | null; fallbackPlanId?: string; reason: string }) => (await api.PUT("/admin/orgs/{orgId}/subscription", { params: { path: { orgId } }, body })).data!);
 }
 
 export function useAdminSetOverrides(orgId: string) {

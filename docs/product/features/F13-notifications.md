@@ -42,6 +42,7 @@
 | `offer_invitation.deadline_soon` (24 h, not submitted) | vendor | ✓ | yes |
 | `offer_invitation.closed` | vendor | ✓ | no |
 | `limit.near` (80% of a limit) / `limit.reached` | owner, admins | ✓ | yes |
+| `plan.ending` (a trial or pass ends in 7 days, and in 1 day) / `plan.ended` (review D-16) | owner, admins | ✓ | yes |
 
 ## Behaviour
 

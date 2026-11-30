@@ -115,6 +115,8 @@ interface Draft {
   price: string;
   period: "month" | "year";
   entitlements: EntitlementDraft;
+  trialPlanId: string;
+  trialDays: string;
 }
 
 function startDraft(keys: EntitlementKey[], plan: AdminPlan | undefined, position: number): Draft {
@@ -128,6 +130,8 @@ function startDraft(keys: EntitlementKey[], plan: AdminPlan | undefined, positio
     price: plan?.price ? String(plan.price.amount) : "",
     period: plan?.price?.period ?? "month",
     entitlements: draftEntitlements(keys, (plan?.entitlements ?? {}) as Record<string, unknown>),
+    trialPlanId: plan?.trialPlanId ?? "",
+    trialDays: plan?.trialDays ? String(plan.trialDays) : "14",
   };
 }
 
@@ -140,10 +144,10 @@ export function AdminPlanEditor({ planId }: { planId: string | null }) {
   const plan = planId === null ? undefined : plans.data.plans.find((p) => p.id === planId);
   if (planId !== null && !plan) return <p className="text-muted-foreground">{t("missing")}</p>;
   const next = Math.max(0, ...plans.data.plans.map((p) => p.position)) + 10;
-  return <Editor key={plan?.updatedAt ?? "new"} plan={plan} keys={plans.data.entitlementKeys} currency={plans.data.currency} position={next} />;
+  return <Editor key={plan?.updatedAt ?? "new"} plan={plan} keys={plans.data.entitlementKeys} currency={plans.data.currency} position={next} others={plans.data.plans.filter((p) => p.id !== planId)} />;
 }
 
-function Editor({ plan, keys, currency, position }: { plan: AdminPlan | undefined; keys: EntitlementKey[]; currency: string; position: number }) {
+function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | undefined; keys: EntitlementKey[]; currency: string; position: number; others: AdminPlan[] }) {
   const t = useTranslations("admin.plans");
   const limitName = useLimitName();
   const router = useRouter();
@@ -158,7 +162,10 @@ function Editor({ plan, keys, currency, position }: { plan: AdminPlan | undefine
   const amount = parsePrice(draft.price);
   const positionValue = /^\d{1,5}$/.test(draft.position.trim()) ? Number(draft.position.trim()) : undefined;
   const idValid = plan !== undefined || (/^[a-z0-9][a-z0-9-]{0,62}$/.test(draft.id) && draft.id !== "new");
-  const valid = idValid && draft.name.trim() !== "" && entitlements !== undefined && amount !== undefined && positionValue !== undefined && positionValue <= 10_000;
+  // Review D-16: a trial is another plan for 1 to 365 days, or none.
+  const trialDays = /^\d{1,3}$/.test(draft.trialDays.trim()) ? Number(draft.trialDays.trim()) : undefined;
+  const trialValid = draft.trialPlanId === "" || (trialDays !== undefined && trialDays >= 1 && trialDays <= 365);
+  const valid = idValid && draft.name.trim() !== "" && entitlements !== undefined && amount !== undefined && positionValue !== undefined && positionValue <= 10_000 && trialValid;
   // Asked once typing pauses, not on every keystroke.
   const [asked, setAsked] = useState(entitlements);
   useEffect(() => {
@@ -175,6 +182,8 @@ function Editor({ plan, keys, currency, position }: { plan: AdminPlan | undefine
     position: positionValue!,
     ...(amount !== null && amount !== undefined ? { price: { amount, period: draft.period } } : {}),
     entitlements: entitlements!,
+    trialPlanId: draft.trialPlanId === "" ? null : draft.trialPlanId,
+    trialDays: draft.trialPlanId === "" ? null : trialDays!,
   });
 
   return (
@@ -213,6 +222,21 @@ function Editor({ plan, keys, currency, position }: { plan: AdminPlan | undefine
         <Field id="plan-position" label={t("position")} hint={t("positionHint")}>
           <Input id="plan-position" inputMode="numeric" className="w-32" value={draft.position} onChange={(e) => set({ position: e.target.value })} data-testid="plan-position" />
         </Field>
+        <div className="flex flex-wrap gap-4">
+          <Field id="plan-trial" label={t("trialPlan")} hint={t("trialPlanHint")}>
+            <NativeSelect id="plan-trial" value={draft.trialPlanId} onChange={(e) => set({ trialPlanId: e.target.value })} data-testid="plan-trial">
+              <option value="">{t("noTrial")}</option>
+              {others.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field id="plan-trial-days" label={t("trialDays")} error={trialValid ? undefined : t("trialDaysInvalid")}>
+            <Input id="plan-trial-days" inputMode="numeric" className="w-24" value={draft.trialDays} disabled={draft.trialPlanId === ""} onChange={(e) => set({ trialDays: e.target.value })} data-testid="plan-trial-days" />
+          </Field>
+        </div>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={draft.public} onChange={(e) => set({ public: e.target.checked })} data-testid="plan-public" />
           {t("publicField")}

@@ -33,7 +33,7 @@ Full reference with what each does: [services/api/README.md](../../services/api/
 | Billing (review D-15) | `BOQLET_BILLING_PROVIDER` (`stub`, the only one: no checkout page, no portal; a chosen plan becomes a request for the platform admin), `BOQLET_BILLING_STUB_SECRET` (signs stub webhooks; unset, every webhook is refused) |
 | Observability | `BOQLET_LOG_FORMAT`, `BOQLET_TRACING_SAMPLING`, `BOQLET_MANAGEMENT_PORT`, `BOQLET_MANAGEMENT_ENDPOINTS` (OTLP endpoint through the standard OpenTelemetry settings) |
 | Limits and retention | `BOQLET_PUBLIC_SHARE_REQUESTS_PER_MINUTE` (300), `BOQLET_ORG_PURGE_HOURS` (24), `BOQLET_RUN_INDEX_DAYS` |
-| Scheduled-task intervals | `BOQLET_MAINTENANCE_POLL_MS`, `BOQLET_RETENTION_POLL_MS`, `BOQLET_SAMPLE_POLL_MS`, `BOQLET_ALERT_POLL_MS`, `BOQLET_LIMIT_ALERT_POLL_MS`, `BOQLET_JOB_METRICS_POLL_MS`, `BOQLET_OIDC_REVOCATION_POLL_MS` |
+| Scheduled-task intervals | `BOQLET_MAINTENANCE_POLL_MS`, `BOQLET_RETENTION_POLL_MS`, `BOQLET_SAMPLE_POLL_MS`, `BOQLET_ALERT_POLL_MS`, `BOQLET_LIMIT_ALERT_POLL_MS`, `BOQLET_BILLING_POLL_MS` (trials and passes, hourly), `BOQLET_JOB_METRICS_POLL_MS`, `BOQLET_OIDC_REVOCATION_POLL_MS` |
 
 ## Engine worker (`engine/ifc_boq`)
 

@@ -62,6 +62,15 @@ export function BillingSettings() {
         <h2 className="text-title">{t("plan", { name: current?.name ?? billing.data.planId })}</h2>
         <span className="label-caps text-muted-foreground">{t(`status.${billing.data.status}`)}</span>
         <HelpLink section="billing" />
+        {/* Review D-16: a trial or pass ends, and the org drops to the fallback plan. */}
+        {billing.data.endsAt && billing.data.fallbackPlanId && (
+          <span className="text-muted-foreground" data-testid="plan-ends">
+            {t(billing.data.status === "trialing" ? "trialEnds" : "passEnds", {
+              date: format.dateTime(new Date(billing.data.endsAt), { dateStyle: "medium", timeZone: "UTC" }),
+              plan: billing.data.plans?.find((p) => p.id === billing.data.fallbackPlanId)?.name ?? billing.data.fallbackPlanId,
+            })}
+          </span>
+        )}
         {billing.data.currentPeriodEnd && <span className="text-muted-foreground">{t("renews", { date: format.dateTime(new Date(billing.data.currentPeriodEnd), { dateStyle: "medium" }) })}</span>}
         {/* Review C-44, D-15: only a payment provider with a customer portal has one to open. */}
         {billing.data.portal && (

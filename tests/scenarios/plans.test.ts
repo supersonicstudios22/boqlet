@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { client } from "../support/env";
+import { advanceDays, hasTestClock, resetClock, serverNow } from "../support/clock";
+import { ROOT_URL, client } from "../support/env";
 import { invitationToken } from "../support/mail";
 import { setPlan } from "../support/plans";
 import { signUp, uniqueEmail, user, type TestUser } from "../support/users";
@@ -157,5 +158,113 @@ describe("P57 platform settings", () => {
     expect((await admin().PUT("/admin/settings", { body: { publicSignUp: true } as never })).response.status).toBe(400);
     const closed = await admin().PUT("/admin/settings", { body: { publicSignUp: before.publicSignUp, reason: "Suite" } });
     expect(closed.data).toEqual(before);
+  });
+});
+
+/**
+ * Review D-16: trials and passes end. The default plan may give new orgs a trial of another plan; an org's
+ * plan may end on a date (a pass); a job drops it to the fallback plan and tells the owners 7 days and
+ * 1 day before. The clock parts move the harness's test clock and run the job (`/_test/billing/terms`).
+ */
+describe("D-16 trials and passes", () => {
+  type AdminPlanRow = { id: string; name: string; description: string; public: boolean; defaultPlan: boolean; position: number; price?: { amount: number; period: "month" | "year" }; entitlements: Record<string, unknown>; trialPlanId?: string | null; trialDays?: number | null };
+  const freePlan = async () => (await admin().GET("/admin/plans")).data!.plans.find((p) => p.id === "free")! as AdminPlanRow;
+  const saveFree = async (free: AdminPlanRow, trialPlanId: string | null, trialDays: number | null) => {
+    const { response } = await admin().PUT("/admin/plans/{planId}", {
+      params: { path: { planId: "free" } },
+      body: { name: free.name, description: free.description, public: free.public, defaultPlan: free.defaultPlan, position: free.position,
+        ...(free.price ? { price: free.price } : {}), entitlements: free.entitlements as Record<string, number | boolean>, trialPlanId, trialDays, reason: "Shared scenario suite: a trial on Free" },
+    });
+    expect(response.status).toBe(200);
+  };
+  /**
+   * Runs the job `days` from now by the test clock, then puts the clock back: sessions idle out by the same
+   * clock (12 h), so the checks read at the real time.
+   */
+  const jobAt = async (days: number) => {
+    try {
+      await advanceDays(days);
+      const res = await fetch(`${ROOT_URL}/_test/billing/terms`, { method: "POST" });
+      expect(res.status).toBe(200);
+    } finally {
+      await resetClock();
+    }
+  };
+  const billing = async (token: string, orgId: string) => (await client(token).GET("/orgs/{orgId}/billing", { params: { path: { orgId } } })).data!;
+  const noticesOf = async (token: string, orgId: string) => (await client(token).GET("/notifications", { params: { query: { limit: 200 } } })).data!.items
+    .filter((n) => n.kind.startsWith("plan.") && n.entityId === orgId);
+
+  it("a plan's trial must be another existing plan for 1 to 365 days", async () => {
+    const id = slug("suite-trial");
+    const bad = [
+      plan(id, {}, { trialPlanId: "team", trialDays: 0 }),
+      plan(id, {}, { trialPlanId: "team" }),
+      plan(id, {}, { trialPlanId: id, trialDays: 14 }),
+      plan(id, {}, { trialPlanId: "no-such-plan", trialDays: 14 }),
+    ];
+    for (const body of bad) expect((await admin().POST("/admin/plans", { body: body as never })).response.status).toBe(400);
+    const made = await admin().POST("/admin/plans", { body: plan(id, {}, { trialPlanId: "team", trialDays: 30 }) as never });
+    expect(made.data).toMatchObject({ trialPlanId: "team", trialDays: 30 });
+  });
+
+  it.runIf(hasTestClock)("an org on the default plan's 14-day Team trial is told at 7 days and 1 day, and falls back to Free on day 15; nothing is lost", async () => {
+    const free = await freePlan();
+    const { owner, org } = await (async () => {
+      try {
+        await saveFree(free, "team", 14);
+        return await freshOrg("trial");
+      } finally {
+        await saveFree(free, free.trialPlanId ?? null, free.trialDays ?? null);
+      }
+    })();
+    const started = await billing(owner.token, org.id);
+    expect(started).toMatchObject({ planId: "team", status: "trialing", fallbackPlanId: "free" });
+    const days = (Date.parse(started.endsAt!) - Date.parse(started.trialEndsAt!)) / 86_400_000;
+    expect(days).toBe(0);
+    expect((Date.parse(started.endsAt!) - (await serverNow()).getTime()) / 86_400_000).toBeCloseTo(14, 1);
+    // A trial still counts as the person's one Free org (P57).
+    const second = await client(owner.token).POST("/orgs", { body: { name: "Second", slug: slug("trial-second") } });
+    expect(second.response.status).toBe(402);
+    // Team's features while the trial lasts: a second project fits.
+    for (const name of ["A", "B"]) expect((await client(owner.token).POST("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } }, body: { name } })).response.status).toBe(201);
+
+    await jobAt(7.5);
+    await jobAt(7.5);
+    expect((await noticesOf(owner.token, org.id)).map((n) => [n.kind, n.params?.days])).toEqual([["plan.ending", 7]]);
+    await jobAt(13.5);
+    expect((await noticesOf(owner.token, org.id)).map((n) => [n.kind, n.params?.days])).toEqual([["plan.ending", 1], ["plan.ending", 7]]);
+    expect((await billing(owner.token, org.id)).planId).toBe("team");
+    await jobAt(14.5);
+    const ended = await billing(owner.token, org.id);
+    expect(ended).toMatchObject({ planId: "free", status: "active", provider: "manual" });
+    expect(ended.endsAt ?? null).toBeNull();
+    expect(ended.trialEndsAt ?? null).toBeNull();
+    const notices = await noticesOf(owner.token, org.id);
+    expect(notices[0]).toMatchObject({ kind: "plan.ended", params: { plan: "Team", fallback: "Free", kind: "trial" } });
+    expect(notices[0]!.url).toContain("/settings/billing");
+    // Nothing deleted: both projects are still there.
+    expect((await client(owner.token).GET("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } } })).data!.filter((p) => !p.sample)).toHaveLength(2);
+    const audit = (await client(owner.token).GET("/orgs/{orgId}/audit", { params: { path: { orgId: org.id }, query: { action: "org.plan_ended" } } })).data!.items;
+    expect(audit[0]!.data).toMatchObject({ from: "team", to: "free", kind: "trial" });
+  });
+
+  it.runIf(hasTestClock)("a pass (a plan until a date) expires the same way, to the plan the admin chose", async () => {
+    const { owner, org } = await freshOrg("pass");
+    const set = await admin().PUT("/admin/orgs/{orgId}/subscription", {
+      params: { path: { orgId: org.id } },
+      body: { planId: "professional", endsAt: new Date((await serverNow()).getTime() + 3 * 86_400_000).toISOString(), fallbackPlanId: "free", reason: "Shared scenario suite: a pass" },
+    });
+    expect(set.data).toMatchObject({ planId: "professional", fallbackPlanId: "free" });
+    expect(await billing(owner.token, org.id)).toMatchObject({ planId: "professional", status: "active", fallbackPlanId: "free" });
+    await jobAt(2.5);
+    expect((await noticesOf(owner.token, org.id)).map((n) => [n.kind, n.params?.kind])).toEqual([["plan.ending", "pass"]]);
+    await jobAt(3.5);
+    expect((await billing(owner.token, org.id)).planId).toBe("free");
+    expect((await noticesOf(owner.token, org.id))[0]).toMatchObject({ kind: "plan.ended", params: { plan: "Professional", fallback: "Free", kind: "pass" } });
+    // Clearing the end keeps the plan.
+    await admin().PUT("/admin/orgs/{orgId}/subscription", { params: { path: { orgId: org.id } }, body: { planId: "team", endsAt: new Date(Date.now() + 86_400_000).toISOString(), reason: "Suite" } });
+    const kept = await admin().PUT("/admin/orgs/{orgId}/subscription", { params: { path: { orgId: org.id } }, body: { endsAt: null, reason: "Suite" } });
+    expect(kept.data).toMatchObject({ planId: "team" });
+    expect(kept.data!.endsAt ?? null).toBeNull();
   });
 });

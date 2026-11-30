@@ -109,6 +109,8 @@
       "cancelled": "Cancelled"
     },
     "renews": "Renews on {date}",
+    "trialEnds": "The trial ends on {date}; then {plan}",
+    "passEnds": "The plan ends on {date}; then {plan}",
     "manage": "Manage billing",
     "limits": "Limits",
     "limitNames": {

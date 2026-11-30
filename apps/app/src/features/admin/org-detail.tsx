@@ -94,6 +94,12 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
             <dd data-testid="admin-org-subscription">{o.subscriptionStatus === "trialing" ? to("statuses.trialing") : to("statuses.active")}</dd>
             <dt className="text-muted-foreground">{t("trialEndsAt")}</dt>
             <dd data-testid="admin-org-trial">{o.trialEndsAt ? trialDay(o.trialEndsAt, (d, options) => format.dateTime(d, options)) : t("noTrial")}</dd>
+            <dt className="text-muted-foreground">{t("endsAt")}</dt>
+            <dd data-testid="admin-org-ends">
+              {o.endsAt && o.fallbackPlanId
+                ? t("endsThen", { date: trialDay(o.endsAt, (d, options) => format.dateTime(d, options)), plan: o.fallbackPlanId })
+                : t("noEnd")}
+            </dd>
           </dl>
           <h3 className="label-caps text-muted-foreground">{t("planHistory")}</h3>
           {(o.planHistory ?? []).length === 0 ? (
@@ -265,6 +271,9 @@ function Actions({ org }: { org: AdminOrgDetail }) {
   const overrides = useAdminSetOverrides(org.id);
   const update = useAdminUpdateOrg(org.id);
   const [planId, setPlanId] = useState(org.planId);
+  // Review D-16: a plan until a date (a pass), then the fallback plan.
+  const [passDay, setPassDay] = useState("");
+  const [fallbackPlanId, setFallbackPlanId] = useState("");
   const [pickedDay, setTrialDay] = useState(() => day(new Date(Date.now() + 14 * 86_400_000)));
   const [key, setKey] = useState(() => Object.keys(org.entitlements ?? {})[0] ?? "seats");
   const [value, setValue] = useState("");
@@ -280,14 +289,31 @@ function Actions({ org }: { org: AdminOrgDetail }) {
           trigger={<Button variant="outline" data-testid="admin-plan">{t("changePlan")}</Button>}
           title={t("changePlan")}
           submit={t("save")}
-          canSubmit={planId !== org.planId}
+          canSubmit={planId !== org.planId || passDay !== ""}
           onSubmit={async (reason) => {
-            await subscription.mutateAsync({ planId, reason });
+            await subscription.mutateAsync({
+              planId,
+              ...(passDay ? { endsAt: trialEnd(passDay), ...(fallbackPlanId ? { fallbackPlanId } : {}) } : {}),
+              reason,
+            });
             saved();
           }}
         >
           <Field id="admin-plan-select" label={t("planField")}>
             <NativeSelect id="admin-plan-select" value={planId} onChange={(e) => setPlanId(e.target.value)} data-testid="admin-plan-select">
+              {(plans.data?.plans ?? []).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field id="admin-pass-date" label={t("passField")} hint={t("passHint")}>
+            <Input id="admin-pass-date" type="date" value={passDay} onChange={(e) => setPassDay(e.target.value)} data-testid="admin-pass-date" />
+          </Field>
+          <Field id="admin-pass-fallback" label={t("fallbackField")}>
+            <NativeSelect id="admin-pass-fallback" value={fallbackPlanId} disabled={!passDay} onChange={(e) => setFallbackPlanId(e.target.value)} data-testid="admin-pass-fallback">
+              <option value="">{t("fallbackDefault")}</option>
               {(plans.data?.plans ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -320,6 +346,20 @@ function Actions({ org }: { org: AdminOrgDetail }) {
             ))}
           </div>
         </ReasonDialog>
+
+        {org.endsAt && !org.trialEndsAt && (
+          <ReasonDialog
+            testId="admin-pass-end"
+            trigger={<Button variant="outline" data-testid="admin-pass-end">{t("keepPlan")}</Button>}
+            title={t("keepPlan")}
+            body={t("keepPlanBody")}
+            submit={t("save")}
+            onSubmit={async (reason) => {
+              await subscription.mutateAsync({ endsAt: null, reason });
+              saved();
+            }}
+          />
+        )}
 
         {org.trialEndsAt && (
           <ReasonDialog

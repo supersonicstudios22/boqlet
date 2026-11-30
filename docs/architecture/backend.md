@@ -119,6 +119,11 @@ code that no provider changes.
   `Boqlet-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "t.body">` with `BOQLET_BILLING_STUB_SECRET`,
   at most five minutes old; without a secret every webhook is refused. The local stack sets a secret; the
   harness signs through `/_test/billing/sign`.
+- **Trials and passes** (review D-16): `subscriptions.ends_at` and `fallback_plan_id`; `SubscriptionTerms`
+  starts the default plan's trial on org create and, hourly, sends the 7- and 1-day notices (once per end
+  date, `subscription_notices`) and ends what has passed (drop to the fallback, audit `org.plan_ended`,
+  `plan.ended` notice, `PlanChangeListener`s). Times are the database's, so the harness's test clock moves
+  them; `/_test/billing/terms` runs the job at once.
 
 ## Testing (backend)
 

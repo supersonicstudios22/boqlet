@@ -70,6 +70,18 @@ A new org starts on **Free**. A 14-day **trial of Team** may be switched on by p
 configuration (`trialPlanId`, `trialDays`). When it ends, the org drops to Free with the rules
 above.
 
+**As built (review D-16, D160):** the trial is set on the plan new orgs start on (the default
+plan's `trialPlanId` and `trialDays`, 1 to 365, in the admin plan editor); none is set by the
+seed, so the platform admin switches it on. A new org then starts on the trial plan, `trialing`,
+with `endsAt` = creation + `trialDays` and `fallbackPlanId` = the default plan. A **pass** is the
+same without the trial label: the platform admin gives an org a plan until a date and the plan it
+then drops to (default: the default plan). The hourly job (`SubscriptionTerms`,
+`BOQLET_BILLING_POLL_MS`) ends a trial or pass once its end has passed (UTC, the database's clock):
+the org drops to the fallback plan, `org.plan_ended` is audited, and the owners and admins get
+`plan.ending` notices 7 days and 1 day before (one if the trial is shorter) and `plan.ended` after
+(F13, in the app and by email). An org on a trial or pass counts against `ownedOrgsPerUser` as an
+org of its fallback plan, so a trial of Team is still the person's one Free org.
+
 ## Usage events
 
 Every parse, run and preview job writes one `UsageEvent` when it ends:
@@ -111,6 +123,5 @@ The org settings show usage for the current month against limits (F14).
   plan)" in the header of every sheet of an exported workbook, so on every printed page, and a small
   "Made with boqlet" note on the org's share pages; never a cell of the workbook. `exportWatermark` is named by its effect everywhere
   ("Watermark on exports"; the admin plan editor's switch reads "On", not "Included", review A-42).
-- **Not built:** the trial by plan configuration (`trialPlanId`, `trialDays`; an admin can set
-  `trialEndsAt` by hand, but no job drops the org to Free when it ends) and downgrade handling
-  (excess projects read-only, invites blocked).
+- **Not built:** downgrade handling (excess projects read-only, invites blocked). Trials and passes
+  are built (Trial above, review D-16).

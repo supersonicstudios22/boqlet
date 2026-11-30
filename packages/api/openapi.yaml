@@ -2374,7 +2374,11 @@ paths:
     put:
       tags: [admin]
       operationId: adminSetSubscription
-      description: Change plan or trial through the `manual` billing provider (F14). Audited, visible in the org's audit log.
+      description: >-
+        Change plan, trial or pass through the `manual` billing provider (F14). Audited, visible in the
+        org's audit log. Review D-16: a future `trialEndsAt` or `endsAt` ends the plan then, and the org
+        drops to `fallbackPlanId` (default: the default plan); `trialEndsAt` also marks it a trial. `null`
+        clears the end (the org stays on the plan).
       requestBody:
         required: true
         content:
@@ -2385,6 +2389,8 @@ paths:
               properties:
                 planId: { type: string, maxLength: 64 }
                 trialEndsAt: { type: [string, "null"], format: date-time }
+                endsAt: { type: [string, "null"], format: date-time, description: "review D-16: a pass: the plan ends then" }
+                fallbackPlanId: { type: string, maxLength: 64, description: "review D-16: the plan the org drops to when the trial or pass ends" }
                 reason: { type: string, minLength: 1, maxLength: 4000 }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AdminOrgDetail" } } } }
@@ -2937,6 +2943,8 @@ components:
             settings: { $ref: "#/components/schemas/OrgSettings" }
             provider: { type: string }
             currentPeriodEnd: { type: [string, "null"], format: date-time }
+            endsAt: { type: [string, "null"], format: date-time, description: "review D-16: when the trial or pass ends" }
+            fallbackPlanId: { type: [string, "null"], description: "review D-16: the plan the org then drops to" }
             entitlements: { type: object, additionalProperties: true }
             overrides: { type: object, additionalProperties: true }
             planHistory: { type: array, items: { type: object, properties: { planId: { type: string }, at: { type: string, format: date-time }, by: { type: string } } } }
@@ -2995,6 +3003,8 @@ components:
         price: { $ref: "#/components/schemas/PlanPrice" }
         entitlements: { $ref: "#/components/schemas/Entitlements" }
         orgCount: { type: integer, description: "orgs on this plan now" }
+        trialPlanId: { type: [string, "null"], description: "review D-16: new orgs on this plan start on a trial of that plan" }
+        trialDays: { type: [integer, "null"] }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     AdminPlans:
@@ -3025,6 +3035,8 @@ components:
         position: { type: integer, minimum: 0, maximum: 10000 }
         price: { $ref: "#/components/schemas/AdminPlanPriceInput" }
         entitlements: { type: object, additionalProperties: true }
+        trialPlanId: { type: [string, "null"], maxLength: 64, description: "review D-16: an org that starts on this plan (the default plan) starts on a trial of this plan instead, for `trialDays`, then drops back; null: no trial" }
+        trialDays: { type: [integer, "null"], minimum: 1, maximum: 365 }
         reason: { type: string, minLength: 1, maxLength: 4000 }
     AdminPlanCreate:
       type: object
@@ -3038,6 +3050,8 @@ components:
         position: { type: integer, minimum: 0, maximum: 10000 }
         price: { $ref: "#/components/schemas/AdminPlanPriceInput" }
         entitlements: { type: object, additionalProperties: true }
+        trialPlanId: { type: [string, "null"], maxLength: 64, description: "review D-16: an org that starts on this plan (the default plan) starts on a trial of this plan instead, for `trialDays`, then drops back; null: no trial" }
+        trialDays: { type: [integer, "null"], minimum: 1, maximum: 365 }
         reason: { type: string, minLength: 1, maxLength: 4000 }
     AdminPlanDelete:
       type: object
@@ -3384,6 +3398,8 @@ components:
         status: { type: string, enum: [active, trialing, past_due, cancelled] }
         trialEndsAt: { type: [string, "null"], format: date-time }
         currentPeriodEnd: { type: [string, "null"], format: date-time }
+        endsAt: { type: [string, "null"], format: date-time, description: "review D-16: when the trial or pass ends; the org then drops to `fallbackPlanId`" }
+        fallbackPlanId: { type: [string, "null"] }
         provider: { type: string, description: "who set the plan: manual (the platform admin), or the payment provider's id (stub, ...)" }
         portal: { type: boolean, description: "the payment provider has a customer portal (`createBillingPortal`); false for the stub (review D-15)" }
         checkout: { type: boolean, description: "the payment provider has a hosted checkout; false for the stub, where choosing a plan sends a request (review D-19)" }

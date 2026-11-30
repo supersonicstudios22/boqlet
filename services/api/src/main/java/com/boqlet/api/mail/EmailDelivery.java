@@ -267,6 +267,8 @@ class EmailDelivery {
             case "project_member.added" -> sr ? "Dodati ste na projekat" : "You were added to a project";
             case "limit.near" -> sr ? "Približavate se ograničenju plana" : "You're approaching a plan limit";
             case "limit.reached" -> sr ? "Dostignuto je ograničenje plana" : "A plan limit was reached";
+            case "plan.ending" -> sr ? "Vaš plan uskoro ističe" : "Your plan ends soon";
+            case "plan.ended" -> sr ? "Vaš plan je istekao" : "Your plan has ended";
             default -> sr ? "Imate novo obaveštenje" : "You have a new notification";
         };
         // Review C-49: the subject names what it is about and the project; the body says what happened to it.
@@ -279,6 +281,20 @@ class EmailDelivery {
                     : (sr ? about + " nije obrađen" : about + " could not be processed")
                       + (reason(params.path("code").asText(""), sr).isEmpty() ? "." : ": " + reason(params.path("code").asText(""), sr) + ".");
             case "model_version.ready" -> about.isEmpty() ? subject + "." : (sr ? about + " je spreman za predmer." : about + " is ready for a BoQ.");
+            // Review D-16: which plan, when, and what the org drops to.
+            case "plan.ending" -> sr
+                    ? (params.path("kind").asText().equals("trial") ? "Probni period plana " : "Plan ") + params.path("plan").asText()
+                      + " ističe za " + params.path("days").asLong() + " d. (" + params.path("endsAt").asText().substring(0, 10)
+                      + ", UTC); zatim prelazite na " + params.path("fallback").asText() + "."
+                    : "Your " + params.path("plan").asText() + (params.path("kind").asText().equals("trial") ? " trial" : " plan")
+                      + " ends in " + params.path("days").asLong() + (params.path("days").asLong() == 1 ? " day" : " days")
+                      + " (" + params.path("endsAt").asText().substring(0, 10) + ", UTC); then you are on "
+                      + params.path("fallback").asText() + ". To keep it, ask for the plan on the billing page.";
+            case "plan.ended" -> sr
+                    ? (params.path("kind").asText().equals("trial") ? "Probni period plana " : "Plan ") + params.path("plan").asText()
+                      + " je istekao: sada koristite " + params.path("fallback").asText() + ". Ništa nije obrisano."
+                    : "Your " + params.path("plan").asText() + (params.path("kind").asText().equals("trial") ? " trial" : " plan")
+                      + " has ended: you are now on " + params.path("fallback").asText() + ". Nothing was deleted.";
             default -> fullSubject + ".";
         };
         String message = params.path("message").asText("");

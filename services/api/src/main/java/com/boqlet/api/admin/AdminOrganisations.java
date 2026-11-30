@@ -43,10 +43,13 @@ class AdminOrganisations {
     private final EntitlementCatalogue catalogue;
 
     private final com.boqlet.api.billing.PlanRequests planRequests;
+    private final org.springframework.beans.factory.ObjectProvider<com.boqlet.api.billing.SubscriptionTerms.PlanChangeListener> listeners;
 
     AdminOrganisations(JdbcTemplate database, NamedParameterJdbcTemplate named, StoredJson json, AuditWriter audit,
-                       EntitlementCatalogue catalogue, com.boqlet.api.billing.PlanRequests planRequests) {
+                       EntitlementCatalogue catalogue, com.boqlet.api.billing.PlanRequests planRequests,
+                       org.springframework.beans.factory.ObjectProvider<com.boqlet.api.billing.SubscriptionTerms.PlanChangeListener> listeners) {
         this.planRequests = planRequests;
+        this.listeners = listeners;
         this.database = database;
         this.named = named;
         this.json = json;
@@ -126,7 +129,16 @@ class AdminOrganisations {
         String reason = required(request.getReason(), "reason");
         var current = require(org);
         String plan = request.getPlanId();
-        if (plan == null && !request.getTrialEndsAt().isPresent()) throw invalid("invalid_body", "Change the plan or trial.");
+        if (plan == null && !request.getTrialEndsAt().isPresent() && !request.getEndsAt().isPresent()) {
+            throw invalid("invalid_body", "Change the plan, the trial or the pass.");
+        }
+        if (request.getTrialEndsAt().isPresent() && request.getEndsAt().isPresent()) {
+            throw invalid("invalid_body", "Set either a trial end or a pass end.");
+        }
+        String fallback = request.getFallbackPlanId() != null ? request.getFallbackPlanId()
+                : database.queryForObject("SELECT id FROM plans WHERE default_plan", String.class);
+        if (database.queryForObject("SELECT count(*) FROM plans WHERE id = ?", Long.class, fallback) == 0) throw missing("plan");
+        String before = database.queryForObject("SELECT plan_id FROM subscriptions WHERE org_id = ?", String.class, org);
         if (plan != null && !plan.equals(current.getPlanId())) {
             if (database.update("""
                     UPDATE subscriptions SET plan_id = ?, provider = 'manual', updated_at = now()
@@ -135,19 +147,41 @@ class AdminOrganisations {
             record(actor, org, "org.plan_changed", "org", org, Map.of("from", current.getPlanId(), "to", plan, "reason", reason));
             planRequests.handle(org);      // review D-19: the operator acted on the org's plan
         }
+        // Review D-16: a future end (a trial's or a pass's) ends the plan then and drops the org to the fallback;
+        // a past or null one clears it (the org stays on its plan).
         if (request.getTrialEndsAt().isPresent()) {
             var end = request.getTrialEndsAt().orElse(null);
             database.update("""
                     UPDATE subscriptions SET trial_ends_at = ?, status = CASE WHEN CAST(? AS timestamptz) > now()
-                        THEN 'trialing' WHEN status = 'trialing' THEN 'active' ELSE status END, provider = 'manual', updated_at = now()
+                        THEN 'trialing' WHEN status = 'trialing' THEN 'active' ELSE status END,
+                        ends_at = CASE WHEN CAST(? AS timestamptz) > now() THEN CAST(? AS timestamptz) END,
+                        fallback_plan_id = CASE WHEN CAST(? AS timestamptz) > now() THEN ? END, provider = 'manual', updated_at = now()
                     WHERE org_id = ?
-                    """, end, end, org);
+                    """, end, end, end, end, end, fallback, org);
             var change = new LinkedHashMap<String, Object>();
             change.put("from", current.getTrialEndsAt().orElse(null));
             change.put("to", end);
+            change.put("fallbackPlanId", fallback);
             change.put("reason", reason);
             record(actor, org, "org.trial_changed", "org", org, change);
         }
+        if (request.getEndsAt().isPresent()) {
+            var end = request.getEndsAt().orElse(null);
+            database.update("""
+                    UPDATE subscriptions SET ends_at = CASE WHEN CAST(? AS timestamptz) > now() THEN CAST(? AS timestamptz) END,
+                        fallback_plan_id = CASE WHEN CAST(? AS timestamptz) > now() THEN ? END,
+                        status = CASE WHEN status = 'trialing' THEN 'active' ELSE status END, trial_ends_at = NULL,
+                        provider = 'manual', updated_at = now()
+                    WHERE org_id = ?
+                    """, end, end, end, fallback, org);
+            var change = new LinkedHashMap<String, Object>();
+            change.put("endsAt", end);
+            change.put("fallbackPlanId", end == null ? null : fallback);
+            change.put("reason", reason);
+            record(actor, org, "org.pass_changed", "org", org, change);
+        }
+        String after = database.queryForObject("SELECT plan_id FROM subscriptions WHERE org_id = ?", String.class, org);
+        if (!after.equals(before)) listeners.orderedStream().forEach(listener -> listener.planChanged(org, before, after));
         return detail(org);
     }
 
@@ -202,7 +236,8 @@ class AdminOrganisations {
         var row = require(org);
         var detail = json.read(json.object(row).toString(), AdminOrgDetail.class);
         database.query("""
-                SELECT o.settings::text, o.setup::text, v.entitlements::text, s.overrides::text, s.provider, s.current_period_end
+                SELECT o.settings::text, o.setup::text, v.entitlements::text, s.overrides::text, s.provider, s.current_period_end,
+                       s.ends_at, s.fallback_plan_id
                 FROM orgs o JOIN admin_org_rows v ON v.id = o.id JOIN subscriptions s ON s.org_id = o.id WHERE o.id = ?
                 """, r -> {
                     detail.settings(json.read(r.getString("settings"), OrgSettings.class));
@@ -211,6 +246,8 @@ class AdminOrganisations {
                     detail.overrides(json.read(r.getString("overrides"), Map.class));
                     detail.provider(r.getString("provider"));
                     detail.currentPeriodEnd(time(r, "current_period_end"));
+                    detail.endsAt(time(r, "ends_at"));
+                    detail.fallbackPlanId(r.getString("fallback_plan_id"));
                 }, org);
         detail.members(database.query("""
                 SELECT u.id, u.name, u.email, m.role, greatest(m.last_active_at,

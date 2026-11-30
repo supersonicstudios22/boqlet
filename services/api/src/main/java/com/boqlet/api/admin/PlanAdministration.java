@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 class PlanAdministration {
     private static final String SELECT = """
             SELECT p.id, p.name, p.description, p.public, p.default_plan, p.position, p.price_amount, p.price_period,
-                   p.entitlements::text, p.created_at, p.updated_at, s.currency,
+                   p.entitlements::text, p.created_at, p.updated_at, s.currency, p.trial_plan_id, p.trial_days,
                    (SELECT count(*) FROM subscriptions x JOIN orgs o ON o.id = x.org_id
                     WHERE x.plan_id = p.id AND o.status <> 'deleting') AS org_count
             FROM plans p CROSS JOIN platform_settings s
@@ -71,12 +71,14 @@ class PlanAdministration {
                 request.getPosition(), request.getPrice(), request.getEntitlements(), request.getReason());
         var values = validate(input);
         lockPlans();
+        var trial = trial(id, request.getTrialPlanId().orElse(null), request.getTrialDays().orElse(null));
         try {
             database.update("""
-                    INSERT INTO plans (id, name, description, public, default_plan, position, price_amount, price_period, entitlements)
-                    VALUES (?, ?, ?, ?, false, ?, ?, ?, CAST(? AS jsonb))
+                    INSERT INTO plans (id, name, description, public, default_plan, position, price_amount, price_period, entitlements,
+                                       trial_plan_id, trial_days)
+                    VALUES (?, ?, ?, ?, false, ?, ?, ?, CAST(? AS jsonb), ?, ?)
                     """, id, values.name(), values.description(), values.visible(), values.position(), values.amount(), values.period(),
-                    values.entitlements().toString());
+                    values.entitlements().toString(), trial.plan(), trial.days());
         } catch (DuplicateKeyException taken) {
             throw new ApiException(HttpStatus.CONFLICT, "plan_exists", "A plan with this id exists.", Map.of());
         }
@@ -94,11 +96,12 @@ class PlanAdministration {
         lockPlans();
         var before = require(id);
         if (before.getDefaultPlan() && !Boolean.TRUE.equals(input.defaultPlan())) throw defaultRequired();
+        var trial = trial(id, request.getTrialPlanId().orElse(null), request.getTrialDays().orElse(null));
         database.update("""
                 UPDATE plans SET name = ?, description = ?, public = ?, position = ?, price_amount = ?, price_period = ?,
-                    entitlements = CAST(? AS jsonb), updated_at = now() WHERE id = ?
+                    entitlements = CAST(? AS jsonb), trial_plan_id = ?, trial_days = ?, updated_at = now() WHERE id = ?
                 """, values.name(), values.description(), values.visible(), values.position(), values.amount(), values.period(),
-                values.entitlements().toString(), id);
+                values.entitlements().toString(), trial.plan(), trial.days(), id);
         if (Boolean.TRUE.equals(input.defaultPlan()) && !before.getDefaultPlan()) makeDefault(id);
         var after = require(id);
         audit.record(actor, null, "plan.updated", "plan", null,
@@ -112,7 +115,7 @@ class PlanAdministration {
         lockPlans();
         var plan = require(id);
         if (plan.getDefaultPlan()) throw defaultRequired();
-        if (database.queryForObject("SELECT count(*) FROM subscriptions WHERE plan_id = ?", Long.class, id) > 0) {
+        if (database.queryForObject("SELECT count(*) FROM subscriptions WHERE plan_id = ? OR fallback_plan_id = ?", Long.class, id, id) > 0) {
             throw new ApiException(HttpStatus.CONFLICT, "plan_in_use", "Move the orgs on this plan to another plan first.",
                     Map.of("orgs", plan.getOrgCount()));
         }
@@ -236,6 +239,20 @@ class PlanAdministration {
         return result;
     }
 
+    private record Trial(String plan, Integer days) {}
+
+    /** Review D-16: the trial new orgs on this plan start on: another existing plan and 1 to 365 days, or none. */
+    private Trial trial(String id, String plan, Integer days) {
+        if (plan == null && days == null) return new Trial(null, null);
+        if (plan == null || days == null || days < 1 || days > 365) {
+            throw AdminOrganisations.invalid("invalid_body", "A trial needs a plan and 1 to 365 days.");
+        }
+        if (plan.equals(id) || database.queryForObject("SELECT count(*) FROM plans WHERE id = ?", Long.class, plan) == 0) {
+            throw AdminOrganisations.invalid("invalid_body", "The trial must be of another existing plan.");
+        }
+        return new Trial(plan, days);
+    }
+
     private void makeDefault(String id) {
         database.update("UPDATE plans SET default_plan = false, updated_at = now() WHERE default_plan AND id <> ?", id);
         database.update("UPDATE plans SET default_plan = true, updated_at = now() WHERE id = ?", id);
@@ -255,6 +272,7 @@ class PlanAdministration {
         var plan = new AdminPlan().id(row.getString("id")).name(row.getString("name")).description(row.getString("description"))
                 ._public(row.getBoolean("public")).defaultPlan(row.getBoolean("default_plan")).position(row.getInt("position"))
                 .entitlements(json.read(row.getString("entitlements"), Entitlements.class)).orgCount(row.getInt("org_count"))
+                .trialPlanId(row.getString("trial_plan_id")).trialDays((Integer) row.getObject("trial_days"))
                 .createdAt(row.getObject("created_at", OffsetDateTime.class)).updatedAt(row.getObject("updated_at", OffsetDateTime.class));
         BigDecimal amount = row.getBigDecimal("price_amount");
         if (amount != null) plan.price(new PlanPrice(amount, row.getString("currency"), PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
@@ -270,6 +288,8 @@ class PlanAdministration {
         data.put("position", plan.getPosition());
         data.put("price", plan.getPrice() == null ? null : Map.of("amount", plan.getPrice().getAmount(), "period", plan.getPrice().getPeriod().getValue()));
         data.put("entitlements", json.object(plan.getEntitlements()));
+        data.put("trialPlanId", plan.getTrialPlanId().orElse(null));
+        data.put("trialDays", plan.getTrialDays().orElse(null));
         return data;
     }
 

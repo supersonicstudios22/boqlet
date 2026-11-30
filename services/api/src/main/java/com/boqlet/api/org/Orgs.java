@@ -41,8 +41,11 @@ public class Orgs {
     private final AuditWriter audit;
     private final EntitlementService limits;
 
+    private final com.boqlet.api.billing.SubscriptionTerms terms;
+
     Orgs(JdbcTemplate database, OrgAccess access, StoredJson json, IdentityService identities, AuditWriter audit,
-         EntitlementService limits) {
+         EntitlementService limits, com.boqlet.api.billing.SubscriptionTerms terms) {
+        this.terms = terms;
         this.database = database;
         this.access = access;
         this.json = json;
@@ -70,6 +73,7 @@ public class Orgs {
         if (created == 0) throw slugTaken(request.getSlug());
         database.update("INSERT INTO memberships (org_id, user_id, role) VALUES (?, ?, 'owner')", org, actor);
         database.update("INSERT INTO subscriptions (org_id, plan_id) VALUES (?, ?)", org, plan);
+        terms.startTrial(org, plan);       // review D-16: the default plan's trial, when it has one
         record(org, actor, "org.created", "org", org, Map.of("name", name, "slug", request.getSlug()));
         return access.require(org, actor).org();
     }
@@ -189,8 +193,9 @@ public class Orgs {
     }
 
     /** The plan the org is on (its subscription's). */
+    /** The plan the org rests on for `ownedOrgsPerUser`: after a trial or pass, the plan it drops to (review D-16). */
     String plan(UUID org) {
-        return database.queryForObject("SELECT plan_id FROM subscriptions WHERE org_id = ?", String.class, org);
+        return database.queryForObject("SELECT coalesce(fallback_plan_id, plan_id) FROM subscriptions WHERE org_id = ?", String.class, org);
     }
 
     void record(UUID org, UUID actor, String action, String type, UUID subject, Map<String, ?> data) {

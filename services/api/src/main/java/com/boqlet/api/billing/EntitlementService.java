@@ -74,7 +74,7 @@ public class EntitlementService {
         database.queryForObject("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))::text", String.class, "owned-orgs:" + actor);
         long owned = database.queryForObject("""
                 SELECT count(*) FROM memberships m JOIN orgs o ON o.id = m.org_id JOIN subscriptions s ON s.org_id = o.id
-                WHERE m.user_id = ? AND m.role = 'owner' AND o.status <> 'deleting' AND s.plan_id = ?
+                WHERE m.user_id = ? AND m.role = 'owner' AND o.status <> 'deleting' AND coalesce(s.fallback_plan_id, s.plan_id) = ?
                 """, Long.class, actor, plan);
         if (BigDecimal.valueOf(owned).compareTo(maximum.decimalValue()) >= 0) {
             throw new LimitReached(null, actor, "ownedOrgsPerUser", BigDecimal.valueOf(owned), maximum.decimalValue());
@@ -86,6 +86,7 @@ public class EntitlementService {
                 new Subscription(row.getString("plan_id"), Subscription.StatusEnum.fromValue(row.getString("status")),
                         row.getString("provider")).trialEndsAt(row.getObject("trial_ends_at", OffsetDateTime.class))
                         .currentPeriodEnd(row.getObject("current_period_end", OffsetDateTime.class))
+                        .endsAt(row.getObject("ends_at", OffsetDateTime.class)).fallbackPlanId(row.getString("fallback_plan_id"))
                         .portal(providers.current().hasPortal()).checkout(providers.current().hasCheckout())
                         .request(requests.open(org)).plans(plans()), org);
     }
