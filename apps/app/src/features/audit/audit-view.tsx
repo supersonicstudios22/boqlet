@@ -25,13 +25,13 @@ export const AUDIT_ACTIONS = [
   "model.created", "model.updated", "model.archived", "model_version.created", "model_version.queued", "model_version.ready", "model_version.failed", "model_version.deleted",
   "boq.created", "boq.updated", "boq.archived", "boq.restored", "boq.confirmed", "boq.reopened",
   "revision.inputs_updated", "revision.submitted", "revision.changes_requested", "revision.approved", "revision.review_withdrawn", "version.saved",
-  "run.created", "run.completed", "decision.set", "decision.cleared", "decision.promoted",
+  "run.created", "run.completed", "decision.set", "decision.cleared", "decision.promoted", "decision.proposed", "decision.proposal_accepted", "decision.proposal_declined",
   "line.edited", "line.restored", "manual_line.added", "manual_line.updated", "manual_line.removed",
   "export.created", "export.downloaded", "share_link.created", "share_link.updated", "share_link.revoked",
   "preset.created", "preset.updated", "preset.published", "preset.draft_discarded", "preset.draft_rebased", "preset.default_set", "preset.default_cleared", "preset.archived",
 ] as const;
 
-export const AUDIT_ENTITIES = ["org", "user", "project", "model", "modelVersion", "boq", "revision", "run", "decision", "export", "preset"] as const;
+export const AUDIT_ENTITIES = ["org", "user", "project", "model", "modelVersion", "boq", "revision", "run", "decision", "decision_proposal", "export", "preset"] as const;
 
 /** `yyyy-mm-dd` (a date input) → the start or the end of that day, as an ISO date-time. */
 const dayBound = (day: string, end: boolean) => (day ? new Date(`${day}T${end ? "23:59:59.999" : "00:00:00.000"}`).toISOString() : undefined);

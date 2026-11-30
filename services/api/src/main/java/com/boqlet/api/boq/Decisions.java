@@ -39,9 +39,10 @@ public class Decisions {
     private final Boqs boqs;
     private final AuditWriter audit;
     private final Notifications notifications;
+    private final AnswerPolicy policy;
 
     Decisions(JdbcTemplate database, StoredJson json, ProjectAccess projects, OrgAccess orgs, Library library,
-              PresetCatalog presets, BoqAccess access, Boqs boqs, AuditWriter audit, Notifications notifications) {
+              PresetCatalog presets, BoqAccess access, Boqs boqs, AuditWriter audit, Notifications notifications, AnswerPolicy policy) {
         this.database = database;
         this.json = json;
         this.projects = projects;
@@ -52,14 +53,27 @@ public class Decisions {
         this.boqs = boqs;
         this.audit = audit;
         this.notifications = notifications;
+        this.policy = policy;
     }
 
     record Saved(UUID id, UUID project, String key, String kind, JsonNode answer, String note, JsonNode question,
                  UUID actor, OffsetDateTime decidedAt, UUID promoted) {}
 
     public List<Decision> list(UUID project, UUID actor, String kind) {
-        projects.require(project, actor);
-        return active(project).stream().filter(row -> kind == null || row.kind().equals(kind)).map(this::view).toList();
+        var scope = projects.require(project, actor);
+        var rows = active(project).stream().filter(row -> kind == null || row.kind().equals(kind)).toList();
+        // review D-24: how the org's other projects answered, the firm's answer, the latest proposal
+        var keys = rows.stream().map(Saved::key).toList();
+        var others = policy.others(scope.getOrgId(), project, actor, keys);
+        var firm = policy.firm(scope.getOrgId(), keys);
+        var proposals = policy.latest(rows.stream().map(Saved::id).toList());
+        return rows.stream().map(row -> {
+            var view = view(row);
+            view.setOtherAnswers(policy.elsewhere(others.get(row.key()), row.answer(), true));
+            if (firm.containsKey(row.key())) view.setFirmAnswer(firm.get(row.key()).view());
+            if (proposals.containsKey(row.id())) view.setProposal(proposals.get(row.id()));
+            return view;
+        }).toList();
     }
 
     /** A decision with its answer in words (review C-18): what the decisions CSV writes next to the stored value. */
@@ -142,7 +156,7 @@ public class Decisions {
                         addition.question() == null ? null : addition.question().toString(), addition.note(), actor, at);
                 event(scope, actor, "decision.set", addition, Map.of());
                 if (!Boolean.FALSE.equals(request.getAddToProjectDictionary()) && promotable(addition)) {
-                    dictionary.add(entry(addition, access.user(actor).getName(), at));
+                    dictionary.add(entry(json, addition.key(), addition.answer(), addition.note(), access.user(actor).getName(), at));
                 }
             }
             if (!dictionary.isEmpty() && scope.getProjectDictionaryId() != null) {
@@ -180,14 +194,15 @@ public class Decisions {
         if (!project.getOrgId().equals(head.org()) || head.layer() != PresetLayer.ORG || head.kind() != PresetKind.DICTIONARY || head.archived()) {
             throw invalid("invalid_preset", "Choose a company dictionary from this organisation.");
         }
-        var version = library.publishDictionaryEntries(target, actor,
-                List.of(entry(row, access.user(actor).getName(), OffsetDateTime.now(ZoneOffset.UTC))), "Promoted project decision");
+        var version = library.publishDictionaryEntries(target, actor, List.of(entry(json, row.key(), row.answer(), row.note(),
+                access.user(actor).getName(), OffsetDateTime.now(ZoneOffset.UTC))), "Promoted project decision");
         database.update("UPDATE decisions SET promoted_to_preset_version_id = ? WHERE id = ?", version.getId(), id);
+        policy.promoted(id, actor, version.getId());
         event(project, actor, "decision.promoted", row, Map.of("presetVersionId", version.getId()));
         return version;
     }
 
-    List<QuestionWithDecision> questions(RunCatalog.Entry run) {
+    List<QuestionWithDecision> questions(RunCatalog.Entry run, UUID actor) {
         var current = new HashMap<String, Saved>();
         active(run.project()).forEach(row -> current.put(row.key(), row));
         var original = new HashMap<String, JsonNode>();
@@ -212,12 +227,20 @@ public class Decisions {
         ordered.sort(Comparator.<ObjectNode, Boolean>comparing(row -> current.containsKey(row.path("id").asText()))
                 .thenComparing(row -> !row.path("blocking").asBoolean()).thenComparing(row -> row.path("kind").asText())
                 .thenComparingInt(row -> -row.path("occurrences").asInt()).thenComparing(row -> row.path("id").asText()));
+        // review D-24: how the org's other projects answered each question, and the firm's answer
+        var keys = ordered.stream().map(row -> row.path("id").asText()).toList();
+        var others = policy.others(run.org(), run.project(), actor, keys);
+        var firm = policy.firm(run.org(), keys);
         return ordered.stream().map(row -> {
             String key = row.path("id").asText();
             Saved now = current.get(key);
             if (now != null) row.set("decision", json.object(view(now)));
             row.put("answeredAfterRun", !same(original.get(key), now == null ? null : now.answer()));
-            return json.read(row.toString(), QuestionWithDecision.class);
+            var question = json.read(row.toString(), QuestionWithDecision.class);
+            var elsewhere = policy.elsewhere(others.get(key), now == null ? null : now.answer(), now != null);
+            if (!elsewhere.isEmpty()) question.setOtherAnswers(elsewhere);
+            if (firm.containsKey(key)) question.setFirmAnswer(firm.get(key).view());
+            return question;
         }).toList();
     }
 
@@ -327,7 +350,7 @@ public class Decisions {
             params.put("by", by == null ? "" : by.getName());
             params.put("project", project.getName());
             params.put("count", entry.getValue().size());
-            params.put("subject", subject(first));
+            params.put("subject", subject(first.question(), first.key()));
             params.put("previous", text(first.answer()));
             params.put("answer", text(answer));
             notifications.send(entry.getKey(), project.getOrgId(), project.getId(), "decision.replaced", null, params,
@@ -336,8 +359,7 @@ public class Decisions {
     }
 
     /** What a question is about, for a person: the raw name, the element type or name, else its id. */
-    private static String subject(Saved row) {
-        JsonNode question = row.question();
+    static String subject(JsonNode question, String key) {
         if (question != null) {
             if (question.path("raw").isTextual()) return question.path("raw").asText();
             JsonNode params = question.path("params");
@@ -345,10 +367,10 @@ public class Decisions {
                 if (params.path(field).isTextual() && !params.path(field).asText().isBlank()) return params.path(field).asText();
             }
         }
-        return row.key();
+        return key;
     }
 
-    private static String text(JsonNode answer) {
+    static String text(JsonNode answer) {
         return answer == null || answer.isNull() ? "" : answer.asText();
     }
 
@@ -383,23 +405,27 @@ public class Decisions {
         }
     }
 
-    private static boolean same(JsonNode a, JsonNode b) {
+    static boolean same(JsonNode a, JsonNode b) {
         if (a != null && b != null && a.isNumber() && b.isNumber()) return a.decimalValue().compareTo(b.decimalValue()) == 0;
         return Objects.equals(a, b);
     }
 
-    private boolean promotable(Saved row) {
-        return row.kind().equals("unknown_name") && row.answer().isTextual() && row.key().startsWith("name:")
-                && row.key().indexOf(':', 5) > 5;
+    private static boolean promotable(Saved row) {
+        return promotable(row.kind(), row.answer(), row.key());
     }
 
-    private ObjectNode entry(Saved row, String actor, OffsetDateTime at) {
-        int separator = row.key().indexOf(':', 5);
-        String field = row.key().substring(5, separator);
-        String raw = row.key().substring(separator + 1);
+    /** A name answer that can be a dictionary entry: a term for `name:<field>:<raw>`. */
+    static boolean promotable(String kind, JsonNode answer, String key) {
+        return kind.equals("unknown_name") && answer.isTextual() && key.startsWith("name:") && key.indexOf(':', 5) > 5;
+    }
+
+    static ObjectNode entry(StoredJson json, String key, JsonNode answer, String note, String actor, OffsetDateTime at) {
+        int separator = key.indexOf(':', 5);
+        String field = key.substring(5, separator);
+        String raw = key.substring(separator + 1);
         var value = json.object(Map.of("id", "answer:" + field + ":" + raw, "field", field, "match", Map.of("exact", raw),
-                "caseSensitive", true, "term", row.answer().asText(), "source", "user", "createdBy", actor, "createdAt", at.toLocalDate().toString()));
-        if (row.note() != null) value.put("note", row.note());
+                "caseSensitive", true, "term", answer.asText(), "source", "user", "createdBy", actor, "createdAt", at.toLocalDate().toString()));
+        if (note != null) value.put("note", note);
         return value;
     }
 

@@ -1200,6 +1200,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/decisions/{decisionId}/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decisionId: components["parameters"]["DecisionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Propose a project's answer for the firm (review D-24, LEAD-003): a name answer to go into a company dictionary, any other answer to become the firm's answer to that question (shown when it is asked in any project, F05). A library editor, admin or owner decides (`acceptDecisionProposal`). Anyone who answers the project's questions, and the org's owners, admins and library editors; one open proposal per decision (`409 already_proposed`). */
+        post: operations["proposeDecision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{orgId}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /** @description The current answers of the org's active projects (sample projects aside), grouped by question (review D-24, LEAD-003): a question answered differently in two projects, or differently from the firm's answer, is a conflict. Owners, admins and library editors; at most 1000 questions, conflicts first (`truncated` says more exist). */
+        get: operations["listOrgAnswers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{orgId}/decision-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /** @description The org's proposals, newest first, at most 500 (review D-24). Owners, admins and library editors. */
+        get: operations["listDecisionProposals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/decision-proposals/{proposalId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: components["parameters"]["ProposalId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A library editor, admin or owner takes a proposal (review D-24): a name answer becomes an entry of the chosen company dictionary (a new published version, as `promoteDecision`); any other answer becomes the firm's answer to its question. The proposer is told. `409 proposal_closed` once decided. */
+        post: operations["acceptDecisionProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/decision-proposals/{proposalId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: components["parameters"]["ProposalId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A library editor, admin or owner declines a proposal, with an optional reason the proposer is told (review D-24). */
+        post: operations["declineDecisionProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectId}/decisions.csv": {
         parameters: {
             query?: never;
@@ -4223,6 +4318,98 @@ export interface components {
             promotedToPresetVersionId?: string | null;
             /** @description The answer control of the question it answers, as last asked (S13 edits with it) */
             answerType?: components["schemas"]["AnswerType"];
+            /** @description The same question answered differently in the org's other active projects (review D-24, LEAD-003). Only in the project's list of decisions. */
+            otherAnswers?: components["schemas"]["AnswerElsewhere"][];
+            firmAnswer?: components["schemas"]["FirmAnswer"];
+            proposal?: components["schemas"]["ProposalRef"];
+        };
+        /** @description The latest proposal made of a decision (review D-24) */
+        ProposalRef: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "open" | "accepted" | "declined";
+        };
+        /** @description An answer to the same question in another project of the org (review D-24). The project and who answered are named only for a person who can see that project (or reads every project's answers: owner, admin, library editor); otherwise it says only "another project". */
+        AnswerElsewhere: {
+            answer: string | number | boolean | null;
+            /** Format: uuid */
+            projectId?: string;
+            projectName?: string;
+            decidedBy?: components["schemas"]["UserRef"];
+            /** Format: date-time */
+            decidedAt: string;
+        };
+        /** @description The firm's answer to a question (review D-24): a proposal a library editor, admin or owner accepted. Shown when the question is asked in any project, to use with one click; it never answers by itself (only project decisions reach the engine). */
+        FirmAnswer: {
+            /** Format: uuid */
+            proposalId: string;
+            answer: string | number | boolean | null;
+            acceptedBy?: components["schemas"]["UserRef"];
+            /** Format: date-time */
+            acceptedAt: string;
+        };
+        DecisionProposal: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId?: string;
+            projectName?: string;
+            /** Format: uuid */
+            decisionId?: string;
+            questionId: string;
+            kind: string;
+            answer: string | number | boolean | null;
+            summary: string;
+            questionCode?: string;
+            questionParams?: components["schemas"]["MessageParams"];
+            answerType?: components["schemas"]["AnswerType"];
+            note?: string;
+            proposedBy?: components["schemas"]["UserRef"];
+            /** Format: date-time */
+            proposedAt: string;
+            /** @enum {string} */
+            status: "open" | "accepted" | "declined";
+            decidedBy?: components["schemas"]["UserRef"];
+            /** Format: date-time */
+            decidedAt?: string;
+            reason?: string;
+            /**
+             * Format: uuid
+             * @description The dictionary version an accepted name answer went into
+             */
+            presetVersionId?: string;
+        };
+        OrgAnswers: {
+            items: components["schemas"]["OrgAnswerGroup"][];
+            truncated: boolean;
+        };
+        /** @description One question's current answers across the org's active projects (review D-24) */
+        OrgAnswerGroup: {
+            questionId: string;
+            kind: string;
+            summary: string;
+            questionCode?: string;
+            questionParams?: components["schemas"]["MessageParams"];
+            answerType?: components["schemas"]["AnswerType"];
+            /** @description Two different answers, or an answer that differs from the firm's */
+            conflict: boolean;
+            firmAnswer?: components["schemas"]["FirmAnswer"];
+            openProposals: number;
+            answers: {
+                answer: string | number | boolean | null;
+                decisions: {
+                    /** Format: uuid */
+                    decisionId: string;
+                    /** Format: uuid */
+                    projectId: string;
+                    projectName: string;
+                    decidedBy?: components["schemas"]["UserRef"];
+                    /** Format: date-time */
+                    decidedAt: string;
+                    promoted: boolean;
+                }[];
+            }[];
         };
         DecisionInput: {
             questionId: string;
@@ -4552,6 +4739,9 @@ export interface components {
             candidates?: components["schemas"]["candidates"];
             modelIds?: components["schemas"]["modelIds"];
             decision?: components["schemas"]["Decision"];
+            /** @description How the org's other active projects answered this question, where it differs from this project's answer (all of them while it is unanswered here): review D-24, LEAD-003 */
+            otherAnswers?: components["schemas"]["AnswerElsewhere"][];
+            firmAnswer?: components["schemas"]["FirmAnswer"];
             /** @description The project's answer differs from the one this run was generated with (answered, changed or cleared after the run): it applies on the next run (F05 §1, §3). */
             answeredAfterRun: boolean;
         };
@@ -5350,6 +5540,7 @@ export interface components {
         PresetId: string;
         PresetVersionId: string;
         DecisionId: string;
+        ProposalId: string;
         BoqId: string;
         RevisionId: string;
         RunId: string;
@@ -7677,6 +7868,156 @@ export interface operations {
                 };
             };
             403: components["responses"]["Forbidden"];
+        };
+    };
+    proposeDecision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decisionId: components["parameters"]["DecisionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Why the firm should take it */
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Proposed */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionProposal"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listOrgAnswers: {
+        parameters: {
+            query?: {
+                /** @description Only the questions answered in conflicting ways */
+                conflicts?: boolean;
+            };
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgAnswers"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listDecisionProposals: {
+        parameters: {
+            query?: {
+                status?: "open" | "accepted" | "declined";
+            };
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionProposal"][];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    acceptDecisionProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: components["parameters"]["ProposalId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Required for a name answer
+                     */
+                    dictionaryPresetId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionProposal"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    declineDecisionProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposalId: components["parameters"]["ProposalId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Declined */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionProposal"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     exportDecisionsCsv: {

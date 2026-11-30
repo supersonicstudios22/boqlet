@@ -339,3 +339,99 @@ describe("replacing a colleague's answer (review WP-C4, C-17)", () => {
     expect(after[0]!.url).toMatch(new RegExp(`/projects/${projectId}/decisions$`));
   }, 120_000);
 });
+
+describe("answers across projects (review D-24, LEAD-003)", () => {
+  it("House A and House B answer the same names differently: both projects and the org report show it; proposals become the firm's", async () => {
+    // LEAD-003's repro: two estimators, one model's names, two projects of one firm; nothing compared them.
+    const lead = await signUp("Lea Lead", uniqueEmail("lead003"));
+    const api = client(lead.token);
+    const { data: org } = await api.POST("/orgs", { body: { name: "Consistency Firm", slug: slug("lead003") } });
+    const firm = org!.id;
+    await allowSeats(firm);
+    await allowProjects(firm);
+    const join = async (name: string, role: "member" | "library_editor") => {
+      const email = uniqueEmail("lead003-member");
+      await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId: firm } }, body: { email, role } });
+      const person = await signUp(name, email);
+      await client(person.token).POST("/invitations/{token}/accept", { params: { path: { token: await invitationToken(email) } } });
+      return person;
+    };
+    const one = await join("Estimator One", "member");
+    const two = await join("Estimator Two", "member");
+    const lib = await join("Lena Library", "library_editor");
+    const house = async (name: string, estimator: TestUser) => {
+      const { data } = await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: firm } }, body: { name } });
+      await api.POST("/projects/{projectId}/members", { params: { path: { projectId: data!.id } }, body: { userId: estimator.id, role: "estimator" } });
+      return data!.id;
+    };
+    const houseA = await house("House A", one);
+    const houseB = await house("House B", two);
+    const frame = "name:material:Window Frame";
+    const air = "name:layer_material:Air";
+    const slab = "contradiction:volume:IfcSlab:Floor-Grnd-Susp";
+    const answer = (u: TestUser, projectId: string, answers: [string, string, string][]) =>
+      client(u.token).POST("/projects/{projectId}/decisions", {
+        params: { path: { projectId } },
+        body: { decisions: answers.map(([questionId, kind, value]) => ({ questionId, kind, answer: value })), addToProjectDictionary: false },
+      });
+    expect((await answer(one, houseA, [[frame, "unknown_name", "metal.aluminium"], [air, "unknown_name", "air_gap"], [slab, "contradiction", "geometry"]])).response.status).toBe(200);
+    expect((await answer(two, houseB, [[frame, "unknown_name", "timber"], [air, "unknown_name", "insulation"], [slab, "contradiction", "reported"]])).response.status).toBe(200);
+
+    // Each project shows the other's answer; a project the reader isn't on is not named.
+    const decisionsOf = async (u: TestUser, projectId: string) => (await client(u.token).GET("/projects/{projectId}/decisions", { params: { path: { projectId } } })).data!;
+    const inA = await decisionsOf(one, houseA);
+    expect(inA.find((d) => d.questionId === frame)!.otherAnswers).toEqual([expect.objectContaining({ answer: "timber" })]);
+    expect(inA.find((d) => d.questionId === frame)!.otherAnswers![0]!.projectName).toBeUndefined();
+    const inB = await decisionsOf(two, houseB);
+    expect(inB.find((d) => d.questionId === air)!.otherAnswers!.map((o) => o.answer)).toEqual(["air_gap"]);
+    // The owner sees every project: named, with who answered.
+    const byOwner = await decisionsOf(lead, houseA);
+    expect(byOwner.find((d) => d.questionId === air)!.otherAnswers).toEqual([expect.objectContaining({ answer: "insulation", projectName: "House B", decidedBy: expect.objectContaining({ name: "Estimator Two" }) })]);
+
+    // The org report lists the conflicts with both projects; only owners, admins and library editors read it.
+    const report = (await client(lib.token).GET("/orgs/{orgId}/answers", { params: { path: { orgId: firm }, query: { conflicts: true } } })).data!;
+    const conflict = (id: string) => report.items.find((g) => g.questionId === id)!;
+    for (const id of [frame, air, slab]) {
+      expect(conflict(id).conflict).toBe(true);
+      expect(conflict(id).answers.flatMap((a) => a.decisions.map((d) => d.projectName)).sort()).toEqual(["House A", "House B"]);
+    }
+    expect(conflict(air).answers.map((a) => a.answer).sort()).toEqual(["air_gap", "insulation"]);
+    expect((await client(one.token).GET("/orgs/{orgId}/answers", { params: { path: { orgId: firm } } })).response.status).toBe(403);
+
+    // An estimator proposes House A's contradiction answer; a library editor makes it the firm's answer.
+    const slabA = inA.find((d) => d.questionId === slab)!;
+    const proposed = await client(one.token).POST("/decisions/{decisionId}/propose", { params: { path: { decisionId: slabA.id } }, body: { note: "Use the geometry for slabs" } });
+    expect(proposed.response.status, JSON.stringify(proposed.error)).toBe(201);
+    expect(proposed.data).toMatchObject({ status: "open", questionId: slab, answer: "geometry", projectName: "House A", proposedBy: { name: "Estimator One" } });
+    expect((await client(one.token).POST("/decisions/{decisionId}/propose", { params: { path: { decisionId: slabA.id } }, body: {} })).error).toMatchObject({ code: "already_proposed" });
+    // Someone not on the project can't propose its answers.
+    expect((await client(two.token).POST("/decisions/{decisionId}/propose", { params: { path: { decisionId: slabA.id } }, body: {} })).response.status).toBe(404);
+    const open = (await client(lib.token).GET("/orgs/{orgId}/decision-proposals", { params: { path: { orgId: firm }, query: { status: "open" } } })).data!;
+    expect(open.map((p) => p.id)).toEqual([proposed.data!.id]);
+    const notices = async (u: TestUser, kind: string) => (await client(u.token).GET("/notifications", {})).data!.items.filter((n) => n.kind === kind);
+    expect((await notices(lib, "decision.proposed")).length).toBe(1);
+    const accepted = await client(lib.token).POST("/decision-proposals/{proposalId}/accept", { params: { path: { proposalId: proposed.data!.id } }, body: {} });
+    expect(accepted.data).toMatchObject({ status: "accepted", decidedBy: { name: "Lena Library" } });
+    expect((await client(lib.token).POST("/decision-proposals/{proposalId}/decline", { params: { path: { proposalId: proposed.data!.id } }, body: {} })).error).toMatchObject({ code: "proposal_closed" });
+    expect((await notices(one, "decision.proposal_accepted")).length).toBe(1);
+    // House B is offered the firm's answer; its own still differs, so the report keeps the conflict.
+    const slabB = (await decisionsOf(two, houseB)).find((d) => d.questionId === slab)!;
+    expect(slabB.firmAnswer).toMatchObject({ answer: "geometry", acceptedBy: { name: "Lena Library" } });
+    const after = (await client(lib.token).GET("/orgs/{orgId}/answers", { params: { path: { orgId: firm } } })).data!;
+    expect(after.items.find((g) => g.questionId === slab)).toMatchObject({ conflict: true, firmAnswer: { answer: "geometry" } });
+
+    // A name answer proposed goes into a company dictionary when accepted.
+    const frameB = (await decisionsOf(two, houseB)).find((d) => d.questionId === frame)!;
+    const nameProposal = (await client(two.token).POST("/decisions/{decisionId}/propose", { params: { path: { decisionId: frameB.id } }, body: {} })).data!;
+    expect((await client(lib.token).POST("/decision-proposals/{proposalId}/accept", { params: { path: { proposalId: nameProposal.id } }, body: {} })).error).toMatchObject({ code: "invalid_body" });
+    const { data: dictionary } = await client(lib.token).POST("/orgs/{orgId}/presets", { params: { path: { orgId: firm } }, body: { kind: "dictionary", name: "Firm names", start: { mode: "empty" } } });
+    expect((await client(lib.token).POST("/presets/{presetId}/publish", { params: { path: { presetId: dictionary!.id } }, body: { changeNote: "First" } })).response.status).toBe(200);
+    const intoDictionary = await client(lib.token).POST("/decision-proposals/{proposalId}/accept", { params: { path: { proposalId: nameProposal.id } }, body: { dictionaryPresetId: dictionary!.id } });
+    expect(intoDictionary.response.status, JSON.stringify(intoDictionary.error)).toBe(200);
+    expect(intoDictionary.data!.presetVersionId).toBeTruthy();
+    expect((await decisionsOf(two, houseB)).find((d) => d.questionId === frame)!.promotedToPresetVersionId).toBe(intoDictionary.data!.presetVersionId);
+    // Both are in the org audit, with what was proposed.
+    const audit = (await api.GET("/orgs/{orgId}/audit", { params: { path: { orgId: firm }, query: { action: "decision.proposed" } } })).data!.items;
+    expect(audit.map((e) => (e.data as { answer?: unknown }).answer).sort()).toEqual(["geometry", "timber"]);
+  }, 120_000);
+});

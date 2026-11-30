@@ -154,6 +154,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   edited only in the Library, and its codes come from a list imported there (no import in the
   wizard). "Start separately" copies the drafts, so
   on a plan with one company preset per kind (Free) it is refused with the limit dialog.
+- The firm's answer to a question that is not a name (a contradiction, a missing value) is offered in every
+  project that is asked it ("Use the firm's answer"), never applied by itself: the resolution settings have no
+  slot the engine would apply by default (review D-24, DEC-208, N-92). A firm's answer is replaced by accepting
+  another proposal; there is no "withdraw". Other projects' answers count only active, non-sample projects.
 - Audit action names differ from the F09 list (for example `model_version.created`,
   `revision.inputs_updated`, `run.completed`, `line.edited`, `org.setup_done`); no `edits.imported`.
 

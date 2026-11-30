@@ -27,6 +27,7 @@
     "revision": "Version",
     "run": "Run",
     "decision": "Answer",
+    "decision_proposal": "Proposed answer",
     "export": "Export",
     "preset": "Library preset"
   },

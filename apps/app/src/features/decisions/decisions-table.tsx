@@ -19,6 +19,7 @@ import { useAnswerFlow } from "@/features/questions/answer-flow";
 import { decisionMessage, describeAnswer } from "@/features/questions/model";
 import { useEngineMessage } from "@/i18n/engine-message";
 import { PromoteDialog } from "@/features/questions/promote-dialog";
+import { ProposeDialog } from "@/features/questions/propose-dialog";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -47,8 +48,13 @@ export function DecisionsTable() {
   const [kind, setKind] = useState("");
   const [editing, setEditing] = useState<Decision | null>(null);
   const [promoting, setPromoting] = useState<string | null>(null);
+  const [proposing, setProposing] = useState<Decision | null>(null);
   const [exportError, setExportError] = useState<unknown>(null);
   const byId = useMemo(() => new Map((terms.data ?? []).map((x) => [x.id, x])), [terms.data]);
+  const answerText = (type: Decision["answerType"]) => (answer: Answer) => {
+    const shown = describeAnswer(answer, type, { terms: byId, locale });
+    return "text" in shown ? shown.text : tq(`special.${shown.special}`);
+  };
   const canAnswer = can("answerQuestions");
   const list = decisions.data ?? [];
   const kinds = [...new Set(list.map((d) => d.kind))];
@@ -126,6 +132,9 @@ export function DecisionsTable() {
               const shownAnswer = describeAnswer(d.answer, d.answerType, { terms: byId, locale });
               const termGone = d.kind === "unknown_name" && typeof d.answer === "string" && terms.isSuccess && !byId.has(d.answer);
               const promotable = orgCan("promoteDecisions") && d.kind === "unknown_name" && typeof d.answer === "string";
+              // review D-24: anyone who answers here may propose an answer for the firm; a library editor promotes a name directly
+              const proposable = (canAnswer || orgCan("promoteDecisions")) && !promotable && d.proposal?.status !== "open";
+              const others = d.otherAnswers ?? [];
               return (
                 <div className={cn(DECISION_GRID, "border-b border-border py-1.5")} data-testid="decision-row" data-question-id={d.questionId}>
                   <span className="whitespace-nowrap">{tq.has(`kinds.${d.kind}`) ? tq(`kinds.${d.kind}`) : d.kind}</span>
@@ -140,6 +149,26 @@ export function DecisionsTable() {
                       </StatusTag>
                     )}
                     {d.promotedToPresetVersionId && <StatusTag kind="quiet" className="ml-2">{t("promoted")}</StatusTag>}
+                    {d.proposal && !d.promotedToPresetVersionId && (
+                      <StatusTag kind={d.proposal.status === "declined" ? "quiet" : "working"} className="ml-2" data-testid="decision-proposal">
+                        {t(`proposal.${d.proposal.status}`)}
+                      </StatusTag>
+                    )}
+                    {others.length > 0 && (
+                      <>
+                        <StatusTag kind="attention" className="ml-2" data-testid="decision-differs">
+                          {t("differs", { count: others.length })}
+                        </StatusTag>
+                        <span className="block text-muted-foreground" data-testid="decision-other-answers">
+                          {tq("elsewhere.differs", { list: others.map((o) => tq("elsewhere.item", { answer: answerText(d.answerType)(o.answer as Answer), project: o.projectName ?? tq("elsewhere.anotherProject") })).join("; ") })}
+                        </span>
+                      </>
+                    )}
+                    {d.firmAnswer && JSON.stringify(d.firmAnswer.answer) !== JSON.stringify(d.answer) && (
+                      <span className="block text-muted-foreground" data-testid="decision-firm-differs">
+                        {t("firmDiffers", { answer: answerText(d.answerType)(d.firmAnswer.answer as Answer) })}
+                      </span>
+                    )}
                   </span>
                   <span className="whitespace-nowrap text-muted-foreground">
                     {t("decidedBy", { name: d.decidedBy?.name ?? "", when: format.dateTime(new Date(d.decidedAt), { dateStyle: "medium", timeStyle: "short" }) })}
@@ -162,6 +191,11 @@ export function DecisionsTable() {
                         {tq("promoteAction")}
                       </Button>
                     )}
+                    {proposable && (
+                      <Button variant="ghost" onClick={() => setProposing(d)} data-testid="decision-propose">
+                        {t("propose")}
+                      </Button>
+                    )}
                   </span>
                 </div>
               )
@@ -169,6 +203,7 @@ export function DecisionsTable() {
         />
       )}
       {editing && <EditDialog decision={editing} terms={terms.data ?? []} busy={flow.busy} onSave={(answer, note) => flow.submit({ decisions: [{ questionId: editing.questionId, kind: editing.kind, answer, ...(note ? { note } : {}) }] }, () => setEditing(null), [editing])} onClose={() => setEditing(null)} />}
+      {proposing && <ProposeDialog projectId={project.id} decision={proposing} onClose={() => setProposing(null)} />}
       {promoting && <PromoteDialog orgId={org.id} projectId={project.id} decisionIds={[promoting]} open onOpenChange={(open) => !open && setPromoting(null)} />}
       {flow.dialog}
     </section>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { usePresets } from "@/api/hooks/boqs";
+import { useLibraryPresets } from "@/api/hooks/library";
 import { usePromote } from "@/api/hooks/decisions";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
@@ -11,13 +11,14 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 
 /**
  * F05 §6: a library editor copies name answers into one of the org's dictionaries; each becomes an
- * entry of a new published version. The project decisions stay as they are.
+ * entry of a new published version. The project decisions stay as they are. Without `projectId` (the Library's
+ * answers across projects, review D-26) it promotes decisions of projects the editor need not be on.
  */
-export function PromoteDialog({ orgId, projectId, decisionIds, open, onOpenChange }: { orgId: string; projectId: string; decisionIds: string[]; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function PromoteDialog({ orgId, projectId, decisionIds, open, onOpenChange }: { orgId: string; projectId?: string; decisionIds: string[]; open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations("questions.promote");
   const message = useErrorMessage();
-  const presets = usePresets(orgId, projectId);
-  const promote = usePromote(projectId);
+  const presets = useLibraryPresets(orgId, undefined, { kind: "dictionary", layer: "org" });
+  const promote = usePromote(projectId ?? "");
   const dictionaries = (presets.data ?? []).filter((p) => p.kind === "dictionary" && p.layer === "org" && !p.archived && p.permissions?.edit);
   const [chosen, setChosen] = useState("");
   const target = chosen || dictionaries[0]?.id || "";

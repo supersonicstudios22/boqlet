@@ -29,6 +29,8 @@
 | `member.invited` (org) | invitee (email only) | — | yes |
 | `project_member.added` | the user | ✓ | yes |
 | `decision.replaced` (review C-17: someone changed or cleared your answer; one per request, with the count) | the previous author | ✓ | no |
+| `decision.proposed` (review D-24: an answer proposed for the firm) | the org's library editors (owners and admins when it has none) | ✓ | no |
+| `decision.proposal_accepted` / `decision.proposal_declined` (review D-24) | the proposer | ✓ | no |
 | `session.revoked` | the replaced session (SSE only) | signed-out message | no |
 | `vendor.invited` | vendor (email only) | — | yes |
 | `vendor.linked` | the inviting member | ✓ | no |

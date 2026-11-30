@@ -19,6 +19,16 @@
   "affectsNone": "Its elements feed no line yet.",
   "details": "Details",
   "statedIn": "Stated in {source}",
+  "elsewhere": {
+    "differs": "Answered differently elsewhere: {list}",
+    "answered": "Answered in other projects: {list}",
+    "item": "{answer} in {project}",
+    "anotherProject": "another project"
+  },
+  "firm": {
+    "answer": "The firm's answer: {answer}",
+    "use": "Use the firm's answer"
+  },
   "infoGroup": "For information: {count, plural, one {# question} other {# questions}} whose answer changes nothing under the current rules",
   "answerFor": "Answer: {question}",
   "dismiss": "Dismiss",
@@ -122,6 +132,14 @@
     "cancel": "Cancel",
     "confirm": "Promote"
   },
+  "proposeDialog": {
+    "title": "Propose this answer for the firm",
+    "bodyName": "A library editor decides whether it goes into a company dictionary, so that every project using that dictionary resolves the name without asking.",
+    "bodyOther": "A library editor decides whether it becomes the firm's answer, offered whenever another project is asked the same question.",
+    "note": "Why (optional)",
+    "cancel": "Cancel",
+    "confirm": "Propose"
+  },
   "decisions": {
     "title": "Decisions",
     "intro": "Answers given in this project. They apply to every run of every BoQ here, and to new model versions with the same names.",
@@ -136,6 +154,14 @@
     "actions": "Actions",
     "termGone": "Term no longer exists",
     "promoted": "Promoted",
+    "differs": "{count, plural, one {Differs in # other project} other {Differs in # other projects}}",
+    "firmDiffers": "The firm's answer is {answer}",
+    "propose": "Propose for the firm…",
+    "proposal": {
+      "open": "Proposed",
+      "accepted": "Taken by the firm",
+      "declined": "Proposal declined"
+    },
     "decidedBy": "{name}, {when}",
     "yes": "Yes",
     "no": "Not yet",

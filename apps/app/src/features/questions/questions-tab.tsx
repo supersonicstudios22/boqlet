@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { AnswerControl, type AnswerContext } from "./answer-control";
 import { useAnswerFlow } from "./answer-flow";
 import { counts, describeAnswer, elementCount, filterQuestions, groupByModel, initialValue, kindsOf, NOT_RELEVANT, selectable, splitByEffect, termPath, type AnswerState } from "./model";
+import { AnswersElsewhere } from "./elsewhere";
 import { NameProposalsControl } from "./name-proposals";
 import { PromoteDialog } from "./promote-dialog";
 import { useAnswerContext } from "./use-answer-context";
@@ -318,6 +319,8 @@ function QuestionRow({
           {/* a choice marks its suggested option itself: one label, not two (review C-15) */}
           {!answered && initial.suggested && q.answer.kind !== "choice" && <StatusTag kind="quiet">{t("suggested")}</StatusTag>}
         </div>
+        {/* review D-24: how the firm's other projects answered, and the firm's answer */}
+        <AnswersElsewhere others={q.otherAnswers} firm={q.firmAnswer} current={answered?.answer} answered={!!answered} type={q.answer} lookups={{ terms: byId }} busy={busy} onUse={canAnswer ? onAnswer : undefined} />
         {q.affectedLines && (
           <p className="text-muted-foreground" data-testid="question-affects">
             {affected.length === 0

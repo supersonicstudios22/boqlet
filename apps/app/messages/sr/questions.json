@@ -19,6 +19,16 @@
   "affectsNone": "Njegovi elementi još ne ulaze ni u jednu stavku.",
   "details": "Detalji",
   "statedIn": "Navedeno u: {source}",
+  "elsewhere": {
+    "differs": "Drugačije odgovoreno drugde: {list}",
+    "answered": "Odgovoreno u drugim projektima: {list}",
+    "item": "{answer} u projektu {project}",
+    "anotherProject": "drugi projekat"
+  },
+  "firm": {
+    "answer": "Odgovor firme: {answer}",
+    "use": "Upotrebi odgovor firme"
+  },
   "infoGroup": "Informativno: {count, plural, one {# pitanje} few {# pitanja} other {# pitanja}} čiji odgovor po trenutnim pravilima ništa ne menja",
   "answerFor": "Odgovor: {question}",
   "dismiss": "Odbaci",
@@ -122,6 +132,14 @@
     "cancel": "Otkaži",
     "confirm": "Prenesi"
   },
+  "proposeDialog": {
+    "title": "Predloži ovaj odgovor za firmu",
+    "bodyName": "Urednik biblioteke odlučuje da li ide u rečnik firme, tako da ga svaki projekat koji koristi taj rečnik razreši bez pitanja.",
+    "bodyOther": "Urednik biblioteke odlučuje da li postaje odgovor firme, koji se nudi kad god se drugom projektu postavi isto pitanje.",
+    "note": "Zašto (nije obavezno)",
+    "cancel": "Otkaži",
+    "confirm": "Predloži"
+  },
   "decisions": {
     "title": "Odluke",
     "intro": "Odgovori dati u ovom projektu. Važe za svaki obračun svakog predmera u projektu i za nove verzije modela sa istim nazivima.",
@@ -136,6 +154,14 @@
     "actions": "Radnje",
     "termGone": "Termin više ne postoji",
     "promoted": "Preneto",
+    "differs": "{count, plural, one {Razlikuje se u # drugom projektu} other {Razlikuje se u # drugih projekata}}",
+    "firmDiffers": "Odgovor firme je {answer}",
+    "propose": "Predloži za firmu…",
+    "proposal": {
+      "open": "Predloženo",
+      "accepted": "Firma ga je prihvatila",
+      "declined": "Predlog odbijen"
+    },
     "decidedBy": "{name}, {when}",
     "yes": "Da",
     "no": "Još ne",

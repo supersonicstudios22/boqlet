@@ -46,6 +46,8 @@ public class AuditReader {
             UNION ALL SELECT p.name, 'projects/' || p.id FROM projects p WHERE a.entity_type = 'project' AND p.id = a.entity_id
             UNION ALL SELECT a.data->>'questionId', 'projects/' || a.project_id || '/decisions' WHERE a.entity_type = 'decision'
                 AND a.data->>'questionId' IS NOT NULL AND a.project_id IS NOT NULL
+            UNION ALL SELECT dp.question_id, 'library/answers' FROM decision_proposals dp
+                WHERE a.entity_type = 'decision_proposal' AND dp.id = a.entity_id AND dp.org_id = a.org_id
             LIMIT 1
             """;
 

@@ -13,11 +13,38 @@ class DecisionController implements DecisionsApi {
     private final Decisions decisions;
     private final NameProposalService proposals;
     private final com.boqlet.api.http.RateLimits rates;
+    private final AnswerPolicy policy;
 
-    DecisionController(Decisions decisions, NameProposalService proposals, com.boqlet.api.http.RateLimits rates) {
+    DecisionController(Decisions decisions, NameProposalService proposals, com.boqlet.api.http.RateLimits rates, AnswerPolicy policy) {
         this.decisions = decisions;
         this.proposals = proposals;
         this.rates = rates;
+        this.policy = policy;
+    }
+
+    @Override
+    public ResponseEntity<DecisionProposal> proposeDecision(UUID decision, ProposeDecisionRequest request) {
+        return ResponseEntity.status(201).body(policy.propose(decision, actor(), request == null ? null : request.getNote()));
+    }
+
+    @Override
+    public ResponseEntity<OrgAnswers> listOrgAnswers(UUID org, Boolean conflicts) {
+        return ResponseEntity.ok(policy.report(org, actor(), Boolean.TRUE.equals(conflicts)));
+    }
+
+    @Override
+    public ResponseEntity<List<DecisionProposal>> listDecisionProposals(UUID org, String status) {
+        return ResponseEntity.ok(policy.list(org, actor(), status));
+    }
+
+    @Override
+    public ResponseEntity<DecisionProposal> acceptDecisionProposal(UUID proposal, AcceptDecisionProposalRequest request) {
+        return ResponseEntity.ok(policy.accept(proposal, actor(), request == null ? null : request.getDictionaryPresetId()));
+    }
+
+    @Override
+    public ResponseEntity<DecisionProposal> declineDecisionProposal(UUID proposal, DeclineDecisionProposalRequest request) {
+        return ResponseEntity.ok(policy.decline(proposal, actor(), request == null ? null : request.getReason()));
     }
 
     /** Reviews D-06b/D-07: counted against the engine rpc limit, 60 a minute per person (TF-043). */

@@ -34,6 +34,8 @@ isn't built (P48), so the vendor sections below are specification only.
 | Library: preview a preset on a model of a project they can see (any project role; P54 Q43) | ✓ | ✓ | ✓ | ✓ |
 | Library: preview names in a model with an unsaved dictionary (`draftDictionaries`, D97) | ✓ | ✓ | ✓ | as lead or estimator of the model's project |
 | Promote a decision to the company dictionary | ✓ | ✓ | ✓ | |
+| See the answers across projects (`GET /orgs/{orgId}/answers`) and the proposals; accept or decline a proposal (review D-24) | ✓ | ✓ | ✓ | |
+| Propose a project's answer for the firm (review D-24; a member as the project's lead or estimator) | ✓ | ✓ | ✓ | as lead or estimator |
 | Finish the setup wizard (F16) | ✓ | ✓ | ✓ | |
 | See org usage | ✓ | ✓ | | |
 | See org audit log | ✓ | ✓ | | |
@@ -54,6 +56,7 @@ Org owners and admins act as `lead` on every project. The creator of a project b
 | Create models, upload versions, edit scope | ✓ | ✓ | | |
 | Create BoQs, edit inputs, generate runs | ✓ | ✓ | | |
 | Answer questions (project decisions) | ✓ | ✓ | | |
+| See how the org's other projects answered a question (`otherAnswers`; such a project is named only to whom can see it, review D-24) | ✓ | ✓ | ✓ | ✓ |
 | Edit lines (quantity, text, unit, section, order, exclude), add manual lines, import edits from Excel | ✓ | ✓ | | |
 | Edit project-layer presets (project dictionary, patches) | ✓ | ✓ | | |
 | Save version (approval off) | ✓ | ✓ | | |

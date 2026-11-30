@@ -20,6 +20,12 @@ export default function LibraryPage() {
           <h1 className="text-title">{t("title")}</h1>
           <p className="text-muted-foreground">{t("intro")}</p>
         </div>
+        {/* review D-24: how the firm's projects answered the same questions, and the proposals waiting */}
+        {can("promoteDecisions") && (
+          <Button variant="outline" render={<Link href={`/${org.slug}/library/answers`} />} nativeButton={false} data-testid="library-answers">
+            {t("answersLink")}
+          </Button>
+        )}
         {can("finishSetup") && (
           <Button variant="outline" render={<Link href={`/${org.slug}/setup`} />} nativeButton={false} data-testid="guided-setup">
             {ts("guided")}

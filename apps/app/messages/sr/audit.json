@@ -27,6 +27,7 @@
     "revision": "Verzija",
     "run": "Obračun",
     "decision": "Odgovor",
+    "decision_proposal": "Predloženi odgovor",
     "export": "Izvoz",
     "preset": "Šablon iz biblioteke"
   },

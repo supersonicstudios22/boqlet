@@ -266,6 +266,9 @@ const ROWS: Row[] = [
   // LIB is ✓ in the org table but has no role on the decision's project: 404 (not visible).
   { id: "O10", table: "org", action: "Promote a decision to the company dictionary", allow: ["owner", "admin", "library_editor"], target: T.decision, write: true, visible: (p) => !["LIB", "MEM"].includes(p),
     call: (a, id) => a.post(`/decisions/${id}/promote`, { dictionaryPresetId: S.companyDict }) },
+  // review D-24: the answers across projects and the proposals (decided by the same roles)
+  { id: "O10b", table: "org", action: "See the answers across projects", allow: ["owner", "admin", "library_editor"], call: (a) => a.get(`/orgs/${S.org.id}/answers`) },
+  { id: "O10c", table: "org", action: "See the proposals for the firm", allow: ["owner", "admin", "library_editor"], call: (a) => a.get(`/orgs/${S.org.id}/decision-proposals?status=open`) },
   { id: "O11", table: "org", action: "Finish the setup wizard", allow: ["owner", "admin", "library_editor"], call: (a) => a.put(`/orgs/${S.org.id}/setup`, { status: "done", step: "review" }) },
   { id: "O12", table: "org", action: "See org usage", allow: ["owner", "admin"], call: (a) => a.get(`/orgs/${S.org.id}/usage`) },
   { id: "O13a", table: "org", action: "See org audit log", allow: ["owner", "admin"], call: (a) => a.get(`/orgs/${S.org.id}/audit`) },

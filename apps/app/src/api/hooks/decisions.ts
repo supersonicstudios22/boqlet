@@ -12,6 +12,10 @@ export type AnswerType = Schemas["AnswerType"];
 export type Answer = DecisionInput["answer"];
 export type Term = Schemas["TermInfo"];
 export type RevisionRef = Schemas["RevisionRef"];
+export type AnswerElsewhere = Schemas["AnswerElsewhere"];
+export type FirmAnswer = Schemas["FirmAnswer"];
+export type DecisionProposal = Schemas["DecisionProposal"];
+export type OrgAnswerGroup = Schemas["OrgAnswerGroup"];
 
 /** A run's questions joined with the project's decisions (F05 §1); they change when anyone answers. */
 export function useQuestions(runId: string | undefined) {
@@ -49,6 +53,8 @@ function useRefreshAfterDecisions(projectId: string) {
       client.invalidateQueries({ queryKey: keys.boqs(projectId) }),
       client.invalidateQueries({ queryKey: ["presets"] }),
       client.invalidateQueries({ queryKey: ["terms"] }),
+      client.invalidateQueries({ queryKey: ["orgAnswers"] }),
+      client.invalidateQueries({ queryKey: ["proposals"] }),
     ]);
 }
 
@@ -111,6 +117,65 @@ export function usePromote(projectId: string) {
       for (const decisionId of decisionIds) await api.POST("/decisions/{decisionId}/promote", { params: { path: { decisionId } }, body: { dictionaryPresetId } });
     },
     onSuccess: refresh,
+    onError: () => {},
+  });
+}
+
+/** Review D-24: a project's answer proposed for the firm (a dictionary entry, or the firm's answer). */
+export function usePropose(projectId: string) {
+  const refresh = useRefreshAfterDecisions(projectId);
+  return useMutation({
+    mutationFn: async ({ decisionId, note }: { decisionId: string; note?: string }) =>
+      (await api.POST("/decisions/{decisionId}/propose", { params: { path: { decisionId } }, body: note ? { note } : {} })).data!,
+    onSuccess: refresh,
+    onError: () => {},
+  });
+}
+
+/** Review D-24: the org's current answers by question, conflicts first (owners, admins, library editors). */
+export function useOrgAnswers(orgId: string, conflicts: boolean, enabled = true) {
+  return useQuery({
+    queryKey: keys.orgAnswers(orgId, conflicts),
+    enabled,
+    queryFn: async () => (await api.GET("/orgs/{orgId}/answers", { params: { path: { orgId }, query: conflicts ? { conflicts } : {} } })).data!,
+  });
+}
+
+/** Review D-24: the org's proposals of one status. */
+export function useProposals(orgId: string, status: "open" | "accepted" | "declined", enabled = true) {
+  return useQuery({
+    queryKey: keys.proposals(orgId, status),
+    enabled,
+    queryFn: async () => (await api.GET("/orgs/{orgId}/decision-proposals", { params: { path: { orgId }, query: { status } } })).data!,
+  });
+}
+
+/** The org's terms without a project (the Library's answers page names term answers with them). */
+export function useOrgTerms(orgId: string) {
+  return useQuery({
+    queryKey: keys.terms(orgId),
+    staleTime: 5 * 60_000,
+    queryFn: async () => (await api.GET("/orgs/{orgId}/terms", { params: { path: { orgId } } })).data!,
+  });
+}
+
+/** Review D-24: accept (a name answer into `dictionaryPresetId`) or decline a proposal. */
+export function useDecideProposal() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { proposalId: string; accept: true; dictionaryPresetId?: string } | { proposalId: string; accept: false; reason?: string }) =>
+      input.accept
+        ? (await api.POST("/decision-proposals/{proposalId}/accept", { params: { path: { proposalId: input.proposalId } }, body: input.dictionaryPresetId ? { dictionaryPresetId: input.dictionaryPresetId } : {} })).data!
+        : (await api.POST("/decision-proposals/{proposalId}/decline", { params: { path: { proposalId: input.proposalId } }, body: input.reason ? { reason: input.reason } : {} })).data!,
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ["orgAnswers"] }),
+        client.invalidateQueries({ queryKey: ["proposals"] }),
+        client.invalidateQueries({ queryKey: ["decisions"] }),
+        client.invalidateQueries({ queryKey: ["questions"] }),
+        client.invalidateQueries({ queryKey: ["presets"] }),
+        client.invalidateQueries({ queryKey: ["terms"] }),
+      ]),
     onError: () => {},
   });
 }

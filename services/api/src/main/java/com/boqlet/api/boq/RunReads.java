@@ -235,7 +235,7 @@ class RunReads {
     }
 
     List<QuestionWithDecision> questions(UUID id, UUID actor) {
-        return decisions.questions(ready(id, actor));
+        return decisions.questions(ready(id, actor), actor);
     }
 
     ElementLines element(UUID id, UUID actor, String guid) {

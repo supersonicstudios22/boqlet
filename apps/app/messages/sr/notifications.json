@@ -20,7 +20,10 @@
     "plan_ending": "{kind, select, trial {Probni period plana {plan}} other {Plan {plan}}} ističe za {days, plural, one {# dan} few {# dana} other {# dana}}; zatim prelazite na {fallback}",
     "plan_ended": "{kind, select, trial {Probni period plana {plan}} other {Plan {plan}}} je istekao: sada koristite {fallback}. Ništa nije obrisano.",
     "plan_projects_locked": "{count, plural, one {# projekat je} few {# projekta su} other {# projekata je}} sada samo za čitanje: vaš plan dozvoljava {max, plural, one {# aktivan projekat} few {# aktivna projekta} other {# aktivnih projekata}}. Ništa nije obrisano; izaberite koji ostaju za izmene ili pređite na veći plan.",
-    "decision_replaced": "{count, plural, one {Vaš odgovor o „{subject}“ je promenjen} few {# vaša odgovora su promenjena} other {# vaših odgovora je promenjeno}} u projektu {project} ({by})"
+    "decision_replaced": "{count, plural, one {Vaš odgovor o „{subject}“ je promenjen} few {# vaša odgovora su promenjena} other {# vaših odgovora je promenjeno}} u projektu {project} ({by})",
+    "decision_proposed": "{by} predlaže „{answer}“ za „{subject}“ iz projekta {project}",
+    "decision_proposal_accepted": "{by} prihvata vaš predloženi odgovor „{answer}“ za „{subject}“",
+    "decision_proposal_declined": "{by} odbija vaš predloženi odgovor „{answer}“ za „{subject}“"
   },
   "title": "Obaveštenja",
   "bell": "{count, plural, =0 {Obaveštenja} one {Obaveštenja, # nepročitano} few {Obaveštenja, # nepročitana} other {Obaveštenja, # nepročitanih}}",
