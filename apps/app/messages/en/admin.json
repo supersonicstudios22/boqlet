@@ -306,6 +306,9 @@
       "publishPrivacyBody": "The new version is shown at /privacy and linked from sign-up; nobody is asked to accept it.",
       "published": "Published"
     },
+    "supportEmail": "Support email",
+    "supportEmailHint": "Shown in the Help menu, under the sign-in pages and where an error says to contact us. Leave it empty while there is none.",
+    "supportEmailInvalid": "Enter an email address, or leave it empty.",
     "sessionIdle": "Sign people out after inactivity (hours)",
     "sessionIdleHint": "A session without any request for this long expires. Organisations can choose a shorter time for their members.",
     "sessionIdleInvalid": "Use 0.25 (15 minutes) to 168 (7 days) hours.",

@@ -46,7 +46,7 @@ tags:
   - name: sharing
   - name: public
   - name: legal
-    description: The terms of use and the privacy notice (review D-10), published by the platform admin.
+    description: Public platform pages (reviews D-10, D-11) - the terms of use and the privacy notice the platform admin publishes, and the support contact.
   - name: admin
 
 paths:
@@ -1878,6 +1878,14 @@ paths:
         records acceptance of version 0.
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/LegalDocument" } } } }
+  /support:
+    get:
+      tags: [legal]
+      operationId: getSupportContact
+      security: []
+      description: The platform's support address (review D-11), shown on every page; `email` null while the platform admin has set none.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SupportContact" } } } }
   /auth/sign-up:
     get:
       tags: [auth]
@@ -2456,6 +2464,7 @@ paths:
                 currency: { type: string, pattern: "^[A-Z]{3}$" }
                 publicSignUp: { type: boolean }
                 sessionIdleMinutes: { type: integer, minimum: 15, maximum: 10080 }
+                supportEmail: { type: string, maxLength: 254, description: "an email address; an empty string removes it" }
                 reason: { type: string, minLength: 1, maxLength: 4000 }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PlatformSettings" } } } }
@@ -2996,8 +3005,14 @@ components:
       properties:
         currency: { type: string, description: "ISO 4217 code of every plan price" }
         publicSignUp: { type: boolean, description: "anyone may create an account at /sign-up (P57); off: accounts come only from setup links and invitations" }
+        supportEmail: { type: [string, "null"], maxLength: 254, description: "the support address on every page (review D-11); null: none set" }
         legalPlaceholders: { type: boolean, readOnly: true, description: "the terms of use or the privacy notice has no published text yet (review D-10): opening public sign-up should wait for them" }
         sessionIdleMinutes: { type: integer, minimum: 15, maximum: 10080, description: "a session without a request for this long expires (review D-13; 720 = 12 h, the default); an org may set a shorter one (`OrgSettings.sessionIdleMinutes`)" }
+    SupportContact:
+      type: object
+      required: [email]
+      properties:
+        email: { type: [string, "null"], description: "where people write for help (review D-11)" }
     LegalDocument:
       type: object
       required: [kind, version]

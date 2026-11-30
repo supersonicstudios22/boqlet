@@ -149,7 +149,7 @@ class PlanAdministration {
     PlatformSettings settings() {
         var values = platform.read();
         return new PlatformSettings(values.currency(), values.publicSignUp(), values.sessionIdleMinutes())
-                .legalPlaceholders(legal.placeholders());
+                .supportEmail(values.supportEmail()).legalPlaceholders(legal.placeholders());
     }
 
     /** Review D-10: a new version of the terms or the privacy notice, audited with its reason. */
@@ -174,13 +174,19 @@ class PlanAdministration {
         if (idle < 15 || idle > 10080) {
             throw AdminOrganisations.invalid("invalid_body", "Sessions expire after 15 minutes to 7 days (10,080 minutes) without activity.");
         }
-        var after = new PlatformConfig.Values(currency, open, idle);
+        String support = request.getSupportEmail() == null ? before.supportEmail()
+                : request.getSupportEmail().isBlank() ? null : request.getSupportEmail().strip();
+        if (support != null && (support.length() > 254 || !support.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))) {
+            throw AdminOrganisations.invalid("invalid_body", "Enter a valid support email address, or leave it empty.");
+        }
+        var after = new PlatformConfig.Values(currency, open, idle, support);
         if (!after.equals(before)) {
             platform.write(after);
             audit.record(actor, null, "platform.settings_changed", "platform", null, Map.of(
                     "from", Map.of("currency", before.currency(), "publicSignUp", before.publicSignUp(),
-                            "sessionIdleMinutes", before.sessionIdleMinutes()),
-                    "to", Map.of("currency", currency, "publicSignUp", open, "sessionIdleMinutes", idle), "reason", why));
+                            "sessionIdleMinutes", before.sessionIdleMinutes(), "supportEmail", String.valueOf(before.supportEmail())),
+                    "to", Map.of("currency", currency, "publicSignUp", open, "sessionIdleMinutes", idle,
+                            "supportEmail", String.valueOf(support)), "reason", why));
         }
         return settings();
     }

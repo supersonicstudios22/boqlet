@@ -1,6 +1,6 @@
 # F19 Platform admin console
 
-> **Status (2026-11-29):** Built (gaps). A suspended org shows its banner and the app hides every write action: the org actions keep reads and billing, the permissions of its projects, BoQs and presets keep their reads (review C-46). Overview, orgs, org detail, users, plans (list and editor with the effect on the orgs on a plan before saving; the watermark switch is "Watermark on exports: On", review A-42), platform settings (currency, public sign-up, session idle expiry; P57, D-13), funnel and health pages (`apps/app/app/(admin)/admin`, `services/api/src/main/java/com/boqlet/api/admin`), metadata only; every admin read and action is audited (P54 Q59, TF-156); a trial ends on a day in UTC (TF-153).
+> **Status (2026-11-29):** Built (gaps). A suspended org shows its banner and the app hides every write action: the org actions keep reads and billing, the permissions of its projects, BoQs and presets keep their reads (review C-46). Overview, orgs, org detail, users, plans (list and editor with the effect on the orgs on a plan before saving; the watermark switch is "Watermark on exports: On", review A-42), platform settings (currency, public sign-up, session idle expiry, support email, terms and privacy texts; P57, D-10, D-11, D-13), funnel and health pages (`apps/app/app/(admin)/admin`, `services/api/src/main/java/com/boqlet/api/admin`), metadata only; every admin read and action is audited (P54 Q59, TF-156); a trial ends on a day in UTC (TF-153).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - Not built: the vendors section, links to ops dashboards, billing-webhook failures and email bounces in health (the page says "not tracked yet", TF-154; `AdminReports.health()` has failed jobs and durations only), MFA.
 > - Revenue is always empty (`AdminReports.java`).
@@ -69,7 +69,9 @@ a customer.
    7 days, 12 h by default; orgs may shorten it, review D-13). Terms and privacy: the owner's texts
    in Markdown, each publish a new version (`PUT /admin/legal/{kind}`, audited
    `platform.legal_published`); a new terms version asks every account to accept it; while either
-   text is unpublished the sign-up switch warns (review D-10). Every change needs a reason and is audited (`plan.created`,
+   text is unpublished the sign-up switch warns (review D-10). The support email: shown in the Help
+   menu, under the sign-in and legal pages and with errors that say to contact support (`GET /support`,
+   empty while none is set; review D-11). Every change needs a reason and is audited (`plan.created`,
    `plan.updated`, `plan.deleted`, `platform.settings_changed`). The org detail's plan picker lists
    hidden plans too, and its override picker every catalogue key.
 

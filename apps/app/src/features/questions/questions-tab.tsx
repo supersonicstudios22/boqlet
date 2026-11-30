@@ -1,6 +1,7 @@
 "use client";
 
 import { Tooltip } from "@/components/ui/tooltip";
+import { HelpLink } from "@/features/help/support";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -109,6 +110,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
         <h3 className="text-heading" data-testid="questions-summary">
           {list.length ? t("summary", { unanswered: n.unanswered, blocking: n.blocking }) : t("none")}
         </h3>
+        <HelpLink section="questions" />
         {list.length > 0 && (
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2">

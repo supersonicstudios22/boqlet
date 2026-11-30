@@ -70,8 +70,9 @@ a setup, reset or invitation link, and without a link the public sign-up form wh
 | S35 | `/s/[token]` | anyone with the link | `/public/shares/{token}/*` | read sheet, line explanation, 3D, download if included |
 | S37 | (pricing module) `/{org}/pricing/pricebooks`, `/vendor/pricebooks` | org (edit per role) / vendor | pricebooks, items, history | edit, bulk edit, Excel template, import, copy |
 | S38 | (pricing module) BoQ workspace `?tab=pricing` | lead, estimator, approver | estimate lines, sources, totals | fill remembered, pick a price, type, export |
+| S46 | `/help`, `/help/measuring` | signed-in user | `GET /support` | the in-app guide and "How boqlet measures", sections linked from Questions and Billing; the support address (review D-11) |
 | S45 | `/terms`, `/privacy` | public | `GET /legal/{kind}` | read the terms of use and the privacy notice the platform admin published (a placeholder until then; review D-10) |
-| S36 | `/admin` (overview, funnel, orgs, orgs/[id], users, plans, plans/[id], plans/new, settings, vendors, health) | platform admin | `/admin/*` | notes, tags, plan change, trial, overrides, suspend, end session; create, edit and delete plans with their effect previewed; currency and public sign-up (P57), session idle expiry (D-13), publish the terms and privacy texts (D-10) |
+| S36 | `/admin` (overview, funnel, orgs, orgs/[id], users, plans, plans/[id], plans/new, settings, vendors, health) | platform admin | `/admin/*` | notes, tags, plan change, trial, overrides, suspend, end session; create, edit and delete plans with their effect previewed; currency and public sign-up (P57), session idle expiry (D-13), publish the terms and privacy texts (D-10), the support email (D-11) |
 
 Global chrome (all `/{org}` routes): top bar with org switcher, a search field that opens the
 **command palette** (⌘K / Ctrl+K: projects, BoQs, models and presets by name, only those the person

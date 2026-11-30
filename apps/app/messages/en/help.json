@@ -1,0 +1,62 @@
+{
+  "menu": "Help",
+  "guide": "Guide",
+  "measuring": "How boqlet measures",
+  "contact": "Contact support",
+  "contactNone": "Ask the boqlet team for help",
+  "supportLine": "Need help? Write to <link>{email}</link>.",
+  "supportLineNone": "Need help? Ask the boqlet team or the colleague who invited you.",
+  "helpLink": "Help with this page",
+  "terms": "Terms",
+  "privacy": "Privacy",
+  "guideTitle": "Guide",
+  "guideIntro": "A short guide to making a Bill of Quantities with boqlet, from the models to the Excel you send.",
+  "measuringTitle": "How boqlet measures",
+  "measuringIntro": "Where every number in a BoQ comes from, and what boqlet does when the model doesn't say.",
+  "sections": {
+    "start": {
+      "title": "Start: models and a project",
+      "body": "A **project** holds the models of one building: architecture, structure, services. Upload each discipline's IFC file as a **model**; a new export of the same file is a new **version** of that model, and boqlet compares versions for you.\n\nThe first time, the **setup** asks how your firm measures, codes and names things. The suggested setup is one click: it measures what the model contains, with neutral answers you can change later in the **Library**."
+    },
+    "questions": {
+      "title": "Questions",
+      "body": "boqlet asks when the model can't decide a number: an element no rule measures, a name it doesn't know, two sources that disagree (the file's quantity and the geometry), a value that is missing.\n\n- **Blocking** questions stop the BoQ from being complete until someone answers them.\n- Each question says which lines it affects and what each answer would do.\n- An answer is a **decision**: it is logged with who made it and when, and it is used again for the next model version."
+    },
+    "boq": {
+      "title": "The BoQ sheet",
+      "body": "Every line shows its quantity, its unit, its code and its description. Open a line to see **how it is calculated**: the formula, the values that went into it and the elements behind it, which you can show in the 3D view.\n\nYou can edit a line (an edit is marked and kept across runs), add lines for work that isn't in the model, and group the sheet by code, storey or how a line is measured."
+    },
+    "versions": {
+      "title": "Versions, review and sharing",
+      "body": "Save a **version** of the BoQ when it is ready to send; with approval switched on, a reviewer approves it first. The **Changes** tab compares two runs or versions line by line.\n\nA **share link** shows a BoQ to someone without an account, read-only. Exports go to Excel, in a working or an issue layout."
+    },
+    "billing": {
+      "title": "Plans and limits",
+      "body": "Your organisation's plan sets its limits: seats, active projects, model size, processing minutes and features such as share links and approval. **Settings, Billing** shows each limit and how much of it is used. When a limit is reached, the action says so before it starts; archiving a project frees its place. To change the plan, contact support."
+    },
+    "support": {
+      "title": "Getting help",
+      "body": "Use **Help** in the top bar for this guide and the support address. When you write, say which project and BoQ you mean, and what you expected to see."
+    },
+    "sources": {
+      "title": "Two sources for every quantity",
+      "body": "An IFC model can carry quantities the authoring tool wrote (its quantity sets) and it always carries geometry. boqlet reads both. When they agree, the file's quantity is used. When they disagree by more than a small tolerance, boqlet measures the geometry, recommends the value that is plausible, and asks you which to use; the line is marked until you answer."
+    },
+    "rules": {
+      "title": "Rules choose, they don't measure",
+      "body": "A **rule set** decides which elements become which lines, in which unit, what is deducted and how lines are split. It only selects and combines the measured values; it never invents a number. Every formula is shown on the line it produces."
+    },
+    "nothing": {
+      "title": "Nothing is dropped silently",
+      "body": "An element no rule measures becomes a question, not a missing line. A missing value becomes a marked line or a question. Every decision is in the log, with its author."
+    },
+    "codes": {
+      "title": "Codes never change a number",
+      "body": "A **classification** gives lines their codes and groups. Changing it changes how the BoQ is organised, never a quantity."
+    },
+    "limits": {
+      "title": "What boqlet can't know",
+      "body": "boqlet measures what is modelled. Work that isn't in the model (temporary works, preliminaries, items below the model's level of detail) is added as lines of your own. A model that is wrong gives a BoQ that is wrong in the same way: check the questions and the plausibility warnings before you send it."
+    }
+  }
+}

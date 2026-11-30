@@ -311,6 +311,17 @@ class NativeAuthTest {
                     .content("{\"body\":\"Privacy text\",\"reason\":\"First version\"}")).andExpect(status().isOk());
             http.perform(get("/api/v1/admin/settings").cookie(session)).andExpect(status().isOk())
                     .andExpect(jsonPath("$.legalPlaceholders").value(false));
+            // Review D-11: the support address, set by the admin, read by anyone; empty removes it.
+            http.perform(get("/api/v1/support")).andExpect(status().isOk()).andExpect(jsonPath("$.email").isEmpty());
+            http.perform(put("/api/v1/admin/settings").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"supportEmail\":\"not an address\",\"reason\":\"Support\"}")).andExpect(status().isBadRequest());
+            http.perform(put("/api/v1/admin/settings").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"supportEmail\":\"help@example.test\",\"reason\":\"Support\"}")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.supportEmail").value("help@example.test"));
+            http.perform(get("/api/v1/support")).andExpect(status().isOk()).andExpect(jsonPath("$.email").value("help@example.test"));
+            http.perform(put("/api/v1/admin/settings").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"supportEmail\":\"\",\"reason\":\"Support\"}")).andExpect(status().isOk());
+            http.perform(get("/api/v1/support")).andExpect(jsonPath("$.email").isEmpty());
         } finally {
             db.update("UPDATE users SET platform_role = NULL WHERE email = ?", email);
         }

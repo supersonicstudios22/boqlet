@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { HelpLink, SupportLine } from "@/features/help/support";
 import { useBilling, useCheckout, useEntitlements, usePortal, type Plan } from "@/api/hooks/billing";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ export function BillingSettings() {
       <section className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
         <h2 className="text-title">{t("plan", { name: current?.name ?? billing.data.planId })}</h2>
         <span className="label-caps text-muted-foreground">{t(`status.${billing.data.status}`)}</span>
+        <HelpLink section="billing" />
         {billing.data.currentPeriodEnd && <span className="text-muted-foreground">{t("renews", { date: format.dateTime(new Date(billing.data.currentPeriodEnd), { dateStyle: "medium" }) })}</span>}
         {/* Review C-44: billing is manual (D7), so there is no portal to manage it in yet. */}
         {billing.data.provider !== "manual" && (
@@ -129,9 +131,13 @@ export function BillingSettings() {
           })}
         </ul>
         {(checkout.isError || portal.isError) && (
-          <p role="alert" className="text-error">
-            {message(checkout.error ?? portal.error)}
-          </p>
+          <div className="flex flex-col gap-1">
+            <p role="alert" className="text-error">
+              {message(checkout.error ?? portal.error)}
+            </p>
+            {/* Review D-11: "contact us" says where. */}
+            <SupportLine className="text-muted-foreground" />
+          </div>
         )}
       </section>
     </div>

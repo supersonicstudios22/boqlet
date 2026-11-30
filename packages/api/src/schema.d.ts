@@ -2064,6 +2064,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The platform's support address (review D-11), shown on every page; `email` null while the platform admin has set none. */
+        get: operations["getSupportContact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/sign-up": {
         parameters: {
             query?: never;
@@ -3112,10 +3129,16 @@ export interface components {
             currency: string;
             /** @description anyone may create an account at /sign-up (P57); off: accounts come only from setup links and invitations */
             publicSignUp: boolean;
+            /** @description the support address on every page (review D-11); null: none set */
+            supportEmail?: string | null;
             /** @description the terms of use or the privacy notice has no published text yet (review D-10): opening public sign-up should wait for them */
             readonly legalPlaceholders?: boolean;
             /** @description a session without a request for this long expires (review D-13; 720 = 12 h, the default); an org may set a shorter one (`OrgSettings.sessionIdleMinutes`) */
             sessionIdleMinutes: number;
+        };
+        SupportContact: {
+            /** @description where people write for help (review D-11) */
+            email: string | null;
         };
         LegalDocument: {
             /** @enum {string} */
@@ -8837,6 +8860,26 @@ export interface operations {
             };
         };
     };
+    getSupportContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportContact"];
+                };
+            };
+        };
+    };
     getSignUpStatus: {
         parameters: {
             query?: never;
@@ -9984,6 +10027,8 @@ export interface operations {
                     currency?: string;
                     publicSignUp?: boolean;
                     sessionIdleMinutes?: number;
+                    /** @description an email address; an empty string removes it */
+                    supportEmail?: string;
                     reason: string;
                 };
             };

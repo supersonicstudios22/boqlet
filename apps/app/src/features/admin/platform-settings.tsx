@@ -19,7 +19,7 @@ export function AdminSettingsView() {
   if (!settings.data) return <LoadingLines />;
   return (
     <div className="flex max-w-2xl flex-col gap-10">
-      <SettingsForm key={`${settings.data.currency}:${settings.data.publicSignUp}:${settings.data.sessionIdleMinutes}`} saved={settings.data} />
+      <SettingsForm key={`${settings.data.currency}:${settings.data.publicSignUp}:${settings.data.sessionIdleMinutes}:${settings.data.supportEmail ?? ""}`} saved={settings.data} />
       <LegalTexts />
     </div>
   );
@@ -34,9 +34,13 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
   const [idleHours, setIdleHours] = useState(String(saved.sessionIdleMinutes / 60));
   const idleMinutes = Math.round(Number(idleHours) * 60);
   const validIdle = idleHours.trim() !== "" && Number.isFinite(idleMinutes) && idleMinutes >= 15 && idleMinutes <= 10080;
+  // Review D-11: the support address on every page; empty removes it.
+  const [support, setSupport] = useState(saved.supportEmail ?? "");
+  const validSupport = support.trim() === "" || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(support.trim());
   const validCurrency = /^[A-Z]{3}$/.test(currency);
-  const changed = currency !== saved.currency || open !== saved.publicSignUp || (validIdle && idleMinutes !== saved.sessionIdleMinutes);
-  const valid = validCurrency && validIdle;
+  const changed = currency !== saved.currency || open !== saved.publicSignUp || (validIdle && idleMinutes !== saved.sessionIdleMinutes)
+    || support.trim() !== (saved.supportEmail ?? "");
+  const valid = validCurrency && validIdle && validSupport;
   return (
     <div className="flex max-w-2xl flex-col gap-6" data-testid="admin-settings">
       <h1 className="text-title">{t("title")}</h1>
@@ -61,6 +65,17 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
           <p className="border-l-2 border-[var(--status-attention)] pl-3" data-testid="legal-placeholders-warning">{t("legalPlaceholders")}</p>
         )}
       </div>
+      <Field id="platform-support" label={t("supportEmail")} hint={t("supportEmailHint")} error={validSupport ? undefined : t("supportEmailInvalid")}>
+        <Input
+          id="platform-support"
+          type="email"
+          className="w-80"
+          maxLength={254}
+          value={support}
+          onChange={(e) => setSupport(e.target.value)}
+          data-testid="platform-support-email"
+        />
+      </Field>
       <Field id="platform-session-idle" label={t("sessionIdle")} hint={t("sessionIdleHint")} error={validIdle ? undefined : t("sessionIdleInvalid")}>
         <Input
           id="platform-session-idle"
@@ -85,7 +100,7 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
         submit={t("save")}
         canSubmit={changed && valid}
         onSubmit={async (reason) => {
-          await update.mutateAsync({ currency, publicSignUp: open, sessionIdleMinutes: idleMinutes, reason });
+          await update.mutateAsync({ currency, publicSignUp: open, sessionIdleMinutes: idleMinutes, supportEmail: support.trim(), reason });
           toast.success(t("saved"));
         }}
       />

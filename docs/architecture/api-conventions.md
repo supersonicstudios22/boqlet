@@ -33,7 +33,7 @@ checks part of them (`tests/contract`, docs/testing/README.md).
   every secured operation; `bearer` is the alternative that goes with it only in OIDC mode.
 - Public endpoints (`security: []`): `POST /auth/sign-in`, `POST /auth/set-password`, `POST /auth/setup-link`,
   `POST /auth/sign-up`, `POST /auth/password-reset`, `GET /auth/sign-up`, `GET /plans`, invitation
-  previews by token, `GET /legal/{kind}` (the terms and privacy notice, review D-10),
+  previews by token, `GET /legal/{kind}` (the terms and privacy notice, review D-10), `GET /support` (D-11),
   `/public/shares/{token}/*` (F18) and the billing webhook. `tests/contract/auth.test.ts` checks that every other operation answers `401`
   without a session.
 

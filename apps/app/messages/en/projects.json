@@ -196,7 +196,8 @@
       "plan_created": "Created a plan (platform admin)",
       "plan_updated": "Changed a plan (platform admin)",
       "plan_deleted": "Deleted a plan (platform admin)",
-      "platform_settings_changed": "Changed the platform settings (platform admin)"
+      "platform_settings_changed": "Changed the platform settings (platform admin)",
+      "platform_legal_published": "Published the terms of use or the privacy notice (platform admin)"
     },
     "unknownAction": "Another change",
     "subject": "“{name}”"

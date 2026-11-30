@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { DimensionRule } from "@/components/dimension-rule";
 import { APP_NAME } from "@/config";
 import { cn } from "@/lib/utils";
+import { PublicFooterLinks } from "@/features/help/support";
 import { AnimatedWordmark } from "./animated-wordmark";
 import { Wordmark } from "./wordmark";
 import styles from "./auth-split.module.css";
@@ -37,6 +38,8 @@ export function AuthSplit({ children }: { children: ReactNode }) {
         <div className="flex flex-1 flex-col justify-center py-12">
           <div className="mx-auto flex w-full max-w-md flex-col gap-6">{children}</div>
         </div>
+        {/* Reviews D-10, D-11: the terms, the privacy notice and the support address from every sign-in page. */}
+        <PublicFooterLinks />
       </div>
       <AuthPoster label={t("label")} title={t("title")} measure={t("measure")} />
     </div>

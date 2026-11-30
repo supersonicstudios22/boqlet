@@ -7,6 +7,7 @@ import { APP_NAME } from "@/config";
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import { OrgSwitcher } from "@/features/orgs/org-switcher";
 import { CommandPalette } from "@/features/command-palette/command-palette";
+import { HelpMenu } from "@/features/help/help-menu";
 import { LeftNav } from "./left-nav";
 import { NavMenu } from "./nav-menu";
 import { ThemeSwitch } from "./theme-switch";
@@ -42,6 +43,7 @@ export function ShellFrame({ org, children }: { org: string; children: ReactNode
         <div className="flex-1" />
         <CommandPalette />
         <NotificationBell />
+        <HelpMenu />
         <ThemeSwitch />
         <UserMenu />
       </header>

@@ -10,6 +10,7 @@ import { API_BASE_URL } from "@/config";
 import { LoadingLines } from "@/components/loading";
 import { usePageTitle } from "@/lib/page-title";
 import { Markdown } from "./markdown";
+import { SupportLine } from "@/features/help/support";
 
 export type LegalKind = Schemas["LegalDocument"]["kind"];
 
@@ -67,6 +68,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
           <Markdown text={doc.data.body} className="prose-text" />
         </>
       )}
+      <SupportLine className="text-muted-foreground" />
       <p className="text-muted-foreground">
         {t.rich("otherDocument", { link: () => <Link className="text-link underline" href={`/${other}`}>{t(other)}</Link> })}
       </p>

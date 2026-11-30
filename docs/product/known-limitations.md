@@ -60,6 +60,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   reset requests per address and 3 per email in 15 minutes). No captcha or proof-of-work provider
   is plugged in (`HumanCheck` is the interface for one); to add before sign-up gets traffic. Sign-up is off until the platform admin opens it (Settings in the
   console).
+- **Help is a short in-app guide and a support email** (review D-11): `/help` and `/help/measuring`
+  in English (the guide follows the UI locale once there are more), contextual links on Questions and
+  Billing, and the support address the platform admin sets (until it is set, pages say to ask the boqlet
+  team). No in-app chat, ticketing or searchable help centre.
 - **The terms of use and the privacy notice are placeholders** until the owner supplies the texts
   and a platform admin publishes them (Settings in the console; review D-10). Until then `/terms`
   and `/privacy` say so, sign-up still asks people to accept the terms and records version 0, and
