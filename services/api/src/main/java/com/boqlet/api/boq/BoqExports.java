@@ -73,6 +73,42 @@ public class BoqExports {
         return startRun(runId, actor, groupBy, null, false);
     }
 
+    /** Review D-40: the export formats besides the workbook, each a file of its own (extension, kind). */
+    record Format(String extension, String suffix, String kind) {}
+
+    static final Map<String, Format> FORMATS = Map.of(
+            "xlsx", new Format(".xlsx", "", "boq_xlsx"),
+            "csv", new Format(".csv", "", "boq_csv"),
+            "pdf", new Format(".pdf", "", "boq_pdf"),
+            "dimsheet", new Format(".xlsx", "_dimensions", "boq_dimsheet"),
+            "ifc", new Format(".ifc", "_cost-schedule", "boq_ifc"));
+
+    /**
+     * A run in a format other than the workbook (review D-40): always a new file from the stored run, a saved
+     * version's with that version's label, note and time (its frozen workbook stays the one file it keeps).
+     */
+    @Transactional
+    public Job startRun(UUID runId, UUID actor, String groupBy, String profile, boolean calculation, String format) {
+        if (format == null || format.equals("xlsx")) return startRun(runId, actor, groupBy, profile, calculation);
+        if (!FORMATS.containsKey(format)) {
+            throw new com.boqlet.api.http.ApiException(HttpStatus.BAD_REQUEST, "invalid_body", "Unknown export format.", Map.of("format", format));
+        }
+        var run = runs.visible(runId, actor);
+        if (groupBy != null && !builtIn(groupBy) && (run.run().getClassifications() == null
+                || run.run().getClassifications().stream().noneMatch(system -> groupBy.equals(system.getId())))) {
+            throw new com.boqlet.api.http.ApiException(HttpStatus.BAD_REQUEST, "invalid_body",
+                    "groupBy is not a classification of this run, ~storey or ~rule.", Map.of("groupBy", groupBy));
+        }
+        var scope = boqs.bill(run.boq(), actor);
+        if (!runId.equals(scope.revision().run())) scope = boqs.revision(run.run().getRevisionId(), actor);
+        var version = scope.revision();
+        boolean saved = version.status() == RevisionStatus.ISSUED;
+        var entry = schedule(scope, run, actor, groupBy, saved, version.label(), saved ? version.issueNote() : null,
+                saved ? version.issued() : null, saved && version.issuer() != null ? version.issuer() : actor,
+                profile == null ? (saved ? ISSUE : WORKING) : profile, calculation, format);
+        return jobs.get(entry.job(), actor);
+    }
+
     /**
      * A run's Excel. `profile` null is the default for the run (DEC-40): `working` for a working version's run, the
      * frozen `issue` file for a saved version's run. Another profile of a saved version's run (or `issue` with the
@@ -140,6 +176,12 @@ public class BoqExports {
 
     Scheduled schedule(BoqAccess.Scope scope, RunCatalog.Entry run, UUID actor, String groupBy, boolean frozen,
                        String label, String note, OffsetDateTime issued, UUID issuer, String profile, boolean calculation) {
+        return schedule(scope, run, actor, groupBy, frozen, label, note, issued, issuer, profile, calculation, "xlsx");
+    }
+
+    Scheduled schedule(BoqAccess.Scope scope, RunCatalog.Entry run, UUID actor, String groupBy, boolean frozen,
+                       String label, String note, OffsetDateTime issued, UUID issuer, String profile, boolean calculation,
+                       String format) {
         if (run.resultKey() == null) throw BoqAccess.failure(HttpStatus.CONFLICT, "no_run", "Generate the BoQ before exporting.");
         var project = scope.project();
         var revision = scope.revision();
@@ -194,6 +236,13 @@ public class BoqExports {
         // A file other than the default for its run says which it is: a saved version's working workbook, a working
         // version's issue workbook (the frozen file and the sheet's Excel keep their names).
         String suffix = profile.equals(frozen ? ISSUE : WORKING) && !calculation ? "" : "_" + profile + (calculation ? "-calculation" : "");
+        if (!format.equals("xlsx")) {
+            // Review D-40: another format is never the frozen file; its name says its format (`_dimensions`, `.csv`).
+            var kind = FORMATS.get(format);
+            return enqueue(project, actor, revision.id(), kind.kind(), "run", currentId,
+                    file.substring(0, file.length() - ".xlsx".length()) + suffix + kind.suffix() + kind.extension(),
+                    Map.of("resultKey", run.resultKey(), "meta", metadata, "format", format));
+        }
         file = file.substring(0, file.length() - ".xlsx".length()) + suffix + ".xlsx";
         return enqueue(project, actor, revision.id(), frozen ? "issued_boq_xlsx" : "boq_xlsx", "run", currentId,
                 file, Map.of("resultKey", run.resultKey(), "meta", metadata));
@@ -227,7 +276,7 @@ public class BoqExports {
         var row = visible(id, actor);
         if (row.key() == null) throw BoqAccess.missing("export");
         if (row.view().getKind().equals("issued_boq_xlsx")) record(row.org(), row.project(), actor, "export.downloaded", id);
-        return storage.downloadAttachment(row.key(), XLSX, row.view().getFileName());
+        return storage.downloadAttachment(row.key(), mediaType(row.view().getFileName()), row.view().getFileName());
     }
 
     Map<String, String> positions(UUID run, String group) {
@@ -363,4 +412,14 @@ public class BoqExports {
             return new Numbered(key, index, code, number);
         }
     }
+
+    /** The file's media type from its name (review D-40: the formats share one exports table). */
+    static String mediaType(String fileName) {
+        String name = fileName == null ? "" : fileName.toLowerCase(java.util.Locale.ROOT);
+        if (name.endsWith(".csv")) return "text/csv; charset=utf-8";
+        if (name.endsWith(".pdf")) return "application/pdf";
+        if (name.endsWith(".ifc")) return "application/x-step";
+        return XLSX;
+    }
+
 }

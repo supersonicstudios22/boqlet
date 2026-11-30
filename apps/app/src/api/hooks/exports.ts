@@ -44,9 +44,13 @@ export async function downloadWhenDone(job: Job) {
  */
 export type ExportChoice = "working" | "issue" | "issueCalculation";
 
-function exportBody(groupBy: string | null | undefined, choice: ExportChoice | undefined) {
+/** Review D-40, D-41: the workbook, a PDF of the bill, the lines as CSV, a dimension sheet, an IFC4 cost schedule. */
+export const EXPORT_FORMATS = ["xlsx", "pdf", "csv", "dimsheet", "ifc"] as const;
+export type ExportFormat = (typeof EXPORT_FORMATS)[number];
+
+function exportBody(groupBy: string | null | undefined, choice: ExportChoice | undefined, format: ExportFormat = "xlsx") {
   return {
-    format: "xlsx" as const,
+    format,
     ...(groupBy ? { groupBy } : {}),
     ...(choice ? { profile: choice === "working" ? ("working" as const) : ("issue" as const) } : {}),
     ...(choice === "issueCalculation" ? { includeCalculation: true } : {}),
@@ -56,9 +60,9 @@ function exportBody(groupBy: string | null | undefined, choice: ExportChoice | u
 /** F12: a run's BoQ Excel (the `export_xlsx` job), downloaded when it is written. No choice: the run's default. */
 export function useExportRun(runId: string) {
   return useMutation({
-    mutationFn: async ({ groupBy, choice, run }: { groupBy?: string | null; choice?: ExportChoice; run?: string }) => {
+    mutationFn: async ({ groupBy, choice, run, format }: { groupBy?: string | null; choice?: ExportChoice; run?: string; format?: ExportFormat }) => {
       const id = run ?? runId;
-      return downloadWhenDone((await api.POST("/runs/{runId}/exports", { params: { path: { runId: id } }, body: exportBody(groupBy, choice), headers: idempotencyHeaders(`exportRun:${id}`, { groupBy: groupBy ?? null, choice: choice ?? null }) })).data!);
+      return downloadWhenDone((await api.POST("/runs/{runId}/exports", { params: { path: { runId: id } }, body: exportBody(groupBy, choice, format), headers: idempotencyHeaders(`exportRun:${id}`, { groupBy: groupBy ?? null, choice: choice ?? null, format: format ?? "xlsx" }) })).data!);
     },
   });
 }

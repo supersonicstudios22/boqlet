@@ -22,10 +22,12 @@ class ExportJob implements JobHandler {
     public Map<String, Object> finished(Jobs.Attempt attempt, String status, JsonNode result) {
         if (!status.equals("succeeded")) return null;
         var output = result.path("output");
-        String key = output.path("xlsxKey").asText();
+        // Review D-40: `fileKey` names any format's file (`export.<ext>`); a workbook also has `xlsxKey`.
+        String key = output.hasNonNull("fileKey") ? output.path("fileKey").asText() : output.path("xlsxKey").asText();
         long bytes = output.path("sizeBytes").asLong();
-        if (!key.equals(attempt.attemptPrefix() + "export.xlsx") || bytes <= 0) {
-            throw new IllegalStateException("Invalid Excel artifact.");
+        if (!java.util.Set.of("xlsx", "csv", "pdf", "ifc").stream().anyMatch(ext -> key.equals(attempt.attemptPrefix() + "export." + ext))
+                || bytes <= 0) {
+            throw new IllegalStateException("Invalid export artifact.");
         }
         database.update("UPDATE exports SET storage_key = ?, size_bytes = ? WHERE id = ? AND job_id = ?",
                 key, bytes, attempt.subject(), attempt.id());

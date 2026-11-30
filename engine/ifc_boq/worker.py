@@ -18,7 +18,7 @@ import jsonschema
 
 from . import __version__, presets, service
 from .diff import compare
-from .export_xlsx import export
+from .export_formats import FORMATS
 from .geometry import load_meshes, save_meshes
 from .invariants import InvariantError
 from .parse import PARSE_FORMAT, IfcFileError, parse_file, sha256
@@ -257,7 +257,7 @@ def _run_result(job, storage, prefix, progress, *, check_result=True, models=Non
             **config.get("meta", {}),
         }
         output["xlsxKey"] = prefix + "boq.xlsx"
-        storage.put_bytes(output["xlsxKey"], export(result, meta))
+        storage.put_bytes(output["xlsxKey"], FORMATS["xlsx"].render(result, meta))
     write_json_gzip(storage, output["resultKey"], result)
     return output, result
 
@@ -344,7 +344,12 @@ def _diff(job, storage, prefix, progress):
 
 
 def _export_xlsx(job, storage, prefix, progress):
-    progress("export", 25, "Rendering workbook")
+    """An export: the workbook, or another of the BoQ's formats (review D-40: csv, pdf, dimsheet). The job type keeps
+    its name; `format` picks the renderer and the file's extension (`export.<ext>`)."""
+    fmt = FORMATS.get(job.get("format") or "xlsx")
+    if fmt is None:
+        raise ValueError(f"Unknown export format {job.get('format')!r}")
+    progress("export", 25, "Rendering workbook" if fmt.extension == "xlsx" else f"Rendering {job.get('format')}")
     meta = job.get("meta", {})
     if diff_key := job.get("diffKey"):
         data = read_json_gzip(storage, diff_key)
@@ -354,10 +359,10 @@ def _export_xlsx(job, storage, prefix, progress):
         data = read_json_gzip(storage, job["resultKey"])
         if meta.get("publicShare"):
             data = _public_workbook_result(data, meta.get("publicLog", False))
-        contents = export(data, meta)
-    key = prefix + "export.xlsx"
+        contents = fmt.render(data, meta)
+    key = prefix + f"export.{fmt.extension}"
     storage.put_bytes(key, contents)
-    return {"xlsxKey": key, "sizeBytes": len(contents)}, {}
+    return {**({"xlsxKey": key} if fmt.extension == "xlsx" else {}), "fileKey": key, "sizeBytes": len(contents)}, {}
 
 
 def _public_workbook_result(result, include_log):

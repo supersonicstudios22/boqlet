@@ -358,6 +358,8 @@ item. The package's PROGRESS.md row points here.
 | DEC-219 | WP-D9 D-37 | **`LINES` sums a rule's lines, not a code's; manual lines run after the derived lines; the block import is an engine read and build with no store of its own; item templates are a code's item text and a new `Code.unit`.** The item names `lines(code)`, but codes are given in step 5, after manual lines, and a map rule may read `qty`: summing by code would make a line's code depend on a line's quantity that depends on codes. A rule id is known before classification and is what derived rules already read (`from`), so `LINES("rule id", "unit")` it is; summing a classification section stays a sheet subtotal. Derived lines' edits now apply before manual lines, so `line()` reads the edited value as derived rules do (an excluded line counts 0, Q48). A cycle flags every line in it (never a guess at an order); `LINES` over lines in two units needs the unit. "Import lines" reuses the code-list reader (`read_table`, number cells written in the firm's format so text and number cells parse alike, A-30) and the existing edits batch (all or nothing, audited as manual lines), so no new table or job. Item templates: the item asks for "item text + default unit/kind"; the kind is what the line is (a preliminary, a provisional sum), not what its code is, so only `Code.unit` is added (a label, rule 6), and an item text with blanks is replaced by the title (a manual line has no element to fill them). |
 | DEC-220 | WP-D9 D-38 | **The client template is a code list (`kind: "client"`) made by the existing import; its order is reported, not enforced.** "Codes, item texts, order" map onto what a code list already holds: codes in the file's order, `description` as the item text and the hierarchy from the separator; the one field missing was the unit, added as `Code.unit` (shared with D-37's templates). A client BoQ has one text column, so mapping it to title and item text is allowed and the title becomes the first line (cut at 120 characters). Ordering lines by list position instead of code order would touch the sheet, the Excel, position numbers and the server-side grouping for every list, and client numbering is almost always in code order; so the import reports a file whose siblings are out of code order (N-97 for a list-order option). The acceptance ("a sample client workbook becomes a classification used by a BoQ") is an engine test: the workbook is built in the test (no client document in the repo, rule 8), imported, and used with a one-rule map on the Duplex. |
 | DEC-221 | WP-D9 D-39 | **"Start from your last BoQ" is a server call that makes drafts; the old-workbook reading of F16 "Later" stays out.** The item says "a saved BoQ's presets and answers (as org drafts)": one endpoint (`setup/from-boq`) reads the BoQ's current inputs and makes the drafts the wizard already works in, so the steps, the preview and "Publish all" are unchanged. Answers: name answers are what a firm repeats project to project and have a dictionary form (a promotion's entry), so they go into the dictionary draft; other answers are project-specific (D-24 keeps them as proposals) and are not copied. A kind the org already has is continued, as "Make it ours" does, so the plan's company-preset limit is never hit by a second run; the BoQ's rule set then reaches the org only when the org has none. F16's "upload a BoQ you made before" (xlsx, Q23: how to match items to kinds of line) is the owner's open question and is not part of D-39. |
+| DEC-222 | WP-D10 D-40 | **ReportLab for the PDF; every format reads one layout; the dimension sheet is a workbook.** The item allows "a headless renderer or ReportLab" and names the risk "PDF engine weight in the worker image": ReportLab is pure Python with a small C accelerator (a few MB), where a headless browser or LibreOffice would add hundreds of MB to every worker. Rather than refactor the tested workbook writer, `export_formats.layout` walks the same groups with the workbook's own helpers (`_Group`, `section_path`, `position_numbers`, `shown`, `subtotal`), so the PDF and CSV can't order or total differently. The PDF shows the bill only (no Cover or Calculation pages; its header carries the Cover's facts) in Helvetica: a font with wider coverage is a later item (N-99). The CSV is data: lines only, the section in a column, the firm's decimal mark without thousands marks, `;` between columns where `,` is the decimal mark (Excel's own CSV convention in those locales), UTF-8 with a BOM. A dimension sheet for a second QS is a workbook (they tick it in Excel), named `_dimensions.xlsx`. The job type stays `export_xlsx` (its name is stored on jobs and handlers); `format` in its input picks the renderer and `fileKey` names the file. |
+| DEC-223 | WP-D10 D-41 | **IfcCostSchedule built; GAEB DA XML and ÖNORM A 2063 skipped as the owner's (the session's instruction: anything needing the owner is skipped).** The item puts a sourcing check first. IFC4 is buildingSMART's open schema and ifcopenshell is already a dependency, so the cost schedule is built and validated against the schema in the test. GAEB's terms for building its format into a sold product could not be verified here, ÖNORM A 2063 is a paid standard whose text may not be copied or fed to AI tools (rule 8), and whether DACH firms need either at launch is the owner's Q12: both go to WP-D10b (D-41b) with status `skipped`. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -2176,6 +2178,16 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** schema validation tests (schema fetched at test time if its licence forbids committing it).
 - **Effort:** L · **Depends on:** D-40 · **Risk:** licensing — stop and record if a format can't be implemented without licensed material.
 
+#### D-41b · Export formats III: GAEB DA XML and ÖNORM A 2063 (owner: Q12 and licence terms)  (WP-D10b)
+- **Sources:** PRD-005 · FM-46 · split from D-41 (DEC-223)
+- **Problem:** D-41's sourcing check (`docs/domain/sourcing-and-licensing.md`) found GAEB's terms for a sold product unverified and ÖNORM A 2063 a paid standard; whether DACH firms need either at launch is Q12.
+- **Why it matters:** DE/AT public tenders can require GAEB files.
+- **Change and approach:** once the owner answers Q12 and has the terms (or a licence), adapters on D-40's interface (`export_formats.FORMATS`), schema use only, nothing licensed in the repo (rule 8).
+- **Files:** `engine/ifc_boq/export_gaeb.py`, `export_onorm.py` (new), `docs/domain/sourcing-and-licensing.md`, Q12.
+- **Acceptance:** a GAEB file validates against the public schema; nothing licensed in the repo.
+- **Tests:** schema validation tests (schema fetched at test time if its licence forbids committing it).
+- **Effort:** M · **Depends on:** D-40, the owner's Q12 and licence terms · **Risk:** licensing.
+
 #### D-42 · Faces and rooms: recesses from geometry, openings placed on faces, per-face embedded intersection, 2nd-level space boundaries  (WP-D11)
 - **Sources:** FM-85, FM-91, FM-93 · QS-009 (follow-up)
 - **Problem:** recess only when typed (`measure.py:143-148`); openings shared in proportion across faces; space boundaries topology only (`parse.py:773-783`).
@@ -2871,7 +2883,7 @@ means compare-baseline must report 0 differences.
 - **Expected baseline changes:** none (new expression functions unused by shipped presets).
 
 #### WP-D10 · Export formats
-- **Items:** D-40, D-41
+- **Items:** D-40, D-41 (IfcCostSchedule; GAEB and ÖNORM split to WP-D10b, skipped, DEC-223)
 - **Requires:** WP-C5
 - **Touches:** `engine/ifc_boq/export_*.py`, `engine/requirements.txt`, `boq/BoqExports.java`, `packages/api/openapi.yaml`, exports tab, `docs/domain/sourcing-and-licensing.md`, Q12.
 - **Entry check:** standard; for D-41 the sourcing check recorded first.
@@ -2973,6 +2985,14 @@ means compare-baseline must report 0 differences.
 - **Touches:** `services/api/.../library/Library.java`, `engine/ifc_boq/rpc.py`, `packages/api/openapi.yaml`, `apps/app/src/features/library/*`.
 - **Entry check:** standard.
 - **Exit check:** standard (contract + Java + engine RPC).
+- **Expected baseline changes:** none.
+
+#### WP-D10b · GAEB DA XML and ÖNORM A 2063 (split from WP-D10)
+- **Items:** D-41b
+- **Requires:** WP-D10; the owner's answer to Q12 and the formats' licence terms
+- **Touches:** `engine/ifc_boq/export_*.py`, `docs/domain/sourcing-and-licensing.md`, `docs/product/open-questions.md`.
+- **Entry check:** standard; the owner's Q12 answer and terms recorded first.
+- **Exit check:** standard (contract + Java); no licensed material in the repo (rule 8).
 - **Expected baseline changes:** none.
 
 ### Phase E packages

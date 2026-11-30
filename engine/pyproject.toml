@@ -21,6 +21,7 @@ dependencies = [
   "psycopg[binary]>=3.2,<4",
   "google-re2>=1.1,<2",
   "shapely>=2.0",
+  "reportlab>=4.2,<5",
 ]
 
 [project.optional-dependencies]
@@ -71,7 +72,7 @@ warn_unreachable = false
 # Libraries without type hints.
 module = ["ifcopenshell", "ifcopenshell.*", "trimesh", "trimesh.*", "manifold3d", "re2", "networkx", "networkx.*",
           "boto3", "boto3.*", "botocore", "botocore.*", "jsonschema", "jsonschema.*", "openpyxl", "openpyxl.*",
-          "uvicorn", "psycopg", "psycopg.*", "shapely", "shapely.*"]
+          "uvicorn", "psycopg", "psycopg.*", "shapely", "shapely.*", "reportlab", "reportlab.*"]
 ignore_missing_imports = true
 
 # Baseline (review B-10): the error codes each module still has under strict, with today's counts, to burn

@@ -861,6 +861,21 @@
       "issueCalculation": "Za slanje, sa obračunom"
     },
     "excel": "Izvezi Excel",
+    "exportFormat": "Izvezi",
+    "format": "Format",
+    "formats": {
+      "xlsx": "Excel radna sveska",
+      "pdf": "PDF predmera",
+      "csv": "CSV stavki",
+      "dimsheet": "Građevinska knjiga mera (Excel)",
+      "ifc": "IFC plan troškova"
+    },
+    "formatHints": {
+      "pdf": "Predmer na položenim stranicama, sa firmom, projektom, predmerom, verzijom i datumom na svakoj stranici. Radni profil dodaje napomene stavki.",
+      "csv": "Jedan red po stavci, sa decimalnim znakom firme (tačka-zarez razdvaja kolone kada je zarez decimalni znak).",
+      "dimsheet": "Za proveru drugog obračunara: elementi svake stavke sa brojem komada, merama (izmerenim ulazima) i proizvodom.",
+      "ifc": "IFC4 datoteka sa predmerom kao IfcCostSchedule (stavka troška za svaki odeljak i stavku, količine u SI jedinicama), za openBIM alate."
+    },
     "exporting": "Upisivanje Excel datoteke…",
     "exported": "{file} je preuzet",
     "saved": "Sačuvana verzija {label}",
@@ -875,7 +890,11 @@
     "kinds": {
       "boq_xlsx": "Predmer (radni)",
       "issued_boq_xlsx": "Predmer (sačuvan)",
-      "changes_xlsx": "Izveštaj o promenama"
+      "changes_xlsx": "Izveštaj o promenama",
+      "boq_pdf": "Predmer (PDF)",
+      "boq_csv": "Stavke (CSV)",
+      "boq_dimsheet": "Knjiga mera",
+      "boq_ifc": "Plan troškova (IFC)"
     },
     "cancel": "Otkaži",
     "import": {

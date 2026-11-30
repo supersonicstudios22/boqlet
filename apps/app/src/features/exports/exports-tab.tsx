@@ -11,7 +11,7 @@ import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import type { Boq } from "@/api/hooks/boqs";
 import { useRevisions } from "@/api/hooks/diffs";
-import { saveFile, useExportRun, type ExportChoice } from "@/api/hooks/exports";
+import { EXPORT_FORMATS, saveFile, useExportRun, type ExportChoice, type ExportFormat } from "@/api/hooks/exports";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
   const systems = run?.classifications ?? [];
   const [groupBy, setGroupBy] = useState<string | null>(systems[0]?.id ?? null);
   const [choice, setChoice] = useState<ExportChoice>("working");
+  const [format, setFormat] = useState<ExportFormat>("xlsx");
   const exporting = useExportRun(run?.id ?? "");
   const download = useMutation({
     mutationFn: async (e: Export) => {
@@ -56,7 +57,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
   const working = boq.status === "working" ? boq.currentRevision : undefined;
   const exportExcel = () => {
     const id = toast.loading(t("exporting"));
-    exporting.mutate({ groupBy, choice }, { onSuccess: (e) => toast.success(t("exported", { file: e.fileName }), { id }), onError: (err) => toast.error(message(err), { id }) });
+    exporting.mutate({ groupBy, choice, format }, { onSuccess: (e) => toast.success(t("exported", { file: e.fileName }), { id }), onError: (err) => toast.error(message(err), { id }) });
   };
   const exportSaved = (runId: string) => {
     const id = toast.loading(t("exporting"));
@@ -86,20 +87,33 @@ export function ExportsTab({ boq }: { boq: Boq }) {
               </label>
             )}
             <label className="flex flex-col gap-1">
+              <span className="label-caps text-muted-foreground">{t("format")}</span>
+              <NativeSelect value={format} onChange={(e) => setFormat(e.target.value as ExportFormat)} data-testid="exports-format">
+                {EXPORT_FORMATS.map((f) => (
+                  <option key={f} value={f}>
+                    {t(`formats.${f}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+            {(format === "xlsx" || format === "pdf") && (
+            <label className="flex flex-col gap-1">
               <span className="label-caps text-muted-foreground">{t("profile")}</span>
               <NativeSelect value={choice} onChange={(e) => setChoice(e.target.value as ExportChoice)} data-testid="exports-profile">
-                {(["working", "issue", "issueCalculation"] as const).map((c) => (
+                {(["working", "issue", "issueCalculation"] as const).filter((c) => format === "xlsx" || c !== "issueCalculation").map((c) => (
                   <option key={c} value={c}>
                     {t(`profiles.${c}`)}
                   </option>
                 ))}
               </NativeSelect>
             </label>
+            )}
             <Button variant="outline" onClick={exportExcel} disabled={!run || exporting.isPending} data-testid="exports-new">
               <Download aria-hidden />
-              {t("excel")}
+              {format === "xlsx" ? t("excel") : t("exportFormat")}
             </Button>
           </div>
+          {format !== "xlsx" && <p className="text-muted-foreground">{t(`formatHints.${format}`)}</p>}
         </section>
       )}
       {working && working.permissions.editLines && working.currentRun && <EditsImport boq={boq} />}

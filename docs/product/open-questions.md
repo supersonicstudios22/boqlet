@@ -38,7 +38,7 @@ here first (with "Blocks: <task>") and then asked (`docs/development/workflow.md
 | Q9 | ~~Which first rulebook preset ships beside "As modelled"?~~ | Closed by P35: no market is built in; firms build theirs with the setup wizard and the Library |
 | Q10 | Are MEP models in scope for the first pilots? | Federation runs on MEP untested (docs/product/known-limitations.md); affects ownership defaults |
 | Q11 | Is coordinate alignment needed for v1 pilots (models exported with different origins)? | Out of v1; check pilots' export practice |
-| Q12 | Do firms need GAEB / ÖNORM export at launch in DACH? | Excel only in v1 |
+| Q12 | Do firms need GAEB / ÖNORM export at launch in DACH? | Excel, CSV, PDF, a dimension sheet and an IFC4 cost schedule are built (review D-40, D-41); GAEB DA XML and ÖNORM A 2063 wait for this answer and for their licence terms (sourcing-and-licensing.md) |
 | Q13 | (Pricing module) Should offers a firm receives feed its own pricebook ("save these rates as our prices")? | Pricebooks are the core (P33); offers already flow into estimates |
 | Q14 | (Pricing module) Should vendors be able to propose alternative items or quantities? | Today: notes per line + qualifications |
 | Q15 | Is the line key stable enough across rule-set edits for change reports that users trust? | Rule-set changes show as remove + add; may need a key-mapping table on rule renames |

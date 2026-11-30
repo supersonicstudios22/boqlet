@@ -327,3 +327,45 @@ describe("work beyond the model (review D-37)", () => {
     }
   }, 300_000);
 });
+
+describe("export formats besides the workbook (review D-40)", () => {
+  it("a run exports as PDF, CSV and a dimension sheet, each its own file and kind", async () => {
+    const api = client(owner.token);
+    const { run, lines: current } = await generate(api);
+    const exportAs = async (format: "pdf" | "csv" | "dimsheet" | "ifc") => {
+      const { data: job, response } = await api.POST("/runs/{runId}/exports", { params: { path: { runId: run.id } }, body: { format } });
+      expect(response.status).toBe(202);
+      const deadline = Date.now() + 60_000;
+      let done = job!;
+      while (done.status === "queued" || done.status === "running") {
+        if (Date.now() > deadline) throw new Error("export did not finish");
+        await new Promise((r) => setTimeout(r, 250));
+        done = (await api.GET("/jobs/{jobId}", { params: { path: { jobId: job!.id } } })).data!;
+      }
+      expect(done.status).toBe("succeeded");
+      const exportId = (done.output as { exportId: string }).exportId;
+      const meta = (await api.GET("/exports/{exportId}", { params: { path: { exportId } } })).data!;
+      const file = await api.GET("/exports/{exportId}/download", { params: { path: { exportId } }, parseAs: "arrayBuffer" });
+      return { meta, bytes: new Uint8Array(file.data as unknown as ArrayBuffer) };
+    };
+    const pdf = await exportAs("pdf");
+    expect(pdf.meta).toMatchObject({ kind: "boq_pdf" });
+    expect(pdf.meta.fileName).toMatch(/\.pdf$/);
+    expect(new TextDecoder().decode(pdf.bytes.slice(0, 4))).toBe("%PDF");
+    const csv = await exportAs("csv");
+    expect(csv.meta).toMatchObject({ kind: "boq_csv" });
+    const text = new TextDecoder().decode(csv.bytes); // the decoder drops the BOM the file starts with
+    const rows = text.trim().split(/\r?\n/);
+    expect(rows[0]).toMatch(/^Ref[,;]Section[,;]Description[,;]Unit[,;]Quantity/);
+    expect(rows.length - 1).toBe(current.filter((l) => !l.excluded).length);
+    const dims = await exportAs("dimsheet");
+    expect(dims.meta).toMatchObject({ kind: "boq_dimsheet" });
+    expect(dims.meta.fileName).toMatch(/_dimensions\.xlsx$/);
+    const ifc = await exportAs("ifc");                       // review D-41
+    expect(ifc.meta).toMatchObject({ kind: "boq_ifc" });
+    expect(new TextDecoder().decode(ifc.bytes.slice(0, 13))).toBe("ISO-10303-21;");
+    expect(new TextDecoder().decode(ifc.bytes)).toContain("IFCCOSTSCHEDULE");
+    const { response } = await api.POST("/runs/{runId}/exports", { params: { path: { runId: run.id } }, body: { format: "gaeb" as never } });
+    expect(response.status).toBe(400);
+  }, 300_000);
+});

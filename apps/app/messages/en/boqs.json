@@ -861,6 +861,21 @@
       "issueCalculation": "To send, with the calculation"
     },
     "excel": "Export Excel",
+    "exportFormat": "Export",
+    "format": "Format",
+    "formats": {
+      "xlsx": "Excel workbook",
+      "pdf": "PDF of the bill",
+      "csv": "CSV of the lines",
+      "dimsheet": "Dimension sheet (Excel)",
+      "ifc": "IFC cost schedule"
+    },
+    "formatHints": {
+      "pdf": "The bill on landscape pages, with the firm, project, BoQ, version and date on each page. The working profile adds the line notes.",
+      "csv": "One row per line, with the firm's decimal mark (a semicolon separates the columns where the comma is the decimal mark).",
+      "dimsheet": "For a second QS's check: each line's elements with timesing, dimensions (the measured inputs) and squaring.",
+      "ifc": "An IFC4 file with the bill as an IfcCostSchedule (a cost item per section and line, quantities in SI units), for openBIM tools."
+    },
     "exporting": "Writing the Excel…",
     "exported": "{file} is downloaded",
     "saved": "Saved version {label}",
@@ -875,7 +890,11 @@
     "kinds": {
       "boq_xlsx": "BoQ (working)",
       "issued_boq_xlsx": "BoQ (saved)",
-      "changes_xlsx": "Change report"
+      "changes_xlsx": "Change report",
+      "boq_pdf": "BoQ (PDF)",
+      "boq_csv": "Lines (CSV)",
+      "boq_dimsheet": "Dimension sheet",
+      "boq_ifc": "Cost schedule (IFC)"
     },
     "cancel": "Cancel",
     "import": {

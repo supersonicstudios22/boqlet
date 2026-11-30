@@ -5336,7 +5336,7 @@ export interface components {
         Export: {
             /** Format: uuid */
             id: string;
-            /** @description Core kinds: boq_xlsx, issued_boq_xlsx, changes_xlsx, preset_template_xlsx; modules add their own (e.g. pricing.estimate_xlsx) */
+            /** @description Core kinds: boq_xlsx, issued_boq_xlsx, boq_csv, boq_pdf, boq_dimsheet (review D-40), boq_ifc (review D-41), changes_xlsx, preset_template_xlsx; modules add their own (e.g. pricing.estimate_xlsx) */
             kind: string;
             subjectType?: string;
             subjectId?: string;
@@ -9990,10 +9990,11 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
+                     * @description Review D-40: `xlsx` the workbook; `csv` the BoQ's lines (the org's number format, `;` where `,` is the decimal mark); `pdf` the BoQ on landscape pages with a header on each (the `profile`'s lines and notes); `dimsheet` a dimension sheet workbook (each line's elements with timesing, dimensions and squaring); `ifc` an IFC4 IfcCostSchedule (unpriced bill of quantities: a cost item per section and line, quantities in SI units; review D-41). A format other than xlsx is always a new file (a saved version keeps its frozen workbook)
                      * @default xlsx
                      * @enum {string}
                      */
-                    format?: "xlsx";
+                    format?: "xlsx" | "csv" | "pdf" | "dimsheet" | "ifc";
                     /** @description a classification id of the run, or `~storey` / `~rule` (sections by storey or by the rule that measured the line, review C-07); Ref and the position numbers stay those of the first classification. Default: the first classification */
                     groupBy?: string;
                     /**

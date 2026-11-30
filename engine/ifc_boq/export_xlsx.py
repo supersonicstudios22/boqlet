@@ -276,7 +276,7 @@ def _ref(position: str | None):
     return position or ""
 
 
-def _description(line, primary):
+def _description(line: dict, primary: str | None) -> str:
     if "description" in line.get("overridden", {}).get("fields", []):
         return line["description"]
     return line.get("codes", {}).get(primary, {}).get("text") or line["description"]

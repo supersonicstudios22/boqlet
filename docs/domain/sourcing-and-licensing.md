@@ -146,7 +146,7 @@ Ten further parts were identified (priority in brackets), plus later additions. 
 | R6 | Model revisions (High) | Re-run on v2, show changes vs v1, carry decisions over by GlobalId | Built: change report between runs by line key and GlobalId (`diff.py`, F08); decisions carry over |
 | R7 | Rule editor (Needed) | QSs maintain rules, not programmers; forms, test run on a sample, versioning | Built: the Library (F10) with guided and full editors for rule sets, classifications and dictionaries, drafts, published versions, Where used, preview against a model version, Excel templates; review of the template's questions by a QS still open |
 | R8 | Location breakdown (High) | Site, building, storey, room, zone, unit, phase per quantity; elements spanning storeys; room-based finishes via faces bounding spaces | Storey per line; wall faces and the rooms on them computed from geometry (room-by-room finishes); no flat, zone or phase per line |
-| R9 | Export and integration (Needed) | Excel first, then GAEB, ÖNORM A 2063, IFC cost schedules, CSV; pricing as a separate step | Excel only |
+| R9 | Export and integration (Needed) | Excel first, then GAEB, ÖNORM A 2063, IFC cost schedules, CSV; pricing as a separate step | Excel, CSV, PDF, dimension sheet, IfcCostSchedule (review D-40, D-41); GAEB and ÖNORM not built (Q12) |
 | R10 | Professional responsibility (Needed) | A qualified person signs; output is a draft; audit trail makes sign-off fast | Design principle (D07); built as review, approval and confirmation with an audit log (F09) |
 | + | Items with no model behind them | Preliminaries, provisional sums, lump sums | Built (manual items) |
 | + | Renovation status | New / existing / demolish filtering | `status` field measured; as-modelled has `renovation_scope` / `measure_demolition` and a `demolition` item |
@@ -203,6 +203,14 @@ often with fees). A software product sits at the most restricted level.
 | CESMM4, ÖNORM, STLB-Bau, NPK, RSMeans, ECLASS | Terms not verified. Expect single-user purchase plus a separate data or software licence; STLB-Bau, NPK and RSMeans are sold to software vendors as partner data products. |
 | CCI | CC BY 4.0: usable with attribution. |
 | ICMS, Uniclass | Free; check Uniclass redistribution terms (hence the download script instead of a committed file). |
+
+### Exchange formats (review D-41, checked 2026-11-30)
+
+| Format | What it needs | Status |
+|---|---|---|
+| IfcCostSchedule / IfcCostItem (IFC4, ISO 16739) | The open buildingSMART schema, read through ifcopenshell (already a dependency). No standard's text, table or code list is written: the file carries the firm's own lines and codes | Built (`export_ifc_cost.py`, format `ifc`) |
+| GAEB DA XML | The GAEB schemas and their rules come from GAEB (DIN-associated); their terms for building them into a sold product were not verified here, and whether firms need GAEB at launch is the owner's open Q12 | Skipped (owner: Q12 and the terms) |
+| ÖNORM A 2063 | A paid Austrian standard (ASI); building its format needs the standard's text, which must not be fed to AI tools or copied (rule 8) | Skipped (owner: Q12, a licence) |
 
 ### Learning from a standard vs copying it
 
