@@ -1844,7 +1844,10 @@ paths:
       tags: [auth]
       operationId: getSignUpStatus
       security: []
-      description: Whether anyone may create an account (P57, the platform setting `publicSignUp`).
+      description: >-
+        Whether anyone may create an account (P57, the platform setting `publicSignUp`) and, while
+        it is open, the sign-up form's token (`formToken`, review D-12): signed by the server with
+        the time it was issued, so the time the form was open is measured on the server.
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SignUpStatus" } } } }
         "404": { description: This backend doesn't run native sign-in (`native_auth_disabled`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -1857,22 +1860,27 @@ paths:
         (`/sign-up?token=…`), which proves the address; the account is made when the password is
         set, and its first org starts on the default plan. An address that already has an account
         gets an email saying so instead. The answer is `202` either way, so it doesn't tell which
-        addresses have accounts. Basic bot protection: a filled `website` (a field people don't
-        see) or a form sent in under 3 seconds (`elapsedMs`) is accepted with `202` and nothing is
-        sent. Throttled per source and per email (`429 auth_throttled`). `403 sign_up_closed`
-        while public sign-up is off.
+        addresses have accounts. Bot protection: a filled `website` (a field people don't see), a
+        form sent within 3 seconds of its `formToken` being issued (measured by the server; the
+        browser's `elapsedMs` is ignored, review D-12) or a failed human check (`challengeResponse`,
+        a pluggable captcha or proof-of-work provider; none by default) is accepted with `202` and
+        nothing is sent. A missing or altered `formToken` is `400 invalid_form`, one older than an
+        hour `400 form_expired`. Throttled per source and per email (`429 auth_throttled`).
+        `403 sign_up_closed` while public sign-up is off.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [email, elapsedMs]
+              required: [email, formToken]
               properties:
                 email: { type: string, maxLength: 254 }
                 locale: { type: string, maxLength: 64, description: "the browser's language, for the email" }
                 website: { type: string, maxLength: 200, description: "left empty by people (hidden in the form)" }
-                elapsedMs: { type: integer, minimum: 0, description: "how long the form was open before it was sent" }
+                formToken: { type: string, maxLength: 200, description: "the `formToken` of `GET /auth/sign-up` (review D-12)" }
+                challengeResponse: { type: string, maxLength: 4000, description: "the human check's answer, when a provider is configured" }
+                elapsedMs: { type: integer, minimum: 0, deprecated: true, description: "ignored since review D-12 (the server measures the time from `formToken`)" }
       responses:
         "202": { description: Accepted; an email is on its way when the address can sign up }
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -2931,6 +2939,7 @@ components:
       required: [open]
       properties:
         open: { type: boolean }
+        formToken: { type: string, description: "while open: the token to send with the sign-up form (review D-12); valid for an hour" }
     SetupLink:
       type: object
       required: [email, purpose]

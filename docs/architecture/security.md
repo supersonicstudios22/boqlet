@@ -24,10 +24,14 @@ email and password on the boqlet domain; the Java API owns the credentials:
   so neither the outbox nor the database holds a usable token, and a newer link or a used one makes
   an older email's link dead. Both answer `202` whatever the address (no account enumeration); an
   address with an account that asks to sign up gets an "you already have an account" email without
-  a token. Basic bot protection: a hidden `website` field filled in, or `elapsedMs` under 3 s (as the
-  browser measured it), is accepted and sends nothing. Every request counts, 20 per source address
-  and 3 per email in 15 minutes (`LINK_REQUESTS_PER_*`, `429 auth_throttled`). Not built: a captcha
-  or proof of work.
+  a token. Bot protection: `GET /auth/sign-up` hands the form a token signed with the signing
+  secret and carrying its issue time (`identity/FormTokens.java`, review D-12); a sign-up sent within
+  3 s of it (measured by the server; the browser's `elapsedMs` is ignored), a hidden `website` field
+  filled in, or a failed `HumanCheck` is accepted and sends nothing; a missing or altered token is
+  `400 invalid_form`, one older than an hour `400 form_expired`. Every request counts, 20 per source
+  address and 3 per email in 15 minutes (`LINK_REQUESTS_PER_*`, `429 auth_throttled`). `HumanCheck`
+  is the place for a captcha or proof-of-work provider (a bean of that type); none is configured, so
+  the default passes every request.
 - Rate limits on sign-in and set-password (`native_auth_limits`, 15-minute windows; Q56, P54,
   TF-122): only failures count, 45 failed sign-ins and password setups per source address and 12
   failed sign-ins per email; successes count separately against a generous cap of 600 per address,

@@ -21,27 +21,35 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/auth")
 @ConditionalOnProperty(name = "BOQLET_NATIVE_AUTH", havingValue = "true")
 class NativeAuthController {
-    /** A form sent sooner than this after it opened is taken for a bot's (P57, basic bot protection). */
-    static final long MIN_FILL_MILLIS = 3000;
     private static final java.util.regex.Pattern EMAIL = java.util.regex.Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
     private final NativeCredentials credentials;
     private final PlatformConfig platform;
+    private final FormTokens forms;
+    private final HumanCheck humans;
     private final boolean secure;
 
-    NativeAuthController(NativeCredentials credentials, PlatformConfig platform, @Value("${boqlet.auth.secure-cookie:true}") boolean secure) {
+    NativeAuthController(NativeCredentials credentials, PlatformConfig platform, FormTokens forms, HumanCheck humans,
+                         @Value("${boqlet.auth.secure-cookie:true}") boolean secure) {
         this.credentials = credentials;
         this.platform = platform;
+        this.forms = forms;
+        this.humans = humans;
         this.secure = secure;
     }
 
+    /** Whether sign-up is open and, while it is, the form's signed token (review D-12). */
     @GetMapping("/sign-up")
-    ResponseEntity<Map<String, Boolean>> signUpStatus() {
-        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(Map.of("open", platform.publicSignUp()));
+    ResponseEntity<Map<String, Object>> signUpStatus() {
+        boolean open = platform.publicSignUp();
+        String token = open ? forms.issue() : null;
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(token == null ? Map.of("open", open) : Map.of("open", open, "formToken", token));
     }
 
     /**
      * Public sign-up (P57). 202 whether or not anything is sent, so the answer doesn't tell which
-     * addresses have accounts; a filled honeypot (website) or a form sent too soon sends nothing.
+     * addresses have accounts; a filled honeypot (website), a form sent within 3 seconds of its token
+     * being issued (measured by the server, review D-12) or a failed human check sends nothing.
      */
     @PostMapping("/sign-up")
     ResponseEntity<Void> signUp(@RequestBody SignUp body, HttpServletRequest request) {
@@ -49,11 +57,14 @@ class NativeAuthController {
             throw IdentityService.failure(HttpStatus.FORBIDDEN, "sign_up_closed", "Accounts are made by invitation for now.");
         }
         String email = linkRequest("sign-up", body.email(), request);
-        if (body.elapsedMs() == null || body.elapsedMs() < 0 || (body.locale() != null && body.locale().length() > 64)
-                || (body.website() != null && body.website().length() > 200)) {
+        if ((body.locale() != null && body.locale().length() > 64) || (body.website() != null && body.website().length() > 200)
+                || (body.challengeResponse() != null && body.challengeResponse().length() > 4000)) {
             throw IdentityService.failure(HttpStatus.BAD_REQUEST, "invalid_body", "Enter your email.");
         }
-        boolean bot = (body.website() != null && !body.website().isEmpty()) || body.elapsedMs() < MIN_FILL_MILLIS;
+        // The browser's own `elapsedMs` is not trusted any more: the token says when the form was issued.
+        boolean tooFast = forms.check(body.formToken()) == FormTokens.Verdict.TOO_FAST;
+        boolean bot = (body.website() != null && !body.website().isEmpty()) || tooFast
+                || !humans.passes(body.challengeResponse(), request.getRemoteAddr());
         if (!bot) credentials.requestSignUp(email, body.locale());
         return ResponseEntity.accepted().header(HttpHeaders.CACHE_CONTROL, "no-store").build();
     }
@@ -168,7 +179,7 @@ class NativeAuthController {
     }
 
     record SignIn(String email, String password, String deviceLabel, boolean takeover) {}
-    record SignUp(String email, String locale, String website, Long elapsedMs) {}
+    record SignUp(String email, String locale, String website, Long elapsedMs, String formToken, String challengeResponse) {}
     record Reset(String email) {}
     record Setup(String token, String password, String name, Boolean signIn, String deviceLabel) {}
     record Link(String token) {}

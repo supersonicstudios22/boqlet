@@ -115,6 +115,8 @@
     "invalid_scope": "The model's scope isn't valid. Check it and try again.",
     "version_in_use": "A BoQ uses this model version, so it can't be deleted.",
     "sign_up_closed": "Accounts are made by invitation for now. Ask a colleague to invite you.",
+    "invalid_form": "Something went wrong with this form. Reload the page and try again.",
+    "form_expired": "This form was open for more than an hour. Reload the page and try again.",
     "link_unavailable": "Email links aren't set up on this server yet. Ask the boqlet team for a setup link.",
     "plan_exists": "A plan with this id already exists. Choose another id.",
     "plan_in_use": "Organisations are on this plan. Move them to another plan before you delete it.",

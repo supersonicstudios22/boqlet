@@ -56,9 +56,9 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 
 **Accounts and billing**
 - **Public sign-up has basic bot protection only** (P57): a hidden field, a minimum fill time of
-  3 s (measured by the browser, so a script can claim it) and throttling (20 sign-up or reset
-  requests per address and 3 per email in 15 minutes). No captcha or proof of work; to upgrade
-  before sign-up gets traffic. Sign-up is off until the platform admin opens it (Settings in the
+  3 s measured by the server from a signed form token (review D-12) and throttling (20 sign-up or
+  reset requests per address and 3 per email in 15 minutes). No captcha or proof-of-work provider
+  is plugged in (`HumanCheck` is the interface for one); to add before sign-up gets traffic. Sign-up is off until the platform admin opens it (Settings in the
   console). Sign-up asks for no terms or privacy acceptance: there are no such pages yet.
 - **Plan prices are shown, not charged** (P57, D7); one currency for every plan. A plan change
   reaches every org on it at once: no plan versions or grandfathering, its history is the audit

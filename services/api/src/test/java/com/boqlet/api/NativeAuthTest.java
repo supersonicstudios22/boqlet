@@ -67,11 +67,13 @@ class NativeAuthTest {
     @Test
     void publicSignUpBotProtectionOwnedOrgCapAndSelfServiceReset() throws Exception {
         String email = "signup-person@example.test";
-        http.perform(get("/api/v1/auth/sign-up")).andExpect(status().isOk()).andExpect(jsonPath("$.open").value(false));
+        http.perform(get("/api/v1/auth/sign-up")).andExpect(status().isOk()).andExpect(jsonPath("$.open").value(false))
+                .andExpect(jsonPath("$.formToken").doesNotExist());
         http.perform(signUp(email, null, 5000)).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("sign_up_closed"));
 
         db.update("UPDATE platform_settings SET public_sign_up = true");
-        http.perform(get("/api/v1/auth/sign-up")).andExpect(status().isOk()).andExpect(jsonPath("$.open").value(true));
+        http.perform(get("/api/v1/auth/sign-up")).andExpect(status().isOk()).andExpect(jsonPath("$.open").value(true))
+                .andExpect(jsonPath("$.formToken").isString());
         http.perform(signUp(email, null, 5000, "https://other.test")).andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("invalid_origin"));
         http.perform(signUp("not an email", null, 5000)).andExpect(status().isBadRequest());
@@ -81,6 +83,27 @@ class NativeAuthTest {
         db.update("DELETE FROM native_auth_limits");
         http.perform(signUp(email, null, 800)).andExpect(status().isAccepted());
         assertThat(outbox(email)).isEmpty();
+        // Review D-12: the time is the server's. A form whose token was issued just now is a bot's,
+        // whatever `elapsedMs` the browser claims (a forged one is ignored, nothing is sent).
+        String fresh = json.readTree(http.perform(get("/api/v1/auth/sign-up")).andReturn().getResponse().getContentAsString())
+                .path("formToken").asText();
+        http.perform(signUpWith(email, Map.of("formToken", fresh, "elapsedMs", 5000))).andExpect(status().isAccepted());
+        assertThat(outbox(email)).isEmpty();
+        // No token, an altered one, one signed with another secret: 400 invalid_form; over an hour old: form_expired.
+        db.update("DELETE FROM native_auth_limits");
+        http.perform(signUpWith(email, Map.of("elapsedMs", 5000))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("invalid_form"));
+        String old = formToken(5000);
+        String altered = (Long.parseLong(old.substring(0, old.indexOf('.'))) - 60_000) + old.substring(old.indexOf('.'));
+        http.perform(signUpWith(email, Map.of("formToken", altered))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("invalid_form"));
+        db.update("DELETE FROM native_auth_limits");
+        http.perform(signUpWith(email, Map.of("formToken", formToken(5000, "another-signing-secret-of-32-chars!!"))))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("invalid_form"));
+        http.perform(signUpWith(email, Map.of("formToken", formToken(2 * 3600_000)))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("form_expired"));
+        assertThat(outbox(email)).isEmpty();
+        db.update("DELETE FROM native_auth_limits");
 
         http.perform(signUp(email.toUpperCase(java.util.Locale.ROOT), null, 5000)).andExpect(status().isAccepted());
         var mails = outbox(email);
@@ -148,16 +171,36 @@ class NativeAuthTest {
         return db.queryForList("SELECT kind, entity_id, org_id FROM email_outbox WHERE recipient = ? ORDER BY created_at, id", email);
     }
 
-    private MockHttpServletRequestBuilder signUp(String email, String website, long elapsedMs) throws Exception {
-        return signUp(email, website, elapsedMs, ORIGIN);
+    private MockHttpServletRequestBuilder signUp(String email, String website, long ageMillis) throws Exception {
+        return signUp(email, website, ageMillis, ORIGIN);
     }
 
-    private MockHttpServletRequestBuilder signUp(String email, String website, long elapsedMs, String origin) throws Exception {
+    /** A sign-up whose form token was issued `ageMillis` ago (review D-12: the server measures the time). */
+    private MockHttpServletRequestBuilder signUp(String email, String website, long ageMillis, String origin) throws Exception {
         var body = new java.util.LinkedHashMap<String, Object>();
         body.put("email", email);
-        body.put("elapsedMs", elapsedMs);
+        body.put("formToken", formToken(ageMillis));
         if (website != null) body.put("website", website);
         return post("/api/v1/auth/sign-up").header("Origin", origin).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
+    }
+
+    private MockHttpServletRequestBuilder signUpWith(String email, Map<String, Object> fields) throws Exception {
+        var body = new java.util.LinkedHashMap<String, Object>(fields);
+        body.put("email", email);
+        return post("/api/v1/auth/sign-up").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
+    }
+
+    private static String formToken(long ageMillis) throws Exception {
+        return formToken(ageMillis, "native-auth-test-signing-secret-2026");
+    }
+
+    /** The shape `FormTokens` issues: `{issuedAt}.{nonce}.{HMAC-SHA256("sign-up-form:" + issuedAt.nonce)}`. */
+    private static String formToken(long ageMillis, String secret) throws Exception {
+        String body = (System.currentTimeMillis() - ageMillis) + "." + java.util.UUID.randomUUID();
+        var mac = javax.crypto.Mac.getInstance("HmacSHA256");
+        mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+        return body + "." + java.util.Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(mac.doFinal(("sign-up-form:" + body).getBytes(StandardCharsets.US_ASCII)));
     }
 
     private MockHttpServletRequestBuilder reset(String email) throws Exception {

@@ -26,8 +26,8 @@ async function emailedLink(email: string, reset: boolean): Promise<string> {
 async function sendLinkForm(page: Page, email: string) {
   await hydrated(page);
   await page.locator('input[name="email"]').fill(email);
-  // A person takes a few seconds; a form sent sooner is taken for a bot's (P57).
-  await page.waitForTimeout(3_200);
+  // A person takes a few seconds; a form sent sooner after its token was issued is a bot's (P57, D-12).
+  await page.waitForTimeout(3_500);
   await page.getByTestId("link-submit").click();
   await expect(page.getByTestId("link-sent")).toContainText(email);
 }

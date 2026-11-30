@@ -91,11 +91,18 @@ function LinkRequest({ kind }: { kind: "sign-up" | "reset" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState<string | null>(null);
-  // When the form opened: a form sent within seconds is a bot's (basic bot protection, P57).
-  const opened = useRef(0);
+  // Review D-12: the form's token, signed by the server with the time it was issued; the server
+  // measures how long the form was open (a form sent within seconds is a bot's, P57).
+  const formToken = useRef<string | null>(null);
   useEffect(() => {
-    opened.current = Date.now();
-  }, []);
+    if (kind !== "sign-up") return;
+    fetch(`${API_BASE_URL}/auth/sign-up`, { credentials: "same-origin", cache: "no-store" })
+      .then(async (r) => (r.ok ? ((await r.json()) as { formToken?: string }).formToken ?? null : null))
+      .catch(() => null)
+      .then((token) => {
+        formToken.current = token;
+      });
+  }, [kind]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,7 +113,7 @@ function LinkRequest({ kind }: { kind: "sign-up" | "reset" }) {
     try {
       const response =
         kind === "sign-up"
-          ? await post("/auth/sign-up", { email, locale, website: String(data.get("website") ?? ""), elapsedMs: Math.max(0, Date.now() - opened.current) })
+          ? await post("/auth/sign-up", { email, locale, website: String(data.get("website") ?? ""), formToken: formToken.current ?? "" })
           : await post("/auth/password-reset", { email });
       if (response.ok) {
         setSent(email);

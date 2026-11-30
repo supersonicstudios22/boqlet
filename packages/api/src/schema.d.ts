@@ -2035,10 +2035,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Whether anyone may create an account (P57, the platform setting `publicSignUp`). */
+        /** @description Whether anyone may create an account (P57, the platform setting `publicSignUp`) and, while it is open, the sign-up form's token (`formToken`, review D-12): signed by the server with the time it was issued, so the time the form was open is measured on the server. */
         get: operations["getSignUpStatus"];
         put?: never;
-        /** @description Public sign-up (P57). Emails the address a one-hour link to set a password (`/sign-up?token=…`), which proves the address; the account is made when the password is set, and its first org starts on the default plan. An address that already has an account gets an email saying so instead. The answer is `202` either way, so it doesn't tell which addresses have accounts. Basic bot protection: a filled `website` (a field people don't see) or a form sent in under 3 seconds (`elapsedMs`) is accepted with `202` and nothing is sent. Throttled per source and per email (`429 auth_throttled`). `403 sign_up_closed` while public sign-up is off. */
+        /** @description Public sign-up (P57). Emails the address a one-hour link to set a password (`/sign-up?token=…`), which proves the address; the account is made when the password is set, and its first org starts on the default plan. An address that already has an account gets an email saying so instead. The answer is `202` either way, so it doesn't tell which addresses have accounts. Bot protection: a filled `website` (a field people don't see), a form sent within 3 seconds of its `formToken` being issued (measured by the server; the browser's `elapsedMs` is ignored, review D-12) or a failed human check (`challengeResponse`, a pluggable captcha or proof-of-work provider; none by default) is accepted with `202` and nothing is sent. A missing or altered `formToken` is `400 invalid_form`, one older than an hour `400 form_expired`. Throttled per source and per email (`429 auth_throttled`). `403 sign_up_closed` while public sign-up is off. */
         post: operations["requestSignUp"];
         delete?: never;
         options?: never;
@@ -3062,6 +3062,8 @@ export interface components {
         };
         SignUpStatus: {
             open: boolean;
+            /** @description while open: the token to send with the sign-up form (review D-12); valid for an hour */
+            formToken?: string;
         };
         SetupLink: {
             email: string;
@@ -8739,8 +8741,15 @@ export interface operations {
                     locale?: string;
                     /** @description left empty by people (hidden in the form) */
                     website?: string;
-                    /** @description how long the form was open before it was sent */
-                    elapsedMs: number;
+                    /** @description the `formToken` of `GET /auth/sign-up` (review D-12) */
+                    formToken: string;
+                    /** @description the human check's answer, when a provider is configured */
+                    challengeResponse?: string;
+                    /**
+                     * @deprecated
+                     * @description ignored since review D-12 (the server measures the time from `formToken`)
+                     */
+                    elapsedMs?: number;
                 };
             };
         };
