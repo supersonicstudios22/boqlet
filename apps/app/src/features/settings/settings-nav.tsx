@@ -10,8 +10,8 @@ import type { OrgAction } from "@/lib/permissions";
 import { usePageTitle } from "@/lib/page-title";
 import { tabClass } from "@/components/nav-styles";
 
-/** Sections and who sees them (billing: owner; usage and audit: owner and admin, F14, S25). */
-const SECTIONS: { key: string; action?: OrgAction }[] = [{ key: "general" }, { key: "members" }, { key: "billing", action: "manageBilling" }, { key: "usage", action: "seeUsage" }, { key: "shares", action: "manageShareLinks" }, { key: "audit", action: "seeAudit" }];
+/** Sections and who sees them (billing: owner; usage: owner and admin; audit: also library editors, its Library part, F14, S25, D-26). */
+const SECTIONS: { key: string; action?: OrgAction }[] = [{ key: "general" }, { key: "members" }, { key: "billing", action: "manageBilling" }, { key: "usage", action: "seeUsage" }, { key: "shares", action: "manageShareLinks" }, { key: "audit", action: "seeLibraryAudit" }];
 
 export function SettingsNav({ org }: { org: string }) {
   const t = useTranslations("settings");

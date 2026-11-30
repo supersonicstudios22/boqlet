@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { client } from "../support/env";
+import { API_URL, authentication, client } from "../support/env";
+import { invitationToken } from "../support/mail";
+import { allowProjects, allowSeats } from "../support/plans";
 import { STUDIO_SLUG, signUp, uniqueEmail, user, type TestUser } from "../support/users";
 
 /**
@@ -267,4 +269,68 @@ describe("B-13 the Library editors go through the engine", () => {
     expect(Object.keys(out.params)).toEqual(["depth"]);
     expect(res.data!.changes).toBe(3);
   });
+});
+
+describe("a library editor sees where presets are used, promotes, reads the library audit (review D-26, LEAD-005, LEAD-018)", () => {
+  it("not on any project: usage 2 by name, promotes a project's name answer, reads only the Library's audit with names", async () => {
+    // LEAD-005's repro (s12-libvis): the owner's two BoQs use the company dictionary; Lena, library editor, is on no project.
+    const owner = await signUp("Libvis Owner", uniqueEmail("lead005"));
+    const api = client(owner.token);
+    const { data: org } = await api.POST("/orgs", { body: { name: "Libvis Firm", slug: slug("lead005") } });
+    const firm = org!.id;
+    await allowSeats(firm);
+    await allowProjects(firm);
+    const join = async (name: string, role: "member" | "library_editor") => {
+      const email = uniqueEmail("lead005-member");
+      await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId: firm } }, body: { email, role } });
+      const person = await signUp(name, email);
+      await client(person.token).POST("/invitations/{token}/accept", { params: { path: { token: await invitationToken(email) } } });
+      return person;
+    };
+    const lena = await join("Lena Library", "library_editor");
+    const max = await join("Max Member", "member");
+    const lib = client(lena.token);
+    const { data: dictionary } = await lib.POST("/orgs/{orgId}/presets", { params: { path: { orgId: firm } }, body: { kind: "dictionary", name: "Firm names", start: { mode: "empty" } } });
+    const v1 = await lib.POST("/presets/{presetId}/publish", { params: { path: { presetId: dictionary!.id } }, body: { changeNote: "First names" } });
+    expect(v1.response.status, JSON.stringify(v1.error)).toBe(200);
+    const projects: string[] = [];
+    for (const name of ["House A", "House B"]) {
+      const { data: project } = await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: firm } }, body: { name } });
+      projects.push(project!.id);
+      const boq = await api.POST("/projects/{projectId}/boqs", { params: { path: { projectId: project!.id } }, body: { name: `${name} tender`, inputs: { dictionaryVersionIds: [v1.data!.id] } } });
+      expect(boq.response.status, JSON.stringify(boq.error)).toBe(201);
+    }
+
+    // Where used: both BoQs, by name, marked as projects she can't open; the owner's count is the same.
+    const usage = (await lib.GET("/presets/{presetId}/usage", { params: { path: { presetId: dictionary!.id } } })).data!;
+    expect(usage.map((u) => [u.projectName, u.member])).toEqual([["House A", false], ["House B", false]]);
+    expect((await lib.GET("/presets/{presetId}", { params: { path: { presetId: dictionary!.id } } })).data!.usedByCount).toBe(2);
+    expect((await api.GET("/presets/{presetId}/usage", { params: { path: { presetId: dictionary!.id } } })).data!.every((u) => u.member)).toBe(true);
+    // A member sees no project's use.
+    expect((await client(max.token).GET("/presets/{presetId}/usage", { params: { path: { presetId: dictionary!.id } } })).data).toEqual([]);
+
+    // The owner answers a name in House A; Lena finds it in the answers across projects and promotes it, not being on the project.
+    const frame = "name:material:Window Frame";
+    await api.POST("/projects/{projectId}/decisions", { params: { path: { projectId: projects[0]! } }, body: { decisions: [{ questionId: frame, kind: "unknown_name", answer: "timber" }], addToProjectDictionary: false } });
+    const answers = (await lib.GET("/orgs/{orgId}/answers", { params: { path: { orgId: firm } } })).data!;
+    const decision = answers.items.find((g) => g.questionId === frame)!.answers[0]!.decisions[0]!;
+    expect(decision.projectName).toBe("House A");
+    expect((await lib.GET("/projects/{projectId}/decisions", { params: { path: { projectId: projects[0]! } } })).response.status).toBe(404);
+    expect((await client(max.token).POST("/decisions/{decisionId}/promote", { params: { path: { decisionId: decision.decisionId } }, body: { dictionaryPresetId: dictionary!.id } })).response.status).toBe(404);
+    const promoted = await lib.POST("/decisions/{decisionId}/promote", { params: { path: { decisionId: decision.decisionId } }, body: { dictionaryPresetId: dictionary!.id } });
+    expect(promoted.response.status, JSON.stringify(promoted.error)).toBe(200);
+    expect(promoted.data!.number).toBe(2);
+
+    // The Library's part of the org audit: presets and the promotion, nothing else; the CSV names the preset.
+    const audit = (await lib.GET("/orgs/{orgId}/audit", { params: { path: { orgId: firm } } })).data!.items;
+    expect(audit.map((e) => e.action)).toEqual(expect.arrayContaining(["preset.created", "preset.published", "decision.promoted"]));
+    expect(audit.every((e) => e.entityType === "preset" || e.action.startsWith("decision.pro"))).toBe(true);
+    expect((await api.GET("/orgs/{orgId}/audit", { params: { path: { orgId: firm } } })).data!.items.some((e) => e.action === "project.created")).toBe(true);
+    const res = await fetch(`${API_URL}/orgs/${firm}/audit.csv?action=preset.published`, { headers: await authentication(lena.token) });
+    expect(res.status).toBe(200);
+    const lines = (await res.text()).replace(/^﻿/, "").trim().split(/\r?\n/);
+    expect(lines[0]).toBe("at,actor,action,entityType,entityId,project,data,entityName");
+    expect(lines.slice(1).every((l) => l.endsWith(",Firm names"))).toBe(true);
+    expect((await client(max.token).GET("/orgs/{orgId}/audit", { params: { path: { orgId: firm } } })).response.status).toBe(403);
+  }, 120_000);
 });

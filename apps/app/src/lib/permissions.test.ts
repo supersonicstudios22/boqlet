@@ -50,7 +50,7 @@ describe("a suspended org is read-only (review C-46)", () => {
     expect(readOnly(undefined)).toBeUndefined();
   });
   it("keeps the org's reads and billing, not its writes", () => {
-    expect([...ORG_READ_ACTIONS].sort()).toEqual(["manageBilling", "seeAllProjects", "seeAudit", "seeUsage", "viewLibrary"]);
+    expect([...ORG_READ_ACTIONS].sort()).toEqual(["manageBilling", "seeAllProjects", "seeAudit", "seeLibraryAudit", "seeUsage", "viewLibrary"]);
     expect(ORG_READ_ACTIONS.has("createProjects")).toBe(false);
     expect(ORG_READ_ACTIONS.has("editLibrary")).toBe(false);
   });

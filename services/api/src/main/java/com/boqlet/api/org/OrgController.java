@@ -146,8 +146,10 @@ class OrgController implements OrgsApi {
     @Override
     public ResponseEntity<AuditPage> listOrgAudit(UUID org, String cursor, Integer limit, String actorId, String action,
                                                  String entityType, OffsetDateTime from, OffsetDateTime to) {
-        OrgAccess.checkRole(access.require(org, actor()).role(), OrgRole.OWNER, OrgRole.ADMIN);
-        return ResponseEntity.ok(audit.page(org, null, cursor, limit, actorId, action, entityType, from, to));
+        // review D-26 (LEAD-018): a library editor reads the Library's part of it
+        var role = access.require(org, actor()).role();
+        OrgAccess.checkRole(role, OrgRole.OWNER, OrgRole.ADMIN, OrgRole.LIBRARY_EDITOR);
+        return ResponseEntity.ok(audit.page(org, null, cursor, limit, actorId, action, entityType, from, to, role == OrgRole.LIBRARY_EDITOR));
     }
 
     @Override

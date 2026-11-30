@@ -42,15 +42,24 @@ export function PresetUsage({ preset }: { preset: Preset }) {
       <TableBody>
         {usage.data.map((u) => (
           <TableRow key={u.revisionId} data-testid="usage-row" data-boq={u.boqId}>
+            {/* review D-26: a library editor sees every project's use by name; links only where they can open it */}
             <TableCell>
-              <Link href={`/${org.slug}/projects/${u.projectId}`} className="hover:underline">
-                {u.projectName}
-              </Link>
+              {u.member === false ? (
+                u.projectName
+              ) : (
+                <Link href={`/${org.slug}/projects/${u.projectId}`} className="hover:underline">
+                  {u.projectName}
+                </Link>
+              )}
             </TableCell>
             <TableCell>
-              <Link href={`/${org.slug}/projects/${u.projectId}/boqs/${u.boqId}?tab=setup`} className="hover:underline">
-                {u.boqName}
-              </Link>
+              {u.member === false ? (
+                u.boqName
+              ) : (
+                <Link href={`/${org.slug}/projects/${u.projectId}/boqs/${u.boqId}?tab=setup`} className="hover:underline">
+                  {u.boqName}
+                </Link>
+              )}
             </TableCell>
             <TableCell className="tabular-nums">{u.revisionLabel}</TableCell>
             <TableCell>{t.has(`statuses.${u.revisionStatus}`) ? t(`statuses.${u.revisionStatus}`) : u.revisionStatus}</TableCell>

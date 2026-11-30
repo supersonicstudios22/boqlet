@@ -221,19 +221,22 @@ public class Decisions {
     @Transactional
     public PresetVersion promote(UUID id, UUID actor, UUID target) {
         var row = require(id);
-        Project project = projects.require(row.project(), actor);
-        orgs.lock(project.getOrgId(), actor, OrgRole.OWNER, OrgRole.ADMIN, OrgRole.LIBRARY_EDITOR);
+        // review D-26 (LEAD-005): owners, admins and library editors promote from any project of the org (the Library's
+        // answers across projects); anyone else must see the project first (404), then lacks the role (403).
+        UUID org = database.queryForObject("SELECT org_id FROM projects WHERE id = ?", UUID.class, row.project());
+        if (!Arrays.asList(AnswerPolicy.GOVERNANCE).contains(orgs.require(org, actor).role())) projects.require(row.project(), actor);
+        orgs.lock(org, actor, AnswerPolicy.GOVERNANCE);
         row = require(id);
         if (!promotable(row)) throw BoqAccess.failure(HttpStatus.CONFLICT, "not_promotable", "Only a name answer can be promoted.");
         var head = presets.head(target);
-        if (!project.getOrgId().equals(head.org()) || head.layer() != PresetLayer.ORG || head.kind() != PresetKind.DICTIONARY || head.archived()) {
+        if (!org.equals(head.org()) || head.layer() != PresetLayer.ORG || head.kind() != PresetKind.DICTIONARY || head.archived()) {
             throw invalid("invalid_preset", "Choose a company dictionary from this organisation.");
         }
         var version = library.publishDictionaryEntries(target, actor, List.of(entry(json, row.key(), row.answer(), row.note(),
                 access.user(actor).getName(), OffsetDateTime.now(ZoneOffset.UTC))), "Promoted project decision");
         database.update("UPDATE decisions SET promoted_to_preset_version_id = ? WHERE id = ?", version.getId(), id);
         policy.promoted(id, actor, version.getId());
-        event(project, actor, "decision.promoted", row, json.object(Map.of("presetVersionId", version.getId(),
+        event(org, row.project(), actor, "decision.promoted", row, json.object(Map.of("presetVersionId", version.getId(),
                 "presetId", target, "version", version.getNumber())).set("answer", row.answer()));
         return version;
     }
@@ -485,9 +488,13 @@ public class Decisions {
     }
 
     private void event(Project project, UUID actor, String action, Saved decision, ObjectNode data) {
+        event(project.getOrgId(), project.getId(), actor, action, decision, data);
+    }
+
+    private void event(UUID org, UUID project, UUID actor, String action, Saved decision, ObjectNode data) {
         var details = data.put("questionId", decision.key()).put("kind", decision.kind());
-        audit.record(new RequestContext(actor, null, project.getOrgId(), null), AuditWriter.ActorKind.USER,
-                project.getId(), action, "decision", decision.id(), details);
+        audit.record(new RequestContext(actor, null, org, null), AuditWriter.ActorKind.USER, project, action, "decision",
+                decision.id(), details);
     }
 
     private static ApiException invalid(String code, String message) {

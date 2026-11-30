@@ -51,8 +51,23 @@ public class AuditReader {
             LIMIT 1
             """;
 
+    /**
+     * Review D-26 (LEAD-018): what a library editor reads of the org audit, the Library's changes: presets, promotions
+     * and the proposals for the firm.
+     */
+    private static final String LIBRARY = """
+             AND (a.entity_type IN ('preset', 'decision_proposal')
+                  OR a.action IN ('decision.promoted', 'decision.proposed', 'decision.proposal_accepted', 'decision.proposal_declined'))
+            """;
+
     public AuditPage page(UUID org, UUID project, String cursor, int limit, String actorId, String action,
                           String entityType, OffsetDateTime from, OffsetDateTime to) {
+        return page(org, project, cursor, limit, actorId, action, entityType, from, to, false);
+    }
+
+    /** `library`: only the Library's events (a library editor's view of the org audit). */
+    public AuditPage page(UUID org, UUID project, String cursor, int limit, String actorId, String action,
+                          String entityType, OffsetDateTime from, OffsetDateTime to, boolean library) {
         int offset = offset(cursor);
         int count = Math.clamp(limit, 1, 1000);
         var parameters = new MapSqlParameterSource().addValue("org", org)
@@ -64,7 +79,7 @@ public class AuditReader {
                 LEFT JOIN LATERAL (""" + SUBJECT + """
                 ) s ON true
                 WHERE a.org_id = :org
-                """);
+                """ + (library ? LIBRARY : ""));
         filter(sql, parameters, "project", "a.project_id = :project", project);
         filter(sql, parameters, "actor", "a.actor_id::text = :actor", actorId);
         filter(sql, parameters, "action", "a.action = :action", action);

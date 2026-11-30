@@ -13,7 +13,9 @@ the UI is never the security boundary.
 **As built (2026-11-21):** the org and project role tables below match the code. Project
 permission keys are computed in `services/api/src/main/java/com/boqlet/api/project/ProjectAccess.java`;
 org checks use `OrgAccess` (billing owner only; usage and settings owner and admin; setup owner,
-admin and library editor; making someone owner, owner only). Members with no project role get
+admin and library editor; making someone owner, owner only). A library editor reads, without a project role, a
+preset's use in every project, the answers across projects (and promotes from them) and the Library's part of the
+org audit; the projects themselves stay hidden (`404`) unless they are on them (review D-26, LEAD-005, LEAD-018). Members with no project role get
 `404`. Approvers confirm only with approval on; four-eyes answers `403 four_eyes`. The platform
 role is `users.platform_role = 'admin'`. **Vendor users don't exist yet:** the pricing module
 isn't built (P48), so the vendor sections below are specification only.
@@ -30,15 +32,16 @@ isn't built (P48), so the vendor sections below are specification only.
 | Create projects (org setting `projectCreation`; with `leads_and_admins`, a library editor or member only while they lead an active project of the org; a sample project always, review C-32) | ✓ | ✓ | ✓ | ✓ |
 | See all projects | ✓ | ✓ | | |
 | Library: view org presets | ✓ | ✓ | ✓ | ✓ |
+| Library: where a preset is used, in every project (names; a library editor opens only projects they are on; review D-26) | ✓ | ✓ | ✓ | projects they are on |
 | Library: create, edit, publish, archive org presets | ✓ | ✓ | ✓ | |
 | Library: preview a preset on a model of a project they can see (any project role; P54 Q43) | ✓ | ✓ | ✓ | ✓ |
 | Library: preview names in a model with an unsaved dictionary (`draftDictionaries`, D97) | ✓ | ✓ | ✓ | as lead or estimator of the model's project |
-| Promote a decision to the company dictionary | ✓ | ✓ | ✓ | |
-| See the answers across projects (`GET /orgs/{orgId}/answers`) and the proposals; accept or decline a proposal (review D-24) | ✓ | ✓ | ✓ | |
+| Promote a decision to the company dictionary (from any project of the org, also one they are not on: review D-26) | ✓ | ✓ | ✓ | |
+| See the answers across projects (`GET /orgs/{orgId}/answers`: every active project's answers, by name, with the decisions to promote) and the proposals; accept or decline a proposal (review D-24, D-26) | ✓ | ✓ | ✓ | |
 | Propose a project's answer for the firm (review D-24; a member as the project's lead or estimator) | ✓ | ✓ | ✓ | as lead or estimator |
 | Finish the setup wizard (F16) | ✓ | ✓ | ✓ | |
 | See org usage | ✓ | ✓ | | |
-| See org audit log | ✓ | ✓ | | |
+| See org audit log (a library editor: the Library's part, presets, promotions and proposals; review D-26) | ✓ | ✓ | ✓ | |
 | See and revoke every share link of the org | ✓ | ✓ | | |
 
 An org must always have at least one owner. The last owner can't leave or be demoted.

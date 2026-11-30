@@ -17,6 +17,7 @@
   "more": "Show more",
   "orgTitle": "Audit log",
   "orgIntro": "Every change in the organisation, kept as long as your plan says.",
+  "libraryIntro": "The Library's changes: presets published, defaults set, answers promoted and proposed for the firm, kept as long as your plan says.",
   "entities": {
     "org": "Organisation",
     "user": "Person",
@@ -31,5 +32,5 @@
     "export": "Export",
     "preset": "Library preset"
   },
-  "notAllowed": "Only the organisation's owners and admins see its audit log."
+  "notAllowed": "Only the organisation's owners, admins and library editors see its audit log."
 }

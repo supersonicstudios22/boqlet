@@ -68,7 +68,7 @@ describe("org audit (S25)", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toMatch(/text\/csv/);
     const lines = (await res.text()).replace(/^﻿/, "").trim().split("\r\n");
-    expect(lines[0]).toBe("at,actor,action,entityType,entityId,project,data");
+    expect(lines[0]).toBe("at,actor,action,entityType,entityId,project,data,entityName");
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain("Audit Member");
   });

@@ -290,6 +290,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description The org's audit (F09, S25): owners and admins read all of it; a library editor reads the Library's part (presets, promotions, proposals for the firm; review D-26, LEAD-018). */
         get: operations["listOrgAudit"];
         put?: never;
         post?: never;
@@ -308,7 +309,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description The org audit as CSV (S25 "filter, CSV"), with the same filters as listOrgAudit; owner and admin. */
+        /** @description The org audit as CSV (S25 "filter, CSV"), with the same filters and readers as listOrgAudit. Columns `at, actor, action, entityType, entityId, project, data, entityName` (`entityName`, what the entity is called now: review D-26, LEAD-018). */
         get: operations["exportOrgAuditCsv"];
         put?: never;
         post?: never;
@@ -1212,6 +1213,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description A name answer into a company dictionary (F05 §6): an org owner, admin or library editor, from any project of the org (a library editor need not be on it: the Library's answers across projects, review D-26); anyone else who can't see the project gets `404`. */
         post: operations["promoteDecision"];
         delete?: never;
         options?: never;
@@ -4235,6 +4237,8 @@ export interface components {
             revisionLabel: string;
             revisionStatus: components["schemas"]["RevisionStatus"];
             presetVersionNumber: number;
+            /** @description The reader can open the project (an owner or admin, or on it); a library editor sees every project's use of a preset, by name (review D-26) */
+            member?: boolean;
         };
         NameProposals: {
             /** @description best first; at most 3 per source */

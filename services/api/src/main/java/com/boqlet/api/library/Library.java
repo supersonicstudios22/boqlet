@@ -73,7 +73,7 @@ public class Library {
         visible(preset, actor);
         return database.query("""
                 SELECT pr.id AS project_id, pr.name AS project_name, b.id AS boq_id, b.name AS boq_name,
-                    r.id AS revision_id, r.label, r.status, v.number
+                    r.id AS revision_id, r.label, r.status, v.number, (m.role IN ('owner','admin') OR pm.role IS NOT NULL) AS member
                 FROM boq_revisions r JOIN boqs b ON b.id = r.boq_id JOIN projects pr ON pr.id = b.project_id
                 JOIN orgs o ON o.id = pr.org_id AND o.status <> 'deleting'
                 JOIN memberships m ON m.org_id = pr.org_id AND m.user_id = ?
@@ -82,11 +82,12 @@ public class Library {
                     v.id::text IN (r.inputs->>'ruleSetVersionId', r.inputs->>'federationVersionId', r.inputs->>'resolutionVersionId')
                     OR r.inputs->'classificationVersionIds' @> jsonb_build_array(v.id::text)
                     OR r.inputs->'dictionaryVersionIds' @> jsonb_build_array(v.id::text))
-                WHERE m.role IN ('owner','admin') OR pm.role IS NOT NULL
+                WHERE m.role IN ('owner','admin','library_editor') OR pm.role IS NOT NULL
                 ORDER BY lower(pr.name), lower(b.name), r.number
                 """, (row, index) -> new PresetUsage(row.getObject("project_id", UUID.class), row.getString("project_name"),
                     row.getObject("boq_id", UUID.class), row.getString("boq_name"), row.getObject("revision_id", UUID.class),
-                    row.getString("label"), RevisionStatus.fromValue(row.getString("status")), row.getInt("number")), actor, preset);
+                    row.getString("label"), RevisionStatus.fromValue(row.getString("status")), row.getInt("number"))
+                    .member(row.getBoolean("member")), actor, preset);
     }
 
     PresetCatalog.Head requireEditor(UUID id, UUID actor) {

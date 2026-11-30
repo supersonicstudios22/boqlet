@@ -263,16 +263,17 @@ const ROWS: Row[] = [
   { id: "O9c", table: "org", action: "Library: edit org preset (save draft)", allow: ["owner", "admin", "library_editor"], target: T.editPreset, reuse: true, call: (a, id) => a.put(`/presets/${id}/draft`, { doc: S.dictDoc }) },
   { id: "O9d", table: "org", action: "Library: publish org preset", allow: ["owner", "admin", "library_editor"], target: T.draftPreset, call: (a, id) => a.post(`/presets/${id}/publish`, { changeNote: "matrix" }) },
   { id: "O9e", table: "org", action: "Library: archive org preset", allow: ["owner", "admin", "library_editor"], target: T.archivablePreset, call: (a, id) => a.post(`/presets/${id}/archive`) },
-  // LIB is ✓ in the org table but has no role on the decision's project: 404 (not visible).
-  { id: "O10", table: "org", action: "Promote a decision to the company dictionary", allow: ["owner", "admin", "library_editor"], target: T.decision, write: true, visible: (p) => !["LIB", "MEM"].includes(p),
+  // review D-26: LIB promotes from any project of the org; MEM, on no project, doesn't see the decision (404).
+  { id: "O10", table: "org", action: "Promote a decision to the company dictionary", allow: ["owner", "admin", "library_editor"], target: T.decision, write: true, visible: (p) => p !== "MEM",
     call: (a, id) => a.post(`/decisions/${id}/promote`, { dictionaryPresetId: S.companyDict }) },
   // review D-24: the answers across projects and the proposals (decided by the same roles)
   { id: "O10b", table: "org", action: "See the answers across projects", allow: ["owner", "admin", "library_editor"], call: (a) => a.get(`/orgs/${S.org.id}/answers`) },
   { id: "O10c", table: "org", action: "See the proposals for the firm", allow: ["owner", "admin", "library_editor"], call: (a) => a.get(`/orgs/${S.org.id}/decision-proposals?status=open`) },
   { id: "O11", table: "org", action: "Finish the setup wizard", allow: ["owner", "admin", "library_editor"], call: (a) => a.put(`/orgs/${S.org.id}/setup`, { status: "done", step: "review" }) },
   { id: "O12", table: "org", action: "See org usage", allow: ["owner", "admin"], call: (a) => a.get(`/orgs/${S.org.id}/usage`) },
-  { id: "O13a", table: "org", action: "See org audit log", allow: ["owner", "admin"], call: (a) => a.get(`/orgs/${S.org.id}/audit`) },
-  { id: "O13b", table: "org", action: "See org audit log (CSV)", allow: ["owner", "admin"], call: (a) => a.get(`/orgs/${S.org.id}/audit.csv`) },
+  // review D-26: a library editor reads the Library's part of it
+  { id: "O13a", table: "org", action: "See org audit log", allow: ["owner", "admin", "library_editor"], call: (a) => a.get(`/orgs/${S.org.id}/audit`) },
+  { id: "O13b", table: "org", action: "See org audit log (CSV)", allow: ["owner", "admin", "library_editor"], call: (a) => a.get(`/orgs/${S.org.id}/audit.csv`) },
   { id: "O14a", table: "org", action: "See every share link of the org", allow: ["owner", "admin"], call: (a) => a.get(`/orgs/${S.org.id}/share-links`) },
   { id: "O14b", table: "org", action: "Revoke any share link of the org (in a project they aren't on)", allow: ["owner", "admin"], target: T.hiddenLink, visible: (p) => ["OWN", "ADM"].includes(p), call: (a, id) => a.del(`/share-links/${id}`) },
   { id: "Ox1", table: "org", extra: true, action: "(extra) See the org", allow: ALL_ORG, call: (a) => a.get(`/orgs/${S.org.id}`) },

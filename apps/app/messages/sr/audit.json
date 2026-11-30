@@ -17,6 +17,7 @@
   "more": "Prikaži još",
   "orgTitle": "Dnevnik promena",
   "orgIntro": "Svaka promena u organizaciji, sačuvana onoliko dugo koliko vaš plan predviđa.",
+  "libraryIntro": "Promene u Biblioteci: objavljeni šabloni, podrazumevani šabloni, odgovori unapređeni i predloženi za firmu, sačuvane onoliko dugo koliko vaš plan predviđa.",
   "entities": {
     "org": "Organizacija",
     "user": "Osoba",
@@ -31,5 +32,5 @@
     "export": "Izvoz",
     "preset": "Šablon iz biblioteke"
   },
-  "notAllowed": "Dnevnik promena organizacije vide samo njeni vlasnici i administratori."
+  "notAllowed": "Dnevnik promena organizacije vide samo njeni vlasnici, administratori i urednici biblioteke."
 }

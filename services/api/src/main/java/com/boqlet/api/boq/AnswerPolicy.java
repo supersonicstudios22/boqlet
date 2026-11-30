@@ -70,7 +70,7 @@ public class AnswerPolicy {
         String[] ids = keys.toArray(String[]::new);
         database.query("""
                 SELECT d.question_id, d.answer::text AS answer, d.decided_by, d.decided_at, p.id AS project_id, p.name AS project_name,
-                    (EXISTS (SELECT 1 FROM memberships m WHERE m.org_id = p.org_id AND m.user_id = ? AND m.role IN ('owner','admin'))
+                    (EXISTS (SELECT 1 FROM memberships m WHERE m.org_id = p.org_id AND m.user_id = ? AND m.role IN ('owner','admin','library_editor'))
                      OR EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id = ?)) AS visible
                 FROM decisions d JOIN projects p ON p.id = d.project_id
                 WHERE p.org_id = ? AND p.id <> ? AND p.status = 'active' AND NOT p.sample AND d.superseded_at IS NULL

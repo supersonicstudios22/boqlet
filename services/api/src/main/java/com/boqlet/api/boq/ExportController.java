@@ -111,8 +111,9 @@ class ExportController implements ExportsApi {
     @Override
     public ResponseEntity<String> exportOrgAuditCsv(UUID org, String user, String action, String entity,
                                                    OffsetDateTime from, OffsetDateTime to) {
-        OrgAccess.checkRole(orgs.require(org, actor()).role(), OrgRole.OWNER, OrgRole.ADMIN);
-        return auditCsv(org, null, user, action, entity, from, to);
+        var role = orgs.require(org, actor()).role();
+        OrgAccess.checkRole(role, OrgRole.OWNER, OrgRole.ADMIN, OrgRole.LIBRARY_EDITOR);
+        return auditCsv(org, null, user, action, entity, from, to, role == OrgRole.LIBRARY_EDITOR);
     }
 
     @Override
@@ -120,17 +121,18 @@ class ExportController implements ExportsApi {
                                                        OffsetDateTime from, OffsetDateTime to) {
         var details = projects.require(project, actor());
         projects.role(details, "seeAudit");
-        return auditCsv(details.getOrgId(), project, user, action, entity, from, to);
+        return auditCsv(details.getOrgId(), project, user, action, entity, from, to, false);
     }
 
     private ResponseEntity<String> auditCsv(UUID org, UUID project, String user, String action, String entity,
-                                           OffsetDateTime from, OffsetDateTime to) {
-        // F12 "Audit CSV": actor is the person's name or "system", project its name, data JSON.
-        var out = new Csv().row("at", "actor", "action", "entityType", "entityId", "project", "data");
+                                           OffsetDateTime from, OffsetDateTime to, boolean library) {
+        // F12 "Audit CSV": actor is the person's name or "system", project its name, data JSON; review D-26
+        // (LEAD-018): `entityName`, what the entity is called now (a BoQ, a preset, a question), last.
+        var out = new Csv().row("at", "actor", "action", "entityType", "entityId", "project", "data", "entityName");
         var projectNames = new java.util.HashMap<UUID, String>();
         String cursor = null;
         do {
-            var page = audit.page(org, project, cursor, 1000, user, action, entity, from, to);
+            var page = audit.page(org, project, cursor, 1000, user, action, entity, from, to, library);
             for (var row : page.getItems()) {
                 UUID projectId = row.getProjectId() == null ? null : row.getProjectId().orElse(null);
                 String projectName = projectId == null ? "" : projectNames.computeIfAbsent(projectId, id -> database
@@ -143,7 +145,8 @@ class ExportController implements ExportsApi {
                     throw new IllegalStateException(failed);
                 }
                 out.row(row.getAt(), row.getActor() == null ? "system" : row.getActor().getName(),
-                        row.getAction(), row.getEntityType(), row.getEntityId(), projectName, data);
+                        row.getAction(), row.getEntityType(), row.getEntityId(), projectName, data,
+                        row.getSubject() == null ? "" : row.getSubject().getName());
             }
             cursor = page.getNextCursor().orElse(null);
         } while (cursor != null);
