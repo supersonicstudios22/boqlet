@@ -19,6 +19,7 @@ import { RemoveModel } from "@/features/models/remove-model";
 import { RemoveVersion } from "@/features/models/remove-version";
 import { VersionComparePanel } from "@/features/models/version-compare-panel";
 import { UsedBy } from "@/features/models/version-usage";
+import { ScopeDialog, scopeCount } from "@/features/models/scope-dialog";
 import { UploadButton } from "@/features/models/upload-button";
 import { useFailureShort, VersionStatus } from "@/features/models/version-status";
 import { useOrg } from "@/features/orgs/org-context";
@@ -30,7 +31,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { usePageTitle } from "@/lib/page-title";
 
 /**
- * S09: a model's versions and settings (F03 §6, §7). Review D-32: each version says where it is used and can be removed
+ * S09: a model's versions and settings (F03 §6, §7; the scope new BoQs take, review D-34). Review D-32: each version says where it is used and can be removed
  * when nothing uses it; two ready versions can be compared by their input-check summaries.
  */
 export default function ModelPage({ params }: { params: Promise<{ modelId: string }> }) {
@@ -149,6 +150,7 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
       {versions.isPending && <LoadingLines />}
       {versions.data?.length === 0 && <p className="text-muted-foreground">{t("versions.none")}</p>}
       {can("editModels") && <ModelSettings key={model.data.name + model.data.discipline} modelId={modelId} name={model.data.name} discipline={model.data.discipline} />}
+      {can("editModels") && <ModelScopeSetting modelId={modelId} name={model.data.name} scope={model.data.scope} />}
     </div>
   );
 }
@@ -192,5 +194,39 @@ function ModelSettings({ modelId, name: initialName, discipline: initialDiscipli
         {t("versions.save")}
       </Button>
     </form>
+  );
+}
+
+/** Review D-34 (F03 §7): the scope new BoQs take for this model; a BoQ's own copy is edited in its Setup tab. */
+function ModelScopeSetting({ modelId, name, scope }: { modelId: string; name: string; scope: Record<string, unknown> | undefined }) {
+  const t = useTranslations("models.scope");
+  const client = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const count = scopeCount(scope);
+  return (
+    <section className="flex max-w-2xl flex-col gap-2 border-t border-border pt-6" data-testid="model-scope">
+      <h3 className="label-caps">{t("forNewBoqs")}</h3>
+      <div className="flex items-center gap-3">
+        <span data-testid="model-scope-summary">{count ? t("rules", { count }) : t("wholeModel")}</span>
+        <Button variant="outline" onClick={() => setOpen(true)} data-testid="edit-model-scope">
+          {t("edit")}
+        </Button>
+      </div>
+      <p className="text-muted-foreground">{t("forNewBoqsHint")}</p>
+      {open && (
+        <ScopeDialog
+          open
+          onOpenChange={setOpen}
+          modelName={name}
+          scope={scope}
+          description={t("modelHint")}
+          onSave={async (next) => {
+            // `{}` would leave the scope unchanged (the API's PATCH); empty lists clear it.
+            await api.PATCH("/models/{modelId}", { params: { path: { modelId } }, body: { scope: scopeCount(next) ? next : { exclude: [] } } });
+            await Promise.all([client.invalidateQueries({ queryKey: ["model", modelId] }), client.invalidateQueries({ queryKey: ["models"] })]);
+          }}
+        />
+      )}
+    </section>
   );
 }

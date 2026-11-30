@@ -122,7 +122,8 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 **Models, BoQs, sheet, viewer**
 - An interrupted upload resumes only in the tab that started it (A-40 keeps the parts sent in
   memory); after a reload the file goes up again as a new version.
-- Scope rules per model / BoQ are shown, not editable. A model can be removed (archived) from its
+- Scope rules are edited per model (the default for new BoQs) and per BoQ (review D-34); the scope dialog
+  offers no preview of what it selects (the next run's model report counts what it left out). A model can be removed (archived) from its
   page (TF-080); a version no BoQ uses can be removed from its page or the versions table (review C-39,
   D-32); a used one can't (`409 version_in_use` with what uses it, TF-032) and is not archived either
   (F03 §8). Comparing two versions compares their input-check counts, not elements (the element diff is

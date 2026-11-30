@@ -256,5 +256,24 @@
     "noneChanged": "{same, plural, =0 {Nema ih ni u jednoj verziji.} one {Bez promene; # ista.} few {Bez promene; # iste.} other {Bez promene; # istih.}}",
     "othersSame": "{same, plural, =0 {Ništa drugo.} one {Još # ista.} few {Još # iste.} other {Još # istih.}}",
     "close": "Zatvori"
+  },
+  "scope": {
+    "title": "Obuhvat modela {model}",
+    "exclude": "Izostavi",
+    "excludeHint": "Elementi ovog modela koje ova pravila biraju nikada se ne mere iz njega.",
+    "excludeClass": "Izostavi vrstu elementa…",
+    "include": "Uzmi i iz ovog modela",
+    "includeHint": "Elementi koje ova pravila biraju uzimaju se iz ovog modela i kada pripadaju struci drugog modela (federacija).",
+    "includeClass": "Uzmi vrstu elementa…",
+    "none": "Još ništa.",
+    "addCondition": "Dodaj uslov",
+    "cancel": "Otkaži",
+    "save": "Sačuvaj obuhvat",
+    "forNewBoqs": "Obuhvat za nove predmere",
+    "forNewBoqsHint": "Novi predmeri počinju sa ovim obuhvatom; obuhvat predmera menja se na njegovoj kartici Podešavanje. Promena ovde ne menja postojeće predmere.",
+    "rules": "{count, plural, one {# pravilo obuhvata} few {# pravila obuhvata} other {# pravila obuhvata}}",
+    "wholeModel": "Ceo model",
+    "edit": "Izmeni obuhvat",
+    "modelHint": "Šta novi predmeri uzimaju iz ovog modela. Čuva se odmah; postojeći predmeri zadržavaju svoj."
   }
 }

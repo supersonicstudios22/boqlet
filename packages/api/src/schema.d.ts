@@ -4205,6 +4205,7 @@ export interface components {
         ModelUpdate: {
             name?: string;
             discipline?: string;
+            /** @description The scope new BoQs take for this model (F03 §7). Left out or `{}`: unchanged; empty lists (`{"exclude": []}`) clear it (review D-34) */
             scope?: components["schemas"]["ModelScope"];
         };
         /** @enum {string} */

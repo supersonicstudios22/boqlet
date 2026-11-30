@@ -4060,7 +4060,7 @@ components:
       properties:
         name: { type: string, maxLength: 200 }
         discipline: { type: string, maxLength: 200 }
-        scope: { $ref: "../types/schema/run-request.schema.json#/definitions/ModelScope" }
+        scope: { $ref: "../types/schema/run-request.schema.json#/definitions/ModelScope", description: "The scope new BoQs take for this model (F03 §7). Left out or `{}`: unchanged; empty lists (`{\"exclude\": []}`) clear it (review D-34)" }
     ModelVersionStatus: { type: string, enum: [awaiting_upload, queued, processing, ready, failed] }
     ModelVersion:
       type: object

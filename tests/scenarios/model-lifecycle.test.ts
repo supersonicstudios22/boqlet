@@ -69,6 +69,12 @@ describe("a model's discipline and scope (F03 §1)", () => {
     expect(response.status).toBe(201);
     expect(data!.scope).toEqual({ exclude: [{ ifcClass: "IfcFurnishingElement" }] });
     expect((await api.PATCH("/models/{modelId}", { params: { path: { modelId: data!.id } }, body: { scope: { include: "all" } as never } })).response.status).toBe(400);
+    // Review D-34: renaming keeps the scope (the generated request's empty default used to replace it); an empty
+    // object leaves it, empty lists clear it.
+    const renamed = await api.PATCH("/models/{modelId}", { params: { path: { modelId: data!.id } }, body: { name: "No furniture" } });
+    expect(renamed.data!.scope).toEqual({ exclude: [{ ifcClass: "IfcFurnishingElement" }] });
+    expect((await api.PATCH("/models/{modelId}", { params: { path: { modelId: data!.id } }, body: { scope: {} } })).data!.scope).toEqual({ exclude: [{ ifcClass: "IfcFurnishingElement" }] });
+    expect((await api.PATCH("/models/{modelId}", { params: { path: { modelId: data!.id } }, body: { scope: { exclude: [] } } })).data!.scope).toEqual({ exclude: [] });
   });
 });
 

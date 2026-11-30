@@ -106,7 +106,9 @@ public class Models {
                     scope = coalesce(CAST(? AS jsonb), scope), updated_at = now() WHERE id = ?
                 """, request.getName() == null ? null : nonblank(request.getName()),
                 request.getDiscipline() == null ? null : discipline(project.getOrgId(), request.getDiscipline()),
-                scope(request.getScope()), id);
+                // Review D-34: the generated request defaults the scope to {}, so an empty object means "unchanged"
+                // (a rename used to wipe the scope); `{"exclude": []}` clears it.
+                request.getScope() == null || request.getScope().isEmpty() ? null : scope(request.getScope()), id);
         event(project, actor, "model.updated", "model", id);
         return withLatest(model(id));
     }

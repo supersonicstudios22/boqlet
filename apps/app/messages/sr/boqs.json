@@ -339,7 +339,9 @@
     "differs": "razlikuje se od podrazumevanog za projekat",
     "notAllowed": "nije dozvoljen za nove izbore",
     "policyRefused": "{name} ovde nije dozvoljen: vaša organizacija drži predmere na {allow, select, firm {svojim šablonima} other {šablonima sa svog spiska}}. Izaberite drugi ili pitajte vlasnika ili administratora.",
-    "addTo": "Dodaj u {title}…"
+    "addTo": "Dodaj u {title}…",
+    "editScope": "Izmeni obuhvat",
+    "scopeDialogHint": "Samo za ovaj predmer. Čuva se sa njegovim ulazima; primenjuje se pri sledećem obračunu."
   },
   "versions": {
     "runs": "Obračuni ove verzije",

@@ -256,5 +256,24 @@
     "noneChanged": "{same, plural, =0 {None in either version.} one {No change; # the same.} other {No change; # the same.}}",
     "othersSame": "{same, plural, =0 {Nothing else.} one {# more the same.} other {# more the same.}}",
     "close": "Close"
+  },
+  "scope": {
+    "title": "Scope of {model}",
+    "exclude": "Leave out",
+    "excludeHint": "Elements of this model these rules select are never measured from it.",
+    "excludeClass": "Leave out a kind of element…",
+    "include": "Also take from this model",
+    "includeHint": "Elements these rules select are taken from this model even where another model's discipline owns them (federation).",
+    "includeClass": "Take a kind of element…",
+    "none": "Nothing yet.",
+    "addCondition": "Add a condition",
+    "cancel": "Cancel",
+    "save": "Save scope",
+    "forNewBoqs": "Scope for new BoQs",
+    "forNewBoqsHint": "New BoQs start with this scope; a BoQ's own scope is changed in its Setup tab. Changing it here doesn't change existing BoQs.",
+    "rules": "{count, plural, one {# scope rule} other {# scope rules}}",
+    "wholeModel": "Whole model",
+    "edit": "Edit scope",
+    "modelHint": "What new BoQs take from this model. Saved now; existing BoQs keep theirs."
   }
 }

@@ -63,7 +63,7 @@ const parseList = (s: string) =>
     .filter((x) => x !== "");
 const oneOrMany = <T,>(l: T[]): T | T[] => (l.length === 1 ? l[0]! : l);
 
-function SelectorLeaf({ value, onChange, slots }: { value: Selector; onChange: (v: Selector) => void; slots: Slots }) {
+export function SelectorLeaf({ value, onChange, slots }: { value: Selector; onChange: (v: Selector) => void; slots: Slots }) {
   const t = useTranslations("ruleSetEditor.parts");
   const vocab = useVocab();
   const kind = leafKind(value);

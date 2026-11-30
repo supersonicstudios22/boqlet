@@ -21,12 +21,14 @@ let owner: TestUser;
 let run: Schemas["Run"];
 let lines: Schemas["RunLine"][];
 let questions: Schemas["QuestionWithDecision"][];
+let projectId: string;
 
 beforeAll(async () => {
   owner = await signUp("Federation Owner", uniqueEmail("federation"));
   const api = client(owner.token);
   const { data: org } = await api.POST("/orgs", { body: { name: "Federation Firm", slug: slug("fed") } });
   const { data: project } = await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: org!.id } }, body: { name: "Certification building" } });
+  projectId = project!.id;
   for (const [name, discipline] of [["Architecture", "architecture"], ["Structural", "structure"]] as const) {
     const { data: model } = await api.POST("/projects/{projectId}/models", { params: { path: { projectId: project!.id } }, body: { name, discipline } });
     const bytes = new Uint8Array(await readFile(path.join(SAMPLES, `Building-${name}.ifc`)));
@@ -70,6 +72,29 @@ describe("v1 criterion 2: federation through the API", () => {
   it("asks no overlap or unmatched questions for these models", () => {
     expect(questions.filter((q) => q.kind === "overlap" || q.kind === "unmatched")).toEqual([]);
   });
+});
+
+/**
+ * Review D-34: a model's scope is edited per BoQ (the Setup tab's "Edit scope" writes the revision's inputs). Leaving
+ * the structural model's beams out changes that model's coverage; a scope the engine can't read is refused.
+ */
+describe("a model's scope edited in a BoQ (review D-34)", () => {
+  it("leaving out a kind of element from one model changes the run's coverage", async () => {
+    const api = client(owner.token);
+    const { data: boq } = await api.POST("/projects/{projectId}/boqs", { params: { path: { projectId } }, body: { name: "Scoped", inputs: {} } });
+    const revision = boq!.currentRevision;
+    const models = revision.inputs.models.map(({ modelId, modelVersionId, discipline }) => ({ modelId, modelVersionId, discipline }));
+    const refused = await api.PATCH("/revisions/{revisionId}", { params: { path: { revisionId: revision.id } }, body: { inputs: { models: models.map((m) => (m.discipline === "structure" ? { ...m, scope: { exclude: [{ ifcClas: "IfcBeam" }] } as never } : m)) } } });
+    expect(refused.response.status).toBe(400);
+    expect(refused.error).toMatchObject({ code: "invalid_scope" });
+    const scoped = models.map((m) => (m.discipline === "structure" ? { ...m, scope: { exclude: [{ ifcClass: "IfcBeam" }] } } : m));
+    expect((await api.PATCH("/revisions/{revisionId}", { params: { path: { revisionId: revision.id } }, body: { inputs: { models: scoped } } })).response.status).toBe(200);
+    const after = await generate(api, revision.id);
+    const report = (r: Schemas["Run"], discipline: string) => r.models!.find((m) => m.discipline === discipline)!;
+    expect(report(run, "structure").excludedByScope).toBe(0);
+    expect(report(after, "structure").excludedByScope).toBeGreaterThan(0);
+    expect(report(after, "structure").taken).toBeLessThan(report(run, "structure").taken);
+  }, 300_000);
 });
 
 /**

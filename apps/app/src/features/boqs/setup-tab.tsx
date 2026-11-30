@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -14,6 +15,7 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { hasExamples, pickable, ShowExamples } from "@/features/library/shared/examples";
+import { ScopeDialog, scopeCount } from "@/features/models/scope-dialog";
 
 const DISCIPLINES = ["architecture", "structure", "mep"];
 
@@ -43,7 +45,7 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
           {refused ? t("policyRefused", { name: String(refused.name ?? ""), allow: String(refused.allow ?? "") }) : message(update.error)}
         </p>
       ) : null}
-      <ModelsSection boq={boq} editable={editable} onChange={change} />
+      <ModelsSection boq={boq} editable={editable} onChange={change} onSave={(patch) => update.mutateAsync(patch)} />
       {editable && hasExamples(catalogue.list) && <ShowExamples checked={catalogue.showExamples} onChange={catalogue.setShowExamples} />}
       <RuleSetSection inputs={inputs} catalogue={catalogue} editable={editable} onChange={change} defaults={defaults && defaultPresets([defaults.ruleSetVersionId])} />
       <OrderedPresets
@@ -92,7 +94,7 @@ function Section({ title, hint, children, testId }: { title: string; hint?: stri
   );
 }
 
-function ModelsSection({ boq, editable, onChange }: { boq: Boq; editable: boolean; onChange: (patch: Partial<RevisionInputs>) => void }) {
+function ModelsSection({ boq, editable, onChange, onSave }: { boq: Boq; editable: boolean; onChange: (patch: Partial<RevisionInputs>) => void; onSave: (patch: Partial<RevisionInputs>) => Promise<unknown> }) {
   const t = useTranslations("boqs.setup");
   const tm = useTranslations("models");
   const models = useModels(boq.projectId);
@@ -104,7 +106,12 @@ function ModelsSection({ boq, editable, onChange }: { boq: Boq; editable: boolea
     })),
   });
   const chosen = boq.currentRevision.inputs.models;
-  const setModels = (next: RevisionInputs["models"]) => onChange({ models: next.map((m) => ({ modelId: m.modelId, modelVersionId: m.modelVersionId, discipline: m.discipline, ...(m.scope ? { scope: m.scope } : {}) })) });
+  const plain = (next: RevisionInputs["models"]) => next.map((m) => ({ modelId: m.modelId, modelVersionId: m.modelVersionId, discipline: m.discipline, ...(scopeCount(m.scope) ? { scope: m.scope } : {}) }));
+  const setModels = (next: RevisionInputs["models"]) => onChange({ models: plain(next) });
+  // Review D-34: the scope of one model in this BoQ, edited in a dialog and saved with the inputs.
+  const [scoping, setScoping] = useState<string | null>(null);
+  const scoped = list.find((m) => m.id === scoping);
+  const scopedInput = chosen.find((c) => c.modelId === scoping);
 
   return (
     <Section title={t("models")} testId="setup-models">
@@ -133,7 +140,7 @@ function ModelsSection({ boq, editable, onChange }: { boq: Boq; editable: boolea
                     checked={!!input}
                     disabled={!editable || (!input && !latest)}
                     onChange={(e) =>
-                      setModels(e.target.checked ? [...chosen, { modelId: m.id, modelVersionId: latest!.id, discipline: m.discipline }] : chosen.filter((c) => c.modelId !== m.id))
+                      setModels(e.target.checked ? [...chosen, { modelId: m.id, modelVersionId: latest!.id, discipline: m.discipline, ...(scopeCount(m.scope) ? { scope: m.scope } : {}) }] : chosen.filter((c) => c.modelId !== m.id))
                     }
                     data-testid={`use-model-${m.name}`}
                   />
@@ -183,20 +190,39 @@ function ModelsSection({ boq, editable, onChange }: { boq: Boq; editable: boolea
                     ))}
                   </NativeSelect>
                 </TableCell>
-                <TableCell className="text-muted-foreground">{scopeSummary(input?.scope ?? m.scope, t)}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <span className="text-muted-foreground" data-testid={`scope-summary-${m.name}`}>{scopeSummary(input ? input.scope : m.scope, t)}</span>
+                    {editable && input && (
+                      <Button variant="ghost" size="sm" onClick={() => setScoping(m.id)} data-testid={`edit-scope-${m.name}`}>
+                        {t("editScope")}
+                      </Button>
+                    )}
+                  </div>
+                </TableCell>
               </TableRow>
             );
           })}
         </TableBody>
       </Table>
+      {scoped && scopedInput && (
+        <ScopeDialog
+          key={scoped.id}
+          open
+          onOpenChange={(open) => !open && setScoping(null)}
+          modelName={scoped.name}
+          scope={scopedInput.scope}
+          description={t("scopeDialogHint")}
+          onSave={(scope) => onSave({ models: plain(chosen.map((c) => (c.modelId === scoped.id ? { ...c, scope } : c))) })}
+        />
+      )}
     </Section>
   );
 }
 
-/** "Whole model" or the number of scope rules (scope editing per BoQ comes with the Library selectors). */
+/** "Whole model" or the number of scope rules (review D-34). */
 function scopeSummary(scope: unknown, t: ReturnType<typeof useTranslations>) {
-  const s = (scope ?? {}) as Record<string, unknown>;
-  const count = Object.values(s).reduce<number>((n, v) => n + (Array.isArray(v) ? v.length : v ? 1 : 0), 0);
+  const count = scopeCount(scope as Record<string, unknown> | undefined);
   return count ? t("scopeRules", { count }) : t("wholeModel");
 }
 
