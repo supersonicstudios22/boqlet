@@ -154,9 +154,10 @@ Results go into [../architecture/nfr.md](../architecture/nfr.md). Never load-tes
 
 Every action is pinned by its commit SHA (the release in a comment). Dependabot (`.github/dependabot.yml`) opens
 weekly PRs for npm, pip (`engine/`), Maven (`services/api/`) and the actions, minor and patch grouped per
-ecosystem; they run CI like any PR, and merging one deploys, so the owner reviews each. CodeQL
-(`.github/workflows/codeql.yml`: TypeScript, Java without a build, Python, the workflows) runs on pushes and PRs to
-`main` and weekly; its findings go to the Security tab and the PR, and it is not a deploy gate.
+ecosystem; they run CI like any PR, and merging one deploys, so the owner reviews each. CodeQL code scanning was
+removed on 2026-11-30 (D157): the repository is private, and uploading results needs GitHub Advanced Security, so
+every run failed at its last step. Static analysis stays in CI (ruff, strict mypy, Error Prone, the dependency
+audits); restoring CodeQL is `.github/workflows/codeql.yml` from git history once Advanced Security is on.
 
 | `nightly` (`.github/workflows/nightly.yml`, 02:17 UTC and on demand) | **API**: `NativeWorkerTest#apiPerformanceAgainstJava` (`BOQLET_API_PERF=1`, review B-09): `tests/perf/api.test.ts` (CRUD p95 ≤ 300 ms, a 500-line page p95 ≤ 500 ms, ten in flight) and 50,000-line run ingestion ≤ 10 s; the `PERF_OUT` lines go to the job summary. **UI**: the browser suite's `@perf` tests (`e2e-java/perf.spec.ts`, review B-07) against Java on a production build of the app (`BOQLET_BROWSER_PERF=1`, `BOQLET_BROWSER_SMOKE_FILTER=@perf`): the uncached change report (F08-AC4, ≤ 3 s), the first row of a 4,000-line sheet (≤ 4 s) and the longest task while typing in its search (≤ 250 ms), each the median of 3 (regression gates; B-18/B-19 tighten them to 2 s and 100 ms); the `[perf]` lines go to the job summary. The 4,000 lines are the Duplex run's lines repeated by the harness's `/_test/runs/{id}/inflate` | no |
 
