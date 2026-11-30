@@ -28,6 +28,11 @@ class DecisionController implements DecisionsApi {
     }
 
     @Override
+    public ResponseEntity<List<Decision>> listDecisionHistory(String question, UUID project) {
+        return ResponseEntity.ok(decisions.history(project, actor(), question));
+    }
+
+    @Override
     public ResponseEntity<OrgAnswers> listOrgAnswers(UUID org, Boolean conflicts) {
         return ResponseEntity.ok(policy.report(org, actor(), Boolean.TRUE.equals(conflicts)));
     }

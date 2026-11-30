@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { api } from "@/api/client";
-import { useDecisions, useTerms, type Answer, type Decision } from "@/api/hooks/decisions";
+import { useDecisionHistory, useDecisions, useTerms, type Answer, type Decision } from "@/api/hooks/decisions";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
@@ -49,6 +49,7 @@ export function DecisionsTable() {
   const [editing, setEditing] = useState<Decision | null>(null);
   const [promoting, setPromoting] = useState<string | null>(null);
   const [proposing, setProposing] = useState<Decision | null>(null);
+  const [history, setHistory] = useState<Decision | null>(null);
   const [exportError, setExportError] = useState<unknown>(null);
   const byId = useMemo(() => new Map((terms.data ?? []).map((x) => [x.id, x])), [terms.data]);
   const answerText = (type: Decision["answerType"]) => (answer: Answer) => {
@@ -176,6 +177,10 @@ export function DecisionsTable() {
                   <span className="max-w-xs whitespace-normal text-muted-foreground">{d.note ?? ""}</span>
                   <span data-testid="decision-used">{d.usedByLatestRuns ? t("yes") : t("no")}</span>
                   <span className="whitespace-nowrap text-right">
+                    {/* review D-25: the answers this one replaced, and who gave them */}
+                    <Button variant="ghost" onClick={() => setHistory(d)} data-testid="decision-history">
+                      {t("history.open")}
+                    </Button>
                     {canAnswer && (
                       <>
                         <Button variant="ghost" onClick={() => setEditing(d)} data-testid="decision-edit">
@@ -203,10 +208,58 @@ export function DecisionsTable() {
         />
       )}
       {editing && <EditDialog decision={editing} terms={terms.data ?? []} busy={flow.busy} onSave={(answer, note) => flow.submit({ decisions: [{ questionId: editing.questionId, kind: editing.kind, answer, ...(note ? { note } : {}) }] }, () => setEditing(null), [editing])} onClose={() => setEditing(null)} />}
+      {history && <HistoryDialog projectId={project.id} decision={history} answerText={answerText(history.answerType)} onClose={() => setHistory(null)} />}
       {proposing && <ProposeDialog projectId={project.id} decision={proposing} onClose={() => setProposing(null)} />}
       {promoting && <PromoteDialog orgId={org.id} projectId={project.id} decisionIds={[promoting]} open onOpenChange={(open) => !open && setPromoting(null)} />}
       {flow.dialog}
     </section>
+  );
+}
+
+/** Review D-25 (LEAD-006): every answer given to the question here, newest first, with who replaced or cleared it. */
+function HistoryDialog({ projectId, decision, answerText, onClose }: { projectId: string; decision: Decision; answerText: (answer: Answer) => string; onClose: () => void }) {
+  const t = useTranslations("questions.decisions");
+  const format = useFormatter();
+  const rows = useDecisionHistory(projectId, decision.questionId);
+  const when = (at: string) => format.dateTime(new Date(at), { dateStyle: "medium", timeStyle: "short" });
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent data-testid="decision-history-dialog">
+        <DialogHeader>
+          <DialogTitle>{t("history.title")}</DialogTitle>
+          <DialogDescription>{decision.summary ?? decision.questionId}</DialogDescription>
+        </DialogHeader>
+        {rows.isError ? (
+          <InlineError error={rows.error} onRetry={() => rows.refetch()} />
+        ) : !rows.data ? (
+          <LoadingLines />
+        ) : (
+          <ol className="flex flex-col gap-2" data-testid="decision-history-rows">
+            {rows.data.map((r) => (
+              <li key={r.id} className="flex flex-col border-b border-border pb-2" data-testid="decision-history-row" data-current={r.supersededAt ? "false" : "true"}>
+                <span>
+                  <span className="font-medium">{answerText(r.answer as Answer)}</span>
+                  {!r.supersededAt && <StatusTag kind="quiet" className="ml-2">{t("history.current")}</StatusTag>}
+                  {r.promotedToPresetVersionId && <StatusTag kind="quiet" className="ml-2">{t("promoted")}</StatusTag>}
+                </span>
+                <span className="text-muted-foreground">{t("decidedBy", { name: r.decidedBy?.name ?? "", when: when(r.decidedAt) })}</span>
+                {r.note && <span className="text-muted-foreground">{r.note}</span>}
+                {r.supersededAt && (
+                  <span className="text-muted-foreground">
+                    {t(r.cleared ? "history.cleared" : "history.replaced", { name: r.supersededBy?.name ?? "", when: when(r.supersededAt) })}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {t("history.close")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

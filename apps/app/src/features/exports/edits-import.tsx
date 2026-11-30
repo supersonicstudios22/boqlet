@@ -26,13 +26,13 @@ type Proposal = Report["overrides"][number];
 const needsReason = (p: Proposal) => p.edit.quantity !== undefined || p.edit.excluded === true;
 
 /** Uploads the edited workbook, waits for the `import_boq_edits` job, and fetches its report. */
-async function readWorkbook(revisionId: string, file: File): Promise<Report> {
+async function readWorkbook(revisionId: string, file: File): Promise<Report & { jobId: string }> {
   const form = new FormData();
   form.append("file", file);
   const job = (await api.POST("/revisions/{revisionId}/edits-import", { params: { path: { revisionId } }, body: form as never, bodySerializer: (b) => b as unknown as FormData, headers: idempotencyHeaders(`importBoqEdits:${revisionId}`, [file.name, file.size, file.lastModified]) })).data!;
   localJobs.add(job.id);
   await waitForJob(job, { what: "import" });
-  return (await api.GET("/jobs/{jobId}/edits-import-report", { params: { path: { jobId: job.id } } })).data!;
+  return { ...(await api.GET("/jobs/{jobId}/edits-import-report", { params: { path: { jobId: job.id } } })).data!, jobId: job.id };
 }
 
 /**
@@ -51,7 +51,7 @@ export function EditsImport({ boq }: { boq: Boq }) {
   const revision = boq.currentRevision;
   const lines = useLines(revision.currentRun?.id);
   const byKey = useMemo(() => new Map((lines.data ?? []).map((l) => [l.key, l])), [lines.data]);
-  const [report, setReport] = useState<Report | null>(null);
+  const [report, setReport] = useState<(Report & { jobId: string }) | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [applied, setApplied] = useState<number | null>(null);
@@ -73,7 +73,8 @@ export function EditsImport({ boq }: { boq: Boq }) {
         .filter((o) => ticked.has(`o:${o.edit.lineKey}`))
         .map((o) => ({ ...o.edit, ...(needsReason(o) ? { reason: reasons[o.edit.lineKey]!.trim() } : {}) }));
       const manualItems = report!.manualItems.filter((_, i) => ticked.has(`m:${i}`)).map((m) => m.item!);
-      await api.POST("/boqs/{boqId}/overrides/batch", { params: { path: { boqId: boq.id } }, body: { overrides, manualItems } });
+      // review D-25: audited as an import (`edits.imported`), with the job it came from
+      await api.POST("/boqs/{boqId}/overrides/batch", { params: { path: { boqId: boq.id } }, body: { overrides, manualItems, importJobId: report!.jobId } });
       return overrides.length + manualItems.length;
     },
     meta: { ownConflicts: true },

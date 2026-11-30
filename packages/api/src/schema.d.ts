@@ -1164,6 +1164,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectId}/decisions/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        /** @description Every answer given to one question in the project, newest first: the current one and those replaced or cleared, each with who gave it and who replaced or cleared it and when (review D-25, LEAD-006). Anyone on the project. */
+        get: operations["listDecisionHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/decisions/{decisionId}": {
         parameters: {
             query?: never;
@@ -1304,6 +1323,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description The project's decisions as CSV (F05 §7): the current answers, then the answers replaced or cleared, newest first (review D-25): `status` is `current`, `replaced` or `cleared`, with `replaced_at` and `replaced_by`. */
         get: operations["exportDecisionsCsv"];
         put?: never;
         post?: never;
@@ -4318,6 +4338,14 @@ export interface components {
             promotedToPresetVersionId?: string | null;
             /** @description The answer control of the question it answers, as last asked (S13 edits with it) */
             answerType?: components["schemas"]["AnswerType"];
+            /**
+             * Format: date-time
+             * @description In the history only: when another answer replaced it, or it was cleared (review D-25)
+             */
+            supersededAt?: string;
+            supersededBy?: components["schemas"]["UserRef"];
+            /** @description In the history only: it was cleared, not replaced by another answer */
+            cleared?: boolean;
             /** @description The same question answered differently in the org's other active projects (review D-24, LEAD-003). Only in the project's list of decisions. */
             otherAnswers?: components["schemas"]["AnswerElsewhere"][];
             firmAnswer?: components["schemas"]["FirmAnswer"];
@@ -7820,6 +7848,31 @@ export interface operations {
             };
         };
     };
+    listDecisionHistory: {
+        parameters: {
+            query: {
+                questionId: string;
+            };
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Decision"][];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
     clearDecision: {
         parameters: {
             query?: never;
@@ -9855,6 +9908,11 @@ export interface operations {
                     overrides?: components["schemas"]["LineOverrideInput"][];
                     removeOverrideLineKeys?: string[];
                     manualItems?: components["schemas"]["ManualItemInput"][];
+                    /**
+                     * Format: uuid
+                     * @description The `import_boq_edits` job of this BoQ whose proposals these are (F12): the change is audited as `edits.imported`, not `line.edited` (review D-25)
+                     */
+                    importJobId?: string;
                 };
             };
         };

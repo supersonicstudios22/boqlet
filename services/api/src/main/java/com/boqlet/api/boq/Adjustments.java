@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class Adjustments {
+    /** At most this many lines' before and after values in one audit event (review D-25); `more` counts the rest. */
+    private static final int AUDITED_CHANGES = 100;
     /** A manual line's ID becomes its line key; the whole item is bounded like a line description (TF-174). */
     private static final int MAX_MANUAL_ID = 200;
     private static final int MAX_MANUAL_ITEM = 20_000;
@@ -62,8 +64,11 @@ class Adjustments {
     public LineOverride write(UUID boq, UUID actor, LineOverrideInput input) {
         var scope = edit(boq, actor);
         var normalized = override(scope, input);
+        var before = priorEdits(boq, List.of(input.getLineKey()));
         UUID id = storeOverride(boq, actor, normalized);
-        change(scope, actor, "line.edited", Map.of("lineKey", input.getLineKey(), "lineKeys", List.of(input.getLineKey())));
+        var data = json.object(Map.of("lineKey", input.getLineKey(), "lineKeys", List.of(input.getLineKey())));
+        data.set("changes", changes(scope, before, Map.of(input.getLineKey(), normalized)));
+        change(scope, actor, "line.edited", data);
         return findOverride(boq, id);
     }
 
@@ -83,15 +88,34 @@ class Adjustments {
                 throw duplicateManual();
             }
         }
+        var edited = new LinkedHashSet<>(overrides.keySet());
+        edited.addAll(safe(input.getRemoveOverrideLineKeys()));
+        var before = priorEdits(boq, edited);
+        UUID job = input.getImportJobId();
+        if (job != null && !Boolean.TRUE.equals(database.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM jobs j JOIN boq_revisions r ON r.id = j.subject_id
+                    WHERE j.id = ? AND j.type = 'import_boq_edits' AND r.boq_id = ?)
+                """, Boolean.class, job, boq))) {
+            throw bad("invalid_body", "The import job is not one of this BoQ's.");
+        }
         for (String line : safe(input.getRemoveOverrideLineKeys())) {
             database.update("DELETE FROM line_overrides WHERE boq_id = ? AND line_key = ?", boq, line);
         }
         var written = overrides.values().stream().map(value -> storeOverride(boq, actor, value)).toList();
         var added = manual.values().stream().map(value -> storeManual(boq, null, actor, value)).toList();
-        var keys = new LinkedHashSet<>(overrides.keySet());
-        keys.addAll(safe(input.getRemoveOverrideLineKeys()));
+        var keys = new LinkedHashSet<>(edited);
         keys.addAll(manual.keySet());
-        change(scope, actor, "line.edited", Map.of("lines", written.size(), "manualLines", added.size(), "lineKeys", keys));
+        var after = new LinkedHashMap<String, ObjectNode>(overrides);
+        safe(input.getRemoveOverrideLineKeys()).forEach(line -> after.putIfAbsent(line, null));
+        var data = json.object(Map.of("lines", written.size(), "manualLines", added.size(), "lineKeys", keys));
+        data.set("changes", changes(scope, before, after));
+        if (!manual.isEmpty()) {
+            var items = data.putArray("manualItems");
+            manual.values().stream().limit(AUDITED_CHANGES).forEach(item -> items.add(item.get("item")));
+        }
+        // review D-25: an Excel import's edits say so (F12), with the job they came from
+        if (job != null) data.put("importJobId", job.toString());
+        change(scope, actor, job != null ? "edits.imported" : "line.edited", data);
         return new ApplyLineEdits200Response().overrides(written.stream().map(id -> findOverride(boq, id)).toList())
                 .manualItems(added.stream().map(id -> findManual(boq, id)).toList());
     }
@@ -100,16 +124,26 @@ class Adjustments {
     public void removeOverride(UUID id, UUID actor) {
         UUID boq = target(id, "line_overrides");
         var scope = edit(boq, actor);
-        String key = database.query("DELETE FROM line_overrides WHERE id = ? RETURNING line_key",
-                (row, index) -> row.getString(1), id).stream().findFirst().orElseThrow(() -> BoqAccess.missing("line edit"));
-        change(scope, actor, "line.restored", Map.of("overrideId", id, "lineKeys", List.of(key)));
+        var prior = database.query("SELECT line_key, edit::text FROM line_overrides WHERE id = ?",
+                (row, index) -> Map.entry(row.getString(1), json.read(row.getString(2), ObjectNode.class)), id)
+                .stream().findFirst().orElseThrow(() -> BoqAccess.missing("line edit"));
+        database.update("DELETE FROM line_overrides WHERE id = ?", id);
+        String key = prior.getKey();
+        var data = json.object(Map.of("overrideId", id, "lineKeys", List.of(key)));
+        var after = new HashMap<String, ObjectNode>();
+        after.put(key, null);
+        data.set("changes", changes(scope, Map.of(key, prior.getValue()), after));
+        change(scope, actor, "line.restored", data);
     }
 
     @Transactional
     public ManualItemRecord add(UUID boq, UUID actor, ManualItemInput input) {
         var scope = edit(boq, actor);
-        UUID id = storeManual(boq, null, actor, manual(scope, null, input));
-        change(scope, actor, "manual_line.added", Map.of("manualItemId", id, "lineKeys", List.of(input.getItem().get("id"))));
+        var item = manual(scope, null, input);
+        UUID id = storeManual(boq, null, actor, item);
+        var data = json.object(Map.of("manualItemId", id, "lineKeys", List.of(input.getItem().get("id"))));
+        data.set("after", item.get("item"));
+        change(scope, actor, "manual_line.added", data);
         return findManual(boq, id);
     }
 
@@ -117,8 +151,13 @@ class Adjustments {
     public ManualItemRecord update(UUID id, UUID actor, ManualItemInput input) {
         UUID boq = target(id, "manual_items");
         var scope = edit(boq, actor);
-        storeManual(boq, id, actor, manual(scope, id, input));
-        change(scope, actor, "manual_line.updated", Map.of("manualItemId", id, "lineKeys", List.of(input.getItem().get("id"))));
+        var before = manualItem(id);
+        var item = manual(scope, id, input);
+        storeManual(boq, id, actor, item);
+        var data = json.object(Map.of("manualItemId", id, "lineKeys", List.of(input.getItem().get("id"))));
+        if (before != null) data.set("before", before);
+        data.set("after", item.get("item"));
+        change(scope, actor, "manual_line.updated", data);
         return findManual(boq, id);
     }
 
@@ -126,9 +165,12 @@ class Adjustments {
     public void removeManual(UUID id, UUID actor) {
         UUID boq = target(id, "manual_items");
         var scope = edit(boq, actor);
+        var before = manualItem(id);
         String key = database.query("DELETE FROM manual_items WHERE id = ? RETURNING item->'item'->>'id'",
                 (row, index) -> row.getString(1), id).stream().findFirst().orElseThrow(() -> BoqAccess.missing("manual item"));
-        change(scope, actor, "manual_line.removed", Map.of("manualItemId", id, "lineKeys", List.of(key)));
+        var data = json.object(Map.of("manualItemId", id, "lineKeys", List.of(key)));
+        if (before != null) data.set("before", before);
+        change(scope, actor, "manual_line.removed", data);
     }
 
     @Transactional
@@ -322,11 +364,52 @@ class Adjustments {
                 .stream().findFirst().orElseThrow(() -> BoqAccess.missing("adjustment"));
     }
 
-    private void change(BoqAccess.Scope scope, UUID actor, String action, Map<String, Object> data) {
+    private void change(BoqAccess.Scope scope, UUID actor, String action, ObjectNode data) {
         database.update("UPDATE boqs SET updated_at = now() WHERE id = ?", scope.bill().id());
         boqs.withdrawIfReview(scope, actor, "edited");
         audit.record(new RequestContext(actor, null, scope.project().getOrgId(), null), AuditWriter.ActorKind.USER,
-                scope.project().getId(), action, "boq", scope.bill().id(), json.object(data));
+                scope.project().getId(), action, "boq", scope.bill().id(), data);
+    }
+
+    /** The lines' edits as they were before this change (none: the line as computed). */
+    private Map<String, ObjectNode> priorEdits(UUID boq, Collection<String> keys) {
+        var out = new HashMap<String, ObjectNode>();
+        if (keys.isEmpty()) return out;
+        database.query("SELECT line_key, edit::text FROM line_overrides WHERE boq_id = ? AND line_key = ANY (?)", row -> {
+            out.put(row.getString(1), json.read(row.getString(2), ObjectNode.class));
+        }, boq, keys.toArray(String[]::new));
+        return out;
+    }
+
+    private ObjectNode manualItem(UUID id) {
+        return database.query("SELECT item->'item' FROM manual_items WHERE id = ?",
+                (row, index) -> json.read(row.getString(1), ObjectNode.class), id).stream().findFirst().orElse(null);
+    }
+
+    /**
+     * Review D-25 (LEAD-006): what each line was and became. Per line `before` and `after` are its edit (absent: none,
+     * the line as computed), and `computed` the quantity the current run gives it; at most {@link #AUDITED_CHANGES}
+     * lines, `more` counting the rest.
+     */
+    private com.fasterxml.jackson.databind.node.ArrayNode changes(BoqAccess.Scope scope, Map<String, ObjectNode> before,
+                                                                  Map<String, ObjectNode> after) {
+        var keys = after.keySet().stream().limit(AUDITED_CHANGES).toList();
+        var computed = new HashMap<String, JsonNode>();
+        UUID run = scope.revision().run();
+        if (run != null && !keys.isEmpty()) {
+            database.query("SELECT line_key, line->'quantity' FROM run_lines WHERE run_id = ? AND line_key = ANY (?)", row -> {
+                computed.put(row.getString(1), json.read(row.getString(2), JsonNode.class));
+            }, run, keys.toArray(String[]::new));
+        }
+        var out = json.object(Map.of()).putArray("changes");
+        for (String key : keys) {
+            var change = out.addObject().put("lineKey", key);
+            if (before.get(key) != null) change.set("before", before.get(key));
+            if (after.get(key) != null) change.set("after", after.get(key));
+            if (computed.get(key) != null && !computed.get(key).isNull()) change.set("computed", computed.get(key));
+        }
+        if (after.size() > keys.size()) out.addObject().put("more", after.size() - keys.size());
+        return out;
     }
 
     private static String required(String text, String message) {

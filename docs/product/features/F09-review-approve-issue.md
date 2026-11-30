@@ -1,10 +1,9 @@
 # F09 Versions, confirmation, optional approval, audit
 
-> **Status (2026-11-22):** Built. Working version, Save version, Confirm/Reopen, optional review and approval with four-eyes, project and org audit are built (`services/api/src/main/java/com/boqlet/api/boq/Boqs.java`, `apps/app/src/features/versions`). A confirmed BoQ may be archived and restored (P54 Q54, TF-096). Cancelled jobs, failed parses, failed or cancelled runs and review comments are audited (TF-034, TF-091); every `403` names the required role (TF-013); events past the plan's `auditLogRetentionDays` are deleted (BR-51, Q45). The review screen names who made each line edit and when (review WP-C3, C-13).
+> **Status (2026-11-22):** Built. Working version, Save version, Confirm/Reopen, optional review and approval with four-eyes, project and org audit are built (`services/api/src/main/java/com/boqlet/api/boq/Boqs.java`, `apps/app/src/features/versions`). A confirmed BoQ may be archived and restored (P54 Q54, TF-096). Cancelled jobs, failed parses, failed or cancelled runs and review comments are audited (TF-034, TF-091); every `403` names the required role (TF-013); events past the plan's `auditLogRetentionDays` are deleted (BR-51, Q45). The review screen names who made each line edit and when (review WP-C3, C-13). Audit events say what changed (before and after of answers, line edits, manual lines; a published version and its note), §6 lists the names the code writes, an Excel import is `edits.imported`, and a question's earlier answers are on the Decisions page and in its CSV (review D-25, D168).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
 > - With approval on, the working version is read-only while in review (the warning before an edit is the Withdraw button).
 > - The Changes tab is hidden from viewers without `seeAudit`/`editBoqs` (`boqs/[boqId]/page.tsx`).
-> - Audit action names differ from §6: `model_version.created` (not `.uploaded`), `revision.inputs_updated`, `run.completed`, `line.edited` / `line.restored`, `manual_line.*`, `org.setup_done`, `project.member_*`; no `edits.imported` event found.
 
 ## Purpose
 
@@ -80,22 +79,39 @@ Append-only `AuditEvent` for every change of data (BR-51). Visible:
   action, entity, date;
 - **org audit** (`/{org}/settings/audit`, owner and admin), retention by plan.
 
-Action names (minimum set):
-`org.created`, `org.updated`, `member.invited`, `member.joined`, `member.role_changed`,
-`member.removed`, `session.replaced`, `project.created`, `project.updated`, `project.archived`,
-`project_member.added`, `project_member.removed`, `model.created`, `model.updated`,
-`model_version.uploaded`, `model_version.ready`, `model_version.failed`, `boq.created`,
-`boq.confirmed`, `boq.reopened`, `revision.created`, `revision.inputs_changed`, `run.created`,
-`run.finished`, `decision.set`, `decision.cleared`, `decision.promoted`, `override.set`,
-`override.removed`, `manual_item.added`, `manual_item.changed`, `manual_item.removed`,
-`revision.submitted`, `revision.changes_requested`, `revision.approved`, `revision.reopened`,
-`revision.commented`, `version.saved`, `export.created`, `export.downloaded`, `edits.imported`, `preset.created`,
-`preset_version.published`, `preset.archived`, `share_link.created`, `share_link.revoked`,
-`vendor.invited`, `vendor.linked`, `vendor.removed`, `pricebook.changed`, `estimate.changed`,
-`offer_request.sent`, `offer_request.updated`, `offer_request.closed`, `offer_invitation.viewed`,
-`offer_invitation.declined`, `offer.submitted`, `offer.withdrawn`, `subscription.changed`,
-`setup.completed`, `job.cancelled`, `run.failed`, `run.cancelled`, and the account events
-`user.password_set`, `user.password_reset`, `session.opened`, `session.ended`, `auth.sign_in_failed`.
+Action names, as the code writes them (review D-25; each has a label in `apps/app/messages/*/projects.json`
+`activity.actions`, and `apps/app/src/features/audit/audit-actions.test.ts` fails on one without):
+- **org and people:** `org.created`, `org.updated`, `org.setup_done`, `org.deleted`, `member.invited`,
+  `member.invitation_resent`, `member.invitation_revoked`, `member.joined`, `member.role_changed`, `member.removed`;
+  the platform admin's `org.suspended`, `org.reactivated`, `org.plan_changed`, `org.plan_version_changed`,
+  `org.trial_changed`, `org.pass_changed`, `org.plan_ended`, `org.entitlements_overridden`, `plan.created`,
+  `plan.updated` and the `admin.*` views; `billing.webhook_applied`, `billing.webhook_rejected`;
+- **account:** `user.password_set`, `user.password_reset_requested`, `user.password_reset`, `user.terms_accepted`,
+  `user.deleted`, `session.opened`, `session.ended`, `session.replaced`, `auth.sign_in_failed`;
+- **projects and models:** `project.created`, `project.updated`, `project.archived`, `project.restored`,
+  `project.locked`, `project.unlocked`, `project.member_added`, `project.member_role_changed`,
+  `project.member_removed`, `model.created`, `model.updated`, `model.archived`, `model_version.created`,
+  `model_version.queued`, `model_version.ready`, `model_version.failed`, `model_version.deleted`, `job.cancelled`;
+- **BoQs:** `boq.created`, `boq.updated`, `boq.archived`, `boq.restored`, `boq.confirmed`, `boq.reopened`,
+  `revision.inputs_updated`, `revision.submitted`, `revision.commented`, `revision.changes_requested`,
+  `revision.approved`, `revision.review_withdrawn`, `version.saved`, `run.created`, `run.completed`, `run.failed`,
+  `run.cancelled`, `export.created`, `export.downloaded`, `share_link.created`, `share_link.updated`,
+  `share_link.revoked`;
+- **answers and edits:** `decision.set`, `decision.cleared`, `decision.promoted`, `decision.proposed`,
+  `decision.proposal_accepted`, `decision.proposal_declined`, `line.edited`, `line.restored`, `edits.imported`
+  (the edits applied from an Excel import, with the job), `manual_line.added`, `manual_line.updated`,
+  `manual_line.removed`;
+- **Library:** `preset.created`, `preset.updated`, `preset.published`, `preset.archived`, `preset.draft_discarded`,
+  `preset.draft_rebased`, `preset.rebased`, `preset.default_set`, `preset.default_cleared`.
+
+What changed is in the event (review D-25, LEAD-006): `decision.set` has `before` (absent when there was no answer)
+and who gave it (`beforeBy`), `after` and the note; `decision.cleared` the answer cleared; `line.edited`,
+`line.restored` and `edits.imported` each line's edit `before` and `after` (absent: none, the line as computed) and
+the `computed` quantity of the current run (at most 100 lines, `more` counts the rest); `manual_line.*` the item
+before and after; `preset.published` the version and its change note; `decision.promoted` the answer and the
+dictionary version. A question's answers, replaced and cleared ones too, are on the Decisions page ("History") and in
+its CSV. The pricing module's events (`vendor.*`, `offer_*`, `pricebook.changed`, `estimate.changed`) are its own
+and not built (P48).
 
 ## API
 

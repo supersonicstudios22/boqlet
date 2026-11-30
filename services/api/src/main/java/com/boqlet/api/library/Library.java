@@ -310,7 +310,8 @@ public class Library {
                 UPDATE presets SET draft_version_id = NULL, latest_published_version_id = ?, updated_by = ?, updated_at = now()
                 WHERE id = ?
                 """, draft.id(), actor, id);
-        event(head, actor, "preset.published");
+        // review D-25: the version and its change note, so the audit says what was published
+        event(head, actor, "preset.published", Map.of("version", number, "note", changeNote.strip()));
         followers(id, draft.id(), actor);
         var published = catalog.version(draft.id()).response(checked.getFlattened().orElse(null));
         if (!merged.isEmpty()) published.setMerged(merged);
@@ -436,7 +437,7 @@ public class Library {
                         updated_at = now() WHERE id = ?
                     """, draftDoc.toString(), encodeProblems(check(head.kind(), draftDoc, null).getProblems()), open.id());
         }
-        event(head, actor, "preset.published");
+        event(head, actor, "preset.published", Map.of("version", number, "note", note, "entries", entries.size()));
         return catalog.version(version).response(null);
     }
 
@@ -578,8 +579,12 @@ public class Library {
     }
 
     private void event(PresetCatalog.Head head, UUID actor, String action) {
+        event(head, actor, action, Map.of());
+    }
+
+    private void event(PresetCatalog.Head head, UUID actor, String action, Map<String, ?> extra) {
         audit.record(new RequestContext(actor, null, head.org(), null), AuditWriter.ActorKind.USER, head.project(),
-                action, "preset", head.id(), json.object(Map.of("kind", head.kind().getValue())));
+                action, "preset", head.id(), json.object(extra).put("kind", head.kind().getValue()));
     }
 
     private ObjectNode document(Object raw) {

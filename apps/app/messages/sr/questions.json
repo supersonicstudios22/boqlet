@@ -162,6 +162,14 @@
       "accepted": "Firma ga je prihvatila",
       "declined": "Predlog odbijen"
     },
+    "history": {
+      "open": "Istorija",
+      "title": "Odgovori na ovo pitanje",
+      "current": "Važeći",
+      "replaced": "Zamenjeno: {name}, {when}",
+      "cleared": "Obrisano: {name}, {when}",
+      "close": "Zatvori"
+    },
     "decidedBy": "{name}, {when}",
     "yes": "Da",
     "no": "Još ne",

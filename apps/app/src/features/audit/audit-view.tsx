@@ -26,7 +26,7 @@ export const AUDIT_ACTIONS = [
   "boq.created", "boq.updated", "boq.archived", "boq.restored", "boq.confirmed", "boq.reopened",
   "revision.inputs_updated", "revision.submitted", "revision.changes_requested", "revision.approved", "revision.review_withdrawn", "version.saved",
   "run.created", "run.completed", "decision.set", "decision.cleared", "decision.promoted", "decision.proposed", "decision.proposal_accepted", "decision.proposal_declined",
-  "line.edited", "line.restored", "manual_line.added", "manual_line.updated", "manual_line.removed",
+  "line.edited", "line.restored", "edits.imported", "manual_line.added", "manual_line.updated", "manual_line.removed",
   "export.created", "export.downloaded", "share_link.created", "share_link.updated", "share_link.revoked",
   "preset.created", "preset.updated", "preset.published", "preset.draft_discarded", "preset.draft_rebased", "preset.default_set", "preset.default_cleared", "preset.archived",
 ] as const;
@@ -178,10 +178,21 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
 const ORG_GRID = "grid grid-cols-[10rem_8rem_minmax(0,1fr)_7rem_4rem_minmax(0,1fr)] gap-3 px-1";
 const PROJECT_GRID = "grid grid-cols-[10rem_8rem_minmax(0,1fr)_7rem_minmax(0,1fr)] gap-3 px-1";
 
-/** A short line from an event's data: its values, in order (names, labels, reasons). */
+/** A short line from an event's data: its values, in order (names, labels, reasons), and line edits' quantities. */
 function details(data: Record<string, unknown> | undefined) {
-  return Object.values(data ?? {})
+  return Object.entries(data ?? {})
+    .flatMap(([key, v]) => (key === "changes" && Array.isArray(v) ? v.slice(0, 3).map(quantityChange) : [v]))
     // Ids say nothing to a person (TF-127).
-    .filter((v) => typeof v === "number" || (typeof v === "string" && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)))
+    .filter((v) => typeof v === "number" || (typeof v === "string" && v !== "" && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)))
     .join(" · ");
+}
+
+/** Review D-25: a line edit's quantity before and after (the computed one where no edit was or is). */
+function quantityChange(change: unknown): string {
+  const c = (change ?? {}) as { before?: unknown; after?: unknown; computed?: unknown };
+  const quantity = (edit: unknown) => (edit && typeof edit === "object" && "quantity" in edit ? (edit as { quantity: unknown }).quantity : undefined);
+  const before = quantity(c.before) ?? c.computed;
+  const after = c.after === null ? c.computed : quantity(c.after);
+  if (after === undefined || after === before) return "";
+  return `${before ?? "–"} → ${after ?? "–"}`;
 }

@@ -152,6 +152,7 @@
       "decision_proposal_declined": "Declined a proposed answer",
       "line_edited": "Edited a line",
       "line_restored": "Restored a line",
+      "edits_imported": "Imported line edits from Excel",
       "manual_line_added": "Added a manual line",
       "manual_line_updated": "Changed a manual line",
       "manual_line_removed": "Removed a manual line",

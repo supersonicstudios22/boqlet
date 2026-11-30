@@ -121,6 +121,15 @@ export function usePromote(projectId: string) {
   });
 }
 
+/** Review D-25: every answer given to one question in the project, newest first (replaced and cleared ones too). */
+export function useDecisionHistory(projectId: string, questionId: string | null) {
+  return useQuery({
+    queryKey: [...keys.decisions(projectId), "history", questionId] as const,
+    enabled: !!questionId,
+    queryFn: async () => (await api.GET("/projects/{projectId}/decisions/history", { params: { path: { projectId }, query: { questionId: questionId! } } })).data!,
+  });
+}
+
 /** Review D-24: a project's answer proposed for the firm (a dictionary entry, or the firm's answer). */
 export function usePropose(projectId: string) {
   const refresh = useRefreshAfterDecisions(projectId);

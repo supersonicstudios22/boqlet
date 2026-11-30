@@ -57,7 +57,7 @@ async function importFile(file: string) {
   expect(done.type).toBe("import_boq_edits");
   const { data, response, error } = await api().GET("/jobs/{jobId}/edits-import-report", { params: { path: { jobId: done.id } } });
   expect(response.status, JSON.stringify(error)).toBe(200);
-  return { report: data!, output: done.output };
+  return { report: data!, output: done.output, jobId: done.id };
 }
 
 beforeAll(async () => {
@@ -92,7 +92,7 @@ describe("edits import (F12-AC4)", () => {
     const res = spawnSync(python, [EDIT, file], { encoding: "utf8", env: { ...process.env, PYTHONUTF8: "1" } });
     expect(res.status, res.stderr).toBe(0);
     const done = JSON.parse(res.stdout) as { quantity: { key: string; from: number }; moved: { key: string; to: string }; deleted: { key: string }; added: { description: string; unit: string; quantity: number } };
-    const { report } = await importFile(file);
+    const { report, jobId } = await importFile(file);
     expect(report.problems).toEqual([]);
     expect(report.overrides.map((o) => o.change).sort()).toEqual(["excluded", "moved", "quantity"]);
     expect(report.overrides.find((o) => o.change === "quantity")!.edit).toEqual({ lineKey: done.quantity.key, quantity: done.quantity.from * 2 });
@@ -109,10 +109,20 @@ describe("edits import (F12-AC4)", () => {
       body: {
         overrides: report.overrides.map((o) => ({ ...o.edit, ...(o.change === "quantity" || o.change === "excluded" ? { reason: "From the Excel review" } : {}) })),
         manualItems: report.manualItems.map((m) => m.item!),
+        importJobId: jobId,
       },
     });
     expect(applied.response.status).toBe(200);
     expect(applied.data!.overrides).toHaveLength(3);
+    // review D-25: audited as an import, with each line's quantity as computed and as edited
+    const audit = (await api().GET("/projects/{projectId}/audit", { params: { path: { projectId: boq.projectId }, query: { action: "edits.imported" } } })).data!.items;
+    expect(audit).toHaveLength(1);
+    const data = audit[0]!.data as { importJobId: string; lines: number; manualLines: number; changes: { lineKey: string; before: unknown; after: { quantity?: number }; computed?: number }[] };
+    expect(data).toMatchObject({ importJobId: jobId, lines: 3, manualLines: 1 });
+    const quantity = data.changes.find((c) => c.lineKey === done.quantity.key)!;
+    expect(quantity).toMatchObject({ after: { quantity: done.quantity.from * 2 } });
+    expect(quantity).not.toHaveProperty("before");
+    expect(quantity.computed).toBeCloseTo(done.quantity.from, 3);
     expect(applied.data!.manualItems).toHaveLength(1);
     expect((await api().GET("/boqs/{boqId}", { params: { path: { boqId: boq.id } } })).data!.currentRevision.pendingChanges).toEqual(["adjustments"]);
   });

@@ -158,8 +158,6 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   project that is asked it ("Use the firm's answer"), never applied by itself: the resolution settings have no
   slot the engine would apply by default (review D-24, DEC-208, N-92). A firm's answer is replaced by accepting
   another proposal; there is no "withdraw". Other projects' answers count only active, non-sample projects.
-- Audit action names differ from the F09 list (for example `model_version.created`,
-  `revision.inputs_updated`, `run.completed`, `line.edited`, `org.setup_done`); no `edits.imported`.
 
 **i18n**
 - The Log tab renders 70 of the 74 engine log codes from the catalogue (review D-08); four keep the

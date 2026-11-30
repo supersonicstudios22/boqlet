@@ -76,13 +76,45 @@ public class Decisions {
         }).toList();
     }
 
+    /**
+     * Every answer given to one question in the project, newest first (review D-25, LEAD-006): the current one and
+     * the answers replaced or cleared, with who replaced or cleared them.
+     */
+    public List<Decision> history(UUID project, UUID actor, String question) {
+        projects.require(project, actor);
+        return database.query("""
+                SELECT * FROM decisions WHERE project_id = ? AND question_id = ? ORDER BY decided_at DESC, id DESC
+                """, (row, index) -> past(row), project, question);
+    }
+
     /** A decision with its answer in words (review C-18): what the decisions CSV writes next to the stored value. */
     public record Readable(Decision decision, String answer) {}
 
+    /** The current answers, then those replaced or cleared, newest first (review D-25). */
     public List<Readable> readable(UUID project, UUID actor) {
         var scope = projects.require(project, actor);
         var terms = library.termLabels(scope.getOrgId(), project);
-        return active(project).stream().map(row -> new Readable(view(row), answerText(row, terms))).toList();
+        var out = new ArrayList<Readable>();
+        active(project).forEach(row -> out.add(new Readable(view(row), answerText(row, terms))));
+        database.query("""
+                SELECT * FROM decisions WHERE project_id = ? AND superseded_at IS NOT NULL ORDER BY superseded_at DESC, id DESC
+                """, row -> {
+            var saved = row(row, 0);
+            out.add(new Readable(past(row), answerText(saved, terms)));
+        }, project);
+        return out;
+    }
+
+    /** A replaced or cleared answer (or the current one) as the history shows it. */
+    private Decision past(ResultSet row) throws SQLException {
+        var view = view(row(row, 0));
+        var at = row.getObject("superseded_at", OffsetDateTime.class);
+        if (at != null) {
+            view.setSupersededAt(at);
+            view.setCleared(row.getBoolean("cleared"));
+            view.setSupersededBy(access.user(row.getObject("superseded_by", UUID.class)));
+        }
+        return view;
     }
 
     /** The answer as the app shows it: an option's label, a term's label, the special answers in words. */
@@ -147,14 +179,15 @@ public class Decisions {
         if (!dryRun) {
             var dictionary = new ArrayList<ObjectNode>();
             for (Saved addition : additions) {
-                database.update("UPDATE decisions SET superseded_at = ? WHERE project_id = ? AND question_id = ? AND superseded_at IS NULL",
-                        at, project, addition.key());
+                database.update("""
+                        UPDATE decisions SET superseded_at = ?, superseded_by = ? WHERE project_id = ? AND question_id = ? AND superseded_at IS NULL
+                        """, at, actor, project, addition.key());
                 database.update("""
                         INSERT INTO decisions (id, project_id, question_id, kind, answer, question, note, decided_by, decided_at)
                         VALUES (?, ?, ?, ?, CAST(? AS jsonb), CAST(? AS jsonb), ?, ?, ?)
                         """, addition.id(), project, addition.key(), addition.kind(), addition.answer().toString(),
                         addition.question() == null ? null : addition.question().toString(), addition.note(), actor, at);
-                event(scope, actor, "decision.set", addition, Map.of());
+                event(scope, actor, "decision.set", addition, change(prior.get(addition.key()), addition));
                 if (!Boolean.FALSE.equals(request.getAddToProjectDictionary()) && promotable(addition)) {
                     dictionary.add(entry(json, addition.key(), addition.answer(), addition.note(), access.user(actor).getName(), at));
                 }
@@ -175,11 +208,13 @@ public class Decisions {
     public void clear(UUID id, UUID actor) {
         var row = require(id);
         var project = projects.lock(row.project(), actor, "answerQuestions");
-        if (database.update("UPDATE decisions SET superseded_at = now() WHERE id = ? AND superseded_at IS NULL", id) != 1) {
+        if (database.update("""
+                UPDATE decisions SET superseded_at = now(), superseded_by = ?, cleared = true WHERE id = ? AND superseded_at IS NULL
+                """, actor, id) != 1) {
             throw BoqAccess.missing("decision");
         }
         withdraw(affected(row.project(), Set.of(row.key())), actor);
-        event(project, actor, "decision.cleared", row, Map.of());
+        event(project, actor, "decision.cleared", row, change(row, null));
         if (row.actor() != null && !row.actor().equals(actor)) notifyReplaced(project, actor, List.of(row), List.of());
     }
 
@@ -198,7 +233,8 @@ public class Decisions {
                 access.user(actor).getName(), OffsetDateTime.now(ZoneOffset.UTC))), "Promoted project decision");
         database.update("UPDATE decisions SET promoted_to_preset_version_id = ? WHERE id = ?", version.getId(), id);
         policy.promoted(id, actor, version.getId());
-        event(project, actor, "decision.promoted", row, Map.of("presetVersionId", version.getId()));
+        event(project, actor, "decision.promoted", row, json.object(Map.of("presetVersionId", version.getId(),
+                "presetId", target, "version", version.getNumber())).set("answer", row.answer()));
         return version;
     }
 
@@ -429,8 +465,27 @@ public class Decisions {
         return value;
     }
 
-    private void event(Project project, UUID actor, String action, Saved decision, Map<String, ?> data) {
-        var details = json.object(data).put("questionId", decision.key()).put("kind", decision.kind());
+    /**
+     * What an answer change was (review D-25, LEAD-006): `before` (the earlier answer) and who gave it (`beforeBy`),
+     * `after`, the note. A key is absent when there was nothing (no earlier answer, a clear); an earlier "leave it"
+     * (`null`) has `beforeBy` and no `before`, as the API leaves nulls out.
+     */
+    private ObjectNode change(Saved before, Saved after) {
+        var data = json.object(Map.of());
+        if (before != null) {
+            data.set("before", before.answer());
+            var by = access.user(before.actor());
+            if (by != null) data.put("beforeBy", by.getName());
+        }
+        if (after != null) {
+            data.set("after", after.answer());
+            if (after.note() != null) data.put("note", after.note());
+        }
+        return data;
+    }
+
+    private void event(Project project, UUID actor, String action, Saved decision, ObjectNode data) {
+        var details = data.put("questionId", decision.key()).put("kind", decision.kind());
         audit.record(new RequestContext(actor, null, project.getOrgId(), null), AuditWriter.ActorKind.USER,
                 project.getId(), action, "decision", decision.id(), details);
     }

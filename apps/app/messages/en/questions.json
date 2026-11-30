@@ -162,6 +162,14 @@
       "accepted": "Taken by the firm",
       "declined": "Proposal declined"
     },
+    "history": {
+      "open": "History",
+      "title": "Answers to this question",
+      "current": "Current",
+      "replaced": "Replaced by {name}, {when}",
+      "cleared": "Cleared by {name}, {when}",
+      "close": "Close"
+    },
     "decidedBy": "{name}, {when}",
     "yes": "Yes",
     "no": "Not yet",

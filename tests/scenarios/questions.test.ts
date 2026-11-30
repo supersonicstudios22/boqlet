@@ -180,9 +180,11 @@ describe("decisions page (F05 §7)", () => {
     expect(res.headers.get("content-type")).toContain("text/csv");
     const lines = (await res.text()).trim().split(/\r?\n/);
     const decisions = (await client(owner.token).GET("/projects/{projectId}/decisions", { params: { path: { projectId } } })).data!;
-    expect(lines).toHaveLength(decisions.length + 1);
+    // review D-25: the current answers first, then those replaced or cleared (`status`, `replaced_at`, `replaced_by`)
+    expect(lines.slice(1, decisions.length + 1).every((l) => l.endsWith(",current,,"))).toBe(true);
+    expect(lines.slice(decisions.length + 1).every((l) => /,(replaced|cleared),[^,]+,[^,]*$/.test(l))).toBe(true);
     // review C-18: ids and stored values for tools, the answer in words beside them; decisions carry their question's code
-    expect(lines[0]).toBe("kind,question,question_id,answer,answer_text,note,decided_by,decided_at,used_by_latest_runs,promoted");
+    expect(lines[0]).toBe("kind,question,question_id,answer,answer_text,note,decided_by,decided_at,used_by_latest_runs,promoted,status,replaced_at,replaced_by");
     const named = decisions.find((d) => d.kind === "unknown_name" && typeof d.answer === "string")!;
     expect(named.questionCode).toBe("question.unknown_name");
     expect(named.questionParams).toMatchObject({ raw: expect.any(String) });

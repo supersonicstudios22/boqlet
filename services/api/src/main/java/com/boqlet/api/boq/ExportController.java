@@ -93,14 +93,17 @@ class ExportController implements ExportsApi {
     @Override
     public ResponseEntity<String> exportDecisionsCsv(UUID project) {
         // ids and stored values for tools, a readable column beside each for people (review C-18)
+        // review D-25: the answers replaced or cleared too, after the current ones, with who replaced them and when
         var out = new Csv().row("kind", "question", "question_id", "answer", "answer_text", "note", "decided_by", "decided_at",
-                "used_by_latest_runs", "promoted");
+                "used_by_latest_runs", "promoted", "status", "replaced_at", "replaced_by");
         for (var readable : decisions.readable(project, actor())) {
             var row = readable.decision();
             var answer = row.getAnswer().orElse(null);
+            String status = row.getSupersededAt() == null ? "current" : Boolean.TRUE.equals(row.getCleared()) ? "cleared" : "replaced";
             out.row(row.getKind(), row.getSummary(), row.getQuestionId(), answer == null ? "(dismissed)" : answer, readable.answer(),
                     row.getNote(), row.getDecidedBy() == null ? "" : row.getDecidedBy().getName(), row.getDecidedAt(),
-                    Boolean.TRUE.equals(row.getUsedByLatestRuns()) ? "yes" : "no", row.getPromotedToPresetVersionId().orElse(null) != null ? "yes" : "no");
+                    Boolean.TRUE.equals(row.getUsedByLatestRuns()) ? "yes" : "no", row.getPromotedToPresetVersionId().orElse(null) != null ? "yes" : "no",
+                    status, row.getSupersededAt() == null ? "" : row.getSupersededAt(), row.getSupersededBy() == null ? "" : row.getSupersededBy().getName());
         }
         return out.download("decisions.csv");
     }

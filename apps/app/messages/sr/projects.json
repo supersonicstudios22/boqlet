@@ -152,6 +152,7 @@
       "decision_proposal_declined": "Odbijen predloženi odgovor",
       "line_edited": "Izmenjena stavka",
       "line_restored": "Vraćena stavka",
+      "edits_imported": "Uvezene izmene stavki iz Excela",
       "manual_line_added": "Ručno dodata stavka",
       "manual_line_updated": "Izmenjena ručno dodata stavka",
       "manual_line_removed": "Uklonjena ručno dodata stavka",

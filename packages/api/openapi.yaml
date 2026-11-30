@@ -1185,6 +1185,20 @@ paths:
                     description: >-
                       The current versions of the project's working BoQs whose latest run asked or used any of these
                       questions: decisions are project-wide, so an answer applies to all of them (F05, review C-17).
+  /projects/{projectId}/decisions/history:
+    parameters: [{ $ref: "#/components/parameters/ProjectId" }]
+    get:
+      tags: [decisions]
+      operationId: listDecisionHistory
+      description: >-
+        Every answer given to one question in the project, newest first: the current one and those replaced or
+        cleared, each with who gave it and who replaced or cleared it and when (review D-25, LEAD-006). Anyone on the
+        project.
+      parameters:
+        - { name: questionId, in: query, required: true, schema: { type: string, maxLength: 4000 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Decision" } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /decisions/{decisionId}:
     parameters: [{ $ref: "#/components/parameters/DecisionId" }]
     delete:
@@ -1302,6 +1316,9 @@ paths:
     get:
       tags: [exports]
       operationId: exportDecisionsCsv
+      description: >-
+        The project's decisions as CSV (F05 §7): the current answers, then the answers replaced or cleared, newest
+        first (review D-25): `status` is `current`, `replaced` or `cleared`, with `replaced_at` and `replaced_by`.
       responses:
         "200": { description: CSV, content: { text/csv: { schema: { type: string } } } }
 
@@ -2178,6 +2195,12 @@ paths:
                 overrides: { type: array, maxItems: 20000, items: { $ref: "#/components/schemas/LineOverrideInput" } }
                 removeOverrideLineKeys: { type: array, maxItems: 20000, items: { type: string, maxLength: 4000 } }
                 manualItems: { type: array, maxItems: 20000, items: { $ref: "#/components/schemas/ManualItemInput" } }
+                importJobId:
+                  type: string
+                  format: uuid
+                  description: >-
+                    The `import_boq_edits` job of this BoQ whose proposals these are (F12): the change is audited as
+                    `edits.imported`, not `line.edited` (review D-25)
       responses:
         "200":
           description: Applied
@@ -4169,6 +4192,9 @@ components:
         answerType:
           $ref: "../types/schema/boq-result.schema.json#/definitions/AnswerType"
           description: The answer control of the question it answers, as last asked (S13 edits with it)
+        supersededAt: { type: string, format: date-time, description: "In the history only: when another answer replaced it, or it was cleared (review D-25)" }
+        supersededBy: { $ref: "#/components/schemas/UserRef" }
+        cleared: { type: boolean, description: "In the history only: it was cleared, not replaced by another answer" }
         otherAnswers:
           type: array
           items: { $ref: "#/components/schemas/AnswerElsewhere" }

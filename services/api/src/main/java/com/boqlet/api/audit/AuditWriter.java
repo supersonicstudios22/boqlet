@@ -30,7 +30,7 @@ public class AuditWriter {
     private final CoreEvents events;
     private final CoreModules modules;
     private static final Set<String> CORE_EVENTS = Set.of("run.completed", "version.saved", "boq.confirmed",
-            "boq.reopened", "project.archived", "org.deleted", "user.deleted", "line.edited");
+            "boq.reopened", "project.archived", "org.deleted", "user.deleted", "line.edited", "edits.imported");
 
     public AuditWriter(JdbcTemplate database, CoreEvents events, CoreModules modules) {
         this.database = database;
@@ -52,7 +52,7 @@ public class AuditWriter {
         if (CORE_EVENTS.contains(action)) {
             String name = switch (action) {
                 case "org.deleted" -> "org.deleting";
-                case "line.edited" -> "line_edits.changed";
+                case "line.edited", "edits.imported" -> "line_edits.changed";
                 default -> action;
             };
             var payload = JsonNodeFactory.instance.objectNode();
