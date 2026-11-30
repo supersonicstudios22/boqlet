@@ -90,6 +90,21 @@ class LibraryController implements LibraryApi {
     }
 
     @Override
+    public ResponseEntity<PresetVersion> submitPreset(UUID preset, SubmitPresetRequest request) {
+        return ResponseEntity.ok(library.submit(preset, actor(), request.getChangeNote()));
+    }
+
+    @Override
+    public ResponseEntity<PresetVersion> approvePreset(UUID preset) {
+        return ResponseEntity.ok(library.approve(preset, actor()));
+    }
+
+    @Override
+    public ResponseEntity<PresetVersion> returnPreset(UUID preset, ReturnPresetRequest request) {
+        return ResponseEntity.ok(library.sendBack(preset, actor(), request == null ? null : request.getComment()));
+    }
+
+    @Override
     public ResponseEntity<MovePresetToLatest200Response> movePresetToLatest(UUID preset, MovePresetToLatestRequest request) {
         return ResponseEntity.ok(moves.move(library.visible(preset, actor()), actor(),
                 request != null && Boolean.TRUE.equals(request.getProjectDefaults())));

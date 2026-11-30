@@ -151,6 +151,8 @@ export function GeneralSettings() {
               </NativeSelect>
             </Field>
             <Toggle id="org-approval" checked={settings.approvalRequired ?? false} onChange={(v) => set("approvalRequired", v)} label={t("approval")} disabled={!inPlan("approvalWorkflow") && !settings.approvalRequired} hint={inPlan("approvalWorkflow") ? undefined : t("notInPlan")} />
+            {/* review D-27: a company preset is published only when a second person approves it */}
+            <Toggle id="org-library-approval" checked={settings.libraryApproval ?? false} onChange={(v) => set("libraryApproval", v)} label={t("libraryApproval")} hint={t("libraryApprovalHint")} />
             <Toggle id="org-four-eyes" checked={settings.fourEyes ?? false} onChange={(v) => set("fourEyes", v)} label={t("fourEyes")} disabled={!settings.approvalRequired || !inPlan("approvalWorkflow")}
               hint={!inPlan("approvalWorkflow") ? t("notInPlan") : !settings.approvalRequired ? t("fourEyesNeedsApproval") : undefined} />
           </section>

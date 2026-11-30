@@ -12,12 +12,13 @@ const kinds = [
   "revision.review_requested", "revision.changes_requested", "revision.approved", "revision.review_withdrawn",
   "project_member.added", "limit.near", "limit.reached", "plan.ending", "plan.ended", "plan.projects_locked",
   "decision.replaced", "decision.proposed", "decision.proposal_accepted", "decision.proposal_declined",
+  "preset.submitted", "preset.approved", "preset.changes_requested",
 ];
 
 const t = createTranslator({ locale: "en", messages: { notifications: messages }, namespace: "notifications" });
 const render = (key: string, values: Record<string, unknown>) => t(key as never, values as never) as string;
 
-const SAMPLE: Record<string, unknown> = { boq: "Tender", model: "Architecture", version: 2, count: 3, type: "run", file: "a.xlsx", label: "A", reason: "Brief", by: "Ana", revision: "B", project: "Duplex", role: "estimator", limit: "seats", current: 4, max: 5, plan: "Team", fallback: "Free", kind: "trial", days: 7, subject: "Air", answer: "air_gap", previous: "insulation" };
+const SAMPLE: Record<string, unknown> = { boq: "Tender", model: "Architecture", version: 2, count: 3, type: "run", file: "a.xlsx", label: "A", reason: "Brief", by: "Ana", revision: "B", project: "Duplex", role: "estimator", limit: "seats", current: 4, max: 5, plan: "Team", fallback: "Free", kind: "trial", days: 7, subject: "Air", answer: "air_gap", previous: "insulation", preset: "Firm rules" };
 
 describe("notification kinds (F13)", () => {
   it("knows the kinds", () => {

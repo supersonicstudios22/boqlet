@@ -823,7 +823,20 @@
     "done": "Version {n} published",
     "problems": "{n, plural, one {The draft has a problem} other {The draft has # problems}} to fix first (listed above the editor).",
     "conflict": "The draft changed elsewhere. Reload or keep yours first.",
-    "merged": "{n, plural, one {# change} other {# changes}} from version {v} were kept in the new version."
+    "merged": "{n, plural, one {# change} other {# changes}} from version {v} were kept in the new version.",
+    "submitOpen": "Submit for approval",
+    "submitTitle": "Submit {name} for approval as version {n}",
+    "submitBody": "Your organisation asks for a second person on Library changes: another owner, admin or library editor approves the draft, which publishes it as version {n}, or sends it back.",
+    "submitConfirm": "Submit",
+    "submitted": "Submitted for approval"
+  },
+  "approval": {
+    "submitted": "Submitted for approval by {name}, {when}.",
+    "note": "“{note}”",
+    "approve": "Approve and publish version {n}",
+    "comment": "What to change (optional)",
+    "sendBack": "Request changes",
+    "withdraw": "Withdraw"
   },
   "clone": {
     "open": "Make a copy",

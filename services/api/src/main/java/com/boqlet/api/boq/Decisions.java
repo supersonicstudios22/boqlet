@@ -226,6 +226,8 @@ public class Decisions {
         UUID org = database.queryForObject("SELECT org_id FROM projects WHERE id = ?", UUID.class, row.project());
         if (!Arrays.asList(AnswerPolicy.GOVERNANCE).contains(orgs.require(org, actor).role())) projects.require(row.project(), actor);
         orgs.lock(org, actor, AnswerPolicy.GOVERNANCE);
+        if (library.approvalOn(org)) throw BoqAccess.failure(HttpStatus.CONFLICT, "library_approval_required",
+                "Library changes need approval: propose the answer, and another person accepts it.");
         row = require(id);
         if (!promotable(row)) throw BoqAccess.failure(HttpStatus.CONFLICT, "not_promotable", "Only a name answer can be promoted.");
         var head = presets.head(target);

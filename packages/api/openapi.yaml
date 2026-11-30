@@ -895,6 +895,62 @@ paths:
       responses:
         "200": { description: Published version, content: { application/json: { schema: { $ref: "#/components/schemas/PresetVersion" } } } }
         "409": { $ref: "#/components/responses/Conflict" }
+  /presets/{presetId}/submit:
+    parameters: [{ $ref: "#/components/parameters/PresetId" }]
+    post:
+      tags: [library]
+      operationId: submitPreset
+      description: >-
+        With the org setting `libraryApproval` on (review D-27), a company preset's draft is submitted for approval with
+        its change note: another owner, admin or library editor approves it (`approvePreset`, which publishes it) or
+        sends it back (`returnPreset`); they are told. While submitted the draft can't be saved or rebased
+        (`409 draft_submitted`). `409 library_approval_off` with the setting off (publish instead), `409
+        draft_has_problems` for a draft that couldn't be published.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [changeNote]
+              properties:
+                changeNote: { type: string, minLength: 1, maxLength: 4000 }
+      responses:
+        "200": { description: Submitted, content: { application/json: { schema: { $ref: "#/components/schemas/PresetVersion" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /presets/{presetId}/approve:
+    parameters: [{ $ref: "#/components/parameters/PresetId" }]
+    post:
+      tags: [library]
+      operationId: approvePreset
+      description: >-
+        Approve a submitted draft, which publishes it as the next version with the submitter's change note (review
+        D-27). Another owner, admin or library editor than the submitter (`403 four_eyes`); `409 not_submitted`.
+      responses:
+        "200": { description: Published, content: { application/json: { schema: { $ref: "#/components/schemas/PresetVersion" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /presets/{presetId}/return:
+    parameters: [{ $ref: "#/components/parameters/PresetId" }]
+    post:
+      tags: [library]
+      operationId: returnPreset
+      description: >-
+        Send a submitted draft back (review D-27): another editor requests changes, with an optional comment the
+        submitter is told; the submitter withdraws it. The draft is editable again. `409 not_submitted`.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment: { type: string, maxLength: 4000, description: "What to change, for the submitter" }
+      responses:
+        "200": { description: Back to a draft, content: { application/json: { schema: { $ref: "#/components/schemas/PresetVersion" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /presets/{presetId}/draft/rebase:
     parameters: [{ $ref: "#/components/parameters/PresetId" }]
     post:
@@ -3511,6 +3567,7 @@ components:
         defaultLanguage: { type: string, maxLength: 64, description: "en when not set (no `default`: a partial settings PATCH would reset it, TF-191)" }
         bsddLookup: { type: boolean, description: "Name questions may look the name up in the buildingSMART Data Dictionary (bSDD) and propose the terms its classes map to (review D-06b). Only the name is sent. Off when not set (no `default`, TF-191)" }
         aiNameSuggestions: { type: boolean, description: "Name questions may ask the name suggester the platform operator configured to propose a term (review D-07). Only the name, its field and the term list are sent. Off when not set (no `default`, TF-191)" }
+        libraryApproval: { type: boolean, description: "Library changes need approval (review D-27): a company preset's draft is submitted and another owner, admin or library editor approves it, which publishes it (`publishDraft` answers `409 library_approval_required`); a promotion becomes a proposal another person accepts. Off when not set (no `default`, TF-191)" }
         sessionIdleMinutes: { type: integer, minimum: 0, maximum: 10080, description: "Members' sessions expire after this many idle minutes when it is shorter than the platform's `sessionIdleMinutes` (review D-13; 15 at least). Not set: the platform's; 0 in a PATCH removes it. A person in several orgs gets the shortest" }
     OrgCreate:
       type: object
@@ -4006,6 +4063,8 @@ components:
         etag: { type: string }
         baseVersionId: { type: [string, "null"], format: uuid, description: "Drafts: the published version the draft started from (review A-43)" }
         baseNumber: { type: [integer, "null"], description: "Drafts: that version's number" }
+        submittedBy: { $ref: "#/components/schemas/UserRef" }
+        submittedAt: { type: string, format: date-time, description: "Drafts: submitted for approval (review D-27); the change note is the submitter's" }
     PresetInputInfo:
       type: object
       description: A preset version used as a BoQ input or a project default (review A-44)

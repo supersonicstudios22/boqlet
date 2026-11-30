@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { usePublishDraft, type Preset } from "@/api/hooks/library";
+import { usePublishDraft, useSubmitPreset, type Preset } from "@/api/hooks/library";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
@@ -15,14 +15,18 @@ import { LIMITS } from "@/lib/limits";
 /**
  * Publish (F10 §4): a change note, then the draft becomes version n+1. Impossible while the draft has
  * problems; pending edits are saved first. Older versions stay as they are (read-only); BoQs pinned to
- * them keep them (BR-07).
+ * them keep them (BR-07). With "Library changes need approval" on (review D-27) a company preset's draft is
+ * submitted with the note instead, and another editor approves it.
  */
 export function PublishDialog({ preset, draft }: { preset: Preset; draft: Draft<unknown> }) {
   const t = useTranslations("library.publish");
   const message = useErrorMessage();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
-  const publish = usePublishDraft(preset.id);
+  const approval = preset.permissions?.publish !== true && preset.permissions?.submit === true;
+  const direct = usePublishDraft(preset.id);
+  const submit = useSubmitPreset(preset.id);
+  const publish = approval ? submit : direct;
   const next = (preset.latestPublishedVersion?.number ?? 0) + 1;
   const blocked = draft.problems.length > 0 || draft.conflict;
   return (
@@ -37,7 +41,7 @@ export function PublishDialog({ preset, draft }: { preset: Preset; draft: Draft<
         disabled={draft.status === "saving"}
         data-testid="publish-open"
       >
-        {t("open", { n: next })}
+        {approval ? t("submitOpen") : t("open", { n: next })}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent data-testid="publish-dialog">
@@ -49,14 +53,15 @@ export function PublishDialog({ preset, draft }: { preset: Preset; draft: Draft<
               publish.mutate(note.trim(), {
                 onSuccess: (v) => {
                   setOpen(false);
-                  toast(t("done", { n: v.number ?? next }), v.merged?.length ? { description: t("merged", { n: v.merged.length, v: preset.latestPublishedVersion?.number ?? 0 }) } : undefined);
+                  if (approval) toast(t("submitted"));
+                  else toast(t("done", { n: v.number ?? next }), v.merged?.length ? { description: t("merged", { n: v.merged.length, v: preset.latestPublishedVersion?.number ?? 0 }) } : undefined);
                 },
               });
             }}
           >
             <DialogHeader>
-              <DialogTitle>{t("title", { name: preset.name, n: next })}</DialogTitle>
-              <DialogDescription>{t("body", { n: next })}</DialogDescription>
+              <DialogTitle>{approval ? t("submitTitle", { name: preset.name, n: next }) : t("title", { name: preset.name, n: next })}</DialogTitle>
+              <DialogDescription>{approval ? t("submitBody", { n: next }) : t("body", { n: next })}</DialogDescription>
             </DialogHeader>
             {blocked ? (
               <p className="text-error" role="alert" data-testid="publish-blocked">
@@ -70,7 +75,7 @@ export function PublishDialog({ preset, draft }: { preset: Preset; draft: Draft<
             <DialogFooter>
               <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
               <Button type="submit" disabled={blocked || !note.trim() || publish.isPending} data-testid="publish-confirm">
-                {t("confirm", { n: next })}
+                {approval ? t("submitConfirm") : t("confirm", { n: next })}
               </Button>
             </DialogFooter>
           </form>

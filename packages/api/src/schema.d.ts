@@ -953,6 +953,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/presets/{presetId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description With the org setting `libraryApproval` on (review D-27), a company preset's draft is submitted for approval with its change note: another owner, admin or library editor approves it (`approvePreset`, which publishes it) or sends it back (`returnPreset`); they are told. While submitted the draft can't be saved or rebased (`409 draft_submitted`). `409 library_approval_off` with the setting off (publish instead), `409 draft_has_problems` for a draft that couldn't be published. */
+        post: operations["submitPreset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/presets/{presetId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Approve a submitted draft, which publishes it as the next version with the submitter's change note (review D-27). Another owner, admin or library editor than the submitter (`403 four_eyes`); `409 not_submitted`. */
+        post: operations["approvePreset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/presets/{presetId}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Send a submitted draft back (review D-27): another editor requests changes, with an optional comment the submitter is told; the submitter withdraws it. The draft is editable again. `409 not_submitted`. */
+        post: operations["returnPreset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/presets/{presetId}/draft/rebase": {
         parameters: {
             query?: never;
@@ -3662,6 +3719,8 @@ export interface components {
             bsddLookup?: boolean;
             /** @description Name questions may ask the name suggester the platform operator configured to propose a term (review D-07). Only the name, its field and the term list are sent. Off when not set (no `default`, TF-191) */
             aiNameSuggestions?: boolean;
+            /** @description Library changes need approval (review D-27): a company preset's draft is submitted and another owner, admin or library editor approves it, which publishes it (`publishDraft` answers `409 library_approval_required`); a promotion becomes a proposal another person accepts. Off when not set (no `default`, TF-191) */
+            libraryApproval?: boolean;
             /** @description Members' sessions expire after this many idle minutes when it is shorter than the platform's `sessionIdleMinutes` (review D-13; 15 at least). Not set: the platform's; 0 in a PATCH removes it. A person in several orgs gets the shortest */
             sessionIdleMinutes?: number;
         };
@@ -4159,6 +4218,12 @@ export interface components {
             baseVersionId?: string | null;
             /** @description Drafts: that version's number */
             baseNumber?: number | null;
+            submittedBy?: components["schemas"]["UserRef"];
+            /**
+             * Format: date-time
+             * @description Drafts: submitted for approval (review D-27); the change note is the submitter's
+             */
+            submittedAt?: string;
         };
         /** @description A preset version used as a BoQ input or a project default (review A-44) */
         PresetInputInfo: {
@@ -7458,6 +7523,92 @@ export interface operations {
                     "application/json": components["schemas"]["PresetVersion"];
                 };
             };
+            409: components["responses"]["Conflict"];
+        };
+    };
+    submitPreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    changeNote: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Submitted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetVersion"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    approvePreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetVersion"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    returnPreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description What to change, for the submitter */
+                    comment?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Back to a draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetVersion"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
         };
     };

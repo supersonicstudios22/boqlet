@@ -46,6 +46,8 @@
     "projectCreationLeads": "Owners, admins and project leads",
     "approval": "Saving a version needs review and approval",
     "fourEyes": "Four eyes: the approver must be someone else",
+    "libraryApproval": "Library changes need approval",
+    "libraryApprovalHint": "A company preset's new version is published only when another owner, admin or library editor approves it; promoting an answer becomes a proposal someone else accepts.",
     "save": "Save changes",
     "saved": "Saved",
     "delete": {

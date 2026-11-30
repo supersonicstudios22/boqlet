@@ -823,7 +823,20 @@
     "done": "Verzija {n} je objavljena",
     "problems": "{n, plural, one {Nacrt ima problem} few {Nacrt ima # problema} other {Nacrt ima # problema}} koje najpre treba rešiti (navedeni su iznad uređivača).",
     "conflict": "Nacrt je izmenjen na drugom mestu. Najpre ponovo učitajte ili zadržite svoj.",
-    "merged": "{n, plural, one {# izmena iz verzije {v} je zadržana} few {# izmene iz verzije {v} su zadržane} other {# izmena iz verzije {v} je zadržano}} u novoj verziji."
+    "merged": "{n, plural, one {# izmena iz verzije {v} je zadržana} few {# izmene iz verzije {v} su zadržane} other {# izmena iz verzije {v} je zadržano}} u novoj verziji.",
+    "submitOpen": "Pošalji na odobrenje",
+    "submitTitle": "Pošalji {name} na odobrenje kao verziju {n}",
+    "submitBody": "Vaša organizacija traži drugu osobu za izmene u Biblioteci: drugi vlasnik, administrator ili urednik biblioteke odobrava nacrt, čime ga objavljuje kao verziju {n}, ili ga vraća.",
+    "submitConfirm": "Pošalji",
+    "submitted": "Poslato na odobrenje"
+  },
+  "approval": {
+    "submitted": "Poslato na odobrenje: {name}, {when}.",
+    "note": "„{note}“",
+    "approve": "Odobri i objavi verziju {n}",
+    "comment": "Šta treba promeniti (nije obavezno)",
+    "sendBack": "Zatraži izmene",
+    "withdraw": "Povuci"
   },
   "clone": {
     "open": "Napravi kopiju",

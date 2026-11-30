@@ -123,6 +123,13 @@
     "link_unavailable": "Email links aren't set up on this server yet. Ask the boqlet team for a setup link.",
     "plan_exists": "A plan with this id already exists. Choose another id.",
     "plan_in_use": "Organisations are on this plan. Move them to another plan before you delete it.",
-    "default_plan_required": "One plan must be the default. Make another plan the default first."
+    "default_plan_required": "One plan must be the default. Make another plan the default first.",
+    "already_proposed": "This answer is already proposed for the firm.",
+    "proposal_closed": "Someone already decided this proposal. Reload to see how.",
+    "invalid_query": "The request asked for something that doesn't exist. Reload the page.",
+    "library_approval_required": "Your organisation asks for a second person on Library changes: submit the draft for approval, or propose the answer.",
+    "library_approval_off": "This preset needs no approval: publish the draft.",
+    "draft_submitted": "The draft is submitted for approval. Withdraw it, or have it sent back, before changing it.",
+    "not_submitted": "The draft is no longer submitted for approval. Reload to see it."
   }
 }

@@ -154,6 +154,11 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   edited only in the Library, and its codes come from a list imported there (no import in the
   wizard). "Start separately" copies the drafts, so
   on a plan with one company preset per kind (Free) it is refused with the limit dialog.
+- "Library changes need approval" (review D-27): a dictionary draft submitted for approval that a promotion or an
+  accepted proposal changes (its entries are added to the open draft) goes back to an unsubmitted draft, and its
+  submitter is not told; they submit it again. The approver sees the draft and its note, not a diff against the
+  latest version (the Versions tab compares). The setup wizard's "Publish all" is refused while the setting is on
+  (`library_approval_required`); submit each preset from the Library instead.
 - The firm's answer to a question that is not a name (a contradiction, a missing value) is offered in every
   project that is asked it ("Use the firm's answer"), never applied by itself: the resolution settings have no
   slot the engine would apply by default (review D-24, DEC-208, N-92). A firm's answer is replaced by accepting

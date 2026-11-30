@@ -153,6 +153,29 @@ export function usePublishDraft(presetId: string) {
   });
 }
 
+/** Review D-27: submit the draft for approval (with "Library changes need approval" on). */
+export function useSubmitPreset(presetId: string) {
+  const refresh = useRefreshPreset();
+  return useMutation({
+    mutationFn: async (changeNote: string) => (await api.POST("/presets/{presetId}/submit", { params: { path: { presetId } }, body: { changeNote } })).data!,
+    onSuccess: async () => refresh(presetId),
+    onError: () => {},
+  });
+}
+
+/** Review D-27: another editor approves a submitted draft (which publishes it) or sends it back; its submitter withdraws it. */
+export function useReviewPreset(presetId: string) {
+  const refresh = useRefreshPreset();
+  return useMutation({
+    mutationFn: async (input: { approve: true } | { approve: false; comment?: string }) =>
+      input.approve
+        ? (await api.POST("/presets/{presetId}/approve", { params: { path: { presetId } } })).data!
+        : (await api.POST("/presets/{presetId}/return", { params: { path: { presetId } }, body: input.comment ? { comment: input.comment } : {} })).data!,
+    onSuccess: async () => refresh(presetId),
+    onError: () => {},
+  });
+}
+
 /** Review A-43: the draft starts again from the latest version (`mine`: keep its changes on top; `theirs`: take the latest's). */
 export function useRebaseDraft(presetId: string) {
   const refresh = useRefreshPreset();

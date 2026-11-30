@@ -26,9 +26,10 @@ public class PresetCatalog {
             WHERE true
             """;
     private static final String VERSION = """
-            SELECT v.*, u.name AS publisher_name, base.number AS base_number
+            SELECT v.*, u.name AS publisher_name, base.number AS base_number, s.name AS submitter_name
             FROM preset_versions v LEFT JOIN users u ON u.id = v.published_by AND u.deleted_at IS NULL
             LEFT JOIN preset_versions base ON base.id = v.base_version_id
+            LEFT JOIN users s ON s.id = v.submitted_by AND s.deleted_at IS NULL
             WHERE true
             """;
 
@@ -47,7 +48,10 @@ public class PresetCatalog {
 
     public record Version(UUID id, UUID preset, Integer number, String status, ObjectNode doc, UUID parent, List<String> problems,
                           int etag, String note, OffsetDateTime publishedAt, OffsetDateTime updated, UserRef publisher,
-                          UUID base, Integer baseNumber) {
+                          UUID base, Integer baseNumber, UUID submitterId, UserRef submitter, OffsetDateTime submittedAt) {
+        /** A draft submitted for approval (review D-27). */
+        public boolean submitted() { return draft() && submittedAt != null; }
+
         public boolean draft() { return status.equals("draft"); }
         public String tag() { return "\"" + id + "." + etag + "\""; }
 
@@ -56,6 +60,7 @@ public class PresetCatalog {
                     .number(number).changeNote(note).publishedBy(publisher).publishedAt(publishedAt)
                     .updatedAt(updated).problemCount(problems.size());
             if (draft()) result.etag(tag()).baseVersionId(base).baseNumber(baseNumber);
+            if (submitted()) result.submittedBy(submitter).submittedAt(submittedAt);
             return result;
         }
 
@@ -64,6 +69,7 @@ public class PresetCatalog {
                     .number(number).changeNote(note).publishedBy(publisher).publishedAt(publishedAt)
                     .updatedAt(updated).problemCount(problems.size()).extendsVersionId(parent);
             if (draft()) result.etag(tag()).baseVersionId(base).baseNumber(baseNumber);
+            if (submitted()) result.submittedBy(submitter).submittedAt(submittedAt);
             if (flat != null) result.flattened(flat);
             return result;
         }
@@ -177,7 +183,10 @@ public class PresetCatalog {
                 row.getInt("etag"), row.getString("change_note"), row.getObject("published_at", OffsetDateTime.class),
                 row.getObject("updated_at", OffsetDateTime.class),
                 name == null ? null : new UserRef(row.getObject("published_by", UUID.class), name),
-                row.getObject("base_version_id", UUID.class), row.getObject("base_number", Integer.class));
+                row.getObject("base_version_id", UUID.class), row.getObject("base_number", Integer.class),
+                row.getObject("submitted_by", UUID.class),
+                row.getString("submitter_name") == null ? null : new UserRef(row.getObject("submitted_by", UUID.class), row.getString("submitter_name")),
+                row.getObject("submitted_at", OffsetDateTime.class));
     }
 
     /**

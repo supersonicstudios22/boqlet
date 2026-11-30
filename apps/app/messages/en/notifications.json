@@ -23,7 +23,10 @@
     "decision_replaced": "{by} changed {count, plural, one {your answer about “{subject}”} other {# of your answers}} in {project}",
     "decision_proposed": "{by} proposed “{answer}” for “{subject}” from {project}",
     "decision_proposal_accepted": "{by} accepted your proposed answer “{answer}” for “{subject}”",
-    "decision_proposal_declined": "{by} declined your proposed answer “{answer}” for “{subject}”"
+    "decision_proposal_declined": "{by} declined your proposed answer “{answer}” for “{subject}”",
+    "preset_submitted": "{by} submitted {preset} for approval",
+    "preset_approved": "{by} approved {preset}: version {version} is published",
+    "preset_changes_requested": "{by} sent {preset} back for changes"
   },
   "title": "Notifications",
   "bell": "{count, plural, =0 {Notifications} other {Notifications, # unread}}",

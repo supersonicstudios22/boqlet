@@ -6,9 +6,10 @@ import { usePageTitle } from "@/lib/page-title";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { useArchivePreset, useDiscardDraft, usePreset, useRebaseDraft, useUpdatePreset, type Preset, type PreviewResult } from "@/api/hooks/library";
+import { useArchivePreset, useDiscardDraft, usePreset, useRebaseDraft, useReviewPreset, useUpdatePreset, type Preset, type PreviewResult } from "@/api/hooks/library";
+import { useMe } from "@/api/hooks/me";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Field } from "@/components/field";
@@ -263,6 +264,9 @@ function EditTab({ preset: p, editable }: { preset: Preset; editable: boolean })
   const params = useSearchParams();
   const discard = useDiscardDraft(p.id);
   const draft = useDraft<unknown>(p);
+  // review D-27: a draft submitted for approval is read-only until it is approved or sent back
+  const submitted = !!p.draft?.submittedAt;
+  const canEdit = editable && !submitted;
   const [previewResult, setPreviewResult] = useState<PreviewResult | null>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -281,9 +285,10 @@ function EditTab({ preset: p, editable }: { preset: Preset; editable: boolean })
             {t(guided ? "guided.full" : "guided.open")}
           </Button>
         )}
-        {!guided && <TemplateTools preset={p} draft={draft} editable={editable} />}
+        {!guided && <TemplateTools preset={p} draft={draft} editable={canEdit} />}
       </div>
-      {p.draft && <DraftBehind preset={p} editable={editable} reload={draft.reload} />}
+      {submitted && <SubmittedDraft preset={p} editable={editable} />}
+      {p.draft && <DraftBehind preset={p} editable={canEdit} reload={draft.reload} />}
       {p.draft ? (
         <div className="flex flex-wrap items-center gap-3">
           <p className="flex-1">
@@ -301,7 +306,7 @@ function EditTab({ preset: p, editable }: { preset: Preset; editable: boolean })
               onConfirm={() => discard.mutateAsync()}
             />
           )}
-          {editable && <PublishDialog preset={p} draft={draft} />}
+          {canEdit && (p.permissions?.publish || p.permissions?.submit) && <PublishDialog preset={p} draft={draft} />}
         </div>
       ) : (
         <p className="text-muted-foreground">{p.layer === "system" ? t("edit.system") : editable ? t("edit.noDraft", { n: p.latestPublishedVersion?.number ?? 0 }) : t("edit.readOnly")}</p>
@@ -312,15 +317,51 @@ function EditTab({ preset: p, editable }: { preset: Preset; editable: boolean })
         ) : guided ? (
           <div className="flex flex-col gap-3" data-testid="guided-items">
             <p className="text-muted-foreground">{t("guided.itemsIntro")}</p>
-            <PresetEditor preset={p} draft={draft} editable={editable} />
+            <PresetEditor preset={p} draft={draft} editable={canEdit} />
           </div>
         ) : (
-          <PresetEditor preset={p} draft={draft} editable={editable} question={params.get("question")} />
+          <PresetEditor preset={p} draft={draft} editable={canEdit} question={params.get("question")} />
         )}
         {(p.kind === "rule_set" || p.kind === "classification" || p.kind === "dictionary") && <PreviewPanel preset={p} saves={draft.saves} onResult={setPreviewResult} />}
       </div>
       </div>
     </PreviewResultContext.Provider>
+  );
+}
+
+/**
+ * Review D-27: the draft is submitted for approval. Another owner, admin or library editor approves it (which publishes
+ * it) or sends it back with a comment; its submitter withdraws it.
+ */
+function SubmittedDraft({ preset: p, editable }: { preset: Preset; editable: boolean }) {
+  const t = useTranslations("library.approval");
+  const format = useFormatter();
+  const message = useErrorMessage();
+  const review = useReviewPreset(p.id);
+  const me = useMe().data?.user.id;
+  const [comment, setComment] = useState("");
+  const own = p.draft?.submittedBy?.id === me;
+  return (
+    <div className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status" data-testid="draft-submitted">
+      <p>
+        {t("submitted", { name: p.draft?.submittedBy?.name ?? "", when: p.draft?.submittedAt ? format.dateTime(new Date(p.draft.submittedAt), { dateStyle: "medium", timeStyle: "short" }) : "" })}
+        {p.draft?.changeNote && <span className="text-muted-foreground"> {t("note", { note: p.draft.changeNote })}</span>}
+      </p>
+      {editable && (
+        <div className="flex flex-wrap items-center gap-2">
+          {p.permissions?.approve && (
+            <Button onClick={() => review.mutate({ approve: true })} disabled={review.isPending} data-testid="preset-approve">
+              {t("approve", { n: (p.latestPublishedVersion?.number ?? 0) + 1 })}
+            </Button>
+          )}
+          {!own && <Input className="max-w-sm" maxLength={LIMITS.text} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t("comment")} aria-label={t("comment")} data-testid="preset-return-comment" />}
+          <Button variant="outline" onClick={() => review.mutate({ approve: false, ...(comment.trim() ? { comment: comment.trim() } : {}) })} disabled={review.isPending} data-testid="preset-return">
+            {own ? t("withdraw") : t("sendBack")}
+          </Button>
+        </div>
+      )}
+      {review.error ? <p role="alert" className="text-error">{message(review.error)}</p> : null}
+    </div>
   );
 }
 

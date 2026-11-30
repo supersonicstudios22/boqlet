@@ -279,6 +279,9 @@ public class AnswerPolicy {
     @Transactional
     public DecisionProposal accept(UUID id, UUID actor, UUID dictionary) {
         var proposal = open(id, actor);
+        // review D-27: with "Library changes need approval" on, someone other than the proposer accepts
+        if (proposal.by().equals(actor) && library.approvalOn(proposal.org())) throw new ApiException(HttpStatus.FORBIDDEN,
+                "four_eyes", "Someone other than the person who proposed it accepts it.", Map.of("required", "library_editor"));
         UUID version = null;
         if (proposal.kind().equals("unknown_name")) {
             if (dictionary == null) throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_body", "Choose a company dictionary.");

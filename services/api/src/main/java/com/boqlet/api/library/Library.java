@@ -34,9 +34,10 @@ public class Library {
     private final EntitlementService limits;
     private final WorkerClient worker;
     private final AuditWriter audit;
+    private final com.boqlet.api.realtime.Notifications notifications;
 
     Library(JdbcTemplate database, StoredJson json, PresetCatalog catalog, OrgAccess orgs, ProjectAccess projects,
-            EntitlementService limits, WorkerClient worker, AuditWriter audit) {
+            EntitlementService limits, WorkerClient worker, AuditWriter audit, com.boqlet.api.realtime.Notifications notifications) {
         this.database = database;
         this.json = json;
         this.catalog = catalog;
@@ -45,6 +46,18 @@ public class Library {
         this.limits = limits;
         this.worker = worker;
         this.audit = audit;
+        this.notifications = notifications;
+    }
+
+    /** The org setting "Library changes need approval" (review D-27). */
+    public boolean approvalOn(UUID org) {
+        return Boolean.TRUE.equals(database.queryForObject(
+                "SELECT coalesce((settings->>'libraryApproval')::boolean, false) FROM orgs WHERE id = ?", Boolean.class, org));
+    }
+
+    /** A company preset's change needs a second person while the org asks for approval (review D-27). */
+    private boolean needsApproval(PresetCatalog.Head head) {
+        return head.layer() == PresetLayer.ORG && approvalOn(head.org());
     }
 
     List<Preset> list(UUID org, UUID actor, PresetKind kind, PresetLayer layer, UUID project, boolean includeArchived) {
@@ -252,6 +265,7 @@ public class Library {
     public PresetVersion save(UUID id, UUID actor, SaveDraftRequest request, String ifMatch) {
         var head = editable(id, actor);
         var prior = head.draft() == null ? null : catalog.version(head.draft());
+        if (prior != null && prior.submitted()) throw submittedDraft();
         if (ifMatch != null && (prior == null || !prior.tag().equals(ifMatch))) {
             throw new ApiException(HttpStatus.CONFLICT, "draft_conflict", "The draft changed after it was opened.",
                     prior == null ? Map.of() : Map.of("etag", prior.tag(), "updatedAt", prior.updated()));
@@ -279,6 +293,98 @@ public class Library {
     @Transactional
     public PresetVersion publish(UUID id, UUID actor, String changeNote) {
         var head = editable(id, actor);
+        if (needsApproval(head)) throw new ApiException(HttpStatus.CONFLICT, "library_approval_required",
+                "Library changes need approval: submit the draft for approval.", Map.of());
+        return release(head, actor, changeNote);
+    }
+
+    /**
+     * Review D-27: with "Library changes need approval" on, a company preset's draft is submitted with its change note;
+     * another owner, admin or library editor approves it (which publishes it) or sends it back.
+     */
+    @Transactional
+    public PresetVersion submit(UUID id, UUID actor, String changeNote) {
+        var head = editable(id, actor);
+        if (!needsApproval(head)) throw new ApiException(HttpStatus.CONFLICT, "library_approval_off",
+                "This preset needs no approval: publish the draft.", Map.of());
+        if (changeNote == null || changeNote.isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "change_note_required", "Say what changed in this version.", Map.of());
+        }
+        var draft = draft(head);
+        if (draft.submitted()) throw submittedDraft();
+        var checked = check(head.kind(), draft.doc(), draft.parent());
+        if (!checked.getOk()) throw new ApiException(HttpStatus.CONFLICT, "draft_has_problems",
+                "Fix the draft before submitting it.", Map.of("problems", checked.getProblems()));
+        database.update("UPDATE preset_versions SET submitted_by = ?, submitted_at = now(), change_note = ? WHERE id = ?",
+                actor, changeNote.strip(), draft.id());
+        event(head, actor, "preset.submitted", Map.of("note", changeNote.strip()));
+        var by = name(actor);
+        for (UUID person : reviewers(head.org(), actor)) {
+            notifications.send(person, head.org(), null, "preset.submitted", null, Map.of("by", by, "preset", head.name()),
+                    presetUrl(head), "preset", head.id());
+        }
+        return catalog.version(draft.id()).response(null);
+    }
+
+    @Transactional
+    public PresetVersion approve(UUID id, UUID actor) {
+        var head = editable(id, actor);
+        var draft = draft(head);
+        if (!draft.submitted()) throw notSubmitted();
+        if (actor.equals(draft.submitterId())) throw new ApiException(HttpStatus.FORBIDDEN, "four_eyes",
+                "Someone other than the person who submitted it approves it.", Map.of("required", "library_editor"));
+        var published = release(head, actor, draft.note());
+        event(head, actor, "preset.approved", Map.of("version", published.getNumber(), "submittedBy", draft.submitter() == null ? "" : draft.submitter().getName()));
+        if (draft.submitterId() != null) notifications.send(draft.submitterId(), head.org(), null, "preset.approved", null,
+                Map.of("by", name(actor), "preset", head.name(), "version", published.getNumber()), presetUrl(head), "preset", head.id());
+        return published;
+    }
+
+    /** Another editor sends a submitted draft back with a comment; its submitter withdraws it. */
+    @Transactional
+    public PresetVersion sendBack(UUID id, UUID actor, String comment) {
+        var head = editable(id, actor);
+        var draft = draft(head);
+        if (!draft.submitted()) throw notSubmitted();
+        database.update("UPDATE preset_versions SET submitted_by = NULL, submitted_at = NULL WHERE id = ?", draft.id());
+        boolean own = actor.equals(draft.submitterId());
+        String text = comment == null || comment.isBlank() ? null : comment.strip();
+        event(head, actor, own ? "preset.submission_withdrawn" : "preset.changes_requested", text == null ? Map.of() : Map.of("comment", text));
+        if (!own && draft.submitterId() != null) {
+            var params = new LinkedHashMap<String, Object>(Map.of("by", name(actor), "preset", head.name()));
+            if (text != null) params.put("comment", text);
+            notifications.send(draft.submitterId(), head.org(), null, "preset.changes_requested", null, params, presetUrl(head), "preset", head.id());
+        }
+        return catalog.version(draft.id()).response(null);
+    }
+
+    /** Who reviews a library change: the org's other owners, admins and library editors. */
+    private List<UUID> reviewers(UUID org, UUID actor) {
+        return database.queryForList("""
+                SELECT m.user_id FROM memberships m JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL
+                WHERE m.org_id = ? AND m.role IN ('owner','admin','library_editor') AND m.user_id <> ?
+                """, UUID.class, org, actor);
+    }
+
+    private String name(UUID user) {
+        return database.query("SELECT name FROM users WHERE id = ?", (row, index) -> row.getString(1), user).stream().findFirst().orElse("");
+    }
+
+    private String presetUrl(PresetCatalog.Head head) {
+        String slug = database.queryForObject("SELECT slug FROM orgs WHERE id = ?", String.class, head.org());
+        return "/" + slug + "/library/" + head.kind().getValue() + "/" + head.id();
+    }
+
+    private static ApiException submittedDraft() {
+        return new ApiException(HttpStatus.CONFLICT, "draft_submitted", "The draft is submitted for approval: send it back before changing it.", Map.of());
+    }
+
+    private static ApiException notSubmitted() {
+        return new ApiException(HttpStatus.CONFLICT, "not_submitted", "The draft is not submitted for approval.", Map.of());
+    }
+
+    private PresetVersion release(PresetCatalog.Head head, UUID actor, String changeNote) {
+        UUID id = head.id();
         if (changeNote == null || changeNote.isBlank()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "change_note_required", "Say what changed in this version.", Map.of());
         }
@@ -328,6 +434,7 @@ public class Library {
     public PresetVersion rebase(UUID id, UUID actor, RebaseDraftRequest request) {
         var head = editable(id, actor);
         var draft = draft(head);
+        if (draft.submitted()) throw submittedDraft();
         if (!stale(head, draft)) return draft.response(null);
         var latest = catalog.version(head.published());
         var keep = request.getKeep() == DraftSide.THEIRS ? DraftMerge.Side.THEIRS : DraftMerge.Side.MINE;
@@ -385,7 +492,7 @@ public class Library {
                 var prior = catalog.version(head.draft());
                 database.update("""
                         UPDATE preset_versions SET extends_version_id = ?, problems = CAST(? AS jsonb), etag = etag + 1,
-                            updated_at = now() WHERE id = ?
+                            updated_at = now(), submitted_by = NULL, submitted_at = NULL WHERE id = ?
                         """, published, encodeProblems(check(head.kind(), prior.doc(), published).getProblems()), prior.id());
             } else {
                 var latest = catalog.version(head.published());
@@ -435,7 +542,7 @@ public class Library {
             draftEntries.values().forEach(list::add);
             database.update("""
                     UPDATE preset_versions SET doc = CAST(? AS jsonb), problems = CAST(? AS jsonb), etag = etag + 1,
-                        updated_at = now() WHERE id = ?
+                        updated_at = now(), submitted_by = NULL, submitted_at = NULL WHERE id = ?
                     """, draftDoc.toString(), encodeProblems(check(head.kind(), draftDoc, null).getProblems()), open.id());
         }
         event(head, actor, "preset.published", Map.of("version", number, "note", note, "entries", entries.size()));
@@ -558,12 +665,21 @@ public class Library {
                 .starred(Boolean.TRUE.equals(head.starred()) ? Boolean.TRUE : null)
                 .example(head.example() ? Boolean.TRUE : null)
                 .defaultForNewProjects(head.layer() == PresetLayer.ORG ? head.orgDefault() : null).updatedBy(head.editor()).updatedAt(head.updated()).usedByCount(usage(head.id(), actor).size())
-                .permissions(Map.of("edit", edit, "archive", edit, "publish", edit, "preview", head.unavailable() == null));
+                .permissions(permissions(head, edit, actor));
         if (head.published() != null) view.setLatestPublishedVersion(catalog.version(head.published()).info());
         if (head.draft() != null) view.setDraft(catalog.version(head.draft()).info());
         if (head.unavailable() != null) view.available(false).unavailableReason(head.unavailable());
         else if (head.kind() == PresetKind.CLASSIFICATION) view.setAvailable(true);
         return view;
+    }
+
+    /** Review D-27: with approval on, a company preset is submitted and approved by another editor, not published. */
+    private Map<String, Boolean> permissions(PresetCatalog.Head head, boolean edit, UUID actor) {
+        boolean approval = edit && needsApproval(head);
+        var draft = head.draft() == null ? null : catalog.version(head.draft());
+        boolean submitted = draft != null && draft.submitted();
+        return Map.of("edit", edit, "archive", edit, "publish", edit && !approval, "preview", head.unavailable() == null,
+                "submit", approval && draft != null && !submitted, "approve", edit && submitted && !actor.equals(draft.submitterId()));
     }
 
     PresetCatalog.Version draft(PresetCatalog.Head head) {

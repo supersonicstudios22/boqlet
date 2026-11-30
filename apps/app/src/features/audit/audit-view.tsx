@@ -28,7 +28,7 @@ export const AUDIT_ACTIONS = [
   "run.created", "run.completed", "decision.set", "decision.cleared", "decision.promoted", "decision.proposed", "decision.proposal_accepted", "decision.proposal_declined",
   "line.edited", "line.restored", "edits.imported", "manual_line.added", "manual_line.updated", "manual_line.removed",
   "export.created", "export.downloaded", "share_link.created", "share_link.updated", "share_link.revoked",
-  "preset.created", "preset.updated", "preset.published", "preset.draft_discarded", "preset.draft_rebased", "preset.default_set", "preset.default_cleared", "preset.archived",
+  "preset.created", "preset.updated", "preset.submitted", "preset.approved", "preset.changes_requested", "preset.submission_withdrawn", "preset.published", "preset.draft_discarded", "preset.draft_rebased", "preset.default_set", "preset.default_cleared", "preset.archived",
 ] as const;
 
 export const AUDIT_ENTITIES = ["org", "user", "project", "model", "modelVersion", "boq", "revision", "run", "decision", "decision_proposal", "export", "preset"] as const;

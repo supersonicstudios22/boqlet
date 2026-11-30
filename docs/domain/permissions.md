@@ -24,7 +24,7 @@ isn't built (P48), so the vendor sections below are specification only.
 
 | Action | owner | admin | library_editor | member |
 |---|---|---|---|---|
-| Rename org, change settings (incl. `approvalRequired`, `fourEyes`, `publicLinksAllowed`, formats) | ✓ | ✓ | | |
+| Rename org, change settings (incl. `approvalRequired`, `fourEyes`, `libraryApproval`, `publicLinksAllowed`, formats) | ✓ | ✓ | | |
 | Billing, plan, see invoices | ✓ | | | |
 | Delete org | ✓ | | | |
 | Invite / remove members, change roles | ✓ | ✓ | | |
@@ -33,7 +33,8 @@ isn't built (P48), so the vendor sections below are specification only.
 | See all projects | ✓ | ✓ | | |
 | Library: view org presets | ✓ | ✓ | ✓ | ✓ |
 | Library: where a preset is used, in every project (names; a library editor opens only projects they are on; review D-26) | ✓ | ✓ | ✓ | projects they are on |
-| Library: create, edit, publish, archive org presets | ✓ | ✓ | ✓ | |
+| Library: create, edit, publish, archive org presets (with `libraryApproval` on, publish is submit; review D-27) | ✓ | ✓ | ✓ | |
+| Library: approve a submitted company preset (publishes it) or send it back; never one's own submission (`403 four_eyes`; review D-27) | ✓ | ✓ | ✓ | |
 | Library: preview a preset on a model of a project they can see (any project role; P54 Q43) | ✓ | ✓ | ✓ | ✓ |
 | Library: preview names in a model with an unsaved dictionary (`draftDictionaries`, D97) | ✓ | ✓ | ✓ | as lead or estimator of the model's project |
 | Promote a decision to the company dictionary (from any project of the org, also one they are not on: review D-26) | ✓ | ✓ | ✓ | |
@@ -103,7 +104,9 @@ project is archived except `archive` and `revokeShares` (above; added in FE-006)
 | `seeAudit` | Project audit log |
 
 Four-eyes (org setting `fourEyes`, plan feature `approvalWorkflow`, only with approval on): the
-user who submitted a version cannot approve or save it, even as lead.
+user who submitted a version cannot approve or save it, even as lead. Library changes have their own switch
+(`libraryApproval`, any plan; review D-27): a company preset is submitted and approved by another owner, admin or
+library editor, and a promotion is a proposal someone other than its proposer accepts.
 
 Sharing a version that is not saved (review A-46, D105): with approval on, only the project's lead or
 an approver (an estimator gets `403 approval_required_for_share`, `required: approver`); with the org

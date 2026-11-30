@@ -46,6 +46,8 @@
     "projectCreationLeads": "Vlasnici, administratori i rukovodioci projekata",
     "approval": "Čuvanje verzije zahteva pregled i odobrenje",
     "fourEyes": "Četiri oka: odobravalac mora biti druga osoba",
+    "libraryApproval": "Izmene u Biblioteci traže odobrenje",
+    "libraryApprovalHint": "Nova verzija šablona firme objavljuje se tek kad je odobri drugi vlasnik, administrator ili urednik biblioteke; unapređenje odgovora postaje predlog koji prihvata neko drugi.",
     "save": "Sačuvaj izmene",
     "saved": "Sačuvano",
     "delete": {

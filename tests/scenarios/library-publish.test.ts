@@ -2,7 +2,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Schemas } from "@ifc-boq/api";
 import { client } from "../support/env";
 import { duplexBytes, uploadVersion, waitForVersion } from "../support/models";
-import { STUDIO_SLUG, user, type TestUser } from "../support/users";
+import { invitationToken } from "../support/mail";
+import { allowSeats } from "../support/plans";
+import { STUDIO_SLUG, signUp, uniqueEmail, user, type TestUser } from "../support/users";
 
 /**
  * F10 §4 publish and §6 preview (FE-025): publishing needs a clean draft and a change note and makes
@@ -305,4 +307,73 @@ describe("A-43 stale drafts", () => {
     // Only library editors rebase an org preset.
     expect((await api(marko).POST("/presets/{presetId}/draft/rebase", { params: { path: { presetId: dict.id } }, body: { keep: "mine" } })).response.status).toBe(403);
   });
+});
+
+describe("library changes need approval (review D-27, LEAD-008)", () => {
+  it("with the setting on, a company preset is published only when a second person approves it; a promotion becomes a proposal", async () => {
+    const owner = await signUp("Approval Owner", uniqueEmail("lead008"));
+    const api = client(owner.token);
+    const { data: org } = await api.POST("/orgs", { body: { name: "Approval Firm", slug: slug("lead008") } });
+    const firm = org!.id;
+    await allowSeats(firm);
+    const join = async (name: string) => {
+      const email = uniqueEmail("lead008-lib");
+      await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId: firm } }, body: { email, role: "library_editor" } });
+      const person = await signUp(name, email);
+      await client(person.token).POST("/invitations/{token}/accept", { params: { path: { token: await invitationToken(email) } } });
+      return person;
+    };
+    const lena = await join("Lena Library");
+    const luka = await join("Luka Library");
+    const setting = await api.PATCH("/orgs/{orgId}", { params: { path: { orgId: firm } }, body: { settings: { libraryApproval: true } } });
+    expect(setting.response.status, JSON.stringify(setting.error)).toBe(200);
+    expect(setting.data!.settings.libraryApproval).toBe(true);
+
+    // Lena's draft can't be published by her alone.
+    const { data: preset } = await client(lena.token).POST("/orgs/{orgId}/presets", { params: { path: { orgId: firm } }, body: { kind: "dictionary", name: "Firm names", start: { mode: "empty" } } });
+    const presetId = preset!.id;
+    expect(preset!.permissions).toMatchObject({ publish: false, submit: true, approve: false });
+    expect((await client(lena.token).POST("/presets/{presetId}/publish", { params: { path: { presetId } }, body: { changeNote: "Alone" } })).error).toMatchObject({ code: "library_approval_required" });
+    const submitted = await client(lena.token).POST("/presets/{presetId}/submit", { params: { path: { presetId } }, body: { changeNote: "First names" } });
+    expect(submitted.response.status, JSON.stringify(submitted.error)).toBe(200);
+    expect(submitted.data).toMatchObject({ status: "draft", changeNote: "First names", submittedBy: { name: "Lena Library" } });
+    // Submitted: read-only until approved or sent back; she can't approve it herself.
+    const doc = submitted.data!.doc as Record<string, unknown>;
+    expect((await client(lena.token).PUT("/presets/{presetId}/draft", { params: { path: { presetId } }, body: { doc } })).error).toMatchObject({ code: "draft_submitted" });
+    expect((await client(lena.token).POST("/presets/{presetId}/approve", { params: { path: { presetId } } })).error).toMatchObject({ code: "four_eyes" });
+    const notices = async (u: TestUser, kind: string) => (await client(u.token).GET("/notifications", {})).data!.items.filter((n) => n.kind === kind);
+    expect((await notices(luka, "preset.submitted")).length).toBe(1);
+
+    // Luka sends it back; Lena is told and can edit again.
+    expect((await client(luka.token).GET("/presets/{presetId}", { params: { path: { presetId } } })).data!.permissions).toMatchObject({ approve: true });
+    const back = await client(luka.token).POST("/presets/{presetId}/return", { params: { path: { presetId } }, body: { comment: "Add the window names" } });
+    expect(back.response.status).toBe(200);
+    expect(back.data!.submittedBy).toBeUndefined();
+    expect((await notices(lena, "preset.changes_requested"))[0]!.params).toMatchObject({ by: "Luka Library", comment: "Add the window names" });
+    expect((await client(lena.token).PUT("/presets/{presetId}/draft", { params: { path: { presetId } }, body: { doc } })).response.status).toBe(200);
+
+    // Submitted again and approved by Luka: version 1 is published, by him, with her note.
+    expect((await client(lena.token).POST("/presets/{presetId}/submit", { params: { path: { presetId } }, body: { changeNote: "First names, windows too" } })).response.status).toBe(200);
+    const approved = await client(luka.token).POST("/presets/{presetId}/approve", { params: { path: { presetId } } });
+    expect(approved.response.status, JSON.stringify(approved.error)).toBe(200);
+    expect(approved.data).toMatchObject({ status: "published", number: 1, changeNote: "First names, windows too", publishedBy: { name: "Luka Library" } });
+    expect((await notices(lena, "preset.approved")).length).toBe(1);
+    const audit = (await api.GET("/orgs/{orgId}/audit", { params: { path: { orgId: firm }, query: { entityType: "preset" } } })).data!.items.map((e) => e.action);
+    expect(audit).toEqual(expect.arrayContaining(["preset.submitted", "preset.changes_requested", "preset.approved", "preset.published"]));
+
+    // A promotion becomes a proposal, accepted by someone other than its proposer.
+    const { data: project } = await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: firm } }, body: { name: "House" } });
+    await api.POST("/projects/{projectId}/decisions", { params: { path: { projectId: project!.id } }, body: { decisions: [{ questionId: "name:material:Window Frame", kind: "unknown_name", answer: "timber" }], addToProjectDictionary: false } });
+    const decision = (await api.GET("/projects/{projectId}/decisions", { params: { path: { projectId: project!.id } } })).data![0]!;
+    expect((await api.POST("/decisions/{decisionId}/promote", { params: { path: { decisionId: decision.id } }, body: { dictionaryPresetId: presetId } })).error).toMatchObject({ code: "library_approval_required" });
+    const proposal = (await api.POST("/decisions/{decisionId}/propose", { params: { path: { decisionId: decision.id } }, body: {} })).data!;
+    expect((await api.POST("/decision-proposals/{proposalId}/accept", { params: { path: { proposalId: proposal.id } }, body: { dictionaryPresetId: presetId } })).error).toMatchObject({ code: "four_eyes" });
+    const accepted = await client(lena.token).POST("/decision-proposals/{proposalId}/accept", { params: { path: { proposalId: proposal.id } }, body: { dictionaryPresetId: presetId } });
+    expect(accepted.response.status, JSON.stringify(accepted.error)).toBe(200);
+
+    // With the setting off, publishing is direct again.
+    await api.PATCH("/orgs/{orgId}", { params: { path: { orgId: firm } }, body: { settings: { libraryApproval: false } } });
+    expect((await client(lena.token).GET("/presets/{presetId}", { params: { path: { presetId } } })).data!.permissions).toMatchObject({ publish: true, submit: false });
+    expect((await client(lena.token).POST("/presets/{presetId}/submit", { params: { path: { presetId } }, body: { changeNote: "x" } })).error).toMatchObject({ code: "library_approval_off" });
+  }, 120_000);
 });
