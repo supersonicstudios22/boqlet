@@ -87,6 +87,7 @@
     "contradiction": "Neslaganje",
     "overlap": "Preklapanje",
     "duplicate_conflict": "Kopije se razlikuju",
+    "alignment": "Koordinate",
     "stale_override": "Izmena koju je model pomerio"
   },
   "special": {

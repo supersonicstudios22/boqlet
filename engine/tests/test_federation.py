@@ -91,7 +91,7 @@ def test_certification_scene_three_disciplines():
     # a breakdown measures each part once: paint on both faces of the plumbing wall)
     pairs = [(l["ruleId"], e["guid"], e.get("name")) for l in r["lines"] if l["ruleKind"] == "item" for e in l["trace"]["elements"]]
     assert len(pairs) == len(set(pairs))
-    assert not [q for q in r["questions"] if q["kind"] in ("unmatched", "overlap")]
+    assert not [q for q in r["questions"] if q["kind"] in ("unmatched", "overlap", "alignment")]   # one origin (D-52)
 
 
 def test_walls_only_in_the_structural_model_are_not_lost():

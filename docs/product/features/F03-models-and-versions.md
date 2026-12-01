@@ -85,7 +85,7 @@ background, and show what is in them and what is wrong with them before any BoQ 
   same tab, sending only the parts not yet sent (fresh URLs when they expired). Abandoned
   versions are cleaned up after 24 h.
 - A huge model (> 300 MB) on Enterprise: allowed, routed to the large worker pool (NFR).
-- Models in different coordinate systems: v1 assumes shared coordinates. The run warns (BR-32).
+- Models in different coordinate systems: when the elements both models contain under one GlobalId, or their map conversions, show an offset, the run asks to align them for the checks between models (an `alignment` question, review D-52); models that still don't meet in space are warned about (BR-32).
 
 ## API
 

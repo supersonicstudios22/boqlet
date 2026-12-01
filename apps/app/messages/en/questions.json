@@ -87,6 +87,7 @@
     "contradiction": "Contradiction",
     "overlap": "Overlap",
     "duplicate_conflict": "Copies differ",
+    "alignment": "Coordinates",
     "stale_override": "Edit the model moved"
   },
   "special": {

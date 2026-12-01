@@ -12,6 +12,7 @@
     "overlap": "Elementi {ifcClass} ({count}) nalaze se i u modelu {first} i u modelu {second} (preklapanje {percent}% ili više). Iz kog modela da se uzmu?",
     "double_claim": "{count, plural, one {# element} few {# elementa} other {# elemenata}} (npr. {ifcClass} „{name}“) {count, plural, one {nalazi se} few {nalaze se} other {nalazi se}} u prisvajanju „{claim}“ kod {ruleCount} pravila ({rules}): {count, plural, one {računa se} few {računaju se} other {računa se}} {ruleCount} puta. Koje pravilo treba da {count, plural, one {ga} other {ih}} meri?",
     "duplicate_conflict": "{ifcClass} „{name}“ nalazi se u {count} modela pod istim GlobalId, a kopije se razlikuju ({fieldList}): {copyList}. Koju kopiju treba meriti? Bez odgovora koristi se kopija iz modela {kept}.",
+    "alignment": "Model {model} nije na mestu modela {reference}: {method, select, mapConversion {prema njihovim konverzijama na kartu (georeferenciranje)} other {slaže se {agree} od {pairs} elemenata koje oba modela sadrže pod istim GlobalId}}; pomeranjem modela {model} za ({dx, number} m, {dy, number} m, {dz, number} m){rotated, select, true { i okretanjem za {rotation, number}° oko vertikale} other {}} on dolazi na mesto modela {reference}. Poravnati ih za provere između modela (preklapanja, duplikati, otvori, prostorije)? Količine se ne menjaju. Bez odgovora porede se onako kako su modelovani.",
     "stale_override": "Model se promenio ispod izmene stavke „{description}“: proračun je dao {atEditGiven, select, true {{atEdit, number} {unit}} other {bez količine}} kada je izmenjena, a sada daje {nowGiven, select, true {{now, number} {unit}} other {bez količine}}. Izmena ({editedGiven, select, true {{edited, number} {unit}} other {za potvrdu}}) i dalje važi. Zadržite je ili vratite stavku u tabeli da biste uzeli novu vrednost."
   },
   "field": {
@@ -88,6 +89,7 @@
       "duplicate_copy": "{name}: kopije se razlikuju ({fieldList}); koristi se kopija iz modela {model} (odgovor)",
       "overlap_owner": "Preklapanje {first} / {second}, elementi {ifcClass} ({count}): zadržani iz modela {model}",
       "overlap_both": "Preklapanje {first} / {second}, elementi {ifcClass} ({count}): zadržane su obe kopije (odgovor)",
+      "alignment": "Model {model} se poredi sa modelom {reference} {aligned, select, true {poravnat: pomeren za ({dx, number} m, {dy, number} m, {dz, number} m){rotated, select, true { i okrenut za {rotation, number}° oko vertikale} other {}} (odgovor); njegove količine se ne menjaju} other {onako kako je modelovan (odgovor)}}",
       "excluded": "{count, plural, one {# element je isključen} few {# elementa su isključena} other {# elemenata je isključeno}} odgovorima korisnika",
       "claim_selected": "{count, plural, one {# element} few {# elementa} other {# elemenata}} u prisvajanju „{claim}“ kod pravila {rules}: meri samo pravilo „{selected}“ (odgovor)",
       "claim_all": "{count, plural, one {# element} few {# elementa} other {# elemenata}} u prisvajanju „{claim}“ kod pravila {rules}: sva pravila su zadržana (odgovor)"
@@ -113,6 +115,8 @@
       "aligned_storey": "Sprat „{source}“ ({sourceElevation, number} m) iz {fileName} je „{target}“ ({targetElevation, number} m)",
       "storey_warning": "{text}",
       "coordinate_warning": "{text}",
+      "alignment": "{text}",
+      "alignment_checked": "Modeli {model} i {reference} dele koordinate ({method, select, mapConversion {ista konverzija na kartu} other {na mestu je {agree} od {pairs} elemenata koje oba sadrže}}){follows, select, true {; model {model} se poredi uz poravnanje modela {reference}} other {}}",
       "overlap": "{text}",
       "aggregate_excluded": "{name} ({ifcClass}): svi njegovi delovi ({omitted}) mere se drugde ili su isključeni; prepušten je drugim modelima",
       "aggregate_resummed": "{name} ({ifcClass}): {omitted, plural, one {# njegov deo meri se drugde ili je isključen} few {# njegova dela mere se drugde ili su isključena} other {# njegovih delova meri se drugde ili je isključeno}}; količine se ponovo sabiraju iz zadržanih ({kept})",

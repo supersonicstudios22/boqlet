@@ -13,7 +13,8 @@ export type QuestionCode =
   | "question.stale_override"
   | "question.overlap"
   | "question.double_claim"
-  | "question.duplicate_conflict";
+  | "question.duplicate_conflict"
+  | "question.alignment";
 
 /** Existing warning codes are also used by consumers to filter warnings. */
 export type WarningCode =
@@ -68,6 +69,9 @@ export type LogCode =
   | "log.federation.aligned_storey"
   | "log.federation.storey_warning"
   | "log.federation.coordinate_warning"
+  | "log.federation.alignment"
+  | "log.federation.alignment_checked"
+  | "log.decision.alignment"
   | "log.decision.overlap_owner"
   | "log.decision.overlap_both"
   | "log.federation.overlap"

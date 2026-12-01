@@ -43,7 +43,7 @@ rule has an id. Tests and code comments cite it (`// BR-07`).
 |---|---|
 | BR-30 | One model is a federation of one. All BoQ code handles 1..n models the same way. |
 | BR-31 | Discipline ownership and scope rules come from the revision inputs (copied from the models, editable per revision). Overlaps between models become `overlap` / `double_claim` questions; copies of one GlobalId that disagree become `duplicate_conflict` questions, never a silent pick (D86). An unanswered overlap blocks by default (`overlapBlocking`, D87), so "complete" cannot hide a double count; non-blocking ones are listed in the BoQ header to check. |
-| BR-32 | Shared coordinates are assumed in v1. When models don't overlap in space, the run carries a warning and the UI shows it at the top of the sheet. |
+| BR-32 | Models of a federation are compared where they are modelled unless the user aligns them. When two models disagree on coordinates (the elements both contain under one GlobalId, or their map conversions), the engine measures the shift (and a turn about the vertical) and asks an `alignment` question; answered "align", the comparisons between them (overlaps, ownership, openings, rooms, embedded) use the transform, never the model or its quantities (D18, D194). When models still don't overlap in space, the run carries a warning and the UI shows it at the top of the sheet. |
 
 ## Pricing module (P32–P36)
 

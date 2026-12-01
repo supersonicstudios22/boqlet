@@ -19,8 +19,8 @@ which lines it feeds. Spot what is not measured.
    `GET /model-versions/{id}/geometry` (302 to a signed URL, cached by the browser:
    immutable) and `GET /model-versions/{id}/scene`.
 2. **Several models:** the viewer loads every model version in the run's inputs into one
-   scene, with a toggle per model (and its discipline colour). Shared coordinates are assumed
-   (BR-32).
+   scene, with a toggle per model (and its discipline colour). Models are shown where they are
+   modelled: an `alignment` answer aligns them for the engine's checks only (BR-32).
 3. **Line → elements:** selecting a line (sheet or detail) highlights `trace.elements[].guid`,
    mapping through `scene.elements[guid].parts` for aggregates (roofs, stairs), and frames
    them. Everything else is ghosted (setting: ghost / hide / normal).

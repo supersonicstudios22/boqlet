@@ -76,6 +76,8 @@ export interface FederationSettings {
    * Whether `overlap` questions (one IFC class from two models in one place: a possible double count) keep the
    * run in `needs_input` until answered. Default true (review A-19): an unanswered overlap counts both copies, so
    * "complete" could hide a double count. False: they are informative, and the BoQ header lists them to check.
+   * `alignment` questions (two models that disagree on coordinates, review D-52) follow it too: unanswered, overlaps
+   * and duplicates between those models cannot be found, the same hidden double count.
    */
   overlapBlocking?: boolean;
 }
@@ -276,7 +278,8 @@ export type QuestionKind =
   | "stale_override"         // an edited quantity whose engine value moved since the edit (review D-36)
   | "contradiction"           // file contradicts itself (reported vs geometry, IsExternal vs the type, a type name's material, D-04)
   | "overlap"                 // federation: the same IFC class from two models in one place
-  | "duplicate_conflict";     // federation: copies of one GlobalId in several models disagree (review A-18)
+  | "duplicate_conflict"      // federation: copies of one GlobalId in several models disagree (review A-18)
+  | "alignment";              // federation: two models disagree on coordinates; align them for the checks (review D-52)
 
 /** What kind of answer a question expects; drives the UI control. */
 export type AnswerType =

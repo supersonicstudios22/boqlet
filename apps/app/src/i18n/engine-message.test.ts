@@ -40,6 +40,10 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
       { model: "structure", ifcClass: "IfcWall", typeName: "CL_W1", material: "Concrete", thickness: 0.28, volume: 12.67, area: 45.25207, length: 9.6 },
     ],
   },
+  "question.alignment": {
+    reference: "structure", model: "architecture", method: "globalIds", dx: -10, dy: 0, dz: 0, rotation: 0, rotated: false, distance: 10,
+    pairs: 6, agree: 6, residual: 0, examples: ["0DyViLJJ175RvWQi1rE7a6", "2F44QMqSH3TOkM$SZoqCBe"],
+  },
   unknown_code: { system: "acme", description: "Walls", code: "Z.99" },
   mixed_line: { system: "acme", description: "Walls", fields: ["material", "thickness"], mapRuleId: "walls" },
   item_text_blank: { system: "acme", lineKey: "walls|brick", description: "Walls", blank: "fire_rating" },
@@ -102,6 +106,9 @@ const LOG_EXAMPLES: Record<string, Record<string, unknown>> = {
   "log.federation.aligned_storey": { source: "L1", sourceElevation: 3.05, fileName: "str.ifc", target: "Level 1", targetElevation: 3 },
   "log.federation.storey_warning": { name: "Level 1", levels: ["Level 1", "Level 1 (structure)"] },
   "log.federation.coordinate_warning": { first: "arch.ifc", second: "str.ifc" },
+  "log.federation.alignment": EXAMPLES["question.alignment"]!,
+  "log.federation.alignment_checked": { model: "mep", reference: "architecture", method: "globalIds", agree: 3, pairs: 3, follows: false },
+  "log.decision.alignment": { ...EXAMPLES["question.alignment"], aligned: true },
   "log.decision.overlap_owner": { first: "architecture", second: "structure", count: 4, ifcClass: "IfcColumn", model: "structure" },
   "log.decision.overlap_both": { first: "architecture", second: "structure", count: 4, ifcClass: "IfcColumn" },
   "log.federation.overlap": { first: "architecture", second: "structure", count: 4, ifcClass: "IfcColumn", percent: 80 },
@@ -205,6 +212,13 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     expect(render({ code: "question.duplicate_conflict", params: EXAMPLES["question.duplicate_conflict"], message: "" }).text).toBe(
       "IfcWall “CL_W1” is in 2 models under one GlobalId, and the copies differ in type and area: architecture “Foundation”, 24.292 m²; structure “CL_W1”, 45.252 m². Which copy should be measured? Unanswered, the structure copy is used.",
     );
+    // WP-D13 D-52: the measured transform, and what an answer does
+    expect(render({ code: "question.alignment", params: EXAMPLES["question.alignment"], message: "" }).text).toBe(
+      "The architecture model is not where the structure model is: 6 of 6 elements both contain under one GlobalId agree, moving architecture by (-10 m, 0 m, 0 m) puts it on structure. Align them for the checks between models (overlaps, duplicates, openings, rooms)? Quantities do not change. Unanswered, they are compared as modelled.",
+    );
+    expect(render({ code: "question.alignment", message: "", params: { ...EXAMPLES["question.alignment"], method: "mapConversion", dx: 12.5, dy: -3, dz: 0.25, rotation: 90, rotated: true } }).text).toBe(
+      "The architecture model is not where the structure model is: by their map conversions (georeferencing), moving architecture by (12.5 m, -3 m, 0.25 m) and turning it 90° about the vertical puts it on structure. Align them for the checks between models (overlaps, duplicates, openings, rooms)? Quantities do not change. Unanswered, they are compared as modelled.",
+    );
     expect(render({ code: "question.double_claim", params: EXAMPLES["question.double_claim"], message: "" }).text).toBe(
       "2 elements (e.g. IfcSlab “Floor”) are claimed for “slab” by 2 rules (Slabs and Floors): they are counted 2 times. Which rule should measure them?",
     );
@@ -251,6 +265,12 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     expect(log("log.measure.plausibility")).toBe(render({ code: "implausible", params: EXAMPLES.implausible, message: "" }).text);
     expect(log("log.match.double_count")).toBe(render({ code: "double_count", params: EXAMPLES.double_count, message: "" }).text);
     expect(log("log.federation.overlap")).toBe(render({ code: "question.overlap", params: EXAMPLES["question.overlap"], message: "" }).text);
+    expect(log("log.federation.alignment")).toBe(render({ code: "question.alignment", params: EXAMPLES["question.alignment"], message: "" }).text);
+    expect(log("log.decision.alignment")).toBe("architecture is compared with structure aligned, moving architecture by (-10 m, 0 m, 0 m) (answer); its quantities do not change");
+    expect(log("log.decision.alignment", { ...EXAMPLES["question.alignment"], aligned: false })).toBe("architecture is compared with structure as modelled (answer)");
+    expect(log("log.federation.alignment_checked", { ...LOG_EXAMPLES["log.federation.alignment_checked"], method: "mapConversion", follows: true })).toBe(
+      "mep and architecture share coordinates (the same map conversion); mep is compared with architecture’s alignment",
+    );
   });
 
   it("keeps the engine's English for a log entry whose params don't carry the message", () => {

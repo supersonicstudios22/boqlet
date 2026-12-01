@@ -153,6 +153,7 @@ const DERIVED: Record<string, Derive> = {
   }),
   "log.federation.storey_warning": same("federation_storeys"),
   "log.federation.coordinate_warning": same("federation_coordinates"),
+  "log.federation.alignment": same("question.alignment"),
   "log.federation.overlap": same("question.overlap"),
   "log.federation.unhosted": same("federation_unhosted"),
   "log.federation.linked_opening": (p) => ({ hasOldHost: given(p.oldHost) }),

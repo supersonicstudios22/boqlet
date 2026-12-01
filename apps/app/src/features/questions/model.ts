@@ -50,8 +50,8 @@ export function kindsOf(list: readonly Question[]): string[] {
   return [...new Set(list.map((q) => q.kind))];
 }
 
-/** Federation questions whose answer can move a number: an overlap or copies that disagree (review A-19). */
-const MODEL_KINDS: readonly string[] = ["overlap", "duplicate_conflict"];
+/** Federation questions whose answer can move a number: overlaps, copies that disagree (A-19), models to align (D-52). */
+const MODEL_KINDS: readonly string[] = ["overlap", "duplicate_conflict", "alignment"];
 
 export function counts(list: readonly Question[]) {
   const open = list.filter((q) => !q.decision);

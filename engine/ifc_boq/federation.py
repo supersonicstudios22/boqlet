@@ -11,8 +11,12 @@ mesh sidecar, geometry.py)}, plus FederationSettings (engine.ts) and the answers
 
   1. storeys      levels of different models within storeyTolerance are one level; the name
                   from an architecture model wins, else the most common one
-  2. coordinates  models whose elements do not overlap in space at all: a warning (shared
-                  coordinates are assumed; there is no alignment step yet)
+  2. coordinates  where two models disagree on coordinates (the elements both contain under one
+                  GlobalId, or their map conversions), the transform between them is measured and
+                  asked (`alignment` question, alignment.py, review D-52); answered "align", the
+                  later model is compared in the earlier one's frame in every step below (boxes,
+                  meshes, openings, rooms), never moved in the model or its quantities (D18). Models
+                  whose elements still do not overlap in space at all: a warning
   3. same GUID    one object in several models is kept once: the copy with a measurable body,
                   then the copy of the discipline that owns the object (judged on every copy),
                   then the copy its model owns, then the first model. Copies that disagree in
@@ -53,7 +57,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-from . import geometry
+from . import alignment, geometry
 from .expr import fmt
 from .log import CalcLog
 from .measure import (
@@ -240,10 +244,8 @@ def combine(models: list[dict], settings: dict, x, log: CalcLog, answers: dict |
     reports = {m["id"]: {"id": m["id"], "fileName": m["fileName"], "discipline": m["discipline"],
                          "elements": len(m["elements"]), "taken": 0, "leftToOthers": 0, "excludedByScope": 0,
                          "duplicates": 0, "takenWithoutOwner": 0} for m in models}
-    by_id = {m["id"]: m for m in models}
     keys = {m["id"]: model_key(models, m) for m in models}
     federated = len(models) > 1
-    solids = _Solids(models)
     if federated:
         log.info("match", "federation: " + "; ".join(f"{m['fileName']} as {m['discipline']} ({len(m['elements'])} elements)"
                                                      for m in models),
@@ -251,7 +253,10 @@ def combine(models: list[dict], settings: dict, x, log: CalcLog, answers: dict |
                 models=[{'name': m['fileName'], 'discipline': m['discipline'], 'elements': len(m['elements'])} for m in models],
             ))
         _storeys(models, settings, log, warnings)
+        models = alignment.align(models, settings, answers, keys, log, questions)    # comparison views (D-52)
         _coordinates(models, log, warnings)
+    by_id = {m["id"]: m for m in models}
+    solids = _Solids(models)
 
     # 3. same GUID in several models ---------------------------------------------------
     copies = defaultdict(list)
@@ -725,7 +730,10 @@ def _rooms_across(taken, tk, model_of, fills, log):
             others = {sid: ix for mid, rs in solids.items() if mid != m["id"] for sid, ix in rs.items()}
             if not others:
                 continue
-            new = geometry.side_contacts(m["meshes"][e["guid"]], g["sides"]["axis"], g["obbAxes"], others)
+            axis, obb = g["sides"]["axis"], g["obbAxes"]
+            if m.get("rotation") is not None:                   # an aligned model turned for the comparison (D-52)
+                axis, obb = (m["rotation"] @ np.asarray(axis, dtype=float)).tolist(),                     [(m["rotation"] @ np.asarray(a, dtype=float)).tolist() for a in obb]
+            new = geometry.side_contacts(m["meshes"][e["guid"]], axis, obb, others)
             if not new:
                 continue
             contacts = [c for c in g.get("contacts", []) if c["spaceId"] in tk] + new
