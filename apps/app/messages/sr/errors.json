@@ -63,6 +63,7 @@
     "approver_not_saver": "Ovu verziju mora da sačuva neko drugi, a ne osoba koja ju je odobrila (strogo pravilo četiri oka).",
     "preset_not_allowed": "Vaša organizacija ne dozvoljava ovaj šablon za predmere. Izaberite drugi ili pitajte vlasnika ili administratora.",
     "four_eyes": "Ovu verziju mora da odobri ili sačuva neko drugi, a ne osoba koja ju je podnela (princip četiri oka).",
+    "mfa_required": "Unesite kôd iz aplikacije za potvrdu identiteta.",
     "mfa_invalid": "Kôd nije ispravan. Unesite kôd koji aplikacija za potvrdu identiteta sada prikazuje ili kôd za oporavak.",
     "mfa_required_by_org": "Vaša organizacija zahteva prijavu u dva koraka. Uključite je u Nalogu da biste nastavili.",
     "mfa_enrollment_required": "Uključite prijavu u dva koraka na svom nalogu da biste koristili administratorsku konzolu.",

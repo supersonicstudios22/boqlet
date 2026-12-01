@@ -63,6 +63,7 @@
     "approver_not_saver": "Someone other than the approver has to save this version (strict four-eyes).",
     "preset_not_allowed": "Your organisation doesn't allow this preset for BoQs. Choose another, or ask an owner or admin.",
     "four_eyes": "Someone other than the person who submitted it has to approve or save this version (four-eyes).",
+    "mfa_required": "Enter the code from your authenticator app.",
     "mfa_invalid": "That code is not right. Enter the code your authenticator app shows now, or a recovery code.",
     "mfa_required_by_org": "Your organisation requires two-step sign-in. Turn it on under Account to continue.",
     "mfa_enrollment_required": "Turn on two-step sign-in on your account to use the admin console.",
