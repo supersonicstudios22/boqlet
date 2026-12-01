@@ -508,6 +508,12 @@
         "name": "read from its name",
         "room_solid": "from the room's solid"
       }
+    },
+    "noteCode": {
+      "user_value": "your value {value}",
+      "default_value": "the rule's default {value} (no value measured)",
+      "waiting": "waiting for your value",
+      "missing": "no value: the line is flagged"
     }
   },
   "how": {

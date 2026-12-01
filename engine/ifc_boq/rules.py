@@ -968,6 +968,7 @@ class RuleEngine:
         part_steps: list[dict[str, Any]] = []
         v, unit, expl = self.quantity(item["quantity"], part, part_steps)
         note = None
+        note_code, note_value = "calculated", None       # the note in any language (review E-15)
         source = "measured"
         decided = list(el.get("decisions") or ())          # the answers measure applied to this element (A-06)
         if self.forced.get(el["guid"]) == rid:              # E-10: the `unmatched` answer that put it on this rule
@@ -978,11 +979,13 @@ class RuleEngine:
             if qid in self.decisions and isinstance(self.decisions[qid], (int, float)):
                 v = float(self.decisions[qid])
                 note, source = f"value supplied by user ({fmt(v)})", "user"
+                note_code, note_value = "user_value", v
                 decided.append(qid)
                 expl += f"; user answer {fmt(v)}"
             elif isinstance(on, dict):
                 v = float(self.val(on["default"]))
                 note = f"default {fmt(v)} used ({expl})"
+                note_code, note_value = "default_value", v
             elif on == "skip":
                 self.log.warn("quantity", f"{el.get('name')}: {expl}; skipped (onMissing skip)", ruleId=rid, guid=el["guid"],
                     code="log.quantity.skipped", params=dict(name=el.get('name'), reason=expl))
@@ -1001,9 +1004,9 @@ class RuleEngine:
                         "message": f"Rule '{item.get('label', rid)}' needs a quantity for {el.get('name')}: {expl}. Enter it in {unit}.",
                         "answer": {"kind": "number", "unit": unit}}
                     self.questions.append(self._asked[qid])
-                note = "waiting for user input"
+                note, note_code = "waiting for user input", "waiting"
             else:
-                note = f"missing: {expl}"
+                note, note_code = f"missing: {expl}", "missing"
         if not part_steps:
             kind = item["quantity"]["kind"]
             code = kind if kind in UNIT_DEFAULT else "value"
@@ -1059,6 +1062,8 @@ class RuleEngine:
         line["trace"]["elements"].append({"guid": el["guid"], "model": el.get("model_id"),
                                           "name": (el.get("name") or "") + (f" [{part['_part']}]" if part.get("_part") else ""),
                                           "quantity": None if v is None else round(v, 6), "note": note or expl,
+                                          "noteCode": note_code,
+                                          **({"noteValue": round(note_value, 6)} if note_value is not None else {}),
                                           **({"inputs": inputs} if inputs else {}),
                                           **({"decisions": [self.trace_decision(q) for q in decided]} if decided else {})})
         collect(line, part_steps, el["guid"])
@@ -1077,7 +1082,7 @@ class RuleEngine:
                         ruleId=rid, lineKey=key, guid=el["guid"],
             code="log.quantity.element", params=dict(
                 name=el.get('name') or el['guid'], part=part.get('_part'), calculation=expl, quantity=v,
-                unit=unit,
+                unit=unit, inputs=inputs,          # what was measured, structured (review E-15)
             ))
 
     def trace_decision(self, qid: str) -> dict[str, Any]:
@@ -1252,10 +1257,11 @@ class RuleEngine:
                         if (c := srcline.get("toConfirm")) and not (srcline.get("overridden") or {}).get("fields", []).count("quantity"):
                             line["_confirm"].append(c)
                         trace = {"guid": guid or "", "name": (sctx.get("name") or "") if guid else f"line {srcline['description']}",
-                                 "quantity": None if v is None else round(v, 6), "note": txt}
+                                 "quantity": None if v is None else round(v, 6), "note": txt, "noteCode": "calculated"}
                         if model_id := sctx.get("model_id"):
                             trace["model"] = model_id
-                        if guid and (inputs := self.inputs(self.input_fields(("derived", d["id"]), d["quantity"]), sctx)):
+                        inputs: list[dict[str, Any]] = self.inputs(self.input_fields(("derived", d["id"]), d["quantity"]), sctx) if guid else []
+                        if inputs:
                             trace["inputs"] = inputs
                         line["trace"]["elements"].append(trace)
                         code = "derive.excluded" if srcline.get("_excluded") else "derive.missing" if v is None else "derive"
@@ -1272,7 +1278,7 @@ class RuleEngine:
                                         ruleId=d["id"], lineKey=line["key"], guid=guid,
                             code="log.derived.source", params=dict(
                                 ruleId=d['id'], source=sctx.get('name') if guid else srcline['description'],
-                                calculation=txt,
+                                calculation=txt, quantity=v, unit=unit, inputs=inputs,      # structured (E-15)
                             ))
             if n_lines == 0:
                 self.log.info("derived", f"derived rule '{d['id']}' produced no lines (no matching sources)", ruleId=d["id"],

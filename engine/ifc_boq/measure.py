@@ -1143,8 +1143,15 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
             bits.append(f"{len(ops)} opening(s) {fmt(round(open_area, 3))} m2 -> gross {fmt(round(gross_area or 0, 3))} m2")
         if nmpl:
             bits.append(f"profile {profile}: {fmt(round(nmpl, 3))} kg/m ({nmpl_how})")
+        from .rules import RuleEngine  # here, not at the top: rules imports measure
         log.detail("measure", f"{el.get('name') or el['id']}: " + "; ".join(bits), guid=el["id"],
-            code="log.measure.adopted", params=dict(name=el.get('name') or el['id'], quantities=bits))
+            code="log.measure.adopted", params=dict(
+                name=el.get('name') or el['id'], quantities=bits,
+                # the same in structure (review E-15): the class, the material name and term, each measured value
+                # with its source, as a trace's inputs; the app writes these in the user's language
+                ifcClass=cls, material=({"raw": main_raw, "term": mat["term"]} if mat else None),
+                inputs=RuleEngine.inputs(list(src), m),
+            ))
     roll_up_parts(out, {e["id"] for e in parsed["elements"] if e["quantities"]["geometry"].get("hasBody")}, log)
     measured = {m["guid"]: m for m in out}
     for m in out:                                    # E-11 (N-73): a door or window against its host wall's IsExternal

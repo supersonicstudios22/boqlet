@@ -223,6 +223,13 @@ export interface BoqLine {
     params: Record<string, unknown>;
     elements: {
       guid: string; name?: string; quantity: number | null; note?: string; model?: string;
+      /**
+       * The note in structure, for any language (review E-15): `calculated` (the inputs below say how; `note` is
+       * the engine's English calculation), `user_value` / `default_value` (`noteValue`, in the line's unit),
+       * `waiting` (a missing_data question is open), `missing` (no value). Absent on runs before E-15.
+       */
+      noteCode?: "calculated" | "user_value" | "default_value" | "waiting" | "missing";
+      noteValue?: number;
       /** The element's share in the line's display unit (`display.unit`), when the line has a `display` (review E-07). */
       display?: number | null;
       /**

@@ -3,6 +3,8 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { displayUnit } from "@/features/boq-sheet/model";
 import { useUnit } from "@/i18n/units";
+import { useBoqFormat } from "@/i18n/boq-format";
+import { describeInput, type TraceInput } from "@/features/boq-sheet/element-inputs";
 
 /** A question, warning or log entry as the engine writes it (EN-004): a stable code, its params, and an English fallback. */
 export type EngineMessage = { code?: string | null; params?: Record<string, unknown> | null; message: string };
@@ -13,7 +15,19 @@ export type RenderedMessage = { text: string; source: "key" | "fallback" };
 type Translate = { (key: string, values?: Record<string, string | number>): string; has(key: string): boolean };
 type Format = { number(value: number, options?: Intl.NumberFormatOptions): string; list(value: Iterable<string>, options?: Intl.ListFormatOptions): string };
 
-type Derive = (p: Record<string, unknown>, format: Format, t: Translate) => Record<string, string | number>;
+/**
+ * What a log entry's structured params need from outside the engine catalogue (review E-15): a measured input
+ * (`TraceInput`) in words, as the line detail writes it. Without it, the engine's English parts are shown.
+ */
+export type MessageHelpers = { input?: (input: Record<string, unknown>) => string };
+
+type Derive = (p: Record<string, unknown>, format: Format, t: Translate, h: MessageHelpers) => Record<string, string | number>;
+
+/** A log entry's measured inputs in words (E-15), else its English `fallbackKey` parts. */
+const inputsOr = (p: Record<string, unknown>, h: MessageHelpers, fallback: unknown, separator = "; "): string =>
+  Array.isArray(p.inputs) && p.inputs.length && h.input
+    ? (p.inputs as Record<string, unknown>[]).map(h.input).join(separator)
+    : joined(fallback, separator);
 
 /** "true" when the engine gave a value (its params carry null for "none"), for a catalogue `select`. */
 const given = (v: unknown) => (v === null || v === undefined || v === "" ? "false" : "true");
@@ -28,13 +42,13 @@ const label = (t: Translate, block: string, id: unknown) => (t.has(`${block}.${S
  * Another catalogue entry's text, for a log entry that writes a warning's or a question's message with the
  * same params. Throws when the catalogue has no entry or a param is missing, so the engine's English is shown.
  */
-function translated(code: string, params: Record<string, unknown>, format: Format, t: Translate): string {
+function translated(code: string, params: Record<string, unknown>, format: Format, t: Translate, h: MessageHelpers = {}): string {
   if (!t.has(code)) throw new Error(`no catalogue entry for ${code}`);
-  const text = t(code, values(code, params, format, t));
+  const text = t(code, values(code, params, format, t, h));
   if (text === code || text === `engine.${code}`) throw new Error(`a param of ${code} is missing`);
   return text;
 }
-const same = (code: string): Derive => (p, format, t) => ({ text: translated(code, p, format, t) });
+const same = (code: string): Derive => (p, format, t, h) => ({ text: translated(code, p, format, t, h) });
 
 /** A measured quantity the engine may give as null (a flagged line, a missing value). */
 const quantity: Derive = (p) => ({ hasQuantity: given(p.quantity) });
@@ -140,7 +154,9 @@ const DERIVED: Record<string, Derive> = {
     fieldList: format.list((Array.isArray(p.fields) ? p.fields : []).map((f) => label(t, "field", f)), { type: "conjunction" }),
   }),
   "log.match.double_count": same("double_count"),
-  "log.quantity.element": (p) => ({ hasPart: given(p.part), hasQuantity: given(p.quantity) }),
+  // review E-15: the element's measured inputs in words, else (older runs, no helper) the engine's calculation
+  "log.quantity.element": (p, _format, _t, h) => ({ hasPart: given(p.part), hasQuantity: given(p.quantity), calculation: inputsOr(p, h, p.calculation) }),
+  "log.derived.source": (p, _format, _t, h) => ({ calculation: inputsOr(p, h, p.calculation) }),
   "log.quantity.line": quantity,
   "log.derived.line": quantity,
   "log.manual.line": quantity,
@@ -152,7 +168,13 @@ const DERIVED: Record<string, Derive> = {
     differencePercent: format.number(Number(p.difference), { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "always" }),
   }),
   "log.measure.formwork_faces": (p) => ({ faces: joined(p.faces) }),
-  "log.measure.adopted": quantities,
+  // review E-15: its material and measured values in words when the entry carries them
+  "log.measure.adopted": (p, _format, _t, h) => {
+    if (!(Array.isArray(p.inputs) && h.input)) return quantities(p, _format, _t, h);
+    const m = p.material as { raw?: unknown; term?: unknown } | null | undefined;
+    const material = m && m.raw ? `“${String(m.raw)}” → ${m.term ? String(m.term) : "?"}` : "";
+    return { quantities: [String(p.ifcClass ?? ""), material, ...(p.inputs as Record<string, unknown>[]).map(h.input)].filter(Boolean).join("; ") };
+  },
   "log.measure.room": quantities,
   "log.measure.aggregate": quantities,
   "log.measure.building": (p) => ({ hasQuantities: given(p.quantities) }),
@@ -161,6 +183,19 @@ const DERIVED: Record<string, Derive> = {
       .map((m) => t("logPart.federation_model", { name: String(m.name ?? ""), discipline: label(t, "discipline", m.discipline), elements: Number(m.elements ?? 0) }))
       .join("; "),
   }),
+  // review E-15: the four entries that kept the engine's English now carry what their text states
+  "log.invariants.violation": (p, format) => ({
+    rules: format.list((Array.isArray(p.rules) ? p.rules : []).map(String), { type: "conjunction" }),
+    id: String(p.id ?? ""),
+  }),
+  "log.federation.duplicate_conflict": same("question.duplicate_conflict"),
+  "log.federation.room_contact": (p, format, t) => ({
+    contactList: (Array.isArray(p.contacts) ? (p.contacts as Record<string, unknown>[]) : [])
+      .map((c) => t("logPart.room_contact", { room: String(c.room ?? c.spaceId ?? ""), side: String(c.side ?? ""), area: Number(c.area ?? 0) }))
+      .join(", "),
+  }),
+  "log.federation.missing_owner": (p, format) => ({ owners: format.list((Array.isArray(p.owners) ? p.owners : []).map(String), { type: "disjunction" }) }),
+  federation_hole: (p, format) => ({ owners: format.list((Array.isArray(p.owners) ? p.owners : []).map(String), { type: "disjunction" }) }),
   "log.federation.storey_warning": same("federation_storeys"),
   "log.federation.coordinate_warning": same("federation_coordinates"),
   "log.federation.alignment": same("question.alignment"),
@@ -177,7 +212,7 @@ const DERIVED: Record<string, Derive> = {
 const LABELLED: Record<string, string> = { discipline: "discipline", disciplineGuess: "discipline", layer: "layer" };
 
 /** Params as ICU values: lists in the user's language, booleans for `select`, units with superscripts, empty for null. */
-function values(code: string, params: Record<string, unknown>, format: Format, t: Translate): Record<string, string | number> {
+function values(code: string, params: Record<string, unknown>, format: Format, t: Translate, h: MessageHelpers = {}): Record<string, string | number> {
   const out: Record<string, string | number> = {};
   for (const [name, v] of Object.entries(params)) {
     if (v === null || v === undefined) out[name] = "";
@@ -187,7 +222,7 @@ function values(code: string, params: Record<string, unknown>, format: Format, t
     else if (typeof v === "string") out[name] = name === "unit" ? displayUnit(v) : LABELLED[name] ? label(t, LABELLED[name], v) : v;
     else out[name] = JSON.stringify(v);
   }
-  return { ...out, ...(DERIVED[code]?.(params, format, t) ?? {}) };
+  return { ...out, ...(DERIVED[code]?.(params, format, t, h) ?? {}) };
 }
 
 /**
@@ -205,12 +240,12 @@ export function labelUnits(text: string, unitLabel: (unit: string) => string = d
  * catalogue has the key, else the engine's English `message`. Messages from runs before EN-004 have
  * no code and always use the fallback.
  */
-export function renderEngineMessage(t: Translate, format: Format, m: EngineMessage, unitLabel?: (unit: string) => string): RenderedMessage {
+export function renderEngineMessage(t: Translate, format: Format, m: EngineMessage, unitLabel?: (unit: string) => string, helpers: MessageHelpers = {}): RenderedMessage {
   const code = m.code;
   const fallback = (): RenderedMessage => ({ text: labelUnits(m.message, unitLabel), source: "fallback" });
   if (!code || !t.has(code)) return fallback();
   try {
-    const text = t(code, values(code, m.params ?? {}, format, t));
+    const text = t(code, values(code, m.params ?? {}, format, t, helpers));
     // A param the text needs is missing (an older engine): next-intl reports it and returns the key.
     if (text === code || text === `engine.${code}`) return fallback();
     return { text: labelUnits(text, unitLabel), source: "key" };
@@ -226,10 +261,17 @@ export function withSystemName<M extends EngineMessage>(m: M, names: ReadonlyMap
   return name ? { ...m, params: { ...m.params, system: name } } : m;
 }
 
-/** `renderEngineMessage` with the current language. */
+/** `renderEngineMessage` with the current language; measured inputs as the line detail writes them (review E-15). */
 export function useEngineMessage(): (m: EngineMessage) => RenderedMessage {
   const t = useTranslations("engine") as unknown as Translate;
+  const ti = useTranslations("boqs.detail.input") as unknown as Parameters<typeof describeInput>[1];
+  const tl = useTranslations("library") as unknown as Translate;
   const format = useFormatter() as unknown as Format;
+  const boq = useBoqFormat();          // measured values in the firm's number format (TF-021)
   const unitLabel = useUnit();
-  return (m) => renderEngineMessage(t, format, m, unitLabel);
+  const fieldLabel = (f: string) => (tl.has(`names.${f}.label`) ? tl(`names.${f}.label`) : f);
+  const helpers: MessageHelpers = {
+    input: (i) => describeInput(i as unknown as TraceInput, ti, fieldLabel, (v) => boq.number(v, { maximumFractionDigits: 3 }), unitLabel),
+  };
+  return (m) => renderEngineMessage(t, format, m, unitLabel, helpers);
 }

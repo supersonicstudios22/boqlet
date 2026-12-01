@@ -508,6 +508,12 @@
         "name": "pročitano iz naziva",
         "room_solid": "iz tela prostorije"
       }
+    },
+    "noteCode": {
+      "user_value": "vaša vrednost {value}",
+      "default_value": "podrazumevana vrednost pravila {value} (vrednost nije izmerena)",
+      "waiting": "čeka se vaša vrednost",
+      "missing": "nema vrednosti: stavka je označena"
     }
   },
   "how": {

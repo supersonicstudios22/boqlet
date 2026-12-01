@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createFormatter, createTranslator } from "next-intl";
 import engine from "../../messages/en/engine.json";
+import srEngine from "../../messages/sr/engine.json";
 import { labelUnits, renderEngineMessage, type EngineMessage } from "./engine-message";
 
 const t = createTranslator({ locale: "en", messages: { engine }, namespace: "engine", onError: () => {} });
@@ -17,7 +18,7 @@ function union(name: string): string[] {
 }
 
 /** Warnings whose params don't carry the whole message (or carry English text): they keep the engine's English. */
-const WARNINGS_ON_FALLBACK = ["rule_set", "federation_hole"];
+const WARNINGS_ON_FALLBACK = ["rule_set"];
 
 /** Params as the engine writes them (`engine/ifc_boq`), one example per code. */
 const EXAMPLES: Record<string, Record<string, unknown>> = {
@@ -52,6 +53,7 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
   federation_coordinates: { first: "a.ifc", second: "b.ifc" },
   federation_overlap: { first: "architecture", second: "structure", count: 4, ifcClass: "IfcColumn" },
   federation_unhosted: { count: 1 },
+  federation_hole: { count: 3, ifcClass: "IfcColumn", fileName: "arch.ifc", discipline: "architecture", owners: ["structure"] },
   double_claim: { count: 2, claim: "slab", rules: ["slabs", "floors"] },
   double_count: { count: 228, family: "area", rules: ["Walls", "All walls"], ruleIds: ["all-walls", "walls"], ifcClass: "IfcWall", name: "Basic Wall" },
   implausible: { check: "slab_thickness", count: 11, ifcClass: "IfcSlab", typeName: "600mm Diameter", thickness: 6.002, width: 0.296, max: 1.5 },
@@ -59,19 +61,8 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
   ids: { specification: "Walls: IsExternal", count: 3, applicable: 12, model: "none" },
 };
 
-/**
- * Log entries whose params don't carry what the engine's English says: they keep the engine's English.
- * - invariants.violation: the check's numbers and rules are only in the message (params: check, id).
- * - federation.missing_owner: the class, the model and the owning disciplines (params: count), as the federation_hole warning.
- * - federation.duplicate_conflict: the question's text, with each copy's values (params: name, fields, kept, blocking).
- * - federation.room_contact: the rooms' names (params name only each contact's space GlobalId).
- */
-const LOGS_ON_FALLBACK: Record<string, Record<string, unknown>> = {
-  "log.invariants.violation": { check: "line_sum", id: "walls|brick" },
-  "log.federation.missing_owner": { count: 3 },
-  "log.federation.duplicate_conflict": { name: "CL_W1", fields: ["type", "area"], kept: "structure", blocking: false },
-  "log.federation.room_contact": { name: "Wall 1", fileName: "arch.ifc", contacts: [{ spaceId: "2O2Fr$t4X7Zf8NOew3FK80", side: "a", area: 11.2 }] },
-};
+/** Log entries whose params don't carry what the engine's English says: none since review E-15. */
+const LOGS_ON_FALLBACK: Record<string, Record<string, unknown>> = {};
 
 /** Params as the engine writes them in the calculation log (`engine/ifc_boq`, `log.add(code=, params=)`), one example per code. */
 const LOG_EXAMPLES: Record<string, Record<string, unknown>> = {
@@ -150,6 +141,11 @@ const LOG_EXAMPLES: Record<string, Record<string, unknown>> = {
   "log.measure.aggregate": { name: "Roof", quantities: ["area = sum of 2 planar part(s) = 40 + 40 = 80 m2"] },
   "log.measure.building": { quantities: "gross_floor_area 240.5 (derived), height 7.2 (stated)" },
   "log.measure.building_note": { note: "footprint_area = largest floor slab plan area of one storey (approximate)" },
+  // review E-15: the four that kept the engine's English
+  "log.invariants.violation": { check: "line_sum", id: "walls|brick", description: "Brick walls", quantity: 24.6, total: 24.5, unit: "m3" },
+  "log.federation.missing_owner": EXAMPLES.federation_hole!,
+  "log.federation.duplicate_conflict": EXAMPLES["question.duplicate_conflict"]!,
+  "log.federation.room_contact": { name: "Wall 1", fileName: "arch.ifc", contacts: [{ spaceId: "2O2Fr$t4X7Zf8NOew3FK80", room: "Kitchen", side: "a", area: 11.2 }] },
 };
 
 describe("engine messages (F15 §4, contract change C01)", () => {
@@ -288,6 +284,32 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     expect(log("log.federation.alignment_checked", { ...LOG_EXAMPLES["log.federation.alignment_checked"], method: "mapConversion", follows: true })).toBe(
       "mep and architecture share coordinates (the same map conversion); mep is compared with architecture’s alignment",
     );
+  });
+
+  it("writes the log entries that once kept the engine's English (review E-15)", () => {
+    const log = (code: string, params: Record<string, unknown> = LOG_EXAMPLES[code]!) => render({ code, params, message: "FALLBACK" }).text;
+    expect(log("log.invariants.violation")).toBe("Invariant: line “Brick walls” is 24.6 m³, but its elements add up to 24.5 m³");
+    expect(log("log.federation.missing_owner")).toBe("3 IfcColumn taken from arch.ifc (architecture): structure owns them, but its model has nothing in their place.");
+    expect(log("log.federation.duplicate_conflict")).toBe(render({ code: "question.duplicate_conflict", params: EXAMPLES["question.duplicate_conflict"], message: "" }).text);
+    expect(log("log.federation.room_contact")).toBe("Wall 1 (arch.ifc): Kitchen on side a 11.2 m²");
+    // structured inputs, written by the helper the app passes (the line detail's words); without it, the English parts
+    const input = { field: "net_area", value: 11, basis: "mesh" };
+    const withInputs = { ...LOG_EXAMPLES["log.quantity.element"], inputs: [input] };
+    const helped = renderEngineMessage(t as never, format as never, { code: "log.quantity.element", params: withInputs, message: "" }, undefined, {
+      input: (i) => `${String(i.field)} = ${String(i.value)}`,
+    });
+    expect(helped.text).toBe("Wall 1 [Brick]: net_area = 11 → 1.1 m³");
+    expect(render({ code: "log.quantity.element", params: withInputs, message: "" }).text).toBe("Wall 1 [Brick]: net area 11 m² x thickness 0.1 m → 1.1 m³");
+  });
+
+  it("writes a Serbian log in Serbian (review E-15)", () => {
+    const srT = createTranslator({ locale: "sr", messages: { engine: srEngine }, namespace: "engine", onError: () => {} });
+    const sr = (code: string) => renderEngineMessage(srT as never, createFormatter({ locale: "sr" }) as never, { code, params: LOG_EXAMPLES[code]!, message: "FALLBACK" });
+    for (const code of ["log.invariants.violation", "log.federation.missing_owner", "log.federation.room_contact"]) {
+      expect(sr(code).source, code).toBe("key");
+      expect(sr(code).text, code).not.toMatch(/FALLBACK|taken from|owns them/);
+    }
+    expect(sr("log.invariants.violation").text).toContain("24,6");
   });
 
   it("keeps the engine's English for a log entry whose params don't carry the message", () => {

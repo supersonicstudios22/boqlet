@@ -2196,6 +2196,20 @@
                   "model": {
                     "type": "string"
                   },
+                  "noteCode": {
+                    "type": "string",
+                    "enum": [
+                      "calculated",
+                      "user_value",
+                      "default_value",
+                      "waiting",
+                      "missing"
+                    ],
+                    "description": "The note in structure, for any language (review E-15): `calculated` (the inputs below say how; `note` is the engine's English calculation), `user_value` / `default_value` (`noteValue`, in the line's unit), `waiting` (a missing_data question is open), `missing` (no value). Absent on runs before E-15."
+                  },
+                  "noteValue": {
+                    "type": "number"
+                  },
                   "display": {
                     "type": [
                       "number",

@@ -303,8 +303,7 @@ def combine(models: list[Json], settings: Json, x: Expr, log: CalcLog, answers: 
                 # E-10 (N-13): while it is open, the lines the kept copy feeds are "to confirm" (as contradictions, A-05)
                 best[1]["contradictions"] = [*(best[1].get("contradictions") or ()), qid]
                 log.warn("match", questions[-1]["message"], guid=g,
-                    code="log.federation.duplicate_conflict", params=dict(
-                        name=best[1].get('name') or g, fields=fields, kept=keys[best[0]["id"]], blocking=spread > block))
+                    code="log.federation.duplicate_conflict", params=questions[-1]["params"])   # the question's (E-15)
         keep_copy[g] = best[0]["id"]
         dropped = [m for m, _ in cs if m is not best[0]]
         for m in dropped:
@@ -379,9 +378,12 @@ def combine(models: list[Json], settings: Json, x: Expr, log: CalcLog, answers: 
     for (mid, cls, owner_discs), guids in sorted(holes.items()):
         msg = (f"{len(guids)} {cls} taken from {by_id[mid]['fileName']} ({by_id[mid]['discipline']}): "
                f"{' / '.join(owner_discs)} owns them, but its model has nothing in their place.")
-        warnings.append({"code": "federation_hole", "message": msg, "guids": guids, "params": {"count": len(guids)}})
+        # the class, the model and its discipline, and who owns them (review E-15): the text in any language
+        hole = {"count": len(guids), "ifcClass": cls, "fileName": by_id[mid]["fileName"],
+                "discipline": by_id[mid]["discipline"], "owners": list(owner_discs)}
+        warnings.append({"code": "federation_hole", "message": msg, "guids": guids, "params": hole})
         log.warn("match", msg,
-            code="log.federation.missing_owner", params=dict(count=len(guids)))
+            code="log.federation.missing_owner", params=hole)
 
     # parts of a dropped copy have no parent in the combined set: measure them on their own
     kept_guids = {e["guid"] for _, e in taken}
@@ -767,7 +769,10 @@ def _rooms_across(taken: list[Json], tk: dict[str, Json], model_of: ModelOf, fil
                                 + ", ".join(f"{names[c['spaceId']][0] or c['spaceId']} on side {c['side']} {fmt(round(c['area'], 3))} m2"
                                             for c in new), guid=e["guid"],
                 code="log.federation.room_contact", params=dict(
-                    name=e.get('name') or e['guid'], fileName=m['fileName'], contacts=new,
+                    name=e.get('name') or e['guid'], fileName=m['fileName'],
+                    # each room by its name (review E-15), its GlobalId when it has none
+                    contacts=[{**c, "room": names[c["spaceId"]][0] or c["spaceId"], "area": round(c["area"], 3)}
+                              for c in new],
                 ))
     if linked:
         log.info("match", f"{linked} element(s) bound rooms of another model",

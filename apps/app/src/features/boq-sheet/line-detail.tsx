@@ -143,6 +143,13 @@ export function LineDetailBody({
   const share = (v: number) => shareText(v, line.unit, format.number, unitLabel);
   const value = (v: unknown) => (typeof v === "boolean" ? (v ? t("yes") : t("no")) : typeof v === "number" ? num(v) : typeof v === "string" ? v : JSON.stringify(v));
   const slotLabel = (name: string) => lex.slotLabels.get(name) ?? slots[name]?.label ?? name;
+  // An element's note in the reader's language (review E-15): a calculation is said by its inputs below; a value
+  // the rule set or a person supplied, or a missing one, in words. Runs before E-15 show the engine's English.
+  const elementNote = (e: { note?: string; noteCode?: string; noteValue?: number }) => {
+    if (!e.noteCode) return e.note ? labelUnits(e.note, unitLabel) : "";
+    if (e.noteCode === "calculated") return "";
+    return t(`noteCode.${e.noteCode}`, { value: typeof e.noteValue === "number" ? share(e.noteValue) : "" });
+  };
 
           const [, slot] = line.trace.formula.match(FROM_SLOT) ?? [];
           const formula = line.trace.formula.replace(FROM_SLOT, "");
@@ -237,7 +244,7 @@ export function LineDetailBody({
                             <div title={e.guid}>{e.name || e.guid}</div>
                             <div className="text-muted-foreground">
                               {e.model ? (modelNames.get(e.model) ?? e.model.slice(0, 8)) : null}
-                              {e.note ? ` · ${labelUnits(e.note, unitLabel)}` : null}
+                              {elementNote(e) ? ` · ${elementNote(e)}` : null}
                             </div>
                             {/* Its measured inputs and where each came from (review C-10). */}
                             {e.inputs?.length ? (

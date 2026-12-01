@@ -225,12 +225,12 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   custom roles.
 
 **i18n**
-- The Log tab renders 70 of the 74 engine log codes from the catalogue (review D-08); four keep the
-  engine's English because their params lack what the message says (`log.invariants.violation`,
-  `log.federation.missing_owner`, `log.federation.duplicate_conflict`, `log.federation.room_contact`:
-  `LOGS_ON_FALLBACK` in `engine-message.test.ts`), and a few entries show English the engine passes as
-  a param (a rule-set problem, a measure note). The warnings `rule_set` and `federation_hole`, the
-  answer options of engine questions, line notes and the Excel workbook's own text are still English.
+- The Log tab renders every engine log code from the catalogue (review D-08, E-15): measured values come as
+  structured inputs, written in the reader's language and the firm's number format, and an element's note in
+  the line detail is a code (`noteCode`). Still English: a rule-set problem (the `rule_set` warning and
+  `log.match.rule_set_problem`), the parse and measure notes the engine passes as text (`log.measure.room`,
+  `.aggregate`, `.formwork_faces`, `.building`), a count element's calculation and the Log tab of runs made
+  before E-15; the answer options of engine questions, line notes and the Excel workbook's own text.
 - **Two UI languages: English and Serbian (Latin script)** (review D-08). The Serbian catalogue was
   machine-assisted and needs a native review (`docs/development/translation-sr.md` is its glossary);
   dictionary terms, rule descriptions and code titles are data and stay as written. Emails exist in

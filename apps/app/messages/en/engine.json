@@ -44,7 +44,8 @@
     "global": "global"
   },
   "logPart": {
-    "federation_model": "{name} as {discipline} ({elements, plural, one {# element} other {# elements}})"
+    "federation_model": "{name} as {discipline} ({elements, plural, one {# element} other {# elements}})",
+    "room_contact": "{room} on side {side} {area, number} m²"
   },
   "unknown_code": "{kind, select, rule {[{system}] Map rule “{mapRuleId}” gives the code “{code}”, which is not in the code list.} edit {[{system}] The edit moving “{description}” to the code “{code}” is not applied: the code is not in the code list.} other {[{system}] Line “{description}” got the code “{code}”, which is not in the code list.}}",
   "mixed_line": "[{system}] “{description}” mixes elements with different {fields}; map rule “{mapRuleId}” depends on it. Add the field to the rule’s line key so the line splits.",
@@ -128,7 +129,10 @@
       "room_summary": "{count, plural, one {# element bounds} other {# elements bound}} rooms of another model",
       "embedded": "{name} ({ifcClass}, {fileName}) passes through {host} ({hostFileName}): {volume, number} m³ shared",
       "embedded_summary": "{count, plural, one {# element passes} other {# elements pass}} through elements of another model (embedded)",
-      "embedded_failed": "{count, plural, one {# element pair} other {# element pairs}} of different models could not be intersected (open or broken meshes), so nothing is deducted for them: {pairList}{more, select, true { …} other {}}"
+      "embedded_failed": "{count, plural, one {# element pair} other {# element pairs}} of different models could not be intersected (open or broken meshes), so nothing is deducted for them: {pairList}{more, select, true { …} other {}}",
+      "missing_owner": "{count} {ifcClass} taken from {fileName} ({discipline}): {owners} owns them, but its model has nothing in their place.",
+      "room_contact": "{name} ({fileName}): {contactList}",
+      "duplicate_conflict": "{text}"
     },
     "quantity": {
       "skipped": "{name}: {reason}; skipped (onMissing: skip)",
@@ -156,6 +160,10 @@
       "aggregate": "{name}: no body of its own; {quantities}",
       "building": "Building values for formulas: {hasQuantities, select, true {{quantities}} other {none}}",
       "building_note": "Building: {note}"
+    },
+    "invariants": {
+      "violation": "Invariant: {check, select, stats_lines {the stats say {stated} lines, but the result has {actual}} stats_flagged {the stats say {stated} flagged lines, but the result has {actual}} line_sum {line “{description}” is {quantity, number} {unit}, but its elements add up to {total, number} {unit}} double_count_unwarned {element {id} is measured as {family} by {rules} without claims and without a double-count warning} other {{check}}}"
     }
-  }
+  },
+  "federation_hole": "{count} {ifcClass} taken from {fileName} ({discipline}): {owners} owns them, but its model has nothing in their place."
 }

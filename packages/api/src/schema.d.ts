@@ -6831,7 +6831,7 @@ export interface components {
          * @description How a measured value was found (review C-10). Stated: `property` (a property or quantity set; `from` names "Set.Property"), `attribute` (the element's own attribute, e.g. OverallHeight), `layer_set` (the material layer set's total). Geometry: `mesh` (the closed body's volume), `parts` (its parts' bodies), `faces` (the mean of its two measured faces), `sides` (volume / mean side area), `box` (an oriented-box extent), `extent` (an axis-aligned extent), `up_faces` (the faces looking up), `surface` (an open surface model's area), `vertical_faces` (the faces standing up, less contacts), `down_faces` (the faces looking down, less contacts). Computed: `volume_thickness`, `volume_area`, `plus_openings` (net + the openings), `less_openings`, `openings` (the openings' edges), `surface_volume` (a prism's perimeter from its surface and volume), `box_sides` (2 x (length + width) x height), `box_plan` (the box's two plan extents multiplied), `same` (repeats the field in `uses`). A breakdown part's own: `area_thickness` (a layer's volume: the element's area x the layer's thickness), `face` (one face's area; `from` its side). `profile` (nominal kg/m of the section in `from`), `material` (the density of the dictionary term in `from`), `name` (read from the element's name).
          * @enum {string}
          */
-        MeasuredBasis: "property" | "attribute" | "layer_set" | "mesh" | "parts" | "faces" | "sides" | "box" | "extent" | "up_faces" | "surface" | "vertical_faces" | "down_faces" | "volume_thickness" | "volume_area" | "plus_openings" | "less_openings" | "openings" | "surface_volume" | "box_sides" | "box_plan" | "same" | "area_thickness" | "face" | "profile" | "material" | "name";
+        MeasuredBasis: "property" | "attribute" | "layer_set" | "mesh" | "parts" | "faces" | "sides" | "box" | "extent" | "up_faces" | "surface" | "vertical_faces" | "down_faces" | "volume_thickness" | "volume_area" | "plus_openings" | "less_openings" | "openings" | "surface_volume" | "box_sides" | "box_plan" | "same" | "area_thickness" | "face" | "profile" | "material" | "name" | "room_solid";
         /** @description One measured input of an element's quantity (review C-10): a field the line's quantity reads, or one it was computed from or checked against, with its value and where it came from (its `MeasuredSource`, flattened). */
         TraceInput: {
             field: components["schemas"]["MeasuredField"];
@@ -6881,6 +6881,12 @@ export interface components {
                 quantity: number | null;
                 note?: string;
                 model?: string;
+                /**
+                 * @description The note in structure, for any language (review E-15): `calculated` (the inputs below say how; `note` is the engine's English calculation), `user_value` / `default_value` (`noteValue`, in the line's unit), `waiting` (a missing_data question is open), `missing` (no value). Absent on runs before E-15.
+                 * @enum {string}
+                 */
+                noteCode?: "calculated" | "user_value" | "default_value" | "waiting" | "missing";
+                noteValue?: number;
                 /** @description The element's share in the line's display unit (`display.unit`), when the line has a `display` (review E-07). */
                 display?: number | null;
                 /** @description The decisions that changed how this element was measured (review A-06): a `contradiction` answer (which value was used), a `missing_data` value. `by` / `at`: who answered and when, when the job input carries them (`Decision.decidedBy`, `decidedAt`). */

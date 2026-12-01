@@ -44,7 +44,8 @@
     "global": "globalni"
   },
   "logPart": {
-    "federation_model": "{name} kao {discipline} ({elements, plural, one {# element} few {# elementa} other {# elemenata}})"
+    "federation_model": "{name} kao {discipline} ({elements, plural, one {# element} few {# elementa} other {# elemenata}})",
+    "room_contact": "{room} sa strane {side} {area, number} m²"
   },
   "unknown_code": "{kind, select, rule {[{system}] Pravilo mapiranja „{mapRuleId}“ daje šifru „{code}“, koje nema u šifarniku.} edit {[{system}] Izmena kojom se „{description}“ premešta na šifru „{code}“ nije primenjena: te šifre nema u šifarniku.} other {[{system}] Stavka „{description}“ dobila je šifru „{code}“, koje nema u šifarniku.}}",
   "mixed_line": "[{system}] „{description}“ objedinjuje elemente koji se razlikuju po: {fields}; od toga zavisi pravilo mapiranja „{mapRuleId}“. Dodajte to polje u ključ stavke pravila da bi se stavka podelila.",
@@ -128,7 +129,10 @@
       "room_summary": "{count, plural, one {# element ograničava} few {# elementa ograničavaju} other {# elemenata ograničava}} prostorije drugog modela",
       "embedded": "{name} ({ifcClass}, {fileName}) prolazi kroz {host} ({hostFileName}): zajednička zapremina {volume, number} m³",
       "embedded_summary": "{count, plural, one {# element prolazi} few {# elementa prolaze} other {# elemenata prolazi}} kroz elemente drugog modela (ugrađeni elementi)",
-      "embedded_failed": "{count, plural, one {# par elemenata} few {# para elemenata} other {# parova elemenata}} iz različitih modela nije moguće preseći (otvorene ili oštećene mreže), pa se za njih ništa ne odbija: {pairList}{more, select, true { …} other {}}"
+      "embedded_failed": "{count, plural, one {# par elemenata} few {# para elemenata} other {# parova elemenata}} iz različitih modela nije moguće preseći (otvorene ili oštećene mreže), pa se za njih ništa ne odbija: {pairList}{more, select, true { …} other {}}",
+      "missing_owner": "{count} {ifcClass} uzeto iz {fileName} ({discipline}): pripadaju disciplini {owners}, ali njen model nema ništa na njihovom mestu.",
+      "room_contact": "{name} ({fileName}): {contactList}",
+      "duplicate_conflict": "{text}"
     },
     "quantity": {
       "skipped": "{name}: {reason}; preskočeno (onMissing: skip)",
@@ -156,6 +160,10 @@
       "aggregate": "{name}: nema sopstveno telo; {quantities}",
       "building": "Vrednosti zgrade za formule: {hasQuantities, select, true {{quantities}} other {nema}}",
       "building_note": "Zgrada: {note}"
+    },
+    "invariants": {
+      "violation": "Invarijanta: {check, select, stats_lines {statistika navodi {stated} stavki, a rezultat ih ima {actual}} stats_flagged {statistika navodi {stated} označenih stavki, a rezultat ih ima {actual}} line_sum {stavka „{description}“ iznosi {quantity, number} {unit}, a njeni elementi daju zbir {total, number} {unit}} double_count_unwarned {element {id} meri se kao {family} pravilima {rules} bez zahteva i bez upozorenja o dvostrukom merenju} other {{check}}}"
     }
-  }
+  },
+  "federation_hole": "{count} {ifcClass} uzeto iz {fileName} ({discipline}): pripadaju disciplini {owners}, ali njen model nema ništa na njihovom mestu."
 }
