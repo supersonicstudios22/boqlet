@@ -9,6 +9,7 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { JsonTab } from "./shared/json-tab";
+import type { DraftActions } from "./rename-id-dialog";
 import type { Draft, SaveStatus } from "./shared/use-draft";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -22,6 +23,8 @@ export interface EditorProps<D = unknown> {
   parent: RuleSet | null;
   /** The Settings question to open (`?question=<slot>`, from "How it is calculated"). */
   question?: string | null;
+  /** Save pending edits and load the draft again: an id rename writes the draft on the server (review D-35b). */
+  draft?: DraftActions;
 }
 
 function AdvancedJson({ doc, onChange }: EditorProps) {
@@ -71,7 +74,7 @@ export function PresetEditor({ preset, draft, editable, question }: { preset: Pr
         </div>
       )}
       <fieldset disabled={!editable} className="min-w-0">
-        <Editor preset={preset} doc={draft.doc} onChange={(d) => draft.setDoc(d)} parent={draft.parent} question={question} />
+        <Editor preset={preset} doc={draft.doc} onChange={(d) => draft.setDoc(d)} parent={draft.parent} question={question} draft={draft} />
       </fieldset>
       <Dialog open={draft.conflict}>
         <DialogContent data-testid="draft-conflict" showCloseButton={false}>

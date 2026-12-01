@@ -1409,6 +1409,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/presets/{presetId}/parent-rebase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Whether a "Based on it" rule set extends an older version of its original, and what a rebase would meet (review D-35b)
+         * @description For a rule set that extends another (a "Based on it" clone; its draft, else its latest version): the original,
+         *     the version it extends and the original's latest. `behind` when they differ. `conflicts` lists what the clone
+         *     changes that the original also changed since (A-43's merge, per entry): `items:<id>`, `derived:<id>`,
+         *     `manual:<id>`, `remove:<id>`, `params:<name>`, `sections:<id>`, `lineKeyWords:<field>`, `meta:<key>`,
+         *     `defaults:<key>`, `field:scope|setupSteps|inputRequirements`, each with the clone's entry (`mine`), the
+         *     original's at the version it extends (`base`) and at its latest (`theirs`). Any other preset: `behind: false`.
+         */
+        get: operations["getParentRebase"];
+        put?: never;
+        /**
+         * Rebase a "Based on it" rule set on its original's latest version, as a draft (review D-35b)
+         * @description The clone's draft (or a new one from its latest version) extends the original's latest version. What the clone
+         *     changes and the original did not stays as it is; each conflict (as `GET` lists them) keeps the clone's change
+         *     (`mine`) or drops it so the original's version shows through (`theirs`), by `choices[<key>]`, else `keep`.
+         *     The draft is checked again. `409 not_behind` when the clone already extends the latest version, `409
+         *     draft_submitted` while its draft is submitted for approval.
+         */
+        post: operations["rebaseOnParent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/presets/{presetId}/rename-id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rename an item or term id with every reference, across the org's documents, parsed by the engine (review D-35b)
+         * @description `what: rule` renames an item, calculated item or manual item of a rule set (one this rule set defines, not one
+         *     it inherits): its id, derived rules' sources, a patch's `remove`, `LINES("id")` / `LINE("id | ...")` in
+         *     formulas, in this rule set and in the rule sets based on it (their own documents, down the chain).
+         *     Classification maps that code by the id are listed (`listed`), not changed: a map may serve other rule sets.
+         *     `what: term` renames a term this dictionary defines: its id, children's `broader`, entries' `term`, and
+         *     selectors, `UNDER(x, "id")` and `material = "id"` comparisons and lookup tables on term fields in the org's
+         *     own dictionaries, rule sets and classifications (a project dictionary's term: that project's presets).
+         *     Changes are written as drafts (a preset's draft, or a new one from its latest version), never published;
+         *     a preset the caller can't edit is `read_only`, one with a submitted draft `submitted`, one that already has
+         *     the new id `clash`. `apply: false` only lists. Line edits, answers and decisions keyed by the old id stop
+         *     matching (say so before applying). `409 id_inherited` for an id the rule set inherits, `409 id_taken` for a
+         *     new id in use; the engine's reasons as `400 engine_input`.
+         */
+        post: operations["renamePresetId"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/presets/check": {
         parameters: {
             query?: never;
@@ -5412,6 +5480,60 @@ export interface components {
         };
         ItemTextSamples: {
             results: components["schemas"]["ItemTextSample"][];
+        };
+        /** @description A "Based on it" rule set against its original's latest version (review D-35b) */
+        ParentRebase: {
+            /** @description The clone extends an older version of its original than the latest */
+            behind: boolean;
+            /** Format: uuid */
+            originalPresetId?: string;
+            originalName?: string;
+            /**
+             * Format: uuid
+             * @description The original's version the clone extends
+             */
+            pinnedVersionId?: string;
+            pinnedNumber?: number | null;
+            /** Format: uuid */
+            latestVersionId?: string;
+            latestNumber?: number | null;
+            conflicts: components["schemas"]["ParentRebaseConflict"][];
+        };
+        ParentRebaseConflict: {
+            /** @description `items:<id>`, `params:<name>`, `remove:<id>`, `field:scope` … */
+            key: string;
+            /** @description The clone's change (absent: none) */
+            mine?: unknown;
+            /** @description The original's, at the version the clone extends (absent: none) */
+            base?: unknown;
+            /** @description The original's, at its latest version (absent: none) */
+            theirs?: unknown;
+        };
+        IdRename: {
+            /** @enum {string} */
+            what: "rule" | "term";
+            from: string;
+            to: string;
+            applied: boolean;
+            documents: components["schemas"]["IdRenameDocument"][];
+            /** @description The engine's check of this preset with the id renamed */
+            problems: string[];
+        };
+        IdRenameDocument: {
+            /** Format: uuid */
+            presetId: string;
+            name: string;
+            kind: components["schemas"]["PresetKind"];
+            layer: components["schemas"]["PresetLayer"];
+            /**
+             * @description This preset, one based on it, or one that refers to the id
+             * @enum {string}
+             */
+            relation: "self" | "based_on" | "refers";
+            /** @enum {string} */
+            status: "written" | "planned" | "read_only" | "submitted" | "clash" | "listed";
+            /** @description Where the id was found, e.g. `derived/plaster/from` */
+            changes: string[];
         };
         ParamRename: {
             /** @description The rule set document with the slot renamed */
@@ -9627,6 +9749,97 @@ export interface operations {
                     "application/json": components["schemas"]["PresetVersion"];
                 };
             };
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getParentRebase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParentRebase"];
+                };
+            };
+        };
+    };
+    rebaseOnParent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    keep: components["schemas"]["DraftSide"];
+                    choices?: {
+                        [key: string]: components["schemas"]["DraftSide"];
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description The clone's draft, rebased */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetVersion"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    renamePresetId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    what: "rule" | "term";
+                    from: string;
+                    to: string;
+                    /** @default false */
+                    apply?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description What was (or would be) renamed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdRename"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
         };
     };

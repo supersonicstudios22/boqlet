@@ -29,6 +29,7 @@ import { PublishDialog } from "./publish-dialog";
 import { useDraft } from "./shared/use-draft";
 import { PresetUsage } from "./preset-usage";
 import { PresetVersions } from "./preset-versions";
+import { ParentBehind } from "./parent-rebase";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -304,6 +305,7 @@ function EditTab({ preset: p, editable }: { preset: Preset; editable: boolean })
       </div>
       {submitted && <SubmittedDraft preset={p} editable={editable} />}
       {p.draft && <DraftBehind preset={p} editable={canEdit} reload={draft.reload} />}
+      {p.kind === "rule_set" && <ParentBehind preset={p} editable={canEdit} draft={draft} />}
       {p.draft ? (
         <div className="flex flex-wrap items-center gap-3">
           <p className="flex-1">

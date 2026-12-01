@@ -63,7 +63,8 @@
     "moveDown": "Move down",
     "delete": "Delete",
     "leftOut": "Left out of this set:",
-    "listSeparator": ", "
+    "listSeparator": ", ",
+    "renameEverywhere": "Rename everywhere…"
   },
   "story": {
     "slotName": "“{label}”",

@@ -5,7 +5,7 @@ from base64 import b64decode, b64encode
 from contextlib import contextmanager
 from threading import BoundedSemaphore
 
-from . import codelist_import, presets
+from . import codelist_import, id_rename, presets
 from . import templates as item_texts
 from .expr import Expr, syntax_problem
 from .names import Resolver, TermIndex, name_proposals
@@ -16,8 +16,9 @@ from .worker import validate
 
 TEMPLATE_OPERATIONS = {"template-export", "template-import"}
 OPERATIONS = {"check", "names", "name-proposals", "codelist-read", "codelist-build", "lines-read", "lines-build", "expr-check",
-              "item-text-sample", "rename-param"} | TEMPLATE_OPERATIONS
+              "item-text-sample", "rename-param", "rename-id"} | TEMPLATE_OPERATIONS
 ITEM_TEXT_SAMPLES_MAX = 500  # one Library page of codes (review B-13)
+RENAME_DOCS_MAX = 500       # an org's presets an id rename reads at once (review D-35b)
 # A user's workbook may take a few hundred MB while it is read (TF-039 caps one at 64 MB expanded, about
 # 500 MB in memory at worst), so the rpc engine reads at most this many at once (TF-187).
 WORKBOOK_READ_SLOTS = 2
@@ -129,4 +130,10 @@ def call(op: str, request: dict, storage: Storage) -> dict:
     if op == "rename-param":
         doc, changes = item_texts.rename_param(request["doc"], request["from"], request["to"])
         return {"doc": doc, "changes": changes}
+    if op == "rename-id":
+        # An item, calculated item or term id with its references, across the documents given (review D-35b).
+        docs = request.get("docs")
+        if not isinstance(docs, list) or len(docs) > RENAME_DOCS_MAX:
+            raise ValueError(f"Give at most {RENAME_DOCS_MAX} documents")
+        return {"results": id_rename.rename(request.get("what"), request.get("from"), request.get("to"), docs)}
     raise ValueError("Unknown RPC operation")

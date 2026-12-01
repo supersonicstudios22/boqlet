@@ -234,7 +234,10 @@ The editors keep no copy of engine text or expression logic (rule 4, review B-13
 engine splits the template and fills it with its own number format, without a preview run;
 `api/hooks/item-texts.ts` debounces typing and sends a page's requests as one call), and renaming a
 rule set's slot is `POST /presets/rename-param` (rpc `rename-param`; expressions are parsed, so a
-string literal is never changed).
+string literal is never changed). "Rename everywhere" on an item or a term (`rename-id-dialog.tsx`) is
+`POST /presets/{id}/rename-id` (rpc `rename-id`, review D-35b): the server renames across the presets in reach
+and writes drafts, so the dialog saves pending edits first and loads the draft again after; "Rebase on version n"
+(`parent-rebase.tsx`) reads `GET /presets/{id}/parent-rebase` and shows each conflict before the rebase.
 
 ## Performance budgets
 

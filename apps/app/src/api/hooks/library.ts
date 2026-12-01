@@ -194,6 +194,49 @@ export function useRebaseDraft(presetId: string) {
   });
 }
 
+export type ParentRebase = Schemas["ParentRebase"];
+export type ParentRebaseConflict = Schemas["ParentRebaseConflict"];
+export type IdRename = Schemas["IdRename"];
+type Side = "mine" | "theirs";
+
+/** Review D-35b: a "Based on it" rule set against its original's latest version, with the conflicts a rebase meets. */
+export function useParentRebase(presetId: string, enabled: boolean) {
+  return useQuery({
+    // under the preset's key: whatever refreshes the preset refreshes this too
+    queryKey: [...keys.preset(presetId), "parentRebase"],
+    enabled,
+    queryFn: async () => (await api.GET("/presets/{presetId}/parent-rebase", { params: { path: { presetId } } })).data!,
+  });
+}
+
+/** Review D-35b: "Rebase on version n", each conflict settled as chosen (else `keep`). */
+export function useRebaseOnParent(presetId: string) {
+  const refresh = useRefreshPreset();
+  return useMutation({
+    mutationFn: async (body: { keep: Side; choices?: Record<string, Side> }) =>
+      (await api.POST("/presets/{presetId}/parent-rebase", { params: { path: { presetId } }, body })).data!,
+    onSuccess: async () => refresh(presetId),
+    onError: () => {},
+  });
+}
+
+/** Review D-35b: rename an item or term id with its references; `apply: false` only lists what would change. */
+export function useRenamePresetId(presetId: string) {
+  const refresh = useRefreshPreset();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { what: "rule" | "term"; from: string; to: string; apply: boolean }) =>
+      (await api.POST("/presets/{presetId}/rename-id", { params: { path: { presetId } }, body })).data!,
+    onSuccess: async (result) => {
+      if (!result.applied) return;
+      const written = result.documents.filter((d) => d.status === "written").map((d) => d.presetId);
+      await Promise.all([...new Set([presetId, ...written])].map((id) => refresh(id)));
+      if (result.what === "term") await client.invalidateQueries({ queryKey: ["terms"] });
+    },
+    onError: () => {},
+  });
+}
+
 /** Review A-44: the working BoQs (and, if asked, project defaults) on an older version get the latest one. */
 export function useMovePresetToLatest(presetId: string) {
   const refresh = useRefreshPreset();

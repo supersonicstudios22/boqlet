@@ -471,6 +471,266 @@ public class Library {
         return catalog.version(draft.id()).response(null);
     }
 
+    /**
+     * Review D-35b: a "Based on it" rule set (its draft, else its latest version), the original's version it extends,
+     * the original and the original's latest version. Null for a preset that extends nothing.
+     */
+    private record Lineage(PresetCatalog.Version own, PresetCatalog.Version pinned, PresetCatalog.Head original,
+                           PresetCatalog.Version latest) {
+        boolean behind() {
+            return latest != null && !latest.id().equals(pinned.id());
+        }
+    }
+
+    private Lineage lineage(PresetCatalog.Head head) {
+        if (head.kind() != PresetKind.RULE_SET) return null;
+        var own = current(head);
+        if (own == null || own.parent() == null) return null;
+        var pinned = catalog.version(own.parent());
+        var original = catalog.head(pinned.preset());
+        return new Lineage(own, pinned, original, original.published() == null ? null : catalog.version(original.published()));
+    }
+
+    /** The preset's draft, else its latest version; null for neither. */
+    private PresetCatalog.Version current(PresetCatalog.Head head) {
+        UUID id = head.draft() != null ? head.draft() : head.published();
+        return id == null ? null : catalog.version(id);
+    }
+
+    /** A rule-set version as the engine flattens it (its chain resolved). */
+    private ObjectNode flattened(PresetCatalog.Version version) {
+        var flat = check(PresetKind.RULE_SET, version.doc(), version.parent()).getFlattened();
+        if (flat == null || !flat.isPresent() || flat.get() == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "original_unreadable", "The rule set this one is based on can't be read.", Map.of());
+        }
+        return json.object(flat.get());
+    }
+
+    /** "Rebase on version n" (review D-35b): whether the clone is behind its original, and the conflicts a rebase meets. */
+    ParentRebase parentRebase(UUID id, UUID actor) {
+        var line = lineage(visible(id, actor));
+        if (line == null) return new ParentRebase(false, new ArrayList<>());
+        var out = new ParentRebase(line.behind(), new ArrayList<>()).originalPresetId(line.original().id())
+                .originalName(line.original().name()).pinnedVersionId(line.pinned().id()).pinnedNumber(line.pinned().number());
+        if (line.latest() != null) out.latestVersionId(line.latest().id()).latestNumber(line.latest().number());
+        if (line.behind()) {
+            var result = DraftMerge.rebasePatch(line.own().doc(), flattened(line.pinned()), flattened(line.latest()), Map.of(),
+                    DraftMerge.Side.MINE);
+            result.conflicts().forEach(conflict -> out.addConflictsItem(new ParentRebaseConflict(conflict.key())
+                    .mine(conflict.mine()).base(conflict.base()).theirs(conflict.theirs())));
+        }
+        return out;
+    }
+
+    /**
+     * Review D-35b, "Rebase on version n": a "Based on it" rule set pinned to an older version of its original gets a
+     * draft (its own, or a new one from its latest version) that extends the original's latest version. What it
+     * changes and the original did not stays; each conflict keeps the clone's change or takes the original's
+     * (A-43's merge, `DraftMerge.rebasePatch`), as the person chose after seeing them (`GET .../parent-rebase`).
+     */
+    @Transactional
+    public PresetVersion rebaseOnParent(UUID id, UUID actor, RebaseDraftRequest request) {
+        var head = editable(id, actor);
+        var line = lineage(head);
+        if (line == null || !line.behind()) throw new ApiException(HttpStatus.CONFLICT, "not_behind",
+                "This rule set already extends the latest version of the one it is based on.", Map.of());
+        if (line.own().submitted()) throw submittedDraft();
+        var keep = request.getKeep() == DraftSide.THEIRS ? DraftMerge.Side.THEIRS : DraftMerge.Side.MINE;
+        var choices = new HashMap<String, DraftMerge.Side>();
+        if (request.getChoices() != null) request.getChoices().forEach((key, side) ->
+                choices.put(key, side == DraftSide.THEIRS ? DraftMerge.Side.THEIRS : DraftMerge.Side.MINE));
+        var result = DraftMerge.rebasePatch(line.own().doc(), flattened(line.pinned()), flattened(line.latest()), choices, keep);
+        UUID parent = line.latest().id();
+        var problems = check(head.kind(), result.doc(), parent).getProblems();
+        UUID draft;
+        if (line.own().draft()) {
+            draft = line.own().id();
+            database.update("""
+                    UPDATE preset_versions SET doc = CAST(? AS jsonb), extends_version_id = ?, problems = CAST(? AS jsonb),
+                        etag = etag + 1, updated_by = ?, updated_at = now() WHERE id = ?
+                    """, result.doc().toString(), parent, encodeProblems(problems), actor, draft);
+        } else {
+            draft = Ids.newId();
+            insertDraft(draft, head.id(), result.doc(), parent, line.own().id(), problems, actor);
+            database.update("UPDATE presets SET draft_version_id = ? WHERE id = ?", draft, id);
+        }
+        database.update("UPDATE presets SET updated_by = ?, updated_at = now() WHERE id = ?", actor, id);
+        var kept = result.conflicts().stream().map(DraftMerge.PatchConflict::key).filter(key -> !result.taken().contains(key)).toList();
+        event(head, actor, "preset.rebased_on_original", Map.of("original", line.original().name(),
+                "from", Objects.requireNonNullElse(line.pinned().number(), 0), "to", Objects.requireNonNullElse(line.latest().number(), 0),
+                "kept", kept, "taken", List.copyOf(result.taken())));
+        return catalog.version(draft).response(null);
+    }
+
+    /** A preset an id rename reads (review D-35b): its current document and how it relates to the renamed one. */
+    private record RenameTarget(PresetCatalog.Head head, PresetCatalog.Version version, IdRenameDocument.RelationEnum relation) {}
+
+    /**
+     * Review D-35b: an item (`rule`) or term id renamed with its references, by the engine (`rename-id`, which parses
+     * every expression as a run does, like the slot rename of B-13). Reach: a rule id in this rule set and the rule
+     * sets based on it, down the chain (they extend its ids); the org's classification maps that code by it are only
+     * listed, since a map may serve other rule sets with an item of the same id. A term in the org's own dictionaries,
+     * rule sets and classification maps (a project dictionary's term: that project's presets), since a term id is one
+     * vocabulary across them. System presets are never changed. Every change is a draft (a preset's own, or a new one
+     * from its latest version) for its editors to check and publish: no published version, so no BoQ, moves.
+     */
+    @Transactional
+    public IdRename renameId(UUID id, UUID actor, RenamePresetIdRequest request) {
+        boolean apply = Boolean.TRUE.equals(request.getApply());
+        var head = apply ? editable(id, actor) : requireEditor(id, actor);
+        boolean rule = request.getWhat() == RenamePresetIdRequest.WhatEnum.RULE;
+        if (head.kind() != (rule ? PresetKind.RULE_SET : PresetKind.DICTIONARY)) {
+            throw invalid(rule ? "Items are renamed in a rule set." : "Terms are renamed in a dictionary.");
+        }
+        var own = current(head);
+        if (own == null) throw invalid("The preset has no document yet.");
+        if (own.submitted()) throw submittedDraft();
+        String from = request.getFrom(), to = request.getTo();
+        if (rule && own.parent() != null) {
+            var inherited = ruleIds(flattened(catalog.version(own.parent())));
+            if (inherited.contains(from)) throw new ApiException(HttpStatus.CONFLICT, "id_inherited",
+                    "'" + from + "' comes from the rule set this one is based on: rename it there.", Map.of());
+            if (inherited.contains(to)) throw idTaken(to);
+        }
+        if (!rule && termsFor(catalog.visibleHeads(head.org(), head.project()), null, null).stream()
+                .anyMatch(term -> term.getId().equals(to))) throw idTaken(to);
+        var targets = new ArrayList<RenameTarget>();
+        targets.add(new RenameTarget(head, own, IdRenameDocument.RelationEnum.SELF));
+        if (rule) {
+            for (var clone : basedOn(head.id())) {
+                var version = current(clone);
+                if (version != null) targets.add(new RenameTarget(clone, version, IdRenameDocument.RelationEnum.BASED_ON));
+            }
+        }
+        var kinds = rule ? List.of(PresetKind.CLASSIFICATION) : List.of(PresetKind.DICTIONARY, PresetKind.RULE_SET, PresetKind.CLASSIFICATION);
+        for (var other : orgPresets(head, kinds)) {
+            var version = current(other);
+            if (version != null) targets.add(new RenameTarget(other, version, IdRenameDocument.RelationEnum.REFERS));
+        }
+        // The engine renames in batches; each batch starts with the document that defines the id (it checks it there).
+        var renamed = new ArrayList<JsonNode>();
+        for (int start = 0; start < targets.size(); start += RENAME_BATCH) {
+            var docs = new ArrayList<Map<String, Object>>();
+            if (start > 0) docs.add(renameDoc(targets.getFirst()));
+            targets.subList(start, Math.min(targets.size(), start + RENAME_BATCH)).forEach(target -> docs.add(renameDoc(target)));
+            var results = worker.rpc("rename-id", Map.of("what", rule ? "rule" : "term", "from", from, "to", to, "docs", docs),
+                    JsonNode.class).path("results");
+            for (int n = start > 0 ? 1 : 0; n < results.size(); n++) renamed.add(results.get(n));
+        }
+        var out = new IdRename(rule ? IdRename.WhatEnum.RULE : IdRename.WhatEnum.TERM, from, to, apply, new ArrayList<>(), List.of());
+        for (int n = 0; n < targets.size(); n++) {
+            var target = targets.get(n);
+            JsonNode result = renamed.get(n);
+            var changes = new ArrayList<String>();
+            result.path("changes").forEach(change -> changes.add(change.asText()));
+            if (n > 0 && changes.isEmpty()) continue;
+            var doc = (ObjectNode) result.path("doc");
+            IdRenameDocument.StatusEnum status;
+            if (n == 0) {
+                status = apply ? IdRenameDocument.StatusEnum.WRITTEN : IdRenameDocument.StatusEnum.PLANNED;
+                out.setProblems(check(head.kind(), doc, own.parent()).getProblems());
+            } else if (rule && target.relation() == IdRenameDocument.RelationEnum.REFERS) {
+                status = IdRenameDocument.StatusEnum.LISTED;
+            } else if (result.path("clash").asBoolean()) {
+                status = IdRenameDocument.StatusEnum.CLASH;
+            } else if (target.head().layer() == PresetLayer.SYSTEM || !canWrite(target.head(), actor)) {
+                status = IdRenameDocument.StatusEnum.READ_ONLY;
+            } else if (target.version().submitted()) {
+                status = IdRenameDocument.StatusEnum.SUBMITTED;
+            } else {
+                status = apply ? IdRenameDocument.StatusEnum.WRITTEN : IdRenameDocument.StatusEnum.PLANNED;
+            }
+            if (status == IdRenameDocument.StatusEnum.WRITTEN) {
+                writeDraft(target.head(), doc, actor);
+                event(target.head(), actor, "preset.id_renamed", Map.of("what", rule ? "rule" : "term", "from", from, "to", to,
+                        "changes", changes.size(), "source", head.id().toString()));
+            }
+            out.addDocumentsItem(new IdRenameDocument(target.head().id(), target.head().name(), target.head().kind(),
+                    target.head().layer(), target.relation(), status, changes));
+        }
+        return out;
+    }
+
+    private static final int RENAME_BATCH = 200;
+
+    private static Map<String, Object> renameDoc(RenameTarget target) {
+        return Map.of("kind", CHECKS.get(target.head().kind()), "doc", target.version().doc());
+    }
+
+    private static ApiException idTaken(String to) {
+        return new ApiException(HttpStatus.CONFLICT, "id_taken", "The id '" + to + "' is already used.", Map.of());
+    }
+
+    private static Set<String> ruleIds(ObjectNode rules) {
+        var ids = new HashSet<String>();
+        for (String list : List.of("items", "derived", "manual")) rules.path(list).forEach(entry -> ids.add(entry.path("id").asText()));
+        return ids;
+    }
+
+    /** The rule sets based on this one (their draft or latest version extends one of its versions), down the chain. */
+    private List<PresetCatalog.Head> basedOn(UUID preset) {
+        var out = new ArrayList<PresetCatalog.Head>();
+        var seen = new HashSet<UUID>(List.of(preset));
+        var queue = new ArrayDeque<UUID>(List.of(preset));
+        while (!queue.isEmpty()) {
+            for (UUID clone : database.queryForList("""
+                    SELECT DISTINCT p.id FROM presets p
+                    JOIN preset_versions v ON v.id = coalesce(p.draft_version_id, p.latest_published_version_id)
+                    JOIN preset_versions parent ON parent.id = v.extends_version_id
+                    WHERE parent.preset_id = ? AND NOT p.archived
+                    """, UUID.class, queue.poll())) {
+                if (seen.add(clone)) {
+                    out.add(catalog.head(clone));
+                    queue.add(clone);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The org's own presets of these kinds besides this one (a project preset: that project's), not archived. */
+    private List<PresetCatalog.Head> orgPresets(PresetCatalog.Head head, List<PresetKind> kinds) {
+        var names = kinds.stream().map(PresetKind::getValue).toList();
+        var ids = head.project() == null
+                ? database.queryForList("""
+                        SELECT id FROM presets WHERE org_id = ? AND layer <> 'system' AND NOT archived AND id <> ?
+                            AND kind = ANY (?) ORDER BY layer, lower(name), id
+                        """, UUID.class, head.org(), head.id(), names.toArray(String[]::new))
+                : database.queryForList("""
+                        SELECT id FROM presets WHERE project_id = ? AND NOT archived AND id <> ? AND kind = ANY (?)
+                        ORDER BY lower(name), id
+                        """, UUID.class, head.project(), head.id(), names.toArray(String[]::new));
+        return ids.stream().map(catalog::head).toList();
+    }
+
+    /** The actor may edit the preset (its layer's rights; a project the actor can't open counts as no). */
+    private boolean canWrite(PresetCatalog.Head head, UUID actor) {
+        try {
+            return !head.archived() && rights(head, actor);
+        } catch (ApiException notVisible) {
+            return false;
+        }
+    }
+
+    /** The renamed document as the preset's draft: its own (checked again), or a new one from its latest version. */
+    private void writeDraft(PresetCatalog.Head target, ObjectNode doc, UUID actor) {
+        database.queryForObject("SELECT id FROM presets WHERE id = ? FOR UPDATE", UUID.class, target.id());
+        var head = catalog.head(target.id());
+        var version = current(head);
+        var problems = check(head.kind(), doc, version.parent()).getProblems();
+        if (version.draft()) {
+            database.update("""
+                    UPDATE preset_versions SET doc = CAST(? AS jsonb), problems = CAST(? AS jsonb), etag = etag + 1,
+                        updated_by = ?, updated_at = now() WHERE id = ?
+                    """, doc.toString(), encodeProblems(problems), actor, version.id());
+        } else {
+            UUID draft = Ids.newId();
+            insertDraft(draft, head.id(), doc, version.parent(), version.id(), problems, actor);
+            database.update("UPDATE presets SET draft_version_id = ? WHERE id = ?", draft, head.id());
+        }
+        database.update("UPDATE presets SET updated_by = ?, updated_at = now() WHERE id = ?", actor, head.id());
+    }
+
     /** The draft started from a version older than the latest one (A-43). */
     private static boolean stale(PresetCatalog.Head head, PresetCatalog.Version draft) {
         return head.published() != null && draft.base() != null && !draft.base().equals(head.published());

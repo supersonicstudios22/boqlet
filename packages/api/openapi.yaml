@@ -1435,6 +1435,84 @@ paths:
       responses:
         "200": { description: The rebased draft, content: { application/json: { schema: { $ref: "#/components/schemas/PresetVersion" } } } }
         "409": { $ref: "#/components/responses/Conflict" }
+  /presets/{presetId}/parent-rebase:
+    parameters: [{ $ref: "#/components/parameters/PresetId" }]
+    get:
+      tags: [library]
+      operationId: getParentRebase
+      summary: Whether a "Based on it" rule set extends an older version of its original, and what a rebase would meet (review D-35b)
+      description: |
+        For a rule set that extends another (a "Based on it" clone; its draft, else its latest version): the original,
+        the version it extends and the original's latest. `behind` when they differ. `conflicts` lists what the clone
+        changes that the original also changed since (A-43's merge, per entry): `items:<id>`, `derived:<id>`,
+        `manual:<id>`, `remove:<id>`, `params:<name>`, `sections:<id>`, `lineKeyWords:<field>`, `meta:<key>`,
+        `defaults:<key>`, `field:scope|setupSteps|inputRequirements`, each with the clone's entry (`mine`), the
+        original's at the version it extends (`base`) and at its latest (`theirs`). Any other preset: `behind: false`.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ParentRebase" } } } }
+    post:
+      tags: [library]
+      operationId: rebaseOnParent
+      summary: Rebase a "Based on it" rule set on its original's latest version, as a draft (review D-35b)
+      description: |
+        The clone's draft (or a new one from its latest version) extends the original's latest version. What the clone
+        changes and the original did not stays as it is; each conflict (as `GET` lists them) keeps the clone's change
+        (`mine`) or drops it so the original's version shows through (`theirs`), by `choices[<key>]`, else `keep`.
+        The draft is checked again. `409 not_behind` when the clone already extends the latest version, `409
+        draft_submitted` while its draft is submitted for approval.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [keep]
+              properties:
+                keep: { $ref: "#/components/schemas/DraftSide" }
+                choices:
+                  type: object
+                  maxProperties: 5000
+                  additionalProperties: { $ref: "#/components/schemas/DraftSide" }
+      responses:
+        "200": { description: "The clone's draft, rebased", content: { application/json: { schema: { $ref: "#/components/schemas/PresetVersion" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /presets/{presetId}/rename-id:
+    parameters: [{ $ref: "#/components/parameters/PresetId" }]
+    post:
+      tags: [library]
+      operationId: renamePresetId
+      summary: Rename an item or term id with every reference, across the org's documents, parsed by the engine (review D-35b)
+      description: |
+        `what: rule` renames an item, calculated item or manual item of a rule set (one this rule set defines, not one
+        it inherits): its id, derived rules' sources, a patch's `remove`, `LINES("id")` / `LINE("id | ...")` in
+        formulas, in this rule set and in the rule sets based on it (their own documents, down the chain).
+        Classification maps that code by the id are listed (`listed`), not changed: a map may serve other rule sets.
+        `what: term` renames a term this dictionary defines: its id, children's `broader`, entries' `term`, and
+        selectors, `UNDER(x, "id")` and `material = "id"` comparisons and lookup tables on term fields in the org's
+        own dictionaries, rule sets and classifications (a project dictionary's term: that project's presets).
+        Changes are written as drafts (a preset's draft, or a new one from its latest version), never published;
+        a preset the caller can't edit is `read_only`, one with a submitted draft `submitted`, one that already has
+        the new id `clash`. `apply: false` only lists. Line edits, answers and decisions keyed by the old id stop
+        matching (say so before applying). `409 id_inherited` for an id the rule set inherits, `409 id_taken` for a
+        new id in use; the engine's reasons as `400 engine_input`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [what, from, to]
+              properties:
+                what: { type: string, enum: [rule, term] }
+                from: { type: string, minLength: 1, maxLength: 200 }
+                to: { type: string, minLength: 1, maxLength: 100 }
+                apply: { type: boolean, default: false }
+      responses:
+        "200": { description: What was (or would be) renamed, content: { application/json: { schema: { $ref: "#/components/schemas/IdRename" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /presets/check:
     post:
       tags: [library]
@@ -5424,6 +5502,48 @@ components:
       required: [results]
       properties:
         results: { type: array, items: { $ref: "#/components/schemas/ItemTextSample" } }
+    ParentRebase:
+      type: object
+      description: A "Based on it" rule set against its original's latest version (review D-35b)
+      required: [behind, conflicts]
+      properties:
+        behind: { type: boolean, description: The clone extends an older version of its original than the latest }
+        originalPresetId: { type: string, format: uuid }
+        originalName: { type: string }
+        pinnedVersionId: { type: string, format: uuid, description: The original's version the clone extends }
+        pinnedNumber: { type: [integer, "null"] }
+        latestVersionId: { type: string, format: uuid }
+        latestNumber: { type: [integer, "null"] }
+        conflicts: { type: array, items: { $ref: "#/components/schemas/ParentRebaseConflict" } }
+    ParentRebaseConflict:
+      type: object
+      required: [key]
+      properties:
+        key: { type: string, description: "`items:<id>`, `params:<name>`, `remove:<id>`, `field:scope` …" }
+        mine: { description: "The clone's change (absent: none)" }
+        base: { description: "The original's, at the version the clone extends (absent: none)" }
+        theirs: { description: "The original's, at its latest version (absent: none)" }
+    IdRename:
+      type: object
+      required: [what, from, to, applied, documents, problems]
+      properties:
+        what: { type: string, enum: [rule, term] }
+        from: { type: string }
+        to: { type: string }
+        applied: { type: boolean }
+        documents: { type: array, items: { $ref: "#/components/schemas/IdRenameDocument" } }
+        problems: { type: array, items: { type: string }, description: "The engine's check of this preset with the id renamed" }
+    IdRenameDocument:
+      type: object
+      required: [presetId, name, kind, layer, relation, status, changes]
+      properties:
+        presetId: { type: string, format: uuid }
+        name: { type: string }
+        kind: { $ref: "#/components/schemas/PresetKind" }
+        layer: { $ref: "#/components/schemas/PresetLayer" }
+        relation: { type: string, enum: [self, based_on, refers], description: "This preset, one based on it, or one that refers to the id" }
+        status: { type: string, enum: [written, planned, read_only, submitted, clash, listed] }
+        changes: { type: array, items: { type: string }, description: "Where the id was found, e.g. `derived/plaster/from`" }
     ParamRename:
       type: object
       required: [doc, changes]

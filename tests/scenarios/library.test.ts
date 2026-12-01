@@ -343,3 +343,169 @@ describe("a library editor sees where presets are used, promotes, reads the libr
     expect((await client(max.token).GET("/orgs/{orgId}/audit", { params: { path: { orgId: firm } } })).response.status).toBe(403);
   }, 120_000);
 });
+
+describe("D-35b library depth II: rebase a \"Based on it\" clone, rename ids across documents", () => {
+  type RuleDoc = {
+    items: { id: string; label: string }[];
+    derived?: { id: string; from: string[] }[];
+    manual?: { id: string; formula?: string }[];
+    remove?: string[];
+    [key: string]: unknown;
+  };
+  const api = () => client(ivana.token);
+  const versionDoc = async (presetVersionId: string) =>
+    (await api().GET("/preset-versions/{presetVersionId}", { params: { path: { presetVersionId } } })).data!;
+  const head = async (presetId: string) => (await api().GET("/presets/{presetId}", { params: { path: { presetId } } })).data!;
+  const current = async (presetId: string) => {
+    const p = await head(presetId);
+    return versionDoc((p.draft ?? p.latestPublishedVersion)!.id);
+  };
+  const save = (presetId: string, doc: unknown) => api().PUT("/presets/{presetId}/draft", { params: { path: { presetId } }, body: { doc } });
+  const publish = (presetId: string, changeNote: string) => api().POST("/presets/{presetId}/publish", { params: { path: { presetId } }, body: { changeNote } });
+
+  /** A firm copy of As modelled, published as version 1. */
+  async function firmAsModelled(name: string) {
+    const fromVersionId = await systemVersionId("rule_set", "as-modelled");
+    const preset = (await create(ivana, { kind: "rule_set", name, start: { mode: "copy", fromVersionId } })).data!;
+    const v1 = await publish(preset.id, "First");
+    expect(v1.response.status, JSON.stringify(v1.error)).toBe(200);
+    return { preset, v1: v1.data! };
+  }
+
+  it("a clone of As modelled pinned to an older version is rebased on the latest from its page, conflicts settled per entry", async () => {
+    const { preset: original, v1 } = await firmAsModelled(`As modelled firm ${slug("o")}`);
+    const doc1 = v1.doc as RuleDoc;
+    const [first, second] = [doc1.items[0]!.id, doc1.items[1]!.id];
+    // A clone based on version 1 changes both items and publishes.
+    const clone = (await create(ivana, { kind: "rule_set", name: `Pinned ${slug("c")}`, start: { mode: "patch", fromVersionId: v1.id } })).data!;
+    const cloneDraft = await versionDoc(clone.draft!.id);
+    expect(cloneDraft.extendsVersionId).toBe(v1.id);
+    const ours = {
+      ...(cloneDraft.doc as RuleDoc),
+      items: [{ ...doc1.items[0]!, label: "Our walls" }, { ...doc1.items[1]!, label: "Our second" }],
+    };
+    expect((await save(clone.id, ours)).data!.problems).toEqual([]);
+    expect((await publish(clone.id, "Ours")).response.status).toBe(200);
+    // Version 2 of the original relabels its first item. The clone gets a draft on it at once (TF-140); its editor
+    // discards that draft, so the clone stays on version 1, as a clone of a system preset does when a new version ships.
+    const doc2 = { ...doc1, items: doc1.items.map((i) => (i.id === first ? { ...i, label: "Walls, v2" } : i)) };
+    expect((await save(original.id, doc2)).response.status).toBe(200);
+    const v2 = (await publish(original.id, "Second")).data!;
+    expect((await head(clone.id)).draft).toBeTruthy();
+    expect((await api().DELETE("/presets/{presetId}/draft", { params: { path: { presetId: clone.id } } })).response.status).toBe(204);
+
+    const info = await api().GET("/presets/{presetId}/parent-rebase", { params: { path: { presetId: clone.id } } });
+    expect(info.response.status).toBe(200);
+    expect(info.data).toMatchObject({ behind: true, originalPresetId: original.id, pinnedVersionId: v1.id, pinnedNumber: 1, latestVersionId: v2.id, latestNumber: 2 });
+    // Only the item the original changed too is a conflict; the second one follows on its own.
+    expect(info.data!.conflicts.map((c) => c.key)).toEqual([`items:${first}`]);
+    expect(info.data!.conflicts[0]).toMatchObject({ mine: { label: "Our walls" }, theirs: { label: "Walls, v2" } });
+
+    // Members read the Library but can't rebase.
+    expect((await client(marko.token).POST("/presets/{presetId}/parent-rebase", { params: { path: { presetId: clone.id } }, body: { keep: "mine" } })).response.status).toBe(403);
+
+    const rebased = await api().POST("/presets/{presetId}/parent-rebase", { params: { path: { presetId: clone.id } }, body: { keep: "mine", choices: { [`items:${first}`]: "theirs" } } });
+    expect(rebased.response.status, JSON.stringify(rebased.error)).toBe(200);
+    expect(rebased.data).toMatchObject({ status: "draft", extendsVersionId: v2.id, problems: [] });
+    expect((rebased.data!.doc as RuleDoc).items.map((i) => i.id)).toEqual([second]);
+    const flat = (await versionDoc(rebased.data!.id)).flattened as RuleDoc;
+    expect(flat.items.find((i) => i.id === first)!.label).toBe("Walls, v2");
+    expect(flat.items.find((i) => i.id === second)!.label).toBe("Our second");
+
+    const after = (await api().GET("/presets/{presetId}/parent-rebase", { params: { path: { presetId: clone.id } } })).data!;
+    expect(after).toMatchObject({ behind: false, conflicts: [] });
+    const again = await api().POST("/presets/{presetId}/parent-rebase", { params: { path: { presetId: clone.id } }, body: { keep: "mine" } });
+    expect(again.response.status).toBe(409);
+    expect(again.error).toMatchObject({ code: "not_behind" });
+    // A preset that extends nothing is never behind.
+    expect((await api().GET("/presets/{presetId}/parent-rebase", { params: { path: { presetId: original.id } } })).data).toMatchObject({ behind: false });
+    expect((await publish(clone.id, "On version 2")).response.status).toBe(200);
+  }, 120_000);
+
+  it("renaming an item id updates every reference here and in the rule sets based on it, and the preset still checks clean", async () => {
+    const { preset: original } = await firmAsModelled(`Rename items ${slug("r")}`);
+    const doc = (await current(original.id)).doc as RuleDoc;
+    const from = "walls";
+    expect(doc.derived!.some((d) => d.from.includes(from))).toBe(true);
+    // A manual item reads the item's lines; a clone based on it adds a calculated item from it.
+    const withManual = { ...doc, manual: [...(doc.manual ?? []), { id: "d35b-site", kind: "other", unit: "item", description: "Site", formula: `LINES("${from}", "m2") * 0` }] };
+    expect((await save(original.id, withManual)).data!.problems).toEqual([]);
+    const v2 = (await publish(original.id, "Reads the walls")).data!;
+    const clone = (await create(ivana, { kind: "rule_set", name: `Rename clone ${slug("c")}`, start: { mode: "patch", fromVersionId: v2.id } })).data!;
+    const cloneDoc = (await versionDoc(clone.draft!.id)).doc as RuleDoc;
+    const paint = { id: "d35b-paint", label: "Paint", from: [from], scope: "line", quantity: "src.qty", unit: "m2", description: "Paint" };
+    expect((await save(clone.id, { ...cloneDoc, derived: [paint] })).data!.problems).toEqual([]);
+
+    const to = `wall-${slug("w")}`;
+    const body = (apply: boolean) => ({ what: "rule" as const, from, to, apply });
+    const plan = await api().POST("/presets/{presetId}/rename-id", { params: { path: { presetId: original.id } }, body: body(false) });
+    expect(plan.response.status, JSON.stringify(plan.error)).toBe(200);
+    expect(plan.data).toMatchObject({ applied: false, problems: [] });
+    const planned = Object.fromEntries(plan.data!.documents.map((d) => [d.presetId, d]));
+    expect(planned[original.id]).toMatchObject({ relation: "self", status: "planned" });
+    expect(planned[clone.id]).toMatchObject({ relation: "based_on", status: "planned", changes: ["derived/d35b-paint/from"] });
+    // The plan writes nothing.
+    expect(((await current(original.id)).doc as RuleDoc).items.some((i) => i.id === from)).toBe(true);
+
+    const done = await api().POST("/presets/{presetId}/rename-id", { params: { path: { presetId: original.id } }, body: body(true) });
+    expect(done.response.status, JSON.stringify(done.error)).toBe(200);
+    expect(done.data).toMatchObject({ applied: true, problems: [] });
+    expect(done.data!.documents.filter((d) => d.status === "written").map((d) => d.presetId).sort()).toEqual([original.id, clone.id].sort());
+
+    const renamed = await current(original.id);
+    expect(renamed.status).toBe("draft");
+    expect(renamed.problems).toEqual([]);
+    const r = renamed.doc as RuleDoc;
+    expect(r.items.some((i) => i.id === from)).toBe(false);
+    expect(r.items.some((i) => i.id === to)).toBe(true);
+    expect(r.derived!.filter((d) => d.from.includes(from))).toEqual([]);
+    expect(r.derived!.some((d) => d.from.includes(to))).toBe(true);
+    expect(r.manual!.find((m) => m.id === "d35b-site")!.formula).toBe(`LINES("${to}", "m2") * 0`);
+    expect(((await current(clone.id)).doc as RuleDoc).derived![0]!.from).toEqual([to]);
+
+    // Published, the original still checks clean; its clone's draft follows the new version (TF-140) and checks clean too.
+    const v3 = await publish(original.id, `Renamed ${from}`);
+    expect(v3.response.status, JSON.stringify(v3.error)).toBe(200);
+    expect(await current(clone.id)).toMatchObject({ extendsVersionId: v3.data!.id, problems: [] });
+
+    // The clone inherits the id: it is renamed where it is defined. A new id already in use is refused by the engine.
+    const inherited = await api().POST("/presets/{presetId}/rename-id", { params: { path: { presetId: clone.id } }, body: { what: "rule", from: to, to: "other", apply: false } });
+    expect(inherited.response.status).toBe(409);
+    expect(inherited.error).toMatchObject({ code: "id_inherited" });
+    const taken = await api().POST("/presets/{presetId}/rename-id", { params: { path: { presetId: original.id } }, body: { what: "rule", from: to, to: doc.items[1]!.id, apply: false } });
+    expect(taken.response.status).toBe(400);
+    expect(taken.error).toMatchObject({ code: "engine_input" });
+    // Terms are renamed in a dictionary, items in a rule set; members can't rename.
+    expect((await api().POST("/presets/{presetId}/rename-id", { params: { path: { presetId: original.id } }, body: { what: "term", from: "x", to: "y" } })).response.status).toBe(400);
+    expect((await client(marko.token).POST("/presets/{presetId}/rename-id", { params: { path: { presetId: original.id } }, body: body(false) })).response.status).toBe(403);
+  }, 120_000);
+
+  it("renaming a term follows into its children, its entries and the firm's rule sets that select by it", async () => {
+    const term = `acme.d35b-${slug("t")}`;
+    const to = `acme.d35b-${slug("n")}`;
+    const names = (await create(ivana, { kind: "dictionary", name: `Terms ${slug("d")}`, start: { mode: "empty" } })).data!;
+    const dict = (await versionDoc(names.draft!.id)).doc as Record<string, unknown>;
+    const saved = await save(names.id, {
+      ...dict,
+      terms: [{ id: term, category: "material", label: "Brick" }, { id: `${term}.clinker`, category: "material", label: "Clinker", broader: term }],
+      entries: [{ id: "e1", field: "material", match: { exact: "Ziegel" }, term, source: "user" }],
+    });
+    expect(saved.data!.problems).toEqual([]);
+    const rules = (await create(ivana, { kind: "rule_set", name: `Brick rules ${slug("b")}`, start: { mode: "empty" } })).data!;
+    const rulesDoc = (await versionDoc(rules.draft!.id)).doc as RuleDoc;
+    const brick = { id: "brick", label: "Brick", match: { field: "material", op: "under", value: term }, quantity: { kind: "volume" }, partFilter: `UNDER(material, "${term}")`, description: "Brick" };
+    expect((await save(rules.id, { ...rulesDoc, items: [brick] })).response.status).toBe(200);
+
+    const done = await api().POST("/presets/{presetId}/rename-id", { params: { path: { presetId: names.id } }, body: { what: "term", from: term, to, apply: true } });
+    expect(done.response.status, JSON.stringify(done.error)).toBe(200);
+    expect(done.data).toMatchObject({ what: "term", applied: true, problems: [] });
+    expect(done.data!.documents.find((d) => d.presetId === rules.id)).toMatchObject({ relation: "refers", status: "written" });
+    const d = (await current(names.id)).doc as { terms: { id: string; broader?: string }[]; entries: { term: string }[] };
+    expect(d.terms.map((t) => t.id)).toEqual([to, `${term}.clinker`]);
+    expect(d.terms[1]!.broader).toBe(to);
+    expect(d.entries[0]!.term).toBe(to);
+    const item = ((await current(rules.id)).doc as { items: { match: { value: string }; partFilter: string }[] }).items[0]!;
+    expect(item.match.value).toBe(to);
+    expect(item.partFilter).toBe(`UNDER(material, "${to}")`);
+  }, 120_000);
+});

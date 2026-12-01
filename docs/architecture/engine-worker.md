@@ -186,6 +186,7 @@ RPC always goes over HTTP, also when jobs use the queue transport.
 | `expr-check` | `{expr, context: "line" \| "element" \| "building"}` | `{ok, problems, readable}` | `expr.py` parser |
 | `item-text-sample` | `{items: [{template, line?, filled?, filledFrom?}]}` (at most 500) | `ItemTextSamples` (openapi) | `templates.sample` (review B-13) |
 | `rename-param` | `{doc, from, to}` | `ParamRename` (openapi) | `templates.rename_param` (review B-13) |
+| `rename-id` | `{what: "rule" \| "term", from, to, docs: [{key, kind, doc}]}` (at most 500; the first defines the id) | `{results: [{key, doc, changes, clash}]}` | `id_rename.rename` (review D-35b) |
 
 ## Transports
 

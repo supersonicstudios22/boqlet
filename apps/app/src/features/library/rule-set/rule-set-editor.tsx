@@ -29,13 +29,14 @@ import { TabBar } from "./nav";
 import { Overview } from "./overview";
 import { QuestionSetup } from "./question-setup";
 import { QuestionsTab } from "./questions-tab";
+import { RenameIdDialog } from "../rename-id-dialog";
 
 type Tab = "settings" | "items" | "advanced";
 type AdvancedTab = "about" | "setup" | "json";
 
 const live = <T,>(rows: Row<T>[]) => rows.filter((r) => r.status !== "removed").map((r) => r.entry);
 
-export function RuleSetEditor({ doc, onChange, parent, question }: EditorProps<OurRuleType>) {
+export function RuleSetEditor({ preset, doc, onChange, parent, question, draft }: EditorProps<OurRuleType>) {
   const t = useTranslations("ruleSetEditor");
   const story = useStoryText();
   /** How many of each kind the model has; there is no model in the Library until preview (FE-025). */
@@ -49,6 +50,8 @@ export function RuleSetEditor({ doc, onChange, parent, question }: EditorProps<O
     setSeenQuestion(question);
     if (question) setTab("settings");
   }
+  /** The item whose id is being renamed everywhere (review D-35b). */
+  const [renaming, setRenaming] = useState<string | null>(null);
   /** Item to select when the items tab opens (from "Used by" links in the questionnaire). */
   const [focus, setFocus] = useState<string | null>(null);
   const slots = useMemo(() => effectiveSlots(doc, parent), [doc, parent]);
@@ -175,7 +178,7 @@ export function RuleSetEditor({ doc, onChange, parent, question }: EditorProps<O
             focus={question}
           />
         )}
-        {tab === "items" && <ItemsTab key={focus ?? ""} groups={groups} initial={focus} patch={patch} removed={removed} setRemoved={setRemoved} counts={counts} />}
+        {tab === "items" && <ItemsTab key={focus ?? ""} groups={groups} initial={focus} patch={patch} removed={removed} setRemoved={setRemoved} counts={counts} onRename={draft ? setRenaming : undefined} />}
         {tab === "advanced" && (
           <div className="flex flex-col gap-4">
             <TabBar<AdvancedTab>
@@ -195,6 +198,7 @@ export function RuleSetEditor({ doc, onChange, parent, question }: EditorProps<O
           </div>
         )}
       </div>
+      {renaming && <RenameIdDialog preset={preset} what="rule" from={renaming} draft={draft} onClose={() => setRenaming(null)} />}
     </div>
   );
 }

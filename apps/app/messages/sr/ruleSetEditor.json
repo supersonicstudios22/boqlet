@@ -63,7 +63,8 @@
     "moveDown": "Pomeri dole",
     "delete": "Obriši",
     "leftOut": "Izostavljeno iz ovog skupa:",
-    "listSeparator": ", "
+    "listSeparator": ", ",
+    "renameEverywhere": "Preimenuj svuda…"
   },
   "story": {
     "slotName": "„{label}“",

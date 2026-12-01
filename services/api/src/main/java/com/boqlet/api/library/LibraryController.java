@@ -121,6 +121,22 @@ class LibraryController implements LibraryApi {
     }
 
     @Override
+    public ResponseEntity<ParentRebase> getParentRebase(UUID preset) {
+        return ResponseEntity.ok(library.parentRebase(preset, actor()));
+    }
+
+    @Override
+    public ResponseEntity<PresetVersion> rebaseOnParent(UUID preset, RebaseDraftRequest request) {
+        return respond(library.rebaseOnParent(preset, actor(), request));
+    }
+
+    @Override
+    public ResponseEntity<IdRename> renamePresetId(UUID preset, RenamePresetIdRequest request) {
+        // one engine call over the org's documents, then a check per document written: the rpc bucket (review D-35b)
+        return ResponseEntity.ok(library.renameId(preset, rpcActor(), request));
+    }
+
+    @Override
     public ResponseEntity<CheckResponse> checkPreset(CheckPresetRequest request) {
         return ResponseEntity.ok(library.check(request, rpcActor()));
     }

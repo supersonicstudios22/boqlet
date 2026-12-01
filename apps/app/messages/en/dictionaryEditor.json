@@ -138,7 +138,8 @@
     "linkCode": "code",
     "linkUri": "uri (optional)",
     "removeLink": "Remove link",
-    "addLink": "+ Link"
+    "addLink": "+ Link",
+    "renameEverywhere": "Rename everywhere…"
   },
   "entries": {
     "hint": "Each line here says: when a model names something like this, it means that. An exact name wins over “starts with”, then a pattern, then “contains”. Capitals and accents are ignored unless set otherwise. The quickest way to add names is Names in the model, with a model version picked.",

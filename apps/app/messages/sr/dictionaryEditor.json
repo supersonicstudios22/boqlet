@@ -138,7 +138,8 @@
     "linkCode": "šifra",
     "linkUri": "uri (opciono)",
     "removeLink": "Ukloni vezu",
-    "addLink": "+ Veza"
+    "addLink": "+ Veza",
+    "renameEverywhere": "Preimenuj svuda…"
   },
   "entries": {
     "hint": "Svaki red ovde kaže: kada model nešto naziva ovako, to znači ono. Tačan naziv ima prednost nad „počinje sa“, zatim dolazi obrazac, pa „sadrži“. Velika i mala slova i dijakritici se zanemaruju, osim ako nije drugačije podešeno. Najbrže se nazivi dodaju u „Nazivi u modelu“, sa izabranom verzijom modela.",

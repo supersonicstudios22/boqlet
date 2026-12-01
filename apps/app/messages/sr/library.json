@@ -982,5 +982,65 @@
     "cancel": "Otkaži",
     "confirmAccept": "Prihvati",
     "confirmDecline": "Odbij"
+  },
+  "parentRebase": {
+    "behind": "Zasnovano na šablonu {name}, verzija {pinned}; izašla je verzija {n}. Prebacite se na nju: vaše izmene ostaju povrh nje.",
+    "open": "Prebaci na verziju {n}",
+    "title": "Prebacivanje na {name}, verzija {n}",
+    "body": "Nacrt koji proširuje verziju {n} umesto verzije {pinned}. Ono što ste vi izmenili, a original nije, ostaje kakvo jeste.",
+    "noConflicts": "Verzija {n} nije menjala ništa što ste vi izmenili: sve vaše izmene ostaju.",
+    "conflicts": "{count, plural, one {# vaša izmena je izmenjena} few {# vaše izmene su izmenjene} other {# vaših izmena je izmenjeno}} i u verziji {n}. Za svaku izaberite: zadržite svoju ili preuzmite onu iz verzije {n}.",
+    "allMine": "Zadrži sve moje",
+    "allTheirs": "Preuzmi sve iz verzije {n}",
+    "keepMine": "Zadrži moje",
+    "takeTheirs": "Preuzmi iz verzije {n}",
+    "show": "Prikaži obe",
+    "mine": "Vaše",
+    "theirs": "Verzija {n}",
+    "none": "(ništa)",
+    "cancel": "Otkaži",
+    "confirm": "Prebaci na verziju {n}",
+    "done": "Nacrt sada proširuje verziju {n}. Proverite ga i objavite.",
+    "keys": {
+      "items": "Stavka iz modela",
+      "derived": "Izračunata stavka",
+      "manual": "Ručna stavka",
+      "remove": "Izostavljeno",
+      "params": "Podešavanje",
+      "sections": "Grupa pitanja",
+      "lineKeyWords": "Reči za polje stavke",
+      "meta": "O skupu",
+      "defaults": "Podrazumevano",
+      "field": "Deo"
+    }
+  },
+  "renameId": {
+    "titleRule": "Preimenuj {id} svuda",
+    "titleTerm": "Preimenuj termin {id} svuda",
+    "bodyRule": "ID se menja ovde i u skupovima pravila zasnovanim na ovom: izvori izračunatih stavki, izostavljene stavke i formule koje čitaju njegove stavke predmera. Izmene se čuvaju kao nacrti za proveru i objavljivanje.",
+    "bodyTerm": "ID se menja ovde i svuda gde ga koriste rečnici, skupovi pravila i klasifikacije vaše firme. Izmene se čuvaju kao nacrti za proveru i objavljivanje.",
+    "newId": "Novi ID",
+    "newIdHint": "Slova, cifre, _ - . ili :, najviše 100 znakova.",
+    "warningRule": "Izmene stavki, odgovori i odluke na stavkama od {id} u predmerima prestaju da se poklapaju kada se preimenovanje objavi.",
+    "warningTerm": "Odgovori i odluke koji navode {id} u projektima prestaju da se poklapaju kada se preimenovanje objavi.",
+    "cancel": "Otkaži",
+    "check": "Prikaži šta se menja",
+    "confirm": "Preimenuj",
+    "done": "{from} je preimenovano u {to}{others, plural, =0 {} one {, i u još # šablonu} few {, i u još # šablona} other {, i u još # šablona}}.",
+    "problems": "{n, plural, one {# problem} few {# problema} other {# problema}} posle preimenovanja",
+    "clean": "Ovaj šablon i posle preimenovanja prolazi proveru bez problema.",
+    "relation": {
+      "self": "ovaj šablon",
+      "based_on": "zasnovan na njemu",
+      "refers": "koristi ga"
+    },
+    "status": {
+      "written": "{n, plural, one {# mesto preimenovano} few {# mesta preimenovana} other {# mesta preimenovano}}",
+      "planned": "{n, plural, one {# mesto za preimenovanje} few {# mesta za preimenovanje} other {# mesta za preimenovanje}}",
+      "read_only": "{n, plural, one {# mesto} few {# mesta} other {# mesta}}, nije menjano: ne možete ga menjati",
+      "submitted": "{n, plural, one {# mesto} few {# mesta} other {# mesta}}, nije menjano: njegov nacrt je poslat na odobrenje",
+      "clash": "nije menjano: već koristi novi ID",
+      "listed": "{n, plural, one {# mesto} few {# mesta} other {# mesta}}, nije menjano: mapa može služiti i drugim skupovima pravila; proverite je"
+    }
   }
 }

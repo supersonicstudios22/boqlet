@@ -26,6 +26,7 @@ import { DICT_FIELDS, EXTRACT_TARGETS, TERM_CATEGORIES, UNITS } from "../shared/
 import { DictStory, useDictWords, type DictPart } from "./dict-story";
 import type { KnownTerm } from "./names";
 import { NamesTab, type NamesPick } from "./names-tab";
+import { RenameIdDialog } from "../rename-id-dialog";
 import { tabClass } from "@/components/nav-styles";
 
 type Tab = "names" | "entries" | "terms" | "advanced";
@@ -98,11 +99,13 @@ function useKnownTerms(projectId: string | null | undefined, own: Term[]): Known
   }, [terms.data, own]);
 }
 
-export function DictionaryEditor({ preset, doc, onChange }: EditorProps<Dictionary>) {
+export function DictionaryEditor({ preset, doc, onChange, draft }: EditorProps<Dictionary>) {
   const t = useTranslations("dictionaryEditor");
   const [tab, setTab] = useState<Tab>("names");
   const [advanced, setAdvanced] = useState<AdvancedTab>("extractors");
   const [pick, setPick] = useState<NamesPick>({});
+  /** The term whose id is being renamed everywhere (review D-35b). */
+  const [renaming, setRenaming] = useState<string | null>(null);
   const terms = useMemo(() => doc.terms ?? [], [doc.terms]);
   const known = useKnownTerms(preset.projectId, terms);
 
@@ -131,7 +134,7 @@ export function DictionaryEditor({ preset, doc, onChange }: EditorProps<Dictiona
       <Tabs tabs={tabs} value={tab} onChange={setTab} label={t("tabs.label")} testId={(id) => `dict-tab-${id}`} />
       <div className="min-w-0">
         {tab === "names" && <NamesTab preset={preset} doc={doc} onChange={onChange} known={known} pick={pick} onPick={setPick} />}
-        {tab === "terms" && <TermsTab doc={doc} onChange={onChange} known={known} />}
+        {tab === "terms" && <TermsTab doc={doc} onChange={onChange} known={known} onRename={draft ? setRenaming : undefined} />}
         {tab === "entries" && <EntriesTab doc={doc} onChange={onChange} known={known} />}
         {tab === "advanced" && (
           <div className="flex flex-col gap-4">
@@ -142,6 +145,7 @@ export function DictionaryEditor({ preset, doc, onChange }: EditorProps<Dictiona
           </div>
         )}
       </div>
+      {renaming && <RenameIdDialog preset={preset} what="term" from={renaming} draft={draft} onClose={() => setRenaming(null)} />}
     </div>
   );
 }
@@ -180,7 +184,7 @@ function Overview({ doc, onChange }: { doc: Dictionary; onChange: (d: Dictionary
 
 /* ================================================================ terms */
 
-function TermsTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: Dictionary) => void; known: KnownTerm[] }) {
+function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChange: (d: Dictionary) => void; known: KnownTerm[]; onRename?: (id: string) => void }) {
   const t = useTranslations("dictionaryEditor.terms");
   const words = useDictWords();
   const terms = doc.terms ?? [];
@@ -249,6 +253,11 @@ function TermsTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: Dic
                 <Button type="button" variant="outline" onClick={() => add(term.id)}>
                   {t("addKind")}
                 </Button>
+                {onRename && (
+                  <Button type="button" variant="outline" onClick={() => onRename(term.id)} data-testid="rename-term-everywhere">
+                    {t("renameEverywhere")}
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="destructive"

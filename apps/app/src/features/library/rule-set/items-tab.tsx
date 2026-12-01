@@ -36,8 +36,10 @@ export const group = <T extends Entry>(g: GroupOf<T>) => g as unknown as Group;
 
 const BADGE_TONE: Record<Status, NonNullable<RowInfo["badge"]>["tone"] | null> = { own: null, new: "new", inherited: "inherited", changed: "changed", removed: "removed" };
 
-export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts }: {
+export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, onRename }: {
   groups: Group[];
+  /** "Rename everywhere": the id with its references in this rule set and those based on it (review D-35b). */
+  onRename?: (id: string) => void;
   initial: string | null;
   patch: boolean;
   removed: string[];
@@ -161,6 +163,11 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts }
                     >
                       {t("duplicate")}
                     </Button>
+                    {onRename && (
+                      <Button type="button" variant="outline" size="sm" onClick={() => onRename(row.id)} data-testid="rename-everywhere">
+                        {t("renameEverywhere")}
+                      </Button>
+                    )}
                     {row.status === "own" && (
                       <>
                         <Button type="button" variant="outline" size="sm" disabled={ownIndex === 0} onClick={() => g.setOwn(move(g.own, ownIndex, -1))}>

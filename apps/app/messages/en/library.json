@@ -982,5 +982,65 @@
     "cancel": "Cancel",
     "confirmAccept": "Accept",
     "confirmDecline": "Decline"
+  },
+  "parentRebase": {
+    "behind": "Based on {name} version {pinned}; version {n} is out. Rebase to follow it: your changes stay on top.",
+    "open": "Rebase on version {n}",
+    "title": "Rebase on {name} version {n}",
+    "body": "A draft that extends version {n} instead of version {pinned}. What you changed and the original did not stays as it is.",
+    "noConflicts": "Version {n} changed nothing you changed: all your changes stay.",
+    "conflicts": "{count, plural, one {# thing you changed was} other {# things you changed were}} also changed in version {n}. Choose for each: keep yours, or take version {n}'s.",
+    "allMine": "Keep all mine",
+    "allTheirs": "Take all of version {n}",
+    "keepMine": "Keep mine",
+    "takeTheirs": "Take version {n}'s",
+    "show": "Show both",
+    "mine": "Yours",
+    "theirs": "Version {n}",
+    "none": "(none)",
+    "cancel": "Cancel",
+    "confirm": "Rebase on version {n}",
+    "done": "The draft now extends version {n}. Check it and publish.",
+    "keys": {
+      "items": "Item from the model",
+      "derived": "Calculated item",
+      "manual": "Manual item",
+      "remove": "Left out",
+      "params": "Setting",
+      "sections": "Question group",
+      "lineKeyWords": "Words for line field",
+      "meta": "About",
+      "defaults": "Default",
+      "field": "Part"
+    }
+  },
+  "renameId": {
+    "titleRule": "Rename {id} everywhere",
+    "titleTerm": "Rename the term {id} everywhere",
+    "bodyRule": "The id changes here and in the rule sets based on this one: calculated items' sources, left-out items and formulas that read its lines. Changes are saved as drafts to check and publish.",
+    "bodyTerm": "The id changes here and wherever your firm's dictionaries, rule sets and classifications use it. Changes are saved as drafts to check and publish.",
+    "newId": "New id",
+    "newIdHint": "Letters, digits, _ - . or :, at most 100 characters.",
+    "warningRule": "Line edits, answers and decisions made on lines of {id} in BoQs stop matching after the rename is published.",
+    "warningTerm": "Answers and decisions that name {id} in projects stop matching after the rename is published.",
+    "cancel": "Cancel",
+    "check": "Show what changes",
+    "confirm": "Rename",
+    "done": "Renamed {from} to {to}{others, plural, =0 {} one {, and in # other preset} other {, and in # other presets}}.",
+    "problems": "{n, plural, one {# problem} other {# problems}} after the rename",
+    "clean": "This preset still checks clean after the rename.",
+    "relation": {
+      "self": "this preset",
+      "based_on": "based on it",
+      "refers": "uses it"
+    },
+    "status": {
+      "written": "{n, plural, one {# place renamed} other {# places renamed}}",
+      "planned": "{n, plural, one {# place to rename} other {# places to rename}}",
+      "read_only": "{n, plural, one {# place} other {# places}}, not changed: you can't edit it",
+      "submitted": "{n, plural, one {# place} other {# places}}, not changed: its draft is submitted for approval",
+      "clash": "not changed: it already uses the new id",
+      "listed": "{n, plural, one {# place} other {# places}}, not changed: a map may serve other rule sets; check it"
+    }
   }
 }
