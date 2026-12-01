@@ -188,6 +188,7 @@ class NativeWorkerTest {
     @Autowired Maintenance maintenance;
     @Autowired ObjectStorage storage;
     @Autowired com.boqlet.api.boq.RunIndex runIndex;
+    @Autowired io.micrometer.core.instrument.MeterRegistry meters;
     @Autowired com.boqlet.api.boq.BoqReadService readService;
     @LocalServerPort int apiPort;
 
@@ -381,7 +382,8 @@ class NativeWorkerTest {
 
     /**
      * TS-002 (nfr.md "API and UI") against this API: the shared perf suite (`tests/perf/api.test.ts`:
-     * CRUD p95 ≤ 300 ms, a 500-line page p95 ≤ 500 ms), then run ingestion of 50,000 lines ≤ 10 s:
+     * CRUD p95 ≤ 300 ms, a 500-line page p95 ≤ 500 ms), then run ingestion of 50,000 lines ≤ 10 s (the median
+     * of `BOQLET_INGEST_RUNS`, 3; the gate is `BOQLET_INGEST_BUDGET_MS`, 10,000 unless set; review E-44):
      * the perf suite's run is indexed again from a result made of its own lines repeated to 50,000.
      * Opt-in with `BOQLET_API_PERF=1` and Node; measured on the local native stack (P51), not in CI.
      * `PERF_OUT=<file>` collects the numbers as JSON lines.
@@ -413,20 +415,58 @@ class NativeWorkerTest {
         }
         String key = latest.get("result_key") + ".perf-50k";
         storage.put(key, "application/gzip", bytes.toByteArray());
-        for (String table : java.util.List.of("run_lines", "run_line_elements", "run_questions", "run_warnings", "run_log_entries"))
-            database.update("DELETE FROM " + table + " WHERE run_id = ?", run);
-        database.update("UPDATE runs SET result_key = ?, indexed_at = NULL WHERE id = ?", key, run);
 
-        long start = System.nanoTime();
-        runIndex.ensure(run);
-        long ms = (System.nanoTime() - start) / 1_000_000;
-        System.out.println("[perf] run ingestion, 50,000 lines: " + ms + " ms (target 10000 ms)");
+        // Review E-44 (N-39): one ingestion swung from about 7 s to 99 s on a GitHub runner while the API's own
+        // numbers that night were the fastest of the week. So it is measured INGEST_RUNS times and gated on the
+        // median, and each run is split into where its time went: reading the stored result (storage, gunzip,
+        // JSON), indexing it (`boqlet.runs.ingestion`, which includes the read), and the rest of `ensure` (the
+        // row lock on the run and the commit). The budget is the NFR's 10 s unless BOQLET_INGEST_BUDGET_MS says
+        // otherwise (nightly.yml sets the runner's budget from the measured spread, nfr.md).
+        int runs = intFromEnv("BOQLET_INGEST_RUNS", 3);
+        long budget = intFromEnv("BOQLET_INGEST_BUDGET_MS", 10_000);
+        var ingestion = meters.timer("boqlet.runs.ingestion");
+        var samples = new java.util.ArrayList<Long>();
+        var detail = new StringBuilder();
+        for (int attempt = 0; attempt < runs; attempt++) {
+            for (String table : java.util.List.of("run_lines", "run_line_elements", "run_questions", "run_warnings", "run_log_entries"))
+                database.update("DELETE FROM " + table + " WHERE run_id = ?", run);
+            database.update("UPDATE runs SET result_key = ?, indexed_at = NULL WHERE id = ?", key, run);
+
+            long read = System.nanoTime();
+            try (var raw = storage.open(key); var decoded = new java.util.zip.GZIPInputStream(raw)) {
+                json.readTree(decoded);
+            }
+            long readMs = (System.nanoTime() - read) / 1_000_000;
+            double indexedBefore = ingestion.totalTime(java.util.concurrent.TimeUnit.MILLISECONDS);
+            long start = System.nanoTime();
+            runIndex.ensure(run);
+            long ms = (System.nanoTime() - start) / 1_000_000;
+            long indexMs = Math.round(ingestion.totalTime(java.util.concurrent.TimeUnit.MILLISECONDS) - indexedBefore);
+            samples.add(ms);
+            detail.append(detail.isEmpty() ? "" : ",").append("{\"ms\":").append(ms).append(",\"readMs\":").append(readMs)
+                    .append(",\"indexMs\":").append(indexMs).append(",\"lockAndCommitMs\":").append(Math.max(0, ms - indexMs)).append('}');
+            System.out.println("[perf] run ingestion, 50,000 lines, run " + (attempt + 1) + "/" + runs + ": " + ms + " ms (reading the result "
+                    + readMs + " ms; indexing, read included, " + indexMs + " ms; lock and commit " + Math.max(0, ms - indexMs) + " ms)");
+            assertThat(database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ?", Integer.class, run)).isEqualTo(50_000);
+        }
+        long median = samples.stream().sorted().toList().get(samples.size() / 2);
+        System.out.println("[perf] run ingestion, 50,000 lines: median " + median + " ms of " + samples + " (budget " + budget + " ms, target 10000 ms)");
         String out = System.getenv("PERF_OUT");
         if (out != null && !out.isBlank())
-            java.nio.file.Files.writeString(Path.of(out), "{\"name\":\"run ingestion (50,000 lines)\",\"ms\":" + ms + ",\"target\":10000,\"against\":\"java\"}\n",
+            java.nio.file.Files.writeString(Path.of(out), "{\"name\":\"run ingestion (50,000 lines)\",\"ms\":" + median + ",\"runs\":" + samples
+                    + ",\"budget\":" + budget + ",\"target\":10000,\"cpus\":" + Runtime.getRuntime().availableProcessors()
+                    + ",\"detail\":[" + detail + "],\"against\":\"java\"}\n",
                     java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
-        assertThat(database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ?", Integer.class, run)).isEqualTo(50_000);
-        assertThat(ms).as("run ingestion of 50,000 lines (ms)").isLessThanOrEqualTo(10_000);
+        assertThat(median).as("run ingestion of 50,000 lines, median of " + runs + " (ms)").isLessThanOrEqualTo(budget);
+    }
+
+    /** A positive whole number from the environment, or the default when unset (review E-44). */
+    static int intFromEnv(String name, int fallback) {
+        String raw = System.getenv(name);
+        if (raw == null || raw.isBlank()) return fallback;
+        int value = Integer.parseInt(raw.trim());
+        if (value < 1) throw new IllegalArgumentException(name + " must be a positive whole number, not " + raw);
+        return value;
     }
 
     /**

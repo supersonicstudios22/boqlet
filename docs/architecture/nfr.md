@@ -29,7 +29,7 @@ are ported to the Java browser suite. How to repeat the rest: `docs/testing/READ
 |---|---|---|
 | CRUD API latency | p95 ≤ 300 ms | Java p95 30–159 ms (GET me, projects, project, BoQ; PATCH project) ✓ |
 | Lines page (500 lines) | p95 ≤ 500 ms | Java p95 304 ms ✓ |
-| Run ingestion (50k lines) | ≤ 10 s | Java 3.4 s ✓ |
+| Run ingestion (50k lines) (nightly `apiPerformanceAgainstJava`, median of 3 since review E-44) | ≤ 10 s; the nightly gates the median at 15 s (`BOQLET_INGEST_BUDGET_MS`, a regression gate above the GitHub runners' spread) | Java 3.4 s ✓ on the review machine. GitHub's `ubuntu-latest` runners, one ingestion a night (2026-11-26 to 11-30): 5,678 / 7,021 / 6,546 / 7,088 ms, and 98,981 ms on 11-27, a night whose API p95s were the week's fastest: a stall, not a slow runner. Each nightly now writes every run's time, its split (reading the result, indexing, lock and commit) and the runner's CPU count to its summary; the spread after seven nightlies is recorded here (E-44) |
 | First contentful paint (app shell, warm) | ≤ 1.5 s | 428 ms (worst of 5) ✓ |
 | BoQ sheet: 20k lines | smooth scroll (virtualised); group switch ≤ 300 ms client-side | 60 fps, p95 frame 16.7 ms; switch 52 ms ✓ |
 | Viewer: Duplex interactive | ≤ 3 s warm | 460–630 ms ✓ |
