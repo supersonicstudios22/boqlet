@@ -27,12 +27,13 @@ This session verifies that every blueprint item was actually delivered, and writ
 
 ## Phase 0: setup
 
-1. Read `BLUEPRINT.md` (including its coverage table and the "keep and reinforce" list), `PROGRESS.md`, `00-context.md` and the git log since the `review/blueprint` work.
+1. Read `BLUEPRINT.md` (including its coverage table and the "keep and reinforce" list), `PROGRESS.md`, `00-context.md` and the git log since the review started: from the first commit whose message starts with `Review:` (`git log --reverse --format="%h %s" | grep -m1 " Review:"`) to `HEAD`.
 2. Bring the full stack up locally: frontend, backend, engine, and any database or services. Run `docs/review/tools/fetch-samples.sh`. Make sure Playwright works headlessly.
 3. Run every check and record the results:
    - tests, lint, type-check and build for every package
    - `compare-baseline`
    - `verify-quantities`
+   - Checks that can't run on a developer machine (the LibreOffice workbook test needs `soffice`, the `@perf` browser specs need `BOQLET_BROWSER_PERF` and a quiet runner) are read from CI instead: the latest CI run on `main` and the latest nightly (`gh run list --branch main -L 5`, `gh run view <id> --log-failed`). Record which result came from CI.
 
 ## The audit → `docs/review/GAPS.md`
 

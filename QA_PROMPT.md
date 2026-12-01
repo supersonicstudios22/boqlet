@@ -35,6 +35,7 @@ This session designs and executes a QA run covering every usage scenario, role a
    - tests, lint, type-check and build for every package
    - `compare-baseline`
    - `verify-quantities`
+   - Checks that can't run on a developer machine (the LibreOffice workbook test needs `soffice`, the `@perf` browser specs need `BOQLET_BROWSER_PERF` and a quiet runner) are read from CI instead: the latest CI run on `main` and the latest nightly (`gh run list --branch main -L 5`, `gh run view <id> --log-failed`). Record which result came from CI.
 
 ## Step 1: design the plan → `docs/review/QA-PLAN.md`
 
