@@ -37,6 +37,9 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V51__worker_storage_grants` | columns `jobs.worker_grant jsonb` (a queued job's signed storage URLs for its next attempt), `worker_grant_until`; `queue_claim` replaced (same signature and grants) to hand them over as the envelope's `storage` (review D-50) |
 | `V52__project_member_via_team` | columns `project_members.via_team_id` (the team that staffed the person, `ON DELETE SET NULL`) and `via_team_name` (its name when the team is deleted, kept by the `teams_keep_via_team_name` trigger); review E-38, D177 |
 | `V53__run_line_search` | column `run_lines.search` (stored, generated: the line's description, codes and code titles, lowercased) for the command palette's line search (review E-31); the migration rewrites `run_lines` once |
+| `V54__name_lookups_platform_switch` | columns `platform_settings.bsdd_lookup_allowed`, `name_suggestions_allowed` (off by default): the platform admin's switch for bSDD lookup and name suggestions (review E-29, D210) |
+| `V55__plan_request_close` | columns `plan_requests.closed_reason` (1–2000 characters), `closed_by` (review E-25) |
+| `V56__model_version_archived` | column `model_versions.archived_at`: an archived version is in no version picker (review E-26) |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes (its checksum
 covers every shipped preset file): a system preset whose file differs from its latest published version, or whose
