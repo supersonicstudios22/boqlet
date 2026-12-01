@@ -344,6 +344,39 @@ def test_a_slab_width_beyond_its_thin_axis_is_not_its_thickness():
     assert m2["slab-1"]["thickness"] == pytest.approx(3.8)
 
 
+def _landing() -> dict:
+    """S07's landing (N-03): 11.85 m2 x 0.294 m; the file states Width 6.0 m and a GrossArea of volume / 6.0."""
+    volume = 3.5 * 3.386 * 0.294
+    return slab({"Qto_SlabBaseQuantities": {"GrossArea": round(volume / 6.0, 3), "NetVolume": round(volume, 4),
+                                            "Width": 6.0}}, dx=3.5, dy=3.386, t=0.294,
+                type_name="Monolithic Landing:220mm Thickness")
+
+
+def test_e08_an_area_derived_from_a_contradicted_thickness_follows_its_question():
+    """E-08 (N-03): one blocking question with one cause. The stated area is the volume over the stated (wrong)
+    thickness, so it is not asked on its own; it takes the geometry with the thickness and names that question."""
+    t_qid = "contradiction:thickness:IfcSlab:Monolithic Landing:220mm Thickness"
+    m, qs, _ = measure(doc(_landing()))
+    assert set(qs) == {t_qid} and qs[t_qid]["blocking"]
+    s = m["slab-1"]
+    assert s["thickness"] == pytest.approx(0.294) and s["net_area"] == pytest.approx(3.5 * 3.386)
+    assert s["sources"]["net_area"]["question"] == t_qid and t_qid in s["contradictions"]
+    # answering the thickness "as stated" keeps the area it was derived from, still without a second question
+    m2, qs2, _ = measure(doc(_landing()), answers={t_qid: "reported"})
+    assert not qs2 and m2["slab-1"]["thickness"] == pytest.approx(6.0)
+    assert m2["slab-1"]["net_area"] == pytest.approx(3.5 * 3.386 * 0.294 / 6.0, abs=1e-3)
+    m3, qs3, _ = measure(doc(_landing()), answers={t_qid: "geometry"})
+    assert not qs3 and m3["slab-1"]["net_area"] == pytest.approx(3.5 * 3.386)
+
+
+def test_e08_an_area_not_derived_from_the_thickness_is_still_asked():
+    """The area keeps its own question when it is not the volume over the stated thickness."""
+    el = _landing()
+    el["quantities"]["reported"]["Qto_SlabBaseQuantities"]["GrossArea"] = 20.0
+    _, qs, _ = measure(doc(el))
+    assert "contradiction:area:IfcSlab:Monolithic Landing:220mm Thickness" in qs
+
+
 def test_a_layer_set_thickness_is_still_kept_while_asked():
     """Only a stated quantity gives way to the thin axis; a layer set (a wall's or slab's build-up) is kept and asked."""
     el = slab({}, layer_thickness=0.25)                               # mesh 0.2 m thick

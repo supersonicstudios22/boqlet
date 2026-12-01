@@ -482,3 +482,17 @@ def test_proxies_become_unmatched_questions_unless_the_firm_counts_them():
     assert r["stats"]["unmatchedElements"] == 1
     counted = run_as_modelled(proxy_doc(), include_proxies=True)
     assert sum(l["quantity"] for l in counted["lines"] if l["ruleId"] == "unmatched-proxies") == 1
+
+
+def test_e08_proxies_without_a_type_are_one_question_per_class():
+    """Review E-08 (N-12): S10 names each proxy after its element number ("brievenbussen_(#193376)"), so grouping by
+    name gave 86 questions. A proxy with a type or ObjectType is grouped by it; without, by its class alone."""
+    parsed = proxy_doc()
+    base = parsed["elements"][-1]
+    numbered = [{**base, "id": f"proxy-{n}", "name": f"brievenbussen_(#{n})", "objectType": None} for n in (193376, 193377)]
+    parsed["elements"] = [*parsed["elements"], *numbered]
+    qs = {q["id"]: q for q in run_as_modelled(parsed)["questions"] if q["kind"] == "unmatched"}
+    assert set(qs) == {"unmatched:IfcBuildingElementProxy:Honey Locust", "unmatched:IfcBuildingElementProxy:"}
+    untyped = qs["unmatched:IfcBuildingElementProxy:"]
+    assert untyped["guids"] == ["proxy-193376", "proxy-193377"] and untyped["params"]["name"] is None
+    assert "without a type" in untyped["message"]

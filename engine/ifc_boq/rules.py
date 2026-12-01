@@ -1407,9 +1407,19 @@ def line_refs(src: str) -> set[str]:
     return out
 
 
+PROXIES = ("IfcBuildingElementProxy", "IfcProxy")
+
+
+def unmatched_subject(e: dict[str, Any]) -> str | None:
+    """What unmatched elements are grouped by: the type (or ObjectType), else the name. A proxy without a type is
+    grouped by its class alone (review E-08, N-12): exporters name proxies per object (S10's
+    "brievenbussen_(#193376)"), which gave one question per element; a tool's numbering is never stripped (rule 3)."""
+    return e.get("type_name") or (None if e["ifc_class"] in PROXIES else e.get("name")) or None
+
+
 def unmatched_id(e: dict[str, Any]) -> str:
     """Question id grouping unmatched elements of the same class and type."""
-    return f"unmatched:{e['ifc_class']}:{e.get('type_name') or e.get('name') or ''}"
+    return f"unmatched:{e['ifc_class']}:{unmatched_subject(e) or ''}"
 
 
 def _key(v: Any) -> Any:

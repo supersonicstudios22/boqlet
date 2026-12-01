@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Question, Term } from "@/api/hooks/decisions";
-import { bulkKey, counts, decisionMessage, groupByModel, describeAnswer, elementCount, termLabel, filterQuestions, initialValue, searchTerms, selectable, sortQuestions, splitByEffect, termPath } from "./model";
+import { alikeKey, bulkKey, counts, groupAlike, decisionMessage, groupByModel, describeAnswer, elementCount, termLabel, filterQuestions, initialValue, searchTerms, selectable, sortQuestions, splitByEffect, termPath } from "./model";
 
 const decision = (answer: string | number | boolean | null): NonNullable<Question["decision"]> => ({
   id: "d",
@@ -166,5 +166,32 @@ describe("review C-19: questions by model", () => {
     expect(groupByModel(list, ["s", "a"]).map((g) => [g.model, g.questions.map((x) => x.id)])).toEqual([
       ["s", ["str"]], ["a", ["arch"]], ["several", ["both"]], ["none", ["code"]],
     ]);
+  });
+});
+
+describe("alike questions (review E-08)", () => {
+  const choice = { kind: "choice" as const, options: [{ value: "architecture", label: "A" }, { value: "structure", label: "S" }] };
+  const pile = (guid: string, extra: Partial<Question> = {}) =>
+    q(`duplicate_conflict:${guid}`, { kind: "duplicate_conflict", answer: choice, params: { ifcClass: "IfcPile", name: "600mm Diameter", fields: ["material"], guid }, ...extra });
+
+  it("groups F01's piles (one class, name and differing field) and keeps every id", () => {
+    const list = [pile("a"), pile("b"), q("name"), pile("c"), pile("d", { params: { ifcClass: "IfcPile", name: "600mm Diameter", fields: ["volume"], guid: "d" } })];
+    const groups = groupAlike(list);
+    expect(groups.map((g) => g.map((x) => x.id))).toEqual([
+      ["duplicate_conflict:a", "duplicate_conflict:b", "duplicate_conflict:c"],
+      ["name"],
+      ["duplicate_conflict:d"],
+    ]);
+  });
+
+  it("never groups name questions or answered ones", () => {
+    expect(alikeKey(q("n", { params: { ifcClass: "IfcWall" } }))).toBeUndefined();
+    expect(alikeKey(pile("a", { decision: decision("structure") }))).toBeUndefined();
+    expect(groupAlike([q("x"), q("y")])).toHaveLength(2);
+  });
+
+  it("keeps questions with another answer control apart", () => {
+    const other = pile("b", { answer: { kind: "choice", options: [{ value: "architecture", label: "A" }, { value: "services", label: "M" }] } });
+    expect(groupAlike([pile("a"), other])).toHaveLength(2);
   });
 });

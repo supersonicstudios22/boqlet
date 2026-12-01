@@ -138,13 +138,20 @@ def _gap(a: Box, b: Box) -> float:
     return cast(float, sum(max(0.0, max(a[0][i], b[0][i]) - min(a[1][i], b[1][i])) ** 2 for i in range(3)) ** 0.5)
 
 
-def unhosted_warnings(elements: list[dict[str, Any]], boxes: Mapping[str, Box]) -> list[dict[str, Any]]:
+def unhosted_warnings(elements: list[dict[str, Any]], boxes: Mapping[str, Box],
+                      without_openings: Mapping[str, str] | None = None) -> list[dict[str, Any]]:
     """A door or window that fills no opening and is not part of an aggregate (a curtain wall's doors are): no wall
-    is reduced by it. Names the nearest wall by bounding box (A-08)."""
+    is reduced by it. Names the nearest wall by bounding box (A-08). In a model with no IfcOpeningElement at all
+    (`without_openings`: model id -> file name) every door and window is unhosted for one cause: one warning for the
+    model, naming them all (review E-08, N-06: S10 had 464)."""
     walls = [e for e in elements if e["ifc_class"] in WALLS and e["guid"] in boxes]
     out = []
+    by_model: dict[str, list[str]] = defaultdict(list)
     for d in elements:
         if d["ifc_class"] not in HOSTED or d.get("host_guid") or d.get("parent_guid") or d["guid"] not in boxes:
+            continue
+        if without_openings and d.get("model_id") in without_openings:
+            by_model[d["model_id"]].append(d["guid"])
             continue
         near = min(walls, key=lambda w: _gap(boxes[d["guid"]], boxes[w["guid"]]), default=None)
         wall = (near.get("name") or near["guid"]) if near else None
@@ -152,4 +159,11 @@ def unhosted_warnings(elements: list[dict[str, Any]], boxes: Mapping[str, Box]) 
                + (f" (nearest wall: '{wall}')." if wall else "."))
         out.append({"code": "unhosted_opening", "message": msg, "guids": [d["guid"]] + ([near["guid"]] if near else []),
                     "params": {"ifcClass": d["ifc_class"], "name": d.get("name") or d["guid"], "wall": wall}})
+    for model, guids in by_model.items():
+        name = (without_openings or {})[model]
+        out.append({"code": "unhosted_opening", "guids": guids,
+                    "message": f"{len(guids)} door(s) and window(s) in '{name}' fill no opening: the model has no "
+                               "openings, so no wall is reduced by them.",
+                    "params": {"scope": "model", "count": len(guids), "model": name, "ifcClass": None, "name": None,
+                               "wall": None}})
     return out

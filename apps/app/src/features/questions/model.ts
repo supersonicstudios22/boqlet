@@ -88,6 +88,37 @@ export function selectable(selection: readonly Question[], q: Question): boolean
   return selection.length === 0 || bulkKey(selection[0]!) === bulkKey(q);
 }
 
+/**
+ * Review E-08 (N-15): what makes open questions "alike": the same kind and answer control, about the same class and
+ * type (or name), and differing in the same fields (a `duplicate_conflict`'s copies). Question ids stay per element
+ * (rule 9); alike questions are shown as one group and answered at once. Name questions are never grouped: each is
+ * about its own raw value.
+ */
+export function alikeKey(q: Pick<Question, "kind" | "answer" | "params" | "decision">): string | undefined {
+  const p = (q.params ?? {}) as Record<string, unknown>;
+  if (q.decision || q.kind === "unknown_name" || typeof p.ifcClass !== "string") return undefined;
+  const subject = typeof p.typeName === "string" ? p.typeName : typeof p.name === "string" ? p.name : "";
+  const fields = Array.isArray(p.fields) ? p.fields.join(",") : "";
+  return [bulkKey(q), p.ifcClass, subject, fields].join("|");
+}
+
+/** Alike open questions together, in the order of the first of each; every other question on its own. */
+export function groupAlike<Q extends Pick<Question, "id" | "kind" | "answer" | "params" | "decision">>(list: readonly Q[]): Q[][] {
+  const groups: Q[][] = [];
+  const byKey = new Map<string, Q[]>();
+  for (const q of list) {
+    const key = alikeKey(q);
+    const group = key === undefined ? undefined : byKey.get(key);
+    if (group) group.push(q);
+    else {
+      const next = [q];
+      groups.push(next);
+      if (key !== undefined) byKey.set(key, next);
+    }
+  }
+  return groups;
+}
+
 /** Whether a value fits an answer control (a suggestion that doesn't is not preselected). */
 export function fits(type: AnswerType, value: Answer | undefined): boolean {
   if (value === undefined || value === null) return false;

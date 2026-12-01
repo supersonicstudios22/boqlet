@@ -68,6 +68,8 @@ const DERIVED: Record<string, Derive> = {
   },
   // a placeholder name the seed treats as not relevant (review C-16); a name it reads only as a general material (E-05)
   "question.unknown_name": (p) => ({ placeholder: p.placeholder === true ? "true" : "false", general: p.general === true ? "true" : "false" }),
+  // review E-08: proxies without a type are one question per class, with no name
+  "question.unmatched": (p) => ({ named: given(p.name) }),
   "question.double_claim": (p) => ({ ruleCount: Array.isArray(p.rules) ? p.rules.length : 0 }),
   double_count: (p) => ({ ruleCount: Array.isArray(p.rules) ? p.rules.length : 0 }),
   // Copies of one GlobalId in several models that disagree (review A-18): what differs, and each copy's values.
@@ -95,7 +97,8 @@ const DERIVED: Record<string, Derive> = {
   item_text_blank: (p) => ({ blankRef: `{${String(p.blank ?? "")}}` }),
   // Plausibility warnings (review A-07, A-08): an absent width or wall reads "none" for the catalogue's select.
   implausible: (p, format) => ({ width: typeof p.width === "number" ? format.number(p.width) : "none" }),
-  unhosted_opening: (p) => ({ wall: typeof p.wall === "string" && p.wall ? p.wall : "none" }),
+  // review E-08: a model without openings gets one warning for all its doors and windows (`scope: "model"`)
+  unhosted_opening: (p) => ({ wall: typeof p.wall === "string" && p.wall ? p.wall : "none", scope: p.scope === "model" ? "model" : "element" }),
 
   // The calculation log (review D-08): each entry by its code. Params holding English the engine composed
   // (a measure entry's quantities, a calculation, a note) are shown as they are.

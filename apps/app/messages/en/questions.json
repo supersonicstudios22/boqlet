@@ -182,5 +182,11 @@
     "cancel": "Cancel",
     "save": "Save"
   },
-  "showIn3d": "Show in 3D"
+  "showIn3d": "Show in 3D",
+  "alike": {
+    "count": "{count, plural, one {# alike} other {# alike}}",
+    "answer": "Answer for all {count}",
+    "apply": "Answer all {count}",
+    "show": "Show the {count} questions"
+  }
 }

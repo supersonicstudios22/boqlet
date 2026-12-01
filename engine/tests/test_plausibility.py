@@ -109,3 +109,16 @@ def test_the_duplex_v2_window_without_a_host_is_named_with_the_nearest_wall():
 
 def test_the_duplex_v1_has_no_unhosted_door_or_window(duplex_parsed):
     assert not unhosted(run(duplex_parsed))
+
+
+def test_a_model_without_openings_gets_one_warning_for_all_its_doors_and_windows():
+    """Review E-08 (N-06): S10 has no IfcOpeningElement, so its 464 doors and windows each fill no opening; one
+    warning for the model names them all. A model that has openings still gets one warning per unhosted element."""
+    from ifc_boq.plausibility import unhosted_warnings
+    box = ((0.0, 0.0, 0.0), (1.0, 1.0, 1.0))
+    elements = [{"guid": f"{m}-{i}", "ifc_class": cls, "model_id": m, "name": f"{cls} {i}"}
+                for m in ("s10", "other") for i, cls in enumerate(("IfcDoor", "IfcWindow", "IfcWindow"))]
+    out = unhosted_warnings(elements, {e["guid"]: box for e in elements}, {"s10": "S10.ifc"})
+    (model,) = [w for w in out if w["params"].get("scope") == "model"]
+    assert model["params"]["count"] == 3 and model["params"]["model"] == "S10.ifc"
+    assert model["guids"] == ["s10-0", "s10-1", "s10-2"] and len(out) == 1 + 3

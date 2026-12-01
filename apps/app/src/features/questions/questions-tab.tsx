@@ -3,7 +3,7 @@
 import { Tooltip } from "@/components/ui/tooltip";
 import { HelpLink } from "@/features/help/support";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { useGenerate, usePresetCatalogue, useUpdateInputs, type Boq } from "@/api/hooks/boqs";
@@ -21,7 +21,7 @@ import { useUnit } from "@/i18n/units";
 import { cn } from "@/lib/utils";
 import { AnswerControl, type AnswerContext } from "./answer-control";
 import { useAnswerFlow } from "./answer-flow";
-import { counts, describeAnswer, elementCount, filterQuestions, groupByModel, initialValue, kindsOf, NOT_RELEVANT, selectable, splitByEffect, termPath, type AnswerState } from "./model";
+import { counts, describeAnswer, elementCount, filterQuestions, groupAlike, groupByModel, initialValue, kindsOf, NOT_RELEVANT, selectable, splitByEffect, termPath, type AnswerState } from "./model";
 import { AnswersElsewhere } from "./elsewhere";
 import { NameProposalsControl } from "./name-proposals";
 import { PromoteDialog } from "./promote-dialog";
@@ -110,6 +110,17 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       onPromote={canPromote && q.kind === "unknown_name" && typeof q.decision?.answer === "string" ? () => setPromoting([q.decision!.id]) : undefined}
     />
   );
+  // review E-08: alike open questions (one class, type and the same differences) as one group, answered at once
+  const rows = (qs: readonly Question[]) =>
+    groupAlike(qs).map((g) =>
+      g.length === 1 ? (
+        row(g[0]!)
+      ) : (
+        <AlikeGroup key={`alike:${g[0]!.id}`} questions={g} context={context} canAnswer={canAnswer} busy={flow.busy} onAnswerAll={(answer) => save(g, answer)}>
+          {g.map(row)}
+        </AlikeGroup>
+      ),
+    );
   const nameQuestions = list.some((q) => q.kind === "unknown_name");
   const promotable = selection.filter((q) => q.kind === "unknown_name" && typeof q.decision?.answer === "string");
 
@@ -223,20 +234,20 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
                   {modelName(g.model)} · {g.questions.length}
                 </h4>
                 <ul className="flex flex-col" data-testid="questions-list">
-                  {g.questions.map(row)}
+                  {rows(g.questions)}
                 </ul>
               </section>
             ))
           ) : (
             <ul className="flex flex-col" data-testid="questions-list">
-              {groups.main.map(row)}
+              {rows(groups.main)}
             </ul>
           )}
           {groups.info.length > 0 && (
             // collapsed below the questions that matter; open when there are none, so the tab never looks empty
             <details className="mt-3" open={groups.main.length === 0} data-testid="questions-info">
               <summary className="cursor-pointer py-2 text-muted-foreground">{t("infoGroup", { count: groups.info.length })}</summary>
-              <ul className="flex flex-col">{groups.info.map(row)}</ul>
+              <ul className="flex flex-col">{rows(groups.info)}</ul>
             </details>
           )}
         </div>
@@ -244,6 +255,39 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       {flow.dialog}
       {promoting && <PromoteDialog orgId={org.id} projectId={boq.projectId} decisionIds={promoting} open onOpenChange={(open) => !open && setPromoting(null)} />}
     </section>
+  );
+}
+
+/**
+ * Review E-08 (N-15): alike questions (F01's eight pile copies) under one heading with one answer for all of them;
+ * each question keeps its own row (and id, rule 9) inside, collapsed.
+ */
+function AlikeGroup({ questions, context, canAnswer, busy, onAnswerAll, children }: { questions: Question[]; context: AnswerContext; canAnswer: boolean; busy: boolean; onAnswerAll: (answer: Answer) => void; children: ReactNode }) {
+  const t = useTranslations("questions.alike");
+  const first = questions[0]!;
+  const message = useEngineMessage()(first);
+  const [value, setValue] = useState<Answer | undefined>(initialValue(first).value);
+  return (
+    <li className="flex flex-col gap-2 border-b border-border py-3" data-testid="question-group" data-count={questions.length}>
+      <p className="text-foreground">
+        <StatusTag kind={first.blocking ? "blocking" : "quiet"} className="mr-2">
+          {t("count", { count: questions.length })}
+        </StatusTag>
+        {message.text}
+      </p>
+      {canAnswer && (
+        <div className="flex flex-wrap items-center gap-2">
+          <AnswerControl type={first.answer} value={value} context={context} disabled={busy} label={t("answer", { count: questions.length })} testId="group-answer" onChange={(v) => setValue(v)} />
+          <Button disabled={busy || value === undefined} onClick={() => value !== undefined && onAnswerAll(value)} data-testid="group-apply">
+            {t("apply", { count: questions.length })}
+          </Button>
+        </div>
+      )}
+      <details data-testid="question-group-items">
+        <summary className="cursor-pointer text-muted-foreground">{t("show", { count: questions.length })}</summary>
+        <ul className="flex flex-col pl-6">{children}</ul>
+      </details>
+    </li>
   );
 }
 

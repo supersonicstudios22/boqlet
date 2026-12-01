@@ -40,7 +40,7 @@ from .measure import building_measures, merge_question, public_question
 from .names import UNSPECIFIED, Resolver, TermIndex, decision_entries
 from .overrides import apply_final, apply_quantity, from_decisions
 from .plausibility import element_warnings, line_warnings, unhosted_warnings
-from .rules import RuleEngine, enabled_view, flatten, integrity, referenced_fields, unmatched_id
+from .rules import RuleEngine, enabled_view, flatten, integrity, referenced_fields, unmatched_id, unmatched_subject
 from .trace_steps import finish as finish_trace
 from .units import UNIT_SYSTEMS, display
 
@@ -345,7 +345,9 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
     geometry = {e["id"]: e["quantities"]["geometry"] for m in models for e in m["parsed"]["elements"]}
     boxes = {g: b for m in models for g, b in m["boxes"].items()}
     plausible = (element_warnings(elements, geometry, eng.matched, resolution)
-                 + line_warnings(item_lines, elements, building, resolution) + unhosted_warnings(elements, boxes))
+                 + line_warnings(item_lines, elements, building, resolution)
+                 + unhosted_warnings(elements, boxes, {m["id"]: m["fileName"] for m in models
+                                                       if not m["parsed"]["stats"].get("openingCount")}))
     for w in plausible:
         log.warn("measure", w["message"], code="log.measure.plausibility", params=dict(warning=w["code"], **w["params"]))
     warnings += plausible
@@ -379,12 +381,13 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
         groups[unmatched_id(e)].append(e)
     for qid, els in sorted(groups.items()):
         e0 = els[0]
+        subject = unmatched_subject(e0)
         questions.append({"id": qid, "kind": "unmatched", "blocking": False, "guids": [e["guid"] for e in els],
                           "occurrences": len(els),
                           "code": "question.unmatched", "params": {"count": len(els), "ifcClass": e0["ifc_class"],
-                                                                  "name": e0.get("type_name") or e0.get("name")},
-                          "message": f"{len(els)} x {e0['ifc_class']} '{e0.get('type_name') or e0.get('name')}' not measured by any rule. "
-                                     f"Assign a rule or exclude.",
+                                                                  "name": subject},
+                          "message": f"{len(els)} x {e0['ifc_class']}" + (f" '{subject}'" if subject else " without a type")
+                                     + " not measured by any rule. Assign a rule or exclude.",
                           "answer": {"kind": "rule"}})
     unmatched_n = sum(len(v) for v in groups.values())
     log.info("match", f"coverage: {len(eng.matched)} measured, {len(covered - eng.matched)} covered by their parent or parts, "

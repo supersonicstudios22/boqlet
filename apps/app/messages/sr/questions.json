@@ -182,5 +182,11 @@
     "cancel": "Otkaži",
     "save": "Sačuvaj"
   },
-  "showIn3d": "Prikaži u 3D"
+  "showIn3d": "Prikaži u 3D",
+  "alike": {
+    "count": "{count, plural, one {# slično} few {# slična} other {# sličnih}}",
+    "answer": "Odgovor za sva pitanja ({count})",
+    "apply": "Odgovori na sva pitanja ({count})",
+    "show": "Prikaži pitanja ({count})"
+  }
 }

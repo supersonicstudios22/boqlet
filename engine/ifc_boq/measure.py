@@ -604,16 +604,20 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         side_mean = (sides["a"] + sides["b"]) / 2 if plate else None
 
         # a stated thickness the geometry contradicts (volume over the mean side area)
+        t_contra: tuple[str, float, bool] | None = None   # (question, stated thickness, geometry used): E-08
         if prov.get("thickness") == "reported" and plate:
             t_geo = g["volume"] / side_mean
             if abs(t_geo - thickness) > max(warn * thickness, THICKNESS_MIN):
                 qid = contradiction_id("thickness", cls, type_name or el.get("name"))
+                t_contra = (qid, thickness, False)
                 if answers.get(qid) in ("geometry", "reported"):
                     decided.append(qid)
                 # a horizontal plate's stated Width (a quantity, not its layer set) is often its plan width
                 # (S08 pile cap: Width 3.8 m, 1.0 m thick): its thin axis is trusted unless answered otherwise
                 stated_quantity = cls not in PLANAR_VERTICAL and t_note != "material layer set"
                 prefer_geometry = stated_quantity or implausible(thickness, t_geo)
+                if answers.get(qid) == "geometry" or (answers.get(qid) != "reported" and prefer_geometry):
+                    t_contra = (qid, thickness, True)
                 if answers.get(qid) == "geometry":
                     t_note = (f"{fmt(round(t_geo, 4))} m from geometry (volume / mean side area; answer to {qid}); "
                               f"{t_note} said {fmt(thickness)}")
@@ -759,7 +763,12 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                 geo_area = side_mean + (open_area if gross_source else 0.0) if side_mean else None
                 qid = contradiction_id("area", cls, type_name or el.get("name"))
                 scale = unit_scale(net_area, geo_area)
-                if (scale or (geo_area and abs(geo_area - net_area) > warn * net_area)) and answers.get(qid) in ("geometry", "reported"):
+                # E-08 (N-03): a stated area that is the volume over a contradicted stated thickness has one cause,
+                # the thickness: it is not asked on its own and follows the thickness question's answer
+                follows = bool(t_contra and not scale and geo_area and abs(geo_area - net_area) > warn * net_area
+                               and any(v and abs(net_area * t_contra[1] - v) <= CONTRADICTION * v
+                                       for v in (net_volume, geo_vol)))
+                if (scale or (geo_area and abs(geo_area - net_area) > warn * net_area)) and not follows                         and answers.get(qid) in ("geometry", "reported"):
                     decided.append(qid)
                 if scale and answers.get(qid) != "reported":
                     stated = net_area
@@ -772,6 +781,17 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                     if answers.get(qid) != "geometry":
                         ask(qid, "area", cls, type_name or el.get("name"), el["id"], stated, geo_area,
                              rep["area"][1], used="geometry", scale=scale)
+                elif follows and t_contra:
+                    stated, cause = net_area, t_contra[0]
+                    a_note += (f"; geometry {fmt(round(geo_area or 0, 3))} m2: the stated area is the volume over the "
+                               f"stated thickness {fmt(t_contra[1])} m, so it follows {cause}")
+                    if t_contra[2]:
+                        src["net_area"] = source("faces", rep["area"][1], stated=stated, question=cause)
+                        net_area, prov["net_area"] = side_mean, "geometry"
+                        a_note += f": {fmt(round(net_area, 3))} m2 from geometry used"
+                    else:
+                        src["net_area"].update(geometry=round(geo_area or 0, 6), question=cause)
+                    notes.append(f"area {fmt(round(stated, 3))} m2 ({rep['area'][1]}) follows the thickness question")
                 elif geo_area and abs(geo_area - net_area) > warn * net_area:
                     # reported area vs the plate's measured sides: the stated value is kept unless it is
                     # implausible (outside 0.5-2x the geometry; Revit's NetArea = whole surface is > 2x)
