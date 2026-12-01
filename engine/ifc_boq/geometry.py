@@ -88,11 +88,16 @@ def element_sides(m: trimesh.Trimesh, obb_axes) -> dict:
 def opening_faces(host: trimesh.Trimesh, opening: trimesh.Trimesh, axis) -> list[str]:
     """Review D-42: the host's faces an opening reaches along the host's thin axis: "a" (the side the axis points to),
     "b", both (a through opening), or none (a void inside the body). An opening body usually reaches past the faces;
-    one that stops short of a face by more than 5 % of the thickness (at least 5 mm) does not cut it."""
+    one that stops short of a face by more than 5 % of the thickness (at least 5 mm) does not cut it. A body that
+    doesn't overlap the host's thickness at all counts as cutting both (nothing to tell)."""
     n = np.asarray(axis, dtype=float)
     hp, op = host.vertices @ n, opening.vertices @ n
     lo, hi = float(hp.min()), float(hp.max())
     tol = max(0.005, 0.05 * (hi - lo))
+    if float(op.min()) >= hi - tol or float(op.max()) <= lo + tol:
+        # the body doesn't overlap the host's thickness (an exporter placing it beside the wall): which faces it cuts
+        # can't be told, so it counts as cutting both, as before D-42 (S07's timber-clad wall)
+        return ["a", "b"]
     return [side for side, reaches in (("a", float(op.max()) >= hi - tol), ("b", float(op.min()) <= lo + tol)) if reaches]
 
 

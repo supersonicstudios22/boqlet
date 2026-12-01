@@ -64,3 +64,18 @@ def test_a_through_opening_still_cuts_both_faces(niche_doc):
         gross = sum(f["gross_area"] for f in faces)
         net = sum(f["net_area"] for f in faces)
         assert gross - net == pytest.approx(0.9 * 2.1, abs=0.01)
+
+
+def test_an_opening_body_beside_the_wall_counts_as_cutting_both_faces():
+    """An exporter may place an opening's body outside its wall's thickness (S07): nothing tells which face it cuts,
+    so it stays an opening through both, as before D-42."""
+    import trimesh
+
+    from ifc_boq.geometry import opening_faces
+    wall = trimesh.creation.box(extents=(4.0, 0.2, 2.5))
+    beside = trimesh.creation.box(extents=(1.0, 1.7, 1.0))
+    beside.apply_translation((0.0, 0.95, 0.0))                  # y from 0.1 to 1.8: past face a, no overlap
+    niche = trimesh.creation.box(extents=(0.6, 0.1, 0.8))
+    niche.apply_translation((0.0, 0.05, 0.0))                   # y from 0 to 0.1: reaches face a only
+    assert opening_faces(wall, beside, (0.0, 1.0, 0.0)) == ["a", "b"]
+    assert opening_faces(wall, niche, (0.0, 1.0, 0.0)) == ["a"]
