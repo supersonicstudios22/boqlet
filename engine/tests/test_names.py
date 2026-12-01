@@ -124,3 +124,39 @@ def test_a_field_read_only_by_a_line_key_needs_names_only_on_that_rules_lines():
     # With ACME the field is read everywhere, but the proxy is unmatched: asked, not blocking (review E-13)
     acme = question(["acme-cost-codes"])
     assert acme["blocking"] is False and "noEffect" not in acme and acme["params"]["unmeasured"] is True
+
+
+# ------------------------------------------------------------------ E-14: term labels in every seed language, in texts
+def test_every_term_has_a_label_in_each_language_seeds_locale():
+    terms = presets.load_dictionary("global-seed")["terms"]
+    for slug in ("seed-nl", "seed-de", "seed-fr", "seed-sr"):
+        for locale in presets.load_dictionary(slug)["locales"]:
+            missing = [t["id"] for t in terms if not (t.get("labels") or {}).get(locale, "").strip()]
+            assert not missing, (slug, locale, missing)
+
+
+def test_descriptions_and_key_words_name_terms_by_their_label(duplex_parsed):
+    """Review E-14 (N-56): a description template's `{material}` or `{element_type}` and C-24's key words print the
+    term's label in the rule set's language; line keys keep the ids."""
+    import copy
+
+    from ifc_boq.pipeline import get_boq
+    from ifc_boq.templates import render, term_words
+    seed = presets.load_dictionary("global-seed")
+    terms = {t["id"]: t for t in seed["terms"]}
+    rs, lib = presets.load_rule_set("as-modelled")
+    r = get_boq(copy.deepcopy(duplex_parsed), rs, [presets.load_classification("acme-cost-codes")], [seed],
+                presets.resolution(), [], lib)
+    dotted = [k for k in terms if "." in k]
+    shown = [l["description"] for l in r["lines"] if any(k in l["description"] for k in dotted)]
+    assert not shown, shown[:5]
+    keyed = [v for l in r["lines"] for v in (l.get("keys") or {}).values() if isinstance(v, str) and v in terms]
+    assert keyed                                    # the keys still hold ids
+    # the language comes from the caller (the rule set's meta.locale); a value that is no term stays as it is
+    from ifc_boq.expr import Expr
+    x = Expr({})
+    assert render("{material}", x, {"material": "wall.party"}, words=term_words(terms, "sr-Latn")) == \
+        terms["wall.party"]["labels"]["sr"]
+    assert render("{material}", x, {"material": "wall.party"}, words=term_words(terms, "en")) == terms["wall.party"]["label"]
+    assert render("{type_name}", x, {"type_name": "wall.party"}, words=term_words(terms, "en")) == "wall.party"
+    assert render("{material}", x, {"material": "Glurk"}, words=term_words(terms, "de")) == "Glurk"

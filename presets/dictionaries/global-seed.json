@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "global-seed",
   "name": "Global seed dictionary",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "layer": "global",
   "locales": [
     "en",
@@ -22,6 +22,8 @@
       "label": "Concrete",
       "labels": {
         "de": "Beton",
+        "fr": "Béton",
+        "nl": "Beton",
         "sr": "Beton"
       },
       "props": {
@@ -32,12 +34,24 @@
       "id": "concrete.in_situ",
       "category": "material",
       "label": "In-situ concrete",
+      "labels": {
+        "de": "Ortbeton",
+        "fr": "Béton coulé en place",
+        "nl": "Ter plaatse gestort beton",
+        "sr": "Beton liven na licu mesta"
+      },
       "broader": "concrete"
     },
     {
       "id": "concrete.precast",
       "category": "material",
       "label": "Precast concrete",
+      "labels": {
+        "de": "Fertigteilbeton",
+        "fr": "Béton préfabriqué",
+        "nl": "Prefab beton",
+        "sr": "Montažni beton"
+      },
       "broader": "concrete"
     },
     {
@@ -46,6 +60,8 @@
       "label": "Cement screed",
       "labels": {
         "de": "Estrich",
+        "fr": "Chape ciment",
+        "nl": "Cementdekvloer",
         "sr": "Cementna košuljica"
       },
       "broader": "concrete",
@@ -59,7 +75,13 @@
     {
       "id": "masonry",
       "category": "material",
-      "label": "Masonry"
+      "label": "Masonry",
+      "labels": {
+        "de": "Mauerwerk",
+        "fr": "Maçonnerie",
+        "nl": "Metselwerk",
+        "sr": "Zidarija"
+      }
     },
     {
       "id": "masonry.brick",
@@ -67,6 +89,8 @@
       "label": "Brick",
       "labels": {
         "de": "Ziegel",
+        "fr": "Brique",
+        "nl": "Baksteen",
         "sr": "Opeka"
       },
       "broader": "masonry",
@@ -79,6 +103,12 @@
       "id": "masonry.block",
       "category": "material",
       "label": "Concrete block",
+      "labels": {
+        "de": "Betonstein",
+        "fr": "Bloc béton",
+        "nl": "Betonblok",
+        "sr": "Betonski blok"
+      },
       "broader": "masonry",
       "aliases": [
         "blockwork",
@@ -90,12 +120,24 @@
       "id": "masonry.block.aac",
       "category": "material",
       "label": "Aerated concrete block",
+      "labels": {
+        "de": "Porenbetonstein",
+        "fr": "Bloc de béton cellulaire",
+        "nl": "Cellenbetonblok",
+        "sr": "Blok od gas-betona"
+      },
       "broader": "masonry.block"
     },
     {
       "id": "masonry.mortar",
       "category": "material",
       "label": "Mortar / grout",
+      "labels": {
+        "de": "Mörtel / Vergussmörtel",
+        "fr": "Mortier / coulis",
+        "nl": "Mortel / gietmortel",
+        "sr": "Malter za zidanje / zalivna masa"
+      },
       "broader": "masonry",
       "aliases": [
         "grout",
@@ -105,7 +147,13 @@
     {
       "id": "metal",
       "category": "material",
-      "label": "Metal"
+      "label": "Metal",
+      "labels": {
+        "de": "Metall",
+        "fr": "Métal",
+        "nl": "Metaal",
+        "sr": "Metal"
+      }
     },
     {
       "id": "metal.steel",
@@ -113,6 +161,8 @@
       "label": "Steel",
       "labels": {
         "de": "Stahl",
+        "fr": "Acier",
+        "nl": "Staal",
         "sr": "Čelik"
       },
       "broader": "metal",
@@ -124,6 +174,12 @@
       "id": "metal.steel.stud",
       "category": "product",
       "label": "Light-gauge steel stud",
+      "labels": {
+        "de": "Metallständer",
+        "fr": "Montant métallique",
+        "nl": "Metalen stijl",
+        "sr": "Čelični profil za suvu gradnju"
+      },
       "broader": "metal.steel",
       "aliases": [
         "metal stud",
@@ -136,6 +192,12 @@
       "id": "metal.aluminium",
       "category": "material",
       "label": "Aluminium",
+      "labels": {
+        "de": "Aluminium",
+        "fr": "Aluminium",
+        "nl": "Aluminium",
+        "sr": "Aluminijum"
+      },
       "broader": "metal",
       "props": {
         "density_kg_m3": 2700
@@ -147,6 +209,8 @@
       "label": "Timber",
       "labels": {
         "de": "Holz",
+        "fr": "Bois",
+        "nl": "Hout",
         "sr": "Drvo"
       }
     },
@@ -154,6 +218,12 @@
       "id": "timber.lumber",
       "category": "material",
       "label": "Dimensional lumber",
+      "labels": {
+        "de": "Schnittholz",
+        "fr": "Bois de sciage",
+        "nl": "Gezaagd hout",
+        "sr": "Rezana građa"
+      },
       "broader": "timber",
       "aliases": [
         "softwood",
@@ -166,18 +236,36 @@
       "id": "timber.plywood",
       "category": "material",
       "label": "Plywood",
+      "labels": {
+        "de": "Sperrholz",
+        "fr": "Contreplaqué",
+        "nl": "Multiplex",
+        "sr": "Šperploča"
+      },
       "broader": "timber"
     },
     {
       "id": "timber.flooring",
       "category": "product",
       "label": "Timber flooring",
+      "labels": {
+        "de": "Holzboden",
+        "fr": "Parquet",
+        "nl": "Houten vloer",
+        "sr": "Drveni pod"
+      },
       "broader": "timber"
     },
     {
       "id": "board",
       "category": "product",
-      "label": "Board"
+      "label": "Board",
+      "labels": {
+        "de": "Platte",
+        "fr": "Panneau",
+        "nl": "Plaat",
+        "sr": "Ploča"
+      }
     },
     {
       "id": "board.plasterboard",
@@ -185,6 +273,8 @@
       "label": "Plasterboard",
       "labels": {
         "de": "Gipskartonplatte",
+        "fr": "Plaque de plâtre",
+        "nl": "Gipsplaat",
         "sr": "Gips-karton ploča"
       },
       "broader": "board",
@@ -202,6 +292,8 @@
       "label": "Insulation",
       "labels": {
         "de": "Dämmung",
+        "fr": "Isolation",
+        "nl": "Isolatie",
         "sr": "Izolacija"
       },
       "aliases": [
@@ -214,6 +306,12 @@
       "id": "insulation.rigid",
       "category": "material",
       "label": "Rigid insulation (EPS/XPS/PIR)",
+      "labels": {
+        "de": "Hartschaumdämmung (EPS/XPS/PIR)",
+        "fr": "Isolant rigide (PSE/XPS/PIR)",
+        "nl": "Hardschuimisolatie (EPS/XPS/PIR)",
+        "sr": "Kruta izolacija (EPS/XPS/PIR)"
+      },
       "broader": "insulation",
       "aliases": [
         "EPS",
@@ -227,12 +325,24 @@
       "id": "insulation.semi_rigid",
       "category": "material",
       "label": "Semi-rigid insulation",
+      "labels": {
+        "de": "Halbsteife Dämmung",
+        "fr": "Isolant semi-rigide",
+        "nl": "Halfharde isolatie",
+        "sr": "Polukruta izolacija"
+      },
       "broader": "insulation"
     },
     {
       "id": "insulation.mineral_wool",
       "category": "material",
       "label": "Mineral wool",
+      "labels": {
+        "de": "Mineralwolle",
+        "fr": "Laine minérale",
+        "nl": "Minerale wol",
+        "sr": "Mineralna vuna"
+      },
       "broader": "insulation",
       "aliases": [
         "rock wool",
@@ -244,6 +354,12 @@
       "id": "membrane",
       "category": "material",
       "label": "Membrane",
+      "labels": {
+        "de": "Bahn / Folie",
+        "fr": "Membrane",
+        "nl": "Membraan",
+        "sr": "Membrana"
+      },
       "aliases": [
         "waterproofing",
         "sheet membrane",
@@ -254,12 +370,24 @@
       "id": "membrane.epdm",
       "category": "material",
       "label": "EPDM membrane",
+      "labels": {
+        "de": "EPDM-Bahn",
+        "fr": "Membrane EPDM",
+        "nl": "EPDM-folie",
+        "sr": "EPDM membrana"
+      },
       "broader": "membrane"
     },
     {
       "id": "membrane.vapour_control",
       "category": "material",
       "label": "Vapour control layer",
+      "labels": {
+        "de": "Dampfbremse",
+        "fr": "Pare-vapeur",
+        "nl": "Dampremmende folie",
+        "sr": "Parna brana"
+      },
       "broader": "membrane",
       "aliases": [
         "vapour barrier",
@@ -272,12 +400,24 @@
       "id": "membrane.root_barrier",
       "category": "material",
       "label": "Root barrier",
+      "labels": {
+        "de": "Wurzelschutzbahn",
+        "fr": "Barrière anti-racines",
+        "nl": "Wortelwerende folie",
+        "sr": "Membrana protiv korenja"
+      },
       "broader": "membrane"
     },
     {
       "id": "finish",
       "category": "material",
       "label": "Finish",
+      "labels": {
+        "de": "Oberfläche / Belag",
+        "fr": "Revêtement de finition",
+        "nl": "Afwerking",
+        "sr": "Završna obrada"
+      },
       "aliases": [
         "coating",
         "surface finish"
@@ -289,6 +429,8 @@
       "label": "Ceramic tile",
       "labels": {
         "de": "Fliese",
+        "fr": "Carreau céramique",
+        "nl": "Keramische tegel",
         "sr": "Keramička pločica"
       },
       "broader": "finish",
@@ -303,6 +445,12 @@
       "id": "finish.paint",
       "category": "material",
       "label": "Paint",
+      "labels": {
+        "de": "Anstrich",
+        "fr": "Peinture",
+        "nl": "Verf",
+        "sr": "Boja"
+      },
       "broader": "finish",
       "aliases": [
         "paint",
@@ -314,6 +462,12 @@
       "id": "finish.plaster",
       "category": "material",
       "label": "Plaster / render",
+      "labels": {
+        "de": "Putz",
+        "fr": "Plâtre / enduit",
+        "nl": "Stucwerk / pleisterwerk",
+        "sr": "Malter (unutrašnji / fasadni)"
+      },
       "broader": "finish",
       "aliases": [
         "plaster",
@@ -326,6 +480,12 @@
       "id": "glass",
       "category": "material",
       "label": "Glass",
+      "labels": {
+        "de": "Glas",
+        "fr": "Verre",
+        "nl": "Glas",
+        "sr": "Staklo"
+      },
       "aliases": [
         "glazing",
         "Glas"
@@ -335,6 +495,12 @@
       "id": "air_gap",
       "category": "material",
       "label": "Air gap",
+      "labels": {
+        "de": "Luftschicht",
+        "fr": "Lame d'air",
+        "nl": "Luchtspouw",
+        "sr": "Vazdušni sloj"
+      },
       "aliases": [
         "air",
         "air space",
@@ -346,17 +512,35 @@
       "id": "landscape.grass",
       "category": "material",
       "label": "Grass / growing medium",
+      "labels": {
+        "de": "Rasen / Vegetationssubstrat",
+        "fr": "Gazon / substrat de culture",
+        "nl": "Gras / groeisubstraat",
+        "sr": "Trava / supstrat"
+      },
       "broader": "landscape"
     },
     {
       "id": "wall",
       "category": "element_type",
-      "label": "Wall"
+      "label": "Wall",
+      "labels": {
+        "de": "Wand",
+        "fr": "Mur",
+        "nl": "Wand",
+        "sr": "Zid"
+      }
     },
     {
       "id": "wall.party",
       "category": "element_type",
       "label": "Party / separating wall",
+      "labels": {
+        "de": "Wohnungstrennwand",
+        "fr": "Mur séparatif entre logements",
+        "nl": "Woningscheidende wand",
+        "sr": "Međustanski zid"
+      },
       "broader": "wall",
       "aliases": [
         "separating wall",
@@ -368,6 +552,12 @@
       "id": "wall.partition",
       "category": "element_type",
       "label": "Partition",
+      "labels": {
+        "de": "Nichttragende Trennwand",
+        "fr": "Cloison",
+        "nl": "Scheidingswand",
+        "sr": "Pregradni zid"
+      },
       "broader": "wall",
       "aliases": [
         "partn",
@@ -381,6 +571,12 @@
       "id": "wall.lining",
       "category": "element_type",
       "label": "Wall lining / furring",
+      "labels": {
+        "de": "Vorsatzschale",
+        "fr": "Doublage",
+        "nl": "Voorzetwand",
+        "sr": "Predzidna obloga"
+      },
       "broader": "wall",
       "aliases": [
         "furring",
@@ -392,12 +588,24 @@
       "id": "wall.foundation",
       "category": "element_type",
       "label": "Foundation wall",
+      "labels": {
+        "de": "Fundamentwand",
+        "fr": "Mur de fondation",
+        "nl": "Funderingswand",
+        "sr": "Temeljni zid"
+      },
       "broader": "wall"
     },
     {
       "id": "wall.external",
       "category": "element_type",
       "label": "External wall",
+      "labels": {
+        "de": "Außenwand",
+        "fr": "Mur extérieur",
+        "nl": "Buitenwand",
+        "sr": "Spoljni zid"
+      },
       "broader": "wall",
       "aliases": [
         "ext",
@@ -410,48 +618,102 @@
     {
       "id": "space.bathroom",
       "category": "space",
-      "label": "Bathroom / WC"
+      "label": "Bathroom / WC",
+      "labels": {
+        "de": "Bad / WC",
+        "fr": "Salle de bain / WC",
+        "nl": "Badkamer / toilet",
+        "sr": "Kupatilo / WC"
+      }
     },
     {
       "id": "space.kitchen",
       "category": "space",
-      "label": "Kitchen"
+      "label": "Kitchen",
+      "labels": {
+        "de": "Küche",
+        "fr": "Cuisine",
+        "nl": "Keuken",
+        "sr": "Kuhinja"
+      }
     },
     {
       "id": "space.bedroom",
       "category": "space",
-      "label": "Bedroom"
+      "label": "Bedroom",
+      "labels": {
+        "de": "Schlafzimmer",
+        "fr": "Chambre",
+        "nl": "Slaapkamer",
+        "sr": "Spavaća soba"
+      }
     },
     {
       "id": "space.living",
       "category": "space",
-      "label": "Living room"
+      "label": "Living room",
+      "labels": {
+        "de": "Wohnzimmer",
+        "fr": "Séjour",
+        "nl": "Woonkamer",
+        "sr": "Dnevna soba"
+      }
     },
     {
       "id": "space.circulation",
       "category": "space",
-      "label": "Hall / corridor"
+      "label": "Hall / corridor",
+      "labels": {
+        "de": "Flur / Diele",
+        "fr": "Entrée / couloir",
+        "nl": "Hal / gang",
+        "sr": "Hodnik / predsoblje"
+      }
     },
     {
       "id": "space.stair",
       "category": "space",
-      "label": "Stair"
+      "label": "Stair",
+      "labels": {
+        "de": "Treppenraum",
+        "fr": "Escalier",
+        "nl": "Trappenhuis",
+        "sr": "Stepenište"
+      }
     },
     {
       "id": "space.utility",
       "category": "space",
-      "label": "Utility / storage"
+      "label": "Utility / storage",
+      "labels": {
+        "de": "Hauswirtschaftsraum / Abstellraum",
+        "fr": "Buanderie / rangement",
+        "nl": "Bijkeuken / berging",
+        "sr": "Vešernica / ostava"
+      }
     },
     {
       "id": "masonry.calcium_silicate",
       "category": "material",
       "label": "Calcium silicate (sand-lime) masonry",
+      "labels": {
+        "de": "Kalksandstein",
+        "fr": "Brique silico-calcaire",
+        "nl": "Kalkzandsteen",
+        "sr": "Silikatna (krečno-peščana) opeka"
+      },
       "broader": "masonry"
     },
     {
       "id": "masonry.stone",
       "category": "material",
       "label": "Natural stone",
+      "labels": {
+        "de": "Naturstein",
+        "fr": "Pierre naturelle",
+        "nl": "Natuursteen",
+        "sr": "Prirodni kamen"
+      },
       "broader": "masonry"
     },
     {
@@ -460,24 +722,44 @@
       "label": "Soil and earth",
       "labels": {
         "de": "Boden",
-        "fr": "Terre"
+        "fr": "Terre",
+        "nl": "Grond en aarde",
+        "sr": "Tlo i zemlja"
       }
     },
     {
       "id": "earth.topsoil",
       "category": "material",
       "label": "Topsoil",
+      "labels": {
+        "de": "Mutterboden",
+        "fr": "Terre végétale",
+        "nl": "Teelaarde",
+        "sr": "Humus"
+      },
       "broader": "earth"
     },
     {
       "id": "aggregate",
       "category": "material",
-      "label": "Granular material: sand, gravel, crushed stone, ballast"
+      "label": "Granular material: sand, gravel, crushed stone, ballast",
+      "labels": {
+        "de": "Schüttgut: Sand, Kies, Splitt, Schotter",
+        "fr": "Granulats : sable, gravier, concassé, ballast",
+        "nl": "Korrelmateriaal: zand, grind, steenslag, ballast",
+        "sr": "Rastresiti materijal: pesak, šljunak, drobljeni kamen, tucanik"
+      }
     },
     {
       "id": "bituminous",
       "category": "material",
       "label": "Bituminous material: asphalt, macadam",
+      "labels": {
+        "de": "Bituminöser Baustoff: Asphalt, Makadam",
+        "fr": "Matériau bitumineux : enrobé, macadam",
+        "nl": "Bitumineus materiaal: asfalt, macadam",
+        "sr": "Bitumenski materijal: asfalt, makadam"
+      },
       "aliases": [
         "bitumen",
         "asphalt",
@@ -487,18 +769,36 @@
     {
       "id": "landscape",
       "category": "material",
-      "label": "Landscape and planting"
+      "label": "Landscape and planting",
+      "labels": {
+        "de": "Außenanlagen und Bepflanzung",
+        "fr": "Aménagements paysagers et plantations",
+        "nl": "Groenaanleg en beplanting",
+        "sr": "Pejzažno uređenje i zelenilo"
+      }
     },
     {
       "id": "landscape.planting",
       "category": "material",
       "label": "Planting and vegetation",
+      "labels": {
+        "de": "Bepflanzung und Vegetation",
+        "fr": "Plantations et végétation",
+        "nl": "Beplanting en vegetatie",
+        "sr": "Zasadi i vegetacija"
+      },
       "broader": "landscape"
     },
     {
       "id": "non_physical",
       "category": "material",
       "label": "Not a building material (display, marker or zone objects)",
+      "labels": {
+        "de": "Kein Baustoff (Anzeige-, Markierungs- oder Zonenobjekte)",
+        "fr": "Pas un matériau de construction (objets d'affichage, repères ou zones)",
+        "nl": "Geen bouwmateriaal (weergave-, markeer- of zone-objecten)",
+        "sr": "Nije građevinski materijal (prikazni objekti, oznake ili zone)"
+      },
       "aliases": [
         "marker",
         "display object",
@@ -510,7 +810,10 @@
       "category": "material",
       "label": "Damp-proof course / membrane",
       "labels": {
-        "de": "Feuchtigkeitssperre"
+        "de": "Feuchtigkeitssperre",
+        "fr": "Barrière anti-humidité",
+        "nl": "Vochtkering",
+        "sr": "Izolacija protiv vlage"
       },
       "broader": "membrane",
       "aliases": [
@@ -527,6 +830,12 @@
       "id": "finish.laminate",
       "category": "material",
       "label": "Laminate",
+      "labels": {
+        "de": "Laminat",
+        "fr": "Sol stratifié",
+        "nl": "Laminaat",
+        "sr": "Laminat"
+      },
       "broader": "finish",
       "aliases": [
         "laminate flooring",
@@ -538,6 +847,12 @@
       "id": "finish.vinyl",
       "category": "material",
       "label": "Vinyl / resilient flooring",
+      "labels": {
+        "de": "Vinyl / elastischer Bodenbelag",
+        "fr": "Vinyle / sol souple",
+        "nl": "Vinyl / elastische vloerbedekking",
+        "sr": "Vinil / PVC podna obloga"
+      },
       "broader": "finish",
       "aliases": [
         "vinyl",
@@ -551,7 +866,10 @@
       "category": "material",
       "label": "Carpet",
       "labels": {
-        "de": "Teppich"
+        "de": "Teppich",
+        "fr": "Moquette",
+        "nl": "Tapijt",
+        "sr": "Tepih / itison"
       },
       "broader": "finish",
       "aliases": [
@@ -565,6 +883,12 @@
       "id": "finish.resin",
       "category": "material",
       "label": "Resin floor",
+      "labels": {
+        "de": "Kunstharzboden",
+        "fr": "Sol en résine",
+        "nl": "Gietvloer (kunsthars)",
+        "sr": "Epoksidni (liveni) pod"
+      },
       "broader": "finish",
       "aliases": [
         "epoxy",
@@ -576,6 +900,12 @@
       "id": "wall.internal",
       "category": "element_type",
       "label": "Internal wall",
+      "labels": {
+        "de": "Innenwand",
+        "fr": "Mur intérieur",
+        "nl": "Binnenwand",
+        "sr": "Unutrašnji zid"
+      },
       "broader": "wall",
       "aliases": [
         "int",
@@ -590,8 +920,8 @@
       "label": "Stainless steel",
       "labels": {
         "de": "Edelstahl",
-        "nl": "Roestvast staal",
         "fr": "Acier inoxydable",
+        "nl": "Roestvast staal",
         "sr": "Nerđajući čelik"
       },
       "aliases": [
@@ -609,7 +939,9 @@
       "label": "Iron (cast or wrought)",
       "labels": {
         "de": "Gusseisen",
-        "nl": "Gietijzer"
+        "fr": "Fer (fonte ou fer forgé)",
+        "nl": "Gietijzer",
+        "sr": "Gvožđe (liveno ili kovano)"
       },
       "aliases": [
         "cast iron",
@@ -628,7 +960,9 @@
       "label": "Timber veneer",
       "labels": {
         "de": "Furnier",
-        "nl": "Fineer"
+        "fr": "Placage bois",
+        "nl": "Fineer",
+        "sr": "Furnir"
       },
       "aliases": [
         "veneer",
@@ -644,7 +978,9 @@
       "label": "Gypsum block",
       "labels": {
         "de": "Gipswandbauplatte",
-        "nl": "Gipsblok"
+        "fr": "Carreau de plâtre",
+        "nl": "Gipsblok",
+        "sr": "Gipsani blok"
       },
       "aliases": [
         "gypsum block",
@@ -660,8 +996,8 @@
       "label": "Roof tile",
       "labels": {
         "de": "Dachziegel",
-        "nl": "Dakpan",
         "fr": "Tuile",
+        "nl": "Dakpan",
         "sr": "Crep"
       },
       "aliases": [
@@ -681,8 +1017,8 @@
       "label": "Plastic",
       "labels": {
         "de": "Kunststoff",
-        "nl": "Kunststof",
         "fr": "Plastique",
+        "nl": "Kunststof",
         "sr": "Plastika"
       },
       "aliases": [
@@ -701,7 +1037,9 @@
       "label": "Upholstery: fabric and leather",
       "labels": {
         "de": "Stoff und Leder",
-        "nl": "Stof en leer"
+        "fr": "Garnissage : tissu et cuir",
+        "nl": "Stof en leer",
+        "sr": "Presvlake: tkanina i koža"
       },
       "aliases": [
         "fabric",
@@ -720,7 +1058,9 @@
       "label": "Ceramic and porcelain (sanitaryware, tableware)",
       "labels": {
         "de": "Keramik und Porzellan",
-        "nl": "Keramiek en porselein"
+        "fr": "Céramique et porcelaine (sanitaires, vaisselle)",
+        "nl": "Keramiek en porselein",
+        "sr": "Keramika i porcelan (sanitarije, posuđe)"
       },
       "aliases": [
         "porcelain",
@@ -735,8 +1075,8 @@
       "label": "Water (pools, water features)",
       "labels": {
         "de": "Wasser",
-        "nl": "Water",
         "fr": "Eau",
+        "nl": "Water",
         "sr": "Voda"
       }
     },
@@ -746,8 +1086,8 @@
       "label": "Fire protection and fire stopping",
       "labels": {
         "de": "Brandschutz",
-        "nl": "Brandwering",
         "fr": "Protection incendie",
+        "nl": "Brandwering",
         "sr": "Protivpožarna zaštita"
       },
       "aliases": [
@@ -764,8 +1104,8 @@
       "label": "Retaining wall",
       "labels": {
         "de": "Stützwand",
-        "nl": "Keermuur",
         "fr": "Mur de soutènement",
+        "nl": "Keermuur",
         "sr": "Potporni zid"
       },
       "aliases": [
@@ -782,7 +1122,9 @@
       "label": "Furniture and furnishings",
       "labels": {
         "de": "Möbel",
-        "nl": "Meubilair"
+        "fr": "Mobilier",
+        "nl": "Meubilair",
+        "sr": "Nameštaj i oprema"
       },
       "aliases": [
         "furniture",
@@ -797,7 +1139,9 @@
       "label": "Appliance (kitchen, laundry)",
       "labels": {
         "de": "Haushaltsgerät",
-        "nl": "Huishoudapparaat"
+        "fr": "Électroménager",
+        "nl": "Huishoudapparaat",
+        "sr": "Kućni aparat"
       },
       "aliases": [
         "appliance",
@@ -815,7 +1159,9 @@
       "label": "Decorative objects and tableware",
       "labels": {
         "de": "Dekoration",
-        "nl": "Decoratie"
+        "fr": "Décoration",
+        "nl": "Decoratie",
+        "sr": "Dekoracija"
       },
       "aliases": [
         "decor",
@@ -831,7 +1177,9 @@
       "label": "Entourage (people, vehicles, display props)",
       "labels": {
         "de": "Staffage",
-        "nl": "Stoffage"
+        "fr": "Éléments d'ambiance (personnages, véhicules)",
+        "nl": "Stoffage",
+        "sr": "Ilustrativni objekti (ljudi, vozila)"
       },
       "aliases": [
         "entourage",
@@ -847,7 +1195,9 @@
       "label": "Trees and plants",
       "labels": {
         "de": "Bäume und Pflanzen",
-        "nl": "Bomen en planten"
+        "fr": "Arbres et plantes",
+        "nl": "Bomen en planten",
+        "sr": "Drveće i biljke"
       },
       "aliases": [
         "tree",
@@ -863,7 +1213,9 @@
       "label": "Solar (PV) panel",
       "labels": {
         "de": "Solarmodul",
-        "nl": "Zonnepaneel"
+        "fr": "Panneau photovoltaïque",
+        "nl": "Zonnepaneel",
+        "sr": "Solarni panel"
       },
       "aliases": [
         "solar",
@@ -877,6 +1229,12 @@
       "id": "build_up",
       "category": "material",
       "label": "Build-up (several layers)",
+      "labels": {
+        "de": "Aufbau (mehrere Schichten)",
+        "fr": "Complexe (plusieurs couches)",
+        "nl": "Opbouw (meerdere lagen)",
+        "sr": "Sklop (više slojeva)"
+      },
       "aliases": [
         "build-up",
         "buildup",
@@ -893,7 +1251,10 @@
       "category": "other",
       "label": "Not relevant",
       "labels": {
-        "de": "Nicht relevant"
+        "de": "Nicht relevant",
+        "fr": "Non pertinent",
+        "nl": "Niet relevant",
+        "sr": "Nije relevantno"
       },
       "aliases": [
         "placeholder",

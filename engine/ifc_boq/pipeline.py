@@ -41,6 +41,7 @@ from .names import UNSPECIFIED, Resolver, TermIndex, decision_entries
 from .overrides import apply_final, apply_quantity, from_decisions
 from .plausibility import element_warnings, line_warnings, unhosted_warnings
 from .rules import RuleEngine, enabled_view, flatten, integrity, referenced_fields, unmatched_id, unmatched_subject
+from .templates import term_words
 from .trace_steps import finish as finish_trace
 from .units import DIMENSION, UNIT_SYSTEMS, display
 
@@ -321,7 +322,9 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
                 log.warn("match", w["message"], code="log.match.ids", params=w["params"])
             warnings += found
     building = building_measures(elements, [m["parsed"] for m in models], log, models=models)
-    eng = RuleEngine(flat, elements, rv.expr, log, answers, building)
+    # descriptions and key words name terms by their label in the rule set's language (review E-14); keys stay ids
+    text_locale = (flat.get("meta") or {}).get("locale")
+    eng = RuleEngine(flat, elements, rv.expr, log, answers, building, words=term_words(rv.terms, text_locale))
     eng.run_items()
     eng.finalize_lines()
     item_lines = list(eng.lines.values())
@@ -473,7 +476,8 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
     for code_list, cmap in classifications:
         classify(lines, code_list, cmap, rv.expr, log, answers, questions, warnings, overrides=overrides)
     questions.extend(apply_final(lines, overrides, log, answers))
-    fill_item_texts(lines, classifications, rv.expr, {"p": eng.params, "building": building}, warnings)
+    fill_item_texts(lines, classifications, rv.expr, {"p": eng.params, "building": building}, warnings,
+                    words=lambda locale: term_words(rv.terms, locale or text_locale))
 
     # 6. questions & decisions ----------------------------------------------------------
     for d in decisions:

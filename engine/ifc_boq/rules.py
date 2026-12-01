@@ -26,6 +26,7 @@ from .log import CalcLog
 from .measure import scale_label
 from .overrides import apply_quantity
 from .paths import SCHEMAS
+from .templates import reads_term
 from .templates import render as render_template
 from .trace_steps import collect, quantity_delta, slot, step
 from .units import DIMENSION, PER_SI, unit_problem
@@ -311,8 +312,10 @@ def select(sel: dict[str, Any], el: dict[str, Any], expr: Expr, val: Callable[[A
 
 class RuleEngine:
     def __init__(self, rules: dict[str, Any], elements: list[dict[str, Any]], expr: Expr, log: CalcLog,
-                 decisions: dict[str, object] | None = None, building: dict[str, Any] | None = None):
+                 decisions: dict[str, object] | None = None, building: dict[str, Any] | None = None,
+                 words: Callable[[str], str] | None = None):
         self.rules = rules
+        self.words = words          # a term id -> its label in the rule set's language (review E-14)
         self.params = {k: v.get("value") for k, v in rules["params"].items()}
         self.el = elements
         self.by_guid = {e["guid"]: e for e in elements}
@@ -780,7 +783,7 @@ class RuleEngine:
 
     # ---------------------------------------------------------------- template
     def render(self, tpl: Any, part: dict[str, Any], extra: dict[str, Any] | None = None) -> str:
-        return render_template(self.val(tpl) or "", self.x, {**self.ctx(part), **(extra or {})})
+        return render_template(self.val(tpl) or "", self.x, {**self.ctx(part), **(extra or {})}, words=self.words)
 
     # ---------------------------------------------------------------- items
     def run_items(self) -> None:
@@ -1093,10 +1096,13 @@ class RuleEngine:
 
     # ---------------------------------------------------------------- finalize
     def key_words(self, field: str, value: Any, spec: dict[str, Any] | None) -> str | None:
-        """A line-key value in words (review C-24): the rule set's `lineKeyWords` template, else the value itself."""
+        """A line-key value in words (review C-24): the rule set's `lineKeyWords` template, else the value itself;
+        a term id as its label (E-14)."""
         spec = spec or {}
         if value is None or value == "":
             return spec.get("none")
+        if isinstance(value, str) and self.words and reads_term(field.split(":")[-1]):
+            value = self.words(value)
         if spec.get("value"):
             return render_template(spec["value"], self.x, {"value": value}).strip() or None
         if isinstance(value, bool):

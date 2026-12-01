@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Callable
 from typing import Any
 
 from .expr import Expr
@@ -20,9 +21,12 @@ from .templates import render
 
 
 def fill_item_texts(lines: list[dict[str, Any]], classifications: list[tuple[dict[str, Any], dict[str, Any]]],
-                    evaluator: Expr, context: dict[str, Any], warnings: list[dict[str, Any]]) -> None:
+                    evaluator: Expr, context: dict[str, Any], warnings: list[dict[str, Any]],
+                    words: Callable[[str | None], Callable[[str], str]] | None = None) -> None:
+    """`words(locale)`: a term id -> its label in that language (E-14); each code list's own `locale` decides."""
     texts = {code_list["id"]: {c["code"]: c["description"] for c in code_list["codes"] if c.get("description")}
              for code_list, _ in classifications}
+    word_of = {code_list["id"]: words(code_list.get("locale")) for code_list, _ in classifications} if words else {}
     for line in lines:
         for system, code in line.get("codes", {}).items():
             if not (template := texts.get(system, {}).get(code["code"])):
@@ -34,7 +38,7 @@ def fill_item_texts(lines: list[dict[str, Any]], classifications: list[tuple[dic
                       "fire_rating": next((value for key, value in props.items()
                                            if key.endswith(".FireRating") and value is not None), None)}
             blanks: set[str] = set()
-            code["text"] = render(template, evaluator, fields, blanks.add)
+            code["text"] = render(template, evaluator, fields, blanks.add, words=word_of.get(system))
             for blank in sorted(blanks):
                 warnings.append({"code": "item_text_blank", "ruleId": line["ruleId"],
                                  "message": f"[{system}] '{line['description']}': no value for '{{{blank}}}'.",

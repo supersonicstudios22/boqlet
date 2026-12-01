@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterator
+from functools import lru_cache
 from typing import Any
 
 from .expr import compile_expr, fmt, syntax_problem, tokenize
@@ -15,12 +16,27 @@ LINE_FIELDS = {
 }
 
 
+# Fields whose values are dictionary term ids: a text shows the term's label, a line key keeps the id (review E-14)
+TERM_FIELDS = frozenset({"material", "element_type", "space_type"})
+
+
 def _source(match: re.Match[str]) -> str:
     return match[1].strip().removeprefix("expr:").strip()
 
 
+@lru_cache(maxsize=4096)
+def reads_term(source: str) -> bool:
+    """Whether an expression reads a term-valued field (`material`, `COALESCE(element_type, "")`, ...)."""
+    try:
+        return not TERM_FIELDS.isdisjoint(_references(compile_expr(source)))
+    except (ValueError, RecursionError):
+        return False
+
+
 def render(template: str, evaluator: Any, context: dict[str, Any],
-           on_blank: Callable[[str], object] | None = None) -> str:
+           on_blank: Callable[[str], object] | None = None, words: Callable[[str], str] | None = None) -> str:
+    """Fill a template's blanks. `words` turns a term id into its label (E-14): applied to a blank that reads a
+    term-valued field, so `{material}` prints "Party wall", never "wall.party"; other strings stay as they are."""
     def substitute(match: re.Match[str]) -> str:
         source = _source(match)
         try:
@@ -34,9 +50,24 @@ def render(template: str, evaluator: Any, context: dict[str, Any],
                 on_blank(source)
                 return match[0]
             return "-"
-        return value if isinstance(value, str) else fmt(round(value, 3) if isinstance(value, float) else value)
+        if isinstance(value, str):
+            return words(value) if words and reads_term(source) else value
+        return fmt(round(value, 3) if isinstance(value, float) else value)
 
     return BLANK.sub(substitute, template)
+
+
+def term_words(terms: dict[str, dict[str, Any]], locale: str | None) -> Callable[[str], str]:
+    """A term id -> its label in `locale` (its language part: "sr-Latn-RS" -> "sr"), else its `label`; a value
+    that is not a known term id is returned as it is (review E-14)."""
+    lang = (locale or "").split("-")[0].lower()
+
+    def word(value: str) -> str:
+        term = terms.get(value)
+        if term is None:
+            return value
+        return str((term.get("labels") or {}).get(lang) or term.get("label") or value)
+    return word
 
 
 def _references(node: tuple[Any, ...]) -> Iterator[str]:
