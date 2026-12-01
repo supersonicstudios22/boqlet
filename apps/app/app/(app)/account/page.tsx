@@ -30,7 +30,7 @@ import { isApiError } from "@/api/errors";
 import { signedOut } from "@/auth";
 import { EmailPreferences } from "@/features/notifications/email-preferences";
 import { TwoStepSignIn } from "@/features/account/two-step";
-import { LOCALE_COOKIE, LOCALES } from "@/i18n/config";
+import { LOCALE_COOKIE, offeredLocales } from "@/i18n/config";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -184,7 +184,7 @@ function ProfileForm({ user }: { user: { name: string; email: string; locale: st
       </Field>
       <Field id="account-locale" label={t("language")}>
         <NativeSelect id="account-locale" value={locale} onChange={(e) => setLocale(e.target.value)} data-testid="account-locale">
-          {LOCALES.map((l) => (
+          {offeredLocales(user.locale).map((l) => (
             <option key={l} value={l}>
               {t(`languages.${l}`)}
             </option>

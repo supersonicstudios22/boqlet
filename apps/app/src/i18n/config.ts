@@ -2,6 +2,18 @@
 export const LOCALES = ["en", "sr", "en-XA"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
+/** The pseudo-locale: a layout test, not a language. */
+export const PSEUDO_LOCALE = "en-XA" satisfies Locale;
+
+/**
+ * The languages a user can choose in their account (review E-39, N-85): the pseudo-locale only in
+ * development and tests. It stays a locale everywhere (the cookie still applies it, so the B-06 sweep
+ * runs against a production build), and a user who already has it keeps it in the list.
+ */
+export function offeredLocales(current?: string, env: string | undefined = process.env.NODE_ENV): Locale[] {
+  if (env !== "production") return [...LOCALES];
+  return LOCALES.filter((l) => l !== PSEUDO_LOCALE || l === current);
+}
 
 /** The cookie that carries the user's UI language (set from `GET /me` user.locale, FE-005). */
 export const LOCALE_COOKIE = "boqlet-locale";

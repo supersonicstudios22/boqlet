@@ -237,6 +237,11 @@ what is under them, or it isn't drawn. The brand identity behind these rules: [d
   logo's accessible name is `APP_NAME`.
 - The logo appears in the top bar, sign-in and the share page footer ("Made with boqlet" on the
   free plan, F18); emails name the product in text.
+- **The favicon** is the logo's "b", drawn from the owner's SVG (P56, review E-39, DEC-254):
+  `apps/app/app/icon.svg`, the brand purple on paper with almost-square corners, and the lighter
+  purple on ink when the system is dark (`prefers-color-scheme` inside the SVG);
+  `apps/app/app/apple-icon.png` (180 × 180) is the same mark on paper, full-bleed, as iOS rounds it.
+  Next.js links both from their file names. A change to the logo redraws both.
 - **The logo animation** (`AnimatedWordmark`, one component for the splash, the landing hero and the
   sign-in poster): 3.8 s with its hold. One "o" pops in; "b" and "q" slide out from behind it in one
   movement, their stems growing as they go; the word slides left as "boq" turns purple and "let"
@@ -285,6 +290,5 @@ decorative (`aria-hidden`) and never carry information.
 
 ## Still to supply (owner)
 
-- A **favicon**. (The wordmark is the owner's SVG and animation in `docs/brand/`, P56.)
 - Optionally, the poster artwork as SVG for sign-in and onboarding; until then the frontend
   composes the shapes in code from the palette.

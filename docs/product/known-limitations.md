@@ -120,9 +120,9 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   state is read in the browser (`GET /auth/sign-up`), so a server render and a visit without
   JavaScript always show the closed wording, and an open sign-up shows its wording a moment after
   load.
-- English only, like the rest of the UI. There is no Open Graph image, favicon or canonical URL
+- English only, like the rest of the UI. There is no Open Graph image or canonical URL
   (`TODO(owner)` in `app/(marketing)/page.tsx`), pending the move from booqlet.com to the product's
-  own domain.
+  own domain. (The app has a favicon since review E-39: the logo's "b".)
 - A browser whose session ended while it was closed still carries the signed-in hint, so its next
   visit to `/` opens the sign-in page instead of the landing page. That visit clears the hint.
 - The page's facts are copied by hand from the repo: the Duplex line (267.16 m² from 340.575 m²
