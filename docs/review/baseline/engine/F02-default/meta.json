@@ -26,31 +26,31 @@
  ],
  "timing": {
   "parseSeconds": {
-   "S05": 2.54,
-   "S06": 42.71
+   "S05": 3.35,
+   "S06": 42.39
   },
-  "runSeconds": 7.14,
-  "totalSeconds": 59.01
+  "runSeconds": 2.07,
+  "totalSeconds": 50.37
  },
  "outcome": "result",
  "status": "complete",
  "ruleSet": {
   "id": "as-modelled",
-  "version": "1.5.0"
+  "version": "1.6.0"
  },
  "counts": {
   "elements": 1207,
   "measuredElements": 1076,
   "excludedElements": 124,
   "unmatchedElements": 0,
-  "lines": 57,
+  "lines": 60,
   "flaggedLines": 5,
   "decisionsApplied": 0,
   "questions": 5,
   "blockingQuestions": 0,
   "warnings": 1
  },
- "peakMemoryMB": 588.4,
+ "peakMemoryMB": 591.6,
  "versions": {
   "python": "3.10.7",
   "ifcopenshell": "0.9.0"

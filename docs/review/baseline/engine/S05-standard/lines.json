@@ -96,7 +96,7 @@
   "elements": 7
  },
  {
-  "key": "wall-layers | wall.foundation | concrete.in_situ | 0.417 | normal height | m2",
+  "key": "wall-layers | wall.foundation | True | concrete.in_situ | 0.417 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "concrete.in_situ, 417 mm (normal height)",
   "unit": "m2",
@@ -108,7 +108,7 @@
   "elements": 4
  },
  {
-  "key": "wall-layers | wall.foundation | concrete.in_situ | 0.435 | normal height | m2",
+  "key": "wall-layers | wall.foundation | True | concrete.in_situ | 0.435 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "concrete.in_situ, 435 mm (normal height)",
   "unit": "m2",
@@ -120,7 +120,7 @@
   "elements": 3
  },
  {
-  "key": "formwork-walls | wall-layers | wall.foundation | concrete.in_situ | 0.417 | normal height | m2 | m2",
+  "key": "formwork-walls | wall-layers | wall.foundation | True | concrete.in_situ | 0.417 | normal height | m2 | m2",
   "ruleId": "formwork-walls",
   "description": "Formwork to walls, both faces, 417 mm",
   "unit": "m2",
@@ -132,7 +132,7 @@
   "elements": 1
  },
  {
-  "key": "formwork-walls | wall-layers | wall.foundation | concrete.in_situ | 0.435 | normal height | m2 | m2",
+  "key": "formwork-walls | wall-layers | wall.foundation | True | concrete.in_situ | 0.435 | normal height | m2 | m2",
   "ruleId": "formwork-walls",
   "description": "Formwork to walls, both faces, 435 mm",
   "unit": "m2",
@@ -204,7 +204,7 @@
   "elements": 1
  },
  {
-  "key": "wall-layers | wall.external | masonry.block | 0.193 | normal height | m2",
+  "key": "wall-layers | wall.external | True | masonry.block | 0.193 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "masonry.block, 193 mm (normal height), wall.external",
   "unit": "m2",
@@ -216,7 +216,7 @@
   "elements": 12
  },
  {
-  "key": "wall-layers | wall.party | masonry.block | 0.193 | normal height | m2",
+  "key": "wall-layers | wall.party | True | masonry.block | 0.193 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "masonry.block, 193 mm (normal height), wall.party",
   "unit": "m2",
@@ -228,7 +228,7 @@
   "elements": 8
  },
  {
-  "key": "wall-layers | wall.external | masonry.brick | 0.092 | normal height | m2",
+  "key": "wall-layers | wall.external | True | masonry.brick | 0.092 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "masonry.brick, 92 mm (normal height)",
   "unit": "m2",
@@ -240,21 +240,33 @@
   "elements": 12
  },
  {
-  "key": "paint-walls | m2",
+  "key": "paint-walls | wall.lining | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces",
+  "description": "Paint to plasterboard wall surfaces, wall.lining",
   "unit": "m2",
-  "quantity": 743.81,
+  "quantity": 61.11,
   "source": "measured",
   "codes": {
    "demo-trades": "03"
   },
-  "elements": 167
+  "elements": 20
  },
  {
-  "key": "wall-layers | wall.lining | board.plasterboard | 0.016 | normal height | m2",
+  "key": "paint-walls | wall.partition | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, wall.partition",
+  "unit": "m2",
+  "quantity": 237.63,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "03"
+  },
+  "elements": 86
+ },
+ {
+  "key": "wall-layers | wall.lining | False | board.plasterboard | 0.016 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 16 mm (normal height), wall.lining",
+  "description": "board.plasterboard, 16 mm (normal height), wall.lining, internal",
   "unit": "m2",
   "quantity": 61.12,
   "source": "measured",
@@ -264,9 +276,9 @@
   "elements": 14
  },
  {
-  "key": "wall-layers | wall.partition | board.plasterboard | 0.016 | normal height | m2",
+  "key": "wall-layers | wall.partition | False | board.plasterboard | 0.016 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 16 mm (normal height), wall.partition",
+  "description": "board.plasterboard, 16 mm (normal height), wall.partition, internal",
   "unit": "m2",
   "quantity": 231.58,
   "source": "measured",
@@ -276,7 +288,7 @@
   "elements": 40
  },
  {
-  "key": "wall-layers | wall.lining | metal.steel.stud | 0.136 | normal height | m2",
+  "key": "wall-layers | wall.lining | False | metal.steel.stud | 0.136 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "metal.steel.stud, 136 mm (normal height)",
   "unit": "m2",
@@ -288,7 +300,7 @@
   "elements": 6
  },
  {
-  "key": "wall-layers | wall.partition | metal.steel.stud | 0.152 | normal height | m2",
+  "key": "wall-layers | wall.partition | False | metal.steel.stud | 0.152 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "metal.steel.stud, 152 mm (normal height)",
   "unit": "m2",
@@ -300,7 +312,7 @@
   "elements": 2
  },
  {
-  "key": "wall-layers | wall.lining | metal.steel.stud | 0.038 | normal height | m2",
+  "key": "wall-layers | wall.lining | False | metal.steel.stud | 0.038 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "metal.steel.stud, 38 mm (normal height)",
   "unit": "m2",
@@ -312,7 +324,7 @@
   "elements": 8
  },
  {
-  "key": "wall-layers | wall.partition | metal.steel.stud | 0.092 | normal height | m2",
+  "key": "wall-layers | wall.partition | False | metal.steel.stud | 0.092 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "metal.steel.stud, 92 mm (normal height)",
   "unit": "m2",
@@ -564,9 +576,33 @@
   "elements": 8
  },
  {
-  "key": "wall-layers | wall.external | board.plasterboard | 0.016 | normal height | m2",
+  "key": "paint-walls | wall.external | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, wall.external",
+  "unit": "m2",
+  "quantity": 287.4,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "06"
+  },
+  "elements": 37
+ },
+ {
+  "key": "paint-walls | wall.party | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, wall.party",
+  "unit": "m2",
+  "quantity": 157.67,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "06"
+  },
+  "elements": 24
+ },
+ {
+  "key": "wall-layers | wall.external | True | board.plasterboard | 0.016 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 16 mm (normal height), wall.external",
+  "description": "board.plasterboard, 16 mm (normal height), wall.external, external",
   "unit": "m2",
   "quantity": 267.17,
   "source": "measured",
@@ -576,9 +612,9 @@
   "elements": 12
  },
  {
-  "key": "wall-layers | wall.party | board.plasterboard | 0.016 | normal height | m2",
+  "key": "wall-layers | wall.party | True | board.plasterboard | 0.016 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 16 mm (normal height), wall.party",
+  "description": "board.plasterboard, 16 mm (normal height), wall.party, external",
   "unit": "m2",
   "quantity": 157.67,
   "source": "measured",
@@ -588,7 +624,7 @@
   "elements": 8
  },
  {
-  "key": "wall-layers | wall.external | insulation.rigid | 0.05 | normal height | m2",
+  "key": "wall-layers | wall.external | True | insulation.rigid | 0.05 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "insulation.rigid, 50 mm (normal height)",
   "unit": "m2",
@@ -600,7 +636,7 @@
   "elements": 12
  },
  {
-  "key": "wall-layers | wall.external | metal.steel.stud | 0.041 | normal height | m2",
+  "key": "wall-layers | wall.external | True | metal.steel.stud | 0.041 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "metal.steel.stud, 41 mm (normal height), wall.external",
   "unit": "m2",
@@ -612,7 +648,7 @@
   "elements": 12
  },
  {
-  "key": "wall-layers | wall.party | metal.steel.stud | 0.041 | normal height | m2",
+  "key": "wall-layers | wall.party | True | metal.steel.stud | 0.041 | normal height | m2",
   "ruleId": "wall-layers",
   "description": "metal.steel.stud, 41 mm (normal height), wall.party",
   "unit": "m2",

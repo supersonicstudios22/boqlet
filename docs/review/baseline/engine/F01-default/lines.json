@@ -840,16 +840,28 @@
   "elements": 2
  },
  {
-  "key": "paint-walls | m2",
+  "key": "paint-walls | None | m2",
   "ruleId": "paint-walls",
   "description": "Paint to plasterboard wall surfaces",
   "unit": "m2",
-  "quantity": 697.75,
+  "quantity": 281.29,
   "source": "measured",
   "codes": {
    "acme-cost-codes": "H.03"
   },
-  "elements": 46
+  "elements": 12
+ },
+ {
+  "key": "paint-walls | wall.partition | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, wall.partition",
+  "unit": "m2",
+  "quantity": 416.46,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.03"
+  },
+  "elements": 34
  },
  {
   "key": "mep-items | IfcDistributionElement | None | None |  | nr",

@@ -120,7 +120,7 @@
   "elements": 1
  },
  {
-  "key": "paint-walls | m2",
+  "key": "paint-walls | wall.partition | m2",
   "ruleId": "paint-walls",
   "description": "Paint to plasterboard wall surfaces",
   "unit": "m2",

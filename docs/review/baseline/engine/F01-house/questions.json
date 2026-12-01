@@ -953,7 +953,7 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | concrete | 0.28 | above limit | m2",
+    "key": "wall-layers | None | True | concrete | 0.28 | above limit | m2",
     "description": "concrete, 280 mm (above limit)",
     "unit": "m2",
     "quantity": 257.98
@@ -1029,7 +1029,7 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | concrete | 0.28 | above limit | m2",
+    "key": "wall-layers | None | True | concrete | 0.28 | above limit | m2",
     "description": "concrete, 280 mm (above limit)",
     "unit": "m2",
     "quantity": 257.98
@@ -1102,7 +1102,7 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | concrete | 0.28 | normal height | m2",
+    "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
     "description": "concrete, 280 mm (normal height)",
     "unit": "m2",
     "quantity": 197.53
@@ -1175,7 +1175,7 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | concrete | 0.28 | normal height | m2",
+    "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
     "description": "concrete, 280 mm (normal height)",
     "unit": "m2",
     "quantity": 197.53
@@ -1247,7 +1247,7 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | concrete | 0.28 | normal height | m2",
+    "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
     "description": "concrete, 280 mm (normal height)",
     "unit": "m2",
     "quantity": 197.53
@@ -1545,53 +1545,6 @@
   ]
  },
  {
-  "id": "contradiction:area:IfcSlab:Monolithic Landing:220mm Thickness",
-  "kind": "contradiction",
-  "blocking": true,
-  "guids": [
-   "1N_4TwOEH5194SbNmRTDH0"
-  ],
-  "occurrences": 1,
-  "suggestion": "geometry",
-  "answer": {
-   "kind": "choice",
-   "options": [
-    {
-     "value": "reported",
-     "label": "Use the area stated in the file",
-     "recommended": false
-    },
-    {
-     "value": "geometry",
-     "label": "Use the area measured from the geometry",
-     "recommended": true
-    }
-   ]
-  },
-  "code": "question.contradiction",
-  "params": {
-   "count": 1,
-   "ifcClass": "IfcSlab",
-   "typeName": "Monolithic Landing:220mm Thickness",
-   "quantity": "area",
-   "minDifference": 19.37833190025795,
-   "maxDifference": 19.37833190025795,
-   "reported": 0.5815,
-   "geometry": 11.85,
-   "source": "Qto_SlabBaseQuantities.GrossArea",
-   "unit": "m2",
-   "used": "geometry",
-   "unitError": false,
-   "scale": null
-  },
-  "message": "1 x IfcSlab 'Monolithic Landing:220mm Thickness': the file gives the area as 0.582 m2; the geometry measures 11.85 m2 (+1938%). Until you answer, the measured value is used. Which should we use?",
-  "affectedLines": [],
-  "affectedLineCount": 0,
-  "modelIds": [
-   "S07-revit-arc-ifc4"
-  ]
- },
- {
   "id": "contradiction:thickness:IfcWall:SIP 202mm Wall - conc clad",
   "kind": "contradiction",
   "blocking": false,
@@ -1635,61 +1588,61 @@
   "message": "2 x IfcWall 'SIP 202mm Wall - conc clad': the file says 0.202 m thick; the geometry measures 0.18 m (-11%; -11% to -10% across the 2). Until you answer, the stated value is used. Which should we use?",
   "affectedLines": [
    {
-    "key": "wall-layers | None | board.plasterboard | 0.013 | above limit | m2",
-    "description": "board.plasterboard, 13 mm (above limit)",
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+    "description": "board.plasterboard, 13 mm (above limit), external",
     "unit": "m2",
-    "quantity": 198.59
+    "quantity": 155.84
    },
    {
-    "key": "wall-layers | None | board.plasterboard | 0.013 | normal height | m2",
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
     "description": "board.plasterboard, 13 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    },
    {
-    "key": "wall-layers | None | concrete.screed | 0.022 | above limit | m2",
+    "key": "wall-layers | None | True | concrete.screed | 0.022 | above limit | m2",
     "description": "concrete.screed, 22 mm (above limit)",
     "unit": "m2",
     "quantity": 73.26
    },
    {
-    "key": "wall-layers | None | concrete.screed | 0.022 | normal height | m2",
+    "key": "wall-layers | None | True | concrete.screed | 0.022 | normal height | m2",
     "description": "concrete.screed, 22 mm (normal height)",
     "unit": "m2",
     "quantity": 45.03
    },
    {
-    "key": "wall-layers | None | insulation | 0.112 | above limit | m2",
-    "description": "insulation, 112 mm (above limit)",
+    "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
+    "description": "insulation, 112 mm (above limit), external",
     "unit": "m2",
-    "quantity": 198.59
+    "quantity": 155.84
    },
    {
-    "key": "wall-layers | None | insulation | 0.112 | normal height | m2",
+    "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
     "description": "insulation, 112 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    },
    {
-    "key": "wall-layers | None | timber | 0.015 | above limit | m2",
-    "description": "timber, 15 mm (above limit)",
+    "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
+    "description": "timber, 15 mm (above limit), external",
     "unit": "m2",
-    "quantity": 397.17
+    "quantity": 311.67
    },
    {
-    "key": "wall-layers | None | timber | 0.015 | normal height | m2",
+    "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
     "description": "timber, 15 mm (normal height)",
     "unit": "m2",
     "quantity": 166.3
    },
    {
-    "key": "wall-layers | None | timber | 0.025 | above limit | m2",
-    "description": "timber, 25 mm (above limit)",
+    "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
+    "description": "timber, 25 mm (above limit), external",
     "unit": "m2",
-    "quantity": 198.59
+    "quantity": 155.84
    },
    {
-    "key": "wall-layers | None | timber | 0.025 | normal height | m2",
+    "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
     "description": "timber, 25 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
@@ -1744,25 +1697,72 @@
   "message": "2 x IfcWall 'Interior - Partition': the file says 0.12 m thick; the geometry measures 0.104 m (-14%). Until you answer, the stated value is used. Which should we use?",
   "affectedLines": [
    {
-    "key": "wall-layers | wall.partition | board.plasterboard | 0.01 | above limit | m2",
+    "key": "wall-layers | wall.partition | False | board.plasterboard | 0.01 | above limit | m2",
     "description": "board.plasterboard, 10 mm (above limit)",
     "unit": "m2",
     "quantity": 377.22
    },
    {
-    "key": "wall-layers | wall.partition | timber | 0.1 | above limit | m2",
+    "key": "wall-layers | wall.partition | False | timber | 0.1 | above limit | m2",
     "description": "timber, 100 mm (above limit)",
     "unit": "m2",
     "quantity": 188.61
    },
    {
-    "key": "paint-walls | m2",
-    "description": "Paint to plasterboard wall surfaces",
+    "key": "paint-walls | wall.partition | m2",
+    "description": "Paint to plasterboard wall surfaces, wall.partition",
     "unit": "m2",
-    "quantity": 730.07
+    "quantity": 421.0
    }
   ],
   "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "contradiction:external_host:IfcDoor:800 x 2100",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "1PDnLIM013wvkZO9Lb4$s7"
+  ],
+  "occurrences": 1,
+  "suggestion": "property",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "name",
+     "label": "External, as its wall says",
+     "recommended": false
+    },
+    {
+     "value": "property",
+     "label": "Internal, as IsExternal says (false)",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction_external",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcDoor",
+   "typeName": "800 x 2100",
+   "says": "external",
+   "isExternal": false,
+   "against": "host"
+  },
+  "message": "1 x IfcDoor '800 x 2100': its wall says external, but IsExternal is false. Until you answer, its own IsExternal decides. Which is right? It changes the code, not a quantity.",
+  "affectedLines": [
+   {
+    "key": "doors | Single-Flush | 800 x 2100 | False |  | nr",
+    "description": "Door Single-Flush, 800 x 2100",
+    "unit": "nr",
+    "quantity": 7.0
+   }
+  ],
+  "affectedLineCount": 1,
   "modelIds": [
    "S07-revit-arc-ifc4"
   ]
@@ -2598,19 +2598,19 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | metal | 0.02 | normal height | m2",
+    "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
     "description": "metal, 20 mm (normal height)",
     "unit": "m2",
     "quantity": 20.25
    },
    {
-    "key": "wall-layers | None | timber | 0.01 | normal height | m2",
+    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
     "description": "timber, 10 mm (normal height)",
     "unit": "m2",
     "quantity": 20.25
    },
    {
-    "key": "wall-layers | None | unspecified | 0.22 | normal height | m2",
+    "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
     "description": "unspecified, 220 mm (normal height)",
     "unit": "m2",
     "quantity": 10.13
@@ -2756,19 +2756,19 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | metal | 0.02 | normal height | m2",
+    "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
     "description": "metal, 20 mm (normal height)",
     "unit": "m2",
     "quantity": 20.25
    },
    {
-    "key": "wall-layers | None | timber | 0.01 | normal height | m2",
+    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
     "description": "timber, 10 mm (normal height)",
     "unit": "m2",
     "quantity": 20.25
    },
    {
-    "key": "wall-layers | None | unspecified | 0.22 | normal height | m2",
+    "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
     "description": "unspecified, 220 mm (normal height)",
     "unit": "m2",
     "quantity": 10.13
@@ -3457,13 +3457,13 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | concrete | 0.28 | above limit | m2",
+    "key": "wall-layers | None | True | concrete | 0.28 | above limit | m2",
     "description": "concrete, 280 mm (above limit)",
     "unit": "m2",
     "quantity": 257.98
    },
    {
-    "key": "wall-layers | None | concrete | 0.28 | normal height | m2",
+    "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
     "description": "concrete, 280 mm (normal height)",
     "unit": "m2",
     "quantity": 197.53
@@ -3504,19 +3504,19 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | metal | 0.02 | normal height | m2",
+    "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
     "description": "metal, 20 mm (normal height)",
     "unit": "m2",
     "quantity": 20.25
    },
    {
-    "key": "wall-layers | None | timber | 0.01 | normal height | m2",
+    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
     "description": "timber, 10 mm (normal height)",
     "unit": "m2",
     "quantity": 20.25
    },
    {
-    "key": "wall-layers | None | unspecified | 0.22 | normal height | m2",
+    "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
     "description": "unspecified, 220 mm (normal height)",
     "unit": "m2",
     "quantity": 10.13
@@ -3559,61 +3559,61 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | board.plasterboard | 0.013 | above limit | m2",
-    "description": "board.plasterboard, 13 mm (above limit)",
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+    "description": "board.plasterboard, 13 mm (above limit), external",
     "unit": "m2",
-    "quantity": 198.59
+    "quantity": 155.84
    },
    {
-    "key": "wall-layers | None | board.plasterboard | 0.013 | normal height | m2",
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
     "description": "board.plasterboard, 13 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    },
    {
-    "key": "wall-layers | None | concrete.screed | 0.022 | above limit | m2",
+    "key": "wall-layers | None | True | concrete.screed | 0.022 | above limit | m2",
     "description": "concrete.screed, 22 mm (above limit)",
     "unit": "m2",
     "quantity": 73.26
    },
    {
-    "key": "wall-layers | None | concrete.screed | 0.022 | normal height | m2",
+    "key": "wall-layers | None | True | concrete.screed | 0.022 | normal height | m2",
     "description": "concrete.screed, 22 mm (normal height)",
     "unit": "m2",
     "quantity": 45.03
    },
    {
-    "key": "wall-layers | None | insulation | 0.112 | above limit | m2",
-    "description": "insulation, 112 mm (above limit)",
+    "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
+    "description": "insulation, 112 mm (above limit), external",
     "unit": "m2",
-    "quantity": 198.59
+    "quantity": 155.84
    },
    {
-    "key": "wall-layers | None | insulation | 0.112 | normal height | m2",
+    "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
     "description": "insulation, 112 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    },
    {
-    "key": "wall-layers | None | timber | 0.015 | above limit | m2",
-    "description": "timber, 15 mm (above limit)",
+    "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
+    "description": "timber, 15 mm (above limit), external",
     "unit": "m2",
-    "quantity": 397.17
+    "quantity": 311.67
    },
    {
-    "key": "wall-layers | None | timber | 0.015 | normal height | m2",
+    "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
     "description": "timber, 15 mm (normal height)",
     "unit": "m2",
     "quantity": 166.3
    },
    {
-    "key": "wall-layers | None | timber | 0.025 | above limit | m2",
-    "description": "timber, 25 mm (above limit)",
+    "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
+    "description": "timber, 25 mm (above limit), external",
     "unit": "m2",
-    "quantity": 198.59
+    "quantity": 155.84
    },
    {
-    "key": "wall-layers | None | timber | 0.025 | normal height | m2",
+    "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
     "description": "timber, 25 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
@@ -3660,67 +3660,67 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | board.plasterboard | 0.013 | above limit | m2",
-    "description": "board.plasterboard, 13 mm (above limit)",
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+    "description": "board.plasterboard, 13 mm (above limit), external",
     "unit": "m2",
-    "quantity": 198.59
+    "quantity": 155.84
    },
    {
-    "key": "wall-layers | None | board.plasterboard | 0.013 | normal height | m2",
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
     "description": "board.plasterboard, 13 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    },
    {
-    "key": "wall-layers | None | insulation | 0.112 | above limit | m2",
-    "description": "insulation, 112 mm (above limit)",
+    "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
+    "description": "insulation, 112 mm (above limit), external",
     "unit": "m2",
-    "quantity": 198.59
+    "quantity": 155.84
    },
    {
-    "key": "wall-layers | None | insulation | 0.112 | normal height | m2",
+    "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
     "description": "insulation, 112 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    },
    {
-    "key": "wall-layers | None | timber | 0.015 | above limit | m2",
-    "description": "timber, 15 mm (above limit)",
+    "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
+    "description": "timber, 15 mm (above limit), external",
     "unit": "m2",
-    "quantity": 397.17
+    "quantity": 311.67
    },
    {
-    "key": "wall-layers | None | timber | 0.015 | normal height | m2",
+    "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
     "description": "timber, 15 mm (normal height)",
     "unit": "m2",
     "quantity": 166.3
    },
    {
-    "key": "wall-layers | None | timber | 0.022 | above limit | m2",
-    "description": "timber, 22 mm (above limit)",
+    "key": "wall-layers | None | True | timber | 0.022 | above limit | m2",
+    "description": "timber, 22 mm (above limit), external",
     "unit": "m2",
-    "quantity": 125.34
+    "quantity": 82.59
    },
    {
-    "key": "wall-layers | None | timber | 0.022 | normal height | m2",
+    "key": "wall-layers | None | True | timber | 0.022 | normal height | m2",
     "description": "timber, 22 mm (normal height)",
     "unit": "m2",
     "quantity": 38.13
    },
    {
-    "key": "wall-layers | None | timber | 0.025 | above limit | m2",
-    "description": "timber, 25 mm (above limit)",
+    "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
+    "description": "timber, 25 mm (above limit), external",
     "unit": "m2",
-    "quantity": 198.59
+    "quantity": 155.84
    },
    {
-    "key": "wall-layers | None | timber | 0.025 | normal height | m2",
+    "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
     "description": "timber, 25 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    }
   ],
-  "affectedLineCount": 11,
+  "affectedLineCount": 16,
   "modelIds": [
    "S07-revit-arc-ifc4"
   ]

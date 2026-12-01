@@ -23,7 +23,7 @@
    "error": null
   },
   "S08": {
-   "job": "succeeded",
+   "job": "deduplicated",
    "versionStatus": "ready",
    "error": null
   }
@@ -41,16 +41,16 @@
  },
  "timing": {
   "parseSeconds": {
-   "S07": 0.2,
-   "S08": 20.1
+   "S07": 0.1,
+   "S08": 0.1
   },
   "runSeconds": 6.2,
-  "totalSeconds": 43.8
+  "totalSeconds": 22.2
  },
  "runJob": "succeeded",
  "status": "needs_input",
  "outcome": "result",
  "counts": {
-  "lines": 75
+  "lines": 76
  }
 }

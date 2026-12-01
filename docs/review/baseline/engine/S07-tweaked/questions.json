@@ -261,50 +261,6 @@
   "affectedLineCount": 0
  },
  {
-  "id": "contradiction:area:IfcSlab:Monolithic Landing:220mm Thickness",
-  "kind": "contradiction",
-  "blocking": true,
-  "guids": [
-   "1N_4TwOEH5194SbNmRTDH0"
-  ],
-  "occurrences": 1,
-  "suggestion": "geometry",
-  "answer": {
-   "kind": "choice",
-   "options": [
-    {
-     "value": "reported",
-     "label": "Use the area stated in the file",
-     "recommended": false
-    },
-    {
-     "value": "geometry",
-     "label": "Use the area measured from the geometry",
-     "recommended": true
-    }
-   ]
-  },
-  "code": "question.contradiction",
-  "params": {
-   "count": 1,
-   "ifcClass": "IfcSlab",
-   "typeName": "Monolithic Landing:220mm Thickness",
-   "quantity": "area",
-   "minDifference": 19.37833190025795,
-   "maxDifference": 19.37833190025795,
-   "reported": 0.5815,
-   "geometry": 11.85,
-   "source": "Qto_SlabBaseQuantities.GrossArea",
-   "unit": "m2",
-   "used": "geometry",
-   "unitError": false,
-   "scale": null
-  },
-  "message": "1 x IfcSlab 'Monolithic Landing:220mm Thickness': the file gives the area as 0.582 m2; the geometry measures 11.85 m2 (+1938%). Until you answer, the measured value is used. Which should we use?",
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
   "id": "contradiction:thickness:IfcWall:SIP 202mm Wall - conc clad",
   "kind": "contradiction",
   "blocking": false,
@@ -348,10 +304,10 @@
   "message": "2 x IfcWall 'SIP 202mm Wall - conc clad': the file says 0.202 m thick; the geometry measures 0.18 m (-11%; -11% to -10% across the 2). Until you answer, the stated value is used. Which should we use?",
   "affectedLines": [
    {
-    "key": "paint-walls | m2",
+    "key": "paint-walls | None | m2",
     "description": "Paint to plasterboard wall surfaces",
     "unit": "m2",
-    "quantity": 698.33
+    "quantity": 281.87
    },
    {
     "key": "walls | SIP 202mm Wall - conc clad | True |  | m2",
@@ -412,13 +368,57 @@
     "quantity": 190.98
    },
    {
-    "key": "paint-walls | m2",
-    "description": "Paint to plasterboard wall surfaces",
+    "key": "paint-walls | wall.partition | m2",
+    "description": "Paint to plasterboard wall surfaces, wall.partition",
     "unit": "m2",
-    "quantity": 698.33
+    "quantity": 416.46
    }
   ],
   "affectedLineCount": 2
+ },
+ {
+  "id": "contradiction:external_host:IfcDoor:800 x 2100",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "1PDnLIM013wvkZO9Lb4$s7"
+  ],
+  "occurrences": 1,
+  "suggestion": "property",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "name",
+     "label": "External, as its wall says",
+     "recommended": false
+    },
+    {
+     "value": "property",
+     "label": "Internal, as IsExternal says (false)",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction_external",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcDoor",
+   "typeName": "800 x 2100",
+   "says": "external",
+   "isExternal": false,
+   "against": "host"
+  },
+  "message": "1 x IfcDoor '800 x 2100': its wall says external, but IsExternal is false. Until you answer, its own IsExternal decides. Which is right? It changes the code, not a quantity.",
+  "affectedLines": [
+   {
+    "key": "doors | Single-Flush | 800 x 2100 | False |  | nr",
+    "description": "Door Single-Flush, 800 x 2100",
+    "unit": "nr",
+    "quantity": 7.0
+   }
+  ],
+  "affectedLineCount": 1
  },
  {
   "id": "unmatched:IfcBuildingElementProxy:Alex",
@@ -1756,10 +1756,10 @@
   },
   "affectedLines": [
    {
-    "key": "paint-walls | m2",
+    "key": "paint-walls | None | m2",
     "description": "Paint to plasterboard wall surfaces",
     "unit": "m2",
-    "quantity": 698.33
+    "quantity": 281.87
    },
    {
     "key": "walls | SIP 202mm Wall - conc clad | True |  | m2",
@@ -1806,10 +1806,10 @@
   },
   "affectedLines": [
    {
-    "key": "paint-walls | m2",
+    "key": "paint-walls | None | m2",
     "description": "Paint to plasterboard wall surfaces",
     "unit": "m2",
-    "quantity": 698.33
+    "quantity": 281.87
    },
    {
     "key": "walls | Wall - Timber Clad | True |  | m2",

@@ -54,13 +54,13 @@
     }
    },
    {
-    "key": "paint-walls | m2",
-    "description": "Paint to plasterboard wall surfaces",
+    "key": "paint-walls | wall.party | m2",
+    "description": "Paint to plasterboard wall surfaces, wall.party",
     "unit": "m2",
-    "quantity": 712.66,
+    "quantity": 157.67,
     "display": {
      "unit": "ft2",
-     "quantity": 7671.008398
+     "quantity": 1697.145755
     }
    }
   ],
@@ -119,13 +119,13 @@
     }
    },
    {
-    "key": "paint-walls | m2",
-    "description": "Paint to plasterboard wall surfaces",
+    "key": "paint-walls | wall.party | m2",
+    "description": "Paint to plasterboard wall surfaces, wall.party",
     "unit": "m2",
-    "quantity": 712.66,
+    "quantity": 157.67,
     "display": {
      "unit": "ft2",
-     "quantity": 7671.008398
+     "quantity": 1697.145755
     }
    }
   ],

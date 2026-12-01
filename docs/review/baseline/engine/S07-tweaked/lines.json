@@ -276,16 +276,16 @@
   "elements": 14
  },
  {
-  "key": "paint-walls | m2",
+  "key": "paint-walls | wall.partition | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces",
+  "description": "Paint to plasterboard wall surfaces, wall.partition",
   "unit": "m2",
-  "quantity": 698.33,
+  "quantity": 416.46,
   "source": "measured",
   "codes": {
    "demo-trades": "03"
   },
-  "elements": 46
+  "elements": 34
  },
  {
   "key": "roofs | SG Metal Panels roof |  |  | m2",
@@ -442,6 +442,18 @@
    "demo-trades": "06"
   },
   "elements": 2
+ },
+ {
+  "key": "paint-walls | None | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces",
+  "unit": "m2",
+  "quantity": 281.87,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "06"
+  },
+  "elements": 12
  },
  {
   "key": "roofs | Warm Roof - Timber |  |  | m2",

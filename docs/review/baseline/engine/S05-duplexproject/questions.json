@@ -44,28 +44,28 @@
   "message": "3 x IfcWall 'Party Wall - CMU Residential Unit Dimising Wall': the file says 0.55 m thick; the geometry measures 0.493 m (-10%; -16% to -10% across the 3). Until you answer, the stated value is used. Which should we use?",
   "affectedLines": [
    {
-    "key": "wall-layers | wall.party | board.plasterboard | 0.016 | normal height | m2",
-    "description": "board.plasterboard, 16 mm (normal height), wall.party",
+    "key": "wall-layers | wall.party | True | board.plasterboard | 0.016 | normal height | m2",
+    "description": "board.plasterboard, 16 mm (normal height), wall.party, external",
     "unit": "m2",
     "quantity": 157.67
    },
    {
-    "key": "wall-layers | wall.party | masonry.block | 0.193 | normal height | m2",
+    "key": "wall-layers | wall.party | True | masonry.block | 0.193 | normal height | m2",
     "description": "masonry.block, 193 mm (normal height), wall.party",
     "unit": "m2",
     "quantity": 157.67
    },
    {
-    "key": "wall-layers | wall.party | metal.steel.stud | 0.041 | normal height | m2",
+    "key": "wall-layers | wall.party | True | metal.steel.stud | 0.041 | normal height | m2",
     "description": "metal.steel.stud, 41 mm (normal height), wall.party",
     "unit": "m2",
     "quantity": 157.67
    },
    {
-    "key": "paint-walls | m2",
-    "description": "Paint to plasterboard wall surfaces",
+    "key": "paint-walls | wall.party | m2",
+    "description": "Paint to plasterboard wall surfaces, wall.party",
     "unit": "m2",
-    "quantity": 745.42
+    "quantity": 157.67
    }
   ],
   "affectedLineCount": 4
@@ -113,28 +113,28 @@
   "message": "1 x IfcWall 'Party Wall - CMU Residential Unit Dimising Wall': the file gives the volume as 2.011 m3; the geometry measures 2.856 m3 (+42%). Until you answer, the stated value is used (a stated volume usually allows for joins). Which should we use?",
   "affectedLines": [
    {
-    "key": "wall-layers | wall.party | board.plasterboard | 0.016 | normal height | m2",
-    "description": "board.plasterboard, 16 mm (normal height), wall.party",
+    "key": "wall-layers | wall.party | True | board.plasterboard | 0.016 | normal height | m2",
+    "description": "board.plasterboard, 16 mm (normal height), wall.party, external",
     "unit": "m2",
     "quantity": 157.67
    },
    {
-    "key": "wall-layers | wall.party | masonry.block | 0.193 | normal height | m2",
+    "key": "wall-layers | wall.party | True | masonry.block | 0.193 | normal height | m2",
     "description": "masonry.block, 193 mm (normal height), wall.party",
     "unit": "m2",
     "quantity": 157.67
    },
    {
-    "key": "wall-layers | wall.party | metal.steel.stud | 0.041 | normal height | m2",
+    "key": "wall-layers | wall.party | True | metal.steel.stud | 0.041 | normal height | m2",
     "description": "metal.steel.stud, 41 mm (normal height), wall.party",
     "unit": "m2",
     "quantity": 157.67
    },
    {
-    "key": "paint-walls | m2",
-    "description": "Paint to plasterboard wall surfaces",
+    "key": "paint-walls | wall.party | m2",
+    "description": "Paint to plasterboard wall surfaces, wall.party",
     "unit": "m2",
-    "quantity": 745.42
+    "quantity": 157.67
    }
   ],
   "affectedLineCount": 4

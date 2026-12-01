@@ -468,16 +468,52 @@
   "elements": 13
  },
  {
-  "key": "paint-walls | m2",
+  "key": "paint-walls | wall.external | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces",
+  "description": "Paint to plasterboard wall surfaces, wall.external",
   "unit": "m2",
-  "quantity": 712.66,
+  "quantity": 262.31,
   "source": "measured",
   "codes": {
    "acme-cost-codes": "H.03"
   },
-  "elements": 167
+  "elements": 37
+ },
+ {
+  "key": "paint-walls | wall.lining | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, wall.lining",
+  "unit": "m2",
+  "quantity": 61.11,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.03"
+  },
+  "elements": 20
+ },
+ {
+  "key": "paint-walls | wall.partition | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, wall.partition",
+  "unit": "m2",
+  "quantity": 231.57,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.03"
+  },
+  "elements": 86
+ },
+ {
+  "key": "paint-walls | wall.party | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, wall.party",
+  "unit": "m2",
+  "quantity": 157.67,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.03"
+  },
+  "elements": 24
  },
  {
   "key": "ps-landscaping",
