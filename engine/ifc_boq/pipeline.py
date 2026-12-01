@@ -25,6 +25,7 @@ Order of work (each step writes to the calculation log):
 """
 from __future__ import annotations
 
+import re
 import time
 from collections import defaultdict
 from collections.abc import Callable
@@ -111,19 +112,44 @@ def names_in_model(parsed: Json, dictionaries: list[Json], resolution: Json | No
     return sorted(rows.values(), key=lambda r: (r["field"], r["term"] is not None, r["raw"].lower()))
 
 
+PREFERRED = re.compile(r"contradiction:(thickness|volume|area|length):([^:]*):")
+
+
 class _Answers(dict[str, Any]):
     """The decisions' answers by question id, remembering the ones the run looked up and found: the questions
-    it would have asked, answered (TF-137)."""
+    it would have asked, answered (TF-137). A contradiction no decision answers takes the firm's preference from the
+    resolution settings (review E-18), remembered in `preferred`; a project's own answer always wins. Membership
+    (`in`) is the project's decisions only, so a preference never hides a decision of the project."""
 
-    def __init__(self, *args: Any):
+    def __init__(self, *args: Any, preferences: list[Json] | None = None):
         super().__init__(*args)
         self.used: set[str] = set()
         self.meta: dict[str, Json] = {}     # who answered and when, by question id (A-06)
+        self.preferences = preferences or []
+        self.preferred: dict[str, Any] = {}
+
+    def preference(self, key: str) -> Any:
+        """The firm's answer to a contradiction question id: by id, else by quantity and class, else by quantity."""
+        m = PREFERRED.match(key)
+        if not m or not self.preferences:
+            return None
+        quantity, cls = m.groups()
+        best = None
+        for p in self.preferences:
+            rank = (3 if p.get("questionId") == key else 0) if p.get("questionId") else                 (2 if p.get("quantity") == quantity and p.get("ifcClass") == cls else
+                 1 if p.get("quantity") == quantity and not p.get("ifcClass") else 0)
+            if rank and (best is None or rank > best[0]):
+                best = (rank, p.get("answer"))
+        return best[1] if best else None
 
     def get(self, key: str, default: Any = None) -> Any:
         if dict.__contains__(self, key):
             self.used.add(key)
-        return dict.get(self, key, default)
+            return dict.get(self, key, default)
+        if (answer := self.preference(key)) is not None:
+            self.preferred[key] = answer
+            return answer
+        return default
 
     def __contains__(self, key: object) -> bool:
         found = dict.__contains__(self, key)
@@ -195,7 +221,8 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
     resolution = resolution or {}
     decisions = decisions or []
     overrides = from_decisions(decisions)
-    answers = _Answers({d["questionId"]: d.get("answer") for d in decisions})
+    answers = _Answers({d["questionId"]: d.get("answer") for d in decisions},
+                       preferences=resolution.get("contradictionPreferences"))
     answers.meta = {d["questionId"]: {"by": d.get("decidedBy"), "at": d.get("decidedAt")} for d in decisions}
 
     models: list[Json] = ([{"id": None, "parsed": parsed}] if isinstance(parsed, dict) and "header" in parsed
@@ -485,7 +512,10 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
             continue
         log.info("decision", f"answer applied: {d['questionId']} = {d.get('answer')!r}",
             code="log.decision.answer_applied", params=dict(questionId=d['questionId'], answer=d.get('answer')))
-    questions = [q for q in questions if q["id"] not in answers]
+    for qid, answer in sorted(answers.preferred.items()):       # review E-18: the firm's settings answered
+        log.info("decision", f"answer per the firm's resolution settings: {qid} = {answer!r}",
+            code="log.decision.preference_applied", params=dict(questionId=qid, answer=answer))
+    questions = [q for q in questions if q["id"] not in answers and q["id"] not in answers.preferred]
     unique: dict[str, Json] = {}
     for q in questions:              # BR-04: one question per id (review A-25); a repeat adds its elements to the first
         first = unique.setdefault(q["id"], q)

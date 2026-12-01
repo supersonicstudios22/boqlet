@@ -98,6 +98,14 @@
           "minimum": 1,
           "maximum": 1000
         },
+        "contradictionPreferences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ContradictionPreference"
+          },
+          "description": "The firm's answers to `contradiction` questions (review E-18): applied when a project has no answer of its own (a project's answer always wins), named on the trace as the firm's resolution settings and logged. Empty by default. Each matches one question id, or every question of a quantity (and, optionally, an IFC class).",
+          "maxItems": 500
+        },
         "plausibility": {
           "type": "object",
           "properties": {
@@ -117,8 +125,7 @@
               "maxItems": 200
             }
           },
-          "additionalProperties": false,
-          "description": "Plausibility warnings (review A-07): never a number, never blocking. `maxSlabThickness` (m, default 1.5): a slab thicker than this; `storeySlabAreaFactor` (default 3): a storey whose floor slabs exceed this times the footprint; `slabNameWords`: whole words in a slab's name or type that say it is something else (default: pile, pad and cap in several languages, `engine/ifc_boq/plausibility.py`; an empty list turns the check off)."
+          "additionalProperties": false
         }
       },
       "required": [
@@ -133,6 +140,44 @@
     "Expr": {
       "type": "string",
       "description": "A formula in the small, safe expression language.\n\nGrammar (evaluated only by the engine, never by `eval`):   literals      12  0.5  \"text\"  true  false   (\"text\": any characters as written, \"béton\" included;                 the only escapes are \\\"  \\\\  \\n  \\t  \\uXXXX)   operators     + - * /  ( )  = != > >= < <=  AND OR NOT   functions     IF(c,a,b)  MIN(a,b,..)  MAX(a,b,..)  ROUND(x,step)  CEIL(x,step)                 FLOOR(x,step)  ABS(x)  SQRT(x)  PI()  COALESCE(a,b,..)                 UNDER(term, \"concrete\")   true if a dictionary term is that term or beneath it   variables     any MeasuredField           e.g. net_area, thickness, length                 props[\"Pset_WallCommon.FireRating\"]                 p.<param>                   e.g. p.opening_threshold                 building.<field>            whole-building values (BuildingMeasures), e.g. building.gross_volume                 src.<field> / src.qty       (derived rules only: the source element / line)   aggregates    SUM | COUNT | MIN | MAX | AVG over a collection, with optional WHERE:                   SUM(openings.area WHERE area > p.opening_threshold)                   SUM(layers.volume WHERE material = \"concrete\")                   COUNT(openings WHERE kind = \"door\")                   SUM(faces.net_area WHERE side = \"a\")                 collections: openings, layers, faces, children"
+    },
+    "ContradictionPreference": {
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "description": "One question: `contradiction:thickness:IfcSlab:Floor-Grnd-Susp`."
+        },
+        "quantity": {
+          "type": "string",
+          "enum": [
+            "thickness",
+            "volume",
+            "area",
+            "length"
+          ],
+          "description": "Every question about this quantity (with `ifcClass`: of that class only). Ignored when `questionId` is set."
+        },
+        "ifcClass": {
+          "type": "string"
+        },
+        "answer": {
+          "type": "string",
+          "enum": [
+            "geometry",
+            "reported"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "description": "Why the firm answers so (shown in the Library)."
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "additionalProperties": false,
+      "description": "A firm's standing answer to contradiction questions (review E-18). The most specific match wins: a question id, then a quantity with a class, then a quantity alone."
     }
   }
 }

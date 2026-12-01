@@ -192,7 +192,8 @@ function StepRow({
           {t("decision", {
             answer: d.answer === "geometry" ? t("answerGeometry") : d.answer === "reported" ? t("answerReported") : typeof d.answer === "number" ? withUnit(d.answer, unit) : String(d.answer),
             count: d.count,
-            who: d.by ?? "none",
+            // review E-18: no one answered in this project; the firm's resolution settings did
+            who: d.source === "settings" ? "settings" : (d.by ?? "none"),
             when: d.at ? format.dateTime(new Date(d.at), { dateStyle: "medium" }) : "none",
           })}
         </p>

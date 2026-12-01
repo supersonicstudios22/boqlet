@@ -128,6 +128,8 @@ export interface TraceDecision {
   by?: string;
   /** When they answered (ISO 8601). */
   at?: string;
+  /** `settings`: no one answered in this project; the firm's resolution settings did (`contradictionPreferences`, review E-18). */
+  source?: "settings";
 }
 
 /**

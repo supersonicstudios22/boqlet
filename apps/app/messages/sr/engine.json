@@ -93,7 +93,8 @@
       "alignment": "Model {model} se poredi sa modelom {reference} {aligned, select, true {poravnat: pomeren za ({dx, number} m, {dy, number} m, {dz, number} m){rotated, select, true { i okrenut za {rotation, number}° oko vertikale} other {}} (odgovor); njegove količine se ne menjaju} other {onako kako je modelovan (odgovor)}}",
       "excluded": "{count, plural, one {# element je isključen} few {# elementa su isključena} other {# elemenata je isključeno}} odgovorima korisnika",
       "claim_selected": "{count, plural, one {# element} few {# elementa} other {# elemenata}} u prisvajanju „{claim}“ kod pravila {rules}: meri samo pravilo „{selected}“ (odgovor)",
-      "claim_all": "{count, plural, one {# element} few {# elementa} other {# elemenata}} u prisvajanju „{claim}“ kod pravila {rules}: sva pravila su zadržana (odgovor)"
+      "claim_all": "{count, plural, one {# element} few {# elementa} other {# elemenata}} u prisvajanju „{claim}“ kod pravila {rules}: sva pravila su zadržana (odgovor)",
+      "preference_applied": "Odgovor prema podešavanjima razrešavanja firme: {questionId} = {answer}"
     },
     "summary": {
       "question": "Pitanje ({blocking, select, true {blokirajuće} other {informativno}}): {message}",

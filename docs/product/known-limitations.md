@@ -210,9 +210,14 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   latest version (the Versions tab compares). The setup wizard's "Publish all" is refused while the setting is on
   (`library_approval_required`); submit each preset from the Library instead.
 - The firm's answer to a question that is not a name (a contradiction, a missing value) is offered in every
-  project that is asked it ("Use the firm's answer"), never applied by itself: the resolution settings have no
-  slot the engine would apply by default (review D-24, DEC-208, N-92). A firm's answer is replaced by accepting
-  another proposal; there is no "withdraw". Other projects' answers count only active, non-sample projects.
+  project that is asked it ("Use the firm's answer", review D-24, DEC-208). A firm can also make a contradiction
+  answer standing in its resolution settings (`contradictionPreferences`, review E-18, by question id or by
+  quantity and class): it is applied where the project has not answered, named on the line as the firm's settings,
+  and the question is not asked. Such preferences are edited in the resolution editor's JSON (no form), accepting a
+  proposal does not write one, and a project overrides one only by a decision on that question id (through the
+  API: the Questions tab does not list a question the settings answered; tracked as N-149). A firm's answer is
+  replaced by accepting another proposal; there is no "withdraw". Other projects' answers count only active,
+  non-sample projects.
 - The org's preset policy (review D-29) checks new choices only: BoQs and project defaults chosen before it keep
   their presets (marked "not allowed for new choices" in the Setup tab), and nothing lists them for the owner to
   move. A new project's automatic defaults (the global seed dictionary, "As modelled" when no rule set is a default)

@@ -47,6 +47,7 @@ export type LogCode =
   | "log.match.ids_note"
   | "log.match.coverage"
   | "log.decision.answer_applied"
+  | "log.decision.preference_applied"
   | "log.decision.line_override"
   | "log.decision.edit_not_applied"
   | "log.summary.question"

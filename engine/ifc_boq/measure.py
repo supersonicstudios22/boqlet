@@ -443,7 +443,7 @@ def build(parsed: Json, rv: Resolver, log: CalcLog, model_id: str | None = None,
     default to the file hash and the parser's discipline guess. `answers` to earlier
     `contradiction` questions are applied; new ones are appended to `questions`. `settings`: the
     resolution settings (contradictionWarnPct, contradictionBlockPct; defaults 10 and 50)."""
-    answers = answers or {}
+    answers = answers if answers is not None else {}      # an empty _Answers still carries preferences (E-18)
     asked: dict[str, Json] = {}
     pending_faces: dict[str, Json] = {}              # column/beam guid -> faces whose contacts wait for materials
     from_sides: set[str] = set()                     # planar elements whose faces are their measured sides (D-42b)

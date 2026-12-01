@@ -136,6 +136,9 @@ const DERIVED: Record<string, Derive> = {
       .map((d) => `${String(d.id)} (${label(t, "layer", d.layer)})`).join(", "),
   }),
   "log.match.rule_set": (p) => ({ chain: joined(p.chain, " → ") }),
+  "log.decision.preference_applied": (p) => ({
+    answer: typeof p.answer === "string" ? `“${p.answer}”` : p.answer == null ? "–" : JSON.stringify(p.answer),
+  }),
   "log.decision.answer_applied": (p, format) => ({
     answer: typeof p.answer === "string" ? `“${p.answer}”` : typeof p.answer === "number" ? format.number(p.answer) : p.answer == null ? "–" : JSON.stringify(p.answer),
   }),

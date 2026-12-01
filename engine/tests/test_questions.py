@@ -212,3 +212,38 @@ def test_a_build_up_name_answered_as_a_build_up_is_measured_and_keeps_the_elemen
     slab_lines = [l for l in answered["lines"] if l["ruleId"] == "slabs"]
     assert slab_lines and sum(l["quantity"] for l in slab_lines) == pytest.approx(
         sum(l["quantity"] for l in r["lines"] if l["ruleId"] == "slabs"))
+
+
+# ------------------------------------------------------------------ E-18: a firm's contradiction preferences
+def test_a_firms_contradiction_preference_answers_where_the_project_has_not(duplex_parsed):
+    """Review E-18 (N-92): the resolution settings' `contradictionPreferences` answer a contradiction no project
+    decision answers; the trace names it as the firm's settings, the log says so, the question is not asked; the
+    project's own answer wins; none by default (the baseline)."""
+    rs, lib = presets.load_rule_set("as-modelled")
+
+    def boq(preferences=None, decisions=None):
+        resolution = {**presets.resolution(), **({"contradictionPreferences": preferences} if preferences else {})}
+        return get_boq(copy.deepcopy(duplex_parsed), rs, [], [presets.load_dictionary("global-seed")], resolution,
+                       decisions or [], lib)
+    plain = boq()
+    q = next(q for q in plain["questions"] if q["id"].startswith("contradiction:thickness:IfcWall:"))
+    for pref in ({"questionId": q["id"], "answer": "geometry"}, {"quantity": "thickness", "ifcClass": "IfcWall", "answer": "geometry"},
+                 {"quantity": "thickness", "answer": "geometry"}):
+        firm = boq([pref])
+        assert q["id"] not in {x["id"] for x in firm["questions"]}, pref
+        named = [d for line in firm["lines"] for e in line["trace"]["elements"] for d in e.get("decisions") or ()
+                 if d["questionId"] == q["id"]]
+        assert named and all(d == {"questionId": q["id"], "answer": "geometry", "source": "settings"} for d in named)
+        assert any(e.get("code") == "log.decision.preference_applied" and e["params"]["questionId"] == q["id"]
+                   for e in firm["log"])
+        assert q["id"] not in firm["answeredQuestionIds"]
+    answered = boq([{"quantity": "thickness", "answer": "geometry"}], [{"questionId": q["id"], "answer": "reported"}])
+    assert {d["answer"] for line in answered["lines"] for e in line["trace"]["elements"] for d in e.get("decisions") or ()
+            if d["questionId"] == q["id"]} == {"reported"}
+    assert not any(e.get("code") == "log.decision.preference_applied" and e["params"]["questionId"] == q["id"]
+                   for e in answered["log"])
+    # the most specific wins: an id over a class over a quantity
+    mixed = boq([{"quantity": "thickness", "answer": "reported"}, {"questionId": q["id"], "answer": "geometry"}])
+    assert next(e for e in mixed["log"] if e.get("code") == "log.decision.preference_applied"
+                and e["params"]["questionId"] == q["id"])["params"]["answer"] == "geometry"
+    assert presets.check("resolution", {**presets.resolution(), "contradictionPreferences": [{"quantity": "mass", "answer": "geometry"}]})

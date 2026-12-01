@@ -249,7 +249,7 @@ def combine(models: list[Json], settings: Json, x: Expr, log: CalcLog, answers: 
             resolution: Json | None = None) -> tuple[list[Json], list[Json], list[Json], list[Json]]:
     """Returns (elements, reports, questions, warnings). `resolution`: the resolution settings, whose
     contradiction thresholds also judge copies of one GlobalId that disagree."""
-    answers = answers or {}
+    answers = answers if answers is not None else {}
     questions: list[Json] = []
     warnings: list[Json] = []
     reports: dict[str, Json] = {m["id"]: {"id": m["id"], "fileName": m["fileName"], "discipline": m["discipline"],

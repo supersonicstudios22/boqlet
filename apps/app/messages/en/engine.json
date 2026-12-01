@@ -93,7 +93,8 @@
       "alignment": "{model} is compared with {reference} {aligned, select, true {aligned, moving {model} by ({dx, number} m, {dy, number} m, {dz, number} m){rotated, select, true { and turning it {rotation, number}° about the vertical} other {}} (answer); its quantities do not change} other {as modelled (answer)}}",
       "excluded": "{count, plural, one {# element} other {# elements}} excluded by user answers",
       "claim_selected": "{count, plural, one {# element} other {# elements}} claimed for “{claim}” by {rules}: measured by “{selected}” only (answer)",
-      "claim_all": "{count, plural, one {# element} other {# elements}} claimed for “{claim}” by {rules}: all kept (answer)"
+      "claim_all": "{count, plural, one {# element} other {# elements}} claimed for “{claim}” by {rules}: all kept (answer)",
+      "preference_applied": "Answer per the firm’s resolution settings: {questionId} = {answer}"
     },
     "summary": {
       "question": "Question ({blocking, select, true {blocking} other {info}}): {message}",

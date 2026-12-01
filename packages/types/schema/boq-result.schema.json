@@ -201,6 +201,7 @@
         "log.match.ids_note",
         "log.match.coverage",
         "log.decision.answer_applied",
+        "log.decision.preference_applied",
         "log.decision.line_override",
         "log.decision.edit_not_applied",
         "log.summary.question",
@@ -2446,6 +2447,11 @@
         "at": {
           "type": "string",
           "description": "When they answered (ISO 8601)."
+        },
+        "source": {
+          "type": "string",
+          "const": "settings",
+          "description": "`settings`: no one answered in this project; the firm's resolution settings did (`contradictionPreferences`, review E-18)."
         }
       },
       "required": [

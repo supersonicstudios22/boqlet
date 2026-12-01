@@ -321,7 +321,7 @@ class RuleEngine:
         self.by_guid = {e["guid"]: e for e in elements}
         self.x = expr
         self.log = log
-        self.decisions: dict[str, Any] = decisions or {}
+        self.decisions: dict[str, Any] = decisions if decisions is not None else {}
         self.building = {k: v for k, v in (building or {}).items() if k not in ("provenance", "notes")}
         self.defaults = rules.get("defaults", {})
         self.questions: list[dict[str, Any]] = []
@@ -1088,6 +1088,9 @@ class RuleEngine:
     def trace_decision(self, qid: str) -> dict[str, Any]:
         """A decision as a line's trace names it: the answer, and who gave it when (A-06)."""
         meta = (getattr(self.decisions, "meta", None) or {}).get(qid) or {}
+        preferred = getattr(self.decisions, "preferred", None) or {}
+        if isinstance(self.decisions, dict) and not dict.__contains__(self.decisions, qid) and qid in preferred:
+            return {"questionId": qid, "answer": preferred[qid], "source": "settings"}     # review E-18
         return {"questionId": qid, "answer": dict.get(self.decisions, qid) if isinstance(self.decisions, dict) else None,
                 **{k: v for k, v in (("by", meta.get("by")), ("at", meta.get("at"))) if v}}
 

@@ -78,6 +78,7 @@ const LOG_EXAMPLES: Record<string, Record<string, unknown>> = {
   "log.match.ids_note": { note: "IDS facets not checked by boqlet: classification" },
   "log.match.coverage": { measured: 240, covered: 12, excluded: 4, unmatched: 2 },
   "log.decision.answer_applied": { questionId: "name:material:Beton", answer: "concrete" },
+  "log.decision.preference_applied": { questionId: "contradiction:thickness:IfcSlab:Floor-Grnd-Susp", answer: "geometry" },
   "log.decision.line_override": { description: "Walls", fields: ["quantity"], engineQuantity: 12.5, quantity: 13, reason: "Site measure" },
   "log.decision.edit_not_applied": { system: "ACME cost codes", description: "Walls", code: "Z.99" },
   "log.summary.question": { blocking: true, questionCode: "question.unmatched", message: "2 x IfcBeam 'W310X60' not measured by any rule. Assign a rule or exclude." },

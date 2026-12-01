@@ -207,6 +207,13 @@ export interface ResolutionSettings {
    * footprint; `slabNameWords`: whole words in a slab's name or type that say it is something else (default: pile,
    * pad and cap in several languages, `engine/ifc_boq/plausibility.py`; an empty list turns the check off).
    */
+  /**
+   * The firm's answers to `contradiction` questions (review E-18): applied when a project has no answer of its own
+   * (a project's answer always wins), named on the trace as the firm's resolution settings and logged. Empty by
+   * default. Each matches one question id, or every question of a quantity (and, optionally, an IFC class).
+   * @maxItems 500
+   */
+  contradictionPreferences?: ContradictionPreference[];
   plausibility?: {
     /** @exclusiveMinimum 0 */
     maxSlabThickness?: number;
@@ -215,6 +222,18 @@ export interface ResolutionSettings {
     /** @maxItems 200 */
     slabNameWords?: string[];
   };
+}
+
+/** A firm's standing answer to contradiction questions (review E-18). The most specific match wins: a question id, then a quantity with a class, then a quantity alone. */
+export interface ContradictionPreference {
+  /** One question: `contradiction:thickness:IfcSlab:Floor-Grnd-Susp`. */
+  questionId?: string;
+  /** Every question about this quantity (with `ifcClass`: of that class only). Ignored when `questionId` is set. */
+  quantity?: "thickness" | "volume" | "area" | "length";
+  ifcClass?: string;
+  answer: "geometry" | "reported";
+  /** Why the firm answers so (shown in the Library). */
+  note?: string;
 }
 
 export interface Resolution {

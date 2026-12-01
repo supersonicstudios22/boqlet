@@ -399,7 +399,7 @@ export function countsBySource(lines: readonly { source: Source; toConfirm?: unk
   return counts;
 }
 
-type TraceElement = { guid: string; decisions?: { questionId: string; answer: unknown; by?: string; at?: string }[] };
+type TraceElement = { guid: string; decisions?: { questionId: string; answer: unknown; by?: string; at?: string; source?: "settings" }[] };
 
 /** The decisions a step's elements rest on (review A-06), once each, with how many of the elements they decided. */
 export function stepDecisions(elements: readonly TraceElement[]) {
