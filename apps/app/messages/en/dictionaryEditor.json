@@ -203,7 +203,7 @@
     "section1": "1 · Where to look",
     "reads": "Reads the",
     "pattern": "Pattern (regular expression)",
-    "patternHint": "JavaScript syntax; name each part you want: {example} reads the number before “cm” as part t.",
+    "patternHint": "RE2 syntax (no look-around or back-references); name each part you want: {example} reads the number before “cm” as part t.",
     "existing": "Values the model already has",
     "override": "overwrite them (usually not: geometry wins over names)",
     "onlyWhen": "Only when",

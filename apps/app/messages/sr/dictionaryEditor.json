@@ -203,7 +203,7 @@
     "section1": "1 · Gde se traži",
     "reads": "Čita polje",
     "pattern": "Obrazac (regularni izraz)",
-    "patternHint": "JavaScript sintaksa; imenujte svaki deo koji vam treba: {example} čita broj ispred „cm“ kao deo t.",
+    "patternHint": "RE2 sintaksa (bez pogleda unapred/unazad i povratnih referenci); imenujte svaki deo koji vam treba: {example} čita broj ispred „cm“ kao deo t.",
     "existing": "Vrednosti koje model već ima",
     "override": "zameni ih (obično ne: geometrija ima prednost nad nazivima)",
     "onlyWhen": "Samo kada",
