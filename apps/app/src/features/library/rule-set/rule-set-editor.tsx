@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 /**
  * Rule set editor (F10 §3, FE-022), ported from the PoC's `RuleSetEditor.tsx`. Works on a standalone
  * RuleSet or a RuleSetPatch.
@@ -29,7 +31,9 @@ import { TabBar } from "./nav";
 import { Overview } from "./overview";
 import { QuestionSetup } from "./question-setup";
 import { QuestionsTab } from "./questions-tab";
-import { RenameIdDialog } from "../rename-id-dialog";
+
+// Review D-35b: the rename dialog loads when it opens (the setup page's bundle budget).
+const RenameIdDialog = dynamic(() => import("../rename-id-dialog").then((m) => m.RenameIdDialog), { ssr: false });
 
 type Tab = "settings" | "items" | "advanced";
 type AdvancedTab = "about" | "setup" | "json";

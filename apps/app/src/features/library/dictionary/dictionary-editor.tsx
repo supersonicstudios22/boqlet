@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 /**
  * Dictionary editor (input 4, F10 §3): what names in a model mean. Ported from the PoC's
  * DictionaryEditor.tsx. Tabs, like the other editors:
@@ -26,8 +28,10 @@ import { DICT_FIELDS, EXTRACT_TARGETS, TERM_CATEGORIES, UNITS } from "../shared/
 import { DictStory, useDictWords, type DictPart } from "./dict-story";
 import type { KnownTerm } from "./names";
 import { NamesTab, type NamesPick } from "./names-tab";
-import { RenameIdDialog } from "../rename-id-dialog";
 import { tabClass } from "@/components/nav-styles";
+
+// Review D-35b: the rename dialog loads when it opens (the setup page's bundle budget).
+const RenameIdDialog = dynamic(() => import("../rename-id-dialog").then((m) => m.RenameIdDialog), { ssr: false });
 
 type Tab = "names" | "entries" | "terms" | "advanced";
 type AdvancedTab = "extractors" | "about" | "json";

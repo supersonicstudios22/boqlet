@@ -19,10 +19,10 @@ import { Vendors } from "./vendors";
  * admins invite and remove vendors; everyone invites while `membersCanInviteVendors` is on (the default).
  */
 export function PricingSettings() {
-  const { org, can, role } = useOrg();
+  const { org, can } = useOrg();
   const settings = usePricingSettings(org.id);
   const canEditPrices = can("editLibrary") || settings.data?.membersCanEditPricebooks === true;
-  const manager = (role === "owner" || role === "admin") && org.status !== "suspended";
+  const manager = can("editOrgSettings") && org.status !== "suspended";
   const canInvite = manager || (settings.data?.membersCanInviteVendors !== false && org.status !== "suspended");
   return (
     <div className="flex flex-col gap-10" data-testid="pricing-settings">

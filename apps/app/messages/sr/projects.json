@@ -204,6 +204,8 @@
       "preset_default_set": "Šablon postavljen kao podrazumevani za nove projekte",
       "preset_default_cleared": "Šablon više nije podrazumevani za nove projekte",
       "preset_rebased": "Nacrt šablona usklađen sa novom verzijom nadređenog šablona",
+      "preset_rebased_on_original": "Skup pravila usklađen sa najnovijom verzijom skupa na kojem se zasniva",
+      "preset_id_renamed": "Preimenovan identifikator u biblioteci",
       "preset_draft_rebased": "Nacrt šablona ponovo započet od njegove poslednje verzije",
       "org_setup_done": "Završeno početno podešavanje",
       "run_completed": "Završen obračun predmera",

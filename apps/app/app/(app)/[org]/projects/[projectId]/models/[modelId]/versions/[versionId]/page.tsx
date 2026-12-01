@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useModel, useModelVersion } from "@/api/hooks/models";
 import { InputCheckReport } from "@/features/models/input-check-report";
-import { ModelViewer } from "@/features/viewer/model-viewer";
+import { LazyModelViewer as ModelViewer } from "@/features/viewer/lazy-viewer";
 import { NamesPreview } from "@/features/models/names-preview";
 import { RemoveVersion } from "@/features/models/remove-version";
 import { UploadButton } from "@/features/models/upload-button";

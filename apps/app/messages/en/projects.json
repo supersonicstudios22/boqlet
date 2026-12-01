@@ -204,6 +204,8 @@
       "preset_default_set": "Made a preset a default for new projects",
       "preset_default_cleared": "Stopped a preset being a default for new projects",
       "preset_rebased": "Updated a preset's draft to its parent's new version",
+      "preset_rebased_on_original": "Updated a rule set to the latest version of the one it is based on",
+      "preset_id_renamed": "Renamed an id across the library",
       "preset_draft_rebased": "Started a preset's draft again from its latest version",
       "org_setup_done": "Finished the setup",
       "run_completed": "Generated a BoQ",
