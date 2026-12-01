@@ -17,10 +17,13 @@ solid overlaps across a federation) reads the sidecar. Without it that work is s
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import shapely
 import trimesh
 from shapely.ops import polygonize, unary_union
@@ -36,11 +39,17 @@ VERTICAL_K = 40      # at most 40 x 40 sample triangles per mesh triangle
 # not resolve materials); parse.py within one file, federation.py across models (E-03)
 CONTACT_CLASSES = ("IfcFooting", "IfcWall", "IfcSlab", "IfcColumn", "IfcPile", "IfcBeam")
 
+# Review E-42b: array and record shapes for the annotations (numpy's own dtype-generic ndarray)
+Array = npt.NDArray[Any]                    # a numpy array (dtype left open: float coordinates, int faces, bool masks)
+Axes = Sequence[Sequence[float]] | Array    # an oriented box's three axes: JSON lists (ParsedModel) or an array
+Point2 = tuple[float, float]
+RoomIndex = tuple[trimesh.Trimesh, Array, Array, Array, Array]   # room_index: mesh, centres, normals, min, max
 
-def clip_area(poly: list, ur: tuple, vr: tuple) -> float:
+
+def clip_area(poly: list[Point2], ur: Point2, vr: Point2) -> float:
     """Area of a 2D polygon inside the rectangle ur x vr (Sutherland-Hodgman clipping)."""
-    def clip(pts, axis, val, keep_ge):
-        out = []
+    def clip(pts: list[Point2], axis: int, val: float, keep_ge: bool) -> list[Point2]:
+        out: list[Point2] = []
         for i in range(len(pts)):
             p, q = pts[i], pts[(i + 1) % len(pts)]
             pin = p[axis] >= val if keep_ge else p[axis] <= val
@@ -59,7 +68,7 @@ def clip_area(poly: list, ur: tuple, vr: tuple) -> float:
     return abs(sum(pts[i][0] * pts[i - 1][1] - pts[i - 1][0] * pts[i][1] for i in range(len(pts)))) / 2
 
 
-def room_surfaces(m: trimesh.Trimesh) -> dict:
+def room_surfaces(m: trimesh.Trimesh) -> dict[str, float]:
     """Floor (facing down), ceiling (facing up) and wall (vertical) area of a room solid, the floor
     outline length and the height."""
     nz, area = m.face_normals[:, 2], m.area_faces
@@ -75,7 +84,7 @@ def room_surfaces(m: trimesh.Trimesh) -> dict:
             "height": float(np.ptp(m.vertices[:, 2]))}
 
 
-def thin_axis(obb_axes) -> np.ndarray:
+def thin_axis(obb_axes: Axes) -> Array:
     """The oriented box's thin axis with a stable sign: up for slabs, else the first clear
     horizontal component positive."""
     n = np.array(obb_axes[2], dtype=float)
@@ -83,7 +92,7 @@ def thin_axis(obb_axes) -> np.ndarray:
     return n if n[k] > 0 else -n
 
 
-def element_sides(m: trimesh.Trimesh, obb_axes) -> dict:
+def element_sides(m: trimesh.Trimesh, obb_axes: Axes) -> dict[str, Any]:
     """{axis, a, b}: area of the mesh faces facing along (a) and against (b) the thin axis."""
     n = thin_axis(obb_axes)
     dots = m.face_normals @ n
@@ -91,7 +100,7 @@ def element_sides(m: trimesh.Trimesh, obb_axes) -> dict:
             "b": float(m.area_faces[dots < -0.9].sum())}
 
 
-def opening_faces(host: trimesh.Trimesh, opening: trimesh.Trimesh, axis) -> list[str]:
+def opening_faces(host: trimesh.Trimesh, opening: trimesh.Trimesh, axis: npt.ArrayLike) -> list[str]:
     """Review D-42: the host's faces an opening reaches along the host's thin axis: "a" (the side the axis points to),
     "b", both (a through opening), or none (a void inside the body). An opening body usually reaches past the faces;
     one that stops short of a face by more than 5 % of the thickness (at least 5 mm) does not cut it. A body that
@@ -111,7 +120,7 @@ EMBED_MIN = 1e-3     # m: a body reaching less than this into a planar element o
 EMBED_AREA_MIN = 1e-4  # m2: less on a face is no part of it
 
 
-def plane_frame(n) -> tuple[np.ndarray, np.ndarray]:
+def plane_frame(n: npt.ArrayLike) -> tuple[Array, Array]:
     """Two unit axes (u, v) across a plane with normal n: u horizontal unless the plane is (nearly) level."""
     n = np.asarray(n, dtype=float)
     ref = np.array([0.0, 0.0, 1.0]) if abs(n[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
@@ -120,7 +129,7 @@ def plane_frame(n) -> tuple[np.ndarray, np.ndarray]:
     return u, np.cross(n, u)
 
 
-def flat(tris: np.ndarray, u, v):
+def flat(tris: Array, u: Array, v: Array) -> shapely.Geometry:
     """The region a set of triangles covers, projected on (u, v): a shapely geometry (empty when none)."""
     if len(tris) == 0:
         return shapely.Polygon()
@@ -133,7 +142,7 @@ def flat(tris: np.ndarray, u, v):
     return shapely.union_all(shapely.polygons(ring))
 
 
-def section(m: trimesh.Trimesh, n, d: float, u, v):
+def section(m: trimesh.Trimesh, n: npt.ArrayLike, d: float, u: Array, v: Array) -> shapely.Geometry:
     """The region of the plane n . x = d inside the solid m, on (u, v): the plane's cut through the mesh,
     its loops closed into faces, each face kept when a point of it lies inside the solid (holes drop out)."""
     n = np.asarray(n, dtype=float)
@@ -150,7 +159,8 @@ def section(m: trimesh.Trimesh, n, d: float, u, v):
     return shapely.union_all([f for f, k in zip(faces, inside) if k])
 
 
-def embedded_faces(host: trimesh.Trimesh, other: trimesh.Trimesh, axis, rooms: dict | None = None) -> list[dict]:
+def embedded_faces(host: trimesh.Trimesh, other: trimesh.Trimesh, axis: npt.ArrayLike,
+                   rooms: dict[str, RoomIndex] | None = None) -> list[dict[str, Any]]:
     """Review D-42b: [{side, area, spaces}] the area another body (a column or beam embedded in a wall) takes on each
     face of a planar host it reaches. As opening_faces: the faces its body reaches along the host's thin axis (to within
     5 % of the thickness, at least 5 mm); on each, its section on a plane just inside that face (where it meets the
@@ -167,7 +177,7 @@ def embedded_faces(host: trimesh.Trimesh, other: trimesh.Trimesh, axis, rooms: d
     tol = max(0.005, 0.05 * (hi - lo))
     u, v = plane_frame(n)
     dots, depth = host.face_normals @ n, host.triangles_center @ n
-    out = []
+    out: list[dict[str, Any]] = []
     for side, reach, band, plane, sign in (("a", omax >= hi - tol, (hi - tol, hi), hi, 1.0),
                                             ("b", omin <= lo + tol, (lo, lo + tol), lo, -1.0)):
         if not reach:
@@ -181,8 +191,8 @@ def embedded_faces(host: trimesh.Trimesh, other: trimesh.Trimesh, axis, rooms: d
         area = float(cut.area)
         if area <= EMBED_AREA_MIN:
             continue
-        rec: dict = {"side": side, "area": area}
-        spaces = []
+        rec: dict[str, Any] = {"side": side, "area": area}
+        spaces: list[dict[str, Any]] = []
         lo3, hi3 = host.vertices.min(0) - CONTACT_TOL, host.vertices.max(0) + CONTACT_TOL
         for sid, (rm, cen, nrm, rlo, rhi) in (rooms or {}).items():
             if np.any(rhi < lo3) or np.any(rlo > hi3):
@@ -199,7 +209,7 @@ def embedded_faces(host: trimesh.Trimesh, other: trimesh.Trimesh, axis, rooms: d
     return out
 
 
-def polygon_area(pts: np.ndarray) -> tuple[float, np.ndarray]:
+def polygon_area(pts: npt.ArrayLike) -> tuple[float, Array]:
     """(area, unit normal) of a planar 3D polygon (Newell's method; the points in order, not repeating the first)."""
     p = np.asarray(pts, dtype=float)
     p = p - p.mean(0)
@@ -208,10 +218,12 @@ def polygon_area(pts: np.ndarray) -> tuple[float, np.ndarray]:
     return a, (s / a if a > 0 else s)
 
 
-def _lattice(tris: np.ndarray, cell: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _lattice(tris: Array, cell: float) -> tuple[Array, Array, Array]:
     """Centres, normals and areas of an equal-area subdivision of each triangle into k x k parts
     (k from its longest edge / cell, at most VERTICAL_K): a fixed, deterministic sample of a surface."""
-    pts, nrm, area = [], [], []
+    pts: list[Array] = []
+    nrm: list[Array] = []
+    area: list[Array] = []
     for t in tris:
         u, v = t[1] - t[0], t[2] - t[0]
         n = np.cross(u, v)
@@ -229,7 +241,7 @@ def _lattice(tris: np.ndarray, cell: float) -> tuple[np.ndarray, np.ndarray, np.
 
 
 @cache
-def _bary(k: int) -> np.ndarray:
+def _bary(k: int) -> Array:
     """Barycentric (along u, along v) centres of the k x k sub-triangles of a triangle: the upright
     one of each row i, column j, and the inverted one beside it where there is one."""
     out = []
@@ -241,7 +253,7 @@ def _bary(k: int) -> np.ndarray:
     return np.array(out)
 
 
-def vertical_faces(m: trimesh.Trimesh, others: list[trimesh.Trimesh]) -> dict:
+def vertical_faces(m: trimesh.Trimesh, others: list[trimesh.Trimesh]) -> dict[str, Any]:
     """{area, contact}: area of the faces standing up (|normal z| < VERTICAL_NZ: a footing's sides and
     ends, a column's sides, a beam's sides and ends), and the part of it against or inside another closed
     solid of `others` (a point CONTACT_OUT outside the face lies in it: the next footing, a wall, a slab
@@ -249,14 +261,14 @@ def vertical_faces(m: trimesh.Trimesh, others: list[trimesh.Trimesh]) -> dict:
     return _faces_against(m, np.abs(m.face_normals[:, 2]) < VERTICAL_NZ, others)
 
 
-def down_faces(m: trimesh.Trimesh, others: list[trimesh.Trimesh]) -> dict:
+def down_faces(m: trimesh.Trimesh, others: list[trimesh.Trimesh]) -> dict[str, Any]:
     """{area, contact}: area of the faces looking down (normal z at or below -VERTICAL_NZ: a beam's
     soffit, also when sloped) and the part of it on another solid (a beam's ends sitting on columns or
     walls). Formwork to a beam's soffit is the rest (review D-02)."""
     return _faces_against(m, m.face_normals[:, 2] <= -VERTICAL_NZ, others)
 
 
-def _faces_against(m: trimesh.Trimesh, sel: np.ndarray, others: list[trimesh.Trimesh]) -> dict:
+def _faces_against(m: trimesh.Trimesh, sel: Array, others: list[trimesh.Trimesh]) -> dict[str, Any]:
     """{area, contact, by} of the faces `sel`: their area, the part where a point CONTACT_OUT outside
     them lies in one of `others`, and that part per solid of `others` (`by[i]`, a point counted for the
     first solid it lies in)."""
@@ -278,7 +290,7 @@ def _faces_against(m: trimesh.Trimesh, sel: np.ndarray, others: list[trimesh.Tri
     return {"area": area, "contact": min(area, float(part[inside].sum())), "by": by}
 
 
-def up_faces(m: trimesh.Trimesh) -> dict:
+def up_faces(m: trimesh.Trimesh) -> dict[str, float]:
     """{area, plan}: the true area of the faces looking up (normal z > UP_NZ, a roof's weathering
     surface, pitched or flat) and their plan projection (A-15: a roof with its own body and no layer set)."""
     sel = m.face_normals[:, 2] > UP_NZ
@@ -287,7 +299,7 @@ def up_faces(m: trimesh.Trimesh) -> dict:
     return {"area": area, "plan": plan}
 
 
-def points_inside(m: trimesh.Trimesh, pts: np.ndarray, chunk: int = 2_000_000) -> np.ndarray:
+def points_inside(m: trimesh.Trimesh, pts: Array, chunk: int = 2_000_000) -> Array:
     """Which points lie inside a closed mesh: the winding number (the solid angle its triangles
     subtend at the point, Van Oosterom & Strackee) is about 4 pi inside and 0 outside. Plain numpy,
     no spatial index; points x triangles in chunks."""
@@ -305,12 +317,12 @@ def points_inside(m: trimesh.Trimesh, pts: np.ndarray, chunk: int = 2_000_000) -
     return out
 
 
-def room_index(m: trimesh.Trimesh) -> tuple:
+def room_index(m: trimesh.Trimesh) -> RoomIndex:
     """What side_contacts needs of a room solid."""
     return (m, m.triangles_center, m.face_normals, m.vertices.min(0), m.vertices.max(0))
 
 
-def side_contacts(m: trimesh.Trimesh, axis, obb_axes, rooms: dict) -> list[dict]:
+def side_contacts(m: trimesh.Trimesh, axis: npt.ArrayLike, obb_axes: Axes, rooms: dict[str, RoomIndex]) -> list[dict[str, Any]]:
     """[{spaceId, side, area}]: the area of each room surface lying on side a or b of a planar
     element (facing it, within CONTACT_TOL), clipped to the element's extent along its face."""
     n = np.asarray(axis, dtype=float)
@@ -361,7 +373,7 @@ def signed_volume(m: trimesh.Trimesh) -> float:
     return float(np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])).sum() / 6.0)
 
 
-def components(n: int, edges: np.ndarray) -> np.ndarray:
+def components(n: int, edges: Array) -> Array:
     """Connected components of an undirected graph on nodes 0..n-1: a label per node, the smallest
     node of its component. Vectorised union-find (hook roots, then compress), so large meshes cost a
     few numpy passes instead of a Python graph (networkx took a tenth of a medium model's parse)."""
@@ -394,7 +406,7 @@ def fix_winding(m: trimesh.Trimesh) -> None:
     if count == 0:
         return
 
-    def runs(f, u, v):
+    def runs(f: Array, u: Array, v: Array) -> Any:   # a bool mask (numpy types == on these arrays as Any)
         """True where face f runs the edge u -> v (else v -> u)."""
         t = faces[f]
         return ((t[:, 0] == u) & (t[:, 1] == v)) | ((t[:, 1] == u) & (t[:, 2] == v)) | ((t[:, 2] == u) & (t[:, 0] == v))
@@ -435,7 +447,7 @@ def fix_winding(m: trimesh.Trimesh) -> None:
     m.faces = faces
 
 
-def save_meshes(meshes: dict[str, trimesh.Trimesh], path: str | Path):
+def save_meshes(meshes: dict[str, trimesh.Trimesh], path: str | Path) -> None:
     ids = list(meshes)
     verts = [np.asarray(meshes[i].vertices, dtype=np.float64) for i in ids]
     faces = [np.asarray(meshes[i].faces, dtype=np.int32) for i in ids]

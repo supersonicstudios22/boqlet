@@ -70,6 +70,9 @@ python_version = "3.10"
 files = ["ifc_boq"]
 strict = true
 warn_unreachable = false
+# Review E-42b: ifcopenshell and trimesh ship their own types (py.typed); these few functions in them have no
+# annotations, so a call to them would count as an untyped call. Named one by one: anything else untyped is flagged.
+untyped_calls_exclude = ["trimesh.intersections.mesh_plane"]
 
 [[tool.mypy.overrides]]
 # Libraries without type hints.
@@ -81,11 +84,6 @@ ignore_missing_imports = true
 # Baseline (review B-10, burned down in E-42 on 2026-12-01): every module is fully strict except the geometry
 # kernel below, where the values come from untyped libraries (ifcopenshell, trimesh, manifold3d, numpy arrays);
 # typing them means stubs for those libraries first (WP-E10b). A module not listed here is fully strict.
-
-[[tool.mypy.overrides]]
-# the mesh kernel: trimesh, manifold3d and numpy arrays (untyped libraries) in every signature
-module = "ifc_boq.geometry"
-disable_error_code = ["no-any-return", "no-untyped-call", "no-untyped-def", "type-arg"]
 
 [[tool.mypy.overrides]]
 # the measuring kernel: per-element numbers from trimesh/numpy meshes and ifcopenshell values
