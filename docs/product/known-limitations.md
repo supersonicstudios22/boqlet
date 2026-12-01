@@ -321,7 +321,8 @@ Details and the outcome coverage map: [../testing/README.md](../testing/README.m
   violations beyond `e2e-java/axe-known.json` fail it; the list is empty since review E-34, which replaced the read-only editor's `<fieldset disabled>` that axe misread, and scans after animations end, with reduced motion), checks 12 core screens in the pseudo-locale `en-XA`, and measures UI budgets nightly
   (`perf.spec.ts`). Since review B-06b (2026-11-27, `areas.spec.ts`) it also covers notifications, the
   viewer with WebGL, two Library editor paths (item-text "Reads as", a slot rename), the admin console
-  (overview, an org, a note) and the wizard off its suggested answers. Still not in a browser: the
+  (overview, an org, a note) and the wizard off its suggested answers; since review E-40 also the Exports tab's
+  workbooks with the share dialog's Excel choice, and a colleague's answer replaced in two browsers. Still not in a browser: the
   Library's dictionary and resolution editors, preview runs from the editors, the admin plan editor
   and overrides, the wizard's items and names steps with real answers.
 - Untested in the suites: signed-URL lifetimes,
