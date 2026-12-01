@@ -146,6 +146,16 @@
     "export_failed": "Izvoz nije mogao da se napravi. Pokrenite ga ponovo.",
     "export_interrupted": "Izvoz je prekinut pre nego što je napravljen. Pokrenite ga ponovo.",
     "confirm_email_mismatch": "Za potvrdu unesite adresu e-pošte svog naloga tačno kako glasi.",
-    "last_platform_admin": "Vi ste jedini administrator platforme. Prvo postavite nekog drugog za administratora."
+    "last_platform_admin": "Vi ste jedini administrator platforme. Prvo postavite nekog drugog za administratora.",
+    "sso_required": "Vaša organizacija vas prijavljuje jedinstvenom prijavom. Nastavite bez lozinke.",
+    "sso_failed": "Prijava preko organizacije nije uspela. Pokušajte ponovo.",
+    "sso_unavailable": "Servis za prijavu vaše organizacije nije dostupan. Pokušajte ponovo za trenutak.",
+    "sso_deprovisioned": "Dobavljač identiteta vaše organizacije vam je uklonio pristup. Obratite se IT službi.",
+    "sso_discovery_failed": "Izdavalac se ne može koristiti: proverite URL (https i njegov /.well-known/openid-configuration).",
+    "sso_needs_domain": "Za jedinstvenu prijavu potreban je potvrđen domen.",
+    "sso_secret_unreadable": "Sačuvana tajna klijenta ne može da se pročita. Unesite je ponovo.",
+    "domain_not_verified": "TXT zapis još nije pronađen. Izmene DNS-a mogu potrajati; proverite ponovo kasnije.",
+    "domain_taken": "Druga organizacija je već potvrdila ovaj domen.",
+    "invalid_domain": "Unesite domen, na primer example.com."
   }
 }

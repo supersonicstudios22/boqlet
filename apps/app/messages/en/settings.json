@@ -6,7 +6,8 @@
     "billing": "Billing",
     "usage": "Usage",
     "audit": "Audit",
-    "shares": "Share links"
+    "shares": "Share links",
+    "sso": "Sign-in"
   },
   "general": {
     "readOnly": "Only owners and admins can change these settings.",
@@ -263,5 +264,68 @@
     "deleteBody": "The team goes; its people stay on the projects it staffed.",
     "cancel": "Cancel",
     "save": "Save"
+  },
+  "sso": {
+    "notAllowed": "Only owners and admins can see the organisation's sign-in settings.",
+    "intro": "Let your people sign in with your organisation's identity provider (OpenID Connect), and let it add and remove them (SCIM). Both work only for email addresses in domains you have verified.",
+    "readOnly": "Only owners can change these settings.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy. Select the text and copy it.",
+    "domains": {
+      "title": "Email domains",
+      "hint": "Prove each domain with a DNS TXT record. Only addresses in verified domains sign in with SSO or are provisioned by SCIM.",
+      "none": "No domains yet.",
+      "verified": "Verified",
+      "unverified": "Not verified",
+      "verify": "Check the record",
+      "remove": "Remove",
+      "removeTitle": "Remove {domain}?",
+      "removeBody": "People with addresses in it keep their accounts and membership; SSO and SCIM no longer cover the domain.",
+      "txtHint": "Publish this TXT record with your DNS provider, then check it. DNS changes can take a while.",
+      "txtName": "Name",
+      "txtValue": "Value",
+      "add": "Add a domain",
+      "placeholder": "example.com",
+      "addButton": "Add"
+    },
+    "connection": {
+      "title": "Single sign-on (OpenID Connect)",
+      "hint": "Register boqlet as a web application in your identity provider (Entra ID, Okta, Google Workspace and others) with this redirect URI, then enter its issuer, client ID and client secret.",
+      "redirectUri": "Redirect URI",
+      "issuer": "Issuer URL",
+      "issuerHint": "The https address whose /.well-known/openid-configuration describes your provider. It is checked when you save.",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "secretHint": "Stored encrypted and never shown again.",
+      "secretKept": "A secret is stored. Leave this empty to keep it.",
+      "defaultRole": "Role for new people",
+      "defaultRoleHint": "Someone whose first sign-in adds them to the organisation gets this role.",
+      "enabled": "Turn on single sign-on",
+      "enabledHint": "People with addresses in your verified domains are sent to your identity provider when they sign in.",
+      "enforced": "Require single sign-on",
+      "enforcedHint": "Password sign-in is refused for those addresses. Test a sign-in through your provider first.",
+      "save": "Save",
+      "saved": "Sign-in settings saved.",
+      "delete": "Remove the connection",
+      "deleteTitle": "Remove single sign-on?",
+      "deleteBody": "People keep their accounts and membership. Those who never had a password set one with “Forgot your password?”."
+    },
+    "scim": {
+      "title": "Provisioning (SCIM 2.0)",
+      "hint": "Your identity provider adds people, deactivates them (they leave the organisation and are signed out; their account and history stay) and keeps its groups as teams. Give it this base URL and the token.",
+      "baseUrl": "SCIM base URL",
+      "none": "No token yet.",
+      "status": "Token made {created}, not used yet.",
+      "statusUsed": "Token made {created}, last used {used}.",
+      "create": "Make a token",
+      "replace": "Make a new token",
+      "replaceTitle": "Make a new SCIM token?",
+      "replaceBody": "The current token stops working at once; enter the new one in your identity provider.",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke the SCIM token?",
+      "revokeBody": "Provisioning stops until you make a new token.",
+      "showOnce": "Copy the token now: it won't be shown again."
+    }
   }
 }

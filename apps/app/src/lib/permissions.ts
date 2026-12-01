@@ -36,6 +36,10 @@ export const ORG_ACTIONS = {
   /** The org audit's Library part (presets, promotions, proposals; review D-26): library editors too. */
   seeLibraryAudit: ["owner", "admin", "library_editor"],
   manageShareLinks: ["owner", "admin"],
+  /** Settings > Sign-in (review D-51): owners and admins see the domains, SSO connection and SCIM token. */
+  seeSso: ["owner", "admin"],
+  /** ...and owners change them. */
+  manageSso: ["owner"],
 } as const satisfies Record<string, readonly OrgRole[]>;
 
 export type OrgAction = keyof typeof ORG_ACTIONS;
@@ -45,7 +49,7 @@ export function orgCan(role: OrgRole | null | undefined, action: OrgAction): boo
 }
 
 /** Org actions that only read (review C-46): what a suspended org keeps. Billing stays, to resolve the suspension. */
-export const ORG_READ_ACTIONS: ReadonlySet<OrgAction> = new Set<OrgAction>(["manageBilling", "exportOrgData", "seeAllProjects", "viewLibrary", "seeUsage", "seeAudit", "seeLibraryAudit"]);
+export const ORG_READ_ACTIONS: ReadonlySet<OrgAction> = new Set<OrgAction>(["manageBilling", "exportOrgData", "seeAllProjects", "viewLibrary", "seeUsage", "seeAudit", "seeLibraryAudit", "seeSso"]);
 
 /** Permissions of a project, BoQ or preset that only read (review C-46). */
 const READ_PERMISSIONS = new Set(["view", "seeAudit", "preview"]);

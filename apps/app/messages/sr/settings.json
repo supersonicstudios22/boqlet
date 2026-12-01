@@ -6,7 +6,8 @@
     "billing": "Naplata",
     "usage": "Potrošnja",
     "audit": "Dnevnik promena",
-    "shares": "Linkovi za deljenje"
+    "shares": "Linkovi za deljenje",
+    "sso": "Prijava"
   },
   "general": {
     "readOnly": "Samo vlasnici i administratori mogu da menjaju ova podešavanja.",
@@ -263,5 +264,68 @@
     "deleteBody": "Tim se briše; njegovi članovi ostaju na projektima koje je popunio.",
     "cancel": "Otkaži",
     "save": "Sačuvaj"
+  },
+  "sso": {
+    "notAllowed": "Podešavanja prijave organizacije vide samo vlasnici i administratori.",
+    "intro": "Omogućite ljudima da se prijavljuju preko dobavljača identiteta vaše organizacije (OpenID Connect) i da ih on dodaje i uklanja (SCIM). Oboje važi samo za adrese e-pošte u domenima koje ste potvrdili.",
+    "readOnly": "Ova podešavanja menjaju samo vlasnici.",
+    "copy": "Kopiraj",
+    "copied": "Kopirano",
+    "copyFailed": "Kopiranje nije uspelo. Označite tekst i kopirajte ga.",
+    "domains": {
+      "title": "Domeni e-pošte",
+      "hint": "Svaki domen potvrdite DNS TXT zapisom. Samo se adrese u potvrđenim domenima prijavljuju preko SSO ili ih SCIM dodaje.",
+      "none": "Još nema domena.",
+      "verified": "Potvrđen",
+      "unverified": "Nije potvrđen",
+      "verify": "Proveri zapis",
+      "remove": "Ukloni",
+      "removeTitle": "Ukloniti {domain}?",
+      "removeBody": "Ljudi sa adresama u ovom domenu zadržavaju naloge i članstvo; SSO i SCIM ga više ne obuhvataju.",
+      "txtHint": "Objavite ovaj TXT zapis kod svog DNS dobavljača, pa ga proverite. Izmene DNS-a mogu potrajati.",
+      "txtName": "Naziv",
+      "txtValue": "Vrednost",
+      "add": "Dodajte domen",
+      "placeholder": "example.com",
+      "addButton": "Dodaj"
+    },
+    "connection": {
+      "title": "Jedinstvena prijava (OpenID Connect)",
+      "hint": "Registrujte boqlet kao veb aplikaciju kod svog dobavljača identiteta (Entra ID, Okta, Google Workspace i drugi) sa ovim URI-jem za preusmeravanje, pa unesite URL izdavaoca, ID klijenta i tajnu klijenta.",
+      "redirectUri": "URI za preusmeravanje",
+      "issuer": "URL izdavaoca (issuer)",
+      "issuerHint": "Https adresa čiji /.well-known/openid-configuration opisuje vašeg dobavljača. Proverava se pri čuvanju.",
+      "clientId": "ID klijenta",
+      "clientSecret": "Tajna klijenta",
+      "secretHint": "Čuva se šifrovana i više se ne prikazuje.",
+      "secretKept": "Tajna je sačuvana. Ostavite polje prazno da je zadržite.",
+      "defaultRole": "Uloga za nove ljude",
+      "defaultRoleHint": "Ko postane član organizacije pri prvoj prijavi, dobija ovu ulogu.",
+      "enabled": "Uključi jedinstvenu prijavu",
+      "enabledHint": "Ljudi sa adresama u potvrđenim domenima pri prijavi idu kod vašeg dobavljača identiteta.",
+      "enforced": "Zahtevaj jedinstvenu prijavu",
+      "enforcedHint": "Prijava lozinkom se za te adrese odbija. Prvo isprobajte prijavu preko dobavljača.",
+      "save": "Sačuvaj",
+      "saved": "Podešavanja prijave su sačuvana.",
+      "delete": "Ukloni vezu",
+      "deleteTitle": "Ukloniti jedinstvenu prijavu?",
+      "deleteBody": "Ljudi zadržavaju naloge i članstvo. Oni koji nikad nisu imali lozinku postavljaju je preko „Zaboravili ste lozinku?“."
+    },
+    "scim": {
+      "title": "Dodela naloga (SCIM 2.0)",
+      "hint": "Vaš dobavljač identiteta dodaje ljude, deaktivira ih (napuštaju organizaciju i odjavljuju se; nalog i istorija ostaju) i održava svoje grupe kao timove. Dajte mu ovaj osnovni URL i token.",
+      "baseUrl": "Osnovni SCIM URL",
+      "none": "Još nema tokena.",
+      "status": "Token napravljen {created}, još nije korišćen.",
+      "statusUsed": "Token napravljen {created}, poslednji put korišćen {used}.",
+      "create": "Napravi token",
+      "replace": "Napravi novi token",
+      "replaceTitle": "Napraviti novi SCIM token?",
+      "replaceBody": "Trenutni token odmah prestaje da važi; unesite novi kod svog dobavljača identiteta.",
+      "revoke": "Opozovi",
+      "revokeTitle": "Opozvati SCIM token?",
+      "revokeBody": "Dodela naloga se zaustavlja dok ne napravite novi token.",
+      "showOnce": "Kopirajte token sada: više se neće prikazati."
+    }
   }
 }

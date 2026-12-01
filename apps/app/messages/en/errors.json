@@ -146,6 +146,16 @@
     "export_failed": "The export could not be written. Start it again.",
     "export_interrupted": "The export stopped before it was written. Start it again.",
     "confirm_email_mismatch": "Type your account's email address exactly to confirm.",
-    "last_platform_admin": "You are the platform's only admin. Make someone else an admin first."
+    "last_platform_admin": "You are the platform's only admin. Make someone else an admin first.",
+    "sso_required": "Your organisation signs you in with single sign-on. Continue without a password.",
+    "sso_failed": "The sign-in with your organisation didn't work. Try again.",
+    "sso_unavailable": "Your organisation's sign-in service couldn't be reached. Try again in a moment.",
+    "sso_deprovisioned": "Your organisation's identity provider has removed your access. Ask your IT team.",
+    "sso_discovery_failed": "The issuer couldn't be used: check the URL (https, and its /.well-known/openid-configuration).",
+    "sso_needs_domain": "Single sign-on needs a verified domain.",
+    "sso_secret_unreadable": "The stored client secret can't be read. Enter it again.",
+    "domain_not_verified": "The TXT record wasn't found yet. DNS changes can take a while; check again later.",
+    "domain_taken": "Another organisation has verified this domain.",
+    "invalid_domain": "Enter a domain such as example.com."
   }
 }

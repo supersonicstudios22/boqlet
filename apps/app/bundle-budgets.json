@@ -24,6 +24,7 @@
   "/[org]/settings/general": 310,
   "/[org]/settings/members": 300,
   "/[org]/settings/shares": 310,
+  "/[org]/settings/sso": 310,
   "/[org]/settings/usage": 300,
   "/[org]/team": 300,
   "/[org]/setup": 330,
@@ -53,5 +54,6 @@
   "/session-conflict": 260,
   "/sign-in/[[...rest]]": 260,
   "/sign-up/[[...rest]]": 260,
+  "/sso/callback": 260,
   "/terms": 260
 }

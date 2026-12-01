@@ -108,4 +108,65 @@ describe("native sign-in form", () => {
     expect(sent.body).toMatchObject({ token: "t".repeat(43), password: "a long enough password", signIn: true, acceptTerms: true, termsVersion: 2 });
     host.remove();
   });
+  it("D-51: an email without a password asks whether its domain signs in with SSO, and goes there when it does", async () => {
+    const calls: { url: string; body: Record<string, unknown> }[] = [];
+    let sso = false;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : {} });
+        if (String(url).endsWith("/auth/sso/start")) {
+          return Response.json(sso ? { sso: true, authorizationUrl: "https://idp.example.test/auth?state=s" } : { sso: false });
+        }
+        return new Response("{}", { status: 401 });
+      }),
+    );
+    const { nativeAuthAdapter } = await import("./native");
+    const Page = nativeAuthAdapter.SignInPage!;
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => root!.render(<Page />));
+    expect(host.querySelector("[data-testid=sso-hint]")!.textContent).toBe(auth.native.ssoHint);
+    const submit = host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!;
+    // ?email=ada@example.test fills the address; no password: the email-first step.
+    await act(async () => submit.form!.requestSubmit());
+    expect(calls.find((c) => c.url.endsWith("/auth/sso/start"))!.body).toMatchObject({ email: "ada@example.test", returnTo: "/app" });
+    expect(calls.some((c) => c.url.endsWith("/auth/sign-in"))).toBe(false);
+    expect(host.querySelector('main [role="alert"]')!.textContent).toBe(auth.native.ssoNotUsed);
+
+    sso = true;
+    await act(async () => submit.form!.requestSubmit());
+    // On its way to the identity provider: the form stays disabled.
+    expect(submit.disabled).toBe(true);
+    expect(calls.some((c) => c.url.endsWith("/auth/sign-in"))).toBe(false);
+    host.remove();
+  });
+
+  it("D-51: a password sign-in the organisation refuses (sso_required) goes on to its identity provider", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        calls.push(String(url));
+        if (String(url).endsWith("/auth/sign-in")) return Response.json({ code: "sso_required", message: "SSO" }, { status: 403 });
+        if (String(url).endsWith("/auth/sso/start")) return Response.json({ sso: true, authorizationUrl: "https://idp.example.test/auth" });
+        return new Response("{}", { status: 401 });
+      }),
+    );
+    const { nativeAuthAdapter } = await import("./native");
+    const Page = nativeAuthAdapter.SignInPage!;
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => root!.render(<Page />));
+    host.querySelector<HTMLInputElement>('input[name="password"]')!.value = "a long password for the test";
+    const submit = host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!;
+    await act(async () => submit.form!.requestSubmit());
+    expect(calls.filter((u) => u.endsWith("/auth/sign-in") || u.endsWith("/auth/sso/start")).map((u) => u.split("/auth/")[1]))
+      .toEqual(["sign-in", "sso/start"]);
+    expect(submit.disabled).toBe(true);
+    expect(host.querySelector('main [role="alert"]')).toBeNull();
+    host.remove();
+  });
 });

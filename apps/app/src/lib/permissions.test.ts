@@ -16,6 +16,12 @@ describe("orgCan (docs/domain/permissions.md, org roles)", () => {
     expect(orgCan("admin", "manageBilling")).toBe(false);
     expect(orgCan("admin", "makeOwner")).toBe(false);
   });
+  it("review D-51: owners and admins see the sign-in settings; only owners change them", () => {
+    expect(orgCan("admin", "seeSso")).toBe(true);
+    expect(orgCan("member", "seeSso")).toBe(false);
+    expect(orgCan("owner", "manageSso")).toBe(true);
+    expect(orgCan("admin", "manageSso")).toBe(false);
+  });
   it("lets library editors edit the library but not members", () => {
     expect(orgCan("library_editor", "editLibrary")).toBe(true);
     expect(orgCan("member", "editLibrary")).toBe(false);
@@ -50,7 +56,7 @@ describe("a suspended org is read-only (review C-46)", () => {
     expect(readOnly(undefined)).toBeUndefined();
   });
   it("keeps the org's reads and billing, not its writes", () => {
-    expect([...ORG_READ_ACTIONS].sort()).toEqual(["exportOrgData", "manageBilling", "seeAllProjects", "seeAudit", "seeLibraryAudit", "seeUsage", "viewLibrary"]);
+    expect([...ORG_READ_ACTIONS].sort()).toEqual(["exportOrgData", "manageBilling", "seeAllProjects", "seeAudit", "seeLibraryAudit", "seeSso", "seeUsage", "viewLibrary"]);
     expect(ORG_READ_ACTIONS.has("createProjects")).toBe(false);
     expect(ORG_READ_ACTIONS.has("editLibrary")).toBe(false);
   });

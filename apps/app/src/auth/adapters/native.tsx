@@ -172,6 +172,8 @@ function NativeForm({ setup }: { setup: boolean }) {
   // A reset link (`&reset=1`, P57) chooses a new password for an account that has a name already.
   const reset = setup && query.get("reset") === "1";
   const [busy, setBusy] = useState(false);
+  // On the way to the organisation's identity provider (review D-51): the form stays disabled.
+  const [redirecting, setRedirecting] = useState(false);
   const [conflict, setConflict] = useState(false);
   // The session open elsewhere (409 session_active): where and when, as S31 says it (TF-113).
   const [active, setActive] = useState<{ deviceLabel: string; place?: string; browser?: string; os?: string; lastSeenAt: string } | null>(null);
@@ -195,9 +197,49 @@ function NativeForm({ setup }: { setup: boolean }) {
     if (!setup && session.status === "authenticated") window.location.replace(returnTo);
   }, [returnTo, session.status, setup]);
 
+  /**
+   * Review D-51, email-first: an address in a domain whose organisation signs in with SSO goes to its identity provider
+   * (true: on its way, or a refusal shown); false when the address signs in with a password here.
+   */
+  async function startSso(address: string): Promise<boolean> {
+    const response = await authPost("/auth/sso/start", { email: address, returnTo });
+    if (!response.ok) {
+      const failure = await response.json().catch(() => ({})) as { code?: string; message?: string };
+      const known = failure.code ? `codes.${failure.code}` : null;
+      setError(known && te.has(known) ? te(known) : (failure.message ?? t("retry")));
+      return true;
+    }
+    const answer = await response.json() as { sso: boolean; authorizationUrl?: string };
+    if (!answer.sso || !answer.authorizationUrl) return false;
+    setRedirecting(true);
+    window.location.assign(answer.authorizationUrl);
+    return true;
+  }
+
+  async function continueWithSso(address: string) {
+    if (!address) {
+      setError(t("ssoEmailFirst"));
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      if (!(await startSso(address))) setError(t("ssoNotUsed"));
+    } catch {
+      setError(t("unavailable"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    // Email-first (review D-51): an email without a password asks whether the domain signs in with SSO.
+    if (!setup && !String(data.get("password") ?? "")) {
+      await continueWithSso(String(data.get("email") ?? "").trim());
+      return;
+    }
     const count = passwordLength(String(data.get("password") ?? ""));
     const accepted = data.get("acceptTerms") === "on";
     if (setup && count < MIN_PASSWORD) {
@@ -234,6 +276,8 @@ function NativeForm({ setup }: { setup: boolean }) {
         return;
       }
       const failure = await response.json().catch(() => ({})) as { code?: string; message?: string; activeSession?: { deviceLabel: string; place?: string; browser?: string; os?: string; lastSeenAt: string } };
+      // Review D-51: the address's organisation requires SSO: on to its identity provider.
+      if (!setup && failure.code === "sso_required" && (await startSso(String(data.get("email") ?? "").trim()))) return;
       setConflict(failure.code === "session_active");
       if (failure.code === "session_active" && failure.activeSession) {
         setActive(failure.activeSession);
@@ -273,7 +317,7 @@ function NativeForm({ setup }: { setup: boolean }) {
           <label className="grid gap-2">
             {t("password")}
             <Input type="password" name="password" autoComplete={setup ? "new-password" : "current-password"}
-              maxLength={256} required={!setup} aria-invalid={setup && tooShort ? true : undefined}
+              maxLength={256} aria-invalid={setup && tooShort ? true : undefined}
               aria-describedby={setup ? "password-rule" : undefined}
               onChange={setup ? (e) => {
                 const count = passwordLength(e.currentTarget.value);
@@ -294,6 +338,7 @@ function NativeForm({ setup }: { setup: boolean }) {
               <span className="text-muted-foreground">{t("mfaCodeHint")}</span>
             </label>
           )}
+          {!setup && <p className="text-muted-foreground" data-testid="sso-hint">{t("ssoHint")}</p>}
           {newAccount && <TermsCheckbox invalid={termsMissing} onChange={(checked) => checked && setTermsMissing(false)} />}
           {error && <p role="alert" className="text-error">{error}</p>}
           {conflict && active && (
@@ -307,7 +352,7 @@ function NativeForm({ setup }: { setup: boolean }) {
             </div>
           )}
           <div className="flex gap-3">
-            <Button type="submit" className="self-start" disabled={busy || !hydrated} data-testid="auth-submit">
+            <Button type="submit" className="self-start" disabled={busy || redirecting || !hydrated} data-testid="auth-submit">
               {t(setup ? "setPassword" : conflict ? "takeover" : "signIn")}
             </Button>
             {conflict && (
