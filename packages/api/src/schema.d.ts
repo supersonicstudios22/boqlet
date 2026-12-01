@@ -6914,6 +6914,8 @@ export interface components {
             path: {
                 code: string;
                 title: string;
+                /** @description The code's index in its list, when the list is kept in its own order (`CodeList.order: "list"`, review E-21). */
+                order?: number;
             }[];
             /** @enum {string} */
             source: "decision" | "map" | "ifc" | "default" | "item";

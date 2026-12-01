@@ -130,7 +130,10 @@
     "noMatch": "No code matches the filter.",
     "prev": "← Previous",
     "next": "Next →",
-    "pageOf": "Codes {from}–{to} of {total}"
+    "pageOf": "Codes {from}–{to} of {total}",
+    "headUnit": "Unit",
+    "noUnit": "—",
+    "unitLabel": "Unit of {code}"
   },
   "itemText": {
     "label": "Item text of {code}",
@@ -185,7 +188,13 @@
     "passingOn": "Passing it on",
     "redistributable": "may be shipped to other organisations",
     "internal": "Internal",
-    "addLicence": "Add licence details"
+    "addLicence": "Add licence details",
+    "order": "Order",
+    "orderHint": "How lines, sections and position numbers are ordered: by the codes, or as the codes stand in this list (a client's numbering that does not sort).",
+    "orderOptions": {
+      "code": "By code",
+      "list": "As listed"
+    }
   },
   "import": {
     "title": "Import codes from a spreadsheet",

@@ -18,6 +18,8 @@ import { ItemTextBox } from "./item-text-box";
 import type { PreviewLine } from "./item-text";
 import { newCode, pageOf, PAGE_SIZE, renameCode, treeOrder } from "./model";
 import { NavLink } from "./nav";
+import { UNIT_CHOICES } from "@/i18n/unit-choices";
+import { useUnit } from "@/i18n/units";
 
 export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel }: {
   list: CodeList;
@@ -30,6 +32,7 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
   itemLabel: (id: string) => string;
 }) {
   const t = useTranslations("classificationEditor.codes");
+  const unitLabel = useUnit();
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
   const codes = list.codes;
@@ -95,6 +98,7 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
             <tr className="label-caps border-b border-border text-left text-muted-foreground">
               <th className="w-[35%] py-1 pr-2 font-medium">{t("headCode")}</th>
               <th className="py-1 pr-2 font-medium">{t("headTitle")}</th>
+              <th className="w-24 py-1 pr-2 font-medium">{t("headUnit")}</th>
               <th className="w-[20%] py-1 pr-2 font-medium">{t("headUsage")}</th>
               <th className="w-28 py-1 font-medium">
                 <span className="sr-only">{t("headActions")}</span>
@@ -115,6 +119,11 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
                     <td className="py-1 pr-2">
                       <LazyText value={c.title} aria-label={t("titleLabel", { code: c.code })} onCommit={(v) => setCodes(replaceAt(codes, i, { ...c, title: v }))} />
                     </td>
+                    <td className="py-1 pr-2 font-normal">
+                      {/* the unit a client's item states (review E-21); the engine's line keeps its rule's unit */}
+                      <Select value={c.unit} options={UNIT_CHOICES} labels={unitLabel} empty={t("noUnit")} aria-label={t("unitLabel", { code: c.code })}
+                        onChange={(v) => setCodes(replaceAt(codes, i, put(c, "unit", v)))} data-testid="code-unit" />
+                    </td>
                     <td className="py-1.5 pr-2 font-normal break-words">{usage[c.code]?.join(t("comma")) ?? <span className="text-muted-foreground">—</span>}</td>
                     <td className="py-1.5 font-normal whitespace-nowrap">
                       <button type="button" className={linkButton} onClick={() => add(c.code)}>
@@ -126,7 +135,7 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
                     </td>
                   </tr>
                   <tr className="border-b border-border">
-                    <td colSpan={4} className="pt-0.5 pb-2">
+                    <td colSpan={5} className="pt-0.5 pb-2">
                       <div style={{ paddingLeft: depth * 18 }}>
                         <ItemTextBox
                           code={c.code}
@@ -162,6 +171,7 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
 }
 
 const KINDS = ["official", "company", "client", "other"] as const satisfies readonly CodeList["kind"][];
+const ORDERS = ["code", "list"] as const satisfies readonly NonNullable<CodeList["order"]>[];
 
 /** Name, publisher, levels, licence: folded, as they are set once. */
 function AboutList({ list: cl, onChange: setCl, onRenameId }: { list: CodeList; onChange: (cl: CodeList) => void; onRenameId: (id: string) => void }) {
@@ -198,6 +208,9 @@ function AboutList({ list: cl, onChange: setCl, onRenameId }: { list: CodeList; 
           </Field>
           <Field label={t("language")}>
             <Text value={cl.locale} onChange={(v) => setCl(put(cl, "locale", v))} placeholder={t("languagePlaceholder")} />
+          </Field>
+          <Field label={t("order")} hint={t("orderHint")}>
+            <Select value={cl.order ?? "code"} options={ORDERS} labels={(o) => t(`orderOptions.${o}`)} onChange={(v) => setCl(put(cl, "order", v === "list" ? "list" : undefined))} data-testid="code-list-order" />
           </Field>
           <Field label={t("separator")} hint={t("separatorHint")}>
             <Text mono value={cl.separator} onChange={(v) => setCl(put(cl, "separator", v))} placeholder={t("none")} />

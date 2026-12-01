@@ -167,6 +167,9 @@ class RunReads {
                     SELECT coalesce((SELECT string_agg(part.value->>'code','/' ORDER BY part.ordinality)
                                FROM jsonb_array_elements(x.path) WITH ORDINALITY part
                                WHERE part.ordinality <= :depth), '') AS path,
+                        (SELECT string_agg(lpad(part.value->>'order', 9, '0'), '/' ORDER BY part.ordinality)
+                               FROM jsonb_array_elements(x.path) WITH ORDINALITY part
+                               WHERE part.ordinality <= :depth) AS list_order,
                         x.path->(LEAST(:depth, jsonb_array_length(x.path)) - 1)->>'code' AS code,
                         x.path->(LEAST(:depth, jsonb_array_length(x.path)) - 1)->>'title' AS title,
                         x.unit, x.excluded, x.quantity,
@@ -174,7 +177,9 @@ class RunReads {
                         CASE WHEN jsonb_typeof(x.display) = 'object' THEN x.display->>'unit' ELSE x.unit END AS shown_unit,
                         CASE WHEN jsonb_typeof(x.display) = 'object' THEN CAST(x.display->>'quantity' AS numeric) ELSE x.quantity END AS shown_quantity
                     FROM (SELECT r.codes->CAST(:system AS text)->'path' AS path, r.unit, coalesce(r.excluded, false) AS excluded, r.quantity, r.display
-                """ + from + ") x) grp GROUP BY grp.path ORDER BY grp.path";
+                """ + from + ") x) grp GROUP BY grp.path"
+                // a list kept in its own order (review E-21): its steps' places in the list; else the codes, as before
+                + " ORDER BY min(grp.list_order), grp.path";
         return named.query(sql, args, (row, index) -> group(row));
     }
 

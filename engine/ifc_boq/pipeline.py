@@ -536,7 +536,9 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
     order = {i["id"]: n for n, i in enumerate(flat["items"] + flat.get("derived", []) + flat.get("manual", []))}
 
     def sort_key(l: Json) -> tuple[Any, ...]:
-        path = [p["code"] for p in l.get("codes", {}).get(primary, {}).get("path", [])] if primary else []
+        # a list kept in its own order sorts by each step's place in it (review E-21), else by the codes
+        path = [(p["order"], "") if "order" in p else (-1, p["code"])
+                for p in l.get("codes", {}).get(primary, {}).get("path", [])] if primary else []
         # The engine's text, not an edited one: a text edit must not move the line or renumber its section (TF-105).
         text = (l.get("overridden") or {}).get("engineDescription", l["description"])
         return (0 if path else 1, path, order.get(l["ruleId"], 999), text)

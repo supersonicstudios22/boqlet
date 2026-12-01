@@ -33,6 +33,14 @@
         "locale": {
           "type": "string"
         },
+        "order": {
+          "type": "string",
+          "enum": [
+            "code",
+            "list"
+          ],
+          "description": "How lines, sections and position numbers are ordered (review E-21): `code` (default) by the codes in natural order, `list` by the codes' order in this list (a client's numbering that is not sortable). With `list`, each line's code path step carries its `order` (its index here)."
+        },
         "licence": {
           "type": "object",
           "properties": {

@@ -202,8 +202,8 @@ class _Group:
         return [*self.lines, *(line for child in self.children.values() for line in child.all_lines())]
 
     def sorted_children(self, grouping: str | None = None) -> list[_Group]:
-        """Codes in natural order; storeys bottom to top by elevation (review E-17; those without one after, in
-        natural order); rules in the order their lines come (the rule set's order); the built-in extra sections
+        """Codes in natural order, or in their list's order when it is kept (review E-21); storeys bottom to top by
+        elevation (review E-17; those without one after, in natural order); rules in the order their lines come (the rule set's order); the built-in extra sections
         ("Several storeys", "Added by hand") next to last, the "none" section last."""
         def key(g: _Group) -> tuple[bool, bool, int, bool, float, list[tuple[int, int, str]]]:
             special = g.code.startswith("~")
@@ -230,7 +230,8 @@ def section_path(line: dict[str, Any], grouping: str | None, primary: str | None
             return [{"code": MANUAL_LINES, "title": "Added by hand"}]
         return [{"code": line["ruleId"], "title": rule_labels.get(line["ruleId"]) or line["ruleId"]}]
     c = line["codes"].get(primary) if primary else None
-    return [{"code": str(step["code"]), "title": step["title"]} for step in c["path"]] if c and c.get("path") else []
+    return [{"code": str(step["code"]), "title": step["title"], **({"order": step["order"]} if "order" in step else {})}
+            for step in c["path"]] if c and c.get("path") else []
 
 
 def _rule_labels(rule_set: dict[str, Any]) -> dict[str, Any]:

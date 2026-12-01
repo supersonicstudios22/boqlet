@@ -92,7 +92,7 @@ export function codeSystemOf(grouping: string | null, systems: readonly { id: st
   return isBuiltInGrouping(grouping) ? (systems[0]?.id ?? null) : grouping;
 }
 
-/** `order`: a storey's elevation (review E-17), so storey sections run bottom to top. */
+/** `order`: a storey's elevation (review E-17) or a code's place in its list (E-21), so sections sort by it. */
 type Segment = { code: string; title: string | null; order?: number };
 
 /**
@@ -121,7 +121,8 @@ export function groupPath(l: Pick<SheetLine, "codes" | "location" | "ruleId" | "
     if (l.ruleKind === "manual") return [{ code: MANUAL_LINES, title: null }];
     return [{ code: l.ruleId, title: ruleLabels?.get(l.ruleId) ?? l.ruleId }];
   }
-  return (l.codes[grouping]?.path ?? []).map((p) => ({ code: p.code, title: p.title }));
+  // a list kept in its own order (review E-21): each step's place in it
+  return (l.codes[grouping]?.path ?? []).map((p) => ({ code: p.code, title: p.title, ...(typeof p.order === "number" ? { order: p.order } : {}) }));
 }
 
 /**
@@ -179,11 +180,20 @@ export function linesInGroup(lines: readonly SheetLine[], system: string | null,
 export function topGroups(lines: readonly Pick<SheetLine, "codes">[], system: string | null) {
   if (!system) return [];
   const out = new Map<string, string>();
+  const order = new Map<string, number>();         // a list kept in its own order (review E-21)
   for (const l of lines) {
     const top = l.codes[system]?.path[0];
     out.set(top?.code ?? UNCLASSIFIED, top ? `${top.code} ${top.title}` : "");
+    if (top && typeof top.order === "number") order.set(top.code, top.order);
   }
-  return [...out].sort(([a], [b]) => (a === UNCLASSIFIED ? 1 : b === UNCLASSIFIED ? -1 : a.localeCompare(b, undefined, { numeric: true }))).map(([code, label]) => ({ code, label }));
+  const compare = (a: string, b: string) => {
+    if (a === UNCLASSIFIED) return 1;
+    if (b === UNCLASSIFIED) return -1;
+    const oa = order.get(a), ob = order.get(b);
+    if (oa !== undefined && ob !== undefined && oa !== ob) return oa - ob;
+    return a.localeCompare(b, undefined, { numeric: true });
+  };
+  return [...out].sort(([a], [b]) => compare(a, b)).map(([code, label]) => ({ code, label }));
 }
 
 /** Distinct values for the filter menus. */
@@ -218,7 +228,7 @@ interface Node {
   lines: SheetLine[];
   /** The lines in the group's totals: its own and its subgroups', without excluded lines. */
   members: SheetLine[];
-  /** A storey's elevation (review E-17): the lowest its lines carry. */
+  /** A storey's elevation (review E-17), or a code's place in a list kept in its own order (E-21). */
   order?: number;
 }
 
@@ -262,7 +272,13 @@ export function subtotal(lines: readonly ShowableLine[]) {
   const quantity = unit !== null && measured.length > 0 ? measured.reduce((sum, l) => sum + l.quantity!, 0) : null;
   return { count: included.length, unit, quantity };
 }
-const byCode = (a: Node, b: Node) => (a.id === UNCLASSIFIED ? 1 : b.id === UNCLASSIFIED ? -1 : a.code.localeCompare(b.code, undefined, { numeric: true }));
+/** Codes in natural order, or in their list's order when the list keeps its own (review E-21); Unclassified last. */
+const byCode = (a: Node, b: Node) => {
+  if (a.id === UNCLASSIFIED) return 1;
+  if (b.id === UNCLASSIFIED) return -1;
+  if (a.order !== undefined && b.order !== undefined && a.order !== b.order) return a.order - b.order;
+  return a.code.localeCompare(b.code, undefined, { numeric: true });
+};
 /**
  * Built-in sections: storeys bottom to top by elevation (review E-17; those without one after, in natural order), rules
  * in the order they come; the extra sections next to last.

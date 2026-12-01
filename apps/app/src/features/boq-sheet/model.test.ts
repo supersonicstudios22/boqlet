@@ -261,6 +261,22 @@ describe("sorting the sheet (review C-06)", () => {
   });
 });
 
+describe("a client list kept in its own order (review E-21)", () => {
+  const listed = (code: string, order: number) => {
+    const l = line([[code, `Item ${code}`]]);
+    l.codes.acme!.path = [{ code, title: `Item ${code}`, order }];
+    return l;
+  };
+  it("groups and lists top groups as the list orders its codes, not by code", () => {
+    const lines = [listed("A9", 2), listed("B", 0), listed("A10", 1)];
+    const groups = buildRows(lines, "acme").filter((r): r is GroupRow => r.kind === "group");
+    expect(groups.map((g) => g.code)).toEqual(["B", "A10", "A9"]);
+    expect(topGroups(lines, "acme").map((g) => g.code)).toEqual(["B", "A10", "A9"]);
+    // without `order`, by code in natural order as before
+    expect(topGroups([line([["A9", "x"]]), line([["B", "y"]]), line([["A10", "z"]])], "acme").map((g) => g.code)).toEqual(["A9", "A10", "B"]);
+  });
+});
+
 describe("grouping without a classification (review C-07)", () => {
   const unclassified = [
     line(null, { ruleId: "walls", location: { storey: "Level 10" }, quantity: 4 }),

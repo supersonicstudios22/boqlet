@@ -447,3 +447,34 @@ def test_storey_sections_run_bottom_to_top_whatever_their_names():
     rows = layout({"lines": lines, "ruleSet": {}}, {"groupBy": "~storey"}).rows
     assert [r.description for r in rows if r.kind == "section"] == [
         "Basement", "Ground floor", "First floor", "Attic", "Several storeys", "No storey"]
+
+
+def test_a_client_list_kept_in_its_own_order_orders_lines_sections_and_numbers(duplex_parsed):
+    """Review E-21 (N-97): `CodeList.order: "list"` keeps the client's order everywhere: the code path steps carry
+    their place, the engine's line order, the Excel's sections and the position numbers follow it; the default
+    (`code`) is unchanged."""
+    import copy
+
+    from ifc_boq import presets
+    from ifc_boq.export_formats import layout
+    from ifc_boq.pipeline import get_boq
+    codes, mapping = presets.load_classification("acme-cost-codes")
+    rs, lib = presets.load_rule_set("as-modelled")
+
+    def boq(code_list):
+        return get_boq(copy.deepcopy(duplex_parsed), rs, [(code_list, mapping)], [presets.load_dictionary("global-seed")],
+                       presets.resolution(), [], lib)
+    plain = boq(codes)
+    client = copy.deepcopy(codes)
+    client["codes"] = list(reversed(client["codes"]))       # the client lists its codes the other way round
+    client["order"] = "list"
+    listed = boq(client)
+    assert {l["key"]: l["quantity"] for l in listed["lines"]} == {l["key"]: l["quantity"] for l in plain["lines"]}
+    tops = list(dict.fromkeys(l["codes"]["acme-cost-codes"]["path"][0]["code"] for l in plain["lines"] if l["codes"]))
+    listed_tops = list(dict.fromkeys(l["codes"]["acme-cost-codes"]["path"][0]["code"] for l in listed["lines"] if l["codes"]))
+    assert listed_tops == list(reversed(tops)) and len(tops) > 2
+    assert all("order" in step for l in listed["lines"] if l["codes"] for step in l["codes"]["acme-cost-codes"]["path"])
+    assert not any("order" in step for l in plain["lines"] if l["codes"] for step in l["codes"]["acme-cost-codes"]["path"])
+    meta = {"classifications": [{"id": "acme-cost-codes", "name": "ACME"}]}
+    sections = [r.ref for r in layout(listed, meta).rows if r.kind == "section" and r.depth == 0 and r.ref]
+    assert sections == listed_tops

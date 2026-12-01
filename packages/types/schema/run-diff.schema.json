@@ -359,6 +359,10 @@
               },
               "title": {
                 "type": "string"
+              },
+              "order": {
+                "type": "number",
+                "description": "The code's index in its list, when the list is kept in its own order (`CodeList.order: \"list\"`, review E-21)."
               }
             },
             "required": [

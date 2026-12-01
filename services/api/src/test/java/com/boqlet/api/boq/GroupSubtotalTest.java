@@ -161,6 +161,33 @@ class GroupSubtotalTest {
         }
     }
 
+    /** Review E-21: a code list kept in its own order groups by its steps' places in it, not by the codes. */
+    @org.junit.jupiter.api.Test
+    void aListKeptInItsOwnOrderGroupsInThatOrder() throws Exception {
+        var source = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+        var named = new NamedParameterJdbcTemplate(source);
+        named.getJdbcTemplate().execute("CREATE TABLE IF NOT EXISTS run_lines (run_id uuid NOT NULL, line jsonb NOT NULL)");
+        UUID listed = UUID.randomUUID();
+        UUID coded = UUID.randomUUID();
+        // the client's list: "B" first, then "A10", then "A9"
+        String[][] codes = {{"A9", "2"}, {"B", "0"}, {"A10", "1"}};
+        for (var c : codes) {
+            for (var run : new UUID[] {listed, coded}) {
+                String order = run.equals(listed) ? ", \"order\": " + c[1] : "";
+                String line = "{\"unit\": \"m2\", \"quantity\": 1, \"codes\": {\"x\": {\"code\": \"" + c[0] + "\", \"title\": \"T\","
+                        + " \"path\": [{\"code\": \"" + c[0] + "\", \"title\": \"T\"" + order + "}]}}}";
+                named.update("INSERT INTO run_lines (run_id, line) VALUES (:run, CAST(:line AS jsonb))",
+                        new MapSqlParameterSource().addValue("run", run).addValue("line", line));
+            }
+        }
+        var filter = " FROM run_lines l WHERE l.run_id = :run";
+        assertThat(RunReads.groups(named, filter, new MapSqlParameterSource().addValue("run", listed).addValue("system", "x").addValue("depth", 1)))
+                .extracting(com.boqlet.contract.model.LineGroup::getPath).containsExactly("B", "A10", "A9");
+        // a list without `order` keeps today's order (by path)
+        assertThat(RunReads.groups(named, filter, new MapSqlParameterSource().addValue("run", coded).addValue("system", "x").addValue("depth", 1)))
+                .extracting(com.boqlet.contract.model.LineGroup::getPath).containsExactly("A10", "A9", "B");
+    }
+
     /** The one group the lines make, from the grouped view's SQL on PostgreSQL. */
     private static com.boqlet.contract.model.LineGroup group(JsonNode lines) throws Exception {
         var source = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());

@@ -130,7 +130,10 @@
     "noMatch": "Nijedna šifra ne odgovara filteru.",
     "prev": "← Prethodna",
     "next": "Sledeća →",
-    "pageOf": "Šifre {from}–{to} od {total}"
+    "pageOf": "Šifre {from}–{to} od {total}",
+    "headUnit": "Jedinica",
+    "noUnit": "—",
+    "unitLabel": "Jedinica za {code}"
   },
   "itemText": {
     "label": "Opis stavke za {code}",
@@ -185,7 +188,13 @@
     "passingOn": "Dalje prosleđivanje",
     "redistributable": "sme se isporučiti drugim organizacijama",
     "internal": "Interno",
-    "addLicence": "Dodaj podatke o licenci"
+    "addLicence": "Dodaj podatke o licenci",
+    "order": "Redosled",
+    "orderHint": "Kako se ređaju stavke, odeljci i redni brojevi: po šiframa ili onako kako šifre stoje u ovoj listi (numeracija naručioca koja se ne sortira).",
+    "orderOptions": {
+      "code": "Po šifri",
+      "list": "Kao u listi"
+    }
   },
   "import": {
     "title": "Uvezi šifre iz tabele",

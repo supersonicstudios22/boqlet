@@ -54,6 +54,12 @@ export interface CodeList {
   publisher?: string;
   version?: string;                 // e.g. "v1.10 (2021-07)"
   locale?: string;
+  /**
+   * How lines, sections and position numbers are ordered (review E-21): `code` (default) by the codes in natural
+   * order, `list` by the codes' order in this list (a client's numbering that is not sortable). With `list`, each
+   * line's code path step carries its `order` (its index here).
+   */
+  order?: "code" | "list";
   licence?: {
     name: string;                   // "CC BY 4.0", "NBS terms", "Proprietary – licensed to ACME"
     url?: string;
@@ -164,7 +170,12 @@ export interface LineCode {
   code: string;
   title: string;
   /** Full path from the top level, used for grouping and subtotals. */
-  path: { code: string; title: string }[];
+  path: {
+    code: string;
+    title: string;
+    /** The code's index in its list, when the list is kept in its own order (`CodeList.order: "list"`, review E-21). */
+    order?: number;
+  }[];
   source: "decision" | "map" | "ifc" | "default" | "item";
   mapRuleId?: string;
   /** The code's item text filled with this line's values (EN-010); absent when the code has none. */

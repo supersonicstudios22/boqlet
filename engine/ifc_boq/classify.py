@@ -101,6 +101,8 @@ def classify(lines: list[dict[str, Any]], code_list: dict[str, Any], cmap: dict[
              overrides: dict[str, Any] | None = None) -> None:
     system = code_list["id"]
     codes = {c["code"]: c for c in code_list["codes"]}
+    listed = code_list.get("order") == "list"                 # review E-21: the client's order, not the codes'
+    position = {c["code"]: n for n, c in enumerate(code_list["codes"])}
     for r in cmap["rules"]:
         for c in code_targets(r["code"]):
             if c not in codes:
@@ -220,7 +222,9 @@ def classify(lines: list[dict[str, Any]], code_list: dict[str, Any], cmap: dict[
             path: list[dict[str, Any]] = []
             cur, guard = codes[code], 0
             while cur and guard < 20:
-                path.insert(0, {"code": cur["code"], "title": cur["title"]})
+                # a list kept in its own order (review E-21): each step says where it stands in the list
+                path.insert(0, {"code": cur["code"], "title": cur["title"],
+                                **({"order": position[cur["code"]]} if listed else {})})
                 cur = codes.get(cur.get("parent"))
                 guard += 1
             lc = {"system": system, "code": code, "title": codes[code]["title"], "path": path, "source": src}

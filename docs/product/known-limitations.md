@@ -144,10 +144,12 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   schedule. The PDF is the bill only (no Cover or Calculation pages) and uses the built-in Helvetica (text outside
   Latin-1, e.g. Cyrillic, prints as boxes); the IFC cost schedule carries no rates and no links to the model's
   elements (they are in other files).
-- **A client's BoQ keeps its codes, texts and units, not its own order** (review D-38): a BoQ lists codes in code
-  order (2.9 before 2.10, as the sheet and the Excel do), and the import says when the file's order differs; a
-  code's unit is set by the import, not edited in the Library's code table yet (N-98); a description spread over
-  several rows without a code keeps only its first row (the others are counted as skipped).
+- **A client's BoQ keeps its codes, texts and units, and with "As listed" its order** (review D-38, E-21): a code
+  list lists codes in code order (2.9 before 2.10) unless its order is "As listed" (`order: "list"`), which the
+  engine's line order, position numbers, the Excel/PDF/CSV sections, the sheet's groups and the server-grouped sheet
+  follow; the import still says when the file's order differs, and does not set "As listed" itself. A code's unit
+  is edited in the Library's code table; it is shown, not used to measure (the line keeps its rule's unit). A
+  description spread over several rows without a code keeps only its first row (the others are counted as skipped).
 - **Work not in the models is entered, not measured** (review D-37): manual lines take a number, a formula over
   `building.*` and other lines (`line("key")`, `LINES("rule", "unit")`), a CSV/Excel block ("Import lines") and a
   code's item text and unit as a template. `LINES` sums a rule's lines, not a classification code's (codes are
