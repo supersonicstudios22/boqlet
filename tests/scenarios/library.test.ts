@@ -509,3 +509,40 @@ describe("D-35b library depth II: rebase a \"Based on it\" clone, rename ids acr
     expect(item.partFilter).toBe(`UNDER(material, "${to}")`);
   }, 120_000);
 });
+
+/** Review E-19 (N-01): a federation draft is checked by the engine before publishing, as resolution drafts are (A-04). */
+describe("E-19 federation settings drafts are checked before publishing", () => {
+  it("saves a bad federation draft with the engine's problems and refuses to publish it", async () => {
+    // Its own org: Free allows one org preset (P57).
+    const lead = await signUp("Ownership Lead", uniqueEmail("ownership"));
+    const api = client(lead.token);
+    const { data: org } = await api.POST("/orgs", { body: { name: "Ownership Firm", slug: slug("ownership") } });
+    const { data: preset, error } = await api.POST("/orgs/{orgId}/presets", { params: { path: { orgId: org!.id } }, body: { kind: "federation", name: `Owners ${slug("f")}`, start: { mode: "empty" } } });
+    expect(error).toBeUndefined();
+    const draftOf = async () => {
+      const p = (await api.GET("/presets/{presetId}", { params: { path: { presetId: preset!.id } } })).data!;
+      return (await api.GET("/preset-versions/{presetVersionId}", { params: { path: { presetVersionId: (p.draft ?? p.latestPublishedVersion)!.id } } })).data!.doc as Record<string, unknown>;
+    };
+    const save = async (values: Record<string, unknown>) =>
+      api.PUT("/presets/{presetId}/draft", { params: { path: { presetId: preset!.id } }, body: { doc: { ...(await draftOf()), ...values } } });
+    const publish = () => api.POST("/presets/{presetId}/publish", { params: { path: { presetId: preset!.id } }, body: { changeNote: "Tighter duplicates" } });
+
+    // 0 would make every pair of one class a duplicate: the engine's check says so on save and refuses the publish.
+    const saved = await save({ duplicateOverlap: 0 });
+    expect(saved.response.status).toBe(200);
+    expect(saved.data!.problems.some((p) => p.includes("duplicateOverlap"))).toBe(true);
+    const bad = await publish();
+    expect(bad.response.status).toBe(409);
+    expect(bad.error).toMatchObject({ code: "draft_has_problems" });
+    expect(JSON.stringify(bad.error)).toContain("duplicateOverlap (0) is outside 0..1");
+    // A field the schema doesn't know is refused the same way.
+    await save({ duplicateOverlap: 0.6, ownership: {} });
+    expect((await publish()).response.status).toBe(409);
+
+    const fixed = await draftOf();
+    delete fixed.ownership;
+    await api.PUT("/presets/{presetId}/draft", { params: { path: { presetId: preset!.id } }, body: { doc: fixed } });
+    const published = await publish();
+    expect(published.response.status, JSON.stringify(published.error)).toBe(200);
+  });
+});

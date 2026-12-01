@@ -343,7 +343,8 @@ def scope_problems(scope: Any) -> list[str]:
 def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None = None) -> list[str]:
     """Problems with a draft preset, as messages. [] = the engine would accept it.
 
-    kind: rules | dictionaries | classifications ({"codeList", "map"}) | resolution | model-scope (a model's `scope`).
+    kind: rules | dictionaries | classifications ({"codeList", "map"}) | resolution | federation | model-scope (a
+    model's `scope`).
     `library`: other unsaved drafts of the same kind, so a draft patch can extend a draft.
     Uses the same checks as loading and the preset tests; never runs a model.
     """
@@ -398,6 +399,17 @@ def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None =
         if block < warn:
             problems.append(f"contradictionBlockPct ({block:g}) is below contradictionWarnPct ({warn:g}): a contradiction "
                             f"must be asked before it can block")
+        return problems + _expr_problems({k: v for k, v in doc.items() if k != "id"})
+    if kind == "federation":
+        problems = _schema_problems(doc, "federation", "")
+        if problems:
+            return problems
+        # Ranges are checked here, not in the schema, so a stored preset outside them still runs (review E-19).
+        if doc["storeyTolerance"] < 0:
+            problems.append(f"storeyTolerance ({doc['storeyTolerance']:g}) is below 0: it is a distance in metres")
+        if not 0 < doc["duplicateOverlap"] <= 1:
+            problems.append(f"duplicateOverlap ({doc['duplicateOverlap']:g}) is outside 0..1 (above 0): it is a share of "
+                            f"the smaller box, and 0 would make every pair of one class a duplicate")
         return problems + _expr_problems({k: v for k, v in doc.items() if k != "id"})
     if kind == "classifications":
         from .templates import check as check_item_text

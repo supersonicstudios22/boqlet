@@ -25,7 +25,7 @@ import static com.boqlet.contract.model.OrgRole.*;
 public class Library {
     private static final Map<PresetKind, String> CHECKS = Map.of(PresetKind.RULE_SET, "rules",
             PresetKind.DICTIONARY, "dictionaries", PresetKind.CLASSIFICATION, "classifications",
-            PresetKind.RESOLUTION, "resolution");
+            PresetKind.RESOLUTION, "resolution", PresetKind.FEDERATION, "federation");
     private final JdbcTemplate database;
     private final StoredJson json;
     private final PresetCatalog catalog;

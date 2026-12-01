@@ -185,3 +185,25 @@ def test_a_model_scope_is_checked_against_its_schema():
     assert rpc.call("check", {"kind": "model-scope", "doc": {"exclude": [{"ifcClass": "IfcFurnishingElement"}]}}, None) == {"ok": True, "problems": []}
     bad = rpc.call("check", {"kind": "model-scope", "doc": {"exlude": [{"ifcClass": "IfcFurnishingElement"}]}}, None)
     assert not bad["ok"] and any("exlude" in p for p in bad["problems"]), bad
+
+
+@pytest.mark.parametrize("change, problem", [
+    ({}, None),
+    ({"id": "strict-owners", "name": "Strict owners"}, None),     # the Library writes both into every preset it creates
+    ({"storeyTolerance": 0, "duplicateOverlap": 1}, None),
+    ({"duplicateOverlap": 1.5}, "duplicateOverlap (1.5) is outside 0..1"),
+    ({"duplicateOverlap": 0}, "duplicateOverlap (0) is outside 0..1"),
+    ({"storeyTolerance": -0.1}, "storeyTolerance (-0.1) is below 0"),
+    ({"storeyTolerance": "0.25"}, "storeyTolerance: '0.25' is not of type 'number'"),
+    ({"overlapBlocking": "yes"}, "overlapBlocking"),
+    ({"disciplines": {"mep": {"owns": [{"ifcClass": "IfcPipeSegment"}], "rests": True}}}, "disciplines/mep"),
+    ({"disciplines": {"mep": {"owns": [{"field": "name", "op": "matches", "value": "(unclosed"}]}}}, "regex"),
+])
+def test_the_federation_check_accepts_and_refuses_drafts(change, problem):
+    """Review E-19 (N-01): a federation draft is checked before publishing, as resolution drafts are (A-04)."""
+    from ifc_boq import rpc
+    result = rpc.call("check", {"kind": "federation", "doc": {**presets.federation(), **change}}, None)
+    if problem is None:
+        assert result == {"ok": True, "problems": []}
+    else:
+        assert not result["ok"] and any(problem in p for p in result["problems"]), result["problems"]
