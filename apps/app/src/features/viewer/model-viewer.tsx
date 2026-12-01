@@ -2,19 +2,27 @@
 
 import { Tooltip } from "@/components/ui/tooltip";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Box as BoxIcon, EyeOff, Focus, Maximize, RotateCcw, X } from "lucide-react";
+import { Box as BoxIcon, EyeOff, Focus, ListFilter, Maximize, RotateCcw, X } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCoverage, useElementLines, useModelScenes, type SceneIndex } from "@/api/hooks/viewer";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { buildLinks, colorsFor, elementOfMesh, type ColorMode, type LegendEntry, type LinkLine } from "./links";
+import { buildLinks, colorsFor, elementOfMesh, scopedElements, type ColorMode, type LegendEntry, type LinkLine } from "./links";
 import type { Box, SceneView } from "./scene-view";
 import { useUnit } from "@/i18n/units";
 import { hasWebGL } from "./webgl";
 import { viewerPalette } from "./palette";
 import { useTheme } from "next-themes";
 import { useBoqFormat } from "@/i18n/boq-format";
+import { materialsOf, type ElementFilter } from "@/features/boq-sheet/shared-filter";
+
+/** The filters the 3D view can set on the shared filter bar (review D-54): from a picked element. */
+export interface ViewerFilter {
+  ifcClass?: string;
+  typeName?: string;
+  material?: string;
+}
 
 /** A line of a changed element, before and after (the Changes tab, F07 §9). */
 export interface ChangedLine {
@@ -51,6 +59,9 @@ export function ModelViewer({
   focusKeys = null,
   focusGuids = null,
   scope = null,
+  elementFilter = null,
+  filter,
+  onFilter,
   stacked = false,
   onOpenLine,
   onSelectionChange,
@@ -69,6 +80,11 @@ export function ModelViewer({
   focusKeys?: readonly string[] | null;
   /** The lines the shared filter leaves (F07 §9): only their elements are shown strongly. */
   scope?: readonly string[] | null;
+  /** The shared filter's class and type (review D-54): of the scope's lines, only the elements that match are shown strongly. */
+  elementFilter?: ElementFilter | null;
+  /** The shared filters in force, and a way to set them from a picked element (review D-54: filtering in 3D filters the sheet). */
+  filter?: ViewerFilter;
+  onFilter?: (patch: ViewerFilter) => void;
   /** Panel under the canvas (the split view beside the sheet). */
   stacked?: boolean;
   onOpenLine?: (key: string) => void;
@@ -197,7 +213,12 @@ export function ModelViewer({
     if (focusKeys?.length) return [...new Set(focusKeys.flatMap((k) => links.elementsOf(k)))];
     return focusGuids ? [...focusGuids] : [];
   }, [legendPick, legend, focusLine, focusKeys, focusGuids, links]);
-  const scopeMeshes = useMemo(() => (scope ? links.meshesOf(new Set(scope.flatMap((k) => links.elementsOf(k)))) : null), [scope, links]);
+  const efClass = elementFilter?.ifcClass;
+  const efType = elementFilter?.typeName;
+  const scopeMeshes = useMemo(() => {
+    const guids = scopedElements(scope, links, elements, efClass || efType ? { ifcClass: efClass, typeName: efType } : null);
+    return guids ? links.meshesOf(guids) : null;
+  }, [scope, links, elements, efClass, efType]);
   const focusMeshes = useMemo(() => links.meshesOf(focusElements), [links, focusElements]);
   const pickedMeshes = useMemo(() => links.meshesOf(picked), [links, picked]);
   const allLoaded = loaded.size === models.length && models.length > 0;
@@ -480,7 +501,16 @@ export function ModelViewer({
             </div>
             {changedLines && <ChangedLines rows={changedLines} onOpenLine={onOpenLine} />}
             {single ? (
-              <ElementPanel runId={changedLines ? undefined : runId} guid={single} element={elements[single]} modelLabel={models.find((m) => m.versionId === modelOf.get(single))?.label} onOpenLine={onOpenLine} />
+              <ElementPanel
+                runId={changedLines ? undefined : runId}
+                guid={single}
+                element={elements[single]}
+                modelLabel={models.find((m) => m.versionId === modelOf.get(single))?.label}
+                materials={[...new Set(links.linesOf(single).flatMap((l) => materialsOf(l)))]}
+                filter={filter}
+                onFilter={onFilter}
+                onOpenLine={onOpenLine}
+              />
             ) : changedLines ? null : (
               <ul className="flex flex-col gap-0.5">
                 {pickedLines.map((l) => (
@@ -598,35 +628,59 @@ function ElementPanel({
   guid,
   element,
   modelLabel,
+  materials,
+  filter,
+  onFilter,
   onOpenLine,
 }: {
   runId?: string;
   guid: string;
   element?: SceneIndex["elements"][string];
   modelLabel?: string;
+  /** The material terms the element's lines are keyed by (review D-54). */
+  materials: string[];
+  filter?: ViewerFilter;
+  onFilter?: (patch: ViewerFilter) => void;
   onOpenLine?: (key: string) => void;
 }) {
   const unitLabel = useUnit();
   const t = useTranslations("viewer.element");
   const format = useBoqFormat();
   const detail = useElementLines(runId, guid);
-  const rows: [string, string | undefined][] = [
-    [t("class"), element?.ifcClass ?? detail.data?.ifcClass],
+  // Class, type and material each offer "show only this" on the shared filter bar (review D-54).
+  const rows: [string, string | undefined, (keyof ViewerFilter)?][] = [
+    [t("class"), element?.ifcClass ?? detail.data?.ifcClass, "ifcClass"],
     [t("name"), element?.name ?? detail.data?.name],
-    [t("type"), element?.type ?? detail.data?.type],
+    [t("type"), element?.type ?? detail.data?.type, "typeName"],
     [t("storey"), element?.storey ?? detail.data?.storey],
     [t("model"), modelLabel],
     [t("status"), detail.data?.status ? t(`statuses.${detail.data.status}`) : undefined],
+    ...materials.map((m): [string, string, keyof ViewerFilter] => [t("material"), m, "material"]),
   ];
+  const filterButton = (key: keyof ViewerFilter, value: string) => {
+    if (!onFilter) return null;
+    const on = filter?.[key] === value;
+    const label = on ? t("unfilter", { value }) : t("filterBy", { value });
+    return (
+      <Tooltip content={label}>
+        <Button variant="ghost" size="icon-sm" aria-label={label} aria-pressed={on} onClick={() => onFilter({ [key]: on ? undefined : value })} data-testid={`viewer-filter-${key}`} data-value={value}>
+          <ListFilter aria-hidden />
+        </Button>
+      </Tooltip>
+    );
+  };
   return (
     <div className="flex flex-col gap-2" data-testid="viewer-element" data-guid={guid}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
         {rows
           .filter(([, v]) => v)
-          .map(([k, v]) => (
-            <div key={k} className="contents">
+          .map(([k, v, key]) => (
+            <div key={`${k}:${v}`} className="contents">
               <dt className="text-muted-foreground">{k}</dt>
-              <dd className="min-w-0 break-words">{v}</dd>
+              <dd className="flex min-w-0 items-center gap-1 break-words">
+                <span className="min-w-0 flex-1">{v}</span>
+                {key && filterButton(key, v!)}
+              </dd>
             </div>
           ))}
         <dt className="text-muted-foreground">{t("globalId")}</dt>

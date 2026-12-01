@@ -9,6 +9,7 @@
  */
 import type { SceneIndex } from "@/api/hooks/viewer";
 import { DEFAULT_PALETTE, type ViewerPalette } from "./palette";
+import { elementPasses, type ElementFilter } from "@/features/boq-sheet/shared-filter";
 
 /** What links need of a line (a run line, possibly with the sheet's current edits). */
 export interface LinkLine {
@@ -20,6 +21,8 @@ export interface LinkLine {
   trace: { elements: { guid: string; model?: string }[]; sourceLine?: string };
   /** The line carries a person's edit (F06 §6). */
   edited?: boolean;
+  /** The rule's line-key values (the material a line is keyed by, review D-54). */
+  keys?: Record<string, unknown>;
 }
 
 export type SceneElements = SceneIndex["elements"];
@@ -66,6 +69,18 @@ export function elementOfMesh(mesh: string, elements: SceneElements, links: Link
   if (links.directLinesOf(mesh).length) return mesh;
   const parent = elements[mesh]?.parent;
   return parent && elements[parent]?.parts?.includes(mesh) ? parent : mesh;
+}
+
+/**
+ * The elements the shared filter leaves in the model (review D-54, F07 §9): the elements of the lines it leaves
+ * (`scope`, null: every line), and of those only the ones of the filtered IFC class and type. Null when nothing narrows.
+ */
+export function scopedElements(scope: readonly string[] | null, links: Links, elements: SceneElements, filter: ElementFilter | null): Set<string> | null {
+  const ef = filter && (filter.ifcClass || filter.typeName) ? filter : null;
+  if (!scope && !ef) return null;
+  const guids = scope ? new Set(scope.flatMap((k) => links.elementsOf(k))) : new Set(Object.keys(elements));
+  if (!ef) return guids;
+  return new Set([...guids].filter((g) => elementPasses(elements[g], ef)));
 }
 
 /* ---------------------------------------------------------------- colour modes (F07 §5) */

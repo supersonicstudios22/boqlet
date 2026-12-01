@@ -162,7 +162,7 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
           // No finished run yet: the first run's skeleton while it works, else what to do (review C-05).
           <SheetPlaceholder generating={headerState(boq.data, runs.data).kind === "active"} />
         ))}
-      {tab === "viewer" && <ViewerTab run={current} base={base} />}
+      {tab === "viewer" && <ViewerTab run={current} boq={boq.data} base={base} />}
       {tab === "changes" && <ChangesTab boq={boq.data} runs={runs.data} base={base} />}
       {tab === "log" && <LogTab key={current?.id ?? "none"} run={current} />}
       {tab === "questions" && <QuestionsTab boq={boq.data} />}

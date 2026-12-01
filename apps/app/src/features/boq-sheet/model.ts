@@ -6,6 +6,7 @@
  * Pure functions: no React, no formatting.
  */
 import { orderSection, type SheetLine } from "./edits";
+import { materialsOf, type LineFacts } from "./shared-filter";
 
 export type Source = "measured" | "derived" | "manual" | "flagged";
 
@@ -31,6 +32,21 @@ export interface SheetFilters {
   group?: string;
   /** Only these lines ("only these lines" from a selection in the model, F07 §9). */
   keys?: ReadonlySet<string>;
+  /** Review D-54, shared with the 3D view: lines with an element of this IFC class, of this type, keyed by this material term. */
+  ifcClass?: string;
+  typeName?: string;
+  material?: string;
+  /** Lines added or changed since a saved version (its run; the label names it in the chip). */
+  changedSince?: { runId: string; label: string };
+}
+
+/**
+ * What the shared filters read besides the lines (review D-54): each line's classes and types from the scene index,
+ * and the lines the change report found changed. Until one is in (`undefined`), its filter lets every line through.
+ */
+export interface FilterContext {
+  facts?: ReadonlyMap<string, LineFacts>;
+  changed?: ReadonlySet<string>;
 }
 
 export interface GroupRow {
@@ -116,12 +132,23 @@ export function shownDescription(l: Pick<SheetLine, "description" | "codes" | "e
   return (system && l.codes[system]?.text) || l.description;
 }
 
-export function filterLines(lines: SheetLine[], f: SheetFilters, system: string | null = null): SheetLine[] {
+export function filterLines<L extends Pick<SheetLine, "key" | "keys" | "codes" | "source" | "toConfirm" | "excluded" | "location" | "family" | "trace" | "description"> & { edit?: unknown }>(
+  lines: L[],
+  f: SheetFilters,
+  system: string | null = null,
+  context: FilterContext = {},
+): L[] {
   const q = f.q?.trim().toLowerCase();
   const group = system ? f.group : undefined;
-  if (!f.source && !f.storey && !f.family && !f.model && !q && !group && !f.keys) return lines;
+  const facts = f.ifcClass || f.typeName ? context.facts : undefined;
+  const changed = f.changedSince ? context.changed : undefined;
+  if (!f.source && !f.storey && !f.family && !f.model && !q && !group && !f.keys && !facts && !f.material && !changed) return lines;
   return lines.filter((l) => {
     if (f.keys && !f.keys.has(l.key)) return false;
+    if (changed && !changed.has(l.key)) return false;
+    if (facts && f.ifcClass && !facts.get(l.key)?.classes.has(f.ifcClass)) return false;
+    if (facts && f.typeName && !facts.get(l.key)?.types.has(f.typeName)) return false;
+    if (f.material && !materialsOf(l).includes(f.material)) return false;
     if (group && (l.codes[system!]?.path[0]?.code ?? UNCLASSIFIED) !== group) return false;
     if (f.source === "edited" ? !l.edit : f.source === "excluded" ? !l.excluded : f.source && shownSource(l) !== f.source) return false;
     if (f.storey && !storeysOf(l.location).includes(f.storey)) return false;
@@ -148,7 +175,7 @@ export function linesInGroup(lines: readonly SheetLine[], system: string | null,
 }
 
 /** Top-level groups of a system, for the code-group filter. */
-export function topGroups(lines: readonly SheetLine[], system: string | null) {
+export function topGroups(lines: readonly Pick<SheetLine, "codes">[], system: string | null) {
   if (!system) return [];
   const out = new Map<string, string>();
   for (const l of lines) {
@@ -159,7 +186,7 @@ export function topGroups(lines: readonly SheetLine[], system: string | null) {
 }
 
 /** Distinct values for the filter menus. */
-export function facets(lines: SheetLine[]) {
+export function facets(lines: readonly Pick<SheetLine, "location" | "family" | "trace">[]) {
   const storeys = new Set<string>();
   const families = new Set<string>();
   const models = new Set<string>();

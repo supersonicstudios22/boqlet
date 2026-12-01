@@ -4,7 +4,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { getCoreRowModel, useReactTable, type ColumnDef, type VisibilityState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp, Box, ChevronDown, ChevronRight, Columns3, Download, Ellipsis, FileUp, GripVertical, ListFilter, Plus, Undo2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Box, ChevronDown, ChevronRight, Columns3, Download, Ellipsis, FileUp, GripVertical, Plus, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -22,7 +22,6 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { InTabsRow } from "@/features/boqs/workspace-slots";
 import { SHEET_GRID_ID, takeGridFocusRequest } from "@/features/boqs/workspace-shortcuts";
 import { RovingToolbar } from "@/components/roving-toolbar";
@@ -30,7 +29,7 @@ import { createPortal } from "react-dom";
 import { Input } from "@/components/ui/input";
 import { useOrg } from "@/features/orgs/org-context";
 import { SearchPicker } from "@/features/questions/search-picker";
-import { ModelViewer } from "@/features/viewer/model-viewer";
+import { LazyModelViewer } from "@/features/viewer/lazy-viewer";
 import { showIn3dHref, viewerModels } from "@/features/viewer/viewer-tab";
 import { cn } from "@/lib/utils";
 import dynamic from "next/dynamic";
@@ -45,9 +44,12 @@ import { LargeSheet } from "./large-sheet";
 import { LineDetailPanel } from "./line-detail";
 import { LineEdits, type LineActions } from "./line-edits";
 import { SystemRulesHint } from "@/features/setup/system-rules-hint";
-import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, type SourceFilter, shownDescription, shown, shownInOtherUnit, storeysOf } from "./model";
+import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, shownDescription, shown, shownInOtherUnit, storeysOf } from "./model";
 import { columnTrack, DENSITIES, fitWidth, readColumnWidths, rowHeight, saveColumnWidths, clampWidth, selectedRowHeight, type ColumnWidths, type Density } from "./sheet-layout";
 import { StatusMark } from "./status-mark";
+import { FilterBar, useFilterContext } from "./filter-bar";
+import { useSharedFilters } from "./filter-store";
+import { factOptions } from "./shared-filter";
 import { useCodeLists, useCodeListSeparators } from "./use-code-lists";
 import { positionNumbers } from "./positions";
 import { NotInModelsBar, NotInModelsPanel } from "./not-in-models";
@@ -87,7 +89,6 @@ const DEFAULT_SPLIT = 68;
 const DRAWER = { initial: 440, min: 320, max: 960 } as const;
 /** Room under the last row while the bulk bar floats over the grid's foot, so it never hides a line (review C-01). */
 const BULK_SPACE = 64;
-const SOURCES: SourceFilter[] = ["measured", "derived", "manual", "flagged", "edited", "excluded"];
 /** F06 §6: the last 20 edits can be undone. */
 const UNDO_DEPTH = 20;
 const DRAG_TYPE = "application/x-boqlet-line";
@@ -263,7 +264,9 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
     const doc = (ruleSet.data?.flattened ?? ruleSet.data?.doc) as { items?: { id: string; label?: string }[]; derived?: { id: string; label?: string }[] } | undefined;
     return new Map([...(doc?.items ?? []), ...(doc?.derived ?? [])].flatMap((r) => (r.label ? [[r.id, r.label] as const] : [])));
   }, [ruleSet.data]);
-  const [filters, setFilters] = useState<SheetFilters>({});
+  // Shared with the 3D view beside the sheet and the Viewer tab (review D-54, F07 §9).
+  const [filters, setFilters] = useSharedFilters(run.id, codeSystem);
+  const [wantFacts, setWantFacts] = useState(false);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   // Review C-06 (DEC-46): a header sorts the lines inside their groups; the sheet's own order is the default.
   const [sort, setSort] = useState<SheetSort | null>(null);
@@ -354,8 +357,10 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   // F06 §13: numbers follow what the sheet shows, so they renumber at once as lines are edited.
   const separators = useCodeListSeparators(run);
   const positions = useMemo(() => positionNumbers(all, codeSystem, codeSystem ? separators.get(codeSystem) : undefined), [all, codeSystem, separators]);
+  const filterData = useFilterContext(run, all, filters, wantFacts);
   const options = useMemo(() => facets(all), [all]);
-  const filtered = useMemo(() => filterLines(all, filters, codeSystem), [all, filters, codeSystem]);
+  const factValues = useMemo(() => factOptions(all, filterData.context.facts ?? null), [all, filterData.context.facts]);
+  const filtered = useMemo(() => filterLines(all, filters, codeSystem, filterData.context), [all, filters, codeSystem, filterData.context]);
   const groups = useMemo(() => topGroups(all, codeSystem), [all, codeSystem]);
   const models3d = useMemo(() => viewerModels(run), [run]);
   // The viewer colours "edited" from the sheet's current edits (F07 §5).
@@ -796,16 +801,6 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const warningList = warnings.data ?? [];
   const notInModelsCollapsed = me.data?.preferences?.notInModelsCollapsed ?? false;
   const setNotInModelsCollapsed = (notInModelsCollapsed: boolean) => savePreferences.mutate({ notInModelsCollapsed });
-  // The filters in force, each a chip that removes it (review C-01): the bar stays one row whatever is filtered.
-  const chips: { key: keyof SheetFilters; name: string; value: string }[] = [
-    ...(filters.source ? [{ key: "source" as const, name: t("source"), value: t(`sources.${filters.source}`) }] : []),
-    ...(filters.storey ? [{ key: "storey" as const, name: t("storey"), value: filters.storey }] : []),
-    ...(filters.group ? [{ key: "group" as const, name: t("codeGroup"), value: filters.group === UNCLASSIFIED ? t("unclassified") : (groups.find((g) => g.code === filters.group)?.label ?? filters.group) }] : []),
-    ...(filters.family ? [{ key: "family" as const, name: t("family"), value: t.has(`families.${filters.family}`) ? t(`families.${filters.family}`) : filters.family }] : []),
-    ...(filters.model ? [{ key: "model" as const, name: t("model"), value: modelNames.get(filters.model) ?? filters.model.slice(0, 8) }] : []),
-    ...(filters.keys ? [{ key: "keys" as const, name: t("model3d"), value: t("onlyTheseLines") }] : []),
-  ];
-  const panelFilters = chips.filter((c) => c.key !== "keys").length;
   const showBulk = editable && checkedKeys.length > 0;
   const columnItems = table
     .getAllLeafColumns()
@@ -929,96 +924,19 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
               <option value="">{t("noGrouping")}</option>
             </NativeSelect>
           </label>
-          <Popover>
-            <PopoverTrigger render={<Button variant="outline" data-testid="sheet-filters" />}>
-              <ListFilter aria-hidden />
-              {t("filters")}
-              {panelFilters > 0 && (
-                <span className="rounded-[var(--radius)] bg-link px-1 text-on-fill tabular-nums" aria-label={t("filtersActive", { count: panelFilters })}>
-                  {panelFilters}
-                </span>
-              )}
-            </PopoverTrigger>
-            <PopoverContent className="flex w-72 flex-col gap-3" data-testid="sheet-filters-panel">
-              <label className="flex flex-col gap-1">
-                <span className="label-caps text-muted-foreground">{t("source")}</span>
-                <NativeSelect value={filters.source ?? ""} onChange={(e) => setFilter("source", e.target.value as SourceFilter)} data-testid="filter-source">
-                  <option value="">{t("all")}</option>
-                  {SOURCES.map((s) => (
-                    <option key={s} value={s}>
-                      {t(`sources.${s}`)}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </label>
-              {options.storeys.length > 0 && (
-                <label className="flex flex-col gap-1">
-                  <span className="label-caps text-muted-foreground">{t("storey")}</span>
-                  <NativeSelect value={filters.storey ?? ""} onChange={(e) => setFilter("storey", e.target.value)} data-testid="filter-storey">
-                    <option value="">{t("all")}</option>
-                    {options.storeys.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </label>
-              )}
-              {codeSystem && groups.length > 1 && (
-                <label className="flex flex-col gap-1">
-                  <span className="label-caps text-muted-foreground">{t("codeGroup")}</span>
-                  <NativeSelect value={filters.group ?? ""} onChange={(e) => setFilter("group", e.target.value)} data-testid="filter-group">
-                    <option value="">{t("all")}</option>
-                    {groups.map((g) => (
-                      <option key={g.code} value={g.code}>
-                        {g.code === UNCLASSIFIED ? t("unclassified") : g.label}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </label>
-              )}
-              {options.families.length > 1 && (
-                <label className="flex flex-col gap-1">
-                  <span className="label-caps text-muted-foreground">{t("family")}</span>
-                  <NativeSelect value={filters.family ?? ""} onChange={(e) => setFilter("family", e.target.value)} data-testid="filter-family">
-                    <option value="">{t("all")}</option>
-                    {options.families.map((s) => (
-                      <option key={s} value={s}>
-                        {t.has(`families.${s}`) ? t(`families.${s}`) : s}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </label>
-              )}
-              {options.models.length > 1 && (
-                <label className="flex flex-col gap-1">
-                  <span className="label-caps text-muted-foreground">{t("model")}</span>
-                  <NativeSelect value={filters.model ?? ""} onChange={(e) => setFilter("model", e.target.value)} data-testid="filter-model">
-                    <option value="">{t("all")}</option>
-                    {options.models.map((m) => (
-                      <option key={m} value={m}>
-                        {modelNames.get(m) ?? m.slice(0, 8)}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </label>
-              )}
-            </PopoverContent>
-          </Popover>
-          {chips.map((c) => (
-            <Button key={c.key} variant="outline" size="sm" onClick={() => setFilter(c.key, "")} aria-label={t("removeFilter", { name: c.name, value: c.value })} data-testid={`filter-chip-${c.key}`}>
-              <span className="text-muted-foreground">{c.name}:</span> {c.value}
-              <X aria-hidden />
-            </Button>
-          ))}
-          {filtering && (
-            <span className="flex items-center gap-2 text-muted-foreground tabular-nums" role="status" data-testid="filtered-count">
-              {t("filtered", { shown: filtered.length, total: all.length })}
-              <button type="button" className="text-link hover:underline" onClick={() => setFilters({})} data-testid="clear-filters">
-                {t("clearFilters")}
-              </button>
-            </span>
-          )}
+          {/* The filter bar the 3D view shares (review C-01 chips, D-54). */}
+          <FilterBar
+            filters={filters}
+            setFilter={setFilter}
+            clear={() => setFilters({})}
+            options={{ ...options, ...factValues, codeSystem, groups, loadingFacts: filterData.loadingFacts }}
+            modelNames={modelNames}
+            since={{ boqId: boq.id, runId: run.id }}
+            counts={filtering ? { shown: filtered.length, total: all.length } : null}
+            comparing={filterData.comparing}
+            compareFailed={filterData.compareFailed}
+            onOpen={() => setWantFacts(true)}
+          />
         </RovingToolbar>
         <Input ref={search} type="search" value={filters.q ?? ""} aria-label={t("search")} placeholder={t("searchHint")} onChange={(e) => setFilter("q", e.target.value)} className="w-56 min-w-40 flex-1 xl:max-w-80" data-testid="sheet-search" />
         {/* Always the same actions in the same order (review C-01); below 1280 px they fold into one menu. */}
@@ -1175,7 +1093,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
             <div className="relative min-h-0 min-w-0" style={modelPane ? { flex: "1 1 0%" } : { flex: `0 0 min(${drawerWidth}px, 45%)` }} data-testid="sheet-side">
               {modelPane && (
                 <div className="absolute inset-0 overflow-y-auto">
-                  <ModelViewer
+                  <LazyModelViewer
                     key={run.id}
                     stacked
                     models={models3d}
@@ -1185,6 +1103,9 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
                     focusLine={selected}
                     focusKeys={selectedGroup ? linesInGroup(filtered, groupBy, selectedGroup) : null}
                     scope={filtering ? filtered.map((l) => l.key) : null}
+                    elementFilter={filters.ifcClass || filters.typeName ? { ifcClass: filters.ifcClass, typeName: filters.typeName } : null}
+                    filter={filters}
+                    onFilter={(patch) => setFilters((f) => ({ ...f, ...patch }))}
                     onOpenLine={setSelected}
                     onSelectionChange={setModelSelection}
                   />

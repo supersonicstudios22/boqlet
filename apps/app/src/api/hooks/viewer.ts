@@ -40,6 +40,21 @@ export function useModelScenes(versionIds: string[], publicToken?: string) {
   });
 }
 
+/**
+ * Only the scene indexes (no geometry) of these model versions, when `enabled`: what the sheet's class and type
+ * filters read (review D-54). The same cache entries as `useModelScenes`, so an open 3D view has already loaded them.
+ */
+export function useSceneIndexes(versionIds: string[], enabled: boolean) {
+  return useQueries({
+    queries: versionIds.map((versionId) => ({
+      queryKey: keys.scene(versionId),
+      ...FOREVER,
+      enabled,
+      queryFn: async () => (await api.GET("/model-versions/{versionId}/scene", { params: { path: { versionId } } })).data!,
+    })),
+  });
+}
+
 export function useCoverage(runId: string | undefined) {
   return useQuery({
     queryKey: keys.coverage(runId ?? "none"),

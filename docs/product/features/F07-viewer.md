@@ -2,7 +2,7 @@
 
 > **Status (2026-11-22):** Built. three.js viewer over the engine's `geometry.glb` (`apps/app/src/features/viewer`): highlight, element to lines, colour modes, section box, storey filter, isolate/hide, box select. In the Changes tab a changed element lists its lines from both runs with before, after and delta (TF-102); in the split view the line detail sits above the 3D view (TF-107).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
-> - The shared filter bar lacks IFC class, type, material and "changed since a revision".
+> - **Shared filter bar (review D-54, 2026-12-01):** one filter bar for the sheet and the 3D view (`features/boq-sheet/filter-bar.tsx`, the C-01 chips), its filters kept per run while the page is open (`filter-store.ts`), so the split view's two panes and the Viewer tab show the same thing; it adds IFC class and type (from the models' scene index, through each line's elements; only the matching elements of a line are shown strongly), material (the dictionary term a line is keyed by) and "changed since" a saved version (the change report's added and changed lines). A picked element's class, type and materials each have "show only this" in its panel, which sets the same filter. Material comes from the line keys: a line whose rule does not key by material has none, and the scene index carries no material per element.
 > - No merged-mesh / id-buffer picking for models over 200k elements; "Show in 3D" from a question carries at most 300 GlobalIds.
 > - That Open Engine (D66) is not used; it stays a later option.
 

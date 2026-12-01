@@ -71,9 +71,10 @@ export function useDiffElements(diffId: string | undefined) {
 }
 
 /** The BoQ's working version and saved versions (F09 §3), for choosing what to compare with. */
-export function useRevisions(boqId: string) {
+export function useRevisions(boqId: string, enabled = true) {
   return useQuery({
     queryKey: keys.revisions(boqId),
+    enabled,
     queryFn: async () => (await api.GET("/boqs/{boqId}/revisions", { params: { path: { boqId } } })).data!,
   });
 }

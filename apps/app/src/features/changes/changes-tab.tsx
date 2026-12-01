@@ -14,7 +14,7 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ModelViewer } from "@/features/viewer/model-viewer";
+import { LazyModelViewer } from "@/features/viewer/lazy-viewer";
 import { viewerModels } from "@/features/viewer/viewer-tab";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { cn } from "@/lib/utils";
@@ -430,5 +430,5 @@ function ChangesViewer({
     return { ...byChange, ghostModels, linesOf: (guid: string) => elementLineChanges(guid, elements ?? [], lineChanges ?? [], current) };
   }, [byChange, ghostModels, toLines, elements, lineChanges]);
   if (byChange.removed.length && !fromRun) return <LoadingLines />;
-  return <ModelViewer key={`${toRun.id}|${fromRunId}|${ghostModels.length}`} models={models} runId={toRun.id} lines={toLines} systems={toRun.classifications ?? []} changes={changes} focusGuids={focus} onOpenLine={onOpenLine} className="h-[560px]" />;
+  return <LazyModelViewer key={`${toRun.id}|${fromRunId}|${ghostModels.length}`} models={models} runId={toRun.id} lines={toLines} systems={toRun.classifications ?? []} changes={changes} focusGuids={focus} onOpenLine={onOpenLine} className="h-[560px]" />;
 }

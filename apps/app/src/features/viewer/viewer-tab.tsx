@@ -1,11 +1,17 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import type { Run } from "@/api/hooks/boqs";
+import type { Boq, Run } from "@/api/hooks/boqs";
 import { useLines } from "@/api/hooks/sheet";
-import { ModelViewer, type ViewerModel } from "./model-viewer";
+import { RovingToolbar } from "@/components/roving-toolbar";
+import { FilterBar, useFilterContext } from "@/features/boq-sheet/filter-bar";
+import { useSharedFilters } from "@/features/boq-sheet/filter-store";
+import { facets, filterLines, topGroups, type SheetFilters } from "@/features/boq-sheet/model";
+import { factOptions } from "@/features/boq-sheet/shared-filter";
+import type { ViewerModel } from "./model-viewer";
+import { LazyModelViewer } from "./lazy-viewer";
 import { InlineError } from "@/components/errors/inline-error";
 
 /** Most GlobalIds a "Show in 3D" link carries in its URL (F07 §7). */
@@ -28,29 +34,62 @@ export function viewerModels(run: Run | undefined): ViewerModel[] {
   }));
 }
 
-/** The BoQ workspace's Viewer tab (F07): the current run's models, linked to its lines. */
-export function ViewerTab({ run, base }: { run: Run | undefined; base: string }) {
+/**
+ * The BoQ workspace's Viewer tab (F07): the current run's models, linked to its lines, under the filter bar the sheet
+ * shares (review D-54): the same filters, set here or in the sheet, show only their lines' elements.
+ */
+export function ViewerTab({ run, boq, base }: { run: Run | undefined; boq?: Boq; base: string }) {
   const t = useTranslations("boqs.sheet");
   const search = useSearchParams();
   const router = useRouter();
   const lines = useLines(run?.id);
   const models = useMemo(() => viewerModels(run), [run]);
-  const linkLines = useMemo(() => (lines.data ?? []).map((l) => ({ ...l, edited: !!l.overridden })), [lines.data]);
+  const linkLines = useMemo(() => (lines.data ?? []).map((l) => ({ ...l, edited: !!l.overridden, edit: l.overridden })), [lines.data]);
   const guids = useMemo(() => search.get("guids")?.split(",").filter(Boolean) ?? null, [search]);
+  const systems = useMemo(() => run?.classifications ?? [], [run]);
+  const [filters, setFilters, chosenIn] = useSharedFilters(run?.id ?? "", undefined);
+  const system = chosenIn ?? systems[0]?.id ?? null;
+  const [wantFacts, setWantFacts] = useState(false);
+  const filterData = useFilterContext(run, linkLines, filters, wantFacts);
+  const options = useMemo(() => ({ ...facets(linkLines), ...factOptions(linkLines, filterData.context.facts ?? null), codeSystem: system, groups: topGroups(linkLines, system) }), [linkLines, filterData.context.facts, system]);
+  const filtered = useMemo(() => filterLines(linkLines, filters, system, filterData.context), [linkLines, filters, system, filterData.context]);
+  const modelNames = useMemo(() => new Map((run?.models ?? []).map((m) => [m.id, m.fileName])), [run]);
+  const filtering = filtered.length !== linkLines.length;
+  const setFilter = <K extends keyof SheetFilters>(key: K, value: SheetFilters[K] | "") => setFilters((f) => ({ ...f, [key]: value || undefined }));
 
   if (!run) return <p className="text-muted-foreground">{t("empty")}</p>;
   if (lines.isError) return <InlineError error={lines.error} onRetry={() => lines.refetch()} />;
   return (
-    <ModelViewer
-      key={run.id}
-      models={models}
-      runId={run.id}
-      lines={linkLines}
-      systems={run.classifications ?? []}
-      focusLine={search.get("line")}
-      focusGuids={guids}
-      onOpenLine={(key) => router.push(`${base}?${new URLSearchParams({ tab: "sheet", line: key }).toString()}`)}
-      className="h-[calc(100vh-260px)]"
-    />
+    <div className="flex flex-col gap-2">
+      <RovingToolbar label={t("filterBar")} className="flex flex-wrap items-center gap-2" data-testid="viewer-filter-bar">
+        <FilterBar
+          filters={filters}
+          setFilter={setFilter}
+          clear={() => setFilters({})}
+          options={{ ...options, loadingFacts: filterData.loadingFacts }}
+          modelNames={modelNames}
+          since={boq ? { boqId: boq.id, runId: run.id } : null}
+          counts={filtering ? { shown: filtered.length, total: linkLines.length } : null}
+          comparing={filterData.comparing}
+          compareFailed={filterData.compareFailed}
+          onOpen={() => setWantFacts(true)}
+        />
+      </RovingToolbar>
+      <LazyModelViewer
+        key={run.id}
+        models={models}
+        runId={run.id}
+        lines={linkLines}
+        systems={systems}
+        focusLine={search.get("line")}
+        focusGuids={guids}
+        scope={filtering ? filtered.map((l) => l.key) : null}
+        elementFilter={filters.ifcClass || filters.typeName ? { ifcClass: filters.ifcClass, typeName: filters.typeName } : null}
+        filter={filters}
+        onFilter={(patch) => setFilters((f) => ({ ...f, ...patch }))}
+        onOpenLine={(key) => router.push(`${base}?${new URLSearchParams({ tab: "sheet", line: key }).toString()}`)}
+        className="h-[calc(100vh-300px)]"
+      />
+    </div>
   );
 }
