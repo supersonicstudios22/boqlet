@@ -6628,6 +6628,10 @@ export interface components {
             contains: string | string[];
         } | {
             regex: string;
+            /**
+             * @deprecated
+             * @description Deprecated and ignored (review E-23): the engine never reads it (case follows `caseSensitive`); kept so stored dictionaries that have it still validate. The editor does not offer it.
+             */
             flags?: string;
         };
         DictionaryEntry: {
@@ -6657,8 +6661,12 @@ export interface components {
         Extractor: {
             id: string;
             field: components["schemas"]["DictField"] | components["schemas"]["DictField"][];
-            /** @description RE2 regular expression (as TextMatch's) with NAMED groups, e.g. "(?<t>\\d+)\\s?mm". Case-insensitive; `flags` is not read. */
+            /** @description RE2 regular expression (as TextMatch's) with NAMED groups, e.g. "(?<t>\\d+)\\s?mm". Case-insensitive. */
             regex: string;
+            /**
+             * @deprecated
+             * @description Deprecated and ignored (review E-23): the engine never reads it (an extractor always ignores case); kept so stored dictionaries that have it still validate. The editor does not offer it.
+             */
             flags?: string;
             outputs: {
                 [key: string]: {
