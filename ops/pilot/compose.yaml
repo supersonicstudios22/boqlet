@@ -64,36 +64,6 @@ services:
       - ./configure-storage.py:/config/configure-storage.py:ro
     networks: [backend]
 
-  identity:
-    # Rollback only (P50, review B-16): legacy Keycloak sign-in, not started unless --profile legacy-identity.
-    <<: *service
-    profiles: [legacy-identity]
-    image: quay.io/keycloak/keycloak:26.8.2
-    command: ["start", "--import-realm"]
-    depends_on:
-      db: {condition: service_healthy}
-    environment:
-      KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://db:5432/boqlet_identity
-      KC_DB_USERNAME: boqlet_identity
-      KC_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?}
-      KC_HTTP_ENABLED: "true"
-      KC_HOSTNAME: https://auth.booqlet.com
-      KC_PROXY_HEADERS: xforwarded
-      KC_BOOTSTRAP_ADMIN_USERNAME: pilot-operator
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${IDENTITY_ADMIN_PASSWORD:?}
-      KC_HEALTH_ENABLED: "true"
-    volumes:
-      - ${PILOT_STATE_DIR:?}/boqlet-realm.json:/opt/keycloak/data/import/boqlet-realm.json:ro
-    networks:
-      database:
-      backend:
-      outbound:
-      ingress:
-        aliases: [boqlet-identity]
-    mem_limit: 2g
-    cpus: 2
-
   boqlet-web:
     <<: *service
     image: boqlet-web:${PILOT_RELEASE:?}

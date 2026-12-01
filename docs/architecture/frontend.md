@@ -49,7 +49,6 @@ Set in FE-001; change them deliberately and update this table.
 | `@playwright/test` | 1.65.0 | `apps/app` (`npx playwright install chromium` once per machine) |
 | `@axe-core/playwright` | 4.14.0 | `apps/app` dev dependency, currently unused: the accessibility suite `e2e/a11y.spec.ts` (TS-003) was deleted with the mock-only browser suite (P53); port it to `e2e-java` |
 | `@microsoft/fetch-event-source` | 2.0.1 | `apps/app` (SSE) |
-| `keycloak-js` | 26.2.5 | `apps/app` (the `keycloak` rollback adapter only) |
 | TypeScript | 5.x (5.9 installed) | every workspace |
 
 **shadcn components.** The registry's `base-mira` components import `cn` from an npm package
@@ -123,7 +122,7 @@ apps/app/
   src/
     api/            client.ts, keys.ts (query keys), hooks/<resource>.ts, errors.ts, global-errors.ts, query-client.ts
                     (the generated types are in packages/api/src/schema.d.ts, imported from @ifc-boq/api)
-    auth/           AuthAdapter.ts, adapters/native.tsx (P50, default), adapters/keycloak.tsx (rollback),
+    auth/           AuthAdapter.ts, adapters/native.tsx (P50, the only adapter; the Keycloak one went with D209),
                     auth-gate.tsx, app-session.ts, session-conflict.tsx, leaving.ts
     realtime/       sse.ts (connect, reconnect, Last-Event-ID), invalidation.ts (event → query keys)
     features/       one folder per feature: admin, audit, boq-sheet, boqs, changes, decisions, exports,
@@ -193,7 +192,7 @@ export interface AuthAdapter {
 - `native` adapter (P50, the default): email and password forms on the boqlet domain; the API
   sets an opaque HttpOnly session cookie. Restoring the session, a 4xx means signed out; no answer or
   a 5xx means "unavailable" (asked again every 5 s), so an API restart never signs anyone out. The
-  auth gate shows "unavailable" as an error with Try again (`retrySession`). `keycloak` is kept for the rollback (docs/operations/auth-and-deploys.md). The
+  auth gate shows "unavailable" as an error with Try again (`retrySession`). The
   `mock` adapter (seeded users, `mock:<userId>` tokens) was removed with the mock API (P53). No
   component imports a provider SDK directly.
 
@@ -266,7 +265,6 @@ and writes drafts, so the dialog saves pending edits first and loads the draft a
 |---|---|
 | `NEXT_PUBLIC_API_BASE_URL` | `/api/v1` (proxied in dev to `API_PROXY_TARGET`, default the local Java API on `http://localhost:8080`) |
 | `API_PROXY_TARGET` | `http://localhost:8080` (dev default); in production unset, the edge routes `/api/v1` |
-| `NEXT_PUBLIC_AUTH_ADAPTER` | `native` (default) \| `keycloak` (rollback, with `NEXT_PUBLIC_KEYCLOAK_*`) |
 | `NEXT_DIST_DIR` | build folder override (the Java browser smoke uses `.next-java`) |
 | `MODULE_PRICING` | `1` builds the app with the pricing module (`src/modules/pricing`); unset, the core alone |
 

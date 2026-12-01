@@ -6,9 +6,6 @@ cd "$(dirname "$0")"
 state=/srv/boqlet/state
 umask 077
 install -d -m 0700 "$state"
-if [ ! -f "$state/boqlet-realm.json" ]; then
-  install -m 0444 boqlet-realm.json "$state/boqlet-realm.json"
-fi
 if [ -e "$state/pilot.env" ]; then
   printf '%s\n' 'Existing pilot.env preserved.'
   exit 0
@@ -17,7 +14,7 @@ temp=$(mktemp "$state/.pilot.XXXXXX")
 trap 'rm -f "$temp"' EXIT HUP INT TERM
 {
   printf 'PILOT_RELEASE=%s\nPILOT_STATE_DIR=%s\n' "$release" "$state"
-  for key in DB_ADMIN_PASSWORD DB_PASSWORD QUEUE_PASSWORD IDENTITY_DB_PASSWORD IDENTITY_ADMIN_PASSWORD INVITATION_SECRET STORAGE_SECRET_KEY WORKER_TOKEN; do
+  for key in DB_ADMIN_PASSWORD DB_PASSWORD QUEUE_PASSWORD IDENTITY_DB_PASSWORD INVITATION_SECRET STORAGE_SECRET_KEY WORKER_TOKEN; do
     printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
   done
   printf 'STORAGE_ACCESS_KEY=boqlet_%s\n' "$(openssl rand -hex 8)"

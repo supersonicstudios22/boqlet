@@ -27,8 +27,9 @@ checks part of them (`tests/contract`, docs/testing/README.md).
   (`BOQLET_APP_URL`), otherwise they are refused. Bearer tokens are refused in this mode.
 - After sign-in the client opens the application session with `POST /sessions` (`409` when the
   account is open elsewhere; retry with `takeover: true`, BR-54).
-- The OIDC bearer path (Keycloak) remains only as a rollback (`services/api/README.md`); the
-  shared test suites use it with a test-only token decoder.
+- The OIDC bearer path is no rollback any more (D209): only the Java test harness and the shared
+  suites' Java target use it, with a test-only token decoder, until they sign in natively and it is
+  removed (review E-24, WP-E7b).
 - In `openapi.yaml` (C07): the security scheme `session` (cookie `boqlet_session`) is required on
   every secured operation; `bearer` is the alternative that goes with it only in OIDC mode.
 - Public endpoints (`security: []`): `POST /auth/sign-in`, `POST /auth/set-password`, `POST /auth/setup-link`,

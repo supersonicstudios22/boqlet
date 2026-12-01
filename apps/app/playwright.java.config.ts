@@ -49,7 +49,6 @@ export default defineConfig({
       : `${node} scripts/pseudo-locale.mjs && ${node} ${next} dev --port ${app.port}`,
     url: app.origin,
     env: {
-      NEXT_PUBLIC_AUTH_ADAPTER: "native",
       API_PROXY_TARGET: api,
       NEXT_DIST_DIR: perf ? ".next-java-perf" : ".next-java",
       NEXT_TELEMETRY_DISABLED: "1",

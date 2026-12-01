@@ -4,13 +4,11 @@ import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { setAccessTokenSource } from "@/api/client";
 import { registerGlobalErrorHandler } from "@/api/global-errors";
 import type { AuthAdapter } from "./AuthAdapter";
-import { keycloakAuthAdapter } from "./adapters/keycloak";
 import { nativeAuthAdapter } from "./adapters/native";
 import { isLeaving, startLeaving } from "./leaving";
 
-const adapters: Record<string, AuthAdapter> = { native: nativeAuthAdapter, keycloak: keycloakAuthAdapter };
-/** Native sign-in (P50) unless `NEXT_PUBLIC_AUTH_ADAPTER=keycloak` (the retained rollback, docs/operations/auth-and-deploys.md). */
-export const authAdapter: AuthAdapter = adapters[process.env.NEXT_PUBLIC_AUTH_ADAPTER ?? "native"] ?? nativeAuthAdapter;
+/** Native sign-in (P50); the legacy Keycloak adapter is gone (D209, review E-24). Enterprise sign-in ends in the same session (D192). */
+export const authAdapter: AuthAdapter = nativeAuthAdapter;
 
 // The API client asks the adapter for the token on every request.
 setAccessTokenSource(() => authAdapter.getAccessToken());

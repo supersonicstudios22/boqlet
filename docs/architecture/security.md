@@ -45,11 +45,12 @@ email and password on the boqlet domain; the Java API owns the credentials:
   setting, and required of platform admins for the console (`BOQLET_PLATFORM_ADMIN_MFA`). A vendor
   (pricing module) signs up from an invitation through the same native sign-in. Not built: SAML
   (enterprise SSO is OIDC only, below).
-- **Rollback only:** an OIDC path (Keycloak) stays in the code: `identity/OidcConfiguration.java`
-  and `IdentityFilter` when `BOQLET_OIDC_ISSUER` is set, the app's `keycloak` adapter
-  (`NEXT_PUBLIC_AUTH_ADAPTER=keycloak`) and the pilot's `legacy-identity` compose profile
-  (`services/api/README.md`). The shared test suites authenticate through a test-only JWT
-  decoder on this path (`docs/testing/README.md`).
+- **The legacy OIDC path is being removed (D209, review E-24).** The app's Keycloak adapter, the
+  pilot's `legacy-identity` compose profile, its realm file and the `auth.booqlet.com` route are gone;
+  the Java side (`identity/OidcConfiguration.java`, `IdentityFilter`, `ProviderSessionRevocations`,
+  active only when `BOQLET_OIDC_ISSUER` is set, which the pilot never sets) stays until the Java test
+  harness and the shared suites' Java target sign in natively (WP-E7b): they authenticate through a
+  test-only JWT decoder on this path (`docs/testing/README.md`).
 
 **Enterprise sign-in and provisioning per org (review D-51, D192, D193).** An org's owner proves an email
 domain, connects the org's identity provider (OpenID Connect) and may give it a SCIM token

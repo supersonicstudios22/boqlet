@@ -16,7 +16,7 @@ The v1 stack went live on 2026-11-16 on Contabo host `vmi3709447` (IPv4 `212.47.
 | Endpoint | Handler |
 | --- | --- |
 | [booqlet.com](https://booqlet.com/) | Next.js web with same-origin Java requests under `/api/v1` |
-| [auth.booqlet.com](https://auth.booqlet.com/realms/boqlet/.well-known/openid-configuration) | Keycloak realm `boqlet` (rollback only since P50: the `identity` service is in the `legacy-identity` profile and not running; the route stays for rollback) |
+| `auth.booqlet.com` | Not routed: the Keycloak rollback was removed (D209, review E-24); its DNS record, the `boqlet_identity` database and the Keycloak container go by the operator checklist below |
 | `files.booqlet.com` | SeaweedFS path-style presigned GET and PUT for the `boqlet-pilot` bucket, plus CORS preflight |
 
 Traefik terminates TLS with the existing HTTP ACME resolver. The only shared container is the edge proxy. The `boqlet-pilot` Compose project has its own database, engine/storage and outbound networks and an internal `boqlet-pilot-ingress` bridge to the edge. Boqlet containers have no published host ports or membership in Narudzbe application networks. Narudzbe's edge still publishes TCP 80 and 443 using its original egress network and firewall rules. Boqlet data sits in its own Postgres and SeaweedFS volumes. The API owns the `boqlet` database, Keycloak owns `boqlet_identity`, and the queue login can execute only the three queue functions in that database. Management and Keycloak admin paths are private. The Java API validates the public token issuer and audience while resolving signing keys through the internal Keycloak endpoint. [Traefik file provider](https://doc.traefik.io/traefik/reference/dynamic-configuration/file/) · [Keycloak release](https://www.keycloak.org/2026/11/keycloak-2682-released) · [SeaweedFS release](https://github.com/seaweedfs/seaweedfs/releases/tag/4.53)
@@ -42,6 +42,11 @@ not allowed, the Serbian catalogue offered, alerts as log lines.
 - [ ] Install `ops/pilot/backup.sh` from a root systemd timer (hourly) with `BACKUP_REMOTE` set to an
       encrypted rclone remote off the host; fetch a dump back from the remote, run `restore-check.sh` on
       it and record the date ([Observability and backups](#observability-and-backups)). Review D-56.
+- [ ] The Keycloak rollback is gone from the repository (D209, review E-24): run `edge.sh` with the current
+      `traefik-routes.json` so the `auth.booqlet.com` route leaves the shared proxy; remove the stopped
+      `identity` container and its image, the `boqlet_identity` database and role (after a final dump kept
+      with the backups), `IDENTITY_ADMIN_PASSWORD` from `pilot.env`, `$PILOT_STATE_DIR/boqlet-realm.json`, and
+      the `auth.booqlet.com` A record (Route 53). Review N-32.
 - [ ] When the owner chooses the accounts: an alert destination, an error tracker and an OTLP collector
       (`MANAGEMENT_OTLP_TRACING_ENDPOINT`). Until then alerts are log lines (the owner, 2026-11-21). Review D-56.
 

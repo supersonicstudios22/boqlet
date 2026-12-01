@@ -47,7 +47,7 @@ Engine module boundaries: [engine.md](engine.md).
 | Engine contract | TypeScript types in `packages/types/src` → JSON Schemas (`npm run codegen`), validated by the engine ([contracts.md](contracts.md)) |
 | Data | PostgreSQL 16; S3-compatible object storage (SeaweedFS 4.53 locally, on the pilot and in tests) |
 | Realtime | Server-sent events only: `GET /api/v1/events`; DB triggers write `realtime_events` and `pg_notify`; replay by `Last-Event-ID` |
-| Auth | Native email + password (P50): Argon2id, opaque `boqlet_session` cookie (HttpOnly, SameSite=Lax), exact-Origin check on state-changing requests, one active session. Keycloak OIDC kept only as a rollback |
+| Auth | Native email + password (P50): Argon2id, opaque `boqlet_session` cookie (HttpOnly, SameSite=Lax), exact-Origin check on state-changing requests, one active session. The Keycloak OIDC rollback is removed (D209; its Java path goes with the test harness move, WP-E7b) |
 | Deployment | Docker images; Docker Compose with Traefik on one Contabo host (the pilot); GitHub Actions rollout from `main` ([../operations/](../operations/pilot.md)) |
 
 ## Repository layout

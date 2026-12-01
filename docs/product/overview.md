@@ -152,7 +152,7 @@ Planned in the specs but **not built**:
 | Success measures "instrumented from day one" | below | Partly: usage events per job, and the admin funnel (setup → model → BoQ → saved → shared, with median hours) |
 
 **Built but in no feature spec:** native email-and-password sign-in with setup links (P50, a decision
-rather than a feature spec); Keycloak OIDC kept as a rollback adapter (`legacy-identity` profile);
+rather than a feature spec); the Keycloak OIDC rollback is removed (D209);
 Serbian email templates next to English (`EmailDelivery`), while the UI has no Serbian (Q41); the Postgres
 job queue, idempotency keys, JSON logs (request, user, org and job ids in text logs too), metrics and alerts as log lines; rate limits on sign-in, invitation mail, engine rpc calls and share links (`security.md`); admin tags and notes; the
 local Docker stack (`ops/local`).

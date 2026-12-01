@@ -2,8 +2,8 @@ import type { ComponentType } from "react";
 
 /**
  * How the app signs people in, independent of the provider (P10, docs/architecture/frontend.md
- * "Auth adapter"). Native sign-in (P50) by default, Keycloak kept for rollback (docs/operations/auth-and-deploys.md); no
- * component imports a provider SDK directly.
+ * "Auth adapter"). Native sign-in (P50) is the only adapter since the Keycloak one was removed (D209, review
+ * E-24); no component imports a provider SDK directly.
  */
 export interface Session {
   /**
