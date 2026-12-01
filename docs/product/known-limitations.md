@@ -47,7 +47,7 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 | Federation details | A door is matched to another model's opening by boxes (half of the smaller); if the other model's wall has no opening, only a warning (the wall stays uncut, its area not reduced). Ownership defaults are a first guess: on the NBU sets the structure models also hold roofs, stairs, ramps and some slabs the architecture model does not, reported as `federation_hole` warnings | Possible wrong area on uncut walls; ownership warnings a user must read | Review the default ownership table with real project teams |
 | Large models | Each job is one synchronous pass; all meshes of every model are held in memory during a federated run; nothing over ~200 MB tried. **A medium model parses in 9 minutes, not 5** (NFR target): the NBU Medical Clinic MEP model (207 MB, 16,012 elements); the geometry kernel alone (ifcopenshell building solids from 4.7 million faceted triangles) takes 7 min on 12 cores, so 5 min cannot be reached without changing the kernel. Left to try: another geometry library or kernel settings; a faster JSON-schema check of the parsed model (about 2 min single-core). **Memory** (review B-22, 2026-11-27): the peak is the geometry kernel's, inside a shape (S07: 1,577 MB with 12 kernel threads, 1,293 MB with 4, 1,196 MB with 2), while the meshes the parser keeps are about 90 MB; streaming them out would not lower it. A parse past `BOQLET_PARSE_MEMORY_MB` now fails as `too_complex` instead of being killed, but a single shape that spikes past the container limit between two checks is still killed. The pilot's worker has two CPUs, so there it takes far longer | Slow first parse of big models | `parse.py`, `geometry.py`; spatial index; load meshes per need |
 | Item library / client templates | Item texts on classification codes (P14) and Excel edits import are built; the two example code lists (`acme-cost-codes`, `demo-trades`) carry illustrative item texts that wrap the line's description (review C-23); no GAEB, no "import a BoQ as template" | | New input or rule-set extension |
-| Export | Excel only | | GAEB, ÖNORM A 2063, CSV, IfcCostSchedule |
+| Export | Excel, CSV, PDF, dimension sheet, IFC4 cost schedule (review D-40, D-41) | | GAEB, ÖNORM A 2063 (not at launch, D207) |
 | Renovation and design options | Renovation: as-modelled's `renovation_scope` / `measure_demolition` (rule-set `scope`, `scope: "out"` items); status read from Revit phasing, ArchiCAD's renovation status (review D-44, `data/status_sources.json`) or IFC `Status`; Allplan's and other tools' not mapped (no sample). Design options: no sample carries them; a model's scope (D-34) leaves an option out with a selector on its property | | Map more phase properties as they are met; design options: presets + selectors |
 | Units | Imperial output by conversion after measuring (review D-09, D156); no imperial presets or descriptions. Line units come from one registry (D93); a unit outside it (a firm's own label such as "pcs") is refused by the preset check, and the app's own unit tables are not yet read from it (B-15) | | Presets; B-15 |
 | Rounding of derived lines | Uses the rule's rounding or the defaults | Fine; noted for QS review | |
@@ -139,7 +139,8 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - **IDS input checks read part of IDS 1.0** (review D-46): entity, attribute (Name, Description, ObjectType, Tag,
   GlobalId), property and material facets with simple values and restrictions; `classification` and `partOf` are
   named as not checked. The check runs with each BoQ run (it needs the rule set), not on the model page.
-- **No GAEB DA XML or ÖNORM A 2063 export** (review D-41): they wait for Q12 and their licence terms
+- **No GAEB DA XML or ÖNORM A 2063 export** (review D-41; not at launch, D207): GAEB is built when a DACH firm
+  needs it for a tender and its terms for a sold product are confirmed, ÖNORM only with a licence
   ([sourcing](../domain/sourcing-and-licensing.md)); a DACH tender gets the workbook, CSV, PDF or the IFC4 cost
   schedule. The PDF is the bill only (no Cover or Calculation pages) and uses the built-in Helvetica (text outside
   Latin-1, e.g. Cyrillic, prints as boxes); the IFC cost schedule carries no rates and no links to the model's
@@ -257,8 +258,13 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   real provider (the Java test does, with an in-process one).
 
 **Operations** ([../operations/pilot.md](../operations/pilot.md))
-- **No staging environment** (P51): the pilot at booqlet.com is the only deployed environment and
-  every green push to `main` deploys to it. Staging (BE-032) is a future todo.
+- **No staging environment** (P51, D204): the pilot at booqlet.com is the only deployed environment and
+  every green push to `main` deploys to it; risky changes are tried on the local native stack and in CI
+  first. Revisit when a firm outside the invited pilot works on boqlet. No on-premise package (D205).
+- **Steps only the operator or the owner can take** (the worker token on the host, CSP enforcement, the
+  backup timer with an off-host copy, repository security settings, the legal texts, bSDD's terms, a
+  native review of Serbian, the viewer on a GPU, the timed first setup) are one list: `pilot.md`
+  "Operator checklist" (D208).
 - Enrolling the first real owner and email delivery to outside addresses are not qualified yet.
   Alerts are log lines only (no destination); no error tracking (needs an account); no exported
   trace store (needs a collector); `ops/pilot/backup.sh` is written and its restore is tested in

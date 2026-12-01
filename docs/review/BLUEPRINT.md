@@ -392,6 +392,7 @@ item. The package's PROGRESS.md row points here.
 | DEC-253 | WP-E1 N-63, N-90, N-91 | **Small product calls.** Onboarding offers invitations only when the plan has a seat to fill (D211: no pending invitations on Free). `past_due` changes nothing and `cancel` waits for a real provider (D212, DEC-04); comped orgs stay "set by hand" (DEC-204). | An invitation that cannot be accepted is a dead end; rules about a provider that does not exist would be guesses. |
 | DEC-254 | WP-E1 N-35, N-85 | **The favicon is drawn from the owner's logo, not waited for; the pseudo-locale leaves production — E-39.** P56 makes the owner's SVG the brand, so an icon from its mark implements a decision rather than inventing a brand; `en-XA` (a layout test) was found in the account language select for every user. Serbian stays offered without an "unreviewed" mark: the pilot is invite-only and a native review is on the checklist. | Alternative not taken: keep N-35 open for the owner; mark Serbian as machine-assisted in the UI (one more label for a temporary state). |
 | DEC-255 | WP-E1 E-01 part 1 | **Decisions already settled, recorded here so none stays open.** C-14 (DEC-60) was decided in WP-C3 (DEC-140, D120). D-01 and N-71 rest on the owner's skip of WP-D1b (DEC-195): the missing input is a reference BoQ with permission (Q36). N-72 is closed by DEC-188 (no rule keys on a section family); N-74 by DEC-192 (more language seeds by pilot demand); N-91 by DEC-204; N-100 by D192 (OIDC only, one connection per org: SAML, several connections and the SCIM extras when an enterprise firm asks); N-17's variant "map `i` to RE2" is declined (E-23 drops the field instead). | Each closes with the decision that already covers it. |
+| DEC-256 | WP-E1 E-01 part 2 | **How the open rows became E-02…E-44 in nine packages.** Every open row was checked against the code on 2026-12-01 (four read-only agents in parallel, by area; the main session integrated and spot-checked). Fixed by later work: N-07 (a8b1c8b6), N-52 (017e74fe), N-58 (adaa571e); N-31 closed (CI green on `a5778f5`, CodeQL removed by D157, its nightly part is N-39). Merged where rows share a cause or a fix (e.g. N-12 + N-15 + N-03 + N-06 question noise; N-11 + N-14 line keys; N-08 + N-13 + N-49 trace completeness; N-50 + N-82 structured params; N-81 + N-83 imperial). Order (DEC-74): packages that move quantities first (WP-E2, then WP-E3), then those that recapture without moving quantities (WP-E4, WP-E5), then the engine package with no baseline change (WP-E6); backend, sheet, app and tooling (WP-E7…WP-E10) need only WP-E1 and may share one exit check. Proposals corrected against the code: N-12 groups by ObjectType or class, never by stripping a tool's numbering (rule 3); N-16's glob may not contain `[`; N-38 moves `box_pairs` to `geometry.py`; N-34's shared hook no longer exists and is recreated (four copies, not two); N-05 drops the id ranges instead of updating them; N-57's precondition (a fallback for blanks) is already met; N-46's target WP-D13 was done without it. `check-blueprint.py`'s Phase E source pattern matches only two-digit N ids, so no E item cites only N-100 or N-101 (both closed in part 1). | E-01 part 2. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -2472,6 +2473,440 @@ some screens are then worked on twice) and turns the whole log into packages.
 - **Tests:** `docs/review/tools/check-blueprint.py`; no code changes in this item.
 - **Effort:** M · **Depends on:** — · **Risk:** a decision the owner would have made differently; mitigated by recording the reasoning and the alternative, so it can be reversed by a later item.
 
+The items below are E-01's consolidation (WP-E1, 2026-12-01): every N row still open on the code as it was then,
+merged where rows share a cause or a fix, each with its N ids as Sources. Rows closed, fixed, declined or moved
+to the operator checklist are in PROGRESS.md's "New items discovered" with their final status.
+
+#### E-02 · A reported `Gross*` area is the element's gross area; net is gross less openings  (WP-E2)
+- **Sources:** N-02
+- **Problem:** `measure.py` adopts a reported area as the element's **net** area whatever its name (around lines 748–751) and then sets `gross_area = net + open_area` (around 817), so an element with hosted openings and only a `Gross*` quantity gets gross = gross + openings. Only the cross-check knows the source was gross.
+- **Why it matters:** a slab's or wall's gross area is overstated by its openings; no sample has such an element, so no check catches it.
+- **Change and approach:** when the adopted source is a `Gross*` quantity, gross = the reported value and net = reported − `open_area`; the cross-check compares the measured sides with net and loses its `+ open_area` branch.
+- **Files:** `engine/ifc_boq/measure.py`, an engine measure test.
+- **Acceptance:** a synthetic slab with `GrossArea` 100 m² and a 4 m² opening measures gross 100, net 96 and raises no contradiction; compare-baseline shows no quantity difference (no sample has the case).
+- **Tests:** a unit test on a synthetic element; invariants in strict mode.
+- **Effort:** S · **Depends on:** — · **Risk:** a tool that writes a net value into a `Gross*` field; the cross-check then flags it.
+
+#### E-03 · Footing formwork loses the faces that touch another model's elements  (WP-E2)
+- **Sources:** N-09
+- **Problem:** `verticalFaces` contact is computed within one file (`parse.py`, around 1253); `federation.py` recomputes room and side contacts across models but not a footing's faces, so a footing against another model's wall or slab keeps that face in its formwork.
+- **Why it matters:** federated projects (structure and architecture in separate files, F01) overstate footing formwork.
+- **Change and approach:** in federation, recompute footing vertical-face contact against the other models' meshes from the mesh sidecar, as side contacts are (after D-52's alignment); the trace names the contact.
+- **Files:** `engine/ifc_boq/federation.py`, `geometry.py`, engine federation tests.
+- **Acceptance:** a two-model fixture (a footing in one, a wall touching one face in the other) loses that face's formwork in the federated run and keeps it in the single-model run; F01's differences recorded per footing.
+- **Tests:** a federation test on synthetic meshes; compare-baseline on F01.
+- **Effort:** M · **Depends on:** — · **Risk:** contact tolerance between two models' placements.
+
+#### E-04 · ArchiCAD's English quantity set read and cross-checked (S10)  (WP-E2)
+- **Sources:** N-16
+- **Problem:** S10's quantities (Net Volume, Area, Thickness, Length) sit in a set read back as `ArchiCADQuantities[IfcElementQuantity/ArchiCAD BIM Quantities]`; `quantity_sources.json` names only the exact `ArchiCADQuantities`, so they are neither used nor cross-checked. D-44 verified ArchiCAD's German names on S11; the English ones were never verified.
+- **Why it matters:** an ArchiCAD model's stated quantities are ignored, and the contradiction check never runs on them.
+- **Change and approach:** verify S10's English names against the geometry as D-44 did (keep only names equal to the base quantities and the geometry); then match the set by a glob without a literal `[` (`ArchiCADQuantities*`; fnmatch reads `[` as a character class) or drop the bracket suffix when the set is read.
+- **Files:** `engine/ifc_boq/data/quantity_sources.json` (or `parse.py`), engine tests, `docs/architecture/engine.md`.
+- **Acceptance:** S10's walls and slabs list the ArchiCAD values as sources; values within the contradiction threshold are adopted, the rest are questions; S10's differences recorded per class.
+- **Tests:** a test of the set-name match; compare-baseline on S10.
+- **Effort:** S–M · **Depends on:** — · **Risk:** S10's numbers move: their own baseline review.
+
+#### E-05 · Members whose material is a bare `metal` are asked, not billed by length  (WP-E2)
+- **Sources:** N-70
+- **Problem:** S08's `88.9x5.0CHS`, `356mm` and `30mm` beams resolve to the generic `metal` (no density), so they stay "other members" by length and D-03's dimensions are not used; the `SC15012` light-gauge joists resolve to aluminium.
+- **Why it matters:** steel members are billed by mass; a generic material silently keeps them by length.
+- **Change and approach:** an element whose material term has no density, under a rule that needs mass, raises a material question (grouped by type) instead of falling back; find why `SC15012` resolves to aluminium and fix the seed entry if it is a collision (seed data, not Python keyed on names, rule 3).
+- **Files:** `engine/ifc_boq/measure.py`, `names.py`, `presets/dictionaries/global-seed.json`, engine tests.
+- **Acceptance:** S08's three beam types raise one question each; answering "steel" bills them by mass; `SC15012` resolves to its real material or is asked.
+- **Tests:** engine tests on S08-like elements; compare-baseline on S08.
+- **Effort:** M · **Depends on:** — · **Risk:** S08's lines move: their own baseline review.
+
+#### E-06 · Building measures: the envelope per height band, one slab outline per storey  (WP-E3)
+- **Sources:** N-69
+- **Problem:** the envelope method applies only where the external walls close at every height (the Duplex); S07 and S09 keep the slab method, which sums every floor slab's plan area on a storey (finish slabs included), and `gross_floor_area` and `footprint_area` double count likewise (S05's footprint 307 m² for 157).
+- **Why it matters:** building volume, floor area and footprint are the bases of per-m² figures and are visibly wrong on most samples.
+- **Change and approach:** per height band, the walls' envelope where it closes and the union of slab outlines where it does not; one outline per storey (a union, not a sum) for floor area, footprint and volume.
+- **Files:** `engine/ifc_boq/measure.py` (`envelope_volume`, `building_measures`), `geometry.py`, engine tests, `docs/architecture/engine.md`.
+- **Acceptance:** S05's footprint ≈ 157 m²; the Duplex's values unchanged, or changed with a hand derivation in `HAND_BOQ`; S07 and S09 floor areas within a stated tolerance of a hand outline; differences recorded.
+- **Tests:** engine tests on synthetic storeys (stacked slabs, an open band); Duplex; compare-baseline.
+- **Effort:** L · **Depends on:** — · **Risk:** Duplex numbers (rule 7).
+
+#### E-07 · Imperial output: exact factors, and the display unit on every list of lines  (WP-E3)
+- **Sources:** N-83, N-81
+- **Problem:** the unit registry's factors carry 9 significant digits (ft² 10.7639104, in 39.37007874), so 100 m² shows as 1,076.39104 ft², and the same factors scale imperial models' stated quantities. In an imperial project the Changes tab, questions' affected lines and the viewer's line lists show the measured unit: `LineSnapshot`, `AffectedLine` and the viewer's lines carry no `display`.
+- **Why it matters:** imperial output (D-09) must be exact and the same in every view.
+- **Change and approach:** exact factors built from 0.3048 and 0.0254 in `packages/types/src/units.ts` (codegen writes `units.json`); the engine adds `display` to `AffectedLine`, the diff's `LineSnapshot` and the viewer's lines; the app shows it.
+- **Files:** `packages/types/src/units.ts`, `engine.ts`, `diff.ts` (+ codegen), `engine/ifc_boq/diff.py`, the questions' affected lines, `apps/app/src/features/boq-changes`, questions and viewer.
+- **Acceptance:** 100 m² is 1/0.3048² × 100 ft² exactly and shows to the org's decimals; an imperial Duplex shows ft, ft² and ft³ in Changes, questions and the viewer; metric runs unchanged.
+- **Tests:** `test_imperial.py`; app unit tests; compare-baseline (imperial models' stated quantities move in the last digits).
+- **Effort:** M · **Depends on:** — · **Risk:** last-digit moves on imperial models.
+
+#### E-08 · Fewer questions and warnings with one cause; groups answered at once  (WP-E4)
+- **Sources:** N-03, N-06, N-12, N-15
+- **Problem:** one element raises two blocking contradictions with one cause (S07's landing: thickness, and an area derived from that thickness); a model with no openings gets an `unhosted_opening` warning per door and window (S10: 464); proxies without a type are grouped by a name that carries the element number (S10: 86 questions, one per object); F01 asks 8 identical `duplicate_conflict` questions for one pile type.
+- **Why it matters:** noise buries the questions that matter and multiplies the person's work.
+- **Change and approach:** an area derived from a contradicted thickness is not asked on its own (it follows the thickness answer, or names that question as its cause); one warning per model when the model has no `IfcOpeningElement`; unmatched proxies without a type grouped by ObjectType, else one question per class (no stripping of a tool's numbering: rule 3); the Questions tab groups questions by class, type and the fields that differ, and answers a group at once (ids stay per element, rule 9).
+- **Files:** `engine/ifc_boq/measure.py`, `plausibility.py`, `rules.py`, `packages/types/src` (if a cause field is added), `apps/app/src/features/questions`, the engine-message catalogue.
+- **Acceptance:** S07's landing asks one blocking question; S10 has one unhosted warning; S10's proxy questions ≤ its proxy classes and ObjectTypes; F01's piles answered in one action; ids deterministic.
+- **Tests:** engine tests per case; an app unit test for the grouping; compare-baseline (questions and warnings only).
+- **Effort:** M · **Depends on:** — · **Risk:** answers stored under the old proxy ids no longer match (none known on the pilot).
+
+#### E-09 · Line keys carry what the classification map reads  (WP-E4)
+- **Sources:** N-11, N-14
+- **Problem:** As modelled's `paint-walls` has an empty line key while demo-trades' map reads `element_type` (`mixed_line` on F01-house, S05 and S07); standard-style's `wall-layers` key lacks `is_external` while ACME's wall rules read it (`mixed_line` on S07-house, F01-house).
+- **Why it matters:** a mixed line is coded by its most common value, so part of its quantity carries the wrong code.
+- **Change and approach:** `element_type` in `paint-walls`' line key, `is_external` in `wall-layers`'; preset versions bumped.
+- **Files:** `presets/rules/as-modelled.json`, `presets/rules/standard-style-example.json`, engine tests.
+- **Acceptance:** no `mixed_line` on those two rules in the runs named; each item's total unchanged (lines split).
+- **Tests:** compare-baseline (lines split, sums equal); `verify-quantities`.
+- **Effort:** S · **Depends on:** — · **Risk:** none beyond split lines.
+
+#### E-10 · The trace names every decision and source behind a line  (WP-E4)
+- **Sources:** N-08, N-13, N-49
+- **Problem:** name (`unknown_name`) and `unmatched` answers are counted in `decisionsApplied` but not named on the trace elements they moved; a line fed by an open `duplicate_conflict` is not "to confirm"; values measured in `measure_rooms`, `roll_up_parts` and federation re-sums have a provenance but no `MeasuredSource`, and formulas over face lists name no inputs.
+- **Why it matters:** every number traceable (P25); a confirmed BoQ must not hide an open conflict.
+- **Change and approach:** add unmatched and name decision ids to the element's decisions; give the kept copy the `duplicate_conflict` question id so A-05 marks its lines; record sources in `measure_rooms` and `roll_up_parts` (`parts` with the children, faces for rooms) and a `faces` input.
+- **Files:** `engine/ifc_boq/rules.py`, `names.py`, `federation.py`, `measure.py`, `packages/types/src` (if a basis is added), `docs/product/known-limitations.md` ("Decisions on the trace", "Measured inputs").
+- **Acceptance:** a Duplex line moved by a name answer names it on its elements; F01's pile lines are to confirm while their conflict is open; a room's floor area names its faces; both known-limitations rows removed.
+- **Tests:** engine tests; invariants; compare-baseline (trace fields and to-confirm flags, no quantity).
+- **Effort:** M · **Depends on:** — · **Risk:** trace size.
+
+#### E-11 · IsExternal checked on openings and slabs  (WP-E4)
+- **Sources:** N-73
+- **Problem:** IsExternal is compared with the type only on walls (`measure.py`, around 1011); doors, windows and slabs flagged against their host or type are not asked.
+- **Why it matters:** codes follow IsExternal (A-21), so a wrong flag codes an external window as internal.
+- **Change and approach:** an opening compared with its host wall's flag, a slab with its type term; a question as for walls (grouped per type, E-08); codes only (rule 6).
+- **Files:** `engine/ifc_boq/measure.py`, engine tests.
+- **Acceptance:** a synthetic window in an external wall flagged internal raises the question; no quantity changes; sample differences (questions only) recorded.
+- **Tests:** engine tests; compare-baseline.
+- **Effort:** M · **Depends on:** E-08 · **Risk:** noise on models that leave IsExternal at its default.
+
+#### E-12 · The change report: real causes, a name per pair of runs, print setup  (WP-E4)
+- **Sources:** N-25, N-22, N-54
+- **Problem:** `diff._override_keys` compares `_edit(None)` with `_edit(line)` (`{}`), so every added or removed line also gets `override_changed` (a strict xfail in `test_diff.py`); the change report's Excel name names neither run; its workbook has no page setup (only the BoQ workbook got C-21's).
+- **Why it matters:** a change report is sent to clients; a wrong cause and two files with one name mislead.
+- **Change and approach:** `_edit` treats a missing line as no edit and the xfail flips; `Diffs.java` names both runs with A-41's run-time format (`_changes_run<from>-<to>`); `sheets/diff_export.py` reuses `export_xlsx`'s page setup.
+- **Files:** `engine/ifc_boq/diff.py`, `engine/tests/test_diff.py`, `sheets/diff_export.py`, `export_xlsx.py`, `services/api/.../boq/Diffs.java`, `BoqExports.java`.
+- **Acceptance:** added and removed lines carry only their real cause; two change reports of one version on one day have different names; the change report prints landscape, fit to width, header repeated (LibreOffice check).
+- **Tests:** `test_diff.py` (xfail removed), the LibreOffice workbook test, a Java unit test on the name.
+- **Effort:** S · **Depends on:** — · **Risk:** none.
+
+#### E-13 · Names block only where they can change a quantity; build-ups as answers  (WP-E5)
+- **Sources:** N-51, N-76
+- **Problem:** many blocking names are not vocabulary (S03's object names, S07's furniture materials: 51 blocking names) and block because rules read `material` or `element_type`, although their elements are unmatched or counted by number; S10's 14 remaining blocking names are build-ups named as a material (`IFC_dakplaat_geisoleerd_Rc=4,00`), which no single material term fits.
+- **Why it matters:** blocking questions stop a BoQ; each one that cannot change a number is wasted work.
+- **Change and approach:** a name blocks only for elements a measuring rule measures by a quantity the name can change; the others are asked without blocking (DEC-32 kept: an answer can still create a line); a build-up answer (or term) that keeps the element's own layers.
+- **Files:** `engine/ifc_boq/names.py`, `rules.py`, `packages/types/src/dictionary.ts` and decisions, `apps/app/src/features/questions`, engine tests.
+- **Acceptance:** S07's blocking names fall to those on measured elements (count recorded); S03's object names do not block; an S10 build-up answered as a build-up measures its layers.
+- **Tests:** engine tests including DEC-32's case; compare-baseline (blocking flags and questions).
+- **Effort:** L · **Depends on:** — · **Risk:** a name that should block stops blocking.
+
+#### E-14 · Term labels in every seed language, and in descriptions  (WP-E5)
+- **Sources:** N-77, N-56
+- **Problem:** of the global seed's 80 terms, 29 have a `de` label, 17 `nl`, 14 `sr`, 7 `fr`, so the term index offers few candidates in those languages; descriptions print term ids ("masonry.block, 193 mm (normal height), wall.party").
+- **Why it matters:** a BoQ is read by people, in their language.
+- **Change and approach:** `labels.<lang>` for every term in each language seed's locale (own words, rule 8), checked by a test; term-valued fields rendered by label (the project's locale, falling back to `label`) in description templates and key words; line keys stay ids.
+- **Files:** `presets/dictionaries/global-seed.json`, `engine/ifc_boq/rules.py`, `templates.py`, `engine/tests/test_names.py`.
+- **Acceptance:** every term has a label per seed locale (test); Duplex descriptions read words, not ids; candidates in the S10-nl and S11-de questions recorded.
+- **Tests:** the label test; compare-baseline (descriptions of every run).
+- **Effort:** M · **Depends on:** — · **Risk:** every run's descriptions change (recapture).
+
+#### E-15 · Structured parameters for log and trace texts  (WP-E5)
+- **Sources:** N-50, N-82
+- **Problem:** `log.quantity.element` and `log.measure.adopted` carry English text with engine rounding in their params (`calculation`, `quantities`); the trace element note is English; four log codes (`log.invariants.violation`, `log.federation.missing_owner`, `.duplicate_conflict`, `.room_contact`) and parts of five others fall back to English because their params lack the names, values or units the message states.
+- **Why it matters:** the line detail and the log are where a reviewer checks a number; in Serbian they are half English and in the engine's number format.
+- **Change and approach:** structured params (as steps have) for those codes and the trace note; numbers formatted by the app; catalogue texts in every locale; `LOGS_ON_FALLBACK` empty.
+- **Files:** `engine/ifc_boq/rules.py`, `measure.py`, `invariants.py`, `federation.py`, `packages/types/src/engine.ts`, `messages.ts`, `apps/app/src/lib/engine-message.ts` (+ test), `apps/app/messages/*`.
+- **Acceptance:** no code on the fallback list; in `sr` the element note and the log read Serbian in the firm's number format.
+- **Tests:** `engine-message.test.ts`; engine tests; compare-baseline (log params).
+- **Effort:** M–L · **Depends on:** — · **Risk:** log params in the baseline.
+
+#### E-16 · Richer example item texts  (WP-E5)
+- **Sources:** N-57
+- **Problem:** the example code lists' item texts are one generic sentence per code, so a line under a broad code (D.02, partitions and linings) gets the same work text for different builds.
+- **Why it matters:** the examples show firms what an item text can do.
+- **Change and approach:** texts with fields (`{expr: COALESCE(fire_rating, "…")}`, thickness) in the example code lists (the fallback exists: `COALESCE` in `expr.py`, `{expr: …}` in `templates.py`); first check that an unknown field gives no value rather than an error.
+- **Files:** `presets/classifications/*/codelist.json`, a template test.
+- **Acceptance:** two partition builds under D.02 read differently; no line shows `{x}` or "None"; wording illustrative (rule 8).
+- **Tests:** a template test; compare-baseline (item texts).
+- **Effort:** S–M · **Depends on:** — · **Risk:** item texts in the baseline.
+
+#### E-17 · Storeys in building order  (WP-E5)
+- **Sources:** N-47
+- **Problem:** storey sections are ordered by name ("Ground floor" and "Basement" fall alphabetically) because lines carry storey names, not elevations (DEC-135).
+- **Why it matters:** a BoQ by storey reads bottom to top.
+- **Change and approach:** `BoqLine.location` carries the storey's elevation (or order); the sheet, the Excel, PDF and CSV and B-19's server grouping sort by it.
+- **Files:** `packages/types/src/engine.ts` (+ codegen), `engine/ifc_boq/rules.py`, `export_xlsx.py`, `export_formats.py`, `apps/app/src/features/boq-sheet/model.ts`, `services/api/.../RunReads.java`.
+- **Acceptance:** S07's storeys run basement to roof in the sheet, the Excel and the server-grouped sheet.
+- **Tests:** engine and app unit tests; compare-baseline (line shape, section order).
+- **Effort:** M · **Depends on:** — · **Risk:** line shape in the baseline.
+
+#### E-18 · A firm's contradiction preferences in its resolution settings  (WP-E6)
+- **Sources:** N-92
+- **Problem:** a firm's answer to a contradiction ("use the geometry for Floor-Grnd-Susp") is offered in each project (D-24) but never applied by itself: the resolution settings have no slot for it (DEC-208).
+- **Why it matters:** the same answer typed in every project is the work F06 exists to save.
+- **Change and approach:** a `contradictionPreferences` slot (by question, or by class and quantity) that `measure.py` applies when a project has no decision, logged and shown as "per the firm's resolution settings"; accepting a proposal (D-24) can write it; a project answer wins.
+- **Files:** `packages/types/src` (resolution settings, + codegen), `engine/ifc_boq/measure.py`, `presets.py` (check), `services/api` and `apps/app` D-24 flow.
+- **Acceptance:** a project without an answer takes the firm's preference and its line names it; a project answer overrides it; empty by default, so the baseline is unchanged.
+- **Tests:** engine tests; a scenario for the proposal path; compare-baseline (0 differences).
+- **Effort:** M–L · **Depends on:** — · **Risk:** a preference applied where the firm did not mean it; it is shown on every line it moves.
+
+#### E-19 · Federation settings drafts checked before publishing  (WP-E6)
+- **Sources:** N-01
+- **Problem:** `Library.java`'s CHECKS has no FEDERATION and `presets.check` has no federation branch, so a bad draft is caught only when a run's worker validates it.
+- **Why it matters:** a published preset that breaks every run that uses it.
+- **Change and approach:** a federation branch in `presets.check` (the schema mapping exists) and FEDERATION in CHECKS, as A-04 did for resolution.
+- **Files:** `engine/ifc_boq/presets.py`, `services/api/.../library/Library.java`, a scenario.
+- **Acceptance:** publishing an invalid federation draft is refused with the engine's message.
+- **Tests:** an engine test; a scenario.
+- **Effort:** S · **Depends on:** — · **Risk:** none.
+
+#### E-20 · Parse: in-model intersections paired by box; the kernel's threads as a setting  (WP-E6)
+- **Sources:** N-38, N-41
+- **Problem:** the in-model intersection check (`parse.py`, behind `intersections` and `embedded`) sweeps along x, quadratic for many long elements sharing an x range; the geometry kernel bounds parse memory and time (S07 peaks at 1.2–1.6 GB in it) and runs with `cpu_count()` threads.
+- **Why it matters:** parse time and worker memory on large models.
+- **Change and approach:** move `federation.box_pairs` to `geometry.py` (parse must not import federation) and use it in parse, with a test that it finds the sweep's pairs; the kernel's thread count as a worker setting, measured on S06 and S07, the default chosen and recorded in `docs/architecture/nfr.md`.
+- **Files:** `engine/ifc_boq/parse.py`, `federation.py`, `geometry.py`, the worker's settings, `docs/development/environment.md`, `nfr.md`.
+- **Acceptance:** the same pairs on every sample (test); S07's peak and S06's time recorded at two thread counts.
+- **Tests:** the equality test; compare-baseline (0 differences).
+- **Effort:** M · **Depends on:** — · **Risk:** none for numbers (same pairs).
+
+#### E-21 · Client code lists: their own order, and units in the editor  (WP-E6)
+- **Sources:** N-97, N-98
+- **Problem:** a client code list keeps the file's order, but the sheet, the Excel and position numbers list codes in code order (2.9 before 2.10; DEC-220 reports it, does not enforce it); `Code.unit` is set by an import only, and the Library's code table neither shows nor edits it.
+- **Why it matters:** a client's numbering is the client's.
+- **Change and approach:** an optional `CodeList.order` ("code" or "list") honoured by the engine's sort, `export_xlsx` sections, the sheet's groups and B-19's server grouping; a unit cell (registry units) in the code table.
+- **Files:** `packages/types/src/classification.ts` (+ codegen), `engine/ifc_boq/classify.py`, `export_xlsx.py`, `export_formats.py`, `apps/app/src/features/boq-sheet/model.ts`, `services/api/.../RunReads.java`, `apps/app/src/features/library/classification/class-table.tsx`.
+- **Acceptance:** a list imported in file order keeps it everywhere with `order: list`; the default unchanged; a code's unit editable in the Library.
+- **Tests:** engine, app and Java unit tests; compare-baseline (0 differences).
+- **Effort:** M · **Depends on:** — · **Risk:** one more ordering path to keep consistent in four places.
+
+#### E-22 · The PDF in any script, with Cover and Calculation pages  (WP-E6)
+- **Sources:** N-99
+- **Problem:** the PDF uses the built-in Helvetica, so text outside Latin-1 (Serbian Cyrillic, Greek, CJK) prints as boxes; it has the bill only.
+- **Why it matters:** an international product (P35) prints every language.
+- **Change and approach:** embed Noto Sans (OFL, its licence beside it) and register it with ReportLab; Cover and Calculation pages for the issue profile.
+- **Files:** `engine/ifc_boq/export_formats.py`, an engine fonts folder, package data.
+- **Acceptance:** Cyrillic and Greek lines print as text; the issue profile's PDF has Cover, BoQ and Calculation pages.
+- **Tests:** a PDF text-extraction test.
+- **Effort:** M · **Depends on:** — · **Risk:** the worker image grows by the font.
+
+#### E-23 · The dictionary's unused `flags` field leaves the editor  (WP-E6)
+- **Sources:** N-17
+- **Problem:** the dictionary editor offers `flags` on regex entries and extractors, but the engine never read it: case follows `caseSensitive` (entries) or is ignored (extractors).
+- **Why it matters:** a field that does nothing misleads the person filling it in.
+- **Change and approach:** remove it from the editor and the messages; keep it in the type as deprecated and ignored, so stored dictionaries still validate (mapping `i` to RE2's case option would add nothing).
+- **Files:** `packages/types/src/dictionary.ts` (+ codegen), `apps/app/src/features/library/dictionary/dictionary-editor.tsx`, `apps/app/messages/*`.
+- **Acceptance:** no Flags field in the editor; a dictionary with `flags` still loads and runs.
+- **Tests:** app unit test; the contract test.
+- **Effort:** S · **Depends on:** — · **Risk:** none.
+
+#### E-24 · The legacy OIDC/Keycloak sign-in path removed  (WP-E7)
+- **Sources:** N-32
+- **Problem:** the rollback-only Keycloak path (`identity/OidcConfiguration`, `IdentityFilter`'s bearer path, `ProviderSessionRevocations`, the app's `auth/adapters/keycloak.tsx`, the `legacy-identity` Compose profile, `ops/pilot/boqlet-realm.json`) stays in every image although `auth-and-deploys.md` says a rollback across the native-auth migrations is not realistic; the Java harness (`ApiFoundationTest.Tokens`, `SuiteSupport`, `NativeWorkerTest`), the shared suites' non-local target (`tests/support/env.ts`) and `e2e-java/accounts.spec.ts` still sign in with bearer tokens through it.
+- **Why it matters:** a second authentication surface to keep secure that protects nothing (D209, which amends D110).
+- **Change and approach:** first move the harness and the suites to native sign-in (the setup-link route `env.ts` already uses for `BOQLET_TARGET=local`), as its own commit; then remove the path, the adapter, the profile and the realm file, and the Keycloak rollback from `auth-and-deploys.md` and `pilot.md` (the `auth.booqlet.com` route goes on the operator checklist). Enterprise sign-in (`identity/sso/*`, D192) stays.
+- **Files:** `services/api/.../identity/*`, `SecurityConfiguration.java`, `ApiFoundationTest.java`, `NativeWorkerTest.java`, `com/boqlet/suite/SuiteSupport.java`, `tests/support/env.ts`, `apps/app/e2e-java/accounts.spec.ts`, `apps/app/src/auth/*`, `ops/pilot/compose.yaml`, `ops/pilot/boqlet-realm.json`, `docs/operations/auth-and-deploys.md`, `pilot.md`, `docs/architecture/security.md`.
+- **Acceptance:** a request with only a bearer token is 401; every Java test, shared suite and browser spec signs in natively; `mvn verify` with the CI variables green; ArchUnit and the enterprise sign-in tests green.
+- **Tests:** `mvn verify`; `npm run local:suites`.
+- **Effort:** L · **Depends on:** — · **Risk:** the harness move touches every Java suite: done first, green on its own.
+
+#### E-25 · An admin closes a plan request with a reason  (WP-E7)
+- **Sources:** N-89
+- **Problem:** a plan request is handled only by changing the org's plan; an operator who declines has no way to close it, so it stays open on the admin overview and the owner's billing page.
+- **Why it matters:** requests nobody will act on look pending forever.
+- **Change and approach:** an admin "Close request" with a reason (contract first, a migration), audited; the owner's billing page shows it closed, with the reason, and a new request can be made.
+- **Files:** `packages/api/openapi.yaml`, `services/api/.../billing/PlanRequests.java`, the admin controller, a migration, `apps/app/src/features/admin`, the billing page, messages.
+- **Acceptance:** a closed request leaves the overview, the owner sees why, and can ask again.
+- **Tests:** a scenario; Java unit tests; the admin browser spec.
+- **Effort:** M · **Depends on:** — · **Risk:** none.
+
+#### E-26 · Archived model versions; the model list in one query  (WP-E7)
+- **Sources:** N-94, N-66
+- **Problem:** a model version a BoQ uses can't be deleted and F03 §8's "archived (hidden from pickers)" is not built, so old versions stay in every picker; `Models.list` reads each model's latest version and newest attempt with one query each.
+- **Why it matters:** pickers fill with versions nobody should pick; a federated project with dozens of models lists slowly.
+- **Change and approach:** an `archived` flag on model versions, an archive and unarchive action, pickers skip archived versions while BoQs keep them; the list reads both in one query (`DISTINCT ON (model_id)` over non-deleted versions).
+- **Files:** `packages/api/openapi.yaml`, a migration, `services/api/.../model/Models.java`, `apps/app/src/features/models`, the version pickers, messages.
+- **Acceptance:** an archived version is in no picker and its BoQs still open; the model list makes a fixed number of queries whatever the number of models (test).
+- **Tests:** a scenario; a Java query-count test, as B-20's.
+- **Effort:** M · **Depends on:** — · **Risk:** none.
+
+#### E-27 · An interrupted upload resumes after a reload  (WP-E7)
+- **Sources:** N-20
+- **Problem:** the parts sent and their ETags live in the tab's memory, so after a reload the file goes up again as a new version (the old upload expires after 24 h).
+- **Why it matters:** large models on poor connections.
+- **Change and approach:** a read of the parts storage holds (`ListParts`, in `renewModelUpload` or a new read, contract first); the person re-chooses the file, its size and name are matched, and only the missing parts are sent.
+- **Files:** `packages/api/openapi.yaml`, the Java upload service, `apps/app/src/features/models` upload code, messages.
+- **Acceptance:** an upload stopped half way and the page reloaded completes by sending only the remaining parts.
+- **Tests:** a Java test against SeaweedFS; an app unit test; a browser spec if practical.
+- **Effort:** M · **Depends on:** — · **Risk:** a different file with the same name and size (the ETags of the parts compared).
+
+#### E-28 · The public share: no version ids, and storey and rule groupings  (WP-E7)
+- **Sources:** N-60, N-48
+- **Problem:** the public share exposes the shared model version UUIDs (`modelVersionIds`, `models[].versionId`, the traces' `elements[].model`) because the public scene and geometry endpoints are keyed by them; share links and the share page take only classification ids, so a shared unclassified BoQ can't be grouped by storey.
+- **Why it matters:** a public page should expose nothing beyond what it shows (DEC-153); an unclassified BoQ is read by storey.
+- **Change and approach:** key the public viewer endpoints by model ordinal and map the traces' `model` to it, then tighten the scenario to no UUID at all; accept and offer `~storey` / `~rule` in share links, the share page and the share Excel (as `BoqExports`).
+- **Files:** `packages/api/openapi.yaml`, `services/api/.../share/PublicShares.java`, `ShareLinks.java`, `apps/app/src/features/shares/*`, the share scenario.
+- **Acceptance:** the public share's responses contain no UUID; a share link grouped by storey shows storey sections on the page and in its Excel.
+- **Tests:** the share scenario; app unit tests.
+- **Effort:** M · **Depends on:** — · **Risk:** old share links keep working (ordinals resolved per token).
+
+#### E-29 · bSDD lookup and name suggestions behind a platform switch  (WP-E7)
+- **Sources:** N-84
+- **Problem:** any org admin can switch `bsddLookup` (and `aiNameSuggestions`, once a suggester is configured) on in Settings → General, so the owner's check of bSDD's terms and the suggester's data protection is not enforced.
+- **Why it matters:** sending a firm's element names to a third party is the platform's decision before it is the firm's (D210).
+- **Change and approach:** platform settings per feature, off by default; the org toggles are disabled with a note while not allowed; `NameProposalService` checks both; `BOQLET_BSDD_URL`, `BOQLET_NAME_SUGGESTER_URL` and `BOQLET_NAME_SUGGESTER_TOKEN` documented in `docs/development/environment.md`.
+- **Files:** `packages/api/openapi.yaml`, `services/api/.../NameProposalService.java`, platform settings, `apps/app/src/features/settings/general-settings.tsx`, the admin console, messages, `environment.md`.
+- **Acceptance:** with the platform switch off, the org toggle is disabled and the API refuses lookups; on, it behaves as now.
+- **Tests:** a scenario; an app unit test.
+- **Effort:** S · **Depends on:** — · **Risk:** none.
+
+#### E-30 · Edits and built-in groupings on the server-grouped sheet  (WP-E8)
+- **Sources:** N-40, N-44
+- **Problem:** the server-grouped sheet (above 20,000 lines) is read-only: no inline edits, moves, manual lines, positions column or shared 3D filter, and only classification grouping (`RunReads.groups`); the Changes tab and the edits import still load every line of such a run.
+- **Why it matters:** the largest projects get the weakest sheet.
+- **Change and approach:** edits on windowed data keyed by line key, live updates per open group; `~storey` / `~rule` in `/lines?groupBy` (SQL over location and rule id); paged Changes and edits import.
+- **Files:** `packages/api/openapi.yaml`, `services/api/.../RunReads.java`, the edits import, `apps/app/src/features/boq-sheet/large-sheet.tsx`, the Changes tab.
+- **Acceptance:** above the threshold a person edits a quantity, adds a manual line and groups by storey; Changes and the edits import page through a 50,000-line run within B-19's budgets.
+- **Tests:** the large-sheet browser spec; the perf spec; scenarios.
+- **Effort:** L · **Depends on:** — · **Risk:** consistency of edits on windowed data.
+
+#### E-31 · Elements and lines in the command palette's search  (WP-E8)
+- **Sources:** N-46
+- **Problem:** the command palette searches names of projects, BoQs, models and presets only (`SearchHit.kind`), not elements (GlobalId, name), line texts or codes.
+- **Why it matters:** estimators look for an element or a code.
+- **Change and approach:** element and line hits in `GET /orgs/{orgId}/search`, server-side and membership-filtered; the palette opens the line or selects the element.
+- **Files:** `packages/api/openapi.yaml`, the Java org search, `apps/app/src/features/command-palette`.
+- **Acceptance:** a GlobalId or a code finds its line in a BoQ the person can see, and nothing in one they can't.
+- **Tests:** the isolation scenario extended; an app unit test.
+- **Effort:** M–L · **Depends on:** — · **Risk:** query cost on large runs (index).
+
+#### E-32 · The scope dialog previews what each rule selects  (WP-E8)
+- **Sources:** N-95
+- **Problem:** the scope dialog shows no preview of what a selector picks in the model; a typo is caught only by the engine check on save.
+- **Why it matters:** scoping a BoQ blind invites silent omissions.
+- **Change and approach:** counts by class of the elements each scope rule selects, from the version's parse, through an engine RPC (the engine evaluates, rule 4).
+- **Files:** `engine/ifc_boq` (the RPC), `services/api`, `packages/api/openapi.yaml`, `apps/app/src/features/boqs/scope-dialog.tsx`.
+- **Acceptance:** each scope rule shows its counts as it is typed; a selector that picks nothing says so.
+- **Tests:** an engine test; a scenario; an app unit test.
+- **Effort:** L · **Depends on:** — · **Risk:** RPC latency on large parses (cached per version).
+
+#### E-33 · The BoQ workspace: search under 100 ms, room in the bundle  (WP-E8)
+- **Sources:** N-37, N-87
+- **Problem:** typing in a 4,000-line sheet's search still blocks about 100–130 ms (B-18's target 100 ms; never profiled), the line list is 34 % of its old size uncompressed; the workspace route is at 397 of its 400 KiB budget with the Questions tab imported statically.
+- **Why it matters:** the sheet is where the product is used; the budget blocks the next feature there.
+- **Change and approach:** profile the render per key (production build, source maps) and split or memoise what re-renders; the Questions tab (and other non-default tabs) behind a dynamic import.
+- **Files:** `apps/app/src/features/boq-sheet/sheet.tsx`, `model.ts`, `apps/app/app/(app)/[org]/projects/[projectId]/boqs/[boqId]/page.tsx`, `docs/architecture/frontend.md`, `nfr.md`.
+- **Acceptance:** search under 100 ms median in the perf spec; the route at least 30 KiB under its budget.
+- **Tests:** the UI perf gate; `bundle:check`.
+- **Effort:** M · **Depends on:** — · **Risk:** none.
+
+#### E-34 · Accessibility: column widths by keyboard, grid roles, a read-only Library, a steady axe sweep  (WP-E9)
+- **Sources:** N-45, N-67, N-68, N-36
+- **Problem:** column resize is pointer-only; the virtual Log, Audit and Decisions lists are `div` rows without table roles; a read-only preset is a `<fieldset disabled>`, which axe reports as a false `scrollable-region-focusable` (on the allow-list, DEC-185); the axe sweep once failed on a button mid-transition.
+- **Why it matters:** keyboard and screen-reader users; a flaky gate gets ignored.
+- **Change and approach:** a "Column widths" control in the Columns menu (or arrow keys on a focused header); `role="table"`, `aria-rowcount`, `aria-rowindex`, `columnheader` and `cell` in `VirtualRows`; a read-only context that disables the Library's controls one by one, the fieldset and the allow-list entry removed; the sweep scans with reduced motion (or after `document.getAnimations()` is empty).
+- **Files:** `apps/app/src/features/boq-sheet/sheet.tsx`, `components/virtual-rows.tsx`, `features/library/preset-editor.tsx`, the UI controls, `e2e-java/sweep.spec.ts`, `axe-known.json`.
+- **Acceptance:** a column widened by keyboard; a screen reader announces column names in the virtual lists; `axe-known.json` empty; the sweep green ten runs in a row.
+- **Tests:** app unit tests; the sweep spec.
+- **Effort:** M–L · **Depends on:** — · **Risk:** none.
+
+#### E-35 · Forms: inline, localised validation; short lists shown in full  (WP-E9)
+- **Sources:** N-61, N-62
+- **Problem:** sign-in, the code step, the reset link, onboarding and the invite step rely on the browser's `required` bubble (unstyled, in the browser's language); `SearchPicker` lists at most 50 items even with an empty query, so the country picker can't be scrolled past Cameroon.
+- **Why it matters:** first impressions, and a picker that hides most of its options.
+- **Change and approach:** `noValidate` with inline messages from the catalogue on every auth and onboarding form (as C-28's set-password form); no cap for static lists under a few hundred items, or a windowed list.
+- **Files:** `apps/app/src/auth/native.tsx`, `native-links.tsx`, `onboarding/page.tsx`, `components/search-picker.tsx`, `apps/app/messages/*/auth.json`.
+- **Acceptance:** each form shows its own words in the UI language on an empty submit; the country picker scrolls to Zimbabwe.
+- **Tests:** app unit tests; the auth browser spec.
+- **Effort:** M · **Depends on:** — · **Risk:** none.
+
+#### E-36 · Presets: pickers when a project is created, a language-seed hint, per-entry dictionary rebase, one line for newer versions  (WP-E9)
+- **Sources:** N-23, N-75, N-24, N-42
+- **Problem:** project creation takes the org's default presets without pickers (DEC-109); only a new project gets its locale's language seed (DEC-193), and nothing in the BoQ setup or on a name question says that a seed for the names' language exists; a dictionary rebase settles every conflict one way although the API takes a choice per entry; "newer version published" takes one row per preset (≈ 85 px at 1440×900 for three).
+- **Why it matters:** setup choices belong where the project starts; a rebase is entry by entry; the grid deserves the space.
+- **Change and approach:** rule set, classification and dictionary pickers in the creation form, prefilled from "Default for new projects" (A-45); a hint in the BoQ setup's dictionary picker and on a name question when a system seed for the project's or the names' language is not chosen; the dictionary rebase reuses D-35b's per-entry `ConflictRow`; one line with the count and a "Review" disclosure.
+- **Files:** `apps/app/app/(app)/[org]/projects/new/page.tsx`, the BoQ setup's dictionary picker, `features/questions`, `features/library/preset-page.tsx`, `parent-rebase.tsx`, `newer-presets.tsx`, `boqs/new-preset-versions.tsx`, messages.
+- **Acceptance:** a project created with non-default presets uses them; a BoQ with Dutch names and no `seed-nl` shows the hint; a dictionary rebase keeps one entry and takes another; three newer versions take one line.
+- **Tests:** app unit tests; the Library browser spec.
+- **Effort:** M · **Depends on:** — · **Risk:** none.
+
+#### E-37 · Small app fixes: one debounce hook, excluded lines on the share sheet, browser and system on sessions  (WP-E9)
+- **Sources:** N-34, N-59, N-80
+- **Problem:** four local debounce copies (`orgs-table.tsx`, `names-tab.tsx`, `item-texts.ts`, `command-palette.tsx`; the shared `lib/use-debounced.ts` was deleted); the share sheet lists an excluded line like any other, without a number or a mark; the admin's user detail shows only a session's device label, not the browser and system the API now sends.
+- **Why it matters:** one behaviour per pattern; a client must see that a line is excluded; the operator needs to recognise a session.
+- **Change and approach:** one `lib/use-debounced.ts` used in the four places; an "Excluded" mark and a legend entry on the share sheet; browser and system in the admin user detail.
+- **Files:** the four files and the new hook, `apps/app/src/features/shares/share-table.tsx`, `features/admin/users.tsx`, messages.
+- **Acceptance:** no other debounce implementation (grep); an excluded line is marked on the share page; sessions read "Chrome on Windows".
+- **Tests:** app unit tests.
+- **Effort:** S · **Depends on:** — · **Risk:** none.
+
+#### E-38 · Invitations: a role per project; who staffed whom  (WP-E9)
+- **Sources:** N-96
+- **Problem:** the invite form gives one project role to every project it names (the API takes one per project); nothing shows which team staffed a member (by design, a team's later changes don't follow, D177).
+- **Why it matters:** staffing a firm's projects in one step needs the right role per project.
+- **Change and approach:** a role select per project in the invite form; "added via team X" in the project's members list (a provenance column, a migration).
+- **Files:** `apps/app/src/features/settings/members-settings.tsx`, the project members list, a migration, `services/api` project members, `packages/api/openapi.yaml`, messages.
+- **Acceptance:** an invitation to two projects with two roles gives those roles; a member added by a team shows it.
+- **Tests:** a scenario; app unit tests.
+- **Effort:** M · **Depends on:** — · **Risk:** none.
+
+#### E-39 · A favicon from the owner's logo; the pseudo-locale only in development  (WP-E9)
+- **Sources:** N-35, N-85
+- **Problem:** the app has no favicon (design-guidelines "Still to supply"); the account language select offers "Pseudo-locale (layout testing)" (`en-XA`) to every user.
+- **Why it matters:** a tab without an icon looks unfinished; a test locale is not a language.
+- **Change and approach:** `app/icon.svg` (and `apple-icon`) drawn from the owner's logo mark in `docs/brand` (P56), colours from the design tokens; `en-XA` offered only in development and tests (it stays for the B-06 sweep).
+- **Files:** `apps/app/app/icon.svg`, `apple-icon.png`, `apps/app/src/i18n/config.ts`, `app/(app)/account/page.tsx`, `docs/development/design-guidelines.md`.
+- **Acceptance:** the tab shows the icon in light and dark; a production build's language select lists English and Serbian only; the pseudo-locale sweep still runs.
+- **Tests:** an app unit test; the sweep spec.
+- **Effort:** S · **Depends on:** — · **Risk:** none.
+
+#### E-40 · Browser specs: the replace warning, the export profiles  (WP-E9)
+- **Sources:** N-53, N-55
+- **Problem:** the warning when an answer replaces someone else's (two people, the dialog, the notification under the bell) and the Exports tab's profiles (working, to send, with calculation) with the share dialog's Excel choice have engine, Java and scenario tests but no browser spec.
+- **Why it matters:** both are flows where the UI is the behaviour.
+- **Change and approach:** two `e2e-java` specs: two sessions answering one question; export "to send" from the Exports tab, open the file, see Cover and BoQ only.
+- **Files:** `apps/app/e2e-java/*`.
+- **Acceptance:** both specs green in the browser smoke.
+- **Tests:** the specs.
+- **Effort:** M · **Depends on:** — · **Risk:** two-session timing.
+
+#### E-41 · Tooling and docs: compare-baseline past 400 differences, a path-free Duplex import, two notes  (WP-E10)
+- **Sources:** N-04, N-86, N-21, N-05
+- **Problem:** `compare_baseline.py` stops listing a run's differences at 400 without saying how many more; `pytest engine/tests` from the repository root fails `test_invariants.py` (`No module named 'tests.test_duplex'`); `next dev` keeps the message catalogues it started with (raw keys until a restart) and `local-setup.md` doesn't say so; CLAUDE.md and `docs/README.md` give decision ranges ("P01–P53, D01–D96") that are stale again.
+- **Why it matters:** tools that hide differences or fail by working directory waste review time; stale counts mislead.
+- **Change and approach:** the count beyond the cap and a per-run summary of lines and questions added, removed and changed; `pythonpath` in the engine's pytest settings (or the shared helper in a conftest); a troubleshooting line in `local-setup.md`; the ranges replaced by the series names.
+- **Files:** `docs/review/tools/compare_baseline.py`, `engine/pyproject.toml`, `docs/development/local-setup.md`, `CLAUDE.md`, `docs/README.md`.
+- **Acceptance:** a run with 500 differences says "and 100 more" and gives the summary; `pytest engine/tests` passes from the root; no range of ids in either map.
+- **Tests:** the tool's own run; pytest from both folders.
+- **Effort:** S · **Depends on:** — · **Risk:** none.
+
+#### E-42 · Strict mypy: the engine's baseline burned down  (WP-E10)
+- **Sources:** N-28
+- **Problem:** mypy's strict baseline overrides 35 modules (1,244 errors at B-10, about 100 beyond missing annotations: Optional narrowing, reused names, a `dict` typed where a list of models is also passed).
+- **Why it matters:** the type checker sees nothing in most of the engine.
+- **Change and approach:** module by module, starting with `expr`, `units`, `invariants` and the small ones; each module leaves the override list when clean; behaviour unchanged.
+- **Files:** `engine/ifc_boq/*`, `engine/pyproject.toml`.
+- **Acceptance:** the override list holds at most the geometry-kernel modules, each with a reason.
+- **Tests:** mypy; the engine tests; compare-baseline (0 differences).
+- **Effort:** L · **Depends on:** — · **Risk:** a typing fix that changes behaviour (the baseline catches it).
+
+#### E-43 · Error Prone's warnings fixed and gated  (WP-E10)
+- **Sources:** N-29
+- **Problem:** about 25 Error Prone warnings are printed and not gated (`FutureReturnValueIgnored` ×8 in the dispatcher and realtime, `OperatorPrecedence`, an unused parameter in `Decisions.java`, `JavaTimeDefaultTimeZone` in tests).
+- **Why it matters:** warnings nobody gates come back.
+- **Change and approach:** fix each, or suppress it with a reason; then the chosen checks become errors (`-Xep:<Check>:ERROR`).
+- **Files:** `services/api/pom.xml`, the classes named.
+- **Acceptance:** the build prints no Error Prone warning; a new `FutureReturnValueIgnored` fails it.
+- **Tests:** `mvn verify`.
+- **Effort:** M · **Depends on:** — · **Risk:** none.
+
+#### E-44 · The nightly API budget measured on GitHub's runners  (WP-E10)
+- **Sources:** N-39
+- **Problem:** the nightly "API performance budgets" job failed once on a 50,000-line run's ingestion (98,981 ms against 10 s) and passed on the same commit another night: the budget swings with the runner.
+- **Why it matters:** a gate that fails at random is ignored.
+- **Change and approach:** record the ingestion time over a week of nightlies; set the budget above the spread, or profile `RunIndex` if the time is real.
+- **Files:** `services/api/.../NativeWorkerTest.java`, `.github/workflows/nightly.yml`, `docs/architecture/nfr.md`.
+- **Acceptance:** seven nightlies in a row green, with the spread recorded in nfr.md.
+- **Tests:** the nightly job.
+- **Effort:** M · **Depends on:** — · **Risk:** none.
+
 ### Deferred / out of scope
 
 | What | Why | Rows |
@@ -3071,6 +3506,78 @@ means compare-baseline must report 0 differences.
 - **Entry check:** no package before WP-E1 can still be taken (each is `done`, `blocked`, `skipped`, or `todo` behind a `blocked` prerequisite). Part 1 treats every such blocked or stuck package as an open decision: decide what unblocks it, or record what is missing (an input only the owner has, such as D-01's reference BoQs) and plan the rest of it as E items. No stack or baseline run needed. No questions to the owner: every decision is the session's own (E-01 part 1).
 - **Exit check:** `docs/review/tools/check-blueprint.py` OK; every N row in PROGRESS.md has a final status; the new packages WP-E2… are in section 5 and PROGRESS.md.
 - **Expected baseline changes:** none (no code).
+
+#### WP-E2 · Engine quantities I: gross areas, federated footing faces, ArchiCAD's set, bare metal
+- **Items:** E-02, E-03, E-04, E-05
+- **Requires:** WP-E1
+- **Touches:** `engine/ifc_boq/measure.py`, `federation.py`, `geometry.py`, `names.py`, `data/quantity_sources.json`, `presets/dictionaries/global-seed.json`, engine tests.
+- **Entry check:** standard (samples present; the last full engine compare is WP-D11b's).
+- **Exit check:** standard, full compare-baseline (engine and stack layers) and `verify-quantities --strict`; never batched (it moves quantities, DEC-74).
+- **Expected baseline changes:** S10 (E-04: ArchiCAD values as sources, adopted or questioned), S08 (E-05: three beam types asked, then by mass), F01 (E-03: footing formwork where a footing touches the other model); E-02 none (no sample has the case). Recapture in the commit of the item that moves them.
+
+#### WP-E3 · Engine quantities II: building measures and imperial output
+- **Items:** E-06, E-07
+- **Requires:** WP-E2
+- **Touches:** `engine/ifc_boq/measure.py`, `geometry.py`, `diff.py`, `packages/types/src/units.ts`, `engine.ts`, `diff.ts` (+ codegen), `apps/app` Changes, questions and viewer, `HAND_BOQ` if the Duplex moves.
+- **Entry check:** entry = exit of WP-E2 when no commit since (DEC-196); otherwise standard.
+- **Exit check:** standard, full compare-baseline and `verify-quantities --strict`; the engine contract test; app unit tests; never batched.
+- **Expected baseline changes:** building measures (volume, floor area, footprint) on S05, S07, S09 and any run with the slab method (E-06); imperial models' stated quantities in the last digits and `display` on affected lines and snapshots (E-07).
+
+#### WP-E4 · Engine: questions, line keys, traces and the change report
+- **Items:** E-08, E-09, E-10, E-11, E-12
+- **Requires:** WP-E3
+- **Touches:** `engine/ifc_boq/measure.py`, `plausibility.py`, `rules.py`, `names.py`, `federation.py`, `diff.py`, `sheets/diff_export.py`, `presets/rules/as-modelled.json`, `standard-style-example.json`, `apps/app/src/features/questions`, `services/api/.../Diffs.java`.
+- **Entry check:** entry = exit of WP-E3 when no commit since; otherwise standard.
+- **Exit check:** standard; full compare-baseline (every quantity total unchanged: differences are questions, warnings, split lines and trace fields) and `verify-quantities --strict`; `mvn verify` (E-12's Java change); never batched (it recaptures).
+- **Expected baseline changes:** questions and warnings on S07, S10, F01 (E-08, E-11); paint-walls and wall-layers lines split with equal sums (E-09); trace decisions, sources and to-confirm flags (E-10); change-report causes for added and removed lines (E-12). No quantity total moves.
+
+#### WP-E5 · Engine: names, words and storey order
+- **Items:** E-13, E-14, E-15, E-16, E-17
+- **Requires:** WP-E4
+- **Touches:** `engine/ifc_boq/names.py`, `rules.py`, `templates.py`, `measure.py`, `invariants.py`, `federation.py`, `export_xlsx.py`, `export_formats.py`, `presets/dictionaries/global-seed.json`, `presets/classifications/*`, `packages/types/src` (+ codegen), `apps/app` questions, engine messages, the sheet's groups, `services/api/.../RunReads.java`.
+- **Entry check:** entry = exit of WP-E4 when no commit since; otherwise standard.
+- **Exit check:** standard; full compare-baseline and `verify-quantities --strict`; `mvn verify` (E-17's grouping); never batched (it recaptures).
+- **Expected baseline changes:** blocking flags and questions on S03, S07, S10 (E-13); descriptions of every run and candidates in the language-seed runs (E-14); log params and trace notes (E-15); example item texts (E-16); `location` and storey order (E-17). No quantity moves.
+
+#### WP-E6 · Engine and Library: settings, checks, parse, code lists, the PDF
+- **Items:** E-18, E-19, E-20, E-21, E-22, E-23
+- **Requires:** WP-E5
+- **Touches:** `packages/types/src` (+ codegen), `engine/ifc_boq/measure.py`, `presets.py`, `parse.py`, `geometry.py`, `classify.py`, `export_xlsx.py`, `export_formats.py`, `services/api` (Library checks, D-24 flow, grouping), `apps/app` Library editors and the sheet.
+- **Entry check:** entry = exit of WP-E5 when no commit since; otherwise standard.
+- **Exit check:** standard (with check economy); compare-baseline full run must show 0 differences (every new setting defaults to today's behaviour); `mvn verify` (Java changes).
+- **Expected baseline changes:** none (E-18's preferences and E-21's order default to today's behaviour; E-20 finds the same pairs).
+
+#### WP-E7 · Backend: legacy sign-in removed, plan requests, model versions, uploads, the public share, name lookups
+- **Items:** E-24, E-25, E-26, E-27, E-28, E-29
+- **Requires:** WP-E1
+- **Touches:** `services/api` (identity, billing, model, share, names), `packages/api/openapi.yaml`, migrations, `tests/support/env.ts`, `apps/app` (auth, admin, billing, models, shares, settings), `ops/pilot/*`, `docs/operations/*`, `docs/architecture/security.md`.
+- **Entry check:** standard; for E-24, `mvn verify` green before the harness moves.
+- **Exit check:** standard; contract (`api:gen`, `api:check`, `api:lint`); `mvn verify` with the CI variables; the stack layer of compare-baseline after `npm run local:up`; may share an exit check with WP-E8…WP-E10 (no baseline change, DEC-196 rule 5).
+- **Expected baseline changes:** none (E-28 changes the public share's responses, which the baseline does not record).
+
+#### WP-E8 · Large sheets, search and previews
+- **Items:** E-30, E-31, E-32, E-33
+- **Requires:** WP-E1
+- **Touches:** `services/api` (RunReads, search, the edits import), `packages/api/openapi.yaml`, `engine/ifc_boq` (the scope preview RPC), `apps/app` (large sheet, Changes, command palette, scope dialog, the workspace route).
+- **Entry check:** standard (or the shared exit of the batch before).
+- **Exit check:** standard; the UI perf gate and the large-sheet perf spec; `bundle:check`; `mvn verify`; compare-baseline engine layer only if E-32's RPC touched an engine input the baseline reads.
+- **Expected baseline changes:** none.
+
+#### WP-E9 · App: accessibility, forms, presets, small fixes, browser specs
+- **Items:** E-34, E-35, E-36, E-37, E-38, E-39, E-40
+- **Requires:** WP-E1
+- **Touches:** `apps/app` (sheet, virtual rows, Library, auth and onboarding forms, search picker, project creation, presets, shares, admin, members, i18n config, icons), `apps/app/e2e-java`, `services/api` project members (E-38), a migration (E-38), `packages/api/openapi.yaml` (E-38).
+- **Entry check:** standard (or the shared exit of the batch before).
+- **Exit check:** standard; the browser smoke (sweep, Library, auth, shares) and E-40's specs; `mvn verify` for E-38's Java change; engine layer recorded, not run (no engine input).
+- **Expected baseline changes:** none.
+
+#### WP-E10 · Tooling and static analysis
+- **Items:** E-41, E-42, E-43, E-44
+- **Requires:** WP-E1
+- **Touches:** `docs/review/tools/compare_baseline.py`, `engine/pyproject.toml`, `engine/ifc_boq/*` (typing only), `services/api/pom.xml` and the classes Error Prone names, `NativeWorkerTest.java`, `.github/workflows/nightly.yml`, `CLAUDE.md`, `docs/README.md`, `docs/development/local-setup.md`, `docs/architecture/nfr.md`.
+- **Entry check:** standard (or the shared exit of the batch before).
+- **Exit check:** standard; compare-baseline full run with 0 differences (E-42 must not change behaviour); `mvn verify`; E-44's acceptance is seven nightlies after the push (recorded when seen, the package may close before with the budget set from the measured spread).
+- **Expected baseline changes:** none.
 
 ---
 
