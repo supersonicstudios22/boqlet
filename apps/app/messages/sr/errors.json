@@ -163,6 +163,7 @@
     "domain_not_verified": "TXT zapis još nije pronađen. Izmene DNS-a mogu potrajati; proverite ponovo kasnije.",
     "domain_taken": "Druga organizacija je već potvrdila ovaj domen.",
     "invalid_domain": "Unesite domen, na primer example.com.",
-    "request_not_open": "Ovaj zahtev za plan je već obrađen ili zatvoren."
+    "request_not_open": "Ovaj zahtev za plan je već obrađen ili zatvoren.",
+    "version_latest": "Najnovija verzija modela ne može da se arhivira; prvo otpremite noviju."
   }
 }

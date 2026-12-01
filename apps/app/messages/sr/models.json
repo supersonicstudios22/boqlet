@@ -98,7 +98,8 @@
     "failedAttempt": "neuspeo pokušaj",
     "save": "Sačuvaj",
     "none": "Još nema verzije. Otpremite IFC datoteku modela da biste počeli.",
-    "usedBy": "Koristi"
+    "usedBy": "Koristi",
+    "archived": "arhivirano"
   },
   "report": {
     "title": "{model} · v{number}",
@@ -240,7 +241,12 @@
     "more": "još {n}",
     "note": "Napomena",
     "noteHint": "Šta se promenilo u ovom otpremanju, za onoga ko bira verziju. Ostavite prazno da biste je uklonili.",
-    "saveNote": "Sačuvaj napomenu"
+    "saveNote": "Sačuvaj napomenu",
+    "archive": "Arhiviraj",
+    "unarchive": "Vrati iz arhive",
+    "archiveVersion": "Arhiviraj v{number}",
+    "unarchiveVersion": "Vrati v{number} iz arhive",
+    "archivedNote": "Arhivirano: nijedan izbor verzije ne nudi ovu verziju. Predmeri koji je koriste zadržavaju je."
   },
   "compare": {
     "pick": "Uporedi",

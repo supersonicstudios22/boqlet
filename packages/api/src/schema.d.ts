@@ -1078,7 +1078,7 @@ export interface paths {
         delete: operations["deleteModelVersion"];
         options?: never;
         head?: never;
-        /** @description Edit a version's note (review D-32): what changed in this upload, for the people who pick a version. An empty note removes it. Needs `editModels`; the model must not be removed. */
+        /** @description Edit a version's note (review D-32): what changed in this upload, for the people who pick a version. An empty note removes it. Archive or unarchive it (review E-26, F03 §8): an archived version is in no version picker, while the BoQs that use it keep it and still open; it can't be the model's latest version (`409 version_latest`) or one being parsed (`409 invalid_transition`). Audited (`model_version.archived`, `model_version.unarchived`). Needs `editModels`; the model must not be removed. A field left out stays as it is. */
         patch: operations["updateModelVersion"];
         trace?: never;
     };
@@ -5394,6 +5394,8 @@ export interface components {
             uploadedBy?: components["schemas"]["UserRef"];
             /** Format: date-time */
             uploadedAt: string;
+            /** @description hidden from the version pickers (review E-26, F03 §8); the BoQs that use it keep it. False when not set */
+            archived?: boolean;
             /** @description The BoQ versions whose inputs or runs use this version, by BoQ name and version number (review D-32: a used version shows where, an unused one can be deleted) */
             usedBy?: components["schemas"]["RevisionRef"][];
         };
@@ -9357,7 +9359,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    note: string;
+                    note?: string;
+                    archived?: boolean;
                 };
             };
         };
@@ -9371,6 +9374,8 @@ export interface operations {
                     "application/json": components["schemas"]["ModelVersion"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            409: components["responses"]["Conflict"];
         };
     };
     completeModelUpload: {

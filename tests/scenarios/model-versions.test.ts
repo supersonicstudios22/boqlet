@@ -324,3 +324,34 @@ describe("the version list: used by, notes, delete (review D-32)", () => {
     expect((await api.GET("/models/{modelId}", { params: { path: { modelId } } })).data!.latestVersion!.id).toBe(used);
   }, 300_000);
 });
+
+describe("archived versions (review E-26, F03 §8)", () => {
+  it("an archived version is marked for the pickers, its BoQ keeps it and opens; the latest can't be archived", async () => {
+    const versions = async () => (await api.GET("/models/{modelId}/versions", { params: { path: { modelId } } })).data!;
+    const v1 = (await versions()).find((v) => v.number === 1)!;
+    const boq = await newBoq("Archived input");
+    await useVersion(boq.id, v1.id);
+    const patch = (versionId: string, body: { archived?: boolean; note?: string }) => api.PATCH("/model-versions/{versionId}", { params: { path: { versionId } }, body });
+
+    const archived = await patch(v1.id, { archived: true });
+    expect(archived.response.status).toBe(200);
+    expect(archived.data).toMatchObject({ id: v1.id, archived: true });
+    expect((await versions()).find((v) => v.id === v1.id)!.archived).toBe(true);
+    // The BoQ that uses it keeps it and still opens.
+    const revision = await revisionOf(boq.id);
+    expect(revision.inputs.models[0]!.modelVersionId).toBe(v1.id);
+    expect((await api.GET("/model-versions/{versionId}", { params: { path: { versionId: v1.id } } })).data!.usedBy!.map((r) => r.boqName)).toContain("Archived input");
+    // Archiving twice changes nothing; a note alone leaves it archived.
+    expect((await patch(v1.id, { archived: true })).data!.archived).toBe(true);
+    expect((await patch(v1.id, { note: "Old geometry" })).data).toMatchObject({ archived: true, note: "Old geometry" });
+
+    const latest = (await api.GET("/models/{modelId}", { params: { path: { modelId } } })).data!.latestVersion!;
+    const refused = await patch(latest.id, { archived: true });
+    expect(refused.response.status).toBe(409);
+    expect(refused.error).toMatchObject({ code: "version_latest" });
+    expect((await patch(v1.id, {})).response.status).toBe(400);
+
+    const back = await patch(v1.id, { archived: false });
+    expect(back.data!.archived).toBe(false);
+  }, 300_000);
+});

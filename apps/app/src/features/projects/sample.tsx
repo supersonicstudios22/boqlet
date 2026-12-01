@@ -1,5 +1,6 @@
 "use client";
 
+import { pickableVersions } from "@/features/models/pickable";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useModels, useModelVersions } from "@/api/hooks/models";
@@ -23,7 +24,7 @@ export function useSampleModel(orgId: string): PickedModelVersion | null {
   const models = useModels(project?.id ?? "");
   const model = models.data?.[0];
   const versions = useModelVersions(model?.id ?? "");
-  const ready = (versions.data ?? []).find((v) => v.status === "ready");
+  const ready = pickableVersions(versions.data ?? []).find((v) => v.status === "ready");
   return project && model && ready ? { projectId: project.id, modelId: model.id, versionId: ready.id } : null;
 }
 

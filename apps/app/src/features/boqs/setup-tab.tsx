@@ -1,5 +1,6 @@
 "use client";
 
+import { pickableVersions } from "@/features/models/pickable";
 import { useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp } from "lucide-react";
@@ -141,8 +142,9 @@ function ModelsSection({ boq, editable, onChange, onSave }: { boq: Boq; editable
         </TableHeader>
         <TableBody>
           {list.map((m, i) => {
-            const ready = (versions[i]?.data ?? []).filter((v) => v.status === "ready");
             const input = chosen.find((c) => c.modelId === m.id);
+            // Review E-26: archived versions leave the picker, except the one this BoQ uses.
+            const ready = pickableVersions(versions[i]?.data ?? [], input?.modelVersionId).filter((v) => v.status === "ready");
             const latest = ready[0];
             const discipline = input?.discipline ?? m.discipline;
             return (

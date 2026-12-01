@@ -1,5 +1,6 @@
 "use client";
 
+import { pickableVersions } from "@/features/models/pickable";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useModels, useModelVersions } from "@/api/hooks/models";
@@ -29,7 +30,8 @@ export function ModelVersionPicker({ projectId: fixedProject, value, onChange }:
   const [modelChoice, setModelChoice] = useState<string | null>(null);
   const modelId = value?.modelId ?? modelChoice ?? "";
   const versions = useModelVersions(modelId);
-  const ready = (versions.data ?? []).filter((v) => v.status === "ready");
+  // Review E-26: archived versions leave the picker, except the one picked.
+  const ready = pickableVersions(versions.data ?? [], value?.versionId).filter((v) => v.status === "ready");
   // Review C-34: the org's sample Duplex is one click away (not for a project's own preset, which previews on its project).
   const sample = useSampleModel(org.id);
   const onSample = !!sample && value?.versionId === sample.versionId;

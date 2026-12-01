@@ -9,7 +9,7 @@ import { LazyModelViewer as ModelViewer } from "@/features/viewer/lazy-viewer";
 import { NamesPreview } from "@/features/models/names-preview";
 import { RemoveVersion } from "@/features/models/remove-version";
 import { UploadButton } from "@/features/models/upload-button";
-import { UsedBy, VersionNote } from "@/features/models/version-usage";
+import { ArchiveVersion, UsedBy, VersionNote } from "@/features/models/version-usage";
 import { VersionStatus } from "@/features/models/version-status";
 import { Button } from "@/components/ui/button";
 import { CreateBoqDialog } from "@/features/boqs/create-boq-dialog";
@@ -94,6 +94,17 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
         <UsedBy version={v} boqHref={(boqId) => `/${org.slug}/projects/${project.id}/boqs/${boqId}`} />
       </div>
       {can("editModels") && <VersionNote key={v.note ?? ""} version={v} modelId={modelId} />}
+      {/* Review E-26: archive an old version so no picker offers it; its BoQs keep it. */}
+      {v.archived && (
+        <p className="text-muted-foreground" data-testid="version-archived-note">
+          {tu("archivedNote")}
+        </p>
+      )}
+      {can("editModels") && model.data && (
+        <div>
+          <ArchiveVersion version={v} modelId={modelId} latest={v.id === model.data.latestVersion?.id} />
+        </div>
+      )}
       {v.status === "ready" && can("editModels") && !v.usedBy?.length && (
         <div>
           <RemoveVersion

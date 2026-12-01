@@ -74,8 +74,18 @@ public class Models {
 
     public List<Model> list(UUID project, UUID actor) {
         projects.require(project, actor);
-        return database.query(MODEL_QUERY + " AND m.project_id = ? AND NOT m.archived ORDER BY m.created_at, m.id",
-                this::modelRow, project).stream().map(this::withLatest).toList();
+        var rows = database.query(MODEL_QUERY + " AND m.project_id = ? AND NOT m.archived ORDER BY m.created_at, m.id",
+                this::modelRow, project);
+        // Review E-26 (N-66): each model's latest version and its newest one, for the whole list in one query
+        // (it was two per model): the latest by its id, the newest by DISTINCT ON over the versions not deleted.
+        var versions = new java.util.HashMap<UUID, List<VersionRow>>();
+        database.query(VERSION_QUERY + """
+                 AND m.project_id = ? AND NOT m.archived AND (v.id = m.latest_version_id OR v.id IN (
+                    SELECT DISTINCT ON (n.model_id) n.id FROM model_versions n JOIN models nm ON nm.id = n.model_id
+                    WHERE nm.project_id = ? AND n.deleted_at IS NULL ORDER BY n.model_id, n.number DESC))
+                """, this::versionRow, project, project)
+                .forEach(row -> versions.computeIfAbsent(row.tree().getModelId(), id -> new java.util.ArrayList<>()).add(row));
+        return rows.stream().map(row -> withLatest(row, versions.getOrDefault(row.tree().getId(), List.of()))).toList();
     }
 
     public Model get(UUID id, UUID actor) {
@@ -290,10 +300,31 @@ public class Models {
     public ModelVersion updateVersion(UUID id, UUID actor, UpdateModelVersionRequest request) {
         Project project = projects.lock(version(id).project(), actor, "editModels");
         var row = version(id);
-        checkModelActive(model(row.tree().getModelId()));
-        String note = request.getNote().strip();
-        database.update("UPDATE model_versions SET note = ? WHERE id = ?", note.isEmpty() ? null : note, id);
-        event(project, actor, "model_version.updated", "modelVersion", id);
+        var model = model(row.tree().getModelId());
+        checkModelActive(model);
+        if (request.getNote() == null && request.getArchived() == null) {
+            throw failure(HttpStatus.BAD_REQUEST, "invalid_body", "Change the note or whether the version is archived.");
+        }
+        if (request.getNote() != null) {
+            String note = request.getNote().strip();
+            database.update("UPDATE model_versions SET note = ? WHERE id = ?", note.isEmpty() ? null : note, id);
+            event(project, actor, "model_version.updated", "modelVersion", id);
+        }
+        // Review E-26 (F03 §8): archived versions leave the pickers; BoQs that use one keep it.
+        if (request.getArchived() != null && request.getArchived() != Boolean.TRUE.equals(row.tree().getArchived())) {
+            if (request.getArchived()) {
+                var status = row.tree().getStatus();
+                if (status == ModelVersionStatus.QUEUED || status == ModelVersionStatus.PROCESSING) {
+                    throw transition("Wait for parsing to finish before archiving the version.", status);
+                }
+                if (id.equals(model.latest())) {
+                    throw new ApiException(HttpStatus.CONFLICT, "version_latest",
+                            "The model's latest version can't be archived; upload a newer one first.", Map.of());
+                }
+            }
+            database.update("UPDATE model_versions SET archived_at = " + (request.getArchived() ? "now()" : "NULL") + " WHERE id = ?", id);
+            event(project, actor, request.getArchived() ? "model_version.archived" : "model_version.unarchived", "modelVersion", id);
+        }
         return withUsage(version(id));
     }
 
@@ -317,7 +348,7 @@ public class Models {
         database.update("""
                 UPDATE models SET latest_version_id = (
                     SELECT id FROM model_versions WHERE model_id = models.id AND deleted_at IS NULL AND status = 'ready'
-                    ORDER BY number DESC LIMIT 1)
+                    ORDER BY archived_at IS NULL DESC, number DESC LIMIT 1)
                 WHERE id = ? AND latest_version_id = ?
                 """, row.tree().getModelId(), id);
         event(project, actor, "model_version.deleted", "modelVersion", id);
@@ -460,6 +491,21 @@ public class Models {
         return row.tree();
     }
 
+    /** {@link #withLatest(ModelRow)} from rows already read: the model's latest version and its newest one. */
+    private Model withLatest(ModelRow row, List<VersionRow> candidates) {
+        Integer latestNumber = null;
+        if (row.latest() != null) {
+            var latest = candidates.stream().filter(v -> v.tree().getId().equals(row.latest())).findFirst();
+            if (latest.isEmpty()) return withLatest(row);       // not expected: the latest was deleted under the read
+            row.tree().setLatestVersion(latest.get().tree());
+            latestNumber = latest.get().tree().getNumber();
+        }
+        int above = latestNumber == null ? 0 : latestNumber;
+        candidates.stream().filter(v -> v.tree().getNumber() > above).max(java.util.Comparator.comparingInt(v -> v.tree().getNumber()))
+                .ifPresent(attempt -> row.tree().setLatestAttempt(attempt.tree()));
+        return row.tree();
+    }
+
     private Model withLatest(ModelRow row) {
         Integer latestNumber = null;
         if (row.latest() != null) {
@@ -491,7 +537,8 @@ public class Models {
                 .sha256(result.getString("sha256")).note(result.getString("note"))
                 .parseJobId(result.getObject("parse_job_id", UUID.class))
                 .identicalToVersion(result.getObject("identical_to_number", Integer.class))
-                .summary(json.read(result.getString("summary"), ModelSummary.class)).usedBy(List.of());
+                .summary(json.read(result.getString("summary"), ModelSummary.class)).usedBy(List.of())
+                .archived(result.getObject("archived_at") != null);
         if (result.getString("uploader_name") != null) {
             version.setUploadedBy(new UserRef(result.getObject("uploaded_by", UUID.class), result.getString("uploader_name")));
         }

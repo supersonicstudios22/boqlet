@@ -82,3 +82,45 @@ export function VersionNote({ version, modelId }: { version: Version; modelId: s
     </form>
   );
 }
+
+/**
+ * Review E-26 (F03 §8): "Archive" hides a version from every version picker; the BoQs that use it keep it.
+ * The model's latest version can't be archived (the API refuses it, `version_latest`), so the button isn't shown.
+ */
+export function ArchiveVersion({ version, modelId, latest, variant = "outline" }: { version: Version; modelId: string; latest: boolean; variant?: "outline" | "ghost" }) {
+  const t = useTranslations("models.usage");
+  const message = useErrorMessage();
+  const client = useQueryClient();
+  const toggle = useMutation({
+    mutationFn: async (archived: boolean) => {
+      const { data, error } = await api.PATCH("/model-versions/{versionId}", { params: { path: { versionId: version.id } }, body: { archived } });
+      if (error) throw error;
+      return data!;
+    },
+    onSuccess: async (saved) => {
+      client.setQueryData(keys.modelVersion(version.id), saved);
+      await client.invalidateQueries({ queryKey: keys.modelVersions(modelId) });
+    },
+  });
+  if (version.status === "queued" || version.status === "processing") return null;
+  if (!version.archived && latest) return null;
+  return (
+    <span className="inline-flex flex-col gap-1">
+      <Button
+        variant={variant}
+        size="sm"
+        disabled={toggle.isPending}
+        onClick={() => toggle.mutate(!version.archived)}
+        data-testid={`version-archive-${version.number}`}
+        aria-label={t(version.archived ? "unarchiveVersion" : "archiveVersion", { number: version.number })}
+      >
+        {t(version.archived ? "unarchive" : "archive")}
+      </Button>
+      {toggle.error ? (
+        <span role="alert" className="text-error">
+          {message(toggle.error)}
+        </span>
+      ) : null}
+    </span>
+  );
+}

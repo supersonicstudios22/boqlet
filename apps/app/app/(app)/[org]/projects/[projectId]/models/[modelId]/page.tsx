@@ -23,6 +23,7 @@ import dynamic from "next/dynamic";
 import { scopeCount } from "@/features/models/scope-count";
 import { UploadButton } from "@/features/models/upload-button";
 import { useFailureShort, VersionStatus } from "@/features/models/version-status";
+import { ArchiveVersion } from "@/features/models/version-usage";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { LIMITS } from "@/lib/limits";
@@ -112,6 +113,12 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
                 </Link>
                 {/* C-39 (DEC-51): a failed version keeps its number and says what it was. */}
                 {v.status === "failed" && <span className="ml-2 text-muted-foreground">{t("versions.failedAttempt")}</span>}
+                {/* Review E-26: archived, so in no version picker. */}
+                {v.archived && (
+                  <span className="ml-2 text-muted-foreground" data-testid={`version-archived-${v.number}`}>
+                    {t("versions.archived")}
+                  </span>
+                )}
               </TableCell>
               <TableCell>
                 <span>{v.fileName}</span>
@@ -138,6 +145,7 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
                       variant="ghost"
                     />
                   )}
+                  {can("editModels") && <ArchiveVersion version={v} modelId={modelId} latest={v.id === model.data.latestVersion?.id} variant="ghost" />}
                 </div>
               </TableCell>
               <TableCell>

@@ -898,6 +898,38 @@ class NativeWorkerTest {
         verifyIndexRestoration(billPath, next, after, key, cookie);
         verifyTenantIsolation(org, project, version, billPath, next, after, reportId, exported, job);
         verifyListQueries(project, cookie);
+        verifyModelListQueries(project, cookie);
+    }
+
+    /**
+     * Review E-26 (N-66): listing a project's models costs the same number of queries for 2 models as for 6 (each
+     * model's latest version and newest attempt are read for the whole list), and each listed model is its own view.
+     */
+    private void verifyModelListQueries(String project, Cookie cookie) throws Exception {
+        String models = "/api/v1/projects/" + project + "/models";
+        java.util.function.IntConsumer add = n -> {
+            try {
+                var model = perform(post(models).content("{\"name\":\"Listed model " + n + "\"}"), cookie, 201);
+                // a version waiting for its file: the list shows it as the model's newest attempt
+                perform(post("/api/v1/models/" + id(model) + "/versions")
+                        .content("{\"fileName\":\"listed-" + n + ".ifc\",\"sizeBytes\":1000}"), cookie, 201);
+            } catch (Exception failure) {
+                throw new IllegalStateException(failure);
+            }
+        };
+        int made = 0;
+        while (perform(get(models), cookie, 200).size() < 2) add.accept(made++);
+        int few = listQueries(models, cookie);
+        for (int i = 0; i < 4; i++) add.accept(100 + i);
+        int many = listQueries(models, cookie);
+        System.out.println("[e-26] statements to list 2 models: " + few + ", 6 models: " + many);
+        assertThat(many).as("queries for 6 models against 2").isEqualTo(few);
+        var listed = perform(get(models), cookie, 200);
+        assertThat(listed.size()).isGreaterThanOrEqualTo(6);
+        for (var model : listed) assertThat(perform(get("/api/v1/models/" + id(model)), cookie, 200)).isEqualTo(model);
+        assertThat(java.util.stream.StreamSupport.stream(listed.spliterator(), false)
+                .filter(model -> model.path("latestAttempt").path("status").asText().equals("awaiting_upload")).count())
+                .isGreaterThanOrEqualTo(4);
     }
 
     /**

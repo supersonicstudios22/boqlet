@@ -98,7 +98,8 @@
     "failedAttempt": "failed attempt",
     "save": "Save",
     "none": "No version yet. Upload the model's IFC file to start.",
-    "usedBy": "Used by"
+    "usedBy": "Used by",
+    "archived": "archived"
   },
   "report": {
     "title": "{model} · v{number}",
@@ -240,7 +241,12 @@
     "more": "+{n} more",
     "note": "Note",
     "noteHint": "What changed in this upload, for whoever picks a version. Leave it empty to remove it.",
-    "saveNote": "Save note"
+    "saveNote": "Save note",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "archiveVersion": "Archive v{number}",
+    "unarchiveVersion": "Unarchive v{number}",
+    "archivedNote": "Archived: no version picker offers this version. The BoQs that use it keep it."
   },
   "compare": {
     "pick": "Compare",

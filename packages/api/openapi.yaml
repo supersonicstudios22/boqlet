@@ -1155,18 +1155,27 @@ paths:
     patch:
       tags: [models]
       operationId: updateModelVersion
-      description: "Edit a version's note (review D-32): what changed in this upload, for the people who pick a version. An empty note removes it. Needs `editModels`; the model must not be removed."
+      description: >-
+        Edit a version's note (review D-32): what changed in this upload, for the people who pick a
+        version. An empty note removes it. Archive or unarchive it (review E-26, F03 §8): an archived
+        version is in no version picker, while the BoQs that use it keep it and still open; it can't be
+        the model's latest version (`409 version_latest`) or one being parsed (`409 invalid_transition`).
+        Audited (`model_version.archived`, `model_version.unarchived`). Needs `editModels`; the model must
+        not be removed. A field left out stays as it is.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [note]
+              minProperties: 1
               properties:
                 note: { type: string, maxLength: 4000 }
+                archived: { type: boolean }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ModelVersion" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
     delete:
       tags: [models]
       operationId: deleteModelVersion
@@ -5440,6 +5449,7 @@ components:
         note: { type: string }
         uploadedBy: { $ref: "#/components/schemas/UserRef" }
         uploadedAt: { type: string, format: date-time }
+        archived: { type: boolean, description: "hidden from the version pickers (review E-26, F03 §8); the BoQs that use it keep it. False when not set" }
         usedBy:
           type: array
           description: "The BoQ versions whose inputs or runs use this version, by BoQ name and version number (review D-32: a used version shows where, an unused one can be deleted)"

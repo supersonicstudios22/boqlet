@@ -1,5 +1,6 @@
 "use client";
 
+import { pickableVersions } from "@/features/models/pickable";
 import { useState, type RefObject } from "react";
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -62,7 +63,8 @@ export function CreateBoqDialog({
   const readyVersion = (modelId: string) => {
     const i = list.findIndex((m) => m.id === modelId);
     if (fromModel?.modelId === modelId) return fromModel.versionId;
-    return (versions[i]?.data ?? []).find((v) => v.status === "ready")?.id;
+    // Review E-26: an archived version is in no picker.
+    return pickableVersions(versions[i]?.data ?? []).find((v) => v.status === "ready")?.id;
   };
   const candidates = list.filter((m) => readyVersion(m.id));
 

@@ -10,6 +10,7 @@
  * "starts with" entry for several similar names, optionally only on some IFC classes. The engine
  * resolves the names (`POST /model-versions/{id}/names`); nothing is matched in the browser.
  */
+import { pickableVersions } from "@/features/models/pickable";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useId, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -65,7 +66,8 @@ function useVersionChoice(preset: Preset, pick: NamesPick) {
     enabled: !!modelId,
     queryFn: async () => (await api.GET("/models/{modelId}/versions", { params: { path: { modelId: modelId! } } })).data!,
   });
-  const ready = (versions.data ?? []).filter((v) => v.status === "ready").sort((a, b) => b.number - a.number);
+  // Review E-26: archived versions leave the picker, except the one picked.
+  const ready = pickableVersions(versions.data ?? [], pick.versionId).filter((v) => v.status === "ready").sort((a, b) => b.number - a.number);
   const version = ready.find((v) => v.id === pick.versionId) ?? ready[0];
   return { projects, projectList, projectId, models, modelList, modelId, versions, ready, version };
 }
