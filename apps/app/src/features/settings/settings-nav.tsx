@@ -16,7 +16,8 @@ const SECTIONS: { key: string; action?: OrgAction }[] = [{ key: "general" }, { k
 export function SettingsNav({ org }: { org: string }) {
   const t = useTranslations("settings");
   const pathname = usePathname();
-  const { can, org: current } = useOrg();
+  const scope = useOrg();
+  const { can, org: current } = scope;
   const section = pathname.split("/settings/")[1]?.split("/")[0];
   usePageTitle(2, section && t.has(`nav.${section}`) ? t(`nav.${section}`) : null, t("title"), current.name);
   return (
@@ -27,7 +28,7 @@ export function SettingsNav({ org }: { org: string }) {
           ...SECTIONS.filter((s) => !s.action || can(s.action)).map(({ key }) => ({ key, label: t(`nav.${key}`) as ReactNode })),
           // Module sections (`settings.orgSections`) after the core's.
           ...extensions("settings.orgSections")
-            .filter((s) => !s.action || can(s.action))
+            .filter((s) => (!s.action || can(s.action)) && (!s.visible || s.visible(scope)))
             .map((s) => ({ key: s.path, label: <s.Label /> })),
         ].map(({ key: s, label }) => {
           const href = `/${org}/settings/${s}`;

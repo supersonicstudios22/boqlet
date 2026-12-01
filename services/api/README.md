@@ -192,7 +192,15 @@ the test sources, so these suites cannot run against the local Docker stack
 
 Core runs with no installed modules. A module supplies a Spring `CoreModule`
 bean for its profile fields, account kind, entitlement keys, audit actions,
-metrics, email templates, and scheduled work. For measurements it can use
+metrics, email templates, scheduled work and the rates of the working workbook's Rate column
+(`workbookRates`, D-60; a failing module leaves the column empty).
+
+The pricing module (`com.boqlet.pricing`, WP-D15) registers through Spring Boot's auto-configuration
+list (`META-INF/spring/…AutoConfiguration.imports`), never through the core's component scan, and only
+with `BOQLET_MODULES_PRICING_ENABLED=true` (the platform flag; per org the plan entitlement
+`pricingModule`). It migrates its own schema `pricing` from `db/migration-pricing` with its own Flyway
+history table, after the core's migrations. Its tests are in `src/test/java/com/boqlet/pricing`; the
+ArchUnit tests `CoreArchitectureTest` and `CoreTestsArchitectureTest` keep the core and its tests free of it. For measurements it can use
 `BoqReadService` and `ExportDataService`, which require an actor and apply project
 visibility. Spring listeners receive `CoreEvents.Event` on a separate task
 after the producing transaction commits.

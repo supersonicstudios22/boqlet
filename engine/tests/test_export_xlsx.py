@@ -412,3 +412,18 @@ def test_an_unedited_issue_workbook_imports_as_nothing_to_apply_and_an_edit_read
     book.save(edited)
     report = boq_import.read(edited.getvalue(), info)
     assert [o["edit"] for o in report["overrides"]] == [{"lineKey": sheet.cell(row, 9).value, "description": "Edited by the client"}]
+
+
+def test_rates_from_a_module_fill_the_rate_column_of_the_working_workbook_only(duplex_parsed):
+    """D-60: the API sends a module's rates per line key (`meta.rates`); the working workbook writes them into the
+    yellow Rate column, so Amount and the totals are priced; the issue workbook, which goes out to be priced, never."""
+    result = run(duplex_parsed)
+    priced = next(line for line in result["lines"] if not line.get("excluded") and line["quantity"])
+    meta = {"boqId": "d-60", "rates": {priced["key"]: "12.5"}}
+    sheet = _sheet(export(result, meta))
+    row = next(r for r in range(6, sheet.max_row + 1) if sheet.cell(r, 9).value == priced["key"])
+    assert sheet.cell(row, 5).value == 12.5
+    others = [sheet.cell(r, 5).value for r in range(6, sheet.max_row + 1) if sheet.cell(r, 9).value not in (None, priced["key"])]
+    assert others and all(value is None for value in others)
+    issue = _sheet(export(result, {**meta, "profile": "issue"}))
+    assert all(issue.cell(r, 5).value is None for r in range(6, issue.max_row + 1) if issue.cell(r, 9).value)

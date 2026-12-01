@@ -15,6 +15,8 @@ export interface OrgContextInfo {
   org: Schemas["Org"];
   role: OrgRole;
   can: (action: OrgAction) => boolean;
+  /** `me.extensions`: what each installed module adds to `GET /me`, under its key (`Me.modules`); `{}` without modules. */
+  modules?: Readonly<Record<string, unknown>>;
 }
 
 /** `nav.orgItems`: an entry in the org's left navigation, below the core's. */
@@ -58,6 +60,8 @@ export interface OrgSettingsSection {
   Section: ComponentType;
   /** Who sees it; missing = every member. */
   action?: OrgAction;
+  /** Whether it shows for this org at all (e.g. a module switched off for it); missing = always. */
+  visible?: (ctx: OrgContextInfo) => boolean;
 }
 
 /** `project.overviewCards`: a card on the project overview (S07). */

@@ -1,0 +1,68 @@
+{
+  "tab": "Cene",
+  "section": "Cene",
+  "estimate": {
+    "noRun": "Generišite predmer da biste ga ocenili: procena ceni stavke i količine njegovog obračuna.",
+    "net": "Ukupno ({currency})",
+    "tax": "Porez {pct} %",
+    "gross": "Ukupno sa porezom ({currency})",
+    "unpriced": "{count, plural, =0 {Svaka stavka ima cenu} one {# stavka bez cene} few {# stavke bez cene} other {# stavki bez cene}}",
+    "date": "Cene važeće na dan {date}",
+    "columns": {
+      "no": "Br.",
+      "description": "Opis",
+      "unit": "Jedinica",
+      "quantity": "Količina",
+      "rate": "Jedinična cena",
+      "amount": "Iznos",
+      "source": "Izvor",
+      "priceDate": "Datum cene",
+      "actions": "Cena"
+    },
+    "source": {
+      "rateList": "Cenovnik po šiframa",
+      "pricebook": "{pricebook} · {ref}",
+      "manual": "Uneto ručno",
+      "offer": "Ponuda",
+      "remembered": "zapamćeno"
+    },
+    "noPrice": "Bez cene",
+    "otherCurrency": "Cena u cenovniku je u drugoj valuti",
+    "unitMismatch": "druga jedinica",
+    "stale": "stara cena",
+    "toConfirm": "za potvrdu",
+    "unclassified": "Bez klasifikacije",
+    "subtotal": "Međuzbir {title}",
+    "total": "Ukupno"
+  },
+  "rates": {
+    "title": "Cenovnik po šiframa",
+    "intro": "Jedinična cena po šifri stavke i jedinici, od datuma. Stavka predmera čija se šifra i jedinica poklapaju sa unosom dobija na kartici Cene najnoviju važeću cenu, u valuti projekta.",
+    "search": "Pretraga šifara i opisa",
+    "add": "Dodaj cenu",
+    "edit": "Izmeni",
+    "delete": "Obriši",
+    "save": "Sačuvaj",
+    "cancel": "Otkaži",
+    "code": "Šifra stavke",
+    "description": "Opis",
+    "unit": "Jedinica",
+    "rate": "Jedinična cena",
+    "currency": "Valuta",
+    "validFrom": "Važi od",
+    "actions": "Radnje",
+    "empty": "Još nema cena.",
+    "noMatch": "Nijedna cena ne odgovara pretrazi."
+  },
+  "settings": {
+    "title": "Podešavanja cena",
+    "staleMonths": "Cena je stara posle (meseci)",
+    "staleMonthsHint": "Cena starija od ovoga označava se na kartici Cene.",
+    "membersEdit": "I članovi mogu da menjaju cenovnike",
+    "save": "Sačuvaj podešavanja",
+    "saved": "Sačuvano."
+  },
+  "errors": {
+    "rate_exists": "Cenovnik već ima unos za ovu šifru, jedinicu i datum."
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "tab": "Pricing",
+  "section": "Pricing",
+  "estimate": {
+    "noRun": "Generate the BoQ to price it: the estimate prices the lines and quantities of its run.",
+    "net": "Total ({currency})",
+    "tax": "Tax {pct} %",
+    "gross": "Total with tax ({currency})",
+    "unpriced": "{count, plural, =0 {Every line has a price} one {# line without a price} other {# lines without a price}}",
+    "date": "Rates in force on {date}",
+    "columns": {
+      "no": "No.",
+      "description": "Description",
+      "unit": "Unit",
+      "quantity": "Quantity",
+      "rate": "Rate",
+      "amount": "Amount",
+      "source": "Source",
+      "priceDate": "Price date",
+      "actions": "Price"
+    },
+    "source": {
+      "rateList": "Rate list",
+      "pricebook": "{pricebook} · {ref}",
+      "manual": "Typed",
+      "offer": "Offer",
+      "remembered": "remembered"
+    },
+    "noPrice": "Without a price",
+    "otherCurrency": "Rate list entry in another currency",
+    "unitMismatch": "other unit",
+    "stale": "old price",
+    "toConfirm": "to confirm",
+    "unclassified": "Unclassified",
+    "subtotal": "Subtotal {title}",
+    "total": "Total"
+  },
+  "rates": {
+    "title": "Rate list",
+    "intro": "A rate per item code and unit, from a date. A BoQ line whose item code and unit match an entry is priced on the Pricing tab with the newest entry in force, in the project's currency.",
+    "search": "Search codes and descriptions",
+    "add": "Add a rate",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "code": "Item code",
+    "description": "Description",
+    "unit": "Unit",
+    "rate": "Rate",
+    "currency": "Currency",
+    "validFrom": "Valid from",
+    "actions": "Actions",
+    "empty": "No rates yet.",
+    "noMatch": "No rate matches the search."
+  },
+  "settings": {
+    "title": "Pricing settings",
+    "staleMonths": "Prices are old after (months)",
+    "staleMonthsHint": "A price dated earlier than this is flagged on the Pricing tab.",
+    "membersEdit": "Members may change the rate list and pricebooks too",
+    "save": "Save settings",
+    "saved": "Saved."
+  },
+  "errors": {
+    "rate_exists": "The rate list already has an entry for this code, unit and date."
+  }
+}

@@ -2,6 +2,7 @@ package com.boqlet.api.extension;
 
 import com.boqlet.contract.model.AdminOverviewTilesValue;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
@@ -20,6 +21,12 @@ public interface CoreModule {
     default Set<String> auditActions() { return Set.of(); }
     default Map<String, EntitlementType> entitlementKeys() { return Map.of(); }
     default List<ScheduledTask> scheduledTasks() { return List.of(); }
+
+    /**
+     * Rates for the yellow Rate column of a run's working workbook (F12), per line key, in the run's line units;
+     * empty when the module has none for this person (D-60). Called while the export is scheduled, as `actor`.
+     */
+    default Map<String, BigDecimal> workbookRates(UUID actor, UUID boq, UUID run) { return Map.of(); }
 
     enum EntitlementType { NUMBER, BOOLEAN }
 

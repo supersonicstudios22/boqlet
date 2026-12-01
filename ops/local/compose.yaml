@@ -96,6 +96,8 @@ services:
       BOQLET_ENGINE_TRANSPORT: http
       BOQLET_ENGINE_HTTP_URL: http://engine:8788
       BOQLET_WORKER_TOKEN: *worker-token
+      # The pricing module (P36, D-60): off unless the shell sets it (`BOQLET_MODULES_PRICING_ENABLED=true npm run local:up`).
+      BOQLET_MODULES_PRICING_ENABLED: ${BOQLET_MODULES_PRICING_ENABLED:-false}
 
 volumes:
   db:

@@ -8,6 +8,7 @@
     "contract": "node run.mjs contract",
     "scenarios": "node run.mjs scenarios",
     "perf": "node run.mjs perf",
+    "modules": "node run.mjs modules",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

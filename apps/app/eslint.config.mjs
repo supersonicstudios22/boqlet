@@ -32,11 +32,19 @@ export default defineConfig([
     },
   },
   {
-    // The pricing module is imported in exactly one place (architecture.md "Modules", P36).
+    // The pricing module is imported in exactly one place (architecture.md "Modules", P36); its contract only by itself.
     files: ["**/*.{ts,tsx}"],
-    ignores: ["src/modules.ts"],
+    ignores: ["src/modules.ts", "src/modules/**"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: [{ group: ["@ifc-boq/pricing-ui", "@ifc-boq/pricing-ui/*"], message: "Only src/modules.ts may import the pricing module (P36)." }] }],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["@ifc-boq/pricing-ui", "@ifc-boq/pricing-ui/*", "@/modules/*", "**/modules/pricing/*"], message: "Only src/modules.ts may import the pricing module (P36)." },
+            { group: ["@ifc-boq/pricing-api", "@ifc-boq/pricing-api/*"], message: "Only the pricing module (src/modules/pricing) uses its contract (P36)." },
+          ],
+        },
+      ],
     },
   },
 ]);

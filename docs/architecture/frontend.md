@@ -258,18 +258,23 @@ string literal is never changed).
 | `API_PROXY_TARGET` | `http://localhost:8080` (dev default); in production unset, the edge routes `/api/v1` |
 | `NEXT_PUBLIC_AUTH_ADAPTER` | `native` (default) \| `keycloak` (rollback, with `NEXT_PUBLIC_KEYCLOAK_*`) |
 | `NEXT_DIST_DIR` | build folder override (the Java browser smoke uses `.next-java`) |
-| `MODULE_PRICING` | must stay unset; `1` throws until the module exists (P48) |
+| `MODULE_PRICING` | `1` builds the app with the pricing module (`src/modules/pricing`); unset, the core alone |
 
 In dev, the `/api/v1` route handler forwards to the Java API so cookies behave as in production
 (same origin). Full list of variables: `docs/development/environment.md`.
 
 ## Modules (P36)
 
-Once it exists, the app imports `packages/pricing-ui` in exactly one place (`src/modules.ts`),
-and only when the build flag `MODULE_PRICING` is set. Core code never imports from a module;
-modules import core components, hooks and the generated core client. A lint rule
-(`no-restricted-imports`) forbids `@ifc-boq/pricing-ui` anywhere but `src/modules.ts`. CI builds
-the app once (core only); a build with the module is to be added with the module.
+The pricing module lives in `src/modules/pricing` (WP-D15). The app imports it in exactly one place
+(`src/modules.ts`), and registers it only when the build flag `MODULE_PRICING` is set; its message
+namespace `pricing` is named in `src/module-namespaces.ts` and loaded with the core's. Core code never
+imports from a module; modules import core components, hooks and the core client's error handling, and
+call their own contract through their own generated client (`@ifc-boq/pricing-api`). A lint rule
+(`no-restricted-imports`) forbids `@/modules/*` (and `@ifc-boq/pricing-ui`) anywhere but `src/modules.ts`,
+and `@ifc-boq/pricing-api` outside `src/modules/`. Per org, the module's entries show only where `GET /me`
+lists the org under `modules.pricing.orgs` (org scope `modules`, the `me.extensions` point). Everything
+it shows loads on demand (`next/dynamic`), so the core's bundles carry only its registration. CI builds
+the app once (core only); a build with the module is to be added.
 
 The extension points (FE-039) are typed registries in `src/extensions/registry.ts`, read through
 `@/extensions` (importing it runs `src/modules.ts` first): `nav.orgItems` (left navigation, after
@@ -281,5 +286,5 @@ per module, called once per sheet; badges after the line's description), `settin
 `[org]` segment, for the areas of the modules in the build; `AreaHost` renders the area), `notifications.kinds` (text from the module's namespace). Labels and panels are
 components, so a module renders its own namespace and queries. Registering one key twice throws.
 `src/extensions/testing/test-module.tsx` registers one entry on every point for the unit tests;
-the app never imports it. The build flag `MODULE_PRICING=1` stops the build until the module exists
-(P48).
+the app never imports it. `settings.orgSections` entries may also say whether they show for an org
+(`visible`), as tabs and navigation entries do.

@@ -28,10 +28,48 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description What the module knows about the caller (also merged into core `GET /me` under `modules.pricing`). */
+        /** @description What the module knows about the caller. Core `GET /me` carries the module's part under `modules.pricing`: `{orgs: [orgId…]}`, the caller's orgs with the module on (platform flag and the plan entitlement `pricingModule`); the app shows the module's tabs and sections only there. Not built yet (vendors, WP-D16). */
         get: operations["getPricingMe"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pricing/orgs/{orgId}/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /** @description The firm's rate list (D-60): a rate per item code and unit from a date (`validFrom`). Every entry, by code, unit and newest date first; an estimate uses the newest entry in force on its date. Every org member reads it. */
+        get: operations["listRates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pricing/orgs/{orgId}/rates/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add, change and delete entries in one call, all or nothing (owner, admin, library editor; members too when `membersCanEditPricebooks`). Code, unit and `validFrom` are unique together (`409 rate_exists`). Answers the whole list. */
+        post: operations["batchRates"];
         delete?: never;
         options?: never;
         head?: never;
@@ -420,6 +458,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description The firm's priced view of the BoQ (F20 §2): every line of the run (excluded lines left out) with its rate, from the line's own rate (a pick or a typed rate) or else the rate list by item code and unit. Lead, estimator and approver (`403` for a viewer). Changes no core data (BR-02). */
         get: operations["getEstimate"];
         put: operations["putEstimateSettings"];
         post?: never;
@@ -1002,6 +1041,40 @@ export interface components {
             vendorLinkId?: string;
             invite?: components["schemas"]["VendorInvite"];
         };
+        RateEntryInput: {
+            /**
+             * Format: uuid
+             * @description absent = new entry
+             */
+            id?: string;
+            /** @description the item code a line carries in the BoQ's grouping classification */
+            code: string;
+            description?: string;
+            unit: string;
+            /** @description decimal string, 0 or more */
+            rate: string;
+            /** @description default: the org's currency */
+            currency?: string;
+            /**
+             * Format: date
+             * @description default: today
+             */
+            validFrom?: string;
+        };
+        RateEntry: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            description?: string;
+            unit: string;
+            /** @description decimal string */
+            rate: string;
+            currency: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
         Pricebook: {
             /** Format: uuid */
             id: string;
@@ -1095,8 +1168,11 @@ export interface components {
             updatedAt?: string;
         };
         PriceSource: {
-            /** @enum {string} */
-            kind: "pricebook" | "offer" | "manual";
+            /**
+             * @description rateList: the firm's rate list by the line's item code and unit (D-60); the others are set on the line
+             * @enum {string}
+             */
+            kind: "rateList" | "pricebook" | "offer" | "manual";
             /** Format: uuid */
             pricebookItemId?: string;
             pricebookName?: string;
@@ -1106,19 +1182,32 @@ export interface components {
             vendorName?: string;
             remembered?: boolean;
         };
+        SectionRef: {
+            code: string;
+            title: string;
+        };
         EstimateLine: {
             lineKey: string;
             positionNo: string;
+            /** @description the line's code in the estimate's grouping classification; absent without one */
+            itemCode?: string;
+            /** @description the line's sections, top level first; empty = unclassified */
+            sectionPath?: components["schemas"]["SectionRef"][];
             description: string;
             unit: string;
+            /** @description the run's quantity, read-only; null = to be confirmed (no amount) */
             quantity: number | null;
-            rate?: string | null;
-            amount?: string | null;
+            rate: string | null;
+            /** @description rate × quantity, rounded half-up to 2 decimals */
+            amount: string | null;
             source?: components["schemas"]["PriceSource"];
             /** Format: date */
             priceDate?: string | null;
+            /** @description the price date is older than the org's `stalePriceMonths` */
             stale?: boolean;
             unitMismatch?: boolean;
+            /** @description the rate list has a rate for this code and unit, but in another currency: not used (no exchange rates) */
+            otherCurrency?: boolean;
             note?: string;
         };
         EstimateLineInput: {
@@ -1138,6 +1227,16 @@ export interface components {
             confirmUnitMismatch?: boolean;
             note?: string;
         };
+        EstimateSection: {
+            /** @description the codes from the top level, joined by '/'; `~` = unclassified */
+            path: string;
+            code: string;
+            title: string;
+            depth: number;
+            /** @description the sum of the amounts of every line below it */
+            net: string;
+            unpricedLines?: number;
+        };
         Estimate: {
             /** Format: uuid */
             boqId: string;
@@ -1146,19 +1245,37 @@ export interface components {
              * @description set for a saved version's frozen estimate
              */
             revisionId?: string | null;
+            /**
+             * Format: uuid
+             * @description the run whose lines and quantities it prices; null before the first run
+             */
+            runId?: string | null;
+            /** @description the classification whose codes key the rate list and the sections (the run's first) */
+            grouping?: string | null;
+            /**
+             * Format: date
+             * @description the date rates are in force on: today, or the day the version was saved
+             */
+            date?: string;
+            /** @description the project's currency; rates in another currency are not used (no exchange rates) */
             currency: string;
             taxPct?: string | null;
             exchangeRates?: {
                 [key: string]: string;
             };
+            /** @description lead or estimator, on the working version of an open BoQ */
+            canEdit: boolean;
             lines: components["schemas"]["EstimateLine"][];
+            /** @description in sheet order, parents before their children */
+            sections: components["schemas"]["EstimateSection"][];
             totals: {
                 bySection?: {
                     [key: string]: string;
                 };
-                net?: string;
+                net: string;
+                tax?: string | null;
                 gross?: string | null;
-                unpricedLines?: number;
+                unpricedLines: number;
             };
         };
         Attachment: {
@@ -1481,8 +1598,8 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Blocked by state (code says why) */
-        Conflict: {
+        /** @description Invalid input */
+        BadRequest: {
             headers: {
                 [name: string]: unknown;
             };
@@ -1490,8 +1607,8 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Invalid input */
-        BadRequest: {
+        /** @description Blocked by state (code says why) */
+        Conflict: {
             headers: {
                 [name: string]: unknown;
             };
@@ -1609,6 +1726,64 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    listRates: {
+        parameters: {
+            query?: {
+                /** @description text in the code or description */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateEntry"][];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    batchRates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    upsert?: components["schemas"]["RateEntryInput"][];
+                    delete?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Applied */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateEntry"][];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     listVendors: {

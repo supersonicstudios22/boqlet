@@ -11,11 +11,11 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
  */
 
 /**
- * Module build flags (P36): `MODULE_PRICING=1` builds the app with the pricing module, registered in
- * `src/modules.ts`. The module is for a later phase (P48), so the flag can't be set yet.
+ * Module build flags (P36): `MODULE_PRICING=1` builds the app with the pricing module (`src/modules/pricing`,
+ * registered in `src/modules.ts`, its messages named in `src/module-namespaces.ts`). Without it the app is the core
+ * alone. Per org, the module shows only where `GET /me` lists the org under `modules.pricing.orgs`.
  */
 const MODULE_PRICING = process.env.MODULE_PRICING ?? "";
-if (MODULE_PRICING === "1") throw new Error("MODULE_PRICING=1: the pricing module (packages/pricing-ui, FE-P1) is not built yet (P48).");
 /** First URL segments of the modules' areas in this build (`area.routes`): `/{area}/…` is served by `/areas/{area}/…`. */
 const MODULE_AREAS: string[] = [];
 
@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   // A second dev server beside `npm run dev:app` (the browser smoke against Java, playwright.java.config.ts) builds in its own folder.
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   env: { MODULE_PRICING },
-  transpilePackages: ["@ifc-boq/api"],
+  transpilePackages: ["@ifc-boq/api", "@ifc-boq/pricing-api"],
   // No "X-Powered-By: Next.js" (TF-046).
   poweredByHeader: false,
   // Every page (TF-046, security.md "Web security"): no MIME sniffing, never framed, the origin only as

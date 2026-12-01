@@ -8,7 +8,8 @@ import { AUDIT_ACTIONS } from "./audit-view";
  * TF-127 / TF-145 (BR-51, F15-AC1): every audit action Java writes has a label, and the "What" filter
  * offers the actions Java writes (not names it never uses, so a filter finds the events).
  */
-const java = path.resolve(__dirname, "../../../../../services/api/src/main/java");
+// The core's code only (P36): a module's audit actions are its own (`CoreModule.auditActions`).
+const java = path.resolve(__dirname, "../../../../../services/api/src/main/java/com/boqlet/api");
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((n) => {
     const f = path.join(dir, n);

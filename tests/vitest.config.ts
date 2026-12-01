@@ -5,7 +5,7 @@ const factor = timeFactor();
 
 export default defineConfig({
   test: {
-    include: ["contract/**/*.test.ts", "scenarios/**/*.test.ts", "perf/**/*.test.ts"],
+    include: ["contract/**/*.test.ts", "scenarios/**/*.test.ts", "perf/**/*.test.ts", "modules/**/*.test.ts"],
     // Scaled on a loaded machine (BOQLET_TEST_TIME_FACTOR, review B-08).
     testTimeout: 60_000 * factor,
     hookTimeout: 60_000 * factor,

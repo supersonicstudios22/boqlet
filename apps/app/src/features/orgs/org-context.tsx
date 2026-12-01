@@ -13,6 +13,8 @@ export interface OrgScope {
   org: Schemas["Org"];
   role: OrgRole;
   can: (action: OrgAction) => boolean;
+  /** `GET /me`'s `modules`: each installed module's fields under its key (`me.extensions`, P36). */
+  modules?: Readonly<Record<string, unknown>>;
 }
 
 const OrgContext = createContext<OrgScope | null>(null);
@@ -64,7 +66,7 @@ export function OrgProvider({ slug, children }: { slug: string; children: ReactN
   }
   // Review C-46: a suspended org keeps its reads only, so write actions hide as for a role without them.
   const suspended = membership.org.status === "suspended";
-  const scope: OrgScope = { org: membership.org, role: membership.role, can: (action) => orgCan(membership.role, action) && (!suspended || ORG_READ_ACTIONS.has(action)) };
+  const scope: OrgScope = { org: membership.org, role: membership.role, can: (action) => orgCan(membership.role, action) && (!suspended || ORG_READ_ACTIONS.has(action)), modules: me.data?.modules ?? {} };
   return (
     <OrgContext.Provider value={scope}>
       {membership.org.status === "suspended" && <SuspendedBanner />}

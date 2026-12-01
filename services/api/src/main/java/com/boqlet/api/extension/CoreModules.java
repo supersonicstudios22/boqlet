@@ -1,17 +1,27 @@
 package com.boqlet.api.extension;
 
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Component
 public class CoreModules {
+    private static final Logger LOG = LoggerFactory.getLogger(CoreModules.class);
     private final List<CoreModule> installed;
     private final Map<String, CoreModule.EmailTemplate> notifications;
     private final Map<String, CoreModule.EntitlementType> entitlements;
+    /** A savepoint around a module's call inside a core transaction, so its failure can't abort the core's work. */
+    private TransactionTemplate nested;
 
     CoreModules(List<CoreModule> modules) {
         var ids = new java.util.HashSet<String>();
@@ -25,6 +35,12 @@ public class CoreModules {
         entitlements = register(modules, CoreModule::entitlementKeys);
     }
 
+    @Autowired(required = false)
+    void transactions(PlatformTransactionManager manager) {
+        nested = new TransactionTemplate(manager);
+        nested.setPropagationBehavior(TransactionDefinition.PROPAGATION_NESTED);
+    }
+
     public List<CoreModule> installed() { return installed; }
     public Map<String, CoreModule.EmailTemplate> emailTemplates() { return notifications; }
     public Map<String, CoreModule.EntitlementType> entitlementKeys() { return entitlements; }
@@ -36,6 +52,24 @@ public class CoreModules {
             String kind = module.accountKind(user);
             if (kind != null) data.put("accountKind", kind);
             if (!data.isEmpty()) result.put(module.key(), data);
+        }
+        return result;
+    }
+
+    /**
+     * The modules' rates for a run's workbook (`CoreModule.workbookRates`), the first module's rate per line. A module
+     * that fails leaves the column empty: it never fails the core's export (docs/architecture/modules.md).
+     */
+    public Map<String, BigDecimal> workbookRates(UUID actor, UUID boq, UUID run) {
+        var result = new LinkedHashMap<String, BigDecimal>();
+        for (var module : installed) {
+            try {
+                Map<String, BigDecimal> rates = nested == null ? module.workbookRates(actor, boq, run)
+                        : nested.execute(status -> module.workbookRates(actor, boq, run));
+                if (rates != null) rates.forEach(result::putIfAbsent);
+            } catch (RuntimeException failure) {
+                LOG.warn("Module {} gave no workbook rates for run {}", module.key(), run, failure);
+            }
         }
         return result;
     }

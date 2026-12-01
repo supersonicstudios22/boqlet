@@ -8,6 +8,12 @@ info:
     reference core components in `packages/api/openapi.yaml` (as `../api/openapi.yaml#…`); the core file never references this one
     (docs/architecture/modules.md). With the module off for an org, every endpoint answers
     `404` for that org. Conventions are those of `conventions.md`.
+
+    Built (WP-D15): the rate list (D-60), the Pricing tab's estimate, pricebooks, price search and
+    remembered matches (D-61). Vendors, offer requests and the vendor area (F11, F17) are WP-D16 and
+    answer `404` until then. Money is a decimal string; amounts are computed by the module (Java,
+    `BigDecimal`) from the quantities of the run's lines, never measured again; one currency per
+    estimate (the project's), no exchange rates.
 servers:
   - url: /api/v1
 security:
@@ -16,6 +22,7 @@ security:
     bearer: []
 tags:
   - name: pricing-vendors
+  - name: pricing-rates
   - name: pricing-pricebooks
   - name: pricing-estimates
   - name: pricing-offers
@@ -44,7 +51,11 @@ paths:
     get:
       tags: [pricing-vendor-area]
       operationId: getPricingMe
-      description: What the module knows about the caller (also merged into core `GET /me` under `modules.pricing`).
+      description: >-
+        What the module knows about the caller. Core `GET /me` carries the module's part under
+        `modules.pricing`: `{orgs: [orgId…]}`, the caller's orgs with the module on (platform flag and
+        the plan entitlement `pricingModule`); the app shows the module's tabs and sections only there.
+        Not built yet (vendors, WP-D16).
       responses:
         "200":
           description: OK
@@ -57,6 +68,45 @@ paths:
                   vendor: { type: boolean }
                   linkedFirms: { type: integer }
                   openRequests: { type: integer }
+
+  # ───────────────────────────── rate list (D-60) ─────────────────────────────
+  /pricing/orgs/{orgId}/rates:
+    parameters: [{ $ref: "../api/openapi.yaml#/components/parameters/OrgId" }]
+    get:
+      tags: [pricing-rates]
+      operationId: listRates
+      description: >-
+        The firm's rate list (D-60): a rate per item code and unit from a date (`validFrom`). Every entry,
+        by code, unit and newest date first; an estimate uses the newest entry in force on its date. Every
+        org member reads it.
+      parameters:
+        - { name: q, in: query, description: text in the code or description, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/RateEntry" } } } } }
+        "404": { $ref: "../api/openapi.yaml#/components/responses/NotFound" }
+  /pricing/orgs/{orgId}/rates/batch:
+    parameters: [{ $ref: "../api/openapi.yaml#/components/parameters/OrgId" }]
+    post:
+      tags: [pricing-rates]
+      operationId: batchRates
+      description: >-
+        Add, change and delete entries in one call, all or nothing (owner, admin, library editor; members
+        too when `membersCanEditPricebooks`). Code, unit and `validFrom` are unique together (`409 rate_exists`).
+        Answers the whole list.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                upsert: { type: array, maxItems: 5000, items: { $ref: "#/components/schemas/RateEntryInput" } }
+                delete: { type: array, maxItems: 5000, items: { type: string, format: uuid } }
+      responses:
+        "200": { description: Applied, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/RateEntry" } } } } }
+        "400": { $ref: "../api/openapi.yaml#/components/responses/BadRequest" }
+        "403": { $ref: "../api/openapi.yaml#/components/responses/Forbidden" }
+        "409": { $ref: "../api/openapi.yaml#/components/responses/Conflict" }
 
   # ───────────────────────────── vendors (F17) ─────────────────────────────
   /pricing/orgs/{orgId}/vendors:
@@ -381,6 +431,10 @@ paths:
     get:
       tags: [pricing-estimates]
       operationId: getEstimate
+      description: >-
+        The firm's priced view of the BoQ (F20 §2): every line of the run (excluded lines left out) with its
+        rate, from the line's own rate (a pick or a typed rate) or else the rate list by item code and unit.
+        Lead, estimator and approver (`403` for a viewer). Changes no core data (BR-02).
       parameters:
         - { name: revisionId, in: query, description: a saved version's frozen estimate; default the working one, schema: { type: string, format: uuid } }
       responses:
@@ -864,6 +918,30 @@ components:
         vendorLinkId: { type: string, format: uuid }
         invite: { $ref: "#/components/schemas/VendorInvite" }
 
+    RateEntryInput:
+      type: object
+      required: [code, unit, rate]
+      properties:
+        id: { type: string, format: uuid, description: absent = new entry }
+        code: { type: string, minLength: 1, maxLength: 200, description: "the item code a line carries in the BoQ's grouping classification" }
+        description: { type: string, maxLength: 2000 }
+        unit: { type: string, minLength: 1, maxLength: 32 }
+        rate: { type: string, description: "decimal string, 0 or more" }
+        currency: { type: string, maxLength: 64, description: "default: the org's currency" }
+        validFrom: { type: string, format: date, description: "default: today" }
+    RateEntry:
+      type: object
+      required: [id, code, unit, rate, currency, validFrom]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        description: { type: string }
+        unit: { type: string }
+        rate: { type: string, description: decimal string }
+        currency: { type: string }
+        validFrom: { type: string, format: date }
+        updatedAt: { type: string, format: date-time }
+
     Pricebook:
       type: object
       required: [id, ownerKind, name, currency, itemCount]
@@ -952,28 +1030,40 @@ components:
       type: object
       required: [kind]
       properties:
-        kind: { type: string, enum: [pricebook, offer, manual] }
+        kind:
+          type: string
+          enum: [rateList, pricebook, offer, manual]
+          description: "rateList: the firm's rate list by the line's item code and unit (D-60); the others are set on the line"
         pricebookItemId: { type: string, format: uuid }
         pricebookName: { type: string }
         itemRef: { type: string }
         offerId: { type: string, format: uuid }
         vendorName: { type: string }
         remembered: { type: boolean }
+    SectionRef:
+      type: object
+      required: [code, title]
+      properties:
+        code: { type: string }
+        title: { type: string }
     EstimateLine:
       type: object
-      required: [lineKey, positionNo, description, unit, quantity]
+      required: [lineKey, positionNo, description, unit, quantity, rate, amount]
       properties:
         lineKey: { type: string }
         positionNo: { type: string }
+        itemCode: { type: string, description: "the line's code in the estimate's grouping classification; absent without one" }
+        sectionPath: { type: array, items: { $ref: "#/components/schemas/SectionRef" }, description: "the line's sections, top level first; empty = unclassified" }
         description: { type: string }
         unit: { type: string }
-        quantity: { type: [number, "null"] }
+        quantity: { type: [number, "null"], description: "the run's quantity, read-only; null = to be confirmed (no amount)" }
         rate: { type: [string, "null"] }
-        amount: { type: [string, "null"] }
+        amount: { type: [string, "null"], description: "rate × quantity, rounded half-up to 2 decimals" }
         source: { $ref: "#/components/schemas/PriceSource" }
         priceDate: { type: [string, "null"], format: date }
-        stale: { type: boolean }
+        stale: { type: boolean, description: "the price date is older than the org's `stalePriceMonths`" }
         unitMismatch: { type: boolean }
+        otherCurrency: { type: boolean, description: "the rate list has a rate for this code and unit, but in another currency: not used (no exchange rates)" }
         note: { type: string }
     EstimateLineInput:
       type: object
@@ -985,21 +1075,38 @@ components:
         offerId: { type: string, format: uuid, description: use this offer's rate for the line }
         confirmUnitMismatch: { type: boolean }
         note: { type: string }
+    EstimateSection:
+      type: object
+      required: [path, code, title, depth, net]
+      properties:
+        path: { type: string, description: "the codes from the top level, joined by '/'; `~` = unclassified" }
+        code: { type: string }
+        title: { type: string }
+        depth: { type: integer }
+        net: { type: string, description: the sum of the amounts of every line below it }
+        unpricedLines: { type: integer }
     Estimate:
       type: object
-      required: [boqId, currency, lines, totals]
+      required: [boqId, currency, lines, totals, sections, canEdit]
       properties:
         boqId: { type: string, format: uuid }
         revisionId: { type: [string, "null"], format: uuid, description: set for a saved version's frozen estimate }
-        currency: { type: string }
+        runId: { type: [string, "null"], format: uuid, description: "the run whose lines and quantities it prices; null before the first run" }
+        grouping: { type: [string, "null"], description: "the classification whose codes key the rate list and the sections (the run's first)" }
+        date: { type: string, format: date, description: "the date rates are in force on: today, or the day the version was saved" }
+        currency: { type: string, description: "the project's currency; rates in another currency are not used (no exchange rates)" }
         taxPct: { type: [string, "null"] }
         exchangeRates: { type: object, additionalProperties: { type: string } }
+        canEdit: { type: boolean, description: "lead or estimator, on the working version of an open BoQ" }
         lines: { type: array, items: { $ref: "#/components/schemas/EstimateLine" } }
+        sections: { type: array, items: { $ref: "#/components/schemas/EstimateSection" }, description: "in sheet order, parents before their children" }
         totals:
           type: object
+          required: [net, unpricedLines]
           properties:
             bySection: { type: object, additionalProperties: { type: string } }
             net: { type: string }
+            tax: { type: [string, "null"] }
             gross: { type: [string, "null"] }
             unpricedLines: { type: integer }
 

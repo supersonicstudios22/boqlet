@@ -8,7 +8,8 @@ import errors from "../../../messages/en/errors.json";
  * code the Java API answers has a text in `errors.codes`, except the few no screen shows (the request
  * itself was malformed, or the auth flow handles them).
  */
-const java = path.resolve(__dirname, "../../../../../services/api/src/main/java");
+// The core's code only (P36): a module's codes have their texts in the module's own catalogue (src/modules/*).
+const java = path.resolve(__dirname, "../../../../../services/api/src/main/java/com/boqlet/api");
 const NOT_SHOWN = new Set(["internal", "invalid_request", "method_not_allowed", "not_acceptable", "invalid_token", "unauthenticated", "session_active", "engine_timeout", "ingestion_failed"]);
 
 function javaFiles(dir: string): string[] {

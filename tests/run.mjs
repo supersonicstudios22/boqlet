@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Runs a shared suite: `node run.mjs contract|scenarios|perf [file,file]` (perf: TS-002 API latency).
+// Runs a shared suite: `node run.mjs contract|scenarios|perf|modules [file,file]` (perf: TS-002 API latency; modules:
+// the optional modules' suites, against a backend with the module on for the platform, e.g. the pricing module with
+// BOQLET_MODULES_PRICING_ENABLED=true; never part of the core's suites, P36).
 // Against API_URL=<base>/api/v1: a Java instance with the test-only routes, which NativeWorkerTest
 // (services/api) starts before it runs this script, or with BOQLET_TARGET=local the local Docker
 // stack (`npm run local:suites`; docs/testing/README.md).
@@ -10,8 +12,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const suite = process.argv[2];
-if (suite !== "contract" && suite !== "scenarios" && suite !== "perf") {
-  console.error("usage: node run.mjs contract|scenarios|perf [file,file]");
+if (suite !== "contract" && suite !== "scenarios" && suite !== "perf" && suite !== "modules") {
+  console.error("usage: node run.mjs contract|scenarios|perf|modules [file,file]");
   process.exit(2);
 }
 

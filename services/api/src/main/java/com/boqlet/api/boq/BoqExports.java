@@ -4,6 +4,7 @@ import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.db.Ids;
 import com.boqlet.api.db.StoredJson;
+import com.boqlet.api.extension.CoreModules;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.org.OrgAccess;
 import com.boqlet.api.project.ProjectAccess;
@@ -32,6 +33,7 @@ public class BoqExports {
     private final ObjectStorage storage;
     private final AuditWriter audit;
     private final RunIndex index;
+    private final CoreModules modules;
     /** Position numbers of recently read runs (TF-179): at most 16 runs and groupings, about 1 MB each at 20,000 lines. */
     private final Map<String, String[]> numbers = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
         @Override
@@ -41,7 +43,8 @@ public class BoqExports {
     });
 
     BoqExports(JdbcTemplate database, StoredJson json, Jobs jobs, Runs runs, BoqAccess boqs, ProjectAccess projects,
-               OrgAccess orgs, EntitlementService limits, ObjectStorage storage, AuditWriter audit, RunIndex index) {
+               OrgAccess orgs, EntitlementService limits, ObjectStorage storage, AuditWriter audit, RunIndex index,
+               CoreModules modules) {
         this.database = database;
         this.json = json;
         this.jobs = jobs;
@@ -53,6 +56,7 @@ public class BoqExports {
         this.storage = storage;
         this.audit = audit;
         this.index = index;
+        this.modules = modules;
     }
 
     /**
@@ -244,6 +248,13 @@ public class BoqExports {
                     Map.of("resultKey", run.resultKey(), "meta", metadata, "format", format));
         }
         file = file.substring(0, file.length() - ".xlsx".length()) + suffix + ".xlsx";
+        if (WORKING.equals(profile)) {
+            // D-60: a module's rates in the yellow Rate column of the firm's own workbook; never in the issue
+            // workbook, which goes to the people who price it.
+            var rates = new LinkedHashMap<String, String>();
+            modules.workbookRates(actor, scope.bill().id(), currentId).forEach((line, rate) -> rates.put(line, rate.toPlainString()));
+            if (!rates.isEmpty()) metadata.put("rates", rates);
+        }
         return enqueue(project, actor, revision.id(), frozen ? "issued_boq_xlsx" : "boq_xlsx", "run", currentId,
                 file, Map.of("resultKey", run.resultKey(), "meta", metadata));
     }

@@ -3,7 +3,8 @@ export_xlsx.py - BoqResult -> Excel workbook.
 
 Sheets
   BoQ          priced-bill layout grouped by the first classification system; Rate is an
-               input column, Amount and subtotals are live formulas
+               input column (filled from `meta.rates` when a module sends them, D-60), Amount and
+               subtotals are live formulas
   Calculation  every line with the formula, parameters and each element's contribution
   Lines        flat table of all lines with codes in every system (for filtering / pivots)
   Log          the calculation log
@@ -262,6 +263,20 @@ def shown(line: dict) -> dict:
     return {**line, "unit": d["unit"], "quantity": d["quantity"]} if d else line
 
 
+def shown_rate(line: dict, view: dict, rates: dict) -> float | None:
+    """The line's rate from `meta.rates` (a module's, per the unit the line is measured in, D-60) in the unit the row
+    shows (D-09), so Amount = Quantity x Rate stays the line's amount; none without a rate or a quantity to convert by."""
+    rate = rates.get(line["key"])
+    if rate is None:
+        return None
+    value = float(rate)
+    if view is line or view.get("unit") == line.get("unit"):
+        return value
+    if not line.get("quantity") or not view.get("quantity"):
+        return None
+    return value * line["quantity"] / view["quantity"]
+
+
 def _shown_decimals(line: dict) -> int:
     """A shown quantity's decimals: a converted one keeps at least two, or the measured line's when it has more
     (2,400 mm is 94.49 in, not 94); its cell keeps the full value, so sums stay exact."""
@@ -352,6 +367,7 @@ def export(result: dict, meta: dict) -> bytes:
     # on every line, with the number in an extra "No." column as text.
     separator = str(meta.get("separator") or next((s.get("separator") for s in systems if s["id"] == primary and s.get("separator")), "."))
     positions = meta.get("positionNumbers") or position_numbers(lines, primary, separator)
+    rates = {} if issue else (meta.get("rates") or {})     # D-60: never in the workbook that goes out to be priced
 
     def write_line(r, l, section):
         flagged = l["quantity"] is None or bool(l.get("toConfirm"))
@@ -370,7 +386,7 @@ def export(result: dict, meta: dict) -> bytes:
             if not any(reason in note for note in notes):
                 notes = [*notes, "Reason: " + reason]
         view = shown(l)                     # D-09: the display unit in an imperial project; rates are per that unit
-        _row(ws, r, [_ref(positions.get(l["key"])), description, view["unit"], view["quantity"], None,
+        _row(ws, r, [_ref(positions.get(l["key"])), description, view["unit"], view["quantity"], shown_rate(l, view, rates),
                      f"=IF(OR(D{r}=\"\",E{r}=\"\"),0,D{r}*E{r})", l["source"], "; ".join(notes)],
              NORMAL, FLAG_FILL if flagged else None, wrap_cols=(2, 8), formula_cols=(6,))
         ws.cell(row=r, column=4).number_format = _qfmt(view["quantity"], _shown_decimals(l))

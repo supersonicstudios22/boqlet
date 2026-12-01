@@ -1,11 +1,12 @@
 import { cookies } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
+import { MODULE_NAMESPACES } from "@/module-namespaces";
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, NAMESPACES, type Locale } from "./config";
 
-/** Loads every namespace of one locale into one messages object (`{ common: {...}, shell: {...} }`). */
+/** Loads every namespace of one locale, the core's and the built modules', into one messages object (`{ common: {...}, shell: {...} }`). */
 export async function loadMessages(locale: Locale) {
   const entries = await Promise.all(
-    NAMESPACES.map(async (ns) => [ns, (await import(`../../messages/${locale}/${ns}.json`)).default] as const),
+    [...NAMESPACES, ...MODULE_NAMESPACES].map(async (ns) => [ns, (await import(`../../messages/${locale}/${ns}.json`)).default] as const),
   );
   return Object.fromEntries(entries);
 }
