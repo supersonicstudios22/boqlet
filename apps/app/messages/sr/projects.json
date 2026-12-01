@@ -231,7 +231,7 @@
       "billing_webhook_rejected": "Odbijen je poziv platnog servisa",
       "org_suspended": "Suspendovana organizacija (administrator platforme)",
       "org_reactivated": "Ponovo aktivirana organizacija (administrator platforme)",
-      "user_deleted": "Obrisan nalog",
+      "user_deleted": "Obrisan sopstveni nalog",
       "user_password_set": "Postavljena lozinka i napravljen nalog",
       "user_password_reset": "Postavljena nova lozinka",
       "user_terms_accepted": "Prihvaćeni uslovi korišćenja",
@@ -260,7 +260,9 @@
       "preset_unarchived": "Vraćen šablon",
       "team_created": "Napravljen tim",
       "team_updated": "Izmenjen tim",
-      "team_deleted": "Obrisan tim"
+      "team_deleted": "Obrisan tim",
+      "org_data_export_started": "Pokrenut izvoz podataka",
+      "org_data_export_downloaded": "Preuzet izvoz podataka"
     },
     "unknownAction": "Druga izmena",
     "subject": "„{name}“"

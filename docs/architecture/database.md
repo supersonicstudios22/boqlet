@@ -30,6 +30,7 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V26__run_log_measure_by_guid` | index `run_log_measure_by_guid` on `run_log_entries (run_id, entry->>'guid')` for measure-stage entries (a line's detail lists its elements' measuring, review C-10) |
 | `V23__plan_admin_and_public_sign_up` | `platform_settings` (one row: plan price `currency`, `public_sign_up`); columns `plans.description`, `position`, `price_amount`, `price_period`, `updated_at` (Free: 1 seat, `ownedOrgsPerUser` 1); `native_setup_links.nonce` (emailed links); `email_outbox.org_id` nullable (sign-up and reset mail; P57) |
 | `V43__teams` | `teams` (org_id, name unique per org case-insensitively, default_role), `team_members` (team_id, user_id; cascades with the membership); column `org_invitations.projects jsonb` (`[{projectId, role}]` joined on accepting; review D-31) |
+| `V45__org_data_exports` | `org_data_exports` (org_id, status `queued`/`running`/`succeeded`/`failed`/`expired`, created_by, heartbeat_at, attempts, storage_key, file_name, size_bytes, files, error, expires_at; one queued or running per org; review D-48) |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes (its checksum
 covers every shipped preset file): a system preset whose file differs from its latest published version, or whose
@@ -53,7 +54,7 @@ migration wins**; tables added during the build are listed above but not all are
 
 | Table | Columns | Keys and indexes |
 |---|---|---|
-| `users` | id, email (PII), name (PII), locale, platform_role null (`admin`), auth_subject, notification_preferences jsonb, preferences jsonb (interface preferences, `GET /me`; V22), deleted_at | unique(lower(email)), unique(auth_subject) |
+| `users` | id, email (PII), name (PII), locale, platform_role null (`admin`), auth_subject, notification_preferences jsonb, preferences jsonb (interface preferences, `GET /me`; V22), deleted_at (set by `DELETE /me`, which renames the row `Deleted user`, gives it `deleted-<id>@deleted.invalid` and `auth_subject` `deleted:<id>`; review D-48) | unique(lower(email)), unique(auth_subject) |
 | `sessions` | id, user_id, status (`active`,`ended`,`replaced`,`expired`), device_label, place (PII; never written today), last_seen_at, replaced_by_session_id, ended_at | partial unique(user_id) where status = 'active' (BR-54), idx(user_id, created_at desc) |
 | `orgs` | id, name, slug, settings jsonb (incl. approvalRequired, fourEyes, formats), setup jsonb, status (`active`,`suspended`,`deleting`), tags text[], deleting_at | unique(slug) |
 | `limit_events` | id, org_id, user_id, limit_name, current, max, action, at | idx(org_id, at), idx(at) |

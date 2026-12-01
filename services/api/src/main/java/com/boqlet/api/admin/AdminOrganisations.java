@@ -242,7 +242,7 @@ class AdminOrganisations {
 
     private List<AdminNote> readNotes(UUID org, UUID id) {
         return database.query("""
-                SELECT n.id, n.text, n.author_id, n.created_at, u.name, u.email
+                SELECT n.id, n.text, n.author_id, n.created_at, u.name, CASE WHEN u.deleted_at IS NULL THEN u.email END AS email
                 FROM admin_notes n JOIN users u ON u.id = n.author_id
                 WHERE n.org_id = ? AND (CAST(? AS uuid) IS NULL OR n.id = ?) ORDER BY n.created_at DESC, n.id
                 """, (row, index) -> new AdminNote(row.getObject("id", UUID.class), row.getString("text"),

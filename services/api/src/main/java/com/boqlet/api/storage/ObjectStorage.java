@@ -162,6 +162,17 @@ public class ObjectStorage {
         return client.getObject(request -> request.bucket(bucket).key(key));
     }
 
+    /** The object's content, or null when there is no such object (review D-48). */
+    public InputStream openIfExists(String key) {
+        configured();
+        try {
+            return client.getObject(request -> request.bucket(bucket).key(key));
+        } catch (S3Exception failure) {
+            if (failure.statusCode() == 404) return null;
+            throw failure;
+        }
+    }
+
     /** The object's SHA-256 (lowercase hex), streamed: the same digest the engine records for a model's file. */
     public String sha256(String key) {
         try (InputStream data = open(key)) {
@@ -182,6 +193,43 @@ public class ObjectStorage {
     public void put(String key, String contentType, byte[] data) {
         configured();
         client.putObject(request -> request.bucket(bucket).key(key).contentType(contentType), RequestBody.fromBytes(data));
+    }
+
+    /**
+     * Stores a local file (review D-48: an org's data export): one PUT up to 100 MiB, else a multipart upload in
+     * 16 MiB parts (up to 10,000 parts), aborted when a part fails.
+     */
+    public void putFile(String key, String contentType, java.nio.file.Path file) {
+        configured();
+        long size;
+        try {
+            size = java.nio.file.Files.size(file);
+        } catch (IOException failure) {
+            throw new IllegalStateException("The file to store could not be read.", failure);
+        }
+        if (size <= MULTIPART_THRESHOLD) {
+            client.putObject(request -> request.bucket(bucket).key(key).contentType(contentType), RequestBody.fromFile(file));
+            return;
+        }
+        String upload = client.createMultipartUpload(request -> request.bucket(bucket).key(key).contentType(contentType)).uploadId();
+        try (InputStream data = java.nio.file.Files.newInputStream(file)) {
+            var parts = new ArrayList<CompletedPart>();
+            byte[] buffer = new byte[PART_SIZE];
+            for (int number = 1; ; number++) {
+                int read = data.readNBytes(buffer, 0, PART_SIZE);
+                if (read <= 0) break;
+                int part = number;
+                String etag = client.uploadPart(request -> request.bucket(bucket).key(key).uploadId(upload).partNumber(part)
+                        .contentLength((long) read), RequestBody.fromBytes(java.util.Arrays.copyOf(buffer, read))).eTag();
+                parts.add(CompletedPart.builder().partNumber(part).eTag(etag).build());
+            }
+            client.completeMultipartUpload(request -> request.bucket(bucket).key(key).uploadId(upload)
+                    .multipartUpload(done -> done.parts(parts)));
+        } catch (IOException | RuntimeException failure) {
+            abort(key, upload);
+            if (failure instanceof RuntimeException runtime) throw runtime;
+            throw new IllegalStateException("The file could not be stored.", failure);
+        }
     }
 
     public void delete(String key) {

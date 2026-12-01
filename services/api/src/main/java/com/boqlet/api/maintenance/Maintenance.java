@@ -67,6 +67,7 @@ public class Maintenance {
         leader(7, this::expiredEphemeralJobs);
         leader(8, this::purgeOrganisation);
         leader(9, this::expiredTemplates);
+        leader(10, this::expiredOrgDataExports);
     }
 
     private void pruneIndex() {
@@ -133,6 +134,18 @@ public class Maintenance {
         for (var export : exports) {
             storage.deletePrefix(ObjectStorage.orgPrefix(export.org()) + "exports/" + export.id() + "/");
             database.update("DELETE FROM exports WHERE id = ?", export.id());
+        }
+    }
+
+    /** Review D-48: an organisation's data export is kept 7 days; then its file goes and the row says `expired`. */
+    private void expiredOrgDataExports() {
+        var exports = database.query("""
+                SELECT id, org_id FROM org_data_exports WHERE status = 'succeeded' AND expires_at <= now()
+                ORDER BY expires_at LIMIT 20 FOR NO KEY UPDATE SKIP LOCKED
+                """, (row, index) -> new Owned(row.getObject("id", UUID.class), row.getObject("org_id", UUID.class)));
+        for (var export : exports) {
+            storage.deletePrefix(ObjectStorage.orgPrefix(export.org()) + "data-exports/" + export.id() + "/");
+            database.update("UPDATE org_data_exports SET status = 'expired', storage_key = NULL WHERE id = ?", export.id());
         }
     }
 

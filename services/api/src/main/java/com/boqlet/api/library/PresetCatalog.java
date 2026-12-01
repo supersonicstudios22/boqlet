@@ -22,14 +22,14 @@ import org.springframework.stereotype.Service;
 public class PresetCatalog {
     private static final String HEAD = """
             SELECT p.*, u.name AS editor_name
-            FROM presets p LEFT JOIN users u ON u.id = p.updated_by AND u.deleted_at IS NULL
+            FROM presets p LEFT JOIN users u ON u.id = p.updated_by
             WHERE true
             """;
     private static final String VERSION = """
             SELECT v.*, u.name AS publisher_name, base.number AS base_number, s.name AS submitter_name
-            FROM preset_versions v LEFT JOIN users u ON u.id = v.published_by AND u.deleted_at IS NULL
+            FROM preset_versions v LEFT JOIN users u ON u.id = v.published_by
             LEFT JOIN preset_versions base ON base.id = v.base_version_id
-            LEFT JOIN users s ON s.id = v.submitted_by AND s.deleted_at IS NULL
+            LEFT JOIN users s ON s.id = v.submitted_by
             WHERE true
             """;
 

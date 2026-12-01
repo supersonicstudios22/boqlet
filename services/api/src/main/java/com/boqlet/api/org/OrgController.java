@@ -24,13 +24,15 @@ class OrgController implements OrgsApi {
     private final com.boqlet.api.project.OrgSearch search;
     private final com.boqlet.api.project.Projects projects;
     private final Teams teams;
+    private final OrgDataExports dataExports;
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(OrgController.class);
     /** The sample project's name, as the app names the one "Try with a sample project" makes. */
     static final String SAMPLE_NAME = "Duplex (sample)";
 
     OrgController(OrgAccess access, Orgs orgs, Invitations invitations, AuditReader audit, Attention attention, TeamView team,
                   Idempotency idempotency, com.boqlet.api.project.OrgSearch search, com.boqlet.api.project.Projects projects,
-                  Teams teams) {
+                  Teams teams, OrgDataExports dataExports) {
+        this.dataExports = dataExports;
         this.teams = teams;
         this.team = team;
         this.search = search;
@@ -186,6 +188,30 @@ class OrgController implements OrgsApi {
     public ResponseEntity<Void> deleteTeam(UUID id) {
         teams.delete(id, actor());
         return ResponseEntity.noContent().build();
+    }
+
+    /** Review D-48: the org's data export, written in the background; the app polls it. */
+    @Override
+    public ResponseEntity<OrgDataExport> startOrgDataExport(UUID org, UUID idempotencyKey) {
+        UUID actor = actor();
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(idempotency.once(actor, idempotencyKey, 202, OrgDataExport.class,
+                () -> dataExports.allowed(org, actor), () -> dataExports.start(org, actor)));
+    }
+
+    @Override
+    public ResponseEntity<List<OrgDataExport>> listOrgDataExports(UUID org) {
+        return ResponseEntity.ok(dataExports.list(org, actor()));
+    }
+
+    @Override
+    public ResponseEntity<OrgDataExport> getOrgDataExport(UUID org, UUID id) {
+        return ResponseEntity.ok(dataExports.get(org, id, actor()));
+    }
+
+    @Override
+    public ResponseEntity<RedirectUrl> downloadOrgDataExport(UUID orgId, UUID id) {
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(new RedirectUrl(dataExports.download(orgId, id, actor()).toString()));
     }
 
     private static UUID actor() {

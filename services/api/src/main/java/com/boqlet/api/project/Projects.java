@@ -352,9 +352,9 @@ public class Projects {
 
     private List<ProjectMember> queryMembers(UUID project, UUID user) {
         String select = """
-                SELECT u.*, m.role, m.added_by, by_user.name AS adder_name, by_user.email AS adder_email
+                SELECT u.*, m.role, m.added_by, by_user.name AS adder_name, CASE WHEN by_user.deleted_at IS NULL THEN by_user.email END AS adder_email
                 FROM project_members m JOIN users u ON u.id = m.user_id
-                LEFT JOIN users by_user ON by_user.id = m.added_by AND by_user.deleted_at IS NULL
+                LEFT JOIN users by_user ON by_user.id = m.added_by
                 WHERE m.project_id = ? AND u.deleted_at IS NULL
                 """;
         return database.query(select + (user == null ? " ORDER BY u.name, u.id" : " AND m.user_id = ?"), (row, index) -> {

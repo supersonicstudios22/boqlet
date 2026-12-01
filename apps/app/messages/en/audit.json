@@ -30,7 +30,8 @@
     "decision": "Answer",
     "decision_proposal": "Proposed answer",
     "export": "Export",
-    "preset": "Library preset"
+    "preset": "Library preset",
+    "org_data_export": "Data export"
   },
   "notAllowed": "Only the organisation's owners, admins and library editors see its audit log."
 }

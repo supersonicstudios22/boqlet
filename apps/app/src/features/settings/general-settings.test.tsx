@@ -41,6 +41,8 @@ vi.mock("@/features/orgs/org-context", () => ({
 }));
 // Review D-29: the preset policy reads the Library (its own query); not part of this test.
 vi.mock("./preset-policy", () => ({ PresetPolicyFields: () => null }));
+// Review D-48: the data export reads its own list; not part of this test.
+vi.mock("./data-export", () => ({ DataExport: () => null }));
 vi.mock("@/api/hooks/billing", () => ({ useEntitlements: () => ({ data: { planId: "x", limits: plan.limits, usage: {} } }) }));
 
 const { GeneralSettings } = await import("./general-settings");

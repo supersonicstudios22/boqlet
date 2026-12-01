@@ -140,6 +140,12 @@
     "library_approval_off": "This preset needs no approval: publish the draft.",
     "draft_submitted": "The draft is submitted for approval. Withdraw it, or have it sent back, before changing it.",
     "not_submitted": "The draft is no longer submitted for approval. Reload to see it.",
-    "team_name_taken": "Another team already has this name."
+    "team_name_taken": "Another team already has this name.",
+    "export_running": "An export of this organisation is already being written. Wait for it to finish.",
+    "export_not_ready": "This export's file isn't available: it isn't written yet, or it was removed after 7 days.",
+    "export_failed": "The export could not be written. Start it again.",
+    "export_interrupted": "The export stopped before it was written. Start it again.",
+    "confirm_email_mismatch": "Type your account's email address exactly to confirm.",
+    "last_platform_admin": "You are the platform's only admin. Make someone else an admin first."
   }
 }

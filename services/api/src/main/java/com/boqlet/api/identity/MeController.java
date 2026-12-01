@@ -30,9 +30,14 @@ class MeController implements MeApi {
     private final OrgAccess orgs;
     private final CoreModules modules;
     private final LegalDocuments legal;
+    private final AccountDeletion deletion;
+    private final boolean secureCookie;
 
     MeController(IdentityService identities, JdbcTemplate database, ObjectMapper json, OrgAccess orgs, CoreModules modules,
-                 LegalDocuments legal) {
+                 LegalDocuments legal, AccountDeletion deletion,
+                 @org.springframework.beans.factory.annotation.Value("${boqlet.auth.secure-cookie:true}") boolean secureCookie) {
+        this.deletion = deletion;
+        this.secureCookie = secureCookie;
         this.identities = identities;
         this.database = database;
         this.json = json;
@@ -49,6 +54,16 @@ class MeController implements MeApi {
         return ResponseEntity.ok(new Me().user(identities.user(login.userId())).memberships(memberships)
                 .preferences(interfacePreferences(login.userId()))
                 .session(login.session()).terms(legal.acceptance(login.userId())).modules(modules.profile(login.userId())));
+    }
+
+    /** Review D-48: deletes (anonymises) the caller's account and clears the session cookie. */
+    @Override
+    public ResponseEntity<Void> deleteMe(com.boqlet.contract.model.DeleteMeRequest request) {
+        var login = Login.current();
+        deletion.delete(login.userId(), login.session() == null ? null : login.session().getId(),
+                request == null ? null : request.getConfirmEmail());
+        return ResponseEntity.noContent()
+                .header(org.springframework.http.HttpHeaders.SET_COOKIE, SessionController.clearedCookie(secureCookie)).build();
     }
 
     /** Review D-10: accepts the current terms (the version the person read). */

@@ -410,7 +410,7 @@ public class BoqAccess {
             people.removeIf(users::containsKey);
             if (!people.isEmpty()) {
                 for (UUID id : people) users.put(id, Optional.empty());
-                database.query("SELECT id, name, email FROM users WHERE id = ANY(CAST(? AS uuid[])) AND deleted_at IS NULL", (java.sql.ResultSet row) -> {
+                database.query("SELECT id, name, CASE WHEN deleted_at IS NULL THEN email END AS email FROM users WHERE id = ANY(CAST(? AS uuid[]))", (java.sql.ResultSet row) -> {
                     UUID id = row.getObject("id", UUID.class);
                     users.put(id, Optional.of(new UserRef(id, row.getString("name")).email(row.getString("email"))));
                 }, BoqInputs.uuidArray(people));
@@ -485,7 +485,7 @@ public class BoqAccess {
 
     UserRef user(UUID id) {
         if (id == null) return null;
-        return database.query("SELECT name, email FROM users WHERE id = ? AND deleted_at IS NULL",
+        return database.query("SELECT name, CASE WHEN deleted_at IS NULL THEN email END AS email FROM users WHERE id = ?",
                 (row, index) -> new UserRef(id, row.getString("name")).email(row.getString("email")), id)
                 .stream().findFirst().orElse(null);
     }

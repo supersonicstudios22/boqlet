@@ -77,6 +77,24 @@
       "cancel": "Cancel",
       "confirm": "Delete"
     },
+    "dataExport": {
+      "title": "Export the organisation's data",
+      "body": "One zip with everything the organisation holds: presets with every version, projects, the models' original files, BoQs with their versions, line edits and manual lines, decisions and the audit log. It is written in the background; a large organisation takes a while. The file is kept for 7 days.",
+      "start": "Export all data",
+      "writing": "Writing the export…",
+      "listLabel": "Data exports",
+      "startedBy": "{date}, {name}",
+      "readySize": "Ready, {size}",
+      "status": {
+        "queued": "Waiting to start",
+        "running": "Being written",
+        "succeeded": "Ready",
+        "failed": "Failed",
+        "expired": "Removed after 7 days"
+      },
+      "download": "Download",
+      "keptUntil": "Kept until {date}"
+    },
     "notInPlan": "Not part of your plan. The owner can change the plan in Billing.",
     "fourEyesNeedsApproval": "Turn on the approval above first: four eyes is a rule of the approval.",
     "security": "Security",

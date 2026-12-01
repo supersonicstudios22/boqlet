@@ -42,7 +42,7 @@ import static com.boqlet.contract.model.OrgRole.OWNER;
 @Service
 public class Invitations {
     private static final String SELECT = """
-            SELECT i.*, o.name AS org_name, o.status AS org_status, u.name AS inviter_name, u.email AS inviter_email,
+            SELECT i.*, o.name AS org_name, o.status AS org_status, u.name AS inviter_name, CASE WHEN u.deleted_at IS NULL THEN u.email END AS inviter_email,
                    CASE WHEN i.status = 'pending' AND i.expires_at <= now() THEN 'expired'
                         ELSE i.status END AS effective_status,
                    (SELECT coalesce(jsonb_agg(jsonb_build_object('projectId', e.x->>'projectId', 'role', e.x->>'role', 'projectName', p.name)

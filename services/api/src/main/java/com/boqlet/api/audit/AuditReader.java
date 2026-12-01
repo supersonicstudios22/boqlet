@@ -73,9 +73,9 @@ public class AuditReader {
         var parameters = new MapSqlParameterSource().addValue("org", org)
                 .addValue("count", count + 1).addValue("offset", offset);
         var sql = new StringBuilder("""
-                SELECT a.*, u.name AS actor_name, u.email AS actor_email, s.name AS subject_name, s.path AS subject_path
+                SELECT a.*, u.name AS actor_name, CASE WHEN u.deleted_at IS NULL THEN u.email END AS actor_email, s.name AS subject_name, s.path AS subject_path
                 FROM audit_events a
-                LEFT JOIN users u ON u.id = a.actor_id AND u.deleted_at IS NULL
+                LEFT JOIN users u ON u.id = a.actor_id
                 LEFT JOIN LATERAL (""" + SUBJECT + """
                 ) s ON true
                 WHERE a.org_id = :org

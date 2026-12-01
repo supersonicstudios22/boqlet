@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class RunCatalog {
     private static final String SELECT = """
-            SELECT n.*, b.project_id, b.id AS boq_id, u.name AS creator_name, u.email AS creator_email
+            SELECT n.*, b.project_id, b.id AS boq_id, u.name AS creator_name, CASE WHEN u.deleted_at IS NULL THEN u.email END AS creator_email
             FROM runs n JOIN boq_revisions r ON r.id = n.revision_id
-            JOIN boqs b ON b.id = r.boq_id LEFT JOIN users u ON u.id = n.created_by AND u.deleted_at IS NULL
+            JOIN boqs b ON b.id = r.boq_id LEFT JOIN users u ON u.id = n.created_by
             WHERE true
             """;
     private final JdbcTemplate database;

@@ -15,8 +15,8 @@ the ArchUnit test `CoreArchitectureTest` keeps the core free of module dependenc
 
 | Package | Owns (tables) | Main responsibilities (main classes) |
 |---|---|---|
-| `identity` | users, sessions, native_credentials, native_setup_links, native_auth_limits, provider_session_revocations | Native sign-in and setup links (`NativeAuthController`, `NativeCredentials`, `NativeIdentityFilter`), the one active session and takeover (`SessionController`, `Sessions`, `SessionConflict`), `GET /me` (`MeController`, `IdentityService`); OIDC rollback (`OidcConfiguration`, `IdentityFilter`, `ProviderSessionRevocations`) |
-| `org` | orgs, memberships, org_invitations, teams, team_members | Orgs, members, invitations, teams (review D-31), settings, setup progress, the "Needs you" attention list (`OrgController`, `Orgs`, `Invitations`, `Teams`, `Attention`, `OrgAccess`) |
+| `identity` | users, sessions, native_credentials, native_setup_links, native_auth_limits, provider_session_revocations | Native sign-in and setup links (`NativeAuthController`, `NativeCredentials`, `NativeIdentityFilter`), the one active session and takeover (`SessionController`, `Sessions`, `SessionConflict`), `GET /me` (`MeController`, `IdentityService`), deleting one's own account (`AccountDeletion`, review D-48); OIDC rollback (`OidcConfiguration`, `IdentityFilter`, `ProviderSessionRevocations`) |
+| `org` | orgs, memberships, org_invitations, teams, team_members, org_data_exports | Orgs, members, invitations, teams (review D-31), settings, setup progress, the "Needs you" attention list (`OrgController`, `Orgs`, `Invitations`, `Teams`, `Attention`, `OrgAccess`); the org's data export, a zip written by the API itself (`OrgDataExports`, `OrgDataExportWriter`, review D-48) |
 | `billing` | plans, subscriptions, limit_events, limit_notifications, plan_requests, billing_webhook_events | Plans, effective entitlements and limit checks (`EntitlementService`, `LimitReached` → `402`), limit alerts, billing endpoints through the payment provider (`BillingController`, `PaymentProvider`, "Payment provider" below) |
 | `project` | projects, project_members, sample_projects | Projects, membership, defaults, archive, the sample Duplex project (`ProjectController`, `Projects`, `ProjectAccess`, `ProjectPresets`, `SampleProjects`) |
 | `model` | models, model_versions | Upload instructions, complete, dedupe by sha256, version lifecycle, scene and geometry URLs, names rpc (`ModelController`, `Models`, `ParseJob`) |
@@ -93,6 +93,39 @@ Line edits are single-row upserts on `line_overrides` (one row per line key) wit
 `boq_presence` table with an expiry (the app renews it while the BoQ is open; expired rows are
 deleted by `Maintenance`) and fanned out as `boq.presence` events, so it works across
 instances.
+
+### Organisation data export (review D-48)
+
+`POST /orgs/{o}/data-exports` (owner, admin; also while the org is suspended) inserts an `org_data_exports` row
+(`queued`; one queued or running per org, else `409 export_running`) and audits `org.data_export_started`. The row
+is the job: not an engine job, since the `jobs` queue is the worker's (claimed by transport and pool, metered,
+retried through its heartbeats) and the zip needs no engine. After commit, and every 15 s
+(`BOQLET_ORG_EXPORT_POLL_MS`), an instance claims a queued row (`FOR UPDATE SKIP LOCKED`, one at a time per
+instance), writes the zip to a temporary file with a heartbeat every 20 s, stores it under
+`orgs/<org>/data-exports/<id>/boqlet-<slug>-<date>.zip` (`ObjectStorage.putFile`: one PUT, multipart above
+100 MiB) and marks the row `succeeded` (or `failed`, `export_failed`). A row whose heartbeat is 2 minutes old is
+queued again, failing as `export_interrupted` after three attempts. `OrgDataExportWriter` reads the tables in one
+read-only repeatable-read snapshot with a cursor (`row_to_json`, one JSON object per line): org, members, people,
+teams, presets and preset versions (documents), projects and project members, models and model versions, BoQs,
+revisions, line edits, manual lines, review comments, decisions, proposals and the org's audit events (without
+the request's address); then, outside the snapshot, each model version's original file
+(`models/<modelId>/v<n>/<file>`) and each saved version's workbook (`boqs/<boqId>/versions/<n>/<file>`).
+`manifest.json` lists the row counts, the files, and the stored files it could not read. The app polls
+`GET /orgs/{o}/data-exports`; `…/download` answers a 5-minute signed URL as JSON (audited
+`org.data_export_downloaded`). `Maintenance` removes the file after 7 days (`expired`).
+
+### Account deletion (review D-48)
+
+`DELETE /me` (`AccountDeletion`) anonymises the person instead of erasing the row that audit events, decisions,
+line edits, comments and uploads point at: name `Deleted user`, email `deleted-<id>@deleted.invalid` (the address
+is free again), `auth_subject` `deleted:<id>`, `deleted_at`, no platform role or preferences; the password, setup
+links, sessions (the active one ended first, so an OIDC session is revoked at the provider), memberships (and with
+them project and team places), notifications, presence and unsent mail go. It is refused while they are the only
+owner of an org that isn't being deleted (`409 last_owner`, `details.orgs`) or the platform's only admin. Every
+view that names a person resolves the name from `users` without filtering deleted accounts and leaves their email
+out (`CASE WHEN deleted_at IS NULL THEN email END`), so it shows `Deleted user`; lists of people who can act
+(members, recipients) keep leaving them out. Stored documents that copy a name next to the id (a saved version's
+line edits and manual lines in `boq_revisions.frozen`, the setup wizard's `orgs.setup.startedBy`) are rewritten.
 
 ### Payment provider (review D-15)
 

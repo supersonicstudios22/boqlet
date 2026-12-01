@@ -1385,6 +1385,7 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** @description A person. A deleted account (review D-48, `deleteMe`) keeps its id, is named "Deleted user" and has no email. */
         UserRef: {
             /** Format: uuid */
             id: string;

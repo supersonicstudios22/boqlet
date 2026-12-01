@@ -11,6 +11,7 @@ export const keys = {
   search: (orgId: string, q: string) => ["search", orgId, q] as const,
   members: (orgId: string) => ["members", orgId] as const,
   teams: (orgId: string) => ["teams", orgId] as const,
+  orgDataExports: (orgId: string) => ["org-data-exports", orgId] as const,
   reviewerCandidates: (revisionId: string) => ["reviewer-candidates", revisionId] as const,
   project: (projectId: string) => ["project", projectId] as const,
   projects: (orgId?: string) => (orgId ? (["projects", orgId] as const) : (["projects"] as const)),

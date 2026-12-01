@@ -57,6 +57,15 @@ class SessionController implements SessionsApi {
     }
 
     private ResponseCookie.ResponseCookieBuilder cookie(String value) {
-        return ResponseCookie.from(COOKIE, value).httpOnly(true).secure(secureCookie).sameSite("Lax").path("/api/v1");
+        return cookie(value, secureCookie);
+    }
+
+    static ResponseCookie.ResponseCookieBuilder cookie(String value, boolean secure) {
+        return ResponseCookie.from(COOKIE, value).httpOnly(true).secure(secure).sameSite("Lax").path("/api/v1");
+    }
+
+    /** The header that removes the session cookie (sign-out, account deletion). */
+    static String clearedCookie(boolean secure) {
+        return cookie("", secure).maxAge(0).build().toString();
     }
 }

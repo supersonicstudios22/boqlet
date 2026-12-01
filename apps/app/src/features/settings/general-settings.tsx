@@ -31,6 +31,7 @@ import { LIMITS } from "@/lib/limits";
 import { useEntitlements } from "@/api/hooks/billing";
 import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
 import { durationLabel } from "@/lib/duration";
+import { DataExport } from "./data-export";
 import { PresetPolicyFields } from "./preset-policy";
 
 type Settings = NonNullable<Schemas["Org"]["settings"]>;
@@ -204,6 +205,7 @@ export function GeneralSettings() {
           )}
         </fieldset>
       </form>
+      {can("exportOrgData") && <DataExport />}
       {can("deleteOrg") && <DeleteOrg />}
     </div>
   );

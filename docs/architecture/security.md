@@ -162,9 +162,10 @@ provider sessions are also revoked through `ProviderSessionRevocations` when con
 - PII held: user name, email, IP-derived data in audit events; vendor company and contact once
   the pricing module exists. The data map lives in `docs/architecture/database.md`.
 - GDPR basics: data processing agreement template for customers (legal, outside this repo);
-  deletion per BR-52 (org status `deleting`, purge after `BOQLET_ORG_PURGE_HOURS`). **Planned:**
-  data export per org (a zip of projects, BoQs, decisions and exports), user account deletion
-  that keeps audit references as "deleted user".
+  deletion per BR-52 (org status `deleting`, purge after `BOQLET_ORG_PURGE_HOURS`). Data export per org
+  (owners and admins, also while suspended: a zip of presets, projects, models' files, BoQs, decisions and the
+  audit log, kept 7 days) and a person deleting their own account, anonymised so audit references and
+  decisions keep the id and show "Deleted user" without an email (review D-48; backend.md).
 - **Data sent to outside services** (reviews D-06b, D-07): only where an org opted in, and only names.
   - *bSDD lookup* (`OrgSettings.bsddLookup`, off by default): the name from an unknown-name question
     goes to buildingSMART's public search (`GET https://api.bsdd.buildingsmart.org/api/TextSearch/v2`,

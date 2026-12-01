@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
@@ -15,6 +15,19 @@ import { NativeSelect } from "@/components/native-select";
 import { LastOrgShell } from "@/components/shell/last-org-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { isApiError } from "@/api/errors";
+import { signedOut } from "@/auth";
 import { EmailPreferences } from "@/features/notifications/email-preferences";
 import { TwoStepSignIn } from "@/features/account/two-step";
 import { LOCALE_COOKIE, LOCALES } from "@/i18n/config";
@@ -32,7 +45,7 @@ export default function AccountRoute() {
   );
 }
 
-/** S04: my name and language, email notifications (F13), my organisations, leaving one (F01). */
+/** S04: my name and language, email notifications (F13), my organisations, leaving one, deleting the account (F01). */
 function AccountPage() {
   const t = useTranslations("account");
   usePageTitle(2, t("title"));
@@ -82,7 +95,55 @@ function AccountPage() {
           ))}
         </ul>
       </section>
+      {me.data && <DeleteAccount email={me.data.user.email} />}
     </div>
+  );
+}
+
+/**
+ * Review D-48: deleting one's own account. The API anonymises it ("Deleted user" wherever the person is named)
+ * and ends the session; an only owner of an organisation is told which ones to hand over or delete first.
+ */
+function DeleteAccount({ email }: { email: string }) {
+  const t = useTranslations("account.delete");
+  const message = useErrorMessage();
+  const format = useFormatter();
+  const [confirm, setConfirm] = useState("");
+  const remove = useMutation({
+    mutationFn: async () => api.DELETE("/me", { body: { confirmEmail: confirm.trim() } }),
+    onSuccess: () => signedOut("account_deleted"),
+    onError: () => {},
+  });
+  const matches = confirm.trim().toLowerCase() === email.toLowerCase();
+  const owned = isApiError(remove.error) && remove.error.code === "last_owner"
+    ? ((remove.error.details?.orgs as { name?: string }[] | undefined) ?? []).map((o) => o.name ?? "").filter(Boolean)
+    : [];
+  return (
+    <section className="flex flex-col gap-3 border-t border-[var(--status-error)] pt-6" data-testid="delete-account">
+      <h2 className="label-caps text-error">{t("title")}</h2>
+      <p className="prose-text text-muted-foreground">{t("body")}</p>
+      <AlertDialog>
+        <AlertDialogTrigger render={<Button variant="destructive" className="self-start" data-testid="delete-account-open" />}>{t("open")}</AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("confirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("confirmBody")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <Input type="email" autoComplete="off" maxLength={254} aria-label={t("typeEmail")} placeholder={email} value={confirm} onChange={(e) => setConfirm(e.target.value)} data-testid="delete-account-email" />
+          {remove.error && (
+            <p role="alert" className="text-error">
+              {owned.length > 0 ? t("ownerOf", { orgs: format.list(owned, { type: "conjunction" }) }) : message(remove.error)}
+            </p>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" disabled={!matches || remove.isPending} onClick={() => remove.mutate()} data-testid="delete-account-confirm">
+              {t("confirm")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </section>
   );
 }
 

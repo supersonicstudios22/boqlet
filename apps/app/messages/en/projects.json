@@ -231,7 +231,7 @@
       "billing_webhook_rejected": "A payment-provider webhook was refused",
       "org_suspended": "Suspended the organisation (platform admin)",
       "org_reactivated": "Reactivated the organisation (platform admin)",
-      "user_deleted": "Deleted an account",
+      "user_deleted": "Deleted their account",
       "user_password_set": "Set a password and created the account",
       "user_password_reset": "Reset the password",
       "user_terms_accepted": "Accepted the terms of use",
@@ -260,7 +260,9 @@
       "preset_unarchived": "Brought back a preset",
       "team_created": "Created a team",
       "team_updated": "Edited a team",
-      "team_deleted": "Deleted a team"
+      "team_deleted": "Deleted a team",
+      "org_data_export_started": "Started a data export",
+      "org_data_export_downloaded": "Downloaded a data export"
     },
     "unknownAction": "Another change",
     "subject": "“{name}”"

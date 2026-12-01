@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PlanRequests {
     private static final String SELECT = """
             SELECT r.id, r.org_id, o.name AS org_name, s.plan_id AS current_plan, r.plan_id, p.name AS plan_name,
-                   r.user_id, u.name AS user_name, u.email AS user_email, r.message, r.created_at, r.handled_at
+                   r.user_id, u.name AS user_name, CASE WHEN u.deleted_at IS NULL THEN u.email END AS user_email, r.message, r.created_at, r.handled_at
             FROM plan_requests r JOIN orgs o ON o.id = r.org_id JOIN plans p ON p.id = r.plan_id
             JOIN subscriptions s ON s.org_id = r.org_id LEFT JOIN users u ON u.id = r.user_id
             """;

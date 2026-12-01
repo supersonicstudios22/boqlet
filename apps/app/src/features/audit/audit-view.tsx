@@ -20,7 +20,7 @@ import { LoadingLines } from "@/components/loading";
  * against Java's sources, TF-127). Platform-admin actions are left out of the filter.
  */
 export const AUDIT_ACTIONS = [
-  "org.created", "org.updated", "org.setup_done", "member.invited", "member.invitation_resent", "member.invitation_revoked", "member.joined", "member.role_changed", "member.removed", "session.replaced",
+  "org.created", "org.updated", "org.setup_done", "org.data_export_started", "org.data_export_downloaded", "user.deleted", "member.invited", "member.invitation_resent", "member.invitation_revoked", "member.joined", "member.role_changed", "member.removed", "session.replaced",
   "project.created", "project.updated", "project.archived", "project.restored", "project.member_added", "project.member_role_changed", "project.member_removed",
   "model.created", "model.updated", "model.archived", "model_version.created", "model_version.queued", "model_version.ready", "model_version.failed", "model_version.deleted", "model_version.updated",
   "boq.created", "boq.updated", "boq.archived", "boq.restored", "boq.confirmed", "boq.reopened",
@@ -31,7 +31,7 @@ export const AUDIT_ACTIONS = [
   "preset.created", "preset.updated", "preset.submitted", "preset.approved", "preset.changes_requested", "preset.submission_withdrawn", "preset.published", "preset.draft_discarded", "preset.draft_rebased", "preset.default_set", "preset.default_cleared", "preset.archived",
 ] as const;
 
-export const AUDIT_ENTITIES = ["org", "user", "project", "model", "modelVersion", "boq", "revision", "run", "decision", "decision_proposal", "export", "preset"] as const;
+export const AUDIT_ENTITIES = ["org", "user", "project", "model", "modelVersion", "boq", "revision", "run", "decision", "decision_proposal", "export", "preset", "org_data_export"] as const;
 
 /** `yyyy-mm-dd` (a date input) → the start or the end of that day, as an ISO date-time. */
 const dayBound = (day: string, end: boolean) => (day ? new Date(`${day}T${end ? "23:59:59.999" : "00:00:00.000"}`).toISOString() : undefined);

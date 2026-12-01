@@ -77,6 +77,24 @@
       "cancel": "Otkaži",
       "confirm": "Obriši"
     },
+    "dataExport": {
+      "title": "Izvoz podataka organizacije",
+      "body": "Jedna zip arhiva sa svim što organizacija čuva: šabloni sa svim verzijama, projekti, originalne datoteke modela, predmeri sa verzijama, izmene stavki i ručne stavke, odluke i dnevnik aktivnosti. Izvoz se pravi u pozadini; za veliku organizaciju to potraje. Datoteka se čuva 7 dana.",
+      "start": "Izvezi sve podatke",
+      "writing": "Izvoz se pravi…",
+      "listLabel": "Izvozi podataka",
+      "startedBy": "{date}, {name}",
+      "readySize": "Spremno, {size}",
+      "status": {
+        "queued": "Čeka na početak",
+        "running": "U izradi",
+        "succeeded": "Spremno",
+        "failed": "Neuspešno",
+        "expired": "Uklonjeno posle 7 dana"
+      },
+      "download": "Preuzmi",
+      "keptUntil": "Čuva se do {date}"
+    },
     "notInPlan": "Nije deo vašeg plana. Vlasnik može da promeni plan u odeljku Naplata.",
     "fourEyesNeedsApproval": "Prvo uključite odobravanje iznad: četiri oka su pravilo odobravanja.",
     "security": "Bezbednost",

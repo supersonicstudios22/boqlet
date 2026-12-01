@@ -36,7 +36,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 public class Models {
     private static final String VERSION_QUERY = """
             SELECT v.*, u.name AS uploader_name, m.project_id FROM model_versions v
-            JOIN models m ON m.id = v.model_id LEFT JOIN users u ON u.id = v.uploaded_by AND u.deleted_at IS NULL
+            JOIN models m ON m.id = v.model_id LEFT JOIN users u ON u.id = v.uploaded_by
             WHERE v.deleted_at IS NULL
             """;
     private static final String MODEL_QUERY = """

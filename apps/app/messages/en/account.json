@@ -29,5 +29,16 @@
     "codeOrRecovery": "Current code or a recovery code",
     "regenerate": "New recovery codes",
     "disable": "Turn off"
+  },
+  "delete": {
+    "title": "Delete my account",
+    "body": "Signs you out and removes your sign-in, your memberships and your notifications. What you did stays with the organisations' records (decisions, edits, the audit log) under the name \"Deleted user\". Your email address becomes free. This can't be undone.",
+    "open": "Delete my account…",
+    "confirmTitle": "Delete your account?",
+    "confirmBody": "Type your email address to confirm.",
+    "typeEmail": "Your email address",
+    "ownerOf": "You are the only owner of {orgs}. Make someone else owner there, or delete the organisation, first.",
+    "cancel": "Cancel",
+    "confirm": "Delete account"
   }
 }

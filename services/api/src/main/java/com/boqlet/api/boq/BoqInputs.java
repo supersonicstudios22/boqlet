@@ -175,7 +175,7 @@ class BoqInputs {
         // snapshot comparison (changes) looks at answers only, so they never make a revision pending.
         return database.query("""
                 SELECT d.question_id, d.kind, d.answer::text, d.question::text, d.note, d.decided_at, u.name AS decided_by_name
-                FROM decisions d LEFT JOIN users u ON u.id = d.decided_by AND u.deleted_at IS NULL
+                FROM decisions d LEFT JOIN users u ON u.id = d.decided_by
                 WHERE d.project_id = ? AND d.superseded_at IS NULL
                 ORDER BY d.question_id
                 """, (row, index) -> {
@@ -193,7 +193,7 @@ class BoqInputs {
     List<ObjectNode> overrides(UUID boq, boolean metadata) {
         return database.query("""
                 SELECT e.*, u.name AS author FROM line_overrides e
-                LEFT JOIN users u ON u.id = e.created_by AND u.deleted_at IS NULL
+                LEFT JOIN users u ON u.id = e.created_by
                 WHERE e.boq_id = ? ORDER BY e.line_key
                 """, (row, index) -> adjustment(row, "edit", metadata), boq);
     }
@@ -205,7 +205,7 @@ class BoqInputs {
         if (boqs.isEmpty()) return out;
         database.query("""
                 SELECT e.*, u.name AS author FROM line_overrides e
-                LEFT JOIN users u ON u.id = e.created_by AND u.deleted_at IS NULL
+                LEFT JOIN users u ON u.id = e.created_by
                 WHERE e.boq_id = ANY(CAST(? AS uuid[])) ORDER BY e.boq_id, e.line_key
                 """, row -> {
             out.get(row.getObject("boq_id", UUID.class)).add(adjustment(row, "edit", false));
@@ -220,7 +220,7 @@ class BoqInputs {
         if (boqs.isEmpty()) return out;
         database.query("""
                 SELECT e.*, u.name AS author FROM manual_items e
-                LEFT JOIN users u ON u.id = e.created_by AND u.deleted_at IS NULL
+                LEFT JOIN users u ON u.id = e.created_by
                 WHERE e.boq_id = ANY(CAST(? AS uuid[])) ORDER BY e.boq_id, e.item->'item'->>'id', e.id
                 """, row -> {
             out.get(row.getObject("boq_id", UUID.class)).add(adjustment(row, "item", false));
@@ -236,7 +236,7 @@ class BoqInputs {
     List<ObjectNode> manualItems(UUID boq, boolean metadata) {
         return database.query("""
                 SELECT e.*, u.name AS author FROM manual_items e
-                LEFT JOIN users u ON u.id = e.created_by AND u.deleted_at IS NULL
+                LEFT JOIN users u ON u.id = e.created_by
                 WHERE e.boq_id = ? ORDER BY e.item->'item'->>'id', e.id
                 """, (row, index) -> adjustment(row, "item", metadata), boq);
     }

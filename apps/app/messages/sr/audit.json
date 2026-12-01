@@ -30,7 +30,8 @@
     "decision": "Odgovor",
     "decision_proposal": "Predloženi odgovor",
     "export": "Izvoz",
-    "preset": "Šablon iz biblioteke"
+    "preset": "Šablon iz biblioteke",
+    "org_data_export": "Izvoz podataka"
   },
   "notAllowed": "Dnevnik promena organizacije vide samo njeni vlasnici, administratori i urednici biblioteke."
 }

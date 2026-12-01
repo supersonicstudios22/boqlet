@@ -75,6 +75,34 @@ paths:
                 preferences: { $ref: "#/components/schemas/UserPreferences", description: "merged into the stored preferences: a key left out keeps its value (Q55, TF-109)" }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+    delete:
+      tags: [me]
+      operationId: deleteMe
+      description: >-
+        Deletes the caller's account (review D-48): the person is anonymised, not erased. Their name becomes
+        "Deleted user", their email a unique placeholder that can't receive mail (`deleted-<id>@deleted.invalid`,
+        so the address is free to sign up again), their password, setup links, sessions, memberships (and so their
+        project and team places), notifications and preferences are removed. What they did stays with their user id
+        (audit events, decisions, line edits, comments, uploads), and every view that names a person names them
+        "Deleted user" without an email. `confirmEmail` is the account's email (any case), else
+        `400 confirm_email_mismatch`. Refused with `409 last_owner` while they are the only owner of an organisation that
+        is not being deleted (`details.orgs`: `[{id, name, slug}]`; make someone else owner or delete the
+        organisation first), and with `409 last_platform_admin` while they are the platform's only admin. Answers
+        `204` and clears the session cookie. Audited (`user.deleted`, in each of their organisations and on the
+        account).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmEmail]
+              properties:
+                confirmEmail: { type: string, maxLength: 254 }
+      responses:
+        "204": { description: Deleted (anonymised); the session cookie is cleared }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /me/terms-acceptance:
     post:
       tags: [me]
@@ -526,6 +554,58 @@ paths:
       responses:
         "200": { description: CSV, content: { text/csv: { schema: { type: string } } } }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /orgs/{orgId}/data-exports:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }]
+    get:
+      tags: [orgs]
+      operationId: listOrgDataExports
+      description: >-
+        The org's data exports (review D-48), newest first, at most 20: owners and admins (`403` for other roles).
+        A suspended organisation keeps them (exit planning).
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/OrgDataExport" } } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [orgs]
+      operationId: startOrgDataExport
+      description: >-
+        Starts an export of all the org's data as one zip (review D-48): `manifest.json`, the org and its members,
+        presets with every version's document, projects, models and their versions' metadata with each version's
+        original file, BoQs with their versions, line edits, manual lines, review comments, the saved versions'
+        workbooks, the projects' decisions and the org's audit events (JSON Lines, one row per line, as stored).
+        Owners and admins, also while the organisation is suspended. The backend writes it in the background:
+        poll `getOrgDataExport` until `status` is `succeeded` (then `downloadOrgDataExport`) or `failed`. One export
+        at a time per organisation (`409 export_running` with `details.exportId`). The file is kept 7 days.
+        Audited (`org.data_export_started`).
+      parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
+      responses:
+        "202": { description: Started, content: { application/json: { schema: { $ref: "#/components/schemas/OrgDataExport" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /orgs/{orgId}/data-exports/{exportId}:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }, { $ref: "#/components/parameters/ExportId" }]
+    get:
+      tags: [orgs]
+      operationId: getOrgDataExport
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/OrgDataExport" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /orgs/{orgId}/data-exports/{exportId}/download:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }, { $ref: "#/components/parameters/ExportId" }]
+    get:
+      tags: [orgs]
+      operationId: downloadOrgDataExport
+      description: >-
+        A 5-minute signed URL of the zip, served as an attachment (review D-48). Answered as JSON rather than a
+        redirect so the browser can fetch a file of several gigabytes itself instead of the app holding it in memory.
+        `409 export_not_ready` (with `details.status`) until it has succeeded and after it expired. Audited
+        (`org.data_export_downloaded`).
+      responses:
+        "200": { description: Signed URL, content: { application/json: { schema: { $ref: "#/components/schemas/RedirectUrl" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
   /orgs/{orgId}/terms:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
     get:
@@ -3718,11 +3798,29 @@ components:
                 userId: { type: string, format: uuid, description: "`ownedOrgsPerUser`: the person whose owned orgs were counted (the one being made owner, review D-14)" }
     UserRef:
       type: object
+      description: "A person. A deleted account (review D-48, `deleteMe`) keeps its id, is named \"Deleted user\" and has no email."
       required: [id, name]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
         email: { type: string }
+    OrgDataExport:
+      type: object
+      description: "An export of an organisation's data (review D-48). `expired` once the file was removed (7 days)."
+      required: [id, orgId, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        orgId: { type: string, format: uuid }
+        status: { type: string, enum: [queued, running, succeeded, failed, expired] }
+        createdBy: { $ref: "#/components/schemas/UserRef" }
+        createdAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time, description: "when the file is removed (succeeded exports)" }
+        fileName: { type: string }
+        sizeBytes: { type: integer, format: int64 }
+        files: { type: integer, description: "how many files the zip holds (succeeded exports)" }
+        error: { $ref: "#/components/schemas/Error" }
     RedirectUrl:
       type: object
       required: [url]

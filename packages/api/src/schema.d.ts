@@ -14,7 +14,8 @@ export interface paths {
         get: operations["getMe"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** @description Deletes the caller's account (review D-48): the person is anonymised, not erased. Their name becomes "Deleted user", their email a unique placeholder that can't receive mail (`deleted-<id>@deleted.invalid`, so the address is free to sign up again), their password, setup links, sessions, memberships (and so their project and team places), notifications and preferences are removed. What they did stays with their user id (audit events, decisions, line edits, comments, uploads), and every view that names a person names them "Deleted user" without an email. `confirmEmail` is the account's email (any case), else `400 confirm_email_mismatch`. Refused with `409 last_owner` while they are the only owner of an organisation that is not being deleted (`details.orgs`: `[{id, name, slug}]`; make someone else owner or delete the organisation first), and with `409 last_platform_admin` while they are the platform's only admin. Answers `204` and clears the session cookie. Audited (`user.deleted`, in each of their organisations and on the account). */
+        delete: operations["deleteMe"];
         options?: never;
         head?: never;
         patch: operations["updateMe"];
@@ -464,6 +465,65 @@ export interface paths {
         };
         /** @description The org audit as CSV (S25 "filter, CSV"), with the same filters and readers as listOrgAudit. Columns `at, actor, action, entityType, entityId, project, data, entityName` (`entityName`, what the entity is called now: review D-26, LEAD-018). */
         get: operations["exportOrgAuditCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{orgId}/data-exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /** @description The org's data exports (review D-48), newest first, at most 20: owners and admins (`403` for other roles). A suspended organisation keeps them (exit planning). */
+        get: operations["listOrgDataExports"];
+        put?: never;
+        /** @description Starts an export of all the org's data as one zip (review D-48): `manifest.json`, the org and its members, presets with every version's document, projects, models and their versions' metadata with each version's original file, BoQs with their versions, line edits, manual lines, review comments, the saved versions' workbooks, the projects' decisions and the org's audit events (JSON Lines, one row per line, as stored). Owners and admins, also while the organisation is suspended. The backend writes it in the background: poll `getOrgDataExport` until `status` is `succeeded` (then `downloadOrgDataExport`) or `failed`. One export at a time per organisation (`409 export_running` with `details.exportId`). The file is kept 7 days. Audited (`org.data_export_started`). */
+        post: operations["startOrgDataExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{orgId}/data-exports/{exportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                exportId: components["parameters"]["ExportId"];
+            };
+            cookie?: never;
+        };
+        get: operations["getOrgDataExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{orgId}/data-exports/{exportId}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                exportId: components["parameters"]["ExportId"];
+            };
+            cookie?: never;
+        };
+        /** @description A 5-minute signed URL of the zip, served as an attachment (review D-48). Answered as JSON rather than a redirect so the browser can fetch a file of several gigabytes itself instead of the app holding it in memory. `409 export_not_ready` (with `details.status`) until it has succeeded and after it expired. Audited (`org.data_export_downloaded`). */
+        get: operations["downloadOrgDataExport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3788,11 +3848,39 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** @description A person. A deleted account (review D-48, `deleteMe`) keeps its id, is named "Deleted user" and has no email. */
         UserRef: {
             /** Format: uuid */
             id: string;
             name: string;
             email?: string;
+        };
+        /** @description An export of an organisation's data (review D-48). `expired` once the file was removed (7 days). */
+        OrgDataExport: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orgId: string;
+            /** @enum {string} */
+            status: "queued" | "running" | "succeeded" | "failed" | "expired";
+            createdBy?: components["schemas"]["UserRef"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /**
+             * Format: date-time
+             * @description when the file is removed (succeeded exports)
+             */
+            expiresAt?: string;
+            fileName?: string;
+            /** Format: int64 */
+            sizeBytes?: number;
+            /** @description how many files the zip holds (succeeded exports) */
+            files?: number;
+            error?: components["schemas"]["Error"];
         };
         RedirectUrl: {
             url: string;
@@ -6160,6 +6248,32 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
         };
     };
+    deleteMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    confirmEmail: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Deleted (anonymised); the session cookie is cleared */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     updateMe: {
         parameters: {
             query?: never;
@@ -7071,6 +7185,107 @@ export interface operations {
                 };
             };
             403: components["responses"]["Forbidden"];
+        };
+    };
+    listOrgDataExports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgDataExport"][];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    startOrgDataExport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A key chosen by the client for this request (api-conventions.md "Idempotency"). The same key from the same user on the same operation within 24 hours answers the first response again instead of starting another job or sending another email (TF-073). */
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Started */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgDataExport"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getOrgDataExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                exportId: components["parameters"]["ExportId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgDataExport"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    downloadOrgDataExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                exportId: components["parameters"]["ExportId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signed URL */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RedirectUrl"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listTerms: {

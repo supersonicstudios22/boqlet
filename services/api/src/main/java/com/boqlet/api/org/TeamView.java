@@ -142,7 +142,7 @@ class TeamView {
             if (id != null) pending.computeIfAbsent(id, key -> new ArrayList<>()).add(set);
         }
 
-        /** A list of people filled in when resolved; deleted users are left out. */
+        /** A list of people filled in when resolved; a deleted account is named "Deleted user" (review D-48). */
         List<UserRef> refs(List<UUID> ids) {
             var out = new ArrayList<UserRef>();
             for (UUID id : ids) pending.computeIfAbsent(id, key -> new ArrayList<>());
@@ -155,7 +155,7 @@ class TeamView {
 
         void resolve() {
             if (pending.isEmpty()) return;
-            database.query("SELECT id, name, email FROM users WHERE id = ANY(CAST(:ids AS uuid[])) AND deleted_at IS NULL",
+            database.query("SELECT id, name, CASE WHEN deleted_at IS NULL THEN email END AS email FROM users WHERE id = ANY(CAST(:ids AS uuid[]))",
                     Map.of("ids", array(pending.keySet())), (ResultSet row) -> {
                         UUID id = row.getObject("id", UUID.class);
                         var ref = new UserRef(id, row.getString("name")).email(row.getString("email"));

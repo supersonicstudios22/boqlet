@@ -29,5 +29,16 @@
     "codeOrRecovery": "Trenutni kôd ili kôd za oporavak",
     "regenerate": "Novi kodovi za oporavak",
     "disable": "Isključi"
+  },
+  "delete": {
+    "title": "Brisanje mog naloga",
+    "body": "Odjavljuje vas i uklanja vašu prijavu, članstva i obaveštenja. Ono što ste uradili ostaje u evidenciji organizacija (odluke, izmene, dnevnik aktivnosti) pod imenom „Deleted user“ (obrisani korisnik). Vaša adresa e-pošte postaje slobodna. Ovo ne može da se poništi.",
+    "open": "Obriši moj nalog…",
+    "confirmTitle": "Obrisati vaš nalog?",
+    "confirmBody": "Upišite svoju adresu e-pošte da biste potvrdili.",
+    "typeEmail": "Vaša adresa e-pošte",
+    "ownerOf": "Vi ste jedini vlasnik: {orgs}. Prvo tamo postavite nekog drugog za vlasnika ili obrišite organizaciju.",
+    "cancel": "Otkaži",
+    "confirm": "Obriši nalog"
   }
 }
