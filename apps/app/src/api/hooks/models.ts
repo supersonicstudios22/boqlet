@@ -1,6 +1,8 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import type { Schemas } from "@ifc-boq/api";
+import type { ModelScope } from "@ifc-boq/types";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import { federationKeys } from "@/features/models/disciplines";
@@ -55,6 +57,24 @@ export function useNames(versionId: string, enabled: boolean) {
     queryKey: keys.names(versionId),
     enabled,
     queryFn: async () => (await api.POST("/model-versions/{versionId}/names", { params: { path: { versionId } }, body: {} })).data!,
+  });
+}
+
+export type ScopePreview = Schemas["ScopePreview"];
+
+/**
+ * Review E-32: what each rule of a draft scope selects in a model version, by IFC class (the engine evaluates the
+ * selectors, `POST /model-versions/{id}/scope-preview`). The previous answer stays while the next one loads.
+ */
+export function useScopePreview(versionId: string | null | undefined, scope: ModelScope) {
+  const text = JSON.stringify(scope);
+  return useQuery({
+    queryKey: keys.scopePreview(versionId ?? "none", text),
+    enabled: !!versionId,
+    staleTime: 60_000,
+    retry: false,
+    placeholderData: keepPreviousData,
+    queryFn: async () => (await api.POST("/model-versions/{versionId}/scope-preview", { params: { path: { versionId: versionId! } }, body: { scope } })).data!,
   });
 }
 

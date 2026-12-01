@@ -1249,6 +1249,30 @@ paths:
                   items: { $ref: "../types/schema/dictionary.schema.json#/definitions/Dictionary" }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/NamesResponse" } } } }
+  /model-versions/{versionId}/scope-preview:
+    parameters: [{ $ref: "#/components/parameters/VersionId" }]
+    post:
+      tags: [models]
+      operationId: previewModelScope
+      summary: What each rule of a draft model scope selects in this version, by IFC class (engine rpc, review E-32)
+      description: >-
+        The scope dialog's preview, as the person types. For each `exclude` and `include` selector, in order, the
+        number of the version's measured elements it selects and of which IFC classes (most first), or the problem
+        the engine finds with that selector; `count: 0` is a selector that picks nothing. The engine matches the
+        selectors as a run applies the scope, with names resolved by the dictionaries given (by default the
+        project's defaults and its project dictionary, as `namesInModel`), before discipline ownership and the
+        other models decide the rest. Anyone who can see the model. The version must be parsed (`409
+        model_not_ready`). The engine keeps the measured parse for the next calls; the first call on a large model
+        can take seconds.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ScopePreviewRequest" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ScopePreview" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
   # ───────────────────────────── library ─────────────────────────────
   /orgs/{orgId}/presets:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
@@ -5408,6 +5432,35 @@ components:
               parts: { type: array, items: { type: string } }
         spaces: { type: array, items: { type: string } }
         openings: { type: array, items: { type: string } }
+    ScopePreviewRequest:
+      type: object
+      description: A draft model scope to preview (review E-32); its selectors need not be valid yet.
+      required: [scope]
+      properties:
+        scope: { $ref: "../types/schema/run-request.schema.json#/definitions/ModelScope" }
+        dictionaryVersionIds: { type: array, maxItems: 50, items: { type: string, format: uuid }, description: "published dictionaries the project can use; left out: the project's defaults and its project dictionary" }
+    ScopePreview:
+      type: object
+      description: What each rule of a model scope selects in one model version (review E-32).
+      required: [elements, exclude, include]
+      properties:
+        elements: { type: integer, description: the version's measured elements }
+        exclude: { type: array, items: { $ref: "#/components/schemas/ScopeRulePreview" }, description: "one per `exclude` selector, in order" }
+        include: { type: array, items: { $ref: "#/components/schemas/ScopeRulePreview" }, description: "one per `include` selector, in order" }
+    ScopeRulePreview:
+      type: object
+      description: "One selector's elements: `count` and `classes`, or `problem` when the engine refuses the selector."
+      properties:
+        count: { type: integer, minimum: 0 }
+        classes:
+          type: array
+          items:
+            type: object
+            required: [ifcClass, count]
+            properties:
+              ifcClass: { type: string }
+              count: { type: integer, minimum: 1 }
+        problem: { type: string }
     NamesResponse:
       type: object
       required: [names]

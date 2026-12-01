@@ -349,8 +349,29 @@ public class Models {
         // A-35). A library editor keeps P54 Q43's preview on any project they can see.
         var drafts = request.getDraftDictionaries();
         if (drafts != null && !drafts.isEmpty()) projects.presetEditor(project, actor);
+        var docs = dictionaries(project, request.getDictionaryVersionIds());
+        if (request.getDraftDictionaries() != null) request.getDraftDictionaries().forEach(doc -> docs.add(json.object(doc)));
+        return worker.rpc("names", Map.of("parsedKey", parsed, "dictionaries", docs), NamesResponse.class);
+    }
+
+    /**
+     * The scope dialog's preview (review E-32): what each selector of a draft scope selects in this version, by IFC
+     * class, from the engine (rule 4: the engine evaluates the selectors, as a run does). Anyone who can see the model;
+     * the selectors are the caller's draft and need not be valid (each refused one comes back with its problem).
+     */
+    public ScopePreview scopePreview(UUID version, UUID actor, ScopePreviewRequest request) {
+        var row = visible(version, actor);
+        String parsed = ready(row, "parsedKey");
+        Project project = projects.require(row.project(), actor);
+        var docs = dictionaries(project, request.getDictionaryVersionIds());
+        Map<String, Object> scope = request.getScope() == null ? Map.of() : request.getScope();
+        return worker.rpc("scope-preview", Map.of("parsedKey", parsed, "dictionaries", docs, "scope", scope), ScopePreview.class);
+    }
+
+    /** Published dictionaries the project can use, by version id; none given: the project's defaults and its project dictionary. */
+    private List<JsonNode> dictionaries(Project project, List<UUID> requested) {
         var docs = new ArrayList<JsonNode>();
-        List<UUID> ids = request.getDictionaryVersionIds();
+        List<UUID> ids = requested;
         if (ids == null) {
             ids = new ArrayList<>(project.getDefaults().getDictionaryVersionIds() == null
                     ? List.of() : project.getDefaults().getDictionaryVersionIds());
@@ -367,8 +388,7 @@ public class Models {
                     failure(HttpStatus.BAD_REQUEST, "invalid_preset", "The dictionary is unavailable for this project."));
             docs.add(doc);
         }
-        if (request.getDraftDictionaries() != null) request.getDraftDictionaries().forEach(doc -> docs.add(json.object(doc)));
-        return worker.rpc("names", Map.of("parsedKey", parsed, "dictionaries", docs), NamesResponse.class);
+        return docs;
     }
 
     private ModelVersion enqueue(Project project, VersionRow row, UUID actor) {

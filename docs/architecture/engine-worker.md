@@ -172,13 +172,14 @@ for vendors), `pricing.import_offer` (vendor's filled workbook → rates and a r
 ## RPC (quick, synchronous)
 
 `POST {BOQLET_ENGINE_HTTP_URL}/rpc/{op}` (served by the HTTP worker, `worker_http.py`), JSON in
-and out, stateless. Java (`worker/WorkerClient.java`) uses a 15 s request timeout (10 s connect).
+and out, stateless (`scope-preview` keeps its last two measured parses in memory, a cache only). Java (`worker/WorkerClient.java`) uses a 15 s request timeout (10 s connect).
 RPC always goes over HTTP, also when jobs use the queue transport.
 
 | op | Input | Output | Engine function |
 |---|---|---|---|
 | `check` | `{kind, doc, library?}` | `CheckPresetResponse` (problems, flattened) | `presets.check`, `presets.flattened` |
 | `names` | `{parsedKey, dictionaries[]}` | `NamesResponse` | `pipeline.names_in_model` |
+| `scope-preview` | `{parsedKey, dictionaries[], scope}` (at most 100 rules) | `ScopePreview` (openapi): per `exclude` / `include` selector its count by IFC class, or its `problem` | `scope_preview.preview` over `measure.build`, matched with `rules.select` as federation applies a scope; measured parses cached per parse and dictionaries (review E-32) |
 | `codelist-read` | `{fileKey}` (uploaded by the API) | `TableReadResponse` | `codelist_import` |
 | `codelist-build` | `CodeListBuildRequest` | `CodeListBuildResponse` | `codelist_import` |
 | `template-export` | `{kind, doc, library}` | xlsx bytes (base64) | `sheets/templates.py` (EN-012) |

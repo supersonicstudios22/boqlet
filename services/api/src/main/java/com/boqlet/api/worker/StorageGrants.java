@@ -53,7 +53,8 @@ public class StorageGrants {
             "import_boq_edits", List.of("edits.json.gz"));
 
     /** The rpcs that read a stored object, and the request field that names it. */
-    static final Map<String, String> RPC_READS = Map.of("names", "parsedKey", "codelist-read", "fileKey", "lines-read", "fileKey");
+    static final Map<String, String> RPC_READS = Map.of("names", "parsedKey", "scope-preview", "parsedKey", "codelist-read", "fileKey",
+            "lines-read", "fileKey");
 
     @FunctionalInterface
     interface Signer {

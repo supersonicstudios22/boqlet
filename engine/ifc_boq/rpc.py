@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from threading import BoundedSemaphore
 from typing import Any
 
-from . import codelist_import, id_rename, presets
+from . import codelist_import, id_rename, presets, scope_preview
 from . import templates as item_texts
 from .expr import Expr, syntax_problem
 from .names import Resolver, TermIndex, name_proposals
@@ -18,7 +18,7 @@ from .worker import validate
 
 TEMPLATE_OPERATIONS = {"template-export", "template-import"}
 OPERATIONS = {"check", "names", "name-proposals", "codelist-read", "codelist-build", "lines-read", "lines-build", "expr-check",
-              "item-text-sample", "rename-param", "rename-id"} | TEMPLATE_OPERATIONS
+              "item-text-sample", "rename-param", "rename-id", "scope-preview"} | TEMPLATE_OPERATIONS
 ITEM_TEXT_SAMPLES_MAX = 500  # one Library page of codes (review B-13)
 RENAME_DOCS_MAX = 500       # an org's presets an id rename reads at once (review D-35b)
 # A user's workbook may take a few hundred MB while it is read (TF-039 caps one at 64 MB expanded, about
@@ -72,6 +72,17 @@ def call(op: str, request: dict[str, Any], storage: Storage) -> dict[str, Any]:
         optional = {"layer", "dictionary", "entryId"}
         return {"names": [{k: v for k, v in name.items() if v is not None or k not in optional}
                           for name in names]}
+    if op == "scope-preview":
+        # The scope dialog's counts by class per scope rule, on the version's parse (review E-32); the measured
+        # elements are cached per parse and dictionaries, so the next keystrokes only select.
+        dictionaries = request.get("dictionaries", [])
+        if not isinstance(dictionaries, list):
+            raise ValueError("dictionaries must be a list")
+        for doc in dictionaries:
+            validate(doc, "dictionary")
+        elements, rv = scope_preview.measured(request["parsedKey"], lambda: read_json_gzip(storage, request["parsedKey"]),
+                                              dictionaries, presets.resolution())
+        return scope_preview.preview(request.get("scope") or {}, elements, rv)
     if op == "name-proposals":
         # What bSDD and an AI suggester returned for a name question, as the project's own terms (D-06b, D-07)
         dictionaries = request.get("dictionaries", [])

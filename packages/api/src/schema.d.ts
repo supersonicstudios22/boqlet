@@ -1194,6 +1194,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/model-versions/{versionId}/scope-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What each rule of a draft model scope selects in this version, by IFC class (engine rpc, review E-32)
+         * @description The scope dialog's preview, as the person types. For each `exclude` and `include` selector, in order, the number of the version's measured elements it selects and of which IFC classes (most first), or the problem the engine finds with that selector; `count: 0` is a selector that picks nothing. The engine matches the selectors as a run applies the scope, with names resolved by the dictionaries given (by default the project's defaults and its project dictionary, as `namesInModel`), before discipline ownership and the other models decide the rest. Anyone who can see the model. The version must be parsed (`409 model_not_ready`). The engine keeps the measured parse for the next calls; the first call on a large model can take seconds.
+         */
+        post: operations["previewModelScope"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orgs/{orgId}/presets": {
         parameters: {
             query?: never;
@@ -5370,6 +5392,30 @@ export interface components {
             spaces: string[];
             openings: string[];
         };
+        /** @description A draft model scope to preview (review E-32); its selectors need not be valid yet. */
+        ScopePreviewRequest: {
+            scope: components["schemas"]["ModelScope"];
+            /** @description published dictionaries the project can use; left out: the project's defaults and its project dictionary */
+            dictionaryVersionIds?: string[];
+        };
+        /** @description What each rule of a model scope selects in one model version (review E-32). */
+        ScopePreview: {
+            /** @description the version's measured elements */
+            elements: number;
+            /** @description one per `exclude` selector, in order */
+            exclude: components["schemas"]["ScopeRulePreview"][];
+            /** @description one per `include` selector, in order */
+            include: components["schemas"]["ScopeRulePreview"][];
+        };
+        /** @description One selector's elements: `count` and `classes`, or `problem` when the engine refuses the selector. */
+        ScopeRulePreview: {
+            count?: number;
+            classes?: {
+                ifcClass: string;
+                count: number;
+            }[];
+            problem?: string;
+        };
         NamesResponse: {
             names: {
                 field: string;
@@ -9448,6 +9494,35 @@ export interface operations {
                     "application/json": components["schemas"]["NamesResponse"];
                 };
             };
+        };
+    };
+    previewModelScope: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: components["parameters"]["VersionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScopePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScopePreview"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listPresets: {

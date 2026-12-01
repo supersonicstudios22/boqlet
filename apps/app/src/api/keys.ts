@@ -23,6 +23,7 @@ export const keys = {
   modelVersion: (versionId: string) => ["modelVersion", versionId] as const,
   modelVersions: (modelId: string) => ["modelVersions", modelId] as const,
   names: (versionId: string) => ["names", versionId] as const,
+  scopePreview: (versionId: string, scope: string) => ["scope-preview", versionId, scope] as const,
   boq: (boqId: string) => ["boq", boqId] as const,
   boqs: (projectId: string) => ["boqs", projectId] as const,
   revision: (revisionId: string) => ["revision", revisionId] as const,

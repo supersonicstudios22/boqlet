@@ -121,6 +121,10 @@ class StorageGrantsTest {
         var names = grants.rpc("names", Map.of("parsedKey", "orgs/o/m/a/parsed.json.gz", "dictionaries", List.of()));
         assertThat(table(names, "get")).containsOnlyKeys("orgs/o/m/a/parsed.json.gz");
         assertThat(table(names, "put")).isEmpty();
+        // The scope dialog's preview reads the version's parse too (review E-32).
+        var scope = grants.rpc("scope-preview", Map.of("parsedKey", "orgs/o/m/b/parsed.json.gz", "dictionaries", List.of(), "scope", Map.of()));
+        assertThat(table(scope, "get")).containsOnlyKeys("orgs/o/m/b/parsed.json.gz");
+        assertThat(table(scope, "put")).isEmpty();
         assertThat(table(grants.rpc("codelist-read", Map.of("fileKey", "internal/code-lists/u/x", "fileName", "a.xlsx")), "get"))
                 .containsOnlyKeys("internal/code-lists/u/x");
         assertThat(table(grants.rpc("lines-read", Map.of("fileKey", "orgs/o/lines/x", "fileName", "a.csv")), "get"))

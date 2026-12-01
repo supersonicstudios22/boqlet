@@ -154,7 +154,7 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
       {versions.isPending && <LoadingLines />}
       {versions.data?.length === 0 && <p className="text-muted-foreground">{t("versions.none")}</p>}
       {can("editModels") && <ModelSettings key={model.data.name + model.data.discipline} modelId={modelId} name={model.data.name} discipline={model.data.discipline} />}
-      {can("editModels") && <ModelScopeSetting modelId={modelId} name={model.data.name} scope={model.data.scope} />}
+      {can("editModels") && <ModelScopeSetting modelId={modelId} name={model.data.name} scope={model.data.scope} version={model.data.latestVersion?.status === "ready" ? model.data.latestVersion : null} />}
     </div>
   );
 }
@@ -202,7 +202,7 @@ function ModelSettings({ modelId, name: initialName, discipline: initialDiscipli
 }
 
 /** Review D-34 (F03 §7): the scope new BoQs take for this model; a BoQ's own copy is edited in its Setup tab. */
-function ModelScopeSetting({ modelId, name, scope }: { modelId: string; name: string; scope: Record<string, unknown> | undefined }) {
+function ModelScopeSetting({ modelId, name, scope, version }: { modelId: string; name: string; scope: Record<string, unknown> | undefined; version: { id: string; number: number } | null }) {
   const t = useTranslations("models.scope");
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -224,6 +224,7 @@ function ModelScopeSetting({ modelId, name, scope }: { modelId: string; name: st
           modelName={name}
           scope={scope}
           description={t("modelHint")}
+          version={version}
           onSave={async (next) => {
             // `{}` would leave the scope unchanged (the API's PATCH); empty lists clear it.
             await api.PATCH("/models/{modelId}", { params: { path: { modelId } }, body: { scope: scopeCount(next) ? next : { exclude: [] } } });

@@ -84,6 +84,28 @@ describe("ModelVersion: upload, parse, ready (F03)", () => {
     expect(data!.names[0]).toHaveProperty("raw");
   });
 
+  it("the scope dialog's preview counts what each rule selects, by class; a rule that selects nothing says 0 (review E-32)", async () => {
+    expect(readyVersion).toBeDefined();
+    const preview = (scope: object, token = owner.token) =>
+      client(token).POST("/model-versions/{versionId}/scope-preview", { params: { path: { versionId: readyVersion.id } }, body: { scope: scope as never } });
+    const { data, response, error } = await preview({
+      exclude: [{ ifcClass: "IfcWindow" }, { field: "material", op: "under", value: "no.such.term" }, { field: "material", op: "sounds_like", value: "x" }],
+      include: [{ any: [{ ifcClass: "IfcDoor" }, { ifcClass: "IfcWindow" }] }],
+    });
+    expect(response.status, JSON.stringify(error)).toBe(200);
+    expect(data!.elements).toBeGreaterThan(100);
+    const [windows, nothing, refused] = data!.exclude;
+    expect(windows!.count).toBeGreaterThan(0);
+    expect(windows!.classes).toEqual([{ ifcClass: "IfcWindow", count: windows!.count }]);
+    expect(nothing).toEqual({ count: 0, classes: [] });
+    expect(refused!.problem).toBeTruthy();
+    expect(data!.include[0]!.count).toBeGreaterThan(windows!.count!);
+    expect(data!.include[0]!.classes!.map((c) => c.ifcClass).sort()).toEqual(["IfcDoor", "IfcWindow"]);
+    // Someone outside the org: the version doesn't exist for them.
+    const stranger = await signUp("Scope Stranger", uniqueEmail("scope-stranger"));
+    expect((await preview({ exclude: [{ ifcClass: "IfcWindow" }] }, stranger.token)).response.status).toBe(404);
+  });
+
   it("an unsaved dictionary's patterns run on RE2: a catastrophic one answers at once, a look-ahead is refused (review A-35)", async () => {
     const draft = (regex: string) => ({
       schemaVersion: "1.0", id: "draft-a35", name: "Draft", version: "0.1.0", layer: "project" as const,

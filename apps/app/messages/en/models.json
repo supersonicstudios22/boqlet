@@ -274,6 +274,15 @@
     "rules": "{count, plural, one {# scope rule} other {# scope rules}}",
     "wholeModel": "Whole model",
     "edit": "Edit scope",
-    "modelHint": "What new BoQs take from this model. Saved now; existing BoQs keep theirs."
+    "modelHint": "What new BoQs take from this model. Saved now; existing BoQs keep theirs.",
+    "previewOf": "Counted in version {number}, before the other models and disciplines decide the rest.",
+    "previewNone": "No parsed version to count in yet.",
+    "counting": "Counting…",
+    "selects": "{count, plural, one {Selects # element} other {Selects # elements}}: {classes}",
+    "classCount": "{ifcClass} {count}",
+    "selectsNothing": "Selects nothing in this model: check the class, field and value.",
+    "incomplete": "Not complete yet: nothing to count.",
+    "previewFailed": "The count is unavailable right now.",
+    "moreClasses": "{count, plural, one {# more class} other {# more classes}}"
   }
 }

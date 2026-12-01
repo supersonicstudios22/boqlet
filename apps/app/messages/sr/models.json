@@ -274,6 +274,15 @@
     "rules": "{count, plural, one {# pravilo obuhvata} few {# pravila obuhvata} other {# pravila obuhvata}}",
     "wholeModel": "Ceo model",
     "edit": "Izmeni obuhvat",
-    "modelHint": "Šta novi predmeri uzimaju iz ovog modela. Čuva se odmah; postojeći predmeri zadržavaju svoj."
+    "modelHint": "Šta novi predmeri uzimaju iz ovog modela. Čuva se odmah; postojeći predmeri zadržavaju svoj.",
+    "previewOf": "Prebrojano u verziji {number}, pre nego što ostali modeli i struke odluče o ostatku.",
+    "previewNone": "Još nema obrađene verzije za brojanje.",
+    "counting": "Brojanje…",
+    "selects": "{count, plural, one {Bira # element} few {Bira # elementa} other {Bira # elemenata}}: {classes}",
+    "classCount": "{ifcClass} {count}",
+    "selectsNothing": "U ovom modelu ne bira ništa: proverite klasu, polje i vrednost.",
+    "incomplete": "Još nije potpuno: nema šta da se broji.",
+    "previewFailed": "Broj trenutno nije dostupan.",
+    "moreClasses": "{count, plural, one {još # klasa} few {još # klase} other {još # klasa}}"
   }
 }

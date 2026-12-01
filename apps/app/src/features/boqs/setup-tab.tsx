@@ -124,6 +124,8 @@ function ModelsSection({ boq, editable, onChange, onSave }: { boq: Boq; editable
   const [scoping, setScoping] = useState<string | null>(null);
   const scoped = list.find((m) => m.id === scoping);
   const scopedInput = chosen.find((c) => c.modelId === scoping);
+  // The version this BoQ uses, parsed: the scope dialog counts its rules there (review E-32).
+  const scopedVersion = scoped ? versions[list.indexOf(scoped)]?.data?.find((v) => v.id === scopedInput?.modelVersionId && v.status === "ready") : undefined;
 
   return (
     <Section title={t("models")} testId="setup-models">
@@ -225,6 +227,7 @@ function ModelsSection({ boq, editable, onChange, onSave }: { boq: Boq; editable
           modelName={scoped.name}
           scope={scopedInput.scope}
           description={t("scopeDialogHint")}
+          version={scopedVersion ?? null}
           onSave={(scope) => onSave({ models: plain(chosen.map((c) => (c.modelId === scoped.id ? { ...c, scope } : c))) })}
         />
       )}

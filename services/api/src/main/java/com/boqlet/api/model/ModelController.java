@@ -107,6 +107,11 @@ class ModelController implements ModelsApi {
         return ResponseEntity.ok(models.names(id, actor(), request));
     }
 
+    @Override
+    public ResponseEntity<ScopePreview> previewModelScope(UUID id, ScopePreviewRequest request) {
+        return ResponseEntity.ok(models.scopePreview(id, actor(), request));
+    }
+
     private static UUID actor() {
         return Login.current().userId();
     }
