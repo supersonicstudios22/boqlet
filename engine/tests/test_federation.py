@@ -270,12 +270,16 @@ def test_copies_that_disagree_raise_a_duplicate_conflict_question():
         return {e["model"] for l in result["lines"] if l["ruleId"] == "walls" for e in l["trace"]["elements"]
                 if e["guid"] == wall["id"]}
     assert model_of_wall(r) == {"str" if used == "structure" else "arch"}
+    # review E-10 (N-13): while the question is open, the wall's lines are "to confirm" and name it
+    walls = [l for l in r["lines"] if any(e["guid"] == wall["id"] for e in l["trace"]["elements"])]
+    assert walls and all(q["id"] in l.get("toConfirm", {}).get("questions", []) for l in walls)
     other = "architecture" if used == "structure" else "structure"
     r2 = run(models, [{"questionId": q["id"], "scope": "project", "answer": other}])
     assert not [x for x in r2["questions"] if x["kind"] == "duplicate_conflict"]
     assert model_of_wall(r2) == {"str" if other == "structure" else "arch"}
     assert any(e["code"] == "log.decision.duplicate_copy" for e in r2["log"])
     assert r2["stats"]["decisionsApplied"] == 1
+    assert not [l for l in r2["lines"] if q["id"] in l.get("toConfirm", {}).get("questions", [])]
 
 
 def _el(guid, **kw):

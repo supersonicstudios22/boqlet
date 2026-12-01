@@ -243,7 +243,8 @@ export function LineDetailBody({
                             {e.inputs?.length ? (
                               <ul className="text-muted-foreground" aria-label={t("inputsLabel")} data-testid="detail-inputs">
                                 {e.inputs.map((input) => (
-                                  <li key={input.field} data-testid="detail-input" data-field={input.field} data-basis={input.basis ?? ""}>
+                                  // a face-list formula names one input per face (review E-10): the side keeps keys apart
+                                  <li key={`${input.field}:${input.basis === "face" ? input.from : ""}`} data-testid="detail-input" data-field={input.field} data-basis={input.basis ?? ""}>
                                     {describeInput(input, ti as unknown as Parameters<typeof describeInput>[1], fieldLabel, (v) => format.number(v, { maximumFractionDigits: 3 }), unitLabel)}
                                   </li>
                                 ))}

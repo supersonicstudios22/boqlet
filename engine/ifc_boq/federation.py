@@ -300,6 +300,8 @@ def combine(models: list[Json], settings: Json, x: Expr, log: CalcLog, answers: 
                     code="log.decision.duplicate_copy", params=dict(name=best[1].get('name') or g, model=ans, fields=fields))
             else:
                 questions.append(duplicate_question(g, cs, best, fields, spread > block, keys))
+                # E-10 (N-13): while it is open, the lines the kept copy feeds are "to confirm" (as contradictions, A-05)
+                best[1]["contradictions"] = [*(best[1].get("contradictions") or ()), qid]
                 log.warn("match", questions[-1]["message"], guid=g,
                     code="log.federation.duplicate_conflict", params=dict(
                         name=best[1].get('name') or g, fields=fields, kept=keys[best[0]["id"]], blocking=spread > block))

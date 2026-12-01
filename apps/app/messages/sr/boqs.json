@@ -505,7 +505,8 @@
         "face": "lice {from}",
         "profile": "nominalno za {from}",
         "material": "gustina za {from}",
-        "name": "pročitano iz naziva"
+        "name": "pročitano iz naziva",
+        "room_solid": "iz tela prostorije"
       }
     }
   },

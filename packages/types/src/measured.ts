@@ -37,7 +37,9 @@ export type MeasuredBasis =
   | "property" | "attribute" | "layer_set"
   | "mesh" | "parts" | "faces" | "sides" | "box" | "extent" | "up_faces" | "surface" | "vertical_faces" | "down_faces"
   | "volume_thickness" | "volume_area" | "plus_openings" | "less_openings" | "openings" | "surface_volume"
-  | "box_sides" | "box_plan" | "same" | "area_thickness" | "face" | "profile" | "material" | "name";
+  | "box_sides" | "box_plan" | "same" | "area_thickness" | "face" | "profile" | "material" | "name"
+  /** Review E-10: a room's value from its solid (`from`: floor, ceiling, walls, perimeter or height). */
+  | "room_solid";
 
 /** Where one measured value came from (review C-10): what a line's "How it is calculated" shows per element. */
 export interface MeasuredSource {

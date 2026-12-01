@@ -79,7 +79,8 @@ regenerations and new model versions, and are always visible as edits (BR-09).
    parameter values, elements table (GlobalId, name, model, share of quantity, note, and each
    element's measured inputs with where they came from: "Net volume 4.587 m³ · from
    PSet_Revit_Dimensions.Volume", "Thickness 0.417 m · from the material layer set", the
-   geometry's value when it differs, the answer that chose a value; review C-10), source
+   geometry's value when it differs, the answer that chose a value; review C-10; rooms, aggregates
+   and each face a face-list formula reads too, and name and "unmatched" answers, E-10), source
    line for derived lines (clickable); codes in every system with their source (map rule,
    decision, IFC, default); location; notes; how its elements were measured (the measure
    log entries of its elements, the first 200); log entries for this line (filtered log).

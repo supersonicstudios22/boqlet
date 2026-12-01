@@ -114,6 +114,7 @@ QUANTITY_UNIT = {"volume": "m3", "area": "m2", "length": "m", "thickness": "m"}
 PLANAR_VERTICAL = ("IfcWall", "IfcCurtainWall", "IfcPlate")
 LINEAR_VERTICAL = ("IfcColumn", "IfcPile")
 VERTICAL_FACE_CLASSES = ("IfcFooting", "IfcColumn", "IfcBeam")   # formwork to their sides and ends: vertical_face_area (A-10, D-02)
+ROOM_FIELDS = {"room_perimeter": "perimeter"}      # a room quantity kind -> the measured field it fills (E-10)
 OPENING_FILLS = ("IfcDoor", "IfcWindow")       # elements that fill a wall's opening (E-11)
 INTERNAL_WALL_TERMS = ("wall.internal", "wall.partition", "wall.lining")   # a type that says the wall is internal
 SOFFIT_CLASSES = ("IfcBeam",)             # formwork to the faces looking down: soffit_area (D-02)
@@ -480,6 +481,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         prov: dict[str, str] = {}
         src: dict[str, dict] = {}        # field -> where its value came from (review C-10)
         decided: list[str] = []          # contradiction answers that decided how it is measured (A-06)
+        first_resolution = len(resolutions)
         type_cls = types.get(el.get("typeId"), {}).get("ifcClass", "")
         cls_note = None
         if cls in GENERIC_2X3 and type_cls.endswith("Type") and type_cls[:-4] != cls:
@@ -533,6 +535,11 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         typ = rv.resolve("type_name", type_name, ctx) if type_name else None
         if typ:
             resolutions.append({**typ, "ctx": ctx, "guid": el["id"]})
+        # E-10 (N-08): a name the decision layer resolved (an answer to `name:{field}:{raw}`) is named on the element
+        for r in resolutions[first_resolution:]:
+            entry = str(r.get("entryId") or "")
+            if entry.startswith("decision:") and (qid := "name:" + entry[len("decision:"):]) not in decided:
+                decided.append(qid)
         # the type name names a material the element's own materials do not have (D-04): asked per class and
         # type; answered "name", the type name's material is the element's material. Parts of an aggregate are
         # left out (a curtain wall's mullions carry the wall's type name, "...Glazing")
@@ -1481,15 +1488,19 @@ def measure_rooms(parsed: dict, rooms: dict, elements: list[dict], model_id: str
         geo = g.get("room") or {}
         rec = {"quantities": {"reported": s.get("quantities", {})}, "psets": s.get("psets", {})}
         prov, bits = {}, []
+        sources: dict[str, dict] = {}     # review E-10 (N-49): a room's values name their source too
 
-        def pick(kind, geo_key, label, rec=rec, prov=prov, bits=bits, geo=geo):
+        def pick(kind, geo_key, label, rec=rec, prov=prov, bits=bits, geo=geo, sources=sources):
+            field = ROOM_FIELDS.get(kind, kind)
             v, src = find_reported(rec, kind)
             if v is not None:
                 prov[kind] = "reported"
+                sources[field] = source("property", src)
                 bits.append(f"{label} {fmt(round(v, 3))} from {src}")
                 return v
             if geo.get(geo_key):
                 prov[kind] = "geometry"
+                sources[field] = source("room_solid", label)
                 bits.append(f"{label} {fmt(round(geo[geo_key], 3))} from the room solid")
                 return geo[geo_key]
             return None
@@ -1501,13 +1512,22 @@ def measure_rooms(parsed: dict, rooms: dict, elements: list[dict], model_id: str
         revit = (s.get("psets", {}).get("PSet_Revit_Dimensions") or {}).get("Area")
         if isinstance(revit, (int, float)) and floor and abs(revit - floor) / floor > TOLERANCE:
             bits.append(f"Revit Area {fmt(round(revit, 3))} not used ({(revit - floor) / floor:+.1%}, follows a Revit room area setting)")
-        walls_net, _ = find_reported(rec, "wall_area_net")
+        walls_net, walls_net_src = find_reported(rec, "wall_area_net")
         if walls_net is not None:
             prov["wall_area_net"] = "reported"
+            sources["wall_area_net"] = source("property", walls_net_src)
         storey = spatial.get(s.get("parentId"), {})
-        volume, _ = find_reported(rec, "volume")
-        if volume is None and g.get("volume") and g.get("closed", g.get("watertight", True)):
+        volume, volume_src = find_reported(rec, "volume")
+        if volume is not None:
+            sources["net_volume"] = source("property", volume_src)
+        elif g.get("volume") and g.get("closed", g.get("watertight", True)):
             volume = g["volume"]
+            sources["net_volume"] = source("mesh")
+        if volume is not None:
+            sources["gross_volume"] = source("same", uses=("net_volume",))
+        if floor is not None:
+            for same in ("net_area", "gross_area", "footprint_area"):
+                sources[same] = source("same", uses=("floor_area",))
         is_storey = storey.get("kind") == "storey"
         m = {
             "guid": sid, "model_id": model_id, "discipline": discipline, "ifc_class": "IfcSpace", "ifc_class_raw": s["ifcClass"],
@@ -1522,7 +1542,7 @@ def measure_rooms(parsed: dict, rooms: dict, elements: list[dict], model_id: str
                                   {"side": "top", "gross_area": ceiling, "net_area": ceiling}) if f["gross_area"] is not None],
             "openings": [], "layers": [], "child_guids": [], "bounded_by": sorted(bounding.get(sid, ())),
             "props": {f"{ps}.{k}": v for ps, vals in s.get("psets", {}).items() for k, v in vals.items()},
-            "provenance": prov, "warnings": [],
+            "provenance": prov, "sources": sources, "warnings": [],
         }
         bits += set_room_openings(m, facing_openings(g, [o for h in m["bounded_by"] for o in openings_by_host.get(h, [])]))
         for x in g.get("intersections", []):
@@ -1588,6 +1608,7 @@ def roll_up_parts(out: list[dict], has_body: set[str], log: CalcLog, only: set[s
             m["net_volume"] = sum(p["net_volume"] for p in bodies)
             m["gross_volume"] = sum(p["gross_volume"] or p["net_volume"] for p in bodies)
             m["provenance"]["net_volume"] = "derived"
+            m.setdefault("sources", {}).update(net_volume=source("parts"), gross_volume=source("parts"))   # E-10
             bits.append(f"volume = sum of {len(bodies)} part(s) = {fmt(round(m['net_volume'], 4))} m3")
         elif bodies:
             m["net_volume"] = m["gross_volume"] = None
@@ -1600,6 +1621,9 @@ def roll_up_parts(out: list[dict], has_body: set[str], log: CalcLog, only: set[s
             m["footprint_area"] = m["developed_area"] = m["net_area"]
             m["faces"] = [{"side": s, "gross_area": m["gross_area"], "net_area": m["net_area"]} for s in ("top", "bottom")]
             m["provenance"]["net_area"] = m["provenance"]["gross_area"] = "derived"
+            m.setdefault("sources", {}).update(net_area=source("parts"), gross_area=source("parts"),     # E-10
+                                               footprint_area=source("same", uses=("net_area",)),
+                                               developed_area=source("same", uses=("net_area",)))
             if len({p["thickness"] for p in planar}) == 1 and m["thickness"] is None:
                 m["thickness"] = planar[0]["thickness"]
             bits.append(f"area = sum of {len(planar)} planar part(s) = "

@@ -505,7 +505,8 @@
         "face": "face {from}",
         "profile": "nominal for {from}",
         "material": "density of {from}",
-        "name": "read from its name"
+        "name": "read from its name",
+        "room_solid": "from the room's solid"
       }
     }
   },

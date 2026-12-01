@@ -49,6 +49,7 @@ def part_sources(el: dict[str, Any], single: bool) -> dict[str, Any]:
 
 
 # the names a formula reads, with `src.` (a derived line's element) but not `p.` or `building.` (C-10)
+FACE_AREA = re.compile(r"(?<![\w.])(?:src\.)?faces\.(gross_area|net_area)\b")
 FIELD_NAME = re.compile(r"(?<![\w.])(?:src\.)?([A-Za-z_]\w*)")
 UNIT_SCALE_FIELDS = {"net_volume": "volume", "net_area": "area", "length": "length"}   # MeasuredElement.unit_scale
 
@@ -328,6 +329,7 @@ class RuleEngine:
         self.lines_by_rule: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.matched: set[str] = set()
         self.excluded: set[str] = set()
+        self.forced: dict[str, str] = {}               # guid -> rule id an `unmatched` answer assigned (E-10)
         self.out_of_scope: set[str] = set()           # left out by the rule set's scope
         self.skipped_parts: set[str] = set()
         self.through_parts: set[str] = set()          # parents no rule can measure: their parts are measured
@@ -365,6 +367,7 @@ class RuleEngine:
             q = self.val(q)
             if isinstance(q, str):
                 add(*FIELD_NAME.findall(q))
+                add(*(f"faces.{f}" for f in FACE_AREA.findall(q)))      # E-10: a formula over the faces list
                 return
             if not isinstance(q, dict):
                 return
@@ -434,6 +437,11 @@ class RuleEngine:
 
         for f in fields:
             visit(f)
+        for f in fields:                     # review E-10 (N-49): each face a face-list formula reads, by its side
+            if f.startswith("faces."):
+                area = f[len("faces."):]
+                out += [{"field": area, "value": round(float(face[area]), 6), "basis": "face", "from": face["side"]}
+                        for face in el.get("faces") or () if number(face.get(area))]
         return out
 
     def formula_text(self, v: Any) -> str:
@@ -778,7 +786,7 @@ class RuleEngine:
     def run_items(self) -> None:
         items = [i for i in self.rules["items"]]
         enabled = [i for i in items if self.enabled(i)]
-        forced = {}                                    # guid -> rule id, from answers to "unmatched" questions
+        forced = self.forced                           # guid -> rule id, from answers to "unmatched" questions
         for e in self.el:
             ans = self.decisions.get(unmatched_id(e))
             if ans == "exclude":
@@ -959,6 +967,8 @@ class RuleEngine:
         note = None
         source = "measured"
         decided = list(el.get("decisions") or ())          # the answers measure applied to this element (A-06)
+        if self.forced.get(el["guid"]) == rid:              # E-10: the `unmatched` answer that put it on this rule
+            decided.append(unmatched_id(el))
         if v is None:
             on = item.get("onMissing") or self.defaults.get("onMissing") or "flag"
             qid = f"missing:{rid}:{el['guid']}"
