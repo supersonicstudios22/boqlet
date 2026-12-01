@@ -62,6 +62,7 @@ import { InlineError } from "@/components/errors/inline-error";
 import { keepEdit, takeKeptEdits } from "./kept-edits";
 import { useRefocusWhenLost } from "@/lib/focus";
 import { useRegisterCommands } from "@/features/command-palette/commands";
+import { ColumnWidthsDialog } from "./column-widths-dialog";
 
 /** Screens where the sheet has room for every default column and opens the model beside it (F07 §9). */
 const WIDE = "(min-width: 1280px)";
@@ -295,6 +296,8 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const gridRef = useRef<HTMLDivElement>(null);
   useRefocusWhenLost(gridRef, [editing, prompt]);
   const [lineImport, setLineImport] = useState(false);
+  // Review E-34: the columns' widths by keyboard (Columns › Column widths…).
+  const [widthsDialog, setWidthsDialog] = useState(false);
   const [manualDialog, setManualDialog] = useState<{ record?: ManualItemRecord; defaults?: { codes?: Record<string, string>; sortHint?: string } } | null>(null);
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
   // Edits the API never answered (a restart or deploy, TF-183): kept here and sent again, never dropped.
@@ -848,6 +851,9 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
       <DropdownMenuCheckboxItem checked={wrap} onCheckedChange={(v) => setWrap(!!v)} data-testid="wrap-text">
         {t("wrapText")}
       </DropdownMenuCheckboxItem>
+      <DropdownMenuItem onClick={() => setWidthsDialog(true)} data-testid="column-widths">
+        {t("columnWidths.open")}
+      </DropdownMenuItem>
       <DropdownMenuItem onClick={() => {
           setWidths({});
           saveColumnWidths(boq.id, {});
@@ -1185,6 +1191,14 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
           }}
         />
       )}
+      <ColumnWidthsDialog
+        open={widthsDialog}
+        onOpenChange={setWidthsDialog}
+        columns={visibleMetas.filter((c) => !c.srHeader).map((c) => ({ id: c.id, name: headers.get(c.id) ?? c.id }))}
+        widths={widths}
+        measured={(id) => document.querySelector(`#${SHEET_GRID_ID} [data-header="${CSS.escape(id)}"]`)?.getBoundingClientRect().width}
+        onResize={resizeColumn}
+      />
       {lineImport && (
         <LineImportDialog
           boqId={boq.id}

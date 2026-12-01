@@ -134,6 +134,34 @@ test("@c2-sheet C-06: sort inside groups, density, wrap text, column widths", as
   await context.close();
 });
 
+test("@e9-widths E-34: a column is widened by keyboard from Columns › Column widths…", async ({ browser }) => {
+  const { owner, url } = await sampleBoq("Kai Keyboard");
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await useSession(context, owner);
+  const page = await context.newPage();
+  await openSheet(page, url);
+  const unit = page.locator("[role=columnheader][data-header=unit]");
+  const before = (await unit.boundingBox())!.width;
+  // Keyboard only: focus the Columns button, open it, walk to the item.
+  await page.getByTestId("columns-menu").focus();
+  await page.keyboard.press("Enter");
+  await page.getByTestId("column-widths").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("column-widths-dialog")).toBeVisible();
+  const field = page.getByTestId("column-width-unit");
+  await field.focus();
+  // The arrows start from the width on screen, 8 px a step.
+  await page.keyboard.press("ArrowUp");
+  await expect(field).toHaveValue(String(Math.round(before) + 8));
+  await field.fill("200");
+  await page.keyboard.press("Escape");
+  await expect.poll(async () => Math.round((await unit.boundingBox())!.width)).toBe(200);
+  // Kept for this BoQ like a dragged width.
+  await openSheet(page, url);
+  await expect.poll(async () => Math.round((await page.locator("[role=columnheader][data-header=unit]").boundingBox())!.width)).toBe(200);
+  await context.close();
+});
+
 test("@c2-grouping C-07: without a classification the sheet groups by storey or by rule, and the Excel follows", async ({ browser }) => {
   const sample = await sampleBoq("Gus Grouper");
   const { owner, url } = sample;

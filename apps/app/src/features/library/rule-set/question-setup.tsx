@@ -23,6 +23,7 @@ import { effectiveSections, questionStatus, type OwnParams, type QuestionStatus,
 import { NavLink } from "./nav";
 import { Answer } from "./questions-tab";
 import { RemoveButton, UnitInput } from "./rule-parts";
+import { ReadOnlyRegion } from "@/components/read-only";
 
 const TYPES = ["number", "choice", "boolean", "text", "formula"] as const;
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -211,7 +212,7 @@ function QuestionForm({ name, doc, onChange, parent, slots, sections, usage, rul
         </Field>
       </Section>
 
-      <fieldset className="flex min-w-0 flex-col gap-4 disabled:opacity-80" disabled={!editable}>
+      <ReadOnlyRegion readOnly={!editable} className={cn("flex flex-col gap-4", !editable && "opacity-80")}>
         <Section title={t("question")}>
           <Field label={t("question")} wide>
             <Text value={p.question} onChange={(v) => set(put(p, "question", v))} placeholder={t("questionPlaceholder")} />
@@ -255,7 +256,7 @@ function QuestionForm({ name, doc, onChange, parent, slots, sections, usage, rul
           </Field>
           {p.dependsOn && slots[p.dependsOn.param] && <DependsOnValues p={p} on={slots[p.dependsOn.param]!} set={set} />}
         </Section>
-      </fieldset>
+      </ReadOnlyRegion>
 
       <Section title={t("usedBy")}>
         <div className="col-span-full">

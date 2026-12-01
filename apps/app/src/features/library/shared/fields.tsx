@@ -696,7 +696,7 @@ export function RowList({ rows, selected, onSelect, onAdd, addLabel, filter, onF
             </li>
           ),
           <li key={r.key}>
-            {/* Not a <button>: a read-only editor sits in a disabled <fieldset>, and choosing a row to
+            {/* Not a <button>: a read-only editor's buttons are disabled, and choosing a row to
                 look at it must keep working there. */}
             <div
               role="button"

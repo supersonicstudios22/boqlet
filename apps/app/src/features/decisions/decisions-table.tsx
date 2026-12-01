@@ -120,13 +120,13 @@ export function DecisionsTable() {
           estimate={56}
           header={
             <div className={cn(DECISION_GRID, "label-caps py-1 text-muted-foreground")}>
-              <span>{t("kind")}</span>
-              <span>{t("question")}</span>
-              <span>{t("answer")}</span>
-              <span>{t("decided")}</span>
-              <span>{t("note")}</span>
-              <span>{t("used")}</span>
-              <span className="sr-only">{t("actions")}</span>
+              <span role="columnheader">{t("kind")}</span>
+              <span role="columnheader">{t("question")}</span>
+              <span role="columnheader">{t("answer")}</span>
+              <span role="columnheader">{t("decided")}</span>
+              <span role="columnheader">{t("note")}</span>
+              <span role="columnheader">{t("used")}</span>
+              <span role="columnheader"><span className="sr-only">{t("actions")}</span></span>
             </div>
           }
           renderRow={(d) => {
@@ -138,11 +138,11 @@ export function DecisionsTable() {
               const others = d.otherAnswers ?? [];
               return (
                 <div className={cn(DECISION_GRID, "border-b border-border py-1.5")} data-testid="decision-row" data-question-id={d.questionId}>
-                  <span className="whitespace-nowrap">{tq.has(`kinds.${d.kind}`) ? tq(`kinds.${d.kind}`) : d.kind}</span>
-                  <span className="max-w-md whitespace-normal" data-testid="decision-question">
+                  <span role="cell" className="whitespace-nowrap">{tq.has(`kinds.${d.kind}`) ? tq(`kinds.${d.kind}`) : d.kind}</span>
+                  <span role="cell" className="max-w-md whitespace-normal" data-testid="decision-question">
                     {sentence(decisionMessage(d)).text}
                   </span>
-                  <span className="whitespace-normal">
+                  <span role="cell" className="whitespace-normal">
                     <span data-testid="decision-answer">{"text" in shownAnswer ? shownAnswer.text : tq(`special.${shownAnswer.special}`)}</span>
                     {termGone && (
                       <StatusTag kind="error" className="ml-2" data-testid="term-gone">
@@ -171,12 +171,12 @@ export function DecisionsTable() {
                       </span>
                     )}
                   </span>
-                  <span className="whitespace-nowrap text-muted-foreground">
+                  <span role="cell" className="whitespace-nowrap text-muted-foreground">
                     {t("decidedBy", { name: d.decidedBy?.name ?? "", when: format.dateTime(new Date(d.decidedAt), { dateStyle: "medium", timeStyle: "short" }) })}
                   </span>
-                  <span className="max-w-xs whitespace-normal text-muted-foreground">{d.note ?? ""}</span>
-                  <span data-testid="decision-used">{d.usedByLatestRuns ? t("yes") : t("no")}</span>
-                  <span className="whitespace-nowrap text-right">
+                  <span role="cell" className="max-w-xs whitespace-normal text-muted-foreground">{d.note ?? ""}</span>
+                  <span role="cell" data-testid="decision-used">{d.usedByLatestRuns ? t("yes") : t("no")}</span>
+                  <span role="cell" className="whitespace-nowrap text-right">
                     {/* review D-25: the answers this one replaced, and who gave them */}
                     <Button variant="ghost" onClick={() => setHistory(d)} data-testid="decision-history">
                       {t("history.open")}

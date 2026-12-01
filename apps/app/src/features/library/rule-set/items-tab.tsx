@@ -15,6 +15,7 @@ import { RowList, matches, type RowInfo } from "../shared/fields";
 import { NewItemStarter } from "./item-forms";
 import type { Row, Status } from "./model";
 import { NavLink } from "./nav";
+import { ReadOnlyRegion } from "@/components/read-only";
 
 export type Entry = { id: string };
 export type GroupKey = "model" | "calculated" | "manual";
@@ -194,9 +195,9 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
                   </>
                 )}
               </div>
-              <fieldset className="min-w-0 disabled:opacity-80" disabled={!editable}>
+              <ReadOnlyRegion readOnly={!editable} className={!editable ? "opacity-80" : undefined}>
                 {g.form(row.entry, update)}
-              </fieldset>
+              </ReadOnlyRegion>
             </>
           )}
         </div>

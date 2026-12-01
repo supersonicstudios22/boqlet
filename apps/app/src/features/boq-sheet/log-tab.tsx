@@ -73,18 +73,18 @@ export function LogTab({ run }: { run: Run | undefined }) {
           onMore={() => void log.fetchNextPage()}
           header={
             <div className={cn(LOG_GRID, "label-caps py-1 text-muted-foreground")}>
-              <span className="text-right">{t("seq")}</span>
-              <span>{t("stage")}</span>
-              <span>{t("message")}</span>
-              <span>{t("lineKey")}</span>
+              <span role="columnheader" className="text-right">{t("seq")}</span>
+              <span role="columnheader">{t("stage")}</span>
+              <span role="columnheader">{t("message")}</span>
+              <span role="columnheader">{t("lineKey")}</span>
             </div>
           }
           renderRow={(e) => (
             <div className={cn(LOG_GRID, "border-b border-border py-1")} data-testid="log-entry">
-              <span className="text-right tabular-nums text-muted-foreground">{e.seq}</span>
-              <span>{t.has(`stages.${e.stage}`) ? t(`stages.${e.stage}`) : e.stage}</span>
-              <span className={cn(e.level === "warning" && "border-l-2 border-[var(--status-attention)] pl-2", e.level === "detail" && "text-muted-foreground")}>{engineMessage(e).text}</span>
-              <span className="truncate text-muted-foreground" title={e.guid}>{e.lineKey ?? e.ruleId ?? ""}</span>
+              <span role="cell" className="text-right tabular-nums text-muted-foreground">{e.seq}</span>
+              <span role="cell">{t.has(`stages.${e.stage}`) ? t(`stages.${e.stage}`) : e.stage}</span>
+              <span role="cell" className={cn(e.level === "warning" && "border-l-2 border-[var(--status-attention)] pl-2", e.level === "detail" && "text-muted-foreground")}>{engineMessage(e).text}</span>
+              <span role="cell" className="truncate text-muted-foreground" title={e.guid}>{e.lineKey ?? e.ruleId ?? ""}</span>
             </div>
           )}
         />

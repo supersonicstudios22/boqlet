@@ -161,6 +161,12 @@
     },
     "wrapText": "Prelamaj tekst (do tri reda)",
     "resetWidths": "Vrati širine kolona",
+    "columnWidths": {
+      "open": "Širine kolona…",
+      "title": "Širine kolona",
+      "intro": "U pikselima, od {min} do {max}; tasteri sa strelicama menjaju širinu za {step}. Ostavite polje prazno za podrazumevanu širinu kolone.",
+      "field": "Širina kolone {name}, u pikselima"
+    },
     "resizeColumn": "Prevucite da promenite širinu kolone {name}; dvoklik za prilagođavanje",
     "sortBy": "Sortiraj po {name}",
     "sort": {

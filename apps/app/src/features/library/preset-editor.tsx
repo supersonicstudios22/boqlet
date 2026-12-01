@@ -13,6 +13,7 @@ import type { DraftActions } from "./rename-id-dialog";
 import type { Draft, SaveStatus } from "./shared/use-draft";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { ReadOnlyRegion } from "@/components/read-only";
 
 /** What every kind's editor gets (F10 §3). */
 export interface EditorProps<D = unknown> {
@@ -73,9 +74,10 @@ export function PresetEditor({ preset, draft, editable, question }: { preset: Pr
           <p className="text-muted-foreground">{t("problemsHint")}</p>
         </div>
       )}
-      <fieldset disabled={!editable} className="min-w-0">
+      {/* Review E-34: the controls are disabled one by one, not by a disabled fieldset (N-68, DEC-185). */}
+      <ReadOnlyRegion readOnly={!editable} data-testid="preset-editor-body">
         <Editor preset={preset} doc={draft.doc} onChange={(d) => draft.setDoc(d)} parent={draft.parent} question={question} draft={draft} />
-      </fieldset>
+      </ReadOnlyRegion>
       <Dialog open={draft.conflict}>
         <DialogContent data-testid="draft-conflict" showCloseButton={false}>
           <DialogHeader>

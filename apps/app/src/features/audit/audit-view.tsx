@@ -143,22 +143,22 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
           onMore={() => void pages.fetchNextPage()}
           header={
             <div className={cn(grid, "label-caps py-1 text-muted-foreground")}>
-              <span>{t("when")}</span>
-              <span>{t("actor")}</span>
-              <span>{t("action")}</span>
-              <span>{t("entity")}</span>
-              {scope.kind === "org" && <span>{t("project")}</span>}
-              <span>{t("details")}</span>
+              <span role="columnheader">{t("when")}</span>
+              <span role="columnheader">{t("actor")}</span>
+              <span role="columnheader">{t("action")}</span>
+              <span role="columnheader">{t("entity")}</span>
+              {scope.kind === "org" && <span role="columnheader">{t("project")}</span>}
+              <span role="columnheader">{t("details")}</span>
             </div>
           }
           renderRow={(e) => (
             <div className={cn(grid, "border-b border-border py-1.5")} data-testid="audit-row" data-action={e.action}>
-              <span className="whitespace-nowrap tabular-nums text-muted-foreground">{format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}</span>
-              <span className="truncate">{e.actor?.name ?? ta("system")}</span>
-              <span>{actionText(e.action)}</span>
-              <span className="text-muted-foreground">{entityText(e.entityType)}</span>
+              <span role="cell" className="whitespace-nowrap tabular-nums text-muted-foreground">{format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}</span>
+              <span role="cell" className="truncate">{e.actor?.name ?? ta("system")}</span>
+              <span role="cell">{actionText(e.action)}</span>
+              <span role="cell" className="text-muted-foreground">{entityText(e.entityType)}</span>
               {scope.kind === "org" && (
-                <span>
+                <span role="cell">
                   {e.projectId && projectHref ? (
                     <Link href={projectHref(e.projectId)} className="text-link hover:underline">
                       {t("open")}
@@ -166,7 +166,7 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
                   ) : null}
                 </span>
               )}
-              <span className="truncate text-muted-foreground">{details(e.data)}</span>
+              <span role="cell" className="truncate text-muted-foreground">{details(e.data)}</span>
             </div>
           )}
         />

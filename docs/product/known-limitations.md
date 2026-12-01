@@ -316,7 +316,7 @@ Details and the outcome coverage map: [../testing/README.md](../testing/README.m
   API restart, keyboard editing and focus, page titles and small screens, org number formats, the
   limit dialog, a new model version and the change report, and the owner-answer behaviours (B7).
   Since review B-06/B-07 (2026-11-25) it also sweeps 38 screens with axe (serious and critical
-  violations beyond `e2e-java/axe-known.json` fail it; one known since review C-56, an axe false positive: a read-only editor's `<fieldset disabled>` makes axe count the dictionary table's focusable box as disabled), checks 12 core screens in the pseudo-locale `en-XA`, and measures UI budgets nightly
+  violations beyond `e2e-java/axe-known.json` fail it; the list is empty since review E-34, which replaced the read-only editor's `<fieldset disabled>` that axe misread, and scans after animations end, with reduced motion), checks 12 core screens in the pseudo-locale `en-XA`, and measures UI budgets nightly
   (`perf.spec.ts`). Since review B-06b (2026-11-27, `areas.spec.ts`) it also covers notifications, the
   viewer with WebGL, two Library editor paths (item-text "Reads as", a slot rename), the admin console
   (overview, an org, a note) and the wizard off its suggested answers. Still not in a browser: the

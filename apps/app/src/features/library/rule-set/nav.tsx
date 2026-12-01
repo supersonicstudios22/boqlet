@@ -2,7 +2,7 @@
 
 /**
  * Navigation inside the editor (tabs, "Used by" links, jumps). These are spans with a button or tab
- * role, not buttons: read-only users get the editor inside a disabled <fieldset>, which disables
+ * role, not buttons: read-only users get the editor inside a `ReadOnlyRegion`, which disables
  * every button in it, and they must still be able to move around (the PoC did the same for the
  * item sentences).
  */
@@ -18,7 +18,7 @@ const onKey = (run: () => void) => (e: KeyboardEvent) => {
   }
 };
 
-/** A link-looking control that keeps working in a disabled fieldset. */
+/** A link-looking control that keeps working in a read-only region. */
 export function NavLink({ onClick, children, title, className, ...rest }: { onClick: () => void; children: ReactNode; title?: string; className?: string; "data-testid"?: string }) {
   return (
     <span role="button" tabIndex={0} className={cn("cursor-pointer text-link hover:underline", className)} title={title} onClick={onClick} onKeyDown={onKey(onClick)} {...rest}>

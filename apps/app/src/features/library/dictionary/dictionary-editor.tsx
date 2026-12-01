@@ -45,7 +45,7 @@ const GROUP_SYNTAX = "(?<name>…)";
 const PATTERN_EXAMPLE = "(?<t>\\d+)\\s?cm";
 const INDENT = "  ";
 
-/** Tabs that stay usable when the editor is read-only (a disabled fieldset disables buttons). */
+/** Tabs that stay usable when the editor is read-only (its read-only region disables buttons). */
 function Tabs<T extends string>({ tabs, value, onChange, label, testId, variant = "main" }: {
   tabs: [T, ReactNode][];
   value: T;

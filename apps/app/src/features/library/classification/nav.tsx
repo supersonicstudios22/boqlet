@@ -6,8 +6,8 @@ import { segmentClass, tabClass } from "@/components/nav-styles";
 
 /*
  * Navigation inside the editor (tabs, story jumps, "rule …" links, page turns) must keep working for
- * people who may only view: the host disables every form control of a read-only editor with a
- * <fieldset disabled>, so these are focusable non-form elements with button semantics.
+ * people who may only view: the host disables every form control of a read-only editor (`ReadOnlyRegion`,
+ * as a disabled fieldset did), so these are focusable non-form elements with button semantics.
  */
 
 const activate = (go: () => void) => (e: KeyboardEvent) => {

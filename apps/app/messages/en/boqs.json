@@ -161,6 +161,12 @@
     },
     "wrapText": "Wrap text (up to three lines)",
     "resetWidths": "Reset column widths",
+    "columnWidths": {
+      "open": "Column widths…",
+      "title": "Column widths",
+      "intro": "In pixels, from {min} to {max}; the arrow keys change a width by {step}. Leave a field empty for the column's default width.",
+      "field": "Width of {name}, in pixels"
+    },
     "resizeColumn": "Drag to resize {name}; double-click to fit",
     "sortBy": "Sort by {name}",
     "sort": {

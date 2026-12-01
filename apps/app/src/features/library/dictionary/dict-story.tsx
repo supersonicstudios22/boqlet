@@ -29,7 +29,7 @@ const first = (v: string | string[]) => (Array.isArray(v) ? v[0] : v);
 export function DictStory({ doc, label, onJump }: { doc: Dictionary; label: (id: string) => string | undefined; onJump: (p: DictPart) => void }) {
   const t = useTranslations("dictionaryEditor.story");
   const words = useDictWords();
-  // A span, not a button: the jumps must keep working when the editor is read-only (disabled fieldset).
+  // A span, not a button: the jumps must keep working when the editor is read-only (its form controls are disabled).
   const jump = (to: DictPart) => {
     const Jump = (children: ReactNode) => (
       <span

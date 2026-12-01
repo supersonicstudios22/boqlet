@@ -85,7 +85,20 @@ async function open(page: Page, screen: Screen) {
   await page.waitForTimeout(500);
 }
 
+/**
+ * Review E-34 (N-36): axe once measured the sign-in button's contrast mid-transition. Before a scan the pointer
+ * leaves the page (no hover) and every finite animation and transition has ended; the sweep's pages also ask for
+ * reduced motion. Endless ones (a spinner) are not waited for.
+ */
+async function settle(page: Page) {
+  await page.mouse.move(0, 0);
+  await page
+    .waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity), null, { timeout: 10_000 })
+    .catch(() => console.log("[sweep] animations still running after 10 s; scanning anyway"));
+}
+
 async function serious(page: Page): Promise<{ id: string; nodes: number; sample: string }[]> {
+  await settle(page);
   const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   return result.violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
@@ -94,6 +107,7 @@ async function serious(page: Page): Promise<{ id: string; nodes: number; sample:
 
 test("axe: no serious or critical violation beyond the known list on the app's screens @sweep", async ({ page, browser }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await useSession(page.context(), owner);
   const found: Record<string, string[]> = {};
   const fresh: string[] = [];
@@ -104,7 +118,7 @@ test("axe: no serious or critical violation beyond the known list on the app's s
     for (const v of violations) if (!(KNOWN[screen.name] ?? []).includes(v.id)) fresh.push(`${screen.name}: ${v.id} (${v.nodes} nodes, e.g. ${v.sample})`);
   }
   // The public pages, without a session: sign-in, sign-up and the share page.
-  const visitor = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const visitor = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const anonymous = await visitor.newPage();
   for (const screen of [{ name: "sign-in", url: "/sign-in" }, { name: "sign-up", url: "/sign-up" }, { name: "share", url: shareUrl }]) {
     await open(anonymous, screen);

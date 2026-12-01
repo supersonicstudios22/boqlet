@@ -238,7 +238,7 @@ export function TemplateWords({ value, slots }: { value: Value<string>; slots: S
   );
 }
 
-/** A part of a sentence. A span, not a button: inherited items are shown in a disabled fieldset, and jumping must still work. */
+/** A part of a sentence. A span, not a button: inherited items are shown in a read-only region, and jumping must still work. */
 function Seg({ part, onJump, children }: { part: Part; onJump: (p: Part) => void; children: ReactNode }) {
   const t = useTranslations("ruleSetEditor.story");
   return (
