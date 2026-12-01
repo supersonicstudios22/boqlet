@@ -29,6 +29,8 @@ Skip bugs marked `fixed` or `cannot reproduce`. For a bug with a `Related gap` t
 8. Update `QA-REPORT.md`: set the status to `fixed`, add the commit hash, and add a short "Resolution" note with the root cause and the test added. New bugs you discover become new rows (next free ID, status `open`, with full details), never silent extra scope.
 9. Commit directly on `main`, one commit per bug, with the message `fix(BUG-xxx): <title>`. Never push.
 
+For all testing, use only publicly available IFC files: the set from `docs/review/tools/fetch-samples.sh`, plus edge-case files generated from them by a committed script. If a fix needs a case the set doesn't cover, add another public file to `fetch-samples.sh` with its source URL and checksum. Never use private or hand-made models.
+
 If a bug can't be fixed (external dependency, needs an owner decision that judgement really can't settle), mark it `blocked` with the exact reason and what would unblock it. Then continue with the next bug. Don't ask questions.
 
 ## Running `all`, `critical` or `high`

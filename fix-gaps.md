@@ -26,6 +26,8 @@ Skip gaps marked `fixed`. For gaps marked `blocked`, retry only if the blocker i
 7. Update `GAPS.md`: set the status to `fixed`, add the commit hash, and add a short "Resolution" note to the gap's section. Anything new you discover becomes a new gap row (next free ID, status `open`), never silent extra scope.
 8. Commit directly on `main`, one commit per gap, with the message `fix(G-xxx): <title>`. Never push.
 
+For all testing, use only publicly available IFC files: the set from `docs/review/tools/fetch-samples.sh`, plus edge-case files generated from them by a committed script. If a fix needs a case the set doesn't cover, add another public file to `fetch-samples.sh` with its source URL and checksum. Never use private or hand-made models.
+
 If a gap can't be finished (missing external dependency, needs an owner decision that judgement really can't settle), mark it `blocked` with the exact reason and what would unblock it. Then continue with the next gap. Don't ask questions.
 
 ## Running `all`
