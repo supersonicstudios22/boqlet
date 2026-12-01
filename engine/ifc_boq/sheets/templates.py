@@ -1,7 +1,11 @@
 """Round-trip Excel templates for rule sets, classification maps, and dictionaries."""
+from __future__ import annotations
+
 import copy
 import math
+from collections.abc import Iterator
 from io import BytesIO
+from typing import Any
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
@@ -17,7 +21,7 @@ MATCH_KINDS = {"exact": "exact", "startsWith": "starts with", "contains": "conta
 MATCH_BY_WORD = {v: k for k, v in MATCH_KINDS.items()}
 
 
-def header(ws, names, widths):
+def header(ws: Any, names: list[str], widths: list[int]) -> None:
     ws.append(names)
     for i, w in enumerate(widths):
         ws.column_dimensions[chr(65 + i)].width = w
@@ -25,7 +29,7 @@ def header(ws, names, widths):
     ws.freeze_panes = "A2"
 
 
-def readme(wb, lines):
+def readme(wb: Any, lines: list[str]) -> None:
     ws = wb.create_sheet("Read me", 0)
     ws.column_dimensions["A"].width = 110
     for line in lines:
@@ -33,7 +37,7 @@ def readme(wb, lines):
     ws["A1"].font = Font(bold=True, size=13)
 
 
-def list_range(lists, values):
+def list_range(lists: Any, values: list[str]) -> str:
     """A column of the hidden Lists sheet holding `values`; returns its absolute range."""
     col = lists.max_column + 1 if lists.max_row > 1 or lists["A1"].value is not None else 1
     letter = lists.cell(row=1, column=col).column_letter
@@ -44,7 +48,7 @@ def list_range(lists, values):
 
 # ------------------------------------------------------------------------------------------ rule sets
 
-def answer_text(p, v):
+def answer_text(p: dict[str, Any], v: Any) -> Any:
     t = p.get("type")
     if t == "boolean":
         return "yes" if v else "no"
@@ -53,7 +57,7 @@ def answer_text(p, v):
     return v
 
 
-def parse_answer(p, raw):
+def parse_answer(p: dict[str, Any], raw: Any) -> tuple[Any, str | None]:
     """(value, error message)."""
     t = p.get("type")
     if raw is None or (isinstance(raw, str) and raw.strip() == ""):
@@ -87,7 +91,7 @@ def parse_answer(p, raw):
     return str(raw), None
 
 
-def write_rule_set(data, wb):
+def write_rule_set(data: dict[str, Any], wb: Any) -> None:
     eff = data["effective"]
     params = eff.get("params", {})
     parent = data.get("parentParams") or {}
@@ -149,7 +153,7 @@ def write_rule_set(data, wb):
     ])
 
 
-def _param_refs(x):
+def _param_refs(x: Any) -> Iterator[str]:
     if isinstance(x, dict):
         if set(x) == {"param"}:
             yield x["param"]
@@ -163,8 +167,9 @@ def _param_refs(x):
         yield from re.findall(r"\bp\.([A-Za-z_]\w*)", x)
 
 
-def read_rule_set(data, wb, problems, changes):
-    doc = copy.deepcopy(data["doc"])
+def read_rule_set(data: dict[str, Any], wb: Any, problems: list[dict[str, Any]],
+                  changes: list[dict[str, Any]]) -> dict[str, Any]:
+    doc: dict[str, Any] = copy.deepcopy(data["doc"])
     eff = data["effective"]["params"]
     parent = data.get("parentParams") or {}
     patch = isinstance(doc.get("extends"), str)
@@ -205,9 +210,9 @@ def read_rule_set(data, wb, problems, changes):
 
 # ------------------------------------------------------------------------------------ classifications
 
-def simple_mappings(m):
+def simple_mappings(m: dict[str, Any]) -> dict[str, tuple[int, str]]:
     """ruleId -> (index, code) for map rules that give one item one fixed code."""
-    out = {}
+    out: dict[str, tuple[int, str]] = {}
     for i, r in enumerate(m.get("rules", [])):
         match, code = r.get("match", {}), r.get("code")
         if isinstance(match.get("ruleId"), str) and len(match) == 1 and isinstance(code, str):
@@ -215,7 +220,7 @@ def simple_mappings(m):
     return out
 
 
-def write_classification(data, wb):
+def write_classification(data: dict[str, Any], wb: Any) -> None:
     doc = data["doc"]
     cl = doc.get("codeList") or {}
     empty = data.get("source") == "empty"
@@ -253,8 +258,9 @@ def write_classification(data, wb):
     ])
 
 
-def read_classification(data, wb, problems, changes):
-    doc = copy.deepcopy(data["doc"])
+def read_classification(data: dict[str, Any], wb: Any, problems: list[dict[str, Any]],
+                        changes: list[dict[str, Any]]) -> dict[str, Any]:
+    doc: dict[str, Any] = copy.deepcopy(data["doc"])
     cl = doc.setdefault("codeList", {})
     m = doc.setdefault("map", {"rules": []})
     if "Codes" in wb.sheetnames:
@@ -328,7 +334,7 @@ def read_classification(data, wb, problems, changes):
 
 # --------------------------------------------------------------------------------------- dictionaries
 
-def match_cells(match):
+def match_cells(match: dict[str, Any]) -> tuple[str, str]:
     for k, word in MATCH_KINDS.items():
         if k in match:
             v = match[k]
@@ -336,7 +342,7 @@ def match_cells(match):
     return "exact", ""
 
 
-def write_dictionary(data, wb):
+def write_dictionary(data: dict[str, Any], wb: Any) -> None:
     doc = data["doc"]
     entries = [] if data.get("source") == "empty" else doc.get("entries", [])
     lists = wb.create_sheet("Lists")
@@ -370,8 +376,9 @@ def write_dictionary(data, wb):
     ])
 
 
-def read_dictionary(data, wb, problems, changes):
-    doc = copy.deepcopy(data["doc"])
+def read_dictionary(data: dict[str, Any], wb: Any, problems: list[dict[str, Any]],
+                    changes: list[dict[str, Any]]) -> dict[str, Any]:
+    doc: dict[str, Any] = copy.deepcopy(data["doc"])
     terms = set(data.get("terms") or []) | {t["id"] for t in doc.get("terms", [])}
     old = {e["id"]: e for e in doc.get("entries", [])}
     if "Names" not in wb.sheetnames:
@@ -435,7 +442,7 @@ READ = {"rule_set": read_rule_set, "classification": read_classification, "dicti
 KINDS = {"rule_set": "rules", "classification": "classifications", "dictionary": "dictionaries"}
 
 
-def _input(data):
+def _input(data: dict[str, Any]) -> dict[str, Any]:
     result = {"source": "draft", **data}
     doc = result["doc"]
     if result["kind"] == "rule_set":
@@ -460,7 +467,7 @@ def _input(data):
     return result
 
 
-def write(data: dict) -> bytes:
+def write(data: dict[str, Any]) -> bytes:
     data = _input(data)
     wb = Workbook()
     WRITE[data["kind"]](data, wb)
@@ -474,7 +481,7 @@ def write(data: dict) -> bytes:
     return output.getvalue()
 
 
-def read(data: dict, content: bytes) -> dict:
+def read(data: dict[str, Any], content: bytes) -> dict[str, Any]:
     data = _input(data)
     try:
         wb = open_workbook(content)
@@ -482,6 +489,8 @@ def read(data: dict, content: bytes) -> dict:
         return {"error": str(exc)}
     except Exception as exc:
         return {"error": f"The file can't be read as an Excel workbook: {exc}"}
+    problems: list[dict[str, Any]]
+    changes: list[dict[str, Any]]
     problems, changes = [], []
     try:
         problems += [{"sheet": sheet, "row": row, "column": column, "message": UNCACHED}

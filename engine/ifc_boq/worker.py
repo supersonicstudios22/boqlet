@@ -10,9 +10,11 @@ import threading
 import time
 import zipfile
 from collections import OrderedDict
+from collections.abc import Callable, Sequence
 from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 
 import jsonschema
 
@@ -30,6 +32,8 @@ from .storage import Storage, StorageDenied, granted, read_json_gzip, validate_k
 CONTRACT = "1"
 JOB_TYPES = {"parse", "run", "preview", "diff", "export_xlsx", "import_boq_edits"}
 logger = logging.getLogger(__name__)
+Progress = Callable[[str, float, str], None]
+Output = tuple[dict[str, Any], dict[str, Any]]
 
 
 class JobError(ValueError):
@@ -43,12 +47,12 @@ class JobCancelled(Exception):
     pass
 
 
-def health() -> dict:
+def health() -> dict[str, Any]:
     return {"ok": True, "version": __version__, "contract": CONTRACT, "parseFormat": PARSE_FORMAT}
 
 
 @lru_cache
-def _validator(name: str):
+def _validator(name: str) -> Any:
     schema = presets._schema(name)
     if schema is None:
         raise RuntimeError(f"Missing engine contract schema {name}")
@@ -57,15 +61,15 @@ def _validator(name: str):
 
 # Input documents that passed, by content: a preview validates the same rule-set library for both of its
 # runs and again for every wizard click, and that alone took ~0.5 s of a Duplex preview (TF-134).
-_VALID: OrderedDict = OrderedDict()
+_VALID: OrderedDict[tuple[str, str], None] = OrderedDict()
 _VALID_LOCK = threading.Lock()
 _VALID_MAX = 512
 
 
-def validate(doc, name: str, *, remember: bool = True):
+def validate(doc: Any, name: str, *, remember: bool = True) -> None:
     """Raise ValueError when `doc` doesn't match the engine contract schema `name`. A document that passed
     once is not checked again (`remember=False` for one-off documents: parsed models, results)."""
-    key = None
+    key: tuple[str, str] | None = None
     if remember:
         text = json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
         key = (name, hashlib.sha256(text.encode("utf-8")).hexdigest())
@@ -90,7 +94,7 @@ def _copy_in(storage: Storage, key: str, target: Path) -> None:
         shutil.copyfileobj(src, dst)
 
 
-def _parse(job, storage, prefix, progress):
+def _parse(job: dict[str, Any], storage: Storage, prefix: str, progress: Progress) -> Output:
     filename = job["fileName"]
     suffix = Path(filename).suffix.lower()
     if suffix not in {".ifc", ".ifczip"}:
@@ -166,8 +170,8 @@ def _parse(job, storage, prefix, progress):
         }
 
 
-def _load_models(job, storage):
-    models = []
+def _load_models(job: dict[str, Any], storage: Storage) -> list[dict[str, Any]]:
+    models: list[dict[str, Any]] = []
     for model in job["models"]:
         parsed = read_json_gzip(storage, model["parsedKey"])
         if parsed["header"]["parse"].get("format") != PARSE_FORMAT:
@@ -188,12 +192,13 @@ def _load_models(job, storage):
     return models
 
 
-def _run(job, storage, prefix, progress):
+def _run(job: dict[str, Any], storage: Storage, prefix: str, progress: Progress) -> Output:
     output, _ = _run_result(job, storage, prefix, progress)
     return output, {}
 
 
-def _run_result(job, storage, prefix, progress, *, check_result=True, models=None):
+def _run_result(job: dict[str, Any], storage: Storage, prefix: str, progress: Progress, *, check_result: bool = True,
+                models: list[dict[str, Any]] | None = None) -> Output:
     """A run's output and its result. A preview passes the models it already loaded (get_boq leaves them
     as they are) and skips the result's schema check (TF-134)."""
     progress("load", 0, "Loading models and presets")
@@ -241,7 +246,7 @@ def _run_result(job, storage, prefix, progress, *, check_result=True, models=Non
         # (~0.3 s each on the Duplex, two per preview) is left to runs and the engine tests (TF-134).
         validate(result, "boq-result", remember=False)
     progress("export", 95, "Writing BoQ artifacts")
-    output = {
+    output: dict[str, Any] = {
         "resultKey": prefix + "result.json.gz", "status": result["status"], "stats": result["stats"],
         "engineVersion": __version__,
         "counts": {"lines": len(result["lines"]), "questions": len(result["questions"]),
@@ -264,7 +269,7 @@ def _run_result(job, storage, prefix, progress, *, check_result=True, models=Non
     return output, result
 
 
-def _preview(job, storage, prefix, progress):
+def _preview(job: dict[str, Any], storage: Storage, prefix: str, progress: Progress) -> Output:
     compare = job.get("compareWith")
     request = {**job, "export": {}}
     if compare is None:
@@ -299,7 +304,7 @@ def _preview(job, storage, prefix, progress):
     return result, {}
 
 
-def preview_names(questions: list[dict]) -> list[dict]:
+def preview_names(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The names a preview run asks about that change a line on its model (review C-36): `unknown_name`
     questions in a field some rule reads (not `noEffect`) whose elements feed at least one line, most lines
     first. The setup wizard's names step asks these and no others."""
@@ -311,10 +316,11 @@ def preview_names(questions: list[dict]) -> list[dict]:
     return sorted(names, key=lambda n: (-n["lines"], -n["occurrences"], n["field"], n["raw"].lower()))
 
 
-def _preview_report(storage, prefix, result, comparison=None, changes=()):
+def _preview_report(storage: Storage, prefix: str, result: dict[str, Any], comparison: dict[str, Any] | None = None,
+                    changes: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
     comparison = ({**comparison, **{kind: sum(change["change"] == kind for change in changes)
                                    for kind in ("added", "removed", "changed")}} if comparison else None)
-    report = {"lines": [sample(line) for line in result["lines"]], "questions": len(result["questions"]),
+    report: dict[str, Any] = {"lines": [sample(line) for line in result["lines"]], "questions": len(result["questions"]),
               "blockingQuestions": sum(q["blocking"] for q in result["questions"]), "warnings": len(result["warnings"]),
               "names": preview_names(result["questions"]), "compare": comparison, "changes": list(changes)}
     key = prefix + "preview.json"
@@ -322,13 +328,13 @@ def _preview_report(storage, prefix, result, comparison=None, changes=()):
     return {"previewKey": key, "lineCount": len(report["lines"]), "compare": comparison}
 
 
-def _diff(job, storage, prefix, progress):
+def _diff(job: dict[str, Any], storage: Storage, prefix: str, progress: Progress) -> Output:
     progress("load", 10, "Loading runs")
     before = read_json_gzip(storage, job["fromResultKey"])
     after = read_json_gzip(storage, job["toResultKey"])
     first, second = job.get("fromModels", []), job.get("toModels", [])
 
-    def models(side, other):
+    def models(side: list[dict[str, Any]], other: list[dict[str, Any]]) -> list[dict[str, Any]]:
         versions = {model["modelId"]: model["versionId"] for model in other}
         return [{**model, "parsed": read_json_gzip(storage, model["parsedKey"])
                  if model["versionId"] != versions.get(model["modelId"]) else None}
@@ -345,7 +351,7 @@ def _diff(job, storage, prefix, progress):
     return {"diffKey": key, "summary": result["summary"]}, {}
 
 
-def _export_xlsx(job, storage, prefix, progress):
+def _export_xlsx(job: dict[str, Any], storage: Storage, prefix: str, progress: Progress) -> Output:
     """An export: the workbook, or another of the BoQ's formats (review D-40: csv, pdf, dimsheet). The job type keeps
     its name; `format` picks the renderer and the file's extension (`export.<ext>`)."""
     fmt = FORMATS.get(job.get("format") or "xlsx")
@@ -367,7 +373,7 @@ def _export_xlsx(job, storage, prefix, progress):
     return {**({"xlsxKey": key} if fmt.extension == "xlsx" else {}), "fileKey": key, "sizeBytes": len(contents)}, {}
 
 
-def _public_workbook_result(result, include_log):
+def _public_workbook_result(result: dict[str, Any], include_log: bool) -> dict[str, Any]:
     lines = [line for line in result["lines"] if not line.get("excluded")]
     for line in lines:
         line.pop("notes", None)
@@ -384,13 +390,13 @@ def _public_workbook_result(result, include_log):
     return result
 
 
-def _group_codes(job):
+def _group_codes(job: dict[str, Any]) -> Any:
     """The grouping code list's codes for the workbook's own grouping (`groupBy`), else the default one's."""
     by_system = job.get("groupCodesBySystem") or {}
     return by_system.get(job.get("groupBy"), job.get("groupCodes"))
 
 
-def _import_boq_edits(job, storage, prefix, progress):
+def _import_boq_edits(job: dict[str, Any], storage: Storage, prefix: str, progress: Progress) -> Output:
     progress("import", 25, "Reading workbook edits")
     with storage.open(job["fileKey"]) as stream:
         maximum = 32 << 20
@@ -407,11 +413,11 @@ def _import_boq_edits(job, storage, prefix, progress):
     return {"reportKey": key, "counts": {field: len(values) for field, values in report.items()}}, {}
 
 
-OPERATIONS = {"parse": _parse, "run": _run, "preview": _preview, "diff": _diff,
+OPERATIONS: dict[str, Callable[[dict[str, Any], Storage, str, Progress], Output]] = {"parse": _parse, "run": _run, "preview": _preview, "diff": _diff,
               "export_xlsx": _export_xlsx, "import_boq_edits": _import_boq_edits}
 
 
-def execute(envelope: dict, storage: Storage, progress=None) -> dict:
+def execute(envelope: dict[str, Any], storage: Storage, progress: Progress | None = None) -> dict[str, Any]:
     """Run a validated job and return its terminal event. A job that carries signed URLs (`storage`, review
     D-50) reads and writes through them only; `storage` serves a job without them (tests, the CLI)."""
     started = time.monotonic()

@@ -4,12 +4,13 @@ service.py - preset ids -> get_boq, and the model summary and scene index the wo
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any, cast
 
 from . import presets
 from .pipeline import get_boq
 
 
-def model_scene(parsed: dict, mesh_ids: set[str]) -> dict:
+def model_scene(parsed: dict[str, Any], mesh_ids: set[str]) -> dict[str, Any]:
     """What the 3D viewer needs to connect geometry.glb to BoQ lines (SceneIndex in api.ts).
 
     `parts` are the mesh nodes that draw an element: itself, or for aggregates without their own
@@ -37,7 +38,7 @@ def model_scene(parsed: dict, mesh_ids: set[str]) -> dict:
 CHECK_DETAILS_PER_CODE = 200  # keeps the stored summary small on big models; `checks` keeps the whole count
 
 
-def check_details(checks: list[dict]) -> list[dict]:
+def check_details(checks: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The checks with their elements, for the input-check report's "Show in 3D" (F03-AC5), without `data`."""
     taken: dict[str, int] = {}
     details = []
@@ -48,7 +49,7 @@ def check_details(checks: list[dict]) -> list[dict]:
     return details
 
 
-def model_summary(model_id: str, parsed: dict, cached: bool) -> dict:
+def model_summary(model_id: str, parsed: dict[str, Any], cached: bool) -> dict[str, Any]:
     h, st = parsed["header"], parsed["stats"]
     return {
         "modelId": model_id, "fileName": h["source"]["fileName"], "sizeBytes": h["source"]["sizeBytes"],
@@ -65,13 +66,14 @@ def model_summary(model_id: str, parsed: dict, cached: bool) -> dict:
     }
 
 
-def run(models, request: dict) -> tuple[dict, dict]:
+def run(models: dict[str, Any] | list[dict[str, Any]], request: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """models: one ParsedModel, or [{"id", "parsed", "meshes"?, "discipline"?, "scope"?}] (federation).
     request = RunRequest (preset ids). Returns (BoqResult, export meta)."""
-    rule_set, lib = presets.load_rule_set(request.get("ruleSet") or presets.DEFAULTS["ruleSet"])
+    rule_set, lib = presets.load_rule_set(request.get("ruleSet") or cast(str, presets.DEFAULTS["ruleSet"]))
     dicts = [presets.load_dictionary(d) for d in (request.get("dictionaries") or presets.DEFAULTS["dictionaries"])]
     systems = [presets.load_classification(c) for c in (request.get("classifications") or [])]
-    result = get_boq(models, rule_set, systems, dicts, presets.resolution(), request.get("decisions") or [], lib,
+    result = get_boq(models,
+                     rule_set, systems, dicts, presets.resolution(), request.get("decisions") or [], lib,
                      federation=presets.federation(), manual_items=request.get("manualItems"))
     parsed_list = [models] if isinstance(models, dict) else [m["parsed"] for m in models]
     meta = {

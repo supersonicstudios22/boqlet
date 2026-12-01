@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import time
 from collections import defaultdict
+from collections.abc import Callable
+from typing import Any, cast
 
 from . import invariants
 from .classify import classify, fill_item_texts
@@ -42,16 +44,19 @@ from .rules import RuleEngine, enabled_view, flatten, integrity, referenced_fiel
 from .trace_steps import finish as finish_trace
 from .units import UNIT_SYSTEMS, display
 
+Json = dict[str, Any]
+Box = tuple[Any, Any]                      # (min xyz, max xyz)
+
 INTERNAL = ("_fields", "_mixed", "_parts", "_source_key", "_manual_kind", "_manual_codes", "_text_context", "_excluded")
 
 
-def element_boxes(parsed: dict) -> dict[str, tuple]:
+def element_boxes(parsed: Json) -> dict[str, Box]:
     """GlobalId -> (min xyz, max xyz) in world coordinates: the element's own mesh, or for an
     aggregate without a body of its own the union of its parts' boxes."""
     els = {e["id"]: e for e in parsed["elements"]}
-    out: dict[str, tuple] = {}
+    out: dict[str, Box] = {}
 
-    def box(g: str, depth: int = 0):
+    def box(g: str, depth: int = 0) -> Box | None:
         if g in out or depth > 20:
             return out.get(g)
         geo = els[g]["quantities"]["geometry"]
@@ -67,14 +72,14 @@ def element_boxes(parsed: dict) -> dict[str, tuple]:
     return out
 
 
-def _worth_asking(r: dict, settings: dict, x: Expr) -> bool:
+def _worth_asking(r: Json, settings: Json, x: Expr) -> bool:
     rules = settings.get("askFor")
     if not rules:
         return True
     return any(a["field"] == r["field"] and (not a.get("when") or x.evaluate(a["when"], r.get("ctx", {}))) for a in rules)
 
 
-def names_in_model(parsed: dict, dictionaries: list[dict], resolution: dict | None = None) -> list[dict]:
+def names_in_model(parsed: Json, dictionaries: list[Json], resolution: Json | None = None) -> list[Json]:
     """Every distinct name the model uses (materials, layer materials, type names), how the given
     dictionaries resolve it, and on which elements. Used by the dictionary editor; runs no rules.
 
@@ -83,8 +88,8 @@ def names_in_model(parsed: dict, dictionaries: list[dict], resolution: dict | No
     resolution = resolution or {}
     rv = Resolver(dictionaries, resolution)
     _, resolutions = measure(parsed, rv, CalcLog())
-    rows: dict[tuple, dict] = {}
-    guids: dict[tuple, set] = defaultdict(set)
+    rows: dict[tuple[Any, Any, Any], Json] = {}
+    guids: dict[tuple[Any, Any, Any], set[Any]] = defaultdict(set)
     for r in resolutions:
         key = (r["field"], r["raw"], r["term"])
         row = rows.setdefault(key, {
@@ -105,33 +110,33 @@ def names_in_model(parsed: dict, dictionaries: list[dict], resolution: dict | No
     return sorted(rows.values(), key=lambda r: (r["field"], r["term"] is not None, r["raw"].lower()))
 
 
-class _Answers(dict):
+class _Answers(dict[str, Any]):
     """The decisions' answers by question id, remembering the ones the run looked up and found: the questions
     it would have asked, answered (TF-137)."""
 
-    def __init__(self, *args):
+    def __init__(self, *args: Any):
         super().__init__(*args)
         self.used: set[str] = set()
-        self.meta: dict[str, dict] = {}     # who answered and when, by question id (A-06)
+        self.meta: dict[str, Json] = {}     # who answered and when, by question id (A-06)
 
-    def get(self, key, default=None):
+    def get(self, key: str, default: Any = None) -> Any:
         if dict.__contains__(self, key):
             self.used.add(key)
         return dict.get(self, key, default)
 
-    def __contains__(self, key):
+    def __contains__(self, key: object) -> bool:
         found = dict.__contains__(self, key)
         if found:
-            self.used.add(key)
+            self.used.add(cast(str, key))
         return found
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: str) -> Any:
         value = dict.__getitem__(self, key)
         self.used.add(key)
         return value
 
 
-def answered_ids(answers: _Answers, resolver) -> list[str]:
+def answered_ids(answers: _Answers, resolver: Resolver) -> list[str]:
     """The questions this run raised that decisions answered: answers it looked up, and names the decision
     layer resolved (`decision:{field}:{raw}` entries, names.decision_entries). Line edits are not questions."""
     names = {"name:" + str(r["entryId"])[len("decision:"):] for r in resolver.cache.values()
@@ -142,7 +147,7 @@ def answered_ids(answers: _Answers, resolver) -> list[str]:
 AFFECTED_LINES = 10
 
 
-def affected_lines(questions: list[dict], lines: list[dict]) -> None:
+def affected_lines(questions: list[Json], lines: list[Json]) -> None:
     """Each question naming elements lists the lines those elements feed (review C-15): what an answer can move.
     Lines in BoQ order, the first AFFECTED_LINES of them, and how many in all."""
     by_guid: dict[str, list[int]] = defaultdict(list)
@@ -161,7 +166,7 @@ def affected_lines(questions: list[dict], lines: list[dict]) -> None:
         q["affectedLineCount"] = len(hit)
 
 
-def question_models(questions: list[dict], models: list[dict]) -> None:
+def question_models(questions: list[Json], models: list[Json]) -> None:
     """In a federation, each question naming elements lists the models they are in (review C-19), in model order: both
     for an overlap or copies of one GlobalId that disagree."""
     where: dict[str, set[int]] = defaultdict(set)
@@ -174,10 +179,11 @@ def question_models(questions: list[dict], models: list[dict]) -> None:
             q["modelIds"] = [models[n]["id"] for n in found]
 
 
-def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]], dictionaries: list[dict],
-            resolution: dict | None = None, decisions: list[dict] | None = None,
-            rule_library: dict[str, dict] | None = None, federation: dict | None = None,
-            progress=None, manual_items: list[dict] | None = None, unit_system: str = "metric") -> dict:
+def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[Json, Json]], dictionaries: list[Json],
+            resolution: Json | None = None, decisions: list[Json] | None = None,
+            rule_library: dict[str, Json] | None = None, federation: Json | None = None,
+            progress: Callable[[str, float, str], object] | None = None, manual_items: list[Json] | None = None,
+            unit_system: str = "metric") -> Json:
     """The BoQ. `unit_system` is the project's (review D-09): "imperial" adds each line's `display` (its quantity in
     the imperial counterpart of its unit) after every minimum, rounding and edit; lines stay measured and keyed in
     their rule's unit (DEC-191). The worker and the CLI pass it alike (A-31)."""
@@ -191,8 +197,8 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
     answers = _Answers({d["questionId"]: d.get("answer") for d in decisions})
     answers.meta = {d["questionId"]: {"by": d.get("decidedBy"), "at": d.get("decidedAt")} for d in decisions}
 
-    models = ([{"id": None, "parsed": parsed}] if isinstance(parsed, dict) and "header" in parsed
-              else [dict(m) for m in parsed])
+    models: list[Json] = ([{"id": None, "parsed": parsed}] if isinstance(parsed, dict) and "header" in parsed
+                          else [dict(m) for m in cast("list[Json]", parsed)])
     for m in models:
         h = m["parsed"]["header"]
         m["id"] = m.get("id") or h["source"]["sha256"][:12]
@@ -221,7 +227,7 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
     flat = rules if "extends" not in rules else flatten(rules, rule_library or {})
     if "chain" not in flat:
         flat = flatten(flat, {})
-    manual_keys = {}
+    manual_keys: dict[str, str] = {}
     if manual_items:
         manual = list(flat.get("manual", []))
         rule_ids = {rule["id"] for rule in flat["items"] + flat.get("derived", []) + manual}
@@ -244,12 +250,12 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
             dictionaries=[{'id': d['id'], 'layer': d['layer']} for d in dictionaries],
             decisions=len(dec_entries),
         ))
-    resolutions = []
-    measure_questions: dict[str, dict] = {}                # contradictions, merged across models
+    resolutions: list[Json] = []
+    measure_questions: dict[str, Json] = {}                # contradictions, merged across models
     if progress:
         progress("measure", 35, "Measuring elements")
     for m in models:
-        qs: list[dict] = []
+        qs: list[Json] = []
         m["elements"], res = measure(m["parsed"], rv, log, model_id=m["id"], discipline=m["discipline"],
                                      answers=answers, questions=qs, settings=resolution)
         m["boxes"] = element_boxes(m["parsed"])
@@ -263,8 +269,8 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
         progress("federate", 55, "Combining models")
     elements, model_reports, fed_questions, fed_warnings = combine(models, federation or {}, rv.expr, log, answers,
                                                                    resolution=resolution)
-    distinct = {}
-    name_guids: dict[tuple, dict] = defaultdict(dict)       # the elements behind each name, in model order (C-15)
+    distinct: dict[tuple[Any, Any], Json] = {}
+    name_guids: dict[tuple[Any, Any], dict[Any, None]] = defaultdict(dict)       # the elements behind each name, in model order (C-15)
     for r in resolutions:
         d = distinct.setdefault((r["field"], r["raw"]), {**r, "count": 0})
         d["count"] += 1
@@ -296,7 +302,7 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
             name=flat['name'], chain=flat['chain'], items=len(flat['items']),
             derived=len(flat.get('derived', [])), manual=len(flat.get('manual', [])),
         ))
-    warnings: list[dict] = [{"code": "rule_set", "message": p, "params": {"problem": p}} for p in integrity(flat)]
+    warnings: list[Json] = [{"code": "rule_set", "message": p, "params": {"problem": p}} for p in integrity(flat)]
     for w in warnings:
         log.warn("match", w["message"],
             code="log.match.rule_set_problem", params=dict(problem=w['message']))
@@ -343,7 +349,7 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
     for w in plausible:
         log.warn("measure", w["message"], code="log.measure.plausibility", params=dict(warning=w["code"], **w["params"]))
     warnings += plausible
-    questions: list[dict] = list(eng.questions) + fed_questions + [public_question(q) for q in measure_questions.values()]
+    questions: list[Json] = list(eng.questions) + fed_questions + [public_question(q) for q in measure_questions.values()]
 
     # 4. coverage -------------------------------------------------------------------------
     parent_of = {e["guid"]: e.get("parent_guid") for e in elements}
@@ -442,7 +448,7 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
         log.info("decision", f"answer applied: {d['questionId']} = {d.get('answer')!r}",
             code="log.decision.answer_applied", params=dict(questionId=d['questionId'], answer=d.get('answer')))
     questions = [q for q in questions if q["id"] not in answers]
-    unique: dict[str, dict] = {}
+    unique: dict[str, Json] = {}
     for q in questions:              # BR-04: one question per id (review A-25); a repeat adds its elements to the first
         first = unique.setdefault(q["id"], q)
         if first is not q:
@@ -461,13 +467,13 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
     primary = classifications[0][0]["id"] if classifications else None
     order = {i["id"]: n for n, i in enumerate(flat["items"] + flat.get("derived", []) + flat.get("manual", []))}
 
-    def sort_key(l):
+    def sort_key(l: Json) -> tuple[Any, ...]:
         path = [p["code"] for p in l.get("codes", {}).get(primary, {}).get("path", [])] if primary else []
         # The engine's text, not an edited one: a text edit must not move the line or renumber its section (TF-105).
         text = (l.get("overridden") or {}).get("engineDescription", l["description"])
         return (0 if path else 1, path, order.get(l["ruleId"], 999), text)
 
-    out_lines = []
+    out_lines: list[Json] = []
     for l in lines:                    # a person's quantity edit confirms the line (A-05)
         if "quantity" in (l.get("overridden") or {}).get("fields", []):
             l.pop("toConfirm", None)

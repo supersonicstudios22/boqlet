@@ -24,8 +24,10 @@ import json
 import math
 import os
 import re
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
+from typing import Any, cast
 
 from . import paths
 from .paths import PRESETS, SCHEMAS
@@ -35,20 +37,20 @@ SCHEMA_FOR = {"rules": "rule-set", "dictionaries": "dictionary", "codelist": "co
 
 
 @lru_cache(maxsize=16)
-def _schema(name: str):
+def _schema(name: str) -> Any:
     p = SCHEMAS / f"{name}.schema.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
 @lru_cache(maxsize=16)
-def _compiled(name: str):
+def _compiled(name: str) -> Any:
     """A schema's validator, built once (jsonschema.validate re-checks the schema itself on every call)."""
     import jsonschema
     schema = _schema(name)
     return jsonschema.validators.validator_for(schema)(schema)
 
 
-def validate(doc: dict, kind: str, where: str = "") -> None:
+def validate(doc: dict[str, Any], kind: str, where: str = "") -> None:
     if _schema(SCHEMA_FOR[kind]) is None:
         return
     import jsonschema
@@ -63,9 +65,9 @@ def validate(doc: dict, kind: str, where: str = "") -> None:
 _VALIDATED: dict[Path, tuple[int, int]] = {}
 
 
-def _load(p: Path, kind: str) -> dict:
+def _load(p: Path, kind: str) -> dict[str, Any]:
     stat = p.stat()
-    doc = json.loads(p.read_text(encoding="utf-8"))
+    doc: dict[str, Any] = json.loads(p.read_text(encoding="utf-8"))
     if _VALIDATED.get(p) != (stat.st_mtime_ns, stat.st_size):
         validate(doc, kind, str(p.relative_to(PRESETS.parent)) if PRESETS.parent in p.parents else str(p))
         _VALIDATED[p] = (stat.st_mtime_ns, stat.st_size)
@@ -75,12 +77,12 @@ def _load(p: Path, kind: str) -> dict:
 KINDS = ("rules", "dictionaries", "classifications")
 
 
-def _roots():
+def _roots() -> list[tuple[Path, str]]:
     """(folder, origin), user first so that a shipped preset with the same id replaces it."""
     return ([(paths.USER_PRESETS, "user")] if paths.USER_PRESETS is not None else []) + [(PRESETS, "shipped")]
 
 
-def _json_docs(kind: str) -> dict[str, tuple[dict, str]]:
+def _json_docs(kind: str) -> dict[str, tuple[dict[str, Any], str]]:
     out = {}
     for root, origin in _roots():
         for p in sorted((root / kind).glob("*.json")):
@@ -89,17 +91,17 @@ def _json_docs(kind: str) -> dict[str, tuple[dict, str]]:
     return out
 
 
-def rule_sets() -> dict[str, dict]:
+def rule_sets() -> dict[str, dict[str, Any]]:
     return {k: d for k, (d, _) in _json_docs("rules").items()}
 
 
-def dictionaries() -> dict[str, dict]:
+def dictionaries() -> dict[str, dict[str, Any]]:
     return {k: d for k, (d, _) in _json_docs("dictionaries").items()}
 
 
-def classifications() -> dict[str, dict]:
+def classifications() -> dict[str, dict[str, Any]]:
     """id -> {"map": ..., "codeList": ... or None, "available": bool, "reason": str, "origin": shipped | user}"""
-    out = {}
+    out: dict[str, dict[str, Any]] = {}
     for root, origin in _roots():
         folder = root / "classifications"
         if not folder.is_dir():
@@ -110,7 +112,7 @@ def classifications() -> dict[str, dict]:
                 continue
             m = _load(mp, "map")
             cl_path = d / "codelist.json"
-            entry = {"id": d.name, "map": m, "codeList": None, "available": cl_path.exists(), "reason": None,
+            entry: dict[str, Any] = {"id": d.name, "map": m, "codeList": None, "available": cl_path.exists(), "reason": None,
                      "origin": origin}
             if cl_path.exists():
                 entry["codeList"] = _load(cl_path, "codelist")
@@ -131,11 +133,11 @@ def origins(kind: str) -> dict[str, str]:
 SAFE_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}$")
 
 
-def _doc_id(kind: str, doc: dict) -> str | None:
+def _doc_id(kind: str, doc: dict[str, Any]) -> str | None:
     return (doc.get("codeList") or {}).get("id") if kind == "classifications" else doc.get("id")
 
 
-def save(kind: str, doc: dict) -> list[str]:
+def save(kind: str, doc: dict[str, Any]) -> list[str]:
     """Write a draft to the user presets folder if the engine accepts it. Returns the problems; [] = saved.
 
     Shipped presets are never overwritten: a draft of one must be saved under a new id. A user preset
@@ -153,7 +155,7 @@ def save(kind: str, doc: dict) -> list[str]:
     problems = check(kind, doc)
     if problems:
         return problems
-    text = lambda d: json.dumps(d, indent=2, ensure_ascii=False) + "\n"
+    text: Callable[[Any], str] = lambda d: json.dumps(d, indent=2, ensure_ascii=False) + "\n"
     if kind == "classifications":
         folder = paths.USER_PRESETS / kind / pid
         folder.mkdir(parents=True, exist_ok=True)
@@ -171,16 +173,16 @@ def delete(kind: str, pid: str) -> bool:
     if kind not in KINDS or origins(kind).get(pid) != "user" or not SAFE_ID.match(pid):
         return False
     if kind == "classifications":
-        folder = paths.USER_PRESETS / kind / pid
+        folder = cast(Path, paths.USER_PRESETS) / kind / pid
         for f in folder.glob("*.json"):
             f.unlink()
         folder.rmdir()
     else:
-        (paths.USER_PRESETS / kind / f"{pid}.json").unlink()
+        (cast(Path, paths.USER_PRESETS) / kind / f"{pid}.json").unlink()
     return True
 
 
-def resolution() -> dict:
+def resolution() -> dict[str, Any]:
     p = PRESETS / "settings" / "resolution.json"
     return _load(p, "resolution") if p.exists() else {"unresolved": "ask"}
 
@@ -189,12 +191,12 @@ FEDERATION_DEFAULT = {"schemaVersion": "1.0", "id": "federation-none", "name": "
                       "disciplines": {}, "storeyTolerance": 0.25, "duplicateOverlap": 0.5}
 
 
-def federation() -> dict:
+def federation() -> dict[str, Any]:
     p = PRESETS / "settings" / "federation.json"
     return _load(p, "federation") if p.exists() else dict(FEDERATION_DEFAULT)
 
 
-def load_rule_set(ref: str) -> tuple[dict, dict[str, dict]]:
+def load_rule_set(ref: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     """A preset id or a path to a JSON file. Returns (rule set, library for flattening)."""
     lib = rule_sets()
     if ref in lib:
@@ -206,16 +208,16 @@ def load_rule_set(ref: str) -> tuple[dict, dict[str, dict]]:
     return doc, lib
 
 
-def load_dictionary(ref: str) -> dict:
+def load_dictionary(ref: str) -> dict[str, Any]:
     lib = dictionaries()
     if ref in lib:
         return lib[ref]
-    doc = json.loads(Path(ref).read_text(encoding="utf-8"))
+    doc: dict[str, Any] = json.loads(Path(ref).read_text(encoding="utf-8"))
     validate(doc, "dictionaries", ref)
     return doc
 
 
-def load_classification(ref: str) -> tuple[dict, dict]:
+def load_classification(ref: str) -> tuple[dict[str, Any], dict[str, Any]]:
     """A preset id, or 'codelist.json,map.json'. Returns (code list, map)."""
     lib = classifications()
     if ref in lib:
@@ -234,7 +236,7 @@ def load_classification(ref: str) -> tuple[dict, dict]:
 EXPR_KEYS = {"if", "expr", "where", "partFilter", "when", "expect"}
 
 
-def _schema_problems(doc, kind: str, where: str) -> list[str]:
+def _schema_problems(doc: Any, kind: str, where: str) -> list[str]:
     schema = _schema(SCHEMA_FOR[kind])
     if schema is None:
         return []
@@ -244,13 +246,13 @@ def _schema_problems(doc, kind: str, where: str) -> list[str]:
             for e in sorted(v.iter_errors(doc), key=lambda e: list(map(str, e.absolute_path)))[:25]]
 
 
-def _expr_problems(node, path: str = "") -> list[str]:
+def _expr_problems(node: Any, path: str = "") -> list[str]:
     """Syntax-check every expression in a preset (keys known to hold one), without evaluating, and every
     user regex (a dictionary entry's or extractor's `regex`, a `matches` selector's value) against RE2's
     rules and length cap (review A-35)."""
     from .expr import syntax_problem
     from .user_regex import problem as regex_problem
-    out = []
+    out: list[str] = []
     if isinstance(node, dict):
         base = f"{path}[{node['id']}]" if isinstance(node.get("id"), str) else path
         if node.get("op") == "matches" and isinstance(node.get("value"), str) and (p := regex_problem(node["value"])):
@@ -273,7 +275,7 @@ def _expr_problems(node, path: str = "") -> list[str]:
     return out
 
 
-def _setup_problems(rules: dict) -> list[str]:
+def _setup_problems(rules: dict[str, Any]) -> list[str]:
     steps = [step["id"] for step in rules.get("setupSteps", [])]
     problems = []
     if len(steps) != len(set(steps)):
@@ -297,13 +299,13 @@ def _setup_problems(rules: dict) -> list[str]:
     return problems
 
 
-def answers(slot: dict) -> str:
+def answers(slot: dict[str, Any]) -> str:
     """A choice slot's answers as a person reads them (its option labels)."""
     labels = slot.get("optionLabels") or {}
     return ", ".join(str(labels.get(o, o)) for o in slot.get("options", []))
 
 
-def slot_problem(slot: dict) -> str | None:
+def slot_problem(slot: dict[str, Any]) -> str | None:
     """Why a flattened slot's answer doesn't fit the slot (its type, its options), or None.
 
     Strict, unlike the Excel template's cell reader (`sheets/templates.parse_answer`): the answer is JSON."""
@@ -325,20 +327,20 @@ def slot_problem(slot: dict) -> str | None:
 
 
 @lru_cache(maxsize=1)
-def _scope_validator():
+def _scope_validator() -> Any:
     import jsonschema
     schema = _schema("run-request")
     return jsonschema.validators.validator_for(schema)({"$ref": "#/definitions/ModelScope", "definitions": schema["definitions"]})
 
 
-def scope_problems(scope) -> list[str]:
+def scope_problems(scope: Any) -> list[str]:
     """Problems with a model's scope (`ModelScope` in run-request.schema.json): unknown keys included (TF-074)."""
     validator = _scope_validator()
     return [f"{'/'.join(str(p) for p in e.absolute_path) or '(root)'}: {e.message[:300]}"
             for e in sorted(validator.iter_errors(scope), key=lambda e: list(map(str, e.absolute_path)))[:25]]
 
 
-def check(kind: str, doc: dict, library: list[dict] | None = None) -> list[str]:
+def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None = None) -> list[str]:
     """Problems with a draft preset, as messages. [] = the engine would accept it.
 
     kind: rules | dictionaries | classifications ({"codeList", "map"}) | resolution | model-scope (a model's `scope`).
@@ -400,7 +402,7 @@ def check(kind: str, doc: dict, library: list[dict] | None = None) -> list[str]:
     if kind == "classifications":
         from .templates import check as check_item_text
 
-        cl, m = doc.get("codeList"), doc.get("map")
+        cl, m = cast(Any, doc.get("codeList")), cast(Any, doc.get("map"))
         problems = _schema_problems(cl, "codelist", "code list: ") + _schema_problems(m, "map", "map: ")
         if problems:
             return problems
@@ -426,7 +428,8 @@ def check(kind: str, doc: dict, library: list[dict] | None = None) -> list[str]:
     raise ValueError(f"unknown preset kind '{kind}'")
 
 
-def flattened(doc: dict, library: list[dict] | None = None, *, include_local: bool = True) -> dict | None:
+def flattened(doc: dict[str, Any], library: list[dict[str, Any]] | None = None, *,
+              include_local: bool = True) -> dict[str, Any] | None:
     """The draft rule set with its extends chain resolved, as the engine would run it; None if it cannot be."""
     from .rules import flatten
     lib = rule_sets() if include_local else {}
@@ -438,8 +441,8 @@ def flattened(doc: dict, library: list[dict] | None = None, *, include_local: bo
         return None
 
 
-def terms() -> list[dict]:
-    out = {}
+def terms() -> list[dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
     for d in dictionaries().values():
         for t in d.get("terms", []):
             out[t["id"]] = {"id": t["id"], "label": t["label"], "category": t["category"]}

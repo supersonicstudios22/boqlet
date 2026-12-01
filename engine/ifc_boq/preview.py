@@ -1,8 +1,10 @@
 """A preset preview compares displayed line quantities by their stable keys."""
 from __future__ import annotations
 
+from typing import Any
 
-def sample(line: dict) -> dict:
+
+def sample(line: dict[str, Any]) -> dict[str, Any]:
     result = {field: line[field] for field in ("key", "ruleId", "description", "quantity", "unit")}
     if line.get("keys"):
         result["keys"] = line["keys"]
@@ -16,9 +18,9 @@ def sample(line: dict) -> dict:
     return result
 
 
-def compare_lines(before: dict, after: dict) -> list[dict]:
+def compare_lines(before: dict[str, Any], after: dict[str, Any]) -> list[dict[str, Any]]:
     previous = {line["key"]: sample(line) for line in before["lines"]}
-    changes = []
+    changes: list[dict[str, Any]] = []
     for line in after["lines"]:
         key = line["key"]
         new = sample(line)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Collection
+from typing import Any
 
 from .expr import fmt
 from .log import CalcLog
@@ -12,8 +13,8 @@ STALE_SHARE = 0.005
 STALE_FLOOR = 1e-6
 
 
-def from_decisions(decisions: list[dict]) -> dict[str, dict]:
-    overrides = {}
+def from_decisions(decisions: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    overrides: dict[str, dict[str, Any]] = {}
     for decision in decisions:
         prefix, _, key = decision["questionId"].partition(":")
         if prefix != "override":
@@ -29,7 +30,7 @@ def from_decisions(decisions: list[dict]) -> dict[str, dict]:
     return overrides
 
 
-def apply_quantity(line: dict, edit: dict) -> None:
+def apply_quantity(line: dict[str, Any], edit: dict[str, Any]) -> None:
     if "quantity" in edit:
         line["overridden"] = {"fields": ["quantity"], "engineQuantity": line["quantity"], "quantity": edit["quantity"]}
         line["quantity"] = edit["quantity"]
@@ -46,7 +47,8 @@ def stale_question_id(key: str, now: float | None) -> str:
     return f"stale_override:{key}:{'none' if now is None else format(round(now, 6), 'g')}"
 
 
-def _stale(line: dict, edit: dict, details: dict, answered: Collection[str]) -> dict | None:
+def _stale(line: dict[str, Any], edit: dict[str, Any], details: dict[str, Any],
+           answered: Collection[str]) -> dict[str, Any] | None:
     """Review D-36: a quantity edit whose engine value moved since the edit, unless someone said the edit still holds."""
     if "quantity" not in details.get("fields", ()) or "engineQuantityAtEdit" not in edit:
         return None
@@ -69,7 +71,7 @@ def _stale(line: dict, edit: dict, details: dict, answered: Collection[str]) -> 
             "answer": {"kind": "choice", "options": [{"value": "keep", "label": "Keep the edit"}]}}
 
 
-def _finish(line: dict, edit: dict, log: CalcLog) -> None:
+def _finish(line: dict[str, Any], edit: dict[str, Any], log: CalcLog) -> None:
     details = line.get("overridden", {})
     fields = details.setdefault("fields", [])
     for field in ("unit", "description"):
@@ -101,11 +103,12 @@ def _finish(line: dict, edit: dict, log: CalcLog) -> None:
              code="log.decision.line_override", params={"description": line["description"], **details})
 
 
-def apply_final(lines: list[dict], overrides: dict[str, dict], log: CalcLog, answered: Collection[str] = ()) -> list[dict]:
+def apply_final(lines: list[dict[str, Any]], overrides: dict[str, dict[str, Any]], log: CalcLog,
+                answered: Collection[str] = ()) -> list[dict[str, Any]]:
     """The edits' last step, and their questions: an edit whose line is gone (`orphan_override`) and a quantity edit
     whose engine value moved since the edit (`stale_override`, review D-36). `answered`: the question ids decided."""
     remaining = set(overrides)
-    stale = []
+    stale: list[dict[str, Any]] = []
     for line in lines:
         if line["key"] in remaining:
             _finish(line, overrides[line["key"]], log)

@@ -11,12 +11,16 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from threading import Event
-from uuid import uuid4
+from typing import TYPE_CHECKING, Any
+from uuid import UUID, uuid4
 
 import psycopg
 from psycopg.types.json import Jsonb
 
 from .worker import JOB_TYPES
+
+if TYPE_CHECKING:
+    from multiprocessing.connection import _ConnectionBase
 
 LOG = logging.getLogger(__name__)
 JOB_FIELDS = ("jobId", "jobType", "attempt", "jobStatus", "durationMs", "orgId")
@@ -27,7 +31,7 @@ class JsonLogFormatter(logging.Formatter):
     level, logger, message and the job fields a record carries (`extra=`), so the worker's lines join
     the API's by `jobId`."""
 
-    def format(self, record):
+    def format(self, record: logging.LogRecord) -> str:
         line = {"@timestamp": self.formatTime(record, "%Y-%m-%dT%H:%M:%S") + f".{int(record.msecs):03d}Z",
                 "log.level": record.levelname, "log.logger": record.name, "message": record.getMessage()}
         line.update({key: getattr(record, key) for key in JOB_FIELDS if hasattr(record, key)})
@@ -36,7 +40,7 @@ class JsonLogFormatter(logging.Formatter):
         return json.dumps(line, ensure_ascii=False, default=str)
 
 
-def configure_logging():
+def configure_logging() -> None:
     handler = logging.StreamHandler()
     if os.environ.get("ENGINE_LOG_FORMAT", "").lower() == "json":
         formatter = JsonLogFormatter()
@@ -51,12 +55,12 @@ HEARTBEAT_SECONDS = 3
 STAGE_SECONDS = 0.5
 
 
-def _process(envelope, send):
+def _process(envelope: dict[str, Any], send: _ConnectionBase[Any, Any]) -> None:
     os.environ.pop("ENGINE_QUEUE_DSN", None)
     from .worker import execute
     from .worker_http import storage
 
-    def progress(stage, pct, message):
+    def progress(stage: str, pct: float, message: str) -> None:
         send.send({"stage": stage, "pct": pct, "message": message})
 
     with send:
@@ -64,7 +68,7 @@ def _process(envelope, send):
 
 
 @lru_cache(maxsize=1)
-def _job_context():
+def _job_context() -> Any:
     """Each job runs in a process of its own. Spawning one imported the engine again for every job (about
     2.7 s in the engine container, more than the Duplex preview itself, TF-134). Where the platform can
     fork, a fork server that has imported the engine once starts every job: still one fresh process per job."""
@@ -75,12 +79,12 @@ def _job_context():
     return multiprocessing.get_context("spawn")
 
 
-def _failure(envelope, code, message, retryable=True):
+def _failure(envelope: dict[str, Any], code: str, message: str, retryable: bool = True) -> dict[str, Any]:
     return {"jobId": envelope["jobId"], "status": "failed",
             "error": {"code": code, "message": message, "retryable": retryable}}
 
 
-def _timeout(envelope):
+def _timeout(envelope: dict[str, Any]) -> dict[str, Any]:
     """A parse over the limit is `parse_timeout`, retried once (a model that always times out isn't parsed
     three times; state-machines.md, engine-worker.md); other jobs keep `engine_timeout` (TF-037)."""
     if envelope.get("type") == "parse":
@@ -89,7 +93,8 @@ def _timeout(envelope):
     return _failure(envelope, "engine_timeout", "The worker exceeded the configured time limit.")
 
 
-def _execute(connection, worker, envelope, stopping, timeout):
+def _execute(connection: psycopg.Connection[Any], worker: UUID, envelope: dict[str, Any], stopping: Event,
+             timeout: float) -> None:
     context = _job_context()
     receive, send = context.Pipe(duplex=False)
     child = context.Process(target=_process, args=(envelope, send), daemon=True)
@@ -109,7 +114,7 @@ def _execute(connection, worker, envelope, stopping, timeout):
             while not stopping.is_set():
                 now = time.monotonic()
                 if now >= heartbeat:
-                    state = connection.execute(
+                    state = connection.execute(  # type: ignore[index]  # a SELECT of a function: always one row
                         "SELECT public.queue_renew(%s, %s::uuid, %s, %s)",
                         (worker, job_id, attempt, None if progress is None else Jsonb(progress)),
                     ).fetchone()[0]
@@ -139,7 +144,7 @@ def _execute(connection, worker, envelope, stopping, timeout):
             return
         if result is None:
             result = _failure(envelope, "engine_process_failed", "The engine process exited before returning a result.")
-        accepted = connection.execute(
+        accepted = connection.execute(  # type: ignore[index]  # a SELECT of a function: always one row
             "SELECT public.queue_finish(%s, %s::uuid, %s, %s)", (worker, job_id, attempt, Jsonb(result)),
         ).fetchone()[0]
         took = int((time.monotonic() - started) * 1000)
@@ -159,14 +164,14 @@ def _execute(connection, worker, envelope, stopping, timeout):
         child.close()
 
 
-def _work(dsn, pool, types, stopping, timeout, poll_seconds):
+def _work(dsn: str, pool: str, types: list[str], stopping: Event, timeout: float, poll_seconds: float) -> None:
     worker = uuid4()
     while not stopping.is_set():
         try:
             with psycopg.connect(dsn, autocommit=True, connect_timeout=5,
                                  options="-c statement_timeout=8000") as connection:
                 while not stopping.is_set():
-                    envelope = connection.execute(
+                    envelope = connection.execute(  # type: ignore[index]  # a SELECT of a function: always one row
                         "SELECT public.queue_claim(%s, %s, %s)", (worker, pool, types),
                     ).fetchone()[0]
                     if envelope is None:
@@ -181,7 +186,7 @@ def _work(dsn, pool, types, stopping, timeout, poll_seconds):
             stopping.wait(2)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pool", default=os.environ.get("ENGINE_QUEUE_POOL", "default"))
     parser.add_argument("--types", default=os.environ.get("ENGINE_QUEUE_TYPES", ",".join(sorted(JOB_TYPES))))

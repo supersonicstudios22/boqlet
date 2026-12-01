@@ -164,7 +164,7 @@ audits); restoring CodeQL is `.github/workflows/codeql.yml` from git history onc
 Not in CI: engine timing, the corpus run, the review samples beyond S01–S05 and
 S09 (the full compare-baseline takes about 50 minutes), other browsers.
 Static analysis since review B-10: `ruff` and strict `mypy` in `test:engine` (every `engine` leg; the mypy
-baseline in `engine/pyproject.toml` lists the error codes each module still has, a new module is strict),
+baseline in `engine/pyproject.toml` keeps error codes only for the geometry kernel, `parse`, `measure` and `geometry`, since review E-42; every other module and a new one is strict),
 Error Prone in every Java compile (`api`, `rollback`), `noUncheckedIndexedAccess` in the app's `tsconfig.json`
 (`typecheck`). There is no separate "core only" build job yet; the pricing
 boundary is guarded by the ArchUnit `CoreArchitectureTest` and `CoreTestsArchitectureTest`, the BR-41 lint rule

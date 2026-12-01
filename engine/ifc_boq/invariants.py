@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import os
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from itertools import combinations
+from typing import Any
 
 from .units import DIMENSION as UNIT_FAMILY
 
@@ -27,7 +29,7 @@ _REL = 1e-6
 class InvariantError(ValueError):
     """The result breaks an invariant. `hard` ones can't be stored; `violations` lists every one found."""
 
-    def __init__(self, violations: list[dict], hard: bool):
+    def __init__(self, violations: list[dict[str, Any]], hard: bool):
         self.violations = violations
         self.hard = hard
         super().__init__("; ".join(v["message"] for v in violations[:5]) + (f" (+{len(violations) - 5} more)" if len(violations) > 5 else ""))
@@ -37,12 +39,12 @@ def strict() -> bool:
     return os.environ.get(STRICT_ENV, "") not in ("", "0", "false")
 
 
-def _dupes(values) -> list:
+def _dupes(values: Iterable[Any]) -> list[Any]:
     return sorted(v for v, n in Counter(values).items() if n > 1)
 
 
-def hard_violations(result: dict) -> list[dict]:
-    out = []
+def hard_violations(result: dict[str, Any]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     for qid in _dupes(q["id"] for q in result.get("questions", [])):
         out.append({"code": "duplicate_question_id", "id": qid, "message": f"question id {qid!r} appears more than once"})
     for key in _dupes(line["key"] for line in result.get("lines", [])):
@@ -50,7 +52,7 @@ def hard_violations(result: dict) -> list[dict]:
     return out
 
 
-def _step(rounding) -> float:
+def _step(rounding: Any) -> float:
     if not isinstance(rounding, dict):
         return 0.0
     step = rounding.get("step")
@@ -62,8 +64,8 @@ def _step(rounding) -> float:
         return 0.0
 
 
-def soft_violations(result: dict) -> list[dict]:
-    out = []
+def soft_violations(result: dict[str, Any]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
     lines = result.get("lines", [])
     stats = result.get("stats", {})
     flagged = sum(1 for line in lines if line.get("quantity") is None or line.get("toConfirm"))
@@ -95,14 +97,14 @@ def soft_violations(result: dict) -> list[dict]:
                         "message": f"line {line['key']!r}: quantity {q} but its elements add up to {total:.6f}"})
 
     claims = {i: set(item.get("claims") or ()) for i, item in items.items()}
-    rules_of = defaultdict(set)
+    rules_of: defaultdict[tuple[Any, Any], set[Any]] = defaultdict(set)
     for line in lines:
         if line.get("ruleKind") != "item" or line.get("excluded"):
             continue
         family = UNIT_FAMILY.get(line.get("unit"), line.get("unit"))
         for e in line.get("trace", {}).get("elements", []):
             rules_of[(e["guid"], family)].add(line["ruleId"])
-    warned = defaultdict(set)
+    warned: defaultdict[Any, set[Any]] = defaultdict(set)
     for w in result.get("warnings", []):
         if w.get("code") == "double_count":
             for guid in w.get("guids", []):
@@ -115,7 +117,7 @@ def soft_violations(result: dict) -> list[dict]:
     return out
 
 
-def check(result: dict, *, strict_mode: bool | None = None) -> list[dict]:
+def check(result: dict[str, Any], *, strict_mode: bool | None = None) -> list[dict[str, Any]]:
     """Checks `result` in place: raises on hard violations (always) and soft ones (strict); otherwise appends one
     warning entry per soft violation to `result["log"]`. Returns the soft violations."""
     hard = hard_violations(result)

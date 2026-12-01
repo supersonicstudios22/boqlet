@@ -6,9 +6,10 @@ from __future__ import annotations
 
 import json
 import os
+from typing import Any
 
 _DATA = json.load(open(os.path.join(os.path.dirname(__file__), "data", "units.json"), encoding="utf-8"))
-UNITS: dict[str, dict] = _DATA["UNITS"]
+UNITS: dict[str, dict[str, Any]] = _DATA["UNITS"]
 KIND_DIMENSION: dict[str, str] = _DATA["KIND_DIMENSION"]
 
 PER_SI = {u: info["perSi"] for u, info in UNITS.items()}          # SI value x PER_SI[unit] = value in that unit
@@ -20,7 +21,7 @@ def of_dimension(dimension: str) -> list[str]:
     return [u for u, d in DIMENSION.items() if d == dimension]
 
 
-def unit_problem(unit, kind: str | None = None) -> str | None:
+def unit_problem(unit: object, kind: str | None = None) -> str | None:
     """Why a unit can't measure a quantity of this kind (None: it can). `kind` None or a kind without a
     dimension (formula, a derived or manual line): any registered unit."""
     if not isinstance(unit, str):
@@ -38,7 +39,7 @@ IMPERIAL_DISPLAY: dict[str, str] = _DATA["IMPERIAL_DISPLAY"]   # review D-09: me
 UNIT_SYSTEMS = ("metric", "imperial")
 
 
-def display(quantity: float | None, unit, unit_system: str) -> dict | None:
+def display(quantity: float | None, unit: object, unit_system: str) -> dict[str, Any] | None:
     """A line's quantity in the project's display unit (review D-09, DEC-191): {"unit", "quantity"}, or None when the
     unit system is metric or the unit has no imperial counterpart (counts, lumps, time, litres, imperial units).
     Exact via PER_SI, rounded to 6 decimals against float noise; a flagged (None) quantity stays None. Lines are

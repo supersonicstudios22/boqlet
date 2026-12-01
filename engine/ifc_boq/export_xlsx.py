@@ -16,7 +16,9 @@ from __future__ import annotations
 import io
 import json
 import re
+from collections.abc import Iterable, Sequence
 from datetime import datetime
+from typing import Any, cast
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -53,7 +55,7 @@ def _hf(text: str) -> str:
     return text.replace("&", "&&")
 
 
-def _print_setup(ws, title_rows: str | None, columns: int, footer: str, watermark: str | None) -> None:
+def _print_setup(ws: Any, title_rows: str | None, columns: int, footer: str, watermark: str | None) -> None:
     """Review C-21 (CAS-003, QS-016): every sheet prints without page setup by hand: landscape, one page wide
     (as many pages down as it needs), its header row on every page, only the columns it shows, and a footer
     with the bill and "Page x of y". The paper size is the printer's (no country's default). The Free plan's
@@ -72,7 +74,7 @@ def _print_setup(ws, title_rows: str | None, columns: int, footer: str, watermar
         ws.oddHeader.center.text, ws.oddHeader.center.size = _hf(watermark)[:200], 9
 
 
-def _header(ws, row, cols, widths):
+def _header(ws: Any, row: int, cols: list[str], widths: list[int]) -> None:
     for i, (c, w) in enumerate(zip(cols, widths), 1):
         x = ws.cell(row=row, column=i, value=c)
         x.font, x.fill, x.border = H_FONT, H_FILL, BOX
@@ -80,13 +82,13 @@ def _header(ws, row, cols, widths):
         ws.column_dimensions[get_column_letter(i)].width = w
 
 
-def decision_note(d: dict) -> str:
+def decision_note(d: dict[str, Any]) -> str:
     """A decision an element rests on, for the Calculation sheet (A-06): "per decision contradiction:...= geometry (A. Person, 2026-11-23)"."""
     who = ", ".join(x for x in (d.get("by"), (d.get("at") or "")[:10]) if x)
     return f"per decision {d['questionId']} = {json.dumps(d.get('answer'))}" + (f" ({who})" if who else "")
 
 
-def to_confirm_note(c: dict) -> str:
+def to_confirm_note(c: dict[str, Any]) -> str:
     """Why a line with a quantity is yellow (review A-05): "To confirm: 2 of 3 elements measured"."""
     parts = []
     if c["measured"] < c["elements"]:
@@ -105,7 +107,7 @@ PENDING_WORDS = {
 }
 
 
-def pending_note(meta: dict) -> str | None:
+def pending_note(meta: dict[str, Any]) -> str | None:
     """Review A-41 (CAS-002): the Cover's note when the run is exported with changes waiting for the next run."""
     pending = [str(key) for key in meta.get("pendingChanges") or []]
     if not pending:
@@ -115,7 +117,8 @@ def pending_note(meta: dict) -> str | None:
             "Generate the BoQ again to include them.")
 
 
-def _row(ws, row, values, font=NORMAL, fill=None, wrap_cols=(), formula_cols=()):
+def _row(ws: Any, row: int, values: Sequence[Any], font: Any = NORMAL, fill: Any = None, wrap_cols: tuple[int, ...] = (),
+         formula_cols: tuple[int, ...] = ()) -> None:
     for i, v in enumerate(values, 1):
         x = ws.cell(row=row, column=i, value=v)
         if x.data_type == "f":
@@ -130,7 +133,7 @@ def _row(ws, row, values, font=NORMAL, fill=None, wrap_cols=(), formula_cols=())
             x.alignment = WRAP
 
 
-def _decimals(value) -> int:
+def _decimals(value: Any) -> int:
     """The decimals a quantity has (up to 6, as the sheet shows them: sheet.tsx)."""
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         return 2
@@ -138,10 +141,10 @@ def _decimals(value) -> int:
     return len(text.split(".")[1])
 
 
-def _text_only(wb) -> None:
+def _text_only(wb: Any) -> None:
     """Every formula the workbook didn't write on purpose becomes text (TF-040, security.md "no formulas
     evaluated"): openpyxl makes any string starting with "=" a formula, wherever user text lands."""
-    own = getattr(wb, "boqlet_formulas", set())
+    own: set[tuple[str, str]] = getattr(wb, "boqlet_formulas", set())
     for ws in wb:
         for row in ws.iter_rows():
             for cell in row:
@@ -149,14 +152,14 @@ def _text_only(wb) -> None:
                     cell.data_type = "s"
 
 
-def _qfmt(value, decimals=None):
+def _qfmt(value: Any, decimals: int | None = None) -> str:
     """A quantity's number format with the decimals it has: 0.4 item is not "0", 12.345 m3 is not 12.35 (TF-055)."""
     d = _decimals(value) if decimals is None else decimals
     base = "#,##0" + ("." + "0" * d if d else "")
     return f'{base};-{base};"-"'
 
 
-def _natural(code: str):
+def _natural(code: str) -> list[tuple[int, int, str]]:
     """Codes in the sheet's order: digit runs compare as numbers, "2" before "10" (model.ts byCode)."""
     return [(0, int(part), "") if part.isdigit() else (1, 0, part.lower()) for part in re.findall(r"\d+|\D+", code)]
 
@@ -164,7 +167,7 @@ def _natural(code: str):
 SEPARATORS = {".": "point", ",": "comma", " ": "space", "\u00a0": "space", "\u202f": "space", "'": "apostrophe", "": "none"}
 
 
-def _number_format(fmt: dict) -> str:
+def _number_format(fmt: dict[str, Any]) -> str:
     """The org's number format in words with a sample (TF-108), e.g. "1 234 567,89 (decimal comma, thousands space)"."""
     decimal, thousands = fmt.get("decimal", "."), fmt.get("thousands", "")
     sample = f"1{thousands}234{thousands}567{decimal}89"
@@ -182,25 +185,29 @@ SEVERAL_STOREYS, MANUAL_LINES = "~several", "~manual"
 class _Group:
     """A section of the BoQ sheet: one level of the grouping code's path, or a storey or a rule."""
 
-    def __init__(self, code: str, title: str, seq: int = 0):
+    children: dict[str, _Group]
+    lines: list[dict[str, Any]]
+
+    def __init__(self, code: str, title: str, seq: int = 0) -> None:
         self.code, self.title, self.seq, self.children, self.lines = code, title, seq, {}, []
 
     def child(self, code: str, title: str) -> _Group:
         return self.children.setdefault(code, _Group(code, title, len(self.children)))
 
-    def all_lines(self) -> list:
+    def all_lines(self) -> list[dict[str, Any]]:
         return [*self.lines, *(line for child in self.children.values() for line in child.all_lines())]
 
-    def sorted_children(self, grouping: str | None = None) -> list:
+    def sorted_children(self, grouping: str | None = None) -> list[_Group]:
         """Codes and storeys in natural order; rules in the order their lines come (the rule set's order);
         the built-in extra sections ("Several storeys", "Added by hand") next to last, the "none" section last."""
-        def key(g):
+        def key(g: _Group) -> tuple[bool, bool, int, list[tuple[int, int, str]]]:
             special = g.code.startswith("~")
             return (g.code == "~", special, g.seq if grouping == GROUP_RULE else 0, _natural(g.code))
         return sorted(self.children.values(), key=key)
 
 
-def section_path(line: dict, grouping: str | None, primary: str | None, rule_labels: dict) -> list[dict]:
+def section_path(line: dict[str, Any], grouping: str | None, primary: str | None,
+                 rule_labels: dict[str, Any]) -> list[dict[str, Any]]:
     """The sections a line goes under: its code path in the grouping classification, or one storey or rule
     section for a built-in grouping (the sheet's `groupPath`, `features/boq-sheet/model.ts`). Empty: the
     "none" section."""
@@ -220,11 +227,11 @@ def section_path(line: dict, grouping: str | None, primary: str | None, rule_lab
     return [{"code": str(step["code"]), "title": step["title"]} for step in c["path"]] if c and c.get("path") else []
 
 
-def _rule_labels(rule_set: dict) -> dict:
+def _rule_labels(rule_set: dict[str, Any]) -> dict[str, Any]:
     return {rule["id"]: rule.get("label") for kind in ("items", "derived") for rule in rule_set.get(kind) or [] if rule.get("id")}
 
 
-def subtotal(lines) -> dict:
+def subtotal(lines: Iterable[dict[str, Any]]) -> dict[str, Any]:
     """A group's subtotal (BR-63, the same definition as the sheet and the grouped `/lines` view): the count
     of the lines in the totals, their unit when they share one, and the sum of their quantities when they
     share a unit and at least one is measured. Excluded lines are out of all three. The workbook writes the
@@ -236,7 +243,7 @@ def subtotal(lines) -> dict:
     return {"count": len(included), "unit": unit, "quantity": sum(measured) if unit is not None and measured else None}
 
 
-def position_numbers(lines: list[dict], system: str | None, separator: str = ".") -> dict[str, str]:
+def position_numbers(lines: list[dict[str, Any]], system: str | None, separator: str = ".") -> dict[str, str]:
     """Each line's position number, the sheet's rule (`positions.ts`, the backend's `BoqExports.numbering`): the
     line's code in the grouping system and a running number in the order given, with the code list's separator;
     lines without a code count under "0"; with no system 1, 2, 3; excluded lines get none. The API sends the
@@ -255,7 +262,7 @@ def position_numbers(lines: list[dict], system: str | None, separator: str = "."
     return out
 
 
-def shown(line: dict) -> dict:
+def shown(line: dict[str, Any]) -> dict[str, Any]:
     """The line as the BoQ shows it (review D-09): in an imperial project its `display` unit and quantity, else as
     measured. The BoQ sheet (lines and subtotals) and the excluded lines show this; the Calculation sheet stays in
     the units lines are measured, rounded and keyed in (DEC-191), and the Lines sheet has both."""
@@ -263,7 +270,7 @@ def shown(line: dict) -> dict:
     return {**line, "unit": d["unit"], "quantity": d["quantity"]} if d else line
 
 
-def shown_rate(line: dict, view: dict, rates: dict) -> float | None:
+def shown_rate(line: dict[str, Any], view: dict[str, Any], rates: dict[str, Any]) -> float | None:
     """The line's rate from `meta.rates` (a module's, per the unit the line is measured in, D-60) in the unit the row
     shows (D-09), so Amount = Quantity x Rate stays the line's amount; none without a rate or a quantity to convert by."""
     rate = rates.get(line["key"])
@@ -274,10 +281,10 @@ def shown_rate(line: dict, view: dict, rates: dict) -> float | None:
         return value
     if not line.get("quantity") or not view.get("quantity"):
         return None
-    return value * line["quantity"] / view["quantity"]
+    return cast(float, value * line["quantity"] / view["quantity"])
 
 
-def _shown_decimals(line: dict) -> int:
+def _shown_decimals(line: dict[str, Any]) -> int:
     """A shown quantity's decimals: a converted one keeps at least two, or the measured line's when it has more
     (2,400 mm is 94.49 in, not 94); its cell keeps the full value, so sums stay exact."""
     if "display" not in line:
@@ -285,20 +292,20 @@ def _shown_decimals(line: dict) -> int:
     return min(_decimals(line["display"]["quantity"]), max(2, _decimals(line["quantity"])))
 
 
-def _ref(position: str | None):
+def _ref(position: str | None) -> int | str:
     """Review C-23 (QS-016): Ref is the item number, a number where it is one ("12"), text where it is a dotted code."""
     if position and position.isdigit() and not (len(position) > 1 and position.startswith("0")):
         return int(position)
     return position or ""
 
 
-def _description(line: dict, primary: str | None) -> str:
+def _description(line: dict[str, Any], primary: str | None) -> str:
     if "description" in line.get("overridden", {}).get("fields", []):
-        return line["description"]
-    return line.get("codes", {}).get(primary, {}).get("text") or line["description"]
+        return cast(str, line["description"])
+    return cast(str, line.get("codes", {}).get(primary, {}).get("text") or line["description"])
 
 
-def export(result: dict, meta: dict) -> bytes:
+def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
     wb = Workbook()
     systems = meta.get("classifications", [])          # [{id, name}]
     group_by = meta.get("groupBy")
@@ -362,14 +369,14 @@ def export(result: dict, meta: dict) -> bytes:
         for step in section_path(l, grouping, primary, rule_labels) or [{"code": "~", "title": none_title}]:
             node = node.child(step["code"], step["title"])
         node.lines.append(l)
-    roundtrip_rows = []
+    roundtrip_rows: list[tuple[int, str, str, str | None]] = []
     # Review C-23: Ref is each line's position number (the group rows keep their codes); it was the group code
     # on every line, with the number in an extra "No." column as text.
     separator = str(meta.get("separator") or next((s.get("separator") for s in systems if s["id"] == primary and s.get("separator")), "."))
     positions = meta.get("positionNumbers") or position_numbers(lines, primary, separator)
     rates = {} if issue else (meta.get("rates") or {})     # D-60: never in the workbook that goes out to be priced
 
-    def write_line(r, l, section):
+    def write_line(r: int, l: dict[str, Any], section: str) -> None:
         flagged = l["quantity"] is None or bool(l.get("toConfirm"))
         notes = [*([to_confirm_note(l["toConfirm"])] if l.get("toConfirm") else []), *l.get("notes", [])]
         description = _description(l, primary)
@@ -397,7 +404,7 @@ def export(result: dict, meta: dict) -> bytes:
         # D-09: a row shown in a display unit records the unit the line is measured in, so the import converts back
         roundtrip_rows.append((r, l["key"], section, l["unit"] if view is not l else None))
 
-    def write_group(group, r, depth):
+    def write_group(group: _Group, r: int, depth: int) -> int:
         """A section's heading, its lines, its sub-sections and its subtotal. SUBTOTAL skips the nested
         subtotals, so every level sums its lines once; the quantity only when the unit is shared, as the sheet."""
         # A built-in section has no code of its own: its Ref stays empty (the lines keep theirs).

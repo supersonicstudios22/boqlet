@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 from . import presets
@@ -27,7 +28,7 @@ from .pipeline import get_boq
 from .units import UNIT_SYSTEMS
 
 
-def main(argv=None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("ifc", nargs="+", help="IFC file(s), or parsed.json produced earlier (faster)")
     ap.add_argument("--disciplines", nargs="*", default=[], help="discipline per file, in order (architecture, structure, mep...)")
@@ -68,7 +69,8 @@ def main(argv=None) -> int:
     dicts = [presets.load_dictionary(d) for d in a.dict]
     systems = [presets.load_classification(c) for c in a.classes]
     decisions = json.loads(Path(a.decisions).read_text(encoding="utf-8")) if a.decisions else []
-    result = get_boq(parsed, rule_set, systems, dicts, presets.resolution(), decisions, lib,
+    result = get_boq(parsed,
+                     rule_set, systems, dicts, presets.resolution(), decisions, lib,
                      federation=presets.federation(), unit_system=a.units)
 
     if not a.quiet:

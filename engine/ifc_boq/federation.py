@@ -54,6 +54,8 @@ across models need the meshes; without them they are skipped and the log says so
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Iterable, Iterator
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 
@@ -74,6 +76,13 @@ from .measure import (
 )
 from .rules import select
 
+if TYPE_CHECKING:
+    from .expr import Expr
+
+Json = dict[str, Any]
+Pair = tuple[Json, Json]                    # (model, element)
+ModelOf = dict[str, Any]                   # element guid -> its model, or None
+
 PAD = 0.005          # m added to every box side, so flat or touching elements still compare
 COORD_MARGIN = 1.0   # m: models whose extents are further apart than this do not overlap
 BOX_PREFILTER = 0.02  # box overlap below this share: the solids are not compared
@@ -81,15 +90,15 @@ FILL_OVERLAP = 0.5   # a door's box inside an opening's box by this share of the
 HOSTED = ("IfcDoor", "IfcWindow")
 
 
-def model_key(models: list[dict], m: dict) -> str:
+def model_key(models: list[Json], m: Json) -> str:
     """Stable name for a model in question ids and answers: its discipline, or, when two models share a
     discipline, the model's name the API sends (version ids and upload file names change with every new
     version, TF-053; the file name is the fallback without the API)."""
     same = sum(1 for o in models if o["discipline"] == m["discipline"])
-    return m["discipline"] if same == 1 else f"{m['discipline']}/{m.get('name') or m['fileName']}"
+    return cast(str, m["discipline"]) if same == 1 else f"{m['discipline']}/{m.get('name') or m['fileName']}"
 
 
-def owned_by_discipline(settings: dict, discipline: str, el: dict, x) -> bool:
+def owned_by_discipline(settings: Json, discipline: str, el: Json, x: Expr) -> bool:
     discs = settings.get("disciplines", {})
     d = discs.get(discipline)
     if d is None:
@@ -100,7 +109,7 @@ def owned_by_discipline(settings: dict, discipline: str, el: dict, x) -> bool:
     return any(select(s, el, x) for s in d.get("owns", []))
 
 
-def ratio(a, b) -> float:
+def ratio(a: Any, b: Any) -> float:
     """Overlap of two boxes as a share of the smaller one (boxes padded by PAD)."""
     inter, va, vb = 1.0, 1.0, 1.0
     for i in range(3):
@@ -118,18 +127,18 @@ class _Solids:
     """Overlap of two elements of different models: solids when both meshes are there and closed,
     else boxes. Counts which test decided, for the log."""
 
-    def __init__(self, models: list[dict]):
-        self.closed = {}
+    def __init__(self, models: list[Json]):
+        self.closed: dict[str, set[str]] = {}
         for m in models:
             self.closed[m["id"]] = {e["id"] for e in m["parsed"]["elements"]
                                     if e["quantities"]["geometry"].get("closed", e["quantities"]["geometry"].get("watertight"))}
         self.by_mesh = self.by_box = 0
 
-    def mesh(self, m: dict, g: str):
+    def mesh(self, m: Json, g: str) -> Any:
         ms = m.get("meshes")
         return ms.get(g) if ms and g in self.closed[m["id"]] else None
 
-    def ratio(self, ma: dict, ga: str, mb: dict, gb: str) -> float:
+    def ratio(self, ma: Json, ga: str, mb: Json, gb: str) -> float:
         r = ratio(ma["boxes"][ga], mb["boxes"][gb])
         if r < BOX_PREFILTER:
             return r
@@ -146,10 +155,10 @@ class _Solids:
 class _Index:
     """Boxes of one model and IFC class, sorted by min x, for nearby-candidate lookups."""
 
-    def __init__(self, items: list[tuple[str, tuple]]):
+    def __init__(self, items: list[tuple[str, Any]]):
         self.items = sorted(items, key=lambda it: it[1][0][0])
 
-    def near(self, box):
+    def near(self, box: Any) -> Iterator[tuple[str, Any]]:
         for g, b in self.items:
             if b[0][0] - PAD > box[1][0] + PAD:
                 break
@@ -157,14 +166,14 @@ class _Index:
                 yield g, b
 
 
-def owning_disciplines(settings: dict, copies: list[dict], x) -> set[str]:
+def owning_disciplines(settings: Json, copies: list[Json], x: Expr) -> set[str]:
     """The listed (non-`rest`) disciplines that own an object, judged on every copy of it: a wall the
     architectural copy calls load-bearing concrete is structure's, whatever the structural copy says."""
     return {name for name, d in settings.get("disciplines", {}).items() if not d.get("rest")
             and any(select(s, e, x) for s in d.get("owns", []) for e in copies)}
 
 
-def owner_rank(settings: dict, discipline: str, owners: set[str]) -> int:
+def owner_rank(settings: Json, discipline: str, owners: set[str]) -> int:
     """2: the model's discipline owns the object (judged on all copies); 1: `rest` or a discipline the
     settings do not list (owns everything); 0: a listed discipline that does not own it."""
     d = settings.get("disciplines", {}).get(discipline)
@@ -177,13 +186,14 @@ DUP_NAMES = (("ifc_class", "class"), ("type_name", "type"), ("material", "materi
 DUP_QUANTITIES = (("thickness", "thickness"), ("net_volume", "volume"), ("net_area", "area"), ("length", "length"))
 
 
-def copy_differences(copies: list[dict], warn: float) -> tuple[list[str], float]:
+def copy_differences(copies: list[Json], warn: float) -> tuple[list[str], float]:
     """What copies of one GlobalId disagree on (review A-18): class, type, material when every copy that has
     one differs, thickness and quantities by more than `warn` (larger / smaller - 1). Returns the fields and the
     largest quantity spread. A value only one copy has (no body, no material) is not a disagreement. An
     aggregate's quantities are the sum of its parts, which differ by discipline (the architectural roof's slabs,
     the structural roof's girders) and are compared under their own GlobalIds, so aggregates compare names only."""
-    fields, spread = [], 0.0
+    fields: list[str] = []
+    spread = 0.0
     for key, label in DUP_NAMES:
         if len({e.get(key) for e in copies if e.get(key) is not None}) > 1:
             fields.append(label)
@@ -200,8 +210,8 @@ def copy_differences(copies: list[dict], warn: float) -> tuple[list[str], float]
     return fields, spread
 
 
-def duplicate_question(g: str, cs: list[tuple[dict, dict]], best: tuple[dict, dict], fields: list[str], blocking: bool,
-                       keys: dict[str, str]) -> dict:
+def duplicate_question(g: str, cs: list[Pair], best: Pair, fields: list[str], blocking: bool,
+                       keys: dict[str, str]) -> Json:
     """`duplicate_conflict:{guid}`: one object in several models whose copies disagree; the answer names the
     model whose copy is measured. Suggestion: the copy kept unanswered (the owning discipline's)."""
     e0 = best[1]
@@ -214,7 +224,7 @@ def duplicate_question(g: str, cs: list[tuple[dict, dict]], best: tuple[dict, di
              "volume": "volume", "area": "area", "length": "length"}
     units = {"thickness": " m", "volume": " m3", "area": " m2", "length": " m"}
 
-    def text(c):
+    def text(c: Json) -> str:
         out = []
         for f in fields:
             v = c[shown[f]]
@@ -235,14 +245,14 @@ def duplicate_question(g: str, cs: list[tuple[dict, dict]], best: tuple[dict, di
                 for c in copies]}}
 
 
-def combine(models: list[dict], settings: dict, x, log: CalcLog, answers: dict | None = None,
-            resolution: dict | None = None):
+def combine(models: list[Json], settings: Json, x: Expr, log: CalcLog, answers: dict[str, Any] | None = None,
+            resolution: Json | None = None) -> tuple[list[Json], list[Json], list[Json], list[Json]]:
     """Returns (elements, reports, questions, warnings). `resolution`: the resolution settings, whose
     contradiction thresholds also judge copies of one GlobalId that disagree."""
     answers = answers or {}
-    questions: list[dict] = []
-    warnings: list[dict] = []
-    reports = {m["id"]: {"id": m["id"], "fileName": m["fileName"], "discipline": m["discipline"],
+    questions: list[Json] = []
+    warnings: list[Json] = []
+    reports: dict[str, Json] = {m["id"]: {"id": m["id"], "fileName": m["fileName"], "discipline": m["discipline"],
                          "elements": len(m["elements"]), "taken": 0, "leftToOthers": 0, "excludedByScope": 0,
                          "duplicates": 0, "takenWithoutOwner": 0} for m in models}
     keys = {m["id"]: model_key(models, m) for m in models}
@@ -260,7 +270,7 @@ def combine(models: list[dict], settings: dict, x, log: CalcLog, answers: dict |
     solids = _Solids(models)
 
     # 3. same GUID in several models ---------------------------------------------------
-    copies = defaultdict(list)
+    copies: defaultdict[str, list[Pair]] = defaultdict(list)
     for m in models:
         for e in m["elements"]:
             copies[e["guid"]].append((m, e))
@@ -271,7 +281,7 @@ def combine(models: list[dict], settings: dict, x, log: CalcLog, answers: dict |
             continue
         owners = owning_disciplines(settings, [e for _, e in cs], x)
 
-        def score(me, owners=owners):
+        def score(me: Pair, owners: set[str] = owners) -> tuple[bool, int, bool, int]:
             m, e = me
             body = any(e.get(k) is not None for k in ("net_volume", "net_area", "length")) or bool(e.get("child_guids"))
             return (body, owner_rank(settings, m["discipline"], owners), owned_by_discipline(settings, m["discipline"], e, x),
@@ -305,29 +315,29 @@ def combine(models: list[dict], settings: dict, x, log: CalcLog, answers: dict |
             ))
 
     # 4. ownership ------------------------------------------------------------------------
-    index: dict[tuple, _Index] = {}
+    index: dict[tuple[str, str], _Index] = {}
     for m in models:
-        groups = defaultdict(list)
+        groups: defaultdict[str, list[tuple[str, Any]]] = defaultdict(list)
         for e in m["elements"]:
             if e["guid"] in m["boxes"]:
                 groups[e["ifc_class"]].append((e["guid"], m["boxes"][e["guid"]]))
         for cls, items in groups.items():
             index[(m["id"], cls)] = _Index(items)
 
-    def counterpart(owner: dict, m: dict, e: dict, box) -> str | None:
+    def counterpart(owner: Json, m: Json, e: Json, box: Any) -> str | None:
         idx = index.get((owner["id"], e["ifc_class"]))
         if idx is None or box is None:
             return None
         return next((g for g, b in idx.near(box)
                      if solids.ratio(m, e["guid"], owner, g) >= settings.get("duplicateOverlap", 0.5)), None)
 
-    taken: list[tuple[dict, dict]] = []
-    holes = defaultdict(list)
+    taken: list[Pair] = []
+    holes: defaultdict[tuple[str, str, tuple[str, ...]], list[str]] = defaultdict(list)
     for m in models:
         scope = m.get("scope") or {}
         mine = {e["guid"]: e for e in m["elements"]}
 
-        def whole_owned(e, depth=0, mine=mine, m=m):
+        def whole_owned(e: Json, depth: int = 0, mine: dict[Any, Json] = mine, m: Json = m) -> bool:
             """A part of an aggregate this model owns (a curtain wall's mullions, a stair's stringers)."""
             p = mine.get(e.get("parent_guid"))
             return p is not None and depth < 20 and (owned_by_discipline(settings, m["discipline"], p, x)
@@ -345,9 +355,9 @@ def combine(models: list[dict], settings: dict, x, log: CalcLog, answers: dict |
             if own or g in keep_copy or not federated:
                 taken.append((m, e))
                 continue
-            owners = [o for o in models if o is not m and owned_by_discipline(settings, o["discipline"], e, x)]
+            owner_models = [o for o in models if o is not m and owned_by_discipline(settings, o["discipline"], e, x)]
             box = m["boxes"].get(g)
-            hit = next(((o, c) for o in owners for c in [counterpart(o, m, e, box)] if c), None)
+            hit = next(((o, c) for o in owner_models for c in [counterpart(o, m, e, box)] if c), None)
             if hit:
                 reports[m["id"]]["leftToOthers"] += 1
                 log.detail("match", f"{e.get('name') or g} ({e['ifc_class']}): left to {hit[0]['fileName']} "
@@ -358,12 +368,12 @@ def combine(models: list[dict], settings: dict, x, log: CalcLog, answers: dict |
                     ))
                 continue
             taken.append((m, e))
-            if owners and whole_owned(e):
+            if owner_models and whole_owned(e):
                 log.detail("match", f"{e.get('name') or g} ({e['ifc_class']}): taken with the aggregate it is part of", guid=g,
                     code="log.federation.aggregate_part", params=dict(name=e.get('name') or g, ifcClass=e['ifc_class']))
-            elif owners:
+            elif owner_models:
                 reports[m["id"]]["takenWithoutOwner"] += 1
-                holes[(m["id"], e["ifc_class"], tuple(o["discipline"] for o in owners))].append(g)
+                holes[(m["id"], e["ifc_class"], tuple(o["discipline"] for o in owner_models))].append(g)
     for (mid, cls, owner_discs), guids in sorted(holes.items()):
         msg = (f"{len(guids)} {cls} taken from {by_id[mid]['fileName']} ({by_id[mid]['discipline']}): "
                f"{' / '.join(owner_discs)} owns them, but its model has nothing in their place.")
@@ -415,17 +425,18 @@ def combine(models: list[dict], settings: dict, x, log: CalcLog, answers: dict |
     return [e for _, e in taken], [reports[m["id"]] for m in models], questions, warnings
 
 
-def _storeys(models, settings, log, warnings):
+def _storeys(models: list[Json], settings: Json, log: CalcLog, warnings: list[Json]) -> None:
     tol = settings.get("storeyTolerance", 0.25)
-    levels = []                                         # (elevation, name, model)
+    levels: list[tuple[Any, Any, Json]] = []            # (elevation, name, model)
     for m in models:
-        seen = {}
+        seen: dict[Any, Any] = {}
         for e in m["elements"]:
             if e.get("storey") is not None and e.get("storey_elevation") is not None:
                 seen[e["storey"]] = e["storey_elevation"]
         levels += [(z, n, m) for n, z in seen.items()]
     levels.sort(key=lambda t: t[0])
-    clusters, cur = [], []
+    clusters: list[list[tuple[Any, Any, Json]]] = []
+    cur: list[tuple[Any, Any, Json]] = []
     for lv in levels:
         if cur and lv[0] - cur[0][0] > tol:
             clusters.append(cur)
@@ -433,7 +444,7 @@ def _storeys(models, settings, log, warnings):
         cur.append(lv)
     if cur:
         clusters.append(cur)
-    rename = {}                                          # (model id, name) -> (name, elevation)
+    rename: dict[tuple[str, Any], tuple[Any, Any]] = {}  # (model id, name) -> (name, elevation)
     for c in clusters:
         arch = [lv for lv in c if lv[2]["discipline"] == "architecture"]
         name = (arch[0][1] if arch else Counter(lv[1] for lv in c).most_common(1)[0][0])
@@ -446,7 +457,7 @@ def _storeys(models, settings, log, warnings):
                         source=lv[1], sourceElevation=lv[0], fileName=lv[2]['fileName'], target=name,
                         targetElevation=z,
                     ))
-    names = defaultdict(set)
+    names: defaultdict[Any, set[Any]] = defaultdict(set)
     for (_mid, n), (canon, _) in rename.items():
         names[n].add(canon)
     for n, canon in names.items():
@@ -462,8 +473,8 @@ def _storeys(models, settings, log, warnings):
                 e["storey"], e["storey_elevation"] = r
 
 
-def _coordinates(models, log, warnings):
-    ext = {}
+def _coordinates(models: list[Json], log: CalcLog, warnings: list[Json]) -> None:
+    ext: dict[str, tuple[list[Any], list[Any]]] = {}
     for m in models:
         bs = list(m["boxes"].values())
         if bs:
@@ -483,7 +494,7 @@ def _coordinates(models, log, warnings):
                     code="log.federation.coordinate_warning", params=dict(first=ma["fileName"], second=mb["fileName"]))
 
 
-def sweep_pairs(boxes: list) -> list[tuple[int, int]]:
+def sweep_pairs(boxes: list[Any]) -> list[tuple[int, int]]:
     """Index pairs (i < j) of boxes, sorted by min x, whose padded x ranges meet: the original sweep, kept for a
     threshold of 0 (where boxes that meet only in x still count) and as the oracle of `box_pairs`."""
     out = []
@@ -498,7 +509,7 @@ def sweep_pairs(boxes: list) -> list[tuple[int, int]]:
 GRID_SPAN = 64   # cells a box may cover before it is compared against all boxes instead (long or huge elements)
 
 
-def box_pairs(boxes: list) -> list[tuple[int, int]]:
+def box_pairs(boxes: list[Any]) -> list[tuple[int, int]]:
     """Index pairs (i < j) whose padded boxes overlap in all three axes, in the order `sweep_pairs` lists them
     (review B-24): a uniform grid (cells the size of a typical box) instead of a sweep along x, which is quadratic
     when many long elements share an x range. Pairs that meet in x only have a `ratio` of 0, so for any positive
@@ -536,13 +547,14 @@ def box_pairs(boxes: list) -> list[tuple[int, int]]:
     return sorted(out)
 
 
-def _overlaps(taken, keys, by_id, settings, answers, questions, warnings, log, solids):
+def _overlaps(taken: list[Pair], keys: dict[str, str], by_id: dict[str, Json], settings: Json, answers: dict[str, Any],
+              questions: list[Json], warnings: list[Json], log: CalcLog, solids: _Solids) -> list[Pair]:
     thr = settings.get("duplicateOverlap", 0.5)
-    groups = defaultdict(list)
+    groups: defaultdict[str, list[tuple[Json, Json, Any]]] = defaultdict(list)
     for m, e in taken:
         if e["guid"] in m["boxes"]:
             groups[e["ifc_class"]].append((m, e, m["boxes"][e["guid"]]))
-    pairs = defaultdict(list)                            # (key a, key b, class) -> [(ea, eb)]
+    pairs: defaultdict[tuple[str, str, str], list[Pair]] = defaultdict(list)   # (key a, key b, class) -> [(ea, eb)]
     for items in groups.values():
         items.sort(key=lambda t: t[2][0][0])
         boxes = [box for _, _, box in items]
@@ -553,7 +565,7 @@ def _overlaps(taken, keys, by_id, settings, answers, questions, warnings, log, s
             ka, kb = sorted([keys[ma["id"]], keys[mb["id"]]])
             first, second = (ea, eb) if keys[ma["id"]] == ka else (eb, ea)
             pairs[(ka, kb, ea["ifc_class"])].append((first, second))
-    drop = set()
+    drop: set[str] = set()
     for (ka, kb, cls), ps in sorted(pairs.items()):
         qid = f"overlap:{ka}|{kb}:{cls}"
         guids = sorted({e["guid"] for p in ps for e in p})
@@ -587,13 +599,14 @@ def _overlaps(taken, keys, by_id, settings, answers, questions, warnings, log, s
     return [(m, e) for m, e in taken if e["guid"] not in drop]
 
 
-def _reroll(taken, models, reports, log):
+def _reroll(taken: list[Pair], models: list[Json], reports: dict[str, Json], log: CalcLog) -> list[Pair]:
     """Step 6: aggregates whose parts were left to other models, excluded or dropped."""
     kept = {e["guid"] for _, e in taken}
     own = {m["id"]: {e["guid"] for e in m["elements"]} for m in models}
     has_body = {e["guid"] for m, e in taken for pe in [_parsed_index(m).get(e["guid"])]
                 if pe and pe["quantities"]["geometry"].get("hasBody")}
-    changed, emptied = set(), set()
+    changed: set[str] = set()
+    emptied: set[str] = set()
     for m, e in taken:
         gone = [c for c in e.get("child_guids", []) if c in own[m["id"]] and c not in kept]
         if not gone:
@@ -630,18 +643,18 @@ def _reroll(taken, models, reports, log):
     return [(m, e) for m, e in taken if e["guid"] not in emptied]
 
 
-def _parsed_index(m: dict) -> dict:
+def _parsed_index(m: Json) -> dict[str, Json]:
     if "_parsed_index" not in m:
         m["_parsed_index"] = {e["id"]: e for e in m["parsed"]["elements"]}
-    return m["_parsed_index"]
+    return cast("dict[str, Json]", m["_parsed_index"])
 
 
-def link(taken: list[dict], models: list[dict], log: CalcLog, warnings: list[dict]):
+def link(taken: list[Json], models: list[Json], log: CalcLog, warnings: list[Json]) -> None:
     """Step 7, on the combined elements (each carries model_id): fillings to hosts, rooms to the
     elements they lie on, elements passing through others, across models."""
     by_id = {m["id"]: m for m in models}
     tk = {e["guid"]: e for e in taken}
-    model_of = {e["guid"]: by_id.get(e.get("model_id")) for e in taken}
+    model_of: ModelOf = {e["guid"]: by_id.get(e.get("model_id")) for e in taken}
     fills = _fill_openings(taken, tk, model_of, models, log, warnings)
     no_mesh = [m["fileName"] for m in models if not m.get("meshes")]
     if no_mesh:
@@ -653,11 +666,12 @@ def link(taken: list[dict], models: list[dict], log: CalcLog, warnings: list[dic
     _footings_across(taken, model_of, log)
 
 
-def _fill_openings(taken, tk, model_of, models, log, warnings) -> dict[str, dict]:
+def _fill_openings(taken: list[Json], tk: dict[str, Json], model_of: ModelOf, models: list[Json], log: CalcLog,
+                   warnings: list[Json]) -> dict[str, Json]:
     """Doors and windows whose host is not taken -> the unfilled opening of another model's taken
     element in the same place. Returns {opening guid: filling element}."""
-    fills: dict[str, dict] = {}                                  # opening guid -> filling element
-    openings = []                                                 # (host element, parsed opening)
+    fills: dict[str, Json] = {}                                  # opening guid -> filling element
+    openings: list[Pair] = []                                     # (host element, parsed opening)
     for e in taken:
         m = model_of[e["guid"]]
         if m is None or not e.get("openings"):
@@ -670,7 +684,8 @@ def _fill_openings(taken, tk, model_of, models, log, warnings) -> dict[str, dict
     stray = [e for e in taken if e["ifc_class"] in HOSTED and e.get("host_guid") not in tk
              and (e.get("host_guid") or not e.get("parent_guid"))
              and model_of[e["guid"]] is not None and e["guid"] in model_of[e["guid"]]["boxes"]]
-    matched, unhosted = 0, []
+    matched = 0
+    unhosted: list[str] = []
     for d in stray:
         box = model_of[d["guid"]]["boxes"][d["guid"]]
         best = max(((ratio(box, (o["bboxMin"], o["bboxMax"])), h, o) for h, o in openings
@@ -708,12 +723,12 @@ def _fill_openings(taken, tk, model_of, models, log, warnings) -> dict[str, dict
     return fills
 
 
-def _rooms_across(taken, tk, model_of, fills, log):
+def _rooms_across(taken: list[Json], tk: dict[str, Json], model_of: ModelOf, fills: dict[str, Json], log: CalcLog) -> None:
     rooms = [e for e in taken if e["family"] == "space"]
     if not rooms:
         return
     names = {r["guid"]: (r.get("type_name") or r.get("name"), r.get("space_type")) for r in rooms}
-    solids = defaultdict(dict)                                   # model id -> {space id: room index}
+    solids: defaultdict[str, dict[str, Any]] = defaultdict(dict)  # model id -> {space id: room index}
     for r in rooms:
         m = model_of[r["guid"]]
         mesh = (m.get("meshes") or {}).get(r["guid"]) if m else None
@@ -756,16 +771,16 @@ def _rooms_across(taken, tk, model_of, fills, log):
         log.info("match", f"{linked} element(s) bound rooms of another model",
             code="log.federation.room_summary", params=dict(count=linked))
     # every room: bounded by the elements taken, openings in those elements
-    bounding = defaultdict(set)
+    bounding: defaultdict[str, set[str]] = defaultdict(set)
     for e in taken:
         for f in e.get("faces", []):
             if f.get("space") in names:
                 bounding[f["space"]].add(e["guid"])
     for r in rooms:
         m = model_of[r["guid"]]
-        sp = next((s for s in m["parsed"]["spatial"] if s["id"] == r["guid"]), {}) if m else {}
+        sp: Json = next((s for s in m["parsed"]["spatial"] if s["id"] == r["guid"]), {}) if m else {}
         r["bounded_by"] = sorted(bounding.get(r["guid"], ()))
-        ops = []
+        ops: list[Json] = []
         for h in r["bounded_by"]:
             hm = model_of[h]
             for o in (hm["parsed"]["openings"] if hm else []):
@@ -775,19 +790,19 @@ def _rooms_across(taken, tk, model_of, fills, log):
         set_room_openings(r, facing_openings(sp.get("geometry") or {}, ops))
 
 
-def _near(box, boxes: dict, guids, margin: float) -> list[str]:
+def _near(box: Any, boxes: dict[str, Any], guids: Iterable[str], margin: float) -> list[str]:
     """The guids among `guids` whose box (in `boxes`) comes within `margin` of `box`."""
     lo, hi = np.asarray(box[0], dtype=float) - margin, np.asarray(box[1], dtype=float) + margin
     return [g for g in guids if g in boxes and np.all(np.asarray(boxes[g][1]) >= lo) and np.all(np.asarray(boxes[g][0]) <= hi)]
 
 
-def _footings_across(taken, model_of, log):
+def _footings_across(taken: list[Json], model_of: ModelOf, log: CalcLog) -> None:
     """E-03: a footing's faces standing up less the part against another model's taken closed solid (a wall,
     a slab, a footing of the other model), as the parser deducts the part against its own model's solids.
     The faces are tested against the footing's own model's solids first, so a point against both counts
     once; only footings measured from their mesh change. Needs both models' meshes."""
     solids: dict[str, list[str]] = defaultdict(list)           # model id -> taken closed contact solids
-    models: dict[str, dict] = {}
+    models: dict[str, Json] = {}
     for e in taken:
         m = model_of[e["guid"]]
         if e["ifc_class"] not in geometry.CONTACT_CLASSES or m is None or not m.get("meshes") or e["guid"] not in m["meshes"]:
@@ -829,20 +844,21 @@ def _footings_across(taken, model_of, log):
                    code="log.measure.formwork_faces", params=dict(name=e.get("name") or e["guid"], faces=[bit]))
 
 
-def _embedded_across(taken, tk, model_of, log):
+def _embedded_across(taken: list[Json], tk: dict[str, Json], model_of: ModelOf, log: CalcLog) -> None:
     for e in taken:                                              # what passes through it may have been dropped
         if e.get("embedded"):
             e["embedded"] = [x for x in e["embedded"] if x["guid"] in tk] or None
             if e["embedded"] is None:
                 del e["embedded"]
 
-    def solid(e):
+    def solid(e: Json) -> Any:
         m = model_of[e["guid"]]
         return (m.get("meshes") or {}).get(e["guid"]) if m else None
     hosts = [e for e in taken if e["family"] in ("planar", "space") and solid(e) is not None]   # rooms: columns in them
     rods = sorted((e for e in taken if e["family"] == "linear" and solid(e) is not None),
                   key=lambda e: solid(e).bounds[0][0])
-    found, failed = 0, []
+    found = 0
+    failed: list[list[str]] = []
     for h in hosts:
         H = solid(h)
         for r in rods:

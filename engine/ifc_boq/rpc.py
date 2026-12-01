@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 from base64 import b64decode, b64encode
+from collections.abc import Iterator
 from contextlib import contextmanager
 from threading import BoundedSemaphore
+from typing import Any
 
 from . import codelist_import, id_rename, presets
 from . import templates as item_texts
@@ -31,7 +33,7 @@ class Busy(RuntimeError):
 
 
 @contextmanager
-def _workbook_slot():
+def _workbook_slot() -> Iterator[None]:
     if not WORKBOOK_READS.acquire(timeout=WORKBOOK_WAIT_SECONDS):
         raise Busy("The engine is reading other workbooks right now; try again in a moment.")
     try:
@@ -40,7 +42,7 @@ def _workbook_slot():
         WORKBOOK_READS.release()
 
 
-def call(op: str, request: dict, storage: Storage) -> dict:
+def call(op: str, request: dict[str, Any], storage: Storage) -> dict[str, Any]:
     """One rpc. An rpc that reads a stored file (`names`, `codelist-read`, `lines-read`) carries a signed URL for
     it from the API (`storage`, review D-50); `storage` serves a call without one (tests)."""
     storage = granted(request.get("storage"), storage)

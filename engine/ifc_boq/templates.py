@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Iterator
 from typing import Any
 
 from .expr import compile_expr, fmt, syntax_problem, tokenize
@@ -14,12 +15,13 @@ LINE_FIELDS = {
 }
 
 
-def _source(match: re.Match) -> str:
+def _source(match: re.Match[str]) -> str:
     return match[1].strip().removeprefix("expr:").strip()
 
 
-def render(template: str, evaluator, context: dict, on_blank=None) -> str:
-    def substitute(match: re.Match) -> str:
+def render(template: str, evaluator: Any, context: dict[str, Any],
+           on_blank: Callable[[str], object] | None = None) -> str:
+    def substitute(match: re.Match[str]) -> str:
         source = _source(match)
         try:
             value = evaluator.evaluate(source, context)
@@ -37,7 +39,7 @@ def render(template: str, evaluator, context: dict, on_blank=None) -> str:
     return BLANK.sub(substitute, template)
 
 
-def _references(node: tuple):
+def _references(node: tuple[Any, ...]) -> Iterator[str]:
     if not node:
         return
     if node[0] == "var":

@@ -18,6 +18,8 @@ import csv
 import io
 import re
 from collections import Counter
+from collections.abc import Callable
+from typing import Any, cast
 
 from .units import unit_of
 
@@ -36,7 +38,7 @@ TITLE_FROM_TEXT = 120      # a title taken from an item text (one column for bot
 
 
 # ---------------------------------------------------------------------------- reading
-def _text(v) -> str:
+def _text(v: Any) -> str:
     if v is None:
         return ""
     if isinstance(v, float) and v.is_integer():
@@ -68,7 +70,7 @@ def _read_csv(data: bytes) -> list[list[str]]:
     return [[c.strip() for c in row] for row in csv.reader(io.StringIO(text), delimiter=delim)]
 
 
-def _read_xlsx(data: bytes, cell=_text) -> list[tuple[str, list[list[str]]]]:
+def _read_xlsx(data: bytes, cell: Callable[[Any], str] = _text) -> list[tuple[str, list[list[str]]]]:
     from .sheets.xlsx_guard import open_workbook, uncached_formulas
     wb = open_workbook(data)
     if blank := uncached_formulas(wb, limit=10):
@@ -88,7 +90,7 @@ def _read_xlsx(data: bytes, cell=_text) -> list[tuple[str, list[list[str]]]]:
     return out
 
 
-def read_table(file_name: str, data: bytes, cell=_text) -> dict:
+def read_table(file_name: str, data: bytes, cell: Callable[[Any], str] = _text) -> dict[str, Any]:
     """{ sheets: [ { name, rows, guess } ] }. Raises ValueError for unsupported files. `cell` writes an Excel cell's
     value as text (the line import writes number cells in the firm's format, review D-37)."""
     name = file_name.lower()
@@ -114,7 +116,7 @@ def read_table(file_name: str, data: bytes, cell=_text) -> dict:
 
 
 # ---------------------------------------------------------------------------- guessing
-def guess(rows: list[list[str]]) -> dict:
+def guess(rows: list[list[str]]) -> dict[str, Any]:
     """Header row (0-based), columns for code / title / parent / description / level, and a separator."""
     header = 0
     for i, r in enumerate(rows[:30]):
@@ -123,7 +125,7 @@ def guess(rows: list[list[str]]) -> dict:
             header = i
             break
     head = [c.lower() for c in rows[header]] if rows else []
-    out: dict = {"headerRow": header}
+    out: dict[str, Any] = {"headerRow": header}
     taken: set[int] = set()
     for key in ("parent", "level", "code", "description", "title", "unit"):   # "Parent code" is a parent, not a code
         for i, h in enumerate(head):
@@ -133,7 +135,7 @@ def guess(rows: list[list[str]]) -> dict:
                 break
     body = rows[header + 1:]
     if "code" not in out and body:          # the column whose values look most like codes
-        def codeish(i):
+        def codeish(i: int) -> float:
             vals = [r[i] for r in body[:200] if i < len(r) and r[i]]
             return sum(1 for v in vals if len(v) <= 20 and re.search(r"\d", v)) / max(len(vals), 1)
         best = max(range(len(head)), key=codeish, default=None)
@@ -145,7 +147,7 @@ def guess(rows: list[list[str]]) -> dict:
     if "title" not in out and body:         # the longest text column
         lens = {i: sum(len(r[i]) for r in body[:200] if i < len(r)) for i in range(len(head)) if i not in taken}
         if lens:
-            out["title"] = max(lens, key=lens.get)
+            out["title"] = max(lens, key=cast("Callable[[int], int]", lens.get))
     if "code" in out:
         out["separator"] = guess_separator([r[out["code"]] for r in body if out["code"] < len(r) and r[out["code"]]])
     return out
@@ -163,12 +165,12 @@ def guess_separator(codes: list[str]) -> str | None:
 
 
 # ---------------------------------------------------------------------------- building
-def natural(code: str) -> list:
+def natural(code: str) -> list[tuple[int, int, str]]:
     """Codes in the sheet's and the Excel's order: digit runs compare as numbers, "2" before "10"."""
     return [(0, int(part), "") if part.isdigit() else (1, 0, part.lower()) for part in re.findall(r"\d+|\D+", code)]
 
 
-def out_of_order(codes: list[dict]) -> str | None:
+def out_of_order(codes: list[dict[str, Any]]) -> str | None:
     """The first code the file lists after a sibling that sorts after it (review D-38), else None."""
     last: dict[str | None, str] = {}
     for c in codes:
@@ -179,7 +181,7 @@ def out_of_order(codes: list[dict]) -> str | None:
     return None
 
 
-def derive_hierarchy(codes: list[dict], separator: str | None) -> None:
+def derive_hierarchy(codes: list[dict[str, Any]], separator: str | None) -> None:
     """Fill `parent` from the separator where missing, then `level` for every code (in place)."""
     known = {c["code"] for c in codes}
     if separator:
@@ -202,8 +204,8 @@ def derive_hierarchy(codes: list[dict], separator: str | None) -> None:
         c["level"] = lvl
 
 
-def build_codes(rows: list[list[str]], header_row: int, mapping: dict, hierarchy: str = "separator",
-                separator: str | None = None) -> dict:
+def build_codes(rows: list[list[str]], header_row: int, mapping: dict[str, Any], hierarchy: str = "separator",
+                separator: str | None = None) -> dict[str, Any]:
     """mapping: { code, title, parent?, description?, level?, unit?, extra?: [col], keepOther?: bool } as column
     indexes. `keepOther` (review D-35) keeps every column the mapping doesn't use, as each code's `extra` under its
     header. `unit` (review D-38) is read as a registry unit ("m²" is m2); one it doesn't know is a problem. When the
@@ -214,7 +216,7 @@ def build_codes(rows: list[list[str]], header_row: int, mapping: dict, hierarchy
         used = {v for k, v in mapping.items() if k in ("code", "title", "parent", "description", "level", "unit") and v is not None}
         width = max((len(r) for r in rows[header_row:]), default=0)
         extra_cols = [i for i in range(width) if i not in used]
-    col = lambda r, k: (r[mapping[k]].strip() if mapping.get(k) is not None and mapping[k] < len(r) else "")
+    col: Callable[[list[str], str], str] = lambda r, k: (r[mapping[k]].strip() if mapping.get(k) is not None and mapping[k] < len(r) else "")
     codes, seen, problems = [], set(), []
     skipped = dup = untitled = 0
     bad_units: list[str] = []
@@ -236,7 +238,7 @@ def build_codes(rows: list[list[str]], header_row: int, mapping: dict, hierarchy
         if title_is_text:
             first = title.splitlines()[0].strip() if title else ""
             title = first if len(first) <= TITLE_FROM_TEXT else first[:TITLE_FROM_TEXT - 1].rstrip() + "…"
-        c: dict = {"code": code, "title": title}
+        c: dict[str, Any] = {"code": code, "title": title}
         if col(r, "description"):
             c["description"] = col(r, "description")
         if unit_text := col(r, "unit"):

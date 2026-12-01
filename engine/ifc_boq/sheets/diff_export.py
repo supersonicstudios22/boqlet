@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from io import BytesIO
+from typing import Any
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
@@ -17,14 +18,14 @@ SUMMARY = {
 }
 
 
-def _append(sheet, row):
+def _append(sheet: Any, row: list[Any]) -> None:
     sheet.append(row)
     for cell in sheet[sheet.max_row]:
         if cell.data_type == "f":
             cell.data_type = "s"
 
 
-def _table(sheet, columns, widths):
+def _table(sheet: Any, columns: list[str], widths: list[int]) -> None:
     _append(sheet, columns)
     for cell in sheet[1]:
         cell.font = Font(bold=True)
@@ -34,7 +35,7 @@ def _table(sheet, columns, widths):
         sheet.column_dimensions[get_column_letter(position)].width = width
 
 
-def render(diff, meta):
+def render(diff: dict[str, Any], meta: dict[str, Any]) -> bytes:
     wb = Workbook()
     summary = wb.active
     summary.title = "Summary"

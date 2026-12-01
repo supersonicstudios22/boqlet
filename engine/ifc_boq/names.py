@@ -16,6 +16,7 @@ import math
 import re
 import unicodedata
 from collections import defaultdict
+from typing import Any
 
 from . import user_regex
 from .expr import Expr
@@ -40,19 +41,20 @@ def py_regex(pattern: str) -> str:
     return user_regex.translate(pattern)
 
 
-def as_list(x):
+def as_list(x: Any) -> list[Any]:
     return x if isinstance(x, list) else [x]
 
 
 class Resolver:
-    def __init__(self, dictionaries: list[dict], settings: dict | None = None, decision_entries: list[dict] | None = None):
+    def __init__(self, dictionaries: list[dict[str, Any]], settings: dict[str, Any] | None = None,
+                 decision_entries: list[dict[str, Any]] | None = None):
         self.settings = settings or {}
         order = self.settings.get("layerOrder", ["project", "company", "global"])
         self.layer_order = ["decision"] + [l for l in order if l != "decision"]
         self.match_order = self.settings.get("matchOrder", list(METHODS))
-        self.terms: dict[str, dict] = {}
-        self.entries: dict[str, list] = defaultdict(list)
-        self.extractors: list[dict] = []
+        self.terms: dict[str, dict[str, Any]] = {}
+        self.entries: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        self.extractors: list[dict[str, Any]] = []
         self.dictionary_ids = [d["id"] for d in dictionaries]
         # global first so company/project terms can refine global ones
         for d in sorted(dictionaries, key=lambda d: LAYERS[::-1].index(d["layer"])):
@@ -76,10 +78,10 @@ class Resolver:
                     raise user_regex.PatternError(f"'{e['id']}': the regex cannot be used: {reason}")
         self.broader = {k: v.get("broader") for k, v in self.terms.items()}
         self.expr = Expr(self.broader)
-        self.cache: dict = {}
+        self.cache: dict[tuple[Any, ...], dict[str, Any]] = {}
 
     # ---------------------------------------------------------------- matching
-    def matches(self, entry, raw: str) -> bool:
+    def matches(self, entry: dict[str, Any], raw: str) -> bool:
         m = entry["match"]
         lower = not entry.get("caseSensitive", False)
         acc = entry.get("ignoreAccents", True)
@@ -99,17 +101,17 @@ class Resolver:
             return any(pat.search(s) for s in dict.fromkeys((raw, fold(raw, acc, False), spaced)))
         return False
 
-    def when_ok(self, item, ctx) -> bool:
+    def when_ok(self, item: dict[str, Any], ctx: dict[str, Any]) -> bool:
         w = item.get("when")
         return True if not w else bool(self.expr.evaluate(w, ctx))
 
-    def resolve(self, field: str, raw: str | None, ctx: dict) -> dict:
+    def resolve(self, field: str, raw: str | None, ctx: dict[str, Any]) -> dict[str, Any]:
         if not raw:
             return {"field": field, "raw": raw or "", "term": None, "method": "none", "confidence": 0}
         key = (field, raw, ctx.get("ifc_class"), ctx.get("predefined_type"))
         if key in self.cache:
             return self.cache[key]
-        res = {"field": field, "raw": raw, "term": None, "method": "none", "confidence": 0}
+        res: dict[str, Any] = {"field": field, "raw": raw, "term": None, "method": "none", "confidence": 0}
         for layer in self.layer_order:
             hit = None
             for method in self.match_order:
@@ -130,8 +132,8 @@ class Resolver:
         return res
 
     # ---------------------------------------------------------------- extractors
-    def extract(self, field: str, raw: str | None, ctx: dict) -> dict:
-        out = {}
+    def extract(self, field: str, raw: str | None, ctx: dict[str, Any]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
         if not raw:
             return out
         for x in self.extractors:
@@ -153,10 +155,10 @@ class Resolver:
                                                 "override": x.get("override", False)})
         return out
 
-    def under(self, term, root) -> bool:
+    def under(self, term: str | None, root: str) -> bool:
         return self.expr.under(term, root)
 
-    def term_prop(self, term: str | None, prop: str):
+    def term_prop(self, term: str | None, prop: str) -> Any:
         """A term's property, inherited from broader terms (e.g. density)."""
         seen = 0
         while term and seen < 50:
@@ -183,7 +185,7 @@ class TermIndex:
     """Which terms fit a name (review C-16): the name's words against each term's id, label, translations and
     aliases, plus what the elements' IFC data says (class, IsExternal). Used to offer answers, never to resolve."""
 
-    def __init__(self, terms: dict[str, dict]):
+    def __init__(self, terms: dict[str, dict[str, Any]]):
         self.terms = {k: t for k, t in terms.items() if not t.get("deprecated") and k != UNSPECIFIED}
         self.vocab: dict[str, set[str]] = {}
         self.phrases: dict[str, list[str]] = {}
@@ -336,7 +338,7 @@ def name_proposals(index: TermIndex, field: object, raw: object, bsdd: object, a
     return out
 
 
-def decision_entries(decisions: list[dict]) -> list[dict]:
+def decision_entries(decisions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Answers to unknown_name questions become exact-match entries in the decision layer."""
     out = []
     for d in decisions:

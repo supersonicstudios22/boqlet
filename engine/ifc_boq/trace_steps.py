@@ -2,22 +2,25 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
+from typing import Any
 
 ORDER = {"start": 0, "derive": 0, "deduct": 1, "add": 2, "factor": 3, "round": 4, "edit": 5}
 
 
-def slot(spec):
+def slot(spec: Any) -> Any:
     return spec.get("param") if isinstance(spec, dict) else None
 
 
-def step(kind, code, value, params=None, param=None):
-    out = {"kind": kind, "code": f"trace.{code}", "params": params or {}, "value": value}
+def step(kind: str, code: str, value: float | None, params: dict[str, Any] | None = None,
+         param: str | None = None) -> dict[str, Any]:
+    out: dict[str, Any] = {"kind": kind, "code": f"trace.{code}", "params": params or {}, "value": value}
     if param:
         out["param"] = param
     return out
 
 
-def collect(line, part_steps, guid=None):
+def collect(line: dict[str, Any], part_steps: Iterable[dict[str, Any]], guid: str | None = None) -> None:
     """Group like contributions so a large take-off still has a compact explanation."""
     grouped = line.setdefault("_steps", {})
     for item in part_steps:
@@ -38,13 +41,14 @@ def collect(line, part_steps, guid=None):
             entry["elements"][guid] = None
 
 
-def quantity_delta(before, after, kind, code, params=None, param=None):
+def quantity_delta(before: float | None, after: float | None, kind: str, code: str,
+                   params: dict[str, Any] | None = None, param: str | None = None) -> list[dict[str, Any]]:
     if before is None or after is None or before == after:
         return []
     return [step(kind, code, after - before, params, param)]
 
 
-def finish(line):
+def finish(line: dict[str, Any]) -> None:
     measured = line.pop("_steps", {})
     trace = line["trace"]
     edit = line.get("overridden", {})
@@ -53,7 +57,7 @@ def finish(line):
     original_unit = edit.get("engineUnit", unit)
     original = edit.get("engineQuantity") if edited else line["quantity"]
     quantity = line["quantity"]
-    merged = []
+    merged: list[dict[str, Any]] = []
     for item in sorted(measured.values(), key=lambda item: ORDER[item["kind"]]):
         if item["elements"]:
             item["elements"] = list(item["elements"])
@@ -76,7 +80,7 @@ def finish(line):
     trace["steps"] = [*merged, dict(step("result", "result", quantity), unit=unit)]
 
 
-def describe(item):
+def describe(item: dict[str, Any]) -> str:
     kind, value = item["kind"], item["value"]
     params = item["params"]
     unit = item.get("unit", "")

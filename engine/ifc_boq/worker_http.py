@@ -11,10 +11,12 @@ import hmac
 import json
 import logging
 import os
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from threading import Event
+from typing import TYPE_CHECKING, Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from starlette.responses import StreamingResponse
@@ -24,12 +26,17 @@ from .paths import CACHE
 from .storage import LocalStorage, NoStorage, S3Storage, Storage, StorageDenied
 from .worker import JOB_TYPES, JobCancelled, execute, health
 
+if TYPE_CHECKING:
+    from multiprocessing.connection import _ConnectionBase
+
+    from .worker import Progress
+
 TOKEN_ENV = "BOQLET_WORKER_TOKEN"
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.slots = asyncio.Semaphore(max(1, int(os.environ.get("ENGINE_HTTP_CONCURRENCY", "1"))))
     if not os.environ.get(TOKEN_ENV):
         logger.warning("%s is not set: /jobs and /rpc accept calls without a credential", TOKEN_ENV)
@@ -71,16 +78,16 @@ ISOLATED = {"parse"}
 CANCEL_GRACE_S = 5.0
 
 
-def _isolated(envelope: dict, send, local: Storage | None) -> None:
+def _isolated(envelope: dict[str, Any], send: _ConnectionBase[Any, Any], local: Storage | None) -> None:
     """The child's side: `execute` with progress sent back over the pipe."""
-    def progress(stage, pct, message):
+    def progress(stage: str, pct: float, message: str) -> None:
         send.send({"stage": stage, "pct": pct, "message": message})
 
     with send:
         send.send(execute(envelope, local or storage(), progress))
 
 
-def execute_isolated(envelope: dict, progress, cancelled: Event) -> dict:
+def execute_isolated(envelope: dict[str, Any], progress: Progress, cancelled: Event) -> dict[str, Any]:
     """`execute` in a child process: its progress relayed, and the process terminated as soon as the job is
     cancelled (the caller went away) or `progress` raises JobCancelled."""
     from .worker_queue import _failure, _job_context
@@ -122,26 +129,26 @@ def execute_isolated(envelope: dict, progress, cancelled: Event) -> dict:
 
 
 @app.post("/jobs/{kind}", dependencies=[Depends(authorised)])
-async def jobs(kind: str, envelope: dict, request: Request):
+async def jobs(kind: str, envelope: dict[str, Any], request: Request) -> StreamingResponse:
     if kind not in JOB_TYPES:
         raise HTTPException(404, "Unknown job type")
     if envelope.get("type") != kind or not envelope.get("jobId"):
         raise HTTPException(422, "The job type and id must match the envelope")
     backend = storage()
 
-    async def stream():
-        messages = asyncio.Queue()
+    async def stream() -> AsyncIterator[bytes]:
+        messages: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
         loop = asyncio.get_running_loop()
         cancelled = Event()
 
-        def progress(stage, pct, message):
+        def progress(stage: str, pct: float, message: str) -> None:
             if cancelled.is_set():
                 raise JobCancelled()
             loop.call_soon_threadsafe(messages.put_nowait, {
                 "jobId": envelope["jobId"], "stage": stage, "pct": pct, "message": message,
             })
 
-        async def run():
+        async def run() -> None:
             async with request.app.state.slots:
                 if not cancelled.is_set():
                     if kind in ISOLATED:
@@ -167,7 +174,7 @@ async def jobs(kind: str, envelope: dict, request: Request):
 
 
 @app.post("/rpc/{op}", dependencies=[Depends(authorised)])
-def invoke(op: str, request: dict):
+def invoke(op: str, request: dict[str, Any]):  # type: ignore[no-untyped-def]  # an annotation becomes FastAPI's response_model
     if op not in rpc.OPERATIONS:
         raise HTTPException(404, "Unknown RPC operation")
     try:

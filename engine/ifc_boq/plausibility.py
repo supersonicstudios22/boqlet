@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from collections.abc import Mapping, Sequence
+from typing import Any, cast
 
 from .expr import fmt
 
@@ -41,28 +43,29 @@ HOSTED = ("IfcDoor", "IfcWindow")
 WALLS = ("IfcWall", "IfcWallStandardCase", "IfcCurtainWall")
 
 
-def settings_of(resolution: dict | None) -> tuple[float, float, set[str]]:
+def settings_of(resolution: dict[str, Any] | None) -> tuple[float, float, set[str]]:
     p = (resolution or {}).get("plausibility") or {}
     words = p.get("slabNameWords")
     return (float(p.get("maxSlabThickness", MAX_SLAB_THICKNESS)), float(p.get("storeySlabAreaFactor", STOREY_SLAB_AREA_FACTOR)),
             {w.lower() for w in (SLAB_NAME_WORDS if words is None else words)})
 
 
-def floor_slab(e: dict) -> bool:
+def floor_slab(e: dict[str, Any]) -> bool:
     return e["ifc_class"] == "IfcSlab" and (e.get("predefined_type") or "").upper() not in FLOOR_SLAB_EXCLUDE
 
 
-def _words(*texts) -> set[str]:
+def _words(*texts: Any) -> set[str]:
     return {w.lower() for t in texts if t for w in re.findall(r"[^\W\d_]+", str(t))}
 
 
-def element_warnings(elements: list[dict], geometry: dict[str, dict], measured: set[str], resolution: dict | None) -> list[dict]:
+def element_warnings(elements: list[dict[str, Any]], geometry: dict[str, dict[str, Any]], measured: set[str],
+                     resolution: dict[str, Any] | None) -> list[dict[str, Any]]:
     """Per element type: slabs thicker than wide or than the limit, slabs named like piles, pads or caps.
     `geometry`: GlobalId -> the parser's geometry block (oriented box); `measured`: elements a rule measures."""
     max_t, _, words = settings_of(resolution)
-    groups: dict[tuple, dict] = {}
+    groups: dict[tuple[str, str, Any], dict[str, Any]] = {}
 
-    def add(check: str, e: dict, **params):
+    def add(check: str, e: dict[str, Any], **params: Any) -> None:
         key = (check, e["ifc_class"], e.get("type_name") or e.get("name"))
         g = groups.setdefault(key, {"check": check, "ifcClass": e["ifc_class"], "typeName": key[2], "guids": [], **params})
         g["guids"].append(e["guid"])
@@ -92,7 +95,8 @@ def element_warnings(elements: list[dict], geometry: dict[str, dict], measured: 
     return out
 
 
-def line_warnings(lines: list[dict], elements: list[dict], building: dict, resolution: dict | None) -> list[dict]:
+def line_warnings(lines: list[dict[str, Any]], elements: list[dict[str, Any]], building: dict[str, Any],
+                  resolution: dict[str, Any] | None) -> list[dict[str, Any]]:
     """Lines of floor slabs larger than footprint x storeys; storeys whose floor slabs exceed factor x footprint."""
     _, factor, _ = settings_of(resolution)
     by_guid = {e["guid"]: e for e in elements}
@@ -106,32 +110,35 @@ def line_warnings(lines: list[dict], elements: list[dict], building: dict, resol
             # is the normal case for one storey, and the line is rounded while the limit is not (S10)
             if (l.get("unit") == "m2" and l.get("quantity") and l["quantity"] > limit * 1.01 and els
                     and all(e and floor_slab(e) for e in els)):
-                out.append({"code": "implausible", "guids": [e["guid"] for e in els],
+                out.append({"code": "implausible", "guids": [e["guid"] for e in cast("list[dict[str, Any]]", els)],
                             "message": f"'{l['description']}': {fmt(round(l['quantity'], 2))} m2, more than the building's "
                                        f"footprint x storeys ({fmt(round(limit, 2))} m2).",
                             "params": {"check": "line_area", "description": l["description"], "area": l["quantity"],
                                        "limit": round(limit, 3), "lineKey": l["key"]}})
     if footprint:
-        plan: dict[str, list] = defaultdict(list)
+        plan: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for e in elements:
             if floor_slab(e) and e.get("storey") is not None and (e.get("footprint_area") or e.get("net_area")):
                 plan[e["storey"]].append(e)
-        for storey, els in sorted(plan.items()):
-            area = sum(e.get("footprint_area") or e.get("net_area") for e in els)
+        for storey, slabs in sorted(plan.items()):
+            area = sum(cast(float, e.get("footprint_area") or e.get("net_area")) for e in slabs)
             if area > factor * footprint:
-                out.append({"code": "implausible", "guids": [e["guid"] for e in els],
+                out.append({"code": "implausible", "guids": [e["guid"] for e in slabs],
                             "message": f"Storey '{storey}': {fmt(round(area, 2))} m2 of floor slabs, more than {fmt(factor)} x "
                                        f"the footprint ({fmt(round(footprint, 2))} m2).",
                             "params": {"check": "storey_area", "storey": storey, "area": round(area, 3), "factor": factor,
                                        "footprint": round(footprint, 3)}})
     return out
 
-def _gap(a: tuple, b: tuple) -> float:
+Box = Sequence[Sequence[float]]
+
+
+def _gap(a: Box, b: Box) -> float:
     """Distance between two boxes (0 when they touch or overlap)."""
-    return sum(max(0.0, max(a[0][i], b[0][i]) - min(a[1][i], b[1][i])) ** 2 for i in range(3)) ** 0.5
+    return cast(float, sum(max(0.0, max(a[0][i], b[0][i]) - min(a[1][i], b[1][i])) ** 2 for i in range(3)) ** 0.5)
 
 
-def unhosted_warnings(elements: list[dict], boxes: dict[str, tuple]) -> list[dict]:
+def unhosted_warnings(elements: list[dict[str, Any]], boxes: Mapping[str, Box]) -> list[dict[str, Any]]:
     """A door or window that fills no opening and is not part of an aggregate (a curtain wall's doors are): no wall
     is reduced by it. Names the nearest wall by bounding box (A-08)."""
     walls = [e for e in elements if e["ifc_class"] in WALLS and e["guid"] in boxes]

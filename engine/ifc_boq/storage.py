@@ -14,11 +14,11 @@ import shutil
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Any, BinaryIO, Protocol
+from typing import IO, Any, BinaryIO, NoReturn, Protocol, cast
 
 
 class Storage(Protocol):
@@ -46,7 +46,7 @@ class LocalStorage:
             raise ValueError("Storage key leaves the configured root")
         return target
 
-    def open(self, key: str):
+    def open(self, key: str) -> BinaryIO:
         return self._path(key).open("rb")
 
     def exists(self, key: str) -> bool:
@@ -56,7 +56,7 @@ class LocalStorage:
         return self._path(key).read_bytes()
 
     @contextmanager
-    def _writer(self, key: str):
+    def _writer(self, key: str) -> Iterator[IO[bytes]]:
         target = self._path(key)
         target.parent.mkdir(parents=True, exist_ok=True)
         with NamedTemporaryFile(dir=target.parent, delete=False) as stream:
@@ -85,7 +85,7 @@ class S3Storage:
         self.client = boto3.client("s3", endpoint_url=endpoint_url)
 
     @contextmanager
-    def open(self, key: str):
+    def open(self, key: str) -> Iterator[BinaryIO]:
         validate_key(key)
         stream = self.client.get_object(Bucket=self.bucket, Key=key)["Body"]
         try:
@@ -130,11 +130,11 @@ class StorageDenied(PermissionError):
 class NoStorage:
     """`ENGINE_STORAGE=presigned`: the worker has no storage of its own and refuses a job without signed URLs."""
 
-    def _refuse(self, key: str):
+    def _refuse(self, key: str) -> NoReturn:
         raise StorageDenied(f"This worker reads and writes storage only through a job's signed URLs ({key})",
                             retryable=True)
 
-    def open(self, key: str):
+    def open(self, key: str) -> AbstractContextManager[BinaryIO]:
         self._refuse(key)
 
     def exists(self, key: str) -> bool:
@@ -155,7 +155,7 @@ class NoStorage:
 Transport = Callable[[urllib.request.Request, float], Any]
 
 
-def _urlopen(request: urllib.request.Request, timeout: float):
+def _urlopen(request: urllib.request.Request, timeout: float) -> Any:
     return urllib.request.urlopen(request, timeout=timeout)  # http(s) only: checked by SignedUrlStorage
 
 
@@ -171,10 +171,10 @@ class SignedUrlStorage:
     ATTEMPTS = 3
     TIMEOUT_S = 120.0
 
-    def __init__(self, grant: Mapping, *, transport: Transport | None = None):
+    def __init__(self, grant: Mapping[str, Any], *, transport: Transport | None = None):
         if not isinstance(grant, Mapping):
             raise ValueError("storage: expected an object of signed URLs")
-        tables = []
+        tables: list[dict[str, str]] = []
         for verb in ("get", "put"):
             table = grant.get(verb) or {}
             if not isinstance(table, Mapping):
@@ -187,7 +187,7 @@ class SignedUrlStorage:
         self._get, self._put = tables
         self._transport = transport or _urlopen
 
-    def _url(self, table: dict, key: str, verb: str) -> str:
+    def _url(self, table: dict[str, str], key: str, verb: str) -> str:
         validate_key(key)
         url = table.get(key)
         if url is None:
@@ -195,7 +195,7 @@ class SignedUrlStorage:
         return url
 
     def _send(self, method: str, url: str, key: str, body: Callable[[], Any] | None = None,
-              headers: Mapping[str, str] | None = None):
+              headers: Mapping[str, str] | None = None) -> Any:
         for attempt in range(1, self.ATTEMPTS + 1):
             request = urllib.request.Request(url, data=body() if body else None, method=method,
                                              headers=dict(headers or {}))
@@ -214,7 +214,7 @@ class SignedUrlStorage:
         raise AssertionError("unreachable")
 
     @contextmanager
-    def open(self, key: str):
+    def open(self, key: str) -> Iterator[BinaryIO]:
         response = self._send("GET", self._url(self._get, key, "read"), key)
         try:
             yield response
@@ -245,7 +245,7 @@ class SignedUrlStorage:
     def put_file(self, key: str, source: Path) -> None:
         streams: list[BinaryIO] = []
 
-        def body():
+        def body() -> BinaryIO:
             while streams:
                 streams.pop().close()
             streams.append(source.open("rb"))
@@ -264,12 +264,12 @@ def granted(grant: Any, fallback: Storage) -> Storage:
     return fallback if grant is None else SignedUrlStorage(grant)
 
 
-def read_json_gzip(storage: Storage, key: str) -> dict:
+def read_json_gzip(storage: Storage, key: str) -> dict[str, Any]:
     with storage.open(key) as stream, gzip.GzipFile(fileobj=stream) as decoded:
-        return json.load(decoded)
+        return cast("dict[str, Any]", json.load(decoded))
 
 
-def write_json_gzip(storage: Storage, key: str, doc: dict) -> None:
+def write_json_gzip(storage: Storage, key: str, doc: dict[str, Any]) -> None:
     with NamedTemporaryFile(delete=False) as stream:
         temp = Path(stream.name)
     try:

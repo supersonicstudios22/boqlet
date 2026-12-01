@@ -19,7 +19,9 @@ import sys
 import time
 import traceback
 import zipfile
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import ifcopenshell.ifcopenshell_wrapper as ifc_schema
 import jsonschema
@@ -29,7 +31,7 @@ from .parse import parse_file
 from .paths import SCHEMAS
 
 
-def schema_errors(doc: dict, name: str) -> list[str]:
+def schema_errors(doc: dict[str, Any], name: str) -> list[str]:
     schema = json.loads((SCHEMAS / name).read_text(encoding="utf-8"))
     v = jsonschema.validators.validator_for(schema)(schema)
     return [f"{'/'.join(map(str, e.absolute_path))}: {e.message[:200]}" for e in v.iter_errors(doc)][:5]
@@ -56,8 +58,9 @@ def supported(schema: str | None) -> bool:
         return False
 
 
-def run_one(path: Path, request: dict, overlaps: bool) -> tuple[dict, dict | None, dict | None]:
-    rec: dict = {"file": str(path)}
+def run_one(path: Path, request: dict[str, Any],
+            overlaps: bool) -> tuple[dict[str, Any], dict[str, Any] | None, dict[str, Any] | None]:
+    rec: dict[str, Any] = {"file": str(path)}
     t0 = time.time()
     schema = header_schema(path)
     if not supported(schema):
@@ -84,7 +87,7 @@ def run_one(path: Path, request: dict, overlaps: bool) -> tuple[dict, dict | Non
     return rec, parsed, result
 
 
-def main(argv=None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", help="folder searched recursively for .ifc and .ifczip files")
     ap.add_argument("--rules", default=None, help="rule set id or path (default: as-modelled)")

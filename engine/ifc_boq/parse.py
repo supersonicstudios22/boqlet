@@ -119,7 +119,7 @@ def scalar(v):
     return str(v)
 
 
-def sha256(path):
+def sha256(path: str | os.PathLike[str]) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):

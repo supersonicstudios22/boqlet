@@ -14,6 +14,7 @@ import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import Any
 
 from .paths import FIXTURES, ROOT
 
@@ -23,7 +24,7 @@ TESTED = ("tested: complete", "tested: needs input")
 SCHEMA_ORDER = ["IFC20_LONGFORM", "IFC2X_FINAL", "IFC2X2_FINAL", "IFC2X3", "IFC4", "IFC4X3", "IFC4X3_ADD2"]
 
 
-def cell(text) -> str:
+def cell(text: Any) -> str:
     return str(text if text not in (None, "") else "").replace("|", "/").replace("\n", " ")
 
 
@@ -32,7 +33,7 @@ def schema_label(s: str | None) -> str:
             "IFC4": "IFC4", "IFC4X3": "IFC4.3", "IFC4X3_ADD2": "IFC4.3"}.get(s or "", s or "?")
 
 
-def render(cat: dict) -> str:
+def render(cat: dict[str, Any]) -> str:
     E = cat["entries"]
     out = [
         "# IFC corpus catalogue",
@@ -86,8 +87,8 @@ def render(cat: dict) -> str:
         lab = schema_label(s)
         if lab not in merged:
             merged.append(lab)
-    grid = defaultdict(lambda: defaultdict(lambda: [0, 0]))
-    old = Counter()
+    grid: defaultdict[str, defaultdict[str, list[int]]] = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    old: Counter[str] = Counter()
     for e in E:
         if not e.get("tool"):
             continue
@@ -110,7 +111,7 @@ def render(cat: dict) -> str:
 
     # discipline x schema (tested only)
     out += ["", "## Tested files by discipline and schema", ""]
-    dg = defaultdict(Counter)
+    dg: defaultdict[str, Counter[str]] = defaultdict(Counter)
     for e in E:
         if e["status"] in TESTED:
             dg[e.get("discipline") or "unknown"][schema_label(e.get("schema"))] += 1
@@ -158,7 +159,7 @@ def render(cat: dict) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     src = Path(argv[0]) if argv else FIXTURES / "corpus" / "catalogue.json"
     dst = Path(argv[1]) if len(argv) > 1 else ROOT / "docs" / "testing" / "ifc-corpus-catalogue.md"

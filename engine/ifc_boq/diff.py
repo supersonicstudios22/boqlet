@@ -2,12 +2,17 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Collection, Iterable, Sequence
+from typing import Any, cast
+
+Json = dict[str, Any]
+Shares = dict[tuple[Any, Any], dict[str, float]]
 
 CHANGE_TYPES = ("added", "removed", "changed")
 LINE_FIELDS = ("quantity", "unit", "description", "codes")
 
 
-def _snapshot(line):
+def _snapshot(line: Json) -> Json:
     """The line as the BoQ shows it; an edited quantity also keeps the engine's value under it (BR-09)."""
     snapshot = {field: line[field] for field in LINE_FIELDS}
     edit = line.get("overridden") or {}
@@ -16,12 +21,12 @@ def _snapshot(line):
     return snapshot
 
 
-def _edit(line):
+def _edit(line: Json | None) -> Json | None:
     """What the user edited, without the engine values it replaced (those move with the model)."""
     return {k: v for k, v in (line.get("overridden") or {}).items() if not k.startswith("engine")} if line else None
 
 
-def _elements(model):
+def _elements(model: Json) -> dict[Any, Json]:
     parsed = model.get("parsed") or {}
     storeys = {node["id"]: node.get("name") for node in parsed.get("spatial", []) if node["kind"] == "storey"}
     catalogues = parsed.get("catalogues", {})
@@ -29,7 +34,7 @@ def _elements(model):
     types = {entry["id"]: entry.get("name") for entry in catalogues.get("types", [])}
     layers = {entry["id"]: entry for entry in catalogues.get("layerSets", [])}
 
-    def names(value):
+    def names(value: Any) -> Any:
         if isinstance(value, list):
             return [names(item) for item in value]
         if isinstance(value, dict):
@@ -50,13 +55,13 @@ def _elements(model):
     }
 
 
-def _shares(lines, models):
+def _shares(lines: dict[Any, Json], models: Sequence[Json]) -> Shares:
     traces = {m.get("traceId", m["modelId"]): m["modelId"] for m in models}
-    memberships = defaultdict(set)
-    for model in models:
-        for item in (model.get("parsed") or {}).get("elements", []):
-            memberships[item["id"]].add(model["modelId"])
-    output = defaultdict(dict)
+    memberships: defaultdict[Any, set[Any]] = defaultdict(set)
+    for source in models:
+        for item in (source.get("parsed") or {}).get("elements", []):
+            memberships[item["id"]].add(source["modelId"])
+    output: Shares = defaultdict(dict)
     for line in lines.values():
         for entry in line.get("trace", {}).get("elements", []):
             guid = entry["guid"]
@@ -72,17 +77,19 @@ def _shares(lines, models):
     return output
 
 
-def _model_changes(before, after, old_shares, new_shares, derived=frozenset()):
+def _model_changes(before: Iterable[Json], after: Iterable[Json], old_shares: Shares, new_shares: Shares,
+                   derived: Collection[str] = frozenset()) -> tuple[list[Json], list[Json], dict[str, set[str]], bool]:
     old_models = {m["modelId"]: m for m in before}
     new_models = {m["modelId"]: m for m in after}
-    changes, by_model = [], []
-    causes = defaultdict(set)
+    changes: list[Json] = []
+    by_model: list[Json] = []
+    causes: defaultdict[str, set[str]] = defaultdict(set)
     churn = False
     for model_id in dict.fromkeys([*new_models, *old_models]):
         first, second = old_models.get(model_id), new_models.get(model_id)
         if first and second and first["versionId"] == second["versionId"]:
             continue
-        name = (second or first)["name"]
+        name = cast(Json, second or first)["name"]
         old = _elements(first) if first else {}
         new = _elements(second) if second else {}
         counts = dict.fromkeys(CHANGE_TYPES, 0)
@@ -95,7 +102,7 @@ def _model_changes(before, after, old_shares, new_shares, derived=frozenset()):
             # element is its share of the item lines.
             measured_a = {key: share for key, share in a.items() if key not in derived}
             measured_b = {key: share for key, share in b.items() if key not in derived}
-            fields = []
+            fields: list[str] = []
             if left is None:
                 change = "added"
             elif right is None:
@@ -118,15 +125,16 @@ def _model_changes(before, after, old_shares, new_shares, derived=frozenset()):
     return changes, by_model, causes, churn
 
 
-def _rules(result):
+def _rules(result: Json) -> dict[Any, Json]:
     return {rule["id"]: rule for kind in ("items", "derived", "manual")
             for rule in result.get("ruleSet", {}).get(kind, [])}
 
 
-def _decision_changes(before, after):
+def _decision_changes(before: Iterable[Json], after: Iterable[Json]) -> tuple[set[Any], bool]:
     a = {d["questionId"]: d for d in before}
     b = {d["questionId"]: d for d in after}
-    guids, other = set(), False
+    guids: set[Any] = set()
+    other = False
     for key in a.keys() | b.keys():
         first, second = a.get(key), b.get(key)
         if first is not None and second is not None and first["answer"] == second["answer"]:
@@ -138,7 +146,7 @@ def _decision_changes(before, after):
     return guids, other
 
 
-def _override_keys(before, after):
+def _override_keys(before: Json, after: Json) -> tuple[set[Any], set[Any]]:
     a = {line["key"]: line for line in before["lines"]}
     b = {line["key"]: line for line in after["lines"]}
     keys = {key for key in a.keys() | b.keys() if _edit(a.get(key)) != _edit(b.get(key))}
@@ -147,7 +155,9 @@ def _override_keys(before, after):
     return keys, guids
 
 
-def compare(before, after, from_models=(), to_models=(), *, inputs_changed=(), from_decisions=(), to_decisions=()):
+def compare(before: Json, after: Json, from_models: Sequence[Json] = (), to_models: Sequence[Json] = (), *,
+            inputs_changed: Collection[str] = (), from_decisions: Iterable[Json] = (),
+            to_decisions: Iterable[Json] = ()) -> Json:
     a = {line["key"]: line for line in before["lines"] if not line.get("excluded")}
     b = {line["key"]: line for line in after["lines"] if not line.get("excluded")}
     a_shares, b_shares = _shares(a, from_models), _shares(b, to_models)
@@ -157,7 +167,7 @@ def compare(before, after, from_models=(), to_models=(), *, inputs_changed=(), f
     decisions, other_decisions = _decision_changes(from_decisions, to_decisions)
     overridden, overridden_guids = _override_keys(before, after)
     changed_rules = {rule for rule in a_rules.keys() | b_rules.keys() if a_rules.get(rule) != b_rules.get(rule)}
-    line_changes = []
+    line_changes: list[Json] = []
     for key in dict.fromkeys([*b, *a]):
         left, right = a.get(key), b.get(key)
         old = _snapshot(left) if left is not None else None
@@ -169,7 +179,7 @@ def compare(before, after, from_models=(), to_models=(), *, inputs_changed=(), f
                 snap["display"] = line["display"]
         causes = set(model_causes.get(key, ()))
         change = "added" if left is None else "removed" if right is None else "changed"
-        rule = (right or left)["ruleId"]
+        rule = cast(Json, right or left)["ruleId"]
         traces = [line.get("trace", {}) for line in (left, right) if line]
         guids = {entry["guid"] for trace in traces for entry in trace.get("elements", []) if entry["guid"]}
         if rule in changed_rules or (len(traces) == 2 and traces[0].get("params") != traces[1].get("params")):
@@ -178,7 +188,7 @@ def compare(before, after, from_models=(), to_models=(), *, inputs_changed=(), f
             causes.add("rules_changed")
         if key in overridden or any(trace.get("sourceLine") in overridden for trace in traces):
             causes.add("override_changed")
-        if (right or left)["ruleKind"] == "derived" and guids & overridden_guids and not causes:
+        if cast(Json, right or left)["ruleKind"] == "derived" and guids & overridden_guids and not causes:
             causes.add("override_changed")
         if guids & decisions or (other_decisions and not causes):
             causes.add("decision_changed")

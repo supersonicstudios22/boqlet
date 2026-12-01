@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import functools
 import re
+from typing import Any
 
 import re2
 
@@ -53,7 +54,7 @@ def problem(pattern: str) -> str | None:
     return None
 
 
-def compile(pattern: str, ignore_case: bool = True):
+def compile(pattern: str, ignore_case: bool = True) -> Any:
     """The compiled pattern (cached). Raises PatternError for a pattern `problem` refuses."""
     reason = _checked(pattern)
     if reason:
@@ -61,7 +62,7 @@ def compile(pattern: str, ignore_case: bool = True):
     return _compiled(pattern, ignore_case)
 
 
-def search(pattern: str, text: str, ignore_case: bool = True):
+def search(pattern: str, text: str, ignore_case: bool = True) -> Any:
     return compile(pattern, ignore_case).search(text)
 
 
@@ -71,7 +72,7 @@ def _checked(pattern: str) -> str | None:
 
 
 @functools.lru_cache(maxsize=4096)
-def _compiled(pattern: str, ignore_case: bool):
+def _compiled(pattern: str, ignore_case: bool) -> Any:
     options = re2.Options()
     options.case_sensitive = not ignore_case
     options.log_errors = False

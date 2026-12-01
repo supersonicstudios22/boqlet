@@ -29,9 +29,9 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import lru_cache
-from typing import Any
+from typing import Any, cast
 
 TOKEN = re.compile(r"""\s*(?:
     (?P<num>\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)|
@@ -41,6 +41,10 @@ TOKEN = re.compile(r"""\s*(?:
 )""", re.X)
 KEYWORDS = {"AND", "OR", "NOT", "TRUE", "FALSE", "NULL", "WHERE"}
 AGGREGATES = {"SUM", "COUNT", "AVG", "MIN", "MAX"}
+
+Token = tuple[str, str, int, int]
+Node = tuple[Any, ...]
+Record = list[tuple[int, int, Any, bool]]
 
 
 class ExprError(ValueError):
@@ -62,10 +66,10 @@ MAX_NESTING = 64         # brackets, calls, NOT and minus signs inside each othe
 MAX_TREE_DEPTH = 200     # operators chained in one expression (a + b + c ...): evaluation recurses this deep
 
 
-def tokenize(src: str):
+def tokenize(src: str) -> list[Token]:
     if len(src) > MAX_LENGTH:
         raise ExprError(f"The expression is {len(src):,} characters long; at most {MAX_LENGTH:,} are allowed")
-    pos, out = 0, []
+    pos, out = 0, cast(list[Token], [])
     n = len(src)
     while pos < n:
         if src[pos:].strip() == "":
@@ -73,7 +77,7 @@ def tokenize(src: str):
         m = TOKEN.match(src, pos)
         if not m or m.end() == pos:
             raise ExprError(f"Unexpected text at {pos}: {src[pos:pos + 20]!r} in {src!r}")
-        kind = m.lastgroup
+        kind = cast(str, m.lastgroup)
         val = m.group(kind)
         start = m.start(kind)
         if kind == "id" and val.upper() in KEYWORDS:
@@ -91,25 +95,25 @@ class _P:
         self.i = 0
         self.depth = 0
 
-    def nest(self):
+    def nest(self) -> None:
         """One level deeper (a bracket, a call, NOT, a minus sign); refuses more than MAX_NESTING (review A-27)."""
         self.depth += 1
         if self.depth > MAX_NESTING:
             raise ExprError(f"The expression is nested too deeply at {self.peek()[2]} (at most {MAX_NESTING} levels) in "
                             f"{self.src[:60]!r}{'...' if len(self.src) > 60 else ''}")
 
-    def peek(self, k=0):
+    def peek(self, k: int = 0) -> tuple[Any, Any, int, int]:
         j = self.i + k
         return self.t[j] if j < len(self.t) else (None, None, len(self.src), len(self.src))
 
-    def take(self, kind=None, val=None):
+    def take(self, kind: str | None = None, val: str | None = None) -> tuple[Any, int, int]:
         k, v, s, e = self.peek()
         if (kind and k != kind) or (val and v != val):
             raise ExprError(f"Expected {val or kind} at {s}, got {v!r} in {self.src!r}")
         self.i += 1
         return v, s, e
 
-    def parse(self):
+    def parse(self) -> Node:
         node = self.or_()
         if self.i != len(self.t):
             raise ExprError(f"Unexpected {self.peek()[1]!r} in {self.src!r}")
@@ -117,21 +121,21 @@ class _P:
             raise ExprError(f"The expression chains more than {MAX_TREE_DEPTH} operators; split it with a formula slot")
         return node
 
-    def or_(self):
+    def or_(self) -> Node:
         a = self.and_()
         while self.peek()[:2] == ("kw", "OR"):
             self.take()
             a = ("or", a, self.and_())
         return a
 
-    def and_(self):
+    def and_(self) -> Node:
         a = self.not_()
         while self.peek()[:2] == ("kw", "AND"):
             self.take()
             a = ("and", a, self.not_())
         return a
 
-    def not_(self):
+    def not_(self) -> Node:
         if self.peek()[:2] == ("kw", "NOT"):
             self.take()
             self.nest()
@@ -140,7 +144,7 @@ class _P:
             return node
         return self.cmp()
 
-    def cmp(self):
+    def cmp(self) -> Node:
         a = self.add()
         k, v, _, _ = self.peek()
         if k == "op" and v in ("=", "!=", ">", ">=", "<", "<="):
@@ -148,21 +152,21 @@ class _P:
             return ("cmp", v, a, self.add())
         return a
 
-    def add(self):
+    def add(self) -> Node:
         a = self.mul()
         while self.peek()[:2] in (("op", "+"), ("op", "-")):
             op, _, _ = self.take()
             a = ("bin", op, a, self.mul())
         return a
 
-    def mul(self):
+    def mul(self) -> Node:
         a = self.unary()
         while self.peek()[:2] in (("op", "*"), ("op", "/")):
             op, _, _ = self.take()
             a = ("bin", op, a, self.unary())
         return a
 
-    def unary(self):
+    def unary(self) -> Node:
         if self.peek()[:2] == ("op", "-"):
             self.take()
             self.nest()
@@ -171,7 +175,7 @@ class _P:
             return node
         return self.atom()
 
-    def atom(self):
+    def atom(self) -> Node:
         k, v, s, e = self.peek()
         if k == "num":
             self.take()
@@ -203,7 +207,7 @@ class _P:
             return ("var", tuple(path), s, end)
         raise ExprError(f"Unexpected {v!r} at {s} in {self.src!r}")
 
-    def call(self, name, start):
+    def call(self, name: str, start: int) -> Node:
         uname = name.upper()
         self.take("op", "(")
         self.nest()
@@ -212,7 +216,7 @@ class _P:
         finally:
             self.depth -= 1
 
-    def _call(self, uname, start):
+    def _call(self, uname: str, start: int) -> Node:
         # aggregate form: NAME(path [WHERE expr])
         if uname in AGGREGATES and self.peek()[0] == "id" and self.peek(1)[:2] in (("kw", "WHERE"), ("op", ")")):
             path, _, _ = self.take("id")
@@ -222,7 +226,7 @@ class _P:
                 where = self.or_()
             _, _, end = self.take("op", ")")
             return ("agg", uname, tuple(path.split(".")), where, start, end)
-        args = []
+        args: list[Node] = []
         if self.peek()[:2] != ("op", ")"):
             args.append(self.or_())
             while self.peek()[:2] == ("op", ","):
@@ -232,9 +236,9 @@ class _P:
         return ("call", uname, tuple(args), start, end)
 
 
-def tree_depth(node) -> int:
+def tree_depth(node: Node) -> int:
     """How deep a syntax tree is, without recursion (a tree may be deeper than Python's stack)."""
-    deepest, stack = 0, [(node, 1)]
+    deepest, stack = 0, cast(list[tuple[Any, int]], [(node, 1)])
     while stack:
         n, d = stack.pop()
         deepest = max(deepest, d)
@@ -243,7 +247,7 @@ def tree_depth(node) -> int:
 
 
 @lru_cache(maxsize=4096)
-def compile_expr(src: str):
+def compile_expr(src: str) -> Node:
     try:
         return _P(src).parse()
     except RecursionError:           # belt and braces: never a crash (an outage to the API), always a user error
@@ -257,7 +261,7 @@ def syntax_problem(src: str) -> str | None:
     except ExprError as e:
         return str(e)
     known = set(default_functions()) | AGGREGATES
-    stack = [node]
+    stack: list[Any] = [node]
     while stack:
         n = stack.pop()
         if isinstance(n, tuple):
@@ -268,7 +272,7 @@ def syntax_problem(src: str) -> str | None:
 
 
 # ------------------------------------------------------------------------ evaluation
-def resolve(ctx: Any, path) -> Any:
+def resolve(ctx: Any, path: Sequence[str]) -> Any:
     cur = ctx
     for part in path:
         if isinstance(cur, dict):
@@ -280,7 +284,7 @@ def resolve(ctx: Any, path) -> Any:
     return cur
 
 
-def _resolve_collection(ctx, path):
+def _resolve_collection(ctx: Any, path: tuple[str, ...]) -> tuple[Any, tuple[str, ...] | None]:
     """Walk a path until a list is met. Returns (items, remaining_path) or (scalar, None)."""
     cur = ctx
     for i, part in enumerate(path):
@@ -294,7 +298,7 @@ def _resolve_collection(ctx, path):
     return cur, None
 
 
-def _num(x):
+def _num(x: Any) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
@@ -316,8 +320,8 @@ def step_round(x: float, step: float, mode: str = "nearest") -> float:
     return round(q * step, 10)
 
 
-def _step_round(mode: str, fn):
-    def f(x, step=None):
+def _step_round(mode: str, fn: Callable[[float], float]) -> Callable[..., float | None]:
+    def f(x: Any, step: Any = None) -> float | None:
         if not _num(x):
             return None
         if step in (None, 0) or not _num(step):
@@ -326,10 +330,10 @@ def _step_round(mode: str, fn):
     return f
 
 
-def default_functions(broader: dict[str, str | None] | None = None) -> dict[str, Callable]:
+def default_functions(broader: dict[str, str | None] | None = None) -> dict[str, Callable[..., Any]]:
     broader = broader or {}
 
-    def under(term, root):
+    def under(term: Any, root: Any) -> bool:
         seen = 0
         while term and seen < 50:
             if term == root:
@@ -338,11 +342,11 @@ def default_functions(broader: dict[str, str | None] | None = None) -> dict[str,
             seen += 1
         return False
 
-    def mn(*a):
+    def mn(*a: Any) -> Any:
         vals = [x for x in a if _num(x)]
         return min(vals) if vals else None
 
-    def mx(*a):
+    def mx(*a: Any) -> Any:
         vals = [x for x in a if _num(x)]
         return max(vals) if vals else None
 
@@ -370,10 +374,10 @@ RECORDED_CALLS = {"LINE", "LINES"}      # calls whose value `explain` shows, lik
 
 
 class Evaluator:
-    def __init__(self, functions: dict[str, Callable]):
+    def __init__(self, functions: dict[str, Callable[..., Any]]):
         self.fn = functions
 
-    def eval(self, node, ctx, record=None):
+    def eval(self, node: Node, ctx: Any, record: Record | None = None) -> Any:
         t = node[0]
         if t == "lit":
             return node[1]
@@ -434,14 +438,14 @@ class Evaluator:
             return v
         raise ExprError(f"Bad node {t}")
 
-    def _agg(self, node, ctx):
+    def _agg(self, node: Node, ctx: Any) -> Any:
         _, name, path, where, _, _ = node
         items, rest = _resolve_collection(ctx, path)
         if rest is None:                       # not a list: behave like the scalar function
             if name == "COUNT":
                 return 0 if items is None else 1
             return items if _num(items) else None
-        vals = []
+        vals: list[Any] = []
         for it in items:
             item_ctx = {**ctx, **it} if isinstance(it, dict) else ctx
             if where is not None and not bool(self.eval(where, item_ctx)):
@@ -459,13 +463,13 @@ class Evaluator:
         return min(nums) if name == "MIN" else max(nums)
 
 
-def _eq(a, b):
+def _eq(a: Any, b: Any) -> Any:
     if _num(a) and _num(b):
         return abs(a - b) < 1e-9
     return a == b
 
 
-def fmt(v) -> str:
+def fmt(v: Any) -> str:
     """Number formatting for logs and descriptions."""
     if v is None:
         return "null"
@@ -485,19 +489,19 @@ class Expr:
         self.functions = default_functions(broader)
         self.ev = Evaluator(self.functions)
 
-    def evaluate(self, src: str, ctx: dict) -> Any:
+    def evaluate(self, src: str, ctx: dict[str, Any]) -> Any:
         return self.ev.eval(compile_expr(src), ctx)
 
-    def explain(self, src: str, ctx: dict, functions: dict[str, Callable] | None = None) -> tuple[Any, str]:
+    def explain(self, src: str, ctx: dict[str, Any], functions: dict[str, Callable[..., Any]] | None = None) -> tuple[Any, str]:
         """(value, "expression with values substituted = value"). `functions` adds or replaces functions for this
         call only (a manual line's LINE / LINES, review D-37)."""
-        record: list = []
+        record: Record = []
         ev = Evaluator({**self.functions, **functions}) if functions else self.ev
         val = ev.eval(compile_expr(src), ctx, record)
         text = src
         # replace from the end so earlier offsets stay valid; skip spans inside aggregate spans
         spans = sorted(record, key=lambda r: (r[0], -r[1]))
-        kept, last_end = [], -1
+        kept, last_end = cast(Record, []), -1
         for s, e, v, agg in spans:
             if s >= last_end:
                 kept.append((s, e, v, agg))
@@ -506,5 +510,5 @@ class Expr:
             text = text[:s] + (f"{src[s:e]}⟨{fmt(v)}⟩" if agg else fmt(v)) + text[e:]
         return val, f"{text} = {fmt(val)}"
 
-    def under(self, term, root) -> bool:
-        return self.functions["UNDER"](term, root)
+    def under(self, term: Any, root: Any) -> bool:
+        return cast(bool, self.functions["UNDER"](term, root))

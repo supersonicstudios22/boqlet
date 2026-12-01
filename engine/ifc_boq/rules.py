@@ -15,8 +15,10 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from functools import cache
 from itertools import combinations
+from typing import Any, cast
 
 from . import user_regex
 from .expr import Expr, ExprError, compile_expr, fmt, step_round
@@ -36,7 +38,7 @@ def measured_fields() -> frozenset[str]:
     return frozenset(doc["definitions"]["MeasuredField"]["enum"])
 
 
-def part_sources(el: dict, single: bool) -> dict:
+def part_sources(el: dict[str, Any], single: bool) -> dict[str, Any]:
     """A layer or material part's sources (C-10): its thickness is the layer's, its volumes the element's area
     times it, unless it is the element's only layer (its own volumes, A-14)."""
     out = {**(el.get("sources") or {}), "thickness": {"basis": "layer_set"}}
@@ -51,25 +53,25 @@ FIELD_NAME = re.compile(r"(?<![\w.])(?:src\.)?([A-Za-z_]\w*)")
 UNIT_SCALE_FIELDS = {"net_volume": "volume", "net_area": "area", "length": "length"}   # MeasuredElement.unit_scale
 
 UNIT_DEFAULT = {"count": "nr", "length": "m", "area": "m2", "volume": "m3", "mass": "kg", "perimeter": "m"}
-UNIT_FACTOR = PER_SI    # from SI (m, m2, m3, kg, nr): the unit registry (units.ts, review A-28)
+UNIT_FACTOR: dict[str, float] = PER_SI    # from SI (m, m2, m3, kg, nr): the unit registry (units.ts, review A-28)
 # What a line unit measures, for the double-count check (review A-20): the registry's dimension; a unit not
 # in it is its own family.
-UNIT_FAMILY = DIMENSION
+UNIT_FAMILY: dict[str, str] = DIMENSION
 MIXABLE = ("material", "element_type", "storey", "storey_elevation", "predefined_type", "is_external", "ifc_class", "family")
 
 
 # ============================================================================ rule sets
-def chain_label(doc: dict) -> str:
+def chain_label(doc: dict[str, Any]) -> str:
     """How a rule set is named in a chain (review A-34): its name and version, never an id (the API gives a parent
     version the id `version-<uuid>`)."""
     name = doc.get("name") or doc.get("id")
     return f"{name} v{doc['version']}" if doc.get("version") else str(name)
 
 
-def flatten(target: dict, library: dict[str, dict]) -> dict:
+def flatten(target: dict[str, Any], library: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """params merge by name; sections merge by id; items / derived / manual override by id; `remove` drops ids."""
     if "extends" not in target:
-        out = json.loads(json.dumps(target))
+        out: dict[str, Any] = json.loads(json.dumps(target))
         out.setdefault("derived", [])
         out.setdefault("manual", [])
         out["chain"] = [target["id"]]
@@ -111,7 +113,7 @@ def flatten(target: dict, library: dict[str, dict]) -> dict:
     return base
 
 
-def integrity(rules: dict) -> list[str]:
+def integrity(rules: dict[str, Any]) -> list[str]:
     ids = {x["id"] for x in rules["items"]}
     out = [f"derived rule '{d['id']}' reads from '{src}', which does not exist (removed or renamed?)"
            for d in rules.get("derived", []) for src in d["from"] if src not in ids]
@@ -123,23 +125,23 @@ def integrity(rules: dict) -> list[str]:
             if ref not in params:
                 out.append(f"'{x['id']}' uses parameter '{ref}', which is not defined")
     out += unit_problems(rules)
-    if ids := (rules.get("inputRequirements") or {}).get("ids"):       # review D-46: an IDS that can't be read
+    if ids_xml := (rules.get("inputRequirements") or {}).get("ids"):       # review D-46: an IDS that can't be read
         from .ids_check import IdsError, parse_ids
         try:
-            parse_ids(ids)
+            parse_ids(ids_xml)
         except IdsError as exc:
             out.append(f"input requirements (IDS): {exc}")
     return sorted(set(out))
 
 
-def unit_problems(rules: dict) -> list[str]:
+def unit_problems(rules: dict[str, Any]) -> list[str]:
     """Units the registry does not know, or of the wrong dimension for their quantity (review A-28): `cm` on an
     area, `l` on a length, `furlong`. A slot holding the unit is resolved first."""
     params = {k: p.get("value") for k, p in rules.get("params", {}).items()}
-    val = lambda v: params.get(v["param"]) if isinstance(v, dict) and set(v) == {"param"} else v
+    val: Callable[[Any], Any] = lambda v: params.get(v["param"]) if isinstance(v, dict) and set(v) == {"param"} else v
     out = []
 
-    def spec(s, where: str):
+    def spec(s: Any, where: str) -> None:
         if not isinstance(s, dict):
             return
         kind = s.get("kind")
@@ -159,12 +161,12 @@ def unit_problems(rules: dict) -> list[str]:
     return out
 
 
-def enabled_view(flat: dict) -> dict:
+def enabled_view(flat: dict[str, Any]) -> dict[str, Any]:
     """The rule set as it runs: enabled items, derived and manual rules only, parameter slots
     replaced by their values (formula slots included). What 'used by the current rules' means."""
     params = {k: p.get("value") for k, p in flat.get("params", {}).items()}
 
-    def fill(v):
+    def fill(v: Any) -> Any:
         if isinstance(v, dict):
             if set(v) == {"param"}:
                 return fill(params.get(v["param"]))
@@ -172,7 +174,7 @@ def enabled_view(flat: dict) -> dict:
         if isinstance(v, list):
             return [fill(x) for x in v]
         return v
-    on = lambda r: fill(r.get("enabled", True)) is not False
+    on: Callable[[Any], bool] = lambda r: fill(r.get("enabled", True)) is not False
     return {k: [fill(r) for r in flat.get(k, []) if on(r)] for k in ("items", "derived", "manual")}
 
 
@@ -188,14 +190,14 @@ def expression_fields(src: str) -> set[str]:
     from .expr import compile_expr
     out: set[str] = set()
 
-    def field(path) -> None:
+    def field(path: Any) -> None:
         path = [x for x in path if isinstance(x, str)]
         if path and path[0] in SCOPES:
             path = path[1:]
         if path and path[0] not in ("p", "building"):
             out.add(path[0])
 
-    def walk(node) -> None:
+    def walk(node: Any) -> None:
         if not isinstance(node, tuple) or not node:
             return
         if not isinstance(node[0], str):     # a tuple of nodes (a call's arguments)
@@ -218,7 +220,7 @@ def expression_fields(src: str) -> set[str]:
     return out
 
 
-def referenced_fields(rules: dict, maps: list[dict]) -> set[str]:
+def referenced_fields(rules: dict[str, Any], maps: list[dict[str, Any]]) -> set[str]:
     """Which name fields (NAME_FIELDS) the rules and maps actually read, and so which unknown names block
     (review A-26). Read from the parsed expressions (where, if, expr, partFilter, quantity formulas, line keys,
     description templates), selector and band `field`s, lookup tables and breakdowns (`layer` reads the layers,
@@ -226,7 +228,7 @@ def referenced_fields(rules: dict, maps: list[dict]) -> set[str]:
     from .templates import BLANK, _source
     fields: set[str] = set()
 
-    def walk(node) -> None:
+    def walk(node: Any) -> None:
         if isinstance(node, list):
             for x in node:
                 walk(x)
@@ -257,7 +259,8 @@ def referenced_fields(rules: dict, maps: list[dict]) -> set[str]:
 
 
 # ============================================================================ engine
-def select(sel: dict, el: dict, expr: Expr, val=lambda v: v, ctx=None) -> bool:
+def select(sel: dict[str, Any], el: dict[str, Any], expr: Expr, val: Callable[[Any], Any] = lambda v: v,
+           ctx: dict[str, Any] | None = None) -> bool:
     """Does a Selector (rules.ts) match a measured element? Shared by rules and federation.
     `val` resolves parameter slots; `ctx` is the expression context for `expr` selectors."""
     if "all" in sel:
@@ -277,9 +280,9 @@ def select(sel: dict, el: dict, expr: Expr, val=lambda v: v, ctx=None) -> bool:
     f, op, v = sel["field"], sel["op"], val(sel.get("value"))
     x = el.get("props", {}).get(f[6:]) if f.startswith("props.") else el.get(f)
     if op == "eq":
-        return x == v
+        return cast(bool, x == v)
     if op == "neq":
-        return x != v
+        return cast(bool, x != v)
     if op == "in":
         return x in (v or [])
     if op == "not_in":
@@ -301,37 +304,37 @@ def select(sel: dict, el: dict, expr: Expr, val=lambda v: v, ctx=None) -> bool:
     if op in ("gt", "gte", "lt", "lte"):
         if x is None or v is None:
             return False
-        return {"gt": x > v, "gte": x >= v, "lt": x < v, "lte": x <= v}[op]
+        return cast(bool, {"gt": x > v, "gte": x >= v, "lt": x < v, "lte": x <= v}[op])
     raise ValueError(f"Unknown selector op '{op}'")
 
 
 class RuleEngine:
-    def __init__(self, rules: dict, elements: list[dict], expr: Expr, log: CalcLog,
-                 decisions: dict[str, object] | None = None, building: dict | None = None):
+    def __init__(self, rules: dict[str, Any], elements: list[dict[str, Any]], expr: Expr, log: CalcLog,
+                 decisions: dict[str, object] | None = None, building: dict[str, Any] | None = None):
         self.rules = rules
         self.params = {k: v.get("value") for k, v in rules["params"].items()}
         self.el = elements
         self.by_guid = {e["guid"]: e for e in elements}
         self.x = expr
         self.log = log
-        self.decisions = decisions or {}
+        self.decisions: dict[str, Any] = decisions or {}
         self.building = {k: v for k, v in (building or {}).items() if k not in ("provenance", "notes")}
         self.defaults = rules.get("defaults", {})
-        self.questions: list[dict] = []
-        self.warnings: list[dict] = []
-        self._asked: dict[str, dict] = {}          # missing_data questions by id (one per rule and element)
-        self._input_fields: dict[tuple, list[str]] = {}   # (kind, rule id) -> measured fields its quantity reads (C-10)
-        self.lines: dict[tuple, dict] = {}
-        self.lines_by_rule: dict[str, list[dict]] = defaultdict(list)
+        self.questions: list[dict[str, Any]] = []
+        self.warnings: list[dict[str, Any]] = []
+        self._asked: dict[str, dict[str, Any]] = {}          # missing_data questions by id (one per rule and element)
+        self._input_fields: dict[tuple[str, str], list[str]] = {}   # (kind, rule id) -> measured fields its quantity reads (C-10)
+        self.lines: dict[tuple[Any, ...], dict[str, Any]] = {}
+        self.lines_by_rule: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.matched: set[str] = set()
         self.excluded: set[str] = set()
         self.out_of_scope: set[str] = set()           # left out by the rule set's scope
         self.skipped_parts: set[str] = set()
         self.through_parts: set[str] = set()          # parents no rule can measure: their parts are measured
-        self.claims: dict[tuple, list[str]] = defaultdict(list)
+        self.claims: dict[tuple[str, str], list[str]] = defaultdict(list)
 
     # ---------------------------------------------------------------- helpers
-    def ancestor_in(self, e: dict, guids: set) -> bool:
+    def ancestor_in(self, e: dict[str, Any], guids: set[str]) -> bool:
         """Any aggregate ancestor in guids (a slab in an assembly in a measured roof is a part too)."""
         seen, p = set(), e.get("parent_guid")
         while p and p not in seen:
@@ -341,13 +344,13 @@ class RuleEngine:
             p = self.by_guid.get(p, {}).get("parent_guid")
         return False
 
-    def val(self, v):
+    def val(self, v: Any) -> Any:
         if isinstance(v, dict) and "param" in v:
             return self.params.get(v["param"])
         return v
 
     # ---------------------------------------------------------------- measured inputs (review C-10)
-    def input_fields(self, key: tuple, spec) -> list[str]:
+    def input_fields(self, key: tuple[str, str], spec: Any) -> list[str]:
         """The measured fields a quantity reads, in order: an area's surface field, a volume, a length, the fields
         a mass is computed from, the names a formula uses (not `p.` slots). Per rule, once a run."""
         cached = self._input_fields.get(key)
@@ -355,10 +358,10 @@ class RuleEngine:
             return cached
         out: list[str] = []
 
-        def add(*fields):
+        def add(*fields: str) -> None:
             out.extend(f for f in fields if f not in out)
 
-        def walk(q):
+        def walk(q: Any) -> None:
             q = self.val(q)
             if isinstance(q, str):
                 add(*FIELD_NAME.findall(q))
@@ -399,23 +402,24 @@ class RuleEngine:
         return out
 
     @staticmethod
-    def inputs(fields: list[str], el: dict) -> list[dict]:
+    def inputs(fields: list[str], el: dict[str, Any]) -> list[dict[str, Any]]:
         """An element's measured inputs for a trace (C-10): each field the quantity reads and those it was computed
         from or checked against (`MeasuredSource.uses`), with its value, provenance and source. A value that only
         repeats another (the outer edge of an element without openings, a gross area with nothing to add) is left
         out for the one it repeats. Fields the measure stage did not fill are left out."""
         sources, provenance = el.get("sources") or {}, el.get("provenance") or {}
-        out: list[dict] = []
+        out: list[dict[str, Any]] = []
         seen: set[str] = set()
 
-        def number(v):
+        def number(v: Any) -> bool:
             return isinstance(v, (int, float)) and not isinstance(v, bool)
 
         def visit(field: str) -> None:
             if field in seen or (field not in sources and field not in provenance) or field not in measured_fields():
                 return
             seen.add(field)
-            v, src = el.get(field), sources.get(field) or {}
+            v: Any = el.get(field)
+            src = sources.get(field) or {}
             if not number(v):
                 return
             uses = src.get("uses") or []
@@ -432,22 +436,23 @@ class RuleEngine:
             visit(f)
         return out
 
-    def formula_text(self, v) -> str:
+    def formula_text(self, v: Any) -> str:
         """An expression for traces; a formula slot shows where it came from."""
         return f"{self.val(v)}   (from slot {v['param']})" if isinstance(v, dict) and "param" in v else str(v)
 
-    def enabled(self, x) -> bool:
+    def enabled(self, x: dict[str, Any]) -> bool:
         return self.val(x.get("enabled", True)) is not False
 
-    def ctx(self, part: dict) -> dict:
+    def ctx(self, part: dict[str, Any]) -> dict[str, Any]:
         return {**part, "p": self.params, "building": self.building}
 
-    def select(self, sel: dict, el: dict) -> bool:
+    def select(self, sel: dict[str, Any], el: dict[str, Any]) -> bool:
         return select(sel, el, self.x, self.val, self.ctx(el))
 
     # ---------------------------------------------------------------- quantities
-    def deductions(self, gross: float, rules: list[dict], part: dict, per: str, trace=None, faces=1,
-                   on_faces=False) -> tuple[float, list[str]]:
+    def deductions(self, gross: float, rules: list[dict[str, Any]], part: dict[str, Any], per: str,
+                   trace: list[dict[str, Any]] | None = None, faces: int = 1,
+                   on_faces: bool = False) -> tuple[float, list[str]]:
         """Apply DeductionRule[] to a gross value. per = 'area' | 'volume' | 'length'. `on_faces`: the gross is an
         element's measured faces (a face part, or a side surface from them), which embedded elements whose `faces`
         are known are already off (review D-42b)."""
@@ -460,7 +465,7 @@ class RuleEngine:
             if what == "recesses":
                 ops = [o for o in part.get("openings", []) if o["kind"] == "recess"]
 
-                def amount(o):
+                def amount(o: dict[str, Any]) -> Any:
                     if per == "length":
                         return o["width"] or 0
                     return (o["area"] or 0) * ((o.get("depth") or thickness) if per == "volume" else 1)
@@ -476,7 +481,7 @@ class RuleEngine:
                         notes.append("embedded elements are not deducted from lengths")
                     continue
 
-                def amount(o):
+                def amount(o: dict[str, Any]) -> Any:
                     a = o.get("area")
                     if per == "volume":
                         return a * thickness if a is not None and thickness else o["volume"]
@@ -485,7 +490,7 @@ class RuleEngine:
                 kinds = {"openings": None, "doors": "door", "windows": "window", "voids": "void"}[what]
                 ops = [o for o in part.get("openings", []) if o["kind"] != "recess" and (kinds is None or o["kind"] == kinds)]
 
-                def amount(o):
+                def amount(o: dict[str, Any]) -> Any:
                     if per == "length":
                         return o["width"] or 0
                     return (o["area"] or 0) * (thickness if per == "volume" else 1)
@@ -495,10 +500,10 @@ class RuleEngine:
                 continue
             if (share := part.get("_open_share", 1.0)) != 1.0:      # one room's part of a face (A-11)
                 whole = amount
-                amount = lambda o, whole=whole, share=share: whole(o) * share
+                amount = lambda o, whole=whole, share=share: whole(o) * share  # type: ignore[misc]  # wraps a def
             t = self.val(d.get("threshold")) or 0
             by = self.val(d.get("compareBy")) or ("volume" if what == "embedded" else "area")
-            size = lambda o, by=by: o.get(by) or 0
+            size: Callable[..., Any] = lambda o, by=by: o.get(by) or 0
             if mode == "all":
                 chosen = ops
                 ded = sum(amount(o) for o in ops)
@@ -540,12 +545,12 @@ class RuleEngine:
                     trace.append(step("add", "add.reveals", rev * faces))
         return gross - total, notes
 
-    def surface_values(self, part: dict, surface: str) -> tuple[float | None, float | None, str]:
+    def surface_values(self, part: dict[str, Any], surface: str) -> tuple[float | None, float | None, str]:
         g, n = part.get("gross_area"), part.get("net_area")
         # walls: real sides (measure.py side_faces) sum their faces. Slab top / bottom stay the
         # adopted main area (a slab's mesh top includes the area under walls; reported areas do not).
         faces = part.get("faces") or []
-        side = {}
+        side: dict[str, tuple[float, float]] = {}
         for f in faces:
             if f.get("side") in ("a", "b"):
                 sg, sn = side.get(f["side"], (0.0, 0.0))
@@ -573,12 +578,13 @@ class RuleEngine:
             return v, v, "edges (perimeter x thickness)"
         return g, n, surface
 
-    def quantity(self, spec: dict, part: dict, trace=None) -> tuple[float | None, str, str]:
+    def quantity(self, spec: dict[str, Any], part: dict[str, Any],
+                 trace: list[dict[str, Any]] | None = None) -> tuple[float | None, str, str]:
         """(value in SI or None, unit, explanation)."""
         k = spec["kind"]
         unit = spec.get("unit") or UNIT_DEFAULT.get(k, "nr")
 
-        def gross(value, **params):
+        def gross(value: Any, **params: Any) -> None:
             if trace is not None:
                 trace.append(step("start", f"start.{k}", value, {"count": 1, **params}))
         if k == "count":
@@ -675,7 +681,7 @@ class RuleEngine:
             return None
         return v * UNIT_FACTOR.get(unit, 1)
 
-    def round_(self, v, rounding):
+    def round_(self, v: Any, rounding: Any) -> Any:
         if v is None or not rounding:
             return v
         step = self.val(rounding["step"]) or 0
@@ -684,7 +690,7 @@ class RuleEngine:
         return step_round(v, step, self.val(rounding.get("mode")) or "nearest")     # one helper with FLOOR / CEIL (A-23)
 
     # ---------------------------------------------------------------- breakdown
-    def parts_of(self, item: dict, el: dict) -> list[dict]:
+    def parts_of(self, item: dict[str, Any], el: dict[str, Any]) -> list[dict[str, Any]]:
         bd = self.val(item.get("breakdown")) or self.defaults.get("breakdown") or "element"
         if bd == "layer" and el.get("layers"):
             out = []
@@ -703,7 +709,7 @@ class RuleEngine:
         if bd == "face" and el.get("faces"):
             # a side split between rooms shares its openings in proportion (measure.side_faces): each face
             # part deducts its share of the element's openings (A-11)
-            side_gross = defaultdict(float)
+            side_gross: dict[Any, float] = defaultdict(float)
             for f in el["faces"]:
                 side_gross[f["side"]] += f.get("gross_area") or 0
             return [{**el, "gross_area": f["gross_area"], "net_area": f["net_area"], "side": f["side"],
@@ -717,7 +723,7 @@ class RuleEngine:
         if bd == "material" and el.get("layers"):
             # each material its own volumes, as layers (review A-24: every group used to keep the element's
             # gross volume, so the groups summed to N x the element); one group is the element itself
-            groups = defaultdict(float)
+            groups: dict[Any, float] = defaultdict(float)
             for l in el["layers"]:
                 groups[l["material"]] += l["thickness"]
             single = len(groups) == 1
@@ -733,7 +739,7 @@ class RuleEngine:
 
     PART_VOLUME_TOLERANCE = 0.02          # share of the element's volume (and at least 1 litre)
 
-    def check_part_volumes(self, item: dict, el: dict, parts: list[dict]) -> None:
+    def check_part_volumes(self, item: dict[str, Any], el: dict[str, Any], parts: list[dict[str, Any]]) -> None:
         """Review A-24: a volume measured by layers or materials should add up to the element's volume. Parts are
         layer area x layer thickness (the documented rule), which is more than the solid on a notched or
         stepped wall (DEC-87); beyond the tolerance the log warns, naming both sums, so the difference is never
@@ -748,7 +754,7 @@ class RuleEngine:
         whole, vals = el.get(key), [p.get(key) for p in parts]
         if not whole or any(v is None for v in vals):
             return
-        total = sum(vals)
+        total = sum(cast("list[float]", vals))
         if abs(total - whole) > max(self.PART_VOLUME_TOLERANCE * abs(whole), 1e-3):
             self.log.warn("quantity", f"{el.get('name') or el['guid']}: its {len(parts)} {bd} parts add up to {fmt(round(total, 4))} m3, "
                                       f"the element is {fmt(round(whole, 4))} m3 (layer area x thickness; a notched or "
@@ -756,7 +762,7 @@ class RuleEngine:
                 code="log.quantity.parts_volume", params=dict(name=el.get("name") or el["guid"], breakdown=bd,
                                                               parts=len(parts), total=total, element=whole))
 
-    def part_filter_passes(self, item: dict, el: dict) -> bool:
+    def part_filter_passes(self, item: dict[str, Any], el: dict[str, Any]) -> bool:
         """`partFilter` is applied after breakdown: an element is taken when one of its parts passes
         (with no breakdown, the element itself). A face's layer material exists only on the face (A-11)."""
         if not item.get("partFilter"):
@@ -765,11 +771,11 @@ class RuleEngine:
         return any(self.x.evaluate(item["partFilter"], self.ctx(p)) for p in parts)
 
     # ---------------------------------------------------------------- template
-    def render(self, tpl, part: dict, extra: dict | None = None) -> str:
+    def render(self, tpl: Any, part: dict[str, Any], extra: dict[str, Any] | None = None) -> str:
         return render_template(self.val(tpl) or "", self.x, {**self.ctx(part), **(extra or {})})
 
     # ---------------------------------------------------------------- items
-    def run_items(self):
+    def run_items(self) -> None:
         items = [i for i in self.rules["items"]]
         enabled = [i for i in items if self.enabled(i)]
         forced = {}                                    # guid -> rule id, from answers to "unmatched" questions
@@ -875,9 +881,9 @@ class RuleEngine:
         `double_claim` question per claim and set of rules. The answer names the rule that keeps
         them, or "both". Returns the (rule id, guid) pairs an answer takes away."""
         groups = defaultdict(list)
-        for (guid, claim), rids in self.claims.items():
-            if len(set(rids)) > 1:
-                groups[(claim, tuple(sorted(set(rids))))].append(guid)
+        for (guid, claim), rule_ids in self.claims.items():
+            if len(set(rule_ids)) > 1:
+                groups[(claim, tuple(sorted(set(rule_ids))))].append(guid)
         labels = {i["id"]: i.get("label") or i["id"] for i in self.rules["items"]}
         dropped = set()
         for (claim, rids), guids in sorted(groups.items()):
@@ -912,7 +918,7 @@ class RuleEngine:
                                   "message": f"{len(guids)} element(s): rules {', '.join(rids)} all claim '{claim}' (possible double count)"})
         return dropped
 
-    def double_counts(self, lines: list[dict]) -> None:
+    def double_counts(self, lines: list[dict[str, Any]]) -> None:
         """BR-13 (review A-20): an element in the item lines of two or more rules that measure it in the same
         family (count, length, area, volume, mass), where a pair of those rules does not both declare `claims`,
         may be counted twice: one non-blocking `double_count` warning per family and set of rules, listing the
@@ -929,8 +935,8 @@ class RuleEngine:
             for e in line["trace"]["elements"]:
                 rules_of[(e["guid"], family)].add(line["ruleId"])
         groups = defaultdict(list)
-        for (guid, family), rids in rules_of.items():
-            ids = sorted(rids)
+        for (guid, family), rule_ids in rules_of.items():
+            ids = sorted(rule_ids)
             loose = sorted({r for a, b in combinations(ids, 2) if not (claims.get(a) and claims.get(b)) for r in (a, b)})
             if loose:
                 groups[(family, tuple(loose))].append(guid)
@@ -946,9 +952,9 @@ class RuleEngine:
             self.warnings.append({"code": "double_count", "ruleId": rids[0], "guids": guids, "params": params, "message": msg})
             self.log.warn("match", msg, ruleId=rids[0], code="log.match.double_count", params=params)
 
-    def add_part(self, item: dict, el: dict, part: dict):
+    def add_part(self, item: dict[str, Any], el: dict[str, Any], part: dict[str, Any]) -> None:
         rid = item["id"]
-        part_steps = []
+        part_steps: list[dict[str, Any]] = []
         v, unit, expl = self.quantity(item["quantity"], part, part_steps)
         note = None
         source = "measured"
@@ -1061,13 +1067,13 @@ class RuleEngine:
                 unit=unit,
             ))
 
-    def trace_decision(self, qid: str) -> dict:
+    def trace_decision(self, qid: str) -> dict[str, Any]:
         """A decision as a line's trace names it: the answer, and who gave it when (A-06)."""
         meta = (getattr(self.decisions, "meta", None) or {}).get(qid) or {}
         return {"questionId": qid, "answer": dict.get(self.decisions, qid) if isinstance(self.decisions, dict) else None,
                 **{k: v for k, v in (("by", meta.get("by")), ("at", meta.get("at"))) if v}}
 
-    def params_used(self, item) -> dict:
+    def params_used(self, item: dict[str, Any]) -> dict[str, Any]:
         blob = json.dumps(item)
         names = set(re.findall(r'"param":\s*"([^"]+)"', blob)) | set(re.findall(r"\bp\.([A-Za-z_][A-Za-z0-9_]*)", blob))
         for n in list(names):                       # slots a formula slot itself reads
@@ -1076,7 +1082,7 @@ class RuleEngine:
         return {n: self.params.get(n) for n in sorted(names)}
 
     # ---------------------------------------------------------------- finalize
-    def key_words(self, field: str, value, spec: dict | None) -> str | None:
+    def key_words(self, field: str, value: Any, spec: dict[str, Any] | None) -> str | None:
         """A line-key value in words (review C-24): the rule set's `lineKeyWords` template, else the value itself."""
         spec = spec or {}
         if value is None or value == "":
@@ -1088,13 +1094,13 @@ class RuleEngine:
             return name if value else f"not {name}"
         return value if isinstance(value, str) else fmt(round(value, 3) if isinstance(value, float) else value)
 
-    def distinguish(self, lines: list[dict]) -> None:
+    def distinguish(self, lines: list[dict[str, Any]]) -> None:
         """Review C-24 (CAS-025, QS-016): lines of one rule never share a description. Where they would, each gets
         the line-key values that differ among them in words ("Edge formwork to slabs, 127mm Slab on Grade"); a
         line whose differing values are all missing gets nothing added (or the field's `none` words). Lines whose
         words still coincide are numbered in key order. Deterministic; keys and quantities stay."""
         spec = self.rules.get("lineKeyWords") or {}
-        groups: dict[tuple, list[dict]] = defaultdict(list)
+        groups: dict[tuple[Any, ...], list[dict[str, Any]]] = defaultdict(list)
         for line in lines:
             groups[(line["ruleId"], line["description"])].append(line)
         for (_, description), same in groups.items():
@@ -1106,7 +1112,7 @@ class RuleEngine:
                 words = [w for name in differing if (w := self.key_words(name, line["keys"].get(name), spec.get(name)))]
                 if words:
                     line["description"] = f"{description}, {', '.join(words)}"
-            still: dict[str, list[dict]] = defaultdict(list)
+            still: dict[str, list[dict[str, Any]]] = defaultdict(list)
             for line in same:
                 still[line["description"]].append(line)
             for text, alike in still.items():
@@ -1114,7 +1120,7 @@ class RuleEngine:
                     for n, line in enumerate(sorted(alike, key=lambda x: x["key"]), 1):
                         line["description"] = f"{text} ({n})"
 
-    def finalize_lines(self):
+    def finalize_lines(self) -> None:
         self.distinguish(list(self.lines.values()))
         for line in self.lines.values():
             item = line.pop("_rule")
@@ -1163,8 +1169,8 @@ class RuleEngine:
                 ))
 
     # ---------------------------------------------------------------- derived
-    def run_derived(self) -> list[dict]:
-        out: dict[tuple, dict] = {}
+    def run_derived(self) -> list[dict[str, Any]]:
+        out: dict[tuple[Any, ...], dict[str, Any]] = {}
         for d in self.rules.get("derived", []):
             if not self.enabled(d):
                 self.log.info("derived", f"derived rule '{d['id']}' disabled", ruleId=d["id"],
@@ -1283,8 +1289,8 @@ class RuleEngine:
         return lines
 
     # ---------------------------------------------------------------- manual
-    def run_manual(self, keys: dict[str, str], lines: list[dict] | None = None,
-                   overrides: dict[str, dict] | None = None) -> list[dict]:
+    def run_manual(self, keys: dict[str, str], lines: list[dict[str, Any]] | None = None,
+                   overrides: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
         """Manual lines. A formula may read other lines (review D-37): `LINE("key")` is a line's quantity as it stands
         after its edits (an excluded line counts 0), `LINES("rule id"[, "unit"])` the sum of a rule's lines. `lines` are
         the run's item and derived lines; manual lines read each other in dependency order, and each one's own edit
@@ -1292,14 +1298,14 @@ class RuleEngine:
         mixed units flag the line with a note, never a silent zero."""
         overrides = overrides or {}
         by_key = {l["key"]: l for l in lines or ()}
-        by_rule: dict[str, list[dict]] = defaultdict(list)
+        by_rule: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for l in lines or ():
             by_rule[l["ruleId"]].append(l)
         todo = [m for m in self.rules.get("manual", []) if self.enabled(m)]
         key_of = {m["id"]: keys.get(m["id"], m["id"]) for m in todo}
         manual_keys = set(key_of.values())
         needs = {m["id"]: line_refs(self.val(m.get("formula")) or "") & manual_keys for m in todo}   # itself = a cycle
-        done: dict[str, dict] = {}
+        done: dict[str, dict[str, Any]] = {}
         while todo:
             ready = [m for m in todo if needs[m["id"]] <= set(done)]
             cycle = not ready
@@ -1314,14 +1320,15 @@ class RuleEngine:
         order = {m["id"]: n for n, m in enumerate(self.rules.get("manual", []))}
         return sorted(done.values(), key=lambda l: order[l["ruleId"]])
 
-    def _manual_line(self, m: dict, key: str, by_key: dict[str, dict], by_rule: dict[str, list[dict]], cycle: bool) -> dict:
+    def _manual_line(self, m: dict[str, Any], key: str, by_key: dict[str, dict[str, Any]],
+                     by_rule: dict[str, list[dict[str, Any]]], cycle: bool) -> dict[str, Any]:
         q = self.val(m.get("quantity"))
         amount = self.val(m.get("amount"))
         formula = "manual item"
         problems: list[str] = []
-        read: list[dict] = []
+        read: list[dict[str, Any]] = []
 
-        def quantity_of(l: dict):
+        def quantity_of(l: dict[str, Any]) -> Any:
             read.append(l)
             if l.get("_excluded"):
                 return 0.0
@@ -1329,7 +1336,7 @@ class RuleEngine:
                 problems.append(f"line '{l['description']}' has no quantity")
             return l["quantity"]
 
-        def one(k=None):
+        def one(k: Any = None) -> Any:
             if cycle:
                 problems.append("circular reference: lines that read each other can't be calculated")
                 return None
@@ -1339,7 +1346,7 @@ class RuleEngine:
                 return None
             return quantity_of(l)
 
-        def many(rule_id=None, unit=None):
+        def many(rule_id: Any = None, unit: Any = None) -> float | None:
             ls = [l for l in by_rule.get(rule_id, []) if unit is None or l["unit"] == unit] if isinstance(rule_id, str) else []
             if not ls:
                 problems.append(f"no lines from rule '{rule_id}'" + (f" in {unit}" if unit else "") + " in this run")
@@ -1400,25 +1407,25 @@ def line_refs(src: str) -> set[str]:
     return out
 
 
-def unmatched_id(e: dict) -> str:
+def unmatched_id(e: dict[str, Any]) -> str:
     """Question id grouping unmatched elements of the same class and type."""
     return f"unmatched:{e['ifc_class']}:{e.get('type_name') or e.get('name') or ''}"
 
 
-def _key(v):
+def _key(v: Any) -> Any:
     if isinstance(v, float):
         return round(v, 6)
     return v
 
 
-def _unkey(v):
+def _unkey(v: Any) -> Any:
     return v
 
 
-def describe_spec(spec: dict, eng: RuleEngine | None = None) -> str:
+def describe_spec(spec: dict[str, Any], eng: RuleEngine | None = None) -> str:
     """Human-readable formula for a QuantitySpec (used in traces and the Excel sheet)."""
-    v = (lambda x: eng.val(x)) if eng else (lambda x: x)
-    k = spec["kind"]
+    v: Callable[[Any], Any] = (lambda x: eng.val(x)) if eng else (lambda x: x)
+    k: str = spec["kind"]
     if k == "count":
         return "count"
     if k == "length":

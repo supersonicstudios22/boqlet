@@ -4,8 +4,10 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections.abc import Sequence
 from contextlib import closing
 from hashlib import sha256
+from typing import Any
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
@@ -18,9 +20,11 @@ from .xlsx_guard import JOB_LIMIT, UNCACHED, WorkbookRefused, open_workbook, unc
 KEY_COL = 9  # I, after Ref, Description, Unit, Quantity, Rate, Amount, Source, Notes
 FIRST = 6
 COLS = {"ref": "A", "description": "B", "unit": "C", "quantity": "D"}
+Report = dict[str, list[dict[str, Any]]]
 
 
-def annotate(wb, boq_id, primary, rows, grouping=None, separator=None):
+def annotate(wb: Any, boq_id: str, primary: str | None, rows: Sequence[Sequence[Any]], grouping: str | None = None,
+             separator: str | None = None) -> None:
     ws = wb["BoQ"]
     ws.cell(row=FIRST - 1, column=KEY_COL, value="Line key")
     snap = wb.create_sheet("_boqlet")
@@ -56,7 +60,7 @@ SPACES = (" ", "\u00a0", "\u202f", "\u2009")
 GROUPED = re.compile(r"[+-]?\d{1,3}(?:[.,]\d{3})+")
 
 
-def parse_number(v, number_format: dict | None = None) -> tuple[float | None, str | None]:
+def parse_number(v: Any, number_format: dict[str, Any] | None = None) -> tuple[float | None, str | None]:
     """A quantity a person typed (review A-30, ENG-018): (value, None), or (None, why not). Number cells are taken as
     they are. Text is read with the firm's separators (`OrgSettings.numberFormat`, sent by the API): "1,234" is
     1234 where "," separates thousands and 1.234 where it is the decimal mark; a thousands mark that does not
@@ -97,7 +101,7 @@ def parse_number(v, number_format: dict | None = None) -> tuple[float | None, st
     return (parsed, None) if math.isfinite(parsed) else (None, f"\"{v}\" is not a number.")
 
 
-def number(v):
+def number(v: Any) -> tuple[float | None, bool]:
     """A value boqlet itself wrote into the workbook's hidden snapshot (a number; text from older exports)."""
     if v is None or v == "":
         return None, True
@@ -110,8 +114,8 @@ def number(v):
     return None, False
 
 
-def read(src, info):
-    report = {"overrides": [], "manualItems": [], "problems": []}
+def read(src: bytes, info: dict[str, Any]) -> Report:
+    report: Report = {"overrides": [], "manualItems": [], "problems": []}
     try:
         with closing(open_workbook(src, JOB_LIMIT)) as wb:
             return _read(wb, info, report)
@@ -123,7 +127,7 @@ def read(src, info):
 
 
 
-def _as_measured(q: float, was: dict, line: dict) -> float:
+def _as_measured(q: float, was: dict[str, Any], line: dict[str, Any]) -> float:
     """A quantity typed in the unit its row showed, in the line's own (review D-09): an imperial project's BoQ sheet
     shows a line in its display unit (ft2 for a line measured in m2) and records the measured unit in `_boqlet`; the
     edit is stored in the line's unit, the inverse of `units.display` (exact via PER_SI, 6 decimals as a line).
@@ -135,11 +139,11 @@ def _as_measured(q: float, was: dict, line: dict) -> float:
     return round(float(q * PER_SI[own] / PER_SI[shown]), 6)
 
 
-def _problem(report, row, column, message):
+def _problem(report: Report, row: int, column: str, message: str) -> None:
     report["problems"].append({"sheet": "BoQ", "row": row, "column": column, "message": message})
 
 
-def _read(wb, info, report):
+def _read(wb: Any, info: dict[str, Any], report: Report) -> Report:
     if "BoQ" not in wb.sheetnames or "_boqlet" not in wb.sheetnames:
         report["problems"].append({"row": 0, "message": "This workbook wasn't exported from boqlet (its BoQ sheet or line keys are missing)."})
         return report
@@ -160,7 +164,7 @@ def _read(wb, info, report):
     if any(sheet.max_row is None or sheet.max_row > 250_000 for sheet in (ws, snap)):
         report["problems"].append({"sheet": "BoQ", "row": 0, "message": "The workbook exceeds the maximum row count."})
         return report
-    exported = {}
+    exported: dict[str, dict[str, Any]] = {}
     for row in snap.iter_rows(min_row=3, max_col=7, values_only=True):
         if row[0]:
             exported[str(row[0])] = {"ref": row[1] or "", "description": row[2] or "", "unit": row[3] or "", "quantity": row[4], "top": row[5] or "",
@@ -190,7 +194,7 @@ def _read(wb, info, report):
             return number[1]
         return ref_s
 
-    ids = {}
+    ids: dict[str, int] = {}
     seen = set()
     heading = ""
     # A formula typed into a read column without a saved value reads as empty: report it, skip the row (TF-177).
@@ -255,7 +259,7 @@ def _read(wb, info, report):
             continue
         seen.add(key)
         was = exported[key]
-        edit = {"lineKey": key}
+        edit: dict[str, Any] = {"lineKey": key}
         changes = []
         q, why = parse_number(qty, info.get("numberFormat"))
         if why:

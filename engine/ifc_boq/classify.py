@@ -12,13 +12,15 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from typing import Any
 
 from .expr import Expr
 from .log import CalcLog
 from .templates import render
 
 
-def fill_item_texts(lines, classifications, evaluator, context, warnings):
+def fill_item_texts(lines: list[dict[str, Any]], classifications: list[tuple[dict[str, Any], dict[str, Any]]],
+                    evaluator: Expr, context: dict[str, Any], warnings: list[dict[str, Any]]) -> None:
     texts = {code_list["id"]: {c["code"]: c["description"] for c in code_list["codes"] if c.get("description")}
              for code_list, _ in classifications}
     for line in lines:
@@ -31,7 +33,7 @@ def fill_item_texts(lines, classifications, evaluator, context, warnings):
                       "description": line["description"],
                       "fire_rating": next((value for key, value in props.items()
                                            if key.endswith(".FireRating") and value is not None), None)}
-            blanks = set()
+            blanks: set[str] = set()
             code["text"] = render(template, evaluator, fields, blanks.add)
             for blank in sorted(blanks):
                 warnings.append({"code": "item_text_blank", "ruleId": line["ruleId"],
@@ -40,7 +42,7 @@ def fill_item_texts(lines, classifications, evaluator, context, warnings):
                                             "description": line["description"], "blank": blank}})
 
 
-def line_fields(line: dict) -> dict:
+def line_fields(line: dict[str, Any]) -> dict[str, Any]:
     """Fields a LineMatch `where` can read (see classification.ts)."""
     f = dict(line.get("_fields", {}))
     f.update({"rule_id": line["ruleId"], "rule_kind": line["ruleKind"], "tags": line.get("tags", []),
@@ -51,7 +53,7 @@ def line_fields(line: dict) -> dict:
     return f
 
 
-def _match(m: dict, line: dict, fields: dict, x: Expr) -> bool:
+def _match(m: dict[str, Any], line: dict[str, Any], fields: dict[str, Any], x: Expr) -> bool:
     if "all" in m:
         return all(_match(y, line, fields, x) for y in m["all"])
     if "any" in m:
@@ -70,8 +72,8 @@ def _match(m: dict, line: dict, fields: dict, x: Expr) -> bool:
     raise ValueError(f"Unknown line match {m}")
 
 
-def _where_fields(m: dict) -> set[str]:
-    out = set()
+def _where_fields(m: dict[str, Any]) -> set[str]:
+    out: set[str] = set()
     if "where" in m:
         out |= set(re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", re.sub(r'"[^"]*"', "", m["where"])))
     for k in ("all", "any"):
@@ -82,7 +84,7 @@ def _where_fields(m: dict) -> set[str]:
     return out
 
 
-def code_targets(target) -> list[str]:
+def code_targets(target: Any) -> list[str]:
     if isinstance(target, str):
         return [target]
     if isinstance(target, dict) and "table" in target:
@@ -90,8 +92,9 @@ def code_targets(target) -> list[str]:
     return []
 
 
-def classify(lines: list[dict], code_list: dict, cmap: dict, x: Expr, log: CalcLog,
-             decisions: dict, questions: list, warnings: list, *, overrides: dict | None = None) -> None:
+def classify(lines: list[dict[str, Any]], code_list: dict[str, Any], cmap: dict[str, Any], x: Expr, log: CalcLog,
+             decisions: dict[str, Any], questions: list[dict[str, Any]], warnings: list[dict[str, Any]], *,
+             overrides: dict[str, Any] | None = None) -> None:
     system = code_list["id"]
     codes = {c["code"]: c for c in code_list["codes"]}
     for r in cmap["rules"]:
@@ -100,7 +103,7 @@ def classify(lines: list[dict], code_list: dict, cmap: dict, x: Expr, log: CalcL
                 warnings.append({"code": "unknown_code", "message": f"[{system}] map rule '{r['id']}' emits code '{c}', not in the code list",
                                  "params": {"system": system, "mapRuleId": r["id"], "code": c}})
     sources = cmap.get("sources") or ["decision", "map"]
-    by_key = {}
+    by_key: dict[Any, dict[str, Any]] = {}
     ordered = sorted(lines, key=lambda l: l["ruleKind"] == "derived")       # sources before derived
     for line in ordered:
         fields = line_fields(line)
@@ -205,7 +208,8 @@ def classify(lines: list[dict], code_list: dict, cmap: dict, x: Expr, log: CalcL
             log.warn("decision", message, ruleId=line["ruleId"], lineKey=line["key"], code="log.decision.edit_not_applied",
                      params={"system": code_list["name"], "description": line["description"], "code": edit})
         if code:
-            path, cur, guard = [], codes[code], 0
+            path: list[dict[str, Any]] = []
+            cur, guard = codes[code], 0
             while cur and guard < 20:
                 path.insert(0, {"code": cur["code"], "title": cur["title"]})
                 cur = codes.get(cur.get("parent"))
