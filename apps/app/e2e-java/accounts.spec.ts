@@ -97,3 +97,36 @@ test("a reset link sets a new password and signs out the open session", async ({
   await expect(setupLink(person.email, "setup")).rejects.toThrow(/409/);
   expect(await signInApi(person.email, true)).toHaveLength(43);
 });
+
+test("E-35: an empty sign-in, reset or onboarding form says what is missing on the page, in the UI language @e9-forms", async ({ page }) => {
+  await page.goto("/sign-in");
+  await hydrated(page);
+  await page.getByTestId("auth-submit").click();
+  await expect(page.getByTestId("sign-in-email-error")).toHaveText("Enter your email address.");
+  await expect(page.getByTestId("sign-in-email")).toBeFocused();
+  await page.getByTestId("sign-in-email").fill("ada");
+  await page.getByTestId("auth-submit").click();
+  await expect(page.getByTestId("sign-in-email-error")).toHaveText("Enter an email address like name@example.com.");
+
+  // In Serbian when that is the UI language (the cookie the account page sets).
+  await page.context().addCookies([{ name: "boqlet-locale", value: "sr", domain: new URL(APP).hostname, path: "/" }]);
+  await page.goto("/reset-password");
+  await hydrated(page);
+  await page.getByTestId("link-submit").click();
+  await expect(page.getByTestId("link-email-error")).toHaveText("Unesite adresu e-pošte.");
+  await page.context().clearCookies();
+
+  // Onboarding: the organisation's name.
+  const person = await newPerson("Empty Form");
+  await useSession(page.context(), person);
+  await page.goto("/onboarding");
+  await expect(page.getByTestId("org-name")).toBeVisible();
+  await page.getByTestId("create-org").click();
+  await expect(page.locator("#org-name-error")).toHaveText("Enter your organisation's name.");
+  await expect(page).toHaveURL(/\/onboarding$/);
+  // N-62: the country list, nothing typed, scrolls to its end.
+  await page.getByTestId("org-country").click();
+  const last = page.getByTestId("org-country-list").getByRole("option", { name: /Zimbabwe/ });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeVisible();
+});

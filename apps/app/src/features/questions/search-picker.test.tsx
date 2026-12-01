@@ -48,3 +48,25 @@ describe("TF-103 SearchPicker portal", () => {
     expect(box.querySelector("[role=listbox]")).not.toBeNull();
   });
 });
+
+describe("E-35 (N-62): a short list is shown in full", () => {
+  const many = (n: number) => Array.from({ length: n }, (_, i) => ({ value: `c${i}`, label: `Country ${String(i).padStart(3, "0")}` }));
+  const open = (list: { value: string; label: string }[]) => {
+    const box = document.createElement("div");
+    document.body.append(box);
+    root = createRoot(box);
+    act(() => root!.render(<SearchPicker items={list} value={undefined} onPick={() => {}} label="Country" empty="—" search={() => list} data-testid="p" />));
+    act(() => box.querySelector("input")!.focus());
+    return [...box.querySelectorAll("[role=option]")].map((o) => o.textContent);
+  };
+
+  it("250 items, nothing typed: every one, to the last", () => {
+    const shown = open(many(250));
+    expect(shown).toHaveLength(250);
+    expect(shown.at(-1)).toBe("Country 249");
+  });
+
+  it("a long list (thousands of codes) still shows the first 50 matches", () => {
+    expect(open(many(2000))).toHaveLength(50);
+  });
+});

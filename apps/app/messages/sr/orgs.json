@@ -26,7 +26,8 @@
     "metric": "Metričke",
     "imperial": "Imperijalne",
     "optional": "Opciono",
-    "create": "Napravi organizaciju"
+    "create": "Napravi organizaciju",
+    "nameMissing": "Unesite naziv organizacije."
   },
   "inviteStep": {
     "step": "BR. 02 — VAŠ TIM",
@@ -39,7 +40,8 @@
     "sent": "Pozivnica je poslata na {email}",
     "send": "Pošalji pozivnice",
     "continue": "Nastavi",
-    "skip": "Preskoči za sada"
+    "skip": "Preskoči za sada",
+    "emailInvalid": "Unesite adresu e-pošte u obliku ime@primer.com."
   },
   "codes": {
     "country": "Zemlja",

@@ -14,6 +14,7 @@ vi.mock("next-intl", async () => {
   const { createTranslator } = await import("use-intl/core");
   return {
     useTranslations: (namespace: string) => createTranslator({ locale: "en", messages: { auth, errors, legal } as never, namespace: namespace as never }),
+    useLocale: () => "en",
   };
 });
 vi.mock("@/i18n/use-relative-time", () => ({ useRelativeTime: () => () => "5 minutes ago" }));
@@ -167,6 +168,66 @@ describe("native sign-in form", () => {
       .toEqual(["sign-in", "sso/start"]);
     expect(submit.disabled).toBe(true);
     expect(host.querySelector('main [role="alert"]')).toBeNull();
+    host.remove();
+  });
+
+  it("E-35: an empty or malformed address is said under the field in the UI language; nothing is sent", async () => {
+    search = "";
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        calls.push(String(url));
+        if (String(url).endsWith("/auth/sign-in")) return Response.json({ code: "mfa_required", message: "Code" }, { status: 401 });
+        return new Response("{}", { status: 401 });
+      }),
+    );
+    const { nativeAuthAdapter } = await import("./native");
+    const Page = nativeAuthAdapter.SignInPage!;
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => root!.render(<Page />));
+    const form = host.querySelector("form")!;
+    expect(form.noValidate).toBe(true);
+    await act(async () => form.requestSubmit());
+    const email = host.querySelector<HTMLInputElement>("[data-testid=sign-in-email]")!;
+    expect(host.querySelector("[data-testid=sign-in-email-error]")!.textContent).toBe(auth.native.emailMissing);
+    expect(email.getAttribute("aria-invalid")).toBe("true");
+    expect(email.getAttribute("aria-describedby")).toBe("sign-in-email-error");
+    email.value = "ada";
+    await act(async () => form.requestSubmit());
+    expect(host.querySelector("[data-testid=sign-in-email-error]")!.textContent).toBe(auth.native.emailInvalid);
+    expect(calls.some((u) => u.includes("/auth/sign-in") || u.includes("/auth/sso/start"))).toBe(false);
+
+    // The code step: an empty code is said in the hint's place.
+    email.value = "ada@example.test";
+    host.querySelector<HTMLInputElement>('input[name="password"]')!.value = "a long password for the test";
+    await act(async () => form.requestSubmit());
+    expect(host.querySelector("[data-testid=sign-in-email-error]")).toBeNull();
+    expect(host.querySelector("[data-testid=mfa-code]")).not.toBeNull();
+    const before = calls.length;
+    await act(async () => form.requestSubmit());
+    expect(host.querySelector("[data-testid=sign-in-code-hint]")!.textContent).toBe(auth.native.codeMissing);
+    expect(calls.length).toBe(before);
+    host.remove();
+  });
+
+  it("E-35: the reset link's form checks its address in words too", async () => {
+    search = "";
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => (calls.push(String(url)), new Response("{}", { status: 202 }))));
+    const { nativeAuthAdapter } = await import("./native");
+    const Page = nativeAuthAdapter.ResetPasswordPage!;
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => root!.render(<Page />));
+    const form = host.querySelector("form")!;
+    expect(form.noValidate).toBe(true);
+    await act(async () => form.requestSubmit());
+    expect(host.querySelector("[data-testid=link-email-error]")!.textContent).toBe(auth.native.emailMissing);
+    expect(calls.some((u) => u.includes("/auth/password-reset"))).toBe(false);
     host.remove();
   });
 });

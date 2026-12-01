@@ -30,6 +30,8 @@ export default function OnboardingPage() {
   const router = useRouter();
   const client = useQueryClient();
   const [name, setName] = useState("");
+  // Review E-35: an empty name is said under the field, in the UI language (the form is noValidate).
+  const [nameMissing, setNameMissing] = useState(false);
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
   // Review C-29: the web address follows the name; "Change" opens it for editing.
@@ -90,9 +92,15 @@ export default function OnboardingPage() {
     <main className="mx-auto grid min-h-dvh max-w-5xl grid-cols-1 items-center gap-12 px-8 py-12 md:grid-cols-[1fr_320px]">
       <form
         className="flex max-w-xl flex-col gap-6"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (name.trim() && !slugInvalid) create.mutate();
+          if (!name.trim()) {
+            setNameMissing(true);
+            document.getElementById("org-name")?.focus();
+            return;
+          }
+          if (!slugInvalid) create.mutate();
         }}
       >
         <Wordmark />
@@ -101,8 +109,21 @@ export default function OnboardingPage() {
           <h1 className="display text-display-sm">{t("title")}</h1>
           <p className="prose-text text-muted-foreground">{t("intro")}</p>
         </div>
-        <Field id="org-name" label={t("name")}>
-          <Input id="org-name" maxLength={LIMITS.name} value={name} onChange={(e) => setName(e.target.value)} required autoFocus data-testid="org-name" />
+        <Field id="org-name" label={t("name")} error={nameMissing ? t("nameMissing") : undefined}>
+          <Input
+            id="org-name"
+            maxLength={LIMITS.name}
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (e.target.value.trim()) setNameMissing(false);
+            }}
+            required
+            autoFocus
+            aria-invalid={nameMissing || undefined}
+            aria-describedby={nameMissing ? "org-name-error" : undefined}
+            data-testid="org-name"
+          />
         </Field>
         {slugOpen ? (
           <Field
@@ -163,7 +184,7 @@ export default function OnboardingPage() {
         <div className="flex flex-col gap-3">
           <DimensionRule progress={name.trim() ? 0.5 : 0.1} />
           <div>
-            <Button type="submit" disabled={!name.trim() || slugInvalid || create.isPending} data-testid="create-org">
+            <Button type="submit" disabled={slugInvalid || create.isPending} data-testid="create-org">
               {t("create")}
             </Button>
           </div>

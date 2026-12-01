@@ -26,7 +26,8 @@
     "metric": "Metric",
     "imperial": "Imperial",
     "optional": "Optional",
-    "create": "Create organisation"
+    "create": "Create organisation",
+    "nameMissing": "Enter your organisation's name."
   },
   "inviteStep": {
     "step": "NO. 02 — YOUR TEAM",
@@ -39,7 +40,8 @@
     "sent": "Invitation sent to {email}",
     "send": "Send invitations",
     "continue": "Continue",
-    "skip": "Skip for now"
+    "skip": "Skip for now",
+    "emailInvalid": "Enter an email address like name@example.com."
   },
   "codes": {
     "country": "Country",

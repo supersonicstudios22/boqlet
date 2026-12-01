@@ -4,6 +4,13 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties }
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
+/**
+ * A list up to this long is shown in full, also before anything is typed (review E-35, N-62: the
+ * ~250 countries scroll to the end); a longer one shows the first {@link LONG_LIST_SHOWN} matches.
+ */
+export const FULL_LIST_MAX = 400;
+const LONG_LIST_SHOWN = 50;
+
 export interface PickItem {
   value: string;
   label: string;
@@ -60,10 +67,15 @@ export function SearchPicker({
   const input = useRef<HTMLInputElement>(null);
   const chosen = items.find((i) => i.value === value);
   const shown = useMemo(() => {
-    if (search) return search(query).slice(0, 50);
+    const cap = items.length <= FULL_LIST_MAX ? Infinity : LONG_LIST_SHOWN;
+    if (search) return search(query).slice(0, cap);
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return items.filter((i) => words.every((w) => `${i.label} ${i.value} ${i.hint ?? ""}`.toLowerCase().includes(w))).slice(0, 50);
+    return items.filter((i) => words.every((w) => `${i.label} ${i.value} ${i.hint ?? ""}`.toLowerCase().includes(w))).slice(0, cap);
   }, [items, query, search]);
+  // The highlighted option stays in view as the arrows move through a long list.
+  useLayoutEffect(() => {
+    if (open) document.getElementById(`${id}-${active}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [open, active, id]);
 
   // Where the portalled list goes: under the input, following it on scroll and resize.
   const [place, setPlace] = useState<CSSProperties | null>(null);

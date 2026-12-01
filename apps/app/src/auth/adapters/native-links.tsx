@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { API_BASE_URL, APP_NAME } from "@/config";
 import { useHydrated } from "@/components/hydration";
 import { useSignUpOpen } from "../sign-up-open";
+import { emailProblem, type EmailProblem } from "../email-check";
 
 /**
  * Public sign-up and self-service password reset (P57): the person asks for a link by email, and
@@ -90,6 +91,7 @@ function LinkRequest({ kind }: { kind: "sign-up" | "reset" }) {
   const query = useSearchParams();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState<EmailProblem | null>(null);
   const [sent, setSent] = useState<string | null>(null);
   // Review D-12: the form's token, signed by the server with the time it was issued; the server
   // measures how long the form was open (a form sent within seconds is a bot's, P57).
@@ -106,10 +108,18 @@ function LinkRequest({ kind }: { kind: "sign-up" | "reset" }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const email = String(data.get("email") ?? "").trim();
+    // Review E-35: in the UI language, not the browser's bubble.
+    const problem = emailProblem(email);
+    setEmailError(problem);
+    if (problem) {
+      (form.elements.namedItem("email") as HTMLInputElement | null)?.focus();
+      return;
+    }
     setBusy(true);
     setError("");
-    const data = new FormData(event.currentTarget);
-    const email = String(data.get("email") ?? "").trim();
     try {
       const response =
         kind === "sign-up"
@@ -142,10 +152,16 @@ function LinkRequest({ kind }: { kind: "sign-up" | "reset" }) {
   return (
     <Frame title={title}>
       <p className="text-muted-foreground">{t(kind === "sign-up" ? "createAccountIntro" : "resetIntro")}</p>
-      <form method="post" onSubmit={submit} className="relative flex flex-col gap-4" data-testid={`${kind}-form`}>
-        <label className="grid gap-2">
-          {t("email")} <Input type="email" name="email" autoComplete="email" defaultValue={query.get("email") ?? ""} maxLength={254} required />
-        </label>
+      <form method="post" noValidate onSubmit={submit} className="relative flex flex-col gap-4" data-testid={`${kind}-form`}>
+        <div className="grid gap-2">
+          <label className="grid gap-2">
+            {t("email")}
+            <Input type="email" name="email" autoComplete="email" defaultValue={query.get("email") ?? ""} maxLength={254} required
+              aria-invalid={emailError ? true : undefined} aria-describedby={emailError ? `${kind}-email-error` : undefined}
+              onChange={() => setEmailError(null)} data-testid="link-email-input" />
+          </label>
+          {emailError && <p id={`${kind}-email-error`} role="alert" className="text-error" data-testid="link-email-error">{t(emailError)}</p>}
+        </div>
         {kind === "sign-up" && (
           // The honeypot: people don't see or reach it; a bot that fills every field gives itself away.
           <label className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">

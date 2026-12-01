@@ -10,6 +10,7 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { emailProblem } from "@/auth/email-check";
 
 type OrgRole = Schemas["OrgRole"];
 type Row = { email: string; role: OrgRole; error?: string; sent?: boolean };
@@ -30,6 +31,12 @@ export function InviteStep({ orgId, seatsLeft, onDone }: { orgId: string; seatsL
   const update = (i: number, change: Partial<Row>) => setRows((all) => all.map((r, j) => (j === i ? { ...r, ...change, error: undefined } : r)));
 
   async function send() {
+    // Review E-35: an address that isn't one is said on its row, in the UI language (the form is noValidate).
+    const checked = rows.map((r) => (r.email.trim() && !r.sent && emailProblem(r.email) ? { ...r, error: t("emailInvalid") } : r));
+    if (checked.some((r) => r.error)) {
+      setRows(checked);
+      return;
+    }
     setBusy(true);
     const next = [...rows];
     let failed = false;
@@ -59,6 +66,7 @@ export function InviteStep({ orgId, seatsLeft, onDone }: { orgId: string; seatsL
   return (
     <form
       className="flex max-w-xl flex-col gap-6"
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
         if (any) void send();
@@ -83,6 +91,7 @@ export function InviteStep({ orgId, seatsLeft, onDone }: { orgId: string; seatsL
                 disabled={row.sent || busy}
                 onChange={(e) => update(i, { email: e.target.value })}
                 aria-invalid={row.error ? true : undefined}
+                aria-describedby={row.error ? `invite-step-error-${i}` : undefined}
                 data-testid={`invite-step-email-${i}`}
               />
               <NativeSelect
@@ -101,7 +110,7 @@ export function InviteStep({ orgId, seatsLeft, onDone }: { orgId: string; seatsL
             </div>
             {row.sent && <p className="text-muted-foreground">{t("sent", { email: row.email.trim() })}</p>}
             {row.error && (
-              <p role="alert" className="text-error">
+              <p id={`invite-step-error-${i}`} role="alert" className="text-error" data-testid={`invite-step-error-${i}`}>
                 {row.error}
               </p>
             )}

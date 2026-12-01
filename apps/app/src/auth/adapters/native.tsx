@@ -16,6 +16,7 @@ import { useRelativeTime } from "@/i18n/use-relative-time";
 import { ResetRequest, SignUpLink, SignUpRequest } from "./native-links";
 import { MIN_PASSWORD, passwordLength } from "../password-rule";
 import { sessionDevice } from "../session-device";
+import { emailProblem, type EmailProblem } from "../email-check";
 import { TermsCheckbox, useTermsVersion } from "@/features/legal/terms-checkbox";
 
 const LOADING: Session = { status: "loading" };
@@ -187,6 +188,9 @@ function NativeForm({ setup }: { setup: boolean }) {
   const [termsMissing, setTermsMissing] = useState(false);
   // Review D-47: the password was right and the account has two-step sign-in: ask for the authenticator's code.
   const [needsCode, setNeedsCode] = useState(false);
+  // Review E-35: the email and the code are checked here too, in the UI language, not by the browser's bubble.
+  const [emailError, setEmailError] = useState<EmailProblem | null>(null);
+  const [codeMissing, setCodeMissing] = useState(false);
   const newAccount = setup && !reset;
   const terms = useTermsVersion(newAccount);
   const linkEmail = useLinkEmail(setup ? token : null);
@@ -234,7 +238,21 @@ function NativeForm({ setup }: { setup: boolean }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    if (!setup) {
+      const problem = emailProblem(String(data.get("email") ?? ""));
+      setEmailError(problem);
+      if (problem) {
+        (form.elements.namedItem("email") as HTMLInputElement | null)?.focus();
+        return;
+      }
+      if (needsCode && !String(data.get("code") ?? "").trim()) {
+        setCodeMissing(true);
+        (form.elements.namedItem("code") as HTMLInputElement | null)?.focus();
+        return;
+      }
+    }
     // Email-first (review D-51): an email without a password asks whether the domain signs in with SSO.
     if (!setup && !String(data.get("password") ?? "")) {
       await continueWithSso(String(data.get("email") ?? "").trim());
@@ -305,14 +323,22 @@ function NativeForm({ setup }: { setup: boolean }) {
       {setup && linkEmail && <p className="text-muted-foreground" data-testid="link-email">{t("forEmail", { email: linkEmail })}</p>}
       {/* Why one was signed out (`?reason=`) is shown above the form by the sign-in page. */}
       {setup && !token ? <p>{t("setupLink")}</p> : (
-        <form method="post" noValidate={setup} onSubmit={submit} onChange={() => {
+        <form method="post" noValidate onSubmit={submit} onChange={() => {
           setConflict(false);
           setActive(null);
         }} className="flex flex-col gap-4">
           {setup ? (
             !reset && <label className="grid gap-2">{t("name")} <Input name="name" autoComplete="name" maxLength={LIMITS.personName} /></label>
           ) : (
-            <label className="grid gap-2">{t("email")} <Input type="email" name="email" autoComplete="username" defaultValue={email} required /></label>
+            <div className="grid gap-2">
+              <label className="grid gap-2">
+                {t("email")}
+                <Input type="email" name="email" autoComplete="username" defaultValue={email} required
+                  aria-invalid={emailError ? true : undefined} aria-describedby={emailError ? "sign-in-email-error" : undefined}
+                  onChange={() => setEmailError(null)} data-testid="sign-in-email" />
+              </label>
+              {emailError && <p id="sign-in-email-error" role="alert" className="text-error" data-testid="sign-in-email-error">{t(emailError)}</p>}
+            </div>
           )}
           <label className="grid gap-2">
             {t("password")}
@@ -334,8 +360,10 @@ function NativeForm({ setup }: { setup: boolean }) {
           {needsCode && !setup && (
             <label className="grid gap-2" data-testid="mfa-code">
               {t("mfaCode")}
-              <Input name="code" inputMode="text" autoComplete="one-time-code" maxLength={64} required autoFocus />
-              <span className="text-muted-foreground">{t("mfaCodeHint")}</span>
+              <Input name="code" inputMode="text" autoComplete="one-time-code" maxLength={64} required autoFocus
+                aria-invalid={codeMissing ? true : undefined} aria-describedby="sign-in-code-hint"
+                onChange={() => setCodeMissing(false)} />
+              <span id="sign-in-code-hint" aria-live="polite" className={codeMissing ? "text-error" : "text-muted-foreground"} data-testid="sign-in-code-hint">{t(codeMissing ? "codeMissing" : "mfaCodeHint")}</span>
             </label>
           )}
           {!setup && <p className="text-muted-foreground" data-testid="sso-hint">{t("ssoHint")}</p>}
