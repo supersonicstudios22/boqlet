@@ -224,11 +224,13 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   one deploy without `csp.violation` lines and the operator sets `WEB_CSP=enforce`
   (`docs/operations/pilot.md`); styles may be inline (`style-src 'unsafe-inline'`). The `private-headers`
   Traefik middleware the pilot's routes name is defined outside this repo.
-- **Accepted for the pilot (P54, Q47; TF-045):** the engine workers hold the same full-bucket storage
-  key as the API; the control is the network boundary (internal networks, no host ports) plus, since
-  review A-36, the HTTP worker's shared secret (`BOQLET_WORKER_TOKEN`; on the pilot only once the
-  operator has set `WORKER_TOKEN`, `docs/operations/pilot.md`). Before a wider rollout: a scoped
-  storage identity ([../architecture/security.md](../architecture/security.md)).
+- **Engine workers (P54 Q47, TF-045; review D-50, D191):** the engine containers hold no storage key; each job
+  and storage rpc reaches only its own objects through signed URLs (`docs/architecture/security.md`). On the
+  pilot the key comes off the engines once the operator installs the new Compose file
+  (`docs/operations/pilot.md` "Worker storage access"); until then they still have it, though new images use
+  only the URLs. The HTTP worker's shared secret (`BOQLET_WORKER_TOKEN`) still turns on only once the operator
+  has set `WORKER_TOKEN`. A compromised worker can still use the URLs of the jobs it is given until they
+  expire (the job's limit + 15 minutes; a queued job's up to an hour more).
 - Two-step sign-in is an authenticator app (TOTP) with recovery codes (review D-47): no WebAuthn or passkeys yet; the
   local stack and the Java suite run with the platform-admin requirement off (`BOQLET_PLATFORM_ADMIN_MFA=false`).
 - Not built (TF-048): enterprise SSO; `auth_throttled` (sign-in, set-password) answers without
