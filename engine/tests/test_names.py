@@ -101,3 +101,23 @@ def test_shipped_presets_reference_what_they_did_before():
         view = enabled_view(flatten(rs, lib))
         assert referenced_fields(view, []) == fields, rid
         assert referenced_fields(view, [acme]) == fields | {"element_type"}, rid
+
+
+def test_a_field_read_only_by_a_line_key_needs_names_only_on_that_rules_lines():
+    """Review E-09: As modelled keys paint by element_type. Without a classification (no map reads it), an unknown
+    type name blocks only for elements on the paint lines; a proxy's unknown type stays "not used". With ACME
+    (whose wall rules read element_type) it is needed everywhere, as before."""
+    from test_concrete_frame import frame_doc, member
+
+    from ifc_boq.pipeline import get_boq
+    col = member("p1", "IfcBuildingElementProxy", "concrete", (0, 0, 0, 0.4, 0.4, 3))   # S03's "origin", "geo-reference"
+    col["objectType"] = "Gizmo 9"
+    rs, lib = presets.load_rule_set("as-modelled")
+
+    def question(classes):
+        r = get_boq(frame_doc(col), rs, [presets.load_classification(c) for c in classes],
+                    [presets.load_dictionary("global-seed")], presets.resolution(), [], lib)
+        return next(q for q in r["questions"] if q["id"] == "name:type_name:Gizmo 9")
+    plain = question([])
+    assert plain["blocking"] is False and plain.get("noEffect") is True
+    assert question(["acme-cost-codes"])["blocking"] is True

@@ -398,9 +398,29 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
         ))
 
     # names that matter -> questions
-    refs = referenced_fields(enabled_view(flat), [m for _, m in classifications])
+    # A field an item rule reads only in its line key or description splits that rule's lines: its names are
+    # needed for the elements on those lines, not for every element (review E-09; a field read anywhere else, or
+    # by a classification map, is needed everywhere, A-26)
+    view = enabled_view(flat)
+    keyed_only = ("lineKey", "description")
+    refs = referenced_fields({**view, "items": [{k: v for k, v in i.items() if k not in keyed_only}
+                                                 for i in view.get("items", [])]}, [m for _, m in classifications])
+    keyed: defaultdict[str, set[str]] = defaultdict(set)
+    by_rule = {i["id"]: i for i in view.get("items", [])}
+    line_fields: dict[str, set[str]] = {}
+    for line in item_lines:
+        rule = by_rule.get(line["ruleId"])
+        if rule is None:
+            continue
+        if line["ruleId"] not in line_fields:
+            line_fields[line["ruleId"]] = referenced_fields(
+                {"items": [{k: rule[k] for k in keyed_only if k in rule}]}, []) - refs
+        for f in line_fields[line["ruleId"]]:
+            keyed[f].update(e["guid"] for e in line["trace"]["elements"] if e["guid"])
     field_needed = {"material": "material" in refs, "layer_material": "material" in refs or "layers" in refs,
                     "type_name": "element_type" in refs, "space_name": "space_type" in refs}
+    field_keyed = {"material": keyed["material"], "layer_material": keyed["material"] | keyed["layers"],
+                   "type_name": keyed["element_type"], "space_name": keyed["space_type"]}
     terms = TermIndex(rv.terms)
     by_guid = {e["guid"]: e for e in elements}
     for (field, raw), r in sorted(distinct.items(), key=lambda kv: (kv[0][0], kv[0][1] or "")):
@@ -409,10 +429,10 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
         general = bool(r.get("general")) and not placeholder     # a seed match below confidence 1 (E-05)
         if (r["term"] and not placeholder and not general) or not raw or not _worth_asking(r, resolution, rv.expr):
             continue
-        needed = field_needed.get(field, False)
+        guids = list(name_guids.get((field, raw), {}))
+        needed = field_needed.get(field, False) or not field_keyed.get(field, set()).isdisjoint(guids)
         blocking = not placeholder and not general and resolution.get("unresolved", "ask") == "ask" and needed
         category = "element_type" if field == "type_name" else ("space" if field == "space_name" else "material")
-        guids = list(name_guids.get((field, raw), {}))
         els = [by_guid[g] for g in guids if g in by_guid]
         external = {e.get("is_external") for e in els}
         walls = field == "type_name" and bool(els) and all(e["ifc_class"] == "IfcWall" for e in els)
