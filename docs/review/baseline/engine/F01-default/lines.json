@@ -244,7 +244,7 @@
   "ruleId": "formwork-walls",
   "description": "Formwork to walls, both faces",
   "unit": "m2",
-  "quantity": 1297.16,
+  "quantity": 1296.48,
   "source": "derived",
   "codes": {
    "acme-cost-codes": "C.04"

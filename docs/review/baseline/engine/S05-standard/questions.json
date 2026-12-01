@@ -53,7 +53,7 @@
     "key": "paint-walls | m2",
     "description": "Paint to plasterboard wall surfaces",
     "unit": "m2",
-    "quantity": 743.82
+    "quantity": 743.81
    },
    {
     "key": "wall-layers | wall.party | board.plasterboard | 0.016 | normal height | m2",
@@ -122,7 +122,7 @@
     "key": "paint-walls | m2",
     "description": "Paint to plasterboard wall surfaces",
     "unit": "m2",
-    "quantity": 743.82
+    "quantity": 743.81
    },
    {
     "key": "wall-layers | wall.party | board.plasterboard | 0.016 | normal height | m2",

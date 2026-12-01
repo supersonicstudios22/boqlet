@@ -616,7 +616,7 @@
   "ruleId": "paint-walls",
   "description": "Paint to plasterboard wall surfaces",
   "unit": "m2",
-  "quantity": 745.44,
+  "quantity": 745.42,
   "source": "measured",
   "codes": {
    "acme-cost-codes": "H.03"

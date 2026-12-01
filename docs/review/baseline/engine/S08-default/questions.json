@@ -262,7 +262,7 @@
     "key": "formwork-walls | m2",
     "description": "Formwork to walls, both faces",
     "unit": "m2",
-    "quantity": 651.81
+    "quantity": 651.14
    },
    {
     "key": "walls | CL_W1 | True |  | m2",

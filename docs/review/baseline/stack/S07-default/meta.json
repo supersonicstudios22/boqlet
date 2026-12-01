@@ -29,8 +29,8 @@
   "parseSeconds": {
    "S07": 17.1
   },
-  "runSeconds": 1.7,
-  "totalSeconds": 27.6
+  "runSeconds": 1.6,
+  "totalSeconds": 27.5
  },
  "runJob": "succeeded",
  "status": "needs_input",

@@ -956,7 +956,7 @@
     "key": "formwork-walls | m2",
     "description": "Formwork to walls, both faces",
     "unit": "m2",
-    "quantity": 1297.16
+    "quantity": 1296.48
    },
    {
     "key": "walls | CL_W1 | True |  | m2",
@@ -1038,7 +1038,7 @@
     "key": "formwork-walls | m2",
     "description": "Formwork to walls, both faces",
     "unit": "m2",
-    "quantity": 1297.16
+    "quantity": 1296.48
    },
    {
     "key": "walls | CL_W1 | True |  | m2",
@@ -1117,7 +1117,7 @@
     "key": "formwork-walls | m2",
     "description": "Formwork to walls, both faces",
     "unit": "m2",
-    "quantity": 1297.16
+    "quantity": 1296.48
    },
    {
     "key": "walls | CL_W1 | True |  | m2",
@@ -1196,7 +1196,7 @@
     "key": "formwork-walls | m2",
     "description": "Formwork to walls, both faces",
     "unit": "m2",
-    "quantity": 1297.16
+    "quantity": 1296.48
    },
    {
     "key": "walls | CL_W1 | True |  | m2",
@@ -1274,7 +1274,7 @@
     "key": "formwork-walls | m2",
     "description": "Formwork to walls, both faces",
     "unit": "m2",
-    "quantity": 1297.16
+    "quantity": 1296.48
    },
    {
     "key": "walls | CL_W1 | True |  | m2",
@@ -3111,7 +3111,7 @@
     "key": "formwork-walls | m2",
     "description": "Formwork to walls, both faces",
     "unit": "m2",
-    "quantity": 1297.16
+    "quantity": 1296.48
    },
    {
     "key": "walls | CL_W1 | True |  | m2",

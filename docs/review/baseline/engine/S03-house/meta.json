@@ -25,7 +25,7 @@
    "S03": 0.16
   },
   "runSeconds": 0.05,
-  "totalSeconds": 0.77
+  "totalSeconds": 0.76
  },
  "outcome": "result",
  "status": "needs_input",
@@ -45,7 +45,7 @@
   "blockingQuestions": 6,
   "warnings": 0
  },
- "peakMemoryMB": 100.8,
+ "peakMemoryMB": 100.6,
  "versions": {
   "python": "3.10.7",
   "ifcopenshell": "0.9.0"

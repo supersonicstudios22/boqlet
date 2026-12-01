@@ -244,7 +244,7 @@
   "ruleId": "paint-walls",
   "description": "Paint to plasterboard wall surfaces",
   "unit": "m2",
-  "quantity": 743.82,
+  "quantity": 743.81,
   "source": "measured",
   "codes": {
    "demo-trades": "03"

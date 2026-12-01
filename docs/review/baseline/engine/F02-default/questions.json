@@ -53,7 +53,7 @@
     "key": "paint-walls | m2",
     "description": "Paint to plasterboard wall surfaces",
     "unit": "m2",
-    "quantity": 712.68
+    "quantity": 712.66
    }
   ],
   "affectedLineCount": 2,
@@ -113,7 +113,7 @@
     "key": "paint-walls | m2",
     "description": "Paint to plasterboard wall surfaces",
     "unit": "m2",
-    "quantity": 712.68
+    "quantity": 712.66
    }
   ],
   "affectedLineCount": 2,
