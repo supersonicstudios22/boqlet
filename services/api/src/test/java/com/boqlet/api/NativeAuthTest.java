@@ -306,6 +306,7 @@ class NativeAuthTest {
 
         // The platform admin publishes the owner's texts; anyone reads them.
         db.update("UPDATE users SET platform_role = 'admin' WHERE email = ?", email);
+        db.update("INSERT INTO user_mfa (user_id, secret, confirmed_at) SELECT id, 'JBSWY3DPEHPK3PXP', now() FROM users WHERE email = ?", email);
         try {
             http.perform(put("/api/v1/admin/legal/terms").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
                     .content("{\"body\":\"# Terms\\n\\nThe owner's text.\",\"reason\":\"First version\"}"))
@@ -329,6 +330,7 @@ class NativeAuthTest {
             http.perform(get("/api/v1/support")).andExpect(jsonPath("$.email").isEmpty());
         } finally {
             db.update("UPDATE users SET platform_role = NULL WHERE email = ?", email);
+            db.update("DELETE FROM user_mfa WHERE user_id = (SELECT id FROM users WHERE email = ?)", email);
         }
         http.perform(get("/api/v1/legal/terms")).andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1))
                 .andExpect(jsonPath("$.body").value("# Terms\n\nThe owner's text."));
@@ -447,14 +449,18 @@ class NativeAuthTest {
         http.perform(post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("token", reset, "password", PASSWORD, "signIn", true, "deviceLabel", "Reset"))))
                 .andExpect(status().isNoContent());
+        var again = new java.util.HashMap<String, Object>(signIn);
+        again.put("code", confirmed.path("recoveryCodes").get(1).asText());
+        Cookie third = http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(again))).andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
 
         // Turning it off needs a code.
-        http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(second).contentType(MediaType.APPLICATION_JSON)
+        http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(third).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"code\":\"000000\"}")).andExpect(status().isBadRequest());
         String user = db.queryForObject("SELECT id::text FROM users WHERE email = ?", String.class, email);
         db.update("UPDATE user_mfa SET last_step = 0 WHERE user_id = ?::uuid", user);
         long now = com.boqlet.api.identity.Totp.step(java.time.Instant.now().getEpochSecond());
-        http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(second).contentType(MediaType.APPLICATION_JSON)
+        http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(third).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"code\":\"" + com.boqlet.api.identity.Totp.code(secret, now) + "\"}")).andExpect(status().isNoContent());
 
         // An org that requires it refuses a member without it, except their account.
@@ -462,10 +468,10 @@ class NativeAuthTest {
                 INSERT INTO orgs (id, name, slug, settings) VALUES (gen_random_uuid(), 'Strict Firm', 'strict-firm-mfa', '{"requireMfa": true}'::jsonb)
                 RETURNING id::text""", String.class);
         db.update("INSERT INTO memberships (org_id, user_id, role) VALUES (?::uuid, ?::uuid, 'member')", org, user);
-        http.perform(get("/api/v1/orgs/" + org + "/projects").cookie(second)).andExpect(status().isForbidden())
+        http.perform(get("/api/v1/orgs/" + org + "/projects").cookie(third)).andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("mfa_required_by_org"));
-        http.perform(get("/api/v1/me").cookie(second)).andExpect(status().isOk());
-        http.perform(get("/api/v1/me/mfa").cookie(second)).andExpect(status().isOk());
+        http.perform(get("/api/v1/me").cookie(third)).andExpect(status().isOk());
+        http.perform(get("/api/v1/me/mfa").cookie(third)).andExpect(status().isOk());
     }
 
     private void issue(String token, String purpose) throws Exception {

@@ -192,7 +192,7 @@ class EnterpriseSignInTest {
                 .andExpect(jsonPath("$.schemas[0]").value("urn:ietf:params:scim:api:messages:2.0:Error"));
         http.perform(scim(get("/api/v1/scim/v2/Users"), "scim_not-a-real-token", null)).andExpect(status().isUnauthorized());
 
-        scimCall(get("/api/v1/scim/v2/Users?filter=" + java.net.URLEncoder.encode("userName eq \"ANA@corp.test\"", StandardCharsets.UTF_8)),
+        scimCall(get("/api/v1/scim/v2/Users").param("filter", "userName eq \"ANA@corp.test\""),
                 token, null).andExpect(status().isOk()).andExpect(jsonPath("$.totalResults").value(1))
                 .andExpect(jsonPath("$.Resources[0].id").value(anaId)).andExpect(jsonPath("$.Resources[0].active").value(true));
         scimCall(get("/api/v1/scim/v2/Users?filter=title%20co%20%22x%22"), token, null).andExpect(status().isBadRequest())

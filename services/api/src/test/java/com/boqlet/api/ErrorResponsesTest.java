@@ -54,7 +54,7 @@ class ErrorResponsesTest {
     void failuresAnswerTheirStatusAndCodeNotUnauthenticated() throws Exception {
         String cookie = signIn();
         assertError(send(get("/api/v1/notifications?limit=5000", cookie)), 400, "invalid_parameter");
-        assertError(send(get("/api/v1/me", cookie).header("Origin", ORIGIN).method("DELETE", HttpRequest.BodyPublishers.noBody())), 405, "method_not_allowed");
+        assertError(send(get("/api/v1/me", cookie).header("Origin", ORIGIN).method("PUT", HttpRequest.BodyPublishers.noBody())), 405, "method_not_allowed");
         // The firewall rejects these before any handler; the error page used to be denied and answered 401.
         assertError(send(get("/api/v1//me", cookie)), 400, "invalid_request");
         assertError(send(get("/api/v1/me;x=1", cookie)), 400, "invalid_request");
