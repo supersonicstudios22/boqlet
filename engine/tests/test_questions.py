@@ -125,3 +125,37 @@ def test_a_blocking_name_answered_not_relevant_stops_blocking_and_is_logged():
     assert q["id"] not in {x["id"] for x in answered["questions"]}
     assert q["id"] in answered["answeredQuestionIds"]
     assert any(e.get("code") == "log.decision.answer_applied" and e["params"]["questionId"] == q["id"] for e in answered["log"])
+
+
+# ------------------------------------------------------------------ E-05: a member's bare "metal" is asked
+def member(material: str, cls: str = "IfcBeam") -> dict:
+    """A 6 m x 0.1 m x 0.1 m member whose one material is `material` (S08's CHS and round bars: "Metal Stud Layer")."""
+    el = slab(cls=cls, guid="beam-1", name="CHS:88.9x5.0CHS:1", type_name="88.9x5.0CHS", dx=6.0, dy=0.1, t=0.1)
+    el["predefinedType"], el["materialRef"] = "BEAM", {"kind": "single", "materialId": "m-1"}
+    parsed = doc(el)
+    parsed["catalogues"]["materials"][0]["name"] = material
+    return parsed
+
+
+def rule_of(r: dict, guid: str) -> str:
+    return next(l["ruleId"] for l in r["lines"] if any(e["guid"] == guid for e in l["trace"]["elements"]))
+
+
+def test_e05_a_members_bare_metal_is_asked_and_measured_as_before_meanwhile():
+    """E-05 (N-70): "Metal Stud Layer" on a beam reads only as `metal` (no density): kept "other members" by length while
+    unanswered, asked without blocking; answered steel, the beam is billed by mass."""
+    r = run(member("Metal Stud Layer"))
+    q = next(q for q in r["questions"] if q["id"] == "name:material:Metal Stud Layer")
+    assert q["blocking"] is False and q["suggestion"] == "metal" and q["params"]["general"] is True
+    assert "names only a general material" in q["message"]
+    assert rule_of(r, "beam-1") == "linear-other"
+    steel = run(member("Metal Stud Layer"), decisions=[{"questionId": q["id"], "answer": "metal.steel"}])
+    assert q["id"] not in {x["id"] for x in steel["questions"]}
+    assert rule_of(steel, "beam-1") == "steel-sections"
+
+
+def test_e05_a_metal_named_plainly_elsewhere_or_specifically_is_not_asked():
+    """Only members: a "Metal" wall cladding or a stated "Aluminum" (S08's SC15012 joists) is not asked."""
+    assert not [q for q in run(member("Sheet metal", cls="IfcPlate"))["questions"] if q["id"].startswith("name:material:")]
+    r = run(member("Aluminum"))
+    assert not [q for q in r["questions"] if q["id"].startswith("name:material:")]

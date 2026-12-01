@@ -208,6 +208,10 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     expect(render({ code: "question.unknown_name", params: { field: "layer_material", raw: "Default", count: 2, blocking: false, placeholder: true }, message: "" }).text).toBe(
       "“Default” (layer material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
     );
+    // Review E-05: a name the seed reads only as a general material (a member's bare "metal") is used meanwhile, and asked
+    expect(render({ code: "question.unknown_name", params: { field: "material", raw: "Metal Stud Layer", count: 61, blocking: false, general: true }, message: "" }).text).toBe(
+      "“Metal Stud Layer” (material) names only a general material and is measured as that until you answer. Which material is it?",
+    );
     // WP-A5 A-18: both copies' values, in the order the engine sends them
     expect(render({ code: "question.duplicate_conflict", params: EXAMPLES["question.duplicate_conflict"], message: "" }).text).toBe(
       "IfcWall “CL_W1” is in 2 models under one GlobalId, and the copies differ in type and area: architecture “Foundation”, 24.292 m²; structure “CL_W1”, 45.252 m². Which copy should be measured? Unanswered, the structure copy is used.",

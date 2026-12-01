@@ -264,7 +264,10 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
     distinct = {}
     name_guids: dict[tuple, dict] = defaultdict(dict)       # the elements behind each name, in model order (C-15)
     for r in resolutions:
-        distinct.setdefault((r["field"], r["raw"]), {**r, "count": 0})["count"] += 1
+        d = distinct.setdefault((r["field"], r["raw"]), {**r, "count": 0})
+        d["count"] += 1
+        if r["term"] and r.get("layer") == "global" and (r.get("confidence") or 0) < 1:
+            d["general"] = True                           # a seed match it is unsure of: used, and asked (E-05)
         if r.get("guid"):
             name_guids[(r["field"], r["raw"])][r["guid"]] = None
     for (field, raw), r in sorted(distinct.items(), key=lambda kv: (kv[0][0], kv[0][1] or "")):
@@ -392,10 +395,11 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
     for (field, raw), r in sorted(distinct.items(), key=lambda kv: (kv[0][0], kv[0][1] or "")):
         # a placeholder ("Default", "<By Category>") the seed treats as not relevant is still asked, never blocking (C-16)
         placeholder = r["term"] == UNSPECIFIED and r.get("layer") == "global"
-        if (r["term"] and not placeholder) or not raw or not _worth_asking(r, resolution, rv.expr):
+        general = bool(r.get("general")) and not placeholder     # a seed match below confidence 1 (E-05)
+        if (r["term"] and not placeholder and not general) or not raw or not _worth_asking(r, resolution, rv.expr):
             continue
         needed = field_needed.get(field, False)
-        blocking = not placeholder and resolution.get("unresolved", "ask") == "ask" and needed
+        blocking = not placeholder and not general and resolution.get("unresolved", "ask") == "ask" and needed
         category = "element_type" if field == "type_name" else ("space" if field == "space_name" else "material")
         guids = list(name_guids.get((field, raw), {}))
         els = [by_guid[g] for g in guids if g in by_guid]
@@ -405,14 +409,18 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
         params = {"field": field, "raw": raw, "count": r["count"], "blocking": blocking}
         if placeholder:
             params["placeholder"] = True
+        if general:
+            params["general"] = True
         questions.append({"id": f"name:{field}:{raw}", "kind": "unknown_name", "blocking": blocking,
                           "field": field, "raw": raw, "occurrences": r["count"], "guids": guids,
                           **({} if needed else {"noEffect": True}),
-                          **({"suggestion": UNSPECIFIED} if placeholder else {}),
+                          **({"suggestion": UNSPECIFIED} if placeholder else {"suggestion": r["term"]} if general else {}),
                           **({"candidates": offered} if offered else {}),
                           "code": "question.unknown_name", "params": params,
                           "message": (f"'{raw}' ({field.replace('_', ' ')}) looks like a placeholder and is treated as not "
                                       f"relevant until you answer. What is it?" if placeholder
+                                      else f"'{raw}' ({field.replace('_', ' ')}) names only a general material and is measured "
+                                           f"as that until you answer. Which material is it?" if general
                                       else f"What is '{raw}' ({field.replace('_', ' ')})?")
                                      + ("" if needed else " Not used by the current rules."),
                           "answer": {"kind": "term", "category": category}})

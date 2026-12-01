@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "global-seed",
   "name": "Global seed dictionary",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "layer": "global",
   "locales": [
     "en",
@@ -1498,6 +1498,18 @@
       },
       "term": "metal.steel",
       "source": "seed"
+    },
+    {
+      "id": "rx-metal-member",
+      "field": "material",
+      "match": {
+        "regex": "\\bmetal\\b"
+      },
+      "when": "ifc_class = \"IfcBeam\" OR ifc_class = \"IfcColumn\" OR ifc_class = \"IfcMember\"",
+      "term": "metal",
+      "confidence": 0.5,
+      "source": "seed",
+      "note": "A member's material that says only 'metal' (Revit's 'Metal Stud Layer' on a CHS or a round bar, S08): measured as metal (no density, so not by mass) and asked which metal, never blocking (review E-05). A seed match below confidence 1 is always asked."
     },
     {
       "id": "rx-metal",
