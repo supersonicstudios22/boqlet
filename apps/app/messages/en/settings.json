@@ -106,7 +106,8 @@
     "bsddLookup": "Look up unknown names in bSDD",
     "bsddLookupHint": "Only the name is sent to buildingSMART's public dictionary. Proposals still need a click.",
     "aiNameSuggestions": "Suggest terms with the platform's name suggester",
-    "aiNameSuggestionsHint": "Only the name, its field and your term list are sent. Proposals still need a click."
+    "aiNameSuggestionsHint": "Only the name, its field and your term list are sent. Proposals still need a click.",
+    "notAllowedByPlatform": "Not available yet: the platform administrator hasn't allowed it."
   },
   "members": {
     "email": "Email",

@@ -244,6 +244,10 @@ paths:
     patch:
       tags: [orgs]
       operationId: updateOrg
+      description: >-
+        `409 not_allowed_by_platform` (`details.setting`): switching `bsddLookup` or `aiNameSuggestions`
+        on while the platform admin has not allowed it (review E-29, D210; `Org.platformAllows`). A
+        setting already on may stay in the request.
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/OrgUpdate" } } }
@@ -251,6 +255,7 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Org" } } } }
         "403": { $ref: "#/components/responses/Forbidden" }
         "402": { $ref: "#/components/responses/LimitReached" }
+        "409": { $ref: "#/components/responses/Conflict" }
     delete:
       tags: [orgs]
       operationId: deleteOrg
@@ -1773,10 +1778,11 @@ paths:
       description: >-
         Terms proposed for a name no dictionary resolves (reviews D-06b, D-07): from bSDD (the classes
         its public search finds for the name, mapped to the project's terms) and from the name
-        suggester the operator configured, each only where the org opted in (`OrgSettings.bsddLookup`,
-        `aiNameSuggestions`). Nothing is applied: a proposal becomes an answer only when a person picks
-        it (`POST /projects/{projectId}/decisions`). With both settings off no outbound call is made and
-        `sources` says why. Only the name (and, for the suggester, its field and the term list) leaves
+        suggester the operator configured, each only where the platform admin allowed it
+        (`PlatformSettings.bsddLookupAllowed`, `nameSuggestionsAllowed`, review E-29, D210) and the org
+        opted in (`OrgSettings.bsddLookup`, `aiNameSuggestions`). Nothing is applied: a proposal becomes an answer only when a person picks
+        it (`POST /projects/{projectId}/decisions`). With both sources off or not allowed no outbound call
+        is made and `sources` says why. Only the name (and, for the suggester, its field and the term list) leaves
         boqlet; bSDD answers are cached per name for 30 days. Anyone who can see the project's
         questions; at most 60 lookups a minute per person (`429 rate_limited`).
       requestBody:
@@ -3486,6 +3492,8 @@ paths:
                 sessionIdleMinutes: { type: integer, minimum: 15, maximum: 10080 }
                 supportEmail: { type: string, maxLength: 254, description: "an email address; an empty string removes it" }
                 opsLinks: { type: [array, "null"], maxItems: 10, items: { $ref: "#/components/schemas/OpsLink" }, description: "replaces the ops dashboard links (review D-57); left out keeps them, an empty list removes them" }
+                bsddLookupAllowed: { type: boolean, description: "orgs may switch on the bSDD lookup (review E-29, D210)" }
+                nameSuggestionsAllowed: { type: boolean, description: "orgs may switch on the name suggester (review E-29, D210)" }
                 reason: { type: string, minLength: 1, maxLength: 4000 }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PlatformSettings" } } } }
@@ -4368,7 +4376,7 @@ components:
           description: "entitlement key → orgs the change affects: for a number, orgs whose use is over the new limit (they keep everything, new use is refused); for a feature, orgs that lose it. Overrides are taken into account"
     PlatformSettings:
       type: object
-      required: [currency, publicSignUp, sessionIdleMinutes]
+      required: [currency, publicSignUp, sessionIdleMinutes, bsddLookupAllowed, nameSuggestionsAllowed]
       properties:
         currency: { type: string, description: "ISO 4217 code of every plan price" }
         publicSignUp: { type: boolean, description: "anyone may create an account at /sign-up (P57); off: accounts come only from setup links and invitations" }
@@ -4376,6 +4384,8 @@ components:
         legalPlaceholders: { type: boolean, readOnly: true, description: "the terms of use or the privacy notice has no published text yet (review D-10): opening public sign-up should wait for them" }
         sessionIdleMinutes: { type: integer, minimum: 15, maximum: 10080, description: "a session without a request for this long expires (review D-13; 720 = 12 h, the default); an org may set a shorter one (`OrgSettings.sessionIdleMinutes`)" }
         opsLinks: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/OpsLink" }, description: "named links to the ops dashboards (logs, metrics, status page), shown on the health page (review D-57)" }
+        bsddLookupAllowed: { type: boolean, description: "orgs may switch on the bSDD lookup (`OrgSettings.bsddLookup`): sending a firm's element names to buildingSMART is the platform's decision first (review E-29, D210). Off by default; the operator turns it on once bSDD's terms are checked" }
+        nameSuggestionsAllowed: { type: boolean, description: "orgs may switch on the name suggester (`OrgSettings.aiNameSuggestions`, review E-29, D210). Off by default; the operator turns it on once the suggester's data-protection review is done" }
     OpsLink:
       type: object
       required: [label, url]
@@ -4791,6 +4801,14 @@ components:
         setup: { $ref: "#/components/schemas/OrgSetup" }
         status: { type: string, enum: [active, suspended], description: "suspended by a platform admin (F19): read-only, no new jobs; writes answer 409 org_suspended" }
         createdAt: { type: string, format: date-time }
+        platformAllows:
+          type: object
+          readOnly: true
+          description: "the settings the platform admin allows orgs to switch on (review E-29, D210): while one is false its org setting is shown off and can't be switched on"
+          required: [bsddLookup, aiNameSuggestions]
+          properties:
+            bsddLookup: { type: boolean }
+            aiNameSuggestions: { type: boolean }
     OrgSetup:
       type: object
       description: Setup wizard progress (F16). The drafts it created are ordinary presets.
@@ -5688,8 +5706,8 @@ components:
             ai: { $ref: "#/components/schemas/ProposalSourceState" }
     ProposalSourceState:
       type: string
-      enum: [used, cached, "off", unconfigured, unavailable]
-      description: "`used`: asked now; `cached`: answered from the cache (bSDD); `off`: the org has not opted in; `unconfigured`: no suggester configured on this platform; `unavailable`: the service did not answer (nothing else fails)"
+      enum: [used, cached, "off", not_allowed, unconfigured, unavailable]
+      description: "`used`: asked now; `cached`: answered from the cache (bSDD); `off`: the org has not opted in; `not_allowed`: the platform admin has not allowed the source (review E-29, D210), whatever the org's setting; `unconfigured`: no suggester configured on this platform; `unavailable`: the service did not answer (nothing else fails)"
     NameProposal:
       type: object
       required: [term, source]

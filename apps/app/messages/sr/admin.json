@@ -408,7 +408,13 @@
       "max": "Najviše {max} linkova.",
       "save": "Sačuvaj linkove",
       "saved": "Linkovi su sačuvani"
-    }
+    },
+    "nameLookups": "Pretraga naziva",
+    "nameLookupsIntro": "Organizacije ovo mogu da uključe u svojim podešavanjima tek kada vi to dozvolite. Svaka opcija šalje nazive elemenata firme izvan boqleta.",
+    "bsddLookupAllowed": "Organizacije mogu da traže nazive u bSDD-u",
+    "bsddLookupAllowedHint": "Prvo proverite uslove korišćenja bSDD API-ja organizacije buildingSMART.",
+    "nameSuggestionsAllowed": "Organizacije mogu da koriste sistem za predlaganje naziva",
+    "nameSuggestionsAllowedHint": "Prvo proverite zaštitu podataka sistema za predloge. Na serveru je potreban i BOQLET_NAME_SUGGESTER_URL."
   },
   "support": {
     "title": "Poruke podršci",

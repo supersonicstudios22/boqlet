@@ -226,7 +226,16 @@ export function useAdminSettings() {
 export function useAdminUpdateSettings() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { currency?: string; publicSignUp?: boolean; sessionIdleMinutes?: number; supportEmail?: string; opsLinks?: OpsLink[]; reason: string }) => (await api.PUT("/admin/settings", { body })).data!,
+    mutationFn: async (body: {
+      currency?: string;
+      publicSignUp?: boolean;
+      sessionIdleMinutes?: number;
+      supportEmail?: string;
+      opsLinks?: OpsLink[];
+      bsddLookupAllowed?: boolean;
+      nameSuggestionsAllowed?: boolean;
+      reason: string;
+    }) => (await api.PUT("/admin/settings", { body })).data!,
     onSuccess: (settings) => {
       client.setQueryData(keys.adminSettings(), settings);
       // Review D-57: the health page shows the ops links.

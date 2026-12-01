@@ -68,6 +68,7 @@
     "mfa_required_by_org": "Your organisation requires two-step sign-in. Turn it on under Account to continue.",
     "mfa_enrollment_required": "Turn on two-step sign-in on your account to use the admin console.",
     "mfa_not_enabled": "Turn on two-step sign-in on your own account first.",
+    "not_allowed_by_platform": "The platform administrator hasn't allowed this setting yet.",
     "mfa_enabled": "Two-step sign-in is already on. Turn it off first to add another app.",
     "mfa_not_started": "Start adding an authenticator app first.",
     "revision_in_review": "This version is in review. Withdraw the review to change it.",

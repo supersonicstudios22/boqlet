@@ -3,6 +3,7 @@ package com.boqlet.api.org;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.contract.model.Org;
+import com.boqlet.contract.model.OrgPlatformAllows;
 import com.boqlet.contract.model.OrgRole;
 import com.boqlet.contract.model.OrgSettings;
 import com.boqlet.contract.model.OrgSetup;
@@ -20,9 +21,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrgAccess {
     private static final String MEMBERSHIPS = """
-            SELECT o.*, s.plan_id, m.role FROM orgs o
+            SELECT o.*, s.plan_id, m.role, p.bsdd_lookup_allowed, p.name_suggestions_allowed FROM orgs o
             JOIN memberships m ON m.org_id = o.id
             JOIN subscriptions s ON s.org_id = o.id
+            CROSS JOIN platform_settings p
             WHERE o.status <> 'deleting' AND m.user_id = ?
             """;
 
@@ -83,7 +85,9 @@ public class OrgAccess {
         var org = new Org(row.getObject("id", UUID.class), row.getString("name"), row.getString("slug"),
                 row.getString("plan_id"), json.read(row.getString("settings"), OrgSettings.class))
                 .status(Org.StatusEnum.fromValue(row.getString("status")))
-                .createdAt(row.getObject("created_at", OffsetDateTime.class));
+                .createdAt(row.getObject("created_at", OffsetDateTime.class))
+                // Review E-29 (D210): the name sources the platform admin allows orgs to switch on.
+                .platformAllows(new OrgPlatformAllows(row.getBoolean("bsdd_lookup_allowed"), row.getBoolean("name_suggestions_allowed")));
         OrgSetup setup = json.read(row.getString("setup"), OrgSetup.class);
         if (setup != null) org.setSetup(setup);
         return new MemberOrg(org, OrgRole.fromValue(row.getString("role")));

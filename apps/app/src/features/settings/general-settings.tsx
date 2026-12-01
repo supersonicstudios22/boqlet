@@ -57,6 +57,8 @@ export function GeneralSettings() {
   // Features the plan doesn't have can't be switched on (F14; the API answers 402, TF-098); one that is on can still be switched off.
   const entitlements = useEntitlements(org.id);
   const inPlan = (feature: "approvalWorkflow" | "shareLinks") => entitlements.data?.limits[feature] !== false;
+  // Review E-29 (D210): the name sources the platform admin allows; an older API that doesn't say allows both.
+  const allows = org.platformAllows ?? { bsddLookup: true, aiNameSuggestions: true };
 
   const save = useMutation({
     mutationFn: async () => (await api.PATCH("/orgs/{orgId}", { params: { path: { orgId: org.id } }, body: { name, slug, settings } })).data!,
@@ -185,11 +187,14 @@ export function GeneralSettings() {
               </NativeSelect>
             </Field>
           </section>
-          {/* Reviews D-06b, D-07: off until the org opts in; only the name (and for the suggester its field and the term list) leaves boqlet */}
+          {/* Reviews D-06b, D-07: off until the org opts in; only the name (and for the suggester its field and the term list) leaves boqlet.
+              Review E-29 (D210): and only once the platform admin allows the source; until then it shows off and can't be switched on. */}
           <section className="flex flex-col gap-3">
             <h2 className="label-caps">{t("nameSuggestions")}</h2>
-            <Toggle id="org-bsdd-lookup" checked={settings.bsddLookup ?? false} onChange={(v) => set("bsddLookup", v)} label={t("bsddLookup")} hint={t("bsddLookupHint")} />
-            <Toggle id="org-ai-names" checked={settings.aiNameSuggestions ?? false} onChange={(v) => set("aiNameSuggestions", v)} label={t("aiNameSuggestions")} hint={t("aiNameSuggestionsHint")} />
+            <Toggle id="org-bsdd-lookup" checked={allows.bsddLookup && (settings.bsddLookup ?? false)} onChange={(v) => set("bsddLookup", v)} label={t("bsddLookup")}
+              disabled={!allows.bsddLookup} hint={allows.bsddLookup ? t("bsddLookupHint") : t("notAllowedByPlatform")} />
+            <Toggle id="org-ai-names" checked={allows.aiNameSuggestions && (settings.aiNameSuggestions ?? false)} onChange={(v) => set("aiNameSuggestions", v)} label={t("aiNameSuggestions")}
+              disabled={!allows.aiNameSuggestions} hint={allows.aiNameSuggestions ? t("aiNameSuggestionsHint") : t("notAllowedByPlatform")} />
           </section>
           {save.error && !slugTaken && (
             <p role="alert" className="text-error">

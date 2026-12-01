@@ -28,8 +28,8 @@ The `corvus` Route 53 profile owns zone `Z069621532Y34GLCPNQXE`. Change `C009220
 Steps that only someone with access to the pilot host, the repository's GitHub settings or the owner's
 accounts can take (D208, review WP-E1). Each names the section to follow and the review row it closes;
 remove a step here, and add a `docs/changelog.md` row with the date, in the commit that records it done.
-Until a step is done the defaults stay as they are: report-only CSP, `bsddLookup` and name suggestions
-off, the Serbian catalogue offered, alerts as log lines.
+Until a step is done the defaults stay as they are: report-only CSP, the bSDD lookup and name suggestions
+not allowed, the Serbian catalogue offered, alerts as log lines.
 
 **On the host (`/srv/boqlet`)**
 
@@ -62,10 +62,10 @@ off, the Serbian catalogue offered, alerts as log lines.
 - [ ] The terms and privacy texts: write them and publish version 1 in the admin console (Settings →
       Legal texts); every account accepts on its next sign-in (review D-10). Until then `/terms` and
       `/privacy` show placeholders and the console warns before sign-up is opened. Review N-79.
-- [ ] bSDD and name suggestions: read bSDD's terms of use before allowing `bsddLookup`; choose the
-      suggester (`BOQLET_NAME_SUGGESTER_URL`) and review its data protection before allowing
-      `aiNameSuggestions` (D153; once review E-29 is built, only the platform admin can allow them, D210).
-      Review N-84.
+- [ ] bSDD and name suggestions: read bSDD's terms of use before allowing the bSDD lookup; choose the
+      suggester (`BOQLET_NAME_SUGGESTER_URL`) and review its data protection before allowing name
+      suggestions. Both are allowed in the admin console (Settings → Name lookups, off by default; review
+      E-29, D210); only then can an org switch them on (D153). Review N-84.
 - [ ] A native reader goes through `apps/app/messages/sr` against
       [translation-sr.md](../development/translation-sr.md); the catalogue is offered meanwhile
       (machine-assisted, review D-08). Review N-85.

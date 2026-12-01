@@ -108,6 +108,10 @@ public class Orgs {
         if (approvalEnabled(settings) && !approvalEnabled(json.object(current.getSettings()))) {
             limits.requireFeature(org, actor, "approvalWorkflow");
         }
+        // Review E-29 (D210): a name source the platform admin hasn't allowed can't be switched on; one already on may stay.
+        var allows = current.getPlatformAllows();
+        notAllowed(current, settings, "bsddLookup", allows == null || allows.getBsddLookup());
+        notAllowed(current, settings, "aiNameSuggestions", allows == null || allows.getAiNameSuggestions());
         try {
             database.update("""
                     UPDATE orgs SET name = ?, slug = ?, settings = CAST(? AS jsonb), updated_at = now() WHERE id = ?
@@ -307,6 +311,12 @@ public class Orgs {
             after.set("settings", settingsAfter);
         }
         return data;
+    }
+
+    private void notAllowed(Org current, ObjectNode settings, String setting, boolean allowed) {
+        if (allowed || !settings.path(setting).asBoolean() || json.object(current.getSettings()).path(setting).asBoolean()) return;
+        throw new ApiException(HttpStatus.CONFLICT, "not_allowed_by_platform",
+                "The platform administrator has not allowed this setting yet.", Map.of("setting", setting));
     }
 
     private boolean approvalEnabled(ObjectNode settings) {

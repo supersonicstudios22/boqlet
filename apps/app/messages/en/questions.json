@@ -55,9 +55,11 @@
       "bsddNothing": "bSDD found nothing that matches.",
       "bsddUnavailable": "bSDD didn't answer; try again later.",
       "bsddUnconfigured": "bSDD lookup isn't set up on this platform.",
+      "bsddNotAllowed": "bSDD lookup isn't allowed on this platform yet.",
       "aiNothing": "The suggester proposed no term.",
       "aiUnavailable": "The suggester didn't answer; try again later.",
-      "aiUnconfigured": "The suggester isn't set up on this platform."
+      "aiUnconfigured": "The suggester isn't set up on this platform.",
+      "aiNotAllowed": "The suggester isn't allowed on this platform yet."
     }
   },
   "clear": "Clear",

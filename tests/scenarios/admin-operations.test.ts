@@ -156,3 +156,44 @@ describe("review D-57 announcements", () => {
     }
   });
 });
+
+/**
+ * Review E-29 (D210): bSDD lookup and the name suggester are the platform's decision before they are the firm's.
+ * While the platform admin hasn't allowed a source, an org can't switch it on and a lookup asks nobody; once allowed,
+ * the org's setting works as before.
+ */
+describe("review E-29 name lookups behind a platform switch", () => {
+  it("an org can't switch a source on until the platform allows it, and the lookup is refused meanwhile", async () => {
+    const before = (await admin().GET("/admin/settings")).data!;
+    const { owner, org } = await freshOrg("names");
+    const api = client(owner.token);
+    const project = (await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } }, body: { name: "Names" } })).data!;
+    const orgNow = async () => (await api.GET("/me")).data!.memberships.find((m) => m.org.id === org.id)!.org;
+    try {
+      const off = await admin().PUT("/admin/settings", { body: { bsddLookupAllowed: false, nameSuggestionsAllowed: false, reason: "Shared scenario suite: name lookups off" } });
+      expect(off.data).toMatchObject({ bsddLookupAllowed: false, nameSuggestionsAllowed: false });
+      expect((await orgNow()).platformAllows).toEqual({ bsddLookup: false, aiNameSuggestions: false });
+
+      const refused = await api.PATCH("/orgs/{orgId}", { params: { path: { orgId: org.id } }, body: { settings: { bsddLookup: true } } });
+      expect(refused.response.status).toBe(409);
+      expect(refused.error).toMatchObject({ code: "not_allowed_by_platform", details: { setting: "bsddLookup" } });
+      const proposals = await api.POST("/projects/{projectId}/name-proposals", { params: { path: { projectId: project.id } }, body: { field: "type_name", raw: "Wall-Ext_102Bwk" } });
+      expect(proposals.response.status).toBe(200);
+      expect(proposals.data).toEqual({ proposals: [], sources: { bsdd: "not_allowed", ai: "not_allowed" } });
+
+      // Allowed: the org switches it on as before (no lookup here: it would call bSDD).
+      const on = await admin().PUT("/admin/settings", { body: { bsddLookupAllowed: true, reason: "Shared scenario suite: bSDD allowed" } });
+      expect(on.data).toMatchObject({ bsddLookupAllowed: true, nameSuggestionsAllowed: false });
+      expect((await orgNow()).platformAllows).toEqual({ bsddLookup: true, aiNameSuggestions: false });
+      const switched = await api.PATCH("/orgs/{orgId}", { params: { path: { orgId: org.id } }, body: { settings: { bsddLookup: true } } });
+      expect(switched.response.status).toBe(200);
+      expect(switched.data!.settings.bsddLookup).toBe(true);
+      expect((await api.PATCH("/orgs/{orgId}", { params: { path: { orgId: org.id } }, body: { settings: { aiNameSuggestions: true } } })).response.status).toBe(409);
+    } finally {
+      const restored = await admin().PUT("/admin/settings", {
+        body: { bsddLookupAllowed: before.bsddLookupAllowed, nameSuggestionsAllowed: before.nameSuggestionsAllowed, reason: "Shared scenario suite: restore name lookups" },
+      });
+      expect(restored.response.status).toBe(200);
+    }
+  });
+});

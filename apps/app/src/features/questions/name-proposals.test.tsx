@@ -29,7 +29,8 @@ vi.mock("@/components/ui/tooltip", () => ({
   ),
 }));
 let settings: Record<string, unknown> = {};
-vi.mock("@/features/orgs/org-context", () => ({ useOrg: () => ({ org: { id: "org-1", slug: "acme", settings } }) }));
+let platformAllows: { bsddLookup: boolean; aiNameSuggestions: boolean } | undefined;
+vi.mock("@/features/orgs/org-context", () => ({ useOrg: () => ({ org: { id: "org-1", slug: "acme", settings, platformAllows } }) }));
 // react-query resolves the workspace root's React in unit tests: a small useMutation on the app's React stands in
 vi.mock("@tanstack/react-query", async () => {
   const { useState } = await import("react");
@@ -64,6 +65,7 @@ let host: HTMLElement | null = null;
 beforeEach(() => {
   post.mockReset();
   settings = {};
+  platformAllows = undefined;
 });
 afterEach(() => {
   act(() => root?.unmount());
@@ -147,6 +149,19 @@ describe("name proposals on a name question (reviews D-06b, D-07)", () => {
     expect(qa(host, "question-proposal")).toEqual([]);
     expect(q(host, "question-proposals-none")!.textContent).toBe("bSDD didn't answer; try again later.The suggester isn't set up on this platform.");
     expect(q(host, "question-suggest")).not.toBeNull();
+  });
+
+  it("review E-29: offers nothing for a source the platform doesn't allow, and says so if the API answers not_allowed", async () => {
+    settings = { bsddLookup: true };
+    platformAllows = { bsddLookup: false, aiNameSuggestions: true };
+    expect(q(render().host, "question-suggest")).toBeNull();
+    act(() => root?.unmount());
+    settings = { bsddLookup: true, aiNameSuggestions: true };
+    post.mockResolvedValue({ data: { proposals: [], sources: { bsdd: "not_allowed", ai: "used" } } });
+    const { host } = render();
+    act(() => q(host, "question-suggest")!.click());
+    await settle();
+    expect(q(host, "question-proposals-none")!.textContent).toBe("bSDD lookup isn't allowed on this platform yet.The suggester proposed no term.");
   });
 
   it("a failed lookup is said through the error catalogue", async () => {

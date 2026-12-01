@@ -55,9 +55,11 @@
       "bsddNothing": "bSDD nije pronašao ništa što odgovara.",
       "bsddUnavailable": "bSDD nije odgovorio; pokušajte ponovo kasnije.",
       "bsddUnconfigured": "Pretraga u bSDD-u nije podešena na ovoj platformi.",
+      "bsddNotAllowed": "Pretraga u bSDD-u još nije dozvoljena na ovoj platformi.",
       "aiNothing": "Sistem za predloge nije predložio nijedan termin.",
       "aiUnavailable": "Sistem za predloge nije odgovorio; pokušajte ponovo kasnije.",
-      "aiUnconfigured": "Sistem za predloge nije podešen na ovoj platformi."
+      "aiUnconfigured": "Sistem za predloge nije podešen na ovoj platformi.",
+      "aiNotAllowed": "Sistem za predloge još nije dozvoljen na ovoj platformi."
     }
   },
   "clear": "Obriši",

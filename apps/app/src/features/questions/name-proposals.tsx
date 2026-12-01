@@ -38,7 +38,9 @@ export function NameProposalsControl({
   const message = useErrorMessage();
   const { org } = useOrg();
   const propose = useNameProposals(projectId);
-  const enabled = org.settings?.bsddLookup === true || org.settings?.aiNameSuggestions === true;
+  // Review E-29 (D210): a source counts only where the platform admin allows it too.
+  const enabled = (org.settings?.bsddLookup === true && org.platformAllows?.bsddLookup !== false)
+    || (org.settings?.aiNameSuggestions === true && org.platformAllows?.aiNameSuggestions !== false);
   if (!enabled || !isNameField(field) || !raw) return null;
 
   const data = propose.data;
@@ -101,8 +103,8 @@ function Evidence({ proposal: p, path }: { proposal: NameProposal; path: string 
 /** No proposal to show: one line, with why from each source the org opted in to. */
 function Nothing({ data }: { data: NameProposals }) {
   const t = useTranslations("questions.proposals");
-  const bsdd = { used: "bsddNothing", cached: "bsddNothing", unavailable: "bsddUnavailable", unconfigured: "bsddUnconfigured", off: undefined }[data.sources.bsdd];
-  const ai = { used: "aiNothing", cached: "aiNothing", unavailable: "aiUnavailable", unconfigured: "aiUnconfigured", off: undefined }[data.sources.ai];
+  const bsdd = { used: "bsddNothing", cached: "bsddNothing", unavailable: "bsddUnavailable", unconfigured: "bsddUnconfigured", not_allowed: "bsddNotAllowed", off: undefined }[data.sources.bsdd];
+  const ai = { used: "aiNothing", cached: "aiNothing", unavailable: "aiUnavailable", unconfigured: "aiUnconfigured", not_allowed: "aiNotAllowed", off: undefined }[data.sources.ai];
   // proposals came back but none is a term of this project; else each opted-in source's reason
   const reasons = data.proposals.length > 0 ? ["notInTerms"] : [bsdd, ai].filter((x) => x !== undefined);
   return (

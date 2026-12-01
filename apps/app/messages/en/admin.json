@@ -408,7 +408,13 @@
       "max": "At most {max} links.",
       "save": "Save the links",
       "saved": "Links saved"
-    }
+    },
+    "nameLookups": "Name lookups",
+    "nameLookupsIntro": "Organisations can switch these on in their settings only after you allow them. Each sends a firm's element names outside boqlet.",
+    "bsddLookupAllowed": "Organisations may look up names in bSDD",
+    "bsddLookupAllowedHint": "Check buildingSMART's terms of use for the bSDD API first.",
+    "nameSuggestionsAllowed": "Organisations may use the name suggester",
+    "nameSuggestionsAllowedHint": "Check the suggester's data protection first. It also needs BOQLET_NAME_SUGGESTER_URL on the server."
   },
   "support": {
     "title": "Support inbox",

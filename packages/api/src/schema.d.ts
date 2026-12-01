@@ -157,6 +157,7 @@ export interface paths {
         delete: operations["deleteOrg"];
         options?: never;
         head?: never;
+        /** @description `409 not_allowed_by_platform` (`details.setting`): switching `bsddLookup` or `aiNameSuggestions` on while the platform admin has not allowed it (review E-29, D210; `Org.platformAllows`). A setting already on may stay in the request. */
         patch: operations["updateOrg"];
         trace?: never;
     };
@@ -1688,7 +1689,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Terms proposed for a name no dictionary resolves (reviews D-06b, D-07): from bSDD (the classes its public search finds for the name, mapped to the project's terms) and from the name suggester the operator configured, each only where the org opted in (`OrgSettings.bsddLookup`, `aiNameSuggestions`). Nothing is applied: a proposal becomes an answer only when a person picks it (`POST /projects/{projectId}/decisions`). With both settings off no outbound call is made and `sources` says why. Only the name (and, for the suggester, its field and the term list) leaves boqlet; bSDD answers are cached per name for 30 days. Anyone who can see the project's questions; at most 60 lookups a minute per person (`429 rate_limited`). */
+        /** @description Terms proposed for a name no dictionary resolves (reviews D-06b, D-07): from bSDD (the classes its public search finds for the name, mapped to the project's terms) and from the name suggester the operator configured, each only where the platform admin allowed it (`PlatformSettings.bsddLookupAllowed`, `nameSuggestionsAllowed`, review E-29, D210) and the org opted in (`OrgSettings.bsddLookup`, `aiNameSuggestions`). Nothing is applied: a proposal becomes an answer only when a person picks it (`POST /projects/{projectId}/decisions`). With both sources off or not allowed no outbound call is made and `sources` says why. Only the name (and, for the suggester, its field and the term list) leaves boqlet; bSDD answers are cached per name for 30 days. Anyone who can see the project's questions; at most 60 lookups a minute per person (`429 rate_limited`). */
         post: operations["proposeNameTerms"];
         delete?: never;
         options?: never;
@@ -4268,6 +4269,10 @@ export interface components {
             sessionIdleMinutes: number;
             /** @description named links to the ops dashboards (logs, metrics, status page), shown on the health page (review D-57) */
             opsLinks?: components["schemas"]["OpsLink"][];
+            /** @description orgs may switch on the bSDD lookup (`OrgSettings.bsddLookup`): sending a firm's element names to buildingSMART is the platform's decision first (review E-29, D210). Off by default; the operator turns it on once bSDD's terms are checked */
+            bsddLookupAllowed: boolean;
+            /** @description orgs may switch on the name suggester (`OrgSettings.aiNameSuggestions`, review E-29, D210). Off by default; the operator turns it on once the suggester's data-protection review is done */
+            nameSuggestionsAllowed: boolean;
         };
         OpsLink: {
             label: string;
@@ -4724,6 +4729,11 @@ export interface components {
             status?: "active" | "suspended";
             /** Format: date-time */
             createdAt?: string;
+            /** @description the settings the platform admin allows orgs to switch on (review E-29, D210): while one is false its org setting is shown off and can't be switched on */
+            readonly platformAllows?: {
+                bsddLookup: boolean;
+                aiNameSuggestions: boolean;
+            };
         };
         /** @description Setup wizard progress (F16). The drafts it created are ordinary presets. */
         OrgSetup: {
@@ -5669,10 +5679,10 @@ export interface components {
             };
         };
         /**
-         * @description `used`: asked now; `cached`: answered from the cache (bSDD); `off`: the org has not opted in; `unconfigured`: no suggester configured on this platform; `unavailable`: the service did not answer (nothing else fails)
+         * @description `used`: asked now; `cached`: answered from the cache (bSDD); `off`: the org has not opted in; `not_allowed`: the platform admin has not allowed the source (review E-29, D210), whatever the org's setting; `unconfigured`: no suggester configured on this platform; `unavailable`: the service did not answer (nothing else fails)
          * @enum {string}
          */
-        ProposalSourceState: "used" | "cached" | "off" | "unconfigured" | "unavailable";
+        ProposalSourceState: "used" | "cached" | "off" | "not_allowed" | "unconfigured" | "unavailable";
         NameProposal: {
             /** @description a term id of the project's dictionaries, in the question's category */
             term: string;
@@ -7474,6 +7484,7 @@ export interface operations {
             };
             402: components["responses"]["LimitReached"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getOrgSetup: {
@@ -13664,6 +13675,10 @@ export interface operations {
                     supportEmail?: string;
                     /** @description replaces the ops dashboard links (review D-57); left out keeps them, an empty list removes them */
                     opsLinks?: components["schemas"]["OpsLink"][] | null;
+                    /** @description orgs may switch on the bSDD lookup (review E-29, D210) */
+                    bsddLookupAllowed?: boolean;
+                    /** @description orgs may switch on the name suggester (review E-29, D210) */
+                    nameSuggestionsAllowed?: boolean;
                     reason: string;
                 };
             };

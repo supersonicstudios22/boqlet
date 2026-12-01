@@ -68,6 +68,7 @@
     "mfa_required_by_org": "Vaša organizacija zahteva prijavu u dva koraka. Uključite je u Nalogu da biste nastavili.",
     "mfa_enrollment_required": "Uključite prijavu u dva koraka na svom nalogu da biste koristili administratorsku konzolu.",
     "mfa_not_enabled": "Prvo uključite prijavu u dva koraka na svom nalogu.",
+    "not_allowed_by_platform": "Administrator platforme još nije dozvolio ovo podešavanje.",
     "mfa_enabled": "Prijava u dva koraka je već uključena. Prvo je isključite da biste dodali drugu aplikaciju.",
     "mfa_not_started": "Prvo započnite dodavanje aplikacije za potvrdu identiteta.",
     "revision_in_review": "Ova verzija je na pregledu. Povucite je sa pregleda da biste je menjali.",

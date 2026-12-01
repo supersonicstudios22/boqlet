@@ -11,6 +11,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -86,6 +87,8 @@ class NameProposalsTest {
     @BeforeEach
     void projectOfAnOrg() throws Exception {
         db.update("DELETE FROM native_auth_limits");
+        // Review E-29 (D210): the platform allows both sources; the test that it doesn't turns them off itself.
+        db.update("UPDATE platform_settings SET bsdd_lookup_allowed = true, name_suggestions_allowed = true");
         String email = "proposals-" + UUID.randomUUID().toString().substring(0, 8) + "@example.test";
         String token = token();
         var hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
@@ -170,6 +173,29 @@ class NameProposalsTest {
         verify(suggester).suggest(eq("Ziegel MZ 12"), eq("material"), eq("material"), terms.capture());
         assertThat(terms.getValue()).isNotEmpty().extracting(NameSuggester.Term::id).contains("masonry.brick").doesNotContain("wall");
         verify(bsdd, never()).classes(anyString());
+    }
+
+    @Test
+    void aSourceThePlatformHasNotAllowedIsNeitherSwitchedOnNorAsked() throws Exception {
+        settings("{\"bsddLookup\":true}");
+        db.update("UPDATE platform_settings SET bsdd_lookup_allowed = false, name_suggestions_allowed = false");
+        // The org sees what the platform allows (its settings page disables the toggles).
+        http.perform(get("/api/v1/orgs/" + org).header("Origin", ORIGIN).cookie(session)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.platformAllows.bsddLookup").value(false))
+                .andExpect(jsonPath("$.platformAllows.aiNameSuggestions").value(false));
+        // Switching a source on is refused; one already on may stay in a request that changes something else.
+        http.perform(patch("/api/v1/orgs/" + org).header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"settings\":{\"aiNameSuggestions\":true}}")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("not_allowed_by_platform"))
+                .andExpect(jsonPath("$.details.setting").value("aiNameSuggestions"));
+        settings("{\"bsddLookup\":true,\"fourEyes\":false}");
+        // The lookup is refused: nothing leaves boqlet, and the sources say why.
+        propose("type_name", "Wall-Ext_102Bwk").andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposals.length()").value(0))
+                .andExpect(jsonPath("$.sources.bsdd").value("not_allowed")).andExpect(jsonPath("$.sources.ai").value("not_allowed"));
+        verify(bsdd, never()).classes(anyString());
+        verify(suggester, never()).suggest(anyString(), anyString(), anyString(), anyList());
+        verify(worker, never()).rpc(anyString(), anyMap(), any());
     }
 
     @Test

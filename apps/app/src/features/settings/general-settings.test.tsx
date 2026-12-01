@@ -34,10 +34,18 @@ vi.mock("@/components/ui/alert-dialog", () => {
   const D = plain("div");
   return { AlertDialog: D, AlertDialogAction: D, AlertDialogCancel: D, AlertDialogContent: D, AlertDialogDescription: D, AlertDialogFooter: D, AlertDialogHeader: D, AlertDialogTitle: D, AlertDialogTrigger: D };
 });
-const plan = vi.hoisted(() => ({ limits: {} as Record<string, unknown>, approvalOn: false }));
+const plan = vi.hoisted(() => ({
+  limits: {} as Record<string, unknown>,
+  approvalOn: false,
+  bsddOn: false,
+  platformAllows: undefined as { bsddLookup: boolean; aiNameSuggestions: boolean } | undefined,
+}));
 vi.mock("@/features/orgs/org-context", () => ({
   rememberOrg: vi.fn(),
-  useOrg: () => ({ org: { id: "o1", name: "Acme", slug: "acme", settings: { approvalRequired: plan.approvalOn } }, can: () => true }),
+  useOrg: () => ({
+    org: { id: "o1", name: "Acme", slug: "acme", settings: { approvalRequired: plan.approvalOn, bsddLookup: plan.bsddOn }, platformAllows: plan.platformAllows },
+    can: () => true,
+  }),
 }));
 // Review D-29: the preset policy reads the Library (its own query); not part of this test.
 vi.mock("./preset-policy", () => ({ PresetPolicyFields: () => null }));
@@ -75,5 +83,33 @@ describe("TF-098 approval toggle and the plan", () => {
     plan.limits = { approvalWorkflow: false };
     plan.approvalOn = true;
     expect(approvalBox().disabled).toBe(false);
+  });
+});
+
+/** Review E-29 (D210): a name source the platform admin hasn't allowed is shown off and can't be switched on. */
+describe("review E-29 name lookups behind the platform switch", () => {
+  function render() {
+    const host = document.createElement("div");
+    root = createRoot(host);
+    act(() => root!.render(<GeneralSettings />));
+    return host;
+  }
+  it("disables both toggles with a note while the platform doesn't allow them, even one the org had on", () => {
+    plan.platformAllows = { bsddLookup: false, aiNameSuggestions: false };
+    plan.bsddOn = true;
+    const host = render();
+    const bsdd = host.querySelector<HTMLInputElement>("#org-bsdd-lookup")!;
+    const ai = host.querySelector<HTMLInputElement>("#org-ai-names")!;
+    expect([bsdd.disabled, bsdd.checked, ai.disabled, ai.checked]).toEqual([true, false, true, false]);
+    expect(host.querySelector("#org-bsdd-lookup-hint")!.textContent).toBe(settings.general.notAllowedByPlatform);
+  });
+  it("enables the source the platform allows, as before", () => {
+    plan.platformAllows = { bsddLookup: true, aiNameSuggestions: false };
+    plan.bsddOn = true;
+    const host = render();
+    const bsdd = host.querySelector<HTMLInputElement>("#org-bsdd-lookup")!;
+    expect([bsdd.disabled, bsdd.checked]).toEqual([false, true]);
+    expect(host.querySelector("#org-bsdd-lookup-hint")!.textContent).toBe(settings.general.bsddLookupHint);
+    expect(host.querySelector<HTMLInputElement>("#org-ai-names")!.disabled).toBe(true);
   });
 });

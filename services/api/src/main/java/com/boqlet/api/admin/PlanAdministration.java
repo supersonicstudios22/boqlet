@@ -200,7 +200,8 @@ class PlanAdministration {
 
     PlatformSettings settings() {
         var values = platform.read();
-        return new PlatformSettings(values.currency(), values.publicSignUp(), values.sessionIdleMinutes())
+        return new PlatformSettings(values.currency(), values.publicSignUp(), values.sessionIdleMinutes(),
+                values.bsddLookupAllowed(), values.nameSuggestionsAllowed())
                 .supportEmail(values.supportEmail()).legalPlaceholders(legal.placeholders()).opsLinks(opsLinks.read());
     }
 
@@ -231,7 +232,10 @@ class PlanAdministration {
         if (support != null && (support.length() > 254 || !support.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))) {
             throw AdminOrganisations.invalid("invalid_body", "Enter a valid support email address, or leave it empty.");
         }
-        var after = new PlatformConfig.Values(currency, open, idle, support);
+        // Review E-29 (D210): the name sources orgs may switch on; left out keeps them.
+        boolean bsdd = request.getBsddLookupAllowed() == null ? before.bsddLookupAllowed() : request.getBsddLookupAllowed();
+        boolean names = request.getNameSuggestionsAllowed() == null ? before.nameSuggestionsAllowed() : request.getNameSuggestionsAllowed();
+        var after = new PlatformConfig.Values(currency, open, idle, support, bsdd, names);
         // Review D-57: the ops dashboard links; left out keeps them.
         var linksBefore = opsLinks.read();
         var links = request.getOpsLinks() == null || !request.getOpsLinks().isPresent() ? linksBefore
@@ -240,9 +244,10 @@ class PlanAdministration {
             if (!after.equals(before)) platform.write(after);
             if (!links.equals(linksBefore)) opsLinks.write(links);
             var from = new LinkedHashMap<String, Object>(Map.of("currency", before.currency(), "publicSignUp", before.publicSignUp(),
-                    "sessionIdleMinutes", before.sessionIdleMinutes(), "supportEmail", String.valueOf(before.supportEmail())));
+                    "sessionIdleMinutes", before.sessionIdleMinutes(), "supportEmail", String.valueOf(before.supportEmail()),
+                    "bsddLookupAllowed", before.bsddLookupAllowed(), "nameSuggestionsAllowed", before.nameSuggestionsAllowed()));
             var to = new LinkedHashMap<String, Object>(Map.of("currency", currency, "publicSignUp", open, "sessionIdleMinutes", idle,
-                    "supportEmail", String.valueOf(support)));
+                    "supportEmail", String.valueOf(support), "bsddLookupAllowed", bsdd, "nameSuggestionsAllowed", names));
             if (!links.equals(linksBefore)) {
                 from.put("opsLinks", linksBefore.stream().map(link -> Map.of("label", link.getLabel(), "url", link.getUrl())).toList());
                 to.put("opsLinks", links.stream().map(link -> Map.of("label", link.getLabel(), "url", link.getUrl())).toList());

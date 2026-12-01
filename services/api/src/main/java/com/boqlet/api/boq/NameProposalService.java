@@ -1,5 +1,6 @@
 package com.boqlet.api.boq;
 
+import com.boqlet.api.billing.PlatformConfig;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.library.Library;
@@ -26,7 +27,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Terms proposed for an unknown name (reviews D-06b, D-07): bSDD's classes and the operator's name suggester,
- * each only where the org opted in, mapped to the project's own terms by the engine (`name-proposals`).
+ * each only where the platform admin allowed it (review E-29, D210) and the org opted in, mapped to the project's own terms by the engine (`name-proposals`).
  * Proposals are returned, never applied: a person picks one as an answer. With both opt-ins off nothing
  * leaves boqlet. bSDD answers are cached per name for 30 days; a source that fails is `unavailable` and the
  * rest still answers.
@@ -44,9 +45,11 @@ public class NameProposalService {
     private final WorkerClient worker;
     private final BsddSearch bsdd;
     private final NameSuggester suggester;
+    private final PlatformConfig platform;
 
     NameProposalService(JdbcTemplate database, StoredJson json, ProjectAccess projects, PresetCatalog presets, Library library,
-                        WorkerClient worker, BsddSearch bsdd, NameSuggester suggester) {
+                        WorkerClient worker, BsddSearch bsdd, NameSuggester suggester, PlatformConfig platform) {
+        this.platform = platform;
         this.database = database;
         this.json = json;
         this.projects = projects;
@@ -69,10 +72,14 @@ public class NameProposalService {
         String category = CATEGORY.get(field);
         JsonNode settings = json.read(database.queryForObject("SELECT settings::text FROM orgs WHERE id = ?", String.class,
                 project.getOrgId()), JsonNode.class);
-        boolean bsddOn = settings.path("bsddLookup").asBoolean(false);
-        boolean aiOn = settings.path("aiNameSuggestions").asBoolean(false);
+        // Review E-29 (D210): a source is asked only when the platform admin allows it and the org opted in.
+        var platform = this.platform.read();
+        boolean bsddOn = settings.path("bsddLookup").asBoolean(false) && platform.bsddLookupAllowed();
+        boolean aiOn = settings.path("aiNameSuggestions").asBoolean(false) && platform.nameSuggestionsAllowed();
 
-        var sources = new NameProposalsSources(ProposalSourceState.OFF, ProposalSourceState.OFF);
+        var sources = new NameProposalsSources(
+                platform.bsddLookupAllowed() ? ProposalSourceState.OFF : ProposalSourceState.NOT_ALLOWED,
+                platform.nameSuggestionsAllowed() ? ProposalSourceState.OFF : ProposalSourceState.NOT_ALLOWED);
         List<Map<String, Object>> classes = List.of();
         if (bsddOn) {
             var cached = cached(raw);

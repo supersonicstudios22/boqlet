@@ -106,7 +106,8 @@
     "bsddLookup": "Traži nepoznate nazive u bSDD-u",
     "bsddLookupHint": "Javnom rečniku organizacije buildingSMART šalje se samo naziv. Predloge i dalje morate da potvrdite klikom.",
     "aiNameSuggestions": "Predlaži termine pomoću alata platforme za predlaganje naziva",
-    "aiNameSuggestionsHint": "Šalju se samo naziv, njegovo polje i vaš spisak termina. Predloge i dalje morate da potvrdite klikom."
+    "aiNameSuggestionsHint": "Šalju se samo naziv, njegovo polje i vaš spisak termina. Predloge i dalje morate da potvrdite klikom.",
+    "notAllowedByPlatform": "Još nije dostupno: administrator platforme to nije dozvolio."
   },
   "members": {
     "email": "E-pošta",
