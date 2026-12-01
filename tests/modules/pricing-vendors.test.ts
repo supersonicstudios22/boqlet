@@ -1,6 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { anonymous, API_URL, client } from "../support/env";
-import { isLocal } from "../support/local-stack.mjs";
 import { allowSeats } from "../support/plans";
 import { signUp, uniqueEmail, user, type TestUser } from "../support/users";
 import { colleague, duplexBoq, pricing, setPricing, vendorAccount, vendorInvitationToken, type Estimate, type PricedBoq } from "./pricing-support";
@@ -73,13 +72,11 @@ describe("F17-AC1: a member invites a vendor; the vendor signs up from the email
 
   it("the vendor creates the account from the invitation and accepts it; only the invited address may", async () => {
     const { token, link } = await vendorInvitationToken(vendorEmail);
-    if (isLocal()) {
-      // No account yet: the email goes to set a password, then back to the invitation.
-      expect(link).toContain("/sign-up?token=");
-      const which = await fetch(`${API_URL}/auth/setup-link`, { method: "POST", headers: { "Content-Type": "application/json", ...anonymous() }, body: JSON.stringify({ token }) });
-      expect(which.status).toBe(200);
-      expect(await which.json()).toMatchObject({ email: vendorEmail, purpose: "invitation" });
-    }
+    // No account yet: the email goes to set a password, then back to the invitation.
+    expect(link).toContain("/sign-up?token=");
+    const which = await fetch(`${API_URL}/auth/setup-link`, { method: "POST", headers: { "Content-Type": "application/json", ...anonymous() }, body: JSON.stringify({ token }) });
+    expect(which.status).toBe(200);
+    expect(await which.json()).toMatchObject({ email: vendorEmail, purpose: "invitation" });
     vendor = await vendorAccount("Vera Vendor", vendorEmail, token);
     // Not a vendor until accepted: the vendor area is not there for them.
     expect((await pricing(vendor, "GET", "/pricing/vendor/profile")).status).toBe(404);

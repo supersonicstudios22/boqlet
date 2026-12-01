@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { API_URL, ROOT_URL, authentication, client } from "../support/env";
+import { API_URL, authentication, client } from "../support/env";
 import { user } from "../support/users";
 
 /**
@@ -54,7 +54,7 @@ describe("F19 /admin/* isolation", () => {
   it("answers 404 on encoded spellings of /admin/, reads and writes alike (TF-011)", async () => {
     // Spring routes on the decoded path, so "/%61dmin/orgs" reaches the admin handlers: the
     // platform-role check must hold for every spelling, not only for the literal prefix.
-    const headers = { ...(await authentication((await user("olivia")).token)), "Content-Type": "application/json", Origin: ROOT_URL };
+    const headers = { ...(await authentication((await user("olivia")).token)), "Content-Type": "application/json" };
     const requests: [string, string, unknown?][] = [
       ["GET", "/%61dmin/orgs"],
       ["GET", "/adm%69n/overview"],

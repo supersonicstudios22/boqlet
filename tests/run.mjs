@@ -18,7 +18,7 @@ if (suite !== "contract" && suite !== "scenarios" && suite !== "perf" && suite !
 }
 
 // The suites need a harness that makes the seeded people and opens their sessions. Inside the Java
-// test harness (NativeWorkerTest) that is its test-only routes (SuiteSupport), test sign-in and the six
+// test harness (NativeWorkerTest) that is its test-only routes (SuiteSupport), native sign-in and the six
 // seeded users it passes as BOQLET_JAVA_SUITE_USERS. Against the local Docker stack
 // (BOQLET_TARGET=local, `npm run local:suites`) this script does it, through the stack's own sign-up
 // links and native sign-in (support/local-stack.mjs).

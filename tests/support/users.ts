@@ -1,6 +1,5 @@
-import { API_URL, ROOT_URL } from "./env";
 import { browserOf, remember } from "./java-sessions";
-import { createAccount, isLocal } from "./local-stack.mjs";
+import { createAccount } from "./sign-in.mjs";
 
 /**
  * Seeded people, by first name: the Java suite test makes them (NativeWorkerTest#suiteUsers) and
@@ -32,21 +31,14 @@ export async function user(key: SeedUser): Promise<TestUser> {
 }
 
 /**
- * A new person, as if they signed up (F01): the test-only `POST /_test/users` (registered only by
- * the Java suite test, never in a build) creates the account with a test token
- * (`suite.signup.<base64url email>`). Signing up opens no session: the person's first request
- * does (`java-sessions.ts`). On the local stack the person sets this run's password from a setup
- * link (local-stack.mjs) and gets the same kind of token, which names them to the suite only.
+ * A new person, as if they signed up (F01): they set this run's password from a setup link
+ * (sign-in.mjs) and get a token `suite.signup.<base64url email>`, which names them to the suites
+ * only. Signing up opens no session: the person's first request does (`java-sessions.ts`).
  */
 export async function signUp(name: string, email: string): Promise<TestUser> {
-  if (isLocal()) {
-    const normalized = email.trim().toLowerCase();
-    const id = await createAccount(API_URL, name, normalized);
-    return { id, name, email: normalized, token: `suite.signup.${Buffer.from(normalized).toString("base64url")}` };
-  }
-  const res = await fetch(`${ROOT_URL}/_test/users`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email }) });
-  if (!res.ok) throw new Error(`/_test/users answered ${res.status}`);
-  return (await res.json()) as TestUser;
+  const normalized = email.trim().toLowerCase();
+  const id = await createAccount(name, normalized);
+  return { id, name, email: normalized, token: `suite.signup.${Buffer.from(normalized).toString("base64url")}` };
 }
 
 /** A unique email for one test run. */

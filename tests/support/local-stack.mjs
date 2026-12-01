@@ -1,8 +1,8 @@
 // The local Docker stack as a suite target (BOQLET_TARGET=local, docs/testing/README.md "Shared suites on the
-// local stack"). The stack runs the product image: native sign-in with a password and a session cookie, the
-// app's Origin on every unsafe request, and no test-only routes. What the Java harness does through its
-// `/_test/*` routes (SuiteSupport.java) is done here through SQL on the stack's database, the way
-// `scripts/local.mjs` issues sign-up links. Plain Node, shared by run.mjs (provisioning) and the suites.
+// local stack"). The stack runs the product image, with no test-only routes: what the Java harness does through
+// its `/_test/*` routes (SuiteSupport.java) is done here through SQL on the stack's database, the way
+// `scripts/local.mjs` issues sign-up links. Both sign in natively (sign-in.mjs). Plain Node, shared by run.mjs
+// (provisioning) and the suites.
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import path from "node:path";
@@ -14,14 +14,6 @@ const root = path.resolve(here, "..", "..").replace(/^[a-z]:/, (drive) => drive.
 const composeFile = path.join(root, "ops", "local", "compose.yaml");
 
 export const isLocal = () => process.env.BOQLET_TARGET === "local";
-/** The app's origin the stack allows (BOQLET_APP_URL in ops/local/compose.yaml). */
-export const localOrigin = () => process.env.BOQLET_LOCAL_ORIGIN ?? `http://localhost:${process.env.LOCAL_APP_PORT || "3000"}`;
-/** Every person the suites make on the local stack signs in with this run's password. */
-export const localPassword = () => {
-  const password = process.env.BOQLET_SUITE_PASSWORD;
-  if (!password) throw new Error("BOQLET_SUITE_PASSWORD is not set (run.mjs sets it for --target local)");
-  return password;
-};
 
 export const quote = (s) => `'${String(s).replaceAll("'", "''")}'`;
 
@@ -49,22 +41,6 @@ export function setupLink(email) {
  * per-address cap a person's office needs (as the harness's `/_test/auth-limits/reset`).
  */
 export const resetAuthLimits = () => sql("DELETE FROM native_auth_limits");
-
-/** A person's account with this run's password, as a person setting up from a sign-up link would (F01). */
-export async function createAccount(apiUrl, name, email) {
-  const token = setupLink(email);
-  const res = await fetch(`${apiUrl}/auth/set-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: localOrigin() },
-    body: JSON.stringify({ token, password: localPassword(), name, acceptTerms: true }),
-  });
-  if (res.status === 429) {
-    resetAuthLimits();
-    return createAccount(apiUrl, name, email);
-  }
-  if (res.status !== 204) throw new Error(`setting the password of ${email} answered ${res.status}: ${await res.text()}`);
-  return sql(`SELECT id FROM users WHERE lower(email) = ${quote(email.toLowerCase())} AND deleted_at IS NULL`);
-}
 
 /** Waits until the email outbox has sent everything due (as the harness's `/_test/mail/settle`). */
 export async function settleMail() {

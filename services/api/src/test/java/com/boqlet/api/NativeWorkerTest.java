@@ -53,10 +53,12 @@ import org.testcontainers.utility.DockerImageName;
 @DirtiesContext
 @AutoConfigureMockMvc
 @Testcontainers
-@Import({ApiFoundationTest.Tokens.class, com.boqlet.suite.SuiteSupport.class, QueryCounter.class})
+@Import({com.boqlet.suite.SuiteSupport.class, QueryCounter.class})
 @EnabledIfEnvironmentVariable(named = "BOQLET_NATIVE_WORKER_PYTHON", matches = ".+")
 class NativeWorkerTest {
     private static final String BUCKET = "boqlet-native-test";
+    /** The app's origin (`BOQLET_APP_URL`): the browser smoke serves the app there; every other request sends it too. */
+    private static final String APP = "http://localhost:3100";
     private static final String ACCESS = "boqlet-test";
     private static final String SECRET = "boqlet-local-test-only";
     private static final int S3_PORT = 8333;
@@ -137,7 +139,10 @@ class NativeWorkerTest {
         SETTINGS.put("spring.datasource.username", POSTGRES.getUsername());
         SETTINGS.put("spring.datasource.password", POSTGRES.getPassword());
         SETTINGS.put("spring.datasource.hikari.connection-init-sql", "SET search_path = " + com.boqlet.suite.SuiteSupport.SEARCH_PATH);
-        SETTINGS.put("boqlet.auth.pilot-emails", "owner@example.test,platform@example.test");
+        // Native sign-in (P50), as the pilot runs: the only sign-in there is (D209).
+        SETTINGS.put("BOQLET_NATIVE_AUTH", true);
+        SETTINGS.put("BOQLET_APP_URL", APP);
+        SETTINGS.put("boqlet.auth.secure-cookie", false);
         SETTINGS.put("boqlet.auth.invitation-secret", "local-test-signing-secret-2026-only");
         SETTINGS.put("spring.mail.host", MAIL.getHost());
         SETTINGS.put("spring.mail.port", MAIL.getMappedPort(1025));
@@ -221,9 +226,7 @@ class NativeWorkerTest {
     @Test
     void duplexUploadRunsWorkerAndServesModelArtifacts() throws Exception {
         if (POSTGRES_QUEUE) startQueueWorkers();
-        Cookie cookie = http.perform(post("/api/v1/sessions").header(HttpHeaders.AUTHORIZATION, "Bearer owner")
-                .contentType(MediaType.APPLICATION_JSON).content("{\"deviceLabel\":\"Native worker test\"}"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
+        Cookie cookie = signIn().browser(OWNER);
         roomForAnotherOrg();
         String org = id(perform(post("/api/v1/orgs").content("{\"name\":\"Native\",\"slug\":\"native-worker\"}"), cookie, 201));
         // Free has one seat (P57): room for the invitation, as a platform admin's override.
@@ -477,20 +480,14 @@ class NativeWorkerTest {
     @Test
     void realtimeReachesClientsOfAnotherApiInstance() throws Exception {
         String email = "two-instances@example.test";
-        String person = com.boqlet.suite.SuiteSupport.TOKEN_PREFIX + java.util.Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(email.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        database.update("INSERT INTO users (id, auth_subject, email, name) VALUES (?, ?, ?, ?)", Ids.newId(), person, email, "Two Instances");
-        Cookie first = http.perform(post("/api/v1/sessions").header(HttpHeaders.AUTHORIZATION, "Bearer " + person + ".first")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"deviceLabel\":\"First browser\"}"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
+        Cookie first = signIn().browser(email);
         // As arguments: they take precedence over application.yml, as the test's dynamic properties do.
         var arguments = new java.util.ArrayList<String>(java.util.List.of("--server.port=0", "--spring.threads.virtual.enabled=false"));
         SETTINGS.forEach((name, value) -> arguments.add("--" + name + "=" + value));
-        try (var second = new org.springframework.boot.builder.SpringApplicationBuilder(BoqletApplication.class, ApiFoundationTest.Tokens.class)
+        try (var second = new org.springframework.boot.builder.SpringApplicationBuilder(BoqletApplication.class)
                 .run(arguments.toArray(String[]::new))) {
             String port = second.getEnvironment().getProperty("local.server.port");
             var stream = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/events"))
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + person + ".first")
                     .header(HttpHeaders.COOKIE, first.getName() + "=" + first.getValue())
                     .header(HttpHeaders.ACCEPT, "text/event-stream").timeout(Duration.ofSeconds(30)).GET().build();
             var response = NETWORK.send(stream, HttpResponse.BodyHandlers.ofInputStream());
@@ -504,9 +501,7 @@ class NativeWorkerTest {
                     return false;
                 });
                 Thread.sleep(500);
-                http.perform(post("/api/v1/sessions").header(HttpHeaders.AUTHORIZATION, "Bearer " + person + ".second")
-                                .contentType(MediaType.APPLICATION_JSON).content("{\"deviceLabel\":\"Second browser\",\"takeover\":true}"))
-                        .andExpect(status().isCreated());
+                signIn().signIn(email, true).andExpect(status().isCreated());
                 try {
                     assertThat(revoked.get(15, java.util.concurrent.TimeUnit.SECONDS)).as("session.revoked on the other instance").isTrue();
                 } finally {
@@ -518,7 +513,7 @@ class NativeWorkerTest {
 
     /**
      * The browser smoke suite against Java (FE-041/FE-043, `apps/app/e2e-java`): the app, built with
-     * the native adapter, on a second API instance with native sign-in (P50), as the pilot runs. It
+     * the native adapter, on a second API instance (native sign-in, P50, as the pilot runs). It
      * covers sign-in with a password and its cookie, takeover, live updates,
      * direct uploads to object storage (with the pilot's bucket CORS) and the main flow. Opt-in with
      * `BOQLET_BROWSER_SMOKE=1` and Node; Playwright's Chromium must be installed for `apps/app`.
@@ -528,12 +523,11 @@ class NativeWorkerTest {
     void browserSmokeAgainstJava() throws Exception {
         assertThat(node()).as("BOQLET_NATIVE_NODE").isNotNull();
         if (POSTGRES_QUEUE) startQueueWorkers();
-        String app = "http://localhost:3100";
+        String app = APP;
         allowBrowserUploads(app);
         var arguments = new java.util.ArrayList<String>(java.util.List.of("--server.port=0", "--spring.threads.virtual.enabled=false"));
         SETTINGS.forEach((name, value) -> arguments.add("--" + name + "=" + value));
-        arguments.addAll(java.util.List.of("--BOQLET_NATIVE_AUTH=true", "--BOQLET_APP_URL=" + app, "--boqlet.auth.secure-cookie=false",
-                "--boqlet.auth.platform-admin-mfa=false"));      // review D-47: the suite's seeded admin has no authenticator
+        arguments.add("--boqlet.auth.platform-admin-mfa=false");      // review D-47: the suite's seeded admin has no authenticator
         try (var nativeApi = new org.springframework.boot.builder.SpringApplicationBuilder(BoqletApplication.class,
                 com.boqlet.suite.SuiteSupport.class).run(arguments.toArray(String[]::new))) {
             String api = "http://localhost:" + nativeApi.getEnvironment().getProperty("local.server.port");
@@ -589,6 +583,9 @@ class NativeWorkerTest {
                 .redirectErrorStream(true).redirectOutput(log.toFile());
         script.environment().put("API_URL", "http://localhost:" + apiPort + "/api/v1");
         script.environment().put("SUITE_TARGET", "java");
+        // Native sign-in for the suites (tests/support/sign-in.mjs): the app's origin and the seeded people's password.
+        script.environment().put("BOQLET_SUITE_ORIGIN", APP);
+        script.environment().put("BOQLET_SUITE_PASSWORD", NativeSignIn.PASSWORD);
         script.environment().put("BOQLET_JAVA_SUITE_USERS", users);
         script.environment().put("BOQLET_SUITE_MAILHOG", "http://" + MAIL.getHost() + ":" + MAIL.getMappedPort(8025));
         Process test = script.start();
@@ -604,7 +601,7 @@ class NativeWorkerTest {
     private static String suiteUsersJson;
 
     /**
-     * The seeded people of the shared suites (`tests/support/users.ts`): six users with an open
+     * The seeded people of the shared suites (`tests/support/users.ts`): six users with an open native
      * session each, Studio Demo (team plan) and Small Firm (free). Made once per test context.
      */
     private synchronized String suiteUsers() throws Exception {
@@ -612,14 +609,13 @@ class NativeWorkerTest {
         var fixtures = new java.util.LinkedHashMap<String, java.util.UUID>();
         var users = json.createArrayNode();
         for (String key : java.util.List.of("olivia", "ivana", "marko", "ana", "victor", "pat")) {
-            var id = Ids.newId();
-            String token = "suite-" + key;
             String email = key + "@example.com";
-            database.update("INSERT INTO users (id, auth_subject, email, name, platform_role) VALUES (?, ?, ?, ?, ?)",
-                    id, token, email, key, key.equals("pat") ? "admin" : null);
-            Cookie session = http.perform(post("/api/v1/sessions").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-                    .contentType(MediaType.APPLICATION_JSON).content("{\"deviceLabel\":\"Shared suites\"}"))
-                    .andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
+            // The suites name a person by `suite.signup.<base64url email>` (tests/support/java-sessions.ts).
+            String token = "suite.signup." + java.util.Base64.getUrlEncoder().withoutPadding()
+                    .encodeToString(email.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Cookie session = signIn().browser(email, key);
+            var id = database.queryForObject("SELECT id FROM users WHERE email = ?", java.util.UUID.class, email);
+            if (key.equals("pat")) database.update("UPDATE users SET platform_role = 'admin' WHERE id = ?", id);
             users.addObject().put("id", id.toString()).put("email", email).put("name", key)
                     .put("token", token).put("cookie", session.getName() + "=" + session.getValue());
             fixtures.put(key, id);
@@ -649,7 +645,7 @@ class NativeWorkerTest {
     private void roomForAnotherOrg() {
         database.update("""
                 UPDATE subscriptions SET plan_id = 'team' WHERE plan_id = 'free' AND org_id IN (
-                    SELECT m.org_id FROM memberships m JOIN users u ON u.id = m.user_id WHERE u.auth_subject = 'owner' AND m.role = 'owner')
+                    SELECT m.org_id FROM memberships m JOIN users u ON u.id = m.user_id WHERE u.email = 'owner@example.test' AND m.role = 'owner')
                 """);
     }
 
@@ -779,7 +775,7 @@ class NativeWorkerTest {
         http.perform(auth(post("/api/v1/notifications/" + notification + "/read"), cookie)).andExpect(status().isNoContent());
 
         var stream = HttpRequest.newBuilder(URI.create("http://localhost:" + apiPort + "/api/v1/events"))
-                .header(HttpHeaders.AUTHORIZATION, "Bearer owner").header(HttpHeaders.COOKIE, cookie.getName() + "=" + cookie.getValue())
+                .header(HttpHeaders.COOKIE, cookie.getName() + "=" + cookie.getValue())
                 .header(HttpHeaders.ACCEPT, "text/event-stream").header("Last-Event-ID", "0").timeout(Duration.ofSeconds(20)).GET().build();
         var response = NETWORK.send(stream, HttpResponse.BodyHandlers.ofInputStream());
         assertThat(response.statusCode()).isEqualTo(200);
@@ -793,9 +789,7 @@ class NativeWorkerTest {
                 }
                 return false;
             });
-            http.perform(post("/api/v1/sessions").header(HttpHeaders.AUTHORIZATION, "Bearer owner-b")
-                            .contentType(MediaType.APPLICATION_JSON).content("{\"deviceLabel\":\"Second browser\",\"takeover\":true}"))
-                    .andExpect(status().isCreated());
+            signIn().signIn(OWNER, true).andExpect(status().isCreated());
             try {
                 assertThat(observed.get(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
             } finally {
@@ -822,7 +816,7 @@ class NativeWorkerTest {
         var lines = perform(get(runPath + "/lines?limit=3"), cookie, 200);
         assertThat(lines.path("total").asInt()).isGreaterThan(30);
         // TF-179: a page sent from the stored views is byte for byte the page written from the lines.
-        var owner = database.queryForObject("SELECT id FROM users WHERE auth_subject = 'owner'", java.util.UUID.class);
+        var owner = database.queryForObject("SELECT id FROM users WHERE email = ?", java.util.UUID.class, OWNER);
         // With include=trace (the list's default trace is a summary since review B-18).
         String sent = http.perform(auth(get(runPath + "/lines?limit=40&include=trace&groupBy=" + perform(get(runPath), cookie, 200)
                 .path("classifications").path(0).path("id").asText()), cookie)).andExpect(status().isOk())
@@ -967,9 +961,7 @@ class NativeWorkerTest {
 
     private void verifyTenantIsolation(String org, String project, String version, String bill, String revision,
                                        String run, String diff, String export, String job) throws Exception {
-        Cookie outsider = http.perform(post("/api/v1/sessions").header(HttpHeaders.AUTHORIZATION, "Bearer platform")
-                .contentType(MediaType.APPLICATION_JSON).content("{\"deviceLabel\":\"Unrelated account\"}"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
+        Cookie outsider = signIn().browser("platform@example.test");
         String organisation = "/api/v1/orgs/" + org;
         for (String path : java.util.List.of(organisation, organisation + "/members", organisation + "/billing",
                 organisation + "/audit", organisation + "/attention", organisation + "/share-links", organisation + "/usage",
@@ -979,12 +971,10 @@ class NativeWorkerTest {
                 "/api/v1/model-versions/" + version,
                 "/api/v1/model-versions/" + version + "/scene", "/api/v1/model-versions/" + version + "/geometry",
                 "/api/v1/diffs/" + diff + "/elements", "/api/v1/exports/" + export + "/download", "/api/v1/jobs/" + job)) {
-            http.perform(get(path).header(HttpHeaders.AUTHORIZATION, "Bearer platform").cookie(outsider)).andExpect(status().isNotFound());
+            http.perform(auth(get(path), outsider)).andExpect(status().isNotFound());
         }
-        http.perform(post("/api/v1/revisions/" + revision + "/runs").header(HttpHeaders.AUTHORIZATION, "Bearer platform")
-                .cookie(outsider).contentType(MediaType.APPLICATION_JSON)).andExpect(status().isNotFound());
-        http.perform(post(bill + "/share-links").header(HttpHeaders.AUTHORIZATION, "Bearer platform").cookie(outsider)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"mode\":\"latest_issued\"}")).andExpect(status().isNotFound());
+        http.perform(auth(post("/api/v1/revisions/" + revision + "/runs"), outsider)).andExpect(status().isNotFound());
+        http.perform(auth(post(bill + "/share-links"), outsider).content("{\"mode\":\"latest_issued\"}")).andExpect(status().isNotFound());
     }
 
     private void verifyIndexRestoration(String billPath, String revision, String superseded, String lineKey, Cookie cookie) throws Exception {
@@ -1187,17 +1177,8 @@ class NativeWorkerTest {
 
     /** A person of their own (the shared owner's session belongs to the other tests). */
     private Cookie person(String email) throws Exception {
-        String token = com.boqlet.suite.SuiteSupport.TOKEN_PREFIX + java.util.Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(email.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        database.update("INSERT INTO users (id, auth_subject, email, name) VALUES (?, ?, ?, ?)", Ids.newId(), token, email, email);
-        var cookie = http.perform(post("/api/v1/sessions").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"deviceLabel\":\"Resilience\"}"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
-        personTokens.put(cookie.getValue(), token);
-        return cookie;
+        return signIn().browser(email);
     }
-
-    private static final java.util.Map<String, String> personTokens = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The Duplex with `n` trailing blank lines: another file, so it is parsed and not taken from an earlier version (BR-08). */
     private static byte[] variant(int n) throws IOException {
@@ -1292,9 +1273,15 @@ class NativeWorkerTest {
                 .andReturn().getResponse().getContentAsString());
     }
 
-    private static MockHttpServletRequestBuilder auth(MockHttpServletRequestBuilder request, Cookie cookie) {
-        String token = cookie == null ? "owner" : personTokens.getOrDefault(cookie.getValue(), "owner");
-        return request.header(HttpHeaders.AUTHORIZATION, "Bearer " + token).cookie(cookie).contentType(MediaType.APPLICATION_JSON);
+    /** The harness's owner, whose browser the main test shares with its parts. */
+    private static final String OWNER = "owner@example.test";
+
+    private NativeSignIn signIn() {
+        return new NativeSignIn(http, database, APP);
+    }
+
+    private MockHttpServletRequestBuilder auth(MockHttpServletRequestBuilder request, Cookie cookie) {
+        return signIn().as(request, cookie);
     }
 
     private static String id(JsonNode node) {

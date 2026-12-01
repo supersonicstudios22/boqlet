@@ -1,6 +1,5 @@
 package com.boqlet.suite;
 
-import com.boqlet.api.db.Ids;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -16,7 +15,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -25,8 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class SuiteSupport {
-    public static final String TOKEN_PREFIX = "suite.signup.";
-
     /**
      * The test clock (testing.md, `/_test/clock`). Java reads the time from PostgreSQL's
      * `now()`, so the clock lives there: {@link #installClock} adds a schema `suite_clock` whose
@@ -49,29 +45,6 @@ public class SuiteSupport {
                     $$ SELECT pg_catalog.now() + (SELECT ms FROM suite_clock.offset_ms) * interval '1 millisecond' $$
                     """);
         }
-    }
-
-    /**
-     * The email a sign-up token carries, or null for any other token. A sign-up token is
-     * `suite.signup.<base64url email>`; `suite.signup.<base64url email>.<browser>` is the same
-     * person in another browser (tests/support/java-sessions.ts).
-     */
-    public static String emailOf(String token) {
-        String person = personOf(token);
-        if (person == null) return null;
-        try {
-            return new String(java.util.Base64.getUrlDecoder().decode(person.substring(TOKEN_PREFIX.length())),
-                    java.nio.charset.StandardCharsets.UTF_8);
-        } catch (IllegalArgumentException invalid) {
-            return null;
-        }
-    }
-
-    /** The person's own token (the account's subject) without the browser, or null. */
-    public static String personOf(String token) {
-        if (!token.startsWith(TOKEN_PREFIX) || token.length() == TOKEN_PREFIX.length()) return null;
-        int browser = token.indexOf('.', TOKEN_PREFIX.length());
-        return browser < 0 ? token : token.substring(0, browser);
     }
 
     /** `/_test/**` is open to the suite; the product's chain denies every path it doesn't know. */
@@ -308,24 +281,14 @@ public class SuiteSupport {
         }
 
         /**
-         * A new person, as if they signed up (F01). The account is
-         * created directly, so the pilot's invite-only admission doesn't apply. Its test token is
-         * {@link #TOKEN_PREFIX} plus the base64url email (bearer tokens allow no `:` or `@`), and
-         * {@link #emailOf} reads it back for the test token decoder.
+         * The account of `email` (`{id}`), or 404: the suites make people as the app does, a setup link and
+         * `POST /auth/set-password` (tests/support/sign-in.mjs), which answers no id.
          */
-        @PostMapping("/users")
-        @ResponseStatus(HttpStatus.CREATED)
-        Map<String, String> signUp(@RequestBody Map<String, String> body) {
-            String email = body.getOrDefault("email", "").trim().toLowerCase(java.util.Locale.ROOT);
-            String name = body.getOrDefault("name", "").trim();
-            if (email.isEmpty() || name.isEmpty()) {
-                throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "name and email are required");
-            }
-            UUID id = Ids.newId();
-            String token = TOKEN_PREFIX + java.util.Base64.getUrlEncoder().withoutPadding()
-                    .encodeToString(email.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            database.update("INSERT INTO users (id, auth_subject, email, name) VALUES (?, ?, ?, ?)", id, token, email, name);
-            return Map.of("id", id.toString(), "name", name, "email", email, "token", token);
+        @GetMapping("/users")
+        org.springframework.http.ResponseEntity<Map<String, String>> account(@org.springframework.web.bind.annotation.RequestParam String email) {
+            var ids = database.queryForList("SELECT id FROM users WHERE lower(email) = lower(?) AND deleted_at IS NULL", UUID.class, email.trim());
+            if (ids.isEmpty()) return org.springframework.http.ResponseEntity.notFound().build();
+            return org.springframework.http.ResponseEntity.ok(Map.of("id", ids.getFirst().toString()));
         }
     }
 }

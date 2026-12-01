@@ -4,7 +4,8 @@
 // outlives a run, so every run makes its own people and orgs (`<key>-<run>@example.com`,
 // `studio-demo-<run>`); nothing is cleaned up (npm run local:reset).
 import { randomBytes } from "node:crypto";
-import { createAccount, localOrigin, quote, resetAuthLimits, sql } from "./local-stack.mjs";
+import { quote, resetAuthLimits, sql } from "./local-stack.mjs";
+import { appOrigin, createAccount } from "./sign-in.mjs";
 
 export async function provisionLocal() {
   process.env.API_URL ??= `http://localhost:${process.env.LOCAL_API_PORT || "8080"}/api/v1`;
@@ -28,11 +29,11 @@ export async function provisionLocal() {
   const users = [];
   for (const key of ["olivia", "ivana", "marko", "ana", "victor", "pat"]) {
     const email = `${key}-${run}@example.com`;
-    const id = await createAccount(api, key, email);
+    const id = await createAccount(key, email);
     if (key === "pat") sql(`UPDATE users SET platform_role = 'admin' WHERE id = ${quote(id)}`);
     const res = await fetch(`${api}/auth/sign-in`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Origin: localOrigin() },
+      headers: { "Content-Type": "application/json", Origin: appOrigin() },
       body: JSON.stringify({ email, password: process.env.BOQLET_SUITE_PASSWORD, deviceLabel: "Shared suites" }),
     });
     if (res.status !== 201) throw new Error(`signing in ${email} answered ${res.status}: ${await res.text()}`);

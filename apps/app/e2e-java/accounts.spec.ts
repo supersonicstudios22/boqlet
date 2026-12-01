@@ -80,7 +80,8 @@ test("Java refuses changes without the app's Origin, also through the app, and b
   });
   expect(viaApp.status()).toBe(403);
   expect((await viaApp.json()).code).toBe("invalid_origin");
-  const bearer = await fetch(`${API}/api/v1/me`, { headers: { Authorization: "Bearer suite-olivia" } });
+  // Java has no bearer sign-in (D209): a request with only a bearer token is not signed in.
+  const bearer = await fetch(`${API}/api/v1/me`, { headers: { Authorization: "Bearer eyJhbGciOiJub25lIn0.eyJzdWIiOiJvcmlnaW4ifQ." } });
   expect(bearer.status).toBe(401);
   // The same request from the app goes through.
   expect((await rawAs(person, "POST", "/orgs", { name: "Real", slug: unique("real") })).status).toBe(201);

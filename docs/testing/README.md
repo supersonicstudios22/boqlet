@@ -11,7 +11,7 @@ PostgreSQL, S3 storage (SeaweedFS), MailHog and the real Python engine worker, i
 
 | Backend | Started by | Used for | Test-only routes (`SuiteSupport`)? |
 |---|---|---|---|
-| **Local Docker stack** (`ops/local`) | `npm run local:up` (or `npm run dev:app`) | `npm run local:check`; `npm run local:suites` (the contract and scenario suites, below); manual and exploratory testing; the test campaign | **No**: the product image (the suites replace the routes with SQL and native sign-in) |
+| **Local Docker stack** (`ops/local`) | `npm run local:up` (or `npm run dev:app`) | `npm run local:check`; `npm run local:suites` (the contract and scenario suites, below); manual and exploratory testing; the test campaign | **No**: the product image (the suites replace the routes with SQL) |
 | **Test harness** (`NativeWorkerTest`, Testcontainers) | `mvn -f services/api/pom.xml verify` with the variables below | Java integration tests, the shared contract and scenario suites, the browser smoke, the API performance suite | **Yes**: test clock, test users and sessions, setup links, mail settle |
 
 The pilot (booqlet.com) is development too (P51): functional checks with synthetic accounts are allowed
@@ -99,9 +99,13 @@ in CI, a "Flaky … tests" section of the job summary (`tests/support/flaky-repo
 `e2e-java/flaky-reporter.ts`). A flaky test is a finding to look at, not a pass to forget.
 
 Inside the harness the suites get `API_URL`, `SUITE_TARGET=java`, `BOQLET_JAVA_SUITE_USERS` (six users
-with open sessions, written straight into the DB) and `BOQLET_SUITE_MAILHOG`. The scenarios sign in
-through the harness's test JWT decoder, not native sign-in; native sign-in is covered by
-`NativeAuthTest` and the browser smoke.
+with an open session each), `BOQLET_SUITE_ORIGIN`, `BOQLET_SUITE_PASSWORD` and `BOQLET_SUITE_MAILHOG`.
+Everything signs in natively, as on the pilot (P50, D209, review E-24b): the harness's Java runs with
+`BOQLET_NATIVE_AUTH=true`; the Java tests make a person from a setup link and `POST /auth/set-password`, and
+each further browser is `POST /auth/sign-in` (`NativeSignIn.java`); the suites do the same through the
+harness's `/_test/setup-link` (`tests/support/sign-in.mjs`), and a request carries its session cookie and
+the app's Origin. Java has no bearer sign-in: `ApiFoundationTest` and `contract/auth.test.ts` check that a
+request with only a bearer token is `401`.
 
 **The shared suites against the local Docker stack** (review B-05). With the stack up, `npm run local:suites`
 runs the contract and scenario suites against it, as the harness runs them against its own Java:
@@ -117,17 +121,15 @@ It sets `BOQLET_TARGET=local` (and `API_URL`, `BOQLET_LOCAL_ORIGIN`, `BOQLET_SUI
 <suite>` with those variables does the same. The stack runs the product image, so the suites do there what
 the harness does through `SuiteSupport` with the stack's own means (`tests/support/local-stack.mjs`,
 `local-provision.mjs`): every person (the six seeded people and everyone a scenario signs up) sets this run's
-password from a setup link written into the database, as `npm run local:user` issues one, and signs in natively;
-requests carry the session cookie and the app's Origin instead of a test bearer token, and a scenario's
+password from a setup link written into the database, as `npm run local:user` issues one, and signs in natively
+(`sign-in.mjs`, as in the harness); requests carry the session cookie and the app's Origin, and a scenario's
 `POST /sessions` from a new browser is the app's `POST /auth/sign-in` with its device label and takeover. Mail
 settles by the same outbox query; sign-in limits are reset when a run reaches them. Each run makes its own people
 (`olivia-<run>@example.com`) and orgs (`studio-demo-<run>`), so runs never share state; nothing is deleted
 (`npm run local:reset` clears the stack). Differences from the harness, all by design:
 
 - the stack has no test clock: the four scenarios that move time (`state-machines` clock and session expiry,
-  `orgs` invitation expiry, `model-lifecycle` upload expiry) are skipped (`hasTestClock`, `support/clock.ts`);
-- `contract/auth.test.ts` checks native sign-in as it is on (a wrong password is `401`, another origin `403
-  invalid_origin`) instead of the harness's `404 native_auth_disabled`.
+  `orgs` invitation expiry, `model-lifecycle` upload expiry) are skipped (`hasTestClock`, `support/clock.ts`).
 
 The browser smoke still runs only in the harness (it starts its own Java with native sign-in and the app).
 

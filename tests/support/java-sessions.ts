@@ -1,25 +1,22 @@
 /**
  * Sessions against Java (F01 §10, BR-54). Java checks every request: it needs the cookie of the
- * account's active session, sent with the bearer token of the browser that opened it.
+ * account's active session, a native session (P50, D209; sign-in.mjs).
  *
- * A person signed up by the suites (`suite.signup.<email>`) can have several browsers: the token
- * `suite.signup.<email>.<browser>` is the same person in another browser (Java's test token
- * decoder gives it the same subject and its own provider session). So:
- * - `POST /sessions` with the person's own token signs in from a new browser; the session it
- *   opens is remembered with that browser, and `inSession(person, sessionId)` returns it;
+ * A person is named to the suites by a token `suite.signup.<base64url email>`, which only the suites
+ * read: it carries the person's email, and everyone the suites make signs in with the run's password.
+ * A person can have several browsers: the token `suite.signup.<email>.<browser>` is the same person in
+ * another browser, its own native session. So:
+ * - `POST /sessions` with the person's own token signs in from a new browser (`POST /auth/sign-in`,
+ *   env.ts); the session it opens is remembered with that browser, and `inSession(person, sessionId)`
+ *   returns it;
  * - every other request with the person's own token uses a background browser whose session is
- *   opened on first use.
+ *   opened (signed in) on first use.
  * The seeded people (BOQLET_JAVA_SUITE_USERS) come with their session open.
- *
- * On the local stack (`BOQLET_TARGET=local`, local-stack.mjs) the tokens are the same names, but no
- * bearer token is sent: a browser is a native session cookie, opened by `POST /auth/sign-in` with the
- * person's email (from the token) and the run's password, as the app signs in.
  */
-import { isLocal, localOrigin, localPassword, resetAuthLimits } from "./local-stack.mjs";
+import { appOrigin, resetAuthLimits, suitePassword } from "./sign-in.mjs";
 
 interface Browser {
-  bearer: string;
-  cookie: string;
+  cookie?: string;
 }
 
 const SIGN_UP = "suite.signup.";
@@ -33,7 +30,7 @@ export const isSignUpToken = (token: string) => token.startsWith(SIGN_UP) && tok
 const isBrowserToken = (token: string) => token.startsWith(SIGN_UP) && token.split(".").length > 3;
 
 export function remember(token: string, cookie: string) {
-  browsers.set(token, { bearer: token, cookie });
+  browsers.set(token, { cookie });
 }
 
 /** The person in the browser that opened `sessionId` (after its `POST /sessions`). */
@@ -48,11 +45,11 @@ export function newBrowser(token: string): string {
   return `${token}.b${++opened}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-/** Records the session a browser opened (the 201 of `POST /sessions`). */
+/** Records the session a browser opened (the 201 of its sign-in). */
 export function opened201(browser: string, sessionId: string, setCookie: string | null) {
   const cookie = setCookie?.split(";")[0];
   if (!cookie) return;
-  browsers.set(browser, { bearer: browser, cookie });
+  browsers.set(browser, { cookie });
   browserOfSession.set(sessionId, browser);
 }
 
@@ -60,32 +57,33 @@ export function opened201(browser: string, sessionId: string, setCookie: string 
 export const emailOf = (token: string) => Buffer.from(token.slice(SIGN_UP.length).split(".")[0]!, "base64url").toString("utf8");
 
 /**
- * The local stack's `POST /auth/sign-in` for the person `token` names: the response, and the cookie it set.
- * A suite signs in far more often from one address than an office does: past the cap, the limits are reset.
+ * `POST /auth/sign-in` for the person `token` names: the response, and the cookie it set. A suite
+ * signs in far more often from one address than an office does: past the cap, the limits are reset.
  */
 export async function nativeSignIn(token: string, deviceLabel: string, takeover = false): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(`${apiUrl()}/auth/sign-in`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Origin: localOrigin() },
-      body: JSON.stringify({ email: emailOf(token), password: localPassword(), deviceLabel, takeover }),
+      headers: { "Content-Type": "application/json", Origin: appOrigin() },
+      body: JSON.stringify({ email: emailOf(token), password: suitePassword(), deviceLabel, takeover }),
     });
     if (res.status !== 429 || attempt > 0) return res;
-    resetAuthLimits();
+    await resetAuthLimits();
   }
 }
 
 const opening = new Map<string, Promise<Browser>>();
 
 /**
- * Bearer and cookie for a request as `token`, opening the background browser's session if needed. A
- * person's first requests can run in parallel (`Promise.all`): they share one opening, since a second
- * native sign-in of the same person would be refused as `409 session_active`.
+ * The session cookie for a request as `token`, opening the background browser's session if needed
+ * (none for a browser that never opened one). A person's first requests can run in parallel
+ * (`Promise.all`): they share one opening, since a second sign-in of the same person would be
+ * refused as `409 session_active`.
  */
-export async function credentials(token: string): Promise<Browser | { bearer: string; cookie?: undefined }> {
+export async function credentials(token: string): Promise<Browser> {
   const known = browsers.get(token);
   if (known) return known;
-  if (!isSignUpToken(token)) return { bearer: token };
+  if (!isSignUpToken(token)) return {};
   let pending = opening.get(token);
   if (!pending) {
     pending = openBackground(token).finally(() => opening.delete(token));
@@ -95,25 +93,11 @@ export async function credentials(token: string): Promise<Browser | { bearer: st
 }
 
 async function openBackground(token: string): Promise<Browser> {
-  if (isLocal()) {
-    const res = await nativeSignIn(token, "Shared scenario suite");
-    if (res.status !== 201) throw new Error(`signing in the suite's browser answered ${res.status}: ${await res.text()}`);
-    const cookie = res.headers.get("set-cookie")?.split(";")[0];
-    if (!cookie) throw new Error("signing in the suite's browser set no cookie");
-    const browser = { bearer: token, cookie };
-    browsers.set(token, browser);
-    return browser;
-  }
-  const bearer = `${token}.suite`;
-  const res = await fetch(`${apiUrl()}/sessions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${bearer}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ deviceLabel: "Shared scenario suite" }),
-  });
-  if (res.status !== 201) throw new Error(`opening the suite's session answered ${res.status}`);
+  const res = await nativeSignIn(token, "Shared scenario suite");
+  if (res.status !== 201) throw new Error(`signing in the suite's browser answered ${res.status}: ${await res.text()}`);
   const cookie = res.headers.get("set-cookie")?.split(";")[0];
-  if (!cookie) throw new Error("opening the suite's session set no cookie");
-  const browser = { bearer, cookie };
+  if (!cookie) throw new Error("signing in the suite's browser set no cookie");
+  const browser = { cookie };
   browsers.set(token, browser);
   return browser;
 }

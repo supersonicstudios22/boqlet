@@ -1,7 +1,7 @@
 import { expect } from "vitest";
 import type { Schemas } from "@ifc-boq/api";
 import { anonymous, API_URL, authentication, client } from "../support/env";
-import { isLocal, localPassword } from "../support/local-stack.mjs";
+import { suitePassword } from "../support/sign-in.mjs";
 import { invitationToken, mailsTo } from "../support/mail";
 import { duplexBytes, uploadVersion, waitForVersion } from "../support/models";
 import { signUp, uniqueEmail, user, type TestUser } from "../support/users";
@@ -144,16 +144,14 @@ export async function vendorInvitationToken(email: string, timeoutMs = 30_000): 
 }
 
 /**
- * The vendor's account, made from the invitation: on the local stack (native sign-in) the core's set-password takes the
- * invitation's token as it takes an org invitation's (`CoreModule.accountInvitation`); the Java harness signs people in
- * with test tokens and has no native sign-up, so there the account is a test account for the same address.
+ * The vendor's account, made from the invitation: the core's set-password takes the invitation's token as it takes an
+ * org invitation's (`CoreModule.accountInvitation`).
  */
 export async function vendorAccount(name: string, email: string, token: string): Promise<TestUser> {
-  if (!isLocal()) return signUp(name, email);
   const res = await fetch(`${API_URL}/auth/set-password`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...anonymous() },
-    body: JSON.stringify({ token, password: localPassword(), name, acceptTerms: true }),
+    body: JSON.stringify({ token, password: suitePassword(), name, acceptTerms: true }),
   });
   expect(res.status, await res.clone().text()).toBe(204);
   const normalized = email.trim().toLowerCase();
