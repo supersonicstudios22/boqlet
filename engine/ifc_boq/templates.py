@@ -45,6 +45,8 @@ def render(template: str, evaluator: Any, context: dict[str, Any],
             if on_blank:
                 on_blank(source)
             return match[0]
+        if value == "" and not NAME.fullmatch(source):
+            return ""                  # an expression that says "nothing here" on purpose (review E-16): no blank
         if value is None or (value == "" and on_blank):
             if on_blank:
                 on_blank(source)

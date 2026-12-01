@@ -4,7 +4,7 @@
   "name": "ACME cost codes",
   "kind": "company",
   "publisher": "ACME Ltd",
-  "version": "2026.2",
+  "version": "2026.3",
   "locale": "en",
   "licence": {
     "name": "Internal",
@@ -90,12 +90,12 @@
     {
       "code": "D.01",
       "title": "External walls",
-      "description": "External wall: {description}; built complete with fixings, ties and closers around openings."
+      "description": "External wall: {description}{expr: IF(load_bearing = true, \", load-bearing\", IF(load_bearing = false, \", non-load-bearing\", \"\"))}{expr: IF(fire_rating, \", fire resistance \" + fire_rating, \"\")}; built complete with fixings, ties and closers around openings."
     },
     {
       "code": "D.02",
       "title": "Internal walls and partitions",
-      "description": "Internal wall or partition: {description}; built complete with fixings at head and base."
+      "description": "Internal wall or partition: {description}{expr: IF(load_bearing = true, \", load-bearing\", IF(load_bearing = false, \", non-load-bearing\", \"\"))}{expr: IF(fire_rating, \", fire resistance \" + fire_rating, \"\")}; built complete with fixings at head and base."
     },
     {
       "code": "D.03",
@@ -109,12 +109,12 @@
     {
       "code": "E.01",
       "title": "Windows and rooflights",
-      "description": "Window or rooflight: {description}; supplied and fixed with ironmongery, sealed to the opening."
+      "description": "Window or rooflight: {description}{expr: IF(fire_rating, \", fire resistance \" + fire_rating, \"\")}; supplied and fixed with ironmongery, sealed to the opening."
     },
     {
       "code": "E.02",
       "title": "Doors",
-      "description": "Door: {description}; supplied and hung with frame, ironmongery and seals."
+      "description": "Door: {description}{expr: IF(fire_rating, \", fire resistance \" + fire_rating, \"\")}; supplied and hung with frame, ironmongery and seals."
     },
     {
       "code": "F",
@@ -132,7 +132,7 @@
     {
       "code": "G.01",
       "title": "Upper floors",
-      "description": "Upper floor: {description}; supplied and fixed complete."
+      "description": "Upper floor: {description}{expr: IF(fire_rating, \", fire resistance \" + fire_rating, \"\")}; supplied and fixed complete."
     },
     {
       "code": "G.02",

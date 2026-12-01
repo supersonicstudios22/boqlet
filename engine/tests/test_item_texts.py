@@ -75,5 +75,32 @@ def test_the_shipped_example_code_lists_carry_item_texts_that_never_move_a_quant
     texts = [l["codes"]["acme-cost-codes"].get("text") for l in coded["lines"]]
     assert sum(bool(t) for t in texts) >= len(texts) - 2
     wall = next(l for l in coded["lines"] if l["ruleId"] == "walls" and "Exterior - Brick on Block" in l["description"])
-    assert wall["codes"]["acme-cost-codes"]["text"].startswith(f"External wall: {wall['description']};")
+    # E-16: what the file says about the build follows the description (Duplex's brick walls: LoadBearing false)
+    assert wall["codes"]["acme-cost-codes"]["text"] == (f"External wall: {wall['description']}, non-load-bearing; "
+                                                       "built complete with fixings, ties and closers around openings.")
     assert not [w for w in coded["warnings"] if w["code"] == "item_text_blank"]
+
+
+def test_example_item_texts_say_what_the_model_says_and_nothing_when_it_says_nothing(duplex_parsed):
+    """Review E-16: the example code lists' texts read the build (load-bearing, fire resistance) where the model
+    states it; an `{expr: ...}` that returns "" on purpose adds nothing and raises no blank warning. No text shows
+    a brace or "None"."""
+    from ifc_boq.expr import Expr
+    from ifc_boq.templates import render
+    codes, _ = presets.load_classification("acme-cost-codes")
+    d02 = next(c["description"] for c in codes["codes"] if c["code"] == "D.02")
+    blanks: list[str] = []
+    stud = render(d02, Expr({}), {"description": "Partition 92 mm stud", "load_bearing": False,
+                                  "fire_rating": "30 min"}, blanks.append)
+    block = render(d02, Expr({}), {"description": "Party wall 215 mm block", "load_bearing": True}, blanks.append)
+    assert stud == ("Internal wall or partition: Partition 92 mm stud, non-load-bearing, fire resistance 30 min; "
+                    "built complete with fixings at head and base.")
+    assert block == "Internal wall or partition: Party wall 215 mm block, load-bearing; built complete with fixings at head and base."
+    assert blanks == []
+    rules, library = presets.load_rule_set("as-modelled")
+    result = get_boq(duplex_parsed, rules, [presets.load_classification("acme-cost-codes"),
+                                            presets.load_classification("demo-trades")],
+                     [presets.load_dictionary("global-seed")], presets.resolution(), rule_library=library)
+    texts = [c["text"] for line in result["lines"] for c in line["codes"].values() if c.get("text")]
+    assert texts and not [t for t in texts if "{" in t or "None" in t]
+    assert not [w for w in result["warnings"] if w["code"] == "item_text_blank"]
