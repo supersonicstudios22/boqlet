@@ -41,7 +41,8 @@ from .geometry import components, fix_winding
 ENGINE_VERSION = "0.1.0"
 # Bump when the parse output changes so that older parses would be measured wrongly; a run on a parse with another
 # number fails with parse_format_mismatch (worker.py) and nothing re-parses automatically. An added optional field
-# that measure.py falls back without (verticalFaces, A-10 and D-02; beams' downFaces, D-02) does not bump it.
+# that measure.py falls back without (verticalFaces, A-10 and D-02; beams' downFaces, D-02; embeddedFaces and contacts
+# from 2nd-level space boundaries, D-42b) does not bump it.
 # 2: openings carry objectType (recesses); rooms carry the columns standing in them (intersections).
 PARSE_FORMAT = 2
 TOLERANCE = 0.01                     # 1 % reported vs geometry
@@ -55,6 +56,7 @@ STRUCT_CLASSES = ("IfcBeam", "IfcColumn", "IfcFooting", "IfcPile", "IfcReinforci
 ARCH_CLASSES = ("IfcDoor", "IfcWindow", "IfcCovering", "IfcFurnishingElement", "IfcRailing", "IfcStair")
 INFRA_FACILITIES = ("IfcBridge", "IfcRoad", "IfcRailway", "IfcMarineFacility")
 FACE_CLASSES = ("IfcWall", "IfcSlab", "IfcCovering", "IfcPlate")   # elements whose two sides are measured
+EMBED_CLASSES = ("IfcColumn", "IfcBeam", "IfcMember", "IfcPile")    # can show through a face of one (D-42b)
 VERTICAL_FACE_CLASSES = ("IfcFooting", "IfcColumn", "IfcBeam")      # elements whose faces standing up are measured
 DOWN_FACE_CLASSES = ("IfcBeam",)                                    # elements whose faces looking down are measured (D-02)
 MEMBER_FACES_MIN = 0.15   # m: a column or beam has its faces measured when both sides of its section are this thick
@@ -1032,6 +1034,130 @@ class Parser:
         }
         return doc
 
+    # ----- 2nd-level space boundaries (review D-42b) -----
+    @staticmethod
+    def second_level(r) -> bool:
+        """A 2nd-level space boundary: IFC4's own class, or (IFC2x3, and exporters that write the plain class) one
+        named "2ndLevel" or described "2a" / "2b"."""
+        if r.is_a("IfcRelSpaceBoundary2ndLevel"):
+            return True
+        if r.is_a("IfcRelSpaceBoundary1stLevel"):
+            return False
+        name = re.sub(r"[\s_-]", "", str(r.Name or "")).lower()
+        return name in ("2ndlevel", "secondlevel") or str(r.Description or "").strip().lower() in ("2a", "2b")
+
+    def curve_points(self, c) -> list[tuple]:
+        """The points of a polygonal boundary curve, as written (2D or 3D, file units, no repeated end point).
+        Raises ValueError on a curve that is not polygonal."""
+        if c.is_a("IfcPolyline"):
+            pts = [tuple(float(x) for x in p.Coordinates) for p in c.Points]
+        elif c.is_a("IfcCompositeCurve"):
+            pts = []
+            for s in c.Segments:
+                q = self.curve_points(s.ParentCurve)
+                if not s.SameSense:
+                    q = q[::-1]
+                if pts and q and np.allclose(pts[-1], q[0]):
+                    q = q[1:]
+                pts += q
+        elif c.is_a("IfcIndexedPolyCurve"):
+            if c.Segments and any(not s.is_a("IfcLineIndex") for s in c.Segments):
+                raise ValueError("an indexed curve with arcs")
+            pts = [tuple(float(x) for x in p) for p in c.Points.CoordList]
+        else:
+            raise ValueError(f"{c.is_a()} is not a polygon")
+        if len(pts) > 1 and np.allclose(pts[0], pts[-1]):
+            pts = pts[:-1]
+        if len(pts) < 3:
+            raise ValueError("fewer than 3 points")
+        return pts
+
+    def boundary_polygons(self, r) -> list[tuple[np.ndarray, list[np.ndarray]]]:
+        """[(outer, [inner])]: a space boundary's connection surface as polygons in world coordinates (m). The
+        geometry is placed in the relating space's coordinate system; a curve-bounded plane's boundaries are 2D in
+        its plane, a face's loops 3D. Raises ValueError when there is none or it is not polygonal."""
+        cg = r.ConnectionGeometry
+        if cg is None or not cg.is_a("IfcConnectionSurfaceGeometry") or cg.SurfaceOnRelatingElement is None:
+            raise ValueError("no connection surface")
+        place = up.get_local_placement(r.RelatingSpace.ObjectPlacement) if r.RelatingSpace.ObjectPlacement else np.eye(4)
+
+        def world(pts, m):
+            p = np.array([tuple(q) + (0.0,) * (3 - len(q)) for q in pts], dtype=float)
+            return (np.c_[p, np.ones(len(p))] @ m.T)[:, :3] * self.L
+
+        def faces_of(s):
+            if s.is_a("IfcFaceBasedSurfaceModel"):
+                return [fc for cfs in s.FbsmFaces for fc in cfs.CfsFaces]
+            return [s]
+
+        s = cg.SurfaceOnRelatingElement
+        out = []
+        if s.is_a("IfcCurveBoundedPlane"):
+            m = place @ up.get_axis2placement(s.BasisSurface.Position)
+            out.append((world(self.curve_points(s.OuterBoundary), m),
+                        [world(self.curve_points(c), m) for c in (s.InnerBoundaries or ())]))
+        elif s.is_a("IfcFace") or s.is_a("IfcFaceBasedSurfaceModel"):
+            for fc in faces_of(s):
+                loops = [(b.is_a("IfcFaceOuterBound"), b.Bound) for b in fc.Bounds]
+                if any(not lp.is_a("IfcPolyLoop") for _, lp in loops):
+                    raise ValueError("a face bound that is not a polygon")
+                outer = next((i for i, (o, _) in enumerate(loops) if o), 0)
+                pts = [world([tuple(float(x) for x in p.Coordinates) for p in lp.Polygon], place) for _, lp in loops]
+                out.append((pts[outer], [p for i, p in enumerate(pts) if i != outer]))
+        else:
+            raise ValueError(f"{s.is_a()} is not read")
+        return out
+
+    def space_boundaries(self, space_ids: set) -> dict[str, list[dict]]:
+        """{element id: [{spaceId, polygons} | {spaceId, error}]}: the physical 2nd-level boundaries of each element
+        against a space, read from their connection geometry (empty when the model has none)."""
+        out: dict[str, list[dict]] = {}
+        for r in self.f.by_type("IfcRelSpaceBoundary"):
+            el, sp = r.RelatedBuildingElement, r.RelatingSpace
+            if el is None or sp is None or getattr(sp, "GlobalId", None) not in space_ids or not self.second_level(r):
+                continue
+            if r.PhysicalOrVirtualBoundary != "PHYSICAL":
+                continue
+            try:
+                rec = {"spaceId": sp.GlobalId, "polygons": self.boundary_polygons(r)}
+            except Exception as ex:                  # an unreadable boundary: that room keeps its mesh contact
+                rec = {"spaceId": sp.GlobalId, "error": f"#{r.id()}: {ex}"[:160]}
+            out.setdefault(el.GlobalId, []).append(rec)
+        return out
+
+    @staticmethod
+    def boundary_contacts(m: trimesh.Trimesh, axis, bounds: list[dict], rooms: dict) -> tuple[list[dict], list[dict]]:
+        """(contacts, fallbacks): the rooms' contacts on each side of a planar element from its 2nd-level boundaries:
+        the boundary's area on its plane less its inner boundaries (openings), on the side its plane lies nearer
+        along the thin axis (a boundary at the centre line: the side its room is on). A boundary not parallel to the
+        sides (an end, a top) is no side's. A room with an unreadable boundary is in `fallbacks` and keeps its mesh
+        contact."""
+        n = np.asarray(axis, dtype=float)
+        proj = m.vertices @ n
+        lo, hi = float(proj.min()), float(proj.max())
+        mid = (lo + hi) / 2
+        area: dict[tuple, float] = {}
+        failed = {b["spaceId"]: b["error"] for b in bounds if "error" in b}
+        for b in bounds:
+            if b["spaceId"] in failed:
+                continue
+            for outer, inner in b["polygons"]:
+                a, normal = geometry.polygon_area(outer)
+                if a <= 0 or abs(float(normal @ n)) < 0.9:
+                    continue
+                net = max(0.0, a - sum(geometry.polygon_area(h)[0] for h in inner))
+                c = float(outer.mean(0) @ n)
+                if abs(c - mid) > 1e-3:
+                    side = "a" if c > mid else "b"
+                elif b["spaceId"] in rooms:
+                    side = "a" if float(rooms[b["spaceId"]][0].vertices.mean(0) @ n) > mid else "b"
+                else:
+                    continue
+                area[(b["spaceId"], side)] = area.get((b["spaceId"], side), 0.0) + net
+        contacts = [{"spaceId": sid, "side": side, "area": r6(a), "source": "boundary"}
+                    for (sid, side), a in sorted(area.items()) if a > 0.01]
+        return contacts, [{"spaceId": sid, "reason": why} for sid, why in sorted(failed.items())]
+
     # ----- faces and rooms -----
     def faces_and_rooms(self, elements, spatial, openings=()):
         """Geometry only (decisions are in measure.py; the measuring is in geometry.py):
@@ -1058,6 +1184,13 @@ class Parser:
         for o in openings:
             if o.get("hostId"):
                 hosted.setdefault(o["hostId"], []).append(o)
+        # review D-42b: rooms' 2nd-level boundaries, and the columns, beams and members that can show through a face
+        bounds = self.space_boundaries({s["id"] for s in spatial if s["kind"] == "space"})
+        rods = [e["id"] for e in elements if e["ifcClassBase"] in EMBED_CLASSES and e["id"] in self.meshes
+                and e["quantities"]["geometry"].get("closed")]
+        if rods:
+            rod_lo = np.array([self.meshes[i].bounds[0] for i in rods])
+            rod_hi = np.array([self.meshes[i].bounds[1] for i in rods])
         for e in elements:
             g = e["quantities"]["geometry"]
             if e["ifcClassBase"] not in FACE_CLASSES or e["id"] not in self.meshes or not g.get("obbAxes"):
@@ -1070,8 +1203,34 @@ class Parser:
                 if (om := self.meshes.get(o["id"])) is not None:
                     o["faces"] = geometry.opening_faces(m, om, sides["axis"])
             contacts = geometry.side_contacts(m, sides["axis"], g["obbAxes"], rooms) if rooms else []
+            if e["id"] in bounds:                    # D-42b: a room's 2nd-level boundaries replace its mesh contact
+                try:
+                    found, fallback = self.boundary_contacts(m, sides["axis"], bounds[e["id"]], rooms)
+                except Exception as ex:              # any geometry failure: the mesh contacts stay
+                    found = []
+                    fallback = [{"spaceId": s, "reason": str(ex)[:160]} for s in sorted({b["spaceId"] for b in bounds[e["id"]]})]
+                by_boundary = {c["spaceId"] for c in found}
+                contacts = [c for c in contacts if c["spaceId"] not in by_boundary] + found
+                if fallback:
+                    g["boundaryFallback"] = fallback
             if contacts:
                 g["contacts"] = contacts
+            if rods:                                 # D-42b: what an embedded column or beam takes off each face
+                lo, hi = m.bounds
+                near = np.flatnonzero(np.all(rod_hi > lo + geometry.EMBED_MIN, axis=1) & np.all(rod_lo < hi - geometry.EMBED_MIN, axis=1))
+                for k in near:
+                    if rods[k] == e["id"]:
+                        continue
+                    try:
+                        found_faces = geometry.embedded_faces(m, self.meshes[rods[k]], sides["axis"], rooms)
+                    except Exception:                # the faces stay whole; measure logs it
+                        g.setdefault("embeddedFacesFailed", []).append(rods[k])
+                        continue
+                    for x in found_faces:
+                        rec = {"elementId": rods[k], "side": x["side"], "area": r6(x["area"])}
+                        if x.get("spaces"):
+                            rec["spaces"] = [{"spaceId": s["spaceId"], "area": r6(s["area"])} for s in x["spaces"]]
+                        g.setdefault("embeddedFaces", []).append(rec)
         # footings, columns and beams: the faces standing up (formwork to the sides and ends) and the part
         # of them against another closed solid nearby (the next footing, a wall, a slab edge); beams also
         # the faces looking down (the soffit, D-02)

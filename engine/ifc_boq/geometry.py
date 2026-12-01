@@ -7,6 +7,7 @@ Core engine: meshes in, numbers out. No IFC, no decisions (which number to trust
   element_sides    a planar element's face area on each side of its thin axis
   vertical_faces   a footing's faces standing up, and the part of them against another solid
   side_contacts    where a room's surface lies on a side of a planar element (m2 per room and side)
+  embedded_faces   the area a column or beam embedded in a planar element takes on each face it reaches (D-42b)
   shared_volume    solid volume two closed meshes have in common (columns through slabs, duplicates)
 
 Mesh sidecar: every mesh the parser built (elements, openings, spaces), in world coordinates and
@@ -20,7 +21,9 @@ from functools import cache
 from pathlib import Path
 
 import numpy as np
+import shapely
 import trimesh
+from shapely.ops import polygonize, unary_union
 
 CONTACT_TOL = 0.1    # m: a room surface this close to an element face, and facing it, lies on it
 SHARED_MIN = 1e-3    # m3: solids sharing less than this only touch
@@ -99,6 +102,107 @@ def opening_faces(host: trimesh.Trimesh, opening: trimesh.Trimesh, axis) -> list
         # can't be told, so it counts as cutting both, as before D-42 (S07's timber-clad wall)
         return ["a", "b"]
     return [side for side, reaches in (("a", float(op.max()) >= hi - tol), ("b", float(op.min()) <= lo + tol)) if reaches]
+
+
+EMBED_MIN = 1e-3     # m: a body reaching less than this into a planar element only touches it
+EMBED_AREA_MIN = 1e-4  # m2: less on a face is no part of it
+
+
+def plane_frame(n) -> tuple[np.ndarray, np.ndarray]:
+    """Two unit axes (u, v) across a plane with normal n: u horizontal unless the plane is (nearly) level."""
+    n = np.asarray(n, dtype=float)
+    ref = np.array([0.0, 0.0, 1.0]) if abs(n[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+    u = np.cross(ref, n)
+    u /= np.linalg.norm(u)
+    return u, np.cross(n, u)
+
+
+def flat(tris: np.ndarray, u, v):
+    """The region a set of triangles covers, projected on (u, v): a shapely geometry (empty when none)."""
+    if len(tris) == 0:
+        return shapely.Polygon()
+    uv = np.stack([tris @ u, tris @ v], axis=-1)
+    ring = np.concatenate([uv, uv[:, :1]], axis=1)
+    twice = np.abs((uv[:, 1, 0] - uv[:, 0, 0]) * (uv[:, 2, 1] - uv[:, 0, 1]) - (uv[:, 2, 0] - uv[:, 0, 0]) * (uv[:, 1, 1] - uv[:, 0, 1]))
+    ring = ring[twice > 1e-12]                                       # edge-on triangles cover nothing
+    if len(ring) == 0:
+        return shapely.Polygon()
+    return shapely.union_all(shapely.polygons(ring))
+
+
+def section(m: trimesh.Trimesh, n, d: float, u, v):
+    """The region of the plane n . x = d inside the solid m, on (u, v): the plane's cut through the mesh,
+    its loops closed into faces, each face kept when a point of it lies inside the solid (holes drop out)."""
+    n = np.asarray(n, dtype=float)
+    seg = trimesh.intersections.mesh_plane(m, plane_normal=n, plane_origin=n * d)
+    if len(seg) == 0:
+        return shapely.Polygon()
+    uv = np.round(np.stack([seg @ u, seg @ v], axis=-1), 7)          # neighbouring triangles' cuts meet exactly
+    faces = [f for f in polygonize(unary_union(shapely.multilinestrings(uv))) if f.area > 1e-12]
+    if not faces:
+        return shapely.Polygon()
+    probe = np.array([[p.x, p.y] for p in (f.representative_point() for f in faces)])
+    pts = n * d + np.outer(probe[:, 0], u) + np.outer(probe[:, 1], v)
+    inside = points_inside(m, pts)
+    return shapely.union_all([f for f, k in zip(faces, inside) if k])
+
+
+def embedded_faces(host: trimesh.Trimesh, other: trimesh.Trimesh, axis, rooms: dict | None = None) -> list[dict]:
+    """Review D-42b: [{side, area, spaces}] the area another body (a column or beam embedded in a wall) takes on each
+    face of a planar host it reaches. As opening_faces: the faces its body reaches along the host's thin axis (to within
+    5 % of the thickness, at least 5 mm); on each, its section on a plane just inside that face (where it meets the
+    face) intersected with the host's own faces there, so a body the host's mesh is already cut around takes nothing.
+    `spaces` [{spaceId, area}]: the part of that area each room surface lying on the face covers (a room solid drawn
+    through the column). Empty when it reaches no face or does not enter the host. Raises on a failed geometry step:
+    the caller keeps the face whole."""
+    n = np.asarray(axis, dtype=float)
+    hp, op = host.vertices @ n, other.vertices @ n
+    lo, hi = float(hp.min()), float(hp.max())
+    omin, omax = float(op.min()), float(op.max())
+    if omax <= lo + EMBED_MIN or omin >= hi - EMBED_MIN:
+        return []
+    tol = max(0.005, 0.05 * (hi - lo))
+    u, v = plane_frame(n)
+    dots, depth = host.face_normals @ n, host.triangles_center @ n
+    out = []
+    for side, reach, band, plane, sign in (("a", omax >= hi - tol, (hi - tol, hi), hi, 1.0),
+                                            ("b", omin <= lo + tol, (lo, lo + tol), lo, -1.0)):
+        if not reach:
+            continue
+        d = (max(omin, band[0]) + min(omax, band[1])) / 2
+        sec = section(other, n, d, u, v)
+        if sec.is_empty:
+            continue
+        sel = (dots * sign > 0.9) & (np.abs(depth - plane) <= tol)
+        cut = sec.intersection(flat(host.triangles[sel], u, v))
+        area = float(cut.area)
+        if area <= EMBED_AREA_MIN:
+            continue
+        rec: dict = {"side": side, "area": area}
+        spaces = []
+        lo3, hi3 = host.vertices.min(0) - CONTACT_TOL, host.vertices.max(0) + CONTACT_TOL
+        for sid, (rm, cen, nrm, rlo, rhi) in (rooms or {}).items():
+            if np.any(rhi < lo3) or np.any(rlo > hi3):
+                continue
+            rd, rc = nrm @ n, cen @ n
+            mask = (rd * sign < -0.9) & (np.abs(rc - plane) < CONTACT_TOL)     # facing back towards the face, on it
+            if mask.any():
+                x = float(flat(rm.triangles[mask], u, v).intersection(cut).area)
+                if x > EMBED_AREA_MIN:
+                    spaces.append({"spaceId": sid, "area": x})
+        if spaces:
+            rec["spaces"] = spaces
+        out.append(rec)
+    return out
+
+
+def polygon_area(pts: np.ndarray) -> tuple[float, np.ndarray]:
+    """(area, unit normal) of a planar 3D polygon (Newell's method; the points in order, not repeating the first)."""
+    p = np.asarray(pts, dtype=float)
+    p = p - p.mean(0)
+    s = np.cross(p, np.roll(p, -1, axis=0)).sum(0) / 2
+    a = float(np.linalg.norm(s))
+    return a, (s / a if a > 0 else s)
 
 
 def _lattice(tris: np.ndarray, cell: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

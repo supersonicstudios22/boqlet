@@ -540,6 +540,10 @@
               },
               "area": {
                 "type": "number"
+              },
+              "source": {
+                "type": "string",
+                "const": "boundary"
               }
             },
             "required": [
@@ -549,7 +553,81 @@
             ],
             "additionalProperties": false
           },
-          "description": "Where a room's surface lies on a side of this element: contact area per space (m2)."
+          "description": "Where a room's surface lies on a side of this element: contact area per space (m2). From the room solid's surface on the side (gross: openings included), or (`source: \"boundary\"`, review D-42b) from the model's physical 2nd-level space boundaries: their area on their plane less their inner boundaries (the room's net face), on the side the boundary's plane lies nearer along the thin axis."
+        },
+        "boundaryFallback": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "spaceId": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "spaceId",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Review D-42b: rooms whose 2nd-level boundary with this element could not be read (not a polygon, no connection surface): their contact is the room solid's, and measure logs why."
+        },
+        "embeddedFaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "elementId": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b"
+                ]
+              },
+              "area": {
+                "type": "number"
+              },
+              "spaces": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "spaceId": {
+                      "type": "string"
+                    },
+                    "area": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "spaceId",
+                    "area"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "elementId",
+              "side",
+              "area"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Review D-42b: columns, beams, members and piles whose body shows through a face of this planar element: the face(s) it reaches along the thin axis (as an opening's `faces`), the area its section takes on each, within the face, and the part of that area on each room's contact (a room solid drawn through it). Measure takes them off the faces; absent in parses made before it."
+        },
+        "embeddedFacesFailed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Review D-42b: elements whose intersection with the faces failed (broken meshes): the faces stay whole."
         },
         "intersections": {
           "type": "array",

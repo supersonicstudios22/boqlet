@@ -446,8 +446,11 @@ class RuleEngine:
         return select(sel, el, self.x, self.val, self.ctx(el))
 
     # ---------------------------------------------------------------- quantities
-    def deductions(self, gross: float, rules: list[dict], part: dict, per: str, trace=None, faces=1) -> tuple[float, list[str]]:
-        """Apply DeductionRule[] to a gross value. per = 'area' | 'volume' | 'length'."""
+    def deductions(self, gross: float, rules: list[dict], part: dict, per: str, trace=None, faces=1,
+                   on_faces=False) -> tuple[float, list[str]]:
+        """Apply DeductionRule[] to a gross value. per = 'area' | 'volume' | 'length'. `on_faces`: the gross is an
+        element's measured faces (a face part, or a side surface from them), which embedded elements whose `faces`
+        are known are already off (review D-42b)."""
         notes, total = [], 0.0
         thickness = part.get("thickness") or 0
         for d in rules or []:
@@ -465,6 +468,9 @@ class RuleEngine:
                 # columns / beams through this element (measure.py `embedded`): the area they take
                 # out of the face, or that area x this part's thickness (a layer gets its share)
                 ops = list(part.get("embedded") or [])
+                if on_faces and per == "area" and (off := [o for o in ops if o.get("faces") is not None]):
+                    notes.append(f"{len(off)} embedded element(s) already off the measured faces")
+                    ops = [o for o in ops if o.get("faces") is None]
                 if per == "length":
                     if ops:
                         notes.append("embedded elements are not deducted from lengths")
@@ -599,12 +605,13 @@ class RuleEngine:
                 if g is None:
                     return None, unit, f"area ({label}) missing"
                 gross(g, surface=surface, start="gross")
+                on_faces = label.endswith("(faces)") or part.get("side") is not None
                 if surface == "both":                      # deduct openings from each face
-                    one, notes = self.deductions(g / 2, spec["deductions"], part, "area", trace, faces=2)
+                    one, notes = self.deductions(g / 2, spec["deductions"], part, "area", trace, faces=2, on_faces=on_faces)
                     v = 2 * one
                     notes = [n + " per face" for n in notes]
                 else:
-                    v, notes = self.deductions(g, spec["deductions"], part, "area", trace)
+                    v, notes = self.deductions(g, spec["deductions"], part, "area", trace, on_faces=on_faces)
                 return v, unit, (f"area ({label}, gross {fmt(round(g, 4))}) {' '.join(notes)} = {fmt(round(v, 4))}" if notes
                                  else f"area ({label}) = {fmt(round(v, 4))} (no openings to deduct)")
             v = g if start == "gross" else n

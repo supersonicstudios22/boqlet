@@ -99,6 +99,12 @@ export interface Embedded {
   volume: number;
   area?: number;
   model?: string;
+  /**
+   * Review D-42b: the host's measured faces its body shows on ("a" / "b" of the sides; a slab's top is "a"), already
+   * taken off those faces, so an `embedded` deduction from a face skips it; empty: it shows on none. Absent when not
+   * known (another model's element, a failed intersection, faces not measured): deductions as before.
+   */
+  faces?: ("a" | "b")[];
 }
 
 export interface Layer {

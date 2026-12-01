@@ -236,8 +236,25 @@ export interface GeometryInfo {
    * parses made before it.
    */
   upFaces?: { area: number; plan: number };
-  /** Where a room's surface lies on a side of this element: contact area per space (m2). */
-  contacts?: { spaceId: string; side: "a" | "b"; area: number }[];
+  /**
+   * Where a room's surface lies on a side of this element: contact area per space (m2). From the room solid's surface
+   * on the side (gross: openings included), or (`source: "boundary"`, review D-42b) from the model's physical
+   * 2nd-level space boundaries: their area on their plane less their inner boundaries (the room's net face), on the
+   * side the boundary's plane lies nearer along the thin axis.
+   */
+  contacts?: { spaceId: string; side: "a" | "b"; area: number; source?: "boundary" }[];
+  /** Review D-42b: rooms whose 2nd-level boundary with this element could not be read (not a polygon, no
+   *  connection surface): their contact is the room solid's, and measure logs why. */
+  boundaryFallback?: { spaceId: string; reason: string }[];
+  /**
+   * Review D-42b: columns, beams, members and piles whose body shows through a face of this planar element: the
+   * face(s) it reaches along the thin axis (as an opening's `faces`), the area its section takes on each, within
+   * the face, and the part of that area on each room's contact (a room solid drawn through it). Measure takes them
+   * off the faces; absent in parses made before it.
+   */
+  embeddedFaces?: { elementId: string; side: "a" | "b"; area: number; spaces?: { spaceId: string; area: number }[] }[];
+  /** Review D-42b: elements whose intersection with the faces failed (broken meshes): the faces stay whole. */
+  embeddedFacesFailed?: string[];
   /** Solids this element shares volume with (m3), from the overlap check (columns through slabs,
    *  beams in walls, clashes). Only between overlap-checked classes; absent when the check is off. */
   intersections?: { elementId: string; volume: number }[];

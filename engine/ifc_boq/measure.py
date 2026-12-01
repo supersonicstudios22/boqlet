@@ -55,9 +55,12 @@ Adoption policy (v0, constants below; documented in docs/architecture/engine.md)
   discipline  "mep" for distribution elements, else the model's discipline guess.
   height      door/window OverallHeight, else reported, else vertical geometry extent.
   faces       real sides from geometry with the rooms lying on them (side_faces), else
-              side a and b (walls) / top and bottom (slabs) each = main area.
+              side a and b (walls) / top and bottom (slabs) each = main area. A room's contact from a
+              2nd-level space boundary when the model has one (its net face), else the room solid's; what
+              embedded columns and beams take on a face comes off that face only (face_cut, D-42b).
   embedded    linear elements (columns, beams, members) sharing solid volume with a planar
-              element (parse's overlap check): volume, and volume / thickness as area.
+              element (parse's overlap check): volume, and volume / thickness as area; `faces`: the
+              measured faces it is already off (D-42b).
   layers      one per material layer: area = main net area, volume = area x thickness.
   steel mass  nominal kg/m: stated in the section's designation (W310X60, 200UB25.4, UB 305x165x40),
               else from the IFC profile's dimensions, else from the designation's dimensions (CHS, SHS,
@@ -436,6 +439,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
     answers = answers or {}
     asked: dict[str, dict] = {}
     pending_faces: dict[str, dict] = {}              # column/beam guid -> faces whose contacts wait for materials
+    from_sides: set[str] = set()                     # planar elements whose faces are their measured sides (D-42b)
     warn, block = contradiction_thresholds(settings)
 
     def ask(*args, **kw):
@@ -963,10 +967,13 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                 # rare case: every unfilled one-sided opening is a recess); an older parse has no `faces`: both
                 open_side = {s: sum(o["area"] or 0 for o in ops if o["kind"] != "recess" and s in o.get("faces", ("a", "b")))
                              for s in ("a", "b")}
-                faces = side_faces(sides, g.get("contacts", []), labels, open_side, rooms, common_pset(el).get("IsExternal"))
+                cut, cut_notes = face_cut(g, labels)
+                faces = side_faces(sides, g.get("contacts", []), labels, open_side, rooms, common_pset(el).get("IsExternal"), cut)
+                from_sides.add(el["id"])
                 f_note = (f"faces {labels[0]} {fmt(round(sides['a'], 3))} / {labels[1]} {fmt(round(sides['b'], 3))} m2 net"
                           + (f", {len({f['space'] for f in faces if f.get('space')})} room(s) on them"
-                             if any(f.get("space") for f in faces) else ""))
+                             if any(f.get("space") for f in faces) else "")
+                          + "".join(f"; {x}" for x in cut_notes))
             else:
                 for s in labels:
                     faces.append({"side": s, "gross_area": gross_area, "net_area": net_area})
@@ -1101,9 +1108,16 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
     for guid, faces in pending_faces.items():
         formed_faces(measured[guid], faces, measured, log)
     for m in out:
-        for x in by_id[m["guid"]]["quantities"]["geometry"].get("intersections", []):
+        g = by_id[m["guid"]]["quantities"]["geometry"]
+        for x in g.get("intersections", []):
             if x["elementId"] in measured:
                 add_embedded(m, measured[x["elementId"]], x["volume"])
+        if m.get("embedded") and m["guid"] in from_sides:
+            # D-42b: the faces each one shows on, already taken off them (a deduction from a face skips it)
+            failed = set(g.get("embeddedFacesFailed") or ())
+            for x in m["embedded"]:
+                if x["guid"] not in failed and not x.get("model"):
+                    x["faces"] = sorted({f["side"] for f in g.get("embeddedFaces") or () if f["elementId"] == x["guid"]})
         if m.get("embedded"):
             log.detail("measure", f"{m.get('name') or m['guid']}: {len(m['embedded'])} element(s) pass through it, "
                                   f"{fmt(round(sum(x['volume'] for x in m['embedded']), 4))} m3 shared", guid=m["guid"],
@@ -1316,27 +1330,65 @@ def keep_face_layers(old: list[dict], new: list[dict]) -> None:
     set_face_layers(new, on_face)
 
 
-def side_faces(sides: dict, contacts: list, labels: tuple, open_area: float | dict, rooms: dict, is_external) -> list[dict]:
+def face_cut(g: dict, labels: tuple = ("a", "b")) -> tuple[dict, list[str]]:
+    """Review D-42b: ({side: {"area", "spaces": {space id: m2}}}, notes) from a planar element's parsed geometry: the
+    area embedded columns and beams take on each face it reaches (`embeddedFaces`), and the part of it on each room's
+    contact; the notes say so, and name what fell back to today's method (a failed intersection: that face whole; an
+    unreadable 2nd-level boundary: the room's mesh contact)."""
+    cut: dict[str, dict] = {}
+    for x in g.get("embeddedFaces") or ():
+        c = cut.setdefault(x["side"], {"area": 0.0, "spaces": {}, "count": 0})
+        c["area"] += x["area"]
+        c["count"] += 1
+        for s in x.get("spaces") or ():
+            c["spaces"][s["spaceId"]] = c["spaces"].get(s["spaceId"], 0.0) + s["area"]
+    label = dict(zip(("a", "b"), labels))
+    notes = [f"{c['count']} embedded element(s) take {fmt(round(c['area'], 3))} m2 off face {label[k]}"
+             for k, c in sorted(cut.items())]
+    if failed := g.get("embeddedFacesFailed"):
+        notes.append(f"{len(failed)} embedded element(s) could not be intersected with the faces ({', '.join(failed[:5])}): "
+                     "those faces kept whole")
+    if n := len({c["spaceId"] for c in g.get("contacts") or () if c.get("source") == "boundary"}):
+        notes.append(f"{n} room face(s) from 2nd-level space boundaries")
+    for fb in g.get("boundaryFallback") or ():
+        notes.append(f"2nd-level boundary of room {fb['spaceId']} not read ({fb['reason']}): the room solid's contact used")
+    return cut, notes
+
+
+def side_faces(sides: dict, contacts: list, labels: tuple, open_area: float | dict, rooms: dict, is_external,
+               cut: dict | None = None) -> list[dict]:
     """Faces of a planar element from its measured sides: one per room lying on a side (the
     room's contact area, openings shared in proportion) plus what no room covers. `open_area` is the openings'
-    area, one figure for both sides or per side ({"a": .., "b": ..}, review D-42: the openings that cut it)."""
+    area, one figure for both sides or per side ({"a": .., "b": ..}, review D-42: the openings that cut it).
+    Review D-42b: `cut` (face_cut) takes what embedded columns and beams cover off each side, and off the rooms'
+    contacts where a room solid runs through them; a contact read from a 2nd-level space boundary is the room's net
+    face (openings already out), its gross that over the side's net share."""
     axis = sides["axis"]
     faces = []
     for key, label, sign in (("a", labels[0], 1), ("b", labels[1], -1)):
-        net = sides[key]
+        c_side = (cut or {}).get(key) or {}
+        net = max(0.0, sides[key] - c_side.get("area", 0.0))
         gross = net + (open_area.get(key, 0.0) if isinstance(open_area, dict) else open_area)
         if gross <= 0:
             continue
         share = net / gross
-        mine = [c for c in contacts if c["side"] == key]
         normal = [round(sign * v, 6) for v in axis]
-        for c in mine:
+        mine = []
+        for c in (c for c in contacts if c["side"] == key):
             name, term = rooms.get(c["spaceId"], (None, None))
-            a = min(c["area"], gross)
-            faces.append({k: v for k, v in {"side": label, "gross_area": a, "net_area": a * share, "space": c["spaceId"],
-                                             "space_name": name, "space_type": term, "is_external": False,
-                                             "normal": normal}.items() if v is not None})
-        covered = sum(min(c["area"], gross) for c in mine)
+            if c.get("source") == "boundary":
+                fn = min(c["area"], net)
+                a = fn / share if share > 0 else fn
+            else:
+                a = min(max(0.0, c["area"] - c_side.get("spaces", {}).get(c["spaceId"], 0.0)), gross)
+                fn = a * share
+            if a <= 0:
+                continue
+            mine.append({k: v for k, v in {"side": label, "gross_area": a, "net_area": fn, "space": c["spaceId"],
+                                           "space_name": name, "space_type": term, "is_external": False,
+                                           "normal": normal}.items() if v is not None})
+        faces += mine
+        covered = sum(f["gross_area"] for f in mine)
         rest = gross - covered
         if rest > max(0.05 * gross, 0.1) or not mine:
             f = {"side": label, "gross_area": rest, "net_area": rest * share, "normal": normal}
@@ -1347,7 +1399,7 @@ def side_faces(sides: dict, contacts: list, labels: tuple, open_area: float | di
             # a sliver no room covers, or rooms overlapping: the side's room faces are scaled so they add
             # up to the side (a finish measured per face then measures the whole side, A-11)
             k = gross / covered
-            for f in faces[len(faces) - len(mine):]:
+            for f in mine:
                 f["gross_area"] *= k
                 f["net_area"] *= k
     return faces

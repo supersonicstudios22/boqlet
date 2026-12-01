@@ -64,6 +64,7 @@ from .measure import (
     PLANAR_VERTICAL,
     add_embedded,
     contradiction_thresholds,
+    face_cut,
     facing_openings,
     keep_face_layers,
     opening_record,
@@ -739,7 +740,7 @@ def _rooms_across(taken, tk, model_of, fills, log):
             contacts = [c for c in g.get("contacts", []) if c["spaceId"] in tk] + new
             labels = ("a", "b") if e["ifc_class"] in PLANAR_VERTICAL else ("top", "bottom")
             faces = side_faces(g["sides"], contacts, labels, sum(o["area"] or 0 for o in e.get("openings", [])),
-                               names, e.get("is_external"))
+                               names, e.get("is_external"), face_cut(g)[0])
             keep_face_layers(e.get("faces") or [], faces)
             e["faces"] = faces
             e["spaces"] = sorted(set(e.get("spaces") or []) | {c["spaceId"] for c in new})
