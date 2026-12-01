@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "global-seed",
   "name": "Global seed dictionary",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "layer": "global",
   "locales": [
     "en",
@@ -871,6 +871,21 @@
         "PV",
         "Solarmodul",
         "zonnepaneel"
+      ]
+    },
+    {
+      "id": "build_up",
+      "category": "material",
+      "label": "Build-up (several layers)",
+      "aliases": [
+        "build-up",
+        "buildup",
+        "composite",
+        "sandwich panel",
+        "Aufbau",
+        "opbouw",
+        "complexe",
+        "sklop"
       ]
     },
     {

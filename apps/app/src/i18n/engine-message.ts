@@ -66,8 +66,13 @@ const DERIVED: Record<string, Derive> = {
       scale: typeof p.scale === "string" ? p.scale : "",
     };
   },
-  // a placeholder name the seed treats as not relevant (review C-16); a name it reads only as a general material (E-05)
-  "question.unknown_name": (p) => ({ placeholder: p.placeholder === true ? "true" : "false", general: p.general === true ? "true" : "false" }),
+  // a placeholder name the seed treats as not relevant (review C-16); a name it reads only as a general material (E-05);
+  // a name on elements without a measured quantity, asked without blocking (E-13)
+  "question.unknown_name": (p) => ({
+    placeholder: p.placeholder === true ? "true" : "false",
+    general: p.general === true ? "true" : "false",
+    unmeasured: p.unmeasured === true ? "true" : "false",
+  }),
   // review E-11: IsExternal against the wall's type name (D-04) or a door's or window's wall
   "question.contradiction_external": (p) => ({ against: p.against === "host" ? "host" : "name" }),
   // review E-08: proxies without a type are one question per class, with no name

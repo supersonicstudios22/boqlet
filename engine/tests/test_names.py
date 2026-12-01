@@ -106,7 +106,8 @@ def test_shipped_presets_reference_what_they_did_before():
 def test_a_field_read_only_by_a_line_key_needs_names_only_on_that_rules_lines():
     """Review E-09: As modelled keys paint by element_type. Without a classification (no map reads it), an unknown
     type name blocks only for elements on the paint lines; a proxy's unknown type stays "not used". With ACME
-    (whose wall rules read element_type) it is needed everywhere, as before."""
+    (whose wall rules read element_type) it is needed everywhere, as before, but a proxy no rule measures does not
+    block (E-13)."""
     from test_concrete_frame import frame_doc, member
 
     from ifc_boq.pipeline import get_boq
@@ -120,4 +121,6 @@ def test_a_field_read_only_by_a_line_key_needs_names_only_on_that_rules_lines():
         return next(q for q in r["questions"] if q["id"] == "name:type_name:Gizmo 9")
     plain = question([])
     assert plain["blocking"] is False and plain.get("noEffect") is True
-    assert question(["acme-cost-codes"])["blocking"] is True
+    # With ACME the field is read everywhere, but the proxy is unmatched: asked, not blocking (review E-13)
+    acme = question(["acme-cost-codes"])
+    assert acme["blocking"] is False and "noEffect" not in acme and acme["params"]["unmeasured"] is True

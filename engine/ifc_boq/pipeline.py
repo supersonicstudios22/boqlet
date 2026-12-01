@@ -42,7 +42,7 @@ from .overrides import apply_final, apply_quantity, from_decisions
 from .plausibility import element_warnings, line_warnings, unhosted_warnings
 from .rules import RuleEngine, enabled_view, flatten, integrity, referenced_fields, unmatched_id, unmatched_subject
 from .trace_steps import finish as finish_trace
-from .units import UNIT_SYSTEMS, display
+from .units import DIMENSION, UNIT_SYSTEMS, display
 
 Json = dict[str, Any]
 Box = tuple[Any, Any]                      # (min xyz, max xyz)
@@ -421,6 +421,11 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
                     "type_name": "element_type" in refs, "space_name": "space_type" in refs}
     field_keyed = {"material": keyed["material"], "layer_material": keyed["material"] | keyed["layers"],
                    "type_name": keyed["element_type"], "space_name": keyed["space_type"]}
+    # Review E-13: a name blocks only where its answer can move a measured quantity: when one of its elements feeds
+    # an item rule's line that measures more than a count. A name only on elements no rule measures (furniture, S03's
+    # proxies), or only counted, is still asked (an answer can still select an element, DEC-32), without blocking.
+    measured = {e["guid"] for line in item_lines if DIMENSION.get(line.get("unit") or "") != "count"
+                for e in line["trace"]["elements"] if e.get("guid")}
     terms = TermIndex(rv.terms)
     by_guid = {e["guid"]: e for e in elements}
     for (field, raw), r in sorted(distinct.items(), key=lambda kv: (kv[0][0], kv[0][1] or "")):
@@ -431,7 +436,9 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
             continue
         guids = list(name_guids.get((field, raw), {}))
         needed = field_needed.get(field, False) or not field_keyed.get(field, set()).isdisjoint(guids)
-        blocking = not placeholder and not general and resolution.get("unresolved", "ask") == "ask" and needed
+        unmeasured = needed and measured.isdisjoint(guids)
+        blocking = (not placeholder and not general and resolution.get("unresolved", "ask") == "ask" and needed
+                    and not unmeasured)
         category = "element_type" if field == "type_name" else ("space" if field == "space_name" else "material")
         els = [by_guid[g] for g in guids if g in by_guid]
         external = {e.get("is_external") for e in els}
@@ -442,6 +449,8 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
             params["placeholder"] = True
         if general:
             params["general"] = True
+        if unmeasured:
+            params["unmeasured"] = True
         questions.append({"id": f"name:{field}:{raw}", "kind": "unknown_name", "blocking": blocking,
                           "field": field, "raw": raw, "occurrences": r["count"], "guids": guids,
                           **({} if needed else {"noEffect": True}),
@@ -453,7 +462,9 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
                                       else f"'{raw}' ({field.replace('_', ' ')}) names only a general material and is measured "
                                            f"as that until you answer. Which material is it?" if general
                                       else f"What is '{raw}' ({field.replace('_', ' ')})?")
-                                     + ("" if needed else " Not used by the current rules."),
+                                     + ("" if needed else " Not used by the current rules.")
+                                     + (" None of its elements has a measured quantity yet, so it does not hold "
+                                        "up the BoQ." if unmeasured and not placeholder and not general else ""),
                           "answer": {"kind": "term", "category": category}})
 
     # 5. classification -----------------------------------------------------------------

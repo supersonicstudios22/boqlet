@@ -212,6 +212,10 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     expect(render({ code: "question.unknown_name", params: { field: "material", raw: "Metal Stud Layer", count: 61, blocking: false, general: true }, message: "" }).text).toBe(
       "“Metal Stud Layer” (material) names only a general material and is measured as that until you answer. Which material is it?",
     );
+    // Review E-13: a name only on elements without a measured quantity is asked, and says why it does not block
+    expect(render({ code: "question.unknown_name", params: { field: "material", raw: "Juice", count: 8, blocking: false, unmeasured: true }, message: "" }).text).toBe(
+      "What is “Juice” (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+    );
     // WP-A5 A-18: both copies' values, in the order the engine sends them
     expect(render({ code: "question.duplicate_conflict", params: EXAMPLES["question.duplicate_conflict"], message: "" }).text).toBe(
       "IfcWall “CL_W1” is in 2 models under one GlobalId, and the copies differ in type and area: architecture “Foundation”, 24.292 m²; structure “CL_W1”, 45.252 m². Which copy should be measured? Unanswered, the structure copy is used.",

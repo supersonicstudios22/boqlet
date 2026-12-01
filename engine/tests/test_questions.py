@@ -159,3 +159,56 @@ def test_e05_a_metal_named_plainly_elsewhere_or_specifically_is_not_asked():
     assert not [q for q in run(member("Sheet metal", cls="IfcPlate"))["questions"] if q["id"].startswith("name:material:")]
     r = run(member("Aluminum"))
     assert not [q for q in r["questions"] if q["id"].startswith("name:material:")]
+
+
+# ------------------------------------------------------------------ E-13: names block only where a quantity can move
+def frame_names(*named: tuple[str, str, str], classes: tuple[str, ...] = ("acme-cost-codes",),
+                decisions: list | None = None) -> dict:
+    """Prisms of the given classes, each of its own unknown material (a column, an unmatched proxy, a counted door)."""
+    from test_concrete_frame import frame_doc
+    from test_concrete_frame import member as prism
+    els = [prism(guid, cls, guid, (0, 0, 0, 0.4, 0.4, 3)) for guid, cls, _ in named]
+    d = frame_doc(*els)
+    d["catalogues"]["materials"] += [{"id": guid, "name": raw} for guid, _, raw in named]
+    rs, lib = presets.load_rule_set("as-modelled")
+    return get_boq(d, rs, [presets.load_classification(c) for c in classes],
+                   [presets.load_dictionary("global-seed")], presets.resolution(), decisions or [], lib)
+
+
+def test_a_name_blocks_only_on_elements_a_rule_measures_by_more_than_a_count():
+    r = frame_names(("c1", "IfcColumn", "Glurk 8"), ("p1", "IfcBuildingElementProxy", "Glurk 9"),
+                    ("d1", "IfcDoor", "Glurk 7"))
+    q = {x["raw"]: x for x in r["questions"] if x["kind"] == "unknown_name"}
+    assert q["Glurk 8"]["blocking"] is True and "unmeasured" not in q["Glurk 8"]["params"]    # a column, by length
+    for raw in ("Glurk 9", "Glurk 7"):          # an unmatched proxy (S03's "origin"), a counted door
+        assert q[raw]["blocking"] is False and q[raw]["params"]["unmeasured"] is True, raw
+        assert "noEffect" not in q[raw] and "does not hold up the BoQ" in q[raw]["message"]
+    assert r["status"] == "needs_input"
+    only_unmeasured = frame_names(("p1", "IfcBuildingElementProxy", "Glurk 9"), ("d1", "IfcDoor", "Glurk 7"))
+    assert not [x for x in only_unmeasured["questions"] if x["kind"] == "unknown_name" and x["blocking"]]
+
+
+def test_an_answer_to_a_name_that_does_not_block_still_acts():
+    """DEC-32 kept: answering an unmeasured element's name is still applied and logged."""
+    qid = "name:material:Glurk 9"
+    r = frame_names(("p1", "IfcBuildingElementProxy", "Glurk 9"), decisions=[{"questionId": qid, "answer": "concrete"}])
+    assert qid not in {x["id"] for x in r["questions"]} and qid in r["answeredQuestionIds"]
+
+
+def test_a_build_up_name_answered_as_a_build_up_is_measured_and_keeps_the_elements_layers():
+    """E-13: S10's composites ("IFC_dakplaat_geisoleerd_Rc=4,00") name a build-up, not one material. Answered
+    `build_up`, the slab is measured whole and stops blocking; a layered slab answered so keeps its own layers."""
+    raw = "IFC_dakplaat_geisoleerd_Rc=4,00"
+    parsed = layered(raw)
+    r = run(copy.deepcopy(parsed))
+    q = next(q for q in r["questions"] if q["id"] == f"name:material:{raw}")
+    assert q["blocking"] is True
+    seed = presets.load_dictionary("global-seed")
+    assert next(t for t in seed["terms"] if t["id"] == "build_up")["category"] == "material"
+    assert "build_up" in TermIndex(seed_resolver().terms).candidates("Wall build-up 300", "material")
+    answered = run(copy.deepcopy(parsed), decisions=[{"questionId": q["id"], "answer": "build_up"},
+                                                     {"questionId": f"name:layer_material:{raw}", "answer": "build_up"}])
+    assert answered["status"] == "complete"
+    slab_lines = [l for l in answered["lines"] if l["ruleId"] == "slabs"]
+    assert slab_lines and sum(l["quantity"] for l in slab_lines) == pytest.approx(
+        sum(l["quantity"] for l in r["lines"] if l["ruleId"] == "slabs"))
