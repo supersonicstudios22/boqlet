@@ -60,7 +60,7 @@ a gap in [known-limitations.md](known-limitations.md).
     an `allowProjects` helper for the browser specs (N-134); checker-qual for Error Prone (N-141); typed worker-queue
     and xlsx-guard edge cases (N-142, N-143); two unreachable measure edge cases guarded (N-148); native sign-in made
     unconditional (N-151), the `POST /sessions` contract text (N-152), the emptied revocation table dropped (N-153)
-    and the app's inert bearer plumbing removed (N-155).
+    and the app's inert bearer plumbing removed (N-155); a property value that only repeats its name (Revit's "Fire Rating") read as missing in item texts (N-157).
 
 ## Product and business (non-engineering)
 
