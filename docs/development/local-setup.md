@@ -101,6 +101,10 @@ same values for every `local:*` command and for the app (`API_PROXY_TARGET`, `--
 - **A new Tailwind class renders unstyled in `next dev`.** The dev server's scanner can miss a class
   first used in a changed file under a bracketed route folder (`app/(app)/[org]/…`); restart
   `next dev`. Production builds scan every file.
+- **A new or renamed message shows as its raw key (`boqs.dialog.title`) in `next dev`.** The dev
+  server can keep serving the message catalogues it loaded at start (`src/i18n/request.ts` imports
+  `messages/<locale>/*.json` dynamically) after a file in `apps/app/messages` changes; restart
+  `next dev`. Production builds and the tests read the files afresh.
 
 ## Tests
 

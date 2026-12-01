@@ -39,6 +39,9 @@ ifc_boq = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Review E-41: the engine folder on sys.path, so `pytest engine/tests` from the repository root resolves
+# `from tests.test_duplex import ...` as it does from engine/.
+pythonpath = ["."]
 markers = [
   "slow: re-runs a review sample (docs/review/_samples); skipped when the samples are not fetched",
   "libreoffice: opens exported workbooks in LibreOffice (review B-11); skipped without soffice unless BOQLET_REQUIRE_LIBREOFFICE=1",

@@ -26,6 +26,10 @@ product's path rather than the CLI's: on the current code S12-default then succe
 the default for the exit check.
 
 Exit code: 0 no differences, 1 differences found, 3 a layer could not run (e.g. the stack is down).
+Each run is compared in two passes (review E-41, N-102): first every line's quantity, unit and element count,
+uncapped (the engine's lines.json, the stack's lines.json.gz), with a summary of the lines and questions
+added, removed and changed ("lines +1 -0 ~3, questions +0 -0 ~2"); then the deep diff of meta and every
+*.json.gz, which lists the first 400 differences of a run and counts the rest ("12 beyond the 400 listed").
 Quantities and every other number are compared within tolerance (|a-b| <= abs + rel*max(|a|,|b|));
 strings, units, codes, statuses, question ids and element ids are compared exactly. Volatile values
 (durations, timestamps, uuids, signed URLs) are normalised away before saving and before comparing.
@@ -211,38 +215,60 @@ def keyed(result: dict) -> dict:
     return r
 
 
-def diff(a, b, path: str, tol: tuple[float, float], out: list[str], limit: int = 400) -> None:
-    if len(out) >= limit:
-        return
+DEEP_LIMIT = 400   # differences the deep diff lists per run; the rest are counted (review E-41)
+
+
+class Diffs(list):
+    """The differences diff() finds: the first `limit` are kept as text and the rest only counted, so a
+    run with 500 differences says "and 100 more" instead of stopping silently at the cap."""
+
+    def __init__(self, limit: int = DEEP_LIMIT):
+        super().__init__()
+        self.limit = limit
+        self.more = 0
+
+    def add(self, s: str) -> None:
+        if len(self) < self.limit:
+            self.append(s)
+        else:
+            self.more += 1
+
+    @property
+    def total(self) -> int:
+        return len(self) + self.more
+
+
+def diff(a, b, path: str, tol: tuple[float, float], out: Diffs) -> None:
+    """Every difference between a and b, walked to the end (past out.limit they are only counted)."""
     rel, ab = tol
     if isinstance(a, bool) or isinstance(b, bool):
         if a != b:
-            out.append(f"{path}: {a!r} -> {b!r}")
+            out.add(f"{path}: {a!r} -> {b!r}")
         return
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
         if abs(a - b) > ab + rel * max(abs(a), abs(b)):
-            out.append(f"{path}: {a!r} -> {b!r} (delta {b - a:+.6g})")
+            out.add(f"{path}: {a!r} -> {b!r} (delta {b - a:+.6g})")
         return
     if type(a) is not type(b):
-        out.append(f"{path}: {short(a)} -> {short(b)}")
+        out.add(f"{path}: {short(a)} -> {short(b)}")
         return
     if isinstance(a, dict):
         for k in sorted(set(a) | set(b), key=str):
             if k not in a:
-                out.append(f"{path}.{k}: added {short(b[k])}")
+                out.add(f"{path}.{k}: added {short(b[k])}")
             elif k not in b:
-                out.append(f"{path}.{k}: removed (was {short(a[k])})")
+                out.add(f"{path}.{k}: removed (was {short(a[k])})")
             else:
-                diff(a[k], b[k], f"{path}.{k}", tol, out, limit)
+                diff(a[k], b[k], f"{path}.{k}", tol, out)
         return
     if isinstance(a, list):
         if len(a) != len(b):
-            out.append(f"{path}: list length {len(a)} -> {len(b)}")
+            out.add(f"{path}: list length {len(a)} -> {len(b)}")
         for i, (x, y) in enumerate(zip(a, b)):
-            diff(x, y, f"{path}[{i}]", tol, out, limit)
+            diff(x, y, f"{path}[{i}]", tol, out)
         return
     if a != b:
-        out.append(f"{path}: {short(a)} -> {short(b)}")
+        out.add(f"{path}: {short(a)} -> {short(b)}")
 
 
 def short(v, n: int = 160) -> str:
@@ -391,16 +417,103 @@ def run_engine(run_id: str, out_dir: Path) -> None:
 STABLE_META = ("run", "config", "presets", "samples", "outcome", "status", "ruleSet", "counts", "error")
 
 
-def compare_dirs(base: Path, new: Path, tol, label: str) -> list[str]:
+# Where each layer keeps its line table and questions (review E-41, N-102): the engine's lines.json is the
+# flat table lines_table() writes; the stack's lines.json.gz is the API's lines with full traces.
+LINES_FILES = ("lines.json", "lines.json.gz")
+QUESTIONS_FILES = ("questions.json", "questions.json.gz")
+
+
+def read_any(d: Path, names: tuple[str, ...]):
+    """The first of names that exists in d (gzipped or not), or None."""
+    for name in names:
+        f = d / name
+        if f.exists():
+            return read_json_gz(f) if name.endswith(".gz") else json.loads(f.read_text(encoding="utf-8"))
+    return None
+
+
+def line_rows(lines) -> dict[str, tuple]:
+    """key -> (quantity, unit, element count) for every line, from either layer's line list."""
+    rows: dict[str, tuple] = {}
+    for i, l in enumerate(lines if isinstance(lines, list) else []):
+        if not isinstance(l, dict):
+            continue
+        key = scrub(l.get("key") or f"#{i}")
+        k, n = key, 1
+        while k in rows:                  # a repeated key keeps every line: "key #2", "key #3"
+            n += 1
+            k = f"{key} #{n}"
+        elements = l.get("elements")
+        if not isinstance(elements, int):
+            elements = len((l.get("trace") or {}).get("elements") or [])
+        rows[k] = (l.get("quantity"), l.get("unit"), elements)
+    return rows
+
+
+def same_number(a, b, tol) -> bool:
+    numbers = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (a, b))
+    if numbers:
+        rel, ab = tol
+        return abs(a - b) <= ab + rel * max(abs(a), abs(b))
+    return a == b
+
+
+def compare_lines(base: Path, new: Path, tol, label: str) -> tuple[list[str], str | None]:
+    """Every line's quantity, unit and element count, UNCAPPED, and the run's summary of lines and questions
+    added, removed and changed (review E-41, N-102). It runs before the deep diff, so a run whose first 400
+    deep differences sit in one line's trace still names every line whose number moved."""
+    la, lb = read_any(base, LINES_FILES), read_any(new, LINES_FILES)
+    qa, qb = read_any(base, QUESTIONS_FILES), read_any(new, QUESTIONS_FILES)
+    if la is None and lb is None and qa is None and qb is None:
+        return [], None
     out: list[str] = []
+    a, b = line_rows(la), line_rows(lb)
+    changed = 0
+    for k in sorted(set(a) & set(b)):
+        (q1, u1, e1), (q2, u2, e2) = a[k], b[k]
+        parts = []
+        if not same_number(q1, q2, tol):
+            numbers = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (q1, q2))
+            parts.append(f"quantity {q1!r} -> {q2!r}" + (f" (delta {q2 - q1:+.6g})" if numbers else ""))
+        if u1 != u2:
+            parts.append(f"unit {u1!r} -> {u2!r}")
+        if e1 != e2:
+            parts.append(f"elements {e1} -> {e2}")
+        if parts:
+            changed += 1
+            out.append(f"{label} line {k!r}: " + ", ".join(parts))
+    added, removed = sorted(set(b) - set(a)), sorted(set(a) - set(b))
+    for k in removed:
+        out.append(f"{label} line {k!r}: removed (was {a[k][0]!r} {a[k][1]}, {a[k][2]} elements)")
+    for k in added:
+        out.append(f"{label} line {k!r}: added ({b[k][0]!r} {b[k][1]}, {b[k][2]} elements)")
+
+    def by_id(qs) -> dict:
+        return {q.get("id", f"#{i}"): q for i, q in enumerate(qs if isinstance(qs, list) else [])
+                if isinstance(q, dict)}
+    qa_, qb_ = by_id(qa), by_id(qb)
+    q_changed = 0
+    for k in set(qa_) & set(qb_):
+        d = Diffs(limit=0)
+        diff(scrub(qa_[k]), scrub(qb_[k]), "", tol, d)
+        q_changed += 1 if d.total else 0
+    summary = (f"lines +{len(added)} -{len(removed)} ~{changed}, "
+               f"questions +{len(set(qb_) - set(qa_))} -{len(set(qa_) - set(qb_))} ~{q_changed}")
+    return out, summary
+
+
+def compare_dirs(base: Path, new: Path, tol, label: str) -> Diffs:
+    """The deep diff of one run: meta's stable keys and every *.json.gz (a capped list and a full count)."""
+    out = Diffs()
     if not (base / "meta.json").exists():
-        return [f"{label}: no baseline (run --capture to add it)"]
+        out.add(f"{label}: no baseline (run --capture to add it)")
+        return out
     bm = json.loads((base / "meta.json").read_text(encoding="utf-8"))
     nm = json.loads((new / "meta.json").read_text(encoding="utf-8"))
     diff({k: bm.get(k) for k in STABLE_META}, {k: nm.get(k) for k in STABLE_META}, f"{label}.meta", tol, out)
     for name in sorted(p.name for p in base.glob("*.json.gz")):
         if not (new / name).exists():
-            out.append(f"{label}: {name} missing in the new run")
+            out.add(f"{label}: {name} missing in the new run")
             continue
         a, b = read_json_gz(base / name), read_json_gz(new / name)
         if name.startswith("result") or name.startswith("stack-result"):
@@ -413,6 +526,29 @@ def compare_dirs(base: Path, new: Path, tol, label: str) -> list[str]:
             b = {q.get("id", f"#{i}"): q for i, q in enumerate(b)} if isinstance(b, list) else b
         diff(a, b, f"{label}/{name.removesuffix('.json.gz')}", tol, out)
     return out
+
+
+def compare_run(base: Path, new: Path, tol, label: str) -> tuple[int, list[str], str]:
+    """One run compared: (its number of differences, its report lines, the note for its console line).
+    The uncapped line check comes first in the report; the deep diff's count includes what lies past its
+    cap. The line check reads data the deep diff also walks, so it is not added to the count; it only makes
+    sure a run whose lines moved is never reported clean."""
+    line_diffs, summary = compare_lines(base, new, tol, label) if (base / "meta.json").exists() else ([], None)
+    deep = compare_dirs(base, new, tol, label)
+    n = deep.total or len(line_diffs)
+    note = f"{n} difference(s)"
+    if deep.more:
+        note += f" ({deep.more} beyond the {deep.limit} listed)"
+    if summary:
+        note += f"; {summary}"
+    report = []
+    if n:
+        report.append(f"== {label}: {note}")
+        report += line_diffs
+        report += list(deep)
+        if deep.more:
+            report.append(f"{label}: ... and {deep.more} more (the deep diff lists {deep.limit} per run)")
+    return n, report, note
 
 
 # ------------------------------------------------------------------------------------------ stack
@@ -682,10 +818,10 @@ def main(argv=None) -> int:
             m = json.loads((dest / "meta.json").read_text(encoding="utf-8"))
             line = f"engine {rid:22s} {m.get('outcome'):7s} {m.get('status') or (m.get('error') or {}).get('type') or '':14s} {time.perf_counter() - t:7.1f}s"
             if not a.capture:
-                d = compare_dirs(BASELINE / "engine" / rid, dest, tol, f"engine/{rid}")
-                total_diffs += len(d)
-                line += f"  {len(d)} difference(s)"
-                report += d
+                n, r, note = compare_run(BASELINE / "engine" / rid, dest, tol, f"engine/{rid}")
+                total_diffs += n
+                line += f"  {note}"
+                report += r
             print(line, flush=True)
 
     if a.layer in ("stack", "all"):
@@ -706,10 +842,10 @@ def main(argv=None) -> int:
                 m = json.loads((dest / "meta.json").read_text(encoding="utf-8"))
                 line = f"stack  {rid:22s} {m.get('outcome'):12s} {m.get('status') or (m.get('error') or {}).get('type') or '':14s} {time.perf_counter() - t:7.1f}s"
                 if not a.capture:
-                    d = compare_dirs(BASELINE / "stack" / rid, dest, tol, f"stack/{rid}")
-                    total_diffs += len(d)
-                    line += f"  {len(d)} difference(s)"
-                    report += d
+                    n, r, note = compare_run(BASELINE / "stack" / rid, dest, tol, f"stack/{rid}")
+                    total_diffs += n
+                    line += f"  {note}"
+                    report += r
                 print(line, flush=True)
 
     if a.capture:

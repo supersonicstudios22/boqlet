@@ -16,17 +16,17 @@ AGENTS.md                      pointer to CLAUDE.md for other agents
 README.md                      for people: what it is, requirements, start
 docs/
   README.md                    this index
-  decisions.md                 every decision: P01–P53 (product), D01–D96 (engine, early platform), BE-D/BE-B (backend)
+  decisions.md                 every decision: the P series (product), the D series (engine, platform), BE-D/BE-B (backend)
   changelog.md                 what was done, newest first (a row after every task)
   product/
-    overview.md                the north star: problem, users, outcomes O1–O10, journeys, value, principles, non-goals, current state, intent vs built, success criteria
+    overview.md                the north star: problem, users, outcomes (O-ids), journeys, value, principles, non-goals, current state, intent vs built, success criteria
     personas.md                markets, personas, how a project runs, jobs to be done
     scope-and-acceptance.md    v1 scope, out of v1, the 17 v1 acceptance criteria and their results
     plans-and-limits.md        plans, entitlements, limits, usage events (and what is built)
-    features/README.md         index of the feature specs F01–F20 with their status
-    features/F01…F20           one spec per feature: intent, acceptance criteria, status block with gaps
-    flows.md                   end-to-end flows FL-1…FL-12
-    screens.md                 screen inventory S01–S44 and wireframes
+    features/README.md         index of the feature specs (F-ids) with their status
+    features/F*.md             one spec per feature: intent, acceptance criteria, status block with gaps
+    flows.md                   end-to-end flows (FL-ids)
+    screens.md                 screen inventory (S-ids) and wireframes
     roadmap.md                 what could come next, in order of value; what is out by decision
     known-limitations.md       what isn't built or is approximate: engine, product, tests (kept current)
     open-questions.md          assumptions to validate and questions for the owner (Q-ids)
@@ -63,7 +63,7 @@ docs/
     commands.md                every npm script and the Maven build
     environment.md             every environment variable, by component
     workflow.md                how to work: before a task, while working, what to ask, what to record
-    contract-changes.md        how to change the HTTP contract; C01–C07
+    contract-changes.md        how to change the HTTP contract; the C-series log
     design-guidelines.md       the owner's visual direction (P43): tokens, type, colour meanings
     design-system.md           components and patterns (the guidelines win where they differ)
   brand/                       the owner's logo: boqlet.svg, and the animation (boqlet.mp4, boqlet.gif) the sign-in splash follows

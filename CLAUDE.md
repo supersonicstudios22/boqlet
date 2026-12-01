@@ -23,7 +23,7 @@ getBoq(models, rules, classifications, dictionaries, decisions) -> BoqResult
 ## Before any work
 
 1. **Read [docs/product/overview.md](docs/product/overview.md)**: the problem, the users, the
-   outcomes (O1–O10), the principles and non-goals, what is built and what isn't. Check that your task
+   outcomes (O-ids), the principles and non-goals, what is built and what isn't. Check that your task
    serves those outcomes and keeps the principles; if it would break one, or a settled decision
    ([docs/decisions.md](docs/decisions.md)), stop and ask the owner.
 2. Read [docs/development/workflow.md](docs/development/workflow.md): how to work, what to decide
@@ -36,13 +36,13 @@ getBoq(models, rules, classifications, dictionaries, decisions) -> BoqResult
 | Need | Read |
 |---|---|
 | Index of every doc, and where old paths (`plan/…`, `docs/NN-…`) went | [docs/README.md](docs/README.md) |
-| The product: overview, features F01–F20 with status, flows, screens, plans, roadmap, known limitations, open questions | [docs/product/](docs/product/overview.md) |
+| The product: overview, the features (F-ids) with status, flows, screens, plans, roadmap, known limitations, open questions | [docs/product/](docs/product/overview.md) |
 | The domain: BoQ and IFC primer, glossary, business rules (BR-xx), permissions, state machines, measurement standards, licensing | [docs/domain/](docs/domain/primer.md) |
 | How it is built: components, stack, flows; engine, rule language, worker, backend, database, API, frontend, security, NFRs | [docs/architecture/overview.md](docs/architecture/overview.md) |
 | Run it locally, commands, environment variables, design guidelines, contract changes | [docs/development/](docs/development/local-setup.md) |
 | Testing: layers, how to run each against the real backend, CI, coverage by outcome; the test campaign | [docs/testing/README.md](docs/testing/README.md) |
 | Operate the pilot: hosting, deploys, sign-in enrollment, backups | [docs/operations/](docs/operations/pilot.md) |
-| Every decision (P01–P53, D01–D96, BE-D…) | [docs/decisions.md](docs/decisions.md) |
+| Every decision (the P, D and BE-D/BE-B series; a new one takes the next id of its series) | [docs/decisions.md](docs/decisions.md) |
 | What was done | [docs/changelog.md](docs/changelog.md) |
 | History: the build plan, build log, mock API, proof of concept, original conversation | [docs/archive/](docs/archive/README.md) |
 
