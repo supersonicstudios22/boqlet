@@ -55,6 +55,16 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 ## Product (app, Java backend, worker)
 
 **Accounts and billing**
+- **A deleted account's name in copies made before the deletion** (review D-48): views resolve people from
+  `users` and show "Deleted user", and saved versions' frozen line edits and the setup starter are rewritten, but
+  copies without the person's id keep the old name: the decision authors in the traces of runs made before the
+  deletion (a new run shows "Deleted user"), notification texts other people already received, workbooks and
+  exports already written, and names inside audit events' `data`. The name "Deleted user" is the API's and isn't
+  translated.
+- **Org data export** (review D-48): one export at a time per org and per API instance; the zip is written to the
+  instance's temporary disk first (as large as the org's models); no notification when it is ready (the settings
+  page shows it); runs' line indexes, diffs, share links and the org's notification history are not in it; the zip
+  is kept 7 days.
 - **Public sign-up has basic bot protection only** (P57): a hidden field, a minimum fill time of
   3 s measured by the server from a signed form token (review D-12) and throttling (20 sign-up or
   reset requests per address and 3 per email in 15 minutes). No captcha or proof-of-work provider
@@ -222,8 +232,7 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - Two-step sign-in is an authenticator app (TOTP) with recovery codes (review D-47): no WebAuthn or passkeys yet; the
   local stack and the Java suite run with the platform-admin requirement off (`BOQLET_PLATFORM_ADMIN_MFA=false`).
 - Not built (TF-048): enterprise SSO; an audit row for a failed
-  permission check (a refused billing webhook is audited since review D-15); per-org data export and account deletion with
-  "deleted user" audit references. `auth_throttled` (sign-in, set-password) answers without
+  permission check (a refused billing webhook is audited since review D-15). `auth_throttled` (sign-in, set-password) answers without
   `Retry-After`, and the 429 codes differ (`rate_limited` elsewhere) (TF-047).
 
 **Operations** ([../operations/pilot.md](../operations/pilot.md))

@@ -27,6 +27,7 @@ isn't built (P48), so the vendor sections below are specification only.
 | Rename org, change settings (incl. `approvalRequired`, `fourEyes`, `onlyChosenReviewers`, `approverNotSaver`, `libraryApproval`, `presetPolicy`, `publicLinksAllowed`, formats) | ✓ | ✓ | | |
 | Billing, plan, see invoices | ✓ | | | |
 | Delete org | ✓ | | | |
+| Export the org's data (`POST /orgs/{orgId}/data-exports`; also while the org is suspended; review D-48) | ✓ | ✓ | | |
 | Invite / remove members, change roles (an invitation may name projects to join, with a project role; review D-31) | ✓ | ✓ | | |
 | Teams: create, edit (name, default project role, people), delete (`/orgs/{orgId}/teams`, `/teams/{teamId}`; review D-31) | ✓ | ✓ | | |
 | Teams: see them (to add one to a project) | ✓ | ✓ | ✓ | ✓ |
@@ -48,7 +49,7 @@ isn't built (P48), so the vendor sections below are specification only.
 | See org audit log (a library editor: the Library's part, presets, promotions and proposals; review D-26) | ✓ | ✓ | ✓ | |
 | See and revoke every share link of the org | ✓ | ✓ | | |
 
-An org must always have at least one owner. The last owner can't leave or be demoted.
+An org must always have at least one owner. The last owner can't leave or be demoted. Anyone may delete their own account (`DELETE /me`, review D-48), except an org's only owner (`409 last_owner`) and the platform's only admin (`409 last_platform_admin`).
 
 ## Project roles
 
