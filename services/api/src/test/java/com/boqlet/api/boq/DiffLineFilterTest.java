@@ -57,7 +57,10 @@ class DiffLineFilterTest {
                 "{\"lineKey\": \"appears\", \"change\": \"changed\", \"before\": " + side(10, "p", "02", null) + ", \"after\": "
                         + side(10, "p", "02", "5") + ", \"delta\": 0, \"deltaPct\": 0}",
                 "{\"lineKey\": \"no-delta\", \"change\": \"changed\", \"before\": " + side(100, "d", "02", null) + ", \"after\": "
-                        + side(100.5, "d", "02", null) + ", \"delta\": null, \"deltaPct\": 0.5}");
+                        + side(100.5, "d", "02", null) + ", \"delta\": null, \"deltaPct\": 0.5}",
+                // E-30b at integration: edited only in the newer run (4 -> 8); the engine value is 4 on both sides
+                "{\"lineKey\": \"edited-once\", \"change\": \"changed\", \"before\": " + side(4, "p", "02", null) + ", \"after\": "
+                        + side(8, "p", "02", "4") + ", \"delta\": 4, \"deltaPct\": 100}");
         for (int i = 0; i < rows.size(); i++) {
             named.getJdbcTemplate().update("INSERT INTO diff_lines VALUES (?, ?, ?::jsonb)", DIFF, i, rows.get(i));
         }
@@ -71,11 +74,14 @@ class DiffLineFilterTest {
 
     @Test
     void theThresholdHidesWhatTheChangesTabHides() {
-        assertThat(keys(null, "1", null, null)).containsExactly("one", "down", "added", "removed", "text", "edited", "appears", "no-delta");
-        assertThat(keys(null, "0", null, null)).hasSize(9);
+        assertThat(keys(null, "1", null, null)).containsExactly("one", "down", "added", "removed", "text", "edited", "appears", "no-delta", "edited-once");
+        assertThat(keys(null, "0", null, null)).hasSize(10);
+        // a side without an edit has its quantity as the engine's: edited once, only its shown quantity moved (100 %)
+        assertThat(keys("changed", "150", null, null)).doesNotContain("edited-once");
+        assertThat(keys("changed", "100", null, null)).contains("edited-once");
         // The engine's 9.4 % under the edit passes 1 %, not 20 %.
-        assertThat(keys(null, "20", null, null)).containsExactly("added", "removed", "text", "appears", "no-delta");
-        assertThat(keys("changed", "1", null, null)).containsExactly("one", "down", "text", "edited", "appears", "no-delta");
+        assertThat(keys(null, "20", null, null)).containsExactly("added", "removed", "text", "appears", "no-delta", "edited-once");
+        assertThat(keys("changed", "1", null, null)).containsExactly("one", "down", "text", "edited", "appears", "no-delta", "edited-once");
     }
 
     @Test
@@ -84,6 +90,6 @@ class DiffLineFilterTest {
         assertThat(keys(null, null, "", null)).isEmpty();
         assertThat(keys(null, null, null, List.of("edited", "removed"))).containsExactly("removed", "edited");
         var groups = Diffs.groups(named, DIFF, "s");
-        assertThat(groups).extracting(g -> g.getCode() + ":" + g.getTitle() + ":" + g.getCount()).containsExactly("02:Group 02:8", "03:Group 03:1");
+        assertThat(groups).extracting(g -> g.getCode() + ":" + g.getTitle() + ":" + g.getCount()).containsExactly("02:Group 02:9", "03:Group 03:1");
     }
 }

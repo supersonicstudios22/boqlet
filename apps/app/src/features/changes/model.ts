@@ -42,9 +42,10 @@ export function groupOf(l: LineChange, system: string | null): { code: string; t
  * is the person's, but the models still moved under it. Null when neither run carries one or it didn't move.
  */
 export function engineChange(l: LineChange): { before: number | null; after: number | null; delta: number | null } | null {
-  const before = l.before?.engineQuantity;
-  const after = l.after?.engineQuantity;
-  if (before === undefined && after === undefined) return null;
+  if (l.before?.engineQuantity === undefined && l.after?.engineQuantity === undefined) return null;
+  // a side without an edit: its quantity is the engine's (an edit made in one run only moved the shown value)
+  const before = l.before ? (l.before.engineQuantity ?? l.before.quantity) : undefined;
+  const after = l.after ? (l.after.engineQuantity ?? l.after.quantity) : undefined;
   if (before === after) return null;
   const b = before ?? null;
   const a = after ?? null;

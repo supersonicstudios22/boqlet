@@ -178,7 +178,7 @@ describe("the server-grouped sheet's filters and ticks (review E-30b)", () => {
     const group = grouped.groups!.find((g) => g.lineCount > 0)!;
     const page = (await api.GET("/runs/{runId}/lines", { params: { path: { runId: run.id }, query: { groupBy: "~storey", level: 1, groupPath: group.path, source: "measured" } } })).data!;
     const keys = (await api.GET("/runs/{runId}/lines/keys", { params: { path: { runId: run.id }, query: { groupBy: "~storey", level: 1, groupPath: group.path, source: "measured" } } })).data!;
-    expect(keys).toMatchObject({ total: page.total, truncated: false });
+    expect(keys).toMatchObject({ total: page.items.length, truncated: false });   // `/lines` total counts the whole filter; a group is its page
     expect(keys.keys).toEqual(page.items.map((l) => l.key));
     const all = (await api.GET("/runs/{runId}/lines/keys", { params: { path: { runId: run.id } } })).data!;
     expect(all.keys).toEqual(lines.map((l) => l.key));

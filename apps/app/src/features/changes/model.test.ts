@@ -127,6 +127,18 @@ describe("TF-093: an edited line whose engine value moved (BR-09)", () => {
     expect(engineChange(edited)).toEqual({ before: 106.4, after: 96.38, delta: 96.38 - 106.4 });
     expect(engineChange(line("a", "changed", 100, 101))).toBeNull();
   });
+  it("reads a side without an edit as the engine's own value (an edit in one run only)", () => {
+    const once: LineChange = {
+      ...line("door", "changed", 4, 8),
+      before: { quantity: 4, unit: "nr", description: "door", codes: codes("02") },
+      after: { quantity: 8, engineQuantity: 4, unit: "nr", description: "door", codes: codes("02") },
+      delta: 4,
+      deltaPct: 100,
+    };
+    expect(engineChange(once)).toBeNull();
+    expect(passes(once, { minDeltaPct: 150 }, "s")).toBe(false);
+    expect(passes(once, { minDeltaPct: 100 }, "s")).toBe(true);
+  });
 });
 
 describe("E-07: a change in the project's display unit", () => {

@@ -119,11 +119,15 @@ class Diffs {
                 + "->'codes'->CAST(:groupBy AS text)->'path'->0->>'" + field + "', '')";
     }
 
+    /** A side's engine value: its `engineQuantity` under an edit, else its quantity (no edit: the engine's own). */
+    private static final String ENGINE_BEFORE = "coalesce(row_data->'before'->'engineQuantity', row_data->'before'->'quantity')";
+    private static final String ENGINE_AFTER = "coalesce(row_data->'after'->'engineQuantity', row_data->'after'->'quantity')";
+
     /**
      * A changed line the threshold hides, as the Changes tab's {@code passes} has it ({@code features/changes/model.ts}):
      * its |Δ%| is under {@code :minimum}, its Δ is not null, its description and unit are the same on both sides, and
-     * its engine value under an edit moved by less than {@code :minimum} % too (appearing, going or from 0: always
-     * more). The same vectors as {@code model.test.ts} run in {@code DiffLineFilterTest}.
+     * its engine value under an edit moved by less than {@code :minimum} % too (a side without an edit: its quantity is
+     * the engine's; going or from 0: always more). The same vectors as {@code model.test.ts} run in {@code DiffLineFilterTest}.
      */
     static final String HIDDEN = """
             (row_data->>'change' = 'changed' AND jsonb_typeof(row_data->'deltaPct') = 'number'
@@ -132,13 +136,12 @@ class Diffs {
              AND (row_data->'before'->'description') IS NOT DISTINCT FROM (row_data->'after'->'description')
              AND (row_data->'before'->'unit') IS NOT DISTINCT FROM (row_data->'after'->'unit')
              AND (CASE WHEN row_data->'before'->'engineQuantity' IS NULL AND row_data->'after'->'engineQuantity' IS NULL THEN 0
-                       WHEN (row_data->'before'->'engineQuantity') IS NOT DISTINCT FROM (row_data->'after'->'engineQuantity') THEN 0
-                       WHEN jsonb_typeof(row_data->'before'->'engineQuantity') IS DISTINCT FROM 'number'
-                            OR jsonb_typeof(row_data->'after'->'engineQuantity') IS DISTINCT FROM 'number'
-                            OR CAST(row_data->'before'->>'engineQuantity' AS numeric) = 0 THEN CAST('Infinity' AS double precision)
-                       ELSE abs((CAST(row_data->'after'->>'engineQuantity' AS double precision)
-                                 - CAST(row_data->'before'->>'engineQuantity' AS double precision))
-                                / CAST(row_data->'before'->>'engineQuantity' AS double precision) * 100) END) < :minimum)""";
+                       WHEN @EB@ IS NOT DISTINCT FROM @EA@ THEN 0
+                       WHEN jsonb_typeof(@EB@) IS DISTINCT FROM 'number' OR jsonb_typeof(@EA@) IS DISTINCT FROM 'number'
+                            OR CAST(@EB@ #>> '{}' AS numeric) = 0 THEN CAST('Infinity' AS double precision)
+                       ELSE abs((CAST(@EA@ #>> '{}' AS double precision) - CAST(@EB@ #>> '{}' AS double precision))
+                                / CAST(@EB@ #>> '{}' AS double precision) * 100) END) < :minimum)"""
+            .replace("@EB@", ENGINE_BEFORE).replace("@EA@", ENGINE_AFTER);
 
     /** The {@code AND ...} filter of a report's lines; {@code args} take its parameters. */
     static String lineFilter(MapSqlParameterSource args, String change, BigDecimal minimum, String groupBy, String group, List<String> lineKeys) {
