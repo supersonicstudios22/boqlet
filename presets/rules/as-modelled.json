@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "as-modelled",
   "name": "As modelled",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "meta": {
     "unitSystem": "metric",
     "locale": "en",
@@ -2515,7 +2515,9 @@
         }
       },
       "description": "Paint to plasterboard wall surfaces",
-      "lineKey": [],
+      "lineKey": [
+        "element_type"
+      ],
       "claims": [
         "paint"
       ],

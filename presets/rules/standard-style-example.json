@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "standard-style-example",
   "name": "Standard-style example",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "extends": "as-modelled",
   "meta": {
     "basedOn": "Fill in: the standard you are encoding",
@@ -80,6 +80,7 @@
       },
       "lineKey": [
         "element_type",
+        "is_external",
         "material",
         "thickness"
       ],

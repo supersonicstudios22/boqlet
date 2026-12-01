@@ -386,3 +386,18 @@ def test_parsed_model_matches_the_typescript_contract(duplex_parsed):
 
     from ifc_boq.paths import SCHEMAS
     jsonschema.validate(duplex_parsed, json.loads((SCHEMAS / "parsed-model.schema.json").read_text(encoding="utf-8")))
+
+
+def test_line_keys_carry_what_the_classification_map_reads(duplex_parsed):
+    """Review E-09 (N-11, N-14): paint is one line per wall type term (demo-trades' `drywall` reads `element_type`),
+    standard-style's wall layers one line per IsExternal (ACME's wall rules read it); the paint total is the hand
+    row's, and neither rule mixes codes on a line."""
+    r = run(duplex_parsed, classes=("acme-cost-codes", "demo-trades"))
+    paint = [l for l in r["lines"] if l["ruleId"] == "paint-walls"]
+    assert len(paint) > 1 and all(len({l["keys"]["element_type"]}) == 1 for l in paint)
+    assert q(r, "paint-walls") == hand_approx(HAND_BOQ[-1][2])
+    standard = run(duplex_parsed, "standard-style-example", classes=("acme-cost-codes", "demo-trades"))
+    assert all("is_external" in l["keys"] for l in standard["lines"] if l["ruleId"] == "wall-layers")
+    for result in (r, standard):
+        mixed = [w for w in result["warnings"] if w["code"] == "mixed_line" and w.get("ruleId") in ("paint-walls", "wall-layers")]
+        assert not mixed, mixed

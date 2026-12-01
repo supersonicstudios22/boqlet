@@ -9,7 +9,7 @@
   },
   "lines": {
     "walls | Interior - Partition (92mm Stud) | False |  | m2": [-10.02, "elements_removed"],
-    "paint-walls | m2": [-20.03, "elements_removed"],
+    "paint-walls | wall.partition | m2": [-20.03, "elements_removed"],
     "doors | M_Single-Flush | 0762 x 2032mm | False |  | nr": [-1, "elements_changed"],
     "doors | M_Single-Flush | 0864 x 2032mm | False |  | nr": [1, "elements_changed"],
     "windows | M_Fixed | 819mm x 759mm |  | nr": [1, "elements_added"]

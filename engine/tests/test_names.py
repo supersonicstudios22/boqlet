@@ -92,7 +92,8 @@ def test_shipped_presets_reference_what_they_did_before():
     """The system presets give the same sets as the regex did (checked for every rule set x classification)."""
     from ifc_boq.rules import enabled_view, flatten, referenced_fields
     acme = presets.load_classification("acme-cost-codes")[1]
-    want = {"as-modelled": {"family_name", "layers", "material", "type_name"},
+    # E-09: As modelled 1.6.0 keys paint by element_type (demo-trades' drywall map reads it)
+    want = {"as-modelled": {"element_type", "family_name", "layers", "material", "type_name"},
             "standard-style-example": {"element_type", "family_name", "layers", "material", "type_name"},
             "demo-custom": {"element_type", "material"}}
     for rid, fields in want.items():
