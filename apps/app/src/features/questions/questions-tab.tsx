@@ -6,7 +6,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
-import { useGenerate, type Boq } from "@/api/hooks/boqs";
+import { useGenerate, usePresetCatalogue, useUpdateInputs, type Boq } from "@/api/hooks/boqs";
+import { useProject } from "@/api/hooks/projects";
+import { missingSeeds, SeedHint } from "@/features/library/seed-hint";
 import { useQuestions, type Answer, type Question } from "@/api/hooks/decisions";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
@@ -42,6 +44,10 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
   const context = useAnswerContext(org.id, boq.projectId, run);
   const flow = useAnswerFlow(boq.projectId);
   const generate = useGenerate(revision.id, boq.id);
+  // Review E-36: on name questions, the language seeds the BoQ's dictionaries leave out.
+  const catalogue = usePresetCatalogue(org.id, boq.projectId);
+  const projectLocale = useProject(boq.projectId).data?.locale;
+  const updateInputs = useUpdateInputs(revision.id, boq.id);
   const canAnswer = revision.permissions.answerQuestions === true;
   const canPromote = orgCan("promoteDecisions");
 
@@ -162,6 +168,14 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
           </Button>
         )}
       </div>
+
+      {nameQuestions && (
+        <SeedHint
+          seeds={missingSeeds(catalogue.list, revision.inputs.dictionaryVersionIds, catalogue.byVersion, projectLocale)}
+          onAdd={revision.permissions.editBoqs ? (id) => updateInputs.mutate({ dictionaryVersionIds: [...revision.inputs.dictionaryVersionIds, id] }) : undefined}
+          testId="questions-seed-hint"
+        />
+      )}
 
       {canAnswer && nameQuestions && (
         <label className="flex items-center gap-2 self-start">

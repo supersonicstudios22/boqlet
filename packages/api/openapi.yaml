@@ -885,6 +885,21 @@ paths:
       responses:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } }
         "402": { $ref: "#/components/responses/LimitReached" }
+  /orgs/{orgId}/project-defaults:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }]
+    get:
+      tags: [projects]
+      operationId: getNewProjectDefaults
+      description: >-
+        The presets a new project gets when `createProject` names none (review E-36): the rule set and the
+        classifications marked "Default for new projects" (else the system's "As modelled" rule set), the global
+        seed dictionary, the system seed of `locale`'s language (the org's default locale when left out, review
+        D-06), then the dictionaries marked default. The creation form prefills its pickers with them.
+      parameters:
+        - { name: locale, in: query, schema: { type: string, maxLength: 64 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProjectDefaults" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /projects/{projectId}:
     parameters: [{ $ref: "#/components/parameters/ProjectId" }]
     get:
@@ -1411,6 +1426,19 @@ paths:
         "409": { $ref: "#/components/responses/Conflict" }
   /presets/{presetId}/draft/rebase:
     parameters: [{ $ref: "#/components/parameters/PresetId" }]
+    get:
+      tags: [library]
+      operationId: getDraftRebase
+      summary: What a rebase of the draft on the latest version meets (review E-36)
+      description: |
+        Whether the draft started from an older version than the latest and, for a dictionary, each entry (or field)
+        the draft and the latest version both changed, differently: `entries:<id>`, `terms:<id>`, `extractors:<id>`,
+        `field:<name>`, with the draft's value (`mine`), the version it started from (`base`) and the latest
+        (`theirs`). The app offers a choice per conflict, sent as `rebaseDraft`'s `choices`. Another kind lists none:
+        its rebase keeps one side whole.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DraftRebase" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
     post:
       tags: [library]
       operationId: rebaseDraft
@@ -5515,14 +5543,23 @@ components:
         latestVersionId: { type: string, format: uuid }
         latestNumber: { type: [integer, "null"] }
         conflicts: { type: array, items: { $ref: "#/components/schemas/ParentRebaseConflict" } }
+    DraftRebase:
+      type: object
+      description: A draft against its preset's latest version (review E-36)
+      required: [behind, conflicts]
+      properties:
+        behind: { type: boolean, description: A version was published after the draft started }
+        baseNumber: { type: [integer, "null"], description: The version the draft started from }
+        latestNumber: { type: [integer, "null"] }
+        conflicts: { type: array, items: { $ref: "#/components/schemas/ParentRebaseConflict" } }
     ParentRebaseConflict:
       type: object
       required: [key]
       properties:
-        key: { type: string, description: "`items:<id>`, `params:<name>`, `remove:<id>`, `field:scope` …" }
-        mine: { description: "The clone's change (absent: none)" }
-        base: { description: "The original's, at the version the clone extends (absent: none)" }
-        theirs: { description: "The original's, at its latest version (absent: none)" }
+        key: { type: string, description: "`items:<id>`, `params:<name>`, `remove:<id>`, `field:scope` …; in a draft rebase `entries:<id>` …" }
+        mine: { description: "The clone's (or the draft's) change (absent: none)" }
+        base: { description: "The original's, at the version the clone extends; the version the draft started from (absent: none)" }
+        theirs: { description: "The original's (or the preset's) latest version (absent: none)" }
     IdRename:
       type: object
       required: [what, from, to, applied, documents, problems]

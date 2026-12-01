@@ -459,11 +459,12 @@
     "behindOther": "Publishing is refused until you choose: keep your draft on top of version {n}, or start again from version {n}.",
     "keepMine": "Keep my draft",
     "takeTheirs": "Start again from version {n}",
-    "takeTheirsDictionary": "Take version {n}'s entries",
     "takeTheirsTitle": "Start again from version {n}?",
     "takeTheirsBody": "Your draft's changes are replaced by version {n}. The published versions stay as they are.",
-    "takeTheirsBodyDictionary": "Where your draft and version {n} changed the same entry, version {n}'s is kept. Your other changes stay.",
-    "rebased": "The draft now starts from version {n}."
+    "rebased": "The draft now starts from version {n}.",
+    "chooseEntries": "{count, plural, one {Choose for # entry…} other {Choose for # entries…}}",
+    "rebaseOn": "Rebase on version {n}",
+    "rebaseBody": "The draft started from version {base}. What only your draft or only version {n} changed is merged; where both changed the same entry, choose which to keep."
   },
   "versions": {
     "hint": "Published versions never change. Tick two to compare them.",
@@ -942,7 +943,9 @@
       "dictionary": "Dictionary",
       "federation": "Federation settings",
       "resolution": "Resolution settings"
-    }
+    },
+    "summary": "{count, plural, one {# library preset has} other {# library presets have}} a newer version or {count, plural, one {is} other {are}} archived",
+    "review": "Review"
   },
   "examples": {
     "show": "Show examples",
@@ -1011,6 +1014,9 @@
       "lineKeyWords": "Words for line field",
       "meta": "About",
       "defaults": "Default",
+      "entries": "Name it explains",
+      "terms": "Meaning",
+      "extractors": "Value read from names",
       "field": "Part"
     }
   },
@@ -1042,5 +1048,10 @@
       "clash": "not changed: it already uses the new id",
       "listed": "{n, plural, one {# place} other {# places}}, not changed: a map may serve other rule sets; check it"
     }
+  },
+  "seeds": {
+    "own": "The project's language has a names dictionary of its own: {name}. With it, names in that language are understood from the first run.",
+    "add": "Add {name}",
+    "others": "{count, plural, one {A seed for another language is in the library} other {Seeds for other languages are in the library}}: {names}. Add one if the model's names are in that language."
   }
 }

@@ -435,6 +435,27 @@ public class Library {
     }
 
     /**
+     * Review E-36: what "rebase on latest" meets, so the app offers a choice per conflicting dictionary entry: the
+     * same merge as {@link #rebase}, without choices, and each conflict's three values.
+     */
+    DraftRebase draftRebase(UUID id, UUID actor) {
+        var head = visible(id, actor);
+        var out = new DraftRebase(false, new ArrayList<>());
+        if (head.draft() == null) return out;
+        var draft = catalog.version(head.draft());
+        if (!stale(head, draft)) return out;
+        var latest = catalog.version(head.published());
+        out.behind(true).baseNumber(draft.baseNumber()).latestNumber(latest.number());
+        if (head.kind() != PresetKind.DICTIONARY) return out;
+        var base = catalog.version(draft.base()).doc();
+        for (String key : DraftMerge.merge(base, draft.doc(), latest.doc(), Map.of()).conflicts()) {
+            out.addConflictsItem(new ParentRebaseConflict(key).mine(DraftMerge.at(draft.doc(), key))
+                    .base(DraftMerge.at(base, key)).theirs(DraftMerge.at(latest.doc(), key)));
+        }
+        return out;
+    }
+
+    /**
      * A-43 "rebase on latest": the draft starts again from the latest version. A dictionary merges it entry by
      * entry, each conflict settled by `choices` (`entries:<id>`, `field:<name>`) or else by `keep`; another kind
      * keeps its document (`mine`) or takes the latest version's (`theirs`).

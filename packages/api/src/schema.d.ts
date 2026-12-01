@@ -817,6 +817,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orgs/{orgId}/project-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /** @description The presets a new project gets when `createProject` names none (review E-36): the rule set and the classifications marked "Default for new projects" (else the system's "As modelled" rule set), the global seed dictionary, the system seed of `locale`'s language (the org's default locale when left out, review D-06), then the dictionaries marked default. The creation form prefills its pickers with them. */
+        get: operations["getNewProjectDefaults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectId}": {
         parameters: {
             query?: never;
@@ -1394,7 +1413,15 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /**
+         * What a rebase of the draft on the latest version meets (review E-36)
+         * @description Whether the draft started from an older version than the latest and, for a dictionary, each entry (or field)
+         *     the draft and the latest version both changed, differently: `entries:<id>`, `terms:<id>`, `extractors:<id>`,
+         *     `field:<name>`, with the draft's value (`mine`), the version it started from (`base`) and the latest
+         *     (`theirs`). The app offers a choice per conflict, sent as `rebaseDraft`'s `choices`. Another kind lists none:
+         *     its rebase keeps one side whole.
+         */
+        get: operations["getDraftRebase"];
         put?: never;
         /**
          * Start the draft again from the latest version (review A-43)
@@ -5499,14 +5526,23 @@ export interface components {
             latestNumber?: number | null;
             conflicts: components["schemas"]["ParentRebaseConflict"][];
         };
+        /** @description A draft against its preset's latest version (review E-36) */
+        DraftRebase: {
+            /** @description A version was published after the draft started */
+            behind: boolean;
+            /** @description The version the draft started from */
+            baseNumber?: number | null;
+            latestNumber?: number | null;
+            conflicts: components["schemas"]["ParentRebaseConflict"][];
+        };
         ParentRebaseConflict: {
-            /** @description `items:<id>`, `params:<name>`, `remove:<id>`, `field:scope` … */
+            /** @description `items:<id>`, `params:<name>`, `remove:<id>`, `field:scope` …; in a draft rebase `entries:<id>` … */
             key: string;
-            /** @description The clone's change (absent: none) */
+            /** @description The clone's (or the draft's) change (absent: none) */
             mine?: unknown;
-            /** @description The original's, at the version the clone extends (absent: none) */
+            /** @description The original's, at the version the clone extends; the version the draft started from (absent: none) */
             base?: unknown;
-            /** @description The original's, at its latest version (absent: none) */
+            /** @description The original's (or the preset's) latest version (absent: none) */
             theirs?: unknown;
         };
         IdRename: {
@@ -8610,6 +8646,31 @@ export interface operations {
             402: components["responses"]["LimitReached"];
         };
     };
+    getNewProjectDefaults: {
+        parameters: {
+            query?: {
+                locale?: string;
+            };
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDefaults"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
     getProject: {
         parameters: {
             query?: never;
@@ -9732,6 +9793,29 @@ export interface operations {
             };
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getDraftRebase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetId: components["parameters"]["PresetId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftRebase"];
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     rebaseDraft: {

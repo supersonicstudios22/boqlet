@@ -30,6 +30,7 @@ import { useDraft } from "./shared/use-draft";
 import { PresetUsage } from "./preset-usage";
 import { PresetVersions } from "./preset-versions";
 import { ParentBehind } from "./parent-rebase";
+import { DictionaryRebase } from "./draft-rebase";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -304,7 +305,7 @@ function EditTab({ preset: p, editable }: { preset: Preset; editable: boolean })
         {!guided && <TemplateTools preset={p} draft={draft} editable={canEdit} />}
       </div>
       {submitted && <SubmittedDraft preset={p} editable={editable} />}
-      {p.draft && <DraftBehind preset={p} editable={canEdit} reload={draft.reload} />}
+      {p.draft && <DraftBehind preset={p} editable={canEdit} draft={draft} />}
       {p.kind === "rule_set" && <ParentBehind preset={p} editable={canEdit} draft={draft} />}
       {p.draft ? (
         <div className="flex flex-wrap items-center gap-3">
@@ -386,7 +387,7 @@ function SubmittedDraft({ preset: p, editable }: { preset: Preset; editable: boo
  * Review A-43: a version was published after the draft started (a promoted name answer). A dictionary's
  * publish takes that version's changes; other kinds (and conflicting entries) need a choice first.
  */
-function DraftBehind({ preset: p, editable, reload }: { preset: Preset; editable: boolean; reload: () => Promise<void> }) {
+function DraftBehind({ preset: p, editable, draft }: { preset: Preset; editable: boolean; draft: Pick<ReturnType<typeof useDraft>, "flush" | "reload"> }) {
   const t = useTranslations("library");
   const rebase = useRebaseDraft(p.id);
   const latest = p.latestPublishedVersion;
@@ -395,8 +396,9 @@ function DraftBehind({ preset: p, editable, reload }: { preset: Preset; editable
   const n = latest.number ?? 0;
   const dictionary = p.kind === "dictionary";
   const run = async (keep: "mine" | "theirs") => {
-    await rebase.mutateAsync(keep);
-    await reload();
+    await draft.flush();
+    await rebase.mutateAsync({ keep });
+    await draft.reload();
     toast(t("edit.rebased", { n }));
   };
   return (
@@ -404,16 +406,18 @@ function DraftBehind({ preset: p, editable, reload }: { preset: Preset; editable
       <p>
         {t("edit.behind", { n, base: p.draft?.baseNumber ?? 0 })} {t(dictionary ? "edit.behindDictionary" : "edit.behindOther", { n })}
       </p>
-      {editable && (
+      {/* Review E-36: a dictionary is rebased entry by entry, each conflict chosen on its own. */}
+      {editable && dictionary && <DictionaryRebase preset={p} draft={draft} />}
+      {editable && !dictionary && (
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => void run("mine")} disabled={rebase.isPending} data-testid="draft-keep-mine">
             {t("edit.keepMine")}
           </Button>
           <ConfirmDialog
-            trigger={<Button variant="outline" disabled={rebase.isPending} data-testid="draft-take-theirs">{t(dictionary ? "edit.takeTheirsDictionary" : "edit.takeTheirs", { n })}</Button>}
+            trigger={<Button variant="outline" disabled={rebase.isPending} data-testid="draft-take-theirs">{t("edit.takeTheirs", { n })}</Button>}
             title={t("edit.takeTheirsTitle", { n })}
-            body={t(dictionary ? "edit.takeTheirsBodyDictionary" : "edit.takeTheirsBody", { n })}
-            confirm={t(dictionary ? "edit.takeTheirsDictionary" : "edit.takeTheirs", { n })}
+            body={t("edit.takeTheirsBody", { n })}
+            confirm={t("edit.takeTheirs", { n })}
             testId="draft-take-theirs-confirm"
             onConfirm={() => run("theirs")}
           />

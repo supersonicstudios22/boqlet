@@ -72,7 +72,9 @@ Also editable as advanced documents: **federation settings** (discipline ownersh
    publishing a **dictionary** draft takes that version's changes where the draft left them alone
    and says what it kept; a **rule set** or other kind, or a dictionary entry both sides changed
    differently, is refused (`409 draft_stale`) until the editor rebases: "Keep my draft" (on top of
-   the newer version) or "Start again from version n" (`POST /presets/{id}/draft/rebase`). A
+   the newer version) or "Start again from version n" (`POST /presets/{id}/draft/rebase`); a
+   dictionary is rebased entry by entry instead: each entry both sides changed is listed with both
+   values, to keep the draft's or take version n's (`GET /presets/{id}/draft/rebase`, review E-36). A
    promotion also writes its entry into an open draft. The editor shows "Version n was published
    after this draft started".
 5. **Versions:** history list (number, note, by, at), view any version read-only, diff two
@@ -154,7 +156,7 @@ Also editable as advanced documents: **federation settings** (discipline ownersh
 `GET /orgs/{orgId}/presets`, `POST /orgs/{orgId}/presets`, `GET /presets/{presetId}`,
 `PATCH /presets/{presetId}`, `POST /presets/{presetId}/archive`,
 `GET /presets/{presetId}/versions`, `GET /preset-versions/{versionId}`,
-`PUT /presets/{presetId}/draft`, `DELETE /presets/{presetId}/draft`, `POST /presets/{presetId}/draft/rebase`,
+`PUT /presets/{presetId}/draft`, `DELETE /presets/{presetId}/draft`, `GET`/`POST /presets/{presetId}/draft/rebase`,
 `GET`/`POST /presets/{presetId}/parent-rebase`, `POST /presets/{presetId}/rename-id`,
 `POST /presets/{presetId}/publish`, `POST /presets/check`, `POST /presets/{presetId}/preview`,
 `GET /presets/{presetId}/template.xlsx`, `POST /presets/{presetId}/template-import`,

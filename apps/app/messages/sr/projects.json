@@ -106,12 +106,14 @@
     "metric": "Metrički",
     "imperial": "Imperijalni",
     "optional": "Opciono",
-    "defaultsNote": "Novi predmeri počinju od podrazumevanog skupa pravila, rečnika i klasifikacije vaše organizacije. Možete ih promeniti po projektu ili po predmeru.",
     "create": "Napravi projekat",
     "quota": "{used} od {max} aktivnih projekata na vašem planu (primeri se ne računaju).",
     "quotaFull": "Iskorišćeni su svi aktivni projekti vašeg plana ({max}). Arhivirajte projekat da biste oslobodili mesto ili promenite plan.",
     "quotaArchive": "Otvori projekte",
-    "nameNeeded": "Unesite naziv projekta da biste ga napravili."
+    "nameNeeded": "Unesite naziv projekta da biste ga napravili.",
+    "presets": "Šabloni iz biblioteke",
+    "presetsHint": "Kako predmeri ovog projekta mere, šifriraju i čitaju nazive. Unapred su izabrani šabloni označeni sa „Podrazumevano za nove projekte“; možete ih promeniti ovde, kasnije u podešavanjima projekta ili po predmeru.",
+    "dictionariesHint": "Najopštiji prvi. Rečnik projekta se dodaje kao poslednji sloj."
   },
   "header": {
     "archived": "Ovaj projekat je arhiviran: sve je samo za čitanje. Rukovodilac projekta može da ga vrati u Podešavanjima.",

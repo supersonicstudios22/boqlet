@@ -11,6 +11,14 @@ export function useProjects(orgId: string, filters: { status?: "active" | "archi
   });
 }
 
+/** Review E-36: the presets a new project gets unless its form chooses (the creation form's pickers start from them). */
+export function useNewProjectDefaults(orgId: string) {
+  return useQuery({
+    queryKey: ["newProjectDefaults", orgId],
+    queryFn: async () => (await api.GET("/orgs/{orgId}/project-defaults", { params: { path: { orgId } } })).data!,
+  });
+}
+
 export function useProject(projectId: string, enabled = true) {
   return useQuery({
     queryKey: keys.project(projectId),

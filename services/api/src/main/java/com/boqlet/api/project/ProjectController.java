@@ -46,6 +46,12 @@ class ProjectController implements ProjectsApi {
         return ResponseEntity.status(HttpStatus.CREATED).body(presets(projects.create(org, actor(), request)));
     }
 
+    /** Review E-36: what a new project gets unless the creation form chooses, to prefill its pickers. */
+    @Override
+    public ResponseEntity<ProjectDefaults> getNewProjectDefaults(UUID org, String locale) {
+        return ResponseEntity.ok(projects.newDefaults(org, actor(), locale));
+    }
+
     @Override
     public ResponseEntity<Project> getProject(UUID project) {
         return ResponseEntity.ok(presets(access.require(project, actor())));

@@ -37,6 +37,23 @@ describe("F02 projects", () => {
     expect(Object.keys(project!.permissions).sort()).toEqual(PERMISSION_KEYS);
   });
 
+  it("E-36: the creation form's prefill is what a project gets without choosing; a Dutch locale adds the Dutch seed; a choice is kept", async () => {
+    const { owner, org } = await freeOrg();
+    const api = client(owner.token);
+    const suggested = (await api.GET("/orgs/{orgId}/project-defaults", { params: { path: { orgId: org.id } } })).data!;
+    expect(suggested.ruleSetVersionId).toBeTruthy();
+    const plain = (await createProject(owner, org.id, "Plain")).data!;
+    expect(plain.defaults).toMatchObject({ ruleSetVersionId: suggested.ruleSetVersionId, classificationVersionIds: suggested.classificationVersionIds, dictionaryVersionIds: suggested.dictionaryVersionIds });
+    const dutch = (await api.GET("/orgs/{orgId}/project-defaults", { params: { path: { orgId: org.id }, query: { locale: "nl-NL" } } })).data!;
+    expect(dutch.dictionaryVersionIds!.length).toBe(suggested.dictionaryVersionIds!.length + 1);
+    // The form sends what the person chose (here the Dutch seed with an English project): the project keeps it.
+    const chosen = (await createProject(owner, org.id, "Chosen", { defaults: dutch })).data!;
+    expect(chosen.defaults.dictionaryVersionIds).toEqual(dutch.dictionaryVersionIds);
+    // Another org's member doesn't see this org's defaults.
+    const stranger = await signUp("Stranger", uniqueEmail("str"));
+    expect((await client(stranger.token).GET("/orgs/{orgId}/project-defaults", { params: { path: { orgId: org.id } } })).response.status).toBe(404);
+  });
+
   it("F02-AC1 creating beyond activeProjects answers 402; archiving one frees the slot; the sample doesn't count", async () => {
     const { owner, org } = await freeOrg(); // Free plan: one active project
     const { data: first } = await createProject(owner, org.id, "First");

@@ -68,6 +68,18 @@ public final class DraftMerge {
         return out;
     }
 
+    /**
+     * The value a {@link #merge} key names in a document (review E-36): `entries:<id>` (or another keyed list) the
+     * entry with that id, `field:<name>` the field; null when absent.
+     */
+    public static JsonNode at(ObjectNode doc, String key) {
+        int colon = key.indexOf(':');
+        if (colon < 0) return null;
+        String list = key.substring(0, colon), name = key.substring(colon + 1);
+        if (list.equals("field")) return copy(doc.get(name));
+        return KEYED.contains(list) ? copy(byId(doc.get(list)).get(name)) : null;
+    }
+
     /** One field or entry: null means absent in the result. */
     private static JsonNode pick(String key, JsonNode base, JsonNode mine, JsonNode theirs, Map<String, Side> choices,
                                  Set<String> taken, Set<String> conflicts) {

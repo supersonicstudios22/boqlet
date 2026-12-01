@@ -51,11 +51,11 @@ export function useRuns(revisionId: string | undefined) {
   });
 }
 
-/** Presets the project may use: system, the org's and the project's own (F04 §2). */
-export function usePresets(orgId: string, projectId: string) {
+/** Presets the project may use: system, the org's and the project's own (F04 §2); without a project, the org's and the system's. */
+export function usePresets(orgId: string, projectId?: string) {
   return useQuery({
     queryKey: keys.presets(orgId, projectId),
-    queryFn: async () => (await api.GET("/orgs/{orgId}/presets", { params: { path: { orgId }, query: { projectId } } })).data!,
+    queryFn: async () => (await api.GET("/orgs/{orgId}/presets", { params: { path: { orgId }, query: projectId ? { projectId } : {} } })).data!,
   });
 }
 
@@ -68,7 +68,7 @@ export interface CatalogueEntry {
  * Every published version of the usable presets, by version id, so a pinned (older) version can
  * be named. One request per preset; there are a handful.
  */
-export function usePresetCatalogue(orgId: string, projectId: string) {
+export function usePresetCatalogue(orgId: string, projectId?: string) {
   const presets = usePresets(orgId, projectId);
   const list = presets.data ?? [];
   const versions = useQueries({

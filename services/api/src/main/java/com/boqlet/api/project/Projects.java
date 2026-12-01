@@ -96,6 +96,12 @@ public class Projects {
         }
     }
 
+    /** Review E-36: the defaults {@link #create} takes when the request names none, for the creation form's pickers. */
+    ProjectDefaults newDefaults(UUID org, UUID actor, String locale) {
+        OrgSettings settings = orgs.require(org, actor).org().getSettings();
+        return presets.defaults(org, first(locale, settings.getDefaultLocale(), "en"));
+    }
+
     @Transactional
     public Project create(UUID org, UUID actor, ProjectCreate request) {
         var scope = orgs.lock(org, actor);

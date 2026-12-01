@@ -459,11 +459,12 @@
     "behindOther": "Objavljivanje nije moguće dok ne izaberete: zadržite svoj nacrt povrh verzije {n} ili počnite ponovo od verzije {n}.",
     "keepMine": "Zadrži moj nacrt",
     "takeTheirs": "Počni ponovo od verzije {n}",
-    "takeTheirsDictionary": "Preuzmi unose verzije {n}",
     "takeTheirsTitle": "Početi ponovo od verzije {n}?",
     "takeTheirsBody": "Izmene vašeg nacrta zamenjuju se verzijom {n}. Objavljene verzije ostaju nepromenjene.",
-    "takeTheirsBodyDictionary": "Gde su vaš nacrt i verzija {n} izmenili isti unos, zadržava se unos verzije {n}. Vaše ostale izmene ostaju.",
-    "rebased": "Nacrt sada polazi od verzije {n}."
+    "rebased": "Nacrt sada polazi od verzije {n}.",
+    "chooseEntries": "{count, plural, one {Izaberite za # unos…} few {Izaberite za # unosa…} other {Izaberite za # unosa…}}",
+    "rebaseOn": "Prebaci na verziju {n}",
+    "rebaseBody": "Nacrt je započet od verzije {base}. Ono što je promenio samo vaš nacrt ili samo verzija {n} se spaja; gde su oboje promenili isti unos, izaberite šta ostaje."
   },
   "versions": {
     "hint": "Objavljene verzije se nikada ne menjaju. Označite dve da biste ih uporedili.",
@@ -942,7 +943,9 @@
       "dictionary": "Rečnik",
       "federation": "Podešavanja spajanja modela",
       "resolution": "Podešavanja razrešavanja"
-    }
+    },
+    "summary": "{count, plural, one {# šablon iz biblioteke ima} few {# šablona iz biblioteke imaju} other {# šablona iz biblioteke ima}} noviju verziju ili je arhiviran",
+    "review": "Pregledaj"
   },
   "examples": {
     "show": "Prikaži primere",
@@ -1011,6 +1014,9 @@
       "lineKeyWords": "Reči za polje stavke",
       "meta": "O skupu",
       "defaults": "Podrazumevano",
+      "entries": "Naziv koji objašnjava",
+      "terms": "Značenje",
+      "extractors": "Vrednost iz naziva",
       "field": "Deo"
     }
   },
@@ -1042,5 +1048,10 @@
       "clash": "nije menjano: već koristi novi ID",
       "listed": "{n, plural, one {# mesto} few {# mesta} other {# mesta}}, nije menjano: mapa može služiti i drugim skupovima pravila; proverite je"
     }
+  },
+  "seeds": {
+    "own": "Jezik projekta ima sopstveni rečnik naziva: {name}. Uz njega se nazivi na tom jeziku razumeju od prvog obračuna.",
+    "add": "Dodaj {name}",
+    "others": "{count, plural, one {U biblioteci je osnovni rečnik za još jedan jezik} few {U biblioteci su osnovni rečnici za druge jezike} other {U biblioteci su osnovni rečnici za druge jezike}}: {names}. Dodajte ga ako su nazivi u modelu na tom jeziku."
   }
 }

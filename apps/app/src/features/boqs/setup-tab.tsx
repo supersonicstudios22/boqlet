@@ -9,6 +9,7 @@ import { keys } from "@/api/keys";
 import { usePresetCatalogue, useUpdateInputs, type Boq, type Preset, type PresetKind, type RevisionInputs } from "@/api/hooks/boqs";
 import { useModels } from "@/api/hooks/models";
 import { useProject } from "@/api/hooks/projects";
+import { missingSeeds, SeedHint } from "@/features/library/seed-hint";
 import { isApiError } from "@/api/errors";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
@@ -37,7 +38,8 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
   const catalogue = usePresetCatalogue(orgId, boq.projectId);
   const change = (patch: Partial<RevisionInputs>) => update.mutate(patch);
   // Review D-29: the project's defaults, to mark an input that differs from them; the org's policy names a refused preset.
-  const defaults = useProject(boq.projectId).data?.defaults;
+  const project = useProject(boq.projectId).data;
+  const defaults = project?.defaults;
   const defaultPresets = (ids: (string | null | undefined)[]) => new Set(ids.map((id) => (id ? catalogue.byVersion.get(id)?.preset.id : undefined)).filter(Boolean) as string[]);
   const refused = isApiError(update.error) && update.error.code === "preset_not_allowed" ? update.error.details : undefined;
 
@@ -72,6 +74,12 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
         onChange={(ids) => change({ dictionaryVersionIds: ids })}
         defaults={defaults && defaultPresets(defaults.dictionaryVersionIds ?? [])}
         fixedLast={catalogue.list.find((p) => p.kind === "dictionary" && p.layer === "project")}
+      />
+      {/* Review E-36: the language seeds this BoQ's dictionaries leave out, the project's language first. */}
+      <SeedHint
+        seeds={missingSeeds(catalogue.list, inputs.dictionaryVersionIds, catalogue.byVersion, project?.locale)}
+        onAdd={editable ? (id) => change({ dictionaryVersionIds: [...inputs.dictionaryVersionIds, id] }) : undefined}
+        testId="setup-seed-hint"
       />
       <details className="flex flex-col gap-4" data-testid="setup-advanced">
         <summary className="label-caps cursor-pointer">{t("advanced")}</summary>

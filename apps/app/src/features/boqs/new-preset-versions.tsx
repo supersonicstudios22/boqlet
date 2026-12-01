@@ -23,6 +23,7 @@ export function NewPresetVersions({ boq }: { boq: Boq }) {
         pending={update.isPending}
         onUse={(patch) => update.mutate(patch as Partial<RevisionInputs>)}
         testId="new-preset-version"
+        compact
       />
       {update.error ? (
         <p role="alert" className="text-error">

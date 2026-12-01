@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Draft } from "./shared/use-draft";
 
-type Side = "mine" | "theirs";
-const KINDS = ["items", "derived", "manual", "remove", "params", "sections", "lineKeyWords", "meta", "defaults", "field"] as const;
+export type Side = "mine" | "theirs";
+// A dictionary draft's rebase (review E-36) names its entries, meanings and readers too.
+const KINDS = ["items", "derived", "manual", "remove", "params", "sections", "lineKeyWords", "meta", "defaults", "entries", "terms", "extractors", "field"] as const;
 
 /** `items:walls` → its kind (one of KINDS, else "field") and id. */
 export function conflictParts(key: string): { kind: (typeof KINDS)[number]; id: string } {
@@ -115,7 +116,8 @@ export function ParentBehind({ preset: p, editable, draft }: { preset: Preset; e
   );
 }
 
-function ConflictRow({ conflict, n, side, onSide }: { conflict: ParentRebaseConflict; n: number; side: Side; onSide: (side: Side) => void }) {
+/** One conflict of a rebase, to keep the own change or take version n's (D-35b; a dictionary draft's entries, E-36). */
+export function ConflictRow({ conflict, n, side, onSide }: { conflict: ParentRebaseConflict; n: number; side: Side; onSide: (side: Side) => void }) {
   const t = useTranslations("library.parentRebase");
   const { kind, id } = conflictParts(conflict.key);
   const name = `conflict-${conflict.key}`;

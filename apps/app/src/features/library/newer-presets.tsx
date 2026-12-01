@@ -35,7 +35,8 @@ export function newerPatch(ids: Ids, info: PresetInputInfo): Partial<Ids> {
 
 /**
  * Review A-44 (DEC-44): "v2 available" per preset, with "Use version n" for someone who may change the inputs,
- * and a warning on an archived preset (it keeps working; choose another).
+ * and a warning on an archived preset (it keeps working; choose another). `compact` (the BoQ header, review E-36,
+ * N-42): two or more notices take one line, their count and a "Review" disclosure that opens the list.
  */
 export function NewerPresets({
   list,
@@ -44,6 +45,7 @@ export function NewerPresets({
   pending,
   onUse,
   testId,
+  compact = false,
 }: {
   list: PresetInputInfo[] | undefined;
   ids: Ids;
@@ -51,12 +53,14 @@ export function NewerPresets({
   pending?: boolean;
   onUse: (patch: Partial<Ids>) => void;
   testId: string;
+  compact?: boolean;
 }) {
   const t = useTranslations("library.newer");
   const rows = presetNotices(list);
   if (!rows.length) return null;
-  return (
-    <ul className="flex flex-col gap-1 border-l-2 border-[var(--status-attention)] pl-3" role="status" data-testid={testId}>
+  const folded = compact && rows.length > 1;
+  const items = (
+    <ul className={folded ? "flex flex-col gap-1 pt-1" : "flex flex-col gap-1 border-l-2 border-[var(--status-attention)] pl-3"} role={folded ? undefined : "status"} data-testid={folded ? `${testId}-list` : testId}>
       {rows.map((p) => (
         <li key={p.versionId} className="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid={`${testId}-row`} data-preset={p.presetId}>
           {p.archived ? (
@@ -74,5 +78,14 @@ export function NewerPresets({
         </li>
       ))}
     </ul>
+  );
+  if (!folded) return items;
+  return (
+    <details className="border-l-2 border-[var(--status-attention)] pl-3" role="status" data-testid={testId}>
+      <summary className="cursor-pointer" data-testid={`${testId}-summary`}>
+        {t("summary", { count: rows.length })} <span className="text-link">{t("review")}</span>
+      </summary>
+      {items}
+    </details>
   );
 }

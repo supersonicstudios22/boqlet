@@ -33,6 +33,19 @@ class DraftMergeTest {
         assertThat(merge.doc().path("version").asText()).isEqualTo("2");
     }
 
+    /** Review E-36: the values behind a conflict key, for the app's per-entry choice. */
+    @Test
+    void aConflictKeyNamesItsEntryOrFieldInEachDocument() throws Exception {
+        var mine = doc("{'name':'Mine','entries':[{'id':'a','term':'mine'}],'terms':[{'id':'t','label':'T'}]}");
+        assertThat(DraftMerge.at(mine, "entries:a").path("term").asText()).isEqualTo("mine");
+        assertThat(DraftMerge.at(mine, "terms:t").path("label").asText()).isEqualTo("T");
+        assertThat(DraftMerge.at(mine, "field:name").asText()).isEqualTo("Mine");
+        assertThat(DraftMerge.at(mine, "entries:gone")).isNull();
+        assertThat(DraftMerge.at(mine, "field:missing")).isNull();
+        assertThat(DraftMerge.at(mine, "items:a")).isNull();
+        assertThat(DraftMerge.at(mine, "nokey")).isNull();
+    }
+
     @Test
     void anEntryBothChangedDifferentlyIsAConflictUntilAChoiceIsMade() throws Exception {
         var base = doc("{'entries':[{'id':'a','term':'x'},{'id':'b','term':'y'}]}");

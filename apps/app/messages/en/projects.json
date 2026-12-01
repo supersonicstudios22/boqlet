@@ -106,12 +106,14 @@
     "metric": "Metric",
     "imperial": "Imperial",
     "optional": "Optional",
-    "defaultsNote": "New BoQs start from your organisation's default rule set, dictionary and classification. You can change them per project or per BoQ.",
     "create": "Create project",
     "quota": "{used} of {max} active projects on your plan (samples don't count).",
     "quotaFull": "All {max} active projects of your plan are in use. Archive a project to free its place, or change the plan.",
     "quotaArchive": "Open the projects",
-    "nameNeeded": "Give the project a name to create it."
+    "nameNeeded": "Give the project a name to create it.",
+    "presets": "Library presets",
+    "presetsHint": "How this project's BoQs measure, code and read names. Prefilled with the presets marked “Default for new projects”; you can change them here, later in the project's settings, or per BoQ.",
+    "dictionariesHint": "Most general first. The project's own dictionary is added as the last layer."
   },
   "header": {
     "archived": "This project is archived: everything is read-only. A lead can restore it in Settings.",

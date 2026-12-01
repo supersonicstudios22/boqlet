@@ -189,8 +189,20 @@ export function useReviewPreset(presetId: string) {
 export function useRebaseDraft(presetId: string) {
   const refresh = useRefreshPreset();
   return useMutation({
-    mutationFn: async (keep: "mine" | "theirs") => (await api.POST("/presets/{presetId}/draft/rebase", { params: { path: { presetId } }, body: { keep } })).data!,
+    // Review E-36: a dictionary's conflicts each take their own side (`choices`); `keep` settles the rest.
+    mutationFn: async ({ keep, choices }: { keep: "mine" | "theirs"; choices?: Record<string, "mine" | "theirs"> }) =>
+      (await api.POST("/presets/{presetId}/draft/rebase", { params: { path: { presetId } }, body: { keep, ...(choices ? { choices } : {}) } })).data!,
     onSuccess: async () => refresh(presetId),
+  });
+}
+
+/** Review E-36: whether the draft is behind the latest version, and the dictionary entries a rebase must choose for. */
+export function useDraftRebase(presetId: string, enabled: boolean) {
+  return useQuery({
+    // under the preset's key: whatever refreshes the preset refreshes this too
+    queryKey: [...keys.preset(presetId), "draftRebase"],
+    enabled,
+    queryFn: async () => (await api.GET("/presets/{presetId}/draft/rebase", { params: { path: { presetId } } })).data!,
   });
 }
 

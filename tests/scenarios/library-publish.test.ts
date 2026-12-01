@@ -307,6 +307,45 @@ describe("A-43 stale drafts", () => {
     // Only library editors rebase an org preset.
     expect((await api(marko).POST("/presets/{presetId}/draft/rebase", { params: { path: { presetId: dict.id } }, body: { keep: "mine" } })).response.status).toBe(403);
   });
+
+  it("E-36: the rebase's conflicts are listed with both values; one entry keeps the draft's, another takes the latest's", async () => {
+    const dict = (await api(ivana).POST("/orgs/{orgId}/presets", { params: { path: { orgId: studioId } }, body: { kind: "dictionary", name: `Firm names ${slug("d")}`, start: { mode: "empty" } } })).data!;
+    expect((await publish(ivana, dict.id, "Start")).error).toBeUndefined();
+    const v1doc = (await versionDoc((await head(dict.id)).latestPublishedVersion!.id)).doc as Record<string, unknown>;
+    const names = ["Garret", "Scullery"];
+    const own = names.map((name) => ({ id: `answer:space_name:${name}`, term: "space.kitchen", field: "space_name", match: { exact: name }, source: "user", caseSensitive: true }));
+    const rebaseOf = async () => (await api(ivana).GET("/presets/{presetId}/draft/rebase", { params: { path: { presetId: dict.id } } })).data!;
+    await api(ivana).PUT("/presets/{presetId}/draft", { params: { path: { presetId: dict.id } }, body: { doc: { ...v1doc, entries: own } } });
+    expect(await rebaseOf()).toMatchObject({ behind: false, conflicts: [] });
+
+    const project = (await api(olivia).POST("/orgs/{orgId}/projects", { params: { path: { orgId: studioId } }, body: { name: `Rebase ${slug("p")}` } })).data!;
+    const answered = await api(olivia).POST("/projects/{projectId}/decisions", {
+      params: { path: { projectId: project.id } },
+      body: { decisions: names.map((name) => ({ questionId: `name:space_name:${name}`, kind: "unknown_name" as const, answer: "space.bedroom" })), addToProjectDictionary: false },
+    });
+    const ids = answered.data!.decisions.filter((d) => d.questionId.startsWith("name:space_name:")).map((d) => d.id);
+    for (const decisionId of ids) expect((await api(olivia).POST("/decisions/{decisionId}/promote", { params: { path: { decisionId } }, body: { dictionaryPresetId: dict.id } })).error).toBeUndefined();
+    // The draft's own values again for both entries (a tab that saved over the promotions).
+    await api(ivana).PUT("/presets/{presetId}/draft", { params: { path: { presetId: dict.id } }, body: { doc: { ...v1doc, entries: own } } });
+
+    const info = await rebaseOf();
+    expect(info).toMatchObject({ behind: true, baseNumber: 1 });
+    expect(info.conflicts.map((c) => c.key).sort()).toEqual(own.map((e) => `entries:${e.id}`).sort());
+    const garret = info.conflicts.find((c) => c.key === `entries:${own[0]!.id}`)!;
+    expect(garret.mine).toMatchObject({ term: "space.kitchen" });
+    expect(garret.theirs).toMatchObject({ term: "space.bedroom" });
+    // Viewers of the preset may read this; only library editors rebase.
+    expect((await api(marko).GET("/presets/{presetId}/draft/rebase", { params: { path: { presetId: dict.id } } })).response.status).toBe(200);
+
+    const rebased = await api(ivana).POST("/presets/{presetId}/draft/rebase", {
+      params: { path: { presetId: dict.id } },
+      body: { keep: "mine", choices: { [`entries:${own[0]!.id}`]: "mine", [`entries:${own[1]!.id}`]: "theirs" } },
+    });
+    const terms = Object.fromEntries((rebased.data!.doc as { entries: { id: string; term: string }[] }).entries.map((e) => [e.id, e.term]));
+    expect(terms[own[0]!.id]).toBe("space.kitchen");
+    expect(terms[own[1]!.id]).toBe("space.bedroom");
+    expect(await rebaseOf()).toMatchObject({ behind: false, conflicts: [] });
+  });
 });
 
 describe("library changes need approval (review D-27, LEAD-008)", () => {

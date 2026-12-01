@@ -116,6 +116,11 @@ class LibraryController implements LibraryApi {
     }
 
     @Override
+    public ResponseEntity<DraftRebase> getDraftRebase(UUID preset) {
+        return ResponseEntity.ok(library.draftRebase(preset, actor()));
+    }
+
+    @Override
     public ResponseEntity<PresetVersion> rebaseDraft(UUID preset, RebaseDraftRequest request) {
         return respond(library.rebase(preset, actor(), request));
     }
