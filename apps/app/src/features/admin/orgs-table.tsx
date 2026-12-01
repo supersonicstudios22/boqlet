@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useDebounced } from "@/lib/use-debounced";
 import { trialDay } from "./values";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -20,16 +21,6 @@ import { LoadingLines } from "@/components/loading";
 const SIGNALS = ["hit_limit", "inactive_30d", "trial_ending_7d", "stuck_in_setup"] as const;
 const STATUSES = ["active", "suspended", "trialing"] as const;
 const SORTABLE = ["name", "planId", "seats", "activeProjects", "processingMinutes", "limitHits30d", "lastActivityAt", "createdAt"] as const;
-
-/** Debounced value, so typing in the search box doesn't ask the server on every key. */
-function useDebounced<T>(value: T, ms = 250) {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(id);
-  }, [value, ms]);
-  return v;
-}
 
 /**
  * S36 orgs (F19 §3): filters (plan, status, country, tag, signal; a funnel step from the funnel),
@@ -46,7 +37,12 @@ export function AdminOrgsTable() {
   const [q, setQ] = useState(params.get("q") ?? "");
   const [country, setCountry] = useState(params.get("country") ?? "");
   const [tag, setTag] = useState(params.get("tag") ?? "");
-  const debounced = useDebounced({ q, country, tag });
+  // Typing in the search boxes asks the server once it pauses, not on every key.
+  const debouncedKey = useDebounced(JSON.stringify([q, country, tag]), 250);
+  const debounced = useMemo(() => {
+    const [dq, dCountry, dTag] = JSON.parse(debouncedKey) as [string, string, string];
+    return { q: dq, country: dCountry, tag: dTag };
+  }, [debouncedKey]);
 
   const filters: AdminOrgFilters = useMemo(
     () => ({

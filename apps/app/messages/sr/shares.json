@@ -88,6 +88,7 @@
     "quantity": "Količina",
     "edited": "Izmenjeno (izmereno: {engine})",
     "toConfirm": "Za proveru",
+    "excluded": "Isključeno",
     "noLines": "Nijedna stavka ne odgovara.",
     "detail": "Kako je izračunato",
     "close": "Zatvori",
@@ -104,7 +105,8 @@
       "derived": "Izvedeno iz druge stavke",
       "manual": "Ručno dodato",
       "flagged": "Za proveru: nisu izmereni svi elementi ili postoji otvoreno pitanje",
-      "measured": "Stavke bez oznake izmerene su iz modela."
+      "measured": "Stavke bez oznake izmerene su iz modela.",
+      "excluded": "Precrtano: isključeno, ne računa se u zbirove"
     },
     "workingBanner": "Na ovoj verziji se još radi: njene količine mogu da se promene.",
     "noDetail": "Za ovu stavku nije podeljeno objašnjenje."

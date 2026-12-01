@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
+import { useDebounced } from "@/lib/use-debounced";
 
 /**
  * Item texts filled by the engine for the Library's "Reads as" and samples (review B-13, BR-01): the app
@@ -49,18 +49,9 @@ export function sampleItemText(item: ItemTextRequest): Promise<ItemTextSample> {
   });
 }
 
-function useDebouncedKey(key: string, ms: number): string {
-  const [v, setV] = useState(key);
-  useEffect(() => {
-    const id = setTimeout(() => setV(key), ms);
-    return () => clearTimeout(id);
-  }, [key, ms]);
-  return v;
-}
-
 /** The engine's pieces for an item text; the previous answer stays shown while a new one is on its way. */
 export function useItemTextSample(item: ItemTextRequest | null) {
-  const request = useDebouncedKey(item && item.template.trim() ? JSON.stringify(item) : "", TYPING_MS);
+  const request = useDebounced(item && item.template.trim() ? JSON.stringify(item) : "", TYPING_MS);
   return useQuery({
     queryKey: keys.itemTextSample(request),
     enabled: request !== "",

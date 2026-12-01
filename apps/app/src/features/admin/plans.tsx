@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { switchLabel, useLimitName } from "@/i18n/limits";
 import { LIMITS } from "@/lib/limits";
+import { useDebounced } from "@/lib/use-debounced";
 import { ReasonDialog } from "./reason-dialog";
 import { draftEntitlements, parsePrice, savedEntitlements, type EntitlementDraft } from "./values";
 
@@ -180,11 +181,7 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
   const trialValid = draft.trialPlanId === "" || (trialDays !== undefined && trialDays >= 1 && trialDays <= 365);
   const valid = idValid && draft.name.trim() !== "" && entitlements !== undefined && amount !== undefined && positionValue !== undefined && positionValue <= 10_000 && trialValid;
   // Asked once typing pauses, not on every keystroke.
-  const [asked, setAsked] = useState(entitlements);
-  useEffect(() => {
-    const timer = setTimeout(() => setAsked(entitlements), 400);
-    return () => clearTimeout(timer);
-  }, [entitlements]);
+  const asked = useDebounced(entitlements, 400);
   const impact = useAdminPlanImpact(plan && asked ? plan.id : null, asked ?? {});
   // Review D-18: new terms are a new version; the orgs already on the plan get it now, at their renewal or never.
   const [apply, setApply] = useState<Apply>("now");

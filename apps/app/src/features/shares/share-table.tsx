@@ -61,11 +61,12 @@ export function ShareTable({
   const shown = items ? items.map((item) => ({ row: rows[item.index]!, index: item.index })) : rows.map((row, index) => ({ row, index }));
   const before = items?.length ? items[0]!.start - margin : 0;
   const after = items?.length ? virtualizer.getTotalSize() - (items[items.length - 1]!.end - margin) : 0;
-  const hasMarks = useMemo(() => rows.some((r) => r.kind === "line" && (r.line.source !== "measured" || r.line.toConfirm)), [rows]);
+  const hasMarks = useMemo(() => rows.some((r) => r.kind === "line" && (r.line.source !== "measured" || r.line.toConfirm || r.line.excluded)), [rows]);
+  const hasExcluded = useMemo(() => rows.some((r) => r.kind === "line" && r.line.excluded), [rows]);
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      {hasMarks && <Legend />}
+      {hasMarks && <Legend excluded={hasExcluded} />}
       <Table data-testid="share-sheet" data-virtual={virtual ? "true" : "false"} aria-rowcount={virtual ? rows.length + 1 : undefined}>
         <TableHeader>
           <TableRow>
@@ -148,11 +149,12 @@ function LineRow({
       ref={measure}
       data-index={index}
       aria-rowindex={rowIndex}
-      className={cn(lineDetail && "cursor-pointer", selected && "bg-selection")}
+      className={cn(lineDetail && "cursor-pointer", selected && "bg-selection", l.excluded && "text-muted-foreground")}
       onClick={() => lineDetail && onOpen(l.key, false)}
       data-testid="share-line"
       data-key={l.key}
       data-source={l.source}
+      data-excluded={l.excluded ? "true" : undefined}
     >
       <TableCell className="align-top tabular-nums text-muted-foreground" data-testid="share-position">
         {l.positionNo ?? ""}
@@ -186,7 +188,13 @@ function LineRow({
       <TableCell className="align-top" data-testid="share-unit">{unit(own.unit)}</TableCell>
       {/* Review C-26: wraps (the table's cells don't), so an edited line keeps its quantity on a phone. */}
       <TableCell className="align-top text-right whitespace-normal tabular-nums" data-testid="share-quantity">
-        <span className="whitespace-nowrap">{own.quantity === null ? "—" : quantity(own.quantity)}</span>
+        <span className={cn("whitespace-nowrap", l.excluded && "line-through")}>{own.quantity === null ? "—" : quantity(own.quantity)}</span>
+        {/* Review E-37 (N-59): an excluded line is listed, struck through and not counted, as in the app's sheet. */}
+        {l.excluded && (
+          <span className="block text-xs" data-testid="share-excluded">
+            {t("excluded")}
+          </span>
+        )}
         {own.quantity === null && toConfirm && (
           <span className="block text-xs text-muted-foreground" data-testid="share-to-confirm">
             {t("toConfirm")}
@@ -204,7 +212,7 @@ function LineRow({
 }
 
 /** What the gutter's marks mean, in one line (review C-26); measured lines carry none. */
-function Legend() {
+function Legend({ excluded }: { excluded: boolean }) {
   const t = useTranslations("shares.public.legend");
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground" data-testid="share-legend">
@@ -216,6 +224,12 @@ function Legend() {
           {t(source)}
         </span>
       ))}
+      {excluded && (
+        <span className="inline-flex items-center gap-1.5" data-testid="share-legend-excluded">
+          <span aria-hidden className="inline-block h-px w-4 bg-current" />
+          {t("excluded")}
+        </span>
+      )}
       <span>{t("measured")}</span>
     </p>
   );

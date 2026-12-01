@@ -154,6 +154,20 @@ describe("review C-26 share sheet: numbers, marks, phone-safe quantities, large 
     expect(page.querySelector("[data-testid=share-legend]")!.textContent).toContain(shares.public.legend.flagged);
   });
 
+  it("E-37: an excluded line is struck through and marked, and the legend says what that means", () => {
+    data.lines = [
+      { ...line("a", "Wall"), positionNo: "1" },
+      { ...line("b", "Old slab"), excluded: true },
+    ];
+    const page = mount();
+    const rows = [...page.querySelectorAll("[data-testid=share-line]")];
+    expect(rows[0]!.querySelector("[data-testid=share-excluded]")).toBeNull();
+    expect(rows[1]!.getAttribute("data-excluded")).toBe("true");
+    expect(rows[1]!.querySelector("[data-testid=share-excluded]")!.textContent).toBe(shares.public.excluded);
+    expect(rows[1]!.querySelector("[data-testid=share-quantity] span")!.className).toContain("line-through");
+    expect(page.querySelector("[data-testid=share-legend-excluded]")!.textContent).toBe(shares.public.legend.excluded);
+  });
+
   it("no legend when every line is measured; the quantity cell wraps, the number doesn't", () => {
     data.lines = [{ ...line("a", "Wall"), overridden: { fields: ["quantity"], quantity: 12.5, engineQuantity: 44.91 } }];
     const page = mount();

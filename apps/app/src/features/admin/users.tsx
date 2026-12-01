@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useAdminEndSession, useAdminUsers } from "@/api/hooks/admin";
@@ -10,18 +10,17 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { sessionDevice } from "@/auth/session-device";
+import { useDebounced } from "@/lib/use-debounced";
 
 /** S36 users (F19 §5): orgs and roles, last sign-in, the active session; end it for a support case. */
 export function AdminUsersView() {
   const t = useTranslations("admin.users");
   const tr = useTranslations("common.roles");
+  const ts = useTranslations("auth.session");
   const format = useFormatter();
   const [q, setQ] = useState("");
-  const [search, setSearch] = useState("");
-  useEffect(() => {
-    const id = setTimeout(() => setSearch(q.trim()), 250);
-    return () => clearTimeout(id);
-  }, [q]);
+  const search = useDebounced(q.trim(), 250);
   const users = useAdminUsers(search);
   const end = useAdminEndSession();
   const rows = users.data?.pages.flatMap((p) => p.items) ?? [];
@@ -61,7 +60,7 @@ export function AdminUsersView() {
                 <TableCell>
                   {u.activeSession ? (
                     <div className="flex items-center gap-3">
-                      <span>{u.activeSession.deviceLabel}</span>
+                      <span data-testid={`users-session-${u.email}`}>{sessionDevice(ts, u.activeSession)}</span>
                       <ConfirmDialog
                         trigger={
                           <Button variant="outline" size="sm" data-testid={`users-end-${u.email}`}>
@@ -69,7 +68,7 @@ export function AdminUsersView() {
                           </Button>
                         }
                         title={t("endSessionTitle", { name: u.name })}
-                        body={t("endSessionBody", { device: u.activeSession.deviceLabel })}
+                        body={t("endSessionBody", { device: sessionDevice(ts, u.activeSession) })}
                         confirm={t("endSession")}
                         destructive
                         testId="users-end-confirm"

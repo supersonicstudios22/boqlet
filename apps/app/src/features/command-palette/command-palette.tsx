@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useOrgSearch, type SearchHit } from "@/api/hooks/search";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useOrg } from "@/features/orgs/org-context";
+import { useDebounced } from "@/lib/use-debounced";
 import { cn } from "@/lib/utils";
 import { byMatch, commandsSnapshot, noCommands, subscribeCommands } from "./commands";
 
@@ -55,16 +56,12 @@ export function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const [debounced, setDebounced] = useState("");
+  const debounced = useDebounced(q, 150);
   // The highlighted option, by its place in the list; -1: the first one that can be chosen (after each keystroke).
   const [active, setActive] = useState(-1);
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
   const mac = useSyncExternalStore(noSubscribe, isMac, () => false);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(q), 150);
-    return () => clearTimeout(timer);
-  }, [q]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
@@ -109,7 +106,6 @@ export function CommandPalette() {
   const close = () => {
     setOpen(false);
     setQ("");
-    setDebounced("");
     setActive(-1);
   };
   const choose = (o: Option | undefined) => {

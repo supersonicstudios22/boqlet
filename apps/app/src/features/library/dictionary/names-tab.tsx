@@ -11,7 +11,7 @@
  * resolves the names (`POST /model-versions/{id}/names`); nothing is matched in the browser.
  */
 import { Tooltip } from "@/components/ui/tooltip";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import type { Dictionary, NameUse } from "@ifc-boq/types";
@@ -22,6 +22,7 @@ import { useProjects } from "@/api/hooks/projects";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOrg } from "@/features/orgs/org-context";
+import { useDebounced } from "@/lib/use-debounced";
 import { cn } from "@/lib/utils";
 import { Field, Options, inputClass, linkButton, matches } from "../shared/fields";
 import { useStoryWords } from "../shared/story";
@@ -43,15 +44,6 @@ export interface NamesPick {
   versionId?: string;
   /** Dictionary presets to resolve with besides the draft; undefined = the global seed. */
   withIds?: string[];
-}
-
-function useDebounced<T>(value: T, ms: number): T {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(id);
-  }, [value, ms]);
-  return v;
 }
 
 /* ---------------------------------------------------------------- model version picker */

@@ -88,6 +88,7 @@
     "quantity": "Quantity",
     "edited": "Edited (measured: {engine})",
     "toConfirm": "To confirm",
+    "excluded": "Excluded",
     "noLines": "No lines match.",
     "detail": "How it is calculated",
     "close": "Close",
@@ -104,7 +105,8 @@
       "derived": "Derived from another line",
       "manual": "Added by hand",
       "flagged": "To confirm: not every element measured, or an open question",
-      "measured": "Lines without a mark are measured from the model."
+      "measured": "Lines without a mark are measured from the model.",
+      "excluded": "Struck through: excluded, not counted in the totals"
     },
     "workingBanner": "This version is still being worked on: its quantities can change.",
     "noDetail": "No explanation is shared for this line."
