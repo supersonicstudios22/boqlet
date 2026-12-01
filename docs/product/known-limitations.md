@@ -272,8 +272,16 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   a run to whoever pressed Generate; the CSV is the month per member only (no per-project or per-day rows).
 - There is no demo without a backend: running the app needs Docker ([../development/local-setup.md](../development/local-setup.md)).
 
-**Pricing module** (P48): only `openapi-pricing.yaml` and the core's extension points exist. Its only
-backend was a plugin of the removed mock, so it needs its Java part (BE-P1…) before anything of it runs.
+**Pricing module** (WP-D15): built as an optional module, on with the platform flag
+`BOQLET_MODULES_PRICING_ENABLED=true` (and the app built with `MODULE_PRICING=1`) and per org with the plan
+entitlement `pricingModule`: the rate list by item code (D-60), pricebooks, "Pick a price", remembered matches,
+the Pricing tab's estimate with tax and frozen versions, the priced working workbook (D-61, F20). Not built:
+vendors, shared price lists and offer requests (F11, F17: WP-D16); exchange rates (one currency per estimate,
+the project's); bulk edits, the editor's trade filter and a virtualised editor; the priced BoQ's "Price sources"
+sheet; `template.xlsx` (the download is CSV). A working workbook exported by a lead, estimator or approver
+carries the firm's rates and is listed for the whole project (viewers included). No CI job yet builds the core
+without the module or runs the module's suite (`node tests/run.mjs modules`); a pricebook batch over 1 MiB is
+sent in parts by the app (each part all or nothing).
 
 ## Tests
 
