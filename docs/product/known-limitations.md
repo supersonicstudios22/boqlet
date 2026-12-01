@@ -233,8 +233,17 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   expire (the job's limit + 15 minutes; a queued job's up to an hour more).
 - Two-step sign-in is an authenticator app (TOTP) with recovery codes (review D-47): no WebAuthn or passkeys yet; the
   local stack and the Java suite run with the platform-admin requirement off (`BOQLET_PLATFORM_ADMIN_MFA=false`).
-- Not built (TF-048): enterprise SSO; `auth_throttled` (sign-in, set-password) answers without
+- Not built (TF-048): SAML (enterprise sign-in is OpenID Connect, review D-51). `auth_throttled` (sign-in, set-password) answers without
   `Retry-After`, and the 429 codes differ (`rate_limited` elsewhere) (TF-047).
+- Enterprise sign-in and provisioning (review D-51, D192, D193), what it doesn't do yet (D-51b): one OIDC connection per org
+  (no multi-tenant "common" issuers, no on-premise provider on a private address: the API refuses internal hosts); a name or
+  address change at the provider doesn't follow to the account (SSO writes the name once, at account creation; SCIM
+  refuses an address change with `400 mutability`); SCIM has no bulk, sorting, ETags or filters beyond `eq` on
+  `userName`/`externalId`/`displayName`, no `groups` on a User, and no rate limit per token; a team made by SCIM starts
+  with the project role `viewer`; "Require SSO" locks a domain out if its provider breaks until an owner outside the
+  domain or the operator turns it off (`docs/operations/auth-and-deploys.md`); the URL guard resolves the host before the
+  call and the HTTP client resolves it again (DNS rebinding between the two isn't prevented); no browser spec drives a
+  real provider (the Java test does, with an in-process one).
 
 **Operations** ([../operations/pilot.md](../operations/pilot.md))
 - **No staging environment** (P51): the pilot at booqlet.com is the only deployed environment and
