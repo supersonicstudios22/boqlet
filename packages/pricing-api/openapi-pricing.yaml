@@ -10,7 +10,7 @@ info:
     `404` for that org. Conventions are those of `conventions.md`.
 
     Built (WP-D15): the rate list (D-60), the Pricing tab's estimate, pricebooks, price search and
-    remembered matches (D-61). Vendors, offer requests and the vendor area (F11, F17) are WP-D16 and
+    remembered matches (D-61); `template.xlsx` is not (pricebooks download as CSV, `items.csv`). Vendors, offer requests and the vendor area (F11, F17) are WP-D16 and
     answer `404` until then. Money is a decimal string; amounts are computed by the module (Java,
     `BigDecimal`) from the quantities of the run's lines, never measured again; one currency per
     estimate (the project's), no exchange rates.
@@ -274,7 +274,7 @@ paths:
     get:
       tags: [pricing-pricebooks]
       operationId: getPricebook
-      description: Owner (org members, or the vendor) or a firm the vendor shares this list with (read-only).
+      description: Owner (org members, or the vendor) or a firm the vendor shares this list with (read-only). Changes (patch, delete, copy, items) are for price editors (owner, admin, library editor; members when `membersCanEditPricebooks`).
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Pricebook" } } } }
         "404": { $ref: "../api/openapi.yaml#/components/responses/NotFound" }
@@ -360,12 +360,29 @@ paths:
         - { name: empty, in: query, schema: { type: boolean, default: false } }
       responses:
         "302": { description: Redirect to a signed URL of the workbook }
+  /pricing/pricebooks/{pricebookId}/items.csv:
+    parameters: [{ $ref: "#/components/parameters/PricebookId" }]
+    get:
+      tags: [pricing-pricebooks]
+      operationId: downloadPricebookCsv
+      description: >-
+        The pricebook as CSV (UTF-8, the columns Ref, Description, Unit, Rate, Trade, Price date, Notes), or with
+        `empty` only the header: the file `importPricebook` reads back. Every org member.
+      parameters:
+        - { name: empty, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200": { description: CSV, content: { text/csv: { schema: { type: string } } } }
+        "404": { $ref: "../api/openapi.yaml#/components/responses/NotFound" }
   /pricing/pricebooks/{pricebookId}/import:
     parameters: [{ $ref: "#/components/parameters/PricebookId" }]
     post:
       tags: [pricing-pricebooks]
       operationId: importPricebook
-      description: Read a filled workbook; returns proposed changes and problems; saves nothing (apply with `batchPricebookItems`).
+      description: >-
+        Read a filled workbook or CSV (.xlsx, .csv; the engine's table reader, data only); returns the proposed
+        changes against the pricebook (an item is the same when its Ref is, or without a Ref its description and
+        unit): new and changed items in `upsert` (a changed one with its `id`), items the file doesn't have in
+        `delete`, and problems by row and column. Saves nothing (apply with `batchPricebookItems`).
       requestBody:
         required: true
         content:
@@ -383,7 +400,10 @@ paths:
     get:
       tags: [pricing-estimates]
       operationId: searchPricesForOrg
-      description: Search the org's pricebooks and every price list its vendors share with it.
+      description: >-
+        Search the org's pricebooks and every price list its vendors share with it (vendors: WP-D16, none yet).
+        `unit` filters to items in that unit (as lines match: m2 = m²); the app passes the line's unless
+        "show all units" is ticked.
       parameters:
         - { name: q, in: query, schema: { type: string } }
         - { name: unit, in: query, schema: { type: string } }
@@ -442,6 +462,7 @@ paths:
     put:
       tags: [pricing-estimates]
       operationId: putEstimateSettings
+      description: The working estimate's tax percentage (0–100, null for none). `exchangeRates` must be empty (`400 no_exchange_rates`; one currency per estimate).
       requestBody:
         required: true
         content:
@@ -459,7 +480,13 @@ paths:
     post:
       tags: [pricing-estimates]
       operationId: setEstimateLines
-      description: Set or clear rates; a pick from a pricebook item also stores a remembered match (BR-44).
+      description: >-
+        Set or clear rates on the working estimate, all or nothing (lead, estimator; `409 boq_confirmed` on a confirmed
+        BoQ). A pick (`pricebookItemId`) copies the item's rate and price date and stores a remembered match (BR-44):
+        a pricebook in another currency is `409 currency_mismatch` (no exchange rates), another unit needs
+        `confirmUnitMismatch` (`409 unit_mismatch`) and is flagged. A `rate` is typed (source manual); `rate: null`
+        clears the line's own price (the rate list applies again). `offerId` is `400 offers_not_available` until
+        offers exist (WP-D16). A line key not in the current run is `400 invalid_body`.
       requestBody:
         required: true
         content:
@@ -477,6 +504,10 @@ paths:
     post:
       tags: [pricing-estimates]
       operationId: fillRememberedPrices
+      description: >-
+        Every line without a price of its own whose remembered match (item number in the grouping classification and
+        unit, or the line's text and unit) points to an item in the estimate's currency gets that item's rate, marked
+        remembered. Nothing else is filled (P33).
       responses:
         "200":
           description: Filled
@@ -493,8 +524,13 @@ paths:
     post:
       tags: [pricing-estimates]
       operationId: exportEstimate
+      description: >-
+        The priced BoQ: the core's working workbook of the current run (F12 layout), its Rate column filled with the
+        estimate's rates (`CoreModule.workbookRates`, D-60), so Amount and the subtotals are priced. A "Price sources"
+        sheet is not built yet.
       responses:
         "202": { $ref: "../api/openapi.yaml#/components/responses/JobAccepted" }
+        "409": { $ref: "../api/openapi.yaml#/components/responses/Conflict" }
 
   # ───────────────────────────── offer requests, firm side (F11) ─────────────────────────────
   /pricing/boqs/{boqId}/offer-requests:
@@ -973,15 +1009,25 @@ components:
         rate: { type: string, description: decimal string }
         trade: { type: string }
         tags: { type: array, items: { type: string } }
-        priceDate: { type: string, format: date }
+        priceDate: { type: string, format: date, description: "absent: today for a new item, and for a changed rate" }
         notes: { type: string }
     PricebookItem:
-      allOf:
-        - $ref: "#/components/schemas/PricebookItemInput"
-        - type: object
-          required: [id, priceDate]
-          properties:
-            history: { type: array, items: { type: object, properties: { rate: { type: string }, priceDate: { type: string, format: date }, changedAt: { type: string, format: date-time } } } }
+      type: object
+      required: [id, description, unit, rate, priceDate]
+      properties:
+        id: { type: string, format: uuid }
+        ref: { type: string }
+        description: { type: string }
+        unit: { type: string }
+        rate: { type: string, description: decimal string }
+        trade: { type: string }
+        tags: { type: array, items: { type: string } }
+        priceDate: { type: string, format: date, description: "set when the rate changes unless given" }
+        notes: { type: string }
+        history:
+          type: array
+          description: every earlier rate with its price date, oldest first
+          items: { type: object, required: [rate, priceDate, changedAt], properties: { rate: { type: string }, priceDate: { type: string, format: date }, changedAt: { type: string, format: date-time } } }
     PricebookImportResult:
       type: object
       required: [upsert, delete, problems]
@@ -1016,11 +1062,15 @@ components:
         id: { type: string, format: uuid }
         key:
           type: object
+          description: "the line's item number in the grouping classification and its unit, or without one its normalised text and unit"
           properties:
             itemCode: { type: string }
             classificationId: { type: string }
             text: { type: string }
             unit: { type: string }
+        pricebookName: { type: string }
+        itemRef: { type: string }
+        itemDescription: { type: string }
         forOrgId: { type: [string, "null"], format: uuid, description: vendor matches are per firm }
         pricebookItemId: { type: string, format: uuid }
         pointsNowhere: { type: boolean, description: the item was deleted }
@@ -1098,6 +1148,16 @@ components:
         taxPct: { type: [string, "null"] }
         exchangeRates: { type: object, additionalProperties: { type: string } }
         canEdit: { type: boolean, description: "lead or estimator, on the working version of an open BoQ" }
+        versions:
+          type: array
+          description: the BoQ's saved versions with a frozen estimate (frozen when the version was saved), newest first
+          items:
+            type: object
+            required: [revisionId, label]
+            properties:
+              revisionId: { type: string, format: uuid }
+              label: { type: string }
+              frozenAt: { type: string, format: date-time }
         lines: { type: array, items: { $ref: "#/components/schemas/EstimateLine" } }
         sections: { type: array, items: { $ref: "#/components/schemas/EstimateSection" }, description: "in sheet order, parents before their children" }
         totals:

@@ -60,6 +60,8 @@ final class PricingApi {
                   @JsonInclude(JsonInclude.Include.ALWAYS) String tax,
                   @JsonInclude(JsonInclude.Include.ALWAYS) String gross, int unpricedLines) {}
 
+    record SavedEstimate(UUID revisionId, String label, OffsetDateTime frozenAt) {}
+
     record Estimate(UUID boqId,
                     @JsonInclude(JsonInclude.Include.ALWAYS) UUID revisionId,
                     @JsonInclude(JsonInclude.Include.ALWAYS) UUID runId,
@@ -67,5 +69,51 @@ final class PricingApi {
                     LocalDate date, String currency,
                     @JsonInclude(JsonInclude.Include.ALWAYS) String taxPct,
                     Map<String, String> exchangeRates, boolean canEdit, List<EstimateLine> lines,
-                    List<EstimateSection> sections, Totals totals) {}
+                    List<EstimateSection> sections, Totals totals, List<SavedEstimate> versions) {}
+
+    record EstimateLineInput(String lineKey, String rate, UUID pricebookItemId, UUID offerId, Boolean confirmUnitMismatch,
+                             String note) {}
+
+    record EstimateLinesBatch(List<EstimateLineInput> lines) {}
+
+    record EstimateSettings(String taxPct, Map<String, String> exchangeRates) {}
+
+    record FillResult(int filled, Estimate estimate) {}
+
+    // ── pricebooks (F20 §1) ──
+    record Pricebook(UUID id, String ownerKind, String ownerName, String name, String description, String currency,
+                     int itemCount, OffsetDateTime updatedAt, Boolean readOnly) {}
+
+    record PricebookCreate(String name, String currency, String description) {}
+
+    record PricebookPatch(String name, String description) {}
+
+    record PricebookCopy(String name) {}
+
+    record PricebookItemInput(UUID id, String ref, String description, String unit, String rate, String trade,
+                              List<String> tags, LocalDate priceDate, String notes) {}
+
+    record HistoryEntry(String rate, LocalDate priceDate, OffsetDateTime changedAt) {}
+
+    record PricebookItem(UUID id, String ref, String description, String unit, String rate, String trade, List<String> tags,
+                         LocalDate priceDate, String notes, List<HistoryEntry> history) {}
+
+    record ItemsPage(List<PricebookItem> items, @JsonInclude(JsonInclude.Include.ALWAYS) String nextCursor) {}
+
+    record ItemsBatch(List<PricebookItemInput> upsert, List<UUID> delete) {}
+
+    record ImportProblem(int row, String column, String message) {}
+
+    record ImportSummary(int added, int changed, int removed) {}
+
+    record ImportResult(List<PricebookItemInput> upsert, List<UUID> delete, ImportSummary summary, List<ImportProblem> problems) {}
+
+    record PriceSearchResult(UUID pricebookId, String pricebookName, String ownerKind, String ownerName, String currency,
+                             PricebookItem item, Boolean stale) {}
+
+    record MatchKey(String itemCode, String classificationId, String text, String unit) {}
+
+    record PriceMatch(UUID id, MatchKey key, @JsonInclude(JsonInclude.Include.ALWAYS) UUID pricebookItemId,
+                      String pricebookName, String itemRef, String itemDescription, Boolean pointsNowhere,
+                      OffsetDateTime updatedAt) {}
 }

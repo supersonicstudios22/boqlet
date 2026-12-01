@@ -16,7 +16,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 class PricingModule implements CoreModule {
-    static final Set<String> AUDIT_ACTIONS = Set.of("pricing.settings_changed", "pricing.rates_changed");
+    static final Set<String> AUDIT_ACTIONS = Set.of("pricing.settings_changed", "pricing.rates_changed", "pricing.pricebook_created",
+            "pricing.pricebook_changed", "pricing.pricebook_deleted", "pricing.pricebook_items_changed", "pricing.estimate_changed");
 
     // Looked up when used: the core's registry (CoreModules) is built from this bean, and the services below depend
     // on core services that depend on that registry (BoqExports, AuditWriter, the entitlement catalogue).

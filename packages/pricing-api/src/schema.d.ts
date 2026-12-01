@@ -260,7 +260,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description Owner (org members, or the vendor) or a firm the vendor shares this list with (read-only). */
+        /** @description Owner (org members, or the vendor) or a firm the vendor shares this list with (read-only). Changes (patch, delete, copy, items) are for price editors (owner, admin, library editor; members when `membersCanEditPricebooks`). */
         get: operations["getPricebook"];
         put?: never;
         post?: never;
@@ -343,6 +343,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pricing/pricebooks/{pricebookId}/items.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pricebookId: components["parameters"]["PricebookId"];
+            };
+            cookie?: never;
+        };
+        /** @description The pricebook as CSV (UTF-8, the columns Ref, Description, Unit, Rate, Trade, Price date, Notes), or with `empty` only the header: the file `importPricebook` reads back. Every org member. */
+        get: operations["downloadPricebookCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pricing/pricebooks/{pricebookId}/import": {
         parameters: {
             query?: never;
@@ -354,7 +373,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Read a filled workbook; returns proposed changes and problems; saves nothing (apply with `batchPricebookItems`). */
+        /** @description Read a filled workbook or CSV (.xlsx, .csv; the engine's table reader, data only); returns the proposed changes against the pricebook (an item is the same when its Ref is, or without a Ref its description and unit): new and changed items in `upsert` (a changed one with its `id`), items the file doesn't have in `delete`, and problems by row and column. Saves nothing (apply with `batchPricebookItems`). */
         post: operations["importPricebook"];
         delete?: never;
         options?: never;
@@ -371,7 +390,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description Search the org's pricebooks and every price list its vendors share with it. */
+        /** @description Search the org's pricebooks and every price list its vendors share with it (vendors: WP-D16, none yet). `unit` filters to items in that unit (as lines match: m2 = m²); the app passes the line's unless "show all units" is ticked. */
         get: operations["searchPricesForOrg"];
         put?: never;
         post?: never;
@@ -460,6 +479,7 @@ export interface paths {
         };
         /** @description The firm's priced view of the BoQ (F20 §2): every line of the run (excluded lines left out) with its rate, from the line's own rate (a pick or a typed rate) or else the rate list by item code and unit. Lead, estimator and approver (`403` for a viewer). Changes no core data (BR-02). */
         get: operations["getEstimate"];
+        /** @description The working estimate's tax percentage (0–100, null for none). `exchangeRates` must be empty (`400 no_exchange_rates`; one currency per estimate). */
         put: operations["putEstimateSettings"];
         post?: never;
         delete?: never;
@@ -479,7 +499,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Set or clear rates; a pick from a pricebook item also stores a remembered match (BR-44). */
+        /** @description Set or clear rates on the working estimate, all or nothing (lead, estimator; `409 boq_confirmed` on a confirmed BoQ). A pick (`pricebookItemId`) copies the item's rate and price date and stores a remembered match (BR-44): a pricebook in another currency is `409 currency_mismatch` (no exchange rates), another unit needs `confirmUnitMismatch` (`409 unit_mismatch`) and is flagged. A `rate` is typed (source manual); `rate: null` clears the line's own price (the rate list applies again). `offerId` is `400 offers_not_available` until offers exist (WP-D16). A line key not in the current run is `400 invalid_body`. */
         post: operations["setEstimateLines"];
         delete?: never;
         options?: never;
@@ -498,6 +518,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Every line without a price of its own whose remembered match (item number in the grouping classification and unit, or the line's text and unit) points to an item in the estimate's currency gets that item's rate, marked remembered. Nothing else is filled (P33). */
         post: operations["fillRememberedPrices"];
         delete?: never;
         options?: never;
@@ -516,6 +537,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description The priced BoQ: the core's working workbook of the current run (F12 layout), its Rate column filled with the estimate's rates (`CoreModule.workbookRates`, D-60), so Amount and the subtotals are priced. A "Price sources" sheet is not built yet. */
         post: operations["exportEstimate"];
         delete?: never;
         options?: never;
@@ -1108,17 +1130,36 @@ export interface components {
             rate: string;
             trade?: string;
             tags?: string[];
-            /** Format: date */
+            /**
+             * Format: date
+             * @description absent: today for a new item, and for a changed rate
+             */
             priceDate?: string;
             notes?: string;
         };
-        PricebookItem: components["schemas"]["PricebookItemInput"] & {
+        PricebookItem: {
+            /** Format: uuid */
+            id: string;
+            ref?: string;
+            description: string;
+            unit: string;
+            /** @description decimal string */
+            rate: string;
+            trade?: string;
+            tags?: string[];
+            /**
+             * Format: date
+             * @description set when the rate changes unless given
+             */
+            priceDate: string;
+            notes?: string;
+            /** @description every earlier rate with its price date, oldest first */
             history?: {
-                rate?: string;
+                rate: string;
                 /** Format: date */
-                priceDate?: string;
+                priceDate: string;
                 /** Format: date-time */
-                changedAt?: string;
+                changedAt: string;
             }[];
         };
         PricebookImportResult: {
@@ -1149,12 +1190,16 @@ export interface components {
         PriceMatch: {
             /** Format: uuid */
             id: string;
+            /** @description the line's item number in the grouping classification and its unit, or without one its normalised text and unit */
             key: {
                 itemCode?: string;
                 classificationId?: string;
                 text?: string;
                 unit?: string;
             };
+            pricebookName?: string;
+            itemRef?: string;
+            itemDescription?: string;
             /**
              * Format: uuid
              * @description vendor matches are per firm
@@ -1265,6 +1310,14 @@ export interface components {
             };
             /** @description lead or estimator, on the working version of an open BoQ */
             canEdit: boolean;
+            /** @description the BoQ's saved versions with a frozen estimate (frozen when the version was saved), newest first */
+            versions?: {
+                /** Format: uuid */
+                revisionId: string;
+                label: string;
+                /** Format: date-time */
+                frozenAt?: string;
+            }[];
             lines: components["schemas"]["EstimateLine"][];
             /** @description in sheet order, parents before their children */
             sections: components["schemas"]["EstimateSection"][];
@@ -2376,6 +2429,31 @@ export interface operations {
             };
         };
     };
+    downloadPricebookCsv: {
+        parameters: {
+            query?: {
+                empty?: boolean;
+            };
+            header?: never;
+            path: {
+                pricebookId: components["parameters"]["PricebookId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
     importPricebook: {
         parameters: {
             query?: never;
@@ -2645,6 +2723,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             202: components["responses"]["JobAccepted"];
+            409: components["responses"]["Conflict"];
         };
     };
     sendOfferRequest: {

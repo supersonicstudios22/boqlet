@@ -14,6 +14,8 @@ import type { Estimate } from "./api";
 import { estimateTree, sectionPathOf } from "./estimate-tree";
 import { PRICING, pricingOn, registerPricing } from "./register";
 import { emptyDraft, toInput } from "./rate-list";
+import { importBatch, itemInput } from "./pricebooks";
+import { unitKey } from "./pick-price";
 
 /** D-60 / F20: the pricing module's frontend, alone (the core's tests never import it, P36). */
 
@@ -84,6 +86,26 @@ describe("the rate list's input", () => {
     expect(toInput({ ...emptyDraft(), code: " 2.1 ", unit: "m2", rate: "12,5" })).toEqual({ code: "2.1", unit: "m2", rate: "12,5" });
     expect(toInput({ id: "x", code: "2.1", unit: "m2", rate: "1", description: "Brick", currency: "EUR", validFrom: "2026-01-01" }))
       .toEqual({ id: "x", code: "2.1", unit: "m2", rate: "1", description: "Brick", currency: "EUR", validFrom: "2026-01-01" });
+  });
+});
+
+describe("pricebooks (F20 section 1)", () => {
+  it("an item's price date is sent only when typed: the API sets it when the rate changes", () => {
+    const draft = { ref: " R-1 ", description: "Brick wall", unit: "m2", rate: "12,50", trade: "", priceDate: "", notes: "" };
+    expect(itemInput(draft)).toEqual({ ref: "R-1", description: "Brick wall", unit: "m2", rate: "12,50", trade: "", notes: "" });
+    expect(itemInput({ ...draft, id: "i1", priceDate: "2026-03-31" })).toMatchObject({ id: "i1", priceDate: "2026-03-31" });
+  });
+
+  it("an import applies its new and changed items; the items the file lacks only when asked", () => {
+    const result = { upsert: [{ description: "A", unit: "m2", rate: "1.00" }], delete: ["x", "y"], problems: [], summary: { added: 1, changed: 0, removed: 2 } };
+    expect(importBatch(result, false)).toEqual({ upsert: result.upsert, delete: [] });
+    expect(importBatch(result, true).delete).toEqual(["x", "y"]);
+  });
+
+  it("units match as the API matches them: case, spaces and m² = m2 don't matter", () => {
+    expect(unitKey(" M² ")).toBe("m2");
+    expect(unitKey("m^3")).toBe(unitKey("m³"));
+    expect(unitKey("m2")).not.toBe(unitKey("m3"));
   });
 });
 

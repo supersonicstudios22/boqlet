@@ -8,10 +8,12 @@ import { Input } from "@/components/ui/input";
 import { useOrg } from "@/features/orgs/org-context";
 import { usePricingSettings, useSavePricingSettings, type ModuleSettings } from "./api";
 import { usePricingError } from "./errors";
+import { Pricebooks } from "./pricebooks";
 import { RateList } from "./rate-list";
 
 /**
- * Org settings › Pricing (`settings.orgSections`): the rate list (D-60) and the module's settings. Every member
+ * Org settings › Pricing (`settings.orgSections`): the rate list (D-60), the pricebooks with their remembered
+ * matches (F20 §1, §3) and the module's settings. Every member
  * reads the prices; owners, admins and library editors change them (members too when the org allows it).
  */
 export function PricingSettings() {
@@ -21,6 +23,7 @@ export function PricingSettings() {
   return (
     <div className="flex flex-col gap-10" data-testid="pricing-settings">
       <RateList orgId={org.id} canEdit={canEditPrices} />
+      <Pricebooks orgId={org.id} canEdit={canEditPrices} />
       {can("editOrgSettings") && settings.data && <ModuleSettingsForm orgId={org.id} settings={settings.data} />}
     </div>
   );

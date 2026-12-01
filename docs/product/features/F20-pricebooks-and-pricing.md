@@ -1,8 +1,25 @@
 # F20 Pricebooks and pricing (pricing module)
 
-> **Status (2026-11-21):** Not built (pricing module, P48). Only the contract exists (`packages/pricing-api/openapi-pricing.yaml`).
+> **Status (2026-12-01, WP-D15):** Built in the optional pricing module (D-60, D-61): the firm's rate list by
+> item code (D-60), pricebooks per firm with an Excel/CSV import reviewed before saving, "Pick a price" with
+> remembered matches, the Pricing tab's estimate (amounts, section subtotals, total, tax), estimates frozen per
+> saved version, the priced BoQ as the working workbook with its Rate column filled. On only with the platform
+> flag and the plan entitlement `pricingModule` (docs/architecture/modules.md).
 > **Not built / differs:**
-> - No pricebooks, estimates or Pricing tab in the app; no Java or engine code.
+> - Vendors' shared price lists (§4) and offer rates ("use offer rates") come with vendors and offer requests
+>   (F11, F17, WP-D16); "Pick a price" searches the firm's own pricebooks only (`offerId` answers 400).
+> - One currency per estimate, the project's: a pricebook or rate list entry in another currency is not used
+>   (`409 currency_mismatch`, or the line flagged); no exchange rates (§2 "Currency" differs).
+> - Pricebooks live in org settings › Pricing (`/{org}/settings/pricing`, the `settings.orgSections` point), not
+>   `/{org}/pricing/pricebooks`; their download is CSV (`items.csv`, also as an empty template), not
+>   `template.xlsx`; the import reads .xlsx and .csv with the engine's table reader.
+> - Not yet: bulk edits ("+5 % on the selection"), the trade filter in the editor (the API has it), a
+>   virtualised editor (a plain table), the "Price sources" sheet of the priced BoQ, "matches pointing nowhere"
+>   as a view of its own (they are listed first among the remembered matches).
+> - A line's remembered match prices it on sight (shown as "remembered"); "Fill remembered prices" makes those
+>   prices the line's own, so a later pricebook change doesn't move them.
+> - The working workbook any lead, estimator or approver exports carries the rates; it is listed for the whole
+>   project on the Exports tab (viewers included). The issue workbook never carries them.
 
 **Pricing module (P36): separate and removable.** Nothing in the core app depends on this
 feature. It reads core data through the module boundary (`docs/architecture/modules.md`) and
@@ -137,8 +154,8 @@ Vendor: `GET /pricing/vendor/pricebooks`, `POST /pricing/vendor/pricebooks`, and
 
 ## Acceptance criteria
 
-- [ ] A firm imports a 500-item pricebook from Excel, reviews the proposed items and saves; a later upload with 3 changed rates shows exactly those 3 changes.
-- [ ] On the Duplex BoQ, picking prices for 10 lines and then opening a second project with the same item numbers prefills those 10 lines as "remembered".
-- [ ] "Pick a price" shows the firm's own pricebooks and only the price lists vendors share with this firm, filtered to the line's unit.
-- [ ] Changing a quantity in the BoQ (a new run or a line edit) updates the amount on the Pricing tab; new lines appear as "without a price".
-- [ ] No quantity, line or classification changes when an estimate is edited (BR-02 extended to pricing).
+- [x] A firm imports a 500-item pricebook from Excel, reviews the proposed items and saves; a later upload with 3 changed rates shows exactly those 3 changes. (`PricebookImportTest`; `tests/modules/pricing-estimates.test.ts`, an .xlsx through the API.)
+- [x] On the Duplex BoQ, picking prices for 10 lines and then opening a second project with the same item numbers prefills those 10 lines as "remembered". (`tests/modules/pricing-estimates.test.ts`; keys in `PricebookImportTest`.)
+- [x] "Pick a price" shows the firm's own pricebooks and only the price lists vendors share with this firm, filtered to the line's unit. (Own pricebooks and the unit filter: `tests/modules/pricing-estimates.test.ts`; another firm's pricebooks are never found. Vendors' shared lists don't exist until WP-D16, so that half is met trivially and is retested there.)
+- [x] Changing a quantity in the BoQ (a new run or a line edit) updates the amount on the Pricing tab; new lines appear as "without a price". (`tests/modules/pricing-estimates.test.ts`: a line edit and a manual line, then a run.)
+- [x] No quantity, line or classification changes when an estimate is edited (BR-02 extended to pricing). (`tests/modules/pricing-estimates.test.ts`: the run's lines, the BoQ's inputs and edits compared before and after; the module writes only the `pricing` schema.)

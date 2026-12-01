@@ -10,12 +10,13 @@ possible to **delete it from the codebase without changing a line of core code**
 
 | Part | Built? |
 |---|---|
-| Contract `packages/pricing-api/openapi-pricing.yaml` and its generated client | Yes (linted by `npm run api:lint`). Implemented: settings, the rate list (D-60), the estimate's read; vendors, offer requests and the vendor area (F11, F17) answer 404 until WP-D16 |
+| Contract `packages/pricing-api/openapi-pricing.yaml` and its generated client | Yes (linted by `npm run api:lint`). Implemented: settings, the rate list (D-60); pricebooks, their import and CSV download, price search, remembered matches and the estimate with its edits, tax, frozen versions and export (D-61, F20). Vendors, offer requests, the vendor area and `template.xlsx` (F11, F17) answer 404 until WP-D16 |
 | Java module `com.boqlet.pricing` | Yes: registers through Spring Boot's auto-configuration list (`META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`), only with the platform flag `boqlet.modules.pricing.enabled` (`BOQLET_MODULES_PRICING_ENABLED=true`); its HTTP shapes are hand-written records after `openapi-pricing.yaml` (`PricingApi`) |
 | Schema `pricing`, location `db/migration-pricing` | Yes: the module migrates it itself (`PricingSchema`, history table `pricing.pricing_schema_history`) after the core's Flyway, which never sees it. Not under `db/migration`: no core version number is taken |
 | Frontend `apps/app/src/modules/pricing` | Yes (the "or" of the table below; no separate package): registered in `src/modules.ts` behind `MODULE_PRICING=1`, messages `messages/<locale>/pricing.json` named in `src/module-namespaces.ts`; everything it shows loads on demand |
 | Java SPI (`com.boqlet.api.extension`: `CoreModule`, `CoreModules`, `CoreEvents`, `ModuleTasks`) | Yes; `CoreModule.workbookRates` (D-60) fills the working workbook's Rate column |
 | Plan entitlement `pricingModule` (boolean) | Yes, from the module (`entitlementKeys`); the platform admin sets it on a plan or as an org override |
+| Core events | `version.saved` freezes a saved version's estimate (`EstimateVersions`); the others are not used yet |
 | Engine `sheets/pricing/`, `pricing.*` jobs | No: the Rate column is filled by the core export from `meta.rates`; a pricebook import reads the file with the engine's generic table reader |
 | Boundary checks | ArchUnit `CoreArchitectureTest` (core code) and `CoreTestsArchitectureTest` (core tests) never depend on `com.boqlet.pricing..` / `com.boqlet.modules..`; the ESLint `no-restricted-imports` rule (BR-41): `@/modules/*` only in `src/modules.ts`, `@ifc-boq/pricing-api` only in `src/modules/`; `PricingSwitchTest` (no bean without the flag); the core's error-code and audit-action tests read the core's package only. **No "core only" CI job** yet (a todo, below) |
 

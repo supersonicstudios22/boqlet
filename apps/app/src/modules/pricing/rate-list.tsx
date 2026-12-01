@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { useRates, useSaveRates, type RateEntry, type RateEntryInput } from "./api";
-import { useMoney } from "./estimate-tab";
+import { useMoney } from "./money";
 
 /** A row being typed: every field as text, as the inputs hold it. */
 export interface RateDraft {
