@@ -12,16 +12,18 @@ export type ManualItemRecord = Schemas["ManualItemRecord"];
 export type ManualItemInput = Schemas["ManualItemInput"];
 
 /** A BoQ's line edits (F06 §6): shown at once over the run's lines, applied on the next run. */
-export function useOverrides(boqId: string) {
+export function useOverrides(boqId: string, enabled = true) {
   return useQuery({
     queryKey: keys.overrides(boqId),
+    enabled,
     queryFn: async () => (await api.GET("/boqs/{boqId}/overrides", { params: { path: { boqId } } })).data!,
   });
 }
 
-export function useManualItems(boqId: string) {
+export function useManualItems(boqId: string, enabled = true) {
   return useQuery({
     queryKey: keys.manualItems(boqId),
+    enabled,
     queryFn: async () => (await api.GET("/boqs/{boqId}/manual-items", { params: { path: { boqId } } })).data!,
   });
 }

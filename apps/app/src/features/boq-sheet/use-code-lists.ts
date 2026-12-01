@@ -14,11 +14,12 @@ type ClassificationDoc = { codeList?: { id?: string; codes?: CodeEntry[]; separa
  * list's own id). Published
  * versions never change, so they are fetched once.
  */
-export function useCodeLists(run: Run | undefined): CodeLists {
+export function useCodeLists(run: Run | undefined, enabled = true): CodeLists {
   const ids = run?.snapshotVersions?.classificationVersionIds ?? [];
   const results = useQueries({
     queries: ids.map((id) => ({
       queryKey: keys.presetVersion(id),
+      enabled,
       staleTime: Infinity,
       queryFn: async () => (await api.GET("/preset-versions/{presetVersionId}", { params: { path: { presetVersionId: id } } })).data!,
     })),

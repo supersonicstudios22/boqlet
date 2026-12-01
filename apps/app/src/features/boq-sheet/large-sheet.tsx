@@ -126,9 +126,14 @@ export function LargeSheet({
   );
 
   // ───────── edits (review E-30) ─────────
-  const overrides = useOverrides(boq.id);
-  const manual = useManualItems(boq.id);
-  const lists = useCodeLists(run);
+  // The edits' data loads once the first rows have (the same queries as Groups and Lines, so no extra request): started
+  // together, they took the browser's connections from the rows and slowed the first paint by about a third
+  const firstGroups = useLineGroups(run.id, grouping);
+  const firstPage = useLinePages(run.id, null, null, !grouping);
+  const rowsShown = grouping ? firstGroups.isFetched : firstPage.isFetched;
+  const overrides = useOverrides(boq.id, rowsShown);
+  const manual = useManualItems(boq.id, rowsShown);
+  const lists = useCodeLists(run, rowsShown);
   const editLines = useEditLines(boq.id);
   const saveManual = useSaveManualItem(boq.id);
   const removeManual = useRemoveManualItem(boq.id);
