@@ -278,6 +278,58 @@ def test_a_gross_area_is_compared_with_the_sides_plus_the_openings():
     assert not qs
 
 
+def _slab_with_opening(gross: float, side: float = 96.0, opening: float = 4.0) -> dict:
+    """A 10 x 10 m slab whose measured sides are `side` (openings cut) with one `opening` m2 void."""
+    parsed = doc(slab({"Qto_SlabBaseQuantities": {"GrossArea": gross}}, dx=10.0, dy=10.0))
+    parsed["elements"][0]["quantities"]["geometry"]["sides"] = {"a": side, "b": side, "axis": [0.0, 0.0, 1.0]}
+    parsed["openings"] = [{"id": "o-1", "hostId": "slab-1", "area": opening, "width": 2.0, "height": 2.0, "depth": 0.2}]
+    return parsed
+
+
+def test_e02_a_gross_source_is_the_gross_area_and_net_is_less_the_openings():
+    """E-02 (N-02): GrossArea 100 m2 with a 4 m2 opening: gross 100, net 96, no contradiction."""
+    m, qs, _ = measure(_slab_with_opening(100.0))
+    s = m["slab-1"]
+    assert s["gross_area"] == pytest.approx(100.0) and s["net_area"] == pytest.approx(96.0)
+    assert s["provenance"]["gross_area"] == "reported" and s["provenance"]["net_area"] == "derived"
+    assert s["sources"]["gross_area"] == {"basis": "property", "from": "Qto_SlabBaseQuantities.GrossArea"}
+    assert s["sources"]["net_area"] == {"basis": "less_openings", "uses": ["gross_area"]}
+    assert not qs
+
+
+def test_e02_a_net_source_still_gains_the_openings_for_its_gross():
+    parsed = _slab_with_opening(100.0)
+    parsed["elements"][0]["quantities"]["reported"] = {"Qto_SlabBaseQuantities": {"NetArea": 96.0}}
+    s = measure(parsed)[0]["slab-1"]
+    assert s["net_area"] == pytest.approx(96.0) and s["gross_area"] == pytest.approx(100.0)
+    assert s["provenance"]["net_area"] == "reported" and s["provenance"]["gross_area"] == "derived"
+
+
+def test_e02_a_contradicted_gross_area_is_still_asked_and_the_geometry_keeps_both():
+    """A wrong gross (140 m2 against 96 + 4) asks; the stated gross is kept (within 0.5-2x) with its net."""
+    m, qs, _ = measure(_slab_with_opening(140.0))
+    q = qs["contradiction:area:IfcSlab:Test floor"]
+    assert q["suggestion"] == "reported"
+    assert q["params"]["reported"] == pytest.approx(140.0) and q["params"]["geometry"] == pytest.approx(100.0)
+    assert m["slab-1"]["gross_area"] == pytest.approx(140.0) and m["slab-1"]["net_area"] == pytest.approx(136.0)
+    assert m["slab-1"]["sources"]["gross_area"]["geometry"] == pytest.approx(100.0)
+    m2, _, _ = measure(_slab_with_opening(140.0), answers={"contradiction:area:IfcSlab:Test floor": "geometry"})
+    assert m2["slab-1"]["net_area"] == pytest.approx(96.0) and m2["slab-1"]["gross_area"] == pytest.approx(100.0)
+
+
+def test_e02_a_gross_area_1000_times_the_plate_is_a_unit_error():
+    m, qs, _ = measure(_slab_with_opening(100_000.0))
+    s = m["slab-1"]
+    assert s["net_area"] == pytest.approx(96.0) and s["gross_area"] == pytest.approx(100.0)
+    assert qs["contradiction:area:IfcSlab:Test floor"]["params"]["unitError"]
+
+
+def test_e02_openings_larger_than_the_stated_gross_are_not_subtracted():
+    """A Gross* value no larger than its openings cannot be their gross: kept as the net area, and asked."""
+    s = measure(_slab_with_opening(3.0, side=3.0))[0]["slab-1"]
+    assert s["net_area"] == pytest.approx(3.0) and s["gross_area"] == pytest.approx(7.0)
+
+
 def test_a_slab_width_beyond_its_thin_axis_is_not_its_thickness():
     """A-03 (QS-003): S08's pile cap states Width 3.8 m (its plan size); it is 1.0 m thick. The thin axis is used and
     the thickness contradiction recommends the geometry."""

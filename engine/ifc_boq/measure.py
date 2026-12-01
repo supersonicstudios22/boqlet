@@ -709,6 +709,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
 
         # areas
         net_area = gross_area = None
+        gross_stated = False                     # E-02: a Gross* quantity adopted as the gross area
         a_note, roof_plan = None, None
         # a wall's measured faces (A-09): a clear plate standing up whose box is no more than 1.5x its
         # thickness thick (a curved or bent wall's faces are not all found by their normal)
@@ -749,9 +750,12 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                 net_area, prov["net_area"] = rep["area"][0], "reported"
                 src["net_area"] = source("property", rep["area"][1])
                 a_note = f"net area {fmt(round(net_area, 3))} m2 from {rep['area'][1]}"
-                # the geometry's own area: a clear plate's mean side (net of openings; a gross source
-                # is compared with the side plus its openings)
-                gross_source = rep["area"][1].rsplit(".", 1)[-1].startswith("Gross")
+                # E-02: a Gross* source is the gross area (net = it less the openings), unless it is no larger
+                # than the openings, which it cannot then include. The geometry's own area: a clear plate's
+                # mean side (net of openings); a gross source is compared with the side plus its openings,
+                # so the comparison and the question are on the value the file states.
+                gross_source = (rep["area"][1].rsplit(".", 1)[-1].startswith("Gross") and open_area > 0
+                                and net_area > open_area)
                 geo_area = side_mean + (open_area if gross_source else 0.0) if side_mean else None
                 qid = contradiction_id("area", cls, type_name or el.get("name"))
                 scale = unit_scale(net_area, geo_area)
@@ -786,6 +790,16 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                              rep["area"][1], used="geometry" if use_geo else "reported")
                         notes.append(f"area {fmt(round(stated, 3))} m2 ({rep['area'][1]}) but the geometry is "
                                      f"{fmt(round(geo_area, 3))} m2" + (": geometry used" if use_geo else ""))
+                if gross_source and prov["net_area"] == "reported":
+                    # E-02: the stated value is the gross area; the net area is it less the openings
+                    gross_stated = True
+                    gross_area, prov["gross_area"], src["gross_area"] = net_area, "reported", src["net_area"]
+                    net_area, prov["net_area"] = net_area - open_area, "derived"
+                    src["net_area"] = source("less_openings", uses=("gross_area",))
+                    a_note = a_note.replace(
+                        f"net area {fmt(round(gross_area, 3))} m2 from {rep['area'][1]}",
+                        f"gross area {fmt(round(gross_area, 3))} m2 from {rep['area'][1]}, net area = gross - openings = "
+                        f"{fmt(round(gross_area, 3))} - {fmt(round(open_area, 3))} = {fmt(round(net_area, 3))} m2", 1)
             elif net_volume and thickness and volume_contradicted and side_mean:
                 # never derive an area from a volume the geometry contradicts: the measured sides instead
                 net_area, prov["net_area"] = side_mean, "geometry"
@@ -813,7 +827,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                 net_area, prov["net_area"] = g["surfaceArea"], "geometry"
                 src["net_area"] = source("surface")
                 a_note = f"net area {fmt(round(net_area, 3))} m2 = one-sided area of the open surface model"
-            if net_area is not None:
+            if net_area is not None and not gross_stated:
                 gross_area = net_area + open_area
                 prov["gross_area"] = "derived"
                 src["gross_area"] = source("plus_openings", uses=("net_area",))
