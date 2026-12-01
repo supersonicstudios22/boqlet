@@ -178,11 +178,14 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   material is the term a line is keyed by: a line whose rule does not key by material has none, because the scene
   index carries no material per element (review D-54); "changed since" compares with saved versions only (the
   Changes tab compares with earlier runs and other BoQs too).
-- Library: no manual "rebase on latest" of a "Based on it" clone onto a newer original (its draft is rebased
-  when the original is published, TF-140; a draft behind its own preset's newer version is rebased by
-  hand, A-43), a dictionary conflict is settled for all conflicting entries at once in the app (the API
-  takes a choice per entry), no rename of ids across documents (review D-35b, WP-D8b). An
-  un-archived preset is not a default or a favourite again until someone marks it.
+- Library: a "Based on it" clone's draft still moves to the original's newest version on its next save
+  without listing conflicts (TF-140); "Rebase on version n" (review D-35b) lists them for a clone whose
+  current document is on an older version. A dictionary draft's own A-43 conflicts are settled all at
+  once in the app (the API takes a choice per entry). "Rename everywhere" (review D-35b) does not rewrite
+  line edits, answers or decisions keyed by the old id (they stop matching; the dialog says so), only
+  lists the classification maps that code by an item id, and for a term reaches the presets of the org
+  the caller may edit (a project dictionary's term: that project's presets). An un-archived preset is
+  not a default or a favourite again until someone marks it.
 - A new project takes the org's default presets; pickers come in its settings, not in the creation form
   (review A-44). "Move working BoQs to version n" skips versions in review rather than withdraw them.
 - Share links to a version that is not saved, made before approval (or "Share only saved versions")
