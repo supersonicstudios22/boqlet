@@ -109,9 +109,14 @@ def classify(lines: list[dict[str, Any]], code_list: dict[str, Any], cmap: dict[
         fields = line_fields(line)
         # an answered IsExternal contradiction (D-04) decides what the map reads: "name" makes IsExternal follow
         # the wall's type, "property" lets IsExternal decide (the type is read as a plain wall). Codes only.
+        # E-11: a door, window or slab names the side ("name" = its wall's or its type's IsExternal) on the element
+        sides = {q: v for p in line.get("_parts", ()) for q, v in (p.get("external_sides") or {}).items()}
         for qid in sorted({q for p in line.get("_parts", ()) for q in p.get("code_contradictions", ())}):
             ans = decisions.get(qid)
-            if ans == "name":
+            if qid in sides:
+                if ans == "name":
+                    fields["is_external"] = sides[qid]
+            elif ans == "name":
                 fields["is_external"] = bool(x.under(fields.get("element_type"), "wall.external"))
             elif ans == "property":
                 fields["element_type"] = "wall"

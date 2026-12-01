@@ -68,6 +68,8 @@ const DERIVED: Record<string, Derive> = {
   },
   // a placeholder name the seed treats as not relevant (review C-16); a name it reads only as a general material (E-05)
   "question.unknown_name": (p) => ({ placeholder: p.placeholder === true ? "true" : "false", general: p.general === true ? "true" : "false" }),
+  // review E-11: IsExternal against the wall's type name (D-04) or a door's or window's wall
+  "question.contradiction_external": (p) => ({ against: p.against === "host" ? "host" : "name" }),
   // review E-08: proxies without a type are one question per class, with no name
   "question.unmatched": (p) => ({ named: given(p.name) }),
   "question.double_claim": (p) => ({ ruleCount: Array.isArray(p.rules) ? p.rules.length : 0 }),

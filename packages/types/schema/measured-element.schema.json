@@ -552,6 +552,13 @@
           },
           "description": "`contradiction` questions about this element whose answer decides only its codes, never a quantity (review D-04): IsExternal against its wall type (`contradiction:external:<class>:<type>`). Classification reads the answer (\"name\": IsExternal follows the type; \"property\": IsExternal decides)."
         },
+        "external_sides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "Review E-11: for a code contradiction about a door or window (its IsExternal against its host wall's), the IsExternal the answer \"name\" gives: the wall's. Codes only (rule 6)."
+        },
         "decisions": {
           "type": "array",
           "items": {

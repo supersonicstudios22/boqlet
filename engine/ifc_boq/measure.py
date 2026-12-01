@@ -114,6 +114,7 @@ QUANTITY_UNIT = {"volume": "m3", "area": "m2", "length": "m", "thickness": "m"}
 PLANAR_VERTICAL = ("IfcWall", "IfcCurtainWall", "IfcPlate")
 LINEAR_VERTICAL = ("IfcColumn", "IfcPile")
 VERTICAL_FACE_CLASSES = ("IfcFooting", "IfcColumn", "IfcBeam")   # formwork to their sides and ends: vertical_face_area (A-10, D-02)
+OPENING_FILLS = ("IfcDoor", "IfcWindow")       # elements that fill a wall's opening (E-11)
 INTERNAL_WALL_TERMS = ("wall.internal", "wall.partition", "wall.lining")   # a type that says the wall is internal
 SOFFIT_CLASSES = ("IfcBeam",)             # formwork to the faces looking down: soffit_area (D-02)
 # a column's or beam's face against one of these is cast against it, not formed; against a timber joist or a
@@ -1139,6 +1140,17 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
             code="log.measure.adopted", params=dict(name=el.get('name') or el['id'], quantities=bits))
     roll_up_parts(out, {e["id"] for e in parsed["elements"] if e["quantities"]["geometry"].get("hasBody")}, log)
     measured = {m["guid"]: m for m in out}
+    for m in out:                                    # E-11 (N-73): a door or window against its host wall's IsExternal
+        host = measured.get(m.get("host_guid") or "")
+        if (m["ifc_class"] in OPENING_FILLS and host and isinstance(m.get("is_external"), bool)
+                and isinstance(host.get("is_external"), bool) and host["is_external"] != m["is_external"]):
+            qid = contradiction_id("external_host", m["ifc_class"], m.get("type_name") or m.get("name"))
+            m.setdefault("code_contradictions", []).append(qid)
+            m.setdefault("external_sides", {})[qid] = host["is_external"]
+            if qid not in answers:
+                ask_about(asked, qid, "external", m["ifc_class"], m.get("type_name") or m.get("name"), m["guid"],
+                          {"says": "external" if host["is_external"] else "internal", "isExternal": m["is_external"],
+                           "against": "host"})
     for guid, faces in pending_faces.items():
         formed_faces(measured[guid], faces, measured, log)
     for m in out:
@@ -1255,16 +1267,23 @@ def render_property_question(q: dict) -> None:
     what, cls, type_name, d, n = q["_what"], q["_cls"], q["_type"], q["_detail"], q["occurrences"]
     head = f"{n} x {cls} '{type_name or ''}'"
     if what == "external":
+        # against: the wall's type name (D-04) or, for a door or window, its host wall's IsExternal (E-11). Unanswered,
+        # the type name decides a wall's code (the map reads the type first); a door's or window's own flag decides
+        against = d.get("against", "name")
+        who = {"name": "the type name", "host": "its wall"}[against]
+        used = "name" if against == "name" else "property"
         name_side = "External" if d["says"] == "external" else "Internal"
-        q["suggestion"] = "name"
+        q["suggestion"] = used
         q["answer"] = {"kind": "choice", "options": [
-            {"value": "name", "label": f"{name_side}, as the type name says", "recommended": True},
+            {"value": "name", "label": f"{name_side}, as {who} says", "recommended": used == "name"},
             {"value": "property", "label": f"{'External' if d['isExternal'] else 'Internal'}, as IsExternal says "
-                                           f"({'true' if d['isExternal'] else 'false'})", "recommended": False}]}
+                                           f"({'true' if d['isExternal'] else 'false'})", "recommended": used == "property"}]}
         q["code"] = "question.contradiction_external"
-        q["params"] = {"count": n, "ifcClass": cls, "typeName": type_name, "says": d["says"], "isExternal": d["isExternal"]}
-        q["message"] = (f"{head}: the type name says {d['says']}, but IsExternal is {'true' if d['isExternal'] else 'false'}. "
-                        "Until you answer, the type name decides. Which is right? It changes the code, not a quantity.")
+        q["params"] = {"count": n, "ifcClass": cls, "typeName": type_name, "says": d["says"], "isExternal": d["isExternal"],
+                       **({"against": against} if against != "name" else {})}
+        q["message"] = (f"{head}: {who} says {d['says']}, but IsExternal is {'true' if d['isExternal'] else 'false'}. "
+                        f"Until you answer, {'the type name' if used == 'name' else 'its own IsExternal'} decides. "
+                        "Which is right? It changes the code, not a quantity.")
     else:
         own = ", ".join(d["materials"])
         q["suggestion"] = "layers"

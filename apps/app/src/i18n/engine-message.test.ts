@@ -237,6 +237,9 @@ describe("engine messages (F15 §4, contract change C01)", () => {
       "2 × IfcSlab “Pad 2”: the name says “pad”. Is it a slab? Check the class before pricing it as one.",
     );
     expect(render({ code: "unhosted_opening", params: { ...EXAMPLES.unhosted_opening, wall: null }, message: "" }).text).toBe("IfcWindow “Window 1” fills no opening: no wall is reduced by it.");
+    expect(render({ code: "question.contradiction_external", params: { count: 1, ifcClass: "IfcWindow", typeName: "W1", says: "external", isExternal: false, against: "host" }, message: "" }).text).toBe(
+      "1 × IfcWindow “W1”: its wall says external, but IsExternal is false. Until you answer, its own IsExternal decides. Which is right? It changes the code, not a quantity.",
+    );
     expect(render({ code: "question.unmatched", params: { count: 86, ifcClass: "IfcBuildingElementProxy", name: null }, message: "" }).text).toBe(
       "86 × IfcBuildingElementProxy without a type not measured by any rule. Assign a rule or exclude.",
     );

@@ -290,6 +290,11 @@ export interface MeasuredElement {
    * reads the answer ("name": IsExternal follows the type; "property": IsExternal decides).
    */
   code_contradictions?: string[];
+  /**
+   * Review E-11: for a code contradiction about a door or window (its IsExternal against its host wall's), the
+   * IsExternal the answer "name" gives: the wall's. Codes only (rule 6).
+   */
+  external_sides?: Record<string, boolean>;
   /** The `contradiction` answers (question ids) that decided how this element was measured (A-06). */
   decisions?: string[];
 }

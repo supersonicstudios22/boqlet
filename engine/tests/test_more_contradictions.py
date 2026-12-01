@@ -133,3 +133,59 @@ def test_a_code_conflict_answer_chooses_the_code():
     assert quantities(answered) == quantities(r)
     line = next(l for l in answered["lines"] if l["ruleId"] == "walls")
     assert line["codes"]["acme-cost-codes"]["source"] == "decision"
+
+
+# ---------------------------------------------------------------- IsExternal on openings and slabs (E-11)
+def by_external() -> tuple[dict, dict]:
+    """A firm's code list that codes windows and slabs by IsExternal (no shipped map reads it on them)."""
+    cl, m = presets.load_classification("acme-cost-codes")
+    cl = {**cl, "id": "by-ext", "codes": [{"code": "X", "title": "By IsExternal"}, {"code": "X.1", "title": "External"},
+                                          {"code": "X.2", "title": "Internal"}]}
+    m = {**m, "id": "by-ext-map", "codeList": "by-ext", "onUnmapped": "flag", "rules": [
+        {"id": "ext", "match": {"where": "is_external = true"}, "code": "X.1", "priority": 1},
+        {"id": "int", "match": {"where": "is_external = false"}, "code": "X.2", "priority": 2}]}
+    return cl, m
+
+
+def window_doc() -> dict:
+    w = wall("w1", "Exterior wall 300", "concrete", True)
+    win = member("win1", "IfcWindow", "timber", (1, 0, 1, 2, 0.1, 2))
+    win["objectType"], win["hostId"] = "W1", "w1"
+    win["psets"] = {"Pset_WindowCommon": {"IsExternal": False}}
+    return frame_doc(w, win)
+
+
+def line_code(r: dict, rule: str) -> str:
+    return next(l["codes"]["by-ext"]["code"] for l in r["lines"] if l["ruleId"] == rule)
+
+
+def test_e11_a_window_flagged_internal_in_an_external_wall_is_asked():
+    q_id = "contradiction:external_host:IfcWindow:W1"
+    r = run(window_doc(), classification=by_external())
+    q = next(q for q in r["questions"] if q["id"] == q_id)
+    assert q["guids"] == ["win1"] and q["params"]["against"] == "host" and q["params"]["says"] == "external"
+    assert "its wall says external" in q["message"] and not q["blocking"] and q["suggestion"] == "property"
+    assert line_code(r, "windows") == "X.2"                                   # unanswered: the element's own flag
+    named = run(window_doc(), {q_id: "name"}, classification=by_external())
+    assert line_code(named, "windows") == "X.1"                               # answered: as its wall says
+    assert quantities(named) == quantities(r)                                 # rule 6: codes only
+    assert line_code(run(window_doc(), {q_id: "property"}, classification=by_external()), "windows") == "X.2"
+
+
+def test_e11_an_element_is_not_asked_against_its_types_default_flag():
+    """DEC-317: a type's IsExternal is the authoring tool's default (S07: curtain-wall windows, plates and members
+    flagged external on the element, false on the type); comparing them only adds noise, so it is not asked."""
+    slab = member("s1", "IfcSlab", "concrete", (0, 0, 0, 5, 4, 0.2))
+    slab["objectType"] = "Floor 200"
+    slab["typePsets"] = {"Pset_SlabCommon": {"IsExternal": False}}
+    slab["psets"] = {"Pset_SlabCommon": {"IsExternal": True}}
+    r = run(frame_doc(slab), classification=by_external())
+    assert not [q for q in r["questions"] if "external" in q["id"]] and line_code(r, "slabs") == "X.1"
+
+
+def test_e11_agreeing_or_missing_flags_ask_nothing():
+    d = window_doc()
+    d["elements"][1]["psets"] = {"Pset_WindowCommon": {"IsExternal": True}}
+    assert not [q for q in run(d)["questions"] if "external" in q["id"]]
+    d["elements"][1]["psets"] = {}
+    assert not [q for q in run(d)["questions"] if "external" in q["id"]]
