@@ -250,7 +250,16 @@ export interface BoqLine {
   codes: Record<string, LineCode>; // keyed by CodeList.id
   /** Where the line's elements are: their storey, or (review D-43) the facility part of elements with no storey
    *  (an IFC4.3 bridge or road part). */
-  location?: { storey?: string; storeys?: string[]; part?: string; parts?: string[] };
+  location?: {
+    storey?: string;
+    /** The line's storey's elevation in metres (the lowest of that name in a federation): storey sections run
+     *  bottom to top by it (review E-17). Absent when the storey states none, or the line is on several. */
+    elevation?: number;
+    /** Several storeys, bottom to top (by elevation, then name). */
+    storeys?: string[];
+    part?: string;
+    parts?: string[];
+  };
   tags: string[];
   notes: string[];
   /**

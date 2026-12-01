@@ -2277,11 +2277,16 @@
             "storey": {
               "type": "string"
             },
+            "elevation": {
+              "type": "number",
+              "description": "The line's storey's elevation in metres (the lowest of that name in a federation): storey sections run bottom to top by it (review E-17). Absent when the storey states none, or the line is on several."
+            },
             "storeys": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "description": "Several storeys, bottom to top (by elevation, then name)."
             },
             "part": {
               "type": "string"

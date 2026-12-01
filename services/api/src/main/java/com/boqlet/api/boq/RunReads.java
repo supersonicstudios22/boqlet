@@ -251,7 +251,8 @@ class RunReads {
 
     /**
      * Group subtotals of a built-in grouping (review E-30), by the same rule as {@link #groups} (BR-63, review D-09).
-     * The path is the section; storeys in name order, rules in the order the sheet first lists them; the sections
+     * The path is the section; storeys bottom to top by their lines' {@code location.elevation} (review E-17; those
+     * without one after, in name order), rules in the order the sheet first lists them; the sections
      * {@code ~several} / {@code ~manual} and the empty one (no storey) last. Code and title are the section (the app
      * names the rules and the special sections).
      */
@@ -264,6 +265,8 @@ class RunReads {
                 FROM (
                     SELECT""" + " " + builtIn.groupKey() + """
                          AS path, x.unit, x.excluded, x.quantity, x.sort_index,
+                        CASE WHEN jsonb_typeof(x.location->'elevation') = 'number'
+                             THEN CAST(x.location->>'elevation' AS numeric) END AS elevation,
                         coalesce(jsonb_typeof(x.display) = 'object', false) AS has_display,
                         CASE WHEN jsonb_typeof(x.display) = 'object' THEN x.display->>'unit' ELSE x.unit END AS shown_unit,
                         CASE WHEN jsonb_typeof(x.display) = 'object' THEN CAST(x.display->>'quantity' AS numeric) ELSE x.quantity END AS shown_quantity
@@ -273,7 +276,8 @@ class RunReads {
                     ) x) grp
                 GROUP BY grp.path
                 ORDER BY grp.path = '', grp.path LIKE '~%',
-                """ + (builtIn == BuiltIn.RULE ? "min(grp.sort_index), grp.path" : "grp.path");
+                """ + (builtIn == BuiltIn.RULE ? "min(grp.sort_index), grp.path"
+                        : "min(grp.elevation) IS NULL, min(grp.elevation), grp.path");
         return named.query(sql, args, (row, index) -> group(row));
     }
 

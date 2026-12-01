@@ -284,6 +284,18 @@ describe("grouping without a classification (review C-07)", () => {
     expect(linesInGroup(unclassified, GROUP_STOREY, UNCLASSIFIED)).toEqual([unclassified[4]!.key]);
   });
 
+  it("runs storeys bottom to top by their elevation, whatever their names (review E-17)", () => {
+    const named = [
+      line(null, { key: "a", location: { storey: "First floor", elevation: 3 } }),
+      line(null, { key: "b", location: { storey: "Basement", elevation: -3 } }),
+      line(null, { key: "c", location: { storey: "Ground floor", elevation: 0 } }),
+      line(null, { key: "d", location: { storey: "Attic" } }),
+      line(null, { key: "e", location: { storeys: ["Basement", "Ground floor"] } }),
+    ];
+    expect(groupsOf(buildRows(named, GROUP_STOREY)).map((g) => g.id)).toEqual(["Basement", "Ground floor", "First floor", "Attic", SEVERAL_STOREYS]);
+    expect(facets(named).storeys).toEqual(["Basement", "Ground floor", "First floor", "Attic"]);
+  });
+
   it("groups by the rule that measured the line, in the rule set's order, lines added by hand last", () => {
     const groups = groupsOf(buildRows(unclassified, GROUP_RULE, new Set(), null, { ruleLabels: labels }));
     expect(groups.map((g) => [g.code, g.title])).toEqual([["walls", "Walls"], ["slabs", "Floor slabs"], ["stairs", "stairs"], [MANUAL_LINES, null]]);

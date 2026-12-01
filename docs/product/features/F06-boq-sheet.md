@@ -35,7 +35,7 @@ regenerations and new model versions, and are always visible as edits (BR-09).
    (paging with server-side grouping only when lines > 20,000, see NFR). Lines without a code
    in the chosen system go to an "Unclassified" group at the end. They are never hidden (BR-03).
    **Built-in groupings** (review C-07, DEC-58): "Group by" also offers **Storey** (one section per
-   storey in natural order, then "Several storeys", then "No storey") and **Measured as** (one
+   storey bottom to top by its elevation, review E-17; a storey without one after them in natural order; then "Several storeys", then "No storey") and **Measured as** (one
    section per rule, in the rule set's order, then "Added by hand"), each with the BR-63 subtotals;
    they need no classification and never change a number (rule 6). Under them Item, the item texts
    and the position numbers stay those of the first classification, and lines can't be dragged onto

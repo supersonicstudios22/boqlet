@@ -285,8 +285,11 @@ def test_a_bill_without_a_classification_groups_by_storey_or_rule_with_subtotals
         rule_order = list(dict.fromkeys(labels[l["ruleId"]] for l in result["lines"] if l["ruleKind"] != "manual"))
         assert headings[:-1] == rule_order
     else:
+        # review E-17: storeys bottom to top, by the elevation their lines carry
         storeys = [h for h in headings if h not in ("Several storeys", "No storey")]
-        assert storeys and storeys == sorted(storeys, key=lambda s: [int(t) if t.isdigit() else t.lower() for t in __import__("re").split(r"(\d+)", s)])
+        level = {l["location"]["storey"]: l["location"]["elevation"] for l in result["lines"]
+                 if (l.get("location") or {}).get("elevation") is not None}
+        assert storeys and len(level) > 1 and storeys == sorted(storeys, key=lambda s: level[s])
     assert grouped["A2"].value.split("|")[1].strip() == f"Grouping: {'Storey' if grouping == '~storey' else 'Measured as'}"
 
 
@@ -427,3 +430,20 @@ def test_rates_from_a_module_fill_the_rate_column_of_the_working_workbook_only(d
     assert others and all(value is None for value in others)
     issue = _sheet(export(result, {**meta, "profile": "issue"}))
     assert all(issue.cell(r, 5).value is None for r in range(6, issue.max_row + 1) if issue.cell(r, 9).value)
+
+
+def test_storey_sections_run_bottom_to_top_whatever_their_names():
+    """Review E-17 (N-47): "Ground floor" before "First floor" and "Basement" first, though their names sort the
+    other way; a storey without an elevation comes after those with one, a line on several storeys and the "none"
+    section last."""
+    from ifc_boq.export_formats import layout
+
+    def line(key, location):
+        return {"key": key, "ruleId": "walls", "ruleKind": "item", "description": key, "unit": "m2", "quantity": 1.0,
+                "source": "measured", "codes": {}, "location": location, "notes": [], "keys": {}}
+    lines = [line("a", {"storey": "First floor", "elevation": 3.0}), line("b", {"storey": "Basement", "elevation": -3.0}),
+             line("c", {"storey": "Ground floor", "elevation": 0.0}), line("d", {"storey": "Attic"}),
+             line("e", {"storeys": ["Basement", "Ground floor"]}), line("f", {})]
+    rows = layout({"lines": lines, "ruleSet": {}}, {"groupBy": "~storey"}).rows
+    assert [r.description for r in rows if r.kind == "section"] == [
+        "Basement", "Ground floor", "First floor", "Attic", "Several storeys", "No storey"]

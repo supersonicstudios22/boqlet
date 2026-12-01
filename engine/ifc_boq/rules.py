@@ -1176,8 +1176,17 @@ class RuleEngine:
             vals = {f: Counter(_key(p.get(f)) for p in parts) for f in MIXABLE}
             line["_fields"] = {f: _unkey(c.most_common(1)[0][0]) for f, c in vals.items()}
             line["_mixed"] = sorted(f for f, c in vals.items() if len(c) > 1)
-            storeys = sorted({p.get("storey") for p in parts if p.get("storey")})
+            # storeys bottom to top (review E-17): by the lowest elevation a storey of that name has, then by name
+            levels: dict[str, float | None] = {}
+            for p in parts:
+                if name := p.get("storey"):
+                    z = p.get("storey_elevation")
+                    have = levels.get(name)
+                    levels[name] = z if have is None else (have if z is None else min(have, z))
+            storeys = sorted(levels, key=lambda n: (levels[n] is None, levels[n] or 0.0, n))
             line["location"] = {"storey": storeys[0]} if len(storeys) == 1 else ({"storeys": storeys} if storeys else {})
+            if len(storeys) == 1 and isinstance(z0 := levels[storeys[0]], (int, float)):
+                line["location"]["elevation"] = round(float(z0), 6)
             # review D-43: elements with no storey (infrastructure) are located by their facility part
             located = sorted({p.get("part") for p in parts if p.get("part") and not p.get("storey")})
             if located:

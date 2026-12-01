@@ -89,7 +89,7 @@ def layout(result: dict[str, Any], meta: dict[str, Any]) -> Layout:
             continue
         node = root
         for step in section_path(line, grouping, primary, labels) or [{"code": "~", "title": none_title}]:
-            node = node.child(step["code"], step["title"])
+            node = node.child(step["code"], step["title"], step.get("order"))
         node.lines.append(line)
     separator = str(meta.get("separator") or next((s.get("separator") for s in systems if s["id"] == primary and s.get("separator")), "."))
     positions = meta.get("positionNumbers") or position_numbers(lines, primary, separator)

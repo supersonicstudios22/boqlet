@@ -92,7 +92,8 @@ export function codeSystemOf(grouping: string | null, systems: readonly { id: st
   return isBuiltInGrouping(grouping) ? (systems[0]?.id ?? null) : grouping;
 }
 
-type Segment = { code: string; title: string | null };
+/** `order`: a storey's elevation (review E-17), so storey sections run bottom to top. */
+type Segment = { code: string; title: string | null; order?: number };
 
 /**
  * The sections a line goes under (the Excel's `section_path`): its code path in the grouping classification, or one
@@ -113,7 +114,7 @@ export function groupPath(l: Pick<SheetLine, "codes" | "location" | "ruleId" | "
   if (!grouping) return [];
   if (grouping === GROUP_STOREY) {
     const storeys = storeysOf(l.location);
-    if (storeys.length === 1) return [{ code: storeys[0]!, title: storeys[0]! }];
+    if (storeys.length === 1) return [{ code: storeys[0]!, title: storeys[0]!, ...(typeof l.location?.elevation === "number" ? { order: l.location.elevation } : {}) }];
     return storeys.length ? [{ code: SEVERAL_STOREYS, title: null }] : [];
   }
   if (grouping === GROUP_RULE) {
@@ -190,13 +191,21 @@ export function facets(lines: readonly Pick<SheetLine, "location" | "family" | "
   const storeys = new Set<string>();
   const families = new Set<string>();
   const models = new Set<string>();
+  const level = new Map<string, number>();         // the storeys' elevations: the menu runs bottom to top (E-17)
   for (const l of lines) {
     for (const s of storeysOf(l.location)) storeys.add(s);
+    const z = l.location?.elevation;
+    if (l.location?.storey && typeof z === "number") level.set(l.location.storey, Math.min(z, level.get(l.location.storey) ?? z));
     if (l.family) families.add(l.family);
     for (const e of l.trace.elements) if (e.model) models.add(e.model);
   }
   const sorted = (s: Set<string>) => [...s].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  return { storeys: sorted(storeys), families: sorted(families), models: sorted(models) };
+  const byLevel = (a: string, b: string) => {
+    const za = level.get(a), zb = level.get(b);
+    if ((za === undefined) !== (zb === undefined)) return za === undefined ? 1 : -1;
+    return za !== undefined && zb !== undefined && za !== zb ? za - zb : a.localeCompare(b, undefined, { numeric: true });
+  };
+  return { storeys: [...storeys].sort(byLevel), families: sorted(families), models: sorted(models) };
 }
 
 interface Node {
@@ -209,6 +218,8 @@ interface Node {
   lines: SheetLine[];
   /** The lines in the group's totals: its own and its subgroups', without excluded lines. */
   members: SheetLine[];
+  /** A storey's elevation (review E-17): the lowest its lines carry. */
+  order?: number;
 }
 
 const node = (id: string, code: string, title: string | null, seq = 0): Node => ({ seq, id, code, title, children: new Map(), lines: [], members: [] });
@@ -252,11 +263,17 @@ export function subtotal(lines: readonly ShowableLine[]) {
   return { count: included.length, unit, quantity };
 }
 const byCode = (a: Node, b: Node) => (a.id === UNCLASSIFIED ? 1 : b.id === UNCLASSIFIED ? -1 : a.code.localeCompare(b.code, undefined, { numeric: true }));
-/** Built-in sections: storeys in natural order, rules in the order they come; the extra sections next to last. */
+/**
+ * Built-in sections: storeys bottom to top by elevation (review E-17; those without one after, in natural order), rules
+ * in the order they come; the extra sections next to last.
+ */
 const byBuiltIn = (grouping: BuiltInGrouping) => (a: Node, b: Node) => {
   const rank = (n: Node) => (n.id === UNCLASSIFIED ? 2 : n.code.startsWith("~") ? 1 : 0);
   if (rank(a) !== rank(b)) return rank(a) - rank(b);
-  return grouping === GROUP_RULE ? a.seq - b.seq : a.code.localeCompare(b.code, undefined, { numeric: true });
+  if (grouping === GROUP_RULE) return a.seq - b.seq;
+  if ((a.order === undefined) !== (b.order === undefined)) return a.order === undefined ? 1 : -1;
+  if (a.order !== undefined && b.order !== undefined && a.order !== b.order) return a.order - b.order;
+  return a.code.localeCompare(b.code, undefined, { numeric: true });
 };
 
 /** The columns a header click sorts by (review C-06, DEC-46). */
@@ -346,6 +363,7 @@ export function buildRows(
         id = id ? `${id}/${seg.code}` : seg.code;
         let next = at.children.get(seg.code);
         if (!next) at.children.set(seg.code, (next = node(id, seg.code, seg.title, at.children.size)));
+        if (seg.order !== undefined && (next.order === undefined || seg.order < next.order)) next.order = seg.order;
         at = next;
         chain.push(at);
       }

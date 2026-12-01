@@ -135,6 +135,21 @@ class GroupSubtotalTest {
         // in the order the sheet first lists them, the manual lines last
         assertThat(rules).extracting(com.boqlet.contract.model.LineGroup::getPath).containsExactly("walls", "slabs", "deck", "~manual");
         assertThat(rules.getFirst().getQuantity().get()).isEqualByComparingTo("5");
+        // review E-17: storeys bottom to top by their lines' elevation, whatever their names; those without one after
+        UUID levels = UUID.randomUUID();
+        String[] byLevel = {
+                "{\"ruleId\": \"walls\", \"ruleKind\": \"item\", \"unit\": \"m2\", \"quantity\": 1, \"location\": {\"storey\": \"Ground floor\", \"elevation\": 0}}",
+                "{\"ruleId\": \"walls\", \"ruleKind\": \"item\", \"unit\": \"m2\", \"quantity\": 1, \"location\": {\"storey\": \"Attic\"}}",
+                "{\"ruleId\": \"walls\", \"ruleKind\": \"item\", \"unit\": \"m2\", \"quantity\": 1, \"location\": {\"storey\": \"Basement\", \"elevation\": -3.05}}",
+                "{\"ruleId\": \"walls\", \"ruleKind\": \"item\", \"unit\": \"m2\", \"quantity\": 1, \"location\": {\"storey\": \"First floor\", \"elevation\": 3}}",
+        };
+        for (int i = 0; i < byLevel.length; i++) {
+            named.update("INSERT INTO run_lines (run_id, line, sort_index) VALUES (:run, CAST(:line AS jsonb), :index)",
+                    new MapSqlParameterSource().addValue("run", levels).addValue("line", byLevel[i]).addValue("index", i));
+        }
+        assertThat(RunReads.builtInGroups(named, filter, new MapSqlParameterSource().addValue("run", levels), RunReads.BuiltIn.STOREY))
+                .extracting(com.boqlet.contract.model.LineGroup::getPath)
+                .containsExactly("Basement", "Ground floor", "First floor", "Attic");
         for (var b : RunReads.BuiltIn.values()) {
             for (var g : RunReads.builtInGroups(named, filter, args, b)) {
                 int inGroup = named.queryForObject("SELECT count(*)" + filter + " AND " + b.lineKey() + " = :path",

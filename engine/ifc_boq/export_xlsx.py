@@ -188,21 +188,27 @@ class _Group:
     children: dict[str, _Group]
     lines: list[dict[str, Any]]
 
-    def __init__(self, code: str, title: str, seq: int = 0) -> None:
+    def __init__(self, code: str, title: str, seq: int = 0, order: float | None = None) -> None:
         self.code, self.title, self.seq, self.children, self.lines = code, title, seq, {}, []
+        self.order = order            # a storey's elevation (review E-17): storeys bottom to top
 
-    def child(self, code: str, title: str) -> _Group:
-        return self.children.setdefault(code, _Group(code, title, len(self.children)))
+    def child(self, code: str, title: str, order: float | None = None) -> _Group:
+        group = self.children.setdefault(code, _Group(code, title, len(self.children), order))
+        if order is not None and (group.order is None or order < group.order):
+            group.order = order
+        return group
 
     def all_lines(self) -> list[dict[str, Any]]:
         return [*self.lines, *(line for child in self.children.values() for line in child.all_lines())]
 
     def sorted_children(self, grouping: str | None = None) -> list[_Group]:
-        """Codes and storeys in natural order; rules in the order their lines come (the rule set's order);
-        the built-in extra sections ("Several storeys", "Added by hand") next to last, the "none" section last."""
-        def key(g: _Group) -> tuple[bool, bool, int, list[tuple[int, int, str]]]:
+        """Codes in natural order; storeys bottom to top by elevation (review E-17; those without one after, in
+        natural order); rules in the order their lines come (the rule set's order); the built-in extra sections
+        ("Several storeys", "Added by hand") next to last, the "none" section last."""
+        def key(g: _Group) -> tuple[bool, bool, int, bool, float, list[tuple[int, int, str]]]:
             special = g.code.startswith("~")
-            return (g.code == "~", special, g.seq if grouping == GROUP_RULE else 0, _natural(g.code))
+            return (g.code == "~", special, g.seq if grouping == GROUP_RULE else 0, g.order is None, g.order or 0.0,
+                    _natural(g.code))
         return sorted(self.children.values(), key=key)
 
 
@@ -217,7 +223,7 @@ def section_path(line: dict[str, Any], grouping: str | None, primary: str | None
         storeys = location.get("storeys") or ([location["part"]] if location.get("part") else location.get("parts") or [])
         storey = location.get("storey") or (storeys[0] if len(storeys) == 1 else None)
         if storey:
-            return [{"code": str(storey), "title": str(storey)}]
+            return [{"code": str(storey), "title": str(storey), "order": location.get("elevation")}]
         return [{"code": SEVERAL_STOREYS, "title": "Several storeys"}] if storeys else []
     if grouping == GROUP_RULE:
         if line.get("ruleKind") == "manual":
@@ -367,7 +373,7 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
             continue
         node = root
         for step in section_path(l, grouping, primary, rule_labels) or [{"code": "~", "title": none_title}]:
-            node = node.child(step["code"], step["title"])
+            node = node.child(step["code"], step["title"], step.get("order"))
         node.lines.append(l)
     roundtrip_rows: list[tuple[int, str, str, str | None]] = []
     # Review C-23: Ref is each line's position number (the group rows keep their codes); it was the group code
