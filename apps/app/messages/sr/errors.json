@@ -164,6 +164,7 @@
     "domain_taken": "Druga organizacija je već potvrdila ovaj domen.",
     "invalid_domain": "Unesite domen, na primer example.com.",
     "request_not_open": "Ovaj zahtev za plan je već obrađen ili zatvoren.",
-    "version_latest": "Najnovija verzija modela ne može da se arhivira; prvo otpremite noviju."
+    "version_latest": "Najnovija verzija modela ne može da se arhivira; prvo otpremite noviju.",
+    "upload_resume_mismatch": "Izabrana datoteka nije datoteka ove verzije."
   }
 }

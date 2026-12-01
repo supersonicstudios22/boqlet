@@ -155,8 +155,9 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   given after the lines are measured, and a code may read a quantity); there is no 2D/PDF takeoff (a second tool
   still measures drawings), and an imported block is not linked to its file (importing it again adds the rows
   that changed as new lines, the unchanged ones keep their ids).
-- An interrupted upload resumes only in the tab that started it (A-40 keeps the parts sent in
-  memory); after a reload the file goes up again as a new version.
+- An upload interrupted in another page resumes only when the person chooses the same file again on the
+  version page (review E-27); a file under 100 MiB (one PUT) is then sent whole again, and a store whose part
+  ETags are not MD5s gets every part again.
 - Scope rules are edited per model (the default for new BoQs) and per BoQ (review D-34); the scope dialog
   counts what each rule selects by class in the version (review E-32), with names as the project's dictionaries
   resolve them (not a BoQ's own dictionaries or name answers) and before ownership and the other models decide the

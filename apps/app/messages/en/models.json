@@ -37,7 +37,10 @@
     "uploading": "Uploading {pct} %",
     "retrying": "Uploading {pct} %: the connection dropped, trying again…",
     "stopped": "The upload of {name} stopped at {pct} %.",
-    "resume": "Resume upload"
+    "resume": "Resume upload",
+    "resumeChoose": "Resume upload…",
+    "resumeHint": "This version is still waiting for its file. Choose {name} again: only the parts not sent yet go up.",
+    "resumeMismatch": "That is not this version's file: choose {name} ({size} bytes)."
   },
   "status": {
     "awaiting_upload": "Waiting for the file",

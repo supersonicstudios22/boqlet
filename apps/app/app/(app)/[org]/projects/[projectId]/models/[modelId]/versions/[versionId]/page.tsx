@@ -8,7 +8,7 @@ import { InputCheckReport } from "@/features/models/input-check-report";
 import { LazyModelViewer as ModelViewer } from "@/features/viewer/lazy-viewer";
 import { NamesPreview } from "@/features/models/names-preview";
 import { RemoveVersion } from "@/features/models/remove-version";
-import { UploadButton } from "@/features/models/upload-button";
+import { ResumeUploadButton, UploadButton } from "@/features/models/upload-button";
 import { ArchiveVersion, UsedBy, VersionNote } from "@/features/models/version-usage";
 import { VersionStatus } from "@/features/models/version-status";
 import { Button } from "@/components/ui/button";
@@ -117,6 +117,8 @@ export default function ModelVersionPage({ params }: { params: Promise<{ modelId
         </div>
       )}
       {v.status !== "ready" && <VersionStatus version={v} detailed tag={false} />}
+      {/* Review E-27: an upload stopped in an earlier page resumes here: the same file, only the missing parts. */}
+      {v.status === "awaiting_upload" && can("editModels") && <ResumeUploadButton version={v} onUploaded={() => void version.refetch()} />}
       {v.status === "failed" && can("editModels") && (
         // C-39: a failure has a way on: another file (the model's next version), or remove this attempt.
         <div className="flex flex-wrap items-start gap-3" data-testid="failed-actions">

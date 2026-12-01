@@ -164,6 +164,7 @@
     "domain_taken": "Another organisation has verified this domain.",
     "invalid_domain": "Enter a domain such as example.com.",
     "request_not_open": "This plan request was already handled or closed.",
-    "version_latest": "The model's latest version can't be archived; upload a newer one first."
+    "version_latest": "The model's latest version can't be archived; upload a newer one first.",
+    "upload_resume_mismatch": "The chosen file is not this version's file."
   }
 }

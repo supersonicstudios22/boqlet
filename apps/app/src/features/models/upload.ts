@@ -3,6 +3,7 @@ import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import { idempotencyHeaders } from "@/api/idempotency";
 import { MB } from "@/lib/file-size";
+import { md5Hex } from "@/lib/md5";
 
 type Instructions = Schemas["UploadInstructions"];
 
@@ -128,6 +129,43 @@ const completeUpload = async (versionId: string, parts: { partNumber: number; et
 
 /** Statuses worth another try: no answer, an expired or refused signature, throttling, storage errors. */
 const retryable = (status: number) => status === 0 || status === 403 || status === 408 || status === 429 || status >= 500;
+
+/** The file chosen to resume an upload is the version's: same name, same size (review E-27). */
+export const sameUpload = (version: Pick<Schemas["ModelVersion"], "fileName" | "sizeBytes">, file: File) =>
+  file.name === version.fileName && file.size === version.sizeBytes;
+
+/** An S3 ETag as the MD5 hex it is for a part: quotes off, lowercase; null when it isn't one (another store's form). */
+const md5Of = (etag: string) => {
+  const hex = etag.replace(/"/g, "").toLowerCase();
+  return /^[0-9a-f]{32}$/.test(hex) ? hex : null;
+};
+
+/**
+ * An upload interrupted in an earlier page (review E-27): the person chose the file again. Fresh signed URLs, and the
+ * parts storage already holds (`uploadedParts`) count as sent only where their ETag is the MD5 of the chosen file's
+ * same bytes: a different file with the same name and size sends every part again. `sendModelUpload` then sends
+ * only the rest. The file's name and size must be the version's (`sameUpload`, checked by the caller first).
+ */
+export async function resumeModelUpload(
+  version: Pick<Schemas["ModelVersion"], "id" | "fileName" | "sizeBytes">,
+  file: File,
+  options: { renew?: (versionId: string) => Promise<Instructions>; hash?: (bytes: Uint8Array) => string } = {},
+): Promise<UploadSession> {
+  const { renew = renewUpload, hash = md5Hex } = options;
+  if (!sameUpload(version, file)) throw new ApiError(0, "upload_resume_mismatch", "The chosen file is not this version's file.");
+  const instructions = await renew(version.id);
+  const sent = new Map<number, string>();
+  const plan = planParts(file.size, instructions);
+  if (plan.multipart) {
+    for (const held of instructions.uploadedParts ?? []) {
+      const part = plan.parts.find((p) => p.partNumber === held.partNumber);
+      const expected = md5Of(held.etag);
+      if (!part || !expected || held.sizeBytes !== part.end - part.start) continue;
+      if (hash(new Uint8Array(await file.slice(part.start, part.end).arrayBuffer())) === expected) sent.set(held.partNumber, held.etag);
+    }
+  }
+  return { versionId: version.id, file, instructions, sent };
+}
 
 /** Register a version (F03 §2); the bytes follow with `sendModelUpload`. */
 export async function startModelUpload(modelId: string, file: File, note?: string): Promise<UploadSession> {

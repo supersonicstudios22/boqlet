@@ -1671,6 +1671,12 @@ export interface components {
                 url: string;
             }[];
             partSizeBytes?: number;
+            /** @description Only from `renewModelUpload` of a multipart upload (review E-27): the parts storage already holds, with their `ETag` (an MD5 of the part's bytes for S3-compatible storage, quoted) and size. A part whose ETag doesn't match the chosen file's bytes is sent again (it replaces the held one) */
+            uploadedParts?: {
+                partNumber: number;
+                etag: string;
+                sizeBytes: number;
+            }[];
         };
     };
     responses: {

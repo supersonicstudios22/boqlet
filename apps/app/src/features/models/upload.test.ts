@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/api/client", () => ({ api: {} }));
 
 import type { Schemas } from "@ifc-boq/api";
-import { looksLikeIfc, planParts, sendModelUpload, UploadInterrupted, type PutAnswer, type UploadSession } from "./upload";
+import { createHash } from "node:crypto";
+import { looksLikeIfc, planParts, resumeModelUpload, sendModelUpload, UploadInterrupted, type PutAnswer, type UploadSession } from "./upload";
 
 const MIB = 1024 * 1024;
 const PART = 16 * MIB;
@@ -148,5 +149,57 @@ describe("looksLikeIfc (review C-39)", () => {
     expect(await looksLikeIfc(named("This is a plain text file pretending to be an IFC model. It is not STEP.", "S14.ifc"))).toBe(false);
     expect(await looksLikeIfc(named("ISO-10303-21;", "a.ifczip"))).toBe(false);
     expect(await looksLikeIfc(named("", "empty.ifc"))).toBe(false);
+  });
+});
+
+describe("resumeModelUpload (review E-27: after a reload, the same file again)", () => {
+  const SIZE = 101 * MIB;
+  const md5 = (bytes: Uint8Array) => createHash("md5").update(bytes).digest("hex");
+  /** A file whose bytes differ per part, so a part's MD5 tells it apart. */
+  const distinct = (seed: number) => {
+    const bytes = new Uint8Array(SIZE);
+    for (let n = 0; n * PART < SIZE; n++) bytes.fill((n * 7 + seed) & 0xff, n * PART, Math.min(SIZE, (n + 1) * PART));
+    return new File([bytes], "big.ifc");
+  };
+  const etagOf = async (file: File, n: number) => `"${md5(new Uint8Array(await file.slice((n - 1) * PART, Math.min(SIZE, n * PART)).arrayBuffer()))}"`;
+  const version = { id: "v1", fileName: "big.ifc", sizeBytes: SIZE };
+
+  it("counts the held parts whose ETag is the chosen file's bytes as sent, and sends only the others", async () => {
+    const file = distinct(1);
+    const held = [
+      { partNumber: 1, etag: await etagOf(file, 1), sizeBytes: PART },
+      { partNumber: 2, etag: await etagOf(file, 2), sizeBytes: PART },
+      { partNumber: 3, etag: '"00000000000000000000000000000000"', sizeBytes: PART }, // not this file's bytes: sent again
+      { partNumber: 4, etag: "not-an-md5", sizeBytes: PART }, // another store's ETag: sent again
+    ];
+    const renew = vi.fn(async () => ({ ...multipart(SIZE, "b"), uploadedParts: held }));
+    const resumed = await resumeModelUpload(version, file, { renew, hash: md5 });
+    expect(renew).toHaveBeenCalledWith("v1");
+    expect([...resumed.sent.keys()]).toEqual([1, 2]);
+
+    const { put, calls } = storage();
+    const complete = vi.fn(async () => ({ id: "v1" }) as Schemas["ModelVersion"]);
+    await sendModelUpload(resumed, () => {}, { put, complete, ...quick });
+    expect(calls.map((c) => c.url)).toEqual([3, 4, 5, 6, 7].map((n) => `https://s3/b/part/${n}`));
+    expect(complete).toHaveBeenCalledWith("v1", [
+      { partNumber: 1, etag: held[0]!.etag },
+      { partNumber: 2, etag: held[1]!.etag },
+      ...[3, 4, 5, 6, 7].map((n) => ({ partNumber: n, etag: `"etag-${n}"` })),
+    ]);
+  });
+
+  it("a different file with the same name and size sends every part again", async () => {
+    const original = distinct(1);
+    const other = distinct(2);
+    const held = [{ partNumber: 1, etag: await etagOf(original, 1), sizeBytes: PART }];
+    const resumed = await resumeModelUpload(version, other, { renew: async () => ({ ...multipart(SIZE), uploadedParts: held }), hash: md5 });
+    expect(resumed.sent.size).toBe(0);
+  });
+
+  it("refuses a file whose name or size isn't the version's, before asking for anything", async () => {
+    const renew = vi.fn();
+    await expect(resumeModelUpload(version, fileOf(SIZE, "other.ifc"), { renew })).rejects.toMatchObject({ code: "upload_resume_mismatch" });
+    await expect(resumeModelUpload(version, fileOf(SIZE - 1), { renew })).rejects.toMatchObject({ code: "upload_resume_mismatch" });
+    expect(renew).not.toHaveBeenCalled();
   });
 });

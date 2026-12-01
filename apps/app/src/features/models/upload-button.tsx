@@ -10,7 +10,7 @@ import { DimensionRule } from "@/components/dimension-rule";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/features/orgs/org-context";
-import { checkFile, looksLikeIfc, refusedMb, sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
+import { checkFile, looksLikeIfc, refusedMb, resumeModelUpload, sameUpload, sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
 
 /** What the file picker and the drop targets accept (review C-38: the API and the worker take `.ifczip` too). */
 export const IFC_ACCEPT = ".ifc,.ifczip";
@@ -57,6 +57,8 @@ export function useAfterUpload() {
  * (F03 §2, A-40). Shared by the upload button and a model row that takes a dropped file (review C-38).
  */
 export function useVersionUpload(modelId: string, onUploaded?: (version: Schemas["ModelVersion"]) => void) {
+  const t = useTranslations("models.upload");
+  const format = useFormatter();
   const message = useErrorMessage();
   const check = useFileCheck();
   const after = useAfterUpload();
@@ -112,7 +114,30 @@ export function useVersionUpload(modelId: string, onUploaded?: (version: Schemas
     await send(session);
   }
 
-  return { modelId, upload, resume: () => stopped && send(stopped.session), share, retrying, error, stopped };
+  /**
+   * Review E-27: a version still waiting for its file after the page was reloaded (or in another tab): the person
+   * chooses the same file again; the parts storage holds and that match it are not sent again.
+   */
+  async function resumeFrom(version: Schemas["ModelVersion"], file: File) {
+    if (share !== null) return;
+    setError(null);
+    setStopped(null);
+    if (!sameUpload(version, file)) {
+      return setError(t("resumeMismatch", { name: version.fileName, size: format.number(version.sizeBytes) }));
+    }
+    setShare(0);
+    let session: UploadSession;
+    try {
+      session = await resumeModelUpload(version, file);
+    } catch (e) {
+      setShare(null);
+      setError(message(e));
+      return;
+    }
+    await send(session);
+  }
+
+  return { modelId, upload, resume: () => stopped && send(stopped.session), resumeFrom, share, retrying, error, stopped };
 }
 
 export type VersionUpload = ReturnType<typeof useVersionUpload>;
@@ -184,5 +209,39 @@ export function UploadProgress({ upload }: { upload: VersionUpload }) {
         </p>
       )}
     </>
+  );
+}
+
+/**
+ * Review E-27: "Resume upload" on a version still waiting for its file, after the page that started it was closed or
+ * reloaded. The person chooses the same file (its name and size are checked); only the parts storage doesn't hold yet
+ * are sent, then the version is completed as usual.
+ */
+export function ResumeUploadButton({ version, onUploaded }: { version: Schemas["ModelVersion"]; onUploaded?: (version: Schemas["ModelVersion"]) => void }) {
+  const t = useTranslations("models.upload");
+  const upload = useVersionUpload(version.modelId, onUploaded);
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex flex-col gap-2" data-testid="resume-upload">
+      <p className="max-w-prose text-muted-foreground">{t("resumeHint", { name: version.fileName })}</p>
+      <input
+        ref={input}
+        type="file"
+        accept={IFC_ACCEPT}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) void upload.resumeFrom(version, file);
+        }}
+        data-testid={`resume-input-${version.id}`}
+      />
+      <Button variant="outline" className="self-start" onClick={() => input.current?.click()} disabled={upload.share !== null} data-testid={`resume-upload-${version.id}`}>
+        {t("resumeChoose")}
+      </Button>
+      <UploadProgress upload={upload} />
+    </div>
   );
 }

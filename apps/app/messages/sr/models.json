@@ -37,7 +37,10 @@
     "uploading": "Otpremanje {pct} %",
     "retrying": "Otpremanje {pct} %: veza je prekinuta, pokušavamo ponovo…",
     "stopped": "Otpremanje datoteke {name} je zaustavljeno na {pct} %.",
-    "resume": "Nastavi otpremanje"
+    "resume": "Nastavi otpremanje",
+    "resumeChoose": "Nastavi otpremanje…",
+    "resumeHint": "Ova verzija još čeka svoju datoteku. Ponovo izaberite {name}: šalju se samo delovi koji još nisu poslati.",
+    "resumeMismatch": "To nije datoteka ove verzije: izaberite {name} ({size} bajtova)."
   },
   "status": {
     "awaiting_upload": "Čeka se datoteka",

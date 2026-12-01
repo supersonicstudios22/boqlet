@@ -4,6 +4,7 @@ import com.boqlet.api.http.ApiException;
 import com.boqlet.contract.model.CompleteModelUploadRequestPartsInner;
 import com.boqlet.contract.model.UploadInstructions;
 import com.boqlet.contract.model.UploadInstructionsPartsInner;
+import com.boqlet.contract.model.UploadInstructionsUploadedPartsInner;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.io.InputStream;
@@ -113,6 +114,28 @@ public class ObjectStorage {
             throw new IllegalStateException("The upload's multipart state does not match its size.");
         }
         return instructions(key, size, multipart);
+    }
+
+    /**
+     * The parts a multipart upload already holds (review E-27), so a browser that lost its record of them (a reload)
+     * sends only the missing ones. Empty for a single PUT, or an upload storage no longer knows.
+     */
+    public List<UploadInstructionsUploadedPartsInner> uploadedParts(String key, String multipart) {
+        configured();
+        if (multipart == null) return List.of();
+        var out = new ArrayList<UploadInstructionsUploadedPartsInner>();
+        try {
+            for (var page : client.listPartsPaginator(request -> request.bucket(bucket).key(key).uploadId(multipart))) {
+                for (var part : page.parts()) {
+                    out.add(new UploadInstructionsUploadedPartsInner(part.partNumber(), part.eTag(), Math.toIntExact(part.size())));
+                }
+            }
+        } catch (S3Exception failure) {
+            if (failure.statusCode() == 404) return List.of();
+            throw failure;
+        }
+        out.sort(Comparator.comparingInt(UploadInstructionsUploadedPartsInner::getPartNumber));
+        return out;
     }
 
     private UploadInstructions instructions(String key, long size, String multipart) {

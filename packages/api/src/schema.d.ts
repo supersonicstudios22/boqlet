@@ -1113,7 +1113,7 @@ export interface paths {
         put?: never;
         /**
          * Fresh signed URLs for a version still waiting for its file
-         * @description Signed upload URLs last an hour, an upload 24 hours (state-machines.md). A client resuming an interrupted upload after its URLs expired asks for new ones: the same instructions as `createModelVersion`, for the same storage upload, so parts already sent stay sent and their ETags stay valid. Needs `editModels`.
+         * @description Signed upload URLs last an hour, an upload 24 hours (state-machines.md). A client resuming an interrupted upload after its URLs expired asks for new ones: the same instructions as `createModelVersion`, for the same storage upload, so parts already sent stay sent and their ETags stay valid. For a multipart upload the answer also lists the parts storage already holds (`uploadedParts`, review E-27), so a client that lost its own record (a reloaded page) sends only the missing ones, after checking each held part against the chosen file. Needs `editModels`.
          */
         post: operations["renewModelUpload"];
         delete?: never;
@@ -4654,6 +4654,12 @@ export interface components {
                 url: string;
             }[];
             partSizeBytes?: number;
+            /** @description Only from `renewModelUpload` of a multipart upload (review E-27): the parts storage already holds, with their `ETag` (an MD5 of the part's bytes for S3-compatible storage, quoted) and size. A part whose ETag doesn't match the chosen file's bytes is sent again (it replaces the held one) */
+            uploadedParts?: {
+                partNumber: number;
+                etag: string;
+                sizeBytes: number;
+            }[];
         };
         /** @description What the caller may do on this resource (UI hints; the API enforces anyway) */
         Permissions: {

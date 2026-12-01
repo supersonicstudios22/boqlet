@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { client } from "../support/env";
 import { duplexBytes, waitForVersion } from "../support/models";
@@ -65,6 +66,13 @@ describe("multipart upload over 100 MiB (A-40)", () => {
     expect(renewed.response.status).toBe(200);
     expect(renewed.data!.parts).toHaveLength(7);
     expect(Date.parse(renewed.data!.expiresAt!)).toBeGreaterThan(Date.now());
+    // Review E-27: storage's own record of the parts it holds, for a browser that reloaded: the three sent, their
+    // ETags as the PUTs answered them (the parts' MD5) and their sizes.
+    const unquote = (etag: string) => etag.replace(/"/g, "").toLowerCase();
+    expect(renewed.data!.uploadedParts!.map((p) => [p.partNumber, unquote(p.etag), p.sizeBytes])).toEqual(
+      etags.map((e) => [e.partNumber, unquote(e.etag), partSize]),
+    );
+    expect(unquote(renewed.data!.uploadedParts![0]!.etag)).toBe(createHash("md5").update(slice(1)).digest("hex"));
     for (const part of renewed.data!.parts!.slice(3)) etags.push({ partNumber: part.partNumber, etag: await putPart(part.url, slice(part.partNumber)) });
 
     // Without the parts, nothing is completed (the bug ENG-002 hit: the app sent `{}`).

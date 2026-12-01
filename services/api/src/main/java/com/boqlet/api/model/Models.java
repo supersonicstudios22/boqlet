@@ -265,7 +265,8 @@ public class Models {
 
     /**
      * New signed URLs for a version still waiting for its file (A-40): a browser resuming an upload after its
-     * URLs expired. The storage upload stays the same, so parts already sent stay sent.
+     * URLs expired. The storage upload stays the same, so parts already sent stay sent; a multipart upload also
+     * lists the parts storage holds (review E-27), for a browser that reloaded.
      */
     @Transactional
     public UploadInstructions renewUpload(UUID id, UUID actor) {
@@ -281,7 +282,10 @@ public class Models {
                 "SELECT created_at <= now() - interval '24 hours' FROM model_versions WHERE id = ?", Boolean.class, id))) {
             throw failure(HttpStatus.CONFLICT, "upload_expired", "The upload was not completed within 24 hours.");
         }
-        return storage.renew(row.upload(), row.tree().getSizeBytes(), row.multipart());
+        var instructions = storage.renew(row.upload(), row.tree().getSizeBytes(), row.multipart());
+        // Review E-27: what storage already holds, for a browser resuming after a reload.
+        if (row.multipart() != null) instructions.setUploadedParts(storage.uploadedParts(row.upload(), row.multipart()));
+        return instructions;
     }
 
     @Transactional
