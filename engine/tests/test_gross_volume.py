@@ -69,3 +69,39 @@ def test_internal_walls_do_not_count():
     walls = [_wall("s", 0, 0, 10, 0.3, external=False), _wall("n", 0, 7.7, 10, 8, external=False)]
     b = building(walls)
     assert "gross_volume" not in b and not b["notes"]
+
+
+# ---------------------------------------------------------------- E-06: one slab outline per storey, open bands
+def _slab(guid, x0, y0, x1, y1, z0, t=0.2, storey="L1", elevation=0.0):
+    m = trimesh.creation.box((x1 - x0, y1 - y0, t))
+    m.apply_translation(((x0 + x1) / 2, (y0 + y1) / 2, z0 + t / 2))
+    a = (x1 - x0) * (y1 - y0)
+    return ({"guid": guid, "model_id": "m", "ifc_class": "IfcSlab", "family": "planar", "is_external": None,
+             "element_type": None, "predefined_type": "FLOOR", "parent_guid": None, "storey": storey,
+             "storey_elevation": elevation, "footprint_area": a, "net_area": a}, m)
+
+
+def test_e06_a_screed_on_a_floor_slab_is_one_outline_not_two():
+    """E-06 (N-69): a 10 x 8 m floor slab with a screed on it and a 5 x 8 m slab above: 80 + 40 m2, footprint 80 m2."""
+    b = building([_slab("floor", 0, 0, 10, 8, 0.0), _slab("screed", 0, 0, 10, 8, 0.2, t=0.05),
+                  _slab("upper", 0, 0, 5, 8, 3.0, storey="L2", elevation=3.0)])
+    assert b["gross_floor_area"] == pytest.approx(120.0, abs=0.01)
+    assert b["footprint_area"] == pytest.approx(80.0, abs=0.01)
+    assert any("outline" in n for n in b["notes"])
+
+
+def test_e06_without_meshes_the_slabs_are_summed_as_before():
+    els = [e for e, _ in (_slab("floor", 0, 0, 10, 8, 0.0), _slab("screed", 0, 0, 10, 8, 0.2, t=0.05))]
+    b = building_measures(els, [{"spatial": []}], CalcLog(), models=[{"id": "m", "meshes": {}}])
+    assert b["gross_floor_area"] == pytest.approx(160.0)
+
+
+def test_e06_a_band_the_walls_leave_open_takes_the_slab_outline():
+    """Four walls close 0-3 m; above, one wall to 6 m (a gable) leaves 3-6 m open: the upper storey's slab outline
+    (10 x 8 m) fills it: 80 x 3 + 80 x 3 = 480 m3, not the slab method."""
+    walls = [_wall("s", 0, 0, 10, 0.3), _wall("n", 0, 7.7, 10, 8), _wall("w", 0, 0.3, 0.3, 7.7),
+             _wall("e", 9.7, 0.3, 10, 7.7, z1=6.0)]
+    slabs = [_slab("floor", 0, 0, 10, 8, 0.0), _slab("upper", 0, 0, 10, 8, 3.0, storey="L2", elevation=3.0)]
+    b = building(walls + slabs)
+    assert b["gross_volume"] == pytest.approx(480.0, rel=0.01)
+    assert any("slab outline" in n for n in b["notes"])

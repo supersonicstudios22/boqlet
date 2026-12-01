@@ -1577,17 +1577,72 @@ FLOOR_SLAB_EXCLUDE = ("ROOF", "LANDING")
 
 ENVELOPE_CLASSES = ("IfcWall", "IfcCurtainWall")
 ENVELOPE_GAP = 0.05    # m: half the gap between two external walls still read as joined (D-05)
+STOREY_PROBE = 1.0     # m above a storey's elevation: where its floor area is read from the walls' outline (E-06)
 ENVELOPE_CLOSED = 2.0  # the outline encloses at least this x the walls' own plan area at every height, else it is open
 
 
-def envelope_volume(elements: list[dict], models: list[dict]) -> tuple[float | None, str | None]:
+def floor_slabs(elements: list[dict]) -> list[dict]:
+    """The slabs that are floors on a storey: not roofs or landings, and not an external slab (a terrace, a patio) on a
+    storey that has an internal floor slab (E-06; a model whose only floor slab is flagged external keeps it)."""
+    slabs = [e for e in elements if e["ifc_class"] == "IfcSlab" and e.get("storey") is not None
+             and (e.get("predefined_type") or "").upper() not in FLOOR_SLAB_EXCLUDE]
+    inside = {e["storey"] for e in slabs if e.get("is_external") is not True}
+    return [e for e in slabs if e.get("is_external") is not True or e["storey"] not in inside]
+
+
+def slab_outlines(elements: list[dict], models: list[dict]) -> tuple[dict, dict, int]:
+    """Per storey, the plan area its floor slabs cover (review E-06): the union of their outlines (the faces looking
+    up, projected), so a screed or a finish slab on a structural slab is not counted twice; a slab without a mesh adds
+    its own area. ({storey: area}, {storey: elevation}, how many slabs had an outline)."""
+    import numpy as np
+    from shapely.ops import unary_union
+
+    from . import geometry
+    shapes: dict = defaultdict(list)
+    extra: dict = defaultdict(float)
+    elev: dict = {}
+    n = 0
+    by_model = {m["id"]: (m.get("meshes") or {}) for m in models}
+    for e in floor_slabs(elements):
+        elev.setdefault(e["storey"], e.get("storey_elevation"))
+        ms = by_model.get(e.get("model_id")) or {}
+        mesh = ms[e["guid"]] if e["guid"] in ms else None
+        region = None
+        if mesh is not None:
+            up = mesh.face_normals[:, 2] > geometry.UP_NZ
+            region = geometry.flat(mesh.triangles[up], np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]))
+        if region is not None and not region.is_empty and region.area > 0:
+            shapes[e["storey"]].append(region)
+            n += 1
+        else:
+            a = e.get("footprint_area") or e.get("net_area")
+            if a:
+                extra[e["storey"]] += a
+    area = {k: (unary_union(shapes[k]).area if shapes[k] else 0.0) + extra[k] for k in set(shapes) | set(extra)}
+    return {k: v for k, v in area.items() if v > 0}, elev, n
+
+
+def _storey_outline(outlines: tuple[dict, dict] | None, z: float) -> float | None:
+    """The floor slab outline area of the storey height z is in: the highest storey at or below z that has one."""
+    if not outlines:
+        return None
+    area, elev = outlines
+    below = [(e, k) for k, e in elev.items() if e is not None and e <= z + 1e-6 and area.get(k)]
+    return area[max(below)[1]] if below else None
+
+
+def envelope_volume(elements: list[dict], models: list[dict], outlines: tuple[dict, dict] | None = None
+                    ) -> tuple[float | None, str | None, list[tuple[float, float, float]]]:
     """Gross volume enclosed by the external walls (review D-05): the plan outline of the external walls and
     curtain walls (IsExternal true or a `wall.external` type; foundation walls left out), holes filled, over
     each height band they cover, from their base up to the top of the roof (a parapet above it is left out; the
     space under a pitched roof above the walls is not counted). Walls that leave a height band open (the outline
-    encloses less than ENVELOPE_CLOSED x their own area) give no envelope: the slab method is used. Per model (federated models may sit in other
-    coordinates); the largest wins. (volume, note); the volume is None without external walls, without the
-    mesh sidecar or with an open outline (the note then says why)."""
+    encloses less than ENVELOPE_CLOSED x their own area) take the floor slab outline of the storey that band is in
+    (`outlines`: slab_outlines' areas and storey elevations, review E-06); without one the envelope is not used and the
+    slab method is. Per model (federated models may sit in other
+    coordinates); the largest wins. (volume, note, bands): the volume is None without external walls, without the
+    mesh sidecar or with an open outline (the note then says why); `bands` are the winning model's (from, to, area) where
+    the walls themselves close the outline (a storey's floor area, E-06)."""
     from shapely.geometry import MultiPoint, Polygon
     from shapely.ops import unary_union
 
@@ -1616,7 +1671,7 @@ def envelope_volume(elements: list[dict], models: list[dict]) -> tuple[float | N
         if roof_top is not None and roof_top > base:
             top = roof_top
         zs = sorted({min(max(z, base), top) for _, lo, hi in pieces for z in (lo, hi)} | {top})
-        vol, plan, closed = 0.0, 0.0, True
+        vol, plan, closed, by_slab, walled = 0.0, 0.0, True, 0, []
         for a, b in zip(zs, zs[1:]):
             if b - a < 1e-6:
                 continue
@@ -1629,17 +1684,25 @@ def envelope_volume(elements: list[dict], models: list[dict]) -> tuple[float | N
             filled = unary_union([Polygon(g.exterior) for g in getattr(u, "geoms", [u]) if hasattr(g, "exterior")])
             area = filled.buffer(-ENVELOPE_GAP, join_style="mitre").area
             if area < ENVELOPE_CLOSED * unary_union(band).area:
-                closed = False                       # the walls enclose nothing at this height: not an envelope
-                why = (f"the {len(pieces)} external wall(s) do not close an outline between {fmt(round(a, 3))} and "
-                       f"{fmt(round(b, 3))} m, so the gross volume is not taken from the envelope")
-                break
+                # the walls enclose nothing at this height (a gable, an open side): the slab outline of the storey
+                # the band is in, else not an envelope (E-06)
+                slab = _storey_outline(outlines, (a + b) / 2)
+                if slab is None:
+                    closed = False
+                    why = (f"the {len(pieces)} external wall(s) do not close an outline between {fmt(round(a, 3))} and "
+                           f"{fmt(round(b, 3))} m, so the gross volume is not taken from the envelope")
+                    break
+                area, by_slab = slab, by_slab + 1
+            else:
+                walled.append((a, b, area))
             vol += area * (b - a)
             plan = max(plan, area)
         if closed and vol > 0 and (best is None or vol > best[0]):
-            best = (vol, f"gross_volume = the outline of {len(pieces)} external wall(s) over their height bands, "
+            best = (vol, walled, f"gross_volume = the outline of {len(pieces)} external wall(s) over their height bands, "
                          f"{fmt(round(base, 3))} to {fmt(round(top, 3))} m (largest plan {fmt(round(plan, 2))} m2)"
+                         + (f", the floor slab outline over {by_slab} band(s) they leave open" if by_slab else "")
                          + (f", model {model['id']}" if len(models) > 1 else ""))
-    return (best[0], best[1]) if best else (None, why)
+    return (best[0], best[2], best[1]) if best else (None, why, [])
 
 
 def building_measures(elements: list[dict], parsed_models: list[dict], log: CalcLog,
@@ -1690,27 +1753,31 @@ def building_measures(elements: list[dict], parsed_models: list[dict], log: Calc
         out["provenance"]["height"] = "derived"
         out["notes"].append("height = highest element top - lowest element base")
 
+    plan, plan_elev, outlined = slab_outlines(elements, models or [])   # floor slab plan per storey, one outline (E-06)
+    env, env_note, walled = envelope_volume(elements, models or [], (plan, plan_elev))
+    # a storey's floor area: the external walls' outline where they close it at that storey (to their outer faces),
+    # else the union of its floor slabs' outlines (E-06)
+    by_walls = 0
+    for k, z in plan_elev.items():
+        band = next((area for a, b, area in walled if z is not None and a <= z + STOREY_PROBE < b), None)
+        if band is not None:
+            plan[k], by_walls = band, by_walls + 1
     if "gross_volume" not in out:
-        env, env_note = envelope_volume(elements, models or [])
         if env is not None:
             out["gross_volume"], out["provenance"]["gross_volume"] = env, "derived"
         if env_note:
             out["notes"].append(env_note)
-    plan = defaultdict(float)                             # floor slab plan area per storey
-    for e in elements:
-        if e["ifc_class"] == "IfcSlab" and (e.get("predefined_type") or "").upper() not in FLOOR_SLAB_EXCLUDE:
-            a = e.get("footprint_area") or e.get("net_area")
-            if a and e.get("storey") is not None:
-                plan[e["storey"]] += a
+    how = ("the external walls' outline (else its floor slabs' outline)" if by_walls else
+           "the outline of its floor slabs" if outlined else "plan area of floor slabs")
     if plan:
         if "gross_floor_area" not in out:
             out["gross_floor_area"] = sum(plan.values())
             out["provenance"]["gross_floor_area"] = "derived"
-            out["notes"].append(f"gross_floor_area = plan area of floor slabs on {len(plan)} storey(s) (approximate)")
+            out["notes"].append(f"gross_floor_area = {how} on each of {len(plan)} storey(s) (approximate)")
         if "footprint_area" not in out:
             out["footprint_area"] = max(plan.values())
             out["provenance"]["footprint_area"] = "derived"
-            out["notes"].append("footprint_area = largest floor slab plan area of one storey (approximate)")
+            out["notes"].append(f"footprint_area = largest storey's {how} (approximate)")
         if "gross_volume" not in out:
             levels = sorted((elev, name) for name, elev in storeys.items() if elev is not None)
             top = max(tops) if tops else None
