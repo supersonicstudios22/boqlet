@@ -894,7 +894,7 @@ class NativeWorkerTest {
         var excel = perform(post("/api/v1/diffs/" + reportId + "/export"), cookie, 202);
         var exported = awaitJob(id(excel), cookie).path("output").path("exportId").asText();
         http.perform(auth(get("/api/v1/exports/" + exported + "/download"), cookie)).andExpect(status().isFound());
-        verifySharing(org, billPath, next, version, key, cookie);
+        verifySharing(org, billPath, next, key, cookie);
         verifyIndexRestoration(billPath, next, after, key, cookie);
         verifyTenantIsolation(org, project, version, billPath, next, after, reportId, exported, job);
         verifyListQueries(project, cookie);
@@ -1001,7 +1001,7 @@ class NativeWorkerTest {
         assertThat(database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ?", Long.class, old)).isPositive();
     }
 
-    private void verifySharing(String org, String bill, String revision, String version, String line, Cookie cookie) throws Exception {
+    private void verifySharing(String org, String bill, String revision, String line, Cookie cookie) throws Exception {
         String key = java.util.UUID.randomUUID().toString();
         String body = """
                 {"mode":"pinned","revisionId":"%s","include":{"excel":true,"log":true}}
@@ -1015,14 +1015,15 @@ class NativeWorkerTest {
                 .doesNotContain(token);
         String publicPath = "/api/v1/public/shares/" + token;
         http.perform(get(publicPath)).andExpect(status().isOk()).andExpect(jsonPath("$.revisionLabel").value("B"))
-                .andExpect(jsonPath("$.modelVersionIds[0]").value(version)).andExpect(jsonPath("$.createdBy").doesNotExist());
+                .andExpect(jsonPath("$.modelVersionIds").doesNotExist()).andExpect(jsonPath("$.models[0].model").value(1))
+                .andExpect(jsonPath("$.createdBy").doesNotExist());            // review E-28: models by place, no version ids
         http.perform(get(publicPath + "/lines")).andExpect(status().isOk());
         var detail = http.perform(get(publicPath + "/lines/by-key").param("key", line)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.overridden").doesNotExist()).andExpect(jsonPath("$.reviewComments").doesNotExist());
         assertThat(detail.andReturn().getResponse().getContentAsString()).doesNotContain("Private estimator note");
         http.perform(get(publicPath + "/scene")).andExpect(status().isOk());
-        http.perform(get(publicPath + "/geometry/" + version)).andExpect(status().isFound());
-        http.perform(get(publicPath + "/geometry/018f4ed4-1575-7000-8000-000000000001")).andExpect(status().isNotFound());
+        http.perform(get(publicPath + "/geometry/1")).andExpect(status().isFound());
+        http.perform(get(publicPath + "/geometry/2")).andExpect(status().isNotFound());   // past the shared version's last model
         var download = http.perform(get(publicPath + "/export")).andExpect(status().isFound());
         byte[] bytes = NETWORK.send(HttpRequest.newBuilder(URI.create(download.andReturn().getResponse().getHeader("Location"))).GET().build(),
                 HttpResponse.BodyHandlers.ofByteArray()).body();

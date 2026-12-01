@@ -47,6 +47,8 @@ describe("F02 projects", () => {
     const dutch = (await api.GET("/orgs/{orgId}/project-defaults", { params: { path: { orgId: org.id }, query: { locale: "nl-NL" } } })).data!;
     expect(dutch.dictionaryVersionIds!.length).toBe(suggested.dictionaryVersionIds!.length + 1);
     // The form sends what the person chose (here the Dutch seed with an English project): the project keeps it.
+    // Free allows one active project: "Plain" is archived first, or the create answers 402.
+    await api.POST("/projects/{projectId}/archive", { params: { path: { projectId: plain.id } } });
     const chosen = (await createProject(owner, org.id, "Chosen", { defaults: dutch })).data!;
     expect(chosen.defaults.dictionaryVersionIds).toEqual(dutch.dictionaryVersionIds);
     // Another org's member doesn't see this org's defaults.

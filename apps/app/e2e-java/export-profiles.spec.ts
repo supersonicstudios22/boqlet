@@ -97,6 +97,8 @@ test("E-40: a share link's Excel follows the share dialog's choice: to send is C
   await page.getByTestId("share-boq").click();
   const share = page.getByTestId("share-dialog");
   await share.getByTestId("share-include-excel").check();
+  // "To send" carries a Calculation sheet when the link also shares line detail (C-22, DEC-40): without it, Cover and BoQ
+  await share.getByTestId("share-include-lineDetail").uncheck();
   await share.getByTestId("share-excel-profile").selectOption("issue");
   await share.getByTestId("share-label").fill("For the contractor");
   await share.getByTestId("share-create").click();
