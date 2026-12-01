@@ -128,14 +128,19 @@ export const centsOf = (amount: string) => Math.round(Number(amount) * 100);
 // ───────────────────────────── vendors (WP-D16, F17) ─────────────────────────────
 
 /** The token of the newest vendor invitation sent to `email` (from its `/sign-up?token=` or `/vendor/invite/` link). */
-export async function vendorInvitationToken(email: string): Promise<{ token: string; link: string }> {
-  for (const mail of await mailsTo(email)) {
-    for (const link of mail.links) {
-      const found = /(?:[?&]token=|\/vendor\/invite\/)([A-Za-z0-9_-]{43})/.exec(link);
-      if (found && (link.includes("/vendor/invite/") || link.includes("vendor%2Finvite"))) return { token: found[1]!, link };
+export async function vendorInvitationToken(email: string, timeoutMs = 30_000): Promise<{ token: string; link: string }> {
+  // The email outbox sends after the request returns: wait for it (the suites' files run side by side).
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    for (const mail of await mailsTo(email)) {
+      for (const link of mail.links) {
+        const found = /(?:[?&]token=|\/vendor\/invite\/)([A-Za-z0-9_-]{43})/.exec(link);
+        if (found && (link.includes("/vendor/invite/") || link.includes("vendor%2Finvite"))) return { token: found[1]!, link };
+      }
     }
+    if (Date.now() > deadline) throw new Error(`no vendor invitation mail to ${email}`);
+    await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  throw new Error(`no vendor invitation mail to ${email}`);
 }
 
 /**

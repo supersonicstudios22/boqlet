@@ -77,7 +77,7 @@ describe("the rate list and the priced BoQ (D-60)", () => {
     expect(priced.map((l) => l.lineKey).sort()).toEqual(expected.map((l) => l.lineKey).sort());
     for (const l of priced) {
       expect(l.source?.kind).toBe("rateList");
-      expect(l.rate).toBe(l.itemCode === first!.itemCode ? "12.50" : "3.25");
+      expect(l.rate).toBe(l.itemCode === first!.itemCode && l.unit === first!.unit ? "12.50" : "3.25");
       if (l.quantity !== null) expect(centsOf(l.amount!)).toBe(cents(l.rate!, l.quantity));
     }
     const total = priced.reduce((sum, l) => sum + (l.amount ? centsOf(l.amount) : 0), 0);

@@ -125,7 +125,8 @@ beforeAll(async () => {
 
 describe("F11-AC1: two sections to two vendors; each sees exactly those lines and nothing else of the firm", () => {
   it("an estimator sends two sections of the sheet, without a deadline", async () => {
-    const tops = [...new Set(included().map((l) => sections(l)[0]).filter((c): c is string => !!c))];
+    // Sections with measured lines (the preliminaries' lines are items without a quantity, nothing to price per unit).
+    const tops = [...new Set(included().filter((l) => l.quantity !== null).map((l) => sections(l)[0]).filter((c): c is string => !!c))];
     expect(tops.length).toBeGreaterThanOrEqual(2);
     const chosen = tops.slice(0, 2);
     const keys = included().filter((l) => sections(l).some((c) => chosen.includes(c))).map((l) => l.key);

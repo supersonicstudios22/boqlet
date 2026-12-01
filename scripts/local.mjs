@@ -10,8 +10,9 @@
  *   node scripts/local.mjs user <email>   a sign-up link for a new account (or a reset link if it exists)
  *   node scripts/local.mjs admin <email>  make an existing account a platform admin
  *   node scripts/local.mjs check         end-to-end check: sign-up, upload, parse, BoQ run
- *   node scripts/local.mjs suites [--suite contract|scenarios|perf] [--filter name,name]
+ *   node scripts/local.mjs suites [--suite contract|scenarios|perf|modules] [--filter name,name]
  *                                        the shared suites (tests/) against this stack; default contract and scenarios
+ *                                        (modules: start the stack with the module on, e.g. BOQLET_MODULES_PRICING_ENABLED=true)
  *   node scripts/local.mjs demo [--email e] [--password p] [--port n] [--no-org]
  *                                        backend up, a demo account ready to sign in, the app on :3000
  */
@@ -354,8 +355,8 @@ switch (cmd) {
     const option = (name) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] ?? "" : undefined);
     const suites = (option("--suite") ?? "contract,scenarios").split(",").filter(Boolean);
     const filters = (option("--filter") ?? "").split(",").map((f) => f.trim()).filter(Boolean);
-    if (suites.some((suite) => !["contract", "scenarios", "perf"].includes(suite))) {
-      console.error("usage: npm run local:suites -- [--suite contract|scenarios|perf] [--filter name,name]");
+    if (suites.some((suite) => !["contract", "scenarios", "perf", "modules"].includes(suite))) {
+      console.error("usage: npm run local:suites -- [--suite contract|scenarios|perf|modules] [--filter name,name]");
       process.exit(2);
     }
     if (!(await ready(3000))) {
