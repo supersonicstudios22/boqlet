@@ -94,6 +94,59 @@ describe("the command palette's search finds only what the caller can open (revi
   });
 });
 
+describe("the palette finds lines by code and elements by GlobalId, only in BoQs the caller can open (review E-31)", () => {
+  it("the owner finds the sample BoQ's line by its code and by an element's GlobalId; a member outside the project finds neither", async () => {
+    const own = client(owner.token);
+    // A new org has the sample Duplex from the start; its BoQ runs in the background.
+    const sample = (await own.GET("/orgs/{orgId}/projects", { params: { path: { orgId } } })).data!.find((p) => p.sample)!;
+    const deadline = Date.now() + 240_000;
+    let runId: string | undefined;
+    let sampleBoq: string | undefined;
+    for (;;) {
+      const boq = (await own.GET("/projects/{projectId}/boqs", { params: { path: { projectId: sample.id } } })).data?.[0];
+      const run = boq?.currentRevision.currentRun;
+      if (run?.status === "complete" || run?.status === "needs_input") {
+        runId = run.id;
+        sampleBoq = boq!.id;
+        break;
+      }
+      if (Date.now() > deadline) throw new Error(`sample BoQ not generated: ${JSON.stringify(run ?? null)}`);
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    // Reading the lines indexes the run (the palette searches indexed runs).
+    const lines = (await own.GET("/runs/{runId}/lines", { params: { path: { runId: runId! }, query: { limit: 5000 } } })).data!.items;
+    const line = lines.find((l) => Object.keys(l.codes).length > 0 && l.trace.elements.length > 0)!;
+    const code = Object.values(line.codes)[0]!.code;
+    const guid = line.trace.elements[0]!.guid;
+    const search = async (token: string, q: string) => {
+      const res = await client(token).GET("/orgs/{orgId}/search", { params: { path: { orgId }, query: { q, limit: 50 } } });
+      expect(res.response.status).toBe(200);
+      return res.data!.items;
+    };
+
+    const byCode = (await search(owner.token, code)).filter((h) => h.kind === "line");
+    expect(byCode.some((h) => h.id === sampleBoq && h.code === code && h.projectId === sample.id && h.boqName)).toBe(true);
+    const byGuid = (await search(owner.token, guid)).filter((h) => h.kind === "element");
+    expect(byGuid).toContainEqual(expect.objectContaining({ id: sampleBoq, guid, name: guid, projectId: sample.id }));
+    // The line an element hit opens measures it.
+    const opened = byGuid.find((h) => h.guid === guid)!.lineKey!;
+    expect(lines.find((l) => l.key === opened)!.trace.elements.map((e) => e.guid)).toContain(guid);
+    // Seven characters are not a GlobalId search; one character is not a line search.
+    expect((await search(owner.token, guid.slice(0, 7))).some((h) => h.kind === "element")).toBe(false);
+    expect((await search(owner.token, code.slice(0, 1))).some((h) => h.kind === "line")).toBe(false);
+
+    // An org member who isn't on the sample project: neither the line nor the element.
+    const email = uniqueEmail("iso-line-searcher");
+    await own.POST("/orgs/{orgId}/invitations", { params: { path: { orgId } }, body: { email, role: "member" } });
+    const member = await signUp("Iso Line Searcher", email);
+    await client(member.token).POST("/invitations/{token}/accept", { params: { path: { token: await invitationToken(email) } } });
+    expect((await search(member.token, code)).filter((h) => h.kind === "line" || h.kind === "element")).toEqual([]);
+    expect((await search(member.token, guid)).filter((h) => h.kind === "line" || h.kind === "element")).toEqual([]);
+    // Another org's people: a 404 for this org, nothing in their own.
+    expect((await client(stranger.token).GET("/orgs/{orgId}/search", { params: { path: { orgId }, query: { q: guid } } })).response.status).toBe(404);
+  }, 300_000);
+});
+
 describe("another org's ids in a body answer like ids that don't exist (security.md, TF-175)", () => {
   it("a rule-set version of another org, in a new BoQ's inputs and a revision's", async () => {
     const own = client(owner.token);

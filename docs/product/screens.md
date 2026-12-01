@@ -76,10 +76,11 @@ a setup, reset or invitation link, and without a link the public sign-up form wh
 | S36 | `/admin` (overview, funnel, orgs, orgs/[id], users, support, announcements, plans, plans/[id], plans/new, settings, vendors, health) | platform admin | `/admin/*` | notes, tags, plan change, trial, overrides, suspend, end session; create, edit and delete plans with their effect previewed; currency and public sign-up (P57), session idle expiry (D-13), publish the terms and privacy texts (D-10), the support email (D-11); the ops dashboard links, the support inbox (read, mark handled) and announcements (write, end, edit, delete) (D-57) |
 
 Global chrome (all `/{org}` routes): top bar with org switcher, a search field that opens the
-**command palette** (⌘K / Ctrl+K: projects, BoQs, models and presets by name, only those the person
-can open; the page's actions such as "Generate again", "Export Excel", "Go to the questions"; the
-settings pages; review C-09, D118), notifications bell, theme switch, user menu. Searching inside
-models (elements) is not built. Left nav: Dashboard, Projects, Library, Settings. Over the page, the
+**command palette** (⌘K / Ctrl+K: projects, BoQs, models and presets by name, lines by text or code and
+elements by GlobalId in the BoQs' current runs (a line opens the sheet on it, an element the Viewer with it
+selected; review E-31), only those the person can open; the page's actions such as "Generate again", "Export Excel", "Go to the questions"; the
+settings pages; review C-09, D118), notifications bell, theme switch, user menu. Searching elements by
+name is not built. Left nav: Dashboard, Projects, Library, Settings. Over the page, the
 platform's running announcements, each dismissible per person (review D-57).
 Inside a project: a project sub-nav: Overview, Models, BoQs, Decisions, Library, Activity,
 Settings. Modules add entries through the extension points (pricing: "Offers" in the project,

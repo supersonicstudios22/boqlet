@@ -71,3 +71,35 @@ export function byMatch<T extends { label: string }>(items: readonly T[], query:
   const q = fold(query.trim());
   return items.filter((i) => matches(i.label, query)).sort((a, b) => Number(fold(b.label).startsWith(q)) - Number(fold(a.label).startsWith(q)));
 }
+
+/** What a search hit opens: the fields of `SearchHit` the palette reads. */
+export interface HitTarget {
+  kind: "project" | "boq" | "model" | "preset" | "line" | "element";
+  id: string;
+  projectId?: string;
+  presetKind?: string;
+  lineKey?: string;
+  guid?: string;
+}
+
+/**
+ * Where a search hit opens under the org's base path: a line opens its BoQ's sheet on that line (`?line=`), an element
+ * the BoQ's Viewer tab with that element selected (`?guids=`, review E-31); a line or element hit's `id` is its BoQ.
+ */
+export function hitHref(base: string, hit: HitTarget): string {
+  const boq = `${base}/projects/${hit.projectId}/boqs/${hit.id}`;
+  switch (hit.kind) {
+    case "project":
+      return `${base}/projects/${hit.id}`;
+    case "boq":
+      return boq;
+    case "model":
+      return `${base}/projects/${hit.projectId}/models/${hit.id}`;
+    case "line":
+      return `${boq}?${new URLSearchParams({ tab: "sheet", line: hit.lineKey ?? "" }).toString()}`;
+    case "element":
+      return `${boq}?${new URLSearchParams({ tab: "viewer", guids: hit.guid ?? "" }).toString()}`;
+    default:
+      return `${base}/library/${hit.presetKind}/${hit.id}`;
+  }
+}

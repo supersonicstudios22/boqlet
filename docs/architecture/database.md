@@ -36,6 +36,7 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V47__support_inbox_and_announcements` | `support_messages` (user_id, org_id nullable, subject, body, page, handled_at, handled_by), `announcements` (text, link, level info/warning/critical, starts_at, ends_at, created_by), `announcement_dismissals` (announcement_id, user_id); columns `platform_settings.ops_links jsonb` (≤ 10), `email_outbox.bounced_at`, `bounce` (review D-57) |
 | `V51__worker_storage_grants` | columns `jobs.worker_grant jsonb` (a queued job's signed storage URLs for its next attempt), `worker_grant_until`; `queue_claim` replaced (same signature and grants) to hand them over as the envelope's `storage` (review D-50) |
 | `V52__project_member_via_team` | columns `project_members.via_team_id` (the team that staffed the person, `ON DELETE SET NULL`) and `via_team_name` (its name when the team is deleted, kept by the `teams_keep_via_team_name` trigger); review E-38, D177 |
+| `V53__run_line_search` | column `run_lines.search` (stored, generated: the line's description, codes and code titles, lowercased) for the command palette's line search (review E-31); the migration rewrites `run_lines` once |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes (its checksum
 covers every shipped preset file): a system preset whose file differs from its latest published version, or whose

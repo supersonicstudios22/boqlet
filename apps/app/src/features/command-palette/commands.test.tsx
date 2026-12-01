@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { byMatch, commandsSnapshot, matches, subscribeCommands, useRegisterCommands, type PaletteCommand } from "./commands";
+import { byMatch, commandsSnapshot, hitHref, matches, subscribeCommands, useRegisterCommands, type PaletteCommand } from "./commands";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
@@ -50,5 +50,20 @@ describe("actions in context (review C-09)", () => {
     root = null;
     expect(commandsSnapshot()).toEqual([]);
     off();
+  });
+});
+
+describe("where a search hit opens (review C-09, E-31)", () => {
+  const base = "/firm";
+  it("a line opens its BoQ's sheet on that line; an element the BoQ's viewer with it selected", () => {
+    expect(hitHref(base, { kind: "line", id: "b1", projectId: "p1", lineKey: "wall|IfcWall/ext 1" })).toBe("/firm/projects/p1/boqs/b1?tab=sheet&line=wall%7CIfcWall%2Fext+1");
+    expect(hitHref(base, { kind: "element", id: "b1", projectId: "p1", guid: "2O2Fr$t4X7Zf8NOew3FLOH", lineKey: "k" })).toBe("/firm/projects/p1/boqs/b1?tab=viewer&guids=2O2Fr%24t4X7Zf8NOew3FLOH");
+    expect(new URLSearchParams(hitHref(base, { kind: "line", id: "b1", projectId: "p1", lineKey: "a&b=c" }).split("?")[1]).get("line")).toBe("a&b=c");
+  });
+  it("projects, BoQs, models and presets as before", () => {
+    expect(hitHref(base, { kind: "project", id: "p1" })).toBe("/firm/projects/p1");
+    expect(hitHref(base, { kind: "boq", id: "b1", projectId: "p1" })).toBe("/firm/projects/p1/boqs/b1");
+    expect(hitHref(base, { kind: "model", id: "m1", projectId: "p1" })).toBe("/firm/projects/p1/models/m1");
+    expect(hitHref(base, { kind: "preset", id: "x1", presetKind: "rule_set" })).toBe("/firm/library/rule_set/x1");
   });
 });

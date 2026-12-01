@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { LoadingLines } from "@/components/loading";
 import { useTranslations } from "next-intl";
 import { useLineGroups, useLinePages, type LineGroup, type RunLine } from "@/api/hooks/sheet";
@@ -32,7 +33,9 @@ export function LargeSheet({ run, total, showIn3d }: { run: Run; total: number; 
   const systemNames = useMemo(() => new Map(systems.map((s) => [s.id, s.name])), [systems]);
   const modelNames = useMemo(() => new Map((run.models ?? []).map((m) => [m.id, m.fileName])), [run.models]);
   const [system, setSystem] = useState<string | null>(systems[0]?.id ?? null);
-  const [selected, setSelected] = useState<string | null>(null);
+  // A line opened from elsewhere (the palette's search, review E-31) arrives as `?line=`: its detail opens, read on its own.
+  const searchParams = useSearchParams();
+  const [selected, setSelected] = useState<string | null>(() => searchParams.get("line"));
   // Lines seen so far, for the detail's links to other lines (it never loads every line here).
   const [seen] = useState(() => new Map<string, string>());
   const remember = useCallback((lines: RunLine[]) => lines.forEach((l) => seen.set(l.key, l.description)), [seen]);

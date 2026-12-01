@@ -168,8 +168,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   two objects no rule measures still counts.
 - No default-preset pickers in project creation or settings (F02).
 - Imperial projects (review D-09, D156) show and export quantities converted from the measured unit, also in the Changes tab, questions' affected lines and the viewer (E-07); the factors are exact (built from 0.3048 m, 0.0254 m and 0.45359237 kg). Rates and amounts in an imperial workbook are per shown unit. No imperial presets or descriptions: a rule written in m² stays an m² rule.
-- The command palette (⌘K, review C-09) searches names of projects, BoQs, models and presets, not
-  elements, line texts or codes. An earlier run opens read-only (review D-33) only among the working
+- The command palette (⌘K, review C-09) searches names of projects, BoQs, models and presets, and (review
+  E-31) the lines of each BoQ's current run by description, code or code title and its elements by the start of
+  a GlobalId (8 characters or more); not element names (they live in the models' scene index, not the database),
+  not earlier runs or saved versions, and a run only once it has been read (opening the BoQ indexes it). An earlier run opens read-only (review D-33) only among the working
   version's runs; a move-only edit of that run shows no edit mark.
 - The sheet loads every line and groups in the browser up to 20,000 lines; above that it opens
   grouped on the server, read-only (no inline edits, moves, manual lines or the shared 3D filter

@@ -25,10 +25,11 @@
   "palette": {
     "open": "Search or jump to…",
     "title": "Search and commands",
-    "description": "Find a project, BoQ, model, preset or page, or run an action here. {key} opens this from anywhere.",
-    "placeholder": "Projects, BoQs, models, presets, pages, actions…",
+    "description": "Find a project, BoQ, model, preset or page, a line by its text or code, an element by its GlobalId, or run an action here. {key} opens this from anywhere.",
+    "placeholder": "Projects, BoQs, lines, codes, GlobalIds, models, presets, pages…",
     "results": "Results",
     "inProject": "in {project}",
+    "inBoq": "in {boq} · {project}",
     "archived": "archived",
     "empty": "Nothing matches “{q}”.",
     "searching": "Searching…",
@@ -37,6 +38,8 @@
       "actions": "Here",
       "project": "Projects",
       "boq": "BoQs",
+      "line": "Lines",
+      "element": "Elements",
       "model": "Models",
       "preset": "Library",
       "pages": "Pages"

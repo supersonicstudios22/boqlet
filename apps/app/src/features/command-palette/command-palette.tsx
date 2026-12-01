@@ -9,10 +9,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { useOrg } from "@/features/orgs/org-context";
 import { useDebounced } from "@/lib/use-debounced";
 import { cn } from "@/lib/utils";
-import { byMatch, commandsSnapshot, noCommands, subscribeCommands } from "./commands";
+import { byMatch, commandsSnapshot, hitHref, noCommands, subscribeCommands } from "./commands";
 
 /** The groups in the order the list shows them: what can be done here, what the search found, then pages. */
-const GROUPS = ["actions", "project", "boq", "model", "preset", "pages"] as const;
+const GROUPS = ["actions", "project", "boq", "line", "element", "model", "preset", "pages"] as const;
 type Group = (typeof GROUPS)[number];
 
 interface Option {
@@ -46,8 +46,9 @@ const noSubscribe = () => () => {};
 
 /**
  * The command palette and global search (review C-09, DEC-75): ⌘K / Ctrl+K or the top bar's search field opens it;
- * typing finds projects, BoQs, models and presets by name across the org — only those the person can open, the server
- * decides (`GET /orgs/{orgId}/search`) — the actions of the page in view ("Generate again", "Export Excel", "Go to
+ * typing finds projects, BoQs, models and presets by name across the org, and lines by text or code and elements by
+ * GlobalId in their BoQs (review E-31) — only those the person can open, the server decides
+ * (`GET /orgs/{orgId}/search`) — the actions of the page in view ("Generate again", "Export Excel", "Go to
  * questions") and the settings pages. Arrows move, Enter opens, Esc closes.
  */
 export function CommandPalette() {
@@ -76,23 +77,26 @@ export function CommandPalette() {
   const search = useOrgSearch(open ? org.id : undefined, debounced);
   const commands = useSyncExternalStore(subscribeCommands, commandsSnapshot, noCommands);
   const base = `/${org.slug}`;
-  const hrefOf = (hit: SearchHit) =>
-    hit.kind === "project"
-      ? `${base}/projects/${hit.id}`
-      : hit.kind === "boq"
-        ? `${base}/projects/${hit.projectId}/boqs/${hit.id}`
-        : hit.kind === "model"
-          ? `${base}/projects/${hit.projectId}/models/${hit.id}`
-          : `${base}/library/${hit.presetKind}/${hit.id}`;
+  // A line or an element names its BoQ and project; a code that matched leads the line (review E-31).
+  const hintOf = (h: SearchHit) =>
+    h.kind === "line" || h.kind === "element"
+      ? t("inBoq", { boq: h.boqName ?? "", project: h.projectName ?? "" })
+      : h.kind === "boq" || h.kind === "model"
+        ? t("inProject", { project: h.projectName ?? "" })
+        : h.kind === "preset" && h.presetKind
+          ? t(`presetKinds.${h.presetKind}`)
+          : h.archived
+            ? t("archived")
+            : undefined;
   const hits = debounced.trim() && q.trim() ? (search.data ?? []) : [];
   const options: Option[] = [
     ...byMatch(commands, q).map((c) => ({ id: `cmd:${c.id}`, group: "actions" as const, label: c.label, hint: c.disabledReason, disabled: !!c.disabledReason, run: c.run })),
     ...hits.map((h) => ({
-      id: `${h.kind}:${h.id}`,
+      id: `${h.kind}:${h.id}${h.lineKey ? `:${h.lineKey}` : ""}${h.guid ? `:${h.guid}` : ""}`,
       group: h.kind,
-      label: h.name,
-      hint: h.kind === "boq" || h.kind === "model" ? t("inProject", { project: h.projectName ?? "" }) : h.kind === "preset" && h.presetKind ? t(`presetKinds.${h.presetKind}`) : h.archived ? t("archived") : undefined,
-      href: hrefOf(h),
+      label: h.kind === "line" && h.code ? `${h.code} ${h.name}` : h.name,
+      hint: hintOf(h),
+      href: hitHref(base, h),
     })),
     ...byMatch(
       PAGES.map(([key, path]) => ({ key, path, label: t(`pages.${key}`) })),

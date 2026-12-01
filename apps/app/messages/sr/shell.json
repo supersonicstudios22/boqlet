@@ -25,10 +25,11 @@
   "palette": {
     "open": "Pretražite ili pređite na…",
     "title": "Pretraga i komande",
-    "description": "Pronađite projekat, predmer, model, šablon ili stranicu, ili ovde pokrenite radnju. {key} ovo otvara sa bilo kog mesta.",
-    "placeholder": "Projekti, predmeri, modeli, šabloni, stranice, radnje…",
+    "description": "Pronađite projekat, predmer, model, šablon ili stranicu, stavku po tekstu ili šifri, element po GlobalId-u, ili ovde pokrenite radnju. {key} ovo otvara sa bilo kog mesta.",
+    "placeholder": "Projekti, predmeri, stavke, šifre, GlobalId, modeli, šabloni, stranice…",
     "results": "Rezultati",
     "inProject": "u projektu {project}",
+    "inBoq": "u predmeru {boq} · {project}",
     "archived": "arhivirano",
     "empty": "Ništa ne odgovara upitu „{q}“.",
     "searching": "Pretraga…",
@@ -37,6 +38,8 @@
       "actions": "Ovde",
       "project": "Projekti",
       "boq": "Predmeri",
+      "line": "Stavke",
+      "element": "Elementi",
       "model": "Modeli",
       "preset": "Biblioteka",
       "pages": "Stranice"

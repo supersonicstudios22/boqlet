@@ -525,8 +525,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Projects, BoQs, models and presets of this org whose name contains the text (review C-09)
-         * @description For the command palette (⌘K / Ctrl+K). Only what the caller can open: projects they are a member of (owners and admins: every project), the BoQs and models of those projects, and the library presets the org's Library lists (system and org presets). Archived BoQs and models are left out; an archived project is listed with `archived: true`. Case-insensitive; names that start with the text come first, then by name. At most `limit` hits per kind. Another org's names never appear (an org the caller isn't in: 404).
+         * Projects, BoQs, models and presets of this org whose name contains the text, and lines and elements of its BoQs (review C-09, E-31)
+         * @description For the command palette (⌘K / Ctrl+K). Only what the caller can open: projects they are a member of (owners and admins: every project), the BoQs and models of those projects, and the library presets the org's Library lists (system and org presets). Archived BoQs and models are left out; an archived project is listed with `archived: true`. Case-insensitive; names that start with the text come first, then by name. At most `limit` hits per kind. Another org's names never appear (an org the caller isn't in: 404). Lines (`kind: line`, review E-31): the lines of the current run of the working version of each BoQ listed above whose description, code or code title contains the text (2 characters or more), with the BoQ (`id`, `boqName`), the line's key (`lineKey`) and, when the text matched a code, that code (`code`); descriptions that start with the text first. Elements (`kind: element`): a GlobalId that starts with the text (8 characters or more, case-sensitive, as IFC writes it) among the elements those lines measure, with the first line that measures it (`lineKey`) and the GlobalId (`guid`); element names are not searched. A run is searchable once it has been read (its lines are indexed on the first read, which opening the BoQ does).
          */
         get: operations["searchOrg"];
         put?: never;
@@ -4642,18 +4642,30 @@ export interface components {
         SearchResults: {
             items: components["schemas"]["SearchHit"][];
         };
-        /** @description One thing the palette can open; `projectId` / `projectName` for a BoQ or model, `presetKind` for a preset. */
+        /** @description One thing the palette can open; `projectId` / `projectName` for a BoQ, model, line or element, `presetKind` for a preset. A line or an element names its BoQ: `id` is the BoQ's id, `boqName` its name. */
         SearchHit: {
             /** @enum {string} */
-            kind: "project" | "boq" | "model" | "preset";
-            /** Format: uuid */
+            kind: "project" | "boq" | "model" | "preset" | "line" | "element";
+            /**
+             * Format: uuid
+             * @description the project, BoQ, model or preset; for a line or an element the BoQ it is in
+             */
             id: string;
+            /** @description the name; a line's description; an element's GlobalId */
             name: string;
             /** Format: uuid */
             projectId?: string;
             projectName?: string;
             presetKind?: components["schemas"]["PresetKind"];
             archived?: boolean;
+            /** @description a line's or an element's BoQ (review E-31) */
+            boqName?: string;
+            /** @description the line; for an element the first line (in sheet order) that measures it */
+            lineKey?: string;
+            /** @description a line's code, when the text matched a code or its title */
+            code?: string;
+            /** @description an element's GlobalId */
+            guid?: string;
         };
         /** @description The signed-in user's interface preferences, kept on the server so they follow the user to every browser (F06-AC8, Q55). */
         UserPreferences: {
