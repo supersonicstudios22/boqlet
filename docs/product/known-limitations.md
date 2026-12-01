@@ -167,9 +167,11 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - The sheet loads every line and groups in the browser up to 20,000 lines; above that it opens
   grouped on the server, read-only (no inline edits, moves, manual lines or the shared 3D filter
   there yet, nor grouping by storey or "measured as" (C-07, N-44); the Changes tab and the Excel edits import still load every line; review B-19, N-40).
-  The viewer has no merged-mesh
-  picking above 200k elements; "Show in 3D" from a question carries at most 300 GlobalIds; the
-  shared filter bar lacks IFC class, type, material and "changed since".
+  The viewer parses a model's glTF on the main thread (one long task while a large model loads); its 200k-element
+  budget is checked only by the nightly `@perf-viewer` spec (a synthetic model; review D-55). The shared filter's
+  material is the term a line is keyed by: a line whose rule does not key by material has none, because the scene
+  index carries no material per element (review D-54); "changed since" compares with saved versions only (the
+  Changes tab compares with earlier runs and other BoQs too).
 - Library: no manual "rebase on latest" of a "Based on it" clone onto a newer original (its draft is rebased
   when the original is published, TF-140; a draft behind its own preset's newer version is rebased by
   hand, A-43), a dictionary conflict is settled for all conflicting entries at once in the app (the API
