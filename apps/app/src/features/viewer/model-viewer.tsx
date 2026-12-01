@@ -208,7 +208,7 @@ export function ModelViewer({
   const palette = useMemo(() => viewerPalette(), [resolvedTheme]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => view.current?.setPalette(palette), [palette]);
   const legendInput = { mode, elements, links, coverage: coverage.data, system, modelOf: (g: string) => modelOf.get(g), models: models.map((m) => ({ id: m.versionId, label: m.label })), changes, palette };
-  const { colors, legend } = useMemo(() => colorsFor(legendInput), [mode, elements, links, coverage.data, system, modelOf, models, changes, palette]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { colors, legend } = useMemo(() => colorsFor(legendInput), [mode, elements, links, coverage.data, system, modelOf, models, changes?.added, changes?.changed, changes?.removed, palette]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // What is shown strongly: a legend group, else the "Show in 3D" line or elements.
   const focusElements = useMemo(() => {

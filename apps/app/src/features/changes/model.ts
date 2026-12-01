@@ -1,4 +1,4 @@
-import type { ElementChange, LineChange } from "@/api/hooks/diffs";
+import type { DiffLineQuery, ElementChange, LineChange } from "@/api/hooks/diffs";
 
 /** F08 §4 filters of the lines table: change type, |Δ%| at or above a threshold (default 1 %), group. */
 export interface ChangeFilters {
@@ -166,4 +166,19 @@ export function elementLineChanges(
     const shown = now?.display ?? (now ? { unit: now.unit, quantity: now.quantity } : null);
     return now && shown ? [{ key, description: now.description, unit: shown.unit, change: "unchanged", before: shown.quantity, after: shown.quantity, delta: shown.quantity === null ? null : 0 }] : [];
   });
+}
+
+/** The table's filters as the server's (review E-30b): the same lines `passes` leaves in the browser. */
+export function diffQuery(filters: ChangeFilters, system: string | null): DiffLineQuery {
+  return {
+    ...(filters.change ? { change: filters.change } : {}),
+    minDeltaPct: filters.minDeltaPct,
+    ...(system ? { groupBy: system, ...(filters.group !== undefined ? { group: filters.group } : {}) } : {}),
+  };
+}
+
+/** The lines the picked elements feed in either run (the report's `lineKeys`), at most 100 (one request). */
+export function lineKeysOf(guids: readonly string[], elements: readonly ElementChange[]): string[] {
+  const picked = new Set(guids);
+  return [...new Set(elements.filter((e) => picked.has(e.guid)).flatMap((e) => e.lineKeys ?? []))].slice(0, 100);
 }

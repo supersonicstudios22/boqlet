@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ElementChange, LineChange } from "@/api/hooks/diffs";
-import { candidates, elementLineChanges, engineChange, groupLines, groupsIn, hiddenByThreshold, passes, shownChange, DEFAULT_THRESHOLD } from "./model";
+import { candidates, diffQuery, elementLineChanges, lineKeysOf, engineChange, groupLines, groupsIn, hiddenByThreshold, passes, shownChange, DEFAULT_THRESHOLD } from "./model";
 
 /** F08 §3–4, §6 in the Changes tab (FE-030): filters, grouping like the sheet, what to compare with. */
 
@@ -145,5 +145,24 @@ describe("E-07: a change in the project's display unit", () => {
   it("an added line shows its own display", () => {
     const l = { after: { quantity: 5, unit: "m2", display: sq(5) }, delta: 5 } as LineChange;
     expect(shownChange(l)).toEqual({ unit: "ft2", before: null, after: sq(5).quantity, delta: sq(5).quantity });
+  });
+});
+
+describe("a large report on the server (review E-30b)", () => {
+  it("sends the table's filters as the server's: the threshold always, the group with its classification", () => {
+    expect(diffQuery({ minDeltaPct: 1 }, null)).toEqual({ minDeltaPct: 1 });
+    expect(diffQuery({ minDeltaPct: 0, change: "added", group: "03" }, "s")).toEqual({ change: "added", minDeltaPct: 0, groupBy: "s", group: "03" });
+    expect(diffQuery({ minDeltaPct: 1, group: "" }, "s")).toEqual({ minDeltaPct: 1, groupBy: "s", group: "" });
+    expect(diffQuery({ minDeltaPct: 1, group: "03" }, null)).toEqual({ minDeltaPct: 1 });
+  });
+
+  it("reads the lines of the picked elements only, each once", () => {
+    const elements = [
+      { guid: "g1", change: "changed", lineKeys: ["a", "b"] },
+      { guid: "g2", change: "added", lineKeys: ["b", "c"] },
+      { guid: "g3", change: "removed", lineKeys: ["d"] },
+    ] as ElementChange[];
+    expect(lineKeysOf(["g1", "g2"], elements)).toEqual(["a", "b", "c"]);
+    expect(lineKeysOf([], elements)).toEqual([]);
   });
 });

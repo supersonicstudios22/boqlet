@@ -80,18 +80,94 @@ class Diffs {
     ListDiffElements200Response elements(UUID id, UUID actor, String cursor, int limit) {
         ready(id, actor);
         int start = RunReads.offset(cursor);
-        var items = rows("diff_elements", id, start, limit, null, null, ElementChange.class);
+        var items = rows("diff_elements", id, start, limit, ElementChange.class);
         return new ListDiffElements200Response(slice(items, limit)).nextCursor(next(items, start, limit));
     }
 
     ListDiffLines200Response lines(UUID id, UUID actor, String cursor, int limit, String change, BigDecimal minimum) {
+        return lines(id, actor, cursor, limit, change, minimum, null, null, null);
+    }
+
+    /**
+     * A page of the report's lines (F08 §4) with the Changes tab's filters on the server (review E-30b): change type,
+     * the |Δ%| threshold ({@link #HIDDEN}), a top-level group of {@code groupBy}, given line keys; {@code total} counts
+     * what the filters leave, and the first page with {@code groupBy} lists the report's groups.
+     */
+    ListDiffLines200Response lines(UUID id, UUID actor, String cursor, int limit, String change, BigDecimal minimum,
+                                   String groupBy, String group, List<String> lineKeys) {
         ready(id, actor);
         int start = RunReads.offset(cursor);
         if (change != null && !Set.of("added", "removed", "changed").contains(change)) {
             throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_parameter", "Choose added, removed or changed.");
         }
-        var items = rows("diff_lines", id, start, limit, change, minimum, LineChange.class);
-        return new ListDiffLines200Response(slice(items, limit)).nextCursor(next(items, start, limit));
+        if (lineKeys != null && lineKeys.size() > 100) {
+            throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_parameter", "At most 100 line keys.");
+        }
+        var args = new MapSqlParameterSource().addValue("id", id).addValue("max", Math.clamp(limit, 1, 1000) + 1).addValue("start", start);
+        var where = lineFilter(args, change, minimum, groupBy, group, lineKeys);
+        var items = named.query("SELECT row_data::text FROM diff_lines WHERE diff_id = :id" + where + " ORDER BY seq LIMIT :max OFFSET :start",
+                args, (row, index) -> json.read(row.getString(1), LineChange.class));
+        var page = new ListDiffLines200Response(slice(items, limit)).nextCursor(next(items, start, limit))
+                .total(named.queryForObject("SELECT count(*) FROM diff_lines WHERE diff_id = :id" + where, args, Integer.class));
+        if (groupBy != null && !groupBy.isBlank() && start == 0) page.setGroups(groups(named, id, groupBy));
+        return page;
+    }
+
+    /** The top-level code (or title) of a report line in {@code :groupBy}: on its newer side, else its older; empty for none. */
+    private static String groupOf(String field) {
+        return "coalesce((CASE WHEN jsonb_typeof(row_data->'after') = 'object' THEN row_data->'after' ELSE row_data->'before' END)"
+                + "->'codes'->CAST(:groupBy AS text)->'path'->0->>'" + field + "', '')";
+    }
+
+    /**
+     * A changed line the threshold hides, as the Changes tab's {@code passes} has it ({@code features/changes/model.ts}):
+     * its |Δ%| is under {@code :minimum}, its Δ is not null, its description and unit are the same on both sides, and
+     * its engine value under an edit moved by less than {@code :minimum} % too (appearing, going or from 0: always
+     * more). The same vectors as {@code model.test.ts} run in {@code DiffLineFilterTest}.
+     */
+    static final String HIDDEN = """
+            (row_data->>'change' = 'changed' AND jsonb_typeof(row_data->'deltaPct') = 'number'
+             AND abs(CAST(row_data->>'deltaPct' AS numeric)) < :minimum
+             AND jsonb_typeof(row_data->'delta') IS DISTINCT FROM 'null'
+             AND (row_data->'before'->'description') IS NOT DISTINCT FROM (row_data->'after'->'description')
+             AND (row_data->'before'->'unit') IS NOT DISTINCT FROM (row_data->'after'->'unit')
+             AND (CASE WHEN row_data->'before'->'engineQuantity' IS NULL AND row_data->'after'->'engineQuantity' IS NULL THEN 0
+                       WHEN (row_data->'before'->'engineQuantity') IS NOT DISTINCT FROM (row_data->'after'->'engineQuantity') THEN 0
+                       WHEN jsonb_typeof(row_data->'before'->'engineQuantity') IS DISTINCT FROM 'number'
+                            OR jsonb_typeof(row_data->'after'->'engineQuantity') IS DISTINCT FROM 'number'
+                            OR CAST(row_data->'before'->>'engineQuantity' AS numeric) = 0 THEN CAST('Infinity' AS double precision)
+                       ELSE abs((CAST(row_data->'after'->>'engineQuantity' AS double precision)
+                                 - CAST(row_data->'before'->>'engineQuantity' AS double precision))
+                                / CAST(row_data->'before'->>'engineQuantity' AS double precision) * 100) END) < :minimum)""";
+
+    /** The {@code AND ...} filter of a report's lines; {@code args} take its parameters. */
+    static String lineFilter(MapSqlParameterSource args, String change, BigDecimal minimum, String groupBy, String group, List<String> lineKeys) {
+        var sql = new StringBuilder();
+        if (change != null) {
+            sql.append(" AND row_data->>'change' = :change");
+            args.addValue("change", change);
+        }
+        if (minimum != null) {
+            sql.append(" AND NOT ").append(HIDDEN);
+            args.addValue("minimum", minimum);
+        }
+        if (groupBy != null && !groupBy.isBlank() && group != null) {
+            sql.append(" AND ").append(groupOf("code")).append(" = :group");
+            args.addValue("groupBy", groupBy).addValue("group", group);
+        }
+        if (lineKeys != null && !lineKeys.isEmpty()) {
+            sql.append(" AND row_data->>'lineKey' IN (:lineKeys)");
+            args.addValue("lineKeys", lineKeys);
+        }
+        return sql.toString();
+    }
+
+    /** The report's top-level groups in {@code groupBy}, in order of first appearance, with their counts. */
+    static List<ListDiffLines200ResponseGroupsInner> groups(NamedParameterJdbcTemplate named, UUID id, String groupBy) {
+        return named.query("SELECT " + groupOf("code") + " AS code, max(" + groupOf("title") + ") AS title, count(*) AS count"
+                        + " FROM diff_lines WHERE diff_id = :id GROUP BY 1 ORDER BY min(seq)",
+                new MapSqlParameterSource().addValue("id", id).addValue("groupBy", groupBy),
+                (row, index) -> new ListDiffLines200ResponseGroupsInner(row.getString("code"), row.getString("title"), row.getInt("count")));
     }
 
     @Transactional
@@ -138,22 +214,9 @@ class Diffs {
         return entry;
     }
 
-    private <T> List<T> rows(String table, UUID id, int start, int size, String change, BigDecimal minimum, Class<T> type) {
+    private <T> List<T> rows(String table, UUID id, int start, int size, Class<T> type) {
         var args = new MapSqlParameterSource().addValue("id", id).addValue("max", Math.clamp(size, 1, 1000) + 1).addValue("start", start);
-        var sql = new StringBuilder("SELECT row_data::text FROM " + table + " WHERE diff_id = :id");
-        if (change != null) {
-            sql.append(" AND row_data->>'change' = :change");
-            args.addValue("change", change);
-        }
-        if (minimum != null) {
-            sql.append("""
-                     AND (row_data->>'change' <> 'changed' OR row_data->>'deltaPct' IS NULL
-                     OR abs((row_data->>'deltaPct')::numeric) >= :minimum
-                     OR row_data->'before'->'engineQuantity' <> row_data->'after'->'engineQuantity')
-                    """);
-            args.addValue("minimum", minimum);
-        }
-        return named.query(sql + " ORDER BY seq LIMIT :max OFFSET :start", args,
+        return named.query("SELECT row_data::text FROM " + table + " WHERE diff_id = :id ORDER BY seq LIMIT :max OFFSET :start", args,
                 (row, index) -> json.read(row.getString(1), type));
     }
 

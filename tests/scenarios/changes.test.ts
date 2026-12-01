@@ -120,6 +120,20 @@ describe("compare two runs (F08 §3, §6)", () => {
     expect((await api.GET("/diffs/{diffId}/lines", { params: { path: { diffId: diff.id }, query: { change: "nope" as never } } })).response.status).toBe(400);
   });
 
+  it("pages a report with the Changes tab's filters on the server: total, groups, a picked element's lines (review E-30b)", async () => {
+    const { diff } = await compare(runB.id, runA.id);
+    const system = runB.classifications![0]!.id;
+    const first = (await api.GET("/diffs/{diffId}/lines", { params: { path: { diffId: diff.id }, query: { groupBy: system, minDeltaPct: 1 } } })).data!;
+    expect(first.total).toBe(1);
+    const [line] = first.items;
+    const top = ((line!.after ?? line!.before)!.codes as Record<string, { path: { code: string }[] }>)[system]?.path[0]?.code ?? "";
+    expect(first.groups).toEqual([expect.objectContaining({ code: top, count: 1 })]);
+    expect((await api.GET("/diffs/{diffId}/lines", { params: { path: { diffId: diff.id }, query: { groupBy: system, group: top } } })).data!.total).toBe(1);
+    expect((await api.GET("/diffs/{diffId}/lines", { params: { path: { diffId: diff.id }, query: { groupBy: system, group: `${top}-none` } } })).data!.items).toEqual([]);
+    expect((await api.GET("/diffs/{diffId}/lines", { params: { path: { diffId: diff.id }, query: { lineKey: [edited.key, "no such line"] } } })).data!.items.map((l) => l.lineKey)).toEqual([edited.key]);
+    expect((await api.GET("/diffs/{diffId}/lines", { params: { path: { diffId: diff.id }, query: { change: "changed", minDeltaPct: 150, limit: 1 } } })).data!.total).toBe(0);
+  });
+
   it("the reverse direction is its own diff", async () => {
     const { diff } = await compare(runA.id, runB.id);
     const [line] = await allLines(diff.id);

@@ -6,6 +6,7 @@ import com.boqlet.contract.api.DiffsApi;
 import com.boqlet.contract.model.*;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -47,8 +48,10 @@ class DiffController {
     @GetMapping(DiffsApi.PATH_LIST_DIFF_LINES)
     ListDiffLines200Response lines(@PathVariable("diffId") UUID diff, @RequestParam(required = false) String cursor,
                                    @RequestParam(defaultValue = "100") int limit, @RequestParam(required = false) String change,
-                                   @RequestParam(required = false) BigDecimal minDeltaPct) {
-        return diffs.lines(diff, actor(), cursor, limit, change, minDeltaPct);
+                                   @RequestParam(required = false) BigDecimal minDeltaPct,
+                                   @RequestParam(required = false) String groupBy, @RequestParam(required = false) String group,
+                                   @RequestParam(name = "lineKey", required = false) List<String> lineKeys) {
+        return diffs.lines(diff, actor(), cursor, limit, change, minDeltaPct, groupBy, group, lineKeys);
     }
 
     @GetMapping(DiffsApi.PATH_LIST_DIFF_ELEMENTS)

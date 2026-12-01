@@ -2601,7 +2601,16 @@ paths:
         - { $ref: "#/components/parameters/Cursor" }
         - { $ref: "#/components/parameters/Limit" }
         - { name: change, in: query, schema: { type: string, enum: [added, removed, changed] } }
-        - { name: minDeltaPct, in: query, schema: { type: number } }
+        - name: minDeltaPct
+          in: query
+          description: >-
+            leaves out a changed line whose quantity moved by less than this |Δ%| with the same description and unit and
+            whose engine value under an edit moved by less too (the Changes tab's threshold, `features/changes/model.ts`
+            `passes`); added and removed lines always pass
+          schema: { type: number }
+        - { name: groupBy, in: query, description: "a classification: with `group`, the lines whose top-level code there (on the newer side, else the older) is `group`, empty for none; the first page also lists the groups (review E-30b)", schema: { type: string } }
+        - { name: group, in: query, schema: { type: string } }
+        - { name: lineKey, in: query, description: "only these lines (a picked element's, review E-30b)", style: form, explode: true, schema: { type: array, maxItems: 100, items: { type: string, maxLength: 4000 } } }
       responses:
         "200":
           description: OK
@@ -2613,6 +2622,17 @@ paths:
                 properties:
                   items: { type: array, items: { $ref: "#/components/schemas/LineChange" } }
                   nextCursor: { type: [string, "null"] }
+                  total: { type: integer, description: "the lines the filters leave, on every page (review E-30b)" }
+                  groups:
+                    type: array
+                    description: "with `groupBy`, on the first page: the report's top-level groups in order of first appearance, with their counts, before the other filters"
+                    items:
+                      type: object
+                      required: [code, title, count]
+                      properties:
+                        code: { type: string, description: "empty: the lines without a code" }
+                        title: { type: string }
+                        count: { type: integer }
   /diffs/{diffId}/elements:
     parameters: [{ $ref: "#/components/parameters/DiffId" }]
     get:

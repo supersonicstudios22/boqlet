@@ -146,9 +146,34 @@ test.describe("a 4,000-line BoQ", () => {
 });
 
 test.describe("a 25,000-line BoQ (review B-19)", () => {
+  let largeRun: string;
   test.beforeAll(async () => {
-    const run = await generate();
-    expect((await inflateRun(run, LARGE)).lines).toBe(LARGE);
+    largeRun = await generate();
+    expect((await inflateRun(largeRun, LARGE)).lines).toBe(LARGE);
+  });
+
+  test("its change report pages: the first lines <= 2 s, no line of the run loaded (median of 3, review E-30b) @perf", async ({ page }) => {
+    await useSession(page.context(), owner);
+    const changes = `${url}?${new URLSearchParams({ tab: "changes", from: firstRun, to: largeRun }).toString()}`;
+    const lineRequests: string[] = [];
+    page.on("request", (r) => {
+      if (/\/runs\/[^/]+\/lines(\?|$)/.test(r.url()) && r.url().includes(largeRun)) lineRequests.push(r.url());
+    });
+    const open = async () => {
+      const started = Date.now();
+      await page.goto(changes, { waitUntil: "commit" });
+      await expect(page.getByTestId("change-line").first()).toBeVisible({ timeout: 300_000 });
+      return Date.now() - started;
+    };
+    await open(); // the report is computed once, not counted
+    const times: number[] = [];
+    for (let i = 0; i < 3; i++) times.push(await open());
+    report(`change report, first lines, ${LARGE} lines (paged)`, times, BUDGET.largeActionMs);
+    await expect(page.getByTestId("changes-more-lines")).toBeVisible();
+    expect(await page.getByTestId("change-line").count()).toBeLessThanOrEqual(500);
+    // The run's lines are never listed whole (a picked element's are read by key).
+    expect(lineRequests.filter((u) => !u.includes("limit=1&") && !u.endsWith("limit=1"))).toEqual([]);
+    expect(median(times)).toBeLessThanOrEqual(BUDGET.largeActionMs);
   });
 
   test("opens grouped on the server with its groups collapsed, the first rows visible <= 2 s (median of 3) @perf", async ({ page }) => {

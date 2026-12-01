@@ -11987,7 +11987,13 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 limit?: components["parameters"]["Limit"];
                 change?: "added" | "removed" | "changed";
+                /** @description leaves out a changed line whose quantity moved by less than this |Δ%| with the same description and unit and whose engine value under an edit moved by less too (the Changes tab's threshold, `features/changes/model.ts` `passes`); added and removed lines always pass */
                 minDeltaPct?: number;
+                /** @description a classification: with `group`, the lines whose top-level code there (on the newer side, else the older) is `group`, empty for none; the first page also lists the groups (review E-30b) */
+                groupBy?: string;
+                group?: string;
+                /** @description only these lines (a picked element's, review E-30b) */
+                lineKey?: string[];
             };
             header?: never;
             path: {
@@ -12006,6 +12012,15 @@ export interface operations {
                     "application/json": {
                         items: components["schemas"]["LineChange"][];
                         nextCursor?: string | null;
+                        /** @description the lines the filters leave, on every page (review E-30b) */
+                        total?: number;
+                        /** @description with `groupBy`, on the first page: the report's top-level groups in order of first appearance, with their counts, before the other filters */
+                        groups?: {
+                            /** @description empty: the lines without a code */
+                            code: string;
+                            title: string;
+                            count: number;
+                        }[];
                     };
                 };
             };

@@ -807,6 +807,7 @@
       "legend": "Lines are matched by their key. When a rule's line key changes, its lines show as removed and added with the cause \"rules changed\"; that is expected.",
       "none": "No line changed.",
       "noneFiltered": "No line passes the filters.",
+      "more": "Show more lines ({count, number} not listed yet)",
       "description": "Description",
       "before": "Before",
       "after": "After",

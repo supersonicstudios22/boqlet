@@ -807,6 +807,7 @@
       "legend": "Stavke se uparuju po ključu. Kada se promeni ključ stavki nekog pravila, njegove stavke se prikazuju kao uklonjene i dodate, sa uzrokom „pravila promenjena“; to je očekivano.",
       "none": "Nijedna stavka nije promenjena.",
       "noneFiltered": "Nijedna stavka ne prolazi filtere.",
+      "more": "Prikaži još stavki (još {count, number} nije navedeno)",
       "description": "Opis",
       "before": "Pre",
       "after": "Posle",

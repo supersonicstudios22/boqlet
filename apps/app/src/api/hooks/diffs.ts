@@ -1,7 +1,7 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import type { Schemas } from "@ifc-boq/api";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import type { operations, Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import { jobError, waitForJob } from "@/api/jobs";
@@ -48,6 +48,53 @@ export function useDiffLines(diffId: string | undefined) {
         cursor = page.nextCursor ?? undefined;
       } while (cursor);
       return items;
+    },
+  });
+}
+
+/** The Changes tab's filters, applied by the server on a large report (review E-30b). */
+export type DiffLineQuery = Omit<NonNullable<operations["listDiffLines"]["parameters"]["query"]>, "cursor" | "limit" | "lineKey">;
+const DIFF_PAGE = 500;
+
+/**
+ * A large report's lines a page at a time, filtered on the server as the Changes tab filters them (review E-30b): the
+ * first page lists the groups (with `groupBy`), every page the count the filters leave.
+ */
+export function useDiffLinePages(diffId: string | undefined, query: DiffLineQuery) {
+  return useInfiniteQuery({
+    queryKey: [...keys.diffLines(diffId ?? "none"), "pages", query],
+    enabled: !!diffId,
+    staleTime: Infinity,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page: DiffLinesPage) => page.nextCursor ?? undefined,
+    queryFn: async ({ pageParam }) =>
+      (await api.GET("/diffs/{diffId}/lines", { params: { path: { diffId: diffId! }, query: { limit: DIFF_PAGE, ...query, ...(pageParam ? { cursor: pageParam } : {}) } } })).data!,
+  });
+}
+type DiffLinesPage = operations["listDiffLines"]["responses"]["200"]["content"]["application/json"];
+
+/** How many of a report's lines a filter leaves (one line read): the changed lines the threshold hides (review C-12, E-30b). */
+export function useDiffLineCount(diffId: string | undefined, query: DiffLineQuery) {
+  return useQuery({
+    queryKey: [...keys.diffLines(diffId ?? "none"), "count", query],
+    enabled: !!diffId,
+    staleTime: Infinity,
+    queryFn: async () => (await api.GET("/diffs/{diffId}/lines", { params: { path: { diffId: diffId! }, query: { limit: 1, ...query } } })).data!.total ?? 0,
+  });
+}
+
+/** A report's changes of these lines only (a picked element's, review E-30b), 100 keys a request. */
+export function useDiffLinesFor(diffId: string | undefined, lineKeys: readonly string[]) {
+  return useQuery({
+    queryKey: [...keys.diffLines(diffId ?? "none"), "for", lineKeys],
+    enabled: !!diffId && lineKeys.length > 0,
+    staleTime: Infinity,
+    queryFn: async () => {
+      const out: LineChange[] = [];
+      for (let i = 0; i < lineKeys.length; i += 100) {
+        out.push(...(await api.GET("/diffs/{diffId}/lines", { params: { path: { diffId: diffId! }, query: { limit: 1000, lineKey: lineKeys.slice(i, i + 100) } } })).data!.items);
+      }
+      return out;
     },
   });
 }

@@ -1,13 +1,13 @@
 "use client";
 
 import { Tooltip } from "@/components/ui/tooltip";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { useFormatter, useTranslations } from "next-intl";
 import { useBoqs, useRun, type Boq, type Run } from "@/api/hooks/boqs";
-import { useDiff, useDiffElements, useDiffLines, useRevisions, type ElementChange, type LineChange } from "@/api/hooks/diffs";
+import { useDiff, useDiffElements, useDiffLineCount, useDiffLinePages, useDiffLines, useDiffLinesFor, useRevisions, type ElementChange, type LineChange } from "@/api/hooks/diffs";
 import { useExportDiff } from "@/api/hooks/exports";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
@@ -18,8 +18,8 @@ import { LazyModelViewer } from "@/features/viewer/lazy-viewer";
 import { viewerModels } from "@/features/viewer/viewer-tab";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { cn } from "@/lib/utils";
-import { useLines } from "@/api/hooks/sheet";
-import { candidates, DEFAULT_THRESHOLD, elementLineChanges, engineChange, groupLines, groupsIn, hiddenByThreshold, passes, shownChange, type ChangeFilters } from "./model";
+import { SERVER_GROUPED_ABOVE, useLines, useLinesByKeys } from "@/api/hooks/sheet";
+import { candidates, DEFAULT_THRESHOLD, diffQuery, lineKeysOf, elementLineChanges, engineChange, groupLines, groupsIn, hiddenByThreshold, passes, shownChange, type ChangeFilters } from "./model";
 import { useUnit } from "@/i18n/units";
 import { useBoqFormat, type BoqFormatter } from "@/i18n/boq-format";
 import { InlineError } from "@/components/errors/inline-error";
@@ -31,6 +31,14 @@ const CHANGE_CLASS: Record<string, string> = {
   changed: "border-transparent bg-[var(--status-attention)] text-on-fill",
   removed: "border-[var(--status-error)] text-error",
 };
+
+/**
+ * A report shown a page at a time (review E-30b): its newer run is over the server-grouped sheet's threshold, or the
+ * report itself has that many lines. Then neither its lines nor the run's are loaded whole.
+ */
+export function isPagedReport(runLines: number | undefined, reportLines: number): boolean {
+  return (runLines ?? 0) > SERVER_GROUPED_ABOVE || reportLines > SERVER_GROUPED_ABOVE;
+}
 
 /**
  * S12d, the Changes tab (F08 §3–7): the current run (or `?to=`) against the last saved version's run
@@ -104,21 +112,34 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
   const boqFormat = useBoqFormat();
   const router = useRouter();
   const diff = useDiff(toRunId, fromRunId);
-  const lines = useDiffLines(diff.data?.id);
+  const toRun = runs?.find((r) => r.id === toRunId) ?? (boq.currentRevision.currentRun?.id === toRunId ? boq.currentRevision.currentRun : undefined);
+  // A large report or run (review E-30b): the lines a page at a time, filtered on the server; the viewer reads only
+  // a picked element's lines. Otherwise the whole report is in the browser, as before.
+  const summary = diff.data?.summary;
+  const reportLines = (summary?.linesAdded ?? 0) + (summary?.linesRemoved ?? 0) + (summary?.linesChanged ?? 0);
+  const paged = isPagedReport(toRun?.stats?.lines, reportLines);
+  const lines = useDiffLines(paged ? undefined : diff.data?.id);
   const elements = useDiffElements(diff.data?.id);
   const exporting = useExportDiff(diff.data?.id);
-  const toRun = runs?.find((r) => r.id === toRunId) ?? (boq.currentRevision.currentRun?.id === toRunId ? boq.currentRevision.currentRun : undefined);
   const systems = toRun?.classifications ?? [];
   const [system, setSystem] = useState<string | null>(systems[0]?.id ?? null);
   const [filters, setFilters] = useState<ChangeFilters>({ minDeltaPct: DEFAULT_THRESHOLD });
   const [focus, setFocus] = useState<string[] | null>(null);
+  const query = useMemo(() => diffQuery(filters, system), [filters, system]);
+  const pages = useDiffLinePages(paged ? diff.data?.id : undefined, query);
+  const changedShown = useDiffLineCount(paged ? diff.data?.id : undefined, { change: "changed", minDeltaPct: filters.minDeltaPct });
 
-  const all = useMemo(() => lines.data ?? [], [lines.data]);
-  const shown = useMemo(() => all.filter((l) => passes(l, filters, system)), [all, filters, system]);
+  const all = useMemo(() => (paged ? (pages.data?.pages ?? []).flatMap((p) => p.items) : (lines.data ?? [])), [paged, pages.data, lines.data]);
+  const shown = useMemo(() => (paged ? all : all.filter((l) => passes(l, filters, system))), [paged, all, filters, system]);
   const grouped = useMemo(() => groupLines(shown, system), [shown, system]);
-  const groups = useMemo(() => groupsIn(all, system), [all, system]);
-  // Changed lines under the threshold, which the table leaves out (review C-12).
-  const hidden = useMemo(() => hiddenByThreshold(all, filters.minDeltaPct), [all, filters.minDeltaPct]);
+  const groups = useMemo(() => (paged ? (pages.data?.pages[0]?.groups ?? []) : groupsIn(all, system)), [paged, pages.data, all, system]);
+  // Changed lines under the threshold, which the table leaves out (review C-12); counted by the server when paged.
+  const hidden = useMemo(
+    () => (paged ? Math.max(0, (summary?.linesChanged ?? 0) - (changedShown.data ?? summary?.linesChanged ?? 0)) : hiddenByThreshold(all, filters.minDeltaPct)),
+    [paged, summary, changedShown.data, all, filters.minDeltaPct],
+  );
+  const lineState = paged ? pages : lines;
+  const anyLines = paged ? reportLines > 0 : all.length > 0;
   const byChange = useMemo(() => {
     const out = { added: [] as string[], changed: [] as string[], removed: [] as string[] };
     for (const e of elements.data ?? []) out[e.change].push(e.guid);
@@ -245,8 +266,8 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
         <p className="text-muted-foreground" data-testid="changes-legend">
           {t("lines.legend")}
         </p>
-        {lines.isError && <InlineError error={lines.error} onRetry={() => lines.refetch()} />}
-        {lines.data && shown.length === 0 && <p className="text-muted-foreground" data-testid="changes-no-lines">{all.length ? t("lines.noneFiltered") : t("lines.none")}</p>}
+        {lineState.isError && <InlineError error={lineState.error} onRetry={() => lineState.refetch()} />}
+        {lineState.data && shown.length === 0 && <p className="text-muted-foreground" data-testid="changes-no-lines">{anyLines ? t("lines.noneFiltered") : t("lines.none")}</p>}
         {shown.length > 0 && (
           <Table data-testid="changes-lines-table">
             <TableHeader>
@@ -277,6 +298,11 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
             </TableBody>
           </Table>
         )}
+        {paged && pages.hasNextPage && (
+          <Button variant="outline" className="self-start" disabled={pages.isFetchingNextPage} onClick={() => pages.fetchNextPage()} data-testid="changes-more-lines">
+            {t("lines.more", { count: (pages.data?.pages[0]?.total ?? 0) - all.length })}
+          </Button>
+        )}
       </section>
 
       <section className="flex flex-col gap-3" data-testid="changes-elements">
@@ -291,6 +317,8 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
           <ChangesViewer
             toRun={toRun}
             fromRunId={fromRunId}
+            diffId={diff.data.id}
+            paged={paged}
             byChange={byChange}
             focus={focus}
             elements={elements.data}
@@ -408,6 +436,8 @@ function ElementsTable({ elements, onShow }: { elements: ElementChange[]; onShow
 function ChangesViewer({
   toRun,
   fromRunId,
+  diffId,
+  paged,
   byChange,
   focus,
   elements,
@@ -416,6 +446,9 @@ function ChangesViewer({
 }: {
   toRun: Run;
   fromRunId: string;
+  diffId: string;
+  /** A large report or run (review E-30b): no line of the run is loaded but the picked elements'. */
+  paged: boolean;
   byChange: { added: string[]; changed: string[]; removed: string[] };
   focus: string[] | null;
   elements: ElementChange[] | undefined;
@@ -423,13 +456,33 @@ function ChangesViewer({
   onOpenLine: (key: string) => void;
 }) {
   const fromRun = useRun(fromRunId).data;
-  const toLines = useLines(toRun.id).data;
+  const toLines = useLines(paged ? undefined : toRun.id).data;
+  // Paged (review E-30b): the picked elements' lines, before and after (the report's) and now (the run's), read for them.
+  const [picked, setPicked] = useState<readonly string[]>([]);
+  const pickedKeys = useMemo(() => (paged ? lineKeysOf(picked, elements ?? []) : []), [paged, picked, elements]);
+  const pickedChanges = useDiffLinesFor(diffId, pickedKeys).data;
+  const pickedLines = useLinesByKeys(toRun.id, pickedKeys).data;
   const models = useMemo(() => viewerModels(toRun), [toRun]);
   const ghostModels = useMemo(() => viewerModels(fromRun).filter((m) => !models.some((x) => x.versionId === m.versionId)), [fromRun, models]);
   const changes = useMemo(() => {
-    const current = new Map((toLines ?? []).map((l) => [l.key, l]));
-    return { ...byChange, ghostModels, linesOf: (guid: string) => elementLineChanges(guid, elements ?? [], lineChanges ?? [], current) };
-  }, [byChange, ghostModels, toLines, elements, lineChanges]);
+    const current = new Map(((paged ? pickedLines : toLines) ?? []).map((l) => [l.key, l]));
+    const report = (paged ? pickedChanges : lineChanges) ?? [];
+    return { ...byChange, ghostModels, linesOf: (guid: string) => elementLineChanges(guid, elements ?? [], report, current) };
+  }, [byChange, ghostModels, paged, toLines, pickedLines, elements, lineChanges, pickedChanges]);
+  const onSelectionChange = useCallback((selection: { elements: string[] }) => setPicked(selection.elements), []);
   if (byChange.removed.length && !fromRun) return <LoadingLines />;
-  return <LazyModelViewer key={`${toRun.id}|${fromRunId}|${ghostModels.length}`} models={models} runId={toRun.id} lines={toLines} systems={toRun.classifications ?? []} changes={changes} focusGuids={focus} onOpenLine={onOpenLine} className="h-[560px]" />;
+  return (
+    <LazyModelViewer
+      key={`${toRun.id}|${fromRunId}|${ghostModels.length}`}
+      models={models}
+      runId={toRun.id}
+      lines={toLines}
+      systems={toRun.classifications ?? []}
+      changes={changes}
+      focusGuids={focus}
+      onOpenLine={onOpenLine}
+      onSelectionChange={paged ? onSelectionChange : undefined}
+      className="h-[560px]"
+    />
+  );
 }
