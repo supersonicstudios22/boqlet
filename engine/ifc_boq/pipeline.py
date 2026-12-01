@@ -206,6 +206,33 @@ def question_models(questions: list[Json], models: list[Json]) -> None:
             q["modelIds"] = [models[n]["id"] for n in found]
 
 
+SETTINGS_WORDS = {"geometry": "measured from the geometry", "reported": "stated in the file"}
+
+
+def settings_answered(preferred: dict[str, Any], elements: list[Json]) -> list[Json]:
+    """The contradictions the firm's resolution settings answered (review E-46): asked again, never blocking, with
+    the firm's answer as `settingsAnswer` and `suggestion`, so the Questions tab lists them and a project's answer
+    (the same choice a contradiction offers) replaces the firm's in that project. Empty when no preference applied."""
+    out = []
+    for qid, answer in sorted(preferred.items()):
+        m = PREFERRED.match(qid)
+        if not m:
+            continue
+        quantity, cls = m.groups()
+        type_name = qid[m.end():]
+        guids = [e["guid"] for e in elements if qid in (e.get("decisions") or ())]
+        options = [{"value": v, "label": f"Use the {quantity} {SETTINGS_WORDS[v]}", "recommended": v == answer}
+                   for v in ("reported", "geometry")]
+        out.append({"id": qid, "kind": "contradiction", "blocking": False, "guids": guids, "occurrences": len(guids),
+                    "code": "question.settings_answered",
+                    "params": {"count": len(guids), "ifcClass": cls, "typeName": type_name, "quantity": quantity,
+                               "answer": answer},
+                    "message": f"{len(guids)} x {cls} '{type_name}': the {quantity} {SETTINGS_WORDS.get(answer, answer)} "
+                               f"is used, as your firm's resolution settings say. Change it for this project?",
+                    "answer": {"kind": "choice", "options": options}, "suggestion": answer, "settingsAnswer": answer})
+    return out
+
+
 def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[Json, Json]], dictionaries: list[Json],
             resolution: Json | None = None, decisions: list[Json] | None = None,
             rule_library: dict[str, Json] | None = None, federation: Json | None = None,
@@ -516,6 +543,7 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
         log.info("decision", f"answer per the firm's resolution settings: {qid} = {answer!r}",
             code="log.decision.preference_applied", params=dict(questionId=qid, answer=answer))
     questions = [q for q in questions if q["id"] not in answers and q["id"] not in answers.preferred]
+    questions += settings_answered(answers.preferred, elements)            # review E-46: listed, and changeable
     unique: dict[str, Json] = {}
     for q in questions:              # BR-04: one question per id (review A-25); a repeat adds its elements to the first
         first = unique.setdefault(q["id"], q)

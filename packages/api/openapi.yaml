@@ -6365,6 +6365,7 @@ components:
         noEffect: { $ref: "../types/schema/boq-result.schema.json#/definitions/Question/properties/noEffect" }
         candidates: { $ref: "../types/schema/boq-result.schema.json#/definitions/Question/properties/candidates" }
         modelIds: { $ref: "../types/schema/boq-result.schema.json#/definitions/Question/properties/modelIds" }
+        settingsAnswer: { $ref: "../types/schema/boq-result.schema.json#/definitions/Question/properties/settingsAnswer" }
         decision: { $ref: "#/components/schemas/Decision" }
         otherAnswers:
           type: array

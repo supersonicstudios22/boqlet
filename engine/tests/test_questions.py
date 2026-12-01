@@ -230,7 +230,11 @@ def test_a_firms_contradiction_preference_answers_where_the_project_has_not(dupl
     for pref in ({"questionId": q["id"], "answer": "geometry"}, {"quantity": "thickness", "ifcClass": "IfcWall", "answer": "geometry"},
                  {"quantity": "thickness", "answer": "geometry"}):
         firm = boq([pref])
-        assert q["id"] not in {x["id"] for x in firm["questions"]}, pref
+        # E-46: listed as answered by the firm's settings, never blocking, with the choice a project can make
+        (listed,) = [x for x in firm["questions"] if x["id"] == q["id"]]
+        assert listed["settingsAnswer"] == listed["suggestion"] == "geometry" and listed["blocking"] is False, pref
+        assert listed["code"] == "question.settings_answered" and set(listed["guids"]) == set(q["guids"])
+        assert {o["value"] for o in listed["answer"]["options"]} == {"geometry", "reported"}
         named = [d for line in firm["lines"] for e in line["trace"]["elements"] for d in e.get("decisions") or ()
                  if d["questionId"] == q["id"]]
         assert named and all(d == {"questionId": q["id"], "answer": "geometry", "source": "settings"} for d in named)
@@ -238,6 +242,8 @@ def test_a_firms_contradiction_preference_answers_where_the_project_has_not(dupl
                    for e in firm["log"])
         assert q["id"] not in firm["answeredQuestionIds"]
     answered = boq([{"quantity": "thickness", "answer": "geometry"}], [{"questionId": q["id"], "answer": "reported"}])
+    assert q["id"] not in {x["id"] for x in answered["questions"]}           # the project's answer replaced the firm's
+    assert not [x for x in plain["questions"] if x.get("settingsAnswer")]   # none without preferences
     assert {d["answer"] for line in answered["lines"] for e in line["trace"]["elements"] for d in e.get("decisions") or ()
             if d["questionId"] == q["id"]} == {"reported"}
     assert not any(e.get("code") == "log.decision.preference_applied" and e["params"]["questionId"] == q["id"]

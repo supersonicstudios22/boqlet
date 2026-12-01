@@ -2,6 +2,7 @@
 
 export type QuestionCode =
   | "question.unknown_name"
+  | "question.settings_answered"
   | "question.unmatched"
   | "question.contradiction"
   | "question.contradiction_external"

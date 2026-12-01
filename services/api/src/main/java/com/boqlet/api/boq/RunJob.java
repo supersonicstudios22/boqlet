@@ -56,9 +56,14 @@ class RunJob implements JobHandler {
         JsonNode doc = artifacts.read(key);
         index.populate(run, doc);
         var stats = json.object(doc.path("stats"));
-        stats.put("questions", doc.path("questions").size());
         int blocking = 0;
-        for (JsonNode question : doc.path("questions")) if (question.path("blocking").asBoolean()) blocking++;
+        int open = 0;
+        for (JsonNode question : doc.path("questions")) {
+            if (question.path("blocking").asBoolean()) blocking++;
+            // a question the firm's resolution settings answered is answered, not open (review E-46)
+            if (!question.hasNonNull("settingsAnswer")) open++;
+        }
+        stats.put("questions", open);
         stats.put("blockingQuestions", blocking);
         stats.put("warnings", doc.path("warnings").size());
         stats.retain("elements", "measuredElements", "excludedElements", "unmatchedElements", "lines", "flaggedLines",

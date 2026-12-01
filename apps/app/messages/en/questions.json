@@ -188,5 +188,6 @@
     "answer": "Answer for all {count}",
     "apply": "Answer all {count}",
     "show": "Show the {count} questions"
-  }
+  },
+  "settingsGroup": "Answered by your firm's resolution settings: {count, plural, one {# question} other {# questions}}; answer one to use another value in this project"
 }

@@ -188,5 +188,6 @@
     "answer": "Odgovor za sva pitanja ({count})",
     "apply": "Odgovori na sva pitanja ({count})",
     "show": "Prikaži pitanja ({count})"
-  }
+  },
+  "settingsGroup": "Odgovoreno podešavanjima razrešavanja vaše firme: {count, plural, one {# pitanje} few {# pitanja} other {# pitanja}}; odgovorite na neko da biste u ovom projektu koristili drugu vrednost"
 }

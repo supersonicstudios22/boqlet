@@ -243,6 +243,13 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
               {rows(groups.main)}
             </ul>
           )}
+          {groups.settings.length > 0 && (
+            // review E-46: answered by the firm's resolution settings; answering one here replaces it for this project
+            <details className="mt-3" open={groups.main.length === 0} data-testid="questions-settings">
+              <summary className="cursor-pointer py-2 text-muted-foreground">{t("settingsGroup", { count: groups.settings.length })}</summary>
+              <ul className="flex flex-col">{rows(groups.settings)}</ul>
+            </details>
+          )}
           {groups.info.length > 0 && (
             // collapsed below the questions that matter; open when there are none, so the tab never looks empty
             <details className="mt-3" open={groups.main.length === 0} data-testid="questions-info">

@@ -36,8 +36,13 @@ export function filterQuestions(list: readonly Question[], f: QuestionFilters): 
  * Review C-15: questions whose answer changes nothing under the current rules (`noEffect`, a name in a field no
  * rule reads) go to a "For information" group; the rest stay in the main list. Order is kept.
  */
-export function splitByEffect<Q extends Pick<Question, "noEffect">>(list: readonly Q[]): { main: Q[]; info: Q[] } {
-  return { main: list.filter((q) => !q.noEffect), info: list.filter((q) => q.noEffect) };
+export function splitByEffect<Q extends Pick<Question, "noEffect" | "settingsAnswer">>(list: readonly Q[]): { main: Q[]; info: Q[]; settings: Q[] } {
+  // review E-46: questions the firm's resolution settings answered get their own group, changeable per project
+  return {
+    main: list.filter((q) => !q.noEffect && !q.settingsAnswer),
+    info: list.filter((q) => q.noEffect && !q.settingsAnswer),
+    settings: list.filter((q) => !!q.settingsAnswer),
+  };
 }
 
 /** One count per question (review C-15): its distinct elements when the engine names them, else its occurrences. */
@@ -54,7 +59,8 @@ export function kindsOf(list: readonly Question[]): string[] {
 const MODEL_KINDS: readonly string[] = ["overlap", "duplicate_conflict", "alignment"];
 
 export function counts(list: readonly Question[]) {
-  const open = list.filter((q) => !q.decision);
+  // a question the firm's settings answered is answered (review E-46), unless the project answers it itself
+  const open = list.filter((q) => !q.decision && !q.settingsAnswer);
   return {
     unanswered: open.length,
     blocking: open.filter((q) => q.blocking).length,

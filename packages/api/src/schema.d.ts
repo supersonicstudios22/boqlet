@@ -6286,6 +6286,7 @@ export interface components {
             noEffect?: components["schemas"]["noEffect"];
             candidates?: components["schemas"]["candidates"];
             modelIds?: components["schemas"]["modelIds"];
+            settingsAnswer?: components["schemas"]["settingsAnswer"];
             decision?: components["schemas"]["Decision"];
             /** @description How the org's other active projects answered this question, where it differs from this project's answer (all of them while it is unanswered here): review D-24, LEAD-003 */
             otherAnswers?: components["schemas"]["AnswerElsewhere"][];
@@ -6989,7 +6990,7 @@ export interface components {
          * @description Stable IDs for engine messages. The English fallback remains in each result.
          * @enum {string}
          */
-        QuestionCode: "question.unknown_name" | "question.unmatched" | "question.contradiction" | "question.contradiction_external" | "question.contradiction_material" | "question.unclassified" | "question.classification_conflict" | "question.missing_data" | "question.orphan_override" | "question.stale_override" | "question.overlap" | "question.double_claim" | "question.duplicate_conflict" | "question.alignment";
+        QuestionCode: "question.unknown_name" | "question.settings_answered" | "question.unmatched" | "question.contradiction" | "question.contradiction_external" | "question.contradiction_material" | "question.unclassified" | "question.classification_conflict" | "question.missing_data" | "question.orphan_override" | "question.stale_override" | "question.overlap" | "question.double_claim" | "question.duplicate_conflict" | "question.alignment";
         guids: string[];
         /** @description For unknown_name: the field and raw text. */
         field: string;
@@ -7019,6 +7020,8 @@ export interface components {
         candidates: string[];
         /** @description In a federated run: the models (`ModelReport.id`) whose elements the question names, in model order (review C-19), so questions can be filtered and grouped by discipline. Absent in a single-model run. */
         modelIds: string[];
+        /** @description The firm's answer when its resolution settings answered this question (`contradictionPreferences`, review E-46): already used in this run, never blocking, listed so a project can answer otherwise (its decision wins). */
+        settingsAnswer: string;
         /**
          * @description Existing warning codes are also used by consumers to filter warnings.
          * @enum {string}

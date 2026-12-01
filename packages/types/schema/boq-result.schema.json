@@ -2743,6 +2743,10 @@
           },
           "description": "For unknown_name: up to 3 term ids that fit the name, best first, from the words of the name against the terms' labels, translations and aliases, and from the elements' IFC data (class, IsExternal) (review C-16). Offered as one-click answers; never used without an answer."
         },
+        "settingsAnswer": {
+          "type": "string",
+          "description": "The firm's answer when its resolution settings answered this question (`contradictionPreferences`, review E-46): already used in this run, never blocking, listed so a project can answer otherwise (its decision wins)."
+        },
         "modelIds": {
           "type": "array",
           "items": {
@@ -2781,6 +2785,7 @@
       "type": "string",
       "enum": [
         "question.unknown_name",
+        "question.settings_answered",
         "question.unmatched",
         "question.contradiction",
         "question.contradiction_external",

@@ -114,6 +114,13 @@ describe("review C-15: questions with no effect, one count", () => {
     expect(info.map((x) => x.id)).toEqual(["b", "d"]);
   });
 
+  it("lists questions the firm's settings answered on their own, answered, never open (review E-46)", () => {
+    const list = [q("a"), q("s", { settingsAnswer: "geometry" }), q("i", { noEffect: true })];
+    const { main, info, settings } = splitByEffect(list);
+    expect([main.map((x) => x.id), info.map((x) => x.id), settings.map((x) => x.id)]).toEqual([["a"], ["i"], ["s"]]);
+    expect(counts(list).unanswered).toBe(2);
+  });
+
   it("counts distinct elements when the engine names them, else the occurrences", () => {
     expect(elementCount(q("a", { guids: ["g1", "g2", "g1"], occurrences: 5 }))).toBe(2);
     expect(elementCount(q("b", { occurrences: 3 }))).toBe(3);

@@ -345,6 +345,11 @@ export interface Question {
    */
   candidates?: string[];
   /**
+   * The firm's answer when its resolution settings answered this question (`contradictionPreferences`, review E-46):
+   * already used in this run, never blocking, listed so a project can answer otherwise (its decision wins).
+   */
+  settingsAnswer?: string;
+  /**
    * In a federated run: the models (`ModelReport.id`) whose elements the question names, in model order (review
    * C-19), so questions can be filtered and grouped by discipline. Absent in a single-model run.
    */
