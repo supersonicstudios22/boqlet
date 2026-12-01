@@ -60,6 +60,11 @@ class RunController implements RunsApi {
     }
 
     @Override
+    public ResponseEntity<LinesPage> listLinesByKeys(UUID run, ListLinesByKeysRequest body) {
+        return ResponseEntity.ok(reads.byKeys(run, actor(), body.getKeys()));
+    }
+
+    @Override
     public ResponseEntity<LineDetail> getLine(String key, UUID run) { return ResponseEntity.ok(reads.detail(run, actor(), key)); }
 
     @Override

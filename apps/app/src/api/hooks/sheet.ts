@@ -104,6 +104,29 @@ export async function fetchLineKeys(runId: string, system: string | null, groupP
   ).data!;
 }
 
+/** Most keys one `/lines/by-keys` request takes. */
+export const BY_KEYS = 1000;
+
+/**
+ * The run's lines with these keys (review E-30b): what a list naming lines needs (the edits import's review, the
+ * Changes tab's viewer), without loading every line of a large run. More than `BY_KEYS` keys go as several requests.
+ */
+export function useLinesByKeys(runId: string | undefined, lineKeys: readonly string[]) {
+  return useQuery({
+    queryKey: [...keys.lines(runId ?? "none"), "by-keys", lineKeys],
+    enabled: !!runId && lineKeys.length > 0,
+    ...FOREVER,
+    queryFn: async () => {
+      const out: RunLine[] = [];
+      for (let i = 0; i < lineKeys.length; i += BY_KEYS) {
+        const page = (await api.POST("/runs/{runId}/lines/by-keys", { params: { path: { runId: runId! } }, body: { keys: lineKeys.slice(i, i + BY_KEYS) } })).data!;
+        out.push(...page.items);
+      }
+      return out;
+    },
+  });
+}
+
 export function useLine(runId: string | undefined, key: string | null) {
   return useQuery({
     queryKey: keys.line(runId ?? "none", key ?? ""),

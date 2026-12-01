@@ -2364,6 +2364,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runs/{runId}/lines/by-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description The run's lines with these keys, in the sheet's order, each with its position number and its trace summarised
+         *     as `listLines` sends it; a key the run doesn't have is left out (`total` counts the lines found). A read, sent
+         *     as a POST for the length of the keys: the Excel edits import and the Changes tab read the lines they name,
+         *     never every line of a large run (review E-30b).
+         */
+        post: operations["listLinesByKeys"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runs/{runId}/lines/keys": {
         parameters: {
             query?: never;
@@ -11627,6 +11651,35 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinesPage"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listLinesByKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    keys: string[];
+                };
+            };
+        };
         responses: {
             /** @description OK */
             200: {

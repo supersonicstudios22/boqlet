@@ -2429,6 +2429,28 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/LinesPage" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
+  /runs/{runId}/lines/by-keys:
+    parameters: [{ $ref: "#/components/parameters/RunId" }]
+    post:
+      tags: [runs]
+      operationId: listLinesByKeys
+      description: |
+        The run's lines with these keys, in the sheet's order, each with its position number and its trace summarised
+        as `listLines` sends it; a key the run doesn't have is left out (`total` counts the lines found). A read, sent
+        as a POST for the length of the keys: the Excel edits import and the Changes tab read the lines they name,
+        never every line of a large run (review E-30b).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [keys]
+              properties:
+                keys: { type: array, maxItems: 1000, items: { type: string, maxLength: 4000 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/LinesPage" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /runs/{runId}/lines/keys:
     parameters: [{ $ref: "#/components/parameters/RunId" }]
     get:

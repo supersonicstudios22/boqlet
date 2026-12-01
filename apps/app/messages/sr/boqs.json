@@ -931,6 +931,7 @@
       "title": "Uvezi izmene iz Excela",
       "intro": "Izmenili ste Excel predmera? Otpremite ga: svaka promena u njemu biće navedena da je proverite. Ništa se ne primenjuje dok to sami ne primenite, a datoteka iz drugog predmera se nikada ne primenjuje.",
       "upload": "Otpremi izmenjeni Excel",
+      "more": "Prikaži još promena (još {count, number} nije navedeno)",
       "reading": "Čitanje datoteke…",
       "nothing": "Datoteka ne sadrži izmene: odgovara ovom predmeru.",
       "found": "{count, plural, one {Pronađena je # promena} few {Pronađene su # promene} other {Pronađeno je # promena}}. Označite šta treba primeniti.",

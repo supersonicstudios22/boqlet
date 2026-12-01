@@ -931,6 +931,7 @@
       "title": "Import edits from Excel",
       "intro": "Edited the BoQ Excel? Upload it: every change it holds is listed for you to check. Nothing is applied until you apply it, and a file from another BoQ is never applied.",
       "upload": "Upload the edited Excel",
+      "more": "Show more changes ({count, number} not listed yet)",
       "reading": "Reading the file…",
       "nothing": "The file holds no edits: it matches this BoQ.",
       "found": "{count, plural, one {# change found} other {# changes found}}. Tick what to apply.",

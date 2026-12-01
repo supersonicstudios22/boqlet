@@ -158,6 +158,25 @@ class RunReads {
     }
 
     /**
+     * The run's lines with these keys, in the sheet's order, summarised as {@code /lines} sends them, with their
+     * position numbers (review E-30b): the edits import and the Changes tab read the lines they name, not every line.
+     * Keys the run doesn't have are left out.
+     */
+    LinesPage byKeys(UUID id, UUID actor, List<String> keys) {
+        var run = ready(id, actor);
+        if (keys == null || keys.isEmpty()) return new LinesPage(List.of()).total(0).nextCursor(null);
+        var numbers = positions.numbers(id, primary(run));
+        var args = new MapSqlParameterSource().addValue("run", id).addValue("keys", new ArrayList<>(new LinkedHashSet<>(keys)));
+        var items = named.query("SELECT " + SUMMARY + " AS line, p.sort_index FROM run_lines p"
+                        + " WHERE p.run_id = :run AND p.line_key IN (:keys) ORDER BY p.sort_index",
+                args, (row, index) -> {
+                    int sortIndex = row.getInt("sort_index");
+                    return views.line(null, row.getString("line"), sortIndex, sortIndex < numbers.length ? numbers[sortIndex] : null);
+                });
+        return new LinesPage(items).total(items.size()).nextCursor(null);
+    }
+
+    /**
      * Narrows {@code filter} to one section of a grouping (a built-in one or a classification at {@code level}), as
      * {@code /lines?groupPath} does; nothing without a grouping or a path.
      */

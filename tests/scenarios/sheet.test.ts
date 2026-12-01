@@ -184,6 +184,20 @@ describe("the server-grouped sheet's filters and ticks (review E-30b)", () => {
     expect(all.keys).toEqual(lines.map((l) => l.key));
   });
 
+  it("reads the lines a list names, in the sheet's order with their numbers, leaving out keys the run doesn't have", async () => {
+    const api = client(owner.token);
+    const wanted = [lines[lines.length - 1]!.key, "no such line", lines[0]!.key];
+    const { data, response } = await api.POST("/runs/{runId}/lines/by-keys", { params: { path: { runId: run.id } }, body: { keys: wanted } });
+    expect(response.status).toBe(200);
+    expect(data!.items.map((l) => l.key)).toEqual([lines[0]!.key, lines[lines.length - 1]!.key]);
+    expect(data!.total).toBe(2);
+    const listed = (await api.GET("/runs/{runId}/lines", { params: { path: { runId: run.id } } })).data!.items;
+    expect(data!.items[0]).toEqual(listed[0]);
+    expect((await api.POST("/runs/{runId}/lines/by-keys", { params: { path: { runId: run.id } }, body: { keys: [] } })).data!.items).toEqual([]);
+    const tooMany = await api.POST("/runs/{runId}/lines/by-keys", { params: { path: { runId: run.id } }, body: { keys: Array.from({ length: 1001 }, (_, i) => `k${i}`) } });
+    expect(tooMany.response.status).toBe(400);
+  });
+
   it("refuses a change report that isn't this run's", async () => {
     const api = client(owner.token);
     const { response } = await api.GET("/runs/{runId}/lines", { params: { path: { runId: run.id }, query: { changedIn: "00000000-0000-4000-8000-000000000000" } } });

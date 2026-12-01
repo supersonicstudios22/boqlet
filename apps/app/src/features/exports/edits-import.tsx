@@ -8,7 +8,7 @@ import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import type { Boq } from "@/api/hooks/boqs";
-import { useLines } from "@/api/hooks/sheet";
+import { useLinesByKeys } from "@/api/hooks/sheet";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,9 @@ import { waitForJob } from "@/api/jobs";
 
 type Report = Schemas["EditsImportReport"];
 type Proposal = Report["overrides"][number];
+
+/** Proposals listed at a time (review E-30b): their lines are read for them, never every line of the run. */
+export const PROPOSALS_PAGE = 200;
 
 /** F06 §6: quantities and exclusions need a reason. */
 const needsReason = (p: Proposal) => p.edit.quantity !== undefined || p.edit.excluded === true;
@@ -49,18 +52,23 @@ export function EditsImport({ boq }: { boq: Boq }) {
   const message = useErrorMessage();
   const client = useQueryClient();
   const revision = boq.currentRevision;
-  const lines = useLines(revision.currentRun?.id);
-  const byKey = useMemo(() => new Map((lines.data ?? []).map((l) => [l.key, l])), [lines.data]);
   const [report, setReport] = useState<(Report & { jobId: string }) | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [applied, setApplied] = useState<number | null>(null);
+  // The proposals listed so far, a page at a time, and their lines only (review E-30b).
+  const [shownCount, setShownCount] = useState(PROPOSALS_PAGE);
+  const shownProposals = useMemo(() => (report?.overrides ?? []).slice(0, shownCount), [report, shownCount]);
+  const shownKeys = useMemo(() => [...new Set(shownProposals.map((o) => o.edit.lineKey))], [shownProposals]);
+  const lines = useLinesByKeys(revision.currentRun?.id, shownKeys);
+  const byKey = useMemo(() => new Map((lines.data ?? []).map((l) => [l.key, l])), [lines.data]);
 
   const read = useMutation({
     mutationFn: (file: File) => readWorkbook(revision.id, file),
     meta: { ownConflicts: true },
     onSuccess: (r) => {
       setReport(r);
+      setShownCount(PROPOSALS_PAGE);
       setApplied(null);
       setReasons({});
       setTicked(new Set([...r.overrides.map((o) => `o:${o.edit.lineKey}`), ...r.manualItems.map((_, i) => `m:${i}`)]));
@@ -156,7 +164,7 @@ export function EditsImport({ boq }: { boq: Boq }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {report.overrides.map((o) => {
+                {shownProposals.map((o) => {
                   const id = `o:${o.edit.lineKey}`;
                   return (
                     <TableRow key={id} data-testid="edits-import-edit" data-change={o.change}>
@@ -187,6 +195,11 @@ export function EditsImport({ boq }: { boq: Boq }) {
                 })}
               </TableBody>
             </Table>
+          )}
+          {report.overrides.length > shownCount && (
+            <Button variant="outline" className="self-start" onClick={() => setShownCount((n) => n + PROPOSALS_PAGE)} data-testid="edits-import-more">
+              {t("more", { count: report.overrides.length - shownCount })}
+            </Button>
           )}
           {report.manualItems.length > 0 && (
             <div className="flex flex-col gap-1">
