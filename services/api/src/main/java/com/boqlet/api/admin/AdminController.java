@@ -69,6 +69,12 @@ class AdminController implements AdminApi {
         return ok(requests);
     }
 
+    /** Review E-25: a request the operator won't act on is closed with a reason the owner sees; audited. */
+    @Override
+    public ResponseEntity<PlanRequest> adminClosePlanRequest(UUID request, AdminClosePlanRequestRequest body) {
+        return ok(support.closePlanRequest(actor(), request, body.getReason()));
+    }
+
     @Override
     public ResponseEntity<AdminHealth200Response> adminHealth() {
         var health = reports.health();

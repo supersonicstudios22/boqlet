@@ -188,6 +188,8 @@
     "choose": "Izaberi",
     "current": "Trenutni plan",
     "requested": "Zatražili ste plan {plan} {date}. Tim boqlet ga podešava i javiće vam se.",
+    "requestClosed": "Tim boqlet je {date} zatvorio vaš zahtev za plan {plan}:",
+    "requestClosedAgain": "Plan možete ponovo da zatražite u bilo kom trenutku.",
     "request": "Zatraži ovaj plan",
     "requestSent": "Zatraženo",
     "requestTitle": "Zahtev za plan {plan}",

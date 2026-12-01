@@ -4,6 +4,7 @@ import com.boqlet.api.support.Announcements;
 import com.boqlet.api.support.SupportMessages;
 import com.boqlet.contract.model.Announcement;
 import com.boqlet.contract.model.AnnouncementInput;
+import com.boqlet.contract.model.PlanRequest;
 import com.boqlet.contract.model.SupportMessage;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -20,8 +21,11 @@ class AdminSupport {
     private final SupportMessages messages;
     private final Announcements announcements;
     private final AdminOrganisations audit;
+    private final com.boqlet.api.billing.PlanRequests planRequests;
 
-    AdminSupport(SupportMessages messages, Announcements announcements, AdminOrganisations audit) {
+    AdminSupport(SupportMessages messages, Announcements announcements, AdminOrganisations audit,
+                 com.boqlet.api.billing.PlanRequests planRequests) {
+        this.planRequests = planRequests;
         this.messages = messages;
         this.announcements = announcements;
         this.audit = audit;
@@ -34,6 +38,19 @@ class AdminSupport {
         message.getOrgId().ifPresent(org -> { if (org != null) data.put("orgId", org.toString()); });
         audit.record(actor, null, handled ? "admin.support_handled" : "admin.support_reopened", "support_message", id, data);
         return message;
+    }
+
+    /** Review E-25: closes an open plan request with the reason the owner sees, audited on the org. */
+    @Transactional
+    PlanRequest closePlanRequest(UUID actor, UUID id, String reason) {
+        String why = reason == null ? "" : reason.strip();
+        if (why.isEmpty() || why.length() > 2000) {
+            throw AdminOrganisations.invalid("invalid_body", "Give the owner a reason (up to 2,000 characters).");
+        }
+        var request = planRequests.close(id, actor, why);
+        audit.record(actor, request.getOrgId(), "org.plan_request_closed", "org", request.getOrgId(),
+                Map.of("requestId", id.toString(), "planId", request.getPlanId(), "reason", why));
+        return request;
     }
 
     @Transactional

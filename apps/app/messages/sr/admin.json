@@ -255,7 +255,13 @@
     "message": "Poruka",
     "status": "Stanje",
     "open": "Otvoren",
-    "handled": "Rešen {date}"
+    "handled": "Rešen {date}",
+    "closed": "Zatvoreno {date}",
+    "actions": "Radnje",
+    "close": "Zatvori zahtev",
+    "closeTitle": "Zatvori zahtev organizacije {org} za plan {plan}",
+    "closeBody": "Plan ostaje kakav jeste. Vlasnici organizacije vide vaš razlog na strani za naplatu i mogu ponovo da zatraže plan.",
+    "closedToast": "Zahtev je zatvoren"
   },
   "users": {
     "title": "Korisnici",

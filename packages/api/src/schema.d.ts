@@ -3301,6 +3301,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/plan-requests/{requestId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Closes an open plan request without changing the org's plan (review E-25): the operator won't act on it. The reason is shown to the org's owners on the billing page (`Subscription.closedRequest`), who can ask again. Audited on the org (`org.plan_request_closed`). `409 request_not_open` once the request was handled or closed. */
+        post: operations["adminClosePlanRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/funnel": {
         parameters: {
             query?: never;
@@ -5043,6 +5062,7 @@ export interface components {
             /** @description the payment provider has a hosted checkout; false for the stub, where choosing a plan sends a request (review D-19) */
             checkout?: boolean;
             request?: components["schemas"]["PlanRequestSummary"];
+            closedRequest?: components["schemas"]["ClosedPlanRequest"];
             plans?: components["schemas"]["Plan"][];
         };
         /** @description The org's open plan request (review D-19): the plan asked for and when; gone once the plan changes */
@@ -5051,7 +5071,16 @@ export interface components {
             /** Format: date-time */
             requestedAt: string;
         };
-        /** @description A plan an owner asked for (review D-19), for the platform admin; `handledAt` once the org's plan changed or another request replaced it */
+        /** @description The org's latest plan request, closed by the boqlet team with a reason (review E-25): shown to the owners for 30 days, until they ask again */
+        ClosedPlanRequest: {
+            planId: string;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            closedAt: string;
+            reason: string;
+        };
+        /** @description A plan an owner asked for (review D-19), for the platform admin; `handledAt` once the org's plan changed, another request replaced it, or a platform admin closed it (`closedReason`, review E-25) */
         PlanRequest: {
             /** Format: uuid */
             id: string;
@@ -5067,6 +5096,9 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             handledAt?: string | null;
+            /** @description set when a platform admin closed the request without changing the plan (review E-25); the owner sees it */
+            closedReason?: string | null;
+            closedBy?: components["schemas"]["UserRef"];
         };
         /** @description review D-15: `redirect` goes to the provider's checkout `url`; `requested` means the choice was recorded for the platform admin at `requestedAt` */
         CheckoutResult: {
@@ -13182,6 +13214,38 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+        };
+    };
+    adminClosePlanRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description for the owner, in plain words */
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Closed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanRequest"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     adminFunnel: {

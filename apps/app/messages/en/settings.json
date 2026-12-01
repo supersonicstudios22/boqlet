@@ -188,6 +188,8 @@
     "choose": "Choose",
     "current": "Current plan",
     "requested": "You asked for the {plan} plan on {date}. The boqlet team sets it up and gets in touch with you.",
+    "requestClosed": "The boqlet team closed your request for the {plan} plan on {date}:",
+    "requestClosedAgain": "You can ask for a plan again at any time.",
     "request": "Request this plan",
     "requestSent": "Requested",
     "requestTitle": "Request the {plan} plan",

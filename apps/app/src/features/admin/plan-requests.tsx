@@ -2,15 +2,20 @@
 
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import { toast } from "sonner";
 import type { Schemas } from "@ifc-boq/api";
+import { useAdminClosePlanRequest } from "@/api/hooks/admin";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ReasonDialog } from "./reason-dialog";
 
 export type PlanRequest = Schemas["PlanRequest"];
 
 /**
  * Plans owners asked for (review D-19): when, which org (on the overview), the plan they are on and the
  * one they asked for, who asked, their message, and whether it is still open. The operator sets the plan
- * on the org's page; that handles the request.
+ * on the org's page; that handles the request. One they won't act on is closed with a reason the owner sees
+ * on the billing page (review E-25).
  */
 export function PlanRequestsTable({ requests, showOrg, testId }: { requests: PlanRequest[]; showOrg: boolean; testId: string }) {
   const t = useTranslations("admin.planRequests");
@@ -26,6 +31,9 @@ export function PlanRequestsTable({ requests, showOrg, testId }: { requests: Pla
           <TableHead>{t("by")}</TableHead>
           <TableHead>{t("message")}</TableHead>
           <TableHead>{t("status")}</TableHead>
+          <TableHead>
+            <span className="sr-only">{t("actions")}</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -42,10 +50,45 @@ export function PlanRequestsTable({ requests, showOrg, testId }: { requests: Pla
             <TableCell className="whitespace-nowrap">{r.currentPlanId ? t("from", { from: r.currentPlanId, to: r.planName }) : r.planName}</TableCell>
             <TableCell>{r.requestedBy ? `${r.requestedBy.name}${r.requestedBy.email ? ` (${r.requestedBy.email})` : ""}` : t("unknown")}</TableCell>
             <TableCell className="max-w-md whitespace-pre-wrap break-words">{r.message ?? ""}</TableCell>
-            <TableCell className="whitespace-nowrap">{r.handledAt ? t("handled", { date: date(r.handledAt) }) : t("open")}</TableCell>
+            <TableCell className="max-w-xs" data-testid="plan-request-status">
+              {r.handledAt && r.closedReason ? (
+                <span className="flex flex-col">
+                  <span className="whitespace-nowrap">{t("closed", { date: date(r.handledAt) })}</span>
+                  <span className="whitespace-pre-wrap break-words text-muted-foreground">{r.closedReason}</span>
+                </span>
+              ) : r.handledAt ? (
+                <span className="whitespace-nowrap">{t("handled", { date: date(r.handledAt) })}</span>
+              ) : (
+                t("open")
+              )}
+            </TableCell>
+            <TableCell>{!r.handledAt && <CloseRequest request={r} />}</TableCell>
           </TableRow>
         ))}
       </TableBody>
     </Table>
+  );
+}
+
+/** Review E-25: "Close request" with a reason for the owner; the plan stays as it is and the owner can ask again. */
+function CloseRequest({ request }: { request: PlanRequest }) {
+  const t = useTranslations("admin.planRequests");
+  const close = useAdminClosePlanRequest();
+  return (
+    <ReasonDialog
+      testId={`plan-request-close-${request.id}`}
+      trigger={
+        <Button variant="outline" size="sm" data-testid="plan-request-close">
+          {t("close")}
+        </Button>
+      }
+      title={t("closeTitle", { plan: request.planName, org: request.orgName })}
+      body={t("closeBody")}
+      submit={t("close")}
+      onSubmit={async (reason) => {
+        await close.mutateAsync({ requestId: request.id, reason });
+        toast.success(t("closedToast"));
+      }}
+    />
   );
 }

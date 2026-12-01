@@ -93,6 +93,48 @@ describe("F14 entitlements and billing", () => {
     expect((await pat.GET("/admin/plan-requests", { params: { query: { open: false } } })).data!.filter((r) => r.orgId === org.id)).toHaveLength(2);
   });
 
+  /** Review E-25: a request the operator won't act on is closed with a reason; the owner sees why and can ask again. */
+  it("a platform admin closes a plan request with a reason: it leaves the overview, the owner sees why and asks again", async () => {
+    const { owner, org } = await freeOrg();
+    const api = client(owner.token);
+    const pat = client((await user("pat")).token);
+    const billing = async () => (await api.GET("/orgs/{orgId}/billing", { params: { path: { orgId: org.id } } })).data!;
+    const ask = (planId: string) =>
+      api.POST("/orgs/{orgId}/billing/checkout", { params: { path: { orgId: org.id } }, body: { planId, returnUrl: "http://localhost:3000/back" } });
+    const asked = await ask("team");
+    const request = (await pat.GET("/admin/plan-requests")).data!.find((r) => r.orgId === org.id)!;
+    const close = (requestId: string, reason: string) => pat.POST("/admin/plan-requests/{requestId}/close", { params: { path: { requestId } }, body: { reason } });
+
+    // Only a platform admin closes, with a reason.
+    expect((await api.POST("/admin/plan-requests/{requestId}/close", { params: { path: { requestId: request.id } }, body: { reason: "No" } })).response.status).toBe(404);
+    expect((await close(request.id, " ")).response.status).toBe(400);
+    expect((await close("00000000-0000-4000-8000-00000000e025", "No")).response.status).toBe(404);
+
+    const reason = "The Team plan needs a signed order first; write to us when you have one.";
+    const closed = await close(request.id, reason);
+    expect(closed.response.status).toBe(200);
+    expect(closed.data).toMatchObject({ id: request.id, closedReason: reason, closedBy: { id: (await user("pat")).id }, handledAt: expect.any(String) });
+    expect((await close(request.id, reason)).response.status).toBe(409);
+    // It leaves the open list (the overview) and stays in the org's history.
+    expect((await pat.GET("/admin/plan-requests")).data!.some((r) => r.orgId === org.id)).toBe(false);
+    expect((await pat.GET("/admin/orgs/{orgId}", { params: { path: { orgId: org.id } } })).data!.planRequests!.map((r) => r.closedReason)).toEqual([reason]);
+    // The owner sees it closed, with the reason; the plan is unchanged.
+    const after = await billing();
+    expect(after.planId).toBe("free");
+    expect(after.request).toBeUndefined();
+    expect(after.closedRequest).toMatchObject({ planId: "team", requestedAt: asked.data!.requestedAt, reason, closedAt: expect.any(String) });
+    const audit = (await api.GET("/orgs/{orgId}/audit", { params: { path: { orgId: org.id }, query: { action: "org.plan_request_closed" } } })).data!.items;
+    expect(audit).toHaveLength(1);
+
+    // Asking again opens a new request, which replaces the closed one on the billing page.
+    const again = await ask("team");
+    expect(again.data!.requestedAt).not.toBe(asked.data!.requestedAt);
+    const now = await billing();
+    expect(now.request).toEqual({ planId: "team", requestedAt: again.data!.requestedAt });
+    expect(now.closedRequest).toBeUndefined();
+    expect((await pat.GET("/admin/plan-requests")).data!.filter((r) => r.orgId === org.id)).toHaveLength(1);
+  });
+
   /** Review D-15: the stub provider's signed webhooks change a subscription; anything else is refused and counted. */
   it.runIf(hasTestClock)("a signed stub webhook changes the plan once; an unsigned or unknown one is refused, audited and counted", async () => {
     const { owner, org } = await freeOrg();

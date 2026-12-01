@@ -160,6 +160,21 @@ export function useAdminPlanRequests(open = true) {
   });
 }
 
+/**
+ * Review E-25: closes an open plan request with a reason the owner sees; the overview, the org page and the
+ * request lists show it closed.
+ */
+export function useAdminClosePlanRequest() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ requestId, reason }: { requestId: string; reason: string }) =>
+      (await api.POST("/admin/plan-requests/{requestId}/close", { params: { path: { requestId } }, body: { reason } })).data!,
+    onSuccess: () => {
+      for (const key of [["adminPlanRequests"], ["adminOrg"], ["adminOverview"]]) void client.invalidateQueries({ queryKey: key });
+    },
+  });
+}
+
 export function useAdminHealth() {
   return useQuery({
     queryKey: keys.adminHealth(),

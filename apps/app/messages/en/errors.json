@@ -162,6 +162,7 @@
     "sso_secret_unreadable": "The stored client secret can't be read. Enter it again.",
     "domain_not_verified": "The TXT record wasn't found yet. DNS changes can take a while; check again later.",
     "domain_taken": "Another organisation has verified this domain.",
-    "invalid_domain": "Enter a domain such as example.com."
+    "invalid_domain": "Enter a domain such as example.com.",
+    "request_not_open": "This plan request was already handled or closed."
   }
 }

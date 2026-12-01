@@ -162,6 +162,7 @@
     "sso_secret_unreadable": "Sačuvana tajna klijenta ne može da se pročita. Unesite je ponovo.",
     "domain_not_verified": "TXT zapis još nije pronađen. Izmene DNS-a mogu potrajati; proverite ponovo kasnije.",
     "domain_taken": "Druga organizacija je već potvrdila ovaj domen.",
-    "invalid_domain": "Unesite domen, na primer example.com."
+    "invalid_domain": "Unesite domen, na primer example.com.",
+    "request_not_open": "Ovaj zahtev za plan je već obrađen ili zatvoren."
   }
 }

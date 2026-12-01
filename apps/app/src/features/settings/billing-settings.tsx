@@ -177,6 +177,21 @@ export function BillingSettings() {
             <SupportLine className="text-muted-foreground" />
           </div>
         )}
+        {/* Review E-25: a request the boqlet team closed says why, until the owner asks again (30 days). */}
+        {!billing.data.request && billing.data.closedRequest && (
+          <div className="flex flex-col gap-1" role="status" data-testid="plan-request-closed" data-plan={billing.data.closedRequest.planId}>
+            <p>
+              {t("requestClosed", {
+                plan: billing.data.plans?.find((p) => p.id === billing.data.closedRequest!.planId)?.name ?? billing.data.closedRequest.planId,
+                date: format.dateTime(new Date(billing.data.closedRequest.closedAt), { dateStyle: "medium" }),
+              })}
+            </p>
+            <p className="whitespace-pre-wrap break-words border-l-2 border-border pl-3" data-testid="plan-request-closed-reason">
+              {billing.data.closedRequest.reason}
+            </p>
+            <p className="text-muted-foreground">{t("requestClosedAgain")}</p>
+          </div>
+        )}
         {(checkout.isError || portal.isError) && (
           <div className="flex flex-col gap-1">
             <p role="alert" className="text-error">

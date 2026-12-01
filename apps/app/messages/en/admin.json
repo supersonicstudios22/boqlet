@@ -255,7 +255,13 @@
     "message": "Message",
     "status": "Status",
     "open": "Open",
-    "handled": "Handled {date}"
+    "handled": "Handled {date}",
+    "closed": "Closed {date}",
+    "actions": "Actions",
+    "close": "Close request",
+    "closeTitle": "Close the request of {org} for {plan}",
+    "closeBody": "The plan stays as it is. The organisation's owners see your reason on their billing page and can ask again.",
+    "closedToast": "Request closed"
   },
   "users": {
     "title": "Users",
