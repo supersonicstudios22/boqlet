@@ -40,7 +40,6 @@ type AdvancedTab = "extractors" | "about" | "json";
 const TERM_EXAMPLE = "concrete.in_situ";
 const REGEX_EXAMPLE = "^Z-?25\\b";
 const WHEN_EXAMPLE = 'ifc_class = "IfcCovering"';
-const FLAGS_EXAMPLE = "i";
 const GROUP_SYNTAX = "(?<name>…)";
 const PATTERN_EXAMPLE = "(?<t>\\d+)\\s?cm";
 const INDENT = "  ";
@@ -382,7 +381,7 @@ function EntriesTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: D
     const one = values.length === 1 ? values[0]! : values;
     const m: TextMatch =
       kind === "regex"
-        ? put<{ regex: string; flags?: string }, "flags">({ regex: values[0] ?? "" }, "flags", "regex" in entry.match ? entry.match.flags : undefined)
+        ? { regex: values[0] ?? "" }
         : kind === "exact"
           ? { exact: one }
           : kind === "startsWith"
@@ -558,9 +557,6 @@ function ExtractorsTab({ doc, onChange }: { doc: Dictionary; onChange: (d: Dicti
                 </Field>
                 <Field label={t("pattern")} wide hint={t("patternHint", { example: PATTERN_EXAMPLE })}>
                   <Text mono value={x.regex} onChange={(v) => set({ ...x, regex: v ?? "" })} optional={false} />
-                </Field>
-                <Field label={t("flags")}>
-                  <Text mono value={x.flags} onChange={(v) => set(put(x, "flags", v))} placeholder={FLAGS_EXAMPLE} />
                 </Field>
                 <Field label={t("existing")} group>
                   <Check checked={!!x.override} onChange={(v) => set(put(x, "override", v || undefined))} label={t("override")} />

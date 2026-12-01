@@ -45,6 +45,12 @@ def as_list(x: Any) -> list[Any]:
     return x if isinstance(x, list) else [x]
 
 
+def match_method(match: dict[str, Any]) -> str:
+    """How an entry matches: its match's one method key. Not the first key: a regex match may also carry the
+    deprecated, ignored `flags` (review E-23), and PostgreSQL's jsonb stores "flags" before "regex"."""
+    return next((m for m in METHODS if m in match), "")
+
+
 class Resolver:
     def __init__(self, dictionaries: list[dict[str, Any]], settings: dict[str, Any] | None = None,
                  decision_entries: list[dict[str, Any]] | None = None):
@@ -61,9 +67,9 @@ class Resolver:
             for t in d.get("terms", []):
                 self.terms[t["id"]] = t
             for e in d["entries"]:
-                self.entries[d["layer"]].append({**e, "_dict": d["id"]})
+                self.entries[d["layer"]].append({**e, "_dict": d["id"], "_method": match_method(e["match"])})
         for e in decision_entries or []:
-            self.entries["decision"].append({**e, "_dict": "decisions"})
+            self.entries["decision"].append({**e, "_dict": "decisions", "_method": match_method(e["match"])})
         for layer in self.layer_order:
             for d in dictionaries:
                 if d["layer"] == layer:
@@ -116,7 +122,7 @@ class Resolver:
             hit = None
             for method in self.match_order:
                 for e in self.entries.get(layer, []):
-                    if next(iter(e["match"])) != method or field not in as_list(e["field"]):
+                    if e["_method"] != method or field not in as_list(e["field"]):
                         continue
                     if self.when_ok(e, ctx) and self.matches(e, raw):
                         hit = e
@@ -124,7 +130,7 @@ class Resolver:
                 if hit:
                     break
             if hit:
-                res = {"field": field, "raw": raw, "term": hit["term"], "method": next(iter(hit["match"])),
+                res = {"field": field, "raw": raw, "term": hit["term"], "method": hit["_method"],
                        "layer": layer, "entryId": hit["id"], "dictionary": hit["_dict"],
                        "confidence": hit.get("confidence", 1)}
                 break

@@ -297,7 +297,9 @@
               "type": "string"
             },
             "flags": {
-              "type": "string"
+              "type": "string",
+              "description": "Deprecated and ignored (review E-23): the engine never reads it (case follows `caseSensitive`); kept so stored dictionaries that have it still validate. The editor does not offer it.",
+              "deprecated": true
             }
           },
           "required": [
@@ -332,10 +334,12 @@
         },
         "regex": {
           "type": "string",
-          "description": "RE2 regular expression (as TextMatch's) with NAMED groups, e.g. \"(?<t>\\\\d+)\\\\s?mm\". Case-insensitive; `flags` is not read."
+          "description": "RE2 regular expression (as TextMatch's) with NAMED groups, e.g. \"(?<t>\\\\d+)\\\\s?mm\". Case-insensitive."
         },
         "flags": {
-          "type": "string"
+          "type": "string",
+          "description": "Deprecated and ignored (review E-23): the engine never reads it (an extractor always ignores case); kept so stored dictionaries that have it still validate. The editor does not offer it.",
+          "deprecated": true
         },
         "outputs": {
           "type": "object",

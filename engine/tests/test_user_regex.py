@@ -131,3 +131,24 @@ def test_every_shipped_pattern_gives_the_same_matches_as_before():
             assert before == after, (did, eid, raw)
             checked += 1
     assert checked > 3000
+
+
+def test_a_stored_dictionary_with_the_deprecated_flags_still_loads_and_runs():
+    """Review E-23 (N-17): `flags` is deprecated and ignored, never refused. As PostgreSQL's jsonb returns it, "flags"
+    comes before "regex": the entry is still a regex entry (before E-23 its method read as "flags" and it never
+    matched), and case follows `caseSensitive`, not the flags."""
+    entries = [{"id": "z25", "field": "material", "match": {"flags": "", "regex": r"^z-?25\b"}, "term": "concrete",
+                "source": "user"},
+               {"id": "strict", "field": "material", "match": {"flags": "i", "regex": "^GK$"}, "caseSensitive": True,
+                "term": "concrete", "source": "user"}]
+    extractor = {"id": "thickness", "flags": "", "field": "type_name", "regex": r"(?<t>\d+)\s?mm",
+                 "outputs": {"t": {"target": "thickness", "unit": "mm"}}}
+    stored = {**dictionary(*entries), "terms": [{"id": "concrete", "label": "Concrete", "category": "material"}],
+              "extractors": [extractor]}
+    presets.validate(stored, "dictionaries")
+    assert presets.check("dictionaries", stored) == []
+    rv = Resolver([stored], presets.resolution())
+    assert rv.resolve("material", "Z-25 C30/37", {"ifc_class": "IfcWall"})["method"] == "regex"
+    assert rv.resolve("material", "Z-25 C30/37", {"ifc_class": "IfcWall"})["entryId"] == "z25"
+    assert rv.resolve("material", "gk", {"ifc_class": "IfcWall"})["term"] is None          # caseSensitive wins over "i"
+    assert rv.extract("type_name", "Wall 200MM", {"ifc_class": "IfcWall"})["thickness"]["value"] == 0.2

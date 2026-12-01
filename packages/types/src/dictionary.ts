@@ -80,9 +80,17 @@ export type TextMatch =
    * RE2 syntax (matching in linear time: no look-arounds, no back-references), at most 500 characters; named
    * groups written (?<name>...) or (?P<name>...). \b, \w and \d are ASCII, so write \pL for a letter in any
    * script (the accent-folded name is tried too, so Latin-script names need nothing special). Case-insensitive
-   * unless caseSensitive. A pattern RE2 refuses is refused when the dictionary is checked. `flags` is not read.
+   * unless caseSensitive. A pattern RE2 refuses is refused when the dictionary is checked.
    */
-  | { regex: string; flags?: string };
+  | {
+      regex: string;
+      /**
+       * Deprecated and ignored (review E-23): the engine never reads it (case follows `caseSensitive`); kept so
+       * stored dictionaries that have it still validate. The editor does not offer it.
+       * @deprecated
+       */
+      flags?: string;
+    };
 
 export interface DictionaryEntry {
   id: string;
@@ -128,8 +136,13 @@ export type ExtractTarget =
 export interface Extractor {
   id: string;
   field: DictField | DictField[];
-  /** RE2 regular expression (as TextMatch's) with NAMED groups, e.g. "(?<t>\\d+)\\s?mm". Case-insensitive; `flags` is not read. */
+  /** RE2 regular expression (as TextMatch's) with NAMED groups, e.g. "(?<t>\\d+)\\s?mm". Case-insensitive. */
   regex: string;
+  /**
+   * Deprecated and ignored (review E-23): the engine never reads it (an extractor always ignores case); kept so
+   * stored dictionaries that have it still validate. The editor does not offer it.
+   * @deprecated
+   */
   flags?: string;
   outputs: Record<string, {
     target: ExtractTarget;

@@ -246,7 +246,8 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 **Security**
 - User regexes run on RE2 (D97): ``, `\w` and `\d` know only A-Z and 0-9, so a pattern for a
   word in a non-Latin script uses `\pL`; Latin-script names are also tried without accents and match as
-  before. An extractor's or entry's `flags` field is not read (case follows `caseSensitive`).
+  before. An extractor's or entry's `flags` field is deprecated and ignored (case follows `caseSensitive`;
+  an extractor ignores case); the editor no longer offers it, and stored dictionaries with it still load (E-23).
 - The Content-Security-Policy (D101) is report-only in a production build until the pilot has run
   one deploy without `csp.violation` lines and the operator sets `WEB_CSP=enforce`
   (`docs/operations/pilot.md`); styles may be inline (`style-src 'unsafe-inline'`). The `private-headers`

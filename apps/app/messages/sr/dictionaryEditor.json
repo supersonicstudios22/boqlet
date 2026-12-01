@@ -204,7 +204,6 @@
     "reads": "Čita polje",
     "pattern": "Obrazac (regularni izraz)",
     "patternHint": "JavaScript sintaksa; imenujte svaki deo koji vam treba: {example} čita broj ispred „cm“ kao deo t.",
-    "flags": "Zastavice",
     "existing": "Vrednosti koje model već ima",
     "override": "zameni ih (obično ne: geometrija ima prednost nad nazivima)",
     "onlyWhen": "Samo kada",
