@@ -49,3 +49,38 @@ def test_many_boxes_with_long_elements_along_x_are_at_least_ten_times_faster():
     sweep_s = time.perf_counter() - started
     assert grid == swept
     assert sweep_s / grid_s >= 10, (round(sweep_s, 2), round(grid_s, 2))
+
+
+def test_parse_pairs_the_duplex_elements_as_the_sweep_did(duplex_parse):
+    """Review E-20 (N-38): parse's in-model check now takes its pairs from `geometry.box_pairs`; on the Duplex every
+    pair the old sweep along x intersected with a shared volume is among them, so the intersections are the same."""
+    from ifc_boq import geometry
+    from ifc_boq.parse import OVERLAP_MIN_M3
+    parsed, meshes = duplex_parse
+    with_overlaps = {e["id"]: [x["elementId"] for x in e["quantities"]["geometry"].get("intersections", [])]
+                     for e in parsed["elements"]}
+    cand = sorted((g for g in with_overlaps if g in meshes), key=lambda g: meshes[g].bounds[0][0])
+    swept = set()
+    for i, a in enumerate(cand):                       # the sweep parse ran before E-20
+        for b in cand[i + 1:]:
+            if meshes[b].bounds[0][0] >= meshes[a].bounds[1][0] - 1e-4:
+                break
+            swept.add((a, b))
+    boxes = [(meshes[g].bounds[0].tolist(), meshes[g].bounds[1].tolist()) for g in cand]
+    paired = {(cand[i], cand[j]) for i, j in geometry.box_pairs(boxes)}
+    sharing = {(a, b) for a, b in swept if (geometry.shared_volume(meshes[a], meshes[b]) or 0) > OVERLAP_MIN_M3}
+    assert sharing and sharing <= paired
+    recorded = {tuple(sorted((g, o))) for g, others in with_overlaps.items() for o in others}
+    assert recorded == {tuple(sorted(p)) for p in sharing}
+
+
+def test_the_kernel_threads_are_a_setting(monkeypatch):
+    import multiprocessing
+
+    from ifc_boq.parse import kernel_threads
+    cpus = multiprocessing.cpu_count()
+    monkeypatch.delenv("BOQLET_KERNEL_THREADS", raising=False)
+    assert kernel_threads() == cpus
+    for raw, want in (("1", 1), ("0", cpus), ("-2", cpus), ("many", cpus), (str(cpus + 8), cpus)):
+        monkeypatch.setenv("BOQLET_KERNEL_THREADS", raw)
+        assert kernel_threads() == want, raw

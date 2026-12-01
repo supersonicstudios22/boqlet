@@ -191,6 +191,21 @@ def resident_mb() -> float | None:
     return None
 
 
+KERNEL_THREADS_ENV = "BOQLET_KERNEL_THREADS"
+
+
+def kernel_threads() -> int:
+    """The geometry kernel's threads (`BOQLET_KERNEL_THREADS`, review E-20): unset or not a positive whole number,
+    every CPU (as before). Fewer threads bound a parse's peak memory on a worker that runs beside others."""
+    raw = os.environ.get(KERNEL_THREADS_ENV, "").strip()
+    cpus = multiprocessing.cpu_count()
+    try:
+        n = int(raw) if raw else cpus
+    except ValueError:
+        return cpus
+    return min(n, cpus) if n > 0 else cpus
+
+
 def memory_limit_mb() -> float | None:
     """The memory a parse may use (`BOQLET_PARSE_MEMORY_MB`, set below the worker's container limit), or None."""
     raw = os.environ.get(PARSE_MEMORY_ENV, "").strip()
@@ -485,7 +500,7 @@ class Parser:
                       else {"exclude": ("IfcOpeningElement",)})
             if include_openings and not kwargs["include"]:
                 continue
-            it = ifcopenshell.geom.iterator(s, self.f, multiprocessing.cpu_count(), **kwargs)
+            it = ifcopenshell.geom.iterator(s, self.f, kernel_threads(), **kwargs)
             if not it.initialize():
                 continue
             while True:
@@ -1351,28 +1366,29 @@ class Parser:
             if a.lower() == b.lower() or b.lower().startswith(a.lower() + " - ") or a.lower().startswith(b.lower() + " - "):
                 self.check("duplicate_material_name", "info", [], f"Materials '{a}' and '{b}' may be the same material.",
                            a=a, b=b)
-        # solid overlaps (sweep along x: only pairs whose boxes overlap are intersected). Each
-        # element keeps what it shares with others (measure.py turns columns through slabs into
-        # `embedded`); larger ones are also reported as checks.
+        # solid overlaps: only pairs whose boxes overlap are intersected, found on a grid (`geometry.box_pairs`,
+        # review E-20; the sweep along x was quadratic for many long elements). Pairs in the sweep's order (by min
+        # x), so the intersections and checks come out as before. Each element keeps what it shares with others
+        # (measure.py turns columns through slabs into `embedded`); larger ones are also reported as checks.
         if self.do_overlaps:
             cand = sorted((e["id"] for e in elements if e["id"] in self.meshes
                            and any(f.by_guid(e["id"]).is_a(c) for c in OVERLAP_CLASSES)),
                           key=lambda g: self.meshes[g].bounds[0][0])
-            for i, a in enumerate(cand):
-                A = self.meshes[a]
-                for b in cand[i + 1:]:
-                    B = self.meshes[b]
-                    if B.bounds[0][0] >= A.bounds[1][0] - 1e-4:
-                        break
-                    vol = geometry.shared_volume(A, B)
-                    if not vol or vol <= OVERLAP_MIN_M3:
-                        continue
-                    ea, eb = elem_by_id[a], elem_by_id[b]
-                    for x, y in ((ea, b), (eb, a)):
-                        x["quantities"]["geometry"].setdefault("intersections", []).append({"elementId": y, "volume": r6(vol)})
-                    self.check("overlap", "warning" if vol > 0.05 else "info", [a, b],
-                               f"{ea['ifcClassBase']} '{ea.get('name', '')}' and {eb['ifcClassBase']} '{eb.get('name', '')}' "
-                               f"overlap by {vol:.3f} m3.", volume=r6(vol))
+            boxes = [(self.meshes[g].bounds[0].tolist(), self.meshes[g].bounds[1].tolist()) for g in cand]
+            for i, j in geometry.box_pairs(boxes):
+                a, b = cand[i], cand[j]
+                A, B = self.meshes[a], self.meshes[b]
+                if B.bounds[0][0] >= A.bounds[1][0] - 1e-4:
+                    continue                     # the sweep's own test: meeting in x by less than 0.1 mm is not overlap
+                vol = geometry.shared_volume(A, B)
+                if not vol or vol <= OVERLAP_MIN_M3:
+                    continue
+                ea, eb = elem_by_id[a], elem_by_id[b]
+                for x, y in ((ea, b), (eb, a)):
+                    x["quantities"]["geometry"].setdefault("intersections", []).append({"elementId": y, "volume": r6(vol)})
+                self.check("overlap", "warning" if vol > 0.05 else "info", [a, b],
+                           f"{ea['ifcClassBase']} '{ea.get('name', '')}' and {eb['ifcClassBase']} '{eb.get('name', '')}' "
+                           f"overlap by {vol:.3f} m3.", volume=r6(vol))
 
     GROUPED = ("inconsistent_winding", "not_watertight", "placeholder_value", "unassigned_storey", "proxy_element")
 
