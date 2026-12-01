@@ -28,7 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description What the module knows about the caller. Core `GET /me` carries the module's part under `modules.pricing`: `{orgs: [orgId…]}`, the caller's orgs with the module on (platform flag and the plan entitlement `pricingModule`); the app shows the module's tabs and sections only there. Not built yet (vendors, WP-D16). */
+        /** @description What the module knows about the caller as a vendor. Core `GET /me` carries the module's part under `modules.pricing`: `{orgs: [orgId…], vendor: true, accountKind: "vendor"}`: the caller's orgs with the module on (platform flag and the plan entitlement `pricingModule`), where the app shows the module's tabs and sections, and whether the caller is a vendor (the app offers the vendor area `/vendor`). */
         get: operations["getPricingMe"];
         put?: never;
         post?: never;
@@ -108,6 +108,7 @@ export interface paths {
         get: operations["getVendorLink"];
         put?: never;
         post?: never;
+        /** @description Owner and admin. Past requests and offers stay; the vendor's shared list is no longer visible. */
         delete: operations["removeVendorLink"];
         options?: never;
         head?: never;
@@ -412,6 +413,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description The vendor's own pricebooks only, for picking a rate in an offer. */
         get: operations["searchPricesForVendor"];
         put?: never;
         post?: never;
@@ -504,7 +506,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Set or clear rates on the working estimate, all or nothing (lead, estimator; `409 boq_confirmed` on a confirmed BoQ). A pick (`pricebookItemId`) copies the item's rate and price date and stores a remembered match (BR-44): a pricebook in another currency is `409 currency_mismatch` (no exchange rates), another unit needs `confirmUnitMismatch` (`409 unit_mismatch`) and is flagged. A `rate` is typed (source manual); `rate: null` clears the line's own price (the rate list applies again). `offerId` is `400 offers_not_available` until offers exist (WP-D16). A line key not in the current run is `400 invalid_body`. */
+        /** @description Set or clear rates on the working estimate, all or nothing (lead, estimator; `409 boq_confirmed` on a confirmed BoQ). A pick (`pricebookItemId`) copies the item's rate and price date and stores a remembered match (BR-44): a pricebook in another currency is `409 currency_mismatch` (no exchange rates), another unit needs `confirmUnitMismatch` (`409 unit_mismatch`) and is flagged. A `rate` is typed (source manual); `rate: null` clears the line's own price (the rate list applies again). `offerId` ("Use these rates", F11) takes the vendor's submitted rate for the line from an offer on this BoQ (`404` otherwise; `400 offer_line_missing` without a rate for the line; `409 currency_mismatch`, `409 unit_mismatch` as for a pick); the source shows the offer and vendor. A pick from a vendor's shared list shows the vendor in the source's `pricebookName`. A line key not in the current run is `400 invalid_body`. */
         post: operations["setEstimateLines"];
         delete?: never;
         options?: never;
@@ -616,7 +618,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Re-freeze the lines from the BoQ's current run (update n+1), supersede offers, carry rates (BR-43). `dryRun` returns the line changes only. */
+        /** @description Re-freeze the lines from the BoQ's current run (update n+1), supersede offers, carry rates by line key and unit into new drafts (BR-43), tell the vendors. `dryRun` returns the line changes only. `409 nothing_changed`, `409 request_not_open`. */
         post: operations["sendOfferRequestUpdate"];
         delete?: never;
         options?: never;
@@ -778,6 +780,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description Every vendor's submitted rates for the current update (drafts and withdrawn offers are not shown), amounts, totals and ranking (complete offers first), lowest and median per line, a deviation flag beyond the request's threshold, and the firm's own estimate rate per line when the BoQ has one. `fillMissingWithMedian` is a view only (marked `filled`); nothing is stored. */
         get: operations["getOfferComparison"];
         put?: never;
         post?: never;
@@ -886,8 +889,9 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description The vendor's offer for the current update (an empty draft the first time, while the request takes offers). */
         get: operations["getMyOffer"];
-        /** @description Autosave the draft (ETag in If-Match). */
+        /** @description Save the draft: rates typed or picked (`pricebookItemId`, the vendor's own pricebook only, remembered for this firm; another currency needs `exchangeRate`, else `409 currency_mismatch`), notes, qualifications, valid until. A submitted offer keeps what the firm sees until submitted again (`changedSinceSubmit`). After the deadline or close: `409 deadline_passed`. */
         put: operations["saveMyOffer"];
         post?: never;
         delete?: never;
@@ -926,6 +930,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Submit: the firm sees the rates. Every line with a quantity needs a rate unless the request allows partial offers (`409 offer_incomplete`); at least one rate (`409 offer_empty`). */
         post: operations["submitMyOffer"];
         delete?: never;
         options?: never;
@@ -996,7 +1001,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Platform admins only (F19, BR-57); `404` for anyone else. */
+        /** @description Platform admins only (F19, BR-57: counts, no prices or content); `404` for anyone else, `403 mfa_enrollment_required` as the core's console. The overview's tiles carry the module's counters too (`pricing.vendors`, `pricing.vendorLinks`, `pricing.pricebooks`, `pricing.offerRequests`, `pricing.offersSubmitted`). */
         get: operations["adminListVendors"];
         put?: never;
         post?: never;
@@ -1570,10 +1575,14 @@ export interface components {
             /** @enum {string} */
             status: "invited" | "viewed" | "declined" | "submitted";
             needsResubmit?: boolean;
+            /** @description the firm has the module off */
+            paused?: boolean;
         };
         VendorRequestDetail: components["schemas"]["VendorRequestSummary"] & {
             message?: string;
-            attachments?: components["schemas"]["Attachment"][];
+            declineReason?: string;
+            /** @description the request takes offers and the firm's link to the vendor is active */
+            canEdit: boolean;
             currency?: string;
             allowPartial?: boolean;
             currentUpdate?: number;
@@ -3418,7 +3427,17 @@ export interface operations {
             };
         };
         responses: {
-            202: components["responses"]["JobAccepted"];
+            /** @description Imported into the draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Offer"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            409: components["responses"]["Conflict"];
         };
     };
     adminListVendors: {

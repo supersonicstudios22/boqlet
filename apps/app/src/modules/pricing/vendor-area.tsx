@@ -32,12 +32,13 @@ import {
 } from "./api";
 import { usePricingError } from "./errors";
 import { Pricebooks } from "./pricebooks";
+import { VendorRequest, VendorRequests } from "./vendor-requests";
 import { tradesOf } from "./vendors";
 
-const SECTIONS = ["", "pricebooks", "firms", "profile"] as const;
+const SECTIONS = ["", "requests", "pricebooks", "firms", "profile"] as const;
 
 /**
- * The vendor area (`/vendor`, `area.routes`; F17 §2): a vendor's own place, outside any org. Signed in
+ * The vendor area (`/vendor`, `area.routes`; F17 §2, F11 vendor side): a vendor's own place, outside any org. Signed in
  * with the same account and session as the app (a vendor may be an org member too, P28), but nothing here is an org's:
  * the vendor's requests, their pricebooks, the firms they are linked to and the list each sees, their profile. The
  * invitation (`/vendor/invite/{token}`) is reached before the person is a vendor.
@@ -54,7 +55,7 @@ export function VendorArea({ segments }: { segments: string[] }) {
   return <VendorPages first={first} second={second} />;
 }
 
-function VendorPages({ first }: { first?: string; second?: string }) {
+function VendorPages({ first, second }: { first?: string; second?: string }) {
   const t = useTranslations("pricing.vendorArea");
   const me = usePricingMe();
   if (me.isError && !me.data) return <InlineError error={me.error} onRetry={() => me.refetch()} />;
@@ -72,7 +73,9 @@ function VendorPages({ first }: { first?: string; second?: string }) {
     );
   }
   let page: ReactNode;
-  if (!first) page = <VendorHome linkedFirms={me.data.linkedFirms ?? 0} />;
+  if (!first) page = <VendorHome linkedFirms={me.data.linkedFirms ?? 0} openRequests={me.data.openRequests ?? 0} />;
+  else if (first === "requests" && second) page = <VendorRequest invitationId={second} />;
+  else if (first === "requests") page = <VendorRequests />;
   else if (first === "pricebooks") page = <Pricebooks vendor canEdit />;
   else if (first === "firms") page = <VendorFirms />;
   else if (first === "profile") page = <VendorProfileForm />;
@@ -148,13 +151,14 @@ function VendorInvitation({ token }: { token: string }) {
   );
 }
 
-function VendorHome({ linkedFirms }: { linkedFirms: number }) {
+function VendorHome({ linkedFirms, openRequests }: { linkedFirms: number; openRequests: number }) {
   const t = useTranslations("pricing.vendorArea.home");
   const profile = useVendorProfile();
   return (
     <section className="flex flex-col gap-4" data-testid="vendor-home">
       <h1 className="display text-display-sm">{profile.data?.company ?? t("title")}</h1>
       <ul className="grid gap-3 sm:grid-cols-3">
+        <HomeCard href="/vendor/requests" label={t("openRequests")} value={openRequests} />
         <HomeCard href="/vendor/firms" label={t("linkedFirms")} value={linkedFirms} />
         <HomeCard href="/vendor/pricebooks" label={t("pricebooks")} />
       </ul>

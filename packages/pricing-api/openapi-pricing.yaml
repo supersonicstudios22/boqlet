@@ -10,8 +10,14 @@ info:
     `404` for that org. Conventions are those of `conventions.md`.
 
     Built (WP-D15): the rate list (D-60), the Pricing tab's estimate, pricebooks, price search and
-    remembered matches (D-61); `template.xlsx` is not (pricebooks download as CSV, `items.csv`). Vendors, offer requests and the vendor area (F11, F17) are WP-D16 and
-    answer `404` until then. Money is a decimal string; amounts are computed by the module (Java,
+    remembered matches (D-61); `template.xlsx` is not (pricebooks download as CSV, `items.csv`).
+    Built (WP-D16): vendors, their invitation, profile, firms and pricebooks, vendor-shared lists in
+    "Pick a price", the admin console's vendor list (D-62, F17); offer requests, offers, the request
+    workbook and its import, the comparison and "Use these rates" (D-63, F11). Not built:
+    `addOfferRequestAttachment` and `exportOfferComparison` (no handler: `404`). A vendor is a person
+    with a boqlet account (the core's native sign-in and session) and a vendor profile; the vendor
+    routes (`/pricing/vendor/*`) answer `404` to anyone without one, and every vendor read is keyed on
+    the vendor's own id (BR-46). Money is a decimal string; amounts are computed by the module (Java,
     `BigDecimal`) from the quantities of the run's lines, never measured again; one currency per
     estimate (the project's), no exchange rates.
 servers:
@@ -52,10 +58,10 @@ paths:
       tags: [pricing-vendor-area]
       operationId: getPricingMe
       description: >-
-        What the module knows about the caller. Core `GET /me` carries the module's part under
-        `modules.pricing`: `{orgs: [orgId…]}`, the caller's orgs with the module on (platform flag and
-        the plan entitlement `pricingModule`); the app shows the module's tabs and sections only there.
-        Not built yet (vendors, WP-D16).
+        What the module knows about the caller as a vendor. Core `GET /me` carries the module's part under
+        `modules.pricing`: `{orgs: [orgId…], vendor: true, accountKind: "vendor"}`: the caller's orgs with the
+        module on (platform flag and the plan entitlement `pricingModule`), where the app shows the module's tabs
+        and sections, and whether the caller is a vendor (the app offers the vendor area `/vendor`).
       responses:
         "200":
           description: OK
@@ -163,6 +169,7 @@ paths:
     delete:
       tags: [pricing-vendors]
       operationId: removeVendorLink
+      description: Owner and admin. Past requests and offers stay; the vendor's shared list is no longer visible.
       responses:
         "204": { description: Removed }
         "403": { $ref: "../api/openapi.yaml#/components/responses/Forbidden" }
@@ -433,6 +440,7 @@ paths:
     get:
       tags: [pricing-vendor-area]
       operationId: searchPricesForVendor
+      description: The vendor's own pricebooks only, for picking a rate in an offer.
       parameters:
         - { name: q, in: query, schema: { type: string } }
         - { name: unit, in: query, schema: { type: string } }
@@ -503,8 +511,11 @@ paths:
         BoQ). A pick (`pricebookItemId`) copies the item's rate and price date and stores a remembered match (BR-44):
         a pricebook in another currency is `409 currency_mismatch` (no exchange rates), another unit needs
         `confirmUnitMismatch` (`409 unit_mismatch`) and is flagged. A `rate` is typed (source manual); `rate: null`
-        clears the line's own price (the rate list applies again). `offerId` is `400 offers_not_available` until
-        offers exist (WP-D16). A line key not in the current run is `400 invalid_body`.
+        clears the line's own price (the rate list applies again). `offerId` ("Use these rates", F11) takes the
+        vendor's submitted rate for the line from an offer on this BoQ (`404` otherwise; `400 offer_line_missing`
+        without a rate for the line; `409 currency_mismatch`, `409 unit_mismatch` as for a pick); the source shows
+        the offer and vendor. A pick from a vendor's shared list shows the vendor in the source's `pricebookName`.
+        A line key not in the current run is `400 invalid_body`.
       requestBody:
         required: true
         content:
@@ -606,7 +617,10 @@ paths:
     post:
       tags: [pricing-offers]
       operationId: sendOfferRequestUpdate
-      description: Re-freeze the lines from the BoQ's current run (update n+1), supersede offers, carry rates (BR-43). `dryRun` returns the line changes only.
+      description: >-
+        Re-freeze the lines from the BoQ's current run (update n+1), supersede offers, carry rates by line key and unit
+        into new drafts (BR-43), tell the vendors. `dryRun` returns the line changes only. `409 nothing_changed`,
+        `409 request_not_open`.
       requestBody:
         content:
           application/json:
@@ -741,6 +755,11 @@ paths:
     get:
       tags: [pricing-offers]
       operationId: getOfferComparison
+      description: >-
+        Every vendor's submitted rates for the current update (drafts and withdrawn offers are not shown), amounts,
+        totals and ranking (complete offers first), lowest and median per line, a deviation flag beyond the request's
+        threshold, and the firm's own estimate rate per line when the BoQ has one. `fillMissingWithMedian` is a view
+        only (marked `filled`); nothing is stored.
       parameters:
         - { name: fillMissingWithMedian, in: query, schema: { type: boolean, default: false } }
       responses:
@@ -796,12 +815,17 @@ paths:
     get:
       tags: [pricing-vendor-area]
       operationId: getMyOffer
+      description: The vendor's offer for the current update (an empty draft the first time, while the request takes offers).
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } }
     put:
       tags: [pricing-vendor-area]
       operationId: saveMyOffer
-      description: Autosave the draft (ETag in If-Match).
+      description: >-
+        Save the draft: rates typed or picked (`pricebookItemId`, the vendor's own pricebook only, remembered for this
+        firm; another currency needs `exchangeRate`, else `409 currency_mismatch`), notes, qualifications, valid
+        until. A submitted offer keeps what the firm sees until submitted again (`changedSinceSubmit`). After the
+        deadline or close: `409 deadline_passed`.
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/OfferSave" } } }
@@ -830,6 +854,9 @@ paths:
     post:
       tags: [pricing-vendor-area]
       operationId: submitMyOffer
+      description: >-
+        Submit: the firm sees the rates. Every line with a quantity needs a rate unless the request allows partial
+        offers (`409 offer_incomplete`); at least one rate (`409 offer_empty`).
       responses:
         "200": { description: Submitted, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } }
         "409": { $ref: "../api/openapi.yaml#/components/responses/Conflict" }
@@ -869,14 +896,19 @@ paths:
               properties:
                 file: { type: string, format: binary }
       responses:
-        "202": { $ref: "../api/openapi.yaml#/components/responses/JobAccepted" }
+        "200": { description: Imported into the draft, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } }
+        "400": { $ref: "../api/openapi.yaml#/components/responses/BadRequest" }
+        "409": { $ref: "../api/openapi.yaml#/components/responses/Conflict" }
 
   # ───────────────────────────── admin metrics for the core console ─────────────────────────────
   /pricing/admin/vendors:
     get:
       tags: [pricing-vendors]
       operationId: adminListVendors
-      description: Platform admins only (F19, BR-57); `404` for anyone else.
+      description: >-
+        Platform admins only (F19, BR-57: counts, no prices or content); `404` for anyone else, `403
+        mfa_enrollment_required` as the core's console. The overview's tiles carry the module's counters too
+        (`pricing.vendors`, `pricing.vendorLinks`, `pricing.pricebooks`, `pricing.offerRequests`, `pricing.offersSubmitted`).
       parameters:
         - { $ref: "../api/openapi.yaml#/components/parameters/Cursor" }
         - { $ref: "../api/openapi.yaml#/components/parameters/Limit" }
@@ -1395,13 +1427,16 @@ components:
         requestStatus: { type: string, enum: [open, closed, cancelled] }
         status: { type: string, enum: [invited, viewed, declined, submitted] }
         needsResubmit: { type: boolean }
+        paused: { type: boolean, description: the firm has the module off }
     VendorRequestDetail:
       allOf:
         - $ref: "#/components/schemas/VendorRequestSummary"
         - type: object
+          required: [canEdit]
           properties:
             message: { type: string }
-            attachments: { type: array, items: { $ref: "#/components/schemas/Attachment" } }
+            declineReason: { type: string }
+            canEdit: { type: boolean, description: "the request takes offers and the firm's link to the vendor is active" }
             currency: { type: string }
             allowPartial: { type: boolean }
             currentUpdate: { type: integer }

@@ -70,10 +70,12 @@ class Estimates {
     private final JdbcTemplate database;
     private final StoredJson json;
     private final AuditWriter audit;
+    private final OfferRates offers;
 
     Estimates(PricingAccess access, BoqReadService read, ExportDataService exportData, BoqExports exports, RateList rates,
               PricingSettings settings, Pricebooks pricebooks, PriceMatches matches, JdbcTemplate database, StoredJson json,
-              AuditWriter audit) {
+              AuditWriter audit, OfferRates offers) {
+        this.offers = offers;
         this.access = access;
         this.read = read;
         this.exportData = exportData;
@@ -141,9 +143,20 @@ class Estimates {
             String note = input.note() == null || input.note().isBlank() ? null : input.note().strip();
             if (note != null && note.length() > 2000) throw PricingAccess.invalid("invalid_body", "A note is 2000 characters at most.", Map.of("index", i));
             if (input.offerId() != null) {
-                throw PricingAccess.invalid("offers_not_available", "Offers are not available yet.", Map.of("index", i));
-            }
-            if (input.pricebookItemId() != null) {
+                // "Use these rates" (F11 §3): the vendor's submitted rate for this line, from an offer on this BoQ.
+                var offered = offers.rate(input.offerId(), boq, line.key());
+                if (!sameCurrency(offered.currency(), currency)) {
+                    throw new ApiException(HttpStatus.CONFLICT, "currency_mismatch",
+                            "The offer is in another currency than the project; exchange rates are not supported.",
+                            Map.of("index", i, "currency", offered.currency()));
+                }
+                boolean otherUnit = !EstimateMath.unitKey(offered.unit()).equals(EstimateMath.unitKey(line.unit()));
+                if (otherUnit && !Boolean.TRUE.equals(input.confirmUnitMismatch())) {
+                    throw new ApiException(HttpStatus.CONFLICT, "unit_mismatch", "The offered line's unit is not the line's; confirm to use it.",
+                            Map.of("index", i, "unit", offered.unit()));
+                }
+                upsertOffer(estimate.id(), line.key(), offered, otherUnit, note, actor);
+            } else if (input.pricebookItemId() != null) {
                 var item = pricebooks.picked(input.pricebookItemId(), org);
                 if (!sameCurrency(item.currency(), currency)) {
                     throw new ApiException(HttpStatus.CONFLICT, "currency_mismatch",
@@ -275,9 +288,9 @@ class Estimates {
         if (made == 0 || working == null) return;
         database.update("""
                 INSERT INTO pricing.estimate_lines (estimate_id, line_key, rate, source_kind, pricebook_item_id, pricebook_name, item_ref,
-                    price_date, remembered, unit_mismatch, note, updated_by, updated_at)
+                    price_date, remembered, unit_mismatch, note, updated_by, updated_at, offer_id, vendor_name)
                 SELECT ?, line_key, rate, source_kind, pricebook_item_id, pricebook_name, item_ref, price_date, remembered, unit_mismatch,
-                    note, updated_by, updated_at FROM pricing.estimate_lines WHERE estimate_id = ?
+                    note, updated_by, updated_at, offer_id, vendor_name FROM pricing.estimate_lines WHERE estimate_id = ?
                 """, id, working.id());
     }
 
@@ -353,9 +366,12 @@ class Estimates {
         var result = new HashMap<String, Price>();
         database.query("SELECT * FROM pricing.estimate_lines WHERE estimate_id = ?", (ResultSet row) -> {
             String kind = row.getString("source_kind");
-            var source = "manual".equals(kind) ? PriceSource.manual()
-                    : PriceSource.pricebook(row.getObject("pricebook_item_id", UUID.class), row.getString("pricebook_name"),
-                            row.getString("item_ref"), row.getBoolean("remembered") ? Boolean.TRUE : null);
+            var source = switch (kind) {
+                case "manual" -> PriceSource.manual();
+                case "offer" -> PriceSource.offer(row.getObject("offer_id", UUID.class), row.getString("vendor_name"));
+                default -> PriceSource.pricebook(row.getObject("pricebook_item_id", UUID.class), row.getString("pricebook_name"),
+                        row.getString("item_ref"), row.getBoolean("remembered") ? Boolean.TRUE : null);
+            };
             result.put(row.getString("line_key"), new Price(row.getBigDecimal("rate"), source, row.getObject("price_date", LocalDate.class),
                     row.getBoolean("unit_mismatch"), row.getString("note")));
         }, estimate);
@@ -371,13 +387,40 @@ class Estimates {
                 ON CONFLICT (estimate_id, line_key) DO UPDATE SET rate = EXCLUDED.rate, source_kind = EXCLUDED.source_kind,
                     pricebook_item_id = EXCLUDED.pricebook_item_id, pricebook_name = EXCLUDED.pricebook_name, item_ref = EXCLUDED.item_ref,
                     price_date = EXCLUDED.price_date, remembered = EXCLUDED.remembered, unit_mismatch = EXCLUDED.unit_mismatch,
-                    note = EXCLUDED.note, updated_by = EXCLUDED.updated_by, updated_at = now()
+                    note = EXCLUDED.note, updated_by = EXCLUDED.updated_by, updated_at = now(), offer_id = NULL, vendor_name = NULL
                 """, estimate, line, rate, kind, item, book, ref, date, remembered, otherUnit, note, actor);
+    }
+
+    /** A line priced from a vendor's offer: its rate, the offer and vendor as the source, the day it was submitted (BR-48). */
+    private void upsertOffer(UUID estimate, String line, OfferRates.Offered offered, boolean otherUnit, String note, UUID actor) {
+        database.update("""
+                INSERT INTO pricing.estimate_lines (estimate_id, line_key, rate, source_kind, offer_id, vendor_name, price_date,
+                    unit_mismatch, note, updated_by)
+                VALUES (?, ?, ?, 'offer', ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (estimate_id, line_key) DO UPDATE SET rate = EXCLUDED.rate, source_kind = 'offer', offer_id = EXCLUDED.offer_id,
+                    vendor_name = EXCLUDED.vendor_name, pricebook_item_id = NULL, pricebook_name = NULL, item_ref = NULL,
+                    price_date = EXCLUDED.price_date, remembered = false, unit_mismatch = EXCLUDED.unit_mismatch, note = EXCLUDED.note,
+                    updated_by = EXCLUDED.updated_by, updated_at = now()
+                """, estimate, line, offered.rate(), offered.offer(), offered.vendor(), offered.date(), otherUnit, note, actor);
     }
 
     /** A vendor's shared list shows by the vendor too: "Acme Tiles: 2026 list" (BR-48 "vendor list"). */
     private static String bookName(Pricebooks.Picked item) {
         return item.vendorName() == null ? item.pricebookName() : item.vendorName() + ": " + item.pricebookName();
+    }
+
+    /** The working estimate's rate per line of the BoQ's current run, for an offer comparison's "our estimate" column. */
+    Map<String, BigDecimal> currentRates(BoqAccess.Scope scope, UUID actor) {
+        UUID org = scope.project().getOrgId();
+        Run run = read.current(scope.bill().id(), actor);
+        if (run == null) return Map.of();
+        var priced = compute(scope, run.getId(), actor, today(), false, stored(scope.bill().id(), null), rates.inForce(org, today()),
+                matches.remembered(org));
+        var result = new HashMap<String, BigDecimal>();
+        for (EstimateLine line : priced.estimate().lines()) {
+            if (line.rate() != null) result.put(line.lineKey(), new BigDecimal(line.rate()));
+        }
+        return result;
     }
 
     private Stored stored(UUID boq, UUID revision) {

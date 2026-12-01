@@ -93,8 +93,7 @@
     "nothing_changed": "The lines are the same as those sent.",
     "already_answered": "This vendor has answered already.",
     "offer_line_missing": "The offer has no rate for this line.",
-    "invalid_status": "The request can't do that in its current status.",
-    "offers_not_available": "Offers are not available yet."
+    "invalid_status": "The request can't do that in its current status."
   },
   "pick": {
     "title": "Pick a price",

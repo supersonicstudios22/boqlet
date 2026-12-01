@@ -152,5 +152,99 @@ final class PricingApi {
                        int requestsReceived, int offersSubmitted,
                        @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime lastActiveAt) {}
 
+    // ── offer requests (F11, D-63) ──
+    record CodeSelection(String system, List<String> codes) {}
+
+    record Selection(Boolean wholeBoq, List<CodeSelection> byCode, List<String> lineKeys, List<String> elementGuids,
+                     List<String> excludeLineKeys) {}
+
+    record VendorChoice(UUID vendorLinkId, VendorInvite invite) {}
+
+    record OfferRequestCreate(String name, String message, Selection selection, List<VendorChoice> vendors,
+                              OffsetDateTime deadline, String timezone, String textSystem, String currency, Boolean allowPartial,
+                              UUID revisionId) {}
+
+    record OfferRequestPatch(String name, String message, BigDecimal deviationThresholdPct) {}
+
+    record Counts(int lines, int invited, int submitted, int declined) {}
+
+    record Permissions(boolean manage) {}
+
+    record OfferRequest(UUID id, UUID projectId, UUID boqId, UUID revisionId, UUID runId, Boolean boqChangedSinceSent,
+                        String name, String message, @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime deadline,
+                        String timezone, String currency, String textSystem, boolean allowPartial, BigDecimal deviationThresholdPct,
+                        Selection selection, int currentUpdate, String status, Counts counts, UserRef createdBy,
+                        OffsetDateTime createdAt, Permissions permissions) {}
+
+    record GroupRef(String code, String title) {}
+
+    record OfferRequestLine(String lineKey, String positionNo, String code, List<GroupRef> groupPath, String description,
+                            String unit, @JsonInclude(JsonInclude.Include.ALWAYS) BigDecimal quantity, String changedInUpdate) {}
+
+    record UpdateInput(String note, Boolean dryRun) {}
+
+    record LineChanges(List<String> added, List<String> removed, List<String> changed) {}
+
+    record UpdateResult(int update, LineChanges changes) {}
+
+    record Deadline(OffsetDateTime deadline, String timezone) {}
+
+    record InvitationsAdd(List<VendorChoice> vendors) {}
+
+    record OfferInvitation(UUID id, UUID vendorLinkId, String companyName, String status, String declineReason,
+                           @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime submittedAt,
+                           @JsonInclude(JsonInclude.Include.ALWAYS) String total,
+                           @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime lastActivityAt, Boolean linkActive) {}
+
+    record OfferLine(String lineKey, @JsonInclude(JsonInclude.Include.ALWAYS) String rate,
+                     @JsonInclude(JsonInclude.Include.ALWAYS) String amount, String note,
+                     @JsonInclude(JsonInclude.Include.ALWAYS) UUID pricebookItemId, Boolean remembered, Boolean carried) {}
+
+    record ImportInvalid(int row, String column, String value) {}
+
+    record ImportReport(int matched, int rows, List<Integer> unknownRows, List<ImportInvalid> invalid) {}
+
+    record Offer(UUID id, int update, String status, List<OfferLine> lines,
+                 @JsonInclude(JsonInclude.Include.ALWAYS) String total, int missingRates, String notes, String qualifications,
+                 @JsonInclude(JsonInclude.Include.ALWAYS) LocalDate validUntil,
+                 @JsonInclude(JsonInclude.Include.ALWAYS) String exchangeRate, String source,
+                 @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime submittedAt, Boolean changedSinceSubmit,
+                 ImportReport lastImportReport) {}
+
+    record OfferLineInput(String lineKey, String rate, UUID pricebookItemId, String note) {}
+
+    record OfferSave(List<OfferLineInput> lines, String notes, String qualifications, LocalDate validUntil, String exchangeRate) {}
+
+    record OfferFill(int filled, Offer offer) {}
+
+    record DeclineInput(String reason) {}
+
+    record ComparisonVendor(UUID invitationId, String companyName, @JsonInclude(JsonInclude.Include.ALWAYS) UUID offerId,
+                            @JsonInclude(JsonInclude.Include.ALWAYS) String total,
+                            @JsonInclude(JsonInclude.Include.ALWAYS) Integer rank, boolean complete,
+                            @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime submittedAt,
+                            @JsonInclude(JsonInclude.Include.ALWAYS) LocalDate validUntil, String qualifications, String notes) {}
+
+    record ComparisonRate(UUID invitationId, @JsonInclude(JsonInclude.Include.ALWAYS) String rate,
+                          @JsonInclude(JsonInclude.Include.ALWAYS) String amount, List<String> flags, String note, Boolean filled) {}
+
+    record ComparisonLine(OfferRequestLine line, List<ComparisonRate> rates, @JsonInclude(JsonInclude.Include.ALWAYS) String lowest,
+                          @JsonInclude(JsonInclude.Include.ALWAYS) String median,
+                          @JsonInclude(JsonInclude.Include.ALWAYS) String estimate) {}
+
+    record Comparison(UUID requestId, int update, String currency, BigDecimal deviationThresholdPct, List<ComparisonVendor> vendors,
+                      List<ComparisonLine> lines, @JsonInclude(JsonInclude.Include.ALWAYS) String estimateTotal) {}
+
+    record VendorRequestSummary(UUID invitationId, String firmName, String requestName,
+                                @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime deadline, String timezone,
+                                String requestStatus, String status, Boolean needsResubmit, Boolean paused) {}
+
+    record UpdateSummary(int added, int removed, int changed) {}
+
+    record VendorRequestDetail(UUID invitationId, String firmName, String requestName,
+                               @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime deadline, String timezone,
+                               String requestStatus, String status, Boolean needsResubmit, Boolean paused, String message,
+                               String currency, boolean allowPartial, int currentUpdate, UpdateSummary updateSummary,
+                               String declineReason, boolean canEdit) {}
 }
 

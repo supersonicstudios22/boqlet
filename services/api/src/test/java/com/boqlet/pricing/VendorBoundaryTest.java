@@ -3,12 +3,16 @@ package com.boqlet.pricing;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.boqlet.api.audit.AuditWriter;
@@ -22,13 +26,21 @@ import com.boqlet.api.identity.IdentityService;
 import com.boqlet.api.identity.Mfa;
 import com.boqlet.api.org.OrgAccess;
 import com.boqlet.api.project.ProjectAccess;
+import com.boqlet.api.realtime.Notifications;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.WorkerClient;
 import com.boqlet.contract.model.Org;
 import com.boqlet.contract.model.OrgRole;
 import com.boqlet.contract.model.User;
+import com.boqlet.pricing.OfferMath.Frozen;
+import com.boqlet.pricing.OfferStore.Invitation;
+import com.boqlet.pricing.OfferStore.Request;
+import com.boqlet.pricing.PricingApi.OfferLineInput;
+import com.boqlet.pricing.PricingApi.OfferSave;
 import com.boqlet.pricing.PricingApi.PricebookPatch;
+import com.boqlet.pricing.PricingApi.Selection;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +62,9 @@ class VendorBoundaryTest {
     private final UUID otherVendor = UUID.randomUUID();
     private final UUID member = UUID.randomUUID();
     private final UUID firm = UUID.randomUUID();
+    private final UUID invitationId = UUID.randomUUID();
+    private final UUID requestId = UUID.randomUUID();
+    private final List<Frozen> lines = List.of(new Frozen("k1", "1", "A", List.of(), "Wall", "m2", new BigDecimal("10"), "unchanged"));
 
     private static ApiException notFound() {
         return new ApiException(HttpStatus.NOT_FOUND, "not_found", "x", Map.of());
@@ -69,6 +84,93 @@ class VendorBoundaryTest {
                 mock(ProjectAccess.class), db);
         assertThatThrownBy(() -> access.vendor(member)).satisfies(f -> assertThat(status(f)).isEqualTo(HttpStatus.NOT_FOUND));
         assertThat(access.isVendor(null)).isFalse();
+    }
+
+    // ───────────────────────────── offers: the vendor's own invitations only ─────────────────────────────
+
+    private Offers offers(PricingAccess access, OfferStore store, Pricebooks pricebooks) {
+        return new Offers(access, store, pricebooks, mock(PriceMatches.class), mock(JdbcTemplate.class), new StoredJson(new ObjectMapper()),
+                mock(AuditWriter.class), mock(Notifications.class));
+    }
+
+    private Request request(String status) {
+        return new Request(requestId, firm, UUID.randomUUID(), UUID.randomUUID(), null, null, "Shell", "", null, "", "EUR", null, true,
+                new BigDecimal("30"), new Selection(true, null, null, null, null), 0, status, member, OffsetDateTime.now());
+    }
+
+    private Invitation invitation(UUID owner) {
+        return new Invitation(invitationId, requestId, UUID.randomUUID(), "viewed", null, null, null, "Acme", "acme@example.com", owner, "active");
+    }
+
+    @Test
+    void anotherVendorsInvitationIsNotFoundAndTheUnscopedLookupIsNeverUsed() {
+        var access = mock(PricingAccess.class);
+        var store = mock(OfferStore.class);
+        when(store.invitationOf(invitationId, otherVendor)).thenThrow(notFound());
+        var service = offers(access, store, mock(Pricebooks.class));
+        assertThatThrownBy(() -> service.lines(invitationId, otherVendor)).satisfies(f -> assertThat(status(f)).isEqualTo(HttpStatus.NOT_FOUND));
+        assertThatThrownBy(() -> service.offer(invitationId, otherVendor)).satisfies(f -> assertThat(status(f)).isEqualTo(HttpStatus.NOT_FOUND));
+        assertThatThrownBy(() -> service.submit(invitationId, otherVendor)).satisfies(f -> assertThat(status(f)).isEqualTo(HttpStatus.NOT_FOUND));
+        assertThatThrownBy(() -> service.workbook(invitationId, otherVendor)).satisfies(f -> assertThat(status(f)).isEqualTo(HttpStatus.NOT_FOUND));
+        verify(store, never()).invitation(any());
+        verify(store, never()).lines(any(), anyInt());
+    }
+
+    @Test
+    void theVendorReadsOnlyTheCurrentUpdatesLinesOfTheirOwnInvitation() {
+        var access = mock(PricingAccess.class);
+        var store = mock(OfferStore.class);
+        when(store.invitationOf(invitationId, vendor)).thenReturn(invitation(vendor));
+        when(store.request(requestId)).thenReturn(request("open"));
+        when(store.lines(requestId, 0)).thenReturn(lines);
+        var service = offers(access, store, mock(Pricebooks.class));
+        assertThat(service.lines(invitationId, vendor)).extracting(PricingApi.OfferRequestLine::lineKey).containsExactly("k1");
+        verify(access).vendor(vendor);
+        verify(store, never()).invitation(any());
+    }
+
+    @Test
+    void aPersonWhoIsNoVendorReachesNoOfferData() {
+        var access = mock(PricingAccess.class);
+        doThrow(notFound()).when(access).vendor(member);
+        var store = mock(OfferStore.class);
+        var service = offers(access, store, mock(Pricebooks.class));
+        assertThatThrownBy(() -> service.list(member)).satisfies(f -> assertThat(status(f)).isEqualTo(HttpStatus.NOT_FOUND));
+        assertThatThrownBy(() -> service.get(invitationId, member)).satisfies(f -> assertThat(status(f)).isEqualTo(HttpStatus.NOT_FOUND));
+        verifyNoInteractions(store);
+    }
+
+    @Test
+    void afterTheDeadlineOrCloseNoOfferChanges() {
+        var access = mock(PricingAccess.class);
+        var store = mock(OfferStore.class);
+        when(store.invitationOf(invitationId, vendor)).thenReturn(invitation(vendor));
+        when(store.request(requestId)).thenReturn(request("closed"));
+        when(store.lines(requestId, 0)).thenReturn(lines);
+        var service = offers(access, store, mock(Pricebooks.class));
+        var save = new OfferSave(List.of(new OfferLineInput("k1", "12", null, null)), null, null, null, null);
+        assertThatThrownBy(() -> service.save(invitationId, vendor, save))
+                .satisfies(f -> assertThat(((ApiException) f).body().code()).isEqualTo("deadline_passed"));
+        assertThatThrownBy(() -> service.submit(invitationId, vendor)).satisfies(f -> assertThat(status(f)).isEqualTo(HttpStatus.CONFLICT));
+        verify(store, never()).ensureOffer(any(), anyInt());
+    }
+
+    @Test
+    void aPickFromAnotherVendorsPricebookIsNotFound() {
+        var access = mock(PricingAccess.class);
+        var store = mock(OfferStore.class);
+        var pricebooks = mock(Pricebooks.class);
+        UUID item = UUID.randomUUID();
+        when(store.invitationOf(invitationId, vendor)).thenReturn(invitation(vendor));
+        when(store.request(requestId)).thenReturn(request("open"));
+        when(store.lines(requestId, 0)).thenReturn(lines);
+        when(store.ensureOffer(invitationId, 0)).thenReturn(new OfferStore.StoredOffer(UUID.randomUUID(), invitationId, 0, "draft", "", "", null,
+                null, "portal", null, null, false, null, null, null));
+        when(pricebooks.pickedByVendor(item, vendor)).thenThrow(notFound());
+        var service = offers(access, store, pricebooks);
+        var save = new OfferSave(List.of(new OfferLineInput("k1", null, item, null)), null, null, null, null);
+        assertThatThrownBy(() -> service.save(invitationId, vendor, save)).satisfies(f -> assertThat(status(f)).isEqualTo(HttpStatus.NOT_FOUND));
+        verify(store, never()).setLine(any(), any(), any(), any(), any(), anyBoolean(), anyBoolean());
     }
 
     // ───────────────────────────── vendors: links and invitations ─────────────────────────────

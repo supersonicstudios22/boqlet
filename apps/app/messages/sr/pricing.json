@@ -93,8 +93,7 @@
     "nothing_changed": "Stavke su iste kao poslate.",
     "already_answered": "Ovaj dobavljač je već odgovorio.",
     "offer_line_missing": "Ponuda nema cenu za ovu stavku.",
-    "invalid_status": "Zahtev to ne može u trenutnom statusu.",
-    "offers_not_available": "Ponude još nisu dostupne."
+    "invalid_status": "Zahtev to ne može u trenutnom statusu."
   },
   "pick": {
     "title": "Izaberi cenu",

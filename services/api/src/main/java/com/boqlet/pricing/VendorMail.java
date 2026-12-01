@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 /**
  * The module's emails (`notifications.kinds`, F13): to vendors through the core's outbox (`ModuleMail`), rendered when
  * due from the module's own tables (a revoked invitation or a request no longer open sends nothing; tokens are derived
- * again, never stored); to the firm's people (offer requests come with D-63). English and Serbian,
+ * again, never stored); to the firm's people as notifications in the module's category `offers`. English and Serbian,
  * as the core's emails.
  */
 @Component
@@ -26,6 +26,12 @@ class VendorMail {
     static final String CATEGORY = "offers";
     static final String INVITED = "pricing.vendor_invited";
     static final String LINKED = "pricing.vendor_linked";
+    static final String OFFER_REQUESTED = "pricing.offer_requested";
+    static final String OFFER_UPDATED = "pricing.offer_updated";
+    static final String OFFER_REMINDER = "pricing.offer_reminder";
+    static final String OFFER_CLOSED = "pricing.offer_closed";
+    static final String OFFER_SUBMITTED = "pricing.offer_submitted";
+    static final String OFFER_DECLINED = "pricing.offer_declined";
 
     private final JdbcTemplate database;
     private final VendorTokens tokens;
@@ -44,6 +50,12 @@ class VendorMail {
         var result = new LinkedHashMap<String, EmailTemplate>();
         result.put(INVITED, new EmailTemplate(CATEGORY, this::invited));
         result.put(LINKED, new EmailTemplate(CATEGORY, this::linked));
+        result.put(OFFER_REQUESTED, new EmailTemplate(CATEGORY, (locale, params) -> request(locale, params, OFFER_REQUESTED)));
+        result.put(OFFER_UPDATED, new EmailTemplate(CATEGORY, (locale, params) -> request(locale, params, OFFER_UPDATED)));
+        result.put(OFFER_REMINDER, new EmailTemplate(CATEGORY, (locale, params) -> request(locale, params, OFFER_REMINDER)));
+        result.put(OFFER_CLOSED, new EmailTemplate(CATEGORY, (locale, params) -> request(locale, params, OFFER_CLOSED)));
+        result.put(OFFER_SUBMITTED, new EmailTemplate(CATEGORY, this::submitted));
+        result.put(OFFER_DECLINED, new EmailTemplate(CATEGORY, this::declined));
         return Map.copyOf(result);
     }
 
@@ -94,6 +106,80 @@ class VendorMail {
                         : new EmailText(row.getString(1) + " added you to its vendors",
                                 row.getString(1) + " added you to its vendors on boqlet. Choose which price list the firm sees: "
                                 + app + "/vendor/firms"), link).stream().findFirst().orElse(null);
+    }
+
+    /** A request sent, an update, a reminder or a close: about one invitation, while it is still the vendor's. */
+    EmailText request(String locale, JsonNode params, String kind) {
+        UUID invitation = uuid(params, "invitationId");
+        if (invitation == null) return null;
+        boolean sr = serbian(locale);
+        return database.query("""
+                SELECT r.name, o.name AS org, r.deadline, r.status, r.current_update
+                FROM pricing.offer_invitations i JOIN pricing.offer_requests r ON r.id = i.request_id
+                JOIN pricing.vendor_links l ON l.id = i.vendor_link_id AND l.status = 'active'
+                JOIN public.orgs o ON o.id = r.org_id
+                WHERE i.id = ? AND i.revoked_at IS NULL
+                """, (row, n) -> {
+                    String name = row.getString(1);
+                    String org = row.getString(2);
+                    var deadline = row.getObject(3, OffsetDateTime.class);
+                    String open = row.getString(4);
+                    if (!OFFER_CLOSED.equals(kind) && !"open".equals(open)) return null;
+                    String url = app + "/vendor/requests/" + invitation;
+                    String due = deadline == null ? "" : (sr ? "\nRok: " : "\nDeadline: ")
+                            + deadline.withOffsetSameInstant(ZoneOffset.UTC).toString().replace('T', ' ').replace("Z", " UTC");
+                    return switch (kind) {
+                        case OFFER_UPDATED -> sr
+                                ? new EmailText(org + " je poslala izmenu: " + name, org + " je izmenila zahtev „" + name + "”: "
+                                        + params.path("added").asInt() + " dodato, " + params.path("changed").asInt() + " izmenjeno, "
+                                        + params.path("removed").asInt() + " uklonjeno. Cene su prenete gde je stavka ista; pošaljite ponudu ponovo.\n"
+                                        + note(params) + "\n" + url + due)
+                                : new EmailText(org + " sent an update: " + name, org + " updated \"" + name + "\": "
+                                        + params.path("added").asInt() + " added, " + params.path("changed").asInt() + " changed, "
+                                        + params.path("removed").asInt() + " removed. Your rates are carried over where the line is the same; "
+                                        + "submit your offer again.\n" + note(params) + "\n" + url + due);
+                        case OFFER_REMINDER -> sr
+                                ? new EmailText("Podsetnik: " + name, org + " čeka vašu ponudu za „" + name + "”.\n\n" + url + due)
+                                : new EmailText("Reminder: " + name, org + " is waiting for your offer on \"" + name + "\".\n\n" + url + due);
+                        case OFFER_CLOSED -> sr
+                                ? new EmailText("Zahtev je zatvoren: " + name, org + " je zatvorila zahtev „" + name + "”; ponude se više ne menjaju.\n\n" + url)
+                                : new EmailText("Request closed: " + name, org + " closed \"" + name + "\"; offers can no longer change.\n\n" + url);
+                        default -> sr
+                                ? new EmailText(org + " traži ponudu: " + name, org + " vam šalje zahtev za ponudu „" + name
+                                        + "”. Otvorite ga, cenite stavke iz svog cenovnika ili ih upišite, i pošaljite ponudu.\n\n" + url + due)
+                                : new EmailText(org + " asks for an offer: " + name, org + " sent you an offer request, \"" + name
+                                        + "\". Open it, price the lines from your price list or type the rates, and submit your offer.\n\n" + url + due);
+                    };
+                }, invitation).stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** To the firm (a notification; the core adds the link): a vendor submitted. */
+    EmailText submitted(String locale, JsonNode params) {
+        String vendor = params.path("vendor").asText();
+        String request = params.path("request").asText();
+        String total = params.path("total").asText("");
+        String currency = params.path("currency").asText("");
+        return serbian(locale)
+                ? new EmailText("Nova ponuda: " + vendor + " · " + request,
+                        vendor + " je poslao ponudu za „" + request + "”" + (total.isEmpty() ? "." : ", ukupno " + total + " " + currency + "."))
+                : new EmailText("New offer: " + vendor + " · " + request,
+                        vendor + " submitted an offer on \"" + request + "\"" + (total.isEmpty() ? "." : ", total " + total + " " + currency + "."));
+    }
+
+    EmailText declined(String locale, JsonNode params) {
+        String vendor = params.path("vendor").asText();
+        String request = params.path("request").asText();
+        String reason = params.path("reason").asText("");
+        return serbian(locale)
+                ? new EmailText(vendor + " ne daje ponudu · " + request,
+                        vendor + " je odbio zahtev „" + request + "”" + (reason.isEmpty() ? "." : ": " + reason))
+                : new EmailText(vendor + " declined · " + request,
+                        vendor + " declined \"" + request + "\"" + (reason.isEmpty() ? "." : ": " + reason));
+    }
+
+    private static String note(JsonNode params) {
+        String note = params.path("note").asText("");
+        return note.isEmpty() ? "" : "\n" + note + "\n";
     }
 
     private static UUID uuid(JsonNode params, String field) {

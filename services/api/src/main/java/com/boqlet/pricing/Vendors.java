@@ -318,7 +318,7 @@ class Vendors {
         access.vendor(actor);
         return database.query("""
                 SELECT l.*, o.name AS org_name,
-                       0 AS received
+                       (SELECT count(*) FROM pricing.offer_invitations i WHERE i.vendor_link_id = l.id AND i.revoked_at IS NULL) AS received
                 FROM pricing.vendor_links l JOIN public.orgs o ON o.id = l.org_id
                 WHERE l.vendor_user_id = ? AND l.status = 'active' ORDER BY lower(o.name), l.id
                 """, (row, n) -> {
@@ -361,7 +361,11 @@ class Vendors {
         if (!access.isVendor(actor)) return new PricingMe(false, 0, 0);
         int firms = database.queryForObject(
                 "SELECT count(*) FROM pricing.vendor_links WHERE vendor_user_id = ? AND status = 'active'", Integer.class, actor);
-        int open = 0;
+        int open = database.queryForObject("""
+                SELECT count(*) FROM pricing.offer_invitations i JOIN pricing.vendor_links l ON l.id = i.vendor_link_id
+                JOIN pricing.offer_requests r ON r.id = i.request_id
+                WHERE l.vendor_user_id = ? AND i.revoked_at IS NULL AND r.status = 'open' AND i.status IN ('invited', 'viewed')
+                """, Integer.class, actor);
         return new PricingMe(true, firms, open);
     }
 
@@ -392,8 +396,11 @@ class Vendors {
                 SELECT v.user_id, u.name, u.email, v.company,
                        (SELECT count(*) FROM pricing.vendor_links l WHERE l.vendor_user_id = v.user_id AND l.status = 'active') AS orgs,
                        (SELECT count(*) FROM pricing.pricebooks p WHERE p.vendor_user_id = v.user_id) AS books,
-                       0 AS received,
-                       0 AS submitted,
+                       (SELECT count(*) FROM pricing.offer_invitations i JOIN pricing.vendor_links l ON l.id = i.vendor_link_id
+                        WHERE l.vendor_user_id = v.user_id) AS received,
+                       (SELECT count(*) FROM pricing.offers f JOIN pricing.offer_invitations i ON i.id = f.invitation_id
+                        JOIN pricing.vendor_links l ON l.id = i.vendor_link_id
+                        WHERE l.vendor_user_id = v.user_id AND f.submitted_at IS NOT NULL) AS submitted,
                        (SELECT max(l.last_activity_at) FROM pricing.vendor_links l WHERE l.vendor_user_id = v.user_id) AS active_at
                 FROM pricing.vendor_profiles v JOIN public.users u ON u.id = v.user_id
                 WHERE u.deleted_at IS NULL ORDER BY v.created_at, v.user_id LIMIT ? OFFSET ?
@@ -412,8 +419,11 @@ class Vendors {
     VendorLink view(Link link) {
         Pricebook shared = null;
         if ("active".equals(link.status()) && link.shared() != null) shared = pricebooks.view(link.shared(), link.company(), true);
-
-        var stats = new VendorStats(0, 0, link.lastActivity());
+        var stats = database.queryForObject("""
+                SELECT (SELECT count(*) FROM pricing.offer_invitations i WHERE i.vendor_link_id = ?) AS sent,
+                       (SELECT count(*) FROM pricing.offers f JOIN pricing.offer_invitations i ON i.id = f.invitation_id
+                        WHERE i.vendor_link_id = ? AND f.submitted_at IS NOT NULL) AS received
+                """, (row, n) -> new VendorStats(row.getInt(1), row.getInt(2), link.lastActivity()), link.id(), link.id());
         UserRef vendor = link.vendor() == null ? null : userRef(link.vendor());
         UserRef inviter = link.invitedBy() == null ? null : userRef(link.invitedBy());
         return new VendorLink(link.id(), link.email(), link.company(), link.contact(), link.trades(), link.status(),

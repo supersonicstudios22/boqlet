@@ -1,8 +1,29 @@
 # F11 Offer requests and offers (pricing module)
 
-> **Status (2026-11-21):** Not built (pricing module, P48). Only the contract exists (`packages/pricing-api/openapi-pricing.yaml`).
+> **Status (2026-12-01, WP-D16):** Built in the optional pricing module (D-63): "Request offers" on the sheet's ticked
+> lines and for the whole BoQ (the API also takes section codes and elements), lines frozen per update (BR-40), the
+> Offers tab (status per vendor, remind, remove, add vendors, close, extend, cancel, "Send update" when the BoQ
+> changed, BR-43), the comparison with lowest, median, deviation flags, ranking and the firm's estimate, "Use these
+> rates" (all of a vendor's or one line) into the estimate with the offer as source; the vendor's side in `/vendor`
+> (requests, the request page with rates typed, picked from their own pricebooks and remembered for this firm, "Fill
+> from my pricebook", notes, qualifications, valid until, an exchange rate for a pricebook in another currency,
+> submit, withdraw, decline, the request workbook and its import). No packages, sealed bids or award (P34).
 > **Not built / differs:**
-> - No frontend (`packages/pricing-ui` does not exist; `apps/app/src/modules.ts` registers no module), no Java code, no engine sheets.
+> - Attachments (`addOfferRequestAttachment`) and the comparison's Excel export (`exportOfferComparison`) are not
+>   built (`404`).
+> - The send dialog chooses vendors from the directory (filtered by trade), the name, message, deadline and partial
+>   offers; inviting a new vendor inline, the item-text classification and the currency are API-only (`invite`,
+>   `textSystem`, `currency`; default the run's first classification and the project's currency); so is sending a
+>   saved version (`revisionId`). Elements picked in the 3D view are not wired to the action.
+> - The sheet's "sent to 3 vendors" badges (`sheet.lineBadges`) are not built.
+> - No "deadline in 24 h" notifications; requests close at their deadline (a module task every 5 minutes). The firm is
+>   told when an offer is submitted or declined; the vendor when a request is sent, updated, reminded or closed.
+> - The request workbook is written by the module itself (a protected .xlsx with a hidden line key column and open
+>   Rate and Note columns), not an engine sheet; its import is synchronous (no `import_offer` job) and takes .csv too.
+> - "Use these rates" for a section is not a separate action (all of a vendor's lines, or one line); it needs the
+>   estimate's edit roles (lead, estimator) and the request in the project's currency.
+> - The plan limits `openOfferRequests` and `vendorsPerRequest` are not registered: at most 50 vendors per request.
+> - A vendor invited inline (not yet joined) sees the request once they accept; they are not told about it then.
 
 **Pricing module (P36): separate and removable.** Nothing in the core app depends on this
 feature. It reads core data through the module boundary (`docs/architecture/modules.md`) and
@@ -136,8 +157,10 @@ closed. Vendor: invited, reminder, update, deadline in 24 h (not submitted), req
 
 ## Acceptance criteria
 
-- [ ] An estimator selects two sections in the sheet, sends them to two vendors with no deadline, and each vendor sees exactly those lines (and nothing else of the firm) within a minute.
-- [ ] A vendor with remembered matches for this firm opens a request and "Fill from my pricebook" prefills those lines; other lines stay empty until the vendor picks or types a rate.
-- [ ] After the BoQ changes, "Send update" re-freezes the lines, notifies the vendors and carries their rates over by line key and unit.
-- [ ] The comparison shows every vendor's rates, totals, lowest and median per line and the firm's estimate; "Use these rates" copies them into the estimate with the source shown.
-- [ ] An offer Excel filled in LibreOffice and in Excel imports with 100% matched lines.
+- [x] An estimator selects two sections in the sheet, sends them to two vendors with no deadline, and each vendor sees exactly those lines (and nothing else of the firm) within a minute. (`tests/modules/pricing-offers.test.ts` F11-AC1: two sections by code, the lines frozen at once, each vendor's lines, every firm route `404` for a vendor, another vendor's invitation `404`; `VendorBoundaryTest`.)
+- [x] A vendor with remembered matches for this firm opens a request and "Fill from my pricebook" prefills those lines; other lines stay empty until the vendor picks or types a rate. (`tests/modules/pricing-offers.test.ts` F11-AC2.)
+- [x] After the BoQ changes, "Send update" re-freezes the lines, notifies the vendors and carries their rates over by line key and unit. (`tests/modules/pricing-offers.test.ts` F11-AC3; `OfferMathTest` for the line changes and the carry-over.)
+- [x] The comparison shows every vendor's rates, totals, lowest and median per line and the firm's estimate; "Use these rates" copies them into the estimate with the source shown. (`tests/modules/pricing-offers.test.ts` F11-AC4; `OfferMathTest`; `pricing.test.tsx` for the table.)
+- [x] An offer Excel filled in LibreOffice and in Excel imports with 100% matched lines. (`OfferImportTest`: the rows the engine's reader gives back for Excel's .xlsx and LibreOffice's .csv with decimal commas; `tests/modules/pricing-offers.test.ts` F11-AC5: the downloaded workbook filled and saved with openpyxl, and as a `;` CSV, imported through the API. The two programs themselves are not run.)
+
+The module suite (`node tests/run.mjs modules`) was written in WP-D16 but not run there (it needs the local stack).

@@ -171,23 +171,136 @@ describe("the Pricing tab's table", () => {
   });
 });
 
-// ───────────────────────────── WP-D16: vendors (F17) ─────────────────────────────
+// ───────────────────────────── WP-D16: vendors (F17) and offer requests (F11) ─────────────────────────────
 
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }), usePathname: () => "/vendor/requests", useSearchParams: () => new URLSearchParams() }));
 
-describe("registration of vendors (D-62)", () => {
+describe("registration of vendors and offers (D-62, D-63)", () => {
   beforeEach(() => resetExtensions());
 
-  it("adds the vendor area and its account kind, and the admin console's Vendors section", () => {
+  it("adds the Offers tab for the estimate's roles, Request offers on ticked lines, the vendor area and its account kind, the admin section and the notification kinds", () => {
     registerPricing();
+    const offers = extensions("boq.workspaceTabs").find((t) => t.id === PRICING.offersTab)!;
+    const ctx = { ...on, role: "member" as const, can: () => true };
+    expect(offers.visible!({ ...ctx, projectPermissions: { share: true } })).toBe(true);
+    expect(offers.visible!({ ...ctx, projectPermissions: { view: true } })).toBe(false);
+    expect(offers.visible!({ ...ctx, ...off, projectPermissions: { share: true } })).toBe(false);
+    expect(extensions("sheet.selectionActions").map((a) => a.id)).toEqual(["pricing-request-offers"]);
     expect(extensions("area.routes").map((a) => a.path)).toEqual(["vendor"]);
     expect(extensions("account.kinds")).toEqual([{ kind: "vendor", home: "/vendor" }]);
     expect(extensions("admin.sections").map((s) => s.path)).toEqual(["vendors"]);
+    const kinds = extensions("notifications.kinds");
+    expect(kinds.map((k) => k.kind)).toContain("pricing.offer_submitted");
+    for (const k of kinds) expect(pricing.notifications).toHaveProperty(k.messageKey.replace("pricing.notifications.", ""));
   });
 
   it("trades are typed as a comma-separated list", async () => {
     const { tradesOf } = await import("./vendors");
     expect(tradesOf(" Concrete, drywall ,, Tiles ")).toEqual(["Concrete", "drywall", "Tiles"]);
+  });
+});
+
+// react-query resolves the workspace root's React in unit tests (as name-proposals.test.tsx says): queries read what a
+// test put in `mockQueries` by key; writes do nothing.
+const mockQueries = vi.hoisted(() => new Map<string, unknown>());
+// Base UI too resolves the root's React here: plain elements stand in (styling props dropped).
+const mockPlain = vi.hoisted(() => (props: Record<string, unknown>) => Object.fromEntries(Object.entries(props).filter(([k]) => !["variant", "size", "render"].includes(k))));
+vi.mock("@/components/ui/button", () => ({ Button: (props: Record<string, unknown>) => <button {...mockPlain(props)} /> }));
+vi.mock("@/components/ui/badge", () => ({ Badge: (props: Record<string, unknown>) => <span {...mockPlain(props)} /> }));
+vi.mock("@/components/ui/input", () => ({ Input: (props: Record<string, unknown>) => <input {...mockPlain(props)} /> }));
+vi.mock("@/components/ui/dialog", () => ({
+  Dialog: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  DialogContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  DialogHeader: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  DialogFooter: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  DialogTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
+  DialogDescription: ({ children }: { children: ReactNode }) => <p>{children}</p>,
+}));
+vi.mock("@tanstack/react-query", () => ({
+  useQuery: ({ queryKey }: { queryKey: readonly unknown[] }) => ({ data: mockQueries.get(JSON.stringify(queryKey)), isError: false, error: null, refetch: () => {} }),
+  useMutation: () => ({ mutate: () => {}, isPending: false, isError: false, isSuccess: false, error: null }),
+  useQueryClient: () => ({ invalidateQueries: () => {}, setQueryData: () => {} }),
+}));
+
+async function withQueries(fill: (set: (key: readonly unknown[], data: unknown) => void) => void, ui: ReactNode) {
+  mockQueries.clear();
+  fill((key, data) => mockQueries.set(JSON.stringify(key), data));
+  return render(ui);
+}
+
+describe("the vendor's request page (F11 vendor side)", () => {
+  const detail = {
+    invitationId: "i1", firmName: "Acme", requestName: "Shell", deadline: null, requestStatus: "open" as const, status: "viewed" as const,
+    message: "Please price by Friday", currency: "EUR", allowPartial: true, currentUpdate: 1, updateSummary: { added: 1, changed: 2, removed: 0 }, canEdit: true,
+  };
+  const lines = [
+    { lineKey: "a", positionNo: "1.1", code: "B.01", description: "Wall", unit: "m2", quantity: 10, changedInUpdate: "changed" as const },
+    { lineKey: "b", positionNo: "1.2", description: "Allowance", unit: "item", quantity: null },
+  ];
+  const offer = { id: "o1", update: 1, status: "draft" as const, lines: [{ lineKey: "a", rate: "12.50", amount: "125.00", remembered: true, carried: true, pricebookItemId: "p1" }], total: "125.00", missingRates: 0 };
+
+  it("shows the firm's message, the update, the lines with their rates, and the actions while the request takes offers", async () => {
+    const { VendorRequest } = await import("./vendor-requests");
+    const { offerKeys } = await import("./api");
+    const el = await withQueries((set) => {
+      set(offerKeys.myRequest("i1"), detail);
+      set(offerKeys.myLines("i1"), lines);
+      set(offerKeys.myOffer("i1"), offer);
+    }, <VendorRequest invitationId="i1" />);
+    expect(el.textContent).toContain("Please price by Friday");
+    expect(el.querySelector('[data-testid="vendor-request-update"]')?.textContent).toContain("1 added, 2 changed, 0 removed");
+    expect((el.querySelector('[data-testid="vendor-line-1.1"] input') as HTMLInputElement).value).toBe("12.50");
+    expect(el.querySelector('[data-testid="vendor-line-1.1"]')?.textContent).toContain("Remembered");
+    expect(el.querySelector('[data-testid="vendor-line-1.2"]')?.textContent).toContain("To be confirmed");
+    expect(el.querySelector('[data-testid="vendor-offer-fill"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="vendor-offer-submit"]')).not.toBeNull();
+  });
+
+  it("is read-only once the request no longer takes offers", async () => {
+    const { VendorRequest } = await import("./vendor-requests");
+    const { offerKeys } = await import("./api");
+    const el = await withQueries((set) => {
+      set(offerKeys.myRequest("i2"), { ...detail, invitationId: "i2", requestStatus: "closed", canEdit: false });
+      set(offerKeys.myLines("i2"), lines);
+      set(offerKeys.myOffer("i2"), offer);
+    }, <VendorRequest invitationId="i2" />);
+    expect(el.querySelector('[data-testid="vendor-request-readonly"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="vendor-offer-submit"]')).toBeNull();
+    expect(el.querySelector('[data-testid="vendor-line-1.1"] input')).toBeNull();
+  });
+});
+
+describe("the comparison (F11 section 3)", () => {
+  it("shows every vendor's rates and totals, lowest, median and our estimate; Use these rates only for lines still in the run with the same unit", async () => {
+    const { ComparisonView } = await import("./offers-tab");
+    const { offerKeys, pricingKeys } = await import("./api");
+    const request = { id: "r1", projectId: "p1", boqId: "b1", name: "Shell", status: "open" as const, currentUpdate: 0, currency: "EUR" };
+    const comparison = {
+      requestId: "r1", update: 0, currency: "EUR", estimateTotal: "110.00",
+      vendors: [
+        { invitationId: "i1", companyName: "Alpha", offerId: "f1", total: "100.00", rank: 1, complete: true },
+        { invitationId: "i2", companyName: "Beta", offerId: "f2", total: "120.00", rank: 2, complete: false },
+      ],
+      lines: [
+        { line: { lineKey: "a", positionNo: "1", description: "Wall", unit: "m2", quantity: 10 }, lowest: "10.00", median: "11.00", estimate: "11.00",
+          rates: [{ invitationId: "i1", rate: "10.00", amount: "100.00", flags: ["lowest"] }, { invitationId: "i2", rate: "12.00", amount: "120.00", flags: [] }] },
+        { line: { lineKey: "gone", positionNo: "2", description: "Removed since", unit: "m", quantity: 1 }, lowest: "5.00", median: "5.00", estimate: null,
+          rates: [{ invitationId: "i1", rate: "5.00", amount: "5.00", flags: [] }, { invitationId: "i2", rate: null, amount: null, flags: ["missing"] }] },
+      ],
+    };
+    const el = await withQueries((set) => {
+      set(offerKeys.comparison("r1", false), comparison);
+      set([...pricingKeys.estimate("b1", undefined), "run1"], { ...estimate, boqId: "b1", canEdit: true, lines: [{ ...estimate.lines[0]!, lineKey: "a", unit: "m²" }] });
+    }, <ComparisonView request={request} boqId="b1" runId="run1" />);
+    const line = el.querySelector('[data-testid="pricing-comparison-line-1"]')!.textContent!;
+    expect(line).toContain("10.00");
+    expect(line).toContain("12.00");
+    expect(line).toContain("11.00");
+    expect(el.querySelector('[data-testid="pricing-comparison-line-2"]')!.textContent).toContain("Missing");
+    expect(el.querySelector('[data-testid="pricing-comparison-totals"]')!.textContent).toContain("Rank 1");
+    expect(el.querySelector('[data-testid="pricing-comparison-totals"]')!.textContent).toContain("Incomplete");
+    // Line "gone" is no longer in the run: only line "a" (m² = m2) can take Alpha's rate.
+    expect(el.querySelector('[data-testid="pricing-use-rates-Alpha"]')!.textContent).toContain("(1)");
   });
 });

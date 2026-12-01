@@ -375,3 +375,195 @@ export function useAdminVendors() {
   return useQuery({ queryKey: vendorKeys.admin, queryFn: async () => (await pricingApi.GET("/pricing/admin/vendors", { params: { query: { limit: 500 } } })).data! });
 }
 
+// ───────────────────────────── offer requests (F11, D-63) ─────────────────────────────
+
+export type OfferRequest = PricingSchemas["OfferRequest"];
+export type OfferRequestCreate = PricingSchemas["OfferRequestCreate"];
+export type OfferRequestLine = PricingSchemas["OfferRequestLine"];
+export type OfferInvitation = PricingSchemas["OfferInvitation"];
+export type Offer = PricingSchemas["Offer"];
+export type OfferSave = PricingSchemas["OfferSave"];
+export type Comparison = PricingSchemas["Comparison"];
+export type VendorRequestSummary = PricingSchemas["VendorRequestSummary"];
+export type VendorRequestDetail = PricingSchemas["VendorRequestDetail"];
+export type VendorChoice = PricingSchemas["VendorChoice"];
+
+export const offerKeys = {
+  requests: (projectId: string, boqId: string) => ["pricing", "offer-requests", projectId, boqId] as const,
+  request: (id: string) => ["pricing", "offer-requests", "one", id] as const,
+  invitations: (id: string) => ["pricing", "offer-invitations", id] as const,
+  comparison: (id: string, fill: boolean) => ["pricing", "offer-comparison", id, fill] as const,
+  mine: ["pricing", "vendor-requests"] as const,
+  myRequest: (id: string) => ["pricing", "vendor-requests", id] as const,
+  myLines: (id: string) => ["pricing", "vendor-requests", id, "lines"] as const,
+  myOffer: (id: string) => ["pricing", "vendor-requests", id, "offer"] as const,
+};
+
+export function useOfferRequests(projectId: string, boqId: string) {
+  return useQuery({
+    queryKey: offerKeys.requests(projectId, boqId),
+    queryFn: async () => (await pricingApi.GET("/pricing/projects/{projectId}/offer-requests", { params: { path: { projectId }, query: { boqId } } })).data!,
+  });
+}
+
+export function useOfferRequest(id: string) {
+  return useQuery({
+    queryKey: offerKeys.request(id),
+    queryFn: async () => (await pricingApi.GET("/pricing/offer-requests/{offerRequestId}", { params: { path: { offerRequestId: id } } })).data!,
+  });
+}
+
+export function useOfferInvitations(id: string) {
+  return useQuery({
+    queryKey: offerKeys.invitations(id),
+    queryFn: async () => (await pricingApi.GET("/pricing/offer-requests/{offerRequestId}/invitations", { params: { path: { offerRequestId: id } } })).data!,
+  });
+}
+
+export function useOfferComparison(id: string, fillMissingWithMedian: boolean) {
+  return useQuery({
+    queryKey: offerKeys.comparison(id, fillMissingWithMedian),
+    queryFn: async () =>
+      (await pricingApi.GET("/pricing/offer-requests/{offerRequestId}/comparison", { params: { path: { offerRequestId: id }, query: { fillMissingWithMedian } } })).data!,
+  });
+}
+
+/** A change to requests: every request query reads again. */
+function useOfferWrite<V, R>(write: (v: V) => Promise<R>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: write,
+    onSuccess: () => {
+      for (const part of ["offer-requests", "offer-invitations", "offer-comparison", "vendors"]) void queryClient.invalidateQueries({ queryKey: ["pricing", part] });
+    },
+  });
+}
+
+export function useSendOfferRequest(boqId: string) {
+  return useOfferWrite(async (body: OfferRequestCreate) =>
+    (await pricingApi.POST("/pricing/boqs/{boqId}/offer-requests", { params: { path: { boqId } }, body })).data!,
+  );
+}
+
+export function useSendUpdate(id: string) {
+  return useOfferWrite(async (body: { dryRun?: boolean; note?: string }) =>
+    (await pricingApi.POST("/pricing/offer-requests/{offerRequestId}/updates", { params: { path: { offerRequestId: id } }, body })).data!,
+  );
+}
+
+export function useRequestAction(id: string) {
+  return useOfferWrite(async (action: { kind: "close" } | { kind: "cancel" } | { kind: "extend"; deadline: string }) => {
+    const path = { params: { path: { offerRequestId: id } } };
+    if (action.kind === "close") return (await pricingApi.POST("/pricing/offer-requests/{offerRequestId}/close", path)).data!;
+    if (action.kind === "cancel") return (await pricingApi.POST("/pricing/offer-requests/{offerRequestId}/cancel", path)).data!;
+    return (await pricingApi.POST("/pricing/offer-requests/{offerRequestId}/extend", { ...path, body: { deadline: action.deadline } })).data!;
+  });
+}
+
+export function useAddInvitations(id: string) {
+  return useOfferWrite(async (vendors: VendorChoice[]) =>
+    (await pricingApi.POST("/pricing/offer-requests/{offerRequestId}/invitations", { params: { path: { offerRequestId: id } }, body: { vendors } })).data!,
+  );
+}
+
+export function useInvitationAction() {
+  return useOfferWrite(async ({ invitationId, kind }: { invitationId: string; kind: "remind" | "revoke" }) => {
+    if (kind === "remind") await pricingApi.POST("/pricing/offer-invitations/{invitationId}/remind", { params: { path: { invitationId } } });
+    else await pricingApi.DELETE("/pricing/offer-invitations/{invitationId}", { params: { path: { invitationId } } });
+  });
+}
+
+// ── the vendor side ──
+
+export function useMyRequests() {
+  return useQuery({ queryKey: offerKeys.mine, queryFn: async () => (await pricingApi.GET("/pricing/vendor/requests")).data! });
+}
+
+export function useMyRequest(invitationId: string) {
+  return useQuery({
+    queryKey: offerKeys.myRequest(invitationId),
+    queryFn: async () => (await pricingApi.GET("/pricing/vendor/requests/{invitationId}", { params: { path: { invitationId } } })).data!,
+  });
+}
+
+export function useMyRequestLines(invitationId: string) {
+  return useQuery({
+    queryKey: offerKeys.myLines(invitationId),
+    queryFn: async () => (await pricingApi.GET("/pricing/vendor/requests/{invitationId}/lines", { params: { path: { invitationId } } })).data!,
+  });
+}
+
+export function useMyOffer(invitationId: string) {
+  return useQuery({
+    queryKey: offerKeys.myOffer(invitationId),
+    queryFn: async () => (await pricingApi.GET("/pricing/vendor/requests/{invitationId}/offer", { params: { path: { invitationId } } })).data!,
+  });
+}
+
+/** A change to the vendor's offer: the answer is the offer; the request (its status) and the list read again. */
+function useMyOfferWrite<V>(invitationId: string, write: (v: V) => Promise<Offer>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: write,
+    onSuccess: (offer) => {
+      queryClient.setQueryData(offerKeys.myOffer(invitationId), offer);
+      void queryClient.invalidateQueries({ queryKey: offerKeys.mine, exact: true });
+      void queryClient.invalidateQueries({ queryKey: offerKeys.myRequest(invitationId), exact: true });
+    },
+  });
+}
+
+export function useSaveMyOffer(invitationId: string) {
+  return useMyOfferWrite(invitationId, async (body: OfferSave) =>
+    (await pricingApi.PUT("/pricing/vendor/requests/{invitationId}/offer", { params: { path: { invitationId } }, body })).data!,
+  );
+}
+
+export function useFillMyOffer(invitationId: string) {
+  return useMyOfferWrite(invitationId, async () =>
+    (await pricingApi.POST("/pricing/vendor/requests/{invitationId}/offer/fill", { params: { path: { invitationId } } })).data!.offer,
+  );
+}
+
+export function useSubmitMyOffer(invitationId: string) {
+  return useMyOfferWrite(invitationId, async (kind: "submit" | "withdraw") =>
+    kind === "submit"
+      ? (await pricingApi.POST("/pricing/vendor/requests/{invitationId}/offer/submit", { params: { path: { invitationId } } })).data!
+      : (await pricingApi.POST("/pricing/vendor/requests/{invitationId}/offer/withdraw", { params: { path: { invitationId } } })).data!,
+  );
+}
+
+export function useImportMyOffer(invitationId: string) {
+  return useMyOfferWrite(invitationId, async (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return (
+      await pricingApi.POST("/pricing/vendor/requests/{invitationId}/offer/import", {
+        params: { path: { invitationId } },
+        body: form as never,
+        bodySerializer: (b: unknown) => b as FormData,
+      })
+    ).data!;
+  });
+}
+
+export function useDeclineRequest(invitationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (reason: string) =>
+      (await pricingApi.POST("/pricing/vendor/requests/{invitationId}/decline", { params: { path: { invitationId } }, body: { reason } })).data!,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: offerKeys.mine }),
+  });
+}
+
+export async function requestWorkbook(invitationId: string): Promise<Blob> {
+  const { data } = await pricingApi.GET("/pricing/vendor/requests/{invitationId}/request.xlsx", { params: { path: { invitationId } }, parseAs: "blob" });
+  return data as unknown as Blob;
+}
+
+export function useVendorPriceSearch(q: string, unit: string | null) {
+  return useQuery({
+    queryKey: ["pricing", "vendor-search", q, unit ?? "*"] as const,
+    queryFn: async () => (await pricingApi.GET("/pricing/vendor/price-search", { params: { query: { q: q || undefined, unit: unit ?? undefined, limit: 50 } } })).data!,
+  });
+}
