@@ -32,16 +32,20 @@ import { SearchPicker } from "@/features/questions/search-picker";
 import { LazyModelViewer } from "@/features/viewer/lazy-viewer";
 import { showIn3dHref, viewerModels } from "@/features/viewer/viewer-tab";
 import { cn } from "@/lib/utils";
+import { useHeldWhileTyping } from "@/lib/held-while-typing";
 import dynamic from "next/dynamic";
-import { ReasonDialog } from "./edit-dialogs";
 // Opened on demand: kept out of the workspace's first load (the page's bundle budget, DEC-197).
+/** The 3D view beside the sheet, re-rendered only when its own inputs change: not on every key typed in the search (review E-33). */
+const SideModelViewer = memo(LazyModelViewer);
+// The line detail loads with the first line opened (review E-33): the workspace's first load is the grid.
+const LineDetailPanel = dynamic(() => import("./line-detail").then((m) => m.LineDetailPanel), { ssr: false, loading: () => <LoadingLines /> });
+const ReasonDialog = dynamic(() => import("./edit-dialogs").then((m) => m.ReasonDialog), { ssr: false });
 const ManualLineDialog = dynamic(() => import("./edit-dialogs").then((m) => m.ManualLineDialog), { ssr: false });
 const LineImportDialog = dynamic(() => import("./line-import-dialog").then((m) => m.LineImportDialog), { ssr: false });
 import { exportChoice } from "./export-choice";
 import { ExportStaleDialog } from "./export-dialog";
 import { batchFor, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
 import { LargeSheet } from "./large-sheet";
-import { LineDetailPanel } from "./line-detail";
 import { LineEdits, type LineActions } from "./line-edits";
 import { SystemRulesHint } from "@/features/setup/system-rules-hint";
 import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, shownDescription, shown, shownInOtherUnit, storeysOf } from "./model";
@@ -59,6 +63,7 @@ import { useUnit } from "@/i18n/units";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
+import { LoadingLines } from "@/components/loading";
 import { keepEdit, takeKeptEdits } from "./kept-edits";
 import { useRefocusWhenLost } from "@/lib/focus";
 import { useRegisterCommands } from "@/features/command-palette/commands";
@@ -405,6 +410,17 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   // Stable between renders, so the 3D view converts a scope or group only when it changes (review D-55).
   const scopeKeys = useMemo(() => (filtering ? filtered.map((l) => l.key) : null), [filtering, filtered]);
   const groupKeys = useMemo(() => (selectedGroup ? linesInGroup(filtered, groupBy, selectedGroup) : null), [selectedGroup, filtered, groupBy]);
+  // Review E-33: the model beside the sheet follows the search once typing pauses (its repaint over every element
+  // took a share of each key press); a filter chip, a group or a line chosen reaches it at once.
+  const searchText = filters.q ?? "";
+  const viewerScope = useHeldWhileTyping(scopeKeys, searchText);
+  const viewerFocus = useHeldWhileTyping(groupKeys, searchText);
+  const viewerFilters = useHeldWhileTyping(filters, searchText);
+  const viewerElementFilter = useMemo(
+    () => (viewerFilters.ifcClass || viewerFilters.typeName ? { ifcClass: viewerFilters.ifcClass, typeName: viewerFilters.typeName } : null),
+    [viewerFilters.ifcClass, viewerFilters.typeName],
+  );
+  const onViewerFilter = useCallback((patch: Partial<SheetFilters>) => setFilters((f) => ({ ...f, ...patch })), [setFilters]);
   // One formatter for every cell (the rule set's rounding is already applied by the engine), in the
   // firm's number format and the project's locale (F15 §6, §11, TF-021).
   const boqFormat = useBoqFormat();
@@ -1102,7 +1118,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
             <div className="relative min-h-0 min-w-0" style={modelPane ? { flex: "1 1 0%" } : { flex: `0 0 min(${drawerWidth}px, 45%)` }} data-testid="sheet-side">
               {modelPane && (
                 <div className="absolute inset-0 overflow-y-auto">
-                  <LazyModelViewer
+                  <SideModelViewer
                     key={run.id}
                     stacked
                     models={models3d}
@@ -1110,11 +1126,11 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
                     lines={linkLines}
                     systems={systems}
                     focusLine={selected}
-                    focusKeys={groupKeys}
-                    scope={scopeKeys}
-                    elementFilter={filters.ifcClass || filters.typeName ? { ifcClass: filters.ifcClass, typeName: filters.typeName } : null}
-                    filter={filters}
-                    onFilter={(patch) => setFilters((f) => ({ ...f, ...patch }))}
+                    focusKeys={viewerFocus}
+                    scope={viewerScope}
+                    elementFilter={viewerElementFilter}
+                    filter={viewerFilters}
+                    onFilter={onViewerFilter}
                     onOpenLine={setSelected}
                     onSelectionChange={setModelSelection}
                   />

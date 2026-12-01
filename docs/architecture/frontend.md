@@ -247,8 +247,15 @@ and writes drafts, so the dialog saves pending edits first and loads the draft a
 - Sheet payload (review B-18): the line list carries each line's trace as a summary (its formula, its
   source line, and per element the guid, quantity and model the filters and the viewer need); the line
   detail reads the full trace from `/lines/by-key`. The API gzips JSON. The viewer repaints once per
-  frame, in one batched texture write (review D-55). Typing in the search still re-renders the sheet per key (about 130 ms at 4,000 lines; a
-  debounce with `useDeferredValue` made it worse, 256 ms, and was taken out; N-37).
+  frame, in one batched texture write (review D-55). Typing in the search re-renders the grid per key; the 3D view beside it
+  keeps the last settled search until typing pauses for 300 ms (`lib/held-while-typing.ts`, a memoised viewer, review
+  E-33), so its repaint over every element is once per pause, not per key. The shared filters are an external
+  store (`useSyncExternalStore`), whose updates React renders synchronously: a `useDeferredValue` on top made it
+  worse (256 ms, N-37). Budget: no task over 100 ms while typing at 4,000 lines (nightly perf spec).
+- The BoQ workspace route loads the sheet only; every other tab (Review, Questions, Viewer, Changes, Log, Setup,
+  Exports, Versions), the line detail and the header's and sheet's dialogs (save, submit, request changes, reopen,
+  share, a reason) are `next/dynamic` chunks loaded when first shown (review E-33): 368 of its 400 KiB budget
+  (2026-12-01; it was 397).
 - Sheet: 60 fps scroll at 20k rows (virtualised rows, fixed row height, no per-row
   subscriptions).
 - Lighthouse performance ≥ 80 on the dashboard (warm API).

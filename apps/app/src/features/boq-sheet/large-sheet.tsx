@@ -9,6 +9,8 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import dynamic from "next/dynamic";
+import { LoadingLines } from "@/components/loading";
 import { useTranslations } from "next-intl";
 import { useLineGroups, useLinePages, type LineGroup, type RunLine } from "@/api/hooks/sheet";
 import type { Run } from "@/api/hooks/boqs";
@@ -19,9 +21,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useBoqFormat } from "@/i18n/boq-format";
 import { useUnit } from "@/i18n/units";
 import { cn } from "@/lib/utils";
-import { LineDetailPanel } from "./line-detail";
 import { shown, shownDescription, shownGroup } from "./model";
 import { SourceTag } from "./source-tag";
+
+const LineDetailPanel = dynamic(() => import("./line-detail").then((m) => m.LineDetailPanel), { ssr: false, loading: () => <LoadingLines /> });
 
 export function LargeSheet({ run, total, showIn3d }: { run: Run; total: number; showIn3d?: (key: string) => string | undefined }) {
   const t = useTranslations("boqs.sheet");

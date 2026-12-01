@@ -20,12 +20,10 @@ import { useRelativeTime } from "@/i18n/use-relative-time";
 import { counts } from "@/features/questions/model";
 import { useOpenQuestions } from "@/features/questions/use-open-questions";
 import { useRevisions } from "@/api/hooks/diffs";
-import { SaveVersionDialog, SubmitDialog, type SaveMode } from "@/features/versions/version-dialogs";
+import type { SaveMode } from "@/features/versions/version-dialogs";
 import { ReviewStrip } from "@/features/versions/review-strip";
 import { NewModelVersions } from "./new-model-versions";
 import { NewPresetVersions } from "./new-preset-versions";
-import { ReopenBoqDialog } from "./reopen-boq-dialog";
-import { ShareDialog } from "@/features/shares/share-dialog";
 import { headerState, nextStep, saveBlockedReason, type NextStep } from "./run-state";
 import { useManualItems, useOverrides } from "@/api/hooks/edits";
 import { SERVER_GROUPED_ABOVE, useLines } from "@/api/hooks/sheet";
@@ -35,6 +33,13 @@ import { PendingBanner } from "./pending-banner";
 import { useRefocusWhenLost } from "@/lib/focus";
 import { useRouter } from "next/navigation";
 import { useRegisterCommands } from "@/features/command-palette/commands";
+import dynamic from "next/dynamic";
+
+// The header's dialogs load when one opens: the BoQ workspace's first load carries none of them (review E-33).
+const SaveVersionDialog = dynamic(() => import("@/features/versions/version-dialogs").then((m) => m.SaveVersionDialog), { ssr: false });
+const SubmitDialog = dynamic(() => import("@/features/versions/version-dialogs").then((m) => m.SubmitDialog), { ssr: false });
+const ReopenBoqDialog = dynamic(() => import("./reopen-boq-dialog").then((m) => m.ReopenBoqDialog), { ssr: false });
+const ShareDialog = dynamic(() => import("@/features/shares/share-dialog").then((m) => m.ShareDialog), { ssr: false });
 
 
 /**

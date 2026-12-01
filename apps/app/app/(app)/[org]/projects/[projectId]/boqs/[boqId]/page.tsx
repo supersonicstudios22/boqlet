@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -11,19 +12,11 @@ import { BoqPresenceProvider, PresenceAvatars } from "@/features/boqs/presence";
 import { WorkspaceSlotsProvider } from "@/features/boqs/workspace-slots";
 import { WorkspaceShortcuts } from "@/features/boqs/workspace-shortcuts";
 import { useRevisions } from "@/api/hooks/diffs";
-import { ReviewTab } from "@/features/versions/review-tab";
-import { VersionsTab } from "@/features/versions/versions-tab";
-import { ExportsTab } from "@/features/exports/exports-tab";
-import { SetupTab } from "@/features/boqs/setup-tab";
-import { ChangesTab } from "@/features/changes/changes-tab";
-import { LogTab } from "@/features/boq-sheet/log-tab";
 import { Sheet } from "@/features/boq-sheet/sheet";
 import { SheetPlaceholder } from "@/features/boq-sheet/first-run";
 import { headerState } from "@/features/boqs/run-state";
 import { useOrg } from "@/features/orgs/org-context";
-import { QuestionsTab } from "@/features/questions/questions-tab";
 import { useOpenQuestions } from "@/features/questions/use-open-questions";
-import { ViewerTab } from "@/features/viewer/viewer-tab";
 import { useProjectScope } from "@/features/projects/project-context";
 import { extensions } from "@/extensions";
 import { InlineError } from "@/components/errors/inline-error";
@@ -31,6 +24,20 @@ import { LoadingLines } from "@/components/loading";
 import { usePageTitle } from "@/lib/page-title";
 import { tabClass } from "@/components/nav-styles";
 import { cn } from "@/lib/utils";
+
+/**
+ * Every tab but the sheet loads when it is first opened (review E-33, N-87): the workspace's first load carries the
+ * sheet only, so the route stays well inside its bundle budget as the other tabs grow.
+ */
+const loading = () => <LoadingLines />;
+const ReviewTab = dynamic(() => import("@/features/versions/review-tab").then((m) => m.ReviewTab), { loading });
+const VersionsTab = dynamic(() => import("@/features/versions/versions-tab").then((m) => m.VersionsTab), { loading });
+const ExportsTab = dynamic(() => import("@/features/exports/exports-tab").then((m) => m.ExportsTab), { loading });
+const SetupTab = dynamic(() => import("@/features/boqs/setup-tab").then((m) => m.SetupTab), { loading });
+const ChangesTab = dynamic(() => import("@/features/changes/changes-tab").then((m) => m.ChangesTab), { loading });
+const LogTab = dynamic(() => import("@/features/boq-sheet/log-tab").then((m) => m.LogTab), { loading });
+const QuestionsTab = dynamic(() => import("@/features/questions/questions-tab").then((m) => m.QuestionsTab), { loading });
+const ViewerTab = dynamic(() => import("@/features/viewer/viewer-tab").then((m) => m.ViewerTab), { loading });
 
 const TABS = ["review", "sheet", "questions", "viewer", "changes", "log", "setup", "exports", "versions"] as const;
 /** Tabs that show a saved version (`?version=`, F09 §3) or an earlier run (`?run=`, review D-33) opened read-only. */

@@ -10,7 +10,10 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
-import { RequestChangesDialog } from "./version-dialogs";
+import dynamic from "next/dynamic";
+
+// Loaded when it opens: the BoQ workspace's first load carries no dialog it may never show (review E-33).
+const RequestChangesDialog = dynamic(() => import("./version-dialogs").then((m) => m.RequestChangesDialog), { ssr: false });
 
 /**
  * A version in review or approved (F09 §4): who submitted it to whom, or who approved it; Approve and
@@ -82,7 +85,7 @@ export function ReviewStrip({ boq, base, compact }: { boq: Boq; base: string; co
           {message(error)}
         </p>
       ) : null}
-      {p.approve && <RequestChangesDialog boq={boq} open={requesting} onOpenChange={setRequesting} />}
+      {p.approve && requesting && <RequestChangesDialog boq={boq} open={requesting} onOpenChange={setRequesting} />}
     </div>
   );
 }

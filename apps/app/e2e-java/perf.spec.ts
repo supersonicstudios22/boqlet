@@ -10,15 +10,15 @@ import { API, APP, apiAs, createOrg, inflateRun, newPerson, useSession, waitFor,
  * a `[perf]` JSON line; a median over its budget fails the test.
  * - the change report (F08-AC4): an uncached Duplex v1 -> v2 report ready <= 3 s;
  * - a large BoQ (the Duplex run's lines repeated to 4,000, the size of the review's S08 per-element BoQ):
- *   the first sheet row <= 4 s after navigation, and no task longer than 250 ms while typing in its search.
- * Those two are regression gates above today's spread (2026-11-25, three runs: first row 2.1-2.8 s, longest
- * task 87-141 ms): B-18 (lighter line list, non-blocking search) and B-19 (server grouping) work to the
- * targets 2 s and 100 ms and tighten them here (DEC-114).
+ *   the first sheet row <= 4 s after navigation, and no task longer than 100 ms while typing in its search.
+ * The first row is a regression gate above today's spread (2026-11-25, three runs: first row 2.1-2.8 s); B-18
+ * and B-19 work to the target 2 s (DEC-114). The search is at its target, 100 ms, since review E-33 (the 3D view
+ * beside the sheet follows the search once typing pauses; it was 250 ms, the spread 87-141 ms).
  */
 // Not serial: each budget is measured even when another is over (a failure restarts the worker, which sets up again).
 test.describe.configure({ timeout: 900_000 });
 
-const BUDGET = { changeReportMs: 3_000, firstRowMs: 4_000, searchLongestTaskMs: 250, largeFirstRowsMs: 2_000 };
+const BUDGET = { changeReportMs: 3_000, firstRowMs: 4_000, searchLongestTaskMs: 100, largeFirstRowsMs: 2_000 };
 const LARGE = 25_000;
 const LINES = 4_000;
 
@@ -122,7 +122,7 @@ test.describe("a 4,000-line BoQ", () => {
     expect(median(times)).toBeLessThanOrEqual(BUDGET.firstRowMs);
   });
 
-  test("typing in search never blocks the page > 250 ms (median of 3) @perf", async ({ page }) => {
+  test("typing in search never blocks the page > 100 ms (median of 3) @perf", async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { __longTasks: number[] };
       w.__longTasks = [];

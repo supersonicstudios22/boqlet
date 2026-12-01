@@ -10,7 +10,10 @@ import { useUpdateInputs, type Boq } from "@/api/hooks/boqs";
 import { useModels } from "@/api/hooks/models";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
-import { ReopenBoqDialog } from "./reopen-boq-dialog";
+import dynamic from "next/dynamic";
+
+// Loaded when it opens (review E-33).
+const ReopenBoqDialog = dynamic(() => import("./reopen-boq-dialog").then((m) => m.ReopenBoqDialog), { ssr: false });
 
 /** The models of the working version that have a newer ready version, with what the swap needs. */
 export function newerModels(boq: Boq, names: Map<string, string>, versions: Map<string, { id: string; number: number }[]>) {
@@ -96,7 +99,7 @@ export function NewModelVersions({ boq, base }: { boq: Boq; base: string }) {
           {message(update.error)}
         </p>
       ) : null}
-      {canReopen && <ReopenBoqDialog boq={boq} open={reopening} onOpenChange={setReopening} forUpdate />}
+      {canReopen && reopening && <ReopenBoqDialog boq={boq} open={reopening} onOpenChange={setReopening} forUpdate />}
     </div>
   );
 }
