@@ -70,12 +70,60 @@ class Pricebooks {
         this.worker = worker;
     }
 
-    /** A pricebook row with its org. */
-    record Book(UUID id, UUID org, String name, String currency) {}
+    /** A pricebook row with its owner: an org, or a vendor (D-62, F17). */
+    record Book(UUID id, UUID org, UUID vendor, String name, String currency) {}
+
+    /**
+     * Who may read a pricebook: an org's, its members; a vendor's, the vendor, and the members of a firm (module on)
+     * the vendor shares it with through an active link, read-only (BR-46). Anyone else: 404. The name the reader sees
+     * the owner by: the org, the vendor's own company, or the firm's name for the vendor.
+     */
+    record Reader(String ownerName, boolean readOnly) {}
+
+    Reader readable(Book book, UUID actor) {
+        if (book.org() != null) return new Reader(access.member(book.org(), actor).org().getName(), false);
+        if (actor.equals(book.vendor())) {
+            access.vendor(actor);
+            return new Reader(database.queryForObject("SELECT company FROM pricing.vendor_profiles WHERE user_id = ?", String.class, actor), false);
+        }
+        var shared = database.query("""
+                SELECT l.org_id, l.company_name FROM pricing.vendor_links l JOIN public.memberships m ON m.org_id = l.org_id AND m.user_id = ?
+                WHERE l.shared_pricebook_id = ? AND l.vendor_user_id = ? AND l.status = 'active' ORDER BY l.id
+                """, (row, n) -> new Object[] {row.getObject(1, UUID.class), row.getString(2)}, actor, book.id(), book.vendor());
+        for (Object[] link : shared) {
+            if (access.on((UUID) link[0])) return new Reader((String) link[1], true);
+        }
+        throw missingBook();
+    }
 
     public List<Pricebook> list(UUID org, UUID actor) {
         var member = access.member(org, actor);
-        return database.query(SELECT + " WHERE p.org_id = ? ORDER BY lower(p.name), p.id", (row, i) -> map(row, member.org().getName()), org);
+        return database.query(SELECT + " WHERE p.org_id = ? ORDER BY lower(p.name), p.id", (row, i) -> map(row, member.org().getName(), false), org);
+    }
+
+    /** The vendor's own pricebooks (F17 §2, F20). */
+    public List<Pricebook> listVendor(UUID actor) {
+        access.vendor(actor);
+        String company = database.queryForObject("SELECT company FROM pricing.vendor_profiles WHERE user_id = ?", String.class, actor);
+        return database.query(SELECT + " WHERE p.vendor_user_id = ? ORDER BY lower(p.name), p.id", (row, i) -> map(row, company, false), actor);
+    }
+
+    @Transactional
+    public Pricebook createVendor(UUID actor, PricebookCreate input) {
+        access.vendor(actor);
+        String currency = input.currency() == null ? "" : input.currency().strip();
+        if (currency.isEmpty() || currency.length() > 64) {
+            throw PricingAccess.invalid("invalid_body", "Name the pricebook's currency.", Map.of("field", "currency"));
+        }
+        UUID id = Ids.newId();
+        database.update("INSERT INTO pricing.pricebooks (id, vendor_user_id, name, description, currency, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+                id, actor, name(input.name()), text(input.description(), 2000, "description"), currency, actor);
+        return get(id, actor);
+    }
+
+    /** A pricebook as a firm's link shows it (`VendorLink.sharedPricebook`). */
+    Pricebook view(UUID id, String ownerName, boolean readOnly) {
+        return database.query(SELECT + " WHERE p.id = ?", (row, i) -> map(row, ownerName, readOnly), id).stream().findFirst().orElse(null);
     }
 
     @Transactional
@@ -96,8 +144,8 @@ class Pricebooks {
 
     public Pricebook get(UUID id, UUID actor) {
         var book = book(id);
-        var member = access.member(book.org(), actor);
-        return database.query(SELECT + " WHERE p.id = ?", (row, i) -> map(row, member.org().getName()), id).getFirst();
+        var reader = readable(book, actor);
+        return database.query(SELECT + " WHERE p.id = ?", (row, i) -> map(row, reader.ownerName(), reader.readOnly()), id).getFirst();
     }
 
     @Transactional
@@ -107,26 +155,26 @@ class Pricebooks {
         if (patch.description() != null) {
             database.update("UPDATE pricing.pricebooks SET description = ?, updated_at = now() WHERE id = ?", text(patch.description(), 2000, "description"), id);
         }
-        record(book.org(), actor, "pricing.pricebook_changed", id);
+        record(book, actor, "pricing.pricebook_changed", id);
         return get(id, actor);
     }
 
     @Transactional
     public void delete(UUID id, UUID actor) {
         var book = editable(id, actor);
-        // Remembered matches to its items now point nowhere (kept for cleanup, F20 §3); estimates keep their copied rates.
+        // Remembered matches to its items now point nowhere (kept for cleanup, F20 §3); estimates keep their copied rates;
+        // a vendor's list a firm saw shows "not shared" there (F17 edge cases).
         database.update("DELETE FROM pricing.pricebooks WHERE id = ?", id);
-        record(book.org(), actor, "pricing.pricebook_deleted", id);
+        record(book, actor, "pricing.pricebook_deleted", id);
     }
 
     @Transactional
     public Pricebook copy(UUID id, UUID actor, String name) {
-        var book = book(id);
-        access.priceEditor(book.org(), actor);
+        var book = editable(id, actor);
         UUID copy = Ids.newId();
         database.update("""
-                INSERT INTO pricing.pricebooks (id, org_id, name, description, currency, created_by)
-                SELECT ?, org_id, ?, description, currency, ? FROM pricing.pricebooks WHERE id = ?
+                INSERT INTO pricing.pricebooks (id, org_id, vendor_user_id, name, description, currency, created_by)
+                SELECT ?, org_id, vendor_user_id, ?, description, currency, ? FROM pricing.pricebooks WHERE id = ?
                 """, copy, name == null || name.isBlank() ? name(book.name() + " (copy)") : name(name), actor, id);
         for (UUID item : database.queryForList("SELECT id FROM pricing.pricebook_items WHERE pricebook_id = ? ORDER BY id", UUID.class, id)) {
             database.update("""
@@ -135,13 +183,13 @@ class Pricebooks {
                     FROM pricing.pricebook_items WHERE id = ?
                     """, Ids.newId(), copy, item);
         }
-        record(book.org(), actor, "pricing.pricebook_created", copy);
+        record(book, actor, "pricing.pricebook_created", copy);
         return get(copy, actor);
     }
 
     public ItemsPage items(UUID id, UUID actor, String cursor, Integer limit, String q, String unit, String trade) {
         var book = book(id);
-        access.member(book.org(), actor);
+        readable(book, actor);
         int size = limit == null ? 100 : Math.max(1, Math.min(limit, 1000));
         int offset;
         try {
@@ -204,16 +252,18 @@ class Pricebooks {
                     priceDate, row.notes, history, input.id());
         }
         database.update("UPDATE pricing.pricebooks SET updated_at = now() WHERE id = ?", id);
-        var data = JsonNodeFactory.instance.objectNode().put("pricebookId", id.toString()).put("changed", upsert.size()).put("deleted", delete.size());
-        audit.recordModule(new RequestContext(actor, null, book.org(), null), AuditWriter.ActorKind.USER, null,
-                "pricing.pricebook_items_changed", "pricebook", id, data);
+        if (book.org() != null) {
+            var data = JsonNodeFactory.instance.objectNode().put("pricebookId", id.toString()).put("changed", upsert.size()).put("deleted", delete.size());
+            audit.recordModule(new RequestContext(actor, null, book.org(), null), AuditWriter.ActorKind.USER, null,
+                    "pricing.pricebook_items_changed", "pricebook", id, data);
+        }
         return get(id, actor);
     }
 
     /** The pricebook as CSV, or only its header (`empty`): the columns the import reads back. */
     public ResponseEntity<String> csv(UUID id, UUID actor, boolean empty) {
         var book = book(id);
-        access.member(book.org(), actor);
+        readable(book, actor);
         var csv = new Csv().row("Ref", "Description", "Unit", "Rate", "Trade", "Price date", "Notes");
         if (!empty) {
             database.query("SELECT * FROM pricing.pricebook_items WHERE pricebook_id = ? ORDER BY lower(ref), lower(description), id",
@@ -230,9 +280,22 @@ class Pricebooks {
     /** The file's proposed changes (F20 §1); saves nothing. The engine reads the file (data only, its table reader). */
     public ImportResult importFile(UUID id, UUID actor, MultipartFile file) {
         var book = editable(id, actor);
+        var rows = readTable(actor, file, "pricebook.csv");
+        var existing = database.query("SELECT * FROM pricing.pricebook_items WHERE pricebook_id = ?", (row, i) -> new PricebookImport.Existing(
+                row.getObject("id", UUID.class), row.getString("ref"), row.getString("description"), row.getString("unit"),
+                row.getBigDecimal("rate"), row.getString("trade"), row.getObject("price_date", LocalDate.class), row.getString("notes")), book.id());
+        try {
+            return PricebookImport.diff(rows, existing);
+        } catch (IllegalArgumentException wrong) {
+            throw PricingAccess.invalid("invalid_file", wrong.getMessage(), Map.of());
+        }
+    }
+
+    /** A .xlsx or .csv as rows of text: the engine's table reader (data only, never formulas run), its first sheet. */
+    List<List<String>> readTable(UUID actor, MultipartFile file, String fallbackName) {
         if (file == null || file.isEmpty()) throw PricingAccess.invalid("invalid_file", "Choose a .xlsx or .csv file.", Map.of());
         if (file.getSize() > UPLOAD_LIMIT) throw PricingAccess.invalid("invalid_file", "The file is larger than 20 MB.", Map.of());
-        String name = Optional.ofNullable(file.getOriginalFilename()).orElse("pricebook.csv");
+        String name = Optional.ofNullable(file.getOriginalFilename()).orElse(fallbackName);
         String key = "internal/pricebooks/" + actor + "/" + Ids.newId();
         JsonNode table;
         try {
@@ -253,59 +316,109 @@ class Pricebooks {
             row.forEach(cell -> cells.add(cell.isNull() ? "" : cell.asText()));
             rows.add(cells);
         }
-        var existing = database.query("SELECT * FROM pricing.pricebook_items WHERE pricebook_id = ?", (row, i) -> new PricebookImport.Existing(
-                row.getObject("id", UUID.class), row.getString("ref"), row.getString("description"), row.getString("unit"),
-                row.getBigDecimal("rate"), row.getString("trade"), row.getObject("price_date", LocalDate.class), row.getString("notes")), book.id());
-        try {
-            return PricebookImport.diff(rows, existing);
-        } catch (IllegalArgumentException wrong) {
-            throw PricingAccess.invalid("invalid_file", wrong.getMessage(), Map.of());
-        }
+        return rows;
     }
 
-    /** "Pick a price" (F20 §2): the org's pricebook items (vendors' shared lists: WP-D16), by text, unit and trade. */
+    /**
+     * The pricebooks a firm reads: its own, and the one list each of its active vendors shares with it (F17, BR-46),
+     * named by the firm's name for the vendor. A SQL condition on `p` with two `?` for the org.
+     */
+    static final String FIRM_BOOKS = """
+            (p.org_id = ? OR p.id IN (SELECT l.shared_pricebook_id FROM pricing.vendor_links l
+                                      WHERE l.org_id = ? AND l.status = 'active' AND l.vendor_user_id = p.vendor_user_id))
+            """;
+    private static final String VENDOR_NAME = """
+            (SELECT l.company_name FROM pricing.vendor_links l WHERE l.org_id = ? AND l.status = 'active' AND l.shared_pricebook_id = p.id
+             AND l.vendor_user_id = p.vendor_user_id ORDER BY l.id LIMIT 1)
+            """;
+
+    /** "Pick a price" (F20 §2): the org's pricebook items and its vendors' shared lists, by text, unit and trade. */
     public List<PriceSearchResult> search(UUID org, UUID actor, String q, String unit, String trade, Integer limit) {
         var member = access.member(org, actor);
         int size = limit == null ? 50 : Math.max(1, Math.min(limit, 200));
         LocalDate staleBefore = LocalDate.now(ZoneOffset.UTC).minusMonths(settings.get(org).stalePriceMonths());
-        var sql = new StringBuilder("""
-                SELECT i.*, p.id AS book_id, p.name AS book_name, p.currency AS book_currency
-                FROM pricing.pricebook_items i JOIN pricing.pricebooks p ON p.id = i.pricebook_id WHERE p.org_id = ?
-                """);
-        var params = new ArrayList<Object>(List.of(org));
+        var sql = new StringBuilder("SELECT i.*, p.id AS book_id, p.name AS book_name, p.currency AS book_currency, p.org_id AS book_org, "
+                + VENDOR_NAME + " AS vendor_name FROM pricing.pricebook_items i JOIN pricing.pricebooks p ON p.id = i.pricebook_id WHERE "
+                + FIRM_BOOKS);
+        var params = new ArrayList<Object>(List.of(org, org, org));
         filters(sql, params, q, unit, trade, "i.");
         sql.append(" ORDER BY lower(i.description), lower(p.name), i.id LIMIT ?");
         params.add(size);
         return database.query(sql.toString(), (row, i) -> {
             var item = item(row, i);
-            return new PriceSearchResult(row.getObject("book_id", UUID.class), row.getString("book_name"), "org", member.org().getName(),
-                    row.getString("book_currency"), item, item.priceDate().isBefore(staleBefore) ? Boolean.TRUE : null);
+            boolean own = row.getObject("book_org", UUID.class) != null;
+            return new PriceSearchResult(row.getObject("book_id", UUID.class), row.getString("book_name"), own ? "org" : "vendor",
+                    own ? member.org().getName() : row.getString("vendor_name"), row.getString("book_currency"), item,
+                    item.priceDate().isBefore(staleBefore) ? Boolean.TRUE : null);
         }, params.toArray());
     }
 
-    /** An item with its pricebook, for a pick: must be one of the org's. */
-    record Picked(UUID id, UUID pricebook, String pricebookName, String currency, String ref, String unit, BigDecimal rate, LocalDate priceDate) {}
+    /** The vendor's own items, for picking a rate in an offer (F11 vendor side §3). */
+    public List<PriceSearchResult> searchVendor(UUID actor, String q, String unit, String trade, Integer limit) {
+        access.vendor(actor);
+        int size = limit == null ? 50 : Math.max(1, Math.min(limit, 200));
+        String company = database.queryForObject("SELECT company FROM pricing.vendor_profiles WHERE user_id = ?", String.class, actor);
+        var sql = new StringBuilder("""
+                SELECT i.*, p.id AS book_id, p.name AS book_name, p.currency AS book_currency
+                FROM pricing.pricebook_items i JOIN pricing.pricebooks p ON p.id = i.pricebook_id WHERE p.vendor_user_id = ?
+                """);
+        var params = new ArrayList<Object>(List.of(actor));
+        filters(sql, params, q, unit, trade, "i.");
+        sql.append(" ORDER BY lower(i.description), lower(p.name), i.id LIMIT ?");
+        params.add(size);
+        return database.query(sql.toString(), (row, i) -> new PriceSearchResult(row.getObject("book_id", UUID.class), row.getString("book_name"),
+                "vendor", company, row.getString("book_currency"), item(row, i), null), params.toArray());
+    }
 
+    /** An item with its pricebook, for a pick. `vendorName` is set for a vendor's shared list. */
+    record Picked(UUID id, UUID pricebook, String pricebookName, String currency, String ref, String unit, BigDecimal rate, LocalDate priceDate,
+                  String vendorName) {}
+
+    /** An item a firm may pick: one of its own pricebooks', or of a list a vendor shares with it now. */
     Picked picked(UUID item, UUID org) {
+        return database.query("SELECT i.id, i.ref, i.unit, i.rate, i.price_date, p.id AS book_id, p.name, p.currency, p.org_id AS book_org, "
+                        + VENDOR_NAME + " AS vendor_name FROM pricing.pricebook_items i JOIN pricing.pricebooks p ON p.id = i.pricebook_id "
+                        + "WHERE i.id = ? AND " + FIRM_BOOKS,
+                (row, n) -> new Picked(row.getObject("id", UUID.class), row.getObject("book_id", UUID.class), row.getString("name"),
+                        row.getString("currency"), row.getString("ref"), row.getString("unit"), row.getBigDecimal("rate"),
+                        row.getObject("price_date", LocalDate.class), row.getObject("book_org", UUID.class) == null ? row.getString("vendor_name") : null),
+                org, item, org, org)
+                .stream().findFirst().orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found", "The pricebook item was not found.", Map.of()));
+    }
+
+    /** An item of the vendor's own pricebooks, for an offer (never a firm's). */
+    Picked pickedByVendor(UUID item, UUID vendor) {
         return database.query("""
                 SELECT i.id, i.ref, i.unit, i.rate, i.price_date, p.id AS book_id, p.name, p.currency
-                FROM pricing.pricebook_items i JOIN pricing.pricebooks p ON p.id = i.pricebook_id WHERE i.id = ? AND p.org_id = ?
+                FROM pricing.pricebook_items i JOIN pricing.pricebooks p ON p.id = i.pricebook_id WHERE i.id = ? AND p.vendor_user_id = ?
                 """, (row, n) -> new Picked(row.getObject("id", UUID.class), row.getObject("book_id", UUID.class), row.getString("name"),
                         row.getString("currency"), row.getString("ref"), row.getString("unit"), row.getBigDecimal("rate"),
-                        row.getObject("price_date", LocalDate.class)), item, org)
+                        row.getObject("price_date", LocalDate.class), null), item, vendor)
                 .stream().findFirst().orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found", "The pricebook item was not found.", Map.of()));
     }
 
     Book book(UUID id) {
-        return database.query("SELECT id, org_id, name, currency FROM pricing.pricebooks WHERE id = ?", (row, i) -> new Book(
-                        row.getObject("id", UUID.class), row.getObject("org_id", UUID.class), row.getString("name"), row.getString("currency")), id)
-                .stream().findFirst().orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found", "The pricebook was not found.", Map.of()));
+        return database.query("SELECT id, org_id, vendor_user_id, name, currency FROM pricing.pricebooks WHERE id = ?", (row, i) -> new Book(
+                        row.getObject("id", UUID.class), row.getObject("org_id", UUID.class), row.getObject("vendor_user_id", UUID.class),
+                        row.getString("name"), row.getString("currency")), id)
+                .stream().findFirst().orElseThrow(Pricebooks::missingBook);
     }
 
+    /** Who may change a pricebook: an org's, its price editors; a vendor's, the vendor only. A firm never changes a vendor's. */
     private Book editable(UUID id, UUID actor) {
         var book = book(id);
-        access.priceEditor(book.org(), actor);
+        if (book.org() != null) access.priceEditor(book.org(), actor);
+        else if (!actor.equals(book.vendor())) {
+            readable(book, actor);
+            throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "A vendor's price list is theirs to change.", Map.of());
+        } else access.vendor(actor);
         return book;
+    }
+
+    private void record(Book book, UUID actor, String action, UUID pricebook) {
+        if (book.org() == null) return;
+        audit.recordModule(new RequestContext(actor, null, book.org(), null), AuditWriter.ActorKind.USER, null, action, "pricebook", pricebook,
+                JsonNodeFactory.instance.objectNode());
     }
 
     private void record(UUID org, UUID actor, String action, UUID pricebook) {
@@ -313,13 +426,18 @@ class Pricebooks {
                 JsonNodeFactory.instance.objectNode());
     }
 
+    static ApiException missingBook() {
+        return new ApiException(HttpStatus.NOT_FOUND, "not_found", "The pricebook was not found.", Map.of());
+    }
+
     private static final String SELECT = """
             SELECT p.*, (SELECT count(*) FROM pricing.pricebook_items i WHERE i.pricebook_id = p.id) AS items FROM pricing.pricebooks p
             """;
 
-    private static Pricebook map(ResultSet row, String owner) throws SQLException {
-        return new Pricebook(row.getObject("id", UUID.class), "org", owner, row.getString("name"), row.getString("description"),
-                row.getString("currency"), row.getInt("items"), row.getObject("updated_at", OffsetDateTime.class), null);
+    private static Pricebook map(ResultSet row, String owner, boolean readOnly) throws SQLException {
+        String kind = row.getObject("org_id", UUID.class) != null ? "org" : "vendor";
+        return new Pricebook(row.getObject("id", UUID.class), kind, owner, row.getString("name"), row.getString("description"),
+                row.getString("currency"), row.getInt("items"), row.getObject("updated_at", OffsetDateTime.class), readOnly ? Boolean.TRUE : null);
     }
 
     private PricebookItem item(ResultSet row, int index) throws SQLException {

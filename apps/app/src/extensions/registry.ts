@@ -88,6 +88,24 @@ export interface NotificationKind {
   messageKey: string;
 }
 
+/**
+ * `account.kinds`: an account kind a module adds (`GET /me` → `modules.{key}.accountKind`), with its own home after
+ * sign-in: a person of that kind who belongs to no org lands there instead of onboarding.
+ */
+export interface AccountKind {
+  kind: string;
+  /** An absolute app path, e.g. `/partner`. */
+  home: string;
+}
+
+/** `admin.sections`: a section of the platform admin console at `/admin/{path}`, after the core's. */
+export interface AdminSection {
+  /** The URL segment; must not clash with a core section. */
+  path: string;
+  Label: ComponentType;
+  Section: ComponentType;
+}
+
 export interface ExtensionPoints {
   "nav.orgItems": OrgNavItem;
   "boq.workspaceTabs": BoqWorkspaceTab;
@@ -97,6 +115,8 @@ export interface ExtensionPoints {
   "project.overviewCards": ProjectOverviewCard;
   "area.routes": AreaRoute;
   "notifications.kinds": NotificationKind;
+  "account.kinds": AccountKind;
+  "admin.sections": AdminSection;
 }
 export type ExtensionPoint = keyof ExtensionPoints;
 
@@ -109,6 +129,8 @@ const keyOf: { [P in ExtensionPoint]: (e: ExtensionPoints[P]) => string } = {
   "project.overviewCards": (e) => e.id,
   "area.routes": (e) => e.path,
   "notifications.kinds": (e) => e.kind,
+  "account.kinds": (e) => e.kind,
+  "admin.sections": (e) => e.path,
 };
 
 const registries: { [P in ExtensionPoint]: ExtensionPoints[P][] } = {
@@ -120,6 +142,8 @@ const registries: { [P in ExtensionPoint]: ExtensionPoints[P][] } = {
   "project.overviewCards": [],
   "area.routes": [],
   "notifications.kinds": [],
+  "account.kinds": [],
+  "admin.sections": [],
 };
 
 /** Adds an entry; the same key twice on one point is a module bug and throws. */

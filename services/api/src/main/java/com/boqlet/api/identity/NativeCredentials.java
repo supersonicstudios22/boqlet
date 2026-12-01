@@ -30,8 +30,11 @@ public class NativeCredentials {
     private final Semaphore passwordSlots = new Semaphore(4);
 
     private final Mfa mfa;
+    private final com.boqlet.api.extension.CoreModules modules;
 
-    NativeCredentials(JdbcTemplate db, Sessions sessions, LinkTokens links, LegalDocuments legal, Mfa mfa) {
+    NativeCredentials(JdbcTemplate db, Sessions sessions, LinkTokens links, LegalDocuments legal, Mfa mfa,
+                      com.boqlet.api.extension.CoreModules modules) {
+        this.modules = modules;
         this.db = db;
         this.sessions = sessions;
         this.links = links;
@@ -177,7 +180,11 @@ public class NativeCredentials {
                 WHERE i.token_hash = ? AND i.status = 'pending' AND i.expires_at > now() AND o.status = 'active'
                 """, (row, index) -> new com.boqlet.contract.model.SetupLink(row.getString(1),
                         com.boqlet.contract.model.SetupLink.PurposeEnum.INVITATION), digest)
-                .stream().findFirst().orElseThrow(NativeCredentials::invalidLink);
+                .stream().findFirst()
+                // A module's invitation to an account kind (`CoreModule.accountInvitation`, e.g. a vendor's) proves its address too.
+                .or(() -> java.util.Optional.ofNullable(modules.accountInvitation(digest)).map(address ->
+                        new com.boqlet.contract.model.SetupLink(address, com.boqlet.contract.model.SetupLink.PurposeEnum.INVITATION)))
+                .orElseThrow(NativeCredentials::invalidLink);
     }
 
     /**
@@ -211,7 +218,10 @@ public class NativeCredentials {
                 SELECT lower(i.email) FROM org_invitations i JOIN orgs o ON o.id = i.org_id
                 WHERE i.token_hash = ? AND i.status = 'pending' AND i.expires_at > now() AND o.status = 'active'
                 FOR SHARE OF i, o
-                """, (row, index) -> row.getString(1), digest).stream().findFirst().orElseThrow(NativeCredentials::invalidLink)
+                """, (row, index) -> row.getString(1), digest).stream().findFirst()
+                // A module's invitation to an account kind (`CoreModule.accountInvitation`) proves its address the same way.
+                .or(() -> java.util.Optional.ofNullable(modules.accountInvitation(digest)))
+                .orElseThrow(NativeCredentials::invalidLink)
                 : operator.email();
         boolean newAccount = operator == null || !operator.reset();
         if (newAccount && !terms.accepted()) {

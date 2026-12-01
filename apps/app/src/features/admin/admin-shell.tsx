@@ -11,6 +11,7 @@ import { UserMenu } from "@/components/shell/user-menu";
 import { Wordmark } from "@/components/shell/wordmark";
 import { usePageTitle } from "@/lib/page-title";
 import { navItemClass } from "@/components/nav-styles";
+import { extensions } from "@/extensions";
 
 const SECTIONS = ["overview", "funnel", "orgs", "users", "support", "announcements", "plans", "settings", "health"] as const;
 const href = (s: (typeof SECTIONS)[number]) => (s === "overview" ? "/admin" : `/admin/${s}`);
@@ -57,6 +58,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 className={navItemClass(active)}
               >
                 {t(`nav.${s}`)}
+              </Link>
+            );
+          })}
+          {/* Modules' sections (`admin.sections`, P36), after the core's. */}
+          {extensions("admin.sections").map((section) => {
+            const target = `/admin/${section.path}`;
+            return (
+              <Link key={section.path} href={target} aria-current={pathname.startsWith(target) ? "page" : undefined}
+                data-testid={`admin-nav-module:${section.path}`} className={navItemClass(pathname.startsWith(target))}>
+                <section.Label />
               </Link>
             );
           })}

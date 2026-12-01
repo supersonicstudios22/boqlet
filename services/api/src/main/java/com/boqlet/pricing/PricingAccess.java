@@ -4,6 +4,7 @@ import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.boq.BoqAccess;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.org.OrgAccess;
+import com.boqlet.api.project.ProjectAccess;
 import com.boqlet.contract.model.Boq;
 import com.boqlet.contract.model.OrgRole;
 import com.boqlet.contract.model.Project;
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
@@ -30,8 +32,13 @@ class PricingAccess {
     private final BoqAccess boqs;
     private final EntitlementService entitlements;
     private final PricingSettings settings;
+    private final ProjectAccess projects;
+    private final JdbcTemplate database;
 
-    PricingAccess(OrgAccess orgs, BoqAccess boqs, EntitlementService entitlements, PricingSettings settings) {
+    PricingAccess(OrgAccess orgs, BoqAccess boqs, EntitlementService entitlements, PricingSettings settings, ProjectAccess projects,
+                  JdbcTemplate database) {
+        this.projects = projects;
+        this.database = database;
         this.orgs = orgs;
         this.boqs = boqs;
         this.entitlements = entitlements;
@@ -111,6 +118,62 @@ class PricingAccess {
         if (scope.bill().status() == Boq.StatusEnum.CONFIRMED) {
             throw new ApiException(HttpStatus.CONFLICT, "boq_confirmed", "Reopen the confirmed BoQ before changing its estimate.", Map.of());
         }
+        if (scope.bill().archived()) throw new ApiException(HttpStatus.CONFLICT, "boq_archived", "The BoQ is archived.", Map.of());
+        if (scope.project().getStatus() != Project.StatusEnum.ACTIVE) {
+            throw new ApiException(HttpStatus.CONFLICT, "project_archived", "The project is archived and read-only.", Map.of());
+        }
+        OrgAccess.checkActive(orgs.require(scope.project().getOrgId(), actor).org());
+    }
+
+    /** May invite and edit vendors (F17 "Permissions"): owner and admin; every role while `membersCanInviteVendors` is on. */
+    OrgAccess.MemberOrg vendorEditor(UUID org, UUID actor) {
+        var member = member(org, actor);
+        OrgAccess.checkActive(member.org());
+        if (member.role() != OrgRole.OWNER && member.role() != OrgRole.ADMIN
+                && !Boolean.TRUE.equals(settings.get(org).membersCanInviteVendors())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Your role does not allow inviting vendors.",
+                    Map.of("required", OrgRole.ADMIN.getValue()));
+        }
+        return member;
+    }
+
+    /**
+     * The person as a vendor (P28: the third kind of access, F17): a signed-in account with a vendor profile. Anyone
+     * else gets 404, as if the vendor area weren't there; nothing here makes the person an org member.
+     */
+    void vendor(UUID actor) {
+        if (!isVendor(actor)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "not_found", "There is no vendor account for you.", Map.of());
+        }
+    }
+
+    boolean isVendor(UUID actor) {
+        return actor != null && Boolean.TRUE.equals(database.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM pricing.vendor_profiles WHERE user_id = ?)", Boolean.class, actor));
+    }
+
+    /**
+     * A BoQ's offer requests (F11 "Permissions"): lead, estimator and approver see, send, update and close them; a viewer
+     * gets 403; a project the actor isn't on 404; the module off for the org 404.
+     */
+    BoqAccess.Scope offers(UUID boq, UUID actor) {
+        var scope = estimate(boq, actor);
+        return scope;
+    }
+
+    /** The project's offer requests: the same roles, from the project. */
+    Project offersOfProject(UUID project, UUID actor) {
+        var found = projects.require(project, actor);
+        if (!on(found.getOrgId())) throw notFound();
+        if (!SEE.contains(found.getMyRole())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Your project role does not allow this.",
+                    Map.of("required", ProjectRole.ESTIMATOR.getValue()));
+        }
+        return found;
+    }
+
+    /** Sending, updating and closing need an active project of an active org (a confirmed BoQ may still be priced). */
+    void requireOffersOpen(BoqAccess.Scope scope, UUID actor) {
         if (scope.bill().archived()) throw new ApiException(HttpStatus.CONFLICT, "boq_archived", "The BoQ is archived.", Map.of());
         if (scope.project().getStatus() != Project.StatusEnum.ACTIVE) {
             throw new ApiException(HttpStatus.CONFLICT, "project_archived", "The project is archived and read-only.", Map.of());

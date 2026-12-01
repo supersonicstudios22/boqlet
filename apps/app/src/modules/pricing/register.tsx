@@ -4,12 +4,13 @@ import { register, type OrgContextInfo } from "@/extensions/registry";
 import { LoadingLines } from "@/components/loading";
 
 /**
- * The pricing module's registration (P36): the Pricing tab of the BoQ workspace (`boq.workspaceTabs`), the
- * Pricing section of org settings with the rate list and pricebooks (`settings.orgSections`) and its entry in the
- * org's navigation (`nav.orgItems`). Everything it shows loads on demand (`next/dynamic`): the workspace page's
- * bundle carries only this file (FE-045 budget).
+ * The pricing module's registration (P36): the Pricing tab of the BoQ workspace (`boq.workspaceTabs`), the Pricing
+ * section of org settings with the rate list, pricebooks and vendors (`settings.orgSections`) and its entry in the
+ * org's navigation (`nav.orgItems`), the vendor area `/vendor` (`area.routes`) and the vendor account kind's home
+ * (`account.kinds`), and the admin console's Vendors section (`admin.sections`). Everything it shows loads
+ * on demand (`next/dynamic`): the workspace page's bundle carries only this file (FE-045 budget).
  */
-export const PRICING = { tab: "pricing", section: "pricing" } as const;
+export const PRICING = { tab: "pricing", section: "pricing", area: "vendor" } as const;
 
 /** The module is on for this org: `GET /me` lists it under `modules.pricing.orgs` (platform flag and plan, D-60). */
 export function pricingOn(ctx: Pick<OrgContextInfo, "org" | "modules">): boolean {
@@ -34,17 +35,24 @@ function SectionLabel() {
   return <>{t("section")}</>;
 }
 
+function AdminLabel() {
+  const t = useTranslations("pricing.admin");
+  return <>{t("nav")}</>;
+}
+
 const loading = () => <LoadingLines />;
 
 export function registerPricing() {
   const EstimateTab = dynamic(() => import("./estimate-tab").then((m) => m.EstimateTab), { loading });
   const PricingSettings = dynamic(() => import("./pricing-settings").then((m) => m.PricingSettings), { loading });
-  register("boq.workspaceTabs", {
-    id: PRICING.tab,
-    Label: TabLabel,
-    Panel: EstimateTab,
-    visible: (ctx) => pricingOn(ctx) && SEES_ESTIMATE.some((action) => ctx.projectPermissions[action]),
-  });
+  const VendorArea = dynamic(() => import("./vendor-area").then((m) => m.VendorArea), { loading });
+  const AdminVendors = dynamic(() => import("./admin-vendors").then((m) => m.AdminVendors), { loading });
+  const seesEstimate = (ctx: OrgContextInfo & { projectPermissions: Record<string, boolean> }) =>
+    pricingOn(ctx) && SEES_ESTIMATE.some((action) => ctx.projectPermissions[action]);
+  register("boq.workspaceTabs", { id: PRICING.tab, Label: TabLabel, Panel: EstimateTab, visible: seesEstimate });
   register("settings.orgSections", { path: PRICING.section, Label: SectionLabel, Section: PricingSettings, visible: pricingOn });
   register("nav.orgItems", { id: "pricing", href: `/settings/${PRICING.section}`, Label: SectionLabel, visible: pricingOn });
+  register("area.routes", { path: PRICING.area, Area: VendorArea });
+  register("account.kinds", { kind: "vendor", home: `/${PRICING.area}` });
+  register("admin.sections", { path: "vendors", Label: AdminLabel, Section: AdminVendors });
 }

@@ -11,6 +11,8 @@ export const TEST_MODULE = {
   section: "test-settings",
   area: "test-area",
   kind: "test.ready",
+  accountKind: "tester",
+  adminSection: "test-admin",
 } as const;
 
 /* eslint-disable react/jsx-no-literals -- fixtures */
@@ -24,5 +26,7 @@ export function registerTestModule() {
   register("project.overviewCards", { id: "test-card", Card: ({ projectId }) => <p data-testid="test-card">{projectId}</p> });
   register("area.routes", { path: TEST_MODULE.area, Area: ({ segments }) => <p data-testid="test-area">{segments.join("/")}</p> });
   register("notifications.kinds", { kind: TEST_MODULE.kind, messageKey: "testModule.ready" });
+  register("account.kinds", { kind: TEST_MODULE.accountKind, home: `/${TEST_MODULE.area}` });
+  register("admin.sections", { path: TEST_MODULE.adminSection, Label: () => <>Test admin</>, Section: () => <p data-testid="test-admin-section">admin</p> });
 }
 /* eslint-enable react/jsx-no-literals */

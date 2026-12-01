@@ -87,7 +87,7 @@ afterEach(cleanup);
 
 describe("registry", () => {
   it("is empty with no module; the test module registers one of each point", () => {
-    const points = ["nav.orgItems", "boq.workspaceTabs", "sheet.selectionActions", "sheet.lineBadges", "settings.orgSections", "project.overviewCards", "area.routes", "notifications.kinds"] as const;
+    const points = ["nav.orgItems", "boq.workspaceTabs", "sheet.selectionActions", "sheet.lineBadges", "settings.orgSections", "project.overviewCards", "area.routes", "notifications.kinds", "account.kinds", "admin.sections"] as const;
     for (const p of points) expect(extensions(p)).toHaveLength(0);
     registerTestModule();
     for (const p of points) expect(extensions(p).length).toBeGreaterThanOrEqual(1);
@@ -136,6 +136,18 @@ describe("core components", () => {
     registerTestModule();
     render(<AreaHost area={TEST_MODULE.area} segments={["requests", "r1"]} />);
     expect(screen.getByTestId("test-area").textContent).toBe("requests/r1");
+  });
+
+  it("an account kind's home and an admin section, only from a registered module", async () => {
+    const { accountHome, adminSectionAt } = await import("./index");
+    const modules = { test: { accountKind: TEST_MODULE.accountKind } };
+    expect(accountHome(modules)).toBeNull();
+    expect(adminSectionAt(TEST_MODULE.adminSection)).toBeUndefined();
+    registerTestModule();
+    expect(accountHome(modules)).toBe(`/${TEST_MODULE.area}`);
+    expect(accountHome({ test: { orgs: [] } })).toBeNull();
+    expect(accountHome(undefined)).toBeNull();
+    expect(adminSectionAt(TEST_MODULE.adminSection)?.path).toBe(TEST_MODULE.adminSection);
   });
 
   it("notification text: a module's kind from its own namespace; core kinds as before", async () => {

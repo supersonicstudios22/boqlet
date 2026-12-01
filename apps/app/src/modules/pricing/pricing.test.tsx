@@ -170,3 +170,24 @@ describe("the Pricing tab's table", () => {
     expect(text("pricing-line-a")).toContain("Rate list");
   });
 });
+
+// ───────────────────────────── WP-D16: vendors (F17) ─────────────────────────────
+
+vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => <a href={href} {...rest}>{children}</a> }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }), usePathname: () => "/vendor/requests", useSearchParams: () => new URLSearchParams() }));
+
+describe("registration of vendors (D-62)", () => {
+  beforeEach(() => resetExtensions());
+
+  it("adds the vendor area and its account kind, and the admin console's Vendors section", () => {
+    registerPricing();
+    expect(extensions("area.routes").map((a) => a.path)).toEqual(["vendor"]);
+    expect(extensions("account.kinds")).toEqual([{ kind: "vendor", home: "/vendor" }]);
+    expect(extensions("admin.sections").map((s) => s.path)).toEqual(["vendors"]);
+  });
+
+  it("trades are typed as a comma-separated list", async () => {
+    const { tradesOf } = await import("./vendors");
+    expect(tradesOf(" Concrete, drywall ,, Tiles ")).toEqual(["Concrete", "drywall", "Tiles"]);
+  });
+});

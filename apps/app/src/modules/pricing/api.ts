@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createPricingApiClient, type PricingSchemas } from "@ifc-boq/pricing-api";
 import { currentAccessToken } from "@/api/client";
+import { keys } from "@/api/keys";
 import { throwOnApiError } from "@/api/errors";
 import { API_BASE_URL } from "@/config";
 
@@ -235,3 +236,142 @@ export function useSavePricingSettings(orgId: string) {
     },
   });
 }
+
+// ───────────────────────────── vendors (F17, D-62) ─────────────────────────────
+
+export type VendorLink = PricingSchemas["VendorLink"];
+export type VendorInvite = PricingSchemas["VendorInvite"];
+export type VendorFirm = PricingSchemas["VendorFirm"];
+export type VendorProfile = PricingSchemas["VendorProfile"];
+
+export const vendorKeys = {
+  directory: (orgId: string) => ["pricing", "vendors", orgId] as const,
+  me: ["pricing", "vendor-me"] as const,
+  invitation: (token: string) => ["pricing", "vendor-invitation", token] as const,
+  profile: ["pricing", "vendor-profile"] as const,
+  firms: ["pricing", "vendor-firms"] as const,
+  admin: ["pricing", "admin-vendors"] as const,
+};
+
+/** The org's vendor directory (invited and active links). */
+export function useVendors(orgId: string) {
+  return useQuery({
+    queryKey: vendorKeys.directory(orgId),
+    queryFn: async () => (await pricingApi.GET("/pricing/orgs/{orgId}/vendors", { params: { path: { orgId } } })).data!,
+  });
+}
+
+function useVendorWrite<V, R>(write: (v: V) => Promise<R>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: write,
+    onSuccess: () => {
+      for (const part of ["vendors", "offer-requests", "offer-invitations"]) void queryClient.invalidateQueries({ queryKey: ["pricing", part] });
+    },
+  });
+}
+
+export function useInviteVendor(orgId: string) {
+  return useVendorWrite(async (body: VendorInvite) => (await pricingApi.POST("/pricing/orgs/{orgId}/vendors", { params: { path: { orgId } }, body })).data!);
+}
+
+export function useUpdateVendor() {
+  return useVendorWrite(async ({ id, ...body }: { id: string; companyName?: string; contactName?: string; trades?: string[] }) =>
+    (await pricingApi.PATCH("/pricing/vendor-links/{vendorLinkId}", { params: { path: { vendorLinkId: id } }, body })).data!,
+  );
+}
+
+export function useRemoveVendor() {
+  return useVendorWrite(async (id: string) => {
+    await pricingApi.DELETE("/pricing/vendor-links/{vendorLinkId}", { params: { path: { vendorLinkId: id } } });
+  });
+}
+
+export function useResendVendor() {
+  return useVendorWrite(async (id: string) => (await pricingApi.POST("/pricing/vendor-links/{vendorLinkId}/resend", { params: { path: { vendorLinkId: id } } })).data!);
+}
+
+/** What the module knows of the person as a vendor (`GET /pricing/me`). */
+export function usePricingMe() {
+  return useQuery({ queryKey: vendorKeys.me, queryFn: async () => (await pricingApi.GET("/pricing/me")).data! });
+}
+
+export function useVendorInvitation(token: string) {
+  return useQuery({
+    queryKey: vendorKeys.invitation(token),
+    queryFn: async () => (await pricingApi.GET("/pricing/vendor-invitations/{token}", { params: { path: { token } } })).data!,
+    retry: false,
+  });
+}
+
+export function useAcceptVendorInvitation(token: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await pricingApi.POST("/pricing/vendor-invitations/{token}/accept", { params: { path: { token } } })).data!,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["pricing"] });
+      void queryClient.invalidateQueries({ queryKey: keys.me() });
+    },
+  });
+}
+
+export function useVendorProfile() {
+  return useQuery({ queryKey: vendorKeys.profile, queryFn: async () => (await pricingApi.GET("/pricing/vendor/profile")).data! });
+}
+
+export function useSaveVendorProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: VendorProfile) => (await pricingApi.PATCH("/pricing/vendor/profile", { body })).data!,
+    onSuccess: (saved) => queryClient.setQueryData(vendorKeys.profile, saved),
+  });
+}
+
+export function useVendorFirms() {
+  return useQuery({ queryKey: vendorKeys.firms, queryFn: async () => (await pricingApi.GET("/pricing/vendor/firms")).data! });
+}
+
+export function useShareList() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ linkId, pricebookId }: { linkId: string; pricebookId: string | null }) =>
+      (await pricingApi.PATCH("/pricing/vendor/firms/{vendorLinkId}", { params: { path: { vendorLinkId: linkId } }, body: { sharedPricebookId: pricebookId } })).data!,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: vendorKeys.firms }),
+  });
+}
+
+export function useLeaveFirm() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (linkId: string) => {
+      await pricingApi.DELETE("/pricing/vendor/firms/{vendorLinkId}", { params: { path: { vendorLinkId: linkId } } });
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["pricing"] }),
+  });
+}
+
+/** The pricebooks a reader lists: an org's, or (`"vendor"`) the vendor's own. */
+export type PricebookOwner = { orgId: string } | "vendor";
+
+export function useOwnerPricebooks(owner: PricebookOwner) {
+  return useQuery({
+    queryKey: owner === "vendor" ? (["pricing", "pricebooks", "vendor"] as const) : pricingKeys.pricebooks(owner.orgId),
+    queryFn: async () =>
+      owner === "vendor"
+        ? (await pricingApi.GET("/pricing/vendor/pricebooks")).data!
+        : (await pricingApi.GET("/pricing/orgs/{orgId}/pricebooks", { params: { path: { orgId: owner.orgId } } })).data!,
+  });
+}
+
+export function useCreateOwnerPricebook(owner: PricebookOwner) {
+  return usePricebookWrite(async (body: { name: string; currency?: string }) =>
+    owner === "vendor"
+      ? (await pricingApi.POST("/pricing/vendor/pricebooks", { body: { name: body.name, currency: body.currency ?? "" } })).data!
+      : (await pricingApi.POST("/pricing/orgs/{orgId}/pricebooks", { params: { path: { orgId: owner.orgId } }, body: { name: body.name, currency: body.currency ?? "" } })).data!,
+  );
+}
+
+export function useAdminVendors() {
+  return useQuery({ queryKey: vendorKeys.admin, queryFn: async () => (await pricingApi.GET("/pricing/admin/vendors", { params: { query: { limit: 500 } } })).data! });
+}
+

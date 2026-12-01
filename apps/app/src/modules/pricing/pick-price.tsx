@@ -81,7 +81,7 @@ export function PickPrice({ orgId, line, currency, busy, onPick, onClose }: {
                   const otherUnit = unitKey(r.item.unit) !== unitKey(line.unit);
                   return (
                     <TableRow key={r.item.id} data-testid={`pricing-pick-${r.item.id}`}>
-                      <TableCell>{r.pricebookName}</TableCell>
+                      <TableCell>{r.ownerKind === "vendor" ? t("vendorList", { vendor: r.ownerName ?? "", name: r.pricebookName }) : r.pricebookName}</TableCell>
                       <TableCell className="tabular-nums">{r.item.ref}</TableCell>
                       <TableCell className="max-w-[20rem] whitespace-normal">{r.item.description}</TableCell>
                       <TableCell>

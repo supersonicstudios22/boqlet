@@ -1,8 +1,22 @@
 # F17 Vendors (pricing module)
 
-> **Status (2026-11-21):** Not built (pricing module, P48). Only the contract exists (`packages/pricing-api/openapi-pricing.yaml`).
+> **Status (2026-12-01, WP-D16):** Built in the optional pricing module (D-62): vendor accounts (a person with a boqlet
+> account and a vendor profile, signed in with the core's native sign-in and session; never an org member, P28),
+> linked to firms by invitation; the firm's directory (org settings › Pricing); the vendor area `/vendor` (home, firms
+> with the one price list each sees, profile, the vendor's own pricebooks); vendor-shared lists in "Pick a price";
+> the admin console's Vendors section. On only with the platform flag and the plan entitlement `pricingModule`
+> (docs/architecture/modules.md, which also records the security review of the vendor access kind).
 > **Not built / differs:**
-> - No vendor accounts, `/vendor` area, Java or frontend code.
+> - The directory is a part of org settings › Pricing, not its own page `/{org}/pricing/vendors`; a vendor's row opens
+>   their shared list (read-only) below the table. The firm sees its own labels for the vendor (company, contact,
+>   trades), not the vendor's profile.
+> - The invitation link is `/vendor/invite/{token}` (a signed-in page of the vendor area). A person without an account
+>   gets the core's sign-up link with the same token (`/sign-up?token=…&returnTo=/vendor/invite/…`): the core's
+>   set-password accepts an open vendor invitation as it does an org invitation (`CoreModule.accountInvitation`). With
+>   an identity provider instead of native sign-in, the person signs up there and then opens the link.
+> - An undeliverable invitation (a bounce) is not shown in the directory; resending is.
+> - Accepting needs the signed-in account's email to be the invited one (`409 email_mismatch`), as the core's org
+>   invitations; "or the token proves it" is not taken further (a forwarded link can't link another account).
 
 **Pricing module (P36): separate and removable.** Nothing in the core app depends on this
 feature. It reads core data through the module boundary (`docs/architecture/modules.md`) and
@@ -90,6 +104,8 @@ platform: no vendor sign-ups and no vendor area.
 
 ## Acceptance criteria
 
-- [ ] A member invites a vendor; the vendor signs up from the email and appears as active in the directory.
-- [ ] A vendor linked to two orgs shares price list A with one and nothing with the other; each org sees exactly that, and neither can see the other's link (isolation suite).
-- [ ] Switching the pricing module off for an org hides every vendor and pricing screen and returns `404` on their endpoints; switching it on again shows the same data.
+- [x] A member invites a vendor; the vendor signs up from the email and appears as active in the directory. (`tests/modules/pricing-vendors.test.ts` F17-AC1: a member's invitation, the account made from the emailed token through the core's set-password on the local stack, accepted by the invited address only; `VendorTokensTest`, `VendorBoundaryTest`.)
+- [x] A vendor linked to two orgs shares price list A with one and nothing with the other; each org sees exactly that, and neither can see the other's link (isolation suite). (`tests/modules/pricing-vendors.test.ts` F17-AC2: the directory, the list and its items, "Pick a price", links by id, changes refused; `VendorBoundaryTest` for the pricebook and link checks without a database.)
+- [x] Switching the pricing module off for an org hides every vendor and pricing screen and returns `404` on their endpoints; switching it on again shows the same data. (`tests/modules/pricing-vendors.test.ts` F17-AC3; the screens follow `GET /me` `modules.pricing.orgs`, `pricing.test.tsx`.)
+
+The module suite (`node tests/run.mjs modules`) was written in WP-D16 but not run there (it needs the local stack).

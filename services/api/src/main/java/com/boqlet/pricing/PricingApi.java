@@ -39,9 +39,15 @@ final class PricingApi {
     record RateBatch(List<RateEntryInput> upsert, List<UUID> delete) {}
 
     // ── estimate (F20 §2) ──
-    record PriceSource(String kind, UUID pricebookItemId, String pricebookName, String itemRef, Boolean remembered) {
-        static PriceSource rateList() { return new PriceSource("rateList", null, null, null, null); }
-        static PriceSource manual() { return new PriceSource("manual", null, null, null, null); }
+    record PriceSource(String kind, UUID pricebookItemId, String pricebookName, String itemRef, UUID offerId, String vendorName,
+                       Boolean remembered) {
+        static PriceSource rateList() { return new PriceSource("rateList", null, null, null, null, null, null); }
+        static PriceSource manual() { return new PriceSource("manual", null, null, null, null, null, null); }
+        static PriceSource pricebook(UUID item, String book, String ref, Boolean remembered) {
+            return new PriceSource("pricebook", item, book, ref, null, null, remembered);
+        }
+        /** "Use these rates" (F11 §3): a vendor's submitted offer. */
+        static PriceSource offer(UUID offer, String vendor) { return new PriceSource("offer", null, null, null, offer, vendor, null); }
     }
 
     record SectionRef(String code, String title) {}
@@ -115,5 +121,36 @@ final class PricingApi {
 
     record PriceMatch(UUID id, MatchKey key, @JsonInclude(JsonInclude.Include.ALWAYS) UUID pricebookItemId,
                       String pricebookName, String itemRef, String itemDescription, Boolean pointsNowhere,
-                      OffsetDateTime updatedAt) {}
+                      OffsetDateTime updatedAt, UUID forOrgId) {}
+
+    // ── vendors (F17, D-62) ──
+    record UserRef(UUID id, String name, String email) {}
+
+    record VendorProfile(String company, List<String> trades, String phone) {}
+
+    record VendorInvite(String email, String companyName, String contactName, List<String> trades) {}
+
+    record VendorLinkPatch(String companyName, String contactName, List<String> trades) {}
+
+    record VendorStats(int requestsSent, int offersReceived, @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime lastActivityAt) {}
+
+    record VendorLink(UUID id, String email, String companyName, String contactName, List<String> trades, String status,
+                      Boolean expired, UserRef vendor, @JsonInclude(JsonInclude.Include.ALWAYS) Pricebook sharedPricebook,
+                      UserRef invitedBy, OffsetDateTime invitedAt, @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime acceptedAt,
+                      VendorStats stats) {}
+
+    record VendorFirm(UUID vendorLinkId, String orgName, String status,
+                      @JsonInclude(JsonInclude.Include.ALWAYS) UUID sharedPricebookId, OffsetDateTime since, int requestsReceived) {}
+
+    record SharedChoice(UUID sharedPricebookId) {}
+
+    record InvitationPreview(String orgName, String email, String companyName, String status, Boolean expired) {}
+
+    record PricingMe(boolean vendor, int linkedFirms, int openRequests) {}
+
+    record AdminVendor(UUID userId, String name, String email, String company, int orgsLinked, int pricebooks,
+                       int requestsReceived, int offersSubmitted,
+                       @JsonInclude(JsonInclude.Include.ALWAYS) OffsetDateTime lastActiveAt) {}
+
 }
+

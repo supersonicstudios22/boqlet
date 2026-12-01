@@ -155,7 +155,7 @@ class Estimates {
                     throw new ApiException(HttpStatus.CONFLICT, "unit_mismatch", "The item's unit is not the line's; confirm to use it.",
                             Map.of("index", i, "unit", item.unit()));
                 }
-                upsert(estimate.id(), line.key(), item.rate(), "pricebook", item.id(), item.pricebookName(), item.ref(), item.priceDate(),
+                upsert(estimate.id(), line.key(), item.rate(), "pricebook", item.id(), bookName(item), item.ref(), item.priceDate(),
                         false, otherUnit, note, actor);
                 matches.remember(org, line, grouping, item.id(), actor);
             } else if (input.rate() != null) {
@@ -314,7 +314,7 @@ class Estimates {
             if (match != null && sameCurrency(match.currency(), currency)) {
                 boolean otherUnit = !match.itemUnitKey().equals(EstimateMath.unitKey(line.unit()));
                 prices.put(line.key(), new Price(new BigDecimal(match.rate()),
-                        new PriceSource("pricebook", match.itemId(), match.pricebook(), match.ref(), true), match.priceDate(), otherUnit, null));
+                        PriceSource.pricebook(match.itemId(), match.pricebook(), match.ref(), true), match.priceDate(), otherUnit, null));
                 prefilled.put(line.key(), match);
                 continue;
             }
@@ -354,7 +354,7 @@ class Estimates {
         database.query("SELECT * FROM pricing.estimate_lines WHERE estimate_id = ?", (ResultSet row) -> {
             String kind = row.getString("source_kind");
             var source = "manual".equals(kind) ? PriceSource.manual()
-                    : new PriceSource("pricebook", row.getObject("pricebook_item_id", UUID.class), row.getString("pricebook_name"),
+                    : PriceSource.pricebook(row.getObject("pricebook_item_id", UUID.class), row.getString("pricebook_name"),
                             row.getString("item_ref"), row.getBoolean("remembered") ? Boolean.TRUE : null);
             result.put(row.getString("line_key"), new Price(row.getBigDecimal("rate"), source, row.getObject("price_date", LocalDate.class),
                     row.getBoolean("unit_mismatch"), row.getString("note")));
@@ -373,6 +373,11 @@ class Estimates {
                     price_date = EXCLUDED.price_date, remembered = EXCLUDED.remembered, unit_mismatch = EXCLUDED.unit_mismatch,
                     note = EXCLUDED.note, updated_by = EXCLUDED.updated_by, updated_at = now()
                 """, estimate, line, rate, kind, item, book, ref, date, remembered, otherUnit, note, actor);
+    }
+
+    /** A vendor's shared list shows by the vendor too: "Acme Tiles: 2026 list" (BR-48 "vendor list"). */
+    private static String bookName(Pricebooks.Picked item) {
+        return item.vendorName() == null ? item.pricebookName() : item.vendorName() + ": " + item.pricebookName();
     }
 
     private Stored stored(UUID boq, UUID revision) {

@@ -12,13 +12,13 @@ import { useBoqFormat } from "@/i18n/boq-format";
 import {
   pricebookCsv,
   useCopyPricebook,
-  useCreatePricebook,
+  useCreateOwnerPricebook,
   useDeletePriceMatch,
   useDeletePricebook,
   useImportPricebook,
   usePriceMatches,
+  useOwnerPricebooks,
   usePricebookItems,
-  usePricebooks,
   useSaveItems,
   type Pricebook,
   type PricebookImportResult,
@@ -65,12 +65,14 @@ export function importBatch(result: PricebookImportResult, removeMissing: boolea
  * F20 §1: the firm's pricebooks, in org settings › Pricing. A list (name, currency, items, last change); one opened
  * is a table of items to add, change and delete, an Excel/CSV upload reviewed before anything is saved, a CSV
  * download (or an empty template), copy and delete. Remembered matches (F20 §3) below, to review and remove.
+ * A vendor (`vendor`, F17) keeps their own the same way in the vendor area, without the firm's matches.
  */
-export function Pricebooks({ orgId, canEdit }: { orgId: string; canEdit: boolean }) {
+export function Pricebooks({ orgId, vendor, canEdit }: { orgId?: string; vendor?: boolean; canEdit: boolean }) {
   const t = useTranslations("pricing.pricebooks");
   const message = usePricingError();
-  const books = usePricebooks(orgId);
-  const create = useCreatePricebook(orgId);
+  const owner = vendor || !orgId ? ("vendor" as const) : { orgId };
+  const books = useOwnerPricebooks(owner);
+  const create = useCreateOwnerPricebook(owner);
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -138,12 +140,14 @@ export function Pricebooks({ orgId, canEdit }: { orgId: string; canEdit: boolean
         </form>
       )}
       {opened && <PricebookEditor key={opened.id} book={opened} canEdit={canEdit} onGone={() => setOpen(null)} />}
-      <Matches orgId={orgId} canEdit={canEdit} />
+      {owner !== "vendor" && <Matches orgId={owner.orgId} canEdit={canEdit} />}
     </section>
   );
 }
 
-function PricebookEditor({ book, canEdit, onGone }: { book: Pricebook; canEdit: boolean; onGone: () => void }) {
+/** One pricebook's items; read-only for a vendor's list a firm sees (`book.readOnly`, F17). */
+export function PricebookEditor({ book, canEdit: mayEdit, onGone }: { book: Pricebook; canEdit: boolean; onGone: () => void }) {
+  const canEdit = mayEdit && !book.readOnly;
   const t = useTranslations("pricing.pricebooks");
   const message = usePricingError();
   const [q, setQ] = useState("");

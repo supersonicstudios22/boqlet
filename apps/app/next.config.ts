@@ -16,8 +16,12 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
  * alone. Per org, the module shows only where `GET /me` lists the org under `modules.pricing.orgs`.
  */
 const MODULE_PRICING = process.env.MODULE_PRICING ?? "";
-/** First URL segments of the modules' areas in this build (`area.routes`): `/{area}/…` is served by `/areas/{area}/…`. */
-const MODULE_AREAS: string[] = [];
+/**
+ * First URL segments of the modules' areas in this build (`area.routes`): `/{area}/…` is served by `/areas/{area}/…`.
+ * The pricing module's vendor area is `/vendor` (F17, F11); the API reserves the segment as an org address
+ * (`CoreModule.reservedSlugs`).
+ */
+const MODULE_AREAS: string[] = MODULE_PRICING === "1" ? ["vendor"] : [];
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -46,6 +50,14 @@ const nextConfig: NextConfig = {
       { source: "/sign-up/:rest*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       {
         source: "/invite/:token*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      // A vendor invitation's link carries its token (F17).
+      {
+        source: "/vendor/invite/:token*",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },

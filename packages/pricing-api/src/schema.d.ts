@@ -85,8 +85,10 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description The org's vendor directory (every member; module off: `404`). Without `status`, invited and active links. A link shows the vendor's shared price list only while it is active (BR-46). */
         get: operations["listVendors"];
         put?: never;
+        /** @description Invite a vendor (owner and admin; every role while `membersCanInviteVendors`): an email with a link valid 30 days (at most 20 an hour per org, `429`). An address that already has a vendor account is linked at once (`status: active`) and told. One live link per address (`409 vendor_exists`). */
         post: operations["inviteVendor"];
         delete?: never;
         options?: never;
@@ -123,6 +125,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description A new invitation email and 30 days; the old link stops working. Only while invited (`409 invalid_status`). */
         post: operations["resendVendorInvitation"];
         delete?: never;
         options?: never;
@@ -139,6 +142,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description What the invitation is, for the signed-in holder of its link (`/vendor/invite/{token}`). A person without an account creates it first from the same token: the core's `POST /auth/set-password` accepts an open vendor invitation as it does an org invitation (`CoreModule.accountInvitation`), then comes back here. */
         get: operations["previewVendorInvitation"];
         put?: never;
         post?: never;
@@ -159,6 +163,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Link the signed-in account as the vendor: its email must be the invited one (`409 email_mismatch`); an invitation no longer open is `409 invitation_unavailable`. The account gets its vendor profile (company from the invitation when it has none). */
         post: operations["acceptVendorInvitation"];
         delete?: never;
         options?: never;
@@ -213,7 +218,7 @@ export interface paths {
         delete: operations["leaveFirm"];
         options?: never;
         head?: never;
-        /** @description Choose which of the vendor's pricebooks this firm sees (null = none). */
+        /** @description Choose which of the vendor's own pricebooks this firm sees (null = none); another's is `404`. */
         patch: operations["setSharedPricebook"];
         trace?: never;
     };
@@ -390,7 +395,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description Search the org's pricebooks and every price list its vendors share with it (vendors: WP-D16, none yet). `unit` filters to items in that unit (as lines match: m2 = m²); the app passes the line's unless "show all units" is ticked. */
+        /** @description Search the org's pricebooks and the one price list each of its active vendors shares with it (`ownerKind: vendor`, `ownerName` the firm's name for the vendor). `unit` filters to items in that unit (as lines match: m2 = m²); the app passes the line's unless "show all units" is ticked. */
         get: operations["searchPricesForOrg"];
         put?: never;
         post?: never;
@@ -556,7 +561,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Freeze the selected lines of the BoQ's current run and send them to the chosen vendors. `409 revision_not_saved` when the org allows only saved versions. */
+        /** @description Freeze the selected lines of the BoQ's current run (or of a saved version, `revisionId`) and send them to the chosen vendors (1 to 50; lead, estimator, approver). `409 revision_not_saved` when the org allows only saved versions; `400 empty_selection` when the selection has no lines. Vendors with an active link are told by email and in the app; a vendor invited inline sees the request once they join. */
         post: operations["sendOfferRequest"];
         delete?: never;
         options?: never;
@@ -756,6 +761,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Not built (WP-D16 left attachments out); answers `404`. */
         post: operations["addOfferRequestAttachment"];
         delete?: never;
         options?: never;
@@ -792,6 +798,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Not built (WP-D16 left it out); answers `404`. */
         post: operations["exportOfferComparison"];
         delete?: never;
         options?: never;
@@ -824,6 +831,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description The request sent to the vendor (another vendor's invitation is `404`); opening it marks the invitation viewed. */
         get: operations["getMyRequest"];
         put?: never;
         post?: never;
@@ -952,6 +960,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description The request as .xlsx: the lines with a hidden line key column, the sheet protected without a password, the Rate and Note columns open, the vendor's draft rates filled in. */
         get: operations["downloadRequestWorkbook"];
         put?: never;
         post?: never;
@@ -972,6 +981,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description The filled workbook back (.xlsx or .csv, read by the engine's table reader): rows matched to lines by the line key (or a unique position number), rates and notes into the draft, with `lastImportReport`. Never submits. */
         post: operations["importMyOffer"];
         delete?: never;
         options?: never;
@@ -1031,10 +1041,14 @@ export interface components {
             trades?: string[];
             /** @enum {string} */
             status: "invited" | "active" | "removed";
+            /** @description an invitation past its 30 days */
+            expired?: boolean;
             vendor?: components["schemas"]["UserRef"];
             /** @description The list this vendor shares with this org (read access), or null. */
             sharedPricebook?: components["schemas"]["Pricebook"] | null;
             invitedBy?: components["schemas"]["UserRef"];
+            /** Format: date-time */
+            invitedAt?: string;
             /** Format: date-time */
             acceptedAt?: string | null;
             stats?: {
@@ -1361,6 +1375,11 @@ export interface components {
             currency?: string;
             /** @default true */
             allowPartial?: boolean;
+            /**
+             * Format: uuid
+             * @description a saved version to send; default the BoQ's current version
+             */
+            revisionId?: string;
         };
         OfferRequest: {
             /** Format: uuid */
@@ -1397,7 +1416,10 @@ export interface components {
             createdBy?: components["schemas"]["UserRef"];
             /** Format: date-time */
             createdAt?: string;
-            permissions?: components["schemas"]["Permissions"];
+            permissions?: {
+                /** @description update, close, extend, cancel, add vendors */
+                manage?: boolean;
+            };
         };
         OfferRequestLine: {
             lineKey: string;
@@ -1411,9 +1433,8 @@ export interface components {
             /** @description the filled item text, or the line text */
             description: string;
             unit: string;
+            /** @description null = quantity to be confirmed */
             quantity: number | null;
-            source?: string;
-            notes?: string[];
             /** @enum {string} */
             changedInUpdate?: "added" | "changed" | "unchanged";
         };
@@ -1431,6 +1452,8 @@ export interface components {
             total?: string | null;
             /** Format: date-time */
             lastActivityAt?: string | null;
+            /** @description false while the vendor hasn't joined, or after the link was removed */
+            linkActive?: boolean;
         };
         OfferLine: {
             lineKey: string;
@@ -1439,7 +1462,10 @@ export interface components {
             note?: string;
             /** Format: uuid */
             pricebookItemId?: string | null;
+            /** @description filled from a remembered match */
             remembered?: boolean;
+            /** @description carried over from the previous update (BR-43) */
+            carried?: boolean;
         };
         Offer: {
             /** Format: uuid */
@@ -1459,8 +1485,11 @@ export interface components {
             source?: "portal" | "excel";
             /** Format: date-time */
             submittedAt?: string | null;
+            /** @description edited after submitting: the firm still sees the submitted rates */
+            changedSinceSubmit?: boolean;
             lastImportReport?: {
                 matched?: number;
+                rows?: number;
                 unknownRows?: number[];
                 invalid?: {
                     row?: number;
@@ -1490,6 +1519,10 @@ export interface components {
             /** Format: uuid */
             requestId: string;
             update: number;
+            currency?: string;
+            deviationThresholdPct?: number;
+            /** @description the firm's estimate over the request's lines */
+            estimateTotal?: string | null;
             vendors: {
                 /** Format: uuid */
                 invitationId: string;
@@ -1504,6 +1537,7 @@ export interface components {
                 /** Format: date */
                 validUntil?: string | null;
                 qualifications?: string;
+                notes?: string;
             }[];
             lines: {
                 line: components["schemas"]["OfferRequestLine"];
@@ -1514,6 +1548,8 @@ export interface components {
                     amount?: string | null;
                     flags?: ("missing" | "deviates" | "lowest" | "note")[];
                     note?: string;
+                    /** @description the median put in for a missing rate (view only) */
+                    filled?: boolean;
                 }[];
                 lowest?: string | null;
                 median?: string | null;
@@ -1593,10 +1629,6 @@ export interface components {
             startedAt?: string;
             /** Format: date-time */
             finishedAt?: string;
-        };
-        /** @description What the caller may do on this resource (UI hints; the API enforces anyway) */
-        Permissions: {
-            [key: string]: boolean;
         };
         /** @description `402 limit_reached`: the limit, its current use and its maximum are in `details` (TF-072) */
         LimitError: components["schemas"]["Error"] & {
@@ -1987,6 +2019,7 @@ export interface operations {
                     "application/json": components["schemas"]["VendorLink"];
                 };
             };
+            409: components["responses"]["Conflict"];
         };
     };
     previewVendorInvitation: {
@@ -2012,6 +2045,7 @@ export interface operations {
                         companyName?: string;
                         /** @enum {string} */
                         status: "invited" | "active" | "removed";
+                        expired?: boolean;
                     };
                 };
             };
@@ -3058,6 +3092,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            409: components["responses"]["Conflict"];
         };
     };
     addOfferRequestAttachment: {
@@ -3354,12 +3389,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Redirect to a signed URL of the workbook */
-            302: {
+            /** @description The workbook */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
             };
         };
     };

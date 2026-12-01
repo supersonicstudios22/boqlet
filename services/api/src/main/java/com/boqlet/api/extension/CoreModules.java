@@ -74,6 +74,22 @@ public class CoreModules {
         return result;
     }
 
+    /** The address a module's invitation token (its SHA-256, hex) was sent to, if a module knows it (`CoreModule.accountInvitation`). */
+    public String accountInvitation(String tokenHash) {
+        for (var module : installed) {
+            String email = module.accountInvitation(tokenHash);
+            if (email != null) return email;
+        }
+        return null;
+    }
+
+    /** Every first URL segment the modules' areas take (`CoreModule.reservedSlugs`). */
+    public java.util.Set<String> reservedSlugs() {
+        var result = new java.util.HashSet<String>();
+        for (var module : installed) result.addAll(module.reservedSlugs());
+        return java.util.Set.copyOf(result);
+    }
+
     public boolean hasAuditAction(String action) {
         return installed.stream().anyMatch(module -> action.startsWith(module.key() + ".") && module.auditActions().contains(action));
     }

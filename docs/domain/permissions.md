@@ -17,8 +17,9 @@ admin and library editor; making someone owner, owner only). A library editor re
 preset's use in every project, the answers across projects (and promotes from them) and the Library's part of the
 org audit; the projects themselves stay hidden (`404`) unless they are on them (review D-26, LEAD-005, LEAD-018). Members with no project role get
 `404`. Approvers confirm only with approval on; four-eyes answers `403 four_eyes`. The platform
-role is `users.platform_role = 'admin'`. **Vendor users don't exist yet:** the pricing module
-isn't built (P48), so the vendor sections below are specification only.
+role is `users.platform_role = 'admin'`. **Vendor users** exist with the pricing module (WP-D16): a person with a
+boqlet account and a vendor profile (`pricing.vendor_profiles`), signed in with the same native sign-in and session as
+everyone (BR-54), checked by the module's own `PricingAccess.vendor` on every vendor route (anyone else: `404`).
 
 ## Org roles
 
@@ -171,7 +172,12 @@ own Policy, on its own `/pricing/*` endpoints.
 
 **Vendor users** reach only `/pricing/vendor/*`, `/pricing/vendor-invitations/*` and their own
 pricebooks. A vendor link grants a firm nothing over the vendor except seeing the one price list
-the vendor chose to share with it.
+the vendor chose to share with it (read-only; changing it is `403`, and once the link is removed or the module off,
+`404`). Every vendor read is keyed on the vendor's own user id through the firm's link to them: another vendor's
+invitation, link, offer or pricebook is `404`. A vendor invitation is accepted only by the account of the invited
+address (`409 email_mismatch`). As built (WP-D16): the firm's side uses the tables above; "use offer rates in the
+estimate" needs the estimate's edit roles (lead, estimator), as every estimate change does; sending, updating and
+closing offer requests are lead, estimator and approver.
 
 | Action | Vendor |
 |---|---|

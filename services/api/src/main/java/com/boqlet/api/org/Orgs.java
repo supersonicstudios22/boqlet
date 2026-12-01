@@ -43,9 +43,12 @@ public class Orgs {
 
     private final com.boqlet.api.billing.SubscriptionTerms terms;
     private final com.boqlet.api.library.PresetPolicy presetPolicy;
+    private final com.boqlet.api.extension.CoreModules modules;
 
     Orgs(JdbcTemplate database, OrgAccess access, StoredJson json, IdentityService identities, AuditWriter audit,
-         EntitlementService limits, com.boqlet.api.billing.SubscriptionTerms terms, com.boqlet.api.library.PresetPolicy presetPolicy) {
+         EntitlementService limits, com.boqlet.api.billing.SubscriptionTerms terms, com.boqlet.api.library.PresetPolicy presetPolicy,
+         com.boqlet.api.extension.CoreModules modules) {
+        this.modules = modules;
         this.presetPolicy = presetPolicy;
         this.terms = terms;
         this.database = database;
@@ -316,8 +319,9 @@ public class Orgs {
         return value.strip();
     }
 
-    private static void checkSlug(String slug) {
-        if (RESERVED.contains(slug)) throw slugTaken(slug);
+    private void checkSlug(String slug) {
+        // A module's area (`area.routes`, e.g. `/partner`) takes its first URL segment too.
+        if (RESERVED.contains(slug) || modules.reservedSlugs().contains(slug)) throw slugTaken(slug);
     }
 
     private static ApiException slugTaken(String slug) {

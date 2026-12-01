@@ -79,6 +79,7 @@ class EmailDelivery {
                 case "account_exists" -> accountExists(item);
                 case "plan_request" -> planRequest(item);
                 case "support_message" -> supportMessage(item);
+                case "module" -> moduleMail(item);
                 default -> null;
             };
             if (text == null) {
@@ -189,6 +190,20 @@ class EmailDelivery {
                             : new Text("Create your account | boqlet", "Set a password to create your boqlet account: " + link
                                     + "\n\nThe link works for one hour. If you didn't ask for an account, ignore this email.");
                 }, item.email(), item.entity()).stream().findFirst().orElse(null);
+    }
+
+    /**
+     * A module's own email (`ModuleMail`): its template for the payload's kind renders it, in the recipient's language
+     * when the address has an account; a template that answers null (no longer due) sends nothing.
+     */
+    private Text moduleMail(Item item) {
+        var template = modules.emailTemplates().get(item.payload().path("kind").asText());
+        if (template == null) return null;
+        String locale = database.query("""
+                SELECT locale FROM users WHERE lower(email) = lower(?) AND deleted_at IS NULL ORDER BY created_at LIMIT 1
+                """, (row, index) -> row.getString(1), item.email()).stream().findFirst().orElse("");
+        var text = template.render().apply(locale == null ? "" : locale, item.payload().path("params"));
+        return text == null ? null : new Text(text.subject() + " | boqlet", text.body());
     }
 
     /** Someone asked to sign up with an address that has an account (P57): say so, never with a token. */

@@ -1,8 +1,10 @@
 import { expect } from "vitest";
 import type { Schemas } from "@ifc-boq/api";
-import { API_URL, authentication, client } from "../support/env";
+import { anonymous, API_URL, authentication, client } from "../support/env";
+import { isLocal, localPassword } from "../support/local-stack.mjs";
+import { invitationToken, mailsTo } from "../support/mail";
 import { duplexBytes, uploadVersion, waitForVersion } from "../support/models";
-import { user, type TestUser } from "../support/users";
+import { signUp, uniqueEmail, user, type TestUser } from "../support/users";
 
 /**
  * Helpers of the pricing module's suite (`node run.mjs modules`; WP-D15). The module's routes are not in the core's
@@ -122,3 +124,71 @@ export interface Estimate {
 /** rate × quantity, half-up to 2 decimals, as the module computes it (in cents, to compare its strings). */
 export const cents = (rate: string, quantity: number) => Math.round(Number(rate) * quantity * 100);
 export const centsOf = (amount: string) => Math.round(Number(amount) * 100);
+
+// ───────────────────────────── vendors (WP-D16, F17) ─────────────────────────────
+
+/** The token of the newest vendor invitation sent to `email` (from its `/sign-up?token=` or `/vendor/invite/` link). */
+export async function vendorInvitationToken(email: string): Promise<{ token: string; link: string }> {
+  for (const mail of await mailsTo(email)) {
+    for (const link of mail.links) {
+      const found = /(?:[?&]token=|\/vendor\/invite\/)([A-Za-z0-9_-]{43})/.exec(link);
+      if (found && (link.includes("/vendor/invite/") || link.includes("vendor%2Finvite"))) return { token: found[1]!, link };
+    }
+  }
+  throw new Error(`no vendor invitation mail to ${email}`);
+}
+
+/**
+ * The vendor's account, made from the invitation: on the local stack (native sign-in) the core's set-password takes the
+ * invitation's token as it takes an org invitation's (`CoreModule.accountInvitation`); the Java harness signs people in
+ * with test tokens and has no native sign-up, so there the account is a test account for the same address.
+ */
+export async function vendorAccount(name: string, email: string, token: string): Promise<TestUser> {
+  if (!isLocal()) return signUp(name, email);
+  const res = await fetch(`${API_URL}/auth/set-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...anonymous() },
+    body: JSON.stringify({ token, password: localPassword(), name, acceptTerms: true }),
+  });
+  expect(res.status, await res.clone().text()).toBe(204);
+  const normalized = email.trim().toLowerCase();
+  const person: TestUser = { id: "", name, email: normalized, token: `suite.signup.${Buffer.from(normalized).toString("base64url")}` };
+  const me = await client(person.token).GET("/me");
+  return { ...person, id: me.data!.user.id };
+}
+
+export interface LinkedVendor {
+  vendor: TestUser;
+  linkId: string;
+  email: string;
+}
+
+/** A vendor invited by `by` to `orgId`, with an account made from the invitation, who accepted it. */
+export async function linkedVendor(by: TestUser, orgId: string, name: string, company: string, trades: string[] = []): Promise<LinkedVendor> {
+  const email = uniqueEmail("vendor");
+  const invited = await pricing<{ id: string; status: string }>(by, "POST", `/pricing/orgs/${orgId}/vendors`, { email, companyName: company, trades });
+  expect(invited.status, JSON.stringify(invited.body)).toBe(201);
+  expect(invited.body.status).toBe("invited");
+  const { token } = await vendorInvitationToken(email);
+  const vendor = await vendorAccount(name, email, token);
+  const accepted = await pricing<{ id: string; status: string }>(vendor, "POST", `/pricing/vendor-invitations/${token}/accept`);
+  expect(accepted.status, JSON.stringify(accepted.body)).toBe(200);
+  expect(accepted.body).toMatchObject({ id: invited.body.id, status: "active" });
+  return { vendor, linkId: invited.body.id, email: vendor.email };
+}
+
+/** A colleague in the org with an org role (an accepted invitation), and on the project with a project role. */
+export async function colleague(owner: TestUser, orgId: string, projectId: string | null, projectRole: string | null, name: string): Promise<TestUser> {
+  const api = client(owner.token);
+  const email = uniqueEmail("colleague");
+  const invite = await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId } }, body: { email, role: "member" } });
+  expect(invite.response.status, JSON.stringify(invite.error)).toBe(201);
+  const person = await signUp(name, email);
+  const accepted = await client(person.token).POST("/invitations/{token}/accept", { params: { path: { token: await invitationToken(email) } } });
+  expect(accepted.response.status, JSON.stringify(accepted.error)).toBeLessThan(300);
+  if (projectId && projectRole) {
+    const added = await api.POST("/projects/{projectId}/members", { params: { path: { projectId } }, body: { userId: person.id, role: projectRole as never } });
+    expect(added.response.status, JSON.stringify(added.error)).toBeLessThan(300);
+  }
+  return person;
+}
