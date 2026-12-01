@@ -129,6 +129,12 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   less 73.413 m²), its 41 lines and "309 files from 30 authoring tools"
   (`apps/app/messages/en/landing.json`). Change them when the engine or the corpus changes.
 
+- **Email bounces are those refused at send time** (review D-57): the health page counts the emails the SMTP
+  server refused for good while boqlet sent them (a 5xx reply, an address that can't be one; not retried).
+  A bounce or complaint the receiving server reports later arrives as an email at the `SMTP_FROM` address and is
+  not read by boqlet; check that mailbox. Support messages are answered by email (no threads in the console);
+  announcements go to everyone signed in, in one language (no targeting by plan, no translation per locale).
+
 **Models, BoQs, sheet, viewer**
 - **IDS input checks read part of IDS 1.0** (review D-46): entity, attribute (Name, Description, ObjectType, Tag,
   GlobalId), property and material facets with simple values and restrictions; `classification` and `partOf` are
