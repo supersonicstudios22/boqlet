@@ -30,6 +30,7 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V26__run_log_measure_by_guid` | index `run_log_measure_by_guid` on `run_log_entries (run_id, entry->>'guid')` for measure-stage entries (a line's detail lists its elements' measuring, review C-10) |
 | `V23__plan_admin_and_public_sign_up` | `platform_settings` (one row: plan price `currency`, `public_sign_up`); columns `plans.description`, `position`, `price_amount`, `price_period`, `updated_at` (Free: 1 seat, `ownedOrgsPerUser` 1); `native_setup_links.nonce` (emailed links); `email_outbox.org_id` nullable (sign-up and reset mail; P57) |
 | `V43__teams` | `teams` (org_id, name unique per org case-insensitively, default_role), `team_members` (team_id, user_id; cascades with the membership); column `org_invitations.projects jsonb` (`[{projectId, role}]` joined on accepting; review D-31) |
+| `V44__mfa` | `user_mfa` (user_id, the TOTP secret, confirmed_at, last_step against a code's reuse, recovery_hashes: SHA-256 of the unused recovery codes; review D-47) |
 | `V45__org_data_exports` | `org_data_exports` (org_id, status `queued`/`running`/`succeeded`/`failed`/`expired`, created_by, heartbeat_at, attempts, storage_key, file_name, size_bytes, files, error, expires_at; one queued or running per org; review D-48) |
 | `V51__worker_storage_grants` | columns `jobs.worker_grant jsonb` (a queued job's signed storage URLs for its next attempt), `worker_grant_until`; `queue_claim` replaced (same signature and grants) to hand them over as the envelope's `storage` (review D-50) |
 
@@ -136,7 +137,7 @@ The queue worker (`boqlet-worker`) connects as a role (`boqlet_queue` on the pil
 `ops/pilot/queue-grants.sql`) that may only `EXECUTE` the three `SECURITY DEFINER` queue
 functions from `V12` (`queue_claim`, `queue_renew`, `queue_finish`); those update `jobs` and run
 `pg_notify('job_finished', …)`. No table grants. The HTTP worker has no database access.
-Neither has storage credentials: `queue_claim` hands a queued job's signed storage URLs over with it (V44, review D-50).
+Neither has storage credentials: `queue_claim` hands a queued job's signed storage URLs over with it (V51, review D-50).
 
 ## Pricing module: schema `pricing` (removable, P36) — planned, not built (P48)
 

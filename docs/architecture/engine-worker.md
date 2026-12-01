@@ -221,7 +221,7 @@ Excel (`boq/PublicShares.java`).
   `queue_finish(worker, job, attempt, result)`, which runs `pg_notify('job_finished', id)`.
   The worker's DB role (`boqlet_queue` on the pilot, `ops/pilot/queue-grants.sql`) may only
   EXECUTE these functions; it touches no other table. `queue_claim` puts the job's signed storage URLs
-  in the envelope (`storage`, from `worker_grant`, `V44__worker_storage_grants.sql`) and leaves a job
+  in the envelope (`storage`, from `worker_grant`, `V51__worker_storage_grants.sql`) and leaves a job
   whose URLs are past their claim window until the API has signed them again.
 - Each lease runs the IFC work in a child process of its own, started by a fork server that has
   imported the engine once (Linux; Windows spawns, importing it per job). **Heartbeat** every 3 s
