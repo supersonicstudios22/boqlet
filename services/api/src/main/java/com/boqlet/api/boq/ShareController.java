@@ -96,15 +96,15 @@ class ShareController implements SharingApi, PublicApi {
     }
 
     @Override
-    public ResponseEntity<SceneIndex> getPublicShareScene(String token, UUID version) {
+    public ResponseEntity<SceneIndex> getPublicShareScene(String token, Integer model) {
         countRequest(token);
-        return publicResponse(shares.scene(token, version));
+        return publicResponse(shares.scene(token, model));
     }
 
     @Override
-    public ResponseEntity<Void> getPublicShareGeometry(String token, UUID version) {
+    public ResponseEntity<Void> getPublicShareGeometry(String token, Integer model) {
         countRequest(token);
-        return redirect(shares.geometry(token, version));
+        return redirect(shares.geometry(token, model));
     }
 
     @Override

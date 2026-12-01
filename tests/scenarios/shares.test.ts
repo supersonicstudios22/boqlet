@@ -103,9 +103,9 @@ describe("create and the public page (F18 §1–2)", () => {
     expect(res.status).toBe(200);
     const shared = (await res.json()) as Schemas["PublicShare"];
     expect(shared).toMatchObject({ firmName: "Share Firm", projectName: "Shared Duplex", boqName: "Tender", revisionLabel: "A", revisionStatus: "draft", madeWithBadge: false });
-    expect(shared.modelVersionIds).toHaveLength(1);
-    // Review C-25: models and settings by name, as the app shows them.
-    expect(shared.models).toEqual([{ versionId: shared.modelVersionIds![0], name: "Duplex_A.ifc" }]);
+    // Review C-25: models and settings by name, as the app shows them; review E-28: a model by its place, no id.
+    expect(shared.models).toEqual([{ model: 1, name: "Duplex_A.ifc" }]);
+    expect(shared).not.toHaveProperty("modelVersionIds");
     expect(Object.keys(shared.slots ?? {}).length).toBeGreaterThan(0);
     expect(Object.values(shared.slots!).every((slot) => typeof slot.label === "string" && !("value" in slot))).toBe(true);
     // TF-021: the page formats numbers and dates like the firm.
@@ -125,7 +125,7 @@ describe("create and the public page (F18 §1–2)", () => {
     expect(lines.items.every((l) => !l.toConfirm || Object.keys(l.toConfirm).every((k) => k === "measured" || k === "elements"))).toBe(true);
     // Review C-25: with the viewer, each line lists its elements (guid, model, share) so the 3D view counts them.
     const measured = lines.items.find((l) => l.source === "measured" && l.trace.elements.length > 0)!;
-    expect(measured.trace.elements.every((e) => e.guid && e.model === shared.modelVersionIds![0] && Object.keys(e).every((k) => ["guid", "quantity", "model"].includes(k)))).toBe(true);
+    expect(measured.trace.elements.every((e) => e.guid && e.model === "1" && Object.keys(e).every((k) => ["guid", "quantity", "model"].includes(k)))).toBe(true);
     // P54 Q52 (TF-086): the edit shows as an edit, with the engine's value, and nothing of who or why.
     const edited = lines.items.find((l) => l.key === editedKey)!;
     expect(edited.overridden).toMatchObject({ fields: ["quantity"], quantity: 1234, engineQuantity: expect.any(Number) });
@@ -140,7 +140,10 @@ describe("create and the public page (F18 §1–2)", () => {
     expect(shown.log).toBeUndefined();
     expect(shown.notes).toEqual([]);
     expect((await pub(token, "/scene")).status).toBe(200);
-    expect((await pub(token, `/geometry/${shared.modelVersionIds![0]}`)).status).toBe(302);
+    expect((await pub(token, "/scene?model=1")).status).toBe(200);
+    expect((await pub(token, "/scene?model=2")).status).toBe(404);
+    expect((await pub(token, "/geometry/1")).status).toBe(302);
+    expect((await pub(token, "/geometry/2")).status).toBe(404);
     expect((await pub(token, "/export")).status).toBe(404);
     const { data: list } = await as(lead).GET("/boqs/{boqId}/share-links", { params: { path: { boqId } } });
     expect(list!.find((l) => l.status === "active" && l.label === "For the client")!.views).toBeGreaterThanOrEqual(1);
@@ -153,9 +156,8 @@ describe("create and the public page (F18 §1–2)", () => {
     bodies.push(await (await pub(token, `/lines/by-key?key=${encodeURIComponent(editedKey)}`)).text());
     bodies.push(await (await pub(token, "/scene")).text());
     const all = bodies.join("\n");
-    // Review C-25: no internal id either; the only UUIDs are the shared model versions the viewer loads.
-    const uuids = new Set(all.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi) ?? []);
-    expect([...uuids].filter((id) => !shared.modelVersionIds!.includes(id))).toEqual([]);
+    // Review C-25, E-28 (N-60): no id of the firm's at all, not even the shared model versions (models are numbered).
+    expect(all.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi) ?? []).toEqual([]);
     for (const banned of ["Lena Sharer", "Erik Estimator", "Ana Approver", lead.email, SECRET_REASON, '"reason"', '"engineDescription"', '"decision', '"questions"', '"reviewComments"', '"createdBy"', '"price', '"rate"']) expect(all, banned).not.toContain(banned);
   });
 
@@ -215,6 +217,38 @@ describe("create and the public page (F18 §1–2)", () => {
     const detail = await (await pub(token, `/lines/by-key?key=${encodeURIComponent(editedKey)}`)).text();
     expect((JSON.parse(detail) as { log?: unknown[] }).log).toBeInstanceOf(Array);
     expect(detail).not.toContain(SECRET_REASON);
+  });
+});
+
+describe("grouped by storey (review E-28, N-48)", () => {
+  it("a link grouped by ~storey keeps it, numbers lines as the app does, and its Excel has storey sections", async () => {
+    const res = await share(estimator, { mode: "pinned", label: "By storey", include: { lineDetail: false, viewer: false, excel: true, groupBy: "~storey" } });
+    expect(res.response.status).toBe(201);
+    expect(res.data!.include).toMatchObject({ groupBy: "~storey" });
+    const token = tokenOf(res.data!.url);
+    expect(((await (await pub(token)).json()) as Schemas["PublicShare"]).include.groupBy).toBe("~storey");
+    // Position numbers stay those of the run's first classification, as the app's sheet under Storey (review C-07).
+    const lines = (await (await pub(token, "/lines")).json()) as Schemas["LinesPage"];
+    const boq = (await as(lead).GET("/boqs/{boqId}", { params: { path: { boqId } } })).data!;
+    const own = (await as(lead).GET("/runs/{runId}/lines", { params: { path: { runId: boq.currentRevision.currentRun!.id }, query: { limit: 20000 } } })).data!;
+    const numbered = new Map(own.items.map((l) => [l.key, l.positionNo]));
+    expect(lines.items.filter((l) => !l.excluded && l.positionNo !== numbered.get(l.key)).map((l) => l.key)).toEqual([]);
+    const storeys = new Set(own.items.flatMap((l) => (l.location?.storey ? [l.location.storey] : [])));
+    expect(storeys.size).toBeGreaterThan(0);
+
+    const file = await pub(token, "/export");
+    expect(file.status).toBe(302);
+    const workbook = await fetch(file.headers.get("location")!);
+    const venv = process.platform === "win32" ? "Scripts/python.exe" : "bin/python";
+    const python = process.env.IFC_BOQ_PYTHON ?? fileURLToPath(new URL(`../../engine/.venv/${venv}`, import.meta.url));
+    const read = spawnSync(python, ["-c",
+      "import io,sys,json; from openpyxl import load_workbook; ws=load_workbook(io.BytesIO(sys.stdin.buffer.read()))['BoQ']; print(json.dumps([[c if isinstance(c,(str,int,float)) or c is None else str(c) for c in r] for r in ws.iter_rows(values_only=True)]))"],
+      { encoding: "utf8", input: Buffer.from(await workbook.arrayBuffer()), env: { ...process.env, PYTHONUTF8: "1" } });
+    expect(read.status, read.stderr).toBe(0);
+    const rows = JSON.parse(read.stdout) as unknown[][];
+    expect(String(rows[1]![0])).toContain("Grouping: Storey");
+    const headings = rows.slice(5).filter((r) => r[1] && !r[0] && !r[2] && (r[3] === null || r[3] === "")).map((r) => String(r[1]));
+    expect(headings.filter((h) => storeys.has(h)).length).toBe(storeys.size);
   });
 });
 

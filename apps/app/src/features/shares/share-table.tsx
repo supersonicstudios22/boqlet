@@ -16,7 +16,8 @@ export const SHARE_VIRTUAL_ABOVE = 500;
 const ROW = 41;
 const COLUMNS = 5;
 
-export type ShareGroup = { code: string; title: string; lines: RunLine[] };
+/** A section of the shared sheet: a classification group (code and title), or a storey or rule section by its `label` (review E-28). */
+export type ShareGroup = { code: string; title: string; label?: string; lines: RunLine[] };
 type Row = { kind: "group"; group: ShareGroup } | { kind: "line"; line: RunLine };
 
 /**
@@ -85,7 +86,7 @@ export function ShareTable({
             row.kind === "group" ? (
               <TableRow key={`g:${row.group.code}`} data-index={index} ref={virtual ? virtualizer.measureElement : undefined} className="bg-muted/50 hover:bg-muted/50" aria-rowindex={virtual ? index + 2 : undefined}>
                 <TableCell colSpan={COLUMNS} className="label-caps whitespace-normal">
-                  {row.group.code ? `${row.group.code} ${row.group.title}` : "—"}
+                  {row.group.label ?? (row.group.code ? `${row.group.code} ${row.group.title}` : "—")}
                 </TableCell>
               </TableRow>
             ) : (

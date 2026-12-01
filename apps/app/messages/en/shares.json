@@ -31,6 +31,8 @@
     "working": "Working workbook (the sheets included above)"
   },
   "groupBy": "Grouped by",
+  "groupStorey": "Storey",
+  "groupRule": "Measured as",
   "expires": "Expires",
   "expiry": {
     "never": "Never",
@@ -101,6 +103,9 @@
     "madeWithCta": "Try it",
     "readOnly": "Read-only. Quantities are taken from the models only: work not modelled as objects is included only where derived or added by hand.",
     "viewerModel": "Model {n}",
+    "noStorey": "No storey",
+    "severalStoreys": "Several storeys",
+    "manualLines": "Added by hand",
     "legend": {
       "derived": "Derived from another line",
       "manual": "Added by hand",

@@ -14,7 +14,8 @@ const FOREVER = { staleTime: Infinity, gcTime: 10 * 60_000 };
 
 /**
  * Scene index and display geometry (glb bytes) of each model version, loaded in parallel (F07 §8). With
- * `publicToken`, through a share link's public endpoints (F18), no account needed.
+ * `publicToken`, through a share link's public endpoints (F18), no account needed; there a model is its place in the
+ * share ("1", "2", …, `PublicShare.models[].model`), never a version id (review E-28).
  */
 export function useModelScenes(versionIds: string[], publicToken?: string) {
   return useQueries({
@@ -24,7 +25,7 @@ export function useModelScenes(versionIds: string[], publicToken?: string) {
         ...FOREVER,
         queryFn: async () =>
           publicToken
-            ? ((await api.GET("/public/shares/{token}/scene", { params: { path: { token: publicToken }, query: { versionId } } })).data! as SceneIndex)
+            ? ((await api.GET("/public/shares/{token}/scene", { params: { path: { token: publicToken }, query: { model: Number(versionId) } } })).data! as SceneIndex)
             : (await api.GET("/model-versions/{versionId}/scene", { params: { path: { versionId } } })).data!,
       },
       {
@@ -33,7 +34,7 @@ export function useModelScenes(versionIds: string[], publicToken?: string) {
         // 302 to a signed URL the browser caches; the client follows it and hands back the bytes.
         queryFn: async () =>
           (publicToken
-            ? (await api.GET("/public/shares/{token}/geometry/{versionId}", { params: { path: { token: publicToken, versionId } }, parseAs: "arrayBuffer" })).data
+            ? (await api.GET("/public/shares/{token}/geometry/{model}", { params: { path: { token: publicToken, model: Number(versionId) } }, parseAs: "arrayBuffer" })).data
             : (await api.GET("/model-versions/{versionId}/geometry", { params: { path: { versionId } }, parseAs: "arrayBuffer" })).data) as unknown as ArrayBuffer,
       },
     ]),

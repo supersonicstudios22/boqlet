@@ -21,6 +21,7 @@ import { ModelViewer } from "@/features/viewer/model-viewer";
 import { BoqFormatProvider, useBoqFormat, type BoqFormatSettings } from "@/i18n/boq-format";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { codeSystemOf, GROUP_STOREY, groupPath, isBuiltInGrouping, MANUAL_LINES, SEVERAL_STOREYS, storeysOf } from "@/features/boq-sheet/model";
 import { ShareTable, type ShareGroup } from "./share-table";
 import { isApiError } from "@/api/errors";
 import { usePageTitle } from "@/lib/page-title";
@@ -75,12 +76,19 @@ export function PublicSharePage({ token }: { token: string }) {
     if (key) lineButtons.current.get(key)?.focus();
   };
   const excel = useMutation({ mutationFn: async () => saveFile(await publicExport(token), `${share.data?.boqName ?? "boq"}_${share.data?.revisionLabel ?? ""}.xlsx`.replace(/[^\w.-]+/g, "-")), onError: () => {} });
-  const system = share.data?.include.groupBy ?? share.data?.systems?.[0]?.id;
+  // The grouping: the link's (a classification, or review E-28's `~storey` / `~rule`), else the run's first
+  // classification, else by storey when the lines have storeys, as the app's sheet (review C-07).
+  const hasStoreys = useMemo(() => (lines.data ?? []).some((l) => storeysOf(l.location).length > 0), [lines.data]);
+  const grouping = share.data?.include.groupBy ?? share.data?.systems?.[0]?.id ?? (hasStoreys ? GROUP_STOREY : undefined);
+  // Codes and item texts come from a classification: the grouping one, or the first under a built-in grouping.
+  const system = codeSystemOf(grouping ?? null, share.data?.systems ?? []) ?? undefined;
+  const ruleLabels = useMemo(() => new Map(Object.entries(share.data?.ruleLabels ?? {})), [share.data?.ruleLabels]);
   // Review C-25: the run's setting labels and model names, so the detail reads like the app's (never ids).
   // The share sends no setting values: a step's value comes from the line's trace.
   const slots = useMemo(() => Object.fromEntries(Object.entries(share.data?.slots ?? {}).map(([k, v]) => [k, { ...v, value: undefined } as unknown as Param])), [share.data?.slots]);
   const lex = useMemo(() => lexicon(slots, (name) => (tl.has(`names.${name}.label`) ? tl(`names.${name}.label`) : name)), [slots, tl]);
-  const modelNames = useMemo(() => new Map((share.data?.models ?? []).map((m) => [m.versionId, m.name])), [share.data?.models]);
+  // Review E-28: a model is its place in the share ("1", "2", …), as the traces' `elements[].model` name it.
+  const modelNames = useMemo(() => new Map((share.data?.models ?? []).map((m) => [String(m.model), m.name])), [share.data?.models]);
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -88,18 +96,34 @@ export function PublicSharePage({ token }: { token: string }) {
   }, [lines.data, q, system]);
   const groups = useMemo(() => {
     const out = new Map<string, ShareGroup>();
+    const builtIn = isBuiltInGrouping(grouping);
     for (const l of filtered) {
-      const top = system ? l.codes[system]?.path[0] : undefined;
+      const top = grouping ? groupPath(l, grouping, ruleLabels)[0] : undefined;
       const key = top?.code ?? "";
-      const g = out.get(key) ?? { code: key, title: top?.title ?? "", lines: [] };
+      // Review E-28: a storey or rule section is named, not numbered; the built-in sections say what they are.
+      const label = !builtIn
+        ? undefined
+        : key === ""
+          ? (grouping === GROUP_STOREY ? t("noStorey") : "—")
+          : key === SEVERAL_STOREYS
+            ? t("severalStoreys")
+            : key === MANUAL_LINES
+              ? t("manualLines")
+              : (top?.title ?? key);
+      const g = out.get(key) ?? { code: key, title: top?.title ?? "", label, lines: [] };
       g.lines.push(l);
       out.set(key, g);
     }
     return [...out.values()];
-  }, [filtered, system]);
+  }, [filtered, grouping, ruleLabels, t]);
   const models = useMemo(
-    () => (share.data?.modelVersionIds ?? []).map((id, i) => ({ versionId: id, traceId: id, label: modelNames.get(id) || t("viewerModel", { n: i + 1 }) })),
-    [share.data?.modelVersionIds, modelNames, t],
+    () =>
+      (share.data?.include.viewer ? (share.data?.models ?? []) : []).map((m) => ({
+        versionId: String(m.model),
+        traceId: String(m.model),
+        label: m.name || t("viewerModel", { n: m.model }),
+      })),
+    [share.data?.include.viewer, share.data?.models, t],
   );
 
   // A link revoked, expired or never made answers 404: "no longer available". Anything else (the
@@ -184,7 +208,7 @@ export function PublicSharePage({ token }: { token: string }) {
               {filtered.length > 0 && (
                 <ShareTable
                   groups={groups}
-                  grouped={!!system}
+                  grouped={!!grouping}
                   textOf={(l) => textOf(l, system)}
                   lineDetail={!!s.include.lineDetail}
                   selected={selected}

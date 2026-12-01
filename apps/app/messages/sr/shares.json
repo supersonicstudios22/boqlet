@@ -31,6 +31,8 @@
     "working": "Radna sveska (listovi uključeni iznad)"
   },
   "groupBy": "Grupisano po",
+  "groupStorey": "Sprat",
+  "groupRule": "Mereno kao",
   "expires": "Ističe",
   "expiry": {
     "never": "Nikad",
@@ -101,6 +103,9 @@
     "madeWithCta": "Isprobajte",
     "readOnly": "Samo za čitanje. Količine su preuzete isključivo iz modela: radovi koji nisu modelovani kao objekti uključeni su samo ako su izvedeni ili ručno dodati.",
     "viewerModel": "Model {n}",
+    "noStorey": "Bez sprata",
+    "severalStoreys": "Više spratova",
+    "manualLines": "Ručno dodate",
     "legend": {
       "derived": "Izvedeno iz druge stavke",
       "manual": "Ručno dodato",

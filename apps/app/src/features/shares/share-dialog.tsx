@@ -12,6 +12,7 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { GROUP_RULE, GROUP_STOREY } from "@/features/boq-sheet/model";
 import { useOrg } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { LIMITS } from "@/lib/limits";
@@ -52,18 +53,19 @@ function Includes({ value, onChange, systems }: { value: ShareInclude; onChange:
           </NativeSelect>
         </label>
       )}
-      {systems.length > 1 && (
-        <label className="mt-1 flex flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("groupBy")}</span>
-          <NativeSelect value={value.groupBy ?? systems[0]!.id} onChange={(e) => onChange({ ...value, groupBy: e.target.value })}>
-            {systems.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </NativeSelect>
-        </label>
-      )}
+      {/* Review E-28: by a classification, or by storey or "measured as", as the sheet (review C-07). */}
+      <label className="mt-1 flex flex-col gap-1">
+        <span className="label-caps text-muted-foreground">{t("groupBy")}</span>
+        <NativeSelect value={value.groupBy ?? systems[0]?.id ?? GROUP_STOREY} onChange={(e) => onChange({ ...value, groupBy: e.target.value })} data-testid="share-group-by">
+          {systems.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+          <option value={GROUP_STOREY}>{t("groupStorey")}</option>
+          <option value={GROUP_RULE}>{t("groupRule")}</option>
+        </NativeSelect>
+      </label>
     </fieldset>
   );
 }
@@ -82,7 +84,7 @@ export function ShareDialog({ boq, open, onOpenChange }: { boq: Boq; open: boole
   const workingBlocked = rev.status !== "issued" && rev.permissions?.shareWorking === false;
   const savedOnly = useOrg().org.settings?.shareOnlySavedVersions === true;
   const [mode, setMode] = useState<"pinned" | "latest_issued">(workingBlocked ? "latest_issued" : "pinned");
-  const [include, setInclude] = useState<ShareInclude>({ lineDetail: true, viewer: true, log: false, excel: false, editMarks: true, ...(systems[0] ? { groupBy: systems[0].id } : {}) });
+  const [include, setInclude] = useState<ShareInclude>({ lineDetail: true, viewer: true, log: false, excel: false, editMarks: true, groupBy: systems[0]?.id ?? GROUP_STOREY });
   const [expiry, setExpiry] = useState<Expiry>("30");
   const [label, setLabel] = useState("");
   const [created, setCreated] = useState<string | null>(null);

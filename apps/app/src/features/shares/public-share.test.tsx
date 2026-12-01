@@ -52,7 +52,7 @@ vi.mock("@/api/hooks/shares", () => ({
     isError: !!data.shareError,
     error: data.shareError,
     refetch: data.refetch,
-    data: { firmName: "F", projectName: "P", boqName: "B", revisionLabel: "A", revisionStatus: "issued", runAt: null, include: { lineDetail: true, excel: false, viewer: false, log: false }, systems: [], modelVersionIds: [], madeWithBadge: false, ...data.formats },
+    data: { firmName: "F", projectName: "P", boqName: "B", revisionLabel: "A", revisionStatus: "issued", runAt: null, include: { lineDetail: true, excel: false, viewer: false, log: false }, systems: [], madeWithBadge: false, ...data.formats },
   }),
   usePublicLines: () => ({ data: data.lines }),
   usePublicLine: (_t: string, key: string | null) => ({
@@ -116,8 +116,7 @@ describe("review C-25 share page: settings and models by name, never an id", () 
     data.lines = [line("a", "Wall")];
     data.formats = {
       include: { lineDetail: true, viewer: true, excel: false, log: false },
-      modelVersionIds: ["9b1c0d6e-0000-4000-8000-000000000001"],
-      models: [{ versionId: "9b1c0d6e-0000-4000-8000-000000000001", name: "Duplex_A.ifc" }],
+      models: [{ model: 1, name: "Duplex_A.ifc" }],
       slots: { wall_recess_mode: { label: "Recesses in walls", type: "choice", optionLabels: { deduct: "Deduct" } } },
     };
     const page = mount();
@@ -125,16 +124,41 @@ describe("review C-25 share page: settings and models by name, never an id", () 
     const props = seen.detail as { lex: { slotLabels: Map<string, string> }; slots: Record<string, { label: string }>; modelNames: Map<string, string>; showRawFormula: boolean };
     expect(props.lex.slotLabels.get("wall_recess_mode")).toBe("Recesses in walls");
     expect(props.slots.wall_recess_mode!.label).toBe("Recesses in walls");
-    expect(props.modelNames.get("9b1c0d6e-0000-4000-8000-000000000001")).toBe("Duplex_A.ifc");
+    // Review E-28: the traces name a model by its place in the share.
+    expect(props.modelNames.get("1")).toBe("Duplex_A.ifc");
     expect(props.showRawFormula).toBe(false);
-    expect((seen.viewer as { models: { label: string }[] }).models.map((m) => m.label)).toEqual(["Duplex_A.ifc"]);
+    expect((seen.viewer as { models: { label: string; versionId: string }[] }).models.map((m) => [m.label, m.versionId])).toEqual([["Duplex_A.ifc", "1"]]);
   });
 
   it("a model without a name is numbered", () => {
     data.lines = [line("a", "Wall")];
-    data.formats = { include: { lineDetail: true, viewer: true, excel: false, log: false }, modelVersionIds: ["m1"], models: [] };
+    data.formats = { include: { lineDetail: true, viewer: true, excel: false, log: false }, models: [{ model: 1, name: "" }] };
     mount();
     expect((seen.viewer as { models: { label: string }[] }).models.map((m) => m.label)).toEqual([shares.public.viewerModel.replace("{n}", "1")]);
+  });
+});
+
+describe("review E-28 share page: grouped by storey or by rule", () => {
+  const at = (l: ReturnType<typeof line>, storeys: string[], ruleId = "walls", ruleKind = "item") => ({ ...l, location: { storeys }, ruleId, ruleKind });
+  const sections = (page: HTMLElement) => [...page.querySelectorAll("[data-testid=share-sheet] tbody tr")].filter((r) => !r.matches("[data-testid=share-line]")).map((r) => r.textContent);
+
+  it("an unclassified BoQ reads by storey: a section per storey, then several storeys and none", () => {
+    data.lines = [at(line("a", "Wall"), ["Level 1"]), at(line("b", "Slab"), ["Level 2"]), at(line("c", "Stair"), ["Level 1", "Level 2"]), at(line("d", "Site"), []), at(line("e", "Door"), ["Level 1"])];
+    const page = mount();
+    expect(sections(page)).toEqual(["Level 1", "Level 2", shares.public.severalStoreys, shares.public.noStorey]);
+  });
+
+  it("a link grouped by ~rule names each section by the rule's label; lines added by hand have their own", () => {
+    data.lines = [at(line("a", "Wall"), [], "walls"), at(line("b", "Slab"), [], "slabs"), at(line("m", "Fee"), [], "manual-1", "manual")];
+    data.formats = { include: { lineDetail: true, viewer: false, excel: false, log: false, groupBy: "~rule" }, ruleLabels: { walls: "Walls by area" } };
+    const page = mount();
+    expect(sections(page)).toEqual(["Walls by area", "slabs", shares.public.manualLines]);
+  });
+
+  it("a link grouped by a classification keeps its code sections", () => {
+    data.lines = [{ ...line("a", "Wall"), codes: { c1: { code: "B", title: "Walls", path: [{ code: "B", title: "Walls" }] } } }];
+    data.formats = { systems: [{ id: "c1", name: "Codes" }], include: { lineDetail: true, viewer: false, excel: false, log: false, groupBy: "c1" } };
+    expect(sections(mount())).toEqual(["B Walls"]);
   });
 });
 

@@ -49,7 +49,7 @@ class PublicShares {
         var info = link.view();
         var shown = links.shown(link.shownRun());
         var response = new PublicShare(link.firm(), info.getProjectName(), info.getBoqName(), null, null, null, info.getInclude())
-                .systems(List.of()).modelVersionIds(null).madeWithBadge(limits.enabled(link.org(), "exportWatermark"));
+                .systems(List.of()).madeWithBadge(limits.enabled(link.org(), "exportWatermark"));
         // The firm's number and date formats, so the page shows numbers like its own exports (TF-021).
         database.query("SELECT settings->'numberFormat' AS number_format, settings->>'dateFormat' AS date_format FROM orgs WHERE id = ?",
                 (row, index) -> {
@@ -66,10 +66,12 @@ class PublicShares {
             if (run.getClassifications() != null) response.systems(run.getClassifications());
             boolean detail = enabled(info.getInclude().getLineDetail());
             boolean viewer = enabled(info.getInclude().getViewer());
-            if (viewer) response.modelVersionIds(versions(shown));
-            // Review C-25: the page names models and settings like the app does, never by an id.
+            // Review C-25: the page names models and settings like the app does, never by an id; review E-28: a
+            // model is its place in the shared version (1, 2, ...), which the viewer's endpoints take.
             if (viewer || detail) response.models(models(shown));
             if (detail) response.slots(slots(run));
+            // Review E-28: grouped by "measured as", the sections are the rules' labels, as in the app.
+            if ("~rule".equals(grouping(link, shown))) response.ruleLabels(ruleLabels(run));
         }
         links.count(link);
         return response;
@@ -93,11 +95,12 @@ class PublicShares {
         UUID run = shown.run().run().getId();
         index.ensure(run);
         // Each line's position number in the page's grouping, as the app and the share's Excel number it (review C-26).
-        var numbers = positions.numbers(run, grouping(link, shown));
+        var numbers = positions.numbers(run, numbering(link, shown));
+        var models = ordinals(shown);
         int total = database.queryForObject("SELECT count(*) " + filter, Integer.class, run, search, search, search);
         var items = database.query("SELECT line::text, sort_index " + filter + " ORDER BY sort_index LIMIT ? OFFSET ?",
                 (row, index) -> {
-                    var line = json.read(line(row.getString(1), row.getInt(2), false, elements, numbers, marks).toString(), RunLine.class);
+                    var line = json.read(line(row.getString(1), row.getInt(2), false, elements, numbers, marks, models).toString(), RunLine.class);
                     // the generated class starts `questions` as an empty list: the questions behind a line stay private (BR-56)
                     if (line.getToConfirm() != null) line.getToConfirm().setQuestions(null);
                     return line;
@@ -113,14 +116,15 @@ class PublicShares {
         if (!enabled(link.view().getInclude().getLineDetail()) || shown == null) throw BoqAccess.missing("line");
         UUID run = shown.run().run().getId();
         index.ensure(run);
-        var numbers = positions.numbers(run, grouping(link, shown));
+        var numbers = positions.numbers(run, numbering(link, shown));
+        var models = ordinals(shown);
         var detail = database.query("""
                 SELECT line::text, sort_index FROM run_lines WHERE run_id = ? AND line_key = ?
                 """, (row, index) -> {
                     // Edit marks off (review C-27): an edited line's calculation would show the measured value, so it
                     // has no shared explanation; the page says so.
                     if (!editMarks(link) && quantityEdited(json.read(row.getString(1), ObjectNode.class).get("overridden"))) return null;
-                    return json.read(line(row.getString(1), row.getInt(2), true, true, numbers, true).toString(), LineDetail.class);
+                    return json.read(line(row.getString(1), row.getInt(2), true, true, numbers, true, models).toString(), LineDetail.class);
                 }, run, key).stream().filter(Objects::nonNull).findFirst().orElseThrow(() -> BoqAccess.missing("line"));
         detail.setReviewComments(null);
         if (detail.getToConfirm() != null) detail.getToConfirm().setQuestions(null);
@@ -137,8 +141,8 @@ class PublicShares {
         return detail;
     }
 
-    SceneIndex scene(String token, UUID version) {
-        String key = modelArtifact(token, version, "sceneKey");
+    SceneIndex scene(String token, Integer model) {
+        String key = modelArtifact(token, model, "sceneKey");
         try (var stream = storage.open(key)) {
             return json.read(new String(stream.readAllBytes(), StandardCharsets.UTF_8), SceneIndex.class);
         } catch (IOException failure) {
@@ -146,8 +150,8 @@ class PublicShares {
         }
     }
 
-    URI geometry(String token, UUID version) {
-        return storage.download(modelArtifact(token, version, "geometryKey"), "private, no-store", "model/gltf-binary");
+    URI geometry(String token, Integer model) {
+        return storage.download(modelArtifact(token, model, "geometryKey"), "private, no-store", "model/gltf-binary");
     }
 
     URI workbook(String token) {
@@ -201,8 +205,9 @@ class PublicShares {
         return storage.downloadAttachment(key, BoqExports.XLSX, "BoQ.xlsx");
     }
 
-    private ObjectNode line(String value, int index, boolean detail, boolean elements, String[] numbers, boolean marks) {
-        return publicLine(json.read(value, ObjectNode.class), index, detail, elements, numbers, marks);
+    private ObjectNode line(String value, int index, boolean detail, boolean elements, String[] numbers, boolean marks,
+                            Map<String, String> models) {
+        return publicLine(json.read(value, ObjectNode.class), index, detail, elements, numbers, marks, models);
     }
 
     /**
@@ -210,6 +215,16 @@ class PublicShares {
      * engine's {@code display} values (review D-09), so the share shows the project's imperial units too.
      */
     static ObjectNode publicLine(ObjectNode source, int index, boolean detail, boolean elements, String[] numbers, boolean marks) {
+        return publicLine(source, index, detail, elements, numbers, marks, Map.of());
+    }
+
+    /**
+     * {@link #publicLine(ObjectNode, int, boolean, boolean, String[], boolean)} with each trace element's model named
+     * by its place in the shared version (`models`: model version id → "1", "2", ...; review E-28), never by its id. A
+     * model the map doesn't know is dropped from the element.
+     */
+    static ObjectNode publicLine(ObjectNode source, int index, boolean detail, boolean elements, String[] numbers, boolean marks,
+                                 Map<String, String> models) {
         JsonNode edit = source.get("overridden");
         // An excluded line is shown as excluded, like the sheet shows it (TF-033); why stays private (BR-56).
         source.retain("key", "ruleId", "ruleKind", "description", "unit", "quantity", "source",
@@ -237,7 +252,15 @@ class PublicShares {
             }
             for (var element : trace.path("elements")) {
                 // the decisions an element rests on name who answered (A-06): private, like notes (BR-56)
-                if (element instanceof ObjectNode item) item.remove(List.of("note", "decisions"));
+                if (element instanceof ObjectNode item) {
+                    item.remove(List.of("note", "decisions"));
+                    // Review E-28: the model by its place in the share, not its version id.
+                    if (item.has("model")) {
+                        String place = models.get(item.path("model").asText());
+                        if (place == null) item.remove("model");
+                        else item.put("model", place);
+                    }
+                }
                 // its measured inputs stay (C-10), without the question that chose a value (N-07)
                 for (var input : element.path("inputs")) {
                     if (input instanceof ObjectNode fields) fields.remove("question");
@@ -260,13 +283,15 @@ class PublicShares {
         return source;
     }
 
-    private String modelArtifact(String token, UUID requested, String artifact) {
+    /** Review E-28: a shared model by its place (1 for the first, the first when not given), resolved through the token. */
+    private String modelArtifact(String token, Integer requested, String artifact) {
         var link = links.publicLink(token);
         var shown = links.shown(link.shownRun());
         if (!enabled(link.view().getInclude().getViewer()) || shown == null) throw BoqAccess.missing("model");
         var versions = versions(shown);
-        UUID version = requested == null ? versions.stream().findFirst().orElse(null) : requested;
-        if (version == null || !versions.contains(version)) throw BoqAccess.missing("model");
+        int place = requested == null ? 1 : requested;
+        if (place < 1 || place > versions.size()) throw BoqAccess.missing("model");
+        UUID version = versions.get(place - 1);
         return database.query("""
                 SELECT v.artifacts->>CAST(? AS text) FROM model_versions v JOIN models m ON m.id = v.model_id
                 WHERE v.id = ? AND m.project_id = ? AND v.org_id = ? AND v.status = 'ready'
@@ -283,10 +308,44 @@ class PublicShares {
             }
         }
         var out = new ArrayList<PublicShareModelsInner>();
+        int place = 0;
         for (var model : shown.run().snapshot().path("inputs").path("models")) {
             String version = model.path("modelVersionId").asText();
-            out.add(new PublicShareModelsInner(UUID.fromString(version),
-                    names.getOrDefault(version, model.path("discipline").asText(""))));
+            out.add(new PublicShareModelsInner(++place, names.getOrDefault(version, model.path("discipline").asText(""))));
+        }
+        return out;
+    }
+
+    /** Review E-28: each shared model version's place in the share ("1", "2", ...), which the public responses show. */
+    private static Map<String, String> ordinals(ShareLinks.Shown shown) {
+        var out = new HashMap<String, String>();
+        int place = 0;
+        for (var model : shown.run().snapshot().path("inputs").path("models")) {
+            out.put(model.path("modelVersionId").asText(), Integer.toString(++place));
+        }
+        return out;
+    }
+
+    /**
+     * Review E-28: the run's rule labels by rule id, for the "measured as" sections: the rule set's items and derived
+     * lines along its version chain (a child's label over its parent's), as the app's sheet reads them.
+     */
+    private Map<String, String> ruleLabels(Run run) {
+        var out = new TreeMap<String, String>();
+        UUID id = run.getSnapshotVersions() == null ? null : run.getSnapshotVersions().getRuleSetVersionId();
+        if (id == null) return out;
+        var rules = catalog.rules(catalog.version(id));
+        var chain = new ArrayList<ObjectNode>(rules.library());
+        Collections.reverse(chain);
+        chain.add(rules.doc());
+        for (var doc : chain) {
+            for (String list : List.of("items", "derived")) {
+                for (var rule : doc.path(list)) {
+                    if (rule.path("id").isTextual() && rule.path("label").isTextual() && !rule.path("label").asText().isBlank()) {
+                        out.put(rule.path("id").asText(), rule.path("label").asText());
+                    }
+                }
+            }
         }
         return out;
     }
@@ -341,6 +400,19 @@ class PublicShares {
     /** The share's grouping system: the link's, else the run's first classification; none numbers 1, 2, 3. */
     private static String grouping(ShareLinks.Link link, ShareLinks.Shown shown) {
         if (link.view().getInclude().getGroupBy() != null) return link.view().getInclude().getGroupBy();
+        return primary(shown);
+    }
+
+    /**
+     * The classification the position numbers come from: the grouping one, or under a built-in grouping (`~storey`,
+     * `~rule`, review E-28) the run's first, as the app's sheet and the Excel number them (BoqExports).
+     */
+    private static String numbering(ShareLinks.Link link, ShareLinks.Shown shown) {
+        String group = grouping(link, shown);
+        return BoqExports.builtIn(group) ? primary(shown) : group;
+    }
+
+    private static String primary(ShareLinks.Shown shown) {
         var systems = shown.run().run().getClassifications();
         return systems == null || systems.isEmpty() ? null : systems.getFirst().getId();
     }

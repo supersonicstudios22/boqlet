@@ -37,4 +37,24 @@ class PublicShareLineTest {
 
         assertThat(PublicShares.publicLine(stored, 0, true, true, new String[0], true).has("display")).isFalse();
     }
+
+    /** Review E-28: a trace element names its model by its place in the share, never by the model version id. */
+    @Test
+    void aTraceElementNamesItsModelByItsPlace() throws Exception {
+        String first = "9b1c0d6e-0000-4000-8000-000000000001";
+        String unknown = "9b1c0d6e-0000-4000-8000-000000000009";
+        var stored = (ObjectNode) JSON.readTree("""
+                {"key": "k", "ruleId": "r", "ruleKind": "item", "description": "Slab", "unit": "m2", "quantity": 2,
+                 "source": "measured", "keys": {}, "codes": {}, "tags": [], "notes": [],
+                 "trace": {"formula": "net_area", "params": {}, "elements": [
+                   {"guid": "a", "quantity": 1, "model": "%s"}, {"guid": "b", "quantity": 1, "model": "%s"}]}}
+                """.formatted(first, unknown));
+
+        var summary = PublicShares.publicLine(stored.deepCopy(), 0, false, true, new String[0], true, java.util.Map.of(first, "1"));
+        assertThat(summary.path("trace").path("elements").get(0).path("model").asText()).isEqualTo("1");
+        assertThat(summary.path("trace").path("elements").get(1).has("model")).isFalse();
+        var detail = PublicShares.publicLine(stored.deepCopy(), 0, true, true, new String[0], true, java.util.Map.of(first, "1"));
+        assertThat(detail.toString()).doesNotContain(first).doesNotContain(unknown);
+        assertThat(detail.path("trace").path("elements").get(0).path("model").asText()).isEqualTo("1");
+    }
 }

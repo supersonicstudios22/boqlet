@@ -3231,13 +3231,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/public/shares/{token}/geometry/{versionId}": {
+    "/public/shares/{token}/geometry/{model}": {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 token: components["parameters"]["Token"];
-                versionId: components["parameters"]["VersionId"];
+                /** @description One of `PublicShare.models[].model` (review E-28) */
+                model: number;
             };
             cookie?: never;
         };
@@ -3849,7 +3850,7 @@ export interface components {
              * @enum {string}
              */
             excelProfile?: "issue" | "working";
-            /** @description classification id */
+            /** @description a classification id of the shared run, or a built-in grouping: `~storey` (by storey) or `~rule` (measured as), as the app's sheet and Excel (review C-07, E-28). Not set: the run's first classification, else by storey */
             groupBy?: string;
             /**
              * @description An edited quantity is shown as edited, with the measured value (P54 Q52); off, the page shows the quantity only (review C-27, DEC-41). Links made before it read as on
@@ -3921,14 +3922,15 @@ export interface components {
                 name: string;
             }[];
             include: components["schemas"]["ShareInclude"];
-            /** @description for the viewer when included */
-            modelVersionIds?: string[];
-            /** @description The shared run's models in input order, with the line detail or the viewer (review C-25): the version the viewer loads and the line trace's `elements[].model` names, and the model's file name, so the page names a model instead of showing an id */
+            /** @description The shared run's models in input order, with the line detail or the viewer (review C-25): each one's place (`model`, 1 for the first), which the viewer's scene and geometry take and the line traces' `elements[].model` carry (as text), and its file name, so the page names a model. Review E-28: no public response carries an id of the firm's (the model version ids were `modelVersionIds` and `versionId` before) */
             models?: {
-                /** Format: uuid */
-                versionId: string;
+                model: number;
                 name: string;
             }[];
+            /** @description With the link grouped by `~rule` (review E-28): each rule's label by its id (`RunLine.ruleId`), for the section titles, as the app's "Measured as" grouping */
+            ruleLabels?: {
+                [key: string]: string;
+            };
             /** @description The shared run's rule-set settings by name, with the line detail (review C-25): how the page labels a setting, its unit and its options, as the app does. Never a setting's value (the line's trace carries the values it used) or the rule set's ids */
             slots?: {
                 [key: string]: {
@@ -13105,8 +13107,8 @@ export interface operations {
     getPublicShareScene: {
         parameters: {
             query?: {
-                /** @description One of PublicShare.modelVersionIds (a BoQ of several models, F18 edge cases); default the first */
-                versionId?: string;
+                /** @description One of `PublicShare.models[].model` (a BoQ of several models, F18 edge cases); default the first. Review E-28: the share names models by their place in the shared version, never by an id */
+                model?: number;
             };
             header?: never;
             path: {
@@ -13135,7 +13137,8 @@ export interface operations {
             header?: never;
             path: {
                 token: components["parameters"]["Token"];
-                versionId: components["parameters"]["VersionId"];
+                /** @description One of `PublicShare.models[].model` (review E-28) */
+                model: number;
             };
             cookie?: never;
         };
