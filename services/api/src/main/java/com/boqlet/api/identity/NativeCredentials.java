@@ -50,6 +50,13 @@ public class NativeCredentials {
     /** Public sign-up and reset requests (P57): every request counts, per address and per email, in 15 minutes. */
     public static final int LINK_REQUESTS_PER_SOURCE = 20;
     public static final int LINK_REQUESTS_PER_EMAIL = 3;
+    /**
+     * The accounts a reset link may set a password for: those with one, and those an org's identity provider made (SSO or
+     * SCIM, review D-51), which have none until the person asks; a legacy OIDC account isn't one.
+     */
+    private static final String RESETTABLE = """
+            (EXISTS (SELECT 1 FROM native_credentials c WHERE c.user_id = u.id)
+                OR u.auth_subject LIKE 'sso:%' OR u.auth_subject LIKE 'scim:%')""";
 
     /**
      * `429 auth_throttled` when this window's count for the bucket has reached the maximum, with `Retry-After`
@@ -117,6 +124,17 @@ public class NativeCredentials {
         } finally {
             passwordSlots.release();
         }
+    }
+
+    /**
+     * Opens the session of an account whose identity was proven another way (review D-51: an org's identity provider):
+     * the same opaque cookie and the same single-session rule (P22: `409 session_active` unless `takeover`) as a
+     * password sign-in. `cookie` is the new cookie's value.
+     */
+    @Transactional
+    public com.boqlet.contract.model.Session signInVerified(UUID user, String cookie, String device, UserAgents.Client client,
+                                                            boolean takeover) {
+        return sessions.open(new Login(user, secret(cookie), null), device, client, takeover);
     }
 
     /**
@@ -209,11 +227,15 @@ public class NativeCredentials {
         }
         if (operator != null && operator.reset()) {
             UUID user = db.query("""
-                    SELECT u.id FROM users u JOIN native_credentials c ON c.user_id = u.id
-                    WHERE lower(u.email) = ? AND u.deleted_at IS NULL FOR NO KEY UPDATE OF u
+                    SELECT u.id FROM users u WHERE lower(u.email) = ? AND u.deleted_at IS NULL AND """ + RESETTABLE + """
+                     FOR NO KEY UPDATE OF u
                     """, (row, index) -> row.getObject(1, UUID.class), email)
                     .stream().findFirst().orElseThrow(NativeCredentials::invalidLink);
-            db.update("UPDATE native_credentials SET password_hash = ? WHERE user_id = ?", encoded, user);
+            // An account an identity provider made (review D-51) gets its first password here.
+            db.update("""
+                    INSERT INTO native_credentials (user_id, password_hash) VALUES (?, ?)
+                    ON CONFLICT (user_id) DO UPDATE SET password_hash = excluded.password_hash
+                    """, user, encoded);
             int ended = db.update("UPDATE sessions SET status = 'ended', ended_at = now() WHERE user_id = ? AND status = 'active'", user);
             sessions.record(user, null, "user.password_reset", user, JsonNodeFactory.instance.objectNode().put("sessionsEnded", ended));
             return user;
@@ -251,9 +273,8 @@ public class NativeCredentials {
     public void requestReset(String email) {
         record Account(UUID id, String locale) {}
         var account = db.query("""
-                SELECT u.id, u.locale FROM native_credentials c JOIN users u ON u.id = c.user_id
-                WHERE lower(u.email) = ? AND u.deleted_at IS NULL
-                """, (row, index) -> new Account(row.getObject(1, UUID.class), row.getString(2)), email).stream().findFirst();
+                SELECT u.id, u.locale FROM users u WHERE lower(u.email) = ? AND u.deleted_at IS NULL AND """ + RESETTABLE,
+                (row, index) -> new Account(row.getObject(1, UUID.class), row.getString(2)), email).stream().findFirst();
         if (account.isEmpty()) return;
         issueLink(email, "reset", account.get().locale());
         sessions.record(null, null, "user.password_reset_requested", account.get().id(), JsonNodeFactory.instance.objectNode());

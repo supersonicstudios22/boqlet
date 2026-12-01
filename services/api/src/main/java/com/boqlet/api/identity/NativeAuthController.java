@@ -26,10 +26,12 @@ class NativeAuthController {
     private final PlatformConfig platform;
     private final FormTokens forms;
     private final HumanCheck humans;
+    private final com.boqlet.api.identity.sso.SsoConnections sso;
     private final boolean secure;
 
     NativeAuthController(NativeCredentials credentials, PlatformConfig platform, FormTokens forms, HumanCheck humans,
-                         @Value("${boqlet.auth.secure-cookie:true}") boolean secure) {
+                         com.boqlet.api.identity.sso.SsoConnections sso, @Value("${boqlet.auth.secure-cookie:true}") boolean secure) {
+        this.sso = sso;
         this.credentials = credentials;
         this.platform = platform;
         this.forms = forms;
@@ -102,6 +104,10 @@ class NativeAuthController {
         }
         String account = "email:" + NativeCredentials.hash(email);
         credentials.requireUnder(account, NativeCredentials.FAILURES_PER_EMAIL);
+        // Review D-51: an org that requires SSO for its verified domains: the address signs in at its identity provider.
+        if (sso.enforcedFor(email)) {
+            throw IdentityService.failure(HttpStatus.FORBIDDEN, "sso_required", "Your organisation signs you in with SSO.");
+        }
         String secret = NativeCredentials.token();
         Session session;
         try {

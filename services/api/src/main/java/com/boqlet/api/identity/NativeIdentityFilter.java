@@ -40,7 +40,7 @@ public final class NativeIdentityFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String path = com.boqlet.api.http.RequestPaths.of(request);
         String method = request.getMethod();
-        if (path.startsWith("/api/v1/") && !path.startsWith("/api/v1/webhooks/billing/")) {
+        if (path.startsWith("/api/v1/") && !path.startsWith("/api/v1/webhooks/billing/") && !com.boqlet.api.http.RequestPaths.scim(path)) {
             boolean admin = path.startsWith("/api/v1/admin/");
             try {
                 if (!SAFE.contains(method) && !origin.equals(request.getHeader("Origin"))) {

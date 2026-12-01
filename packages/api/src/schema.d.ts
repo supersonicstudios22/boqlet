@@ -413,6 +413,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orgs/{orgId}/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /** @description The email domains the org has claimed for enterprise sign-in and provisioning (review D-51), with the DNS TXT record that proves each. Owners and admins. */
+        get: operations["listOrgDomains"];
+        put?: never;
+        /** @description Claims an email domain (review D-51): the answer names the TXT record to publish (`_boqlet-verification.<domain>` with `boqlet-domain-verification=<token>`), then `verifyOrgDomain` checks it. Owners only. A domain can be claimed by several orgs but verified by one: `409 domain_taken` when another org verified it; `400 invalid_domain` for something that isn't a domain name. Audited `org.domain_added`. */
+        post: operations["addOrgDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{orgId}/domains/{domain}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                domain: components["parameters"]["Domain"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Gives up a domain (owners). People in it keep their accounts and memberships; SSO no longer covers it and SCIM can't provision addresses in it. `409 sso_needs_domain` when it is the last verified domain of an enabled SSO connection. Audited `org.domain_removed`. */
+        delete: operations["removeOrgDomain"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{orgId}/domains/{domain}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                domain: components["parameters"]["Domain"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Looks up the domain's TXT record now (owners). `200` with the domain verified when `_boqlet-verification.<domain>` holds `boqlet-domain-verification=<token>`; `409 domain_not_verified` when it doesn't (yet: DNS changes can take a while), `409 domain_taken` when another org verified it first. Audited `org.domain_verified`. */
+        post: operations["verifyOrgDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{orgId}/sso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /** @description The org's OIDC connection (review D-51), without its client secret, which is never returned. Owners and admins; `204` when the org has none. */
+        get: operations["getSsoConnection"];
+        /** @description Creates or replaces the org's OIDC connection (owners). The issuer's discovery document (`<issuer>/.well-known/openid-configuration`, https) is read and its `issuer` must be the one given: `400 sso_discovery_failed` otherwise. The client secret is required the first time and kept when left out; it is stored encrypted and never returned (`503 sso_unavailable` when the server has no signing secret to encrypt it). Enabling needs a verified domain (`409 sso_needs_domain`); `enforced` (only with `enabled`) refuses password sign-in for addresses in the verified domains (`403 sso_required`). The default role (not owner) is the org role a person gets when their first SSO sign-in adds them to the org. Audited `sso.connection_saved` (never the secret). */
+        put: operations["putSsoConnection"];
+        post?: never;
+        /** @description Removes the connection (owners). Its people keep their accounts and memberships; they sign in with a password (an account made by SSO sets one through "Forgot password"). The domains stay claimed. Audited `sso.connection_deleted`. */
+        delete: operations["deleteSsoConnection"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{orgId}/scim/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        /** @description When the org's SCIM token was made and last used (owners and admins); `204` when it has none. The token itself is shown only once, when made. */
+        get: operations["getScimToken"];
+        put?: never;
+        /** @description Makes the org's SCIM bearer token (owners) for the identity provider's provisioning (`/scim/v2`, review D-51): the answer is the only time it is shown; only its hash is kept. A new token revokes the previous one. Audited `scim.token_created`. */
+        post: operations["createScimToken"];
+        /** @description Revokes the org's SCIM token (owners): provisioning stops until a new one is made. Audited `scim.token_revoked`. */
+        delete: operations["revokeScimToken"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orgs/{orgId}/search": {
         parameters: {
             query?: never;
@@ -2531,7 +2633,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Native sign-in (P50, F01 §10). Checks the password and opens the account's session in one step: `201` sets the opaque `boqlet_session` cookie (Secure, HttpOnly, SameSite=Lax, path `/api/v1`) and returns the session. `409 session_active` when another session is active, unless `takeover` is true. The request must come from the app's exact origin. Attempts are throttled per source and per email (`429 auth_throttled`). */
+        /** @description Native sign-in (P50, F01 §10). Checks the password and opens the account's session in one step: `201` sets the opaque `boqlet_session` cookie (Secure, HttpOnly, SameSite=Lax, path `/api/v1`) and returns the session. `409 session_active` when another session is active, unless `takeover` is true. The request must come from the app's exact origin. Attempts are throttled per source and per email (`429 auth_throttled`). An address in a verified domain of an org that enforces SSO is refused (`403 sso_required`, review D-51): it signs in through `POST /auth/sso/start`. */
         post: operations["signInWithPassword"];
         delete?: never;
         options?: never;
@@ -2638,6 +2740,40 @@ export interface paths {
         put?: never;
         /** @description Self-service password reset (P57). Emails an account with a password a one-hour reset link (`/sign-up?token=…&reset=1`); setting the new password ends the account's active session. The answer is `202` whether or not the address has an account. Throttled per source and per email (`429 auth_throttled`). */
         post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sso/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The sign-in page's email-first step (review D-51). When the address is in a verified domain of an org whose SSO connection is enabled, the answer is `sso: true` with the identity provider's authorization URL (authorization code with PKCE S256, `state` and `nonce`, `redirect_uri` `{app}/sso/callback`), and an HttpOnly cookie `boqlet_sso` (path `/api/v1/auth/sso`, ten minutes) binds the sign-in to this browser. Otherwise `sso: false` and the page asks for the password. Says whether a domain uses SSO, never whether an address has an account. `502 sso_unavailable` when the identity provider's discovery document can't be read. Throttled per source (`429 auth_throttled`). */
+        post: operations["startSsoSignIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sso/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Completes an SSO sign-in (review D-51): the app's `/sso/callback` page sends the `state` and `code` the identity provider returned, from the browser that started it (`boqlet_sso` cookie). The code is exchanged at the token endpoint (with the PKCE verifier and the client secret) and the ID token checked: signature against the issuer's JWKS, `iss`, `aud` (and `azp`), `exp`, `iat`, `nonce`, and an email in a verified domain of the connection (`email_verified` not false). The account is found by the provider's subject, else by email, else made (just-in-time provisioning); an account not yet in the org joins it with the connection's default role (the plan's seats are checked, `402 limit_reached`); someone SCIM deprovisioned is refused (`403 sso_deprovisioned`). The session opens as on `POST /auth/sign-in`: `201` sets `boqlet_session`; `409 session_active` when another session is active, and the same `state` with `takeover: true` replaces it within the ten minutes (the code is used once). Any failed check is `400 sso_failed` (`details.reason`). Audited `auth.sso_sign_in` in the org. */
+        post: operations["completeSsoSignIn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3276,6 +3412,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/scim/v2/ServiceProviderConfig": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description RFC 7643 §5: what this SCIM service supports (PATCH yes, bulk, sort, ETags and password change no, filter `eq` on `userName`, `externalId` and `displayName`, 200 results a page). */
+        get: operations["scimServiceProviderConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/scim/v2/Users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The org's people as SCIM Users (RFC 7644 §3.4.2): its members, and the people SCIM deactivated (`active: false`). `filter` supports `userName eq "…"` and `externalId eq "…"` (other filters `400 invalidFilter`); `startIndex` (1-based) and `count` (at most 200) page the list. */
+        get: operations["scimListUsers"];
+        put?: never;
+        /** @description Provisions a person (RFC 7644 §3.3): `userName` (or the primary email) must be an address in one of the org's verified domains (`400 invalidValue` otherwise). An existing account with the address is used, else one is made without a password (the person signs in with SSO). The person joins the org with the SSO connection's default role (`member` without one); the plan's seats are checked (`409` with `detail`). `409 uniqueness` when they are already provisioned. Audited `scim.user_created`. */
+        post: operations["scimCreateUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/scim/v2/Users/{scimId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+                scimId: components["parameters"]["ScimId"];
+            };
+            cookie?: never;
+        };
+        get: operations["scimGetUser"];
+        /** @description Replaces the person's SCIM attributes (RFC 7644 §3.5.1): `active`, `externalId`, the name. The address (`userName`) can't change (`400 mutability`). `active: false` deprovisions: the org membership is removed (with it the person's projects and teams in the org), their sessions end; the account and its audit history stay, and SSO sign-in doesn't add them back. `active: true` adds them back with the default role. The last owner can't be deprovisioned (`409`). */
+        put: operations["scimReplaceUser"];
+        post?: never;
+        /** @description Deprovisions the person as `active: false` does, and SCIM forgets them (`404` afterwards); the account and its audit history stay. Audited `scim.user_deleted`. */
+        delete: operations["scimDeleteUser"];
+        options?: never;
+        head?: never;
+        /** @description RFC 7644 §3.5.2 operations on `active`, `externalId`, `displayName` and `name.*` (with or without a `path`; the values Entra ID sends as strings, `"False"`, are read too). Deactivating deprovisions as `PUT` does. Audited `scim.user_updated`, `scim.user_deactivated`, `scim.user_activated`. */
+        patch: operations["scimPatchUser"];
+        trace?: never;
+    };
+    "/scim/v2/Groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The org's teams (review D-31) as SCIM Groups. `filter` supports `displayName eq "…"` and `externalId eq "…"`; `excludedAttributes=members` leaves the members out. */
+        get: operations["scimListGroups"];
+        put?: never;
+        /** @description Makes a team (default project role `viewer`, an owner changes it in the app). Members that aren't in the org are left out and named in the audit event (`scim.group_created`, `skipped`). `409 uniqueness` when a team has the name. Teams staff projects, they don't follow into them (DEC-218): a group change never changes a project's members. */
+        post: operations["scimCreateGroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/scim/v2/Groups/{scimId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+                scimId: components["parameters"]["ScimId"];
+            };
+            cookie?: never;
+        };
+        get: operations["scimGetGroup"];
+        /** @description Renames the team and replaces its members. Audited `scim.group_updated`. */
+        put: operations["scimReplaceGroup"];
+        post?: never;
+        /** @description Deletes the team; its people stay in the org and on the projects it staffed. Audited `scim.group_deleted`. */
+        delete: operations["scimDeleteGroup"];
+        options?: never;
+        head?: never;
+        /** @description `add` and `remove` on `members` (`members[value eq "…"]` too), `replace` of `members`, `displayName` or `externalId`. Changes the team's members only (D-31: projects keep theirs). Audited `scim.group_updated` with who was added, removed and skipped. `204` (Entra ID and Okta don't read the group back). */
+        patch: operations["scimPatchGroup"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3823,6 +4056,186 @@ export interface components {
             email: string;
             /** @enum {string} */
             purpose: "setup" | "reset" | "invitation";
+        };
+        SsoStartRequest: {
+            email: string;
+            /** @description where the app goes after signing in: a path on the app (`/…`), else `/` */
+            returnTo?: string;
+        };
+        SsoStart: {
+            /** @description the address's domain signs in through its org's identity provider */
+            sso: boolean;
+            /** @description with `sso`: open it in this window */
+            authorizationUrl?: string;
+        };
+        SsoCallbackRequest: {
+            state: string;
+            /** @description the authorization code; may be left out only on a takeover retry */
+            code?: string;
+            deviceLabel?: string;
+            /** @default false */
+            takeover?: boolean;
+        };
+        SsoSignedIn: {
+            session: components["schemas"]["Session"];
+            /** @description the path given to `startSsoSignIn` */
+            returnTo: string;
+        };
+        /**
+         * @description the org role a person's first SSO sign-in or SCIM provisioning gives (never owner)
+         * @enum {string}
+         */
+        SsoDefaultRole: "admin" | "library_editor" | "member";
+        SsoConnection: {
+            issuer: string;
+            clientId: string;
+            /** @description a client secret is stored (it is never returned) */
+            hasClientSecret: boolean;
+            defaultRole: components["schemas"]["SsoDefaultRole"];
+            enabled: boolean;
+            /** @description password sign-in refused for addresses in the verified domains (`403 sso_required`) */
+            enforced: boolean;
+            /** @description the redirect URI to register with the identity provider */
+            redirectUri: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        SsoConnectionUpdate: {
+            /** @description https URL; `<issuer>/.well-known/openid-configuration` must answer */
+            issuer: string;
+            clientId: string;
+            /** @description required the first time; left out, the stored one is kept */
+            clientSecret?: string;
+            defaultRole: components["schemas"]["SsoDefaultRole"];
+            /** @default false */
+            enabled?: boolean;
+            /** @default false */
+            enforced?: boolean;
+        };
+        OrgDomain: {
+            domain: string;
+            verified: boolean;
+            /** Format: date-time */
+            verifiedAt?: string;
+            /** @description the DNS name to publish the TXT record at: `_boqlet-verification.<domain>` */
+            txtName: string;
+            /** @description the record's value: `boqlet-domain-verification=<token>` */
+            txtValue: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OrgDomainCreate: {
+            /** @description an email domain such as `example.com` */
+            domain: string;
+        };
+        ScimTokenInfo: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastUsedAt?: string;
+            createdBy?: components["schemas"]["UserRef"];
+            /** @description the SCIM base URL to give the identity provider: `{api}/scim/v2` */
+            baseUrl: string;
+        };
+        ScimTokenCreated: components["schemas"]["ScimTokenInfo"] & {
+            /** @description shown only now */
+            token: string;
+        };
+        ScimMeta: {
+            /** @enum {string} */
+            resourceType?: "User" | "Group";
+            /** Format: date-time */
+            created?: string;
+            /** Format: date-time */
+            lastModified?: string;
+            location?: string;
+        };
+        /** @description RFC 7643 §4.1: the User attributes boqlet keeps */
+        ScimUser: {
+            schemas: string[];
+            id: string;
+            externalId?: string;
+            /** @description the account's email */
+            userName: string;
+            displayName?: string;
+            name?: {
+                formatted?: string;
+                givenName?: string;
+                familyName?: string;
+            };
+            emails?: {
+                value?: string;
+                type?: string;
+                primary?: boolean;
+            }[];
+            /** @description a member of the org */
+            active: boolean;
+            groups?: components["schemas"]["ScimMemberRef"][];
+            meta?: components["schemas"]["ScimMeta"];
+        };
+        /** @description A SCIM User as the identity provider sends it; attributes boqlet doesn't keep are ignored */
+        ScimUserInput: {
+            userName?: string;
+            externalId?: string;
+            displayName?: string;
+            active?: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        ScimMemberRef: {
+            value: string;
+            display?: string;
+        };
+        /** @description RFC 7643 §4.2: a team */
+        ScimGroup: {
+            schemas: string[];
+            id: string;
+            externalId?: string;
+            displayName: string;
+            members?: components["schemas"]["ScimMemberRef"][];
+            meta?: components["schemas"]["ScimMeta"];
+        };
+        ScimGroupInput: {
+            displayName?: string;
+            externalId?: string;
+            members?: components["schemas"]["ScimMemberRef"][];
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description RFC 7644 §3.5.2 PatchOp */
+        ScimPatch: {
+            schemas?: string[];
+            Operations: ({
+                /** @description add, remove or replace (any case) */
+                op: string;
+                path?: string;
+                /** @description the value: a scalar, an object or a list */
+                value?: unknown;
+            } & {
+                [key: string]: unknown;
+            })[];
+        } & {
+            [key: string]: unknown;
+        };
+        ScimListResponse: {
+            schemas: string[];
+            totalResults: number;
+            startIndex: number;
+            itemsPerPage: number;
+            Resources: {
+                [key: string]: unknown;
+            }[];
+        };
+        ScimError: {
+            schemas: string[];
+            /** @description the HTTP status, as a string (RFC 7644) */
+            status: string;
+            /** @description e.g. invalidFilter, invalidValue, uniqueness, mutability */
+            scimType?: string;
+            detail?: string;
+            /** @description boqlet's error code (api-conventions.md) */
+            code: string;
+            message: string;
         };
         Error: {
             /** @description machine code, e.g. revision_locked, invalid_transition, deadline_passed */
@@ -6192,6 +6605,15 @@ export interface components {
                 "application/json": components["schemas"]["Job"];
             };
         };
+        /** @description An RFC 7644 §3.12 error (`status`, `scimType`, `detail`), with boqlet's `code` and `message` too */
+        ScimError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/scim+json": components["schemas"]["ScimError"];
+            };
+        };
     };
     parameters: {
         /** @description A key chosen by the client for this request (api-conventions.md "Idempotency"). The same key from the same user on the same operation within 24 hours answers the first response again instead of starting another job or sending another email (TF-073). */
@@ -6218,6 +6640,9 @@ export interface components {
         JobId: string;
         NotificationId: string;
         ShareLinkId: string;
+        Domain: string;
+        /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+        ScimId: string;
         Cursor: string;
         Limit: number;
     };
@@ -7096,6 +7521,271 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TeamOverview"];
                 };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listOrgDomains: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgDomain"][];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    addOrgDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgDomainCreate"];
+            };
+        };
+        responses: {
+            /** @description Claimed, not yet verified */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgDomain"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    removeOrgDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                domain: components["parameters"]["Domain"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    verifyOrgDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                domain: components["parameters"]["Domain"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Verified */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgDomain"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getSsoConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoConnection"];
+                };
+            };
+            /** @description The org has no SSO connection */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    putSsoConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SsoConnectionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoConnection"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            /** @description No signing secret to encrypt the client secret with (`sso_unavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteSsoConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getScimToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScimTokenInfo"];
+                };
+            };
+            /** @description The org has no SCIM token */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createScimToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Made; copy the token now */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScimTokenCreated"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    revokeScimToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             403: components["responses"]["Forbidden"];
         };
@@ -10771,7 +11461,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Not from the app's origin (`invalid_origin`) */
+            /** @description Not from the app's origin (`invalid_origin`); the address's org requires SSO (`sso_required`) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11092,6 +11782,122 @@ export interface operations {
                 };
             };
             429: components["responses"]["AuthThrottled"];
+        };
+    };
+    startSsoSignIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SsoStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Where to sign in */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoStart"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Not from the app's origin (`invalid_origin`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description This backend doesn't run native sign-in (`native_auth_disabled`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: components["responses"]["AuthThrottled"];
+            /** @description The identity provider couldn't be reached (`sso_unavailable`) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    completeSsoSignIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SsoCallbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Signed in; the session cookie is set */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoSignedIn"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            402: components["responses"]["LimitReached"];
+            /** @description Not from the app's origin (`invalid_origin`), deprovisioned by SCIM (`sso_deprovisioned`), the account was deleted (`account_deleted`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description This backend doesn't run native sign-in (`native_auth_disabled`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Another session is active */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionConflict"];
+                };
+            };
+            429: components["responses"]["AuthThrottled"];
+            /** @description The identity provider couldn't be reached (`sso_unavailable`) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     openSession: {
@@ -12305,6 +13111,361 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+        };
+    };
+    scimServiceProviderConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/scim+json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: components["responses"]["ScimError"];
+        };
+    };
+    scimListUsers: {
+        parameters: {
+            query?: {
+                filter?: string;
+                startIndex?: number;
+                count?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/scim+json": components["schemas"]["ScimListResponse"];
+                };
+            };
+            400: components["responses"]["ScimError"];
+            401: components["responses"]["ScimError"];
+        };
+    };
+    scimCreateUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/scim+json": components["schemas"]["ScimUserInput"];
+                "application/json": components["schemas"]["ScimUserInput"];
+            };
+        };
+        responses: {
+            /** @description Provisioned */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/scim+json": components["schemas"]["ScimUser"];
+                };
+            };
+            400: components["responses"]["ScimError"];
+            401: components["responses"]["ScimError"];
+            409: components["responses"]["ScimError"];
+        };
+    };
+    scimGetUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+                scimId: components["parameters"]["ScimId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/scim+json": components["schemas"]["ScimUser"];
+                };
+            };
+            401: components["responses"]["ScimError"];
+            404: components["responses"]["ScimError"];
+        };
+    };
+    scimReplaceUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+                scimId: components["parameters"]["ScimId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/scim+json": components["schemas"]["ScimUserInput"];
+                "application/json": components["schemas"]["ScimUserInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/scim+json": components["schemas"]["ScimUser"];
+                };
+            };
+            400: components["responses"]["ScimError"];
+            401: components["responses"]["ScimError"];
+            404: components["responses"]["ScimError"];
+            409: components["responses"]["ScimError"];
+        };
+    };
+    scimDeleteUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+                scimId: components["parameters"]["ScimId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deprovisioned */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["ScimError"];
+            404: components["responses"]["ScimError"];
+            409: components["responses"]["ScimError"];
+        };
+    };
+    scimPatchUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+                scimId: components["parameters"]["ScimId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/scim+json": components["schemas"]["ScimPatch"];
+                "application/json": components["schemas"]["ScimPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/scim+json": components["schemas"]["ScimUser"];
+                };
+            };
+            400: components["responses"]["ScimError"];
+            401: components["responses"]["ScimError"];
+            404: components["responses"]["ScimError"];
+            409: components["responses"]["ScimError"];
+        };
+    };
+    scimListGroups: {
+        parameters: {
+            query?: {
+                filter?: string;
+                startIndex?: number;
+                count?: number;
+                excludedAttributes?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/scim+json": components["schemas"]["ScimListResponse"];
+                };
+            };
+            400: components["responses"]["ScimError"];
+            401: components["responses"]["ScimError"];
+        };
+    };
+    scimCreateGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/scim+json": components["schemas"]["ScimGroupInput"];
+                "application/json": components["schemas"]["ScimGroupInput"];
+            };
+        };
+        responses: {
+            /** @description Made */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/scim+json": components["schemas"]["ScimGroup"];
+                };
+            };
+            400: components["responses"]["ScimError"];
+            401: components["responses"]["ScimError"];
+            409: components["responses"]["ScimError"];
+        };
+    };
+    scimGetGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+                scimId: components["parameters"]["ScimId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/scim+json": components["schemas"]["ScimGroup"];
+                };
+            };
+            401: components["responses"]["ScimError"];
+            404: components["responses"]["ScimError"];
+        };
+    };
+    scimReplaceGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+                scimId: components["parameters"]["ScimId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/scim+json": components["schemas"]["ScimGroupInput"];
+                "application/json": components["schemas"]["ScimGroupInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/scim+json": components["schemas"]["ScimGroup"];
+                };
+            };
+            400: components["responses"]["ScimError"];
+            401: components["responses"]["ScimError"];
+            404: components["responses"]["ScimError"];
+            409: components["responses"]["ScimError"];
+        };
+    };
+    scimDeleteGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+                scimId: components["parameters"]["ScimId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["ScimError"];
+            404: components["responses"]["ScimError"];
+        };
+    };
+    scimPatchGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description the SCIM `id`: the account's id (Users) or the team's (Groups) */
+                scimId: components["parameters"]["ScimId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/scim+json": components["schemas"]["ScimPatch"];
+                "application/json": components["schemas"]["ScimPatch"];
+            };
+        };
+        responses: {
+            /** @description Applied */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ScimError"];
+            401: components["responses"]["ScimError"];
+            404: components["responses"]["ScimError"];
+            409: components["responses"]["ScimError"];
         };
     };
 }

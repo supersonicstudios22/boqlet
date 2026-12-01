@@ -63,6 +63,8 @@ class SecurityConfiguration {
                         .requestMatchers(HttpMethod.HEAD, "/api/v1/plans", "/api/v1/auth/sign-up", "/api/v1/invitations/*", "/api/v1/legal/*", "/api/v1/support", "/api/v1/public/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/webhooks/billing/*").permitAll()
                         .requestMatchers(HttpMethod.POST, RequestPaths.AUTH_ACTIONS.toArray(String[]::new)).permitAll()
+                        // SCIM (review D-51) answers with its own token check (ScimController), never a session's.
+                        .requestMatchers("/api/v1/scim/**").permitAll()
                         .requestMatchers("/api/v1/**").authenticated()
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(unauthenticated));
@@ -78,7 +80,8 @@ class SecurityConfiguration {
                     .bearerTokenResolver(request -> {
                         String path = com.boqlet.api.http.RequestPaths.of(request);
                         boolean publicRoute = com.boqlet.api.http.RequestPaths.publicRead(request)
-                                || request.getMethod().equals("POST") && path.startsWith("/api/v1/webhooks/billing/");
+                                || request.getMethod().equals("POST") && path.startsWith("/api/v1/webhooks/billing/")
+                                || com.boqlet.api.http.RequestPaths.scim(path);
                         return publicRoute ? null : bearer.resolve(request);
                     })
                     .jwt(tokens -> tokens.decoder(decoder)));

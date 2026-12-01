@@ -44,6 +44,15 @@ tags:
       Native sign-in (P50): email and password on the boqlet domain. Served only by a backend that
       runs native sign-in (Java with `BOQLET_NATIVE_AUTH=true`); with it off, Java
       answers `404 native_auth_disabled`.
+  - name: sso
+    description: >-
+      Enterprise sign-in and provisioning per org (review D-51): verified email domains, the OIDC connection and the
+      SCIM token. Sign-in itself is under `auth` (`/auth/sso/*`), provisioning under `scim`.
+  - name: scim
+    description: >-
+      SCIM 2.0 (RFC 7643, RFC 7644) for an org's identity provider: Users are the org's people, Groups its teams. Base
+      URL `{api}/scim/v2`, inside `/api/v1` so the same edge route and request limits apply; authenticated by the org's
+      SCIM token (`scim` scheme), never by a session. Bodies are `application/scim+json` (`application/json` accepted).
   - name: sharing
   - name: public
   - name: legal
@@ -498,6 +507,132 @@ paths:
         The app filters by person and project.
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/TeamOverview" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /orgs/{orgId}/domains:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }]
+    get:
+      tags: [sso]
+      operationId: listOrgDomains
+      description: >-
+        The email domains the org has claimed for enterprise sign-in and provisioning (review D-51), with the DNS TXT
+        record that proves each. Owners and admins.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/OrgDomain" } } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [sso]
+      operationId: addOrgDomain
+      description: >-
+        Claims an email domain (review D-51): the answer names the TXT record to publish
+        (`_boqlet-verification.<domain>` with `boqlet-domain-verification=<token>`), then `verifyOrgDomain` checks it.
+        Owners only. A domain can be claimed by several orgs but verified by one: `409 domain_taken` when another org
+        verified it; `400 invalid_domain` for something that isn't a domain name. Audited `org.domain_added`.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/OrgDomainCreate" } } }
+      responses:
+        "201": { description: "Claimed, not yet verified", content: { application/json: { schema: { $ref: "#/components/schemas/OrgDomain" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /orgs/{orgId}/domains/{domain}:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }, { $ref: "#/components/parameters/Domain" }]
+    delete:
+      tags: [sso]
+      operationId: removeOrgDomain
+      description: >-
+        Gives up a domain (owners). People in it keep their accounts and memberships; SSO no longer covers it and SCIM
+        can't provision addresses in it. `409 sso_needs_domain` when it is the last verified domain of an enabled SSO
+        connection. Audited `org.domain_removed`.
+      responses:
+        "204": { description: Removed }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /orgs/{orgId}/domains/{domain}/verify:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }, { $ref: "#/components/parameters/Domain" }]
+    post:
+      tags: [sso]
+      operationId: verifyOrgDomain
+      description: >-
+        Looks up the domain's TXT record now (owners). `200` with the domain verified when
+        `_boqlet-verification.<domain>` holds `boqlet-domain-verification=<token>`; `409 domain_not_verified` when it
+        doesn't (yet: DNS changes can take a while), `409 domain_taken` when another org verified it first. Audited
+        `org.domain_verified`.
+      responses:
+        "200": { description: Verified, content: { application/json: { schema: { $ref: "#/components/schemas/OrgDomain" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /orgs/{orgId}/sso:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }]
+    get:
+      tags: [sso]
+      operationId: getSsoConnection
+      description: >-
+        The org's OIDC connection (review D-51), without its client secret, which is never returned. Owners and admins;
+        `204` when the org has none.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SsoConnection" } } } }
+        "204": { description: The org has no SSO connection }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    put:
+      tags: [sso]
+      operationId: putSsoConnection
+      description: >-
+        Creates or replaces the org's OIDC connection (owners). The issuer's discovery document
+        (`<issuer>/.well-known/openid-configuration`, https) is read and its `issuer` must be the one given:
+        `400 sso_discovery_failed` otherwise. The client secret is required the first time and kept when left out; it is
+        stored encrypted and never returned (`503 sso_unavailable` when the server has no signing secret to encrypt it).
+        Enabling needs a verified domain (`409 sso_needs_domain`); `enforced` (only with `enabled`) refuses password
+        sign-in for addresses in the verified domains (`403 sso_required`). The default role (not owner) is the org role
+        a person gets when their first SSO sign-in adds them to the org. Audited `sso.connection_saved` (never the
+        secret).
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SsoConnectionUpdate" } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { $ref: "#/components/schemas/SsoConnection" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { description: "No signing secret to encrypt the client secret with (`sso_unavailable`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    delete:
+      tags: [sso]
+      operationId: deleteSsoConnection
+      description: >-
+        Removes the connection (owners). Its people keep their accounts and memberships; they sign in with a password
+        (an account made by SSO sets one through "Forgot password"). The domains stay claimed. Audited
+        `sso.connection_deleted`.
+      responses:
+        "204": { description: Removed }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /orgs/{orgId}/scim/token:
+    parameters: [{ $ref: "#/components/parameters/OrgId" }]
+    get:
+      tags: [sso]
+      operationId: getScimToken
+      description: "When the org's SCIM token was made and last used (owners and admins); `204` when it has none. The token itself is shown only once, when made."
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ScimTokenInfo" } } } }
+        "204": { description: The org has no SCIM token }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [sso]
+      operationId: createScimToken
+      description: >-
+        Makes the org's SCIM bearer token (owners) for the identity provider's provisioning (`/scim/v2`, review D-51):
+        the answer is the only time it is shown; only its hash is kept. A new token revokes the previous one. Audited
+        `scim.token_created`.
+      responses:
+        "201": { description: "Made; copy the token now", content: { application/json: { schema: { $ref: "#/components/schemas/ScimTokenCreated" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    delete:
+      tags: [sso]
+      operationId: revokeScimToken
+      description: "Revokes the org's SCIM token (owners): provisioning stops until a new one is made. Audited `scim.token_revoked`."
+      responses:
+        "204": { description: Revoked }
         "403": { $ref: "#/components/responses/Forbidden" }
   /orgs/{orgId}/search:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
@@ -2392,7 +2527,9 @@ paths:
         step: `201` sets the opaque `boqlet_session` cookie (Secure, HttpOnly, SameSite=Lax, path
         `/api/v1`) and returns the session. `409 session_active` when another session is active,
         unless `takeover` is true. The request must come from the app's exact origin. Attempts are
-        throttled per source and per email (`429 auth_throttled`).
+        throttled per source and per email (`429 auth_throttled`). An address in a verified domain of an
+        org that enforces SSO is refused (`403 sso_required`, review D-51): it signs in through
+        `POST /auth/sso/start`.
       requestBody:
         required: true
         content:
@@ -2410,7 +2547,7 @@ paths:
         "201": { description: Signed in; the session cookie is set, content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { description: "Wrong email or password (`unauthenticated`); review D-47: the password is right and the account has two-step sign-in: no code (`mfa_required`) or a wrong one (`mfa_invalid`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
-        "403": { description: Not from the app's origin (`invalid_origin`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: "Not from the app's origin (`invalid_origin`); the address's org requires SSO (`sso_required`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "404": { description: This backend doesn't run native sign-in (`native_auth_disabled`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "409": { description: Another session is active, content: { application/json: { schema: { $ref: "#/components/schemas/SessionConflict" } } } }
         "429": { $ref: "#/components/responses/AuthThrottled" }
@@ -2569,6 +2706,57 @@ paths:
         "403": { description: Not from the app's origin (`invalid_origin`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "404": { description: This backend doesn't run native sign-in (`native_auth_disabled`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "429": { $ref: "#/components/responses/AuthThrottled" }
+  /auth/sso/start:
+    post:
+      tags: [auth]
+      operationId: startSsoSignIn
+      security: []
+      description: >-
+        The sign-in page's email-first step (review D-51). When the address is in a verified domain of an org whose SSO
+        connection is enabled, the answer is `sso: true` with the identity provider's authorization URL (authorization
+        code with PKCE S256, `state` and `nonce`, `redirect_uri` `{app}/sso/callback`), and an HttpOnly cookie
+        `boqlet_sso` (path `/api/v1/auth/sso`, ten minutes) binds the sign-in to this browser. Otherwise `sso: false`
+        and the page asks for the password. Says whether a domain uses SSO, never whether an address has an account.
+        `502 sso_unavailable` when the identity provider's discovery document can't be read. Throttled per source
+        (`429 auth_throttled`).
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SsoStartRequest" } } }
+      responses:
+        "200": { description: Where to sign in, content: { application/json: { schema: { $ref: "#/components/schemas/SsoStart" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: Not from the app's origin (`invalid_origin`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: This backend doesn't run native sign-in (`native_auth_disabled`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { $ref: "#/components/responses/AuthThrottled" }
+        "502": { description: "The identity provider couldn't be reached (`sso_unavailable`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /auth/sso/callback:
+    post:
+      tags: [auth]
+      operationId: completeSsoSignIn
+      security: []
+      description: >-
+        Completes an SSO sign-in (review D-51): the app's `/sso/callback` page sends the `state` and `code` the identity
+        provider returned, from the browser that started it (`boqlet_sso` cookie). The code is exchanged at the token
+        endpoint (with the PKCE verifier and the client secret) and the ID token checked: signature against the issuer's
+        JWKS, `iss`, `aud` (and `azp`), `exp`, `iat`, `nonce`, and an email in a verified domain of the connection
+        (`email_verified` not false). The account is found by the provider's subject, else by email, else made (just-in-time
+        provisioning); an account not yet in the org joins it with the connection's default role (the plan's seats are
+        checked, `402 limit_reached`); someone SCIM deprovisioned is refused (`403 sso_deprovisioned`). The session opens
+        as on `POST /auth/sign-in`: `201` sets `boqlet_session`; `409 session_active` when another session is active, and
+        the same `state` with `takeover: true` replaces it within the ten minutes (the code is used once). Any failed check
+        is `400 sso_failed` (`details.reason`). Audited `auth.sso_sign_in` in the org.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SsoCallbackRequest" } } }
+      responses:
+        "201": { description: Signed in; the session cookie is set, content: { application/json: { schema: { $ref: "#/components/schemas/SsoSignedIn" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "402": { $ref: "#/components/responses/LimitReached" }
+        "403": { description: "Not from the app's origin (`invalid_origin`), deprovisioned by SCIM (`sso_deprovisioned`), the account was deleted (`account_deleted`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { description: This backend doesn't run native sign-in (`native_auth_disabled`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: Another session is active, content: { application/json: { schema: { $ref: "#/components/schemas/SessionConflict" } } } }
+        "429": { $ref: "#/components/responses/AuthThrottled" }
+        "502": { description: "The identity provider couldn't be reached (`sso_unavailable`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /sessions:
     post:
       tags: [sessions]
@@ -3188,6 +3376,189 @@ paths:
                   deniedAccess24h: { type: integer, description: "Review D-49: `access.denied` audit rows of the last 24 hours (a signed-in person's refused call, 403 or 404; at most one a minute per person, method and route)" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  # ───────────────────────────── SCIM 2.0 (review D-51) ─────────────────────────────
+  /scim/v2/ServiceProviderConfig:
+    get:
+      tags: [scim]
+      operationId: scimServiceProviderConfig
+      security: [{ scim: [] }]
+      description: "RFC 7643 §5: what this SCIM service supports (PATCH yes, bulk, sort, ETags and password change no, filter `eq` on `userName`, `externalId` and `displayName`, 200 results a page)."
+      responses:
+        "200": { description: OK, content: { application/scim+json: { schema: { type: object, additionalProperties: true } } } }
+        "401": { $ref: "#/components/responses/ScimError" }
+  /scim/v2/Users:
+    get:
+      tags: [scim]
+      operationId: scimListUsers
+      security: [{ scim: [] }]
+      description: >-
+        The org's people as SCIM Users (RFC 7644 §3.4.2): its members, and the people SCIM deactivated (`active: false`).
+        `filter` supports `userName eq "…"` and `externalId eq "…"` (other filters `400 invalidFilter`); `startIndex`
+        (1-based) and `count` (at most 200) page the list.
+      parameters:
+        - { name: filter, in: query, schema: { type: string, maxLength: 1000 } }
+        - { name: startIndex, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: count, in: query, schema: { type: integer, minimum: 0, maximum: 200, default: 100 } }
+      responses:
+        "200": { description: OK, content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimListResponse" } } } }
+        "400": { $ref: "#/components/responses/ScimError" }
+        "401": { $ref: "#/components/responses/ScimError" }
+    post:
+      tags: [scim]
+      operationId: scimCreateUser
+      security: [{ scim: [] }]
+      description: >-
+        Provisions a person (RFC 7644 §3.3): `userName` (or the primary email) must be an address in one of the org's
+        verified domains (`400 invalidValue` otherwise). An existing account with the address is used, else one is made
+        without a password (the person signs in with SSO). The person joins the org with the SSO connection's default
+        role (`member` without one); the plan's seats are checked (`409` with `detail`). `409 uniqueness` when they are
+        already provisioned. Audited `scim.user_created`.
+      requestBody:
+        required: true
+        content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimUserInput" } }, application/json: { schema: { $ref: "#/components/schemas/ScimUserInput" } } }
+      responses:
+        "201": { description: Provisioned, content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimUser" } } } }
+        "400": { $ref: "#/components/responses/ScimError" }
+        "401": { $ref: "#/components/responses/ScimError" }
+        "409": { $ref: "#/components/responses/ScimError" }
+  /scim/v2/Users/{scimId}:
+    parameters: [{ $ref: "#/components/parameters/ScimId" }]
+    get:
+      tags: [scim]
+      operationId: scimGetUser
+      security: [{ scim: [] }]
+      responses:
+        "200": { description: OK, content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimUser" } } } }
+        "401": { $ref: "#/components/responses/ScimError" }
+        "404": { $ref: "#/components/responses/ScimError" }
+    put:
+      tags: [scim]
+      operationId: scimReplaceUser
+      security: [{ scim: [] }]
+      description: >-
+        Replaces the person's SCIM attributes (RFC 7644 §3.5.1): `active`, `externalId`, the name. The address
+        (`userName`) can't change (`400 mutability`). `active: false` deprovisions: the org membership is removed (with
+        it the person's projects and teams in the org), their sessions end; the account and its audit history stay, and
+        SSO sign-in doesn't add them back. `active: true` adds them back with the default role. The last owner can't be
+        deprovisioned (`409`).
+      requestBody:
+        required: true
+        content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimUserInput" } }, application/json: { schema: { $ref: "#/components/schemas/ScimUserInput" } } }
+      responses:
+        "200": { description: OK, content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimUser" } } } }
+        "400": { $ref: "#/components/responses/ScimError" }
+        "401": { $ref: "#/components/responses/ScimError" }
+        "404": { $ref: "#/components/responses/ScimError" }
+        "409": { $ref: "#/components/responses/ScimError" }
+    patch:
+      tags: [scim]
+      operationId: scimPatchUser
+      security: [{ scim: [] }]
+      description: >-
+        RFC 7644 §3.5.2 operations on `active`, `externalId`, `displayName` and `name.*` (with or without a `path`; the
+        values Entra ID sends as strings, `"False"`, are read too). Deactivating deprovisions as `PUT` does. Audited
+        `scim.user_updated`, `scim.user_deactivated`, `scim.user_activated`.
+      requestBody:
+        required: true
+        content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimPatch" } }, application/json: { schema: { $ref: "#/components/schemas/ScimPatch" } } }
+      responses:
+        "200": { description: OK, content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimUser" } } } }
+        "400": { $ref: "#/components/responses/ScimError" }
+        "401": { $ref: "#/components/responses/ScimError" }
+        "404": { $ref: "#/components/responses/ScimError" }
+        "409": { $ref: "#/components/responses/ScimError" }
+    delete:
+      tags: [scim]
+      operationId: scimDeleteUser
+      security: [{ scim: [] }]
+      description: "Deprovisions the person as `active: false` does, and SCIM forgets them (`404` afterwards); the account and its audit history stay. Audited `scim.user_deleted`."
+      responses:
+        "204": { description: Deprovisioned }
+        "401": { $ref: "#/components/responses/ScimError" }
+        "404": { $ref: "#/components/responses/ScimError" }
+        "409": { $ref: "#/components/responses/ScimError" }
+  /scim/v2/Groups:
+    get:
+      tags: [scim]
+      operationId: scimListGroups
+      security: [{ scim: [] }]
+      description: "The org's teams (review D-31) as SCIM Groups. `filter` supports `displayName eq \"…\"` and `externalId eq \"…\"`; `excludedAttributes=members` leaves the members out."
+      parameters:
+        - { name: filter, in: query, schema: { type: string, maxLength: 1000 } }
+        - { name: startIndex, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: count, in: query, schema: { type: integer, minimum: 0, maximum: 200, default: 100 } }
+        - { name: excludedAttributes, in: query, schema: { type: string, maxLength: 200 } }
+      responses:
+        "200": { description: OK, content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimListResponse" } } } }
+        "400": { $ref: "#/components/responses/ScimError" }
+        "401": { $ref: "#/components/responses/ScimError" }
+    post:
+      tags: [scim]
+      operationId: scimCreateGroup
+      security: [{ scim: [] }]
+      description: >-
+        Makes a team (default project role `viewer`, an owner changes it in the app). Members that aren't in the org are
+        left out and named in the audit event (`scim.group_created`, `skipped`). `409 uniqueness` when a team has the name.
+        Teams staff projects, they don't follow into them (DEC-218): a group change never changes a project's members.
+      requestBody:
+        required: true
+        content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimGroupInput" } }, application/json: { schema: { $ref: "#/components/schemas/ScimGroupInput" } } }
+      responses:
+        "201": { description: Made, content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimGroup" } } } }
+        "400": { $ref: "#/components/responses/ScimError" }
+        "401": { $ref: "#/components/responses/ScimError" }
+        "409": { $ref: "#/components/responses/ScimError" }
+  /scim/v2/Groups/{scimId}:
+    parameters: [{ $ref: "#/components/parameters/ScimId" }]
+    get:
+      tags: [scim]
+      operationId: scimGetGroup
+      security: [{ scim: [] }]
+      responses:
+        "200": { description: OK, content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimGroup" } } } }
+        "401": { $ref: "#/components/responses/ScimError" }
+        "404": { $ref: "#/components/responses/ScimError" }
+    put:
+      tags: [scim]
+      operationId: scimReplaceGroup
+      security: [{ scim: [] }]
+      description: "Renames the team and replaces its members. Audited `scim.group_updated`."
+      requestBody:
+        required: true
+        content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimGroupInput" } }, application/json: { schema: { $ref: "#/components/schemas/ScimGroupInput" } } }
+      responses:
+        "200": { description: OK, content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimGroup" } } } }
+        "400": { $ref: "#/components/responses/ScimError" }
+        "401": { $ref: "#/components/responses/ScimError" }
+        "404": { $ref: "#/components/responses/ScimError" }
+        "409": { $ref: "#/components/responses/ScimError" }
+    patch:
+      tags: [scim]
+      operationId: scimPatchGroup
+      security: [{ scim: [] }]
+      description: >-
+        `add` and `remove` on `members` (`members[value eq "…"]` too), `replace` of `members`, `displayName` or
+        `externalId`. Changes the team's members only (D-31: projects keep theirs). Audited `scim.group_updated` with who
+        was added, removed and skipped. `204` (Entra ID and Okta don't read the group back).
+      requestBody:
+        required: true
+        content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimPatch" } }, application/json: { schema: { $ref: "#/components/schemas/ScimPatch" } } }
+      responses:
+        "204": { description: Applied }
+        "400": { $ref: "#/components/responses/ScimError" }
+        "401": { $ref: "#/components/responses/ScimError" }
+        "404": { $ref: "#/components/responses/ScimError" }
+        "409": { $ref: "#/components/responses/ScimError" }
+    delete:
+      tags: [scim]
+      operationId: scimDeleteGroup
+      security: [{ scim: [] }]
+      description: "Deletes the team; its people stay in the org and on the projects it staffed. Audited `scim.group_deleted`."
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/ScimError" }
+        "404": { $ref: "#/components/responses/ScimError" }
+
 components:
   securitySchemes:
     session:
@@ -3205,6 +3576,13 @@ components:
         OIDC access token, only when Java runs with an OIDC issuer (the Keycloak rollback, and the
         test harness's token decoder); it is sent together with the session cookie. Refused under
         native sign-in.
+    scim:
+      type: http
+      scheme: bearer
+      description: >-
+        An org's SCIM token (review D-51, `POST /orgs/{orgId}/scim/token`), for `/scim/v2/*` only: it acts for its org
+        and nothing else, with no session and no Origin check. A missing, unknown or revoked token is `401` with the
+        SCIM error body (which also carries `code: unauthenticated` and `message`).
 
   parameters:
     IdempotencyKey:
@@ -3238,6 +3616,8 @@ components:
     JobId: { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
     NotificationId: { name: notificationId, in: path, required: true, schema: { type: string, format: uuid } }
     ShareLinkId: { name: shareLinkId, in: path, required: true, schema: { type: string, format: uuid } }
+    Domain: { name: domain, in: path, required: true, schema: { type: string, maxLength: 253 } }
+    ScimId: { name: scimId, in: path, required: true, schema: { type: string, maxLength: 64 }, description: "the SCIM `id`: the account's id (Users) or the team's (Groups)" }
     Cursor: { name: cursor, in: query, schema: { type: string } }
     Limit: { name: limit, in: query, schema: { type: integer, default: 100, maximum: 1000 } }
 
@@ -3273,6 +3653,9 @@ components:
     JobAccepted:
       description: Job created
       content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } }
+    ScimError:
+      description: An RFC 7644 §3.12 error (`status`, `scimType`, `detail`), with boqlet's `code` and `message` too
+      content: { application/scim+json: { schema: { $ref: "#/components/schemas/ScimError" } } }
 
   schemas:
     # ── sessions (F01 §10) ──
@@ -3772,6 +4155,179 @@ components:
       properties:
         email: { type: string }
         purpose: { type: string, enum: [setup, reset, invitation] }
+
+    # ── enterprise sign-in and provisioning (review D-51) ──
+    SsoStartRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, maxLength: 254 }
+        returnTo: { type: string, maxLength: 2000, description: "where the app goes after signing in: a path on the app (`/…`), else `/`" }
+    SsoStart:
+      type: object
+      required: [sso]
+      properties:
+        sso: { type: boolean, description: "the address's domain signs in through its org's identity provider" }
+        authorizationUrl: { type: string, description: "with `sso`: open it in this window" }
+    SsoCallbackRequest:
+      type: object
+      required: [state]
+      properties:
+        state: { type: string, maxLength: 200 }
+        code: { type: string, maxLength: 4000, description: "the authorization code; may be left out only on a takeover retry" }
+        deviceLabel: { type: string, maxLength: 120 }
+        takeover: { type: boolean, default: false }
+    SsoSignedIn:
+      type: object
+      required: [session, returnTo]
+      properties:
+        session: { $ref: "#/components/schemas/Session" }
+        returnTo: { type: string, description: "the path given to `startSsoSignIn`" }
+    SsoDefaultRole: { type: string, enum: [admin, library_editor, member], description: "the org role a person's first SSO sign-in or SCIM provisioning gives (never owner)" }
+    SsoConnection:
+      type: object
+      required: [issuer, clientId, hasClientSecret, defaultRole, enabled, enforced, redirectUri]
+      properties:
+        issuer: { type: string }
+        clientId: { type: string }
+        hasClientSecret: { type: boolean, description: "a client secret is stored (it is never returned)" }
+        defaultRole: { $ref: "#/components/schemas/SsoDefaultRole" }
+        enabled: { type: boolean }
+        enforced: { type: boolean, description: "password sign-in refused for addresses in the verified domains (`403 sso_required`)" }
+        redirectUri: { type: string, description: "the redirect URI to register with the identity provider" }
+        updatedAt: { type: string, format: date-time }
+    SsoConnectionUpdate:
+      type: object
+      required: [issuer, clientId, defaultRole]
+      properties:
+        issuer: { type: string, minLength: 1, maxLength: 500, description: "https URL; `<issuer>/.well-known/openid-configuration` must answer" }
+        clientId: { type: string, minLength: 1, maxLength: 500 }
+        clientSecret: { type: string, minLength: 1, maxLength: 2000, description: "required the first time; left out, the stored one is kept" }
+        defaultRole: { $ref: "#/components/schemas/SsoDefaultRole" }
+        enabled: { type: boolean, default: false }
+        enforced: { type: boolean, default: false }
+    OrgDomain:
+      type: object
+      required: [domain, verified, txtName, txtValue, createdAt]
+      properties:
+        domain: { type: string }
+        verified: { type: boolean }
+        verifiedAt: { type: string, format: date-time }
+        txtName: { type: string, description: "the DNS name to publish the TXT record at: `_boqlet-verification.<domain>`" }
+        txtValue: { type: string, description: "the record's value: `boqlet-domain-verification=<token>`" }
+        createdAt: { type: string, format: date-time }
+    OrgDomainCreate:
+      type: object
+      required: [domain]
+      properties:
+        domain: { type: string, minLength: 3, maxLength: 253, description: "an email domain such as `example.com`" }
+    ScimTokenInfo:
+      type: object
+      required: [createdAt, baseUrl]
+      properties:
+        createdAt: { type: string, format: date-time }
+        lastUsedAt: { type: string, format: date-time }
+        createdBy: { $ref: "#/components/schemas/UserRef" }
+        baseUrl: { type: string, description: "the SCIM base URL to give the identity provider: `{api}/scim/v2`" }
+    ScimTokenCreated:
+      allOf:
+        - $ref: "#/components/schemas/ScimTokenInfo"
+        - type: object
+          required: [token]
+          properties:
+            token: { type: string, description: "shown only now" }
+    ScimMeta:
+      type: object
+      properties:
+        resourceType: { type: string, enum: [User, Group] }
+        created: { type: string, format: date-time }
+        lastModified: { type: string, format: date-time }
+        location: { type: string }
+    ScimUser:
+      type: object
+      description: "RFC 7643 §4.1: the User attributes boqlet keeps"
+      required: [schemas, id, userName, active]
+      properties:
+        schemas: { type: array, items: { type: string } }
+        id: { type: string }
+        externalId: { type: string }
+        userName: { type: string, description: "the account's email" }
+        displayName: { type: string }
+        name: { type: object, properties: { formatted: { type: string }, givenName: { type: string }, familyName: { type: string } } }
+        emails: { type: array, items: { type: object, properties: { value: { type: string }, type: { type: string }, primary: { type: boolean } } } }
+        active: { type: boolean, description: "a member of the org" }
+        groups: { type: array, items: { $ref: "#/components/schemas/ScimMemberRef" } }
+        meta: { $ref: "#/components/schemas/ScimMeta" }
+    ScimUserInput:
+      type: object
+      description: "A SCIM User as the identity provider sends it; attributes boqlet doesn't keep are ignored"
+      additionalProperties: true
+      properties:
+        userName: { type: string, maxLength: 254 }
+        externalId: { type: string, maxLength: 500 }
+        displayName: { type: string, maxLength: 120 }
+        active: { type: boolean }
+    ScimMemberRef:
+      type: object
+      required: [value]
+      properties:
+        value: { type: string }
+        display: { type: string }
+    ScimGroup:
+      type: object
+      description: "RFC 7643 §4.2: a team"
+      required: [schemas, id, displayName]
+      properties:
+        schemas: { type: array, items: { type: string } }
+        id: { type: string }
+        externalId: { type: string }
+        displayName: { type: string }
+        members: { type: array, items: { $ref: "#/components/schemas/ScimMemberRef" } }
+        meta: { $ref: "#/components/schemas/ScimMeta" }
+    ScimGroupInput:
+      type: object
+      additionalProperties: true
+      properties:
+        displayName: { type: string, maxLength: 200 }
+        externalId: { type: string, maxLength: 500 }
+        members: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/ScimMemberRef" } }
+    ScimPatch:
+      type: object
+      description: "RFC 7644 §3.5.2 PatchOp"
+      required: [Operations]
+      additionalProperties: true
+      properties:
+        schemas: { type: array, items: { type: string } }
+        Operations:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+            required: [op]
+            additionalProperties: true
+            properties:
+              op: { type: string, description: "add, remove or replace (any case)" }
+              path: { type: string, maxLength: 1000 }
+              value: { description: "the value: a scalar, an object or a list" }
+    ScimListResponse:
+      type: object
+      required: [schemas, totalResults, startIndex, itemsPerPage, Resources]
+      properties:
+        schemas: { type: array, items: { type: string } }
+        totalResults: { type: integer }
+        startIndex: { type: integer }
+        itemsPerPage: { type: integer }
+        Resources: { type: array, items: { type: object, additionalProperties: true } }
+    ScimError:
+      type: object
+      required: [schemas, status, code, message]
+      properties:
+        schemas: { type: array, items: { type: string } }
+        status: { type: string, description: "the HTTP status, as a string (RFC 7644)" }
+        scimType: { type: string, description: "e.g. invalidFilter, invalidValue, uniqueness, mutability" }
+        detail: { type: string }
+        code: { type: string, description: "boqlet's error code (api-conventions.md)" }
+        message: { type: string }
 
     # ── common ──
     Error:

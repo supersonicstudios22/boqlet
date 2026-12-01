@@ -35,7 +35,13 @@ public final class RequestPaths {
     /** The native sign-in routes anyone may POST to without a session (P50, P57); the Origin check still applies. */
     public static final java.util.List<String> AUTH_ACTIONS = java.util.List.of(
             "/api/v1/auth/sign-in", "/api/v1/auth/set-password", "/api/v1/auth/setup-link", "/api/v1/auth/sign-up",
-            "/api/v1/auth/password-reset");
+            "/api/v1/auth/password-reset", "/api/v1/auth/sso/start", "/api/v1/auth/sso/callback");
 
     public static boolean authAction(String path) { return AUTH_ACTIONS.contains(path); }
+
+    /**
+     * SCIM (review D-51): an org's identity provider calls it with the org's SCIM token, never with a session, so the
+     * session filters and the Origin check leave it alone; `ScimController` checks the token on every call.
+     */
+    public static boolean scim(String path) { return path.startsWith("/api/v1/scim/"); }
 }
