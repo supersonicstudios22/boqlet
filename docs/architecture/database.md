@@ -24,7 +24,7 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V11__platform_admin` | `admin_notes`, *`admin_org_milestones`*, *`admin_org_rows`* |
 | `V12__postgres_worker_queue` | queue columns on `jobs`; functions `queue_claim`, `queue_renew`, `queue_finish` (`SECURITY DEFINER`) |
 | `V13__maintenance` | `org_milestone_history`, `limit_notifications`; *`admin_org_milestones`* replaced |
-| `V14__provider_session_revocation` | `provider_session_revocations` (OIDC rollback only) |
+| `V14__provider_session_revocation` | `provider_session_revocations` (the removed OIDC sign-in's queue; unused since V57) |
 | `V15__native_credentials` | `native_credentials`, `native_setup_links`, `native_auth_limits` |
 | `V16__limit_event_actions` | *`admin_org_rows`* replaced (limit-event actions) |
 | `V26__run_log_measure_by_guid` | index `run_log_measure_by_guid` on `run_log_entries (run_id, entry->>'guid')` for measure-stage entries (a line's detail lists its elements' measuring, review C-10) |
@@ -40,6 +40,7 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V54__name_lookups_platform_switch` | columns `platform_settings.bsdd_lookup_allowed`, `name_suggestions_allowed` (off by default): the platform admin's switch for bSDD lookup and name suggestions (review E-29, D210) |
 | `V55__plan_request_close` | columns `plan_requests.closed_reason` (1–2000 characters), `closed_by` (review E-25) |
 | `V56__model_version_archived` | column `model_versions.archived_at`: an archived version is in no version picker (review E-26) |
+| `V57__provider_session_revocations_stopped` | trigger `sessions_revoke_provider` and function `queue_provider_session_revocation` dropped, `provider_session_revocations` emptied: the OIDC sign-in that read it is removed (D209, review E-24b). The table stays while the previous release, which a rollback starts, still prunes it; a later migration drops it |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes (its checksum
 covers every shipped preset file): a system preset whose file differs from its latest published version, or whose

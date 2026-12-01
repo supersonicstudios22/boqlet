@@ -64,7 +64,7 @@ public final class NativeIdentityFilter extends OncePerRequestFilter {
                             UsernamePasswordAuthenticationToken.authenticated(login.userId(), null, List.of()));
                 }
             } catch (ApiException failure) {
-                // Not signed in (or the session ended) is a 401 on /admin/* too, as in OIDC mode (P54 Q51, TF-081);
+                // Not signed in (or the session ended) is a 401 on /admin/* too (P54 Q51, TF-081);
                 // a signed-in non-admin, or another refusal there, is a 404 that doesn't reveal the console.
                 if (admin && failure.status() != HttpStatus.UNAUTHORIZED) {
                     failure = IdentityService.failure(HttpStatus.NOT_FOUND, "not_found", "The resource was not found.");

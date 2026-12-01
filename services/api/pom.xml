@@ -45,9 +45,12 @@
             <artifactId>bcprov-jdk18on</artifactId>
             <version>1.83</version>
         </dependency>
+        <!-- Enterprise sign-in (review D-51, identity/sso/OidcClient) checks the identity provider's ID token. The
+             version Spring Security 6.5 uses (it came through spring-boot-starter-oauth2-resource-server until D209). -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+            <groupId>com.nimbusds</groupId>
+            <artifactId>nimbus-jose-jwt</artifactId>
+            <version>9.37.4</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

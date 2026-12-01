@@ -24,14 +24,13 @@ checks part of them (`tests/contract`, docs/testing/README.md).
 - **Native sign-in (P50), the production mode:** `POST /auth/sign-in` sets the opaque session
   cookie `boqlet_session` (HttpOnly, SameSite=Lax, Path=/api/v1, Secure outside local HTTP).
   Every request sends it; state-changing requests must carry the exact app `Origin`
-  (`BOQLET_APP_URL`), otherwise they are refused. Bearer tokens are refused in this mode.
-- After sign-in the client opens the application session with `POST /sessions` (`409` when the
-  account is open elsewhere; retry with `takeover: true`, BR-54).
-- The OIDC bearer path is no rollback any more (D209): only the Java test harness and the shared
-  suites' Java target use it, with a test-only token decoder, until they sign in natively and it is
-  removed (review E-24, WP-E7b).
-- In `openapi.yaml` (C07): the security scheme `session` (cookie `boqlet_session`) is required on
-  every secured operation; `bearer` is the alternative that goes with it only in OIDC mode.
+  (`BOQLET_APP_URL`), otherwise they are refused. It is the only sign-in (D209): a bearer token
+  signs nobody in, and a request with only one is `401 unauthenticated`.
+- `POST /auth/sign-in` answers `409 session_active` when the account is open elsewhere; retry with
+  `takeover: true` (BR-54). After sign-in the app binds to that session with `POST /sessions`, which
+  answers it.
+- In `openapi.yaml` (C07, C103): the security scheme `session` (cookie `boqlet_session`) is required on
+  every secured operation; SCIM's operations take the org's `scim` token instead.
 - Public endpoints (`security: []`): `POST /auth/sign-in`, `POST /auth/set-password`, `POST /auth/setup-link`,
   `POST /auth/sign-up`, `POST /auth/password-reset`, `GET /auth/sign-up`, `GET /plans`, invitation
   previews by token, `GET /legal/{kind}` (the terms and privacy notice, review D-10), `GET /support` (D-11),

@@ -44,12 +44,12 @@ public class Realtime {
                 org, project, event, json.object(data).toString());
     }
 
-    public SseEmitter connect(Login login, String lastId, Instant expiry) {
+    /** A live stream for the signed-in session; it ends after five minutes and the client reconnects (`Last-Event-ID`). */
+    public SseEmitter connect(Login login, String lastId) {
         long cursor = cursor(lastId);
         UUID actor = login.userId();
         UUID session = login.session().getId();
         Instant stop = Instant.now().plus(Duration.ofMinutes(5));
-        if (expiry != null && expiry.isBefore(stop)) stop = expiry;
         long duration = Math.max(1000, Duration.between(Instant.now(), stop).toMillis());
         var emitter = new SseEmitter(duration + 5000);
         var alive = new AtomicBoolean(true);

@@ -38,19 +38,20 @@ email and password on the boqlet domain; the Java API owns the credentials:
   so an office behind one address isn't locked out by its own sign-ins (`NativeAuthController`).
   Over a limit the API answers `429 auth_throttled`, without a `Retry-After` header.
 - The session is an opaque cookie `boqlet_session`: `HttpOnly`, `SameSite=Lax`, `Path=/api/v1`,
-  `Secure` unless `BOQLET_SECURE_COOKIE=false` (local plain HTTP only). `NativeIdentityFilter`
-  refuses bearer tokens and requires the exact app origin (`BOQLET_APP_URL`) on state-changing
-  requests.
+  `Secure` unless `BOQLET_SECURE_COOKIE=false` (local plain HTTP only). It is the only credential:
+  `NativeIdentityFilter` checks it on every request and requires the exact app origin
+  (`BOQLET_APP_URL`) on state-changing requests; a bearer token signs nobody in (a request with only
+  one is `401`, `ApiFoundationTest`). SCIM's org token is checked by `ScimController` alone.
 - Two-step sign-in (TOTP and recovery codes) is built (D-47): per person, required by an org's
   setting, and required of platform admins for the console (`BOQLET_PLATFORM_ADMIN_MFA`). A vendor
   (pricing module) signs up from an invitation through the same native sign-in. Not built: SAML
   (enterprise SSO is OIDC only, below).
-- **The legacy OIDC path is being removed (D209, review E-24).** The app's Keycloak adapter, the
-  pilot's `legacy-identity` compose profile, its realm file and the `auth.booqlet.com` route are gone;
-  the Java side (`identity/OidcConfiguration.java`, `IdentityFilter`, `ProviderSessionRevocations`,
-  active only when `BOQLET_OIDC_ISSUER` is set, which the pilot never sets) stays until the Java test
-  harness and the shared suites' Java target sign in natively (WP-E7b): they authenticate through a
-  test-only JWT decoder on this path (`docs/testing/README.md`).
+- **The legacy OIDC sign-in is removed (D209, reviews E-24 and E-24b).** No Keycloak adapter, compose
+  profile, realm file or `auth.booqlet.com` route, and in Java no bearer-token path: `OidcConfiguration`,
+  `IdentityFilter`'s bearer sign-in, `ProviderSessionRevocations`, the `BOQLET_OIDC_*` and
+  `BOQLET_PILOT_EMAILS` settings and the OAuth2 resource-server library are gone. The Java tests and the
+  shared suites sign in natively, as the pilot does (`docs/testing/README.md`). Enterprise sign-in per
+  org (below) is separate code.
 
 **Enterprise sign-in and provisioning per org (review D-51, D192, D193).** An org's owner proves an email
 domain, connects the org's identity provider (OpenID Connect) and may give it a SCIM token
@@ -114,8 +115,7 @@ details and may retry with `takeover: true`; takeover marks the old row `replace
 by default, Settings in the admin console), or an org's shorter one for its members (the shortest of
 a person's orgs): every check uses the SQL function `session_idle(user)` (V30, review D-13); expired
 by `maintenance/Maintenance.java`. A session records the browser and system named by its
-User-Agent (`UserAgents.java`; no versions, no IP geolocation) for the takeover question. With the OIDC rollback,
-provider sessions are also revoked through `ProviderSessionRevocations` when configured.
+User-Agent (`UserAgents.java`; no versions, no IP geolocation) for the takeover question.
 
 ## Authorisation
 

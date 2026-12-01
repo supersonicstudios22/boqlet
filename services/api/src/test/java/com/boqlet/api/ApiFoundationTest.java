@@ -121,6 +121,29 @@ class ApiFoundationTest {
                 .isEqualTo(204);
     }
 
+    /**
+     * D209 (review E-24b): the session cookie is the only credential. A bearer token, a well-formed JWT or not, signs
+     * nobody in: alone it is 401 on reads, writes and opening a session; beside a session's cookie it changes nothing.
+     */
+    @Test
+    void aBearerTokenAloneIsNotSignedIn() throws Exception {
+        var person = signIn().browser("bearer-only@example.test");
+        String jwt = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJiZWFyZXItb25seSIsInNpZCI6InMiLCJlbWFpbCI6ImJlYXJlci1vbmx5QGV4YW1wbGUudGVzdCJ9.c2ln";
+        for (String token : java.util.List.of(jwt, "bearer-only")) {
+            String bearer = "Bearer " + token;
+            http.perform(get("/api/v1/me").header(HttpHeaders.AUTHORIZATION, bearer))
+                    .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("unauthenticated"));
+            http.perform(post("/api/v1/sessions").header(HttpHeaders.AUTHORIZATION, bearer).header("Origin", ORIGIN)
+                            .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content("{\"deviceLabel\":\"Bearer\"}"))
+                    .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("unauthenticated"));
+            http.perform(post("/api/v1/orgs").header(HttpHeaders.AUTHORIZATION, bearer).header("Origin", ORIGIN)
+                            .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content("{\"name\":\"Bearer\",\"slug\":\"bearer\"}"))
+                    .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("unauthenticated"));
+            http.perform(get("/api/v1/me").header(HttpHeaders.AUTHORIZATION, bearer).cookie(person)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.user.email").value("bearer-only@example.test"));
+        }
+    }
+
     /** BR-54 (F01 §10): one active session per account; signing in elsewhere asks first, and a takeover ends the first. */
     @Test
     void oneSessionPerAccountAndTakeover() throws Exception {

@@ -1,8 +1,6 @@
 package com.boqlet.api.http;
 
-import com.boqlet.api.identity.IdentityFilter;
 import com.boqlet.api.identity.IdentityService;
-import com.boqlet.api.identity.Sessions;
 import com.boqlet.api.identity.NativeCredentials;
 import com.boqlet.api.identity.NativeIdentityFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,18 +14,19 @@ import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
-import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 
+/**
+ * One way to sign in (P50, D209): the native session cookie, checked by {@code NativeIdentityFilter}. There is no
+ * bearer-token sign-in: an `Authorization` header signs nobody in (SCIM checks its own token, `ScimController`).
+ * Without `BOQLET_NATIVE_AUTH=true` nobody can sign in, and every secured route answers 401.
+ */
 @Configuration
 class SecurityConfiguration {
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity security, ObjectMapper json,
-            ObjectProvider<JwtDecoder> decoders, IdentityService identities, Sessions sessions,
+    SecurityFilterChain securityFilterChain(HttpSecurity security, ObjectMapper json, IdentityService identities,
             ObjectProvider<NativeCredentials> nativeCredentials, @Value("${BOQLET_APP_URL:}") String origin) throws Exception {
         AuthenticationEntryPoint unauthenticated = (request, response, failure) -> {
             response.setStatus(401);
@@ -71,21 +70,6 @@ class SecurityConfiguration {
         var nativeAuth = nativeCredentials.getIfAvailable();
         if (nativeAuth != null) {
             security.addFilterBefore(new NativeIdentityFilter(nativeAuth, identities, json, origin), AnonymousAuthenticationFilter.class);
-            return security.build();
-        }
-        var decoder = decoders.getIfAvailable();
-        if (decoder != null) {
-            var bearer = new DefaultBearerTokenResolver();
-            security.oauth2ResourceServer(oauth -> oauth.authenticationEntryPoint(unauthenticated)
-                    .bearerTokenResolver(request -> {
-                        String path = com.boqlet.api.http.RequestPaths.of(request);
-                        boolean publicRoute = com.boqlet.api.http.RequestPaths.publicRead(request)
-                                || (request.getMethod().equals("POST") && path.startsWith("/api/v1/webhooks/billing/"))
-                                || com.boqlet.api.http.RequestPaths.scim(path);
-                        return publicRoute ? null : bearer.resolve(request);
-                    })
-                    .jwt(tokens -> tokens.decoder(decoder)));
-            security.addFilterAfter(new IdentityFilter(identities, sessions, json), BearerTokenAuthenticationFilter.class);
         }
         return security.build();
     }

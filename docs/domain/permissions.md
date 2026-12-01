@@ -146,7 +146,7 @@ link includes (F18, BR-56). Nothing else, and no writes.
 `User.platformRole = "admin"`. They reach only `/admin/*` (F19): metadata, counts, usage,
 subscription and entitlement changes, notes, ending a user's session. They have no access to
 org endpoints or project content by that role (BR-57). Signed-in non-admins get `404` on `/admin/*`; without a session (or with one that ended) it
-answers `401` like every other route, in native and OIDC mode alike (P54 Q51, TF-081).
+answers `401` like every other route (P54 Q51, TF-081).
 
 ## Pricing module (P36)
 

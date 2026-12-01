@@ -19,8 +19,6 @@ servers:
   - url: /api/v1
 security:
   - session: []
-  - session: []
-    bearer: []
 tags:
   - name: me
   - name: orgs
@@ -3864,14 +3862,8 @@ components:
       description: >-
         The opaque application session (P50). Native sign-in (`POST /auth/sign-in`) sets it as an
         HttpOnly, SameSite=Lax cookie on `/api/v1`; state-changing requests must also carry the
-        exact app `Origin`. One active session per account (`POST /sessions`, BR-54).
-    bearer:
-      type: http
-      scheme: bearer
-      description: >-
-        OIDC access token, only when Java runs with an OIDC issuer (the Keycloak rollback, and the
-        test harness's token decoder); it is sent together with the session cookie. Refused under
-        native sign-in.
+        exact app `Origin`. One active session per account (`POST /sessions`, BR-54). It is the
+        only credential (D209): a bearer token signs nobody in, outside SCIM's own token (`scim`).
     scim:
       type: http
       scheme: bearer

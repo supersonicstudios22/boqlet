@@ -55,7 +55,7 @@ public class NativeCredentials {
     public static final int LINK_REQUESTS_PER_EMAIL = 3;
     /**
      * The accounts a reset link may set a password for: those with one, and those an org's identity provider made (SSO or
-     * SCIM, review D-51), which have none until the person asks; a legacy OIDC account isn't one.
+     * SCIM, review D-51), which have none until the person asks; an account the removed OIDC sign-in made (D209) isn't one.
      */
     private static final String RESETTABLE = """
             (EXISTS (SELECT 1 FROM native_credentials c WHERE c.user_id = u.id)

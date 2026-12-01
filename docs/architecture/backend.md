@@ -15,7 +15,7 @@ the ArchUnit test `CoreArchitectureTest` keeps the core free of module dependenc
 
 | Package | Owns (tables) | Main responsibilities (main classes) |
 |---|---|---|
-| `identity` | users, sessions, native_credentials, native_setup_links, native_auth_limits, provider_session_revocations; in `identity.sso`: org_domains, org_sso_connections, sso_sign_ins, sso_identities | Native sign-in and setup links (`NativeAuthController`, `NativeCredentials`, `NativeIdentityFilter`), the one active session and takeover (`SessionController`, `Sessions`, `SessionConflict`), `GET /me` (`MeController`, `IdentityService`); SSO per org (review D-51: `SsoAuthController`, and in `identity.sso` `SsoSignIn`, `OidcClient`, `OutboundHttp`, `SsoConnections`, `OrgDomains`, `DomainVerifier`, `SecretBox`, `SsoSettingsController`); OIDC rollback (`OidcConfiguration`, `IdentityFilter`, `ProviderSessionRevocations`) |
+| `identity` | users, sessions, native_credentials, native_setup_links, native_auth_limits; in `identity.sso`: org_domains, org_sso_connections, sso_sign_ins, sso_identities | Native sign-in and setup links (`NativeAuthController`, `NativeCredentials`, `NativeIdentityFilter`), the one active session and takeover (`SessionController`, `Sessions`, `SessionConflict`), `GET /me` (`MeController`, `IdentityService`); SSO per org (review D-51: `SsoAuthController`, and in `identity.sso` `SsoSignIn`, `OidcClient`, `OutboundHttp`, `SsoConnections`, `OrgDomains`, `DomainVerifier`, `SecretBox`, `SsoSettingsController`) |
 | `org` | orgs, memberships, org_invitations, teams, team_members, org_data_exports | Orgs, members, invitations, teams (review D-31), settings, setup progress, the "Needs you" attention list (`OrgController`, `Orgs`, `Invitations`, `Teams`, `Attention`, `OrgAccess`); the org's data export, a zip written by the API itself (`OrgDataExports`, `OrgDataExportWriter`, review D-48) |
 | `scim` | org_scim_tokens, org_scim_users | SCIM 2.0 for an org's identity provider at `/api/v1/scim/v2` (review D-51): token (`ScimTokens`), Users (`ScimUsers`), Groups as teams (`ScimGroups`), `ScimController` |
 | `billing` | plans, subscriptions, limit_events, limit_notifications, plan_requests, billing_webhook_events | Plans, effective entitlements and limit checks (`EntitlementService`, `LimitReached` → `402`), limit alerts, billing endpoints through the payment provider (`BillingController`, `PaymentProvider`, "Payment provider" below) |
@@ -121,7 +121,7 @@ the request's address); then, outside the snapshot, each model version's origina
 `DELETE /me` (`AccountDeletion`) anonymises the person instead of erasing the row that audit events, decisions,
 line edits, comments and uploads point at: name `Deleted user`, email `deleted-<id>@deleted.invalid` (the address
 is free again), `auth_subject` `deleted:<id>`, `deleted_at`, no platform role or preferences; the password, setup
-links, sessions (the active one ended first, so an OIDC session is revoked at the provider), memberships (and with
+links, sessions (the active one ended first), memberships (and with
 them project and team places), notifications, presence and unsent mail go. It is refused while they are the only
 owner of an org that isn't being deleted (`409 last_owner`, `details.orgs`) or the platform's only admin. Every
 view that names a person resolves the name from `users` without filtering deleted accounts and leaves their email

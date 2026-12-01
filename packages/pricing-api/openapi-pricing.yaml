@@ -24,8 +24,6 @@ servers:
   - url: /api/v1
 security:
   - session: []
-  - session: []
-    bearer: []
 tags:
   - name: pricing-vendors
   - name: pricing-rates
@@ -940,10 +938,6 @@ components:
       type: apiKey
       in: cookie
       name: boqlet_session
-      description: Same as the core API.
-    bearer:
-      type: http
-      scheme: bearer
       description: Same as the core API.
 
   parameters:

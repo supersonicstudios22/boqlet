@@ -30,37 +30,16 @@ using PostgreSQL dispatch.
 
 ## Sign-in
 
-The pilot and the local stack use native sign-in (P50): set `BOQLET_NATIVE_AUTH=true`; the
-first owner gets a one-hour setup link (`ops/pilot/issue-setup-link.sh`, locally
-`npm run local:user`). Runbook: `docs/operations/auth-and-deploys.md`. The OIDC settings below are
-kept for the Keycloak rollback.
+The pilot and the local stack use native sign-in (P50), the only sign-in (D209): set
+`BOQLET_NATIVE_AUTH=true`; the first owner gets a one-hour setup link (`ops/pilot/issue-setup-link.sh`,
+locally `npm run local:user`). Runbook: `docs/operations/auth-and-deploys.md`.
 
-Set `BOQLET_OIDC_ISSUER` and `BOQLET_OIDC_AUDIENCE` to enable OIDC authentication.
-The access token must contain `sub`, `sid`, `email`, and `email_verified=true`.
-Set `BOQLET_PILOT_EMAILS` to the comma-separated verified addresses of initial pilot leads.
-A pending organisation invitation also grants access when the verified address matches.
-
-After obtaining the access token, call `POST /api/v1/sessions` to establish the application
-session. Retain the returned HttpOnly cookie and send it with the bearer token on authenticated
-requests. A second provider session gets a conflict with the active session's details.
-The client can retry with `takeover: true` after confirmation. A replaced session is immediately
-rejected on subsequent API requests. Sessions expire after twelve hours of inactivity.
-Use `BOQLET_SECURE_COOKIE=false` for local development over HTTP. The default is secure.
-
-For Keycloak the frontend uses `NEXT_PUBLIC_AUTH_ADAPTER=keycloak` and the public
-`NEXT_PUBLIC_KEYCLOAK_URL`, `NEXT_PUBLIC_KEYCLOAK_REALM`, and `NEXT_PUBLIC_KEYCLOAK_CLIENT_ID`
-build settings. The Keycloak client is public with standard flow, PKCE S256,
-an exact application web origin and redirects to the app. Include the API
-audience in access tokens and configure verified email in the realm. The frontend
-uses same-origin `/api/v1`. In local development `API_PROXY_TARGET` can point to
-the Java API. Wait for OIDC discovery before starting Java.
-
-To remove provider sessions on takeover, logout, administration or expiry set
-`BOQLET_OIDC_REVOCATION_CLIENT_ID` and `BOQLET_OIDC_REVOCATION_CLIENT_SECRET` in
-the API only. The confidential client needs a Keycloak service account authorised
-to remove sessions in that realm. The outbox retries through provider downtime.
-The PostgreSQL session is invalidated immediately and retired provider session
-IDs cannot open another app session.
+`POST /api/v1/auth/sign-in` sets the HttpOnly session cookie; send it on every request, with the app's
+exact `Origin` (`BOQLET_APP_URL`) on state-changing ones. A bearer token signs nobody in. A second
+sign-in of the same account gets a conflict with the active session's details; the client can retry
+with `takeover: true` after confirmation, and the replaced session is rejected on its next request.
+Sessions expire after the platform's idle time (twelve hours by default). Use
+`BOQLET_SECURE_COOKIE=false` for local development over HTTP. The default is secure.
 
 ## Invitations
 
@@ -151,8 +130,7 @@ ingested on `LISTEN job_finished` with one-second polling as fallback.
 - Platform admin access requires the database role flag on a verified pilot login.
   Grant `users.platform_role='admin'` to a specific enrolled account through
   database administration (locally: `npm run local:admin -- <email>`). Native sign-in has
-  no MFA yet, for admins included (`docs/architecture/security.md`); with the Keycloak
-  rollback, configure MFA for the admin identity there.
+  two-step sign-in, required of platform admins for the console (`docs/architecture/security.md`).
   Admin views use account metadata and counts. App permissions remain tied to
   organisation and project memberships.
 - Scheduled maintenance keeps the live replay window bounded, expires idle

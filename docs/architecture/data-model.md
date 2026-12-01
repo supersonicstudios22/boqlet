@@ -61,7 +61,7 @@ the core model. They live in the module's own schema and reference core entities
 | email | string | unique, lower-cased |
 | name | string | |
 | locale | string | BCP 47, default `en` |
-| authSubject | string | stable identity key; unique. With native sign-in (P50) the API assigns it; with the OIDC rollback it is the provider's `sub` |
+| authSubject | string | stable identity key; unique. Native sign-in (P50) assigns `native:<id>`, enterprise sign-in and SCIM `sso:…` and `scim:…` (D-51); an account the removed OIDC sign-in made (D209) keeps the provider's `sub` |
 | platformRole | `admin`? | operator of the product (F19); set in the database only (`npm run local:admin`, `docs/operations/auth-and-deploys.md`) |
 | createdAt | datetime | |
 

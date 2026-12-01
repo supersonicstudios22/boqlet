@@ -42,7 +42,7 @@ suites, and the pilot for the acceptance walk. Stage 0 was run once before this 
 |---|---|---|
 | Engine (Python) | `engine/ifc_boq`, `engine/tests` (115 test functions, 211 collected; Duplex acceptance) | Also the workers (`worker_http`, `worker_queue`), CLI (`npm run boq`), corpus runner |
 | Java API | `services/api` (Spring Boot 3.5, Java 21, Maven, Flyway V1–V16, 17 packages) | Native sign-in (P50), HTTP and queue transports, SSE, the shared suites through `NativeWorkerTest` |
-| Product app | `apps/app` (Next.js, 41 pages) | Auth adapters `native` (default) and `keycloak` (rollback). `e2e-java/` (5 specs, 13 tests) runs on the harness |
+| Product app | `apps/app` (Next.js, 41 pages) | Auth adapter `native` (the only one, D209). `e2e-java/` (5 specs, 13 tests) runs on the harness |
 | Contracts | `packages/api/openapi.yaml` (162 operations), `packages/pricing-api/openapi-pricing.yaml`, `packages/types` | Lint, codegen drift, Java implements every core operation |
 | Shared suites | `tests/contract` (6 files), `tests/scenarios` (24 files, ~173 tests + 2 todo), `tests/perf` (`api.test.ts`, `engine_timing.py`) | Java only, inside `NativeWorkerTest` (they need its test-only routes; they can't run against the local stack) |
 | Local stack | `ops/local/compose.yaml`, `scripts/local.mjs` | Java, engine worker (HTTP transport), PostgreSQL 16, SeaweedFS, MailHog |

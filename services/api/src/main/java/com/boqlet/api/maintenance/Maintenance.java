@@ -54,7 +54,6 @@ public class Maintenance {
             database.update("DELETE FROM boq_presence WHERE expires_at <= now()");
             database.update("DELETE FROM idempotency_keys WHERE created_at <= now() - interval '24 hours'");
             database.update("DELETE FROM limit_notifications WHERE period < current_date - interval '1 year'");
-            database.update("DELETE FROM provider_session_revocations WHERE created_at < now() - interval '7 days'");
         });
     }
 

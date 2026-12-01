@@ -19,7 +19,6 @@ trap 'rm -f "$temp"' EXIT HUP INT TERM
   done
   printf 'STORAGE_ACCESS_KEY=boqlet_%s\n' "$(openssl rand -hex 8)"
   cat <<'EOF'
-PILOT_EMAILS=
 ENGINE_QUEUE_CONCURRENCY=1
 ENGINE_QUEUE_POOL=default
 ENGINE_QUEUE_MEMORY=4g
