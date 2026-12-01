@@ -251,7 +251,15 @@
     "large": {
       "note": "This BoQ has {count, number} lines, so it opens grouped: open a group to see its lines and a line to see how it is calculated and edit it. Quantities are edited in their cells.",
       "more": "Show more lines",
-      "editQuantity": "Edit the quantity of “{line}”"
+      "editQuantity": "Edit the quantity of “{line}”",
+      "editDescription": "Edit the description of “{line}”",
+      "editUnit": "Edit the unit of “{line}”",
+      "editItem": "Move “{line}” to another code",
+      "selectGroup": "Select every line of “{group}”",
+      "selectFiltered": "Select every line shown",
+      "keysTruncated": "Only the first {count, number} lines were selected: act on them, then select the rest.",
+      "notApplied": "Not applied above 20,000 lines: {filters}. The 3D view applies them.",
+      "positionsNote": "Numbers are those of the last run: edits since renumber at the next run."
     }
   },
   "shortcuts": {

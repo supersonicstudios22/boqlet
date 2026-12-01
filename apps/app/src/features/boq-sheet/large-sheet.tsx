@@ -6,12 +6,19 @@
  * lines a page at a time. Group by a classification, by storey or by "measured as" (`~storey` / `~rule` on the
  * server, review E-30), or list the lines page by page. A line opens its detail as in the sheet.
  *
- * Edits (review E-30): the working version's edits lie over each loaded page by line key (`effectiveLines`), so an
- * edit, here or by someone else (the realtime stream refreshes the BoQ's edits), shows in every open group at once.
- * The quantity is edited in its cell, with a reason; the line's other edits and actions (exclude, restore, mark to
- * confirm, add a line below, a manual line's edit and delete) are in its detail; "Add line" adds a manual line,
- * listed on top until the next run places it. Moves, ticking several lines, the positions column and the shared 3D
- * filter stay in the full sheet (known limitations).
+ * Edits (review E-30, E-30b): the working version's edits lie over each loaded page by line key (`effectiveLines`), so
+ * an edit, here or by someone else (the realtime stream refreshes the BoQ's edits), shows in every open group at once.
+ * Item (a move to another code), description, unit and quantity are edited in their cells (a quantity with a reason);
+ * a line is dragged onto another (placed after it, and moved to its code) or onto a group of the Group-by
+ * classification (moved there). Lines are ticked one by one (shift-click: a range of the loaded lines), a whole group
+ * or every line the filters leave, by key, without loading them (`/lines/keys`); the bulk bar moves, excludes and
+ * restores them. The line's other edits and actions are in its detail; "Add line" adds a manual line, listed on top
+ * until the next run places it. No. is the run's position number (`positionNo`, `BoqExports.numbers` per page).
+ *
+ * Filters (review E-30b): the filters the sheet shares with the 3D view (`useSharedFilters`, review D-54), applied by
+ * the server through `/lines`: source, storey, family, model, search, code group, material and "changed since". IFC
+ * class, type and "only these lines" need every line's elements against the models' scene index; they are named as
+ * not applied here (the Viewer tab applies them).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
@@ -19,23 +26,34 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { LoadingLines } from "@/components/loading";
-import { useTranslations } from "next-intl";
-import { useLineGroups, useLinePages, usePresetVersion, type LineGroup, type RunLine } from "@/api/hooks/sheet";
+import { useFormatter, useTranslations } from "next-intl";
+import { fetchLineKeys, useLineGroups, useLinePages, usePresetVersion, type LineFilterQuery, type LineGroup, type RunLine } from "@/api/hooks/sheet";
 import type { Boq, Run } from "@/api/hooks/boqs";
+import { useDiff } from "@/api/hooks/diffs";
 import { useEditLines, useManualItems, useOverrides, useRemoveManualItem, useSaveManualItem, type LineOverride, type LineOverrideInput, type ManualItemRecord } from "@/api/hooks/edits";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { InlineError } from "@/components/errors/inline-error";
 import { NativeSelect } from "@/components/native-select";
+import { RovingToolbar } from "@/components/roving-toolbar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { extensions } from "@/extensions";
+import { SearchPicker } from "@/features/questions/search-picker";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { useUnit } from "@/i18n/units";
+import { LIMITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
-import { batchFor, effectiveLines, restoreField, withChange, type CodeLists, type SheetLine } from "./edits";
+import { BulkBar } from "./bulk-bar";
+import { batchFor, cellEdit, effectiveLines, restoreField, typedQuantity, withChange, type CodeLists, type EditableCell, type SheetLine } from "./edits";
+import { FilterBar } from "./filter-bar";
+import { useSharedFilters } from "./filter-store";
 import { LineEdits, type LineActions } from "./line-edits";
-import { codeSystemOf, GROUP_RULE, GROUP_STOREY, MANUAL_LINES, SEVERAL_STOREYS, shown, shownDescription, shownGroup } from "./model";
+import { codeSystemOf, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, MANUAL_LINES, SEVERAL_STOREYS, shown, shownDescription, shownGroup, UNCLASSIFIED, type SheetFilters } from "./model";
 import { SourceTag } from "./source-tag";
 import { useCodeLists } from "./use-code-lists";
+
+export { typedQuantity };
 
 const LineDetailPanel = dynamic(() => import("./line-detail").then((m) => m.LineDetailPanel), { ssr: false, loading: () => <LoadingLines /> });
 const ReasonDialog = dynamic(() => import("./edit-dialogs").then((m) => m.ReasonDialog), { ssr: false });
@@ -43,6 +61,10 @@ const ManualLineDialog = dynamic(() => import("./edit-dialogs").then((m) => m.Ma
 
 const NO_OVERRIDES: LineOverride[] = [];
 const NO_MANUAL: ManualItemRecord[] = [];
+const NO_FILTER: LineFilterQuery = {};
+/** One edit request at most (`applyLineEdits` takes 20,000 overrides): a larger bulk edit goes as several. */
+export const EDIT_BATCH = 20_000;
+const DRAG_TYPE = "application/x-boqlet-line";
 
 /** Built-in sections last: several storeys or lines added by hand, then none ("No storey"). */
 const sectionRank = (path: string) => (path === "" ? 2 : path.startsWith("~") ? 1 : 0);
@@ -62,12 +84,44 @@ export function pendingManual(records: readonly ManualItemRecord[], runCreatedAt
   return records.filter((r) => Date.parse(r.createdAt) > ran);
 }
 
-/** A quantity typed in a cell: empty is "to confirm" (null); a negative or unreadable number is no edit (undefined). */
-export function typedQuantity(text: string): number | null | undefined {
-  const trimmed = text.trim();
-  if (trimmed === "") return null;
-  const value = Number(trimmed.replace(/\s/g, "").replace(",", "."));
-  return Number.isFinite(value) && value >= 0 ? value : undefined;
+/** The shared filters `/lines` can't apply: they read every line's elements against the models' scene index. */
+const CLIENT_ONLY = ["ifcClass", "typeName", "keys"] as const satisfies readonly (keyof SheetFilters)[];
+
+/**
+ * The shared filters as `/lines` query parameters (review E-30b), and those it can't apply (named in the sheet).
+ * "Edited" is a line the run applied an edit to (`overridden`); the code group reads `codeSystem` (none without a
+ * classification, as in the sheet); "changed since" needs its change report (`changedIn`, `waiting` until it is in).
+ */
+export function serverFilters(f: SheetFilters, codeSystem: string | null, changedIn: string | undefined): { query: LineFilterQuery; notApplied: (keyof SheetFilters)[]; waiting: boolean } {
+  const query: LineFilterQuery = {};
+  if (f.source) query.source = f.source === "edited" ? "overridden" : f.source;
+  if (f.storey) query.storey = f.storey;
+  if (f.family) query.family = f.family;
+  if (f.model) query.modelId = f.model;
+  if (f.q?.trim()) query.q = f.q.trim();
+  if (f.group && codeSystem) {
+    query.codeSystem = codeSystem;
+    query.code = f.group === UNCLASSIFIED ? "" : f.group;
+  }
+  if (f.material) query.material = f.material;
+  if (f.changedSince && changedIn) query.changedIn = changedIn;
+  return { query, notApplied: CLIENT_ONLY.filter((k) => f[k] !== undefined), waiting: !!f.changedSince && !changedIn };
+}
+
+/** The keys from `from` to `to` in `keys` (a shift-click: the range between the last ticked line and this one). */
+export function keyRange(keys: readonly string[], from: string | null, to: string): string[] {
+  const a = from === null ? -1 : keys.indexOf(from);
+  const b = keys.indexOf(to);
+  if (b < 0) return [];
+  if (a < 0) return [to];
+  return keys.slice(Math.min(a, b), Math.max(a, b) + 1);
+}
+
+/** Splits an edit into requests of at most `size` lines, in order (a bulk edit of more lines than one batch takes). */
+export function chunks<T>(entries: readonly T[], size = EDIT_BATCH): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < entries.length; i += size) out.push(entries.slice(i, i + size));
+  return out;
 }
 
 type Prompt = { title: string; summary: string; initial?: string; apply: (reason: string) => void };
@@ -76,7 +130,13 @@ interface Editing {
   overrides: readonly LineOverride[];
   lists: CodeLists;
   editable: boolean;
-  editQuantity: (line: SheetLine, value: string) => void;
+  /** The classification a line is moved in (Item, a drop): the grouping or, under a built-in one, the first. */
+  codeSystem: string | null;
+  editCell: (line: SheetLine, column: EditableCell, value: string) => void;
+  /** A line dropped onto another line (placed after it) or onto a group of the Group-by classification. */
+  drop: (from: string, target: { line?: SheetLine; group?: LineGroup }) => void;
+  checked: ReadonlySet<string>;
+  check: (keys: readonly string[], on: boolean) => void;
 }
 
 export function LargeSheet({
@@ -98,6 +158,7 @@ export function LargeSheet({
 }) {
   const t = useTranslations("boqs.sheet");
   const te = useTranslations("boqs.edits");
+  const format = useFormatter();
   const message = useErrorMessage();
   const unitLabel = useUnit();
   const boqFormat = useBoqFormat();
@@ -106,6 +167,8 @@ export function LargeSheet({
   const modelNames = useMemo(() => new Map((run.models ?? []).map((m) => [m.id, m.fileName])), [run.models]);
   const [grouping, setGrouping] = useState<string | null>(systems[0]?.id ?? GROUP_STOREY);
   const codeSystem = codeSystemOf(grouping, systems);
+  // Moves onto a group only while grouping by a classification: a storey is no code (as in the sheet).
+  const moveSystem = isBuiltInGrouping(grouping) ? null : grouping;
   const ruleSet = usePresetVersion(grouping === GROUP_RULE ? run.snapshotVersions?.ruleSetVersionId : undefined);
   const ruleLabels = useMemo(() => {
     const doc = (ruleSet.data?.flattened ?? ruleSet.data?.doc) as { items?: { id: string; label?: string }[]; derived?: { id: string; label?: string }[] } | undefined;
@@ -125,12 +188,37 @@ export function LargeSheet({
     [seen],
   );
 
+  // ───────── filters shared with the 3D view (review D-54), applied on the server (review E-30b) ─────────
+  const [filters, setFilters] = useSharedFilters(run.id, codeSystem);
+  const since = useDiff(run.id, filters.changedSince?.runId);
+  const { query, notApplied, waiting } = useMemo(() => serverFilters(filters, codeSystem, since.data?.id), [filters, codeSystem, since.data?.id]);
+  const filtering = Object.keys(query).length > 0;
+  const [wantOptions, setWantOptions] = useState(false);
+  const storeyGroups = useLineGroups(run.id, GROUP_STOREY, NO_FILTER, wantOptions);
+  const codeGroups = useLineGroups(run.id, codeSystem, NO_FILTER, wantOptions);
+  const options = useMemo(
+    () => ({
+      storeys: (storeyGroups.data?.groups ?? []).map((g) => g.path).filter((p) => p !== "" && p !== SEVERAL_STOREYS),
+      families: [] as string[],
+      models: (run.snapshotVersions?.models ?? []).map((m) => m.traceId).filter((id): id is string => !!id),
+      codeSystem,
+      groups: (codeGroups.data?.groups ?? []).map((g) => (g.path ? { code: g.path, label: `${g.code ?? g.path} ${g.title}`.trim() } : { code: UNCLASSIFIED, label: "" })),
+      classes: [] as string[],
+      types: [] as string[],
+      materials: [] as string[],
+    }),
+    [storeyGroups.data, codeGroups.data, run.snapshotVersions?.models, codeSystem],
+  );
+  const setFilter = <K extends keyof SheetFilters>(key: K, value: SheetFilters[K] | "") => setFilters((f) => ({ ...f, [key]: value || undefined }));
+  const notAppliedNames = notApplied.map((k) => (k === "keys" ? t("onlyTheseLines") : t(k)));
+
   // ───────── edits (review E-30) ─────────
   // The edits' data loads once the first rows have (the same queries as Groups and Lines, so no extra request): started
   // together, they took the browser's connections from the rows and slowed the first paint by about a third
-  const firstGroups = useLineGroups(run.id, grouping);
-  const firstPage = useLinePages(run.id, null, null, !grouping);
+  const firstGroups = useLineGroups(run.id, grouping, query);
+  const firstPage = useLinePages(run.id, null, null, !grouping, query);
   const rowsShown = grouping ? firstGroups.isFetched : firstPage.isFetched;
+  const shownTotal = grouping ? firstGroups.data?.total : firstPage.data?.pages[0]?.total;
   const overrides = useOverrides(boq.id, rowsShown);
   const manual = useManualItems(boq.id, rowsShown);
   const lists = useCodeLists(run, rowsShown);
@@ -144,18 +232,37 @@ export function LargeSheet({
   const [manualDialog, setManualDialog] = useState<{ record?: ManualItemRecord; defaults?: { codes?: Record<string, string>; sortHint?: string } } | null>(null);
   const toConfirm = te("toConfirm");
 
-  /** One edit (any number of lines) as one request, keyed by line key: the loaded pages show it once it is saved. */
+  /** One edit (any number of lines) by line key, at most `EDIT_BATCH` lines a request: the loaded pages show it once saved. */
   const commit = (changes: Map<string, LineOverrideInput | null>) => {
-    if (!changes.size) return;
-    editLines.mutateAsync(batchFor(changes, current).apply).catch((error: unknown) => toast.error(message(error)));
+    for (const part of chunks([...changes])) {
+      editLines.mutateAsync(batchFor(new Map(part), current).apply).catch((error: unknown) => toast.error(message(error)));
+    }
   };
   const change = (key: string, patch: Partial<LineOverrideInput>) => commit(new Map([[key, withChange(current.get(key), key, patch)]]));
+  const changeMany = (keys: readonly string[], patch: (key: string) => Partial<LineOverrideInput>) => commit(new Map(keys.map((k) => [k, withChange(current.get(k), k, patch(k))])));
   const askReason = (title: string, summary: string, initial: string | undefined, apply: (reason: string) => void) => setPrompt({ title, summary, initial, apply });
-  const editQuantity = (line: SheetLine, value: string) => {
-    const quantity = typedQuantity(value);
-    if (quantity === undefined || quantity === line.quantity) return;
-    const shownValue = quantity === null ? toConfirm : `${boqFormat.quantity(quantity)} ${unitLabel(line.unit)}`;
-    askReason(te("quantityTitle"), te("quantitySummary", { line: line.description, value: shownValue }), current.get(line.key)?.reason, (reason) => change(line.key, { quantity, reason }));
+  const editCell = (line: SheetLine, column: EditableCell, value: string) => {
+    const edit = cellEdit(line, column, value, current.get(line.key), codeSystem);
+    if (edit.kind === "change") change(line.key, edit.patch);
+    else if (edit.kind === "send") commit(new Map([[line.key, edit.override]]));
+    else if (edit.kind === "quantity") {
+      const { quantity } = edit;
+      const shownValue = quantity === null ? toConfirm : `${boqFormat.quantity(quantity)} ${unitLabel(line.unit)}`;
+      askReason(te("quantityTitle"), te("quantitySummary", { line: line.description, value: shownValue }), current.get(line.key)?.reason, (reason) => change(line.key, { quantity, reason }));
+    }
+  };
+  const drop = (from: string, target: { line?: SheetLine; group?: LineGroup }) => {
+    const line = seen.get(from);
+    if (!editable || !line) return;
+    const o = current.get(from);
+    const codeOf = (codes: RunLine["codes"]) => (moveSystem ? codes[moveSystem]?.code : undefined);
+    if (target.line && target.line.key !== from) {
+      const code = codeOf(target.line.codes);
+      const moves = moveSystem && code && code !== codeOf(line.codes);
+      change(from, { sortAfter: target.line.key, ...(moves ? { codes: { ...(o?.codes ?? {}), [moveSystem]: code } } : {}) });
+    } else if (target.group && moveSystem && target.group.path && target.group.code && target.group.code !== codeOf(line.codes)) {
+      change(from, { codes: { ...(o?.codes ?? {}), [moveSystem]: target.group.code } });
+    }
   };
   const actions: LineActions = {
     restore: (line, field) => {
@@ -176,7 +283,32 @@ export function LargeSheet({
       setSelected(null);
     },
   };
-  const editing: Editing = { overrides: shownOverrides, lists, editable, editQuantity };
+
+  // ───────── ticks by line key (review E-30b) ─────────
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+  const check = (keys: readonly string[], on: boolean) =>
+    setChecked((prev) => {
+      const next = new Set(prev);
+      for (const k of keys) if (on) next.add(k);
+      else next.delete(k);
+      return next;
+    });
+  /** A group's lines (or every line the filters leave), ticked or unticked by key without loading them. */
+  const checkSection = (path: string | null, on: boolean): Promise<string[]> =>
+    fetchLineKeys(run.id, path === null ? null : grouping, path, query).then(
+      (page) => {
+        check(page.keys, on);
+        if (on && page.truncated) toast(t("large.keysTruncated", { count: page.keys.length }));
+        return page.keys;
+      },
+      (error: unknown) => {
+        toast.error(message(error));
+        return [];
+      },
+    );
+  const checkedKeys = useMemo(() => [...checked], [checked]);
+  const showBulk = editable && checkedKeys.length > 0;
+  const editing: Editing = { overrides: shownOverrides, lists, editable, codeSystem, editCell, drop, checked, check };
 
   // The manual lines the run doesn't have yet, on top; the selected line as it shows, edits included.
   const pending = useMemo(() => effectiveLines([], [], pendingManual(records, run.createdAt), lists), [records, run.createdAt, lists]);
@@ -194,22 +326,37 @@ export function LargeSheet({
     <div className="flex min-w-0 gap-5" data-testid="large-sheet" data-total={total} data-editable={editable ? "true" : "false"}>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <p className="max-w-[72ch] text-muted-foreground" role="note" data-testid="large-sheet-note">
-          {t("large.note", { count: total })}
+          {t("large.note", { count: total })} {t("large.positionsNote")}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2">
-            <span className="label-caps text-muted-foreground">{t("groupBy")}</span>
-            <NativeSelect value={grouping ?? ""} onChange={(e) => setGrouping(e.target.value || null)} data-testid="group-by">
-              {systems.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-              <option value={GROUP_STOREY}>{t("groupStorey")}</option>
-              <option value={GROUP_RULE}>{t("groupRule")}</option>
-              <option value="">{t("noGrouping")}</option>
-            </NativeSelect>
-          </label>
+          <RovingToolbar label={t("filterBar")} className="flex flex-wrap items-center gap-2" data-testid="sheet-filter-bar">
+            <label className="flex items-center gap-2">
+              <span className="label-caps text-muted-foreground">{t("groupBy")}</span>
+              <NativeSelect value={grouping ?? ""} onChange={(e) => setGrouping(e.target.value || null)} data-testid="group-by">
+                {systems.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+                <option value={GROUP_STOREY}>{t("groupStorey")}</option>
+                <option value={GROUP_RULE}>{t("groupRule")}</option>
+                <option value="">{t("noGrouping")}</option>
+              </NativeSelect>
+            </label>
+            <FilterBar
+              filters={filters}
+              setFilter={setFilter}
+              clear={() => setFilters({})}
+              options={options}
+              modelNames={modelNames}
+              since={{ boqId: boq.id, runId: run.id }}
+              counts={filtering && shownTotal !== undefined ? { shown: shownTotal, total } : null}
+              comparing={waiting && !since.isError}
+              compareFailed={!!filters.changedSince && since.isError}
+              onOpen={() => setWantOptions(true)}
+            />
+          </RovingToolbar>
+          <Input type="search" value={filters.q ?? ""} aria-label={t("search")} placeholder={t("searchHint")} onChange={(e) => setFilter("q", e.target.value)} className="w-56 min-w-40" data-testid="sheet-search" />
           {editable && (
             <Button variant="outline" className="ml-auto" onClick={() => setManualDialog({})} data-testid="add-line">
               <Plus aria-hidden />
@@ -217,6 +364,11 @@ export function LargeSheet({
             </Button>
           )}
         </div>
+        {notAppliedNames.length > 0 && (
+          <p className="text-muted-foreground" role="status" data-testid="large-filters-not-applied">
+            {t("large.notApplied", { filters: format.list(notAppliedNames, { type: "conjunction" }) })}
+          </p>
+        )}
         {pending.length > 0 && (
           <section className="flex flex-col gap-1" data-testid="large-sheet-pending" aria-label={t("manualLines")}>
             <h3 className="flex items-baseline gap-3 font-medium">
@@ -227,9 +379,28 @@ export function LargeSheet({
           </section>
         )}
         {grouping ? (
-          <Groups key={grouping} run={run} grouping={grouping} codeSystem={codeSystem} ruleLabels={ruleLabels} onSelect={setSelected} selected={selected} remember={remember} editing={editing} />
+          <Groups key={grouping} run={run} grouping={grouping} codeSystem={codeSystem} ruleLabels={ruleLabels} onSelect={setSelected} selected={selected} remember={remember} editing={editing} query={query} checkSection={checkSection} />
         ) : (
-          <Lines run={run} grouping={null} codeSystem={null} path={null} onSelect={setSelected} selected={selected} remember={remember} editing={editing} />
+          <Lines run={run} grouping={null} codeSystem={codeSystem} path={null} onSelect={setSelected} selected={selected} remember={remember} editing={editing} query={query} onCheckAll={(on) => void checkSection(null, on)} />
+        )}
+        {showBulk && (
+          <div className="sticky bottom-3 z-20 flex justify-center">
+            <BulkBar
+              count={checkedKeys.length}
+              lists={lists}
+              system={codeSystem}
+              systemName={codeSystem ? (systemNames.get(codeSystem) ?? codeSystem) : ""}
+              onMove={(code) => changeMany(checkedKeys, (k) => ({ codes: { ...(current.get(k)?.codes ?? {}), [codeSystem!]: code } }))}
+              onExclude={() =>
+                askReason(te("excludeTitle", { count: checkedKeys.length }), te("excludeSummary", { count: checkedKeys.length }), undefined, (reason) => changeMany(checkedKeys, () => ({ excluded: true, reason })))
+              }
+              onRestore={() => commit(new Map(checkedKeys.filter((k) => current.has(k)).map((k) => [k, null])))}
+              onClear={() => setChecked(new Set())}
+              actions={extensions("sheet.selectionActions").map((a) => (
+                <a.Action key={a.id} boqId={boq.id} runId={run.id} lineKeys={checkedKeys} />
+              ))}
+            />
+          </div>
         )}
       </div>
       {selected && (
@@ -290,13 +461,25 @@ export function LargeSheet({
   );
 }
 
-type RowProps = { run: Run; codeSystem: string | null; onSelect: (key: string) => void; selected: string | null; remember: (lines: RunLine[]) => void; editing: Editing };
+type RowProps = { run: Run; codeSystem: string | null; onSelect: (key: string) => void; selected: string | null; remember: (lines: RunLine[]) => void; editing: Editing; query: LineFilterQuery };
 
-function Groups({ run, grouping, ruleLabels, ...rest }: RowProps & { grouping: string; ruleLabels: ReadonlyMap<string, string> }) {
+function Groups({
+  run,
+  grouping,
+  ruleLabels,
+  checkSection,
+  ...rest
+}: RowProps & { grouping: string; ruleLabels: ReadonlyMap<string, string>; checkSection: (path: string, on: boolean) => Promise<string[]> }) {
   const t = useTranslations("boqs.sheet");
-  const groups = useLineGroups(run.id, grouping);
+  const groups = useLineGroups(run.id, grouping, rest.query);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const ordered = useMemo(() => orderGroups(groups.data ?? [], grouping), [groups.data, grouping]);
+  // Each ticked group's keys under the filters it was ticked with: its box shows ticked while all of them are.
+  const [sectionKeys, setSectionKeys] = useState<ReadonlyMap<string, readonly string[]>>(new Map());
+  const [over, setOver] = useState<string | null>(null);
+  const ordered = useMemo(() => orderGroups(groups.data?.groups ?? [], grouping), [groups.data, grouping]);
+  const { editing } = rest;
+  // A group dropped onto moves the line to its code (the grouping's classification only: a storey is no code).
+  const droppable = (g: LineGroup) => editing.editable && !isBuiltInGrouping(grouping) && g.path !== "";
   if (groups.isError) return <InlineError error={groups.error} onRetry={() => groups.refetch()} />;
   if (!groups.data) return <p className="text-muted-foreground" aria-busy="true">{t("loading")}</p>;
   // A section's name (review E-30): a code and its title, a storey, a rule's label, or a built-in section.
@@ -305,23 +488,58 @@ function Groups({ run, grouping, ruleLabels, ...rest }: RowProps & { grouping: s
     if (grouping === GROUP_RULE) return { code: "", title: g.path === MANUAL_LINES ? t("manualLines") : (ruleLabels.get(g.path) ?? g.path) };
     return { code: g.path ? (g.code ?? "") : "", title: g.path ? g.title : t("unclassified") };
   };
+  const scope = (path: string) => `${JSON.stringify(rest.query)}|${path}`;
+  const isTicked = (path: string) => {
+    const keys = sectionKeys.get(scope(path));
+    return !!keys && keys.length > 0 && keys.every((k) => editing.checked.has(k));
+  };
+  const tick = (path: string, on: boolean) => {
+    const id = scope(path);
+    void checkSection(path, on).then((keys) => setSectionKeys((m) => new Map(m).set(id, keys)));
+  };
   return (
     <ul className="flex flex-col divide-y divide-border border-y border-border" aria-label={t("tableLabel")}>
       {ordered.map((g) => {
         const isOpen = open.has(g.path);
+        const name = heading(g);
         return (
           <li key={g.path} className="flex flex-col" data-testid="sheet-group" data-path={g.path} data-open={isOpen ? "true" : "false"}>
-            <button
-              type="button"
-              className="flex items-center gap-2 py-2 text-left hover:bg-muted"
-              aria-expanded={isOpen}
-              onClick={() => setOpen((o) => (o.has(g.path) ? new Set([...o].filter((p) => p !== g.path)) : new Set([...o, g.path])))}
-              data-testid="sheet-group-toggle"
+            <div
+              className={cn("flex items-center gap-2", over === g.path && "bg-muted outline-2 -outline-offset-2 outline-[var(--link)]")}
+              onDragOver={(e) => {
+                if (!droppable(g) || !e.dataTransfer.types.includes(DRAG_TYPE)) return;
+                e.preventDefault();
+                setOver(g.path);
+              }}
+              onDragLeave={() => setOver(null)}
+              onDrop={(e) => {
+                setOver(null);
+                const from = e.dataTransfer.getData(DRAG_TYPE);
+                if (from) editing.drop(from, { group: g });
+              }}
+              data-testid="sheet-group-row"
             >
-              {isOpen ? <ChevronDown className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}
-              <GroupHeading group={g} {...heading(g)} />
-            </button>
-            {isOpen && <Lines run={run} grouping={grouping} path={g.path} {...rest} />}
+              {editing.editable && (
+                <input
+                  type="checkbox"
+                  aria-label={t("large.selectGroup", { group: `${name.code} ${name.title}`.trim() })}
+                  checked={isTicked(g.path)}
+                  onChange={(e) => tick(g.path, e.target.checked)}
+                  data-testid="group-check"
+                />
+              )}
+              <button
+                type="button"
+                className="flex flex-1 items-center gap-2 py-2 text-left hover:bg-muted"
+                aria-expanded={isOpen}
+                onClick={() => setOpen((o) => (o.has(g.path) ? new Set([...o].filter((p) => p !== g.path)) : new Set([...o, g.path])))}
+                data-testid="sheet-group-toggle"
+              >
+                {isOpen ? <ChevronDown className="size-4" aria-hidden /> : <ChevronRight className="size-4" aria-hidden />}
+                <GroupHeading group={g} {...name} />
+              </button>
+            </div>
+            {isOpen && <Lines run={run} grouping={grouping} path={g.path} {...rest} onCheckAll={(on) => tick(g.path, on)} allChecked={isTicked(g.path)} />}
           </li>
         );
       })}
@@ -349,9 +567,21 @@ function GroupHeading({ group, code, title }: { group: LineGroup; code: string; 
   );
 }
 
-function Lines({ run, grouping, codeSystem, path, onSelect, selected, remember, editing }: RowProps & { grouping: string | null; path: string | null }) {
+function Lines({
+  run,
+  grouping,
+  codeSystem,
+  path,
+  onSelect,
+  selected,
+  remember,
+  editing,
+  query,
+  onCheckAll,
+  allChecked,
+}: RowProps & { grouping: string | null; path: string | null; onCheckAll: (on: boolean) => void; allChecked?: boolean }) {
   const t = useTranslations("boqs.sheet");
-  const pages = useLinePages(run.id, grouping, path);
+  const pages = useLinePages(run.id, grouping, path, true, query);
   const raw = useMemo(() => (pages.data?.pages ?? []).flatMap((p) => p.items), [pages.data]);
   useEffect(() => remember(raw), [raw, remember]);
   // The edits by line key over the loaded lines: a saved edit (anyone's) shows here at once (review E-30).
@@ -360,7 +590,7 @@ function Lines({ run, grouping, codeSystem, path, onSelect, selected, remember, 
   if (!pages.data) return <p className="py-2 text-muted-foreground" aria-busy="true">{t("loading")}</p>;
   return (
     <div className="flex flex-col gap-2 pb-3">
-      <LineTable lines={lines} codeSystem={codeSystem} selected={selected} onSelect={onSelect} editing={editing} />
+      <LineTable lines={lines} codeSystem={codeSystem} selected={selected} onSelect={onSelect} editing={editing} onCheckAll={onCheckAll} allChecked={allChecked} checkAllLabel={path === null ? t("large.selectFiltered") : undefined} />
       {pages.hasNextPage && (
         <Button variant="outline" className="self-start" disabled={pages.isFetchingNextPage} onClick={() => pages.fetchNextPage()} data-testid="sheet-more-lines">
           {t("large.more")}
@@ -370,15 +600,75 @@ function Lines({ run, grouping, codeSystem, path, onSelect, selected, remember, 
   );
 }
 
-function LineTable({ lines, codeSystem, selected, onSelect, editing }: { lines: readonly SheetLine[]; codeSystem: string | null; selected: string | null; onSelect: (key: string) => void; editing: Editing }) {
+function LineTable({
+  lines,
+  codeSystem,
+  selected,
+  onSelect,
+  editing,
+  onCheckAll,
+  allChecked,
+  checkAllLabel,
+}: {
+  lines: readonly SheetLine[];
+  codeSystem: string | null;
+  selected: string | null;
+  onSelect: (key: string) => void;
+  editing: Editing;
+  onCheckAll?: (on: boolean) => void;
+  allChecked?: boolean;
+  checkAllLabel?: string;
+}) {
   const t = useTranslations("boqs.sheet");
+  const te = useTranslations("boqs.edits");
   const unitLabel = useUnit();
   const boqFormat = useBoqFormat();
-  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [cell, setCell] = useState<{ key: string; column: EditableCell } | null>(null);
+  const [over, setOver] = useState<string | null>(null);
+  const anchor = useRef<string | null>(null);
+  const list = codeSystem ? editing.lists.get(codeSystem) : undefined;
+  const codeItems = useMemo(() => (list ? [...list.values()].map((c) => ({ value: c.code, label: c.code, hint: c.title })) : []), [list]);
+  const keys = useMemo(() => lines.filter((l) => !l.pending).map((l) => l.key), [lines]);
+  const tickable = editing.editable;
+  const commitCell = (line: SheetLine, column: EditableCell, value: string) => {
+    setCell(null);
+    editing.editCell(line, column, value);
+  };
+  /** A cell: its editor while edited, else a button that edits it (on a line that can be edited), else its text. */
+  const editableCell = (l: SheetLine, column: EditableCell, text: string, label: string, testId: string) => {
+    const canEdit = editing.editable && !l.pending && (column !== "item" || !!list);
+    if (cell?.key === l.key && cell.column === column) {
+      if (column === "item")
+        return <SearchPicker items={codeItems} value={undefined} onPick={(v) => commitCell(l, "item", v)} onDismiss={() => setCell(null)} autoFocus portal label={label} empty="—" className="min-w-40" data-testid="large-cell-input" />;
+      return (
+        <CellInput
+          initial={column === "quantity" ? (l.quantity === null ? "" : String(l.quantity)) : column === "unit" ? l.unit : l.description}
+          label={label}
+          align={column === "quantity" ? "right" : undefined}
+          maxLength={column === "description" ? LIMITS.lineText : undefined}
+          onCommit={(value) => commitCell(l, column, value)}
+          onCancel={() => setCell(null)}
+          testId={column === "quantity" ? "large-quantity-input" : "large-cell-input"}
+        />
+      );
+    }
+    if (!canEdit) return text;
+    return (
+      <button type="button" className={cn("text-left hover:underline", column === "quantity" && "tabular-nums")} aria-label={label} onClick={() => setCell({ key: l.key, column })} data-testid={testId}>
+        {text}
+      </button>
+    );
+  };
   return (
     <Table>
       <TableHeader>
         <TableRow>
+          {tickable && (
+            <TableHead className="w-8">
+              {onCheckAll && <input type="checkbox" aria-label={checkAllLabel ?? te("selectAll")} checked={!!allChecked || (keys.length > 0 && keys.every((k) => editing.checked.has(k)))} onChange={(e) => onCheckAll(e.target.checked)} data-testid="check-all" />}
+            </TableHead>
+          )}
+          <TableHead>{t("col.positionNo")}</TableHead>
           <TableHead>{t("col.item")}</TableHead>
           <TableHead>{t("col.description")}</TableHead>
           <TableHead>{t("col.unit")}</TableHead>
@@ -390,40 +680,70 @@ function LineTable({ lines, codeSystem, selected, onSelect, editing }: { lines: 
         {lines.map((l) => {
           const own = shown(l);
           const quantityText = own.quantity === null ? "—" : boqFormat.quantity(own.quantity);
+          const description = shownDescription(l, codeSystem);
+          const canDrag = editing.editable && !l.pending && !cell;
           return (
             <TableRow
               key={l.key}
-              className={cn("cursor-pointer", selected === l.key && "bg-muted", l.excluded && "text-muted-foreground line-through")}
+              className={cn("cursor-pointer", selected === l.key && "bg-muted", l.excluded && "text-muted-foreground line-through", over === l.key && "outline-2 -outline-offset-2 outline-[var(--link)]")}
               onClick={() => onSelect(l.key)}
+              draggable={canDrag}
+              onDragStart={(e) => {
+                e.dataTransfer.setData(DRAG_TYPE, l.key);
+                e.dataTransfer.effectAllowed = "move";
+              }}
+              onDragOver={(e) => {
+                if (!editing.editable || l.pending || !e.dataTransfer.types.includes(DRAG_TYPE)) return;
+                e.preventDefault();
+                setOver(l.key);
+              }}
+              onDragLeave={() => setOver(null)}
+              onDrop={(e) => {
+                setOver(null);
+                const from = e.dataTransfer.getData(DRAG_TYPE);
+                if (from) editing.drop(from, { line: l });
+              }}
               data-testid="sheet-line"
               data-key={l.key}
               data-edited={l.edit ? "true" : undefined}
+              data-excluded={l.excluded ? "true" : undefined}
             >
-              <TableCell className="font-mono">{codeSystem ? (l.codes[codeSystem]?.code ?? "") : ""}</TableCell>
-              <TableCell>
-                <button type="button" className="text-left hover:underline" onClick={() => onSelect(l.key)}>
-                  {shownDescription(l, codeSystem)}
-                </button>
+              {tickable && (
+                <TableCell onClick={(e) => e.stopPropagation()}>
+                  {!l.pending && (
+                    <input
+                      type="checkbox"
+                      aria-label={te("selectLine", { line: l.description })}
+                      checked={editing.checked.has(l.key)}
+                      onChange={() => {}}
+                      onClick={(e) => {
+                        const on = !editing.checked.has(l.key);
+                        editing.check(e.shiftKey ? keyRange(keys, anchor.current, l.key) : [l.key], on);
+                        anchor.current = l.key;
+                      }}
+                      data-testid="line-check"
+                    />
+                  )}
+                </TableCell>
+              )}
+              <TableCell className="tabular-nums" data-testid="position-no">
+                {l.positionNo ?? ""}
               </TableCell>
-              <TableCell>{unitLabel(own.unit)}</TableCell>
-              <TableCell className="text-right tabular-nums" onClick={(e) => editing.editable && !l.pending && e.stopPropagation()}>
-                {editingKey === l.key ? (
-                  <QuantityInput
-                    initial={l.quantity === null ? "" : String(l.quantity)}
-                    label={t("large.editQuantity", { line: l.description })}
-                    onCommit={(value) => {
-                      setEditingKey(null);
-                      editing.editQuantity(l, value);
-                    }}
-                    onCancel={() => setEditingKey(null)}
-                  />
-                ) : editing.editable && !l.pending ? (
-                  <button type="button" className="tabular-nums hover:underline" aria-label={t("large.editQuantity", { line: l.description })} onClick={() => setEditingKey(l.key)} data-testid="large-quantity">
-                    {quantityText}
-                  </button>
+              <TableCell className="font-mono" onClick={(e) => editing.editable && !l.pending && e.stopPropagation()}>
+                {codeSystem ? editableCell(l, "item", l.codes[codeSystem]?.code ?? "", t("large.editItem", { line: l.description }), "large-item") : ""}
+              </TableCell>
+              <TableCell onClick={(e) => editing.editable && !l.pending && e.stopPropagation()}>
+                {editing.editable && !l.pending ? (
+                  editableCell(l, "description", description, t("large.editDescription", { line: l.description }), "large-description")
                 ) : (
-                  quantityText
+                  <button type="button" className="text-left hover:underline" onClick={() => onSelect(l.key)}>
+                    {description}
+                  </button>
                 )}
+              </TableCell>
+              <TableCell onClick={(e) => editing.editable && !l.pending && e.stopPropagation()}>{editableCell(l, "unit", unitLabel(own.unit), t("large.editUnit", { line: l.description }), "large-unit")}</TableCell>
+              <TableCell className="text-right tabular-nums" onClick={(e) => editing.editable && !l.pending && e.stopPropagation()}>
+                {editableCell(l, "quantity", quantityText, t("large.editQuantity", { line: l.description }), "large-quantity")}
               </TableCell>
               <TableCell>
                 <SourceTag source={l.source} toConfirm={l.toConfirm} />
@@ -436,8 +756,8 @@ function LineTable({ lines, codeSystem, selected, onSelect, editing }: { lines: 
   );
 }
 
-/** The quantity cell while it is edited: Enter or leaving it commits, Escape cancels. */
-function QuantityInput({ initial, label, onCommit, onCancel }: { initial: string; label: string; onCommit: (value: string) => void; onCancel: () => void }) {
+/** A cell while it is edited: Enter or leaving it commits, Escape cancels. */
+function CellInput({ initial, label, align, maxLength, onCommit, onCancel, testId }: { initial: string; label: string; align?: "right"; maxLength?: number; onCommit: (value: string) => void; onCancel: () => void; testId: string }) {
   const [value, setValue] = useState(initial);
   // Once: Enter commits and the input goes, which blurs it.
   const done = useRef(false);
@@ -450,17 +770,21 @@ function QuantityInput({ initial, label, onCommit, onCancel }: { initial: string
   return (
     <input
       autoFocus
-      inputMode="decimal"
+      inputMode={align === "right" ? "decimal" : undefined}
       aria-label={label}
+      maxLength={maxLength}
       value={value}
       onChange={(e) => setValue(e.target.value)}
       onKeyDown={(e) => {
-        if (e.key === "Enter") finish(true);
-        else if (e.key === "Escape") finish(false);
+        // preventDefault: the same Enter must not submit the reason dialog that opens.
+        if (e.key === "Enter") {
+          e.preventDefault();
+          finish(true);
+        } else if (e.key === "Escape") finish(false);
       }}
       onBlur={() => finish(true)}
-      className="h-7 w-28 rounded-[var(--radius)] border border-border bg-background px-1.5 text-right tabular-nums"
-      data-testid="large-quantity-input"
+      className={cn("h-7 w-full min-w-24 rounded-[var(--radius)] border border-border bg-background px-1.5", align === "right" && "w-28 text-right tabular-nums")}
+      data-testid={testId}
     />
   );
 }

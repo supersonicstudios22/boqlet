@@ -18,7 +18,7 @@ import { API, APP, apiAs, createOrg, inflateRun, newPerson, useSession, waitFor,
 // Not serial: each budget is measured even when another is over (a failure restarts the worker, which sets up again).
 test.describe.configure({ timeout: 900_000 });
 
-const BUDGET = { changeReportMs: 3_000, firstRowMs: 4_000, searchLongestTaskMs: 100, largeFirstRowsMs: 2_000 };
+const BUDGET = { changeReportMs: 3_000, firstRowMs: 4_000, searchLongestTaskMs: 100, largeFirstRowsMs: 2_000, largeActionMs: 2_000 };
 const LARGE = 25_000;
 const LINES = 4_000;
 
@@ -204,6 +204,50 @@ test.describe("a 25,000-line BoQ (review B-19)", () => {
     await page.getByTestId("manual-quantity").fill("40");
     await page.getByTestId("manual-save").click();
     await expect(page.getByTestId("large-sheet-pending")).toContainText("Site fence (E-30)", { timeout: 30_000 });
+  });
+
+  test("above the threshold a group is ticked by key, the shared filter narrows the groups and a description is edited in its cell, each <= 2 s (review E-30b) @perf", async ({ page }) => {
+    await useSession(page.context(), owner);
+    await page.goto(url, { waitUntil: "commit" });
+    await expect(page.getByTestId("large-sheet")).toHaveAttribute("data-editable", "true", { timeout: 120_000 });
+    const group = page.getByTestId("sheet-group").first();
+    await expect(group).toBeVisible({ timeout: 60_000 });
+    // Ticking a whole group: its keys from the server (`/lines/keys`), none of its lines loaded.
+    const ticks: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      const started = Date.now();
+      await group.getByTestId("group-check").check();
+      await expect(page.getByTestId("sheet-bulk-bar")).toBeVisible({ timeout: 30_000 });
+      ticks.push(Date.now() - started);
+      await group.getByTestId("group-check").uncheck();
+      await expect(page.getByTestId("sheet-bulk-bar")).toHaveCount(0, { timeout: 30_000 });
+    }
+    report(`tick a group, ${LARGE} lines (server-grouped)`, ticks, BUDGET.largeActionMs);
+    // Not one of the group's lines was loaded to tick it.
+    await expect(page.getByTestId("sheet-line")).toHaveCount(0);
+    // The shared filter through `/lines`: the groups count only the lines it leaves.
+    const filters: number[] = [];
+    for (const word of ["wall", "slab", "door"]) {
+      const started = Date.now();
+      await page.getByTestId("sheet-search").fill(word);
+      await expect(page.getByTestId("filtered-count")).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId("sheet-group").first()).toBeVisible({ timeout: 30_000 });
+      filters.push(Date.now() - started);
+    }
+    report(`filter by search, ${LARGE} lines (server-grouped)`, filters, BUDGET.largeActionMs);
+    await page.getByTestId("clear-filters").click();
+    // A description edited in its cell shows at once (the edit over the loaded page).
+    await page.getByTestId("sheet-group-toggle").first().click();
+    const line = page.getByTestId("sheet-line").first();
+    await expect(line).toBeVisible({ timeout: 60_000 });
+    await expect(line.getByTestId("position-no")).not.toBeEmpty();
+    await line.getByTestId("large-description").click();
+    await line.getByTestId("large-cell-input").fill("Renamed in the large sheet (E-30b)");
+    await line.getByTestId("large-cell-input").press("Enter");
+    await expect(line).toHaveAttribute("data-edited", "true", { timeout: 30_000 });
+    await expect(line.getByTestId("large-description")).toHaveText("Renamed in the large sheet (E-30b)");
+    expect(median(ticks)).toBeLessThanOrEqual(BUDGET.largeActionMs);
+    expect(median(filters)).toBeLessThanOrEqual(BUDGET.largeActionMs);
   });
 });
 

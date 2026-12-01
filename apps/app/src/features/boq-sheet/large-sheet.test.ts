@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ManualItemRecord } from "@/api/hooks/edits";
 import type { LineGroup } from "@/api/hooks/sheet";
-import { orderGroups, pendingManual, typedQuantity } from "./large-sheet";
-import { GROUP_RULE, GROUP_STOREY, MANUAL_LINES, SEVERAL_STOREYS } from "./model";
+import { chunks, keyRange, orderGroups, pendingManual, serverFilters, typedQuantity } from "./large-sheet";
+import { GROUP_RULE, GROUP_STOREY, MANUAL_LINES, SEVERAL_STOREYS, UNCLASSIFIED } from "./model";
 
 const group = (path: string): LineGroup => ({ path, code: path, title: path, lineCount: 1 });
 
@@ -30,5 +30,36 @@ describe("the server-grouped sheet (review E-30)", () => {
     expect(typedQuantity("1 250.75")).toBe(1250.75);
     expect(typedQuantity("-3")).toBeUndefined();
     expect(typedQuantity("abc")).toBeUndefined();
+  });
+});
+
+describe("the server-grouped sheet II (review E-30b)", () => {
+  it("sends the shared filters as /lines filters: edited is a line the run edited, the code group needs a classification", () => {
+    const { query, notApplied, waiting } = serverFilters({ source: "edited", storey: "Level 1", family: "wall", model: "m1", q: "  brick ", group: "2", material: "Brick" }, "uni", undefined);
+    expect(query).toEqual({ source: "overridden", storey: "Level 1", family: "wall", modelId: "m1", q: "brick", codeSystem: "uni", code: "2", material: "Brick" });
+    expect(notApplied).toEqual([]);
+    expect(waiting).toBe(false);
+    expect(serverFilters({ group: UNCLASSIFIED }, "uni", undefined).query).toEqual({ codeSystem: "uni", code: "" });
+    expect(serverFilters({ group: "2", q: "  " }, null, undefined).query).toEqual({});
+  });
+
+  it("filters changed since through its change report, and names the filters the server can't apply", () => {
+    const since = { runId: "r0", label: "A" };
+    expect(serverFilters({ changedSince: since }, null, undefined)).toEqual({ query: {}, notApplied: [], waiting: true });
+    expect(serverFilters({ changedSince: since }, null, "d1").query).toEqual({ changedIn: "d1" });
+    expect(serverFilters({ ifcClass: "IfcWall", typeName: "Basic", keys: new Set(["a"]) }, null, undefined).notApplied).toEqual(["ifcClass", "typeName", "keys"]);
+  });
+
+  it("a shift-click ticks the loaded lines between the last ticked one and this one, either way", () => {
+    const keys = ["a", "b", "c", "d"];
+    expect(keyRange(keys, "b", "d")).toEqual(["b", "c", "d"]);
+    expect(keyRange(keys, "d", "b")).toEqual(["b", "c", "d"]);
+    expect(keyRange(keys, null, "c")).toEqual(["c"]);
+    expect(keyRange(keys, "x", "c")).toEqual(["c"]);
+  });
+
+  it("a bulk edit larger than one request goes as several, in order", () => {
+    expect(chunks([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+    expect(chunks(Array.from({ length: 20_001 }, (_, i) => i)).map((c) => c.length)).toEqual([20_000, 1]);
   });
 });

@@ -45,7 +45,7 @@ class RunReads {
 
     LinesPage lines(UUID id, UUID actor, String cursor, int limit, String system, Integer level, String path,
                     String source, String storey, String family, String model, String query) {
-        return lines(id, actor, cursor, limit, system, level, path, source, storey, family, model, query, false, true);
+        return lines(id, actor, cursor, limit, system, level, path, new LineFilter(source, storey, family, model, query), false, true);
     }
 
     /**
@@ -53,8 +53,139 @@ class RunReads {
      * Without {@code fullTrace} each line's trace is the summary {@link #SUMMARY} builds (review B-18).
      */
     LinesPage written(UUID id, UUID actor, String cursor, int limit, String system, Integer level, String path,
-                      String source, String storey, String family, String model, String query, boolean fullTrace) {
-        return lines(id, actor, cursor, limit, system, level, path, source, storey, family, model, query, fullTrace, fullTrace);
+                      LineFilter filter, boolean fullTrace) {
+        return lines(id, actor, cursor, limit, system, level, path, filter, fullTrace, fullTrace);
+    }
+
+    /**
+     * The filters of {@code /lines} and {@code /lines/keys} (F06 §4; the filters the sheet shares with the 3D view,
+     * review D-54, E-30b): each null or blank one is off. {@code code} needs {@code codeSystem} (an empty code: the
+     * lines without one there); {@code changedIn} is a change report of the run read.
+     */
+    record LineFilter(String source, String storey, String family, String model, String query, String codeSystem,
+                      String code, String material, UUID changedIn) {
+        LineFilter(String source, String storey, String family, String model, String query) {
+            this(source, storey, family, model, query, null, null, null, null);
+        }
+    }
+
+    /**
+     * A line-key name that holds a material term, as the sheet reads it ({@code shared-filter.ts} {@code isMaterialKey}):
+     * a token whose last part is {@code material} or {@code layer_material} ({@code src.material}, an expression over one).
+     */
+    static final String MATERIAL_KEY = "(^|[^A-Za-z0-9_])((layer_)?material|[A-Za-z_][A-Za-z0-9_.]*\\.(layer_)?material)($|[^A-Za-z0-9_.])";
+
+    /**
+     * The filter part of a line query, {@code FROM run_lines l WHERE l.run_id = :run AND ...}: the run is {@code :run}
+     * in {@code args}. Sources as the sheet shows them ({@code model.ts} {@code shownSource}): a measured or derived line
+     * to confirm is {@code flagged}.
+     */
+    static StringBuilder where(MapSqlParameterSource args, LineFilter f) {
+        var filter = new StringBuilder(" FROM run_lines l WHERE l.run_id = :run");
+        String toConfirm = "jsonb_typeof(l.line->'toConfirm') = 'object'";
+        if (f.source() != null && !f.source().isBlank()) {
+            filter.append(" AND ").append(switch (f.source()) {
+                case "flagged" -> "(l.line->>'source' = 'flagged' OR (l.line->>'source' IN ('measured', 'derived') AND " + toConfirm + "))";
+                case "measured", "derived" -> "(l.line->>'source' = :source AND NOT coalesce(" + toConfirm + ", false))";
+                case "overridden" -> "jsonb_typeof(l.line->'overridden') = 'object'";
+                case "excluded" -> "coalesce(l.line->>'excluded', 'false') = 'true'";
+                default -> "l.line->>'source' = :source";
+            });
+            args.addValue("source", f.source());
+        }
+        filter(filter, args, f.family(), "family", "l.line->>'family' = :family");
+        filter(filter, args, f.storey(), "storey", """
+                (l.line->'location'->>'storey' = :storey OR
+                    EXISTS (SELECT 1 FROM jsonb_array_elements_text(l.line->'location'->'storeys') s(value) WHERE s.value = :storey))
+                """);
+        filter(filter, args, f.model(), "model", """
+                EXISTS (SELECT 1 FROM run_line_elements e JOIN model_versions v ON v.id = e.model_version_id
+                    JOIN models m ON m.id = v.model_id
+                    WHERE e.run_id = l.run_id AND e.line_key = l.line_key
+                        AND (e.model_version_id::text = :model OR m.id::text = :model OR m.name = :model))
+                """);
+        if (f.query() != null && !f.query().isBlank()) {
+            filter(filter, args, f.query().strip().toLowerCase(Locale.ROOT), "query", """
+                    (strpos(lower(l.line->>'description'), :query) > 0 OR EXISTS (
+                        SELECT 1 FROM jsonb_each(l.line->'codes') code
+                        WHERE strpos(lower(code.value->>'code'), :query) > 0 OR strpos(lower(code.value->>'title'), :query) > 0
+                            OR strpos(lower(coalesce(code.value->>'text', '')), :query) > 0))
+                    """);
+        }
+        if (f.codeSystem() != null && !f.codeSystem().isBlank() && f.code() != null) {
+            filter.append(" AND coalesce(l.line->'codes'->CAST(:codeSystem AS text)->'path'->0->>'code', '') = :code");
+            args.addValue("codeSystem", f.codeSystem()).addValue("code", f.code());
+        }
+        if (f.material() != null && !f.material().isBlank()) {
+            filter.append("""
+                     AND EXISTS (SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(l.line->'keys') = 'object' THEN l.line->'keys' ELSE '{}'::jsonb END) k
+                        WHERE jsonb_typeof(k.value) = 'string' AND k.value #>> '{}' = :material AND k.key ~ :materialKey)
+                    """);
+            args.addValue("material", f.material()).addValue("materialKey", MATERIAL_KEY);
+        }
+        if (f.changedIn() != null) {
+            // The report's added and changed lines, read once (a hashed subplan), not once per line of the run.
+            filter.append("""
+                     AND l.line_key IN (SELECT d.row_data->>'lineKey' FROM diff_lines d
+                        WHERE d.diff_id = :changedIn AND d.row_data->>'change' IN ('added', 'changed'))
+                    """);
+            args.addValue("changedIn", f.changedIn());
+        }
+        return filter;
+    }
+
+    /** Most keys {@code /lines/keys} answers: one edit batch ({@code applyLineEdits} takes 20,000 overrides). */
+    static final int MAX_KEYS = 20_000;
+
+    /**
+     * The keys of the lines {@code /lines} would list with the same grouping and filters, in the sheet's order
+     * (review E-30b): the server-grouped sheet ticks a group or a filter result without loading its lines.
+     */
+    ListLineKeys200Response keys(UUID id, UUID actor, String system, Integer level, String path, LineFilter f) {
+        ready(id, actor);
+        checkChangedIn(id, f);
+        var args = new MapSqlParameterSource().addValue("run", id).addValue("count", MAX_KEYS);
+        var filter = where(args, f);
+        section(filter, args, system, level, path);
+        return keys(named, filter.toString(), args);
+    }
+
+    /** The keys under {@code filter} in the sheet's order, at most {@code :count}, with their total. */
+    static ListLineKeys200Response keys(NamedParameterJdbcTemplate named, String filter, MapSqlParameterSource args) {
+        int total = named.queryForObject("SELECT count(*)" + filter, args, Integer.class);
+        var keys = named.queryForList("SELECT l.line_key" + filter + " ORDER BY l.sort_index LIMIT :count", args, String.class);
+        return new ListLineKeys200Response(keys, total, total > keys.size());
+    }
+
+    /**
+     * Narrows {@code filter} to one section of a grouping (a built-in one or a classification at {@code level}), as
+     * {@code /lines?groupPath} does; nothing without a grouping or a path.
+     */
+    static void section(StringBuilder filter, MapSqlParameterSource args, String system, Integer level, String path) {
+        if (system == null || level == null || path == null) return;
+        if (level < 1 || level > 50) throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_parameter", "Invalid grouping level.");
+        BuiltIn builtIn = BuiltIn.of(system);
+        args.addValue("path", path);
+        if (builtIn != null) {
+            filter.append(" AND ").append(builtIn.lineKey()).append(" = :path");
+            return;
+        }
+        args.addValue("system", system).addValue("depth", level).addValue("pathDepth", path.isEmpty() ? level : path.split("/", -1).length);
+        filter.append(" ").append(IN_PATH);
+    }
+
+    /** A line under the code path {@code :path} of {@code :system} (its first {@code :pathDepth} codes). */
+    private static final String IN_PATH = """
+            AND coalesce((SELECT string_agg(part.value->>'code', '/' ORDER BY part.ordinality)
+                 FROM jsonb_array_elements(l.line->'codes'->CAST(:system AS text)->'path') WITH ORDINALITY part
+                 WHERE part.ordinality <= :pathDepth), '') = :path
+            """;
+
+    /** "Changed since" reads a change report of this run, and only one (another run's would filter nothing it shows). */
+    private void checkChangedIn(UUID run, LineFilter f) {
+        if (f.changedIn() == null) return;
+        var to = database.queryForList("SELECT to_run_id FROM run_diffs WHERE id = ? AND diff_key IS NOT NULL", UUID.class, f.changedIn());
+        if (to.isEmpty() || !run.equals(to.getFirst())) throw BoqAccess.missing("change report");
     }
 
     /**
@@ -73,32 +204,13 @@ class RunReads {
                         ELSE '{}'::jsonb END)::text""";
 
     private LinesPage lines(UUID id, UUID actor, String cursor, int limit, String system, Integer level, String path,
-                            String source, String storey, String family, String model, String query, boolean written,
-                            boolean fullTrace) {
+                            LineFilter lineFilter, boolean written, boolean fullTrace) {
         var run = ready(id, actor);
+        checkChangedIn(id, lineFilter);
         int offset = offset(cursor);
         int count = Math.clamp(limit, 1, 20_000);
         var args = new MapSqlParameterSource().addValue("run", id).addValue("count", count + 1).addValue("offset", offset);
-        var filter = new StringBuilder(" FROM run_lines l WHERE l.run_id = :run");
-        filter(filter, args, source, "source", "l.line->>'source' = :source");
-        filter(filter, args, family, "family", "l.line->>'family' = :family");
-        filter(filter, args, storey, "storey", """
-                (l.line->'location'->>'storey' = :storey OR
-                    EXISTS (SELECT 1 FROM jsonb_array_elements_text(l.line->'location'->'storeys') s(value) WHERE s.value = :storey))
-                """);
-        filter(filter, args, model, "model", """
-                EXISTS (SELECT 1 FROM run_line_elements e JOIN model_versions v ON v.id = e.model_version_id
-                    JOIN models m ON m.id = v.model_id
-                    WHERE e.run_id = l.run_id AND e.line_key = l.line_key
-                        AND (e.model_version_id::text = :model OR m.id::text = :model OR m.name = :model))
-                """);
-        if (query != null && !query.isBlank()) {
-            filter(filter, args, query.strip().toLowerCase(Locale.ROOT), "query", """
-                    (strpos(lower(l.line->>'description'), :query) > 0 OR EXISTS (
-                        SELECT 1 FROM jsonb_each(l.line->'codes') code
-                        WHERE strpos(lower(code.value->>'code'), :query) > 0 OR strpos(lower(code.value->>'title'), :query) > 0))
-                    """);
-        }
+        var filter = where(args, lineFilter);
         int total = named.queryForObject("SELECT count(*)" + filter, args, Integer.class);
         List<LineGroup> groups = null;
         BuiltIn builtIn = BuiltIn.of(system);
@@ -107,8 +219,7 @@ class RunReads {
             if (level < 1 || level > 50) throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_parameter", "Invalid grouping level.");
             groups = builtInGroups(named, filter.toString(), args, builtIn);
             if (path == null) return new LinesPage(List.of()).groups(groups).total(total).nextCursor(null);
-            args.addValue("path", path);
-            filter.append(" AND ").append(builtIn.lineKey()).append(" = :path");
+            section(filter, args, system, level, path);
         } else if (system != null && level != null) {
             if (level < 1 || level > 50) throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_parameter", "Invalid grouping level.");
             args.addValue("system", system).addValue("depth", level);
@@ -116,12 +227,7 @@ class RunReads {
             // No groupPath: the groups only. An empty one: the lines without a code in the system (the
             // "Unclassified" group, whose path is empty), review B-19.
             if (path == null) return new LinesPage(List.of()).groups(groups).total(total).nextCursor(null);
-            args.addValue("path", path).addValue("pathDepth", path.isEmpty() ? level : path.split("/", -1).length);
-            filter.append(" ").append("""
-                    AND coalesce((SELECT string_agg(part.value->>'code', '/' ORDER BY part.ordinality)
-                         FROM jsonb_array_elements(l.line->'codes'->CAST(:system AS text)->'path') WITH ORDINALITY part
-                         WHERE part.ordinality <= :pathDepth), '') = :path
-                    """);
+            section(filter, args, system, level, path);
         }
         var numbers = positions.numbers(id, system != null && builtIn == null ? system : primary(run));
         // The page is chosen on sort_index alone, so the lines skipped by the offset are never read (TF-179).

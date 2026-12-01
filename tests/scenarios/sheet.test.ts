@@ -54,7 +54,8 @@ describe("lines (F06 §1)", () => {
   it("filters by source, storey and text without changing the lines (F06 §4)", async () => {
     const api = client(owner.token);
     const derived = (await api.GET("/runs/{runId}/lines", { params: { path: { runId: run.id }, query: { source: "derived", include: "trace" } } })).data!;
-    expect(derived.items.length).toBe(lines.filter((l) => l.source === "derived").length);
+    // As the sheet shows sources (model.ts shownSource, review E-30b): a derived line to confirm is "to confirm".
+    expect(derived.items.length).toBe(lines.filter((l) => l.source === "derived" && !l.toConfirm).length);
     expect(derived.total).toBe(derived.items.length);
     const storey = lines.find((l) => l.location?.storey)?.location?.storey;
     if (storey) {
@@ -144,6 +145,49 @@ describe("lines (F06 §1)", () => {
       expect(inGroup.items.length).toBeGreaterThanOrEqual(group.lineCount);
       expect(inGroup.items.every((l) => sectionOf(l) === group.path)).toBe(true);
     }
+  });
+});
+
+describe("the server-grouped sheet's filters and ticks (review E-30b)", () => {
+  const shownSource = (l: Schemas["RunLine"]) => (l.toConfirm && (l.source === "measured" || l.source === "derived") ? "flagged" : l.source);
+
+  it("filters by source as the sheet shows it, by code group, by material and by the item text", async () => {
+    const api = client(owner.token);
+    const keysOf = async (query: Record<string, string>) => (await api.GET("/runs/{runId}/lines/keys", { params: { path: { runId: run.id }, query } })).data!;
+    for (const source of ["measured", "derived", "manual", "flagged"] as const) {
+      expect((await keysOf({ source })).keys, source).toEqual(lines.filter((l) => shownSource(l) === source).map((l) => l.key));
+    }
+    expect((await keysOf({ source: "excluded" })).keys).toEqual(lines.filter((l) => l.excluded).map((l) => l.key));
+    expect((await keysOf({ source: "overridden" })).keys).toEqual(lines.filter((l) => l.overridden).map((l) => l.key));
+    const top = lines.find((l) => l.codes[SYSTEM])!.codes[SYSTEM]!.path[0]!.code;
+    expect((await keysOf({ codeSystem: SYSTEM, code: top })).keys).toEqual(lines.filter((l) => l.codes[SYSTEM]?.path[0]?.code === top).map((l) => l.key));
+    expect((await keysOf({ codeSystem: SYSTEM, code: "" })).keys).toEqual(lines.filter((l) => !l.codes[SYSTEM]?.path.length).map((l) => l.key));
+    const keyed = lines.find((l) => typeof l.keys?.material === "string" && l.keys.material);
+    if (keyed) expect((await keysOf({ material: keyed.keys!.material as string })).keys).toContain(keyed.key);
+    const withText = lines.find((l) => l.codes[SYSTEM]?.text);
+    if (withText) {
+      const word = withText.codes[SYSTEM]!.text!.split(/\s+/).find((w) => w.length > 3)!.toLowerCase();
+      expect((await keysOf({ q: word })).keys).toContain(withText.key);
+    }
+  });
+
+  it("lists a group's keys in the sheet's order without its lines, and the lines filter the same way", async () => {
+    const api = client(owner.token);
+    const grouped = (await api.GET("/runs/{runId}/lines", { params: { path: { runId: run.id }, query: { groupBy: "~storey", level: 1, source: "measured" } } })).data!;
+    expect(grouped.total).toBe(lines.filter((l) => shownSource(l) === "measured").length);
+    const group = grouped.groups!.find((g) => g.lineCount > 0)!;
+    const page = (await api.GET("/runs/{runId}/lines", { params: { path: { runId: run.id }, query: { groupBy: "~storey", level: 1, groupPath: group.path, source: "measured" } } })).data!;
+    const keys = (await api.GET("/runs/{runId}/lines/keys", { params: { path: { runId: run.id }, query: { groupBy: "~storey", level: 1, groupPath: group.path, source: "measured" } } })).data!;
+    expect(keys).toMatchObject({ total: page.total, truncated: false });
+    expect(keys.keys).toEqual(page.items.map((l) => l.key));
+    const all = (await api.GET("/runs/{runId}/lines/keys", { params: { path: { runId: run.id } } })).data!;
+    expect(all.keys).toEqual(lines.map((l) => l.key));
+  });
+
+  it("refuses a change report that isn't this run's", async () => {
+    const api = client(owner.token);
+    const { response } = await api.GET("/runs/{runId}/lines", { params: { path: { runId: run.id }, query: { changedIn: "00000000-0000-4000-8000-000000000000" } } });
+    expect(response.status).toBe(404);
   });
 });
 

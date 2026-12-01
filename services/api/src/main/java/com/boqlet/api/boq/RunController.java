@@ -45,9 +45,18 @@ class RunController implements RunsApi {
 
     @Override
     public ResponseEntity<LinesPage> listLines(UUID run, String cursor, String include, Integer limit, String groupBy, Integer level,
-                                                String groupPath, String source, String storey, String family, String model, String query) {
-        return ResponseEntity.ok(reads.written(run, actor(), cursor, limit, groupBy, level, groupPath, source, storey, family, model, query,
-                "trace".equals(include)));
+                                                String groupPath, String source, String storey, String family, String model, String query,
+                                                String codeSystem, String code, String material, UUID changedIn) {
+        var filter = new RunReads.LineFilter(source, storey, family, model, query, codeSystem, code, material, changedIn);
+        return ResponseEntity.ok(reads.written(run, actor(), cursor, limit, groupBy, level, groupPath, filter, "trace".equals(include)));
+    }
+
+    @Override
+    public ResponseEntity<ListLineKeys200Response> listLineKeys(UUID run, String groupBy, Integer level, String groupPath, String source,
+                                                                String storey, String family, String model, String query,
+                                                                String codeSystem, String code, String material, UUID changedIn) {
+        var filter = new RunReads.LineFilter(source, storey, family, model, query, codeSystem, code, material, changedIn);
+        return ResponseEntity.ok(reads.keys(run, actor(), groupBy, level, groupPath, filter));
     }
 
     @Override

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LineOverride, ManualItemRecord } from "@/api/hooks/edits";
 import type { RunLine } from "@/api/hooks/sheet";
-import { batchFor, effectiveLines, engineValues, orderSection, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists } from "./edits";
+import { batchFor, cellEdit, effectiveLines, engineValues, orderSection, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists } from "./edits";
 
 const S = "acme";
 const lists: CodeLists = new Map([
@@ -150,5 +150,34 @@ describe("a stale quantity edit (review D-36)", () => {
   it("is not marked once the quantity is edited again on this run", () => {
     const [l] = effectiveLines([ran], [ov("a", { quantity: 14, reason: "site", engineQuantityAtEdit: 15 })], [], lists);
     expect(l!.stale).toBeUndefined();
+  });
+});
+
+describe("a value typed in a cell (F06 §6; the full and the server-grouped sheet, review E-30b)", () => {
+  const [plain] = effectiveLines([line("a")], [], [], lists);
+  const [edited] = effectiveLines([line("b")], [ov("b", { description: "Mine", quantity: 12, reason: "site" })], [], lists);
+
+  it("asks nothing for an empty or unchanged value", () => {
+    expect(cellEdit(plain!, "description", "  ", undefined, S)).toEqual({ kind: "none" });
+    expect(cellEdit(plain!, "description", "Line a", undefined, S)).toEqual({ kind: "none" });
+    expect(cellEdit(plain!, "item", "C.01", undefined, S)).toEqual({ kind: "none" });
+    expect(cellEdit(plain!, "quantity", "10", undefined, S)).toEqual({ kind: "none" });
+    expect(cellEdit(plain!, "quantity", "-1", undefined, S)).toEqual({ kind: "none" });
+  });
+
+  it("a description, and the engine's text again restores it", () => {
+    expect(cellEdit(plain!, "description", " New ", undefined, S)).toEqual({ kind: "change", patch: { description: "New" } });
+    expect(cellEdit(edited!, "description", "Line b", ov("b"), S)).toEqual({ kind: "change", patch: { description: undefined } });
+  });
+
+  it("a code moves the line in the Group-by system and keeps its other moves", () => {
+    expect(cellEdit(plain!, "item", "B.01", ov("a", { codes: { other: "X" } }), S)).toEqual({ kind: "change", patch: { codes: { other: "X", [S]: "B.01" } } });
+    expect(cellEdit(plain!, "item", "B.01", undefined, null)).toEqual({ kind: "none" });
+  });
+
+  it("a unit goes with the line's edit as it is (the API asks for a quantity), a quantity asks for its reason", () => {
+    expect(cellEdit(edited!, "unit", "m3", ov("b", { quantity: 12, reason: "site" }), S)).toEqual({ kind: "send", override: { lineKey: "b", quantity: 12, reason: "site", unit: "m3" } });
+    expect(cellEdit(plain!, "quantity", "12,5", undefined, S)).toEqual({ kind: "quantity", quantity: 12.5 });
+    expect(cellEdit(plain!, "quantity", "", undefined, S)).toEqual({ kind: "quantity", quantity: null });
   });
 });

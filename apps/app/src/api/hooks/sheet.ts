@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import type { Schemas } from "@ifc-boq/api";
+import type { operations, Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 
@@ -52,20 +52,30 @@ export function useLineTotal(runId: string | undefined) {
   });
 }
 
-/** A run's top-level groups in `system`, with their counts and subtotals (server-side, review B-19). */
-export function useLineGroups(runId: string, system: string | null) {
+/**
+ * The `/lines` filters (review E-30b): the shared filters the server applies for the server-grouped sheet
+ * (`features/boq-sheet/large-sheet.tsx` `serverFilters`). Part of each query's key, so a filter reads again.
+ */
+export type LineFilterQuery = Omit<NonNullable<operations["listLineKeys"]["parameters"]["query"]>, "groupBy" | "level" | "groupPath">;
+const NO_FILTER: LineFilterQuery = {};
+
+/** A run's top-level groups in `system`, with their counts and subtotals, and the count of the lines the filter leaves (server-side, review B-19). */
+export function useLineGroups(runId: string, system: string | null, filter: LineFilterQuery = NO_FILTER, enabled = true) {
   return useQuery({
-    queryKey: [...keys.lines(runId), "groups", system ?? ""],
-    enabled: !!system,
+    queryKey: [...keys.lines(runId), "groups", system ?? "", filter],
+    enabled: !!system && enabled,
     ...FOREVER,
-    queryFn: async () => (await api.GET("/runs/{runId}/lines", { params: { path: { runId }, query: { groupBy: system!, level: 1 } } })).data!.groups ?? [],
+    queryFn: async () => {
+      const page = (await api.GET("/runs/{runId}/lines", { params: { path: { runId }, query: { groupBy: system!, level: 1, ...filter } } })).data!;
+      return { groups: page.groups ?? [], total: page.total ?? 0 };
+    },
   });
 }
 
 /** One group's lines (or, without a system, all lines), a page at a time. */
-export function useLinePages(runId: string, system: string | null, groupPath: string | null, enabled = true) {
+export function useLinePages(runId: string, system: string | null, groupPath: string | null, enabled = true, filter: LineFilterQuery = NO_FILTER) {
   return useInfiniteQuery({
-    queryKey: [...keys.lines(runId), "pages", system ?? "", groupPath ?? ""],
+    queryKey: [...keys.lines(runId), "pages", system ?? "", groupPath ?? "", filter],
     enabled,
     ...FOREVER,
     initialPageParam: undefined as string | undefined,
@@ -75,11 +85,23 @@ export function useLinePages(runId: string, system: string | null, groupPath: st
         await api.GET("/runs/{runId}/lines", {
           params: {
             path: { runId },
-            query: { limit: GROUP_PAGE, ...(pageParam ? { cursor: pageParam } : {}), ...(system && groupPath !== null ? { groupBy: system, level: 1, groupPath } : {}) },
+            query: { limit: GROUP_PAGE, ...filter, ...(pageParam ? { cursor: pageParam } : {}), ...(system && groupPath !== null ? { groupBy: system, level: 1, groupPath } : {}) },
           },
         })
       ).data!,
   });
+}
+
+/**
+ * The keys of a group's lines (or, without one, of every line the filter leaves), in the sheet's order, at most one
+ * edit batch (20,000): the server-grouped sheet ticks them without loading the lines (review E-30b).
+ */
+export async function fetchLineKeys(runId: string, system: string | null, groupPath: string | null, filter: LineFilterQuery = NO_FILTER) {
+  return (
+    await api.GET("/runs/{runId}/lines/keys", {
+      params: { path: { runId }, query: { ...filter, ...(system && groupPath !== null ? { groupBy: system, level: 1, groupPath } : {}) } },
+    })
+  ).data!;
 }
 
 export function useLine(runId: string | undefined, key: string | null) {

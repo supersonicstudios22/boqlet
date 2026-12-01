@@ -2417,13 +2417,54 @@ paths:
         - { name: groupBy, in: query, description: "a classification id, or `~storey` / `~rule` (review E-30): by the line's storey (`~several` for a line on several, its facility part without one, empty for none) or by the rule that measured it (`~manual` for lines added by hand), one level; a group's `path`, `code` and `title` are then the section", schema: { type: string } }
         - { name: level, in: query, schema: { type: integer } }
         - { name: groupPath, in: query, description: "code path prefix, e.g. 2/2.5; empty: the lines without a code in the system (review B-19)", schema: { type: string } }
-        - { name: source, in: query, schema: { type: string, enum: [measured, derived, manual, flagged, overridden] } }
+        - { $ref: "#/components/parameters/LineSource" }
         - { name: storey, in: query, schema: { type: string } }
         - { name: family, in: query, schema: { type: string } }
         - { name: modelId, in: query, schema: { type: string } }
-        - { name: q, in: query, schema: { type: string } }
+        - { name: q, in: query, description: "text in the line's description, or in a code, its title or its item text", schema: { type: string } }
+        - { $ref: "#/components/parameters/LineCodeSystem" }
+        - { $ref: "#/components/parameters/LineCode" }
+        - { $ref: "#/components/parameters/LineMaterial" }
+        - { $ref: "#/components/parameters/LineChangedIn" }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/LinesPage" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /runs/{runId}/lines/keys:
+    parameters: [{ $ref: "#/components/parameters/RunId" }]
+    get:
+      tags: [runs]
+      operationId: listLineKeys
+      description: |
+        The keys of the lines `listLines` would list with the same grouping and filters, in the sheet's order, at
+        most 20,000 (the size of one edit batch, `applyLineEdits`); `total` counts them all and `truncated` says
+        some were left out. The server-grouped sheet ticks a group or a filter result through it without loading
+        its lines (review E-30b).
+      parameters:
+        - { name: groupBy, in: query, schema: { type: string } }
+        - { name: level, in: query, schema: { type: integer } }
+        - { name: groupPath, in: query, schema: { type: string } }
+        - { $ref: "#/components/parameters/LineSource" }
+        - { name: storey, in: query, schema: { type: string } }
+        - { name: family, in: query, schema: { type: string } }
+        - { name: modelId, in: query, schema: { type: string } }
+        - { name: q, in: query, description: "text in the line's description, or in a code, its title or its item text", schema: { type: string } }
+        - { $ref: "#/components/parameters/LineCodeSystem" }
+        - { $ref: "#/components/parameters/LineCode" }
+        - { $ref: "#/components/parameters/LineMaterial" }
+        - { $ref: "#/components/parameters/LineChangedIn" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [keys, total, truncated]
+                properties:
+                  keys: { type: array, items: { type: string } }
+                  total: { type: integer }
+                  truncated: { type: boolean }
+        "404": { $ref: "#/components/responses/NotFound" }
   /runs/{runId}/lines/by-key:
     parameters: [{ $ref: "#/components/parameters/RunId" }]
     get:
@@ -3898,6 +3939,18 @@ components:
     BoqId: { name: boqId, in: path, required: true, schema: { type: string, format: uuid } }
     RevisionId: { name: revisionId, in: path, required: true, schema: { type: string, format: uuid } }
     RunId: { name: runId, in: path, required: true, schema: { type: string, format: uuid } }
+    LineSource:
+      name: source
+      in: query
+      description: >-
+        a line's source as the sheet shows it (F06 §4): `flagged` is also a measured or derived line to confirm
+        (`toConfirm`), which `measured` and `derived` then leave out; `overridden` a line the run applied an edit to;
+        `excluded` a line the run left out of the totals (review E-30b)
+      schema: { type: string, enum: [measured, derived, manual, flagged, overridden, excluded] }
+    LineCodeSystem: { name: codeSystem, in: query, description: "the classification `code` is read in (review E-30b)", schema: { type: string } }
+    LineCode: { name: code, in: query, description: "with `codeSystem`: the lines whose top-level code there is this one; empty: the lines without a code there", schema: { type: string } }
+    LineMaterial: { name: material, in: query, description: "the lines keyed by this material term (a line key named `material`, `layer_material` or an expression over them, review D-54)", schema: { type: string } }
+    LineChangedIn: { name: changedIn, in: query, description: "a change report of this run (its id): the lines it found added or changed (\"changed since\", review D-54)", schema: { type: string, format: uuid } }
     DiffId: { name: diffId, in: path, required: true, schema: { type: string, format: uuid } }
     OverrideId: { name: overrideId, in: path, required: true, schema: { type: string, format: uuid } }
     ManualItemId: { name: itemId, in: path, required: true, schema: { type: string, format: uuid } }

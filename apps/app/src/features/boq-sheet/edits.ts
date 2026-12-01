@@ -205,6 +205,48 @@ export function restoreField(current: LineOverride, field: EditField): LineOverr
   return withChange(current, current.lineKey, change);
 }
 
+/** A quantity typed in a cell: empty is "to confirm" (null); a negative or unreadable number is no edit (undefined). */
+export function typedQuantity(text: string): number | null | undefined {
+  const trimmed = text.trim();
+  if (trimmed === "") return null;
+  const value = Number(trimmed.replace(/\s/g, "").replace(",", "."));
+  return Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+/** The cells the sheet edits in place (F06 §6). */
+export type EditableCell = "item" | "description" | "unit" | "quantity";
+
+/**
+ * What a value typed in a cell asks for (F06 §6), the same in the full and the server-grouped sheet (review E-30b):
+ * nothing (empty or unchanged), a change laid over the line's edit, a unit sent as it is (without a quantity edit the
+ * API refuses it with the reason, 409 `unit_needs_quantity`), or a quantity that needs its reason first.
+ * `item` moves the line to the code in `codeSystem`.
+ */
+export type CellEdit =
+  | { kind: "none" }
+  | { kind: "change"; patch: Partial<LineOverrideInput> }
+  | { kind: "send"; override: LineOverrideInput }
+  | { kind: "quantity"; quantity: number | null };
+
+export function cellEdit(line: SheetLine, column: EditableCell, value: string, current: LineOverride | undefined, codeSystem: string | null): CellEdit {
+  if (column === "description") {
+    const text = value.trim();
+    if (!text || text === line.description) return { kind: "none" };
+    return { kind: "change", patch: { description: text === line.edit?.engine.description ? undefined : text } };
+  }
+  if (column === "item") {
+    if (!codeSystem || !value || value === line.codes[codeSystem]?.code) return { kind: "none" };
+    return { kind: "change", patch: { codes: { ...(current?.codes ?? {}), [codeSystem]: value } } };
+  }
+  if (column === "unit") {
+    const unit = value.trim();
+    if (!unit || unit === line.unit) return { kind: "none" };
+    return { kind: "send", override: { ...(withChange(current, line.key, {}) ?? { lineKey: line.key }), unit } };
+  }
+  const quantity = typedQuantity(value);
+  return quantity === undefined || quantity === line.quantity ? { kind: "none" } : { kind: "quantity", quantity };
+}
+
 /** An edit as a batch, and the batch that undoes it (F06 §6: the last 20 edits can be undone). */
 export function batchFor(changes: ReadonlyMap<string, LineOverrideInput | null>, current: ReadonlyMap<string, LineOverride>) {
   const toInput = (o: LineOverride): LineOverrideInput => withChange(o, o.lineKey, {}) ?? { lineKey: o.lineKey };

@@ -44,7 +44,7 @@ const ManualLineDialog = dynamic(() => import("./edit-dialogs").then((m) => m.Ma
 const LineImportDialog = dynamic(() => import("./line-import-dialog").then((m) => m.LineImportDialog), { ssr: false });
 import { exportChoice } from "./export-choice";
 import { ExportStaleDialog } from "./export-dialog";
-import { batchFor, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
+import { batchFor, cellEdit, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
 import { LargeSheet } from "./large-sheet";
 import { LineEdits, type LineActions } from "./line-edits";
 import { SystemRulesHint } from "@/features/setup/system-rules-hint";
@@ -68,6 +68,7 @@ import { keepEdit, takeKeptEdits } from "./kept-edits";
 import { useRefocusWhenLost } from "@/lib/focus";
 import { useRegisterCommands } from "@/features/command-palette/commands";
 import { ColumnWidthsDialog } from "./column-widths-dialog";
+import { BulkBar } from "./bulk-bar";
 
 /** Screens where the sheet has room for every default column and opens the model beside it (F07 §9). */
 const WIDE = "(min-width: 1280px)";
@@ -656,25 +657,13 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
     const line = byKey.get(key);
     if (!line) return;
     const o = current.get(key);
-    if (column === "description") {
-      const text = value.trim();
-      if (!text || text === line.description) return;
-      change(key, { description: text === line.edit?.engine.description ? undefined : text });
-    } else if (column === "item" && codeSystem) {
-      if (!value || value === line.codes[codeSystem]?.code) return;
-      change(key, { codes: { ...(o?.codes ?? {}), [codeSystem]: value } });
-    } else if (column === "unit") {
-      const unit = value.trim();
-      if (!unit || unit === line.unit) return;
-      // Sent as it is: without a quantity edit the API refuses it with the reason (409 unit_needs_quantity).
-      const next = { ...(withChange(o, key, {}) ?? { lineKey: key }), unit };
-      const { apply, undo } = batchFor(new Map([[key, next]]), current);
+    const edit = cellEdit(line, column, value, o, codeSystem);
+    if (edit.kind === "change") change(key, edit.patch);
+    else if (edit.kind === "send") {
+      const { apply, undo } = batchFor(new Map([[key, edit.override]]), current);
       void send(apply, undo);
-    } else if (column === "quantity") {
-      const text = value.trim();
-      const quantity = text === "" ? null : Number(text.replace(/\s/g, "").replace(",", "."));
-      if (quantity !== null && (!Number.isFinite(quantity) || quantity < 0)) return;
-      if (quantity === line.quantity) return;
+    } else if (edit.kind === "quantity") {
+      const { quantity } = edit;
       askReason(te("quantityTitle"), te("quantitySummary", { line: line.description, value: quantity === null ? toConfirm : `${num(quantity)} ${unitLabel(line.unit)}` }), o?.reason, (reason) => change(key, { quantity, reason }));
     }
   };
@@ -1270,29 +1259,6 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
 }
 
 /** Bulk actions on the ticked lines (F06 §6): move to a section, exclude, restore. It floats over the foot of the grid (review C-01). */
-function BulkBar({ count, lists, system, systemName, onMove, onExclude, onRestore, onClear, actions }: { count: number; lists: CodeLists; system: string | null; systemName: string; onMove: (code: string) => void; onExclude: () => void; onRestore: () => void; onClear: () => void; actions?: ReactNode }) {
-  const t = useTranslations("boqs.edits");
-  const list = system ? lists.get(system) : undefined;
-  const items = useMemo(() => (list ? [...list.values()].map((c) => ({ value: c.code, label: c.code, hint: c.title })) : []), [list]);
-  return (
-    <div className="pointer-events-auto flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-border bg-background px-3 py-2 shadow-lg" role="region" aria-label={t("bulkLabel")} data-testid="sheet-bulk-bar">
-      <span className="tabular-nums">{t("selected", { count })}</span>
-      {list && <SearchPicker items={items} value={undefined} onPick={onMove} label={t("moveTo", { system: systemName })} placeholder={t("moveTo", { system: systemName })} empty={t("noCode")} className="min-w-64" data-testid="bulk-move" />}
-      <Button variant="outline" onClick={onExclude} data-testid="bulk-exclude">
-        {t("exclude")}
-      </Button>
-      <Button variant="outline" onClick={onRestore} data-testid="bulk-restore">
-        {t("restoreEdits")}
-      </Button>
-      {/* Module actions on the ticked lines (`sheet.selectionActions`, P36). */}
-      {actions}
-      <Button variant="ghost" onClick={onClear}>
-        {t("clearSelection")}
-      </Button>
-    </div>
-  );
-}
-
 const noSubscribe = () => () => {};
 
 /**

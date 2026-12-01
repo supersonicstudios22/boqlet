@@ -2364,6 +2364,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runs/{runId}/lines/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * @description The keys of the lines `listLines` would list with the same grouping and filters, in the sheet's order, at
+         *     most 20,000 (the size of one edit batch, `applyLineEdits`); `total` counts them all and `truncated` says
+         *     some were left out. The server-grouped sheet ticks a group or a filter result through it without loading
+         *     its lines (review E-30b).
+         */
+        get: operations["listLineKeys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runs/{runId}/lines/by-key": {
         parameters: {
             query?: never;
@@ -7150,6 +7174,16 @@ export interface components {
         BoqId: string;
         RevisionId: string;
         RunId: string;
+        /** @description a line's source as the sheet shows it (F06 §4): `flagged` is also a measured or derived line to confirm (`toConfirm`), which `measured` and `derived` then leave out; `overridden` a line the run applied an edit to; `excluded` a line the run left out of the totals (review E-30b) */
+        LineSource: "measured" | "derived" | "manual" | "flagged" | "overridden" | "excluded";
+        /** @description the classification `code` is read in (review E-30b) */
+        LineCodeSystem: string;
+        /** @description with `codeSystem`: the lines whose top-level code there is this one; empty: the lines without a code there */
+        LineCode: string;
+        /** @description the lines keyed by this material term (a line key named `material`, `layer_material` or an expression over them, review D-54) */
+        LineMaterial: string;
+        /** @description a change report of this run (its id): the lines it found added or changed ("changed since", review D-54) */
+        LineChangedIn: string;
         DiffId: string;
         OverrideId: string;
         ManualItemId: string;
@@ -11570,11 +11604,21 @@ export interface operations {
                 level?: number;
                 /** @description code path prefix, e.g. 2/2.5; empty: the lines without a code in the system (review B-19) */
                 groupPath?: string;
-                source?: "measured" | "derived" | "manual" | "flagged" | "overridden";
+                /** @description a line's source as the sheet shows it (F06 §4): `flagged` is also a measured or derived line to confirm (`toConfirm`), which `measured` and `derived` then leave out; `overridden` a line the run applied an edit to; `excluded` a line the run left out of the totals (review E-30b) */
+                source?: components["parameters"]["LineSource"];
                 storey?: string;
                 family?: string;
                 modelId?: string;
+                /** @description text in the line's description, or in a code, its title or its item text */
                 q?: string;
+                /** @description the classification `code` is read in (review E-30b) */
+                codeSystem?: components["parameters"]["LineCodeSystem"];
+                /** @description with `codeSystem`: the lines whose top-level code there is this one; empty: the lines without a code there */
+                code?: components["parameters"]["LineCode"];
+                /** @description the lines keyed by this material term (a line key named `material`, `layer_material` or an expression over them, review D-54) */
+                material?: components["parameters"]["LineMaterial"];
+                /** @description a change report of this run (its id): the lines it found added or changed ("changed since", review D-54) */
+                changedIn?: components["parameters"]["LineChangedIn"];
             };
             header?: never;
             path: {
@@ -11593,6 +11637,53 @@ export interface operations {
                     "application/json": components["schemas"]["LinesPage"];
                 };
             };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listLineKeys: {
+        parameters: {
+            query?: {
+                groupBy?: string;
+                level?: number;
+                groupPath?: string;
+                /** @description a line's source as the sheet shows it (F06 §4): `flagged` is also a measured or derived line to confirm (`toConfirm`), which `measured` and `derived` then leave out; `overridden` a line the run applied an edit to; `excluded` a line the run left out of the totals (review E-30b) */
+                source?: components["parameters"]["LineSource"];
+                storey?: string;
+                family?: string;
+                modelId?: string;
+                /** @description text in the line's description, or in a code, its title or its item text */
+                q?: string;
+                /** @description the classification `code` is read in (review E-30b) */
+                codeSystem?: components["parameters"]["LineCodeSystem"];
+                /** @description with `codeSystem`: the lines whose top-level code there is this one; empty: the lines without a code there */
+                code?: components["parameters"]["LineCode"];
+                /** @description the lines keyed by this material term (a line key named `material`, `layer_material` or an expression over them, review D-54) */
+                material?: components["parameters"]["LineMaterial"];
+                /** @description a change report of this run (its id): the lines it found added or changed ("changed since", review D-54) */
+                changedIn?: components["parameters"]["LineChangedIn"];
+            };
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        keys: string[];
+                        total: number;
+                        truncated: boolean;
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     getLine: {

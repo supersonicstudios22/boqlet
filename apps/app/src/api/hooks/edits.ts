@@ -60,9 +60,11 @@ export function useEditLines(boqId: string) {
       if (before) {
         const changed = new Set([...(batch.removeOverrideLineKeys ?? []), ...(batch.overrides ?? []).map((o) => o.lineKey)]);
         const now = new Date().toISOString();
+        // By key: a bulk edit of thousands of lines over thousands of edits stays linear (review E-30b).
+        const ids = new Map(before.map((o) => [o.lineKey, o.id]));
         client.setQueryData<LineOverride[]>(keys.overrides(boqId), [
           ...before.filter((o) => !changed.has(o.lineKey)),
-          ...(batch.overrides ?? []).map((o) => ({ ...o, id: before.find((x) => x.lineKey === o.lineKey)?.id ?? `pending:${o.lineKey}`, boqId, createdAt: now })),
+          ...(batch.overrides ?? []).map((o) => ({ ...o, id: ids.get(o.lineKey) ?? `pending:${o.lineKey}`, boqId, createdAt: now })),
         ]);
       }
       return { before };
