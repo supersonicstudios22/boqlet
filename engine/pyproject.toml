@@ -86,11 +86,6 @@ ignore_missing_imports = true
 # typing them means stubs for those libraries first (WP-E10b). A module not listed here is fully strict.
 
 [[tool.mypy.overrides]]
-# the measuring kernel: per-element numbers from trimesh/numpy meshes and ifcopenshell values
-module = "ifc_boq.measure"
-disable_error_code = ["arg-type", "assignment", "attr-defined", "call-overload", "index", "misc", "no-any-return", "no-untyped-call", "no-untyped-def", "operator", "type-arg", "var-annotated"]
-
-[[tool.mypy.overrides]]
 # the IFC reader: every value comes from ifcopenshell (untyped) entity attributes
 module = "ifc_boq.parse"
 disable_error_code = ["arg-type", "assignment", "index", "list-item", "misc", "no-untyped-call", "no-untyped-def", "type-arg", "union-attr", "var-annotated"]

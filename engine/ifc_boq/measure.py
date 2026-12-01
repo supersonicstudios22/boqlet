@@ -75,7 +75,9 @@ import math
 import os
 import re
 from collections import defaultdict
+from collections.abc import Callable
 from functools import cache
+from typing import Any, TypeGuard, cast
 
 import ifcopenshell.ifcopenshell_wrapper as ifc_schema
 
@@ -84,6 +86,8 @@ from .geometry import CONTACT_TOL, thin_axis
 from .log import CalcLog
 from .names import Resolver
 
+Json = dict[str, Any]
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAMILIES = json.load(open(os.path.join(HERE, "data", "families.json"), encoding="utf-8"))["IFC_FAMILIES"]
 SOURCES = json.load(open(os.path.join(HERE, "data", "quantity_sources.json"), encoding="utf-8"))
@@ -91,7 +95,7 @@ SOURCES = json.load(open(os.path.join(HERE, "data", "quantity_sources.json"), en
 STATUS_SOURCES = json.load(open(os.path.join(HERE, "data", "status_sources.json"), encoding="utf-8"))["sources"]
 
 
-def tool_status(el: dict) -> str | None:
+def tool_status(el: Json) -> str | None:
     """An element's status from an authoring tool's own property (data/status_sources.json), else None."""
     for src in STATUS_SOURCES:
         value = ((el.get("psets") or {}).get(src["pset"]) or {}).get(src["property"])
@@ -145,7 +149,7 @@ def ancestry(cls: str, schema: str = "IFC4X3_ADD2") -> tuple[str, ...]:
         out = []
         while d is not None:
             out.append(d.name())
-            d = d.supertype()
+            d = d.supertype()  # type: ignore[attr-defined]  # an element class names an entity, which has one
         return tuple(out)
     return (cls,)
 
@@ -154,7 +158,7 @@ def family_of(cls: str, schema: str = "IFC4X3_ADD2") -> str:
     return next((FAMILIES[c] for c in ancestry(cls, schema) if c in FAMILIES), "countable")
 
 
-def formed_faces(m: dict, faces: dict, measured: dict, log: CalcLog) -> None:
+def formed_faces(m: Json, faces: Json, measured: Json, log: CalcLog) -> None:
     """A column's or beam's faces less the part against a concrete or masonry element (cast against it):
     the part against other materials (a timber joist, a steel beam fixed later) is still formed (D-02)."""
     bits = []
@@ -178,7 +182,7 @@ def under_any(term: str | None, roots: tuple[str, ...]) -> bool:
     return any(term == r or term.startswith(r + ".") for r in roots)
 
 
-def member_box(obb, obb_axes) -> tuple[float, float, float] | None:
+def member_box(obb: list[float] | None, obb_axes: list[list[float]] | None) -> tuple[float, float, float] | None:
     """(plan extent 1, plan extent 2, vertical extent) of an oriented box: its most vertical axis is the
     height (a column's length, a beam's depth), the other two lie in plan. None without a box."""
     if not obb or not obb_axes or len(obb) != 3:
@@ -208,12 +212,12 @@ def _num(s: str) -> float:
     return float(s)
 
 
-def _groups(m: re.Match) -> dict[str, str]:
+def _groups(m: re.Match[str]) -> dict[str, str]:
     """A family pattern's named groups, an alternative's `<name>2` folded into `<name>`."""
     return {k.rstrip("2"): v for k, v in m.groupdict().items() if v is not None}
 
 
-def section_mass(profile: str | None, profile_rec: dict | None, density: float | None) -> tuple[float, str] | None:
+def section_mass(profile: str | None, profile_rec: Json | None, density: float | None) -> tuple[float, str] | None:
     """(kg/m, how) of a steel section (review D-03), in this order:
     1. the designation states it (W310X60, 200UB25.4, UB 305x165x40; W12X26 is lb/ft: an imperial W's depth is
        at most 44 in), data/sections.json method `stated`;
@@ -256,7 +260,7 @@ def section_mass(profile: str | None, profile_rec: dict | None, density: float |
     return None
 
 
-def profile_area(p: dict) -> float | None:
+def profile_area(p: Json) -> float | None:
     """Cross-section area (m2) of a parametric IFC profile from its own dimensions (D-03), fillets included.
     None for a free-form profile or a missing dimension."""
     v, cls = p.get("params") or {}, p.get("ifcClass")
@@ -298,16 +302,16 @@ _SOURCE_PATTERNS = {kind: [(re.compile(fnmatch.translate(set_glob)).match, prop)
                     for kind, sources in SOURCES.items() if isinstance(sources, list)}
 
 
-def _number(v) -> bool:
+def _number(v: Any) -> TypeGuard[float]:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
 
 
 def source(basis: str, from_: str | None = None, uses: tuple[str, ...] | list[str] | None = None,
-           geometry: float | None = None, stated: float | None = None, question: str | None = None) -> dict:
+           geometry: float | None = None, stated: float | None = None, question: str | None = None) -> Json:
     """Where a measured value came from (review C-10, `MeasuredSource` in measured.ts): how it was found
     (`basis`), the set and property it was read from, the fields it was computed from or checked against,
     the other source's value when it differs from the one used, and the answer that chose it."""
-    out: dict = {"basis": basis}
+    out: Json = {"basis": basis}
     if from_:
         out["from"] = from_
     if uses:
@@ -321,7 +325,8 @@ def source(basis: str, from_: str | None = None, uses: tuple[str, ...] | list[st
     return out
 
 
-def find_reported(el: dict, kind: str, skipped: list | None = None):
+def find_reported(el: Json, kind: str, skipped: list[tuple[str, float, float]] | None = None
+                  ) -> tuple[float, str] | tuple[None, None]:
     """First reported value for a quantity kind: (value, "Set.Prop") or (None, None).
     A net value larger than the gross one of the same set (NetArea > GrossArea, NetSideArea >
     GrossSideArea) is impossible by definition and skipped; Revit 2021 IFC4 writes the whole surface
@@ -342,7 +347,7 @@ def find_reported(el: dict, kind: str, skipped: list | None = None):
     return None, None
 
 
-def material_from_properties(el: dict) -> str | None:
+def material_from_properties(el: Json) -> str | None:
     """The material an element's properties name when the IFC associates none (data/material_sources.json)."""
     for set_glob, prop in MATERIAL_SOURCES:
         for sets in (el.get("psets") or {}, el.get("typePsets") or {}):
@@ -353,13 +358,13 @@ def material_from_properties(el: dict) -> str | None:
     return None
 
 
-def common_pset(el: dict) -> dict:
+def common_pset(el: Json) -> Json:
     for name, props in el["psets"].items():
         if name.startswith("Pset_") and name.endswith("Common"):
-            return props
+            return cast(Json, props)
     for name, props in el.get("typePsets", {}).items():
         if name.startswith("Pset_") and name.endswith("Common"):
-            return props
+            return cast(Json, props)
     return {}
 
 
@@ -376,7 +381,7 @@ def unit_scale(stated: float | None, measured: float | None) -> float | None:
     return next((f for f in UNIT_SCALES if abs(r / f - 1) <= UNIT_SCALE_TOL), None)
 
 
-def contradiction_thresholds(settings: dict | None) -> tuple[float, float]:
+def contradiction_thresholds(settings: Json | None) -> tuple[float, float]:
     """(warn, block) as fractions from the resolution settings (percentages; defaults 10 and 50). The block
     threshold is never below the warn threshold."""
     settings = settings or {}
@@ -395,7 +400,7 @@ def scale_label(factor: float) -> str:
     return f"{factor:.0f}" if factor >= 1 else f"1/{1 / factor:.0f}"
 
 
-def _unit_error(log: CalcLog, el: dict, what: str, stated: float, measured: float, factor: float, source) -> str:
+def _unit_error(log: CalcLog, el: Json, what: str, stated: float, measured: float, factor: float, source: str | None) -> str:
     """Log a stated value taken as a unit error; returns the note for the element."""
     name = el.get("name") or el["id"]
     unit = QUANTITY_UNIT[what]
@@ -407,7 +412,7 @@ def _unit_error(log: CalcLog, el: dict, what: str, stated: float, measured: floa
     return note
 
 
-def opening_kind(o: dict) -> str:
+def opening_kind(o: Json) -> str:
     """door / window by filling; recess when marked so (IFC4 RECESS, IFC2x3 ObjectType "Recess") or when its body
     reaches one face of its host or none (review D-42: a niche found from the geometry); else void."""
     kind = {"IfcDoor": "door", "IfcWindow": "window"}.get(o.get("fillingClass") or "")
@@ -420,7 +425,7 @@ def opening_kind(o: dict) -> str:
     return "void"
 
 
-def opening_record(o: dict, depth: float | None = None) -> dict:
+def opening_record(o: Json, depth: float | None = None) -> Json:
     """Parsed opening -> MeasuredElement opening."""
     kind = opening_kind(o)
     w, h = o.get("width"), o.get("height")
@@ -430,22 +435,22 @@ def opening_record(o: dict, depth: float | None = None) -> dict:
             **({"faces": list(o["faces"])} if o.get("faces") is not None else {})}
 
 
-def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
-          discipline: str | None = None, answers: dict | None = None,
-          questions: list | None = None, settings: dict | None = None) -> tuple[list[dict], list[dict]]:
+def build(parsed: Json, rv: Resolver, log: CalcLog, model_id: str | None = None,
+          discipline: str | None = None, answers: Json | None = None,
+          questions: list[Json] | None = None, settings: Json | None = None) -> tuple[list[Json], list[Json]]:
     """Returns (MeasuredElement dicts, name resolutions for questions).
     model_id / discipline: set by federation (the run's id for this model, the user's tag);
     default to the file hash and the parser's discipline guess. `answers` to earlier
     `contradiction` questions are applied; new ones are appended to `questions`. `settings`: the
     resolution settings (contradictionWarnPct, contradictionBlockPct; defaults 10 and 50)."""
     answers = answers or {}
-    asked: dict[str, dict] = {}
-    pending_faces: dict[str, dict] = {}              # column/beam guid -> faces whose contacts wait for materials
+    asked: dict[str, Json] = {}
+    pending_faces: dict[str, Json] = {}              # column/beam guid -> faces whose contacts wait for materials
     from_sides: set[str] = set()                     # planar elements whose faces are their measured sides (D-42b)
     warn, block = contradiction_thresholds(settings)
 
-    def ask(*args, **kw):
-        _ask(asked, *args, block=block, **kw)
+    def ask(*args: Any, **kw: Any) -> None:
+        _ask(asked, *args, block=block, **kw)  # type: ignore[misc]  # args stop before `block`
     mats = {m["id"]: m["name"] for m in parsed["catalogues"]["materials"]}
     lsets = {l["id"]: l for l in parsed["catalogues"]["layerSets"]}
     types = {t["id"]: t for t in parsed["catalogues"]["types"]}
@@ -464,8 +469,8 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
     model_discipline = discipline or parsed["header"].get("disciplineGuess", "unknown")
     model_id = model_id or parsed["header"]["source"]["sha256"][:12]
     schema = parsed["header"].get("ifcSchema", "IFC4")
-    resolutions: list[dict] = []
-    out: list[dict] = []
+    resolutions: list[Json] = []
+    out: list[Json] = []
     rooms = {}                                   # space id -> (name, space_type)
     for sp_ in parsed["spatial"]:
         if sp_["kind"] == "space":
@@ -479,7 +484,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         cls = el["ifcClassBase"]
         notes: list[str] = []
         prov: dict[str, str] = {}
-        src: dict[str, dict] = {}        # field -> where its value came from (review C-10)
+        src: dict[str, Json] = {}        # field -> where its value came from (review C-10)
         decided: list[str] = []          # contradiction answers that decided how it is measured (A-06)
         first_resolution = len(resolutions)
         type_cls = types.get(el.get("typeId"), {}).get("ifcClass", "")
@@ -492,7 +497,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         ctx = {"ifc_class": cls, "predefined_type": el.get("predefinedType"), "discipline": discipline}
 
         # ---------- names (dictionary) ----------
-        hints: dict = {}
+        hints: Json = {}
         for fld, raw in (("name", el.get("name")), ("object_type", el.get("objectType"))):
             for k, v in rv.extract(fld, raw, ctx).items():
                 hints.setdefault(k, v["value"])
@@ -615,17 +620,17 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         t_contra: tuple[str, float, bool] | None = None   # (question, stated thickness, geometry used): E-08
         if prov.get("thickness") == "reported" and plate:
             t_geo = g["volume"] / side_mean
-            if abs(t_geo - thickness) > max(warn * thickness, THICKNESS_MIN):
+            if abs(t_geo - thickness) > max(warn * thickness, THICKNESS_MIN):  # type: ignore[operator]  # reported: a stated thickness
                 qid = contradiction_id("thickness", cls, type_name or el.get("name"))
-                t_contra = (qid, thickness, False)
+                t_contra = (qid, thickness, False)  # type: ignore[assignment]  # reported: a stated thickness
                 if answers.get(qid) in ("geometry", "reported"):
                     decided.append(qid)
                 # a horizontal plate's stated Width (a quantity, not its layer set) is often its plan width
                 # (S08 pile cap: Width 3.8 m, 1.0 m thick): its thin axis is trusted unless answered otherwise
                 stated_quantity = cls not in PLANAR_VERTICAL and t_note != "material layer set"
-                prefer_geometry = stated_quantity or implausible(thickness, t_geo)
+                prefer_geometry = stated_quantity or implausible(thickness, t_geo)  # type: ignore[arg-type]  # reported: a stated thickness
                 if answers.get(qid) == "geometry" or (answers.get(qid) != "reported" and prefer_geometry):
-                    t_contra = (qid, thickness, True)
+                    t_contra = (qid, thickness, True)  # type: ignore[assignment]  # reported: a stated thickness
                 if answers.get(qid) == "geometry":
                     t_note = (f"{fmt(round(t_geo, 4))} m from geometry (volume / mean side area; answer to {qid}); "
                               f"{t_note} said {fmt(thickness)}")
@@ -737,18 +742,18 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
         if fam in ("planar", "assembly") or cls in ("IfcRoof",):
             if wall_faces:
                 net_area, prov["net_area"] = side_mean, "geometry"
-                differs = bool(rep["area"][0] and abs(rep["area"][0] - side_mean) > TOLERANCE * side_mean)
+                differs = bool(rep["area"][0] and abs(rep["area"][0] - side_mean) > TOLERANCE * side_mean)  # type: ignore[operator]  # wall_faces: side_mean and thickness set
                 src["net_area"] = source("faces", rep["area"][1] if differs else None,
                                          uses=[f for f in ("net_volume", "thickness") if f in src],
                                          stated=rep["area"][0] if differs else None)
                 a_note = (f"net area = mean of the measured faces = ({fmt(round(sides['a'], 3))} + "
-                          f"{fmt(round(sides['b'], 3))}) / 2 = {fmt(round(net_area, 3))} m2 (openings cut)")
+                          f"{fmt(round(sides['b'], 3))}) / 2 = {fmt(round(net_area, 3))} m2 (openings cut)")  # type: ignore[arg-type]  # wall_faces: side_mean and thickness set
                 if net_volume:
-                    by_volume = (net_volume + recess_vol) / thickness
-                    if abs(by_volume - net_area) > TOLERANCE * net_area:
+                    by_volume = (net_volume + recess_vol) / thickness  # type: ignore[operator]  # wall_faces: side_mean and thickness set
+                    if abs(by_volume - net_area) > TOLERANCE * net_area:  # type: ignore[operator]  # wall_faces: side_mean and thickness set
                         a_note += (f"; volume / thickness = {fmt(round(net_volume + recess_vol, 4))} / {fmt(thickness)} = "
-                                   f"{fmt(round(by_volume, 3))} m2 ({(by_volume - net_area) / net_area:+.1%}): the body is not a full prism")
-                if rep["area"][0] and abs(rep["area"][0] - net_area) / net_area > TOLERANCE:
+                                   f"{fmt(round(by_volume, 3))} m2 ({(by_volume - net_area) / net_area:+.1%}): the body is not a full prism")  # type: ignore[operator]  # wall_faces: side_mean and thickness set
+                if rep["area"][0] and abs(rep["area"][0] - net_area) / net_area > TOLERANCE:  # type: ignore[operator]  # wall_faces: side_mean and thickness set
                     a_note += f" (reported {rep['area'][1]} = {fmt(round(rep['area'][0], 3))} not used)"
             elif cls in PLANAR_VERTICAL and net_volume and thickness:
                 net_area, prov["net_area"] = (net_volume + recess_vol) / thickness, "derived"
@@ -783,8 +788,8 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                     src["net_area"] = source("faces", rep["area"][1], stated=stated, question=qid if answers.get(qid) == "geometry" else None)
                     net_area, prov["net_area"] = side_mean, "geometry"
                     unit_scaled["net_area"] = scale
-                    note = _unit_error(log, el, "area", stated, geo_area, scale, rep["area"][1])
-                    a_note += f"; looks like a unit error (x{scale_label(scale)}): {fmt(round(net_area, 3))} m2 from geometry used"
+                    note = _unit_error(log, el, "area", stated, geo_area, scale, rep["area"][1])  # type: ignore[arg-type]  # a scale needs geo_area
+                    a_note += f"; looks like a unit error (x{scale_label(scale)}): {fmt(round(net_area, 3))} m2 from geometry used"  # type: ignore[arg-type]  # a scale needs side_mean
                     notes.append(note)
                     if answers.get(qid) != "geometry":
                         ask(qid, "area", cls, type_name or el.get("name"), el["id"], stated, geo_area,
@@ -796,7 +801,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                     if t_contra[2]:
                         src["net_area"] = source("faces", rep["area"][1], stated=stated, question=cause)
                         net_area, prov["net_area"] = side_mean, "geometry"
-                        a_note += f": {fmt(round(net_area, 3))} m2 from geometry used"
+                        a_note += f": {fmt(round(net_area, 3))} m2 from geometry used"  # type: ignore[arg-type]  # follows needs side_mean
                     else:
                         src["net_area"].update(geometry=round(geo_area or 0, 6), question=cause)
                     notes.append(f"area {fmt(round(stated, 3))} m2 ({rep['area'][1]}) follows the thickness question")
@@ -810,7 +815,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                         src["net_area"] = source("faces", rep["area"][1], stated=stated,
                                                  question=qid if answers.get(qid) == "geometry" else None)
                         net_area, prov["net_area"] = side_mean, "geometry"
-                        a_note += f": {fmt(round(net_area, 3))} m2 from geometry used"
+                        a_note += f": {fmt(round(net_area, 3))} m2 from geometry used"  # type: ignore[arg-type]  # geo_area set: side_mean set
                     else:
                         src["net_area"].update(geometry=round(geo_area, 6), **({"question": qid} if answers.get(qid) == "reported" else {}))
                     if answers.get(qid) not in ("geometry", "reported"):
@@ -822,12 +827,12 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                     # E-02: the stated value is the gross area; the net area is it less the openings
                     gross_stated = True
                     gross_area, prov["gross_area"], src["gross_area"] = net_area, "reported", src["net_area"]
-                    net_area, prov["net_area"] = net_area - open_area, "derived"
+                    net_area, prov["net_area"] = net_area - open_area, "derived"  # type: ignore[operator]  # gross_source: a stated area
                     src["net_area"] = source("less_openings", uses=("gross_area",))
                     a_note = a_note.replace(
-                        f"net area {fmt(round(gross_area, 3))} m2 from {rep['area'][1]}",
-                        f"gross area {fmt(round(gross_area, 3))} m2 from {rep['area'][1]}, net area = gross - openings = "
-                        f"{fmt(round(gross_area, 3))} - {fmt(round(open_area, 3))} = {fmt(round(net_area, 3))} m2", 1)
+                        f"net area {fmt(round(gross_area, 3))} m2 from {rep['area'][1]}",  # type: ignore[arg-type]  # gross_source: a stated area
+                        f"gross area {fmt(round(gross_area, 3))} m2 from {rep['area'][1]}, net area = gross - openings = "  # type: ignore[arg-type]  # gross_source: a stated area
+                        f"{fmt(round(gross_area, 3))} - {fmt(round(open_area, 3))} = {fmt(round(net_area, 3))} m2", 1)  # type: ignore[arg-type]  # gross_source: a stated area
             elif net_volume and thickness and volume_contradicted and side_mean:
                 # never derive an area from a volume the geometry contradicts: the measured sides instead
                 net_area, prov["net_area"] = side_mean, "geometry"
@@ -888,7 +893,7 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                 src["length"] = source("box", rep["length"][1], stated=stated, question=qid if answers.get(qid) == "geometry" else None)
                 length, prov["length"] = geo_len, "geometry"
                 unit_scaled["length"] = scale
-                notes.append(_unit_error(log, el, "length", stated, geo_len, scale, rep["length"][1]))
+                notes.append(_unit_error(log, el, "length", stated, geo_len, scale, rep["length"][1]))  # type: ignore[arg-type]  # a scale needs geo_len
                 if answers.get(qid) != "geometry":
                     ask(qid, "length", cls, type_name or el.get("name"), el["id"], stated, geo_len,
                          rep["length"][1], used="geometry", scale=scale)
@@ -1165,8 +1170,8 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
                 ask_about(asked, qid, "external", m["ifc_class"], m.get("type_name") or m.get("name"), m["guid"],
                           {"says": "external" if host["is_external"] else "internal", "isExternal": m["is_external"],
                            "against": "host"})
-    for guid, faces in pending_faces.items():
-        formed_faces(measured[guid], faces, measured, log)
+    for guid, pending in pending_faces.items():
+        formed_faces(measured[guid], pending, measured, log)
     for m in out:
         g = by_id[m["guid"]]["quantities"]["geometry"]
         for x in g.get("intersections", []):
@@ -1209,8 +1214,8 @@ def build(parsed: dict, rv: Resolver, log: CalcLog, model_id: str | None = None,
     return out, resolutions
 
 
-def _ask(asked: dict, qid: str, what: str, cls: str, type_name: str | None, guid: str, stated: float, geo: float, source,
-         used: str = "reported", scale: float | None = None, block: float = 0.5):
+def _ask(asked: Json, qid: str, what: str, cls: str, type_name: str | None, guid: str, stated: float, geo: float, source: str | None,
+         used: str = "reported", scale: float | None = None, block: float = 0.5) -> None:
     """One `contradiction` question per (what, class, type), collecting its elements. `used`: what this
     element takes while nobody answers ("geometry" for a unit error); `scale`: the unit-error factor."""
     q = asked.get(qid)
@@ -1230,7 +1235,7 @@ def _ask(asked: dict, qid: str, what: str, cls: str, type_name: str | None, guid
     render_contradiction(q)
 
 
-def render_contradiction(q: dict) -> None:
+def render_contradiction(q: Json) -> None:
     """Suggestion, options, params and the English message of a contradiction question from what its
     elements collected. The suggestion is what the engine uses while nobody answers: the geometry as
     soon as one of its elements takes the geometry (a unit error), else the stated value."""
@@ -1264,7 +1269,7 @@ def render_contradiction(q: dict) -> None:
                     f"({spread}). " + tail + "Which should we use?")
 
 
-def ask_about(asked: dict, qid: str, what: str, cls: str, type_name: str | None, guid: str, detail: dict) -> None:
+def ask_about(asked: Json, qid: str, what: str, cls: str, type_name: str | None, guid: str, detail: Json) -> None:
     """One `contradiction` question per (what, class, type) between two things the file says about an element
     (D-04): `external` (IsExternal against the wall's type), `material` (the type name's material against the
     element's own). `detail` is the first element's; later ones add their guid."""
@@ -1277,7 +1282,7 @@ def ask_about(asked: dict, qid: str, what: str, cls: str, type_name: str | None,
     render_property_question(q)
 
 
-def render_property_question(q: dict) -> None:
+def render_property_question(q: Json) -> None:
     what, cls, type_name, d, n = q["_what"], q["_cls"], q["_type"], q["_detail"], q["occurrences"]
     head = f"{n} x {cls} '{type_name or ''}'"
     if what == "external":
@@ -1311,7 +1316,7 @@ def render_property_question(q: dict) -> None:
                         "Until you answer, its own material is used. Which should we use?")
 
 
-def merge_question(existing: dict, q: dict) -> None:
+def merge_question(existing: Json, q: Json) -> None:
     """The same contradiction raised in another model of a federation: one question for both."""
     existing["guids"] += q["guids"]
     existing["occurrences"] += q["occurrences"]
@@ -1325,11 +1330,11 @@ def merge_question(existing: dict, q: dict) -> None:
     render_contradiction(existing)
 
 
-def public_question(q: dict) -> dict:
+def public_question(q: Json) -> Json:
     return {k: v for k, v in q.items() if not k.startswith("_")}
 
 
-def add_embedded(host: dict, other: dict, volume: float, model: str | None = None) -> bool:
+def add_embedded(host: Json, other: Json, volume: float, model: str | None = None) -> bool:
     """A linear element sharing solid volume with a planar one passes through it; a column sharing
     volume with a room stands in it. The area it takes = shared volume / host thickness (rooms: height)."""
     if other["family"] != "linear" or volume <= 0:
@@ -1351,7 +1356,7 @@ def add_embedded(host: dict, other: dict, volume: float, model: str | None = Non
     return True
 
 
-def face_layers(el: dict, layer_res: list[dict], axis) -> tuple[dict, str | None]:
+def face_layers(el: Json, layer_res: list[Json], axis: list[float] | None) -> tuple[Json, str | None]:
     """({side label: (term, raw)} of the outermost material layer on each face, note). IFC stacks a
     layer set from the reference line along its usage's direction (LayerSetDirection of the element's
     placement, DirectionSense): the first layer is on the face looking against it, the last on the face
@@ -1360,7 +1365,7 @@ def face_layers(el: dict, layer_res: list[dict], axis) -> tuple[dict, str | None
     if not layer_res:
         return {}, None
     first, last = layer_res[0], layer_res[-1]
-    pair = lambda l: (l["term"], l["raw"])
+    pair: Callable[[Json], tuple[Any, Any]] = lambda l: (l["term"], l["raw"])
     if (first["term"], first["raw"]) == (last["term"], last["raw"]):
         return {"a": pair(last), "b": pair(first)}, None
     ref, pl = el.get("materialRef") or {}, el.get("placement") or {}
@@ -1378,7 +1383,7 @@ def face_layers(el: dict, layer_res: list[dict], axis) -> tuple[dict, str | None
                                                  f"{first['raw']} as side b")
 
 
-def set_face_layers(faces: list[dict], on_face: dict) -> None:
+def set_face_layers(faces: list[Json], on_face: Json) -> None:
     """Name each face's outermost layer from {side a / b: (term, raw)} (top = a, bottom = b)."""
     for f in faces:
         side = {"top": "a", "bottom": "b"}.get(f["side"], f["side"])
@@ -1386,10 +1391,10 @@ def set_face_layers(faces: list[dict], on_face: dict) -> None:
             f["layer_material"], f["layer_material_raw"] = on_face[side]
 
 
-def keep_face_layers(old: list[dict], new: list[dict]) -> None:
+def keep_face_layers(old: list[Json], new: list[Json]) -> None:
     """Faces rebuilt from the sides (federation: rooms of another model on them) keep the layer
     each side had (A-11)."""
-    on_face = {}
+    on_face: dict[Any, Any] = {}
     for f in old:
         side = {"top": "a", "bottom": "b"}.get(f["side"], f["side"])
         if f.get("layer_material") is not None and side not in on_face:
@@ -1397,12 +1402,12 @@ def keep_face_layers(old: list[dict], new: list[dict]) -> None:
     set_face_layers(new, on_face)
 
 
-def face_cut(g: dict, labels: tuple = ("a", "b")) -> tuple[dict, list[str]]:
+def face_cut(g: Json, labels: tuple[str, str] = ("a", "b")) -> tuple[Json, list[str]]:
     """Review D-42b: ({side: {"area", "spaces": {space id: m2}}}, notes) from a planar element's parsed geometry: the
     area embedded columns and beams take on each face it reaches (`embeddedFaces`), and the part of it on each room's
     contact; the notes say so, and name what fell back to today's method (a failed intersection: that face whole; an
     unreadable 2nd-level boundary: the room's mesh contact)."""
-    cut: dict[str, dict] = {}
+    cut: dict[str, Json] = {}
     for x in g.get("embeddedFaces") or ():
         c = cut.setdefault(x["side"], {"area": 0.0, "spaces": {}, "count": 0})
         c["area"] += x["area"]
@@ -1422,8 +1427,8 @@ def face_cut(g: dict, labels: tuple = ("a", "b")) -> tuple[dict, list[str]]:
     return cut, notes
 
 
-def side_faces(sides: dict, contacts: list, labels: tuple, open_area: float | dict, rooms: dict, is_external,
-               cut: dict | None = None) -> list[dict]:
+def side_faces(sides: Json, contacts: list[Json], labels: tuple[str, str], open_area: float | Json, rooms: Json, is_external: Any,
+               cut: Json | None = None) -> list[Json]:
     """Faces of a planar element from its measured sides: one per room lying on a side (the
     room's contact area, openings shared in proportion) plus what no room covers. `open_area` is the openings'
     area, one figure for both sides or per side ({"a": .., "b": ..}, review D-42: the openings that cut it).
@@ -1472,7 +1477,7 @@ def side_faces(sides: dict, contacts: list, labels: tuple, open_area: float | di
     return faces
 
 
-def measure_rooms(parsed: dict, rooms: dict, elements: list[dict], model_id: str, discipline: str, log: CalcLog) -> list[dict]:
+def measure_rooms(parsed: Json, rooms: Json, elements: list[Json], model_id: str, discipline: str, log: CalcLog) -> list[Json]:
     """IfcSpace -> MeasuredElement (family "space"). Reported first (IFC Qto_SpaceBaseQuantities),
     else the room solid. Revit's own room Area is not used: it depends on a Revit setting (wall
     centre, core or finish) and disagreed with the room solid by about 9% on the Duplex; it is
@@ -1494,10 +1499,13 @@ def measure_rooms(parsed: dict, rooms: dict, elements: list[dict], model_id: str
         g = s.get("geometry") or {}
         geo = g.get("room") or {}
         rec = {"quantities": {"reported": s.get("quantities", {})}, "psets": s.get("psets", {})}
+        prov: dict[str, str]
+        bits: list[str]
         prov, bits = {}, []
-        sources: dict[str, dict] = {}     # review E-10 (N-49): a room's values name their source too
+        sources: dict[str, Json] = {}     # review E-10 (N-49): a room's values name their source too
 
-        def pick(kind, geo_key, label, rec=rec, prov=prov, bits=bits, geo=geo, sources=sources):
+        def pick(kind: str, geo_key: str, label: str, rec: Json = rec, prov: dict[str, str] = prov, bits: list[str] = bits,
+                 geo: Json = geo, sources: dict[str, Json] = sources) -> Any:
             field = ROOM_FIELDS.get(kind, kind)
             v, src = find_reported(rec, kind)
             if v is not None:
@@ -1565,7 +1573,7 @@ def measure_rooms(parsed: dict, rooms: dict, elements: list[dict], model_id: str
     return out
 
 
-def facing_openings(room_geo: dict, openings: list[dict]) -> list[dict]:
+def facing_openings(room_geo: Json, openings: list[Json]) -> list[Json]:
     """Openings (parsed) in elements bounding a room that face it: their box next to the room's
     box, and upright (a slab opening is not in the room's walls). Each opening once."""
     lo, hi = room_geo.get("bboxMin"), room_geo.get("bboxMax")
@@ -1575,14 +1583,14 @@ def facing_openings(room_geo: dict, openings: list[dict]) -> list[dict]:
     for o in openings:
         if o["id"] in seen or not o.get("bboxMin"):
             continue
-        near = all(o["bboxMin"][i] <= hi[i] + CONTACT_TOL and o["bboxMax"][i] >= lo[i] - CONTACT_TOL for i in range(3))
+        near = all(o["bboxMin"][i] <= hi[i] + CONTACT_TOL and o["bboxMax"][i] >= lo[i] - CONTACT_TOL for i in range(3))  # type: ignore[index]  # parse writes bboxMin and bboxMax together
         if near and (o.get("height") or 0) >= (o.get("depth") or 0) and opening_kind(o) != "recess":
             seen.add(o["id"])
             out.append(opening_record(o))
     return out
 
 
-def set_room_openings(m: dict, ops: list[dict]) -> list[str]:
+def set_room_openings(m: Json, ops: list[Json]) -> list[str]:
     """A room's openings -> net wall area (unless reported) and skirting (perimeter less doors)."""
     m["openings"] = ops
     open_area = sum(o["area"] or 0 for o in ops)
@@ -1593,7 +1601,7 @@ def set_room_openings(m: dict, ops: list[dict]) -> list[str]:
     return [f"{len(ops)} opening(s) {fmt(round(open_area, 3))} m2 in its walls, doors {fmt(round(doors, 3))} m wide"] if ops else []
 
 
-def roll_up_parts(out: list[dict], has_body: set[str], log: CalcLog, only: set[str] | None = None):
+def roll_up_parts(out: list[Json], has_body: set[str], log: CalcLog, only: set[str] | None = None) -> None:
     """An aggregate without its own body (IfcRoof made of slabs, IfcElementAssembly) takes its
     quantities from its parts: volume = sum of the parts' adopted volumes (only if every part
     with a body has one), area = sum of the planar parts' areas. Parts are still measurable on
@@ -1601,7 +1609,7 @@ def roll_up_parts(out: list[dict], has_body: set[str], log: CalcLog, only: set[s
     `only`: re-roll just these aggregates (federation, after some parts went to another model)."""
     by_guid = {m["guid"]: m for m in out}
 
-    def depth(m, seen=0):
+    def depth(m: Json, seen: int = 0) -> int:
         p = by_guid.get(m.get("parent_guid"))
         return 0 if p is None or seen > 20 else 1 + depth(p, seen + 1)
 
@@ -1634,7 +1642,7 @@ def roll_up_parts(out: list[dict], has_body: set[str], log: CalcLog, only: set[s
             if len({p["thickness"] for p in planar}) == 1 and m["thickness"] is None:
                 m["thickness"] = planar[0]["thickness"]
             bits.append(f"area = sum of {len(planar)} planar part(s) = "
-                        f"{' + '.join(fmt(round(p['net_area'], 3)) for p in planar)} = {fmt(round(m['net_area'], 3))} m2")
+                        f"{' + '.join(fmt(round(p['net_area'], 3)) for p in planar)} = {fmt(round(m['net_area'], 3))} m2")  # type: ignore[call-overload]  # set just above (mypy keeps the `is None` narrowing)
         if bits:
             log.detail("measure", f"{m.get('name') or m['guid']}: no body of its own; " + "; ".join(bits), guid=m["guid"],
                 code="log.measure.aggregate", params=dict(name=m.get('name') or m['guid'], quantities=bits))
@@ -1651,7 +1659,7 @@ STOREY_PROBE = 1.0     # m above a storey's elevation: where its floor area is r
 ENVELOPE_CLOSED = 2.0  # the outline encloses at least this x the walls' own plan area at every height, else it is open
 
 
-def floor_slabs(elements: list[dict]) -> list[dict]:
+def floor_slabs(elements: list[Json]) -> list[Json]:
     """The slabs that are floors on a storey: not roofs or landings, and not an external slab (a terrace, a patio) on a
     storey that has an internal floor slab (E-06; a model whose only floor slab is flagged external keeps it)."""
     slabs = [e for e in elements if e["ifc_class"] == "IfcSlab" and e.get("storey") is not None
@@ -1660,7 +1668,7 @@ def floor_slabs(elements: list[dict]) -> list[dict]:
     return [e for e in slabs if e.get("is_external") is not True or e["storey"] not in inside]
 
 
-def slab_outlines(elements: list[dict], models: list[dict]) -> tuple[dict, dict, int]:
+def slab_outlines(elements: list[Json], models: list[Json]) -> tuple[Json, Json, int]:
     """Per storey, the plan area its floor slabs cover (review E-06): the union of their outlines (the faces looking
     up, projected), so a screed or a finish slab on a structural slab is not counted twice; a slab without a mesh adds
     its own area. ({storey: area}, {storey: elevation}, how many slabs had an outline)."""
@@ -1668,9 +1676,9 @@ def slab_outlines(elements: list[dict], models: list[dict]) -> tuple[dict, dict,
     from shapely.ops import unary_union
 
     from . import geometry
-    shapes: dict = defaultdict(list)
-    extra: dict = defaultdict(float)
-    elev: dict = {}
+    shapes: defaultdict[str, list[Any]] = defaultdict(list)
+    extra: defaultdict[str, float] = defaultdict(float)
+    elev: dict[str, Any] = {}
     n = 0
     by_model = {m["id"]: (m.get("meshes") or {}) for m in models}
     for e in floor_slabs(elements):
@@ -1692,7 +1700,7 @@ def slab_outlines(elements: list[dict], models: list[dict]) -> tuple[dict, dict,
     return {k: v for k, v in area.items() if v > 0}, elev, n
 
 
-def _storey_outline(outlines: tuple[dict, dict] | None, z: float) -> float | None:
+def _storey_outline(outlines: tuple[Json, Json] | None, z: float) -> float | None:
     """The floor slab outline area of the storey height z is in: the highest storey at or below z that has one."""
     if not outlines:
         return None
@@ -1701,7 +1709,7 @@ def _storey_outline(outlines: tuple[dict, dict] | None, z: float) -> float | Non
     return area[max(below)[1]] if below else None
 
 
-def envelope_volume(elements: list[dict], models: list[dict], outlines: tuple[dict, dict] | None = None
+def envelope_volume(elements: list[Json], models: list[Json], outlines: tuple[Json, Json] | None = None
                     ) -> tuple[float | None, str | None, list[tuple[float, float, float]]]:
     """Gross volume enclosed by the external walls (review D-05): the plan outline of the external walls and
     curtain walls (IsExternal true or a `wall.external` type; foundation walls left out), holes filled, over
@@ -1775,13 +1783,13 @@ def envelope_volume(elements: list[dict], models: list[dict], outlines: tuple[di
     return (best[0], best[2], best[1]) if best else (None, why, [])
 
 
-def building_measures(elements: list[dict], parsed_models: list[dict], log: CalcLog,
-                      models: list[dict] | None = None) -> dict:
+def building_measures(elements: list[Json], parsed_models: list[Json], log: CalcLog,
+                      models: list[Json] | None = None) -> Json:
     """BuildingMeasures for building.<field> in formulas: the IFC building's own quantities
     (Qto_BuildingBaseQuantities) where a model has them, else derived from the measured elements
     of all models. Derived values are approximations and say so in `notes`. `models` (with their
     `meshes`) lets the gross volume come from the envelope (D-05)."""
-    out = {"provenance": {}, "notes": []}
+    out: Json = {"provenance": {}, "notes": []}
     for parsed in parsed_models:                          # first model that reports a value wins
         for s in parsed.get("spatial", []):
             if s["kind"] != "building":
@@ -1803,7 +1811,7 @@ def building_measures(elements: list[dict], parsed_models: list[dict], log: Calc
             out["net_floor_area"] = sum(e.get("floor_area") or 0 for e in rooms)
             out["provenance"]["net_floor_area"] = "derived"
             out["notes"].append(f"net_floor_area = sum of {len(rooms)} room floor areas")
-    storeys = {}
+    storeys: dict[str, Any] = {}
     for e in elements:
         if e.get("storey") is not None:
             storeys.setdefault(e["storey"], e.get("storey_elevation"))
