@@ -179,10 +179,14 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   not earlier runs or saved versions, and a run only once it has been read (opening the BoQ indexes it). An earlier run opens read-only (review D-33) only among the working
   version's runs; a move-only edit of that run shows no edit mark.
 - The sheet loads every line and groups in the browser up to 20,000 lines; above that it opens
-  grouped on the server (by a classification, storey or "measured as"), where quantities, exclusions, restores and
-  manual lines are edited (review E-30) but lines are not moved, ticked in bulk, numbered (no positions column) or
-  filtered with the 3D view, and a line's description, unit and code are edited only in the full sheet; the Changes
-  tab and the Excel edits import still load every line (review B-19, N-40; WP-E8b).
+  grouped on the server (by a classification, storey or "measured as"), where every sheet action works by line key
+  (review E-30, E-30b: moves, bulk ticks, positions, cell edits, the shared filter); the Changes tab pages such a
+  report and the Excel edits import reads only the lines it lists. Still open above 20,000 lines: the IFC class,
+  type and "only these lines" filters are named as not applied (the database has no element classes); positions
+  and the Edited / Excluded filters are the run's (edits saved since show at the next run); the family and material
+  menus are empty (no server listing); a bulk edit of more than 20,000 lines is several requests, not one; the
+  paged Changes viewer colours by change only and its element list still loads every changed element; the edits
+  import asks a reason per proposal.
   The viewer parses a model's glTF on the main thread (one long task while a large model loads); its 200k-element
   budget is checked only by the nightly `@perf-viewer` spec (a synthetic model; review D-55). The shared filter's
   material is the term a line is keyed by: a line whose rule does not key by material has none, because the scene
