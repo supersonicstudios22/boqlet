@@ -1,5 +1,52 @@
 [
  {
+  "id": "alignment:architecture|structure",
+  "kind": "alignment",
+  "blocking": true,
+  "code": "question.alignment",
+  "params": {
+   "reference": "architecture",
+   "model": "structure",
+   "method": "globalIds",
+   "dx": -19.824,
+   "dy": -18.808,
+   "dz": -0.8,
+   "rotation": 37.0,
+   "rotated": true,
+   "distance": 27.338,
+   "pairs": 24,
+   "agree": 16,
+   "residual": 0.0,
+   "examples": [
+    "1bOeIks4fCNAuMrZZw4iq$",
+    "1bOeIks4fCNAuMrZZw4ir1",
+    "1bOeIks4fCNAuMrZZw4is$",
+    "1bOeIks4fCNAuMrZZw4isb",
+    "1bOeIks4fCNAuMrZZw4isd"
+   ]
+  },
+  "message": "The structure model is not where the architecture model is: 16 of 24 elements both contain under one GlobalId agree, moving structure by (-19.824, -18.808, -0.8) m and turning it 37 degrees about the vertical puts it on architecture. Align them for the checks between models (overlaps, duplicates, openings, rooms)? Quantities do not change. Unanswered, they are compared as modelled.",
+  "suggestion": "keep",
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ],
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "align",
+     "label": "Align structure to architecture for the checks",
+     "recommended": true
+    },
+    {
+     "value": "keep",
+     "label": "Compare them as modelled"
+    }
+   ]
+  }
+ },
+ {
   "id": "duplicate_conflict:0NWseyvsH7_gBW225aGtZP",
   "kind": "duplicate_conflict",
   "blocking": false,
