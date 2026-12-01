@@ -395,6 +395,30 @@ item. The package's PROGRESS.md row points here.
 | DEC-256 | WP-E1 E-01 part 2 | **How the open rows became E-02…E-44 in nine packages.** Every open row was checked against the code on 2026-12-01 (four read-only agents in parallel, by area; the main session integrated and spot-checked). Fixed by later work: N-07 (a8b1c8b6), N-52 (017e74fe), N-58 (adaa571e); N-31 closed (CI green on `a5778f5`, CodeQL removed by D157, its nightly part is N-39). Merged where rows share a cause or a fix (e.g. N-12 + N-15 + N-03 + N-06 question noise; N-11 + N-14 line keys; N-08 + N-13 + N-49 trace completeness; N-50 + N-82 structured params; N-81 + N-83 imperial). Order (DEC-74): packages that move quantities first (WP-E2, then WP-E3), then those that recapture without moving quantities (WP-E4, WP-E5), then the engine package with no baseline change (WP-E6); backend, sheet, app and tooling (WP-E7…WP-E10) need only WP-E1 and may share one exit check. Proposals corrected against the code: N-12 groups by ObjectType or class, never by stripping a tool's numbering (rule 3); N-16's glob may not contain `[`; N-38 moves `box_pairs` to `geometry.py`; N-34's shared hook no longer exists and is recreated (four copies, not two); N-05 drops the id ranges instead of updating them; N-57's precondition (a fallback for blanks) is already met; N-46's target WP-D13 was done without it. `check-blueprint.py`'s Phase E source pattern matches only two-digit N ids, so no E item cites only N-100 or N-101 (both closed in part 1). | E-01 part 2. |
 | DEC-257 | WP-E2 E-02 | **A `Gross*` area: the contradiction check stays like for like (D213).** E-02 proposed comparing the derived net area with the measured sides and dropping the `+ open_area` branch. Both comparisons have the same absolute difference; comparing the stated gross with the sides plus the openings keeps the question's "the file says" figure and its percentage on the value the file states, so the branch stays. Only the adoption changes: gross = the stated value, net = gross - openings. A `Gross*` value no larger than its openings is read as before. | E-02. |
 | DEC-258 | WP-E2 E-05 | **One name question for S08's metal members, not one per type (D216).** E-05's acceptance asked one question per beam type. The three types share one material name ("Metal Stud Layer"), and an answer to a name is a dictionary entry for that name, so they get one `unknown_name` question for the name (61 elements), never blocking, measured as before until answered; answering steel moves all three to steel by mass. The mechanism is data: a seed entry with `confidence` < 1, here only for members (`when` on IfcBeam, IfcColumn, IfcMember), so copper and zinc (also `metal` in the seed) are not asked. `SC15012` is aluminium by the file's own material, so nothing changes for it. | E-05. |
+| DEC-280 | WP-E7 E-29 | **Org name-lookup settings stay stored but inert while the platform disallows them; only a switch-on is refused (409 not_allowed_by_platform).** | E-29. |
+| DEC-281 | WP-E7 E-25 | **The owner sees a closed request (reason, date) for 30 days or until a new request; no email.** | E-25. |
+| DEC-282 | WP-E7 E-26 | **Archive via `updateModelVersion.archived`; the latest version can't be archived; pickers keep the version they already hold; one query for the model list (latest by id + DISTINCT ON newest).** | E-26. |
+| DEC-283 | WP-E7 E-28 | **Models in public responses are numbered 1..n by input order; `modelVersionIds` removed; an unclassified share defaults to Storey; rule labels sent only with `~rule`.** | E-28. |
+| DEC-284 | WP-E7 E-27 | **Resume after reload by re-choosing the file on the version page; MD5-of-bytes against the part ETag; no browser spec (a 101 MiB reload is impractical; scenario and unit tests cover it).** | E-27. |
+| DEC-285 | WP-E7 E-24 | **E-24 split: app, compose, realm and route removed now; the Java path and the harness move go to WP-E7b (N-110).** | E-24. |
+| DEC-290 | WP-E8 E-33 | **The 3D view follows the search after a 300 ms pause; non-default tabs, the line detail and dialogs are dynamic chunks (D250).** The 100 ms gate is set in the perf spec; its first measurement is the WP-E8 exit check. | E-33. |
+| DEC-291 | WP-E8 E-31 | **Line and element hits come from current runs only (D251):** lines by text or code (≥ 2 chars) via V53 `run_lines.search`, elements by GlobalId prefix (≥ 8, case-sensitive); element names not searched; unread runs not searchable. | E-31. |
+| DEC-292 | WP-E8 E-32 | **The preview counts each selector before ownership, with the project's dictionaries (D252);** a refused selector returns `problem`, not a 400; measured parses cached (2) in the engine. | E-32. |
+| DEC-293 | WP-E8 E-30 | **E-30 split (D253):** part 1 = built-in groupings server-side, edits as overrides by line key on loaded pages, quantity in cell, detail actions, manual lines; WP-E8b = moves, bulk ticks, positions, shared 3D filter, description/unit/code edits there, paged Changes and edits import (N-120). | E-30. |
+| DEC-300 | WP-E9 E-34 | **The read-only Library uses `ReadOnlyRegion` (DOM-level, one by one) instead of the fieldset or a prop on every control; DEC-185's allow-list entry is removed and `axe-known.json` is empty.** The rule set's inherited-item fieldsets go too. | E-34; D260. |
+| DEC-301 | WP-E9 E-34 | **Keyboard widths are a "Column widths…" dialog, not header arrow keys; the sweep emulates reduced motion, moves the pointer away and waits for finite animations (infinite ones, such as spinners, are not awaited; 10 s cap, then it scans).** "Green ten runs in a row" is for the integrator to observe. | E-34; D261. |
+| DEC-302 | WP-E9 E-35 | **Validation is in the app with a minimal email shape; onboarding's create button is enabled with an empty name and says what is missing; SearchPicker shows up to 400 items in full.** The join and set-password forms were already noValidate (C-28, C-31). | E-35; D262, D263. |
+| DEC-303 | WP-E9 E-36 | **Two new read endpoints (project-defaults, draft/rebase) rather than app-side copies of server logic; the seed hint names unchosen seeds without guessing the names' language; the creation pickers load lazily; the project settings bundle budget goes to 320 KiB.** "On a name question" is one hint above the name questions, not one per question. | E-36; D264–D266; C100, C101. |
+| DEC-304 | WP-E9 E-38 | **Provenance is stored on the membership, with a trigger keeping a deleted team's name; the current team name shows while the team exists.** Migration V52 (renumber if taken). | E-38; D267; C102. |
+| DEC-305 | WP-E9 E-39 | **The favicon mark is the "b" (the logo's first purple glyph), not the full wordmark or the animation's "o"; light and dark inside the SVG; the apple-icon is a committed PNG, not generated at runtime.** | E-39; D268. |
+| DEC-306 | WP-E9 E-37 | **The two debounce copies found beyond the four listed (admin users search, plan impact) also use the hook; N-80's "members list" has no session display, so only the admin user list changed.** | E-37; D269. |
+| DEC-310 | WP-E10 E-41 | **Every growing id range in CLAUDE.md and docs/README.md replaced by its series name** (decisions, C, S, F, O, FL); the old-path row "D1–D18 → BE-D1…" kept, being a historical rename, not a count | E-41. |
+| DEC-311 | WP-E10 E-41 | **The uncapped line check is not added to a run's difference count** (it reads data the deep diff walks); it counts only when the deep diff finds nothing, so a run with a moved line is never clean | E-41. |
+| DEC-312 | WP-E10 E-42 | **"Geometry-kernel modules" = parse, measure, geometry**; federation is fully typed | E-42. |
+| DEC-313 | WP-E10 E-42 | **parse.sha256's signature annotated** (one line, type-only) instead of keeping a no-untyped-call override for worker | E-42. |
+| DEC-314 | WP-E10 E-43 | **Fire-and-forget submit() became execute()**: the only change is that an unexpected failure is reported by the thread instead of kept in an unread Future; the scheduled pollers keep their futures unread with a documented suppression | E-43. |
+| DEC-315 | WP-E10 E-43 | **Gate by an explicit check list, not -Werror**; a check a newer Error Prone adds prints until fixed and listed | E-43. |
+| DEC-316 | WP-E10 E-44 | **Nightly ingestion budget 15 s** (about 2× the green spread 5.7–7.1 s, median of 3); the package may close before the seven nightlies, recording them when seen | E-44. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -2909,6 +2933,36 @@ to the operator checklist are in PROGRESS.md's "New items discovered" with their
 - **Tests:** the nightly job.
 - **Effort:** M · **Depends on:** — · **Risk:** none.
 
+#### E-24b · The Java OIDC path removed once the test harness signs in natively  (WP-E7b)
+- **Sources:** N-110 · split from E-24 (DEC-285, D245)
+- **Problem:** `OidcConfiguration`, `IdentityFilter`'s bearer path, `ProviderSessionRevocations`, `BOQLET_OIDC_*` and `BOQLET_PILOT_EMAILS` stay because `ApiFoundationTest.Tokens`, `NativeWorkerTest`, `SuiteSupport`, the suites' non-local target (`tests/support/env.ts`, `java-sessions.ts`) and `e2e-java/accounts.spec.ts` sign in through it.
+- **Why it matters:** D209: one sign-in path; an unused bearer path is attack surface.
+- **Change and approach:** move the harness to native sign-in (setup link and `/auth/sign-in`, a native session per "browser"), green under `mvn verify` with the CI variables on its own; then remove the path, its variables and docs; a test that a bearer-only request is `401`.
+- **Files:** `services/api/src/test/java/...` (the harness), `tests/support/*`, `apps/app/e2e-java/accounts.spec.ts`, `services/api/.../auth/*`, `docs/development/environment.md`, `docs/architecture/security.md`.
+- **Acceptance:** no OIDC class or variable left; every suite green; a bearer-only request is `401`.
+- **Tests:** `mvn verify` with the CI variables; the new 401 test.
+- **Effort:** M · **Depends on:** E-24 · **Risk:** the harness move touches every Java suite.
+
+#### E-30b · The server-grouped sheet II: moves, bulk ticks, positions, the 3D filter; paged Changes and edits import  (WP-E8b)
+- **Sources:** N-120 · split from E-30 (DEC-293, D253)
+- **Problem:** above 20,000 lines the sheet has no moves, bulk ticks, positions column or shared 3D filter and edits only quantity, exclusion, restores and manual lines; the Changes tab and the Excel edits import still load every line of such a run.
+- **Why it matters:** a firm with a large federated BoQ must work on it like on a small one (B-19's budgets).
+- **Change and approach:** windowed moves and bulk actions by line key; positions from `BoqExports.numbers` per page; the shared filter through `/lines` filters; description, unit and code edits in the large sheet; paged diff lines and viewer lines in Changes; a paged edits import.
+- **Files:** `apps/app/src/features/boq-sheet/large-sheet.tsx`, `features/changes/*`, `services/api/.../boq/RunReads.java`, `Diffs.java`, `BoqImports`, `packages/api/openapi.yaml`.
+- **Acceptance:** on a 50,000-line run every sheet action works within B-19's budgets; Changes and the edits import never load all lines.
+- **Tests:** `perf.spec.ts` @perf; scenarios `sheet.test.ts`, `diffs`; app unit tests.
+- **Effort:** L · **Depends on:** E-30 · **Risk:** windowed bulk actions on lines not loaded.
+
+#### E-42b · Strict mypy on the geometry kernel  (WP-E10b)
+- **Sources:** N-144 · split from E-42 (DEC-312, D271)
+- **Problem:** `parse`, `measure` and `geometry` keep a mypy baseline (about 440 strict errors), mostly untyped ifcopenshell, trimesh and numpy use.
+- **Why it matters:** the modules that compute every number are the least checked.
+- **Change and approach:** stubs or Protocols for the ifcopenshell, trimesh and numpy calls the kernel uses, then burn down module by module; annotations only, no behaviour change (compare-baseline 0 differences).
+- **Files:** `engine/ifc_boq/parse.py`, `measure.py`, `geometry.py`, `engine/stubs/*`, `engine/pyproject.toml`.
+- **Acceptance:** no mypy baseline left; full compare-baseline 0 differences.
+- **Tests:** mypy in `npm run test`; compare-baseline.
+- **Effort:** L · **Depends on:** E-42 · **Risk:** a type fix that changes behaviour (listed, not made).
+
 ### Deferred / out of scope
 
 | What | Why | Rows |
@@ -3579,6 +3633,31 @@ means compare-baseline must report 0 differences.
 - **Touches:** `docs/review/tools/compare_baseline.py`, `engine/pyproject.toml`, `engine/ifc_boq/*` (typing only), `services/api/pom.xml` and the classes Error Prone names, `NativeWorkerTest.java`, `.github/workflows/nightly.yml`, `CLAUDE.md`, `docs/README.md`, `docs/development/local-setup.md`, `docs/architecture/nfr.md`.
 - **Entry check:** standard (or the shared exit of the batch before).
 - **Exit check:** standard; compare-baseline full run with 0 differences (E-42 must not change behaviour); `mvn verify`; E-44's acceptance is seven nightlies after the push (recorded when seen, the package may close before with the budget set from the measured spread).
+- **Expected baseline changes:** none.
+
+
+#### WP-E7b · The Java OIDC path removed (split from WP-E7)
+- **Items:** E-24b
+- **Requires:** WP-E7
+- **Touches:** `services/api` (auth, the test harness), `tests/support`, `apps/app/e2e-java/accounts.spec.ts`, docs.
+- **Entry check:** standard.
+- **Exit check:** standard; `mvn verify` with the CI variables; the stack layer after `local:up`.
+- **Expected baseline changes:** none.
+
+#### WP-E8b · The server-grouped sheet II (split from WP-E8)
+- **Items:** E-30b
+- **Requires:** WP-E8
+- **Touches:** `apps/app/src/features/boq-sheet`, `features/changes`, `services/api/.../boq`, `packages/api/openapi.yaml`.
+- **Entry check:** standard.
+- **Exit check:** standard; the UI perf gate and the large-sheet perf spec; `bundle:check`; `mvn verify`.
+- **Expected baseline changes:** none.
+
+#### WP-E10b · Strict mypy on the geometry kernel (split from WP-E10)
+- **Items:** E-42b
+- **Requires:** WP-E10
+- **Touches:** `engine/ifc_boq/parse.py`, `measure.py`, `geometry.py`, `engine/pyproject.toml`.
+- **Entry check:** standard.
+- **Exit check:** standard; full compare-baseline 0 differences (annotations only).
 - **Expected baseline changes:** none.
 
 ---
