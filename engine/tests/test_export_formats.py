@@ -77,9 +77,10 @@ def test_ifc_cost_schedule_is_valid_ifc4_with_one_item_per_line(duplex_parsed):
     import ifcopenshell
     import ifcopenshell.validate
     result = run(duplex_parsed)
-    m = meta(result, boqId="boq-1")
+    m = meta(result, boqId="boq-1", generatedAt="2026-12-01T12:00:00Z")   # the header carries the run's time
     data = FORMATS["ifc"].render(result, m)
     assert data == FORMATS["ifc"].render(result, m)
+    assert b"'2026-12-01T12:00:00'" in data
     f = ifcopenshell.file.from_string(data.decode("utf-8"))
     assert f.schema == "IFC4"
     schedules = f.by_type("IfcCostSchedule")

@@ -34,6 +34,8 @@ def export_ifc(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
     lay = layout(result, {**meta, "profile": meta.get("profile") or "issue"})
     seed = str(meta.get("boqId") or meta.get("boq") or "boq")
     f = ifcopenshell.file(schema="IFC4")
+    if meta.get("generatedAt"):     # the run's time, not the clock: the same run renders the same bytes
+        f.header.file_name.time_stamp = str(meta["generatedAt"])[:19]
     units = f.create_entity("IfcUnitAssignment", Units=[
         f.create_entity("IfcSIUnit", UnitType="LENGTHUNIT", Name="METRE"),
         f.create_entity("IfcSIUnit", UnitType="AREAUNIT", Name="SQUARE_METRE"),
