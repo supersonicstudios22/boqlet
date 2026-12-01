@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -8,11 +9,9 @@ import Link from "next/link";
 import { api } from "@/api/client";
 import { usePageTitle } from "@/lib/page-title";
 import { useQuota } from "@/api/hooks/billing";
-import { usePresetCatalogue, type RevisionInputs } from "@/api/hooks/boqs";
+import type { RevisionInputs } from "@/api/hooks/boqs";
 import { useNewProjectDefaults } from "@/api/hooks/projects";
 import type { Schemas } from "@ifc-boq/api";
-import { OrderedPresets, RuleSetSection } from "@/features/boqs/setup-tab";
-import { hasExamples, ShowExamples } from "@/features/library/shared/examples";
 import { isApiError } from "@/api/errors";
 import { keys } from "@/api/keys";
 import { useErrorMessage } from "@/components/errors/use-error-message";
@@ -24,10 +23,12 @@ import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
 import { useOrg } from "@/features/orgs/org-context";
 import { LIMITS } from "@/lib/limits";
 
+// Review E-36: the preset pickers load apart from the form (they bring the BoQ setup's controls).
+const NewProjectPresets = dynamic(() => import("@/features/projects/new-project-presets").then((m) => m.NewProjectPresets), { ssr: false });
+
 /** S06: a new project; currency, units and language default to the org's (F02 §1). */
 export default function NewProjectPage() {
   const t = useTranslations("projects.new");
-  const ts = useTranslations("boqs.setup");
   usePageTitle(2, t("title"), useOrg().org.name);      // review C-47: "New project · Firm · boqlet"
   // Reviews C-45, D-09: the unit-system choice says what imperial does (shown and exported in imperial units).
   const metricOnly = useTranslations("common")("metricOnly");
@@ -47,7 +48,6 @@ export default function NewProjectPage() {
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
   // Review E-36 (N-23): the rule set, classifications and dictionaries, prefilled with what the project would get
   // (the presets marked "Default for new projects", the language seed); sent only when the person changed them.
-  const catalogue = usePresetCatalogue(org.id);
   const suggested = useNewProjectDefaults(org.id).data;
   const [chosen, setChosen] = useState<Schemas["ProjectDefaults"] | null>(null);
   const presets = chosen ?? suggested;
@@ -123,34 +123,7 @@ export default function NewProjectPage() {
           </NativeSelect>
         </Field>
       </div>
-      {presets && (
-        <section className="flex flex-col gap-6 border-t border-border pt-6" data-testid="new-project-presets">
-          <div className="flex flex-col gap-1">
-            <h2 className="label-caps">{t("presets")}</h2>
-            <p className="prose-text text-muted-foreground">{t("presetsHint")}</p>
-          </div>
-          {hasExamples(catalogue.list) && <ShowExamples checked={catalogue.showExamples} onChange={catalogue.setShowExamples} />}
-          <RuleSetSection inputs={{ models: [], classificationVersionIds: [], dictionaryVersionIds: [], ruleSetVersionId: presets.ruleSetVersionId ?? "" } as RevisionInputs} catalogue={catalogue} editable onChange={choose} />
-          <OrderedPresets
-            kind="classification"
-            title={ts("classifications")}
-            hint={ts("classificationsHint")}
-            chosen={presets.classificationVersionIds ?? []}
-            catalogue={catalogue}
-            editable
-            onChange={(next) => choose({ classificationVersionIds: next })}
-          />
-          <OrderedPresets
-            kind="dictionary"
-            title={ts("dictionaries")}
-            hint={t("dictionariesHint")}
-            chosen={presets.dictionaryVersionIds ?? []}
-            catalogue={catalogue}
-            editable
-            onChange={(next) => choose({ dictionaryVersionIds: next })}
-          />
-        </section>
-      )}
+      {presets && <NewProjectPresets orgId={org.id} presets={presets} onChange={choose} />}
       {/* Review C-44: the project quota before the form is sent, and the way to free a place. */}
       {projects && (
         <p className={projects.full ? "text-error" : "text-muted-foreground"} data-testid="project-quota" data-full={projects.full}>

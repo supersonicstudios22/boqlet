@@ -15,7 +15,7 @@
   "/[org]/projects/[projectId]/models": 310,
   "/[org]/projects/[projectId]/models/[modelId]": 310,
   "/[org]/projects/[projectId]/models/[modelId]/versions/[versionId]": 320,
-  "/[org]/projects/[projectId]/settings": 310,
+  "/[org]/projects/[projectId]/settings": 320,
   "/[org]/projects/new": 300,
   "/[org]/settings": 300,
   "/[org]/settings/[section]": 300,
