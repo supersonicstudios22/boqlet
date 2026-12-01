@@ -1,5 +1,107 @@
 [
  {
+  "id": "contradiction:volume:IfcCovering:zinkwerk_(#470564)",
+  "kind": "contradiction",
+  "blocking": true,
+  "guids": [
+   "00VJYk15vDXgeAVD7F$h$w"
+  ],
+  "occurrences": 1,
+  "suggestion": "reported",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the volume stated in the file",
+     "recommended": true
+    },
+    {
+     "value": "geometry",
+     "label": "Use the volume measured from the geometry",
+     "recommended": false
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcCovering",
+   "typeName": "zinkwerk_(#470564)",
+   "quantity": "volume",
+   "minDifference": 0.7402105830617588,
+   "maxDifference": 0.7402105830617588,
+   "reported": 5.74643097642e-07,
+   "geometry": 1e-06,
+   "source": "ArchiCADQuantities[IfcElementQuantity/ArchiCAD BIM Quantities].Net Volume",
+   "unit": "m3",
+   "used": "reported",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "1 x IfcCovering 'zinkwerk_(#470564)': the file gives the volume as 0 m3; the geometry measures 0 m3 (+74%). Until you answer, the stated value is used (a stated volume usually allows for joins). Which should we use?",
+  "affectedLines": [
+   {
+    "key": "coverings | None | None |  | m2",
+    "description": "--",
+    "unit": "m2",
+    "quantity": 1537.21
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "contradiction:volume:IfcCovering:zinkwerk_(#586792)",
+  "kind": "contradiction",
+  "blocking": true,
+  "guids": [
+   "2LnkoIVYD4AgLc14LbFxxd"
+  ],
+  "occurrences": 1,
+  "suggestion": "reported",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the volume stated in the file",
+     "recommended": true
+    },
+    {
+     "value": "geometry",
+     "label": "Use the volume measured from the geometry",
+     "recommended": false
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcCovering",
+   "typeName": "zinkwerk_(#586792)",
+   "quantity": "volume",
+   "minDifference": 0.7402105830617588,
+   "maxDifference": 0.7402105830617588,
+   "reported": 5.74643097642e-07,
+   "geometry": 1e-06,
+   "source": "ArchiCADQuantities[IfcElementQuantity/ArchiCAD BIM Quantities].Net Volume",
+   "unit": "m3",
+   "used": "reported",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "1 x IfcCovering 'zinkwerk_(#586792)': the file gives the volume as 0 m3; the geometry measures 0 m3 (+74%). Until you answer, the stated value is used (a stated volume usually allows for joins). Which should we use?",
+  "affectedLines": [
+   {
+    "key": "coverings | None | None |  | m2",
+    "description": "--",
+    "unit": "m2",
+    "quantity": 1537.21
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
   "id": "unmatched:IfcBuildingElementProxy:ROOT nulpunt_(#23680)",
   "kind": "unmatched",
   "blocking": false,
@@ -1838,7 +1940,7 @@
     "key": "slabs | None |  | m2",
     "description": "Slab, -",
     "unit": "m2",
-    "quantity": 2568.87
+    "quantity": 3363.8
    }
   ],
   "affectedLineCount": 1
@@ -1870,7 +1972,7 @@
     "key": "slabs | None |  | m2",
     "description": "Slab, -",
     "unit": "m2",
-    "quantity": 2568.87
+    "quantity": 3363.8
    }
   ],
   "affectedLineCount": 1
@@ -1925,7 +2027,7 @@
     "key": "walls | None | False |  | m2",
     "description": "Wall, -, 100 mm",
     "unit": "m2",
-    "quantity": 2074.8
+    "quantity": 2191.45
    }
   ],
   "affectedLineCount": 1
@@ -1959,7 +2061,7 @@
     "key": "slabs | None |  | m2",
     "description": "Slab, -",
     "unit": "m2",
-    "quantity": 2568.87
+    "quantity": 3363.8
    }
   ],
   "affectedLineCount": 1
@@ -1994,7 +2096,7 @@
     "key": "slabs | None |  | m2",
     "description": "Slab, -",
     "unit": "m2",
-    "quantity": 2568.87
+    "quantity": 3363.8
    }
   ],
   "affectedLineCount": 1
@@ -2042,7 +2144,7 @@
     "key": "slabs | None |  | m2",
     "description": "Slab, -",
     "unit": "m2",
-    "quantity": 2568.87
+    "quantity": 3363.8
    }
   ],
   "affectedLineCount": 1
@@ -2093,7 +2195,7 @@
     "key": "slabs | None |  | m2",
     "description": "Slab, -",
     "unit": "m2",
-    "quantity": 2568.87
+    "quantity": 3363.8
    }
   ],
   "affectedLineCount": 1
@@ -2135,7 +2237,7 @@
     "key": "walls | None | False |  | m2",
     "description": "Wall, -, 100 mm",
     "unit": "m2",
-    "quantity": 2074.8
+    "quantity": 2191.45
    }
   ],
   "affectedLineCount": 1
@@ -2198,7 +2300,7 @@
     "key": "walls | None | False |  | m2",
     "description": "Wall, -, 100 mm",
     "unit": "m2",
-    "quantity": 2074.8
+    "quantity": 2191.45
    }
   ],
   "affectedLineCount": 1
@@ -2232,7 +2334,7 @@
     "key": "walls | None | False |  | m2",
     "description": "Wall, -, 100 mm",
     "unit": "m2",
-    "quantity": 2074.8
+    "quantity": 2191.45
    }
   ],
   "affectedLineCount": 1
@@ -2272,7 +2374,7 @@
     "key": "slabs | None |  | m2",
     "description": "Slab, -",
     "unit": "m2",
-    "quantity": 2568.87
+    "quantity": 3363.8
    }
   ],
   "affectedLineCount": 1
@@ -2366,7 +2468,7 @@
     "key": "slabs | None |  | m2",
     "description": "Slab, -",
     "unit": "m2",
-    "quantity": 2568.87
+    "quantity": 3363.8
    }
   ],
   "affectedLineCount": 1

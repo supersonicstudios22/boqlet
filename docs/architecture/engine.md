@@ -142,8 +142,9 @@ strength classes, steel profiles, pipe sizes). Results are cached per (field, ra
 This is where the engine decides **which number to trust**. It never looks at rules. Constants
 live at the top of the file; the list of reported-quantity sources is data
 (`data/quantity_sources.json`: IFC `Qto_*BaseQuantities` first, then their generic `BaseQuantities` twins, then
-authoring-tool sets such as `PSet_Revit_Dimensions`; ArchiCAD entries are placeholders that
-still need checking against a real ArchiCAD export).
+authoring-tool sets such as `PSet_Revit_Dimensions`; ArchiCAD's German names checked on S11 (D-44), its English
+volumes on S10 under `ArchiCADQuantities*`, the glob also matching a set Synchro flattened (E-04, D215); English
+Length is unchecked).
 
 | Quantity | Policy (v0) | Why |
 |---|---|---|

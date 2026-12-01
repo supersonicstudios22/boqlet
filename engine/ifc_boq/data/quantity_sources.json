@@ -1,5 +1,5 @@
 {
-  "_doc": "Where reported quantities are looked for, in priority order. Each entry is [property-set glob, property name]. IFC quantity sets (quantities.reported) are searched first, then property sets (psets), so standard BaseQuantities win over authoring-tool sets. Every Qto_*BaseQuantities name has its generic BaseQuantities twin (IFC4 exports such as the S09 sample house write only BaseQuantities). Within a kind, net names come before gross ones; a NetArea (NetSideArea) larger than the GrossArea (GrossSideArea) of the same set is impossible and skipped (measure.find_reported: Revit 2021 IFC4 writes a slab's whole surface as NetArea), and a reported area is checked against a clear plate's measured sides (an area contradiction). Add authoring tools here, not in code. Rooms (IfcSpace): floor_area, ceiling_area, wall_area, wall_area_net, room_perimeter. Revit's room Area is deliberately not a source: it follows a Revit setting (wall centre, core or finish). A member's length is Revit's Cut Length (the physical member, its extrusion) before PSet_Revit_Dimensions.Length (Revit's analytical length between nodes, longer at the supports; A-17). ArchiCAD's names follow its UI language: the German ones listed (Netto-Volumen, Dicke, Wanddicke, Länge der Wand in der Achse) were checked against the BaseQuantities and the geometry of an ArchiCAD export (review D-44, sample S11); its Brutto-Volumen and per-side areas differ from both and are not sources.",
+  "_doc": "Where reported quantities are looked for, in priority order. Each entry is [property-set glob, property name]. IFC quantity sets (quantities.reported) are searched first, then property sets (psets), so standard BaseQuantities win over authoring-tool sets. Every Qto_*BaseQuantities name has its generic BaseQuantities twin (IFC4 exports such as the S09 sample house write only BaseQuantities). Within a kind, net names come before gross ones; a NetArea (NetSideArea) larger than the GrossArea (GrossSideArea) of the same set is impossible and skipped (measure.find_reported: Revit 2021 IFC4 writes a slab's whole surface as NetArea), and a reported area is checked against a clear plate's measured sides (an area contradiction). Add authoring tools here, not in code. Rooms (IfcSpace): floor_area, ceiling_area, wall_area, wall_area_net, room_perimeter. Revit's room Area is deliberately not a source: it follows a Revit setting (wall centre, core or finish). A member's length is Revit's Cut Length (the physical member, its extrusion) before PSet_Revit_Dimensions.Length (Revit's analytical length between nodes, longer at the supports; A-17). ArchiCAD's names follow its UI language: the German ones listed (Netto-Volumen, Dicke, Wanddicke, Länge der Wand in der Achse) were checked against the BaseQuantities and the geometry of an ArchiCAD export (review D-44, sample S11); its Brutto-Volumen and per-side areas differ from both and are not sources. The English set is matched by `ArchiCADQuantities*` (no literal `[` in a glob: fnmatch reads it as a character class), because a set split back from Synchro's flattening keeps a `[IfcElementQuantity/...]` suffix (review E-04, sample S10); of its names only Net Volume and Volume equal the base quantities and the geometry there. Its Area is the plan area (a wall's footprint) and is not a source; a flattened set's lengths (Thickness, Length) lost their unit (S10 states millimetres) and are not read from it.",
   "volume": [
     [
       "Qto_*BaseQuantities",
@@ -22,11 +22,11 @@
       "Volume"
     ],
     [
-      "ArchiCADQuantities",
+      "ArchiCADQuantities*",
       "Net Volume"
     ],
     [
-      "ArchiCADQuantities",
+      "ArchiCADQuantities*",
       "Volume"
     ],
     [
@@ -85,10 +85,6 @@
     ],
     [
       "PSet_Revit_Dimensions",
-      "Area"
-    ],
-    [
-      "ArchiCADQuantities",
       "Area"
     ]
   ],

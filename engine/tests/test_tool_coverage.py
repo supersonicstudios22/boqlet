@@ -29,6 +29,26 @@ def test_german_archicad_names_are_read_when_there_are_no_base_quantities():
     assert find_reported(with_base, "volume") == (6.0, "BaseQuantities.NetVolume")     # IFC's own sets first
 
 
+S10_SET = "ArchiCADQuantities[IfcElementQuantity/ArchiCAD BIM Quantities]"      # Synchro's flattened set (A-33)
+
+
+def test_e04_the_english_archicad_set_is_read_whatever_its_suffix():
+    """E-04 (N-16): S10's ArchiCAD set, split back from Synchro's flattening, keeps a "[IfcElementQuantity/...]" suffix;
+    its Net Volume (checked against S10's base quantities and geometry: equal for every class) is a volume source."""
+    el = element({}, {S10_SET: {"Net Volume": 1.5, "Volume": 1.6, "Area": 3.2, "Thickness": 300.0}})
+    assert find_reported(el, "volume") == (1.5, f"{S10_SET}.Net Volume")
+    assert find_reported(element({}, {S10_SET: {"Volume": 1.6}}), "volume") == (1.6, f"{S10_SET}.Volume")
+    assert find_reported(element({"ArchiCADQuantities": {"Net Volume": 2.0}}), "volume") == (2.0, "ArchiCADQuantities.Net Volume")
+
+
+def test_e04_archicads_plan_area_and_unitless_lengths_are_not_sources():
+    """ArchiCAD's Area is the plan area (8 % of a wall's side on S10); a flattened set's lengths lost their unit (mm)."""
+    el = element({}, {S10_SET: {"Area": 3.2, "Thickness": 300.0, "Length": 4500.0}})
+    assert find_reported(el, "area") == (None, None)
+    assert find_reported(el, "thickness") == (None, None)
+    assert find_reported(el, "length") == (None, None)
+
+
 @pytest.mark.parametrize(("value", "status"), [("Existing", "existing"), ("To Be Demolished", "demolish"), ("New", "new"),
                                                 ("Bestand", "existing"), ("Abzubrechen", "demolish"), ("Odd", "new")])
 def test_archicad_renovation_status(value, status):
