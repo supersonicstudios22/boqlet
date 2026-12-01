@@ -26,7 +26,7 @@
  "timing": {
   "totalSeconds": 0.01
  },
- "peakMemoryMB": 73.5,
+ "peakMemoryMB": 74.6,
  "versions": {
   "python": "3.10.7",
   "ifcopenshell": "0.9.0"

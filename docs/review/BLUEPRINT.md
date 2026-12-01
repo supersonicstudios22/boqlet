@@ -365,6 +365,8 @@ item. The package's PROGRESS.md row points here.
 | DEC-226 | WP-D11 D-44 | **Only names verified on an export; design options through the model scope; Allplan left out.** The review's ArchiCAD samples (S11, S12) are what there is: S11 carries German `ArchiCADQuantities` and `AC_Pset_RenovationAndPhasing`; its Netto-Volumen, Dicke/Wanddicke and Länge der Wand in der Achse equal the BaseQuantities (and the masonry layer's measured body), while Brutto-Volumen (+4 %) and the side areas (+14 %, reveals included) do not, so only the first are sources, after IFC's own sets. A status table (data, like the quantity sources) maps ArchiCAD's renovation status. No sample has Allplan phases or design options, so neither is guessed; "an option filter on BoQ inputs" exists as D-34's per-model scope (a selector on the option's property). |
 | DEC-227 | WP-D11 D-45 | **Isolate the parse only, in the HTTP worker only.** The queue worker (the pilot, CI's queue test) already runs each job in a child process that it terminates on cancel, so the gap was the HTTP transport, which ran `execute` in a thread. Only parse jobs make long native calls (the geometry iterator, B-22's sidecar); isolating them costs one process start per upload, while isolating previews would add it to every Library change. B-22 already streams meshes, so a child holds no more memory than the thread did. A test hook (`IFC_BOQ_TEST_PARSE_DELAY_S`) stands in for a long native call. |
 | DEC-228 | WP-D11 D-46 | **IDS on the rule set, read by the engine itself, reported as run warnings.** "A preset may carry an IDS": the rule set is the preset whose rules depend on the data (IsExternal for wall codes, materials for concrete), so it carries the requirements. ifctester (IfcOpenShell's IDS tool) needs the IFC file and a new dependency, while a run has only the parsed model; the facets a BoQ depends on (entity, attribute, property, material) are a few dozen lines over the parsed elements, and the rest is said, not passed. Failures are run warnings with GuIDs (the workspace's warnings already show elements in 3D); a separate model-page report would need the rule set the model page doesn't have. |
+| DEC-242 | WP-D13 D-53 | **D-53 is skipped as the owner's: a CDE connector is tested only against a vendor's sandbox with the firm's app registration.** Its acceptance is "an ACC sandbox file imports as a version", which needs an Autodesk Platform Services app (client id and secret registered by the owner, with its terms accepted) and a sandbox account; Trimble Connect likewise. A connector built against guessed responses would be untested code on a sign-in path. Following the session's instruction (anything that needs the owner is skipped), D-53 moves to WP-D13b with status `skipped`; the rest of WP-D13 goes ahead. |
+| DEC-243 | WP-D14 D-56, D-58, D-59 | **The operations items that need the owner are skipped; D-57 goes ahead.** D-56's acceptance is a restore drill from an off-host copy and a forced error in a tracker: it needs operator access to the pilot host, an off-host bucket and an error tracker the owner chooses (and pays for); D-58 is marked "owner to confirm" (it overturns P51, the single environment); D-59 is an owner decision on offering on-premise at all. All three move to WP-D14b with status `skipped` (the session's instruction); D-57 (admin console tiles, ops links, support inbox, announcements) needs none of that. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -2313,7 +2315,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** `test_federation.py`.
 - **Effort:** L · **Depends on:** A-18, A-19 · **Risk:** none.
 
-#### D-53 · Pull models from CDEs (ACC, Trimble Connect)  (WP-D13)
+#### D-53 · Pull models from CDEs (ACC, Trimble Connect)  (WP-D13b)
 - **Sources:** FM-100
 - **Problem:** every model version needs download + upload.
 - **Why it matters:** "a new version takes minutes".
@@ -2322,6 +2324,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Acceptance:** an ACC sandbox file imports as a version.
 - **Tests:** connector contract tests with a fake CDE.
 - **Effort:** L · **Depends on:** C-38 · **Risk:** vendor API terms.
+- **Status (2026-12-01):** split to WP-D13b and skipped: it needs the owner's ACC app registration and sandbox (DEC-242).
 
 #### D-54 · Viewer filter bar shared with the sheet: class, type, material, "changed since"  (WP-D13)
 - **Sources:** FM-33
@@ -2343,7 +2346,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** B-07 perf spec.
 - **Effort:** L · **Depends on:** B-18 · **Risk:** none.
 
-#### D-56 · Pilot operations: off-host backups, alert destination, error tracking, traces  (WP-D14)
+#### D-56 · Pilot operations: off-host backups, alert destination, error tracking, traces  (WP-D14b)
 - **Sources:** FM-79
 - **Problem:** known-limitations "Operations": backups not installed with an off-host copy; no alert destination, error tracking or trace store.
 - **Why it matters:** the only environment holds customer data (P51).
@@ -2363,7 +2366,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** scenario `admin.test.ts`.
 - **Effort:** M · **Depends on:** D-15, D-11 · **Risk:** none.
 
-#### D-58 · A staging environment (overturns P51 — owner to confirm)  (WP-D14)
+#### D-58 · A staging environment (overturns P51 — owner to confirm)  (WP-D14b)
 - **Sources:** FM-78 · DEC-63
 - **Problem:** booqlet.com is the only environment and every green push deploys there (P51).
 - **Why it matters:** risky changes (CSP, auth, migrations) are first exercised on the pilot.
@@ -2373,7 +2376,7 @@ stub (DEC-04). The pricing module comes last (DEC-03). Large items may be split 
 - **Tests:** CI.
 - **Effort:** M · **Depends on:** D-56 · **Risk:** cost and process change — owner decision.
 
-#### D-59 · On-premise packaging  (WP-D14)
+#### D-59 · On-premise packaging  (WP-D14b)
 - **Sources:** FM-109 · P09
 - **Problem:** cloud only ("later").
 - **Why it matters:** some firms can't put models in a vendor cloud.
@@ -2922,7 +2925,7 @@ means compare-baseline must report 0 differences.
 - **Expected baseline changes:** none (if sign-in changes for the stack tool's accounts, update `compare_baseline.py`; 0 differences after).
 
 #### WP-D13 · Federation alignment, CDE pull, viewer depth
-- **Items:** D-52, D-53, D-54, D-55
+- **Items:** D-52, D-54, D-55 (the CDE pull split to WP-D13b, skipped: owner, DEC-242)
 - **Requires:** WP-A5, WP-B5, WP-C1, WP-C9, WP-C12
 - **Touches:** `engine/ifc_boq/federation.py`, `packages/types/src`, `model/*` (CDE connector), models feature, viewer, sheet filter bar, `docs/architecture/modules.md`.
 - **Entry check:** standard.
@@ -2930,7 +2933,7 @@ means compare-baseline must report 0 differences.
 - **Expected baseline changes:** D-52: F01 may gain an alignment question if an offset is detected (S07/S08 share coordinates — expect none; explain any).
 
 #### WP-D14 · Platform operations
-- **Items:** D-56, D-57, D-58, D-59
+- **Items:** D-57 (pilot operations, staging and on-premise split to WP-D14b, skipped: owner, DEC-243)
 - **Requires:** WP-D3, WP-D4
 - **Touches:** `ops/pilot/*`, `ops/onprem/*`, `.github/workflows/ci.yml`, `services/api/.../admin/*`, `maintenance/*`, `mail/EmailDelivery.java`, admin health, admin routes, `docs/operations/*`.
 - **Entry check:** standard; operator access for D-56; owner confirmation for D-58 (DEC-63) and an owner decision to offer D-59 — without them those items stay **blocked**.
@@ -3017,6 +3020,22 @@ means compare-baseline must report 0 differences.
 - **Entry check:** standard.
 - **Exit check:** standard; `test_duplex.py` green (update `HAND_BOQ` only with hand-derived reasons).
 - **Expected baseline changes:** finish faces of walls with embedded columns (S05-*, S07-*, F01-*; record); room faces where a sample has 2nd-level boundaries.
+
+#### WP-D13b · Pull models from CDEs (split from WP-D13)
+- **Items:** D-53
+- **Requires:** WP-D13; the owner's ACC (and Trimble Connect) app registration and a sandbox account
+- **Touches:** `services/api/.../model/*` (connector), `apps/app/src/features/models/*`, `docs/architecture/modules.md`.
+- **Entry check:** standard; the vendor app credentials and the sandbox recorded first (never in the repo).
+- **Exit check:** standard (contract + Java).
+- **Expected baseline changes:** none.
+
+#### WP-D14b · Pilot operations, staging, on-premise (split from WP-D14)
+- **Items:** D-56, D-58, D-59
+- **Requires:** WP-D14; operator access to the pilot host and an off-host backup destination and error tracker (D-56); the owner's decision on staging (D-58, overturns P51) and on offering on-premise (D-59)
+- **Touches:** `ops/pilot/*`, `docs/operations/*`, `services/api/.../maintenance/*`.
+- **Entry check:** the owner's decisions and access recorded first.
+- **Exit check:** standard; a restore drill from the off-host copy (D-56).
+- **Expected baseline changes:** none.
 
 ### Phase E packages
 
