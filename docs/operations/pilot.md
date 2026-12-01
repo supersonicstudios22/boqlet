@@ -23,6 +23,63 @@ Traefik terminates TLS with the existing HTTP ACME resolver. The only shared con
 
 The `corvus` Route 53 profile owns zone `Z069621532Y34GLCPNQXE`. Change `C00922063NL8NL9T6EIRZ` reached `INSYNC`. It replaced the apex A record to `65.109.104.52` and created the auth and files A records, all with TTL 300. The test record still resolves to `65.109.104.52`. The exact prior-value-checked [cutover](../../ops/pilot/dns-cutover.json) and [rollback](../../ops/pilot/dns-rollback.json) batches can be reviewed separately. [Route 53 change semantics](https://docs.aws.amazon.com/cli/latest/reference/route53/change-resource-record-sets.html)
 
+## Operator checklist
+
+Steps that only someone with access to the pilot host, the repository's GitHub settings or the owner's
+accounts can take (D208, review WP-E1). Each names the section to follow and the review row it closes;
+remove a step here, and add a `docs/changelog.md` row with the date, in the commit that records it done.
+Until a step is done the defaults stay as they are: report-only CSP, `bsddLookup` and name suggestions
+off, the Serbian catalogue offered, alerts as log lines.
+
+**On the host (`/srv/boqlet`)**
+
+- [ ] Point `/srv/boqlet/current` at a current release and add `WORKER_TOKEN` to `pilot.env`; recreate
+      `api` and the engine together ([Worker token](#worker-token)). The same release brings
+      `BOQLET_STORAGE_ORIGIN` ([Content-Security-Policy](#content-security-policy)). Review N-19.
+- [ ] After the step above and a day without `csp.violation` lines, set `WEB_CSP=enforce`
+      ([Content-Security-Policy](#content-security-policy) steps 1–2); then a commit makes `enforce` the
+      production default in `apps/app/src/lib/csp.ts`. Review N-18.
+- [ ] Install `ops/pilot/backup.sh` from a root systemd timer (hourly) with `BACKUP_REMOTE` set to an
+      encrypted rclone remote off the host; fetch a dump back from the remote, run `restore-check.sh` on
+      it and record the date ([Observability and backups](#observability-and-backups)). Review D-56.
+- [ ] When the owner chooses the accounts: an alert destination, an error tracker and an OTLP collector
+      (`MANAGEMENT_OTLP_TRACING_ENDPOINT`). Until then alerts are log lines (the owner, 2026-11-21). Review D-56.
+
+**GitHub (repository settings)**
+
+- [ ] Dependabot alerts and security updates, and secret scanning with push protection
+      (Settings → Code security). Review N-30.
+- [ ] Actions billing and spending limit in good standing: on 2026-11-30 four pushes to `main` never
+      started a job ("recent account payments have failed or your spending limit needs to be
+      increased"), so nothing deployed. Review N-78.
+- [ ] After every push to `main`, watch the `ci` run until it is green (`gh run watch`) or fix it at
+      once: a red `main` deploys nothing and the next pushes inherit the red. Review N-78.
+- [ ] Only if GitHub Advanced Security is enabled: restore `.github/workflows/codeql.yml` from history
+      (D157, [testing](../testing/README.md)). Review N-88.
+
+**The owner's input (never written by an agent)**
+
+- [ ] The terms and privacy texts: write them and publish version 1 in the admin console (Settings →
+      Legal texts); every account accepts on its next sign-in (review D-10). Until then `/terms` and
+      `/privacy` show placeholders and the console warns before sign-up is opened. Review N-79.
+- [ ] bSDD and name suggestions: read bSDD's terms of use before allowing `bsddLookup`; choose the
+      suggester (`BOQLET_NAME_SUGGESTER_URL`) and review its data protection before allowing
+      `aiNameSuggestions` (D153; once review E-29 is built, only the platform admin can allow them, D210).
+      Review N-84.
+- [ ] A native reader goes through `apps/app/messages/sr` against
+      [translation-sr.md](../development/translation-sr.md); the catalogue is offered meanwhile
+      (machine-assisted, review D-08). Review N-85.
+
+**Checks that need a person or a machine**
+
+- [ ] First setup under 15 minutes (v1 criterion 12): a person new to the app runs the setup wizard on
+      the sample, timed; record the time in [F16](../product/features/F16-setup-wizard.md). Review C-36.
+- [ ] The viewer at scale: on a machine with a GPU and WebGL 2, run `BOQLET_BROWSER_PERF=1
+      BOQLET_BROWSER_SMOKE_FILTER=@perf-viewer` through `NativeWorkerTest#browserSmokeAgainstJava`,
+      record the four numbers in [nfr.md](../architecture/nfr.md) ("Viewer: 200k elements"), and do the
+      by-hand pass of review D-54/D-55 (class and coverage colours, ghosting, section box, picking a
+      ghosted element, box select, dark mode). Review N-101.
+
 ## Operator commands
 
 Use the pinned Narudzbe SSH host key and the existing authorized operator access. The trusted Compose configuration of the current release is under `/srv/boqlet/current/ops/pilot` (`auth-and-deploys.md`); the go-live release was under `/srv/boqlet/releases/e184cf6/boqlet_v1/ops/pilot`, from before the product root became the repository root (FE-046). Compose uses `/srv/boqlet/state/pilot.env`, mode 0600 inside a root-only directory. It holds per-project credentials and deployment settings. Keep it out of source archives, shell output and support logs.
@@ -139,20 +196,14 @@ API's limit. Both come from `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS` in this Compose f
 `deploy-release.sh` restores the previous image set when a new one fails verification, on the
 database the new API has already migrated. Flyway in the older API ignores newer *versioned*
 migrations by default, but since review A-3 the API also has a *repeatable* one
-(`R__Sync_system_presets`, D81), which an older image sees as "missing" and refuses to start on
-(CI's `rollback` job failed on it from WP-A3 until WP-B3). The API accepts it since review WP-B3
-(`spring.flyway.ignore-migration-patterns: "*:future,repeatable:missing"` in `application.yml`),
-and `ops/pilot/compose.yaml` passes the same as `SPRING_FLYWAY_IGNOREMIGRATIONPATTERNS`, which
-covers the images built before. **Until the trusted Compose file on the host has that line, a
-rollback to an image older than WP-B3 fails at Flyway validation** and the API stays down:
-
-1. Point `/srv/boqlet/current` at a release whose `ops/pilot/compose.yaml` sets it
-   (`grep IGNOREMIGRATIONPATTERNS /srv/boqlet/current/ops/pilot/compose.yaml`) before the first
-   deploy that carries the repeatable migration. None had reached the pilot by 2026-11-25: the
-   last deploy was WP-A2's (CI was red from WP-A3 on), so the next green push is that deploy.
-2. If a rollback fails this way before then, add the line to the `api` service's `environment` in
-   the host's Compose file and recreate it with the previous release:
-   `PILOT_RELEASE=<previous> docker compose --env-file /srv/boqlet/state/pilot.env up -d --no-deps api`.
+(`R__Sync_system_presets`, D81), which an older image would see as "missing" and refuse to start on.
+Every image since review WP-B3 accepts it (`spring.flyway.ignore-migration-patterns:
+"*:future,repeatable:missing"` in `application.yml`), and `ops/pilot/compose.yaml` passes the same as
+`SPRING_FLYWAY_IGNOREMIGRATIONPATTERNS` for older ones. The first deploy with the repeatable migration
+went out on 2026-11-27, from an image that has the setting, so every release a rollback can return to
+has it (review N-27, closed in WP-E1). Should a rollback to an older image ever fail at Flyway
+validation, add the line to the `api` service's `environment` in the host's Compose file and recreate
+it: `PILOT_RELEASE=<previous> docker compose --env-file /srv/boqlet/state/pilot.env up -d --no-deps api`.
 
 ## Content-Security-Policy
 
