@@ -107,7 +107,7 @@ def from_global_ids(ma: Model, mb: Model) -> dict[str, Any] | None:
         a2, b2 = A_[:, :2] - A_[:, :2].mean(0), B_[:, :2] - B_[:, :2].mean(0)
         theta = math.atan2(float((b2[:, 0] * a2[:, 1] - b2[:, 1] * a2[:, 0]).sum()),
                            float((b2[:, 0] * a2[:, 0] + b2[:, 1] * a2[:, 1]).sum()))
-    reach = float(np.linalg.norm(B_[:, :2] - B_[:, :2].mean(0), axis=1).max())
+    reach = float(np.max(np.linalg.norm(B_[:, :2] - B_[:, :2].mean(0), axis=1)))
     if abs(theta) * reach <= ALIGN_TOL:                # a turn only when it clearly moves something
         theta = 0.0
     R = _rot(theta)
