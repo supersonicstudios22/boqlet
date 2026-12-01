@@ -1,8 +1,9 @@
 # F19 Platform admin console
 
-> **Status (2026-11-30):** Built (gaps). A suspended org shows its banner and the app hides every write action: the org actions keep reads and billing, the permissions of its projects, BoQs and presets keep their reads (review C-46). Overview, orgs, org detail, users, plans (list and editor with the effect on the orgs on a plan before saving; the watermark switch is "Watermark on exports: On", review A-42), platform settings (currency, public sign-up, session idle expiry, support email, terms and privacy texts; P57, D-10, D-11, D-13), funnel and health pages, plan requests from owners on the overview and the org page, a trial on the plan editor and a plan until a date (a pass) on the org page (review D-16) (review D-19; the operator is emailed, and setting the org's plan handles them) (`apps/app/app/(admin)/admin`, `services/api/src/main/java/com/boqlet/api/admin`), metadata only; every admin read and action is audited (P54 Q59, TF-156); a trial ends on a day in UTC (TF-153).
+> **Status (2026-12-01):** Built (gaps). A suspended org shows its banner and the app hides every write action: the org actions keep reads and billing, the permissions of its projects, BoQs and presets keep their reads (review C-46). Overview, orgs, org detail, users, plans (list and editor with the effect on the orgs on a plan before saving; the watermark switch is "Watermark on exports: On", review A-42), platform settings (currency, public sign-up, session idle expiry, support email, terms and privacy texts; P57, D-10, D-11, D-13), funnel and health pages (refused billing webhooks and email bounces counted, links to the ops dashboards; review D-57), a support inbox and announcements (review D-57), plan requests from owners on the overview and the org page, a trial on the plan editor and a plan until a date (a pass) on the org page (review D-16) (review D-19; the operator is emailed, and setting the org's plan handles them) (`apps/app/app/(admin)/admin`, `services/api/src/main/java/com/boqlet/api/admin`), metadata only; every admin read and action is audited (P54 Q59, TF-156); a trial ends on a day in UTC (TF-153).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
-> - Not built: the vendors section, links to ops dashboards, email bounces in health (the page says "not tracked yet", TF-154; refused billing webhooks are counted since review D-15), MFA. A plan request can't be dismissed without changing the plan (review D-19).
+> - Not built: the vendors section, MFA. A plan request can't be dismissed without changing the plan (review D-19).
+> - Email bounces are the emails the SMTP server refused for good while boqlet sent them (a 5xx reply, an address that can't be one); a bounce the receiving server reports later, by email to the sender address, is not read (review D-57). Support messages are answered by email, not threaded in the console; announcements go to everyone, in one language, not to the orgs on a plan.
 > - Revenue is the configured prices of the orgs on a priced plan, per month (review D-21): what the plans would bring, not money received (nothing is charged, P57, D7); there is no "comped" flag, so an org given a priced plan for free counts like one billed by hand.
 > - A suspended org's writes return `409 org_suspended` but the buttons stay visible.
 
@@ -59,10 +60,21 @@ a customer.
 5. **Users:** name, email, orgs and roles, vendor (yes/no, linked orgs), last sign-in, created.
    Action: end a user's active session (support case "I'm locked out on another device").
 6. **Vendors:** vendor accounts, orgs linked, requests received, offers submitted.
-7. **Health:** failed jobs per day, job duration percentiles, billing webhook failures, email
-   bounces. Links to the ops dashboards (deployment.md).
-8. **Later:** a support inbox (messages from an in-app "Contact us", threaded replies by
-   email), announcements to all orgs or to orgs on a plan.
+7. **Health:** failed jobs per day, job duration percentiles, billing webhook failures (webhooks the
+   payment provider seam refused in the last 30 days, review D-15), email bounces (emails the SMTP server
+   refused for good in the last 30 days: a 5xx reply or an invalid address at send time, not retried; review
+   D-57). Links to the ops dashboards: named links (logs, metrics, status page; at most ten, http or https)
+   kept in the platform settings (`opsLinks`, review D-57).
+8. **Support inbox and announcements (review D-57):** Help → Contact support is a form in the app
+   (`/help/contact`: subject, message, one of the person's orgs, the page they came from; five an hour). Each
+   message lands in the console's support inbox (`/admin/support`: open, handled or all; the sender's name and
+   email, the org and its plan, the page, the text) and is emailed to the support address (or each platform
+   admin while none is set) with the sender as Reply-To; the admin answers by email and marks it handled (or
+   open again). **Announcements** (`/admin/announcements`): a text (500 characters), an optional link (an app
+   path or an http(s) address), a level (information, warning, critical) and a start and end time; every
+   signed-in person sees the running ones at the top of every app page until they dismiss one (per account, on
+   every device). The list shows each one's state and how many people dismissed it; end now, edit or delete.
+   Later: threaded replies in the console, announcements to the orgs on a plan.
 9. **Plans and platform settings (P57):** the plans table (name, id, default, public or hidden,
    price, orgs on it, the main limits) and a plan editor: name, description, price and period in
    the platform currency (empty: no price), order, "customers see it", "new orgs start on it" (one
@@ -87,7 +99,8 @@ a customer.
 
 Read from the existing tables (orgs, memberships, subscriptions, usage events, jobs, audit
 events, share links) plus whatever modules report through `admin.metrics`. New: `LimitEvent` (every `402`, for the "hit a
-limit" signal), `AdminNote`, org `tags`, and `User.platformRole`. The funnel steps come from
+limit" signal), `AdminNote`, org `tags`, and `User.platformRole`; review D-57: `support_messages`, `announcements`,
+`announcement_dismissals`, `platform_settings.ops_links` and `email_outbox.bounced_at`/`bounce` (V47). The funnel steps come from
 audit events (`org.created`, `setup.completed`, `model_version.ready`, `run.completed`,
 `version.saved`, `export.created`, `share_link.created`), first occurrence per org; modules add their own steps.
 Aggregates may be computed nightly into a small reporting table; the overview tolerates a day
@@ -101,7 +114,10 @@ of delay, the org detail is live.
   detail and notes, users list; P54 Q59, TF-156) writes an audit event with
   `actorKind: "platform_admin"` (`admin.overview_viewed`, `admin.funnel_viewed`, `admin.health_viewed`,
   `admin.orgs_listed`, `admin.orgs_exported`, `admin.org_viewed`, `admin.notes_viewed`,
-  `admin.users_listed`). Actions (not reads) also appear in that org's own audit log.
+  `admin.users_listed`, `admin.support_listed`, `admin.announcements_listed`). Support and announcement changes are audited without their
+  text (`admin.support_handled`, `admin.support_reopened`, `admin.announcement_created`,
+  `admin.announcement_updated`, `admin.announcement_deleted`; review D-57). Actions (not reads) also appear in
+  that org's own audit log.
 - The admin role grants no access to org endpoints: an admin who wants to use the product
   signs up an org like anyone else.
 
@@ -113,7 +129,10 @@ of delay, the org detail is live.
 `POST /admin/orgs/{orgId}/notes`, `GET /admin/users`, `DELETE /admin/users/{userId}/session`,
 `GET /admin/health` (vendor statistics come from the pricing module: `GET /pricing/admin/vendors`), `GET /admin/orgs.csv`,
 `GET`/`POST /admin/plans`, `PUT`/`DELETE /admin/plans/{planId}`, `POST /admin/plans/{planId}/impact`,
-`GET`/`PUT /admin/settings` (P57).
+`GET`/`PUT /admin/settings` (P57; `opsLinks`, review D-57), `GET /admin/support-messages`,
+`PATCH /admin/support-messages/{messageId}`, `GET`/`POST /admin/announcements`,
+`PUT`/`DELETE /admin/announcements/{announcementId}` (review D-57). For everyone signed in:
+`POST /support/messages`, `GET /announcements`, `POST /announcements/{announcementId}/dismiss`.
 
 ## Acceptance criteria
 

@@ -70,5 +70,15 @@
     "seatsWhat": "Pozivnice kojima treba mesto čekaju da se mesto oslobodi: uklonite člana ili pređite na veći plan.",
     "billing": "Planovi i naplata"
   },
-  "breadcrumb": "Putanja"
+  "breadcrumb": "Putanja",
+  "announcements": {
+    "label": "Obaveštenja",
+    "more": "Više",
+    "dismiss": "Skloni",
+    "levels": {
+      "info": "Informacija",
+      "warning": "Upozorenje",
+      "critical": "Važno"
+    }
+  }
 }

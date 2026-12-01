@@ -3,7 +3,6 @@
   "guide": "Vodič",
   "measuring": "Kako boqlet meri",
   "contact": "Kontaktirajte podršku",
-  "contactNone": "Zatražite pomoć od tima boqlet",
   "supportLine": "Potrebna vam je pomoć? Pišite na <link>{email}</link>.",
   "supportLineNone": "Potrebna vam je pomoć? Obratite se timu boqlet ili kolegi koji vas je pozvao.",
   "helpLink": "Pomoć za ovu stranicu",
@@ -58,5 +57,18 @@
       "title": "Šta boqlet ne može da zna",
       "body": "boqlet meri ono što je modelovano. Radovi kojih nema u modelu (privremeni radovi, pripremni radovi, stavke ispod nivoa detalja modela) dodaju se kao vaše sopstvene stavke. Pogrešan model daje predmer koji je pogrešan na isti način: proverite pitanja i upozorenja o verodostojnosti pre nego što ga pošaljete."
     }
+  },
+  "contactPage": {
+    "title": "Kontaktirajte podršku",
+    "intro": "Pišite ljudima koji vode boqlet. Odgovaramo e-poštom na {email}.",
+    "org": "U vezi sa",
+    "noOrg": "Nijedna posebna organizacija",
+    "subject": "Naslov",
+    "message": "Poruka",
+    "messageHint": "Šta ste radili, šta ste očekivali i šta se desilo. Nikad ne šaljite lozinku.",
+    "send": "Pošalji",
+    "sent": "Poslato. Odgovorićemo e-poštom na {email}.",
+    "another": "Napiši novu poruku",
+    "orEmail": "Možete pisati i na <link>{email}</link>."
   }
 }

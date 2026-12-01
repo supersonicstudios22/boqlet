@@ -16,10 +16,12 @@ class AdminReports {
             "processingMinutes", "exports", "savedVersions", "confirmedBoqs", "shareLinkViews");
     private final JdbcTemplate database;
     private final CoreModules modules;
+    private final OpsLinks opsLinks;
 
-    AdminReports(JdbcTemplate database, CoreModules modules) {
+    AdminReports(JdbcTemplate database, CoreModules modules, OpsLinks opsLinks) {
         this.database = database;
         this.modules = modules;
+        this.opsLinks = opsLinks;
     }
 
     AdminOverview overview(LocalDate from, LocalDate to) {
@@ -233,6 +235,12 @@ class AdminReports {
 
     AdminHealth200Response health() {
         var response = new AdminHealth200Response();
+        // Review D-57: the ops dashboards of the platform settings; emails the SMTP server refused for good in the
+        // last 30 days (a 5xx reply or an invalid address at send time, EmailDelivery), never retried.
+        response.opsLinks(opsLinks.read());
+        response.emailBounces(database.queryForObject("""
+                SELECT count(*) FROM email_outbox WHERE bounced_at >= now() - interval '30 days'
+                """, Integer.class));
         database.query("""
                 SELECT (finished_at AT TIME ZONE 'UTC')::date AS day, count(*) AS count
                 FROM jobs WHERE status = 'failed' AND finished_at >= now() - interval '30 days'

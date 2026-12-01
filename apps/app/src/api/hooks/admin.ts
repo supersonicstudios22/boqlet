@@ -19,6 +19,10 @@ export type AdminPlanCreate = Schemas["AdminPlanCreate"];
 export type EntitlementKey = Schemas["EntitlementKey"];
 export type PlanImpact = Schemas["PlanImpact"];
 export type PlatformSettings = Schemas["PlatformSettings"];
+export type OpsLink = Schemas["OpsLink"];
+export type SupportMessage = Schemas["SupportMessage"];
+export type AdminAnnouncement = Schemas["Announcement"];
+export type AnnouncementInput = Schemas["AnnouncementInput"];
 
 export interface Period {
   from?: string;
@@ -222,13 +226,71 @@ export function useAdminSettings() {
 export function useAdminUpdateSettings() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { currency?: string; publicSignUp?: boolean; sessionIdleMinutes?: number; supportEmail?: string; reason: string }) => (await api.PUT("/admin/settings", { body })).data!,
+    mutationFn: async (body: { currency?: string; publicSignUp?: boolean; sessionIdleMinutes?: number; supportEmail?: string; opsLinks?: OpsLink[]; reason: string }) => (await api.PUT("/admin/settings", { body })).data!,
     onSuccess: (settings) => {
       client.setQueryData(keys.adminSettings(), settings);
+      // Review D-57: the health page shows the ops links.
+      void client.invalidateQueries({ queryKey: keys.adminHealth() });
       void client.invalidateQueries({ queryKey: ["support"] });
       // The currency is in every plan price.
       void client.invalidateQueries({ queryKey: keys.adminPlans() });
       void client.invalidateQueries({ queryKey: keys.plans() });
+    },
+  });
+}
+
+/** Review D-57: the support inbox (open, handled or all), newest first. Every read is audited: no refetch on focus. */
+export function useAdminSupportMessages(status: "open" | "handled" | "all") {
+  return useQuery({
+    queryKey: keys.adminSupport(status),
+    queryFn: async () => (await api.GET("/admin/support-messages", { params: { query: { status } } })).data!,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useAdminHandleSupportMessage() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ messageId, handled }: { messageId: string; handled: boolean }) =>
+      (await api.PATCH("/admin/support-messages/{messageId}", { params: { path: { messageId } }, body: { handled } })).data!,
+    onSuccess: () => client.invalidateQueries({ queryKey: ["adminSupport"] }),
+  });
+}
+
+/** Review D-57: every announcement, with how many people dismissed each. */
+export function useAdminAnnouncements() {
+  return useQuery({
+    queryKey: keys.adminAnnouncements(),
+    queryFn: async () => (await api.GET("/admin/announcements")).data!,
+    // Every read is audited (BR-57): don't refetch on focus.
+    refetchOnWindowFocus: false,
+  });
+}
+
+/** Creates (no id) or changes an announcement; the shell's list is stale too. */
+export function useAdminSaveAnnouncement() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...body }: AnnouncementInput & { id?: string }) =>
+      id
+        ? (await api.PUT("/admin/announcements/{announcementId}", { params: { path: { announcementId: id } }, body })).data!
+        : (await api.POST("/admin/announcements", { body })).data!,
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: keys.adminAnnouncements() });
+      void client.invalidateQueries({ queryKey: keys.announcements() });
+    },
+  });
+}
+
+export function useAdminDeleteAnnouncement() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (announcementId: string) => {
+      await api.DELETE("/admin/announcements/{announcementId}", { params: { path: { announcementId } } });
+    },
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: keys.adminAnnouncements() });
+      void client.invalidateQueries({ queryKey: keys.announcements() });
     },
   });
 }

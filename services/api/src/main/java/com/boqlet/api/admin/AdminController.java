@@ -21,10 +21,17 @@ class AdminController implements AdminApi {
     private final AdminReports reports;
     private final PlanAdministration plans;
     private final com.boqlet.api.billing.PlanRequests planRequests;
+    private final AdminSupport support;
+    private final com.boqlet.api.support.SupportMessages supportMessages;
+    private final com.boqlet.api.support.Announcements announcements;
 
     AdminController(AdminOrganisations orgs, AdminUsers users, AdminReports reports, PlanAdministration plans,
-                    com.boqlet.api.billing.PlanRequests planRequests) {
+                    com.boqlet.api.billing.PlanRequests planRequests, AdminSupport support,
+                    com.boqlet.api.support.SupportMessages supportMessages, com.boqlet.api.support.Announcements announcements) {
         this.planRequests = planRequests;
+        this.support = support;
+        this.supportMessages = supportMessages;
+        this.announcements = announcements;
         this.orgs = orgs;
         this.users = users;
         this.reports = reports;
@@ -67,6 +74,42 @@ class AdminController implements AdminApi {
         var health = reports.health();
         viewed("admin.health_viewed", "platform", null, Map.of());
         return ok(health);
+    }
+
+    /** Review D-57: the support inbox; reading it is audited like every admin read (P54 Q59). */
+    @Override
+    public ResponseEntity<List<SupportMessage>> adminListSupportMessages(String status) {
+        var messages = supportMessages.list(status);
+        viewed("admin.support_listed", "platform", null, Map.of("status", Objects.toString(status, "open"), "count", messages.size()));
+        return ok(messages);
+    }
+
+    @Override
+    public ResponseEntity<SupportMessage> adminUpdateSupportMessage(UUID message, AdminUpdateSupportMessageRequest request) {
+        return ok(support.handle(actor(), message, Boolean.TRUE.equals(request.getHandled())));
+    }
+
+    @Override
+    public ResponseEntity<List<Announcement>> adminListAnnouncements() {
+        var list = announcements.list();
+        viewed("admin.announcements_listed", "platform", null, Map.of("count", list.size()));
+        return ok(list);
+    }
+
+    @Override
+    public ResponseEntity<Announcement> adminCreateAnnouncement(AnnouncementInput request) {
+        return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore()).body(support.create(actor(), request));
+    }
+
+    @Override
+    public ResponseEntity<Announcement> adminUpdateAnnouncement(UUID announcement, AnnouncementInput request) {
+        return ok(support.update(actor(), announcement, request));
+    }
+
+    @Override
+    public ResponseEntity<Void> adminDeleteAnnouncement(UUID announcement) {
+        support.delete(actor(), announcement);
+        return ResponseEntity.noContent().build();
     }
 
     @Override

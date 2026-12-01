@@ -27,7 +27,7 @@
 
 | Item | Why later |
 |---|---|
-| Support inbox and announcements in the admin console | After v1 (F19 "Later") |
+| Threaded support replies in the console; announcements to the orgs on a plan | After v1 (the support inbox and announcements to everyone are built since review D-57) |
 | Vendor company accounts (several people pricing for one vendor) | One vendor account per person in v1 |
 | Setup wizard: "start from your last BoQ" (suggestions read from an uploaded past BoQ) | Needs matching texts to kinds of line, likely AI-assisted (F16 "Later", Q23) |
 | Formal tendering (packages, sealed bids, addenda, award) | Dropped (P34): offer requests in the pricing module instead |

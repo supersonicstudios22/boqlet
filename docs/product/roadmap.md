@@ -63,7 +63,7 @@ a gap in [known-limitations.md](known-limitations.md).
 ## Later (out of v1 by decision)
 
 Kept from the v1 scope ([scope-and-acceptance.md](scope-and-acceptance.md#out-of-v1-later-in-rough-order)):
-support inbox and announcements in the admin console; vendor company accounts; "start from your
+threaded support replies and announcements to the orgs on a plan (the inbox and announcements to everyone are built, review D-57); vendor company accounts; "start from your
 last BoQ" in the setup wizard (Q23); automatic matching of pricebook items; teams; custom roles,
 SSO / SCIM; pulling models from CDEs; design options; mobile layouts beyond read-only; on-premise
 packaging. **Dropped**: formal tendering (P34), construction-phase features (P32), BCF (P06).

@@ -16,6 +16,10 @@ const data = vi.hoisted(() => ({ health: {} as Record<string, unknown> }));
 vi.mock("@/api/hooks/admin", () => ({ useAdminHealth: () => ({ data: data.health, isError: false, isPending: false }) }));
 vi.mock("@/components/errors/inline-error", () => ({ InlineError: () => null }));
 vi.mock("@/components/loading", () => ({ LoadingLines: () => null }));
+vi.mock("next/link", async () => {
+  const React = await import("react");
+  return { default: ({ href, children }: { href: string; children: React.ReactNode }) => React.createElement("a", { href }, children) };
+});
 
 const { AdminHealthView } = await import("./health");
 
@@ -25,10 +29,14 @@ afterEach(() => {
   act(() => root?.unmount());
   root = null;
 });
-function shown() {
+function render() {
   const host = document.createElement("div");
   root = createRoot(host);
   act(() => root!.render(<AdminHealthView />));
+  return host;
+}
+function shown() {
+  const host = render();
   return [host.querySelector("[data-testid=health-webhook-failures]")!.textContent, host.querySelector("[data-testid=health-email-bounces]")!.textContent];
 }
 
@@ -40,5 +48,16 @@ describe("admin health", () => {
   it("fields it sends are shown, 0 included", () => {
     data.health = { failedJobsPerDay: [], jobDurationsMs: {}, billingWebhookFailures: 0, emailBounces: 3 };
     expect(shown()).toEqual(["0", "3"]);
+  });
+  /** Review D-57: the ops dashboards of the platform settings, opened in a new tab; none says where to add them. */
+  it("links the ops dashboards", () => {
+    data.health = { failedJobsPerDay: [], jobDurationsMs: {}, opsLinks: [{ label: "Logs", url: "https://logs.example.com/boqlet" }] };
+    const link = render().querySelector("[data-testid=health-ops-link]")!;
+    expect([link.textContent, link.getAttribute("href"), link.getAttribute("target")]).toEqual(["Logs", "https://logs.example.com/boqlet", "_blank"]);
+    act(() => root?.unmount());
+    data.health = { failedJobsPerDay: [], jobDurationsMs: {} };
+    const none = render().querySelector("[data-testid=health-ops-links]")!;
+    expect(none.textContent).toContain(admin.health.noOpsLinks);
+    expect(none.querySelector("a")!.getAttribute("href")).toBe("/admin/settings#ops-links");
   });
 });

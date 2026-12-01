@@ -31,6 +31,13 @@ const calls = (api: ReturnType<typeof client>) => [
   () => api.POST("/admin/plans/{planId}/impact", { params: { path: { planId: "free" } }, body: { entitlements: {} } }),
   () => api.GET("/admin/settings"),
   () => api.PUT("/admin/settings", { body: { publicSignUp: true, reason: "test" } }),
+  // Review D-57: the support inbox and the announcements.
+  () => api.GET("/admin/support-messages"),
+  () => api.PATCH("/admin/support-messages/{messageId}", { params: { path: { messageId: ORG } }, body: { handled: true } }),
+  () => api.GET("/admin/announcements"),
+  () => api.POST("/admin/announcements", { body: { text: "test", level: "info", startsAt: "2026-01-01T00:00:00Z", endsAt: "2099-01-01T00:00:00Z" } }),
+  () => api.PUT("/admin/announcements/{announcementId}", { params: { path: { announcementId: ORG } }, body: { text: "test", level: "info", startsAt: "2026-01-01T00:00:00Z", endsAt: "2099-01-01T00:00:00Z" } }),
+  () => api.DELETE("/admin/announcements/{announcementId}", { params: { path: { announcementId: ORG } } }),
 ];
 
 describe("F19 /admin/* isolation", () => {

@@ -2711,6 +2711,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/support/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A message to the platform's support inbox (review D-57), from the signed-in person, optionally about one of their orgs and the page they were on. The platform admin reads it in the console and answers by email; the support address (or each platform admin while none is set) is emailed a copy with the sender as Reply-To. Five messages an hour per account (`429 rate_limited`). */
+        post: operations["sendSupportMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The platform's announcements running now (review D-57) that the signed-in person hasn't dismissed, the most urgent first; the app shell shows them on every page. */
+        get: operations["listAnnouncements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/announcements/{announcementId}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: components["parameters"]["AnnouncementId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Hides an announcement for the signed-in person, on every device (review D-57). */
+        post: operations["dismissAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/sign-up": {
         parameters: {
             query?: never;
@@ -3412,6 +3465,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/support-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The support inbox (review D-57), newest first, at most 200; the open messages by default. Audited (`admin.support_listed`). */
+        get: operations["adminListSupportMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/support-messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Marks a support message handled, or open again (review D-57). Audited (`admin.support_handled`, `admin.support_reopened`). */
+        patch: operations["adminUpdateSupportMessage"];
+        trace?: never;
+    };
+    "/admin/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every announcement, the latest to end first (at most 100), with how many people dismissed each (review D-57). Audited (`admin.announcements_listed`). */
+        get: operations["adminListAnnouncements"];
+        put?: never;
+        /** @description A new announcement every signed-in person sees from `startsAt` until `endsAt` (review D-57). Audited (`admin.announcement_created`). */
+        post: operations["adminCreateAnnouncement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/announcements/{announcementId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: components["parameters"]["AnnouncementId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Changes an announcement (review D-57); people who dismissed it don't see it again. Audited (`admin.announcement_updated`). */
+        put: operations["adminUpdateAnnouncement"];
+        post?: never;
+        /** @description Deletes an announcement (review D-57). Audited (`admin.announcement_deleted`). */
+        delete: operations["adminDeleteAnnouncement"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/scim/v2/ServiceProviderConfig": {
         parameters: {
             query?: never;
@@ -4022,6 +4149,76 @@ export interface components {
             readonly legalPlaceholders?: boolean;
             /** @description a session without a request for this long expires (review D-13; 720 = 12 h, the default); an org may set a shorter one (`OrgSettings.sessionIdleMinutes`) */
             sessionIdleMinutes: number;
+            /** @description named links to the ops dashboards (logs, metrics, status page), shown on the health page (review D-57) */
+            opsLinks?: components["schemas"]["OpsLink"][];
+        };
+        OpsLink: {
+            label: string;
+            /** @description an absolute http or https address */
+            url: string;
+        };
+        SupportMessageReceipt: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @description A message from the in-app support form (review D-57), for the platform admin: the sender's account and, when they chose one, their org */
+        SupportMessage: {
+            /** Format: uuid */
+            id: string;
+            subject: string;
+            body: string;
+            /** @description the app path it was written from */
+            page?: string | null;
+            sender: components["schemas"]["UserRef"];
+            /** Format: uuid */
+            orgId?: string | null;
+            orgName?: string | null;
+            orgPlanId?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            handledAt: string | null;
+            handledBy?: components["schemas"]["UserRef"];
+        };
+        /**
+         * @description info: news; warning: something people should plan for (maintenance); critical: something wrong now
+         * @enum {string}
+         */
+        AnnouncementLevel: "info" | "warning" | "critical";
+        /** @description A platform announcement every signed-in person sees in the app shell while it runs, until they dismiss it (review D-57) */
+        Announcement: {
+            /** Format: uuid */
+            id: string;
+            text: string;
+            /** @description an http(s) address or an app path (/help) */
+            link?: string | null;
+            level: components["schemas"]["AnnouncementLevel"];
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @description people who dismissed it (in the admin list only) */
+            dismissals?: number;
+            /**
+             * Format: date-time
+             * @description in the admin list only
+             */
+            createdAt?: string;
+        };
+        AnnouncementInput: {
+            text: string;
+            /** @description an absolute http(s) address or an app path starting with / */
+            link?: string | null;
+            level: components["schemas"]["AnnouncementLevel"];
+            /** Format: date-time */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description after startsAt
+             */
+            endsAt: string;
         };
         SupportContact: {
             /** @description where people write for help (review D-11) */
@@ -6621,6 +6818,7 @@ export interface components {
         OrgId: string;
         UserId: string;
         LegalKind: "terms" | "privacy";
+        AnnouncementId: string;
         InvitationId: string;
         Token: string;
         ProjectId: string;
@@ -11654,6 +11852,84 @@ export interface operations {
             };
         };
     };
+    sendSupportMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    subject: string;
+                    body: string;
+                    /**
+                     * Format: uuid
+                     * @description one of the sender's orgs; another org answers 404
+                     */
+                    orgId?: string | null;
+                    /** @description the app path the person wrote from, such as /studio/projects */
+                    page?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Received */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportMessageReceipt"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    listAnnouncements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"][];
+                };
+            };
+        };
+    };
+    dismissAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: components["parameters"]["AnnouncementId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dismissed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
     getSignUpStatus: {
         parameters: {
             query?: never;
@@ -12978,6 +13254,8 @@ export interface operations {
                     sessionIdleMinutes?: number;
                     /** @description an email address; an empty string removes it */
                     supportEmail?: string;
+                    /** @description replaces the ops dashboard links (review D-57); left out keeps them, an empty list removes them */
+                    opsLinks?: components["schemas"]["OpsLink"][] | null;
                     reason: string;
                 };
             };
@@ -13092,6 +13370,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description the ops dashboards of the platform settings (review D-57) */
+                        opsLinks?: components["schemas"]["OpsLink"][];
                         failedJobsPerDay?: {
                             /** Format: date */
                             date?: string;
@@ -13109,6 +13389,154 @@ export interface operations {
                         deniedAccess24h?: number;
                     };
                 };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminListSupportMessages: {
+        parameters: {
+            query?: {
+                status?: "open" | "handled" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportMessage"][];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminUpdateSupportMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    handled: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportMessage"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminListAnnouncements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"][];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminCreateAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminUpdateAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: components["parameters"]["AnnouncementId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Announcement"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminDeleteAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcementId: components["parameters"]["AnnouncementId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             404: components["responses"]["NotFound"];
         };

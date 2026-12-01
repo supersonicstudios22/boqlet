@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useAdminHealth } from "@/api/hooks/admin";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -85,6 +86,26 @@ export function AdminHealthView() {
             </TableBody>
           </Table>
         )}
+      </section>
+      {/* Review D-57: the ops dashboards named in the platform settings. */}
+      <section className="flex flex-col gap-3" data-testid="health-ops-links">
+        <h2 className="label-caps">{t("opsLinks")}</h2>
+        {(h.opsLinks ?? []).length === 0 ? (
+          <p className="text-muted-foreground">{t("noOpsLinks")}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {(h.opsLinks ?? []).map((link, i) => (
+              <li key={i}>
+                <a className="text-link underline" href={link.url} target="_blank" rel="noopener noreferrer" data-testid="health-ops-link">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link className="self-start text-link hover:underline" href="/admin/settings#ops-links">
+          {t("opsLinksSettings")}
+        </Link>
       </section>
     </div>
   );

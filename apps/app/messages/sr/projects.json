@@ -280,7 +280,14 @@
       "scim_user_deleted": "Uklonjen nalog (SCIM)",
       "scim_group_created": "Napravljen tim iz grupe (SCIM)",
       "scim_group_updated": "Izmenjen tim iz grupe (SCIM)",
-      "scim_group_deleted": "Obrisan tim iz grupe (SCIM)"
+      "scim_group_deleted": "Obrisan tim iz grupe (SCIM)",
+      "admin_support_listed": "Pregledane poruke podršci (administrator platforme)",
+      "admin_announcements_listed": "Pregledana obaveštenja (administrator platforme)",
+      "admin_support_handled": "Poruka podršci označena kao rešena (administrator platforme)",
+      "admin_support_reopened": "Poruka podršci ponovo otvorena (administrator platforme)",
+      "admin_announcement_created": "Objavljeno obaveštenje (administrator platforme)",
+      "admin_announcement_updated": "Izmenjeno obaveštenje (administrator platforme)",
+      "admin_announcement_deleted": "Obrisano obaveštenje (administrator platforme)"
     },
     "unknownAction": "Druga izmena",
     "subject": "„{name}“"

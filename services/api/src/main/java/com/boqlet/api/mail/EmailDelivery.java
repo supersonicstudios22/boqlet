@@ -78,6 +78,7 @@ class EmailDelivery {
                 case "account_link" -> accountLink(item);
                 case "account_exists" -> accountExists(item);
                 case "plan_request" -> planRequest(item);
+                case "support_message" -> supportMessage(item);
                 default -> null;
             };
             if (text == null) {
@@ -89,9 +90,19 @@ class EmailDelivery {
             message.setTo(item.email());
             message.setSubject(text.subject());
             message.setText(text.body());
+            if (text.replyTo() != null) message.setReplyTo(text.replyTo());
             mail.send(message);
             database.update("UPDATE email_outbox SET sent_at = now(), attempts = attempts + 1 WHERE id = ?", item.id());
         } catch (MailException | IllegalArgumentException failure) {
+            // Review D-57: refused for good (a 5xx reply, an address that can't be one): not retried, counted as a bounce.
+            String bounce = bounce(failure);
+            if (bounce != null) {
+                database.update("""
+                        UPDATE email_outbox SET attempts = attempts + 1, canceled_at = now(), bounced_at = now(), bounce = ? WHERE id = ?
+                        """, bounce, item.id());
+                LOG.warn("Email outbox item {} was refused for good and is not retried", item.id());
+                return true;
+            }
             int attempts = item.attempts() + 1;
             long delaySeconds = Math.min(3600, 30L << Math.min(attempts - 1, 7));
             database.update("""
@@ -222,6 +233,81 @@ class EmailDelivery {
                 }, item.email(), item.entity(), item.org()).stream().findFirst().orElse(null);
     }
 
+    /**
+     * Review D-57: a message from the in-app support form, to the operator (the support address, or each platform admin),
+     * with the sender as Reply-To so answering the email answers them. Sent while the message is open.
+     */
+    private Text supportMessage(Item item) {
+        return database.query("""
+                SELECT m.subject, m.body, m.page, u.name, u.email, o.name AS org, s.plan_id,
+                    (SELECT v.locale FROM users v WHERE lower(v.email) = lower(?) AND v.deleted_at IS NULL LIMIT 1) AS locale
+                FROM support_messages m JOIN users u ON u.id = m.user_id
+                LEFT JOIN orgs o ON o.id = m.org_id LEFT JOIN subscriptions s ON s.org_id = m.org_id
+                WHERE m.id = ? AND m.handled_at IS NULL
+                """, (row, index) -> {
+                    boolean sr = serbian(row.getString("locale"));
+                    String who = row.getString("name") + " (" + row.getString("email") + ")";
+                    String org = row.getString("org");
+                    String page = row.getString("page");
+                    String inbox = app + "/admin/support";
+                    if (sr) return new Text("Podrška: " + row.getString("subject") + " | boqlet",
+                            who + (org == null ? "" : ", organizacija " + org + " (plan " + row.getString("plan_id") + ")") + ", piše:\n\n"
+                            + row.getString("body") + (page == null ? "" : "\n\nStranica: " + app + page)
+                            + "\n\nOdgovorite na ovu poruku i odgovor stiže pošiljaocu. Sanduče podrške: " + inbox, row.getString("email"));
+                    return new Text("Support: " + row.getString("subject") + " | boqlet",
+                            who + (org == null ? "" : " of " + org + " (plan " + row.getString("plan_id") + ")") + " wrote:\n\n"
+                            + row.getString("body") + (page == null ? "" : "\n\nPage: " + app + page)
+                            + "\n\nReply to this email to answer them. The support inbox: " + inbox, row.getString("email"));
+                }, item.email(), item.entity()).stream().findFirst().orElse(null);
+    }
+
+    /**
+     * Review D-57: why the SMTP server refused an email for good, or null when trying again may work (a 4xx reply,
+     * no connection). Permanent: a recipient the server rejected with a 5xx reply (JavaMail's invalid addresses), a 5xx
+     * reply to the message itself, or an address that can't be parsed. Bounces reported later by the receiving server
+     * arrive as emails to the sender address and are not read (known limitations).
+     */
+    static String bounce(Throwable failure) {
+        var queue = new java.util.ArrayDeque<Throwable>();
+        var seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Throwable, Boolean>());
+        queue.add(failure);
+        String recipientRefused = null;
+        while (!queue.isEmpty()) {
+            Throwable next = queue.poll();
+            if (!seen.add(next)) continue;
+            if (next.getClass() == jakarta.mail.internet.AddressException.class) return "invalid address";
+            if (next instanceof jakarta.mail.SendFailedException sent) {
+                if (sent.getInvalidAddresses() != null && sent.getInvalidAddresses().length > 0 && recipientRefused == null) {
+                    recipientRefused = "recipient refused";
+                }
+                // A 5xx reply to the message itself (MAIL FROM, DATA): SMTPSendFailedException's message is the reply.
+                String reply = reply(sent.getMessage());
+                if (reply != null) return reply;
+            }
+            if (recipientRefused != null && next instanceof jakarta.mail.internet.AddressException refused) {
+                String reply = reply(refused.getMessage());
+                if (reply != null) recipientRefused = reply;
+            }
+            if (next instanceof org.springframework.mail.MailSendException send) {
+                send.getFailedMessages().values().stream().filter(java.util.Objects::nonNull).forEach(queue::add);
+            }
+            if (next instanceof jakarta.mail.MessagingException messaging && messaging.getNextException() != null) {
+                queue.add(messaging.getNextException());
+            }
+            if (next.getCause() != null) queue.add(next.getCause());
+        }
+        return recipientRefused;
+    }
+
+    /** "550 5.1.1 User unknown" from a server reply that starts with a 5xx code, at most 200 characters; else null. */
+    private static String reply(String message) {
+        if (message == null) return null;
+        String text = message.strip();
+        if (!text.matches("(?s)5\\d\\d\\b.*")) return null;
+        String line = text.lines().findFirst().orElse(text);
+        return line.length() > 200 ? line.substring(0, 200) : line;
+    }
+
     private Text notification(Item item) {
         String category = item.payload().path("category").asText();
         String url = item.payload().path("url").asText();
@@ -340,5 +426,7 @@ class EmailDelivery {
     }
 
     private record Item(UUID id, UUID org, String kind, UUID entity, String email, JsonNode payload, int attempts) {}
-    private record Text(String subject, String body) {}
+    private record Text(String subject, String body, String replyTo) {
+        Text(String subject, String body) { this(subject, body, null); }
+    }
 }

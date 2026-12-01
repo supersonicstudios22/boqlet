@@ -71,5 +71,8 @@ export const keys = {
   adminPlanRequests: (open: boolean) => ["adminPlanRequests", open] as const,
   adminPlans: () => ["adminPlans"] as const,
   adminSettings: () => ["adminSettings"] as const,
+  adminSupport: (status: string) => ["adminSupport", status] as const,
+  adminAnnouncements: () => ["adminAnnouncements"] as const,
+  announcements: () => ["announcements"] as const,
   presence: (boqId: string) => ["presence", boqId] as const,
 };

@@ -280,7 +280,14 @@
       "scim_user_deleted": "Deprovisioned a person (SCIM)",
       "scim_group_created": "Made a team from a group (SCIM)",
       "scim_group_updated": "Changed a team from a group (SCIM)",
-      "scim_group_deleted": "Deleted a team from a group (SCIM)"
+      "scim_group_deleted": "Deleted a team from a group (SCIM)",
+      "admin_support_listed": "Viewed the support inbox (platform admin)",
+      "admin_announcements_listed": "Viewed the announcements (platform admin)",
+      "admin_support_handled": "Marked a support message handled (platform admin)",
+      "admin_support_reopened": "Opened a support message again (platform admin)",
+      "admin_announcement_created": "Published an announcement (platform admin)",
+      "admin_announcement_updated": "Changed an announcement (platform admin)",
+      "admin_announcement_deleted": "Deleted an announcement (platform admin)"
     },
     "unknownAction": "Another change",
     "subject": "“{name}”"

@@ -49,9 +49,11 @@ class PlanAdministration {
     private final AdminOrganisations audit;
     private final LegalDocuments legal;
     private final ObjectProvider<SubscriptionTerms.PlanChangeListener> listeners;
+    private final OpsLinks opsLinks;
 
     PlanAdministration(JdbcTemplate database, StoredJson json, EntitlementCatalogue catalogue, PlatformConfig platform, AdminOrganisations audit,
-                       LegalDocuments legal, ObjectProvider<SubscriptionTerms.PlanChangeListener> listeners) {
+                       LegalDocuments legal, ObjectProvider<SubscriptionTerms.PlanChangeListener> listeners, OpsLinks opsLinks) {
+        this.opsLinks = opsLinks;
         this.legal = legal;
         this.listeners = listeners;
         this.database = database;
@@ -199,7 +201,7 @@ class PlanAdministration {
     PlatformSettings settings() {
         var values = platform.read();
         return new PlatformSettings(values.currency(), values.publicSignUp(), values.sessionIdleMinutes())
-                .supportEmail(values.supportEmail()).legalPlaceholders(legal.placeholders());
+                .supportEmail(values.supportEmail()).legalPlaceholders(legal.placeholders()).opsLinks(opsLinks.read());
     }
 
     /** Review D-10: a new version of the terms or the privacy notice, audited with its reason. */
@@ -230,13 +232,22 @@ class PlanAdministration {
             throw AdminOrganisations.invalid("invalid_body", "Enter a valid support email address, or leave it empty.");
         }
         var after = new PlatformConfig.Values(currency, open, idle, support);
-        if (!after.equals(before)) {
-            platform.write(after);
-            audit.record(actor, null, "platform.settings_changed", "platform", null, Map.of(
-                    "from", Map.of("currency", before.currency(), "publicSignUp", before.publicSignUp(),
-                            "sessionIdleMinutes", before.sessionIdleMinutes(), "supportEmail", String.valueOf(before.supportEmail())),
-                    "to", Map.of("currency", currency, "publicSignUp", open, "sessionIdleMinutes", idle,
-                            "supportEmail", String.valueOf(support)), "reason", why));
+        // Review D-57: the ops dashboard links; left out keeps them.
+        var linksBefore = opsLinks.read();
+        var links = request.getOpsLinks() == null || !request.getOpsLinks().isPresent() ? linksBefore
+                : OpsLinks.valid(request.getOpsLinks().get());
+        if (!after.equals(before) || !links.equals(linksBefore)) {
+            if (!after.equals(before)) platform.write(after);
+            if (!links.equals(linksBefore)) opsLinks.write(links);
+            var from = new LinkedHashMap<String, Object>(Map.of("currency", before.currency(), "publicSignUp", before.publicSignUp(),
+                    "sessionIdleMinutes", before.sessionIdleMinutes(), "supportEmail", String.valueOf(before.supportEmail())));
+            var to = new LinkedHashMap<String, Object>(Map.of("currency", currency, "publicSignUp", open, "sessionIdleMinutes", idle,
+                    "supportEmail", String.valueOf(support)));
+            if (!links.equals(linksBefore)) {
+                from.put("opsLinks", linksBefore.stream().map(link -> Map.of("label", link.getLabel(), "url", link.getUrl())).toList());
+                to.put("opsLinks", links.stream().map(link -> Map.of("label", link.getLabel(), "url", link.getUrl())).toList());
+            }
+            audit.record(actor, null, "platform.settings_changed", "platform", null, Map.of("from", from, "to", to, "reason", why));
         }
         return settings();
     }

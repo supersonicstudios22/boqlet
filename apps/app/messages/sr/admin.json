@@ -8,7 +8,9 @@
     "users": "Korisnici",
     "health": "Stanje sistema",
     "plans": "Planovi",
-    "settings": "Podešavanja"
+    "settings": "Podešavanja",
+    "support": "Poruke podršci",
+    "announcements": "Obaveštenja"
   },
   "period": {
     "label": "Period",
@@ -275,6 +277,9 @@
   },
   "health": {
     "title": "Stanje sistema",
+    "opsLinks": "Operativni paneli",
+    "noOpsLinks": "Još nema linkova: dodajte ih u podešavanjima platforme.",
+    "opsLinksSettings": "Izmeni linkove",
     "failedJobs": "Neuspeli poslovi po danu (30 dana)",
     "noFailures": "Nema neuspelih poslova.",
     "date": "Dan",
@@ -391,6 +396,81 @@
     "sessionIdleHint": "Sesija bez ijednog zahteva tokom ovog vremena ističe. Organizacije mogu da izaberu kraće vreme za svoje članove.",
     "sessionIdleInvalid": "Upotrebite od 0,25 (15 minuta) do 168 (7 dana) sati.",
     "save": "Sačuvaj podešavanja",
-    "saved": "Podešavanja su sačuvana"
+    "saved": "Podešavanja su sačuvana",
+    "opsLinks": {
+      "title": "Operativni paneli",
+      "intro": "Imenovani linkovi ka mestima odakle se platforma vodi: logovi, metrike, stranica statusa. Prikazuju se na stranici stanja sistema.",
+      "label": "Naziv",
+      "url": "Adresa",
+      "add": "Dodaj link",
+      "remove": "Ukloni {label}",
+      "invalid": "Svaki link treba da ima naziv i http ili https adresu.",
+      "max": "Najviše {max} linkova.",
+      "save": "Sačuvaj linkove",
+      "saved": "Linkovi su sačuvani"
+    }
+  },
+  "support": {
+    "title": "Poruke podršci",
+    "intro": "Poruke koje su ljudi poslali preko Pomoć → Kontaktirajte podršku. Odgovorite e-poštom: kopija poslata na adresu podrške ima pošiljaoca kao Reply-To.",
+    "show": "Prikaži",
+    "status": {
+      "open": "Otvorene",
+      "handled": "Rešene",
+      "all": "Sve"
+    },
+    "empty": "Ovde nema poruka. Nove stižu i e-poštom na adresu podrške.",
+    "from": "Od",
+    "org": "Organizacija",
+    "noOrg": "Organizacija nije izabrana",
+    "orgPlan": "{org} (plan {plan})",
+    "received": "Primljeno",
+    "subject": "Naslov",
+    "page": "Napisano na {page}",
+    "reply": "Odgovori e-poštom",
+    "markHandled": "Označi kao rešeno",
+    "reopen": "Ponovo otvori",
+    "handled": "Rešeno {date}",
+    "handledBy": "Rešeno {date}, {name}",
+    "sender": "{name} ({email})",
+    "senderOrg": "{name} · {org}",
+    "replySubject": "Odg: {subject}"
+  },
+  "announcements": {
+    "title": "Obaveštenja",
+    "intro": "Kratka poruka koju svaka prijavljena osoba vidi na vrhu aplikacije od početka do kraja. Svako može da je skloni.",
+    "new": "Novo obaveštenje",
+    "edit": "Izmeni",
+    "text": "Tekst",
+    "textHint": "Do 500 znakova. Napišite ga na jeziku koji čita većina vaših korisnika.",
+    "link": "Link (nije obavezan)",
+    "linkHint": "Putanja u aplikaciji, na primer /help, ili http ili https adresa.",
+    "linkInvalid": "Upotrebite putanju u aplikaciji, na primer /help, ili http ili https adresu.",
+    "level": "Nivo",
+    "levels": {
+      "info": "Informacija",
+      "warning": "Upozorenje",
+      "critical": "Kritično"
+    },
+    "startsAt": "Počinje",
+    "endsAt": "Završava se",
+    "endBeforeStart": "Kraj mora biti posle početka.",
+    "create": "Objavi",
+    "save": "Sačuvaj",
+    "cancel": "Otkaži",
+    "saved": "Obaveštenje je sačuvano",
+    "delete": "Obriši",
+    "deleteTitle": "Obrisati ovo obaveštenje?",
+    "deleteBody": "Ljudi odmah prestaju da ga vide. Upotrebite Završi sada da ostane na ovom spisku.",
+    "deleted": "Obaveštenje je obrisano",
+    "endNow": "Završi sada",
+    "empty": "Još nema obaveštenja: napišite jedno preko Novo obaveštenje.",
+    "state": {
+      "running": "Traje",
+      "scheduled": "Zakazano",
+      "ended": "Završeno"
+    },
+    "window": "{start} do {end}",
+    "dismissals": "{count, plural, one {# osoba ga je sklonila} few {# osobe su ga sklonile} other {# osoba ga je sklonilo}}"
   }
 }

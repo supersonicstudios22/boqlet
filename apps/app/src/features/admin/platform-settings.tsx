@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ReasonDialog } from "./reason-dialog";
 import { LegalTexts } from "./legal-texts";
+import { OpsLinksForm } from "./ops-links-form";
 
 /** S36 platform settings (F19 §9, P57): the currency of every plan price, whether public sign-up is open, the session idle expiry (D-13). */
 export function AdminSettingsView() {
@@ -20,6 +21,7 @@ export function AdminSettingsView() {
   return (
     <div className="flex max-w-2xl flex-col gap-10">
       <SettingsForm key={`${settings.data.currency}:${settings.data.publicSignUp}:${settings.data.sessionIdleMinutes}:${settings.data.supportEmail ?? ""}`} saved={settings.data} />
+      <OpsLinksForm key={JSON.stringify(settings.data.opsLinks ?? [])} saved={settings.data.opsLinks ?? []} />
       <LegalTexts />
     </div>
   );

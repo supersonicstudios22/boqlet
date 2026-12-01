@@ -62,7 +62,7 @@ These outcomes are the yardstick for every feature and test. The test plans map 
 | **O6** | **Edit, version and confirm**: full line editing with live co-editing, locked saved versions, optional review and approval, confirm and reopen, audit log | F06, F09 | Built |
 | **O7** | **Hand it over**: Excel export (run, frozen version, change report) with edits imported back, and public read-only share links | F12, F18 | Built. Workbooks recalculated in LibreOffice in CI (review B-11); not yet opened in Excel |
 | **O8** | **Run the firm's account**: org, invitations, roles, one active session per account, notifications, plans and limits | F01, F02, F13, F14, F15 | Built: public sign-up (a platform setting, off by default) and self-service password reset by email, plans the platform admin configures (P57). Not built: a payment provider (prices are shown, not charged), stronger bot protection than a hidden field and throttling, trial and downgrade handling |
-| **O9** | **Operate the platform**: admin console with usage, funnel and health, metadata only | F19 | Built. Gaps: no MFA, revenue is the configured prices (nothing is charged), health lacks email bounces |
+| **O9** | **Operate the platform**: admin console with usage, funnel and health, metadata only | F19 | Built. Gaps: no MFA, revenue is the configured prices (nothing is charged), email bounces only as refused at send time |
 | O10 | (Pricing module) pricebooks, estimates, offer requests to vendors | F11, F17, F20 | **Not built** (P48): contract only |
 
 ### Main journeys (as built)
@@ -147,7 +147,7 @@ Planned in the specs but **not built**:
 | AI name suggestions; coordinate alignment between models | v1 scope "out" | Settings type exists for AI; federation assumes shared coordinates and warns |
 | Languages other than English | P07, F15 | Infrastructure only; engine log texts are still English strings. The org's number and date formats apply everywhere (TF-021); imperial output is deferred (EN-imperial) |
 | Opening an earlier run read-only; searching elements and line texts (the ⌘K palette searches names, review C-09) | F04 §5 (FE-048), FE-034 | Deferred ([known-limitations.md](known-limitations.md)) |
-| Admin MFA, revenue received, email health | F19 | Revenue is shown at the configured prices (review D-21); health says "not tracked yet" for bounces (refused webhooks are counted since D-15); every admin read is audited (P54 Q59) |
+| Admin MFA, revenue received, email health | F19 | Revenue is shown at the configured prices (review D-21); health counts refused webhooks (D-15) and the emails the SMTP server refused at send time, not bounces reported later by email (D-57); every admin read is audited (P54 Q59) |
 | Separate staging environment | P51 | A future todo |
 | Success measures "instrumented from day one" | below | Partly: usage events per job, and the admin funnel (setup → model → BoQ → saved → shared, with median hours) |
 

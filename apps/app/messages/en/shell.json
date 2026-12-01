@@ -70,5 +70,15 @@
     "seatsWhat": "Invitations that need a seat wait until one is free: remove a member, or move to a larger plan.",
     "billing": "Plans and billing"
   },
-  "breadcrumb": "Breadcrumb"
+  "breadcrumb": "Breadcrumb",
+  "announcements": {
+    "label": "Announcements",
+    "more": "More",
+    "dismiss": "Dismiss",
+    "levels": {
+      "info": "Information",
+      "warning": "Warning",
+      "critical": "Important"
+    }
+  }
 }

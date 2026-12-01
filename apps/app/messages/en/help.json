@@ -3,7 +3,6 @@
   "guide": "Guide",
   "measuring": "How boqlet measures",
   "contact": "Contact support",
-  "contactNone": "Ask the boqlet team for help",
   "supportLine": "Need help? Write to <link>{email}</link>.",
   "supportLineNone": "Need help? Ask the boqlet team or the colleague who invited you.",
   "helpLink": "Help with this page",
@@ -58,5 +57,18 @@
       "title": "What boqlet can't know",
       "body": "boqlet measures what is modelled. Work that isn't in the model (temporary works, preliminaries, items below the model's level of detail) is added as lines of your own. A model that is wrong gives a BoQ that is wrong in the same way: check the questions and the plausibility warnings before you send it."
     }
+  },
+  "contactPage": {
+    "title": "Contact support",
+    "intro": "Write to the people who run boqlet. We answer by email at {email}.",
+    "org": "About",
+    "noOrg": "No particular organisation",
+    "subject": "Subject",
+    "message": "Message",
+    "messageHint": "What you were doing, what you expected and what happened. Never send a password.",
+    "send": "Send",
+    "sent": "Sent. We'll answer by email at {email}.",
+    "another": "Write another message",
+    "orEmail": "You can also write to <link>{email}</link>."
   }
 }

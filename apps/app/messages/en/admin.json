@@ -8,7 +8,9 @@
     "users": "Users",
     "health": "Health",
     "plans": "Plans",
-    "settings": "Settings"
+    "settings": "Settings",
+    "support": "Support inbox",
+    "announcements": "Announcements"
   },
   "period": {
     "label": "Period",
@@ -275,6 +277,9 @@
   },
   "health": {
     "title": "Health",
+    "opsLinks": "Ops dashboards",
+    "noOpsLinks": "No ops links yet: add them in the platform settings.",
+    "opsLinksSettings": "Edit the links",
     "failedJobs": "Failed jobs per day (30 days)",
     "noFailures": "No failed jobs.",
     "date": "Day",
@@ -391,6 +396,81 @@
     "sessionIdleHint": "A session without any request for this long expires. Organisations can choose a shorter time for their members.",
     "sessionIdleInvalid": "Use 0.25 (15 minutes) to 168 (7 days) hours.",
     "save": "Save settings",
-    "saved": "Settings saved"
+    "saved": "Settings saved",
+    "opsLinks": {
+      "title": "Ops dashboards",
+      "intro": "Named links to where the platform is operated: logs, metrics, the status page. The health page shows them.",
+      "label": "Name",
+      "url": "Address",
+      "add": "Add a link",
+      "remove": "Remove {label}",
+      "invalid": "Give each link a name and an http or https address.",
+      "max": "At most {max} links.",
+      "save": "Save the links",
+      "saved": "Links saved"
+    }
+  },
+  "support": {
+    "title": "Support inbox",
+    "intro": "Messages people sent with Help → Contact support. Answer by email: the copy sent to the support address has the sender as Reply-To.",
+    "show": "Show",
+    "status": {
+      "open": "Open",
+      "handled": "Handled",
+      "all": "All"
+    },
+    "empty": "No messages here. New ones also arrive by email at the support address.",
+    "from": "From",
+    "org": "Organisation",
+    "noOrg": "No organisation chosen",
+    "orgPlan": "{org} (plan {plan})",
+    "received": "Received",
+    "subject": "Subject",
+    "page": "Written on {page}",
+    "reply": "Answer by email",
+    "markHandled": "Mark handled",
+    "reopen": "Open again",
+    "handled": "Handled {date}",
+    "handledBy": "Handled {date} by {name}",
+    "sender": "{name} ({email})",
+    "senderOrg": "{name} · {org}",
+    "replySubject": "Re: {subject}"
+  },
+  "announcements": {
+    "title": "Announcements",
+    "intro": "A short message every signed-in person sees at the top of the app from its start until its end. Each person can dismiss it.",
+    "new": "New announcement",
+    "edit": "Edit",
+    "text": "Text",
+    "textHint": "Up to 500 characters. Write it in the language most of your users read.",
+    "link": "Link (optional)",
+    "linkHint": "An app path such as /help, or an http or https address.",
+    "linkInvalid": "Use an app path such as /help, or an http or https address.",
+    "level": "Level",
+    "levels": {
+      "info": "Information",
+      "warning": "Warning",
+      "critical": "Critical"
+    },
+    "startsAt": "Starts",
+    "endsAt": "Ends",
+    "endBeforeStart": "The end must be after the start.",
+    "create": "Publish",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Announcement saved",
+    "delete": "Delete",
+    "deleteTitle": "Delete this announcement?",
+    "deleteBody": "People stop seeing it at once. Use End now to keep it in this list.",
+    "deleted": "Announcement deleted",
+    "endNow": "End now",
+    "empty": "No announcements yet: write one with New announcement.",
+    "state": {
+      "running": "Running",
+      "scheduled": "Scheduled",
+      "ended": "Ended"
+    },
+    "window": "{start} to {end}",
+    "dismissals": "{count, plural, one {# person dismissed it} other {# people dismissed it}}"
   }
 }

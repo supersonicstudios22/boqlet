@@ -57,6 +57,8 @@ tags:
   - name: public
   - name: legal
     description: Public platform pages (reviews D-10, D-11) - the terms of use and the privacy notice the platform admin publishes, and the support contact.
+  - name: support
+    description: Help from inside the app (review D-57) - a message to the platform's support inbox and the platform's announcements.
   - name: admin
 
 paths:
@@ -2633,6 +2635,50 @@ paths:
       description: The platform's support address (review D-11), shown on every page; `email` null while the platform admin has set none.
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SupportContact" } } } }
+  /support/messages:
+    post:
+      tags: [support]
+      operationId: sendSupportMessage
+      description: >-
+        A message to the platform's support inbox (review D-57), from the signed-in person, optionally about
+        one of their orgs and the page they were on. The platform admin reads it in the console and answers by
+        email; the support address (or each platform admin while none is set) is emailed a copy with the sender
+        as Reply-To. Five messages an hour per account (`429 rate_limited`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject, body]
+              properties:
+                subject: { type: string, minLength: 1, maxLength: 200 }
+                body: { type: string, minLength: 1, maxLength: 5000 }
+                orgId: { type: [string, "null"], format: uuid, description: "one of the sender's orgs; another org answers 404" }
+                page: { type: [string, "null"], maxLength: 500, description: "the app path the person wrote from, such as /studio/projects" }
+      responses:
+        "201": { description: Received, content: { application/json: { schema: { $ref: "#/components/schemas/SupportMessageReceipt" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /announcements:
+    get:
+      tags: [support]
+      operationId: listAnnouncements
+      description: >-
+        The platform's announcements running now (review D-57) that the signed-in person hasn't dismissed,
+        the most urgent first; the app shell shows them on every page.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Announcement" } } } } }
+  /announcements/{announcementId}/dismiss:
+    parameters: [{ $ref: "#/components/parameters/AnnouncementId" }]
+    post:
+      tags: [support]
+      operationId: dismissAnnouncement
+      description: Hides an announcement for the signed-in person, on every device (review D-57).
+      responses:
+        "204": { description: Dismissed }
+        "404": { $ref: "#/components/responses/NotFound" }
   /auth/sign-up:
     get:
       tags: [auth]
@@ -3302,6 +3348,7 @@ paths:
                 publicSignUp: { type: boolean }
                 sessionIdleMinutes: { type: integer, minimum: 15, maximum: 10080 }
                 supportEmail: { type: string, maxLength: 254, description: "an email address; an empty string removes it" }
+                opsLinks: { type: [array, "null"], maxItems: 10, items: { $ref: "#/components/schemas/OpsLink" }, description: "replaces the ops dashboard links (review D-57); left out keeps them, an empty list removes them" }
                 reason: { type: string, minLength: 1, maxLength: 4000 }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PlatformSettings" } } } }
@@ -3369,11 +3416,79 @@ paths:
               schema:
                 type: object
                 properties:
+                  opsLinks: { type: array, items: { $ref: "#/components/schemas/OpsLink" }, description: "the ops dashboards of the platform settings (review D-57)" }
                   failedJobsPerDay: { type: array, items: { type: object, properties: { date: { type: string, format: date }, count: { type: integer } } } }
                   jobDurationsMs: { type: object, additionalProperties: { type: object, properties: { p50: { type: number }, p95: { type: number } } } }
                   billingWebhookFailures: { type: integer }
                   emailBounces: { type: integer }
                   deniedAccess24h: { type: integer, description: "Review D-49: `access.denied` audit rows of the last 24 hours (a signed-in person's refused call, 403 or 404; at most one a minute per person, method and route)" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /admin/support-messages:
+    get:
+      tags: [admin]
+      operationId: adminListSupportMessages
+      description: The support inbox (review D-57), newest first, at most 200; the open messages by default. Audited (`admin.support_listed`).
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, handled, all], default: open } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/SupportMessage" } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /admin/support-messages/{messageId}:
+    parameters: [{ name: messageId, in: path, required: true, schema: { type: string, format: uuid } }]
+    patch:
+      tags: [admin]
+      operationId: adminUpdateSupportMessage
+      description: Marks a support message handled, or open again (review D-57). Audited (`admin.support_handled`, `admin.support_reopened`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [handled]
+              properties:
+                handled: { type: boolean }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SupportMessage" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /admin/announcements:
+    get:
+      tags: [admin]
+      operationId: adminListAnnouncements
+      description: Every announcement, the latest to end first (at most 100), with how many people dismissed each (review D-57). Audited (`admin.announcements_listed`).
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Announcement" } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [admin]
+      operationId: adminCreateAnnouncement
+      description: A new announcement every signed-in person sees from `startsAt` until `endsAt` (review D-57). Audited (`admin.announcement_created`).
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AnnouncementInput" } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Announcement" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /admin/announcements/{announcementId}:
+    parameters: [{ $ref: "#/components/parameters/AnnouncementId" }]
+    put:
+      tags: [admin]
+      operationId: adminUpdateAnnouncement
+      description: Changes an announcement (review D-57); people who dismissed it don't see it again. Audited (`admin.announcement_updated`).
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AnnouncementInput" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Announcement" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [admin]
+      operationId: adminDeleteAnnouncement
+      description: Deletes an announcement (review D-57). Audited (`admin.announcement_deleted`).
+      responses:
+        "204": { description: Deleted }
         "404": { $ref: "#/components/responses/NotFound" }
 
   # ───────────────────────────── SCIM 2.0 (review D-51) ─────────────────────────────
@@ -3597,6 +3712,7 @@ components:
     OrgId: { name: orgId, in: path, required: true, schema: { type: string, format: uuid } }
     UserId: { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
     LegalKind: { name: kind, in: path, required: true, schema: { type: string, enum: [terms, privacy] } }
+    AnnouncementId: { name: announcementId, in: path, required: true, schema: { type: string, format: uuid } }
     InvitationId: { name: invitationId, in: path, required: true, schema: { type: string, format: uuid } }
     Token: { name: token, in: path, required: true, schema: { type: string } }
     ProjectId: { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -4122,6 +4238,61 @@ components:
         supportEmail: { type: [string, "null"], maxLength: 254, description: "the support address on every page (review D-11); null: none set" }
         legalPlaceholders: { type: boolean, readOnly: true, description: "the terms of use or the privacy notice has no published text yet (review D-10): opening public sign-up should wait for them" }
         sessionIdleMinutes: { type: integer, minimum: 15, maximum: 10080, description: "a session without a request for this long expires (review D-13; 720 = 12 h, the default); an org may set a shorter one (`OrgSettings.sessionIdleMinutes`)" }
+        opsLinks: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/OpsLink" }, description: "named links to the ops dashboards (logs, metrics, status page), shown on the health page (review D-57)" }
+    OpsLink:
+      type: object
+      required: [label, url]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 60 }
+        url: { type: string, maxLength: 2000, description: "an absolute http or https address" }
+    SupportMessageReceipt:
+      type: object
+      required: [id, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+    SupportMessage:
+      type: object
+      description: "A message from the in-app support form (review D-57), for the platform admin: the sender's account and, when they chose one, their org"
+      required: [id, subject, body, sender, createdAt, handledAt]
+      properties:
+        id: { type: string, format: uuid }
+        subject: { type: string }
+        body: { type: string }
+        page: { type: [string, "null"], description: "the app path it was written from" }
+        sender: { $ref: "#/components/schemas/UserRef" }
+        orgId: { type: [string, "null"], format: uuid }
+        orgName: { type: [string, "null"] }
+        orgPlanId: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+        handledAt: { type: [string, "null"], format: date-time }
+        handledBy: { $ref: "#/components/schemas/UserRef" }
+    AnnouncementLevel:
+      type: string
+      enum: [info, warning, critical]
+      description: "info: news; warning: something people should plan for (maintenance); critical: something wrong now"
+    Announcement:
+      type: object
+      description: "A platform announcement every signed-in person sees in the app shell while it runs, until they dismiss it (review D-57)"
+      required: [id, text, level, startsAt, endsAt]
+      properties:
+        id: { type: string, format: uuid }
+        text: { type: string }
+        link: { type: [string, "null"], description: "an http(s) address or an app path (/help)" }
+        level: { $ref: "#/components/schemas/AnnouncementLevel" }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        dismissals: { type: integer, description: "people who dismissed it (in the admin list only)" }
+        createdAt: { type: string, format: date-time, description: "in the admin list only" }
+    AnnouncementInput:
+      type: object
+      required: [text, level, startsAt, endsAt]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 500 }
+        link: { type: [string, "null"], maxLength: 2000, description: "an absolute http(s) address or an app path starting with /" }
+        level: { $ref: "#/components/schemas/AnnouncementLevel" }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time, description: "after startsAt" }
     SupportContact:
       type: object
       required: [email]
