@@ -8,6 +8,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from ..export_xlsx import print_setup
+
 HEAD = PatternFill("solid", fgColor="EDEAE3")
 FILLS = {"added": "BFCDEE", "removed": "EDBEBD", "changed": "F8D2B8"}
 SUMMARY = {
@@ -75,6 +77,12 @@ def render(diff: dict[str, Any], meta: dict[str, Any]) -> bytes:
                            ", ".join(element["lineKeys"])])
         elements.cell(elements.max_row, 3).fill = PatternFill("solid", fgColor=FILLS[element["change"]])
     elements.auto_filter.ref = elements.dimensions
+    # Review E-12 (N-54): the change report is sent to clients, so it prints as the BoQ workbook does (C-21):
+    # landscape, one page wide, its header row on every page, a footer naming the report and the two versions.
+    footer = " · ".join(str(x) for x in (meta.get("title", "BoQ change report"),
+                                         f"{meta.get('fromLabel', 'Before')} → {meta.get('toLabel', 'After')}"))
+    for sheet, titles in ((summary, None), (lines, "1:1"), (elements, "1:1")):
+        print_setup(sheet, titles, max(sheet.max_column, 1), footer, None)
     output = BytesIO()
     wb.save(output)
     return output.getvalue()

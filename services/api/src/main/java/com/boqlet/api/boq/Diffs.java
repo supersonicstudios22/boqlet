@@ -100,17 +100,23 @@ class Diffs {
         var target = runs.visible(diff.to(), actor);
         var project = projects.require(target.project(), actor);
         var revision = boqs.revision(target.run().getRevisionId(), actor);
-        String fromLabel = boqs.revision(runs.visible(diff.from(), actor).run().getRevisionId(), actor).revision().label();
+        var source = runs.visible(diff.from(), actor);
+        String fromLabel = boqs.revision(source.run().getRevisionId(), actor).revision().label();
         var metadata = new LinkedHashMap<String, Object>(Map.of("title", project.getName() + " / " + revision.bill().name(),
                 "fromLabel", fromLabel, "toLabel", revision.revision().label()));
         if (target.run().getClassifications() != null && !target.run().getClassifications().isEmpty()) {
             metadata.put("groupBy", target.run().getClassifications().getFirst().getId());
         }
         var registered = exports.enqueue(project, actor, revision.revision().id(), "changes_xlsx", "diff", id,
-                BoqExports.fileName(project.getCode() == null ? project.getName() : project.getCode(), revision.bill().name(),
-                        revision.revision().label(), java.time.LocalDate.now(java.time.ZoneOffset.UTC)).replaceFirst("\\.xlsx$", "_changes.xlsx"),
+                BoqExports.changesFileName(project.getCode() == null ? project.getName() : project.getCode(), revision.bill().name(),
+                        revision.revision().label(), java.time.LocalDate.now(java.time.ZoneOffset.UTC), ranAt(source), ranAt(target)),
                 Map.of("diffKey", diff.key(), "meta", metadata));
         return jobs.get(registered.job(), actor);
+    }
+
+    /** When a run finished (else when it was created): the change report's name carries both runs' times (E-12). */
+    private static java.time.OffsetDateTime ranAt(RunCatalog.Entry run) {
+        return java.util.Optional.ofNullable(run.run().getFinishedAt()).orElse(run.run().getCreatedAt());
     }
 
     private List<Map<String, Object>> manifest(RunCatalog.Entry run) {

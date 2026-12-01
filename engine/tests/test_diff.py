@@ -116,7 +116,27 @@ def test_an_edit_changed_on_one_side_is_the_cause():
     assert (walls["change"], walls["delta"], walls["causes"]) == ("changed", 1.0, ["override_changed"])
 
 
-@pytest.mark.xfail(strict=True, reason="N-25: diff._override_keys reads a missing line as a changed edit")
 def test_an_added_or_removed_line_is_not_blamed_on_an_edit():
     causes = {item["lineKey"]: item["causes"] for item in compare(BEFORE, AFTER)["lines"]}
     assert "override_changed" not in causes["roofs | R"] + causes["slabs | S"]
+
+
+def test_an_added_line_that_carries_an_edit_is_blamed_on_it():
+    """N-25's other side: a missing line holds no edit, so an added line that arrives edited still names the edit."""
+    edited = {"lines": [*AFTER["lines"][:2], {**AFTER["lines"][2], "quantity": 4.0,
+                                               "overridden": {"fields": ["quantity"], "quantity": 4.0,
+                                                              "engineQuantity": 3.0}}]}
+    roofs = next(item for item in compare(BEFORE, edited)["lines"] if item["lineKey"] == "roofs | R")
+    assert roofs["change"] == "added" and "override_changed" in roofs["causes"]
+
+
+def test_the_change_report_prints_like_the_boq_workbook():
+    """Review E-12 (N-54): landscape, one page wide, the header row on every page and a footer with the versions."""
+    from ifc_boq.sheets.diff_export import render
+    book = load_workbook(BytesIO(render(compare(BEFORE, AFTER), {"title": "P / Bill", "fromLabel": "A",
+                                                                  "toLabel": "B"})))
+    for sheet in book.worksheets:
+        assert sheet.page_setup.orientation == "landscape" and sheet.sheet_properties.pageSetUpPr.fitToPage
+        assert (sheet.page_setup.fitToWidth, sheet.page_setup.fitToHeight) == (1, 0)
+        assert sheet.oddFooter.left.text == "P / Bill · A → B"
+    assert book["Lines"].print_title_rows == "$1:$1" and book["Elements"].print_title_rows == "$1:$1"

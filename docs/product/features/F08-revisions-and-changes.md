@@ -1,6 +1,6 @@
 # F08 Revisions and change report
 
-> **Status (2026-11-22):** Built. Change report between runs and revisions (engine `diff` job, `apps/app/src/features/changes`, Java `boq/Diffs`) with its Excel export. An edited line whose engine quantity changed is in the report, with the engine's value under the edit (TF-093, C09). The summary says how many changed lines the threshold hides, with a "Show" that sets it to 0 % (review WP-C3, C-12). Every project role sees the Changes tab, viewers included (C-14, D120).
+> **Status (2026-11-22):** Built. Change report between runs and revisions (engine `diff` job, `apps/app/src/features/changes`, Java `boq/Diffs`) with its Excel export. An edited line whose engine quantity changed is in the report, with the engine's value under the edit (TF-093, C09). The summary says how many changed lines the threshold hides, with a "Show" that sets it to 0 % (review WP-C3, C-12). Every project role sees the Changes tab, viewers included (C-14, D120). The Excel names both runs (`_changes_run<from>-<to>`) and prints landscape, one page wide, with its header row on each page; added and removed lines carry only their real causes (WP-E4, E-12, D274).
 > **Not built / differs:**
 > - F08-AC4 timings have no automated test.
 

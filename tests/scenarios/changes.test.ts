@@ -159,7 +159,7 @@ describe("change report export (F08 §7)", () => {
     const exportId = (done.output as { exportId: string }).exportId;
     const { data: meta } = await api.GET("/exports/{exportId}", { params: { path: { exportId } } });
     expect(meta).toMatchObject({ kind: "changes_xlsx", subjectType: "diff", subjectId: diff.id });
-    expect(meta!.fileName).toMatch(/_changes\.xlsx$/);
+    expect(meta!.fileName).toMatch(/_changes_run\d{8}-\d{6}-\d{8}-\d{6}\.xlsx$/); // both runs (E-12)
     const { response: download } = await api.GET("/exports/{exportId}/download", { params: { path: { exportId } }, redirect: "manual" } as never);
     expect(download.status).toBe(302);
     const file = await fetch(download.headers.get("Location")!);

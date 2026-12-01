@@ -172,6 +172,8 @@ def test_a_saved_version_and_the_change_report_print_and_open_again(duplex_parse
     reopened = load_workbook(BytesIO(print_and_resave(soffice, tmp_path / "changes", "changes", report)))
     assert reopened.sheetnames == ["Summary", "Lines", "Elements"]
     assert reopened["Lines"].max_row == load_workbook(BytesIO(report))["Lines"].max_row
+    # Review E-12 (N-54): LibreOffice reads the report's page setup and writes it back.
+    assert reopened["Lines"].page_setup.orientation == "landscape" and reopened["Lines"].print_title_rows == "$1:$1"
 
 
 def test_the_duplex_boq_prints_on_two_landscape_pages_with_its_header_row_on_each(duplex_parsed, soffice, tmp_path):

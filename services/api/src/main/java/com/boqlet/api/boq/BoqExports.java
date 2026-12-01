@@ -382,6 +382,17 @@ public class BoqExports {
         return name.substring(0, name.length() - ".xlsx".length()) + "_run" + RUN_TIME.format(run) + ".xlsx";
     }
 
+    /**
+     * A change report names both runs it compares, by when each finished (UTC, `_changes_run<from>-<to>`, review E-12,
+     * N-22): two reports of one version on one day differ, and the name says which runs were compared.
+     */
+    static String changesFileName(String project, String boq, String label, java.time.LocalDate date, OffsetDateTime from,
+                                  OffsetDateTime to) {
+        String name = fileName(project, boq, label, date);
+        return name.substring(0, name.length() - ".xlsx".length()) + "_changes_run" + RUN_TIME.format(from) + "-"
+                + RUN_TIME.format(to) + ".xlsx";
+    }
+
     private static final java.util.regex.Pattern DATE_TOKENS = java.util.regex.Pattern.compile("yyyy|yy|MM|M|dd|d");
 
     /**

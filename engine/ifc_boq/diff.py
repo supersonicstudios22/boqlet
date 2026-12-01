@@ -21,9 +21,13 @@ def _snapshot(line: Json) -> Json:
     return snapshot
 
 
-def _edit(line: Json | None) -> Json | None:
-    """What the user edited, without the engine values it replaced (those move with the model)."""
-    return {k: v for k, v in (line.get("overridden") or {}).items() if not k.startswith("engine")} if line else None
+def _edit(line: Json | None) -> Json:
+    """What the user edited, without the engine values it replaced (those move with the model).
+
+    A line missing from one run carries no edit there (N-25): an added or removed line is blamed on an edit only
+    when the run that has it holds one.
+    """
+    return {k: v for k, v in ((line or {}).get("overridden") or {}).items() if not k.startswith("engine")}
 
 
 def _elements(model: Json) -> dict[Any, Json]:

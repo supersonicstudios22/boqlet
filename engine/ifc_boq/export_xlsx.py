@@ -55,7 +55,7 @@ def _hf(text: str) -> str:
     return text.replace("&", "&&")
 
 
-def _print_setup(ws: Any, title_rows: str | None, columns: int, footer: str, watermark: str | None) -> None:
+def print_setup(ws: Any, title_rows: str | None, columns: int, footer: str, watermark: str | None) -> None:
     """Review C-21 (CAS-003, QS-016): every sheet prints without page setup by hand: landscape, one page wide
     (as many pages down as it needs), its header row on every page, only the columns it shows, and a footer
     with the bill and "Page x of y". The paper size is the printer's (no country's default). The Free plan's
@@ -636,7 +636,7 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
         sheet.sheet_view.showGridLines = False
         # The BoQ prints Ref to Notes: its hidden line key (I) stays off the page.
         columns = 8 if sheet.title == "BoQ" else max(sheet.max_column, 1)
-        _print_setup(sheet, titles.get(sheet.title), columns, footer, watermark)
+        print_setup(sheet, titles.get(sheet.title), columns, footer, watermark)
     _text_only(wb)
     buf = io.BytesIO()
     wb.save(buf)
