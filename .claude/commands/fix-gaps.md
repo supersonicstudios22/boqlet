@@ -11,7 +11,7 @@ Work through the gap tracker in `docs/review/GAPS.md`. Arguments: `$ARGUMENTS`
 - **`all`:** every open gap, one after another in "Order of work", until none are left.
 - **One or more IDs (e.g. `G-003 G-007`):** only those, in dependency order. If a listed gap depends on an open gap you weren't given, do the dependency first and say so.
 
-Skip gaps marked `fixed`. For gaps marked `blocked`, retry only if the blocker is now gone.
+Skip gaps marked `fixed`. For gaps marked `blocked`, retry only if the blocker is now gone. Items GAPS.md lists as `skipped (decided)` are not gaps: never work on them here (reversing a recorded decision is the owner's call).
 
 ## For each gap
 

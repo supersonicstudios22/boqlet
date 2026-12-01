@@ -7,7 +7,7 @@ This session does two things, in order:
 1. **Completion audit:** verify that every blueprint item was actually delivered. Write the gaps to `docs/review/GAPS.md`.
 2. **Full QA run:** design and execute a QA run covering every usage scenario, role and edge case. Write the bugs to `docs/review/QA-REPORT.md`.
 
-The two files are worked through afterwards by the `/fix-gaps` and `/fix-qa` commands, so their format must follow the specs below exactly.
+The two files are worked through afterwards by the `/fix-gaps` and `/fix-qa` commands (`.claude/commands/fix-gaps.md`, `.claude/commands/fix-qa.md`), so their format must follow the specs below exactly.
 
 ## Ground rules
 
@@ -34,7 +34,7 @@ The two files are worked through afterwards by the `/fix-gaps` and `/fix-qa` com
 
 ## Part 1: completion audit → `docs/review/GAPS.md`
 
-Spawn verifier subagents in parallel, one per blueprint phase (A, B, C, D), or split further if a phase is large. Each verifier gets the blueprint items for its phase, the matching `PROGRESS.md` entries and the related commits. **For every item, it checks the code and the running app against the item's acceptance criteria and its tests.** It assigns one status:
+Spawn verifier subagents in parallel, one per blueprint phase (A, B, C, D, E, and any phase or E items a later consolidation package appended), or split further if a phase is large: list the phases from BLUEPRINT.md's section 4 headings, never from this prompt. Each verifier gets the blueprint items for its phase, the matching `PROGRESS.md` entries and the related commits. **For every item, it checks the code and the running app against the item's acceptance criteria and its tests.** It assigns one status:
 
 - `done`: every acceptance criterion met, the tests exist and pass, and the behaviour is confirmed in the app
 - `partial`: some criteria met
@@ -42,10 +42,11 @@ Spawn verifier subagents in parallel, one per blueprint phase (A, B, C, D), or s
 - `deviated`: implemented differently from the plan. Record whether the deviation is acceptable (with reasoning) or needs work.
 - `regressed`: was working, now broken
 - `untested`: works, but the planned tests are missing or don't really test it
+- `skipped (decided)`: the package or item is `skipped` or `blocked` in PROGRESS.md with a recorded decision (a D row in `docs/decisions.md` or a DEC in BLUEPRINT.md §3.6), e.g. WP-D1b (reference BoQs), WP-D10b (GAEB, ÖNORM), WP-D13b (ACC), WP-D14b (pilot operations). Check that the decision exists and that the known limitation or operator step it names is written down; then it is **not** a gap. If the decision is missing, or what it relied on has changed, record it as `missing` with that reason.
 
 You (the main session) also check the following:
 
-- **Feature matrix:** every row marked missing or partial in `00-context.md` is now built.
+- **Feature matrix:** every row marked missing or partial in `00-context.md` is now built, or is `skipped (decided)` as above.
 - **Keep and reinforce:** every item on that list still works.
 - **Baseline differences:** every difference `compare-baseline` reports is matched by an intended change recorded in `PROGRESS.md`. Anything unexplained is a `regressed` gap.
 - **Quantity accuracy:** `verify-quantities` passes on all samples.
@@ -61,7 +62,7 @@ You (the main session) also check the following:
    - `ID` (`G-001`…)
    - `Source` (blueprint item ID, feature-matrix row or check name)
    - `Title`
-   - `Type` (partial / missing / deviated / regressed / untested / leftover)
+   - `Type` (partial / missing / deviated / regressed / untested / leftover); `skipped (decided)` items are not gaps: list them in their own table after "Verified done", with the decision id
    - `Severity` (critical / high / medium / low)
    - `Depends on` (other G-IDs)
    - `Status`: starts as `open`; later `in progress`, `fixed` or `blocked`
@@ -83,10 +84,12 @@ Commit `GAPS.md` before starting Part 2.
 
 ### Step 1: design the plan
 
-Build a scenario matrix in `QA-PLAN.md`. Derive it from the docs, `BLUEPRINT.md`, the actual routes, API endpoints and UI screens in the code, and the data model. Every screen, endpoint, state transition and permission must be reached by at least one scenario. Cover at least:
+Build a scenario matrix in `QA-PLAN.md`. Derive it from `docs/product/` (features F01…, flows, screens, plans and limits), `docs/domain/` (permissions, state machines, business rules), `BLUEPRINT.md`, the actual routes, API endpoints (`packages/api/openapi.yaml`) and UI screens in the code, and the data model. Every screen, endpoint, state transition and permission must be reached by at least one scenario.
+
+**Use boqlet's own concepts.** The list below is written for boqlet; where a line names something the app does not have, test the boqlet concept it maps to (given in brackets) and never report a missing generic feature as a bug. Anything else in this list that the product docs do not describe is recorded in the plan as "not applicable" with the reason, not tested and not reported. Cover at least:
 
 - **Roles and access:**
-  - every role the app defines (e.g. org owner/admin, member, any read-only role)
+  - every role the app defines: org `owner`, `admin`, `library_editor`, `member`; project `lead`, `estimator`, `approver`, `viewer`; the platform admin (`docs/domain/permissions.md`)
   - a user who belongs to several orgs
   - a user removed from a project or org mid-session
   - a non-member trying to reach another org's or project's data by UI, URL and direct API calls
@@ -94,19 +97,19 @@ Build a scenario matrix in `QA-PLAN.md`. Derive it from the docs, `BLUEPRINT.md`
   - expired sessions
 - **Personas end to end:**
   - casual one-time user: sign up → first BoQ → export
-  - quantity surveyor: custom rulesets, parameter tuning, classification mapping, naming dictionary, review queue, revisions, merging, traceability to GUIDs
+  - quantity surveyor: custom rule sets, parameter (slot) tuning, classification mapping, naming dictionary, questions and decisions, saved versions and the change report, federated BoQs of several discipline models, traceability to GlobalIds
   - team lead: org setup, invites, seats, shared libraries, consistency across members, audit trail
   - designer-level UI checks: states, dense tables, keyboard use, accessibility
-- **Full lifecycle of every entity:** create, read, update, delete, versioning and immutability rules for user, org, project, IFC file, run, BoQ, merged BoQ, and library items (presets and custom).
-- **Runs:** every run state and transition, including pending review, plus blocked, cancelled, failed and retried runs. Two runs at once on the same project. Re-running an unchanged file.
-- **Merging:** automatic and manual/selective, conflicting lines, merging runs with different rulesets or classifications.
-- **Subscription logic with the stub provider:** seat limits, IFC-processing quota reached or exceeded, quota reset, plan changes.
+- **Full lifecycle of every entity:** create, read, update, delete, versioning and immutability rules for user, org, project, model and model version, run, BoQ and its revisions (working and saved versions), share link, and library items (rule sets, classifications, dictionaries: shipped and custom, drafts and published versions).
+- **Runs and versions:** every run state and transition (`queued`, `running`, `complete`, `needs_input`, `failed`, `cancelled`; `docs/domain/state-machines.md`), retried runs, two runs at once on the same project, re-running an unchanged file; every BoQ revision transition, with approval on and off (`draft` → `in_review` → `approved` → `issued`, request changes, four-eyes) and a confirmed BoQ refusing writes.
+- **Federation (boqlet has no BoQ merging):** several discipline models in one BoQ, same-GlobalId copies that disagree (`duplicate_conflict`), overlaps, alignment, model ownership by discipline, a model version replaced under a working BoQ.
+- **Plans and limits with the stub provider** (`docs/product/plans-and-limits.md`): seat and active-project limits, the limits a plan defines reached or exceeded, plan requests and plan changes, the Free plan's watermark.
 - **IFC inputs:**
   - every sample, both IFC2x3 and IFC4, the large file and the malformed file
   - an empty file, a wrong file type renamed to `.ifc`, a duplicate upload, very long file names, and Unicode and Serbian characters in names and data
   - missing quantity sets, odd units, elements without materials
 - **Data entry:** validation for every form, boundary values, decimal comma vs decimal point, negative and zero quantities, very long text, pasted content.
-- **Export:** every format, checked against the on-screen BoQ for matching totals, grouping and units.
+- **Export:** every format and profile (Excel working and issue profiles, the change report, CSV and the other formats, IfcCostSchedule, the share page's Excel), checked against the on-screen BoQ for matching totals, grouping and units.
 - **Robustness:**
   - refresh, back button and closing the tab during uploads and runs
   - restarting the backend or engine mid-run
@@ -125,7 +128,7 @@ Each scenario gets an ID (`QA-S-001`…), area, role, preconditions, steps, expe
 
 ### Step 2: execute
 
-Spawn QA subagents in parallel, one per area of the plan (e.g. auth and access, org and team, projects and files, runs and review queue, rules and libraries, BoQ editing and grouping, merging, export, subscription, robustness and performance, UI and accessibility). Each one:
+Spawn QA subagents in parallel, one per area of the plan (e.g. auth and access, org and team, projects and models, runs and questions, rules and libraries, BoQ editing and grouping, versions and approval, federation, export and share links, plans and limits, robustness and performance, UI and accessibility). Each one:
 
 - **Executes its scenarios for real:** Playwright for the UI, direct HTTP calls for the API, plus checks on database state where useful. Code reading is not a substitute.
 - **Saves its executable scenario scripts** to `docs/review/qa/scripts/`, one per scenario or group, named by scenario ID. These scripts are how `/fix-qa` reproduces a bug and confirms its fix later.
