@@ -190,6 +190,12 @@ describe("alike questions (review E-08)", () => {
     expect(groupAlike([q("x"), q("y")])).toHaveLength(2);
   });
 
+  it("keeps a type's thickness and volume contradictions apart (the Duplex party wall)", () => {
+    const answer = { kind: "choice" as const, options: [{ value: "reported", label: "R" }, { value: "geometry", label: "G" }] };
+    const c = (what: string) => q(`contradiction:${what}:IfcWall:Party Wall`, { kind: "contradiction", answer, params: { ifcClass: "IfcWall", typeName: "Party Wall", quantity: what } });
+    expect(groupAlike([c("thickness"), c("volume")])).toHaveLength(2);
+  });
+
   it("keeps questions with another answer control apart", () => {
     const other = pile("b", { answer: { kind: "choice", options: [{ value: "architecture", label: "A" }, { value: "services", label: "M" }] } });
     expect(groupAlike([pile("a"), other])).toHaveLength(2);

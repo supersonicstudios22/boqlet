@@ -98,7 +98,9 @@ export function alikeKey(q: Pick<Question, "kind" | "answer" | "params" | "decis
   const p = (q.params ?? {}) as Record<string, unknown>;
   if (q.decision || q.kind === "unknown_name" || typeof p.ifcClass !== "string") return undefined;
   const subject = typeof p.typeName === "string" ? p.typeName : typeof p.name === "string" ? p.name : "";
-  const fields = Array.isArray(p.fields) ? p.fields.join(",") : "";
+  // what differs: a copy conflict's fields, a contradiction's quantity (thickness and volume of one type are two
+  // questions, never one group)
+  const fields = Array.isArray(p.fields) ? p.fields.join(",") : typeof p.quantity === "string" ? p.quantity : "";
   return [bulkKey(q), p.ifcClass, subject, fields].join("|");
 }
 
