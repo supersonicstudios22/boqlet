@@ -893,7 +893,7 @@
       "ifc": "IFC plan troškova"
     },
     "formatHints": {
-      "pdf": "Predmer na položenim stranicama, sa firmom, projektom, predmerom, verzijom i datumom na svakoj stranici. Radni profil dodaje napomene stavki.",
+      "pdf": "Naslovna strana, pa predmer na položenim stranicama sa firmom, projektom, predmerom, verzijom i datumom na svakoj stranici; obračun sledi kada je izabran (radni profil ga uvek ima i dodaje napomene stavki). Tekst latinicom, grčkim pismom i ćirilicom.",
       "csv": "Jedan red po stavci, sa decimalnim znakom firme (tačka-zarez razdvaja kolone kada je zarez decimalni znak).",
       "dimsheet": "Za proveru drugog obračunara: elementi svake stavke sa brojem komada, merama (izmerenim ulazima) i proizvodom.",
       "ifc": "IFC4 datoteka sa predmerom kao IfcCostSchedule (stavka troška za svaki odeljak i stavku, količine u SI jedinicama), za openBIM alate."

@@ -11780,7 +11780,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @description Review D-40: `xlsx` the workbook; `csv` the BoQ's lines (the org's number format, `;` where `,` is the decimal mark); `pdf` the BoQ on landscape pages with a header on each (the `profile`'s lines and notes); `dimsheet` a dimension sheet workbook (each line's elements with timesing, dimensions and squaring); `ifc` an IFC4 IfcCostSchedule (unpriced bill of quantities: a cost item per section and line, quantities in SI units; review D-41). A format other than xlsx is always a new file (a saved version keeps its frozen workbook)
+                     * @description Review D-40: `xlsx` the workbook; `csv` the BoQ's lines (the org's number format, `;` where `,` is the decimal mark); `pdf` the BoQ on landscape pages with a header on each, as the `profile`'s workbook (review E-22: a Cover page, the bill with the profile's lines and notes, the Calculation pages where the workbook has that sheet); `dimsheet` a dimension sheet workbook (each line's elements with timesing, dimensions and squaring); `ifc` an IFC4 IfcCostSchedule (unpriced bill of quantities: a cost item per section and line, quantities in SI units; review D-41). A format other than xlsx is always a new file (a saved version keeps its frozen workbook)
                      * @default xlsx
                      * @enum {string}
                      */
@@ -11793,7 +11793,7 @@ export interface operations {
                      */
                     profile?: "issue" | "working";
                     /**
-                     * @description With `issue`: add the Calculation sheet (every line's formula and elements)
+                     * @description With `issue`: add the Calculation sheet (every line's formula and elements), or a PDF's Calculation pages (review E-22)
                      * @default false
                      */
                     includeCalculation?: boolean;

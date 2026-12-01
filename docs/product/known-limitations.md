@@ -140,9 +140,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - **No GAEB DA XML or ÖNORM A 2063 export** (review D-41; not at launch, D207): GAEB is built when a DACH firm
   needs it for a tender and its terms for a sold product are confirmed, ÖNORM only with a licence
   ([sourcing](../domain/sourcing-and-licensing.md)); a DACH tender gets the workbook, CSV, PDF or the IFC4 cost
-  schedule. The PDF is the bill only (no Cover or Calculation pages) and uses the built-in Helvetica (text outside
-  Latin-1, e.g. Cyrillic, prints as boxes); the IFC cost schedule carries no rates and no links to the model's
-  elements (they are in other files).
+  schedule. The PDF prints Latin, Greek and Cyrillic text (Noto Sans, review E-22); other scripts (Chinese,
+  Japanese, Korean, Arabic, Hebrew, Indic, Georgian, ...) still print as boxes, as the font has no glyphs for them; its
+  labels ("Bill of Quantities", "Ref", "Subtotal", ...) are in English, as the workbook's. The IFC cost schedule
+  carries no rates and no links to the model's elements (they are in other files).
 - **A client's BoQ keeps its codes, texts and units, and with "As listed" its order** (review D-38, E-21): a code
   list lists codes in code order (2.9 before 2.10) unless its order is "As listed" (`order: "list"`), which the
   engine's line order, position numbers, the Excel/PDF/CSV sections, the sheet's groups and the server-grouped sheet

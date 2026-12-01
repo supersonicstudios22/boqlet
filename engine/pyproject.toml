@@ -35,7 +35,7 @@ boqlet-worker = "ifc_boq.worker_queue:main"
 include = ["ifc_boq*"]
 
 [tool.setuptools.package-data]
-ifc_boq = ["data/*.json"]
+ifc_boq = ["data/*.json", "data/fonts/*"]   # data/fonts: Noto Sans for the PDF and its OFL licence (review E-22)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

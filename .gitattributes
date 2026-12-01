@@ -1,3 +1,6 @@
 
 # Review B-02: the adversarial corpus is kept byte for byte
 engine/tests/fixtures/adversarial/*.ifc -text
+
+# Review E-22: the PDF's embedded fonts, byte for byte
+*.ttf binary

@@ -117,6 +117,68 @@ def pending_note(meta: dict[str, Any]) -> str | None:
             "Generate the BoQ again to include them.")
 
 
+def has_cover(meta: dict[str, Any]) -> bool:
+    """Review C-22 (DEC-40): the issue profile always has a Cover; the working one when it has a project, a bill, a
+    version label or a watermark to show. The PDF follows the workbook (review E-22)."""
+    return meta.get("profile") == "issue" or bool(meta.get("project") or meta.get("boq") or meta.get("revision")
+                                                  or meta.get("watermark"))
+
+
+def has_calculation(meta: dict[str, Any]) -> bool:
+    """The Calculation sheet (and the PDF's Calculation pages, review E-22): in the issue profile when asked; in the
+    working profile always, except a public share without line detail."""
+    if meta.get("profile") == "issue":
+        return bool(meta.get("calculation"))
+    return not (meta.get("publicShare") and not meta.get("publicLineDetail"))
+
+
+def cover_details(meta: dict[str, Any], grouping_name: str | None, generated: str) -> list[tuple[str, Any]]:
+    """The Cover's rows, empty ones left out: in the issue profile what the recipient reads (firm, client, project,
+    bill, version, date, grouping, note); in the working profile what the team checks (model, run time, who saved it,
+    locale, number format)."""
+    label, status = meta.get("revision"), meta.get("status")
+    working = status in {"working", "draft", "review", "approved"}
+    left_out = pending_note(meta)
+    if meta.get("profile") == "issue":
+        issue_rows = [
+            ("Firm", meta.get("firm")), ("Client", meta.get("client")), ("Project", meta.get("project")),
+            ("Bill", meta.get("boq")), ("Version", label), ("Status", "WORKING" if working else None),
+            ("Date", meta.get("date") or generated[:10]), ("Grouping", grouping_name), ("Note", meta.get("issueNote")),
+            ("Not included", left_out),
+        ]
+        return [(name, data) for name, data in issue_rows if data]
+    working_rows = [
+        ("Project", meta.get("project")), ("Bill", meta.get("boq")), ("Version", label),
+        ("Status", "WORKING" if working else status), ("Model", meta.get("modelName")),
+        ("Grouping", grouping_name), ("Generated", meta.get("generatedAt")),
+        ("Not included", left_out),
+        ("Saved by", meta.get("issuedBy")), ("Saved at", meta.get("issuedAt")), ("Note", meta.get("issueNote")),
+        ("Locale", meta.get("locale")), ("Number format", _number_format(meta["numberFormat"])
+         if meta.get("numberFormat") else None),
+    ]
+    return [(name, data) for name, data in working_rows if data is not None]
+
+
+def calculation_rows(lines: list[dict[str, Any]], issue: bool) -> list[tuple[str, list[Any]]]:
+    """The Calculation sheet's rows as data (the PDF prints the same, review E-22): per line ("line") its description,
+    quantity, unit and formula with its parameters, then its steps ("step"), each element's contribution
+    ("element": name, quantity, unit, note, GUID) and the line it is derived from ("source"). The answers an element
+    rests on name internal question ids: the working profile's only."""
+    rows: list[tuple[str, list[Any]]] = []
+    for l in lines:
+        params = ", ".join(f"{k}={json.dumps(v)}" for k, v in l["trace"].get("params", {}).items())
+        rows.append(("line", [l["description"], l["quantity"], l["unit"],
+                              f"{l['trace']['formula']}" + (f"   [{params}]" if params else ""), ""]))
+        for item in l["trace"].get("steps", []):
+            rows.append(("step", ["    " + describe_step(item), item["value"], item.get("unit"), "", ""]))
+        for e in l["trace"]["elements"]:
+            note = "; ".join(x for x in [e.get("note"), *(() if issue else map(decision_note, e.get("decisions") or ()))] if x)
+            rows.append(("element", ["    " + (e.get("name") or e["guid"]), e["quantity"], l["unit"], note, e["guid"]]))
+        if l.get("trace", {}).get("sourceLine"):
+            rows.append(("source", ["    derived from line: " + l["trace"]["sourceLine"], "", "", "", ""]))
+    return rows
+
+
 def _row(ws: Any, row: int, values: Sequence[Any], font: Any = NORMAL, fill: Any = None, wrap_cols: tuple[int, ...] = (),
          formula_cols: tuple[int, ...] = ()) -> None:
     for i, v in enumerate(values, 1):
@@ -449,37 +511,13 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
     if meta.get("boqId"):
         annotate(wb, str(meta["boqId"]), primary, roundtrip_rows, grouping, separator)
 
-    if issue:
+    if has_cover(meta):
         cover = wb.create_sheet("Cover", 0)
         cover["A1"] = "Bill of Quantities"
         cover["A1"].font = TITLE
         cover.column_dimensions["A"].width = 24
         cover.column_dimensions["B"].width = 82
-        details = [
-            ("Firm", meta.get("firm")), ("Client", meta.get("client")), ("Project", meta.get("project")),
-            ("Bill", meta.get("boq")), ("Version", label), ("Status", "WORKING" if working else None),
-            ("Date", meta.get("date") or generated[:10]), ("Grouping", grouping_name), ("Note", meta.get("issueNote")),
-            ("Not included", left_out),
-        ]
-        for row, (heading, value) in enumerate(((name, data) for name, data in details if data), 3):
-            _row(cover, row, [heading, value], wrap_cols=(2,))
-        wb.active = cover
-    elif meta.get("project") or meta.get("boq") or label or meta.get("watermark"):
-        cover = wb.create_sheet("Cover", 0)
-        cover["A1"] = "Bill of Quantities"
-        cover["A1"].font = TITLE
-        cover.column_dimensions["A"].width = 24
-        cover.column_dimensions["B"].width = 82
-        details = [
-            ("Project", meta.get("project")), ("Bill", meta.get("boq")), ("Version", label),
-            ("Status", "WORKING" if working else status), ("Model", meta.get("modelName")),
-            ("Grouping", grouping_name), ("Generated", meta.get("generatedAt")),
-            ("Not included", left_out),
-            ("Saved by", meta.get("issuedBy")), ("Saved at", meta.get("issuedAt")), ("Note", meta.get("issueNote")),
-            ("Locale", meta.get("locale")), ("Number format", _number_format(meta["numberFormat"])
-             if meta.get("numberFormat") else None),
-        ]
-        for row, (heading, value) in enumerate(((name, data) for name, data in details if data is not None), 3):
+        for row, (heading, value) in enumerate(cover_details(meta, grouping_name, generated), 3):
             _row(cover, row, [heading, value], wrap_cols=(2,))
         wb.active = cover
 
@@ -502,25 +540,16 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
     _header(wc, 4, ["Line / element", "Quantity", "Unit", "Formula / explanation", "Element GUID"], [60, 12, 7, 110, 26])
     wc.freeze_panes = "A5"
     r = 5
-    for l in lines:
-        params = ", ".join(f"{k}={json.dumps(v)}" for k, v in l["trace"].get("params", {}).items())
-        _row(wc, r, [l["description"], l["quantity"], l["unit"],
-                     f"{l['trace']['formula']}" + (f"   [{params}]" if params else ""), ""], BOLD, SEC_FILL, wrap_cols=(1, 4))
-        wc.cell(row=r, column=2).number_format = _qfmt(l["quantity"])
+    for kind, values in calculation_rows(lines, issue):
+        if kind == "line":
+            _row(wc, r, values, BOLD, SEC_FILL, wrap_cols=(1, 4))
+            wc.cell(row=r, column=2).number_format = _qfmt(values[1])
+        elif kind == "element":
+            _row(wc, r, values, NORMAL, None, wrap_cols=(1, 4))
+            wc.cell(row=r, column=2).number_format = _qfmt(values[1])
+        else:
+            _row(wc, r, values, SMALL)
         r += 1
-        for item in l["trace"].get("steps", []):
-            _row(wc, r, ["    " + describe_step(item), item["value"], item.get("unit"), "", ""], SMALL)
-            r += 1
-        for e in l["trace"]["elements"]:
-            # The answers an element rests on name internal question ids: the working workbook's.
-            note = "; ".join(x for x in [e.get("note"), *(() if issue else map(decision_note, e.get("decisions") or ()))] if x)
-            _row(wc, r, ["    " + (e.get("name") or e["guid"]), e["quantity"], l["unit"], note, e["guid"]],
-                 NORMAL, None, wrap_cols=(1, 4))
-            wc.cell(row=r, column=2).number_format = _qfmt(e["quantity"])
-            r += 1
-        if l.get("trace", {}).get("sourceLine"):
-            _row(wc, r, ["    derived from line: " + l["trace"]["sourceLine"], "", "", "", ""], SMALL)
-            r += 1
 
     # ------------------------------------------------------------------ Lines
     wl = wb.create_sheet("Lines")
@@ -625,14 +654,14 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
             _row(wi, r, [d["questionId"], json.dumps(d.get("answer")), "", d.get("note", "")])
 
     if issue:
-        for name in ("Lines", "Log", "Questions", "Inputs", *(() if meta.get("calculation") else ("Calculation",))):
+        for name in ("Lines", "Log", "Questions", "Inputs", *(() if has_calculation(meta) else ("Calculation",))):
             del wb[name]
     elif meta.get("publicShare"):
         del wb["Questions"]
         del wb["Inputs"]
         if not meta.get("publicLog"):
             del wb["Log"]
-        if not meta.get("publicLineDetail"):
+        if not has_calculation(meta):
             del wb["Calculation"]
             del wb["Lines"]
     watermark = (meta["watermark"] if isinstance(meta["watermark"], str) else WATERMARK) if meta.get("watermark") else None

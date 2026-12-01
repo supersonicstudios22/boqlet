@@ -100,7 +100,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
             <label className="flex flex-col gap-1">
               <span className="label-caps text-muted-foreground">{t("profile")}</span>
               <NativeSelect value={choice} onChange={(e) => setChoice(e.target.value as ExportChoice)} data-testid="exports-profile">
-                {(["working", "issue", "issueCalculation"] as const).filter((c) => format === "xlsx" || c !== "issueCalculation").map((c) => (
+                {(["working", "issue", "issueCalculation"] as const).map((c) => (
                   <option key={c} value={c}>
                     {t(`profiles.${c}`)}
                   </option>

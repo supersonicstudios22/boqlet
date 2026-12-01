@@ -4,8 +4,10 @@ export_formats.py - the BoQ's other export formats (review D-40) behind one regi
   xlsx      the workbook (export_xlsx.py; issue and working profiles, C-21/C-22)
   csv       the BoQ's lines, one row each, in the sheet's order: numbers in the firm's format (a ";" separator
             where "," is the decimal mark, so Excel opens it in columns), UTF-8 with a BOM
-  pdf       the issue profile's BoQ on landscape A4 pages: sections, lines and subtotals as the workbook, a header
-            (firm, project, BoQ, version, date) and "page n of m" on every page, the watermark when the plan sets one
+  pdf       the BoQ on landscape A4 pages as the workbook of the same profile (review E-22): a Cover page, the bill
+            (sections, lines and subtotals) and the Calculation pages where the workbook has those sheets; a header
+            (firm, project, BoQ, version, date) and "page n of m" on every page, the watermark when the plan sets one;
+            in Noto Sans (data/fonts, SIL OFL 1.1), so Latin, Greek and Cyrillic text prints as text
   dimsheet  a dimension sheet for a second QS's check (QS-016): per line, each element's timesing, dimensions (its
             measured inputs) and squaring, the line's total and the elements' sum
 
@@ -19,6 +21,9 @@ import csv
 import io
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from openpyxl import Workbook
@@ -28,10 +33,15 @@ from .export_xlsx import (
     BUILT_IN,
     GROUP_RULE,
     GROUP_STOREY,
+    _decimals,
     _description,
     _Group,
     _rule_labels,
     _shown_decimals,
+    calculation_rows,
+    cover_details,
+    has_calculation,
+    has_cover,
     position_numbers,
     section_path,
     shown,
@@ -139,7 +149,7 @@ def number_text(value: float | None, decimals: int, number_format: dict[str, Any
 
 
 # ---------------------------------------------------------------------------- csv
-BOM, NARROW_SPACE, NO_BREAK_SPACE = "\ufeff", "\u202f", "\u00a0"
+BOM = "\ufeff"
 
 
 def export_csv(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
@@ -160,28 +170,80 @@ def export_csv(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
 
 
 # ---------------------------------------------------------------------------- pdf
+# Review E-22: Noto Sans (SIL Open Font License 1.1, its licence in data/fonts/OFL.txt), embedded as a subset, so
+# Latin, Greek and Cyrillic text prints as text; the built-in Helvetica has Latin-1 only.
+FONT_DIR = Path(__file__).parent / "data" / "fonts"
+REGULAR, BOLD = "NotoSans", "NotoSans-Bold"
+
+
+@lru_cache(maxsize=1)
+def register_fonts() -> tuple[str, str]:
+    """Noto Sans regular and bold registered with ReportLab once per process; their names."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    pdfmetrics.registerFont(TTFont(REGULAR, str(FONT_DIR / "NotoSans-Regular.ttf")))
+    pdfmetrics.registerFont(TTFont(BOLD, str(FONT_DIR / "NotoSans-Bold.ttf")))
+    pdfmetrics.registerFontFamily(REGULAR, normal=REGULAR, bold=BOLD, italic=REGULAR, boldItalic=BOLD)
+    return REGULAR, BOLD
+
+
 def export_pdf(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
-    """The issue profile's BoQ on landscape A4 pages, with a header and page numbers on each page."""
+    """The BoQ on landscape A4 pages with a header and page numbers on each page, laid out as the workbook of the
+    same profile (review E-22): a Cover page where the workbook has a Cover sheet, the bill, and the Calculation pages
+    where the workbook has a Calculation sheet (issue: when asked; working: always)."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import mm
-    from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, TableStyle
+    from reportlab.platypus import (
+        BaseDocTemplate,
+        Frame,
+        LongTable,
+        NextPageTemplate,
+        PageBreak,
+        PageTemplate,
+        Paragraph,
+        Table,
+        TableStyle,
+    )
 
-    lay = layout(result, {**meta, "profile": meta.get("profile") or "issue"})
+    regular, bold_font = register_fonts()
+    meta = {**meta, "profile": meta.get("profile") or "issue"}
+    issue = meta["profile"] == "issue"
+    lay = layout(result, meta)
     fmt = dict(meta.get("numberFormat") or {})
-    if fmt.get("thousands") == NARROW_SPACE:     # the built-in fonts have no U+202F; a no-break space prints the same
-        fmt["thousands"] = NO_BREAK_SPACE
     status = meta.get("status")
     working = status in {"working", "draft", "review", "approved"}
     watermark = "WORKING" if working else ("SAMPLE" if meta.get("watermark") else None)
-    body = ParagraphStyle("body", fontName="Helvetica", fontSize=8, leading=10)
-    bold = ParagraphStyle("bold", parent=body, fontName="Helvetica-Bold")
+    body = ParagraphStyle("body", fontName=regular, fontSize=8, leading=10)
+    bold = ParagraphStyle("bold", parent=body, fontName=bold_font)
+    small = ParagraphStyle("small", parent=body, fontSize=7, leading=9, textColor=colors.HexColor("#595959"))
     page_w, page_h = landscape(A4)
+    story: list[Any] = []
+
+    # Cover: the workbook's Cover sheet as a page
+    cover = has_cover(meta)
+    if cover:
+        generated = meta.get("generatedAt") or datetime.now().isoformat(timespec="seconds")
+        title_style = ParagraphStyle("title", parent=bold, fontSize=20, leading=26, spaceAfter=8 * mm)
+        details = [[Paragraph(_escape(name), bold), Paragraph(_escape(str(value)), body)]
+                   for name, value in cover_details(meta, lay.grouping_name, generated)]
+        story.append(Paragraph("Bill of Quantities", title_style))
+        if details:
+            story.append(Table(details, colWidths=[50 * mm, 180 * mm], hAlign="LEFT", style=TableStyle([
+                ("FONTNAME", (0, 0), (-1, -1), regular), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LINEBELOW", (0, 0), (-1, -1), 0.3, colors.HexColor("#D0D0D0")),
+                ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)])))
+        story.append(PageBreak())
+
+    # BoQ: sections, lines and subtotals as the workbook's BoQ sheet
     widths = [22 * mm, 150 * mm, 14 * mm, 28 * mm, 22 * mm, 28 * mm]
     data: list[list[Any]] = [["Ref", "Description", "Unit", "Quantity", "Rate", "Amount"]]
-    style = [("FONT", (0, 0), (-1, 0), "Helvetica-Bold", 8), ("LINEBELOW", (0, 0), (-1, 0), 0.6, colors.black),
-             ("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN", (3, 0), (3, -1), "RIGHT"), ("FONTSIZE", (0, 1), (-1, -1), 8)]
+    style: list[tuple[Any, ...]] = [
+        ("FONTNAME", (0, 0), (-1, -1), regular), ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("FONTNAME", (0, 0), (-1, 0), bold_font), ("LINEBELOW", (0, 0), (-1, 0), 0.6, colors.black),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN", (3, 0), (3, -1), "RIGHT")]
     for row in lay.rows:
         indent = "&nbsp;" * 3 * row.depth
         if row.kind == "section":
@@ -198,8 +260,44 @@ def export_pdf(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
                          "", ""])
             if row.quantity is None or row.line.get("toConfirm"):
                 style.append(("BACKGROUND", (3, len(data) - 1), (3, len(data) - 1), colors.HexColor("#FFF4CC")))
-    heading = " · ".join(lay.header) or lay.title
+    story.append(LongTable(data, colWidths=widths, repeatRows=1, style=TableStyle(style)))
 
+    # Calculation: the workbook's Calculation sheet, its lines in the sheet's order. Its heading and column titles are
+    # drawn on each of its pages (the "calc" page template); the rows go in tables of a few dozen rows, as one table
+    # of every element is re-measured at each page break (minutes for a large BoQ).
+    calc_widths = [78 * mm, 22 * mm, 14 * mm, 102 * mm, 46 * mm]
+    calc_titles = ["Line / element", "Quantity", "Unit", "Formula / explanation", "Element GUID"]
+    if has_calculation(meta):
+        lines = list(result["lines"])
+        if order := meta.get("lineOrder"):
+            rank = {key: index for index, key in enumerate(order)}
+            lines.sort(key=lambda line: rank.get(line["key"], len(rank)))
+        calc_body = ParagraphStyle("calc", parent=body, fontSize=7.5, leading=9)
+        calc_bold = ParagraphStyle("calc-bold", parent=calc_body, fontName=bold_font)
+        rows: list[tuple[str, list[Any]]] = []
+        for kind, (text, quantity, unit, explanation, guid) in calculation_rows(lines, issue):
+            amount = number_text(quantity, _decimals(quantity), fmt, thousands=True) if isinstance(quantity, (int, float)) else ""
+            if kind == "line":
+                rows.append((kind, [_cell(text, calc_bold, calc_widths[0]), amount, unit or "",
+                                    _cell(explanation, calc_body, calc_widths[3]), ""]))
+            else:
+                rows.append((kind, [_cell(text.strip(), calc_body if kind == "element" else small, calc_widths[0], indent=1),
+                                    amount, unit or "", _cell(explanation, calc_body, calc_widths[3]), guid]))
+        story += [NextPageTemplate("calc"), PageBreak()]
+        for start in range(0, len(rows), 40):
+            part = rows[start:start + 40]
+            part_style: list[tuple[Any, ...]] = [
+                ("FONTNAME", (0, 0), (-1, -1), regular), ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN", (1, 0), (1, -1), "RIGHT"),
+                ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]
+            for i, (kind, _) in enumerate(part):
+                if kind == "line":
+                    part_style += [("BACKGROUND", (0, i), (-1, i), colors.HexColor("#EEF1F4")), ("FONTNAME", (0, i), (2, i), bold_font)]
+                elif kind != "element":
+                    part_style += [("TEXTCOLOR", (0, i), (-1, i), colors.HexColor("#595959")), ("FONTSIZE", (0, i), (-1, i), 7)]
+            story.append(Table([cells for _, cells in part], colWidths=calc_widths, hAlign="LEFT", style=TableStyle(part_style)))
+
+    page_heading = " · ".join(lay.header) or lay.title
     from reportlab.pdfgen.canvas import Canvas
 
     class Numbered(Canvas):  # type: ignore[misc]
@@ -222,27 +320,66 @@ def export_pdf(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
 
         def _decorate(self, pages: int) -> None:
             self.saveState()
-            self.setFont("Helvetica-Bold", 10)
-            self.drawString(15 * mm, page_h - 12 * mm, f"Bill of Quantities - {lay.title}")
-            self.setFont("Helvetica", 8)
-            self.drawString(15 * mm, page_h - 17 * mm, heading)
-            if lay.grouping_name:
-                self.drawRightString(page_w - 15 * mm, page_h - 12 * mm, f"Grouping: {lay.grouping_name}")
+            if not (cover and self._pageNumber == 1):      # the Cover page says it already
+                self.setFont(bold_font, 10)
+                self.drawString(15 * mm, page_h - 12 * mm, f"Bill of Quantities - {lay.title}")
+                self.setFont(regular, 8)
+                self.drawString(15 * mm, page_h - 17 * mm, page_heading)
+                if lay.grouping_name:
+                    self.drawRightString(page_w - 15 * mm, page_h - 12 * mm, f"Grouping: {lay.grouping_name}")
+            self.setFont(regular, 8)
             self.drawRightString(page_w - 15 * mm, 8 * mm, f"Page {self._pageNumber} of {pages}")
             if watermark:
-                self.setFont("Helvetica-Bold", 60)
+                self.setFont(bold_font, 60)
                 self.setFillColor(colors.Color(0.85, 0.85, 0.85, alpha=0.35))
                 self.translate(page_w / 2, page_h / 2)
                 self.rotate(30)
                 self.drawCentredString(0, 0, watermark)
             self.restoreState()
 
+    left, top, bottom, calc_head = 15 * mm, 22 * mm, 14 * mm, 17 * mm
+
+    def calculation_head(canv: Any, _doc: Any) -> None:
+        """The Calculation's heading and column titles at the top of each of its pages."""
+        x, y = left + 6, page_h - top          # a table's left edge in the frame (its 6 pt padding)
+        canv.saveState()
+        canv.setFont(bold_font, 11)
+        canv.drawString(x, y - 4 * mm, "How every quantity was calculated")
+        canv.setFont(regular, 7)
+        canv.setFillColor(colors.HexColor("#595959"))
+        canv.drawString(x, y - 8 * mm, "Each line: its formula and parameters, then every element's contribution with the values used.")
+        head = Table([calc_titles], colWidths=calc_widths, style=TableStyle([
+            ("FONTNAME", (0, 0), (-1, -1), bold_font), ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("ALIGN", (1, 0), (1, 0), "RIGHT"), ("LINEBELOW", (0, 0), (-1, 0), 0.6, colors.black)]))
+        _, height = head.wrapOn(canv, sum(calc_widths), calc_head)
+        head.drawOn(canv, x, y - 10 * mm - height)
+        canv.restoreState()
+
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=15 * mm, rightMargin=15 * mm, topMargin=22 * mm,
-                            bottomMargin=14 * mm, title=f"Bill of Quantities - {lay.title}", author=meta.get("firm") or "",
-                            creator="boqlet")
-    doc.build([LongTable(data, colWidths=widths, repeatRows=1, style=TableStyle(style))], canvasmaker=Numbered)
+    doc = BaseDocTemplate(buf, pagesize=landscape(A4), leftMargin=left, rightMargin=left, topMargin=top,
+                          bottomMargin=bottom, title=f"Bill of Quantities - {lay.title}", author=meta.get("firm") or "",
+                          creator="boqlet", initialFontName=regular)      # no text object falls back to Helvetica
+    width, height = page_w - 2 * left, page_h - top - bottom
+    doc.addPageTemplates([PageTemplate("bill", [Frame(left, bottom, width, height, id="bill")]),
+                          PageTemplate("calc", [Frame(left, bottom, width, height - calc_head, id="calc")],
+                                       onPage=calculation_head)])
+    doc.build(story, canvasmaker=Numbered)
     return buf.getvalue()
+
+
+def _cell(text: str, style: Any, width: float, indent: int = 0) -> Any:
+    """A table cell: plain text when it fits on one line of the column (a large Calculation has a row per element, and
+    a Paragraph per cell is slow), else a Paragraph that wraps. The plain text takes the cell's font: set it to the
+    style's."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    from reportlab.platypus import Paragraph
+
+    if not text:
+        return ""
+    plain = " " * 3 * indent + text
+    if "\n" not in text and stringWidth(plain, style.fontName, style.fontSize) <= width - 12:   # 6 pt padding each side
+        return plain
+    return Paragraph("&nbsp;" * 3 * indent + _escape(text), style)
 
 
 def _escape(text: str) -> str:

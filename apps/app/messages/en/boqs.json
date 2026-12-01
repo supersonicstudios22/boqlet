@@ -893,7 +893,7 @@
       "ifc": "IFC cost schedule"
     },
     "formatHints": {
-      "pdf": "The bill on landscape pages, with the firm, project, BoQ, version and date on each page. The working profile adds the line notes.",
+      "pdf": "A cover page, then the bill on landscape pages with the firm, project, BoQ, version and date on each page; the calculation follows when chosen (the working profile always has it, and adds the line notes). Text in Latin, Greek and Cyrillic scripts.",
       "csv": "One row per line, with the firm's decimal mark (a semicolon separates the columns where the comma is the decimal mark).",
       "dimsheet": "For a second QS's check: each line's elements with timesing, dimensions (the measured inputs) and squaring.",
       "ifc": "An IFC4 file with the bill as an IfcCostSchedule (a cost item per section and line, quantities in SI units), for openBIM tools."

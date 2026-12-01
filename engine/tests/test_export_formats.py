@@ -1,7 +1,9 @@
 """Review D-40: CSV, PDF and the dimension sheet beside the workbook, from one layout (export_formats.py)."""
+import base64
 import csv
 import io
 import re
+import zlib
 
 from openpyxl import load_workbook
 from test_duplex import run
@@ -49,10 +51,62 @@ def test_pdf_is_landscape_with_a_header_on_every_page(duplex_parsed):
     assert data.startswith(b"%PDF")
     boxes = re.findall(rb"/MediaBox \[ ?0 0 ([\d.]+) ([\d.]+) ?\]", data)
     assert boxes and all(float(w) > float(h) for w, h in boxes)          # landscape
-    assert len(re.findall(rb"/Type /Page\b", data)) >= 2
+    pages = pdf_pages(data)
+    assert len(pages) >= 3                                                # the Cover and the bill
+    assert all("Bill of Quantities - Duplex BoQ (A)" in page and f"of {len(pages)}" in page for page in pages[1:])
     lay = layout(result, meta(result))
     assert lay.header == ["Example Firm", "Duplex", "Duplex BoQ (A)", "30 November 2026"]
     assert [r.kind for r in lay.rows].count("line") == len(included(result))
+
+
+def test_pdf_prints_cyrillic_and_greek_as_text(duplex_parsed):
+    """Review E-22: Noto Sans is embedded, so text outside Latin-1 is text a reader copies and searches (the built-in
+    Helvetica printed it as boxes); no text is left in Helvetica."""
+    result = run(duplex_parsed)
+    first, second = included(result)[:2]
+    first["description"], second["description"] = "Зид од опеке", "Τοίχος από τούβλα"
+    data = FORMATS["pdf"].render(result, meta(result, classifications=[], firm="Пример д.о.о.",
+                                              numberFormat={"decimal": ",", "thousands": " "}))
+    text = "\n".join(pdf_pages(data))
+    assert "Зид од опеке" in text and "Τοίχος από τούβλα" in text
+    assert "Пример д.о.о." in text                                         # the Cover and every page's header
+    assert b"/FontFile2" in data and b"+NotoSans-Regular" in data and b"+NotoSans-Bold" in data
+    assert b"/Helvetica" not in data
+
+
+def test_the_issue_pdf_has_the_workbooks_cover_bill_and_calculation(duplex_parsed):
+    """Review E-22: the PDF has the pages the workbook of its profile has sheets: issue with the calculation asked
+    for has Cover, BoQ and Calculation (the Cover's rows as the workbook's); issue without it has no Calculation."""
+    result = run(duplex_parsed)
+    m = meta(result, profile="issue", calculation=True, client="Example Client", issueNote="For tender")
+    assert load_workbook(io.BytesIO(FORMATS["xlsx"].render(result, m))).sheetnames == ["Cover", "BoQ", "Calculation"]
+    cover_sheet = load_workbook(io.BytesIO(FORMATS["xlsx"].render(result, m)))["Cover"]
+    pages = pdf_pages(FORMATS["pdf"].render(result, m))
+    cover, rest = pages[0], pages[1:]
+    for name, value in cover_sheet.iter_rows(min_row=3, max_col=2, values_only=True):
+        assert name in cover and str(value) in cover
+    assert "Example Client" in cover and "For tender" in cover and "Ref" not in cover
+    boq = [i for i, page in enumerate(rest) if "Description" in page and "Subtotal" in page]
+    calc = [i for i, page in enumerate(rest) if "Formula / explanation" in page]
+    assert boq and calc and max(boq) < min(calc)                              # Cover, then the bill, then the Calculation
+    assert "How every quantity was calculated" in rest[calc[0]]
+    wall = next(l for l in included(result) if l["ruleId"] == "walls" and len(l["trace"]["elements"]) > 1)
+    calculation = "\n".join(rest[i] for i in calc)
+    assert wall["trace"]["formula"] in calculation
+    assert all(e["guid"] in calculation for e in wall["trace"]["elements"])
+    without = pdf_pages(FORMATS["pdf"].render(result, {**m, "calculation": False}))
+    assert not any("Formula / explanation" in page for page in without) and "Firm" in without[0]
+
+
+def test_the_working_pdf_follows_the_working_workbook(duplex_parsed):
+    """The working workbook has a Cover (its rows: model, status, number format) and the Calculation, so its PDF does;
+    the bill keeps the line notes."""
+    result = run(duplex_parsed)
+    m = meta(result, profile="working", status="working", modelName="Duplex.ifc", numberFormat=COMMA)
+    pages = pdf_pages(FORMATS["pdf"].render(result, m))
+    assert "Duplex.ifc" in pages[0] and "WORKING" in pages[0] and "decimal comma" in pages[0]
+    assert any("How every quantity was calculated" in page for page in pages)
+    assert "Firm" not in pages[0]                                                # the issue Cover's rows
 
 
 def test_the_dimension_sheet_lists_each_lines_elements(duplex_parsed):
@@ -103,3 +157,49 @@ def test_ifc_cost_schedule_is_valid_ifc4_with_one_item_per_line(duplex_parsed):
     ifcopenshell.validate.validate(f, logger)
     assert errors == []
     assert all(rel.RelatingObject.is_a("IfcCostItem") for rel in f.by_type("IfcRelNests"))
+
+
+# ---------------------------------------------------------------------------- reading a PDF's text
+def pdf_pages(data: bytes) -> list[str]:
+    """Each page's text as a reader extracts it (copy, search): every string shown, through its font's ToUnicode
+    table, a text object per line. Enough for what ReportLab writes; the engine has no PDF reader to depend on."""
+    objects = {int(n): body for n, body in re.findall(rb"(\d+) 0 obj\s*(.*?)endobj", data, re.S)}
+
+    def stream(n: int) -> bytes:
+        body = objects[n]
+        raw = re.search(rb"stream\r?\n(.*?)endstream", body, re.S).group(1).strip()
+        if b"/ASCII85Decode" in body:
+            raw = base64.a85decode(raw.removesuffix(b"~>"))
+        return zlib.decompress(raw) if b"/FlateDecode" in body else raw
+
+    def to_unicode(font: int) -> dict[int, str]:
+        found = re.search(rb"/ToUnicode (\d+) 0 R", objects[font])
+        if not found:
+            return {code: chr(code) for code in range(256)}
+        pairs = re.findall(rb"<([0-9A-Fa-f]{2})> <((?:[0-9A-Fa-f]{4})+)>", stream(int(found.group(1))))
+        return {int(code, 16): bytes.fromhex(text.decode()).decode("utf-16-be") for code, text in pairs}
+
+    def literal(raw: bytes) -> bytes:
+        escapes = {b"n": b"\n", b"r": b"\r", b"t": b"\t", b"b": b"\b", b"f": b"\f"}
+        return re.sub(rb"\\([0-7]{1,3}|.)", lambda m: bytes([int(m.group(1), 8) & 0xFF]) if m.group(1)[:1].isdigit()
+                      else escapes.get(m.group(1), m.group(1)), raw, flags=re.S)
+
+    root = int(re.search(rb"/Pages (\d+) 0 R", data).group(1))
+    kids = [int(n) for n in re.findall(rb"(\d+) 0 R", re.search(rb"/Kids \[(.*?)\]", objects[root], re.S).group(1))]
+    pages = []
+    for page in kids:
+        body = objects[page]
+        fonts_at = int(re.search(rb"/Font (\d+) 0 R", body).group(1))
+        fonts = {name: to_unicode(int(n)) for name, n in re.findall(rb"/(\S+) (\d+) 0 R", objects[fonts_at])}
+        content = stream(int(re.search(rb"/Contents (\d+) 0 R", body).group(1)))
+        lines, line, font = [], [], {}
+        for token in re.finditer(rb"\(((?:\\.|[^\\)])*)\)|/(\S+) [\d.]+ Tf|\bET\b", content, re.S):
+            if token.group(2):
+                font = fonts[token.group(2)]
+            elif token.group(1) is not None:
+                line.append("".join(font.get(code, "?") for code in literal(token.group(1))))
+            elif line:
+                lines.append("".join(line))
+                line = []
+        pages.append("\n".join(lines))
+    return pages

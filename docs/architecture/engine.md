@@ -49,6 +49,7 @@ translate (no Python-only tricks where a plain loop would do). Formulas are eval
 | `diff.py` | Change report between two runs and their model versions, by line key and GlobalId (F08) | |
 | `preview.py` | Comparing a preset preview's lines with the current lines by key (F10) | |
 | `scope_preview.py` | The scope dialog's preview (review E-32): per selector of a draft model scope, the measured elements it selects by IFC class (`rules.select`, as federation applies the scope); measured parses cached per parse and dictionaries | Change how a scope is applied (that is `federation.py`) |
+| `export_formats.py`, `export_ifc_cost.py` | The BoQ's other formats from one layout (the workbook's rows as data): CSV, PDF, dimension sheet, IFC4 cost schedule ([below](#other-export-formats-export_formatspy)) | Measure or round again |
 | `export_xlsx.py`, `sheets/` | Excel: the BoQ workbook; `boq_import.py` (edits imported back from Excel), `diff_export.py` (change report workbook), `templates.py` (preset Excel templates, P24), `xlsx_guard.py` (every user workbook opens through it: zip-bomb caps before openpyxl reads anything) | |
 | `codelist_import.py` | Code lists from CSV / TSV / Excel (read the table, then build codes from a column mapping) | |
 | `presets.py`, `paths.py` | Loading, flattening and validating presets against the schemas; where files live (env overrides) | |
@@ -362,6 +363,23 @@ recalculate with zero errors in LibreOffice (PoC era); since review B-11 CI's `w
 the run, saved-version and change-report workbooks in LibreOffice headless and compares the
 recalculated amounts and subtotals with the engine's (`tests/test_export_libreoffice.py`, marker
 `libreoffice`). Opening them in Excel is still by hand ([known limitations](../product/known-limitations.md)).
+
+## Other export formats (`export_formats.py`)
+
+`FORMATS` maps `exportRun.format` to a renderer: `xlsx` (above), `csv`, `pdf`, `dimsheet` and `ifc`
+(`export_ifc_cost.py`). Each reads `layout()`, the BoQ sheet's rows as data, so sections, positions, shown units and
+subtotals are the workbook's (review D-40, D-41).
+
+The **PDF** (ReportLab, landscape A4) has the pages of the workbook of its profile (review E-22): a Cover page with
+the Cover sheet's rows (`cover_details`), the bill, and the Calculation pages (`calculation_rows`, the Calculation
+sheet's rows) where the workbook has that sheet (`has_cover`, `has_calculation`: issue with `calculation`, working
+always, a public share only with line detail). Every page but the Cover has a header (firm, client, project, BoQ,
+version, date, grouping) and "page n of m"; the Calculation pages repeat its column titles. Text is set in **Noto
+Sans** regular and bold (`ifc_boq/data/fonts`, unhinted TTF from the notofonts `NotoSans-v2.015` release, SIL Open
+Font License 1.1 in `OFL.txt` beside them; package data, so the worker image has them), embedded as a subset:
+Latin, Greek and Cyrillic print as text; CJK, Arabic, Hebrew, Indic and other scripts have no glyphs in it
+([known limitations](../product/known-limitations.md)). `tests/test_export_formats.py` reads the PDF's text back
+through each font's ToUnicode table.
 
 ## Command line (`cli.py`)
 
