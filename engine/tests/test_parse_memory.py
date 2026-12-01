@@ -29,5 +29,7 @@ def test_without_a_limit_or_under_it_the_parse_goes_on(monkeypatch):
 
 
 def test_resident_memory_reads_this_process():
+    import sys
     used = parse.resident_mb()
-    assert used is None or used > 1
+    # Linux and Windows read it (N-156: Windows returned None while ctypes truncated the process handle)
+    assert used is not None and used > 1 if sys.platform in ("linux", "win32") else used is None or used > 1

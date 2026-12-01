@@ -2,7 +2,7 @@
 
 What the product assumes but nobody has confirmed, and the questions still open. The owner
 decides when each is closed. The "Needed by" list says which ones block a later step. Settled
-decisions are in `docs/decisions.md` (P01–P53, D01–D70). A question that blocks work is added
+decisions are in `docs/decisions.md` (the P and D series). A question that blocks work is added
 here first (with "Blocks: <task>") and then asked (`docs/development/workflow.md`).
 
 ## Needed by (what blocks what)

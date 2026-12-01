@@ -186,6 +186,9 @@ def resident_mb() -> float | None:
         counters = Counters()
         counters.cb = ctypes.sizeof(Counters)
         kernel = ctypes.WinDLL("kernel32")
+        # a HANDLE is pointer-sized: without these, ctypes truncates the pseudo-handle to an int and the call fails (N-156)
+        kernel.GetCurrentProcess.restype = wintypes.HANDLE
+        kernel.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
         if kernel.K32GetProcessMemoryInfo(kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
             return float(counters.WorkingSetSize) / 2**20
     return None

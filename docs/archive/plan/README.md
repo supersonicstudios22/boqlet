@@ -88,7 +88,7 @@ Rules that catch people out:
 
 ## Decisions taken (Nov 2026, product owner)
 
-Moved to [../../decisions.md](../../decisions.md#product-decisions-p01p53) (P01–P53).
+Moved to [../../decisions.md](../../decisions.md#product-decisions-p-series) (P01–P53).
 
 ## Where the code lives (P44)
 

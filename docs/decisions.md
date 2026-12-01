@@ -6,13 +6,13 @@ it changes.
 
 | Series | Scope | Where below |
 |---|---|---|
-| **P01–P53** | Product, platform and process decisions of the product owner (Nov 2026). Win over the D-series where they overlap | [Product decisions](#product-decisions-p01p53) |
-| **D01–D75** | Engine, licensing, early platform and stack decisions (Aug–Nov 2026) | [Engine and platform decisions](#engine-and-platform-decisions-d01d75) |
+| **P series** | Product, platform and process decisions of the product owner (from Nov 2026). Win over the D-series where they overlap | [Product decisions](#product-decisions-p-series) |
+| **D series** | Engine, licensing, platform and stack decisions (from Aug 2026), the review's included | [Engine and platform decisions](#engine-and-platform-decisions-d-series) |
 | **BE-D1–BE-D18, BE-B1–BE-B20** | The backend owner's answers at BE-000 (16 Nov 2026). Called D1–D18 / B1–B20 in older docs; renamed here so they don't collide with D01–D18 | [Backend decisions](#backend-decisions-be-000) |
 
 Contract changes (C01–C07) are listed in [development/contract-changes.md](development/contract-changes.md).
 
-## Engine and platform decisions (D01–D75)
+## Engine and platform decisions (D series)
 
 Oldest first within each theme. Status is one of:
 **Active**, **Revised** (still holds, with changes noted), **Superseded** (replaced; kept so
@@ -293,7 +293,7 @@ Earlier planning used phases, still a useful map: Phase 0 Foundations, 1 System 
 2 Data Model, 3 Core Engine Design, 4 UI/UX Flow, 5 Non-Functional/Product Concerns, 6 MVP
 Scope Definition. The engine (phase 3) is now furthest along; v1 scope (phase 6) is still open.
 
-## Product decisions (P01–P53)
+## Product decisions (P series)
 
 The product owner's decisions (Nov 2026). Earlier D-decisions still hold unless changed here.
 Phase, branch and mock details in P11, P38–P40, P44–P46, P52 are history now: the build is done
