@@ -34,8 +34,13 @@ async function dayToDay(page: Page) {
   await expect(notice).toBeVisible();
   if ((await notice.getAttribute("data-collapsed")) === "false") await page.getByTestId("not-in-models-toggle").click();
   await expect(notice).toHaveAttribute("data-collapsed", "true");
+  // The hint appears once two preset queries have answered (F16), which can be after the grid shows: wait for it
+  // rather than checking once, or it takes a row from the count below (WP-E3 exit check, 19 rows instead of 20)
   const hint = page.getByTestId("system-rules-hint");
-  if (await hint.count()) await hint.getByRole("button").click();
+  if (await hint.waitFor({ state: "visible", timeout: 10_000 }).then(() => true, () => false)) {
+    await hint.getByRole("button").click();
+    await expect(hint).toHaveCount(0);
+  }
 }
 
 /** Rows wholly inside the grid's scrolling area, below its sticky header row. */

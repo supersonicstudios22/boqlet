@@ -47,13 +47,21 @@
     "key": "walls | Party Wall - CMU Residential Unit Dimising Wall | True |  | m2",
     "description": "Wall, Party Wall - CMU Residential Unit Dimising Wall, 550 mm",
     "unit": "m2",
-    "quantity": 78.83
+    "quantity": 78.83,
+    "display": {
+     "unit": "ft2",
+     "quantity": 848.519058
+    }
    },
    {
     "key": "paint-walls | m2",
     "description": "Paint to plasterboard wall surfaces",
     "unit": "m2",
-    "quantity": 712.66
+    "quantity": 712.66,
+    "display": {
+     "unit": "ft2",
+     "quantity": 7671.008398
+    }
    }
   ],
   "affectedLineCount": 2
@@ -104,13 +112,21 @@
     "key": "walls | Party Wall - CMU Residential Unit Dimising Wall | True |  | m2",
     "description": "Wall, Party Wall - CMU Residential Unit Dimising Wall, 550 mm",
     "unit": "m2",
-    "quantity": 78.83
+    "quantity": 78.83,
+    "display": {
+     "unit": "ft2",
+     "quantity": 848.519058
+    }
    },
    {
     "key": "paint-walls | m2",
     "description": "Paint to plasterboard wall surfaces",
     "unit": "m2",
-    "quantity": 712.66
+    "quantity": 712.66,
+    "display": {
+     "unit": "ft2",
+     "quantity": 7671.008398
+    }
    }
   ],
   "affectedLineCount": 2
