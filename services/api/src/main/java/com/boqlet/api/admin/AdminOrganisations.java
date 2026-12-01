@@ -31,6 +31,10 @@ class AdminOrganisations {
             "trial_ending_7d", "trial_ends_at > now() AND trial_ends_at <= now() + interval '7 days'",
             "stuck_in_setup", "setup_at IS NULL");
     private static final List<String> STEPS = List.of("signed_up", "org_at", "setup_at", "model_at", "boq_at", "saved_at", "shared_at");
+    /** The funnel's steps in STEPS' order, named rather than read from the contract enum's declaration order (E-43). */
+    private static final List<AdminFunnelStep> FUNNEL = List.of(AdminFunnelStep.SIGNED_UP, AdminFunnelStep.ORG_CREATED,
+            AdminFunnelStep.SETUP_DONE, AdminFunnelStep.FIRST_MODEL_READY, AdminFunnelStep.FIRST_BOQ,
+            AdminFunnelStep.FIRST_SAVED_VERSION, AdminFunnelStep.FIRST_EXPORT_OR_SHARE);
     private static final String ORGS = """
             SELECT id, name, country, plan_id, status, subscription_status, trial_ends_at, seats, active_projects,
                    processing_minutes, entitlements::text, limit_hits, activity_at, owner_email, to_json(tags)::text, created_at
@@ -76,7 +80,7 @@ class AdminOrganisations {
             sql.append(" AND ").append(signal);
         }
         if (filter.stuckAt() != null) {
-            int step = filter.stuckAt().ordinal();
+            int step = FUNNEL.indexOf(filter.stuckAt());
             if (step <= 1) return List.of();
             for (int earlier = 2; earlier < step; earlier++) sql.append(" AND ").append(STEPS.get(earlier)).append(" IS NOT NULL");
             sql.append(" AND ").append(STEPS.get(step)).append(" IS NULL");

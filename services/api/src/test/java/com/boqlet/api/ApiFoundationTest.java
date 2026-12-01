@@ -232,8 +232,8 @@ class ApiFoundationTest {
                 .isEqualTo(2);
 
         UUID job = Ids.newId();
-        entitlements.recordUsage(orgId, projectId, job, "parse", OffsetDateTime.now(), 90_000, 512L, 5L, "succeeded");
-        entitlements.recordUsage(orgId, projectId, job, "parse", OffsetDateTime.now(), 90_000, 512L, 5L, "succeeded");
+        entitlements.recordUsage(orgId, projectId, job, "parse", OffsetDateTime.now(java.time.ZoneOffset.UTC), 90_000, 512L, 5L, "succeeded");
+        entitlements.recordUsage(orgId, projectId, job, "parse", OffsetDateTime.now(java.time.ZoneOffset.UTC), 90_000, 512L, 5L, "succeeded");
         http.perform(auth(get(org + "/entitlements"), "guest", guest)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.usage.activeProjects").value(1))
                 .andExpect(jsonPath("$.usage.processingMinutesThisMonth").value(1.5));

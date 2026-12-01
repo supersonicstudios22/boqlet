@@ -129,7 +129,10 @@
             <plugin>
                 <!-- Error Prone (review B-10): its ERROR checks fail the build, its warnings are printed. The
                      generated contract sources are left out. javac runs forked so the -J flags give Error Prone
-                     the compiler internals it needs on JDK 16 and later. -->
+                     the compiler internals it needs on JDK 16 and later. Review E-43: every warning the build
+                     printed was fixed or suppressed with its reason, and those checks are errors from then on
+                     (-Xep:<Check>:ERROR below), so none comes back; a check a newer Error Prone adds prints a
+                     warning until it is fixed and added to the list. -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
@@ -138,7 +141,7 @@
                         <arg>-XDcompilePolicy=simple</arg>
                         <arg>--should-stop=ifError=FLOW</arg>
                         <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
-                        <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -XepExcludedPaths:.*[/\]generated-sources[/\].*</arg>
+                        <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -XepExcludedPaths:.*[/\]generated-sources[/\].* -Xep:AddressSelection:ERROR -Xep:AvoidCommonTypeNames:ERROR -Xep:CanonicalDuration:ERROR -Xep:DefaultCharset:ERROR -Xep:EnumOrdinal:ERROR -Xep:FutureReturnValueIgnored:ERROR -Xep:JavaTimeDefaultTimeZone:ERROR -Xep:JavaUtilDate:ERROR -Xep:JdkObsolete:ERROR -Xep:LoopOverCharArray:ERROR -Xep:NotJavadoc:ERROR -Xep:OperatorPrecedence:ERROR -Xep:ReferenceEquality:ERROR -Xep:StringCaseLocaleUsage:ERROR -Xep:StringSplitter:ERROR -Xep:UnusedVariable:ERROR -Xep:WaitNotInLoop:ERROR</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>

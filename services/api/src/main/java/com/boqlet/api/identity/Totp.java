@@ -84,8 +84,8 @@ public final class Totp {
         String s = text.replace("=", "").replace(" ", "").toUpperCase(java.util.Locale.ROOT);
         ByteBuffer out = ByteBuffer.allocate(s.length() * 5 / 8);
         int buffer = 0, bits = 0;
-        for (char c : s.toCharArray()) {
-            int v = ALPHABET.indexOf(c);
+        for (int i = 0; i < s.length(); i++) {
+            int v = ALPHABET.indexOf(s.charAt(i));
             if (v < 0) throw new IllegalArgumentException("Not base32.");
             buffer = (buffer << 5) | v;
             bits += 5;

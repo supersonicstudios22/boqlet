@@ -57,7 +57,7 @@ public class Realtime {
         emitter.onError(error -> alive.set(false));
         emitter.onTimeout(() -> alive.set(false));
         Instant until = stop;
-        streams.submit(() -> stream(emitter, alive, actor, session, cursor, until));
+        streams.execute(() -> stream(emitter, alive, actor, session, cursor, until));
         return emitter;
     }
 

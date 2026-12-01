@@ -80,7 +80,7 @@ class SecurityConfiguration {
                     .bearerTokenResolver(request -> {
                         String path = com.boqlet.api.http.RequestPaths.of(request);
                         boolean publicRoute = com.boqlet.api.http.RequestPaths.publicRead(request)
-                                || request.getMethod().equals("POST") && path.startsWith("/api/v1/webhooks/billing/")
+                                || (request.getMethod().equals("POST") && path.startsWith("/api/v1/webhooks/billing/"))
                                 || com.boqlet.api.http.RequestPaths.scim(path);
                         return publicRoute ? null : bearer.resolve(request);
                     })

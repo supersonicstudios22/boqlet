@@ -39,7 +39,7 @@ class OidcConfigurationTest {
     static void start() throws Exception {
         key = new RSAKeyGenerator(2048).keyID("rollback-test").generate();
         byte[] body = new JWKSet(key.toPublicJWK()).toString().getBytes(StandardCharsets.UTF_8);
-        jwks = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        jwks = HttpServer.create(new InetSocketAddress(java.net.InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), 0), 0);
         jwks.createContext("/certs", exchange -> {
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, body.length);

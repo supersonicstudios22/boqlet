@@ -27,7 +27,7 @@ public class CoreEvents {
             public void afterCommit() {
                 if (deliveries.isShutdown()) return;
                 try {
-                    deliveries.submit(() -> {
+                    deliveries.execute(() -> {
                         try {
                             publisher.publishEvent(event);
                         } catch (RuntimeException failure) {

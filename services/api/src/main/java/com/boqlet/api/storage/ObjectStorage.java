@@ -376,6 +376,8 @@ public class ObjectStorage {
         return new ApiException(HttpStatus.BAD_REQUEST, code, message, Map.of());
     }
 
+    // The worker's presigner may be the same instance as the API's (one signing endpoint): close it once (review E-43).
+    @SuppressWarnings("ReferenceEquality")
     @PreDestroy
     void close() {
         if (workerPresigner != null && workerPresigner != presigner) workerPresigner.close();

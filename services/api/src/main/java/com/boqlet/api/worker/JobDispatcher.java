@@ -48,6 +48,9 @@ class JobDispatcher {
         this.timeout = timeout;
     }
 
+    // The handles are not kept: the poller stops with the bean, and each task catches and logs its own failures, so
+    // none ends the schedule (a JDK scheduled task that throws is not run again; review E-43).
+    @SuppressWarnings("FutureReturnValueIgnored")
     @EventListener(ApplicationReadyEvent.class)
     void poll() {
         poller.scheduleWithFixedDelay(this::dispatch, 0, 500, TimeUnit.MILLISECONDS);
@@ -77,7 +80,7 @@ class JobDispatcher {
     void queueWake(QueueWakeup signal) {
         if (!poller.isShutdown() && queueWakeScheduled.compareAndSet(false, true)) {
             try {
-                poller.submit(() -> {
+                poller.execute(() -> {
                     queueWakeScheduled.set(false);
                     ingestQueue();
                 });
@@ -110,7 +113,7 @@ class JobDispatcher {
                     slots.release();
                     return;
                 }
-                running.submit(() -> {
+                running.execute(() -> {
                     try {
                         execute(attempt);
                     } finally {
@@ -144,7 +147,7 @@ class JobDispatcher {
         Future<JsonNode> exchange = running.submit(() -> worker.run(attempt.type(), attempt.envelope(), subscriber));
         try {
             JsonNode result = await(attempt, exchange);
-            if (result == UNREACHABLE) {
+            if (unreachable(result)) {
                 if (persist(() -> jobs.postpone(attempt, id))) return;
                 result = failed("engine_unavailable", "The processing service was not available.", true);
             }
@@ -194,6 +197,10 @@ class JobDispatcher {
         }
     }
 
+    /** The sentinel itself, not an equal node: an empty object is also a valid worker result (review E-43). */
+    @SuppressWarnings("ReferenceEquality")
+    private static boolean unreachable(JsonNode result) { return result == UNREACHABLE; }
+
     /** Marks an exchange that never reached the worker. */
     private static final JsonNode UNREACHABLE = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
 
@@ -227,6 +234,8 @@ class JobDispatcher {
                 : failed("ingestion_failed", "The server could not ingest the worker result.", true);
     }
 
+    // A cause that is itself (identity, not equality) ends the walk (review E-43).
+    @SuppressWarnings("ReferenceEquality")
     static boolean invalidResult(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
             if (cause instanceof org.springframework.dao.DataIntegrityViolationException) return true;

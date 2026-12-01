@@ -43,7 +43,7 @@ class OfferStore {
                    BigDecimal deviation, Selection selection, int update, String status, UUID createdBy, OffsetDateTime createdAt) {
         /** Vendors may change their offers: open, and the deadline not passed (BR-45). */
         boolean takesOffers() {
-            return "open".equals(status) && (deadline == null || deadline.isAfter(OffsetDateTime.now()));
+            return "open".equals(status) && (deadline == null || deadline.isAfter(OffsetDateTime.now(java.time.ZoneOffset.UTC)));
         }
     }
 
@@ -187,7 +187,7 @@ class OfferStore {
             BigDecimal rate = mine == null ? null : mine.rate();
             out.add(new OfferLine(line.key(), EstimateMath.text(rate), EstimateMath.text(EstimateMath.amount(rate, line.quantity())),
                     mine == null ? null : mine.note(), mine == null ? null : mine.item(),
-                    mine != null && mine.remembered() ? Boolean.TRUE : null, mine != null && mine.carried() ? Boolean.TRUE : null));
+                    (mine != null && mine.remembered()) ? Boolean.TRUE : null, (mine != null && mine.carried()) ? Boolean.TRUE : null));
         }
         return new Offer(offer.id(), offer.update(), offer.status(), List.copyOf(out), EstimateMath.text(OfferMath.total(lines, rates)),
                 OfferMath.missing(lines, rates), offer.notes(), offer.qualifications(), offer.validUntil(),

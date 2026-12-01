@@ -1082,7 +1082,7 @@ class NativeWorkerTest {
         stopWorkers();
         Thread.sleep(25_000);
         startWorkers();
-        awaitJob(parse, cookie, scaled(Duration.ofSeconds(180)));
+        awaitJob(parse, cookie, scaled(Duration.ofMinutes(3)));
         long waited = (System.nanoTime() - stopped) / 1_000_000;
         assertThat(database.queryForObject("SELECT attempts FROM jobs WHERE id = ?", Integer.class, java.util.UUID.fromString(parse)))
                 .as("attempts").isLessThanOrEqualTo(2);
@@ -1107,7 +1107,7 @@ class NativeWorkerTest {
             statement.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid <> pg_backend_pid() AND backend_type = 'client backend'");
         }
         awaitDatabase();
-        awaitJob(second, cookie, scaled(Duration.ofSeconds(180)));
+        awaitJob(second, cookie, scaled(Duration.ofMinutes(3)));
         assertThat(database.queryForObject("SELECT attempts FROM jobs WHERE id = ?", Integer.class, java.util.UUID.fromString(second)))
                 .as("attempts after a database restart").isLessThanOrEqualTo(2);
     }
@@ -1145,7 +1145,6 @@ class NativeWorkerTest {
                 .path("parseJobId").asText();
     }
 
-    /** Waits until the worker is at work on the job (past its download). */
     /**
      * Waits until the worker is on the job past its download, its result not yet given: what follows (a killed worker,
      * the database going away) happens in the middle of the job. On the queue transport a stage reaches the database
@@ -1161,7 +1160,7 @@ class NativeWorkerTest {
             String status = (String) row.get("status");
             if ("running".equals(status) && !Boolean.TRUE.equals(row.get("answered"))
                     && row.get("stage") != null && !"download".equals(row.get("stage"))) return;
-            if (!"queued".equals(status) && !"running".equals(status) || Boolean.TRUE.equals(row.get("answered")))
+            if ((!"queued".equals(status) && !"running".equals(status)) || Boolean.TRUE.equals(row.get("answered")))
                 throw new AssertionError("The job ended (" + status + ") before it was seen running past its download.");
             Thread.sleep(100);
         }
@@ -1200,7 +1199,7 @@ class NativeWorkerTest {
     }
 
     private JsonNode awaitJob(String job, Cookie cookie) throws Exception {
-        return awaitJob(job, cookie, scaled(Duration.ofSeconds(120)));
+        return awaitJob(job, cookie, scaled(Duration.ofMinutes(2)));
     }
 
     private JsonNode awaitJob(String job, Cookie cookie, Duration timeout) throws Exception {

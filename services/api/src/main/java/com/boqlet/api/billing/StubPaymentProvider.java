@@ -68,7 +68,7 @@ public class StubPaymentProvider implements PaymentProvider {
         String header = headers.getOrDefault(HEADER, "");
         String timestamp = null;
         String signature = null;
-        for (String part : header.split(",")) {
+        for (String part : header.split(",", -1)) {
             String[] pair = part.strip().split("=", 2);
             if (pair.length != 2) continue;
             if (pair[0].equals("t")) timestamp = pair[1];

@@ -45,7 +45,7 @@ class StorageGrantsTest {
                 "orgs/o/models/v/p/attempt-2/scene.json");
         assertThat(table(grant, "get").get("orgs/o/uploads/v/source.ifc")).startsWith("https://storage.test/GET/");
         assertThat(table(grant, "put").values()).allMatch(url -> url.startsWith("https://storage.test/PUT/"));
-        assertThat(OffsetDateTime.parse((String) grant.get("expiresAt"))).isAfter(OffsetDateTime.now().plusMinutes(44));
+        assertThat(OffsetDateTime.parse((String) grant.get("expiresAt"))).isAfter(OffsetDateTime.now(java.time.ZoneOffset.UTC).plusMinutes(44));
     }
 
     @Test

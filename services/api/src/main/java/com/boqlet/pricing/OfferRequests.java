@@ -115,7 +115,7 @@ class OfferRequests {
         if (currency == null || currency.isBlank() || currency.length() > 64) {
             throw PricingAccess.invalid("invalid_body", "Name the request's currency.", Map.of("field", "currency"));
         }
-        if (input.deadline() != null && !input.deadline().isAfter(OffsetDateTime.now())) {
+        if (input.deadline() != null && !input.deadline().isAfter(OffsetDateTime.now(java.time.ZoneOffset.UTC))) {
             throw PricingAccess.invalid("invalid_body", "The deadline is in the past.", Map.of("field", "deadline"));
         }
         UUID id = Ids.newId();
@@ -409,7 +409,7 @@ class OfferRequests {
         var request = store.lockRequest(id);
         var scope = manageable(request, actor);
         if ("cancelled".equals(request.status())) throw invalidStatus(request.status());
-        if (input == null || input.deadline() == null || !input.deadline().isAfter(OffsetDateTime.now())) {
+        if (input == null || input.deadline() == null || !input.deadline().isAfter(OffsetDateTime.now(java.time.ZoneOffset.UTC))) {
             throw PricingAccess.invalid("invalid_body", "Choose a deadline in the future.", Map.of("field", "deadline"));
         }
         database.update("""

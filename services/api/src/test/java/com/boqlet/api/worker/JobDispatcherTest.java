@@ -32,7 +32,7 @@ class JobDispatcherTest {
     private final WorkerClient worker = mock(WorkerClient.class);
     private final JobDispatcher dispatcher = new JobDispatcher(jobs, worker, new StoredJson(mapper), 1, Duration.ofMinutes(1));
     private final Jobs.Attempt attempt = new Jobs.Attempt(UUID.randomUUID(), "parse", UUID.randomUUID(), UUID.randomUUID(),
-            UUID.randomUUID(), UUID.randomUUID(), "orgs/x/models/y/", mapper.createObjectNode(), 1, 3, "1", OffsetDateTime.now(), true);
+            UUID.randomUUID(), UUID.randomUUID(), "orgs/x/models/y/", mapper.createObjectNode(), 1, 3, "1", OffsetDateTime.now(java.time.ZoneOffset.UTC), true);
 
     @Test
     void aWorkerThatRefusesTheConnectionLeavesTheJobWaitingWithoutUsingAnAttempt() throws Exception {

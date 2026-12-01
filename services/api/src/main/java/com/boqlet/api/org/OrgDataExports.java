@@ -214,7 +214,7 @@ public class OrgDataExports {
     void wake() {
         if (running.isShutdown() || !slots.tryAcquire()) return;
         try {
-            running.submit(() -> {
+            running.execute(() -> {
                 try {
                     for (Claimed claimed = claim(); claimed != null; claimed = claim()) run(claimed);
                 } catch (RuntimeException failure) {

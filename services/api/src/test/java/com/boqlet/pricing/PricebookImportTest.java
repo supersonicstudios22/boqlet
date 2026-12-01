@@ -32,7 +32,7 @@ class PricebookImportTest {
     private static List<Existing> pricebook(int items) {
         var existing = new ArrayList<Existing>();
         for (int i = 1; i <= items; i++) {
-            existing.add(new Existing(UUID.nameUUIDFromBytes(("R-" + i).getBytes()), "R-" + i, "Item " + i, i % 2 == 0 ? "m2" : "m3",
+            existing.add(new Existing(UUID.nameUUIDFromBytes(("R-" + i).getBytes(java.nio.charset.StandardCharsets.UTF_8)), "R-" + i, "Item " + i, i % 2 == 0 ? "m2" : "m3",
                     new BigDecimal(i + ".5"), "Masonry", DATE, ""));
         }
         return existing;
@@ -68,7 +68,7 @@ class PricebookImportTest {
         rows.set(3, List.of("R-2", "Item 2", "m2", "abc", "", "", ""));
         var result = PricebookImport.diff(rows, pricebook(4));
         assertThat(result.problems()).extracting(p -> p.row() + ":" + p.column()).containsExactly("4:Rate");
-        assertThat(result.delete()).containsExactly(UUID.nameUUIDFromBytes("R-4".getBytes()));
+        assertThat(result.delete()).containsExactly(UUID.nameUUIDFromBytes("R-4".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         assertThat(result.upsert()).isEmpty();
     }
 

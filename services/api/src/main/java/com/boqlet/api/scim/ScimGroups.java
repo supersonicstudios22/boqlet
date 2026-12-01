@@ -78,12 +78,12 @@ public class ScimGroups {
         list.putArray("schemas").add(Scim.LIST);
         list.put("totalResults", total).put("startIndex", start).put("itemsPerPage", rows.size());
         var resources = list.putArray("Resources");
-        rows.forEach(row -> resources.add(view(org, row, withMembers)));
+        rows.forEach(row -> resources.add(view(row, withMembers)));
         return list;
     }
 
     public ObjectNode get(UUID org, String id, boolean withMembers) {
-        return view(org, require(org, Scim.id(id)), withMembers);
+        return view(require(org, Scim.id(id)), withMembers);
     }
 
     @Transactional
@@ -107,7 +107,7 @@ public class ScimGroups {
         data.put("defaultRole", "viewer");
         put(data, members);
         record(caller, "scim.group_created", team, data);
-        return view(org, require(org, team), true);
+        return view(require(org, team), true);
     }
 
     /** PUT: the name and the whole member list. */
@@ -118,14 +118,14 @@ public class ScimGroups {
         Row row = require(org, Scim.id(id));
         if (body == null || !body.isObject()) throw Scim.invalid("invalidSyntax", "A Group is a JSON object.");
         var data = new LinkedHashMap<String, Object>();
-        if (body.has("displayName")) rename(org, row, displayName(body.get("displayName")), data);
+        if (body.has("displayName")) rename(row, displayName(body.get("displayName")), data);
         if (body.has("externalId")) externalId(row, Scim.text(body.get("externalId"), "externalId", 500, false));
         var members = new Members();
         set(org, row.id(), values(body.get("members")), members);
         put(data, members);
         touch(row.id());
         if (!data.isEmpty()) record(caller, "scim.group_updated", row.id(), data);
-        return view(org, require(org, row.id()), true);
+        return view(require(org, row.id()), true);
     }
 
     /** PATCH (RFC 7644 §3.5.2): members added, removed or replaced; the name or `externalId` replaced. */
@@ -151,7 +151,7 @@ public class ScimGroups {
             var single = MEMBER_PATH.matcher(path);
             if (single.matches()) {
                 if (!op.equals("remove")) throw Scim.invalid("invalidPath", "Add members with the path `members`.");
-                remove(org, row.id(), List.of(single.group(1)), members);
+                remove(row.id(), List.of(single.group(1)), members);
                 continue;
             }
             apply(org, row, op, Scim.path(path, Scim.GROUP), value, members, data);
@@ -178,13 +178,13 @@ public class ScimGroups {
                     case "replace" -> set(org, row.id(), values(value), members);
                     default -> {
                         if (value == null || value.isNull()) set(org, row.id(), List.of(), members);
-                        else remove(org, row.id(), values(value), members);
+                        else remove(row.id(), values(value), members);
                     }
                 }
             }
             case "displayname" -> {
                 if (op.equals("remove")) throw Scim.immutable("A team needs a name.");
-                rename(org, row, displayName(value), data);
+                rename(row, displayName(value), data);
             }
             case "externalid" -> externalId(row, op.equals("remove") ? null : Scim.text(value, "externalId", 500, false));
             case "id", "schemas", "meta" -> { /* read only, sent back by some providers: nothing to change */ }
@@ -192,7 +192,7 @@ public class ScimGroups {
         }
     }
 
-    private void rename(UUID org, Row row, String name, Map<String, Object> data) {
+    private void rename(Row row, String name, Map<String, Object> data) {
         if (name.equals(row.name())) return;
         try {
             database.update("UPDATE teams SET name = ?, updated_at = now() WHERE id = ?", name, row.id());
@@ -221,7 +221,7 @@ public class ScimGroups {
         if (size > MAX_MEMBERS) throw Scim.invalid("invalidValue", "A team has at most " + MAX_MEMBERS + " people.");
     }
 
-    private void remove(UUID org, UUID team, List<String> ids, Members members) {
+    private void remove(UUID team, List<String> ids, Members members) {
         for (String value : new LinkedHashSet<>(ids)) {
             UUID user = uuid(value);
             if (user != null && database.update("DELETE FROM team_members WHERE team_id = ? AND user_id = ?", team, user) == 1) {
@@ -237,7 +237,7 @@ public class ScimGroups {
             if (user != null) keep.add(user.toString());
         }
         var current = database.queryForList("SELECT user_id FROM team_members WHERE team_id = ?", UUID.class, team);
-        remove(org, team, current.stream().map(UUID::toString).filter(user -> !keep.contains(user)).toList(), members);
+        remove(team, current.stream().map(UUID::toString).filter(user -> !keep.contains(user)).toList(), members);
         add(org, team, ids, members);
     }
 
@@ -301,7 +301,7 @@ public class ScimGroups {
                 .isEmpty()) throw Scim.notFound();
     }
 
-    private ObjectNode view(UUID org, Row row, boolean withMembers) {
+    private ObjectNode view(Row row, boolean withMembers) {
         ObjectNode group = json.createObjectNode();
         group.putArray("schemas").add(Scim.GROUP);
         group.put("id", row.id().toString());

@@ -258,7 +258,7 @@ class ShareLinks {
     }
 
     private static boolean canRevoke(Link link, UUID actor, Project project, boolean admin) {
-        return admin || BoqAccess.allowed(project.getPermissions(), "revokeShares") || actor.equals(link.creator()) && canShare(project);
+        return admin || BoqAccess.allowed(project.getPermissions(), "revokeShares") || (actor.equals(link.creator()) && canShare(project));
     }
 
     private static ShareInclude options(ShareInclude patch, ShareInclude base) {

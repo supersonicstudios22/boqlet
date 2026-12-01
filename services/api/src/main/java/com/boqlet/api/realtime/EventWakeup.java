@@ -5,6 +5,7 @@ import com.boqlet.api.worker.QueueWakeup;
 import jakarta.annotation.PreDestroy;
 import java.sql.SQLException;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
 import org.postgresql.PGConnection;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -25,12 +26,18 @@ class EventWakeup {
     }
 
     @EventListener(ApplicationReadyEvent.class)
-    void start() { listener.submit(this::listen); }
+    void start() { listener.execute(this::listen); }
 
     synchronized long generation() { return generation; }
 
+    /** Waits until the generation moves past `observed`, at most a second (a spurious wakeup waits on). */
     synchronized void await(long observed) throws InterruptedException {
-        if (observed == generation) wait(1000);
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(1);
+        while (observed == generation) {
+            long left = deadline - System.nanoTime();
+            if (left <= 0) return;
+            TimeUnit.NANOSECONDS.timedWait(this, left);
+        }
     }
 
     private synchronized void wake() {

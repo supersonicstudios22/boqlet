@@ -159,8 +159,8 @@ class BoqInputs {
         if (!modelsById(oldInputs.path("models")).equals(modelsById(inputs.path("models")))) out.add("inputs.models");
         if (!equal(oldInputs, inputs, "ruleSetVersionId")) out.add("inputs.ruleSet");
         if (!equal(oldInputs, inputs, "classificationVersionIds")) out.add("inputs.classifications");
-        if (!equal(oldInputs, inputs, "dictionaryVersionIds") || !equal(before, after, "projectDictionaryVersionId")
-                && (relevant == null || projectDictionaryChanged(before, after, relevant))) {
+        if (!equal(oldInputs, inputs, "dictionaryVersionIds") || (!equal(before, after, "projectDictionaryVersionId")
+                && (relevant == null || projectDictionaryChanged(before, after, relevant)))) {
             out.add("inputs.dictionaries");
         }
         if (!equal(oldInputs, inputs, "federationVersionId")) out.add("inputs.federation");

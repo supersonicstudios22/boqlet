@@ -12,6 +12,7 @@ import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.URLDecoder;
@@ -56,7 +57,7 @@ public final class StubIdentityProvider implements AutoCloseable {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         keys.add(new RSAKeyGenerator(2048).keyID("key-1").generate());
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server = HttpServer.create(new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), 0), 0);
         issuer = "http://127.0.0.1:" + server.getAddress().getPort() + "/realms/test";
         server.createContext("/realms/test/.well-known/openid-configuration", exchange -> send(exchange, 200, """
                 {"issuer":"%1$s","authorization_endpoint":"%1$s/auth","token_endpoint":"%1$s/token","jwks_uri":"%1$s/certs",
@@ -113,7 +114,7 @@ public final class StubIdentityProvider implements AutoCloseable {
     public String idTokenSignedElsewhere(String audience, String nonce) throws Exception {
         var other = new RSAKeyGenerator(2048).keyID(keys.getFirst().getKeyID()).generate();
         var claims = new JWTClaimsSet.Builder().issuer(issuer).audience(audience).subject("subject-1").claim("nonce", nonce)
-                .claim("email", "person@example.test").issueTime(new Date()).expirationTime(Date.from(Instant.now().plusSeconds(300)));
+                .claim("email", "person@example.test").issueTime(Date.from(Instant.now())).expirationTime(Date.from(Instant.now().plusSeconds(300)));
         var jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(other.getKeyID()).build(), claims.build());
         jwt.sign(new RSASSASigner(other));
         return jwt.serialize();
@@ -122,7 +123,7 @@ public final class StubIdentityProvider implements AutoCloseable {
     /** An ID token signed with the client secret (HS256): a key-confusion attempt the client must refuse. */
     public String idTokenSignedWithSecret(String audience, String nonce) throws Exception {
         var claims = new JWTClaimsSet.Builder().issuer(issuer).audience(audience).subject("subject-1").claim("nonce", nonce)
-                .claim("email", "person@example.test").issueTime(new Date()).expirationTime(Date.from(Instant.now().plusSeconds(300)));
+                .claim("email", "person@example.test").issueTime(Date.from(Instant.now())).expirationTime(Date.from(Instant.now().plusSeconds(300)));
         var jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claims.build());
         jwt.sign(new MACSigner(java.util.Arrays.copyOf(clientSecret.getBytes(StandardCharsets.UTF_8), 32)));
         return jwt.serialize();
@@ -174,7 +175,7 @@ public final class StubIdentityProvider implements AutoCloseable {
     private static Map<String, String> query(String raw) {
         var out = new HashMap<String, String>();
         if (raw == null) return out;
-        for (String pair : raw.split("&")) {
+        for (String pair : raw.split("&", -1)) {
             int eq = pair.indexOf('=');
             if (eq > 0) out.put(URLDecoder.decode(pair.substring(0, eq), StandardCharsets.UTF_8),
                     URLDecoder.decode(pair.substring(eq + 1), StandardCharsets.UTF_8));

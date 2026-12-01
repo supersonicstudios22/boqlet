@@ -63,7 +63,7 @@ public class Announcements {
     @Transactional
     public Announcement create(UUID actor, AnnouncementInput input) {
         var value = Value.of(input);
-        if (!value.endsAt().isAfter(OffsetDateTime.now())) throw invalid("Choose an end time in the future.");
+        if (!value.endsAt().isAfter(OffsetDateTime.now(java.time.ZoneOffset.UTC))) throw invalid("Choose an end time in the future.");
         UUID id = Ids.newId();
         database.update("""
                 INSERT INTO announcements (id, text, link, level, starts_at, ends_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)

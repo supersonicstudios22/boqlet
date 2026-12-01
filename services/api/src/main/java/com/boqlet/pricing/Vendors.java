@@ -51,7 +51,6 @@ class Vendors {
     private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
     private final JdbcTemplate database;
     private final PricingAccess access;
-    private final OrgAccess orgs;
     private final IdentityService identities;
     private final Pricebooks pricebooks;
     private final AuditWriter audit;
@@ -61,13 +60,12 @@ class Vendors {
     private final com.boqlet.api.identity.Mfa mfa;
     private final String app;
 
-    Vendors(JdbcTemplate database, PricingAccess access, OrgAccess orgs, IdentityService identities, Pricebooks pricebooks,
+    Vendors(JdbcTemplate database, PricingAccess access, IdentityService identities, Pricebooks pricebooks,
             AuditWriter audit, ModuleMail mail, VendorTokens tokens, RateLimits rates, com.boqlet.api.identity.Mfa mfa,
             @Value("${BOQLET_APP_URL:http://localhost:3000}") String app) {
         this.mfa = mfa;
         this.database = database;
         this.access = access;
-        this.orgs = orgs;
         this.identities = identities;
         this.pricebooks = pricebooks;
         this.audit = audit;
@@ -82,7 +80,7 @@ class Vendors {
                 UUID vendor, UUID shared, OffsetDateTime expires, OffsetDateTime invitedAt, OffsetDateTime acceptedAt,
                 UUID invitedBy, OffsetDateTime sharedSince, OffsetDateTime lastActivity) {
         boolean expired() {
-            return "invited".equals(status) && expires != null && expires.isBefore(OffsetDateTime.now());
+            return "invited".equals(status) && expires != null && expires.isBefore(OffsetDateTime.now(java.time.ZoneOffset.UTC));
         }
     }
 

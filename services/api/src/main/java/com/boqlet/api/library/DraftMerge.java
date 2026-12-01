@@ -109,7 +109,7 @@ public final class DraftMerge {
         var taken = new TreeSet<String>();
         var conflicts = new ArrayList<PatchConflict>();
         var settle = new Object() {
-            /** True when the clone's change goes (theirs). */
+            // True when the clone's change goes (theirs).
             boolean theirs(String key, JsonNode mine, JsonNode b, JsonNode t) {
                 conflicts.add(new PatchConflict(key, copy(mine), copy(b), copy(t)));
                 if (choices.getOrDefault(key, keep) == Side.THEIRS) {
@@ -152,7 +152,7 @@ public final class DraftMerge {
                 JsonNode mine = property.getValue();
                 JsonNode b = base.path(field).get(name), t = latest.path(field).get(name);
                 // a slot merges field by field into the original's; the others replace the original's value whole
-                boolean differs = field.equals("params") && mine.isObject() ? fieldsDiffer(mine, b, t) : !Objects.equals(b, t);
+                boolean differs = (field.equals("params") && mine.isObject()) ? fieldsDiffer(mine, b, t) : !Objects.equals(b, t);
                 if (!(differs && settle.theirs(field + ":" + name, mine, b, t))) out.set(name, mine.deepCopy());
             });
             if (out.isEmpty() && !field.equals("params")) doc.remove(field);

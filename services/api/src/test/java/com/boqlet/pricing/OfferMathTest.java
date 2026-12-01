@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  */
 class OfferMathTest {
     private static Frozen line(String key, String unit, String quantity) {
-        return new Frozen(key, key.toUpperCase(), "C-" + key, List.of(), "Item " + key, unit, quantity == null ? null : new BigDecimal(quantity), "unchanged");
+        return new Frozen(key, key.toUpperCase(java.util.Locale.ROOT), "C-" + key, List.of(), "Item " + key, unit, quantity == null ? null : new BigDecimal(quantity), "unchanged");
     }
 
     private static Map<String, BigDecimal> rates(Object... pairs) {
@@ -73,7 +73,7 @@ class OfferMathTest {
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();
         UUID third = UUID.randomUUID();
-        var now = OffsetDateTime.now();
+        var now = OffsetDateTime.now(java.time.ZoneOffset.UTC);
         var vendors = List.of(
                 new Submitted(first, "Alpha", UUID.randomUUID(), rates("a", "10", "b", "100", "c", "5"), Map.of("b", "incl. pump"), now, null, "", ""),
                 new Submitted(second, "Beta", UUID.randomUUID(), rates("a", "12", "b", "90", "c", "6"), Map.of(), now, null, "", ""),

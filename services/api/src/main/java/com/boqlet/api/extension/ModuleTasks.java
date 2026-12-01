@@ -21,6 +21,9 @@ class ModuleTasks {
         this.transactions = transactions;
     }
 
+    // The handles are not kept: the tasks run until the context closes, and Spring's TaskScheduler logs a failed run of a
+    // repeating task and keeps its schedule (its default error handler), so nothing waits on them (review E-43).
+    @SuppressWarnings("FutureReturnValueIgnored")
     @EventListener(ApplicationReadyEvent.class)
     void schedule() {
         for (var module : modules.installed()) {

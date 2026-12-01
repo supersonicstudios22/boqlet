@@ -107,8 +107,8 @@ final class EstimateMath {
             priced.add(new EstimateLine(line.key(), line.positionNo(), line.itemCode(), line.path(), line.description(),
                     line.unit(), line.quantity(), text(rate), text(amount), price == null ? null : price.source(),
                     price == null ? null : price.priceDate(), stale ? Boolean.TRUE : null,
-                    price != null && price.unitMismatch() ? Boolean.TRUE : null,
-                    price == null && otherCurrency.contains(line.key()) ? Boolean.TRUE : null,
+                    (price != null && price.unitMismatch()) ? Boolean.TRUE : null,
+                    (price == null && otherCurrency.contains(line.key())) ? Boolean.TRUE : null,
                     price == null ? null : price.note()));
             int levels = Math.max(1, line.path().size());
             for (int depth = 0; depth < levels; depth++) {

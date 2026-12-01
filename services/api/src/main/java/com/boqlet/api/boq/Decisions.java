@@ -89,19 +89,19 @@ public class Decisions {
     }
 
     /** A decision with its answer in words (review C-18): what the decisions CSV writes next to the stored value. */
-    public record Readable(Decision decision, String answer) {}
+    public record ReadableDecision(Decision decision, String answer) {}
 
     /** The current answers, then those replaced or cleared, newest first (review D-25). */
-    public List<Readable> readable(UUID project, UUID actor) {
+    public List<ReadableDecision> readable(UUID project, UUID actor) {
         var scope = projects.require(project, actor);
         var terms = library.termLabels(scope.getOrgId(), project);
-        var out = new ArrayList<Readable>();
-        active(project).forEach(row -> out.add(new Readable(view(row), answerText(row, terms))));
+        var out = new ArrayList<ReadableDecision>();
+        active(project).forEach(row -> out.add(new ReadableDecision(view(row), answerText(row, terms))));
         database.query("""
                 SELECT * FROM decisions WHERE project_id = ? AND superseded_at IS NOT NULL ORDER BY superseded_at DESC, id DESC
                 """, row -> {
             var saved = row(row, 0);
-            out.add(new Readable(past(row), answerText(saved, terms)));
+            out.add(new ReadableDecision(past(row), answerText(saved, terms)));
         }, project);
         return out;
     }
@@ -163,7 +163,7 @@ public class Decisions {
             JsonNode stored = question(project, key);
             if (stored == null && existing != null) stored = existing.question();
             JsonNode answer = json.tree(provided.get());
-            check(key, input.getKind(), answer, stored, project, actor);
+            check(key, input.getKind(), answer, stored);
             String note = input.getNote() == null || input.getNote().isBlank() ? null : input.getNote().strip();
             boolean answerChanged = existing == null || !same(existing.answer(), answer);
             if (answerChanged) updated.add(key);
@@ -430,7 +430,7 @@ public class Decisions {
         for (var revision : revisions) boqs.withdrawIfReview(access.revision(revision.getRevisionId(), actor), actor, "decision_changed");
     }
 
-    private void check(String key, String kind, JsonNode answer, JsonNode question, UUID project, UUID actor) {
+    private void check(String key, String kind, JsonNode answer, JsonNode question) {
         if (!(answer.isNull() || answer.isNumber() || answer.isBoolean() || answer.isTextual())) {
             throw badAnswer(key, "Choose a scalar answer.");
         }

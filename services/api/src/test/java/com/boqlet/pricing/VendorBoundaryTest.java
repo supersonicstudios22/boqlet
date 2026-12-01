@@ -95,7 +95,7 @@ class VendorBoundaryTest {
 
     private Request request(String status) {
         return new Request(requestId, firm, UUID.randomUUID(), UUID.randomUUID(), null, null, "Shell", "", null, "", "EUR", null, true,
-                new BigDecimal("30"), new Selection(true, null, null, null, null), 0, status, member, OffsetDateTime.now());
+                new BigDecimal("30"), new Selection(true, null, null, null, null), 0, status, member, OffsetDateTime.now(java.time.ZoneOffset.UTC));
     }
 
     private Invitation invitation(UUID owner) {
@@ -176,13 +176,13 @@ class VendorBoundaryTest {
     // ───────────────────────────── vendors: links and invitations ─────────────────────────────
 
     private Vendors vendors(JdbcTemplate db, PricingAccess access, IdentityService identities, Pricebooks pricebooks) {
-        return new Vendors(db, access, mock(OrgAccess.class), identities, pricebooks, mock(AuditWriter.class), mock(ModuleMail.class),
+        return new Vendors(db, access, identities, pricebooks, mock(AuditWriter.class), mock(ModuleMail.class),
                 new VendorTokens("s".repeat(48)), mock(RateLimits.class), mock(Mfa.class), "http://localhost:3000");
     }
 
     private Vendors.Link link(String status, UUID owner, UUID shared) {
         return new Vendors.Link(UUID.randomUUID(), firm, "acme@example.com", "Acme", "", List.of(), status, owner, shared,
-                OffsetDateTime.now().plusDays(10), OffsetDateTime.now(), null, member, null, null);
+                OffsetDateTime.now(java.time.ZoneOffset.UTC).plusDays(10), OffsetDateTime.now(java.time.ZoneOffset.UTC), null, member, null, null);
     }
 
     @Test

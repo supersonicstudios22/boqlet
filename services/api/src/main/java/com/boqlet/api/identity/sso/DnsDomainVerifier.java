@@ -19,7 +19,8 @@ class DnsDomainVerifier implements DomainVerifier {
 
     // BanJNDI guards against JNDI lookups that bind or deserialize objects (LDAP, RMI). Only the DNS provider is named
     // here (`DnsContextFactory`), and `getAttributes` on it reads resource records as strings; nothing is deserialized.
-    @SuppressWarnings("BanJNDI")
+    // JdkObsolete: JNDI's InitialDirContext takes its environment as a Hashtable; there is no other type to pass.
+    @SuppressWarnings({"BanJNDI", "JdkObsolete"})
     @Override
     public boolean hasTxtRecord(String name, String value) {
         var environment = new Hashtable<String, String>();

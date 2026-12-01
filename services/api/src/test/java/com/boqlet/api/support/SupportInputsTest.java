@@ -96,7 +96,7 @@ class SupportInputsTest {
     @Test
     void creatingAnAnnouncementThatHasAlreadyEndedIsRefused() {
         var announcements = new Announcements(database);
-        var past = OffsetDateTime.now().minusDays(2);
+        var past = OffsetDateTime.now(java.time.ZoneOffset.UTC).minusDays(2);
         assertThat(status(() -> announcements.create(UUID.randomUUID(), new AnnouncementInput("Old", AnnouncementLevel.INFO, past, past.plusHours(1)))))
                 .isEqualTo(HttpStatus.BAD_REQUEST);
         verify(database, never()).update(anyString(), any(Object[].class));

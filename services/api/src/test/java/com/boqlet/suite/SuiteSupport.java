@@ -249,10 +249,6 @@ public class SuiteSupport {
             return Map.of("updated", database.update("UPDATE users SET platform_role = 'admin' WHERE id = ?", user));
         }
 
-        /**
-         * Signs a stub payment-provider webhook body (review D-15), as a provider would: answers the
-         * `Boqlet-Signature` header for the exact body text sent, signed now, or `{at}` (unix seconds).
-         */
         /** Runs the trials-and-passes job now (review D-16), after the test clock moved: notices, then ends. */
         @PostMapping("/billing/terms")
         Map<String, Object> runTerms() {
@@ -260,6 +256,10 @@ public class SuiteSupport {
             return Map.of("ran", true);
         }
 
+        /**
+         * Signs a stub payment-provider webhook body (review D-15), as a provider would: answers the
+         * `Boqlet-Signature` header for the exact body text sent, signed now, or `{at}` (unix seconds).
+         */
         @PostMapping("/billing/sign")
         Map<String, Object> signWebhook(@RequestBody Map<String, Object> body) {
             String text = String.valueOf(body.get("body"));

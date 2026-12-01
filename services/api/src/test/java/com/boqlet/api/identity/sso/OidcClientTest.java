@@ -163,7 +163,7 @@ class OidcClientTest {
         assertThat(OutboundHttp.internal(InetAddress.getByName("169.254.169.254"))).isTrue();
         assertThat(OutboundHttp.internal(InetAddress.getByName("100.64.0.1"))).isTrue();
         assertThat(OutboundHttp.internal(InetAddress.getByName("fd00::1"))).isTrue();
-        assertThat(OutboundHttp.internal(InetAddress.getByName("::1"))).isTrue();
+        assertThat(OutboundHttp.internal(InetAddress.getByAddress(new byte[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}))).isTrue();
         assertThat(OutboundHttp.internal(InetAddress.getByName("8.8.8.8"))).isFalse();
         assertThat(OutboundHttp.internal(InetAddress.getByName("2001:4860:4860::8888"))).isFalse();
         // Loopback is allowed only with BOQLET_SSO_ALLOW_LOCAL_HTTP (tests, the local stack).

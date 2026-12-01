@@ -215,7 +215,6 @@ public class Orgs {
         record(org, actor, "member.removed", "user", user, Map.of("role", oldRole.getValue(), "left", self));
     }
 
-    /** The plan the org is on (its subscription's). */
     /** The plan the org rests on for `ownedOrgsPerUser`: after a trial or pass, the plan it drops to (review D-16). */
     String plan(UUID org) {
         return database.queryForObject("SELECT coalesce(fallback_plan_id, plan_id) FROM subscriptions WHERE org_id = ?", String.class, org);
