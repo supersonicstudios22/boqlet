@@ -219,7 +219,9 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   review A-36, the HTTP worker's shared secret (`BOQLET_WORKER_TOKEN`; on the pilot only once the
   operator has set `WORKER_TOKEN`, `docs/operations/pilot.md`). Before a wider rollout: a scoped
   storage identity ([../architecture/security.md](../architecture/security.md)).
-- Not built (TF-048): MFA (also for platform admins) and enterprise SSO; an audit row for a failed
+- Two-step sign-in is an authenticator app (TOTP) with recovery codes (review D-47): no WebAuthn or passkeys yet; the
+  local stack and the Java suite run with the platform-admin requirement off (`BOQLET_PLATFORM_ADMIN_MFA=false`).
+- Not built (TF-048): enterprise SSO; an audit row for a failed
   permission check (a refused billing webhook is audited since review D-15); per-org data export and account deletion with
   "deleted user" audit references. `auth_throttled` (sign-in, set-password) answers without
   `Retry-After`, and the 429 codes differ (`rate_limited` elsewhere) (TF-047).
