@@ -27,7 +27,10 @@ Skip bugs marked `fixed` or `cannot reproduce`. For a bug with a `Related gap` t
    - Any baseline difference must be intended by this fix. Update the baseline in the same commit and note it in the bug's section.
    - Anything unintended is a regression. Fix it before moving on.
 8. Update `QA-REPORT.md`: set the status to `fixed`, add the commit hash, and add a short "Resolution" note with the root cause and the test added. New bugs you discover become new rows (next free ID, status `open`, with full details), never silent extra scope.
-9. Commit directly on `main`, one commit per bug, with the message `fix(BUG-xxx): <title>`. Never push.
+9. Commit directly on `main`, one commit per bug, with the message `fix(BUG-xxx): <title>`. Then push it, so each fix deploys on its own and stays traceable:
+   - Push only when every check of step 7 passed on this commit. Never push red, never force-push. Every push to `main` deploys to booqlet.com (P51).
+   - Before pushing, run `git pull --rebase origin main` (other sessions may have pushed). If the pull refuses because of uncommitted changes that are not yours (another session in the same folder), or the rebase conflicts, stop and report; never stash, discard or resolve someone else's work. If the rebase brought in changes, rerun the checks the incoming commits can affect (CLAUDE.md; BLUEPRINT.md §5.0's check economy) before pushing.
+   - After pushing, check the CI run for the commit (`gh run list --branch main -L 3`). If it fails, fixing it comes before the next bug: record the failure in the bug's section and treat it as a regression.
 
 For all testing, use only publicly available IFC files: the set from `docs/review/tools/fetch-samples.sh`, plus edge-case files generated from them by a committed script. If a fix needs a case the set doesn't cover, add another public file to `fetch-samples.sh` with its source URL and checksum. Never use private or hand-made models.
 
@@ -35,14 +38,14 @@ If a bug can't be fixed (external dependency, needs an owner decision that judge
 
 ## Running `all`, `critical` or `high`
 
-Keep context lean. You are the orchestrator: for each bug, spawn a fresh subagent with the bug's ID, its details section and the steps above. Run the subagents one at a time, never in parallel. After each one returns, check its result yourself: the tracker row is updated, the commit exists, and the QA script passes. Then start the next.
+Keep context lean. You are the orchestrator: for each bug, spawn a fresh subagent with the bug's ID, its details section and the steps above. Run the subagents one at a time, never in parallel. After each one returns, check its result yourself: the tracker row is updated, the commit exists, the QA script passes, and it is pushed with its CI run green. Then start the next.
 
 When the selected bugs are all done:
 
 1. **Full QA re-run:** run every script in `docs/review/qa/scripts/` across every scenario, not just the fixed ones.
 2. Run every check on the final state.
 3. Append a "Re-test" section to `QA-REPORT.md`: the date, pass/fail per scenario, any new failures as new bug rows, and the remaining open and blocked bugs.
-4. Commit.
+4. Commit and push, as step 9 says.
 
 ## Finish
 
