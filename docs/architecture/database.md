@@ -79,6 +79,11 @@ migration wins**; tables added during the build are listed above but not all are
 | `sso_identities` | issuer, subject, user_id, org_id, last_sign_in_at | pk(issuer, subject), idx(user_id) (V46) |
 | `org_scim_tokens` | id, org_id, token_hash, created_by, last_used_at, revoked_at | unique(token_hash), unique(org_id) where not revoked (V46) |
 | `org_scim_users` | org_id, user_id, external_id, active, deleted_at | pk(org_id, user_id) (V46) |
+| `user_mfa` | user_id, secret (TOTP), confirmed_at, last_step (no code used twice), recovery_hashes (sha256 of the unused recovery codes) | pk(user_id), cascades with the user (V44) |
+| `org_data_exports` | id, org_id, status `queued`/`running`/`succeeded`/`failed`/`expired`, created_by, started_at, heartbeat_at, finished_at, expires_at, attempts, storage_key, file_name, size_bytes, files, error | idx(org_id, created_at desc), one queued or running per org (V45) |
+| `support_messages` | id, user_id, org_id, subject, body (PII: the person's own text), page, created_at, handled_at, handled_by (V47) | idx(created_at desc, id) |
+| `announcements` | id, text, link, level, starts_at, ends_at, created_by, created_at, updated_at (V47) | idx(ends_at, starts_at) |
+| `announcement_dismissals` | announcement_id, user_id, dismissed_at (V47) | pk(announcement_id, user_id); cascades with both |
 
 Not built: `billing_events` (no billing provider, D7).
 ## Projects and models
