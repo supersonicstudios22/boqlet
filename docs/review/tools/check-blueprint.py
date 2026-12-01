@@ -28,7 +28,7 @@ progress = (REVIEW / "PROGRESS.md").read_text(encoding="utf-8")
 FINDING_RE = re.compile(r"\b(?:ENG|PRD|CAS|QS|LEAD|UX|VER)-\d{3}\b")
 FM_RE = re.compile(r"\bFM-\d{2,3}\b")
 ITEM_RE = re.compile(r"\b[ABCDE]-\d{2}\b")
-NEW_RE = re.compile(r"\bN-\d{2}\b")  # Phase E items trace to PROGRESS.md's "New items discovered" rows
+NEW_RE = re.compile(r"\bN-\d{2,3}\b")  # Phase E items trace to PROGRESS.md's "New items discovered" rows
 errors: list[str] = []
 
 # ---- items

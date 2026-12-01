@@ -212,6 +212,7 @@ State after WP-E4 (2026-12-01, baseline recaptured): entry check from a clean wo
 | WP-E7b | The Java OIDC path removed (split from WP-E7) | todo | WP-E7 | E-24b |  |  |  |  |
 | WP-E8b | The server-grouped sheet II (split from WP-E8) | todo | WP-E8 | E-30b |  |  |  |  |
 | WP-E10b | Strict mypy on the geometry kernel (split from WP-E10) | todo | WP-E10 | E-42b |  |  |  |  |
+| WP-E11 | Consolidate the Phase E items; settle the open decisions | todo | — (last: when no earlier package can be taken: done, blocked, skipped, or behind a blocked one) | E-45 |  |  |  |  |
 
 ## Baseline differences log
 

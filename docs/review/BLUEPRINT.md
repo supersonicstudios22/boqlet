@@ -424,6 +424,7 @@ item. The package's PROGRESS.md row points here.
 | DEC-319 | WP-E4 E-09 | **A field read only by a line key needs names only on that rule's lines.** Keying paint by `element_type` made As modelled reference it, so the first exit compare showed every unknown type name in runs without a classification turn blocking (S03 stack: the proxies "origin", "geo-reference", "house - chimney"), a regression of E-09's own making. Fixed in the package: a field an item rule reads only in its line key or description is needed for the elements on that rule's lines; read anywhere else or by a map it stays needed everywhere (A-26). Narrowing blocking to names that move a quantity is still E-13's (WP-E5). Preset versions: As modelled 1.6.0, Standard-style 0.2.0. | E-09. |
 | DEC-320 | WP-E4 E-10 | **Sources without a bigger trace.** An aggregate's source is basis `parts` without listing its children (they are traced elements of their own); rooms get one new basis, `room_solid` (engine contract only; not in the HTTP API); a face-list formula names each face of the element (basis `face`, `from` its side), not only those its WHERE keeps. | E-10. |
 | DEC-321 | WP-E4 entry | **Entry check in a clean worktree.** The first entry compare ran while E-09's preset edits were in the working tree and picked them up; it was stopped and rerun from a detached worktree at 10eecfdb (samples, parse cache and engine/.venv linked in, removed after): 0 differences in 34 runs. | Entry check. |
+| DEC-322 | (owner's request, 2026-12-01) | **A second consolidation package, WP-E11 (E-45), last in the order.** The N rows logged during Phase E (22 open: N-103…N-147) had no package; E-01 foresaw appending one when the last E package is done, and the owner asked for it now so the plan always ends in a package. Like WP-E1 it has no prerequisites and is listed last, so it is taken only when nothing before it can be; its new items are E-46 onwards in WP-E12 onwards. `check-blueprint.py`'s Phase E source pattern now accepts three-digit N ids (DEC-256 noted the two-digit limit). | E-45. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -2498,7 +2499,7 @@ some screens are then worked on twice) and turns the whole log into packages.
 - **Change and approach:** two parts, in this order.
   1. **Settle the open decisions, by the session's own judgement.** List every open decision (an "owner to confirm" item, an `open (owner)` N row, a `blocked` item, a fallback taken in place of a decision). **Do not ask the owner** (owner's instruction, 2026-11-27): decide each one from `docs/product/overview.md` (outcomes, principles, non-goals), `docs/decisions.md` and the code, and record it in `docs/decisions.md` (a new D row, or the existing one amended) with the reasoning and the alternative not taken, and as a judgement call in section 3.6. A decision to make a change becomes an item in part 2; a decision against closes the item with the decision's id. Steps only someone with access to the pilot host or the repository's GitHub settings can perform (N-19, N-27, N-30 style) are not questions either: write them as a checklist in `docs/operations/pilot.md` and mark the N row `→ operator checklist`.
   2. **Consolidate.** For every N row still `open` (and every part-1 outcome that needs work): check it against the code as it is then; close what later work already fixed (with the commit); merge duplicates (e.g. N-12 + N-15); write each remaining one as an `E-nn` item in section 4 with the standard fields (Sources = its N ids); group them into new packages `WP-E2`, `WP-E3`… in section 5 after WP-E1, by area (engine changes that move numbers in their own package or packages, ordered for the baseline as DEC-74 does; then backend/API, app, docs and tooling), each with prerequisites, touches, entry/exit checks and expected baseline changes; add their rows to PROGRESS.md as `todo`; mark each N row `→ E-nn` (or `closed`, `fixed in …`, `declined (Pnn/Dnn)`).
-  New rows found while executing the E packages are logged as before; when the last E package is done and open rows remain, a new consolidation item (E-nn, same two parts) is appended as the next package.
+  New rows found while executing the E packages are logged as before; when the last E package is done and open rows remain, a new consolidation item (E-nn, same two parts) is appended as the next package (E-45, WP-E11, added 2026-12-01 at the owner's request).
 - **Files:** `docs/review/BLUEPRINT.md` (sections 4, 5, 7 if a finding mapping changes), `docs/review/PROGRESS.md`, `docs/decisions.md`, `docs/product/known-limitations.md`, `docs/changelog.md`.
 - **Acceptance:** every N row has a final status (`→ E-nn`, closed, fixed, declined, operator checklist); every open decision is decided and recorded with its reasoning; `check-blueprint.py` OK with the new items and packages; the next package in section 5's order is the first new E package.
 - **Tests:** `docs/review/tools/check-blueprint.py`; no code changes in this item.
@@ -2967,6 +2968,19 @@ to the operator checklist are in PROGRESS.md's "New items discovered" with their
 - **Acceptance:** no mypy baseline left; full compare-baseline 0 differences.
 - **Tests:** mypy in `npm run test`; compare-baseline.
 - **Effort:** L · **Depends on:** E-42 · **Risk:** a type fix that changes behaviour (listed, not made).
+
+#### E-45 · Consolidate the new items found in Phase E; settle the open decisions  (WP-E11)
+- **Sources:** every row of PROGRESS.md "New items discovered" still `open` after E-01's consolidation (N-103…N-147 at the time of writing: N-103, N-104, N-105, N-111, N-112, N-113, N-114, N-121, N-122, N-123, N-130, N-131, N-132, N-133, N-134, N-140, N-141, N-142, N-143, N-145, N-146, N-147) and every row the remaining E packages add; every item of those packages left `blocked`, split and not taken, or done with a documented fallback because a decision was missing
+- **Problem:** executing WP-E2…WP-E10b logs new rows (racy specs, typed gaps, a slab IsExternal check that needs a seed term, an unexplained nightly timing, compiler noise …); E-01 turned the log into packages once, so rows logged after it have no package and no session picks them up.
+- **Why it matters:** rule 4 (new issues become items in a later package) and CLAUDE.md rule 5 in spirit: without a second consolidation the Phase E rows become silent scope drops.
+- **Change and approach:** E-01's two parts again, on the rows logged since it (owner's request, 2026-12-01; E-01 already foresaw "a new consolidation item … appended as the next package").
+  1. **Settle the open decisions by the session's own judgement** (no questions to the owner): every `open (owner)` row, every `blocked` or not-taken split item of the E packages, every fallback taken in place of a decision; recorded in `docs/decisions.md` (a new D row or the existing one amended, with the reasoning and the alternative) and as a judgement call in section 3.6. Steps only someone with access to the pilot host or the repository's settings can do go to the operator checklist in `docs/operations/pilot.md` (`→ operator checklist`).
+  2. **Consolidate.** Check every row still `open` against the code as it is then; close what later work fixed (with the commit); merge rows that share a cause or a fix; write each remaining one as an `E-nn` item (E-46 onwards) in section 4 with the standard fields (Sources = its N ids); group them into new packages `WP-E12`, `WP-E13`… in section 5 after WP-E11, by area (engine changes that move numbers first and alone, ordered for the baseline as DEC-74 does; then those that recapture without moving numbers; then backend/API, app, docs and tooling, which may share one exit check, DEC-196); add their rows to PROGRESS.md as `todo`; mark each N row `→ E-nn` (or `closed`, `fixed in …`, `declined (Pnn/Dnn)`, `→ operator checklist`).
+  Rows logged while executing WP-E12… are logged as before; when the last of those packages is done and open rows remain, the next consolidation item (same two parts) is appended as the last package again, so the log always ends in a package.
+- **Files:** `docs/review/BLUEPRINT.md` (sections 3.6, 4, 5), `docs/review/PROGRESS.md`, `docs/decisions.md`, `docs/operations/pilot.md` (operator checklist), `docs/product/known-limitations.md`, `docs/changelog.md`.
+- **Acceptance:** every N row has a final status; every open decision is decided and recorded with its reasoning; `check-blueprint.py` OK with the new items and packages; the next package in section 5's order is the first new one (or, with nothing left to do, the review's log is closed and PROGRESS.md says so).
+- **Tests:** `docs/review/tools/check-blueprint.py`; no code changes in this item.
+- **Effort:** M · **Depends on:** — · **Risk:** a decision the owner would have made differently; mitigated by recording the reasoning and the alternative, so a later item can reverse it.
 
 ### Deferred / out of scope
 
@@ -3664,6 +3678,15 @@ means compare-baseline must report 0 differences.
 - **Entry check:** standard.
 - **Exit check:** standard; full compare-baseline 0 differences (annotations only).
 - **Expected baseline changes:** none.
+
+
+#### WP-E11 · Consolidate the Phase E items; settle the open decisions
+- **Items:** E-45
+- **Requires:** — (runs last on purpose, as WP-E1 did: take it only when no package before it in this order can still be taken, i.e. each is `done`, `blocked`, `skipped`, or `todo` with a prerequisite that is `blocked` (directly or through another such package); it is listed last for that reason, not because of an item dependency)
+- **Touches:** `docs/review/BLUEPRINT.md`, `docs/review/PROGRESS.md`, `docs/decisions.md`, `docs/operations/pilot.md`, `docs/product/known-limitations.md`, `docs/changelog.md`.
+- **Entry check:** no package before WP-E11 can still be taken. Part 1 treats every blocked or stuck package as an open decision: decide what unblocks it, or record what is missing (an input only the owner has) and plan the rest as new E items. No stack or baseline run needed. No questions to the owner: every decision is the session's own (E-45 part 1).
+- **Exit check:** `docs/review/tools/check-blueprint.py` OK; every N row in PROGRESS.md has a final status; the new packages WP-E12… are in section 5 and PROGRESS.md.
+- **Expected baseline changes:** none (no code).
 
 ---
 
