@@ -75,8 +75,10 @@ test("TF-183: an edit made while the API doesn't answer is kept as not saved and
   await page.getByTestId("edit-unsaved-retry").click();
   await expect(page.getByTestId("edit-unsaved")).toHaveCount(0);
   await expect(cell(lineAt(page, key), "description")).toHaveText(text);
-  const overrides = await apiAs<{ lineKey: string; description?: string }[]>(owner, "GET", `/boqs/${boq.id}/overrides`);
-  expect(overrides.find((o) => o.lineKey === key)?.description).toBe(text);
+  // the saved edit, once the retried save has landed (review E-47)
+  await expect
+    .poll(async () => (await apiAs<{ lineKey: string; description?: string }[]>(owner, "GET", `/boqs/${boq.id}/overrides`)).find((o) => o.lineKey === key)?.description, { timeout: 15_000 })
+    .toBe(text);
 });
 
 test("TF-158: a share page's line opens its explanation by keyboard", async ({ page, browser }) => {
@@ -130,6 +132,8 @@ test("TF-159: quantity and unit cells are edited by keyboard: arrows to the cell
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("cell-editor")).toBeFocused();
   await page.keyboard.press("Escape");
-  const overrides = await apiAs<{ lineKey: string; quantity?: number }[]>(owner, "GET", `/boqs/${boq.id}/overrides`);
-  expect(overrides.find((o) => o.lineKey === key)?.quantity).toBe(77.5);
+  // The cell shows 77.5 as soon as it is typed; the save lands a moment later (review E-47, N-147): wait for it.
+  await expect
+    .poll(async () => (await apiAs<{ lineKey: string; quantity?: number }[]>(owner, "GET", `/boqs/${boq.id}/overrides`)).find((o) => o.lineKey === key)?.quantity, { timeout: 15_000 })
+    .toBe(77.5);
 });
