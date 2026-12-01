@@ -175,7 +175,7 @@ def compare(before: Json, after: Json, from_models: Sequence[Json] = (), to_mode
         if old == new:
             continue
         for snap, line in ((old, left), (new, right)):     # shown in the display unit, never compared (E-07)
-            if snap is not None and line.get("display"):
+            if snap is not None and line is not None and line.get("display"):
                 snap["display"] = line["display"]
         causes = set(model_causes.get(key, ()))
         change = "added" if left is None else "removed" if right is None else "changed"
