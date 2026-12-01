@@ -231,8 +231,7 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   storage identity ([../architecture/security.md](../architecture/security.md)).
 - Two-step sign-in is an authenticator app (TOTP) with recovery codes (review D-47): no WebAuthn or passkeys yet; the
   local stack and the Java suite run with the platform-admin requirement off (`BOQLET_PLATFORM_ADMIN_MFA=false`).
-- Not built (TF-048): enterprise SSO; an audit row for a failed
-  permission check (a refused billing webhook is audited since review D-15). `auth_throttled` (sign-in, set-password) answers without
+- Not built (TF-048): enterprise SSO; `auth_throttled` (sign-in, set-password) answers without
   `Retry-After`, and the 429 codes differ (`rate_limited` elsewhere) (TF-047).
 
 **Operations** ([../operations/pilot.md](../operations/pilot.md))
