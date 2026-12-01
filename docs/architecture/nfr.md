@@ -22,6 +22,17 @@ are ported to the Java browser suite. How to repeat the rest: `docs/testing/READ
 - Queue wait (p95) for interactive runs: ≤ 10 s on the standard pool at expected load.
 - Engine memory: a medium run fits in 16 GB (meshes of all models are held during
   federation, docs/product/known-limitations.md). Large runs go to the large pool.
+- The geometry kernel's threads (`BOQLET_KERNEL_THREADS`, review E-20), measured 2026-12-01 on a 12-CPU Windows
+  machine, a fresh process per parse (peak working set):
+
+  | Sample | 12 threads (default: every CPU) | 2 threads |
+  |---|---|---|
+  | S07 (Revit, 1.2–1.6 GB parse) | 54–62 s, 1,589 MB | 100–104 s, 1,222 MB (−23 %) |
+  | S06 (the largest by time) | 60–61 s, 554 MB | 113–151 s, 418 MB (−25 %) |
+
+  Fewer threads cut the peak by about a quarter and nearly double the time; the default stays every CPU (the
+  pilot's worker parses one model at a time, and `BOQLET_PARSE_MEMORY_MB` fails a parse cleanly before the
+  container's limit). Lower it on a worker that runs beside others.
 
 ## API and UI
 

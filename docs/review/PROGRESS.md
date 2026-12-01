@@ -221,6 +221,7 @@ One row per difference reported by `compare-baseline` or `verify-quantities` at 
 
 | Date | Package | Item | Run(s) | What changed | Intended / regression | Baseline recaptured in commit |
 |---|---|---|---|---|---|---|
+| 2026-12-01 | WP-E6 | E-20 | engine (per-item run 20261201-193028 at 5f143a86, fresh parses: the parse cache keys on the engine source): the seven runs of E-21 plus S04, S08, S12 | none of its own: the seven runs' differences equal E-21's line for line; S04, S08, S12 (the overlap-heavy samples, not in earlier per-item runs) show only E-13…E-17's kinds, lines +0 -0 ~0. Thread timings in nfr.md | (none) | — |
 | 2026-12-01 | WP-E6 | E-21 | engine (per-item run 20261201-192108 at 7aab11f8, the same seven runs) | none of its own: the differences file equals E-18's line for line (no shipped list sets `order`) | (none) | — |
 | 2026-12-01 | WP-E6 | E-18 | engine (per-item run 20261201-191256 at 6b69788d: S01, S05 (default, house), S07, S09, S10-nl, F01) | none of its own: the differences file equals E-16/E-17's run 20261201-190433 line for line (preferences are empty by default) | (none) | — |
 | 2026-12-01 | WP-E10b | E-42b | engine, every run (full engine-layer run 20261201-185302 from the WP-E10b worktree at b3c96603, on the WP-E4 baseline it started from, DEC-325) | none: 0 differences | (none) | — |
