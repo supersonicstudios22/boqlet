@@ -23,6 +23,7 @@ import { idempotencyHeaders } from "@/api/idempotency";
 import type { Schemas } from "@ifc-boq/api";
 import { useProjects } from "@/api/hooks/projects";
 import { PROJECT_ROLES, TeamsSettings } from "./teams-settings";
+import { setInviteProjectRole, toggleInviteProject, type InviteProject } from "./invite-projects";
 
 const ROLES: OrgRole[] = ["owner", "admin", "library_editor", "member"];
 
@@ -55,13 +56,12 @@ export function MembersSettings() {
 
   const [email, setEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<OrgRole>("member");
-  // Review D-31: the projects the person joins on accepting, all with one project role.
-  const [inviteProjects, setInviteProjects] = useState<string[]>([]);
-  const [projectRole, setProjectRole] = useState<Schemas["ProjectRole"]>("estimator");
+  // Review D-31, E-38: the projects the person joins on accepting, each with its own project role (ticked order).
+  const [inviteProjects, setInviteProjects] = useState<InviteProject[]>([]);
   const activeProjects = useProjects(org.id, { status: "active" });
   const invite = useMutation({
     mutationFn: async () => {
-      const body = { email: email.trim(), role: inviteRole, ...(inviteProjects.length ? { projects: inviteProjects.map((projectId) => ({ projectId, role: projectRole })) } : {}) };
+      const body = { email: email.trim(), role: inviteRole, ...(inviteProjects.length ? { projects: inviteProjects } : {}) };
       return (await api.POST("/orgs/{orgId}/invitations", { params: { path: { orgId: org.id } }, body, headers: idempotencyHeaders(`inviteMember:${org.id}`, body) })).data!;
     },
     onSuccess: async (inv) => {
@@ -140,28 +140,39 @@ export function MembersSettings() {
         <details className="-mt-8 max-w-2xl" data-testid="invite-projects">
           <summary className="cursor-pointer text-link">{inviteProjects.length ? t("inviteProjectsChosen", { n: inviteProjects.length }) : t("inviteProjects")}</summary>
           <div className="mt-2 flex flex-col gap-2">
-            <Field id="invite-project-role" label={t("inviteProjectRole")}>
-              <NativeSelect id="invite-project-role" value={projectRole} onChange={(e) => setProjectRole(e.target.value as Schemas["ProjectRole"])} data-testid="invite-project-role">
-                {PROJECT_ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {projectRoles(r)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
-            <div className="flex flex-wrap gap-x-4 gap-y-1">
-              {activeProjects.data.filter((p) => !p.sample).map((p) => (
-                <label key={p.id} className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={inviteProjects.includes(p.id)}
-                    onChange={(e) => setInviteProjects((now) => (e.target.checked ? [...now, p.id] : now.filter((id) => id !== p.id)))}
-                    data-testid={`invite-project-${p.name}`}
-                  />
-                  {p.name}
-                </label>
-              ))}
-            </div>
+            <p className="text-muted-foreground">{t("inviteProjectsHint")}</p>
+            <ul className="flex flex-col gap-1">
+              {activeProjects.data.filter((p) => !p.sample).map((p) => {
+                const chosen = inviteProjects.find((c) => c.projectId === p.id);
+                return (
+                  <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_12rem] items-center gap-3">
+                    <label className="flex min-w-0 items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={!!chosen}
+                        onChange={(e) => setInviteProjects((now) => toggleInviteProject(now, p.id, e.target.checked))}
+                        data-testid={`invite-project-${p.name}`}
+                      />
+                      <span className="truncate">{p.name}</span>
+                    </label>
+                    {chosen && (
+                      <NativeSelect
+                        aria-label={t("inviteProjectRoleOf", { project: p.name })}
+                        value={chosen.role}
+                        onChange={(e) => setInviteProjects((now) => setInviteProjectRole(now, p.id, e.target.value as Schemas["ProjectRole"]))}
+                        data-testid={`invite-project-role-${p.name}`}
+                      >
+                        {PROJECT_ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {projectRoles(r)}
+                          </option>
+                        ))}
+                      </NativeSelect>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </details>
       )}

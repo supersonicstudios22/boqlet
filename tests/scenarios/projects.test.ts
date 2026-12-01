@@ -308,6 +308,10 @@ describe("D-31 teams and bulk staffing", () => {
       Object.fromEntries((await api.GET("/projects/{projectId}/members", { params: { path: { projectId } } })).data!.map((m) => [m.user.id, m.role]));
     expect(await roles(first!.id)).toEqual({ [owner.id]: "lead", [mira.id]: "estimator", [luka.id]: "viewer" });
     expect((await client(mira.token).GET("/projects/{projectId}", { params: { path: { projectId: first!.id } } })).data!.myRole).toBe("estimator");
+    // Review E-38: the members list says who came with the team; Luka, added by hand before, did not.
+    const via = async (projectId: string) =>
+      Object.fromEntries((await api.GET("/projects/{projectId}/members", { params: { path: { projectId } } })).data!.map((m) => [m.user.id, m.viaTeam ?? null]));
+    expect(await via(first!.id)).toEqual({ [owner.id]: null, [mira.id]: { id: team!.id, name: "Estimating" }, [luka.id]: null });
 
     // People need a role; another project's members come with theirs; an outsider is skipped.
     const { data: second } = await createProject(owner, org.id, "Tower B");
@@ -331,8 +335,31 @@ describe("D-31 teams and bulk staffing", () => {
     // Editing and deleting a team doesn't touch the projects it staffed.
     const renamed = await client(owner.token).PATCH("/teams/{teamId}", { params: { path: { teamId: team!.id } }, body: { name: "Cost team", defaultRole: "viewer", memberIds: [mira.id] } });
     expect(renamed.data).toMatchObject({ name: "Cost team", defaultRole: "viewer", members: [{ id: mira.id }] });
+    expect((await via(first!.id))[mira.id]).toEqual({ id: team!.id, name: "Cost team" });
     expect((await api.DELETE("/teams/{teamId}", { params: { path: { teamId: team!.id } } })).response.status).toBe(204);
     expect((await roles(first!.id))[mira.id]).toBe("estimator");
+    // E-38: a deleted team is still named, with its last name.
+    expect((await via(first!.id))[mira.id]).toEqual({ id: null, name: "Cost team" });
+  });
+
+  it("E-38: an invitation to two projects with two roles joins each with its own", async () => {
+    const { owner, org } = await freeOrg();
+    await allowSeats(org.id, 10);
+    await allowProjects(org.id, 10);
+    const { data: north } = await createProject(owner, org.id, "North wing");
+    const { data: south } = await createProject(owner, org.id, "South wing");
+    const email = uniqueEmail("tworoles");
+    const invited = await client(owner.token).POST("/orgs/{orgId}/invitations", {
+      params: { path: { orgId: org.id } },
+      body: { email, role: "member", projects: [{ projectId: north!.id, role: "estimator" }, { projectId: south!.id, role: "approver" }] },
+    });
+    expect(invited.response.status).toBe(201);
+    const person = await signUp("Nina", email);
+    const token = await invitationToken(email);
+    expect((await client(person.token).POST("/invitations/{token}/accept", { params: { path: { token } } })).response.status).toBe(200);
+    const roleIn = async (projectId: string) => (await client(person.token).GET("/projects/{projectId}", { params: { path: { projectId } } })).data!.myRole;
+    expect(await roleIn(north!.id)).toBe("estimator");
+    expect(await roleIn(south!.id)).toBe("approver");
   });
 
   it("an invitation names projects; accepting joins them with their roles", async () => {

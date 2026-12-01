@@ -375,6 +375,7 @@ function Members() {
             <TableHead className="label-caps">{t("name")}</TableHead>
             <TableHead className="label-caps">{t("email")}</TableHead>
             <TableHead className="label-caps">{t("role")}</TableHead>
+            <TableHead className="label-caps">{t("via")}</TableHead>
             <TableHead />
           </TableRow>
         </TableHeader>
@@ -406,6 +407,10 @@ function Members() {
                 ) : (
                   roles(m.role)
                 )}
+              </TableCell>
+              {/* Review E-38: the team that staffed this person (D177: where they came from; the team's changes don't follow). */}
+              <TableCell className="text-muted-foreground" data-testid="project-member-via">
+                {m.viaTeam ? t(m.viaTeam.id ? "viaTeam" : "viaTeamGone", { name: m.viaTeam.name }) : null}
               </TableCell>
               <TableCell className="text-right">
                 {manage && (

@@ -5125,6 +5125,16 @@ export interface components {
             user: components["schemas"]["User"];
             role: components["schemas"]["ProjectRole"];
             addedBy?: components["schemas"]["UserRef"];
+            /** @description Review E-38: the team that added this person to the project (`addProjectMembers` with `teamIds`), absent for anyone added otherwise. Where they came from, not a link: the team's later changes don't follow (D177). */
+            viaTeam?: {
+                /**
+                 * Format: uuid
+                 * @description null when the team has been deleted since
+                 */
+                id?: string | null;
+                /** @description the team's name now, or when it was deleted */
+                name: string;
+            };
         };
         AttentionItem: {
             /** @description Core kinds: review_requested, needs_input, new_model_version, job_failed, changes_requested; modules add theirs */

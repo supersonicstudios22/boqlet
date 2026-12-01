@@ -230,6 +230,9 @@ public class Projects {
         ProjectRole forced = request.getRole();
         var wanted = new LinkedHashMap<UUID, ProjectRole>();
         var via = new HashMap<UUID, String>();
+        // Review E-38: the team that brought each person in (the first source that names a person decides, as for the role).
+        var viaTeam = new HashMap<UUID, UUID>();
+        var teamNames = new HashMap<UUID, String>();
         List<UUID> people = request.getUserIds() == null ? List.of() : request.getUserIds();
         if (!people.isEmpty() && forced == null) {
             throw ProjectAccess.error(HttpStatus.BAD_REQUEST, "invalid_body", "Choose the role for the people you add.");
@@ -239,9 +242,9 @@ public class Projects {
         }
         List<UUID> teams = request.getTeamIds() == null ? List.of() : List.copyOf(new LinkedHashSet<>(request.getTeamIds()));
         if (!teams.isEmpty()) {
-            var found = database.queryForList("SELECT id FROM teams WHERE org_id = ? AND id = ANY (CAST(? AS uuid[]))", UUID.class,
-                    org, uuids(teams));
-            if (found.size() != teams.size()) throw ProjectAccess.error(HttpStatus.NOT_FOUND, "not_found", "The team was not found.");
+            database.query("SELECT id, name FROM teams WHERE org_id = ? AND id = ANY (CAST(? AS uuid[]))",
+                    row -> { teamNames.put(row.getObject(1, UUID.class), row.getString(2)); }, org, uuids(teams));
+            if (teamNames.size() != teams.size()) throw ProjectAccess.error(HttpStatus.NOT_FOUND, "not_found", "The team was not found.");
             for (UUID team : teams) {
                 database.query("""
                         SELECT tm.user_id, t.default_role FROM team_members tm JOIN teams t ON t.id = tm.team_id
@@ -249,7 +252,10 @@ public class Projects {
                         WHERE tm.team_id = ? ORDER BY lower(u.name), u.id
                         """, row -> {
                     UUID user = row.getObject(1, UUID.class);
-                    if (wanted.putIfAbsent(user, forced != null ? forced : ProjectRole.fromValue(row.getString(2))) == null) via.put(user, "team");
+                    if (wanted.putIfAbsent(user, forced != null ? forced : ProjectRole.fromValue(row.getString(2))) == null) {
+                        via.put(user, "team");
+                        viaTeam.put(user, team);
+                    }
                 }, team);
             }
         }
@@ -284,8 +290,11 @@ public class Projects {
             if (already.contains(user)) skipped.add(new SkippedMember(user, SkippedMember.ReasonEnum.ALREADY_MEMBER));
             else if (!inOrg.contains(user)) skipped.add(new SkippedMember(user, SkippedMember.ReasonEnum.NOT_ORG_MEMBER));
             else {
-                database.update("INSERT INTO project_members (org_id, project_id, user_id, role, added_by) VALUES (?, ?, ?, ?, ?)",
-                        org, project, user, entry.getValue().getValue(), actor);
+                UUID team = viaTeam.get(user);
+                database.update("""
+                        INSERT INTO project_members (org_id, project_id, user_id, role, added_by, via_team_id, via_team_name)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """, org, project, user, entry.getValue().getValue(), actor, team, team == null ? null : teamNames.get(team));
                 added.add(user);
             }
         }
@@ -358,15 +367,19 @@ public class Projects {
 
     private List<ProjectMember> queryMembers(UUID project, UUID user) {
         String select = """
-                SELECT u.*, m.role, m.added_by, by_user.name AS adder_name, CASE WHEN by_user.deleted_at IS NULL THEN by_user.email END AS adder_email
+                SELECT u.*, m.role, m.added_by, by_user.name AS adder_name, CASE WHEN by_user.deleted_at IS NULL THEN by_user.email END AS adder_email,
+                    m.via_team_id, coalesce(t.name, m.via_team_name) AS via_team
                 FROM project_members m JOIN users u ON u.id = m.user_id
                 LEFT JOIN users by_user ON by_user.id = m.added_by
+                LEFT JOIN teams t ON t.id = m.via_team_id
                 WHERE m.project_id = ? AND u.deleted_at IS NULL
                 """;
         return database.query(select + (user == null ? " ORDER BY u.name, u.id" : " AND m.user_id = ?"), (row, index) -> {
             var member = new ProjectMember(IdentityService.mapUser(row, index), ProjectRole.fromValue(row.getString("role")));
             if (row.getString("adder_name") != null) member.setAddedBy(
                     new UserRef(row.getObject("added_by", UUID.class), row.getString("adder_name")).email(row.getString("adder_email")));
+            if (row.getString("via_team") != null) member.setViaTeam(
+                    new ProjectMemberViaTeam(row.getString("via_team")).id(row.getObject("via_team_id", UUID.class)));
             return member;
         }, user == null ? new Object[]{project} : new Object[]{project, user});
     }

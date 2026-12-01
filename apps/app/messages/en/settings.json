@@ -139,8 +139,9 @@
     "seatsFree": "{roles, select, viewer {Members who only view projects use no seat.} approver {Members who only approve in projects use no seat.} other {Members who only view or approve in projects use no seat.}}",
     "inviteProjects": "Also add to projects",
     "inviteProjectsChosen": "{n, plural, one {Also added to # project} other {Also added to # projects}}",
-    "inviteProjectRole": "Role on those projects",
-    "invitationProjects": "Joins: {projects}"
+    "invitationProjects": "Joins: {projects}",
+    "inviteProjectsHint": "Tick the projects they join on accepting, and choose their role in each.",
+    "inviteProjectRoleOf": "Role in {project}"
   },
   "billing": {
     "ownerOnly": "Only the organisation's owner manages billing.",

@@ -343,6 +343,9 @@
     "removeSelected": "Remove {n, plural, one {# person} other {# people}}",
     "removedMany": "{n, plural, one {# person} other {# people}} removed.",
     "pick": "Select",
-    "pickOne": "Select {name}"
+    "pickOne": "Select {name}",
+    "via": "Added via",
+    "viaTeam": "Team {name}",
+    "viaTeamGone": "Team {name} (deleted)"
   }
 }

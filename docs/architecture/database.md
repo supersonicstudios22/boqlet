@@ -35,6 +35,7 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V46__org_sso_and_scim` | `org_domains` (claimed email domains, DNS TXT token, `verified_at`; a verified domain belongs to one org), `org_sso_connections` (one OIDC connection per org; client secret sealed), `sso_sign_ins` (sign-ins in progress: state hash, browser hash, nonce, PKCE verifier, ten minutes), `sso_identities` (issuer + subject → user), `org_scim_tokens` (sha256 only; one active per org), `org_scim_users` (per org: `externalId`, deactivated, deleted); column `teams.scim_external_id` (review D-51) |
 | `V47__support_inbox_and_announcements` | `support_messages` (user_id, org_id nullable, subject, body, page, handled_at, handled_by), `announcements` (text, link, level info/warning/critical, starts_at, ends_at, created_by), `announcement_dismissals` (announcement_id, user_id); columns `platform_settings.ops_links jsonb` (≤ 10), `email_outbox.bounced_at`, `bounce` (review D-57) |
 | `V51__worker_storage_grants` | columns `jobs.worker_grant jsonb` (a queued job's signed storage URLs for its next attempt), `worker_grant_until`; `queue_claim` replaced (same signature and grants) to hand them over as the envelope's `storage` (review D-50) |
+| `V52__project_member_via_team` | columns `project_members.via_team_id` (the team that staffed the person, `ON DELETE SET NULL`) and `via_team_name` (its name when the team is deleted, kept by the `teams_keep_via_team_name` trigger); review E-38, D177 |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes (its checksum
 covers every shipped preset file): a system preset whose file differs from its latest published version, or whose
@@ -91,7 +92,7 @@ Not built: `billing_events` (no billing provider, D7).
 | Table | Columns | Keys and indexes |
 |---|---|---|
 | `projects` | id, org_id, name, code, client, location jsonb, currency, unit_system, locale, status, sample bool, defaults jsonb, project_dictionary_id | idx(org_id, status) |
-| `project_members` | project_id, user_id, role, added_by | pk(project_id, user_id), idx(user_id) |
+| `project_members` | project_id, user_id, role, added_by, via_team_id, via_team_name (V52) | pk(project_id, user_id), idx(user_id) |
 | `models` | id, project_id, name, discipline, scope jsonb, latest_version_id, archived | idx(project_id) |
 | `model_versions` | id, model_id, org_id, number, file_name, size_bytes, sha256, source_key, status, parse_job_id, summary jsonb, artifacts jsonb (parsed/geometry/meshes/scene keys), error jsonb, note, uploaded_by, uploaded_at, deleted_at | unique(model_id, number), idx(org_id, sha256) |
 

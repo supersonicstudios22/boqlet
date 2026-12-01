@@ -343,6 +343,9 @@
     "removeSelected": "Ukloni {n, plural, one {# osobu} few {# osobe} other {# osoba}}",
     "removedMany": "{n, plural, one {Uklonjena je # osoba} few {Uklonjene su # osobe} other {Uklonjeno je # osoba}}.",
     "pick": "Izaberi",
-    "pickOne": "Izaberi: {name}"
+    "pickOne": "Izaberi: {name}",
+    "via": "Dodat preko",
+    "viaTeam": "Tim {name}",
+    "viaTeamGone": "Tim {name} (obrisan)"
   }
 }

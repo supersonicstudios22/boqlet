@@ -214,8 +214,8 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   hours per person) or age thresholds; "not regenerated" means the working version uses an older model version, not
   that the inputs changed since the last run.
 - Teams (review D-31) staff a project when they are added: a later change to a team doesn't follow into the projects
-  it staffed (D177). No custom roles. The invite form gives one project role to every project it names (the API
-  takes one per project).
+  it staffed (D177); the project's members list says which team added someone ("Added via", review E-38). No
+  custom roles.
 
 **i18n**
 - The Log tab renders 70 of the 74 engine log codes from the catalogue (review D-08); four keep the
