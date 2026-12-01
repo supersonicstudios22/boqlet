@@ -19,7 +19,7 @@ import { viewerModels } from "@/features/viewer/viewer-tab";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { cn } from "@/lib/utils";
 import { useLines } from "@/api/hooks/sheet";
-import { candidates, DEFAULT_THRESHOLD, elementLineChanges, engineChange, groupLines, groupsIn, hiddenByThreshold, passes, type ChangeFilters } from "./model";
+import { candidates, DEFAULT_THRESHOLD, elementLineChanges, engineChange, groupLines, groupsIn, hiddenByThreshold, passes, shownChange, type ChangeFilters } from "./model";
 import { useUnit } from "@/i18n/units";
 import { useBoqFormat, type BoqFormatter } from "@/i18n/boq-format";
 import { InlineError } from "@/components/errors/inline-error";
@@ -310,6 +310,7 @@ function LineRow({ line: l, qty, format, openInSheet }: { line: LineChange; qty:
   const renamed = l.before && l.after && l.before.description !== l.after.description;
   // An edited line: the engine's value under the edit, which the models moved (BR-09, TF-093).
   const engine = engineChange(l);
+  const shown = shownChange(l);                    // the project's display unit when the lines carry one (E-07)
   const underEdit = (text: string) => (
     <span className="block text-muted-foreground" title={t("lines.engineHint")} data-testid="change-engine">
       {t("lines.engine", { value: text })}
@@ -331,19 +332,19 @@ function LineRow({ line: l, qty, format, openInSheet }: { line: LineChange; qty:
         <span className={cn("label-caps rounded-[var(--radius)] border px-1", CHANGE_CLASS[l.change])}>{t(`change.${l.change}`)}</span>
       </TableCell>
       <TableCell className="text-right tabular-nums">
-        {qty(l.before?.quantity)}
+        {qty(shown.before)}
         {engine && underEdit(qty(engine.before))}
       </TableCell>
       <TableCell className="text-right tabular-nums">
-        {qty(l.after?.quantity)}
+        {qty(shown.after)}
         {engine && underEdit(qty(engine.after))}
       </TableCell>
       <TableCell className="text-right tabular-nums">
-        {l.delta === null || l.delta === undefined ? "—" : `${l.delta > 0 ? "+" : ""}${qty(l.delta)}`}
+        {shown.delta === null ? "—" : `${shown.delta > 0 ? "+" : ""}${qty(shown.delta)}`}
         {engine && engine.delta !== null && underEdit(`${engine.delta > 0 ? "+" : ""}${qty(engine.delta)}`)}
       </TableCell>
       <TableCell className="text-right tabular-nums">{l.deltaPct === null || l.deltaPct === undefined ? "—" : `${l.deltaPct > 0 ? "+" : ""}${format.number(l.deltaPct, { maximumFractionDigits: 1 })} %`}</TableCell>
-      <TableCell>{side.unit ? unitLabel(side.unit) : ""}</TableCell>
+      <TableCell>{shown.unit ? unitLabel(shown.unit) : ""}</TableCell>
       <TableCell className="text-muted-foreground" data-testid="change-causes">
         {(l.causes ?? []).map((c) => t(`causes.${c}`)).join(", ")}
       </TableCell>

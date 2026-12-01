@@ -328,6 +328,7 @@ function QuestionRow({
               : t("affects", {
                   lines: affected
                     .slice(0, SHOWN_LINES)
+                    .map((l) => ({ ...l, ...(l.display ?? {}) }))   // the project's display unit when there is one (E-07)
                     .map((l) => (l.quantity === null || l.quantity === undefined ? l.description : `${l.description} (${boqFormat.quantity(l.quantity)} ${unitLabel(l.unit)})`))
                     .join("; "),
                   more,

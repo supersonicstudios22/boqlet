@@ -172,6 +172,26 @@
               "additionalProperties": {
                 "$ref": "#/definitions/LineCode"
               }
+            },
+            "display": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "$ref": "#/definitions/Unit"
+                },
+                "quantity": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "unit",
+                "quantity"
+              ],
+              "additionalProperties": false,
+              "description": "The line in the project's display units (review D-09): present when the unit system is imperial and the unit has an imperial counterpart (`IMPERIAL_DISPLAY`). `quantity` converted from the line's own, after its minimum and rounding; null when the line's is. The sheet, the share page and the Excel show it; edits, keys and rules stay in `unit`."
             }
           },
           "required": [
@@ -179,7 +199,8 @@
             "description",
             "quantity",
             "unit"
-          ]
+          ],
+          "description": "`display`: the line in the project's display units (review E-07); shown, never compared (a units switch alone changes no line)."
         },
         "after": {
           "type": "object",
@@ -209,6 +230,26 @@
               "additionalProperties": {
                 "$ref": "#/definitions/LineCode"
               }
+            },
+            "display": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "$ref": "#/definitions/Unit"
+                },
+                "quantity": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "unit",
+                "quantity"
+              ],
+              "additionalProperties": false,
+              "description": "The line in the project's display units (review D-09): present when the unit system is imperial and the unit has an imperial counterpart (`IMPERIAL_DISPLAY`). `quantity` converted from the line's own, after its minimum and rounding; null when the line's is. The sheet, the share page and the Excel show it; edits, keys and rules stay in `unit`."
             }
           },
           "required": [
@@ -216,7 +257,8 @@
             "description",
             "quantity",
             "unit"
-          ]
+          ],
+          "description": "`display`: the line in the project's display units (review E-07); shown, never compared (a units switch alone changes no line)."
         },
         "delta": {
           "type": [

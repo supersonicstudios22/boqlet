@@ -2196,6 +2196,13 @@
                   "model": {
                     "type": "string"
                   },
+                  "display": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "description": "The element's share in the line's display unit (`display.unit`), when the line has a `display` (review E-07)."
+                  },
                   "decisions": {
                     "type": "array",
                     "items": {
@@ -2880,6 +2887,26 @@
             "number",
             "null"
           ]
+        },
+        "display": {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "$ref": "#/definitions/Unit"
+            },
+            "quantity": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "unit",
+            "quantity"
+          ],
+          "additionalProperties": false,
+          "description": "The line in the project's display units, as `BoqLine.display` (review E-07)."
         }
       },
       "required": [

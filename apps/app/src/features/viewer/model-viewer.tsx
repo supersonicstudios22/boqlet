@@ -624,6 +624,12 @@ function ChangedLines({ rows, onOpenLine }: { rows: readonly ChangedLine[]; onOp
   );
 }
 
+/** An element's share of a line, in the project's display unit when the line has one (review E-07, D-09). */
+function shareText(l: { unit: string; quantity: number | null; display?: { unit: string; quantity: number | null } }, quantity: (v: number) => string, unitLabel: (u: string) => string): string | undefined {
+  const shown = l.display ?? { unit: l.unit, quantity: l.quantity };
+  return shown.quantity === null || shown.quantity === undefined ? undefined : `${quantity(shown.quantity)} ${unitLabel(shown.unit)}`;
+}
+
 function LineLink({ line, lineKey, onOpenLine, share }: { line?: { description: string; unit: string }; lineKey: string; onOpenLine?: (key: string) => void; share?: string }) {
   const label = line?.description ?? lineKey;
   return (
@@ -715,7 +721,7 @@ function ElementPanel({
                   line={{ description: l.description, unit: l.unit }}
                   lineKey={l.lineKey}
                   onOpenLine={onOpenLine}
-                  share={l.quantity === null ? undefined : `${format.quantity(l.quantity)} ${unitLabel(l.unit)}`}
+                  share={shareText(l, format.quantity, unitLabel)}
                 />
               </li>
             ))}

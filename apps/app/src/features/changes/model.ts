@@ -13,6 +13,23 @@ export const DEFAULT_THRESHOLD = 1;
 
 const sideOf = (l: LineChange) => (l.after ?? l.before)!;
 
+/**
+ * A changed line as it is shown (review E-07, D-09): in the project's display unit when every side present carries
+ * the same `display` unit (an imperial project), else in the unit it is measured in. Δ is the difference of the shown
+ * values; nothing is converted here.
+ */
+export function shownChange(l: Pick<LineChange, "before" | "after" | "delta">): { unit: string; before: number | null; after: number | null; delta: number | null } {
+  const sides = [l.before, l.after].filter((s): s is NonNullable<typeof s> => !!s);
+  const unit = sides[0]?.display?.unit;
+  if (unit && sides.every((s) => s.display?.unit === unit)) {
+    const before = l.before ? (l.before.display?.quantity ?? null) : null;
+    const after = l.after ? (l.after.display?.quantity ?? null) : null;
+    const delta = l.delta === null || l.delta === undefined ? null : (after ?? 0) - (before ?? 0);
+    return { unit, before, after, delta };
+  }
+  return { unit: sides[0]?.unit ?? "", before: l.before?.quantity ?? null, after: l.after?.quantity ?? null, delta: l.delta ?? null };
+}
+
 /** The line's top-level group in a classification (as the sheet groups it), or "" when it has none. */
 export function groupOf(l: LineChange, system: string | null): { code: string; title: string } | null {
   if (!system) return null;
@@ -135,7 +152,7 @@ export function elementLineChanges(
   guid: string,
   elements: readonly ElementChange[],
   lines: readonly LineChange[],
-  current: ReadonlyMap<string, { description: string; unit: string; quantity: number | null }>,
+  current: ReadonlyMap<string, { description: string; unit: string; quantity: number | null; display?: { unit: string; quantity: number | null } }>,
 ): ElementLineChange[] {
   const keys = [...new Set(elements.filter((e) => e.guid === guid).flatMap((e) => e.lineKeys ?? []))];
   const byKey = new Map(lines.map((l) => [l.lineKey, l]));
@@ -143,9 +160,10 @@ export function elementLineChanges(
     const l = byKey.get(key);
     if (l) {
       const side = sideOf(l);
-      return [{ key, description: side.description ?? key, unit: side.unit ?? "", change: l.change, before: l.before?.quantity ?? null, after: l.after?.quantity ?? null, delta: l.delta ?? null }];
+      return [{ key, description: side.description ?? key, change: l.change, ...shownChange(l) }];
     }
     const now = current.get(key);
-    return now ? [{ key, description: now.description, unit: now.unit, change: "unchanged", before: now.quantity, after: now.quantity, delta: now.quantity === null ? null : 0 }] : [];
+    const shown = now?.display ?? (now ? { unit: now.unit, quantity: now.quantity } : null);
+    return now && shown ? [{ key, description: now.description, unit: shown.unit, change: "unchanged", before: shown.quantity, after: shown.quantity, delta: shown.quantity === null ? null : 0 }] : [];
   });
 }

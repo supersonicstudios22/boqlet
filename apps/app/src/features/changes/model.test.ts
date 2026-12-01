@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ElementChange, LineChange } from "@/api/hooks/diffs";
-import { candidates, elementLineChanges, engineChange, groupLines, groupsIn, hiddenByThreshold, passes, DEFAULT_THRESHOLD } from "./model";
+import { candidates, elementLineChanges, engineChange, groupLines, groupsIn, hiddenByThreshold, passes, shownChange, DEFAULT_THRESHOLD } from "./model";
 
 /** F08 §3–4, §6 in the Changes tab (FE-030): filters, grouping like the sheet, what to compare with. */
 
@@ -126,5 +126,24 @@ describe("TF-093: an edited line whose engine value moved (BR-09)", () => {
   it("tells the engine's values before and after", () => {
     expect(engineChange(edited)).toEqual({ before: 106.4, after: 96.38, delta: 96.38 - 106.4 });
     expect(engineChange(line("a", "changed", 100, 101))).toBeNull();
+  });
+});
+
+describe("E-07: a change in the project's display unit", () => {
+  const sq = (m2: number) => ({ unit: "ft2" as const, quantity: Math.round((m2 / 0.3048 ** 2) * 1e6) / 1e6 });
+  it("shows both sides and Δ in ft² when both carry the display unit", () => {
+    const l = { before: { quantity: 100, unit: "m2", display: sq(100) }, after: { quantity: 110, unit: "m2", display: sq(110) }, delta: 10 } as LineChange;
+    const shown = shownChange(l);
+    expect(shown.unit).toBe("ft2");
+    expect(shown.before).toBe(sq(100).quantity);
+    expect(shown.delta).toBeCloseTo(sq(110).quantity! - sq(100).quantity!, 6);
+  });
+  it("keeps the measured unit when a side has none (a units switch, a metric project)", () => {
+    const l = { before: { quantity: 100, unit: "m2" }, after: { quantity: 110, unit: "m2", display: sq(110) }, delta: 10 } as LineChange;
+    expect(shownChange(l)).toEqual({ unit: "m2", before: 100, after: 110, delta: 10 });
+  });
+  it("an added line shows its own display", () => {
+    const l = { after: { quantity: 5, unit: "m2", display: sq(5) }, delta: 5 } as LineChange;
+    expect(shownChange(l)).toEqual({ unit: "ft2", before: null, after: sq(5).quantity, delta: sq(5).quantity });
   });
 });

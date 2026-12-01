@@ -155,7 +155,9 @@ def affected_lines(questions: list[dict], lines: list[dict]) -> None:
             continue
         hit = sorted({n for g in q["guids"] for n in by_guid.get(g, ())})
         q["affectedLines"] = [{"key": lines[n]["key"], "description": lines[n]["description"], "unit": lines[n]["unit"],
-                               "quantity": lines[n].get("quantity")} for n in hit[:AFFECTED_LINES]]
+                               "quantity": lines[n].get("quantity"),
+                               **({"display": lines[n]["display"]} if lines[n].get("display") else {})}   # E-07
+                              for n in hit[:AFFECTED_LINES]]
         q["affectedLineCount"] = len(hit)
 
 
@@ -476,6 +478,10 @@ def get_boq(parsed: dict, rules: dict, classifications: list[tuple[dict, dict]],
         bl = {k: v for k, v in l.items() if k not in INTERNAL}
         if shown := display(bl.get("quantity"), bl.get("unit"), unit_system):    # D-09: last, after rounding and edits
             bl["display"] = shown
+            for e in (bl.get("trace") or {}).get("elements", []):   # each element's share in the display unit (E-07)
+                part = display(e.get("quantity"), bl.get("unit"), unit_system)
+                if part is not None:
+                    e["display"] = part["quantity"]
         bl.setdefault("codes", {})
         out_lines.append(bl)
     affected_lines(questions, out_lines)

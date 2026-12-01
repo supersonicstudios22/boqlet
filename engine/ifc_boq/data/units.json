@@ -34,15 +34,15 @@
     },
     "in": {
       "dimension": "length",
-      "perSi": 39.37007874
+      "perSi": 39.37007874015748
     },
     "ft": {
       "dimension": "length",
-      "perSi": 3.280839895
+      "perSi": 3.280839895013123
     },
     "yd": {
       "dimension": "length",
-      "perSi": 1.093613298
+      "perSi": 1.0936132983377078
     },
     "mm2": {
       "dimension": "area",
@@ -58,11 +58,11 @@
     },
     "ft2": {
       "dimension": "area",
-      "perSi": 10.7639104
+      "perSi": 10.763910416709722
     },
     "yd2": {
       "dimension": "area",
-      "perSi": 1.19599005
+      "perSi": 1.1959900463010802
     },
     "l": {
       "dimension": "volume",
@@ -74,11 +74,11 @@
     },
     "ft3": {
       "dimension": "volume",
-      "perSi": 35.3146667
+      "perSi": 35.314666721488585
     },
     "yd3": {
       "dimension": "volume",
-      "perSi": 1.30795062
+      "perSi": 1.3079506193143922
     },
     "g": {
       "dimension": "mass",
@@ -94,11 +94,11 @@
     },
     "lb": {
       "dimension": "mass",
-      "perSi": 2.20462262
+      "perSi": 2.2046226218487757
     },
     "tn": {
       "dimension": "mass",
-      "perSi": 0.00110231131
+      "perSi": 0.001102311310924388
     }
   },
   "KIND_DIMENSION": {

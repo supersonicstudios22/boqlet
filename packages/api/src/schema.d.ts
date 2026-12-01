@@ -6160,6 +6160,11 @@ export interface components {
                 unit: string;
                 /** @description This element's share */
                 quantity: number | null;
+                /** @description This element's share in the line's display unit, when the project's units are imperial (review E-07) */
+                display?: {
+                    unit: string;
+                    quantity: number | null;
+                };
             }[];
         };
         /** @description Compact per-element status for viewer colouring */
@@ -6205,6 +6210,7 @@ export interface components {
                 codes?: {
                     [key: string]: unknown;
                 };
+                display?: components["schemas"]["display"];
             };
             after?: {
                 quantity?: number | null;
@@ -6215,6 +6221,7 @@ export interface components {
                 codes?: {
                     [key: string]: unknown;
                 };
+                display?: components["schemas"]["display"];
             };
             delta?: number | null;
             deltaPct?: number | null;
@@ -6718,6 +6725,8 @@ export interface components {
                 quantity: number | null;
                 note?: string;
                 model?: string;
+                /** @description The element's share in the line's display unit (`display.unit`), when the line has a `display` (review E-07). */
+                display?: number | null;
                 /** @description The decisions that changed how this element was measured (review A-06): a `contradiction` answer (which value was used), a `missing_data` value. `by` / `at`: who answered and when, when the job input carries them (`Decision.decidedBy`, `decidedAt`). */
                 decisions?: components["schemas"]["TraceDecision"][];
                 /** @description The element's measured inputs and where each came from (review C-10); absent for a breakdown part and a line-scope derived line. */
@@ -6814,6 +6823,11 @@ export interface components {
             description: string;
             unit: string;
             quantity: number | null;
+            /** @description The line in the project's display units, as `BoqLine.display` (review E-07). */
+            display?: {
+                unit: components["schemas"]["Unit"];
+                quantity: number | null;
+            };
         };
         /** @description The lines the question's elements feed in this run (review C-15), in BoQ order, at most 10: what an answer can move. Absent when the question names no elements (a code, an edit); empty when they feed no line. */
         affectedLines: components["schemas"]["AffectedLine"][];

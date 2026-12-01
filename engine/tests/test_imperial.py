@@ -36,8 +36,9 @@ FT, YD, LB = 0.3048, 0.9144, 0.45359237         # exact, by definition
 def test_display_converts_each_dimension(unit, quantity, shown, expected):
     got = display(quantity, unit, "imperial")
     assert got["unit"] == shown == IMPERIAL_DISPLAY[unit]
-    # the registry's factors carry 9 significant digits (units.ts), the result 6 decimals: close to the definitions
-    assert got["quantity"] == pytest.approx(expected, rel=1e-8, abs=1e-6)
+    # E-07: the registry's factors are built from 0.3048 m, 0.0254 m and 0.45359237 kg (units.ts): exact to the
+    # result's 6 decimals (100 m2 is 100 / 0.3048^2 ft2)
+    assert got["quantity"] == pytest.approx(round(expected, 6), abs=1e-9)
     assert got["quantity"] == round(got["quantity"], 6)
 
 
@@ -78,7 +79,9 @@ def test_an_imperial_run_measures_the_same_lines_and_shows_them_converted(metric
     assert len(imperial["lines"]) == len(metric["lines"])
     shown_units = set()
     for m, i in zip(metric["lines"], imperial["lines"]):
-        assert {k: v for k, v in i.items() if k not in strip} == {k: v for k, v in m.items() if k not in strip}
+        bare = {k: v for k, v in i.items() if k not in strip}
+        bare["trace"] = {**i["trace"], "elements": [{k: v for k, v in e.items() if k != "display"} for e in i["trace"]["elements"]]}
+        assert bare == {k: v for k, v in m.items() if k not in strip}
         if m["unit"] in IMPERIAL_DISPLAY:
             target = IMPERIAL_DISPLAY[m["unit"]]
             assert i["display"]["unit"] == target
@@ -203,3 +206,27 @@ def test_a_metric_workbook_imports_as_before(metric):
     line = next(l for l in metric["lines"] if l["unit"] == "m2" and l["quantity"] and not l.get("excluded"))
     report = _edit_quantity(metric, line["key"], 1000, metric["lines"])
     assert [o["edit"] for o in report["overrides"] if o["change"] != "excluded"] == [{"lineKey": line["key"], "quantity": 1000}]
+
+
+# ------------------------------------------------------------------ E-07: the display unit on every list of lines
+def test_e07_trace_shares_affected_lines_and_the_diff_carry_the_display(imperial, metric):
+    """Each element's share of an imperial line, a question's affected lines and the change report's snapshots carry
+    the display unit; a metric run carries none; a units switch alone is no line change."""
+    import copy
+
+    from ifc_boq.diff import compare
+    line = next(l for l in imperial["lines"] if l.get("display") and l["unit"] == "m2" and l["trace"]["elements"])
+    for e in line["trace"]["elements"]:
+        if e["quantity"] is not None:
+            assert e["display"] == display(e["quantity"], "m2", "imperial")["quantity"]
+    assert not any("display" in e for l in metric["lines"] for e in l["trace"]["elements"])
+    affected = [a for q in imperial["questions"] for a in q.get("affectedLines", [])]
+    shown = {l["key"]: l.get("display") for l in imperial["lines"]}
+    assert affected and all(a.get("display") == shown[a["key"]] for a in affected)
+    assert not compare(metric, imperial)["lines"]
+    later = copy.deepcopy(imperial)
+    moved = next(l for l in later["lines"] if l["key"] == line["key"])
+    moved["quantity"] += 1.0
+    moved["display"] = display(moved["quantity"], "m2", "imperial")
+    (change,) = compare(imperial, later)["lines"]
+    assert change["before"]["display"] == line["display"] and change["after"]["display"] == moved["display"]

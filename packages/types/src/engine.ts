@@ -223,6 +223,8 @@ export interface BoqLine {
     params: Record<string, unknown>;
     elements: {
       guid: string; name?: string; quantity: number | null; note?: string; model?: string;
+      /** The element's share in the line's display unit (`display.unit`), when the line has a `display` (review E-07). */
+      display?: number | null;
       /**
        * The decisions that changed how this element was measured (review A-06): a `contradiction` answer
        * (which value was used), a `missing_data` value. `by` / `at`: who answered and when, when the
@@ -337,6 +339,8 @@ export interface AffectedLine {
   description: string;
   unit: string;
   quantity: number | null;
+  /** The line in the project's display units, as `BoqLine.display` (review E-07). */
+  display?: { unit: Unit; quantity: number | null };
 }
 
 export interface Warning {

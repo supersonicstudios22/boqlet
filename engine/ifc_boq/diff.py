@@ -164,6 +164,9 @@ def compare(before, after, from_models=(), to_models=(), *, inputs_changed=(), f
         new = _snapshot(right) if right is not None else None
         if old == new:
             continue
+        for snap, line in ((old, left), (new, right)):     # shown in the display unit, never compared (E-07)
+            if snap is not None and line.get("display"):
+                snap["display"] = line["display"]
         causes = set(model_causes.get(key, ()))
         change = "added" if left is None else "removed" if right is None else "changed"
         rule = (right or left)["ruleId"]

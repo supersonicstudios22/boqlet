@@ -6217,6 +6217,13 @@ components:
               description: { type: string }
               unit: { type: string }
               quantity: { type: [number, "null"], description: This element's share }
+              display:
+                type: object
+                description: "This element's share in the line's display unit, when the project's units are imperial (review E-07)"
+                required: [unit, quantity]
+                properties:
+                  unit: { type: string }
+                  quantity: { type: [number, "null"] }
     Coverage:
       type: object
       description: Compact per-element status for viewer colouring
@@ -6267,6 +6274,7 @@ components:
             unit: { type: string }
             description: { type: string }
             codes: { type: object, additionalProperties: true }
+            display: { $ref: "../types/schema/boq-result.schema.json#/definitions/BoqLine/properties/display" }
         after:
           type: object
           properties:
@@ -6275,6 +6283,7 @@ components:
             unit: { type: string }
             description: { type: string }
             codes: { type: object, additionalProperties: true }
+            display: { $ref: "../types/schema/boq-result.schema.json#/definitions/BoqLine/properties/display" }
         delta: { type: [number, "null"] }
         deltaPct: { type: [number, "null"] }
         causes:

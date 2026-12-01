@@ -24,6 +24,12 @@ export interface UnitInfo {
   perSi: number;
 }
 
+/** The international inch, foot, yard and pound (1959), exact by definition (review E-07). */
+const INCH = 0.0254;
+const FOOT = 0.3048;
+const YARD = 0.9144;
+const POUND = 0.45359237;
+
 export const UNITS = {
   nr: { dimension: "count", perSi: 1 },
   item: { dimension: "lump", perSi: 1 },
@@ -33,24 +39,24 @@ export const UNITS = {
   cm: { dimension: "length", perSi: 100 },
   m: { dimension: "length", perSi: 1 },
   km: { dimension: "length", perSi: 0.001 },
-  in: { dimension: "length", perSi: 39.37007874 },
-  ft: { dimension: "length", perSi: 3.280839895 },
-  yd: { dimension: "length", perSi: 1.093613298 },
+  in: { dimension: "length", perSi: 1 / INCH },
+  ft: { dimension: "length", perSi: 1 / FOOT },
+  yd: { dimension: "length", perSi: 1 / YARD },
   mm2: { dimension: "area", perSi: 1_000_000 },
   cm2: { dimension: "area", perSi: 10_000 },
   m2: { dimension: "area", perSi: 1 },
-  ft2: { dimension: "area", perSi: 10.7639104 },
-  yd2: { dimension: "area", perSi: 1.19599005 },
+  ft2: { dimension: "area", perSi: 1 / FOOT ** 2 },
+  yd2: { dimension: "area", perSi: 1 / YARD ** 2 },
   l: { dimension: "volume", perSi: 1000 },
   m3: { dimension: "volume", perSi: 1 },
-  ft3: { dimension: "volume", perSi: 35.3146667 },
-  yd3: { dimension: "volume", perSi: 1.30795062 },
+  ft3: { dimension: "volume", perSi: 1 / FOOT ** 3 },
+  yd3: { dimension: "volume", perSi: 1 / YARD ** 3 },
   g: { dimension: "mass", perSi: 1000 },
   kg: { dimension: "mass", perSi: 1 },
   t: { dimension: "mass", perSi: 0.001 },
-  lb: { dimension: "mass", perSi: 2.20462262 },
+  lb: { dimension: "mass", perSi: 1 / POUND },
   /** The short (US) ton, 2,000 lb (review D-09). `t` is the metric tonne. */
-  tn: { dimension: "mass", perSi: 0.00110231131 },
+  tn: { dimension: "mass", perSi: 1 / 2000 / POUND },
 } as const satisfies Record<string, UnitInfo>;
 
 export type RegisteredUnit = keyof typeof UNITS;

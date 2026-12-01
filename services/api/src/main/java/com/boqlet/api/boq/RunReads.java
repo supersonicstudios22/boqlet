@@ -252,16 +252,25 @@ class RunReads {
         for (String candidate : seenGuids) {
             database.query("""
                     SELECT l.line_key, l.line->>'description' AS description, l.line->>'unit' AS unit,
+                        l.line->'display'->>'unit' AS display_unit,
                         (SELECT sum((part->>'quantity')::numeric) FROM jsonb_array_elements(l.line->'trace'->'elements') part
-                         WHERE part->>'guid' = ?) AS quantity
+                         WHERE part->>'guid' = ?) AS quantity,
+                        (SELECT sum((part->>'display')::numeric) FROM jsonb_array_elements(l.line->'trace'->'elements') part
+                         WHERE part->>'guid' = ?) AS display_quantity
                     FROM run_lines l WHERE l.run_id = ? AND EXISTS (
                         SELECT 1 FROM run_line_elements e WHERE e.run_id = l.run_id AND e.line_key = l.line_key AND e.guid = ?)
                     ORDER BY l.sort_index
                     """, row -> {
                 String key = row.getString("line_key");
-                linked.putIfAbsent(key, new ElementLinesLinesInner(key, row.getString("description"), row.getString("unit"),
-                        candidate.equals(guid) ? row.getBigDecimal("quantity") : null));
-            }, candidate, id, candidate);
+                var line = new ElementLinesLinesInner(key, row.getString("description"), row.getString("unit"),
+                        candidate.equals(guid) ? row.getBigDecimal("quantity") : null);
+                String displayUnit = row.getString("display_unit");
+                if (displayUnit != null) {                  // the project's display unit (review E-07, D-09)
+                    line.display(new ElementLinesLinesInnerDisplay(displayUnit,
+                            candidate.equals(guid) ? row.getBigDecimal("display_quantity") : null));
+                }
+                linked.putIfAbsent(key, line);
+            }, candidate, candidate, id, candidate);
         }
         if (linked.isEmpty() && element == null) throw BoqAccess.missing("element");
         var response = new ElementLines(guid, List.copyOf(linked.values()));
