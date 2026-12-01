@@ -6,8 +6,8 @@
 > saved version, the priced BoQ as the working workbook with its Rate column filled. On only with the platform
 > flag and the plan entitlement `pricingModule` (docs/architecture/modules.md).
 > **Not built / differs:**
-> - Vendors' shared price lists (§4) and offer rates ("use offer rates") come with vendors and offer requests
->   (F11, F17, WP-D16); "Pick a price" searches the firm's own pricebooks only (`offerId` answers 400).
+> - Vendors' shared price lists (§4) and offer rates are built with WP-D16 (F17, F11): "Pick a price" searches the
+>   firm's pricebooks and the one list each active vendor shares; `offerId` takes a vendor's submitted rate.
 > - One currency per estimate, the project's: a pricebook or rate list entry in another currency is not used
 >   (`409 currency_mismatch`, or the line flagged); no exchange rates (§2 "Currency" differs).
 > - Pricebooks live in org settings › Pricing (`/{org}/settings/pricing`, the `settings.orgSections` point), not

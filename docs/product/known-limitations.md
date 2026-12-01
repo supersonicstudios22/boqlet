@@ -275,16 +275,24 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   a run to whoever pressed Generate; the CSV is the month per member only (no per-project or per-day rows).
 - There is no demo without a backend: running the app needs Docker ([../development/local-setup.md](../development/local-setup.md)).
 
-**Pricing module** (WP-D15): built as an optional module, on with the platform flag
+**Pricing module** (WP-D15, WP-D16): built as an optional module, on with the platform flag
 `BOQLET_MODULES_PRICING_ENABLED=true` (and the app built with `MODULE_PRICING=1`) and per org with the plan
-entitlement `pricingModule`: the rate list by item code (D-60), pricebooks, "Pick a price", remembered matches,
-the Pricing tab's estimate with tax and frozen versions, the priced working workbook (D-61, F20). Not built:
-vendors, shared price lists and offer requests (F11, F17: WP-D16); exchange rates (one currency per estimate,
-the project's); bulk edits, the editor's trade filter and a virtualised editor; the priced BoQ's "Price sources"
-sheet; `template.xlsx` (the download is CSV). A working workbook exported by a lead, estimator or approver
-carries the firm's rates and is listed for the whole project (viewers included). No CI job yet builds the core
-without the module or runs the module's suite (`node tests/run.mjs modules`); a pricebook batch over 1 MiB is
-sent in parts by the app (each part all or nothing).
+entitlement `pricingModule`: the rate list by item code (D-60), pricebooks, "Pick a price", remembered matches, the
+Pricing tab's estimate with tax and frozen versions, the priced working workbook (D-61, F20); vendors linked by
+invitation, their own pricebooks and the one list each firm sees, the vendor area `/vendor`, the admin console's
+Vendors section (D-62, F17); offer requests, offers, "Send update", the comparison and "Use these rates", the request
+workbook and its import (D-63, F11). Not built: exchange rates in the firm's estimate (one currency per estimate, the
+project's; a vendor converts a list in another currency into the request's with an exchange rate of their own);
+bulk edits, the editor's trade filter and a virtualised editor; the priced BoQ's "Price sources" sheet;
+`template.xlsx` (the pricebook download is CSV); offer request attachments; the comparison's Excel export; the
+sheet's "sent to N vendors" badges; "deadline in 24 h" notifications; inviting a new vendor from the send dialog
+(the API takes it); the plan limits `openOfferRequests` and `vendorsPerRequest` (at most 50 vendors per request); an
+undeliverable vendor invitation is not shown. A vendor creates the account from the invitation only with native
+sign-in (with an identity provider they sign up there first). A working workbook exported by a lead, estimator or
+approver carries the firm's rates and is listed for the whole project (viewers included). No CI job yet builds the
+core without the module or runs the module's suite (`node tests/run.mjs modules`, written for WP-D16 but not run in
+its session); a pricebook batch over 1 MiB is sent in parts by the app (each part all or nothing). The module's email
+category `offers` shows in a person's email preferences by its key (no label in the core's catalogue).
 
 ## Tests
 

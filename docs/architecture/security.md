@@ -41,8 +41,10 @@ email and password on the boqlet domain; the Java API owns the credentials:
   `Secure` unless `BOQLET_SECURE_COOKIE=false` (local plain HTTP only). `NativeIdentityFilter`
   refuses bearer tokens and requires the exact app origin (`BOQLET_APP_URL`) on state-changing
   requests.
-- Not built: MFA (also for platform admins), SAML (enterprise SSO is OIDC only, below), vendor
-  sign-up (pricing module).
+- Two-step sign-in (TOTP and recovery codes) is built (D-47): per person, required by an org's
+  setting, and required of platform admins for the console (`BOQLET_PLATFORM_ADMIN_MFA`). A vendor
+  (pricing module) signs up from an invitation through the same native sign-in. Not built: SAML
+  (enterprise SSO is OIDC only, below).
 - **Rollback only:** an OIDC path (Keycloak) stays in the code: `identity/OidcConfiguration.java`
   and `IdentityFilter` when `BOQLET_OIDC_ISSUER` is set, the app's `keycloak` adapter
   (`NEXT_PUBLIC_AUTH_ADAPTER=keycloak`) and the pilot's `legacy-identity` compose profile
@@ -121,10 +123,11 @@ provider sessions are also revoked through `ProviderSessionRevocations` when con
 - Cross-tenant access returns `404`, not `403` (`docs/domain/permissions.md`), with the same body as an id that
   doesn't exist: every `not_found` says "The resource was not found." (`ApiException.NOT_FOUND_MESSAGE`), so the
   message no longer tells which scope check failed (ENG-014, D99; the specific text stays in the server log).
-- **Pricing module endpoints** (`/pricing/*`, P36) are **planned, not built** (P48). They are to
-  be a separate module with its own Policy; vendor endpoints (`/pricing/vendor/*`) would read only
-  the vendor's own pricebooks, matches, links and the lines of requests sent to them; with the
-  module off for an org, its endpoints answer `404` for that org.
+- **Pricing module endpoints** (`/pricing/*`, P36) are a separate module with its own access
+  checks; vendor endpoints (`/pricing/vendor/*`) read only the vendor's own pricebooks, matches,
+  links and the lines of requests sent to them; with the module off for an org, its endpoints
+  answer `404` for that org. The vendor access kind's security review is in
+  [modules.md](modules.md) ("The vendor access kind").
 - **Public share endpoints** (`/public/shares/{token}/*`, F18) need no authentication. They
   resolve the token hash, check expiry, revocation and the org's `publicLinksAllowed`, and
   return only what the link includes (BR-56). The app sends `X-Robots-Tag: noindex, nofollow`
@@ -143,7 +146,7 @@ provider sessions are also revoked through `ProviderSessionRevocations` when con
   anonymous caller), `tests/contract/admin.test.ts`, `NativeWorkerTest`'s tenant checks, and the
   role matrix `tests/scenarios/permissions.test.ts` (every row of permissions.md's two tables called
   as eleven personas, with approval off, on and the project archived; cells waiting for an open
-  finding are `it.fails`). Vendor cases wait for the pricing module.
+  finding are `it.fails`). Vendor cases are in the module suite (`tests/modules/pricing-vendors.test.ts`) and `VendorBoundaryTest`.
 
 ## Input handling
 

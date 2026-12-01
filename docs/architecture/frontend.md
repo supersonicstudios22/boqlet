@@ -286,7 +286,9 @@ opened read-only), `sheet.selectionActions` (in the sheet's bulk bar), `sheet.li
 per module, called once per sheet; badges after the line's description), `settings.orgSections`
 (`/{org}/settings/{path}`, served by `settings/[section]`), `project.overviewCards`, `area.routes`
 (a first URL segment outside any org: next.config rewrites `/{area}/…` to `/areas/{area}/…`, before the
-`[org]` segment, for the areas of the modules in the build; `AreaHost` renders the area), `notifications.kinds` (text from the module's namespace). Labels and panels are
+`[org]` segment, for the areas of the modules in the build; `AreaHost` renders the area), `notifications.kinds` (text from the module's namespace),
+`account.kinds` (an account kind's home after sign-in, e.g. a vendor's `/vendor`) and `admin.sections` (a module's
+admin console section at `/admin/{path}`). Labels and panels are
 components, so a module renders its own namespace and queries. Registering one key twice throws.
 `src/extensions/testing/test-module.tsx` registers one entry on every point for the unit tests;
 the app never imports it. `settings.orgSections` entries may also say whether they show for an org
