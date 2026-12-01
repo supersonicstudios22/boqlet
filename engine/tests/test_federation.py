@@ -340,3 +340,50 @@ def test_questions_name_the_models_their_elements_are_in():
 def test_a_single_model_run_names_no_models():
     r = run(parsed("Architecture"))
     assert not any("modelIds" in q for q in r["questions"])
+
+
+# ------------------------------------------------------------------ footing faces against another model (review E-03)
+
+def _footing_models(wall_model: str):
+    """A 2 x 1 x 0.5 m footing (structure) and a wall touching its +x end (in `wall_model`: "a" or "s")."""
+    import trimesh
+    footing = trimesh.creation.box((2, 1, 0.5))
+    wall = trimesh.creation.box((0.2, 3, 2))
+    wall.apply_translation((1.1, 0, 0.75))                       # x 1.0..1.2: against the footing's end face
+
+    def el(guid, cls, name):
+        return {"id": guid, "ifcClassBase": cls, "name": name, "quantities": {"geometry": {"closed": True}}}
+
+    def bounds(m):
+        return (m.bounds[0].tolist(), m.bounds[1].tolist())
+    s = {"id": "s", "fileName": "str.ifc", "meshes": {"F": footing}, "boxes": {"F": bounds(footing)},
+         "parsed": {"elements": [el("F", "IfcFooting", "Pad")]}}
+    a = {"id": "a", "fileName": "arch.ifc", "meshes": {}, "boxes": {}, "parsed": {"elements": []}}
+    target = a if wall_model == "a" else s
+    target["meshes"]["W"], target["boxes"]["W"] = wall, bounds(wall)
+    target["parsed"]["elements"].append(el("W", "IfcWall", "Basement wall"))
+    taken = [{"guid": "F", "ifc_class": "IfcFooting", "name": "Pad", "vertical_face_area": 3.0,
+              "provenance": {"vertical_face_area": "geometry"}},
+             {"guid": "W", "ifc_class": "IfcWall", "name": "Basement wall"}]
+    return taken, {"F": s, "W": target}
+
+
+def test_e03_a_footing_loses_the_formwork_against_another_models_wall():
+    """E-03 (N-09): the wall of the other model covers the footing's 1 x 0.5 m end: 3.0 - 0.5 = 2.5 m2 formwork."""
+    from ifc_boq import federation
+    from ifc_boq.log import CalcLog
+    taken, model_of = _footing_models("a")
+    log = CalcLog()
+    federation._footings_across(taken, model_of, log)
+    assert taken[0]["vertical_face_area"] == pytest.approx(2.5, abs=0.02)
+    entry = next(e for e in log.entries if e["code"] == "log.measure.formwork_faces")
+    assert entry["guid"] == "F" and "Basement wall (arch.ifc)" in entry["params"]["faces"][0]
+
+
+def test_e03_a_wall_of_the_footings_own_model_is_left_to_the_parser():
+    """The parser already deducted its own model's contacts: nothing to redo, the footing keeps its value."""
+    from ifc_boq import federation
+    from ifc_boq.log import CalcLog
+    taken, model_of = _footing_models("s")
+    federation._footings_across(taken, model_of, CalcLog())
+    assert taken[0]["vertical_face_area"] == 3.0

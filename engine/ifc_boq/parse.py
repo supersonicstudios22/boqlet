@@ -62,8 +62,7 @@ DOWN_FACE_CLASSES = ("IfcBeam",)                                    # elements w
 MEMBER_FACES_MIN = 0.15   # m: a column or beam has its faces measured when both sides of its section are this thick
 MEMBER_FILL_MIN = 0.7     # ... and its body fills this share of its oriented box (solid, not an I or a tube)
 UP_FACE_CLASSES = ("IfcRoof", "IfcGeographicElement")       # (terrain: its surface, open or closed, review D-43)                                      # elements whose faces looking up are measured
-# solids a footing's, column's or beam's face can lie against (any material: the parser does not resolve materials)
-CONTACT_CLASSES = ("IfcFooting", "IfcWall", "IfcSlab", "IfcColumn", "IfcPile", "IfcBeam")
+CONTACT_CLASSES = geometry.CONTACT_CLASSES                  # solids a face can lie against (also across models, E-03)
 SPATIAL_KIND = {"IfcProject": "project", "IfcSite": "site", "IfcBuilding": "building",
                 "IfcBuildingStorey": "storey", "IfcSpace": "space", "IfcZone": "zone",
                 "IfcFacility": "facility", "IfcFacilityPart": "facility_part"}

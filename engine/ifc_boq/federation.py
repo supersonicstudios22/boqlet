@@ -650,6 +650,7 @@ def link(taken: list[dict], models: list[dict], log: CalcLog, warnings: list[dic
             code="log.federation.missing_meshes", params=dict(models=no_mesh))
     _rooms_across(taken, tk, model_of, fills, log)
     _embedded_across(taken, tk, model_of, log)
+    _footings_across(taken, model_of, log)
 
 
 def _fill_openings(taken, tk, model_of, models, log, warnings) -> dict[str, dict]:
@@ -772,6 +773,60 @@ def _rooms_across(taken, tk, model_of, fills, log):
                     d = fills.get(o["id"])
                     ops.append({**o, "fillingId": d["guid"], "fillingClass": d["ifc_class"]} if d else o)
         set_room_openings(r, facing_openings(sp.get("geometry") or {}, ops))
+
+
+def _near(box, boxes: dict, guids, margin: float) -> list[str]:
+    """The guids among `guids` whose box (in `boxes`) comes within `margin` of `box`."""
+    lo, hi = np.asarray(box[0], dtype=float) - margin, np.asarray(box[1], dtype=float) + margin
+    return [g for g in guids if g in boxes and np.all(np.asarray(boxes[g][1]) >= lo) and np.all(np.asarray(boxes[g][0]) <= hi)]
+
+
+def _footings_across(taken, model_of, log):
+    """E-03: a footing's faces standing up less the part against another model's taken closed solid (a wall,
+    a slab, a footing of the other model), as the parser deducts the part against its own model's solids.
+    The faces are tested against the footing's own model's solids first, so a point against both counts
+    once; only footings measured from their mesh change. Needs both models' meshes."""
+    solids: dict[str, list[str]] = defaultdict(list)           # model id -> taken closed contact solids
+    models: dict[str, dict] = {}
+    for e in taken:
+        m = model_of[e["guid"]]
+        if e["ifc_class"] not in geometry.CONTACT_CLASSES or m is None or not m.get("meshes") or e["guid"] not in m["meshes"]:
+            continue
+        pe = _parsed_index(m).get(e["guid"])
+        if pe and pe["quantities"]["geometry"].get("closed"):
+            solids[m["id"]].append(e["guid"])
+            models[m["id"]] = m
+    if len(solids) < 2:
+        return
+    margin = 2 * geometry.CONTACT_OUT
+    for e in taken:
+        m = model_of[e["guid"]]
+        if (e["ifc_class"] != "IfcFooting" or m is None or (e.get("provenance") or {}).get("vertical_face_area") != "geometry"
+                or e["guid"] not in solids.get(m["id"], ()) or e["guid"] not in m["boxes"]):
+            continue
+        box = m["boxes"][e["guid"]]
+        others = [(o, models[mid]) for mid, gs in solids.items() if mid != m["id"]
+                  for o in _near(box, models[mid]["boxes"], gs, margin)]
+        if not others:
+            continue
+        idx = _parsed_index(m)
+        own = [i for i in _near(box, m["boxes"], (x for x in idx if x != e["guid"]), margin)
+               if idx[i]["ifcClassBase"] in geometry.CONTACT_CLASSES and i in m["meshes"]
+               and idx[i]["quantities"]["geometry"].get("closed")]
+        f = geometry.vertical_faces(m["meshes"][e["guid"]], [m["meshes"][i] for i in own] + [om["meshes"][o] for o, om in others])
+        against = [(o, om, a) for (o, om), a in zip(others, f["by"][len(own):]) if a > 0]
+        if not against:
+            continue
+        own_contact = sum(f["by"][:len(own)])
+        before = e["vertical_face_area"]
+        e["vertical_face_area"] = max(0.0, f["area"] - f["contact"])
+        names = {o: (_parsed_index(om).get(o) or {}).get("name") or o for o, om, _ in against}
+        bit = (f"vertical faces {fmt(round(f['area'], 3))} m2"
+               + (f" less {fmt(round(own_contact, 3))} m2 against elements of its own model" if own_contact > 0 else "")
+               + "".join(f" less {fmt(round(a, 3))} m2 against {names[o]} ({om['fileName']})" for o, om, a in against)
+               + f" = {fmt(round(e['vertical_face_area'], 3))} m2 (was {fmt(round(before or 0, 3))} m2 in {m['fileName']} alone)")
+        log.detail("measure", f"{e.get('name') or e['guid']}: formwork faces: {bit}", guid=e["guid"],
+                   code="log.measure.formwork_faces", params=dict(name=e.get("name") or e["guid"], faces=[bit]))
 
 
 def _embedded_across(taken, tk, model_of, log):

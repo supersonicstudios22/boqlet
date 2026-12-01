@@ -32,6 +32,9 @@ UP_NZ = 0.05         # a face whose normal has z above this looks up (a roof's t
 CONTACT_OUT = 0.02   # m: a vertical face is in contact where a point this far outside it is in another solid
 VERTICAL_CELL = 0.2  # m: spacing of the sample points on a vertical face (contact test)
 VERTICAL_K = 40      # at most 40 x 40 sample triangles per mesh triangle
+# the classes of the solids a footing's, column's or beam's face can lie against (any material: the parser does
+# not resolve materials); parse.py within one file, federation.py across models (E-03)
+CONTACT_CLASSES = ("IfcFooting", "IfcWall", "IfcSlab", "IfcColumn", "IfcPile", "IfcBeam")
 
 
 def clip_area(poly: list, ur: tuple, vr: tuple) -> float:
