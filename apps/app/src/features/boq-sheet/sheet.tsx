@@ -399,6 +399,9 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   };
   const rows = useMemo(() => buildRows(filtered, groupBy, collapsed, sort, { system: codeSystem, ruleLabels }), [filtered, groupBy, collapsed, sort, codeSystem, ruleLabels]);
   const filtering = filtered.length !== all.length;
+  // Stable between renders, so the 3D view converts a scope or group only when it changes (review D-55).
+  const scopeKeys = useMemo(() => (filtering ? filtered.map((l) => l.key) : null), [filtering, filtered]);
+  const groupKeys = useMemo(() => (selectedGroup ? linesInGroup(filtered, groupBy, selectedGroup) : null), [selectedGroup, filtered, groupBy]);
   // One formatter for every cell (the rule set's rounding is already applied by the engine), in the
   // firm's number format and the project's locale (F15 §6, §11, TF-021).
   const boqFormat = useBoqFormat();
@@ -1101,8 +1104,8 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
                     lines={linkLines}
                     systems={systems}
                     focusLine={selected}
-                    focusKeys={selectedGroup ? linesInGroup(filtered, groupBy, selectedGroup) : null}
-                    scope={filtering ? filtered.map((l) => l.key) : null}
+                    focusKeys={groupKeys}
+                    scope={scopeKeys}
                     elementFilter={filters.ifcClass || filters.typeName ? { ifcClass: filters.ifcClass, typeName: filters.typeName } : null}
                     filter={filters}
                     onFilter={(patch) => setFilters((f) => ({ ...f, ...patch }))}

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { Boq, Run } from "@/api/hooks/boqs";
 import { useLines } from "@/api/hooks/sheet";
+import { useQuestions } from "@/api/hooks/decisions";
 import { RovingToolbar } from "@/components/roving-toolbar";
 import { FilterBar, useFilterContext } from "@/features/boq-sheet/filter-bar";
 import { useSharedFilters } from "@/features/boq-sheet/filter-store";
@@ -17,10 +18,15 @@ import { InlineError } from "@/components/errors/inline-error";
 /** Most GlobalIds a "Show in 3D" link carries in its URL (F07 §7). */
 export const MAX_LINK_GUIDS = 300;
 
-/** The link that opens the Viewer tab on a line or on elements ("Show in 3D", F07 §7). */
-export function showIn3dHref(base: string, target: { line: string } | { guids: readonly string[] }) {
+/**
+ * The link that opens the Viewer tab on a line or on elements ("Show in 3D", F07 §7). Up to `MAX_LINK_GUIDS` elements
+ * travel in the URL; a question's larger selection (review D-55) travels as the question's id, and the Viewer tab reads
+ * its GlobalIds from the run's questions (deterministic ids, rule 9, so the link holds across runs).
+ */
+export function showIn3dHref(base: string, target: { line: string } | { guids: readonly string[]; question?: string }) {
   const q = new URLSearchParams({ tab: "viewer" });
   if ("line" in target) q.set("line", target.line);
+  else if (target.question && target.guids.length > MAX_LINK_GUIDS) q.set("question", target.question);
   else q.set("guids", target.guids.slice(0, MAX_LINK_GUIDS).join(","));
   return `${base}?${q.toString()}`;
 }
@@ -45,7 +51,13 @@ export function ViewerTab({ run, boq, base }: { run: Run | undefined; boq?: Boq;
   const lines = useLines(run?.id);
   const models = useMemo(() => viewerModels(run), [run]);
   const linkLines = useMemo(() => (lines.data ?? []).map((l) => ({ ...l, edited: !!l.overridden, edit: l.overridden })), [lines.data]);
-  const guids = useMemo(() => search.get("guids")?.split(",").filter(Boolean) ?? null, [search]);
+  // A question's elements, however many (review D-55): by its id, from the run's questions.
+  const questionId = search.get("question");
+  const questions = useQuestions(questionId ? run?.id : undefined);
+  const guids = useMemo(() => {
+    if (questionId) return questions.data?.find((q) => q.id === questionId)?.guids ?? null;
+    return search.get("guids")?.split(",").filter(Boolean) ?? null;
+  }, [search, questionId, questions.data]);
   const systems = useMemo(() => run?.classifications ?? [], [run]);
   const [filters, setFilters, chosenIn] = useSharedFilters(run?.id ?? "", undefined);
   const system = chosenIn ?? systems[0]?.id ?? null;
@@ -55,6 +67,7 @@ export function ViewerTab({ run, boq, base }: { run: Run | undefined; boq?: Boq;
   const filtered = useMemo(() => filterLines(linkLines, filters, system, filterData.context), [linkLines, filters, system, filterData.context]);
   const modelNames = useMemo(() => new Map((run?.models ?? []).map((m) => [m.id, m.fileName])), [run]);
   const filtering = filtered.length !== linkLines.length;
+  const scopeKeys = useMemo(() => (filtering ? filtered.map((l) => l.key) : null), [filtering, filtered]);
   const setFilter = <K extends keyof SheetFilters>(key: K, value: SheetFilters[K] | "") => setFilters((f) => ({ ...f, [key]: value || undefined }));
 
   if (!run) return <p className="text-muted-foreground">{t("empty")}</p>;
@@ -83,7 +96,7 @@ export function ViewerTab({ run, boq, base }: { run: Run | undefined; boq?: Boq;
         systems={systems}
         focusLine={search.get("line")}
         focusGuids={guids}
-        scope={filtering ? filtered.map((l) => l.key) : null}
+        scope={scopeKeys}
         elementFilter={filters.ifcClass || filters.typeName ? { ifcClass: filters.ifcClass, typeName: filters.typeName } : null}
         filter={filters}
         onFilter={(patch) => setFilters((f) => ({ ...f, ...patch }))}

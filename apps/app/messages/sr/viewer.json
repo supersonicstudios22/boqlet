@@ -60,6 +60,7 @@
   },
   "line": "Stavka",
   "lineElements": "{count, plural, one {# element ove stavke} few {# elementa ove stavke} other {# elemenata ove stavke}}",
+  "moreElements": "{count, plural, one {Još # element nije naveden} few {Još # elementa nisu navedena} other {Još # elemenata nije navedeno}}",
   "focusElements": "{count, plural, one {# element prikazan} few {# elementa prikazana} other {# elemenata prikazano}}",
   "element": {
     "title": "Element",

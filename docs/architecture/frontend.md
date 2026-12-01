@@ -207,9 +207,18 @@ export interface AuthAdapter {
   `groupBy`/`level` (`boq/RunReads.java`).
 - Grouping by code path is done client-side with memoised selectors.
 - Selection (line keys, element GlobalIds) is shared between sheet, detail panel and viewer
-  through React state in the workspace; the selected line is mirrored to `?line=`.
-- The viewer is a lazy chunk. It loads `geometry.glb` for each input model version and
-  `scene.json`, `coverage` for the run.
+  through React state in the workspace; the selected line is mirrored to `?line=`. The filters are
+  shared too (review D-54): `features/boq-sheet/filter-store.ts` keeps them per run while the page is
+  open, read and set by the sheet's filter bar, the 3D pane beside it and the Viewer tab.
+- The viewer is a lazy chunk (`features/viewer/lazy-viewer.tsx`, next/dynamic; three.js loads on demand
+  inside it). It loads `geometry.glb` for each input model version and `scene.json`, `coverage` for the run.
+  At scale (review D-55, `features/viewer/batches.ts`): the elements are merged in world space into batches
+  of at most 262,144 vertices, one material each, every vertex tagged with its element's index; each
+  element's colour and state (solid, ghosted, hidden) is one texel of a state texture the shaders read, so
+  a repaint is one pass over typed arrays and one upload (a paint's sets are converted to index arrays once
+  per set); picking draws the element indices into a 1x1 target under the cursor (solid first, then
+  ghosted); edge outlines are merged per batch after the first frame. The glTF parse itself still runs on
+  the main thread.
 
 ## Library
 
@@ -235,7 +244,7 @@ string literal is never changed).
 - Sheet payload (review B-18): the line list carries each line's trace as a summary (its formula, its
   source line, and per element the guid, quantity and model the filters and the viewer need); the line
   detail reads the full trace from `/lines/by-key`. The API gzips JSON. The viewer repaints once per
-  frame. Typing in the search still re-renders the sheet per key (about 130 ms at 4,000 lines; a
+  frame, in one batched texture write (review D-55). Typing in the search still re-renders the sheet per key (about 130 ms at 4,000 lines; a
   debounce with `useDeferredValue` made it worse, 256 ms, and was taken out; N-37).
 - Sheet: 60 fps scroll at 20k rows (virtualised rows, fixed row height, no per-row
   subscriptions).

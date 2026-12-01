@@ -97,7 +97,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       checked={selected.has(q.id)}
       selectable={selectable(selection, q)}
       onToggle={() => toggle(q)}
-      showIn3d={q.guids?.length && boq.currentRevision.currentRun ? showIn3dHref(`/${org.slug}/projects/${boq.projectId}/boqs/${boq.id}`, { guids: q.guids }) : undefined}
+      showIn3d={q.guids?.length && boq.currentRevision.currentRun ? showIn3dHref(`/${org.slug}/projects/${boq.projectId}/boqs/${boq.id}`, { guids: q.guids, question: q.id }) : undefined}
       busy={flow.busy}
       onAnswer={(answer) => save([q], answer)}
       onClear={() => q.decision && flow.remove(q.decision)}

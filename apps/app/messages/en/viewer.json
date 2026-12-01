@@ -60,6 +60,7 @@
   },
   "line": "Line",
   "lineElements": "{count, plural, one {# element of this line} other {# elements of this line}}",
+  "moreElements": "{count, plural, one {# more element} other {# more elements}} not listed",
   "focusElements": "{count, plural, one {# element shown} other {# elements shown}}",
   "element": {
     "title": "Element",

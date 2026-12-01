@@ -12,6 +12,10 @@ import { buildLinks, colorsFor, elementOfMesh, scopedElements, type ColorMode, t
 import type { Box, SceneView } from "./scene-view";
 import { useUnit } from "@/i18n/units";
 import { hasWebGL } from "./webgl";
+import { listSignature } from "./batches";
+
+/** The most elements a list in the panel shows (review D-55: a 200k-element selection is not 200k buttons). */
+const LIST_LIMIT = 200;
 import { viewerPalette } from "./palette";
 import { useTheme } from "next-themes";
 import { useBoqFormat } from "@/i18n/boq-format";
@@ -233,7 +237,8 @@ export function ModelViewer({
   const framed = useRef<string>("");
   useEffect(() => {
     const v = view.current;
-    const key = `${focusLine ?? ""}|${focusKeys?.join(",") ?? ""}|${focusGuids?.join(",") ?? ""}`;
+    // A signature, not the joined list: a large selection is tens of thousands of GlobalIds (review D-55).
+    const key = `${focusLine ?? ""}|${listSignature(focusKeys)}|${listSignature(focusGuids)}`;
     if (!v || !allLoaded || framed.current === key) return;
     framed.current = key;
     if (focusMeshes.size) v.fit(focusMeshes);
@@ -480,7 +485,7 @@ export function ModelViewer({
             <p>{focusLineRow.description}</p>
             <p className="text-muted-foreground">{t("lineElements", { count: links.elementsOf(focusLineRow.key).length })}</p>
             <ul className="flex max-h-64 flex-col overflow-auto">
-              {links.elementsOf(focusLineRow.key).map((g) => (
+              {links.elementsOf(focusLineRow.key).slice(0, LIST_LIMIT).map((g) => (
                 <li key={g}>
                   <Tooltip content={g}><button className="min-h-6 w-full truncate text-left text-link hover:underline" onClick={() => setPicked(new Set([g]))} data-testid="viewer-line-element">
                     {elements[g]?.name ?? g}
@@ -488,6 +493,7 @@ export function ModelViewer({
                 </li>
               ))}
             </ul>
+            <MoreElements count={links.elementsOf(focusLineRow.key).length - LIST_LIMIT} />
           </section>
         )}
 
@@ -538,7 +544,7 @@ function NoWebgl({ elements, onPick, picked }: { elements: SceneIndex["elements"
     <div className="absolute inset-0 flex flex-col gap-2 overflow-auto bg-background p-3" data-testid="viewer-no-webgl">
       <p role="status">{t("noWebgl")}</p>
       <ul className="flex flex-col" aria-label={t("elementList")}>
-        {rows.map(([guid, e]) => (
+        {rows.slice(0, LIST_LIMIT).map(([guid, e]) => (
           <li key={guid}>
             <button type="button" className={cn("flex min-h-6 w-full items-center gap-3 px-1 text-left hover:bg-accent", picked.has(guid) && "bg-selection")} onClick={() => onPick(guid)} data-testid="viewer-list-element">
               <span className="min-w-0 flex-1 truncate">{e.name ?? guid}</span>
@@ -548,7 +554,19 @@ function NoWebgl({ elements, onPick, picked }: { elements: SceneIndex["elements"
           </li>
         ))}
       </ul>
+      <MoreElements count={rows.length - LIST_LIMIT} />
     </div>
+  );
+}
+
+/** "N more elements not listed" under a capped list (review D-55). */
+function MoreElements({ count }: { count: number }) {
+  const t = useTranslations("viewer");
+  if (count <= 0) return null;
+  return (
+    <p className="text-muted-foreground" data-testid="viewer-more-elements">
+      {t("moreElements", { count })}
+    </p>
   );
 }
 

@@ -5,9 +5,9 @@ import { hasWebGL } from "./webgl";
 const docWith = (getContext: (kind: string) => unknown) => ({ createElement: () => ({ getContext }) }) as unknown as Document;
 
 describe("hasWebGL", () => {
-  it("is true with WebGL 2 or WebGL 1", () => {
+  it("is true with WebGL 2; WebGL 1 alone is not enough (three.js and the merged batches need WebGL 2, review D-55)", () => {
     expect(hasWebGL(docWith((k) => (k === "webgl2" ? {} : null)))).toBe(true);
-    expect(hasWebGL(docWith((k) => (k === "webgl" ? {} : null)))).toBe(true);
+    expect(hasWebGL(docWith((k) => (k === "webgl" ? {} : null)))).toBe(false);
   });
   it("is false without either, or when asking throws", () => {
     expect(hasWebGL(docWith(() => null))).toBe(false);
