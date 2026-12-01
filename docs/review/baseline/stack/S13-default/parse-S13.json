@@ -15,6 +15,7 @@
   "type": "parse"
  },
  "version": {
+  "archived": false,
   "error": {
    "code": "truncated_file",
    "details": {

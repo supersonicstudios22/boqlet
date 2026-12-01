@@ -44,7 +44,7 @@
  {
   "id": "name:material:composite_element_roof",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "composite_element_roof",
   "occurrences": 2,
@@ -52,14 +52,18 @@
    "0ZTBBPo6f6bxqV2K7Oelrq",
    "12UVOn4wvAJPMUExKdZLb8"
   ],
+  "candidates": [
+   "build_up"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
    "raw": "composite_element_roof",
    "count": 2,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'composite_element_roof' (material)?",
+  "message": "What is 'composite_element_roof' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -70,7 +74,7 @@
  {
   "id": "name:type_name:geo-reference",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "geo-reference",
   "occurrences": 1,
@@ -82,9 +86,10 @@
    "field": "type_name",
    "raw": "geo-reference",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'geo-reference' (type name)?",
+  "message": "What is 'geo-reference' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -95,7 +100,7 @@
  {
   "id": "name:type_name:house - chimney",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "house - chimney",
   "occurrences": 1,
@@ -107,9 +112,10 @@
    "field": "type_name",
    "raw": "house - chimney",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'house - chimney' (type name)?",
+  "message": "What is 'house - chimney' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -120,7 +126,7 @@
  {
   "id": "name:type_name:house - gross volume",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "house - gross volume",
   "occurrences": 1,
@@ -132,9 +138,10 @@
    "field": "type_name",
    "raw": "house - gross volume",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'house - gross volume' (type name)?",
+  "message": "What is 'house - gross volume' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -145,7 +152,7 @@
  {
   "id": "name:type_name:origin",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "origin",
   "occurrences": 1,
@@ -157,9 +164,10 @@
    "field": "type_name",
    "raw": "origin",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'origin' (type name)?",
+  "message": "What is 'origin' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -170,7 +178,7 @@
  {
   "id": "name:type_name:sand bedding",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "sand bedding",
   "occurrences": 1,
@@ -182,9 +190,10 @@
    "field": "type_name",
    "raw": "sand bedding",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'sand bedding' (type name)?",
+  "message": "What is 'sand bedding' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"

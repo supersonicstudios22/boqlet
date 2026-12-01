@@ -194,7 +194,8 @@
    "raw": "Door - Handle",
    "count": 3,
    "blocking": false,
-   "placeholder": true
+   "placeholder": true,
+   "unmeasured": true
   },
   "message": "'Door - Handle' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {
@@ -237,7 +238,8 @@
    "raw": "Window Frame",
    "count": 4,
    "blocking": false,
-   "placeholder": true
+   "placeholder": true,
+   "unmeasured": true
   },
   "message": "'Window Frame' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {

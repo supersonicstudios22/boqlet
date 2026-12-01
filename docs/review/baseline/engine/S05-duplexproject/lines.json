@@ -50,7 +50,7 @@
  {
   "key": "wall-layers | wall.foundation | True | concrete.in_situ | 0.417 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "concrete.in_situ, 417 mm (normal height)",
+  "description": "In-situ concrete, 417 mm (normal height)",
   "unit": "m2",
   "quantity": 64.42,
   "source": "measured",
@@ -62,7 +62,7 @@
  {
   "key": "wall-layers | wall.foundation | True | concrete.in_situ | 0.435 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "concrete.in_situ, 435 mm (normal height)",
+  "description": "In-situ concrete, 435 mm (normal height)",
   "unit": "m2",
   "quantity": 12.49,
   "source": "measured",
@@ -228,21 +228,9 @@
   "elements": 1
  },
  {
-  "key": "wall-layers | wall.external | True | board.plasterboard | 0.016 | normal height | m2",
+  "key": "wall-layers | wall.external | True | masonry.brick | 0.092 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 16 mm (normal height), wall.external, external",
-  "unit": "m2",
-  "quantity": 274.63,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "D.01"
-  },
-  "elements": 12
- },
- {
-  "key": "wall-layers | wall.external | True | insulation.rigid | 0.05 | normal height | m2",
-  "ruleId": "wall-layers",
-  "description": "insulation.rigid, 50 mm (normal height)",
+  "description": "Brick, 92 mm (normal height)",
   "unit": "m2",
   "quantity": 274.63,
   "source": "measured",
@@ -254,19 +242,7 @@
  {
   "key": "wall-layers | wall.external | True | masonry.block | 0.193 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "masonry.block, 193 mm (normal height), wall.external",
-  "unit": "m2",
-  "quantity": 274.63,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "D.01"
-  },
-  "elements": 12
- },
- {
-  "key": "wall-layers | wall.external | True | masonry.brick | 0.092 | normal height | m2",
-  "ruleId": "wall-layers",
-  "description": "masonry.brick, 92 mm (normal height)",
+  "description": "Concrete block, 193 mm (normal height), External wall",
   "unit": "m2",
   "quantity": 274.63,
   "source": "measured",
@@ -278,7 +254,7 @@
  {
   "key": "wall-layers | wall.external | True | metal.steel.stud | 0.041 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "metal.steel.stud, 41 mm (normal height), wall.external",
+  "description": "Light-gauge steel stud, 41 mm (normal height), External wall",
   "unit": "m2",
   "quantity": 274.63,
   "source": "measured",
@@ -288,45 +264,33 @@
   "elements": 12
  },
  {
-  "key": "wall-layers | wall.lining | False | board.plasterboard | 0.016 | normal height | m2",
+  "key": "wall-layers | wall.external | True | board.plasterboard | 0.016 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 16 mm (normal height), wall.lining, internal",
+  "description": "Plasterboard, 16 mm (normal height), External wall, external",
   "unit": "m2",
-  "quantity": 61.12,
+  "quantity": 274.63,
   "source": "measured",
   "codes": {
-   "acme-cost-codes": "D.02"
+   "acme-cost-codes": "D.01"
   },
-  "elements": 14
+  "elements": 12
  },
  {
-  "key": "wall-layers | wall.partition | False | board.plasterboard | 0.016 | normal height | m2",
+  "key": "wall-layers | wall.external | True | insulation.rigid | 0.05 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 16 mm (normal height), wall.partition, internal",
+  "description": "Rigid insulation (EPS/XPS/PIR), 50 mm (normal height)",
   "unit": "m2",
-  "quantity": 231.58,
+  "quantity": 274.63,
   "source": "measured",
   "codes": {
-   "acme-cost-codes": "D.02"
+   "acme-cost-codes": "D.01"
   },
-  "elements": 40
- },
- {
-  "key": "wall-layers | wall.party | True | board.plasterboard | 0.016 | normal height | m2",
-  "ruleId": "wall-layers",
-  "description": "board.plasterboard, 16 mm (normal height), wall.party, external",
-  "unit": "m2",
-  "quantity": 157.67,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "D.02"
-  },
-  "elements": 8
+  "elements": 12
  },
  {
   "key": "wall-layers | wall.party | True | masonry.block | 0.193 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "masonry.block, 193 mm (normal height), wall.party",
+  "description": "Concrete block, 193 mm (normal height), Party / separating wall",
   "unit": "m2",
   "quantity": 157.67,
   "source": "measured",
@@ -338,7 +302,7 @@
  {
   "key": "wall-layers | wall.lining | False | metal.steel.stud | 0.136 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "metal.steel.stud, 136 mm (normal height)",
+  "description": "Light-gauge steel stud, 136 mm (normal height)",
   "unit": "m2",
   "quantity": 58.56,
   "source": "measured",
@@ -350,7 +314,7 @@
  {
   "key": "wall-layers | wall.partition | False | metal.steel.stud | 0.152 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "metal.steel.stud, 152 mm (normal height)",
+  "description": "Light-gauge steel stud, 152 mm (normal height)",
   "unit": "m2",
   "quantity": 9.4,
   "source": "measured",
@@ -362,7 +326,7 @@
  {
   "key": "wall-layers | wall.lining | False | metal.steel.stud | 0.038 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "metal.steel.stud, 38 mm (normal height)",
+  "description": "Light-gauge steel stud, 38 mm (normal height)",
   "unit": "m2",
   "quantity": 2.56,
   "source": "measured",
@@ -374,7 +338,7 @@
  {
   "key": "wall-layers | wall.party | True | metal.steel.stud | 0.041 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "metal.steel.stud, 41 mm (normal height), wall.party",
+  "description": "Light-gauge steel stud, 41 mm (normal height), Party / separating wall",
   "unit": "m2",
   "quantity": 157.67,
   "source": "measured",
@@ -386,7 +350,7 @@
  {
   "key": "wall-layers | wall.partition | False | metal.steel.stud | 0.092 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "metal.steel.stud, 92 mm (normal height)",
+  "description": "Light-gauge steel stud, 92 mm (normal height)",
   "unit": "m2",
   "quantity": 106.4,
   "source": "measured",
@@ -394,6 +358,42 @@
    "acme-cost-codes": "D.02"
   },
   "elements": 18
+ },
+ {
+  "key": "wall-layers | wall.partition | False | board.plasterboard | 0.016 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 16 mm (normal height), Partition, internal",
+  "unit": "m2",
+  "quantity": 231.58,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02"
+  },
+  "elements": 40
+ },
+ {
+  "key": "wall-layers | wall.party | True | board.plasterboard | 0.016 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 16 mm (normal height), Party / separating wall, external",
+  "unit": "m2",
+  "quantity": 157.67,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02"
+  },
+  "elements": 8
+ },
+ {
+  "key": "wall-layers | wall.lining | False | board.plasterboard | 0.016 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 16 mm (normal height), Wall lining / furring, internal",
+  "unit": "m2",
+  "quantity": 61.12,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02"
+  },
+  "elements": 14
  },
  {
   "key": "windows | M_Casement | 819mm x 759mm |  | m2",
@@ -614,7 +614,7 @@
  {
   "key": "paint-walls | wall.external | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.external",
+  "description": "Paint to plasterboard wall surfaces, External wall",
   "unit": "m2",
   "quantity": 289.01,
   "source": "measured",
@@ -624,21 +624,9 @@
   "elements": 37
  },
  {
-  "key": "paint-walls | wall.lining | m2",
-  "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.lining",
-  "unit": "m2",
-  "quantity": 61.11,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "H.03"
-  },
-  "elements": 20
- },
- {
   "key": "paint-walls | wall.partition | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.partition",
+  "description": "Paint to plasterboard wall surfaces, Partition",
   "unit": "m2",
   "quantity": 237.63,
   "source": "measured",
@@ -650,7 +638,7 @@
  {
   "key": "paint-walls | wall.party | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.party",
+  "description": "Paint to plasterboard wall surfaces, Party / separating wall",
   "unit": "m2",
   "quantity": 157.67,
   "source": "measured",
@@ -658,6 +646,18 @@
    "acme-cost-codes": "H.03"
   },
   "elements": 24
+ },
+ {
+  "key": "paint-walls | wall.lining | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, Wall lining / furring",
+  "unit": "m2",
+  "quantity": 61.11,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.03"
+  },
+  "elements": 20
  },
  {
   "key": "furniture | 0610 x 0610 x 0610mm |  | nr",

@@ -240,21 +240,9 @@
   "elements": 2
  },
  {
-  "key": "paint-walls | wall.lining | m2",
-  "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.lining",
-  "unit": "m2",
-  "quantity": 61.11,
-  "source": "measured",
-  "codes": {
-   "demo-trades": "03"
-  },
-  "elements": 20
- },
- {
   "key": "paint-walls | wall.partition | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.partition",
+  "description": "Paint to plasterboard wall surfaces, Partition",
   "unit": "m2",
   "quantity": 231.57,
   "source": "measured",
@@ -262,6 +250,18 @@
    "demo-trades": "03"
   },
   "elements": 86
+ },
+ {
+  "key": "paint-walls | wall.lining | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, Wall lining / furring",
+  "unit": "m2",
+  "quantity": 61.11,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "03"
+  },
+  "elements": 20
  },
  {
   "key": "slabs | Residential - Wood Joist with Subflooring |  | m2",
@@ -506,7 +506,7 @@
  {
   "key": "paint-walls | wall.external | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.external",
+  "description": "Paint to plasterboard wall surfaces, External wall",
   "unit": "m2",
   "quantity": 269.77,
   "source": "measured",
@@ -518,7 +518,7 @@
  {
   "key": "paint-walls | wall.party | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.party",
+  "description": "Paint to plasterboard wall surfaces, Party / separating wall",
   "unit": "m2",
   "quantity": 157.67,
   "source": "measured",

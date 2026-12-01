@@ -45,25 +45,25 @@
   "affectedLines": [
    {
     "key": "wall-layers | wall.party | True | masonry.block | 0.193 | normal height | m2",
-    "description": "masonry.block, 193 mm (normal height), wall.party",
+    "description": "Concrete block, 193 mm (normal height), Party / separating wall",
     "unit": "m2",
     "quantity": 157.67
    },
    {
     "key": "paint-walls | wall.party | m2",
-    "description": "Paint to plasterboard wall surfaces, wall.party",
-    "unit": "m2",
-    "quantity": 157.67
-   },
-   {
-    "key": "wall-layers | wall.party | True | board.plasterboard | 0.016 | normal height | m2",
-    "description": "board.plasterboard, 16 mm (normal height), wall.party, external",
+    "description": "Paint to plasterboard wall surfaces, Party / separating wall",
     "unit": "m2",
     "quantity": 157.67
    },
    {
     "key": "wall-layers | wall.party | True | metal.steel.stud | 0.041 | normal height | m2",
-    "description": "metal.steel.stud, 41 mm (normal height), wall.party",
+    "description": "Light-gauge steel stud, 41 mm (normal height), Party / separating wall",
+    "unit": "m2",
+    "quantity": 157.67
+   },
+   {
+    "key": "wall-layers | wall.party | True | board.plasterboard | 0.016 | normal height | m2",
+    "description": "Plasterboard, 16 mm (normal height), Party / separating wall, external",
     "unit": "m2",
     "quantity": 157.67
    }
@@ -114,25 +114,25 @@
   "affectedLines": [
    {
     "key": "wall-layers | wall.party | True | masonry.block | 0.193 | normal height | m2",
-    "description": "masonry.block, 193 mm (normal height), wall.party",
+    "description": "Concrete block, 193 mm (normal height), Party / separating wall",
     "unit": "m2",
     "quantity": 157.67
    },
    {
     "key": "paint-walls | wall.party | m2",
-    "description": "Paint to plasterboard wall surfaces, wall.party",
-    "unit": "m2",
-    "quantity": 157.67
-   },
-   {
-    "key": "wall-layers | wall.party | True | board.plasterboard | 0.016 | normal height | m2",
-    "description": "board.plasterboard, 16 mm (normal height), wall.party, external",
+    "description": "Paint to plasterboard wall surfaces, Party / separating wall",
     "unit": "m2",
     "quantity": 157.67
    },
    {
     "key": "wall-layers | wall.party | True | metal.steel.stud | 0.041 | normal height | m2",
-    "description": "metal.steel.stud, 41 mm (normal height), wall.party",
+    "description": "Light-gauge steel stud, 41 mm (normal height), Party / separating wall",
+    "unit": "m2",
+    "quantity": 157.67
+   },
+   {
+    "key": "wall-layers | wall.party | True | board.plasterboard | 0.016 | normal height | m2",
+    "description": "Plasterboard, 16 mm (normal height), Party / separating wall, external",
     "unit": "m2",
     "quantity": 157.67
    }

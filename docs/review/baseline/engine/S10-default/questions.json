@@ -210,7 +210,7 @@
  {
   "id": "name:material:01 Hout - dak",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "01 Hout - dak",
   "occurrences": 6,
@@ -222,14 +222,19 @@
    "324mh_q7n58uaygLiFVqnk",
    "0WW8MCGG1FORL5OwtMiDFZ"
   ],
+  "candidates": [
+   "timber.lumber",
+   "timber"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
    "raw": "01 Hout - dak",
    "count": 6,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is '01 Hout - dak' (material)?",
+  "message": "What is '01 Hout - dak' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -247,7 +252,7 @@
  {
   "id": "name:material:01 Hout - stelkozijn",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "01 Hout - stelkozijn",
   "occurrences": 141,
@@ -394,14 +399,19 @@
    "1Hop7C_uL2NwEiyQMadOw5",
    "0X9NHFByPEEuoRYN$4mN72"
   ],
+  "candidates": [
+   "timber.lumber",
+   "timber"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
    "raw": "01 Hout - stelkozijn",
    "count": 141,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is '01 Hout - stelkozijn' (material)?",
+  "message": "What is '01 Hout - stelkozijn' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -438,6 +448,10 @@
    "0wJbP8NSj9fe0ZTV_QZREL",
    "3x6s11hAXEGQ7qyuP86J0g",
    "2v6BsH2_n95Bd6yB2BW8r4"
+  ],
+  "candidates": [
+   "timber.lumber",
+   "timber"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -615,6 +629,9 @@
    "1slaIgq$56dPYIGwNcrU3Z",
    "2CnyhRKh1AdQxqW75pCDME",
    "3Y6GEPRLv979pJKNW51a7e"
+  ],
+  "candidates": [
+   "timber.plywood"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -819,7 +836,8 @@
    "27MsSi4UTAiOhwkwKNa5Bn"
   ],
   "candidates": [
-   "metal.steel.stainless"
+   "metal.steel.stainless",
+   "metal.steel"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -973,7 +991,8 @@
    "3wmbeszkXCtAcU4jbPw0Kq"
   ],
   "candidates": [
-   "metal.steel.stainless"
+   "metal.steel.stainless",
+   "metal.steel"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -1032,7 +1051,8 @@
    "0$Cvr_NRDCYPjO36ILpvXN"
   ],
   "candidates": [
-   "metal.steel.stainless"
+   "metal.steel.stainless",
+   "metal.steel"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -1076,7 +1096,8 @@
    "3Vgwi1LbnC_QP5m_nRc3PH"
   ],
   "candidates": [
-   "metal.steel.stainless"
+   "metal.steel.stainless",
+   "metal.steel"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -1103,7 +1124,7 @@
  {
   "id": "name:material:60 RVS",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "60 RVS",
   "occurrences": 36,
@@ -1153,9 +1174,10 @@
    "field": "material",
    "raw": "60 RVS",
    "count": 36,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is '60 RVS' (material)?",
+  "message": "What is '60 RVS' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1325,6 +1347,8 @@
    "1jOVIj7rT1oArg8YF30mMx"
   ],
   "candidates": [
+   "insulation.semi_rigid",
+   "insulation",
    "glass"
   ],
   "code": "question.unknown_name",
@@ -1364,7 +1388,7 @@
  {
   "id": "name:material:Hout C",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Hout C",
   "occurrences": 4,
@@ -1374,14 +1398,19 @@
    "1Ix30zFZz3d92sIz$T_XCL",
    "2D0kiGPOL269V91_yWkgm2"
   ],
+  "candidates": [
+   "timber.lumber",
+   "timber"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
    "raw": "Hout C",
    "count": 4,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Hout C' (material)?",
+  "message": "What is 'Hout C' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1525,6 +1554,9 @@
    "3M1J2_Htb9tgKTb$ge49Mq",
    "1jIDtfXv5AzhLNo4RRXfnm",
    "0dhENjX2zCGh9SRNMZatoI"
+  ],
+  "candidates": [
+   "timber.plywood"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2245,7 +2277,8 @@
    "0NA_WA$Vz56ebibBvXTCAx"
   ],
   "candidates": [
-   "metal.steel.stainless"
+   "metal.steel.stainless",
+   "metal.steel"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2283,7 +2316,8 @@
    "03DuUvzkn2wAF3R5RRBAOU"
   ],
   "candidates": [
-   "metal.steel.stainless"
+   "metal.steel.stainless",
+   "metal.steel"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2345,6 +2379,9 @@
    "1J1bt_N5D54u3p23$jwgJU",
    "399Wm2yVXF3vWPA3hWsM2R",
    "2kv_iL0Y53vgLdCj4vu32A"
+  ],
+  "candidates": [
+   "masonry.brick"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2415,6 +2452,9 @@
    "2$OU5UaMjFjR3zAH51dVly",
    "0F7Vy$0GD6OgIbJB_f58xT",
    "08PHwoNcr4zAufr84q_aUz"
+  ],
+  "candidates": [
+   "masonry.brick"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2647,6 +2687,9 @@
    "3QhIAU4yD9mQrkcm7yIkO7",
    "1bATYIbqnEYgE3N9vyATSO"
   ],
+  "candidates": [
+   "masonry.brick"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -2776,6 +2819,9 @@
    "3Jafi4655B1wT7dZgHd4MX",
    "2$Xse0CZf9QQMHap0MSd1q"
   ],
+  "candidates": [
+   "masonry.brick"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -2812,7 +2858,9 @@
    "2G2JBxIZD0EAnBmLQXO_hv"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2858,7 +2906,9 @@
    "3VWt6e5xX0QQNjKh6N8IFF"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2900,7 +2950,9 @@
    "02kic5NYL5Y8L2X6WG8k5m"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2938,7 +2990,9 @@
    "1Auz_7ZqL7AAig2gL0Pvj2"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -2974,7 +3028,9 @@
    "3GQbn3RLT7AR7GWCGsipbZ"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3011,7 +3067,9 @@
    "0B0Q1ghLnCxvbIfuSwz9wK"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3049,7 +3107,9 @@
    "3nmvJwVyTCiucZBALa8U32"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3084,7 +3144,9 @@
    "0_I_33wYPDQ82UT6BIK_07"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3124,7 +3186,9 @@
    "1hKluOE6bDMhJ0clWE$jN$"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3159,7 +3223,9 @@
    "2BvIWOGA18JuJGl8rylXFV"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3195,7 +3261,9 @@
    "16eOLt9QP0$OsMuPdUbLi8"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3230,7 +3298,9 @@
    "1lZhfwQ$j6Th34b5Sidges"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3269,7 +3339,9 @@
    "2IGwSZD4XD0v_U7kK$pAw4"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3304,7 +3376,9 @@
    "2rxEfS5c1BRBMAjC9Weumf"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3339,7 +3413,9 @@
    "1KASldv$r8FgJ_cnX$UWsD"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3374,7 +3450,9 @@
    "2suAfAznz6Ivjo25ZP3UBB"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3409,7 +3487,9 @@
    "3iHy1LOhfAtfLt80$LZBqn"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3444,7 +3524,9 @@
    "1jk8OpHc99xQwyc0U_9bCH"
   ],
   "candidates": [
-   "concrete"
+   "concrete.precast",
+   "masonry.block.aac",
+   "concrete.in_situ"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3480,7 +3562,9 @@
    "3zIqfRtO9BmheHy5$ThcRA"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3515,7 +3599,9 @@
    "2mVx_Nvtr0dPMOQ1Q4ltlf"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3552,7 +3638,9 @@
    "363rGfuvnC9uECPY0SM5fF"
   ],
   "candidates": [
-   "concrete"
+   "masonry.block.aac",
+   "concrete.in_situ",
+   "concrete.precast"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3673,6 +3761,9 @@
    "0tZ$$qSr17fOu7f4dpqVE8",
    "0myMIWCKTEtPWTOXUV0uVv",
    "1ERvL07fTDBPORXRNz4f53"
+  ],
+  "candidates": [
+   "masonry.block.aac"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -3833,6 +3924,10 @@
    "0EBKfFE5XFKgGk5WO7Xupi",
    "3ENH4rGs59QRKNdrP94cUw"
   ],
+  "candidates": [
+   "timber.lumber",
+   "timber"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -3868,6 +3963,10 @@
    "0SuvegnQ19p8hZpGO4OVt7",
    "3DL$mZXKP1I9_2TLhSMenY",
    "0qwgBAy8rFaxA0G62qJzc8"
+  ],
+  "candidates": [
+   "timber.lumber",
+   "timber"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -4403,6 +4502,8 @@
    "1mxtkANs9AIxzJfMD63Vpg"
   ],
   "candidates": [
+   "insulation.semi_rigid",
+   "insulation",
    "glass"
   ],
   "code": "question.unknown_name",
@@ -4618,6 +4719,8 @@
    "0490J7_WH1XxmmzTYXXR1b"
   ],
   "candidates": [
+   "insulation.semi_rigid",
+   "insulation",
    "glass"
   ],
   "code": "question.unknown_name",
@@ -4704,6 +4807,9 @@
    "397vy$qeXCzhtQ8tWx7ugf",
    "2dZoQCc5DCZgv8Awdt2fe6"
   ],
+  "candidates": [
+   "masonry.calcium_silicate"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -4743,6 +4849,9 @@
    "2gVZvoKdP7EhCo$LQE72LZ",
    "3yDIWBjxL7iPrwH_n3zABM",
    "0MZ80xhrfC8Of_TLN4u0$W"
+  ],
+  "candidates": [
+   "masonry.calcium_silicate"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -4786,6 +4895,9 @@
    "2yvoxeyG1AQf7JeLoAjkI$",
    "17m1M5xjD2quzH65SYBmD6",
    "2RZCg53Cj7D8pWvZ4YbcD4"
+  ],
+  "candidates": [
+   "masonry.calcium_silicate"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -4904,6 +5016,9 @@
    "25afYsEKX8TeAvB6WjzawS",
    "32C885zb10HfXKt8SE$4Dm"
   ],
+  "candidates": [
+   "masonry.calcium_silicate"
+  ],
   "code": "question.unknown_name",
   "params": {
    "field": "material",
@@ -4956,6 +5071,9 @@
    "0T9TML53z2M9tqUTJR5zbo",
    "2X6zatWpb6thw8oJmRFtVT",
    "09RlGWYzX4B8kxgUitfNsa"
+  ],
+  "candidates": [
+   "masonry.calcium_silicate"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -5180,6 +5298,7 @@
    "3Jwf7sTfn2uQcdOI99Fy$F"
   ],
   "candidates": [
+   "finish.plaster",
    "masonry.gypsum_block"
   ],
   "code": "question.unknown_name",
@@ -5564,7 +5683,7 @@
  {
   "id": "name:material:IFC_ventilatierooster_DucoFIT_50_ZR",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "IFC_ventilatierooster_DucoFIT_50_ZR",
   "occurrences": 9,
@@ -5584,9 +5703,10 @@
    "field": "material",
    "raw": "IFC_ventilatierooster_DucoFIT_50_ZR",
    "count": 9,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'IFC_ventilatierooster_DucoFIT_50_ZR' (material)?",
+  "message": "What is 'IFC_ventilatierooster_DucoFIT_50_ZR' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -5597,7 +5717,7 @@
  {
   "id": "name:material:IFC_ventilatierooster_Ducomax_Corto_20_ZR",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "IFC_ventilatierooster_Ducomax_Corto_20_ZR",
   "occurrences": 4,
@@ -5612,9 +5732,10 @@
    "field": "material",
    "raw": "IFC_ventilatierooster_Ducomax_Corto_20_ZR",
    "count": 4,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'IFC_ventilatierooster_Ducomax_Corto_20_ZR' (material)?",
+  "message": "What is 'IFC_ventilatierooster_Ducomax_Corto_20_ZR' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -5709,6 +5830,9 @@
    "24ajIczRDEpwyyLmsbT65C",
    "1cr7h5DUT96RNuEzoMFK6k",
    "3HRtnO_5j5DBSPdJ7DpOmn"
+  ],
+  "candidates": [
+   "finish.vinyl"
   ],
   "code": "question.unknown_name",
   "params": {
@@ -6109,7 +6233,7 @@
  {
   "id": "name:material:Lege arcering (2)",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Lege arcering (2)",
   "occurrences": 1,
@@ -6121,9 +6245,10 @@
    "field": "material",
    "raw": "Lege arcering (2)",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Lege arcering (2)' (material)?",
+  "message": "What is 'Lege arcering (2)' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"

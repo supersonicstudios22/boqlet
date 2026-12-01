@@ -655,6 +655,7 @@
    "3Jwf7sTfn2uQcdOI99Fy$F"
   ],
   "candidates": [
+   "finish.plaster",
    "masonry.gypsum_block"
   ],
   "code": "question.unknown_name",
@@ -682,7 +683,7 @@
  {
   "id": "name:material:IFC_ventilatierooster_DucoFIT_50_ZR",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "IFC_ventilatierooster_DucoFIT_50_ZR",
   "occurrences": 9,
@@ -702,9 +703,10 @@
    "field": "material",
    "raw": "IFC_ventilatierooster_DucoFIT_50_ZR",
    "count": 9,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'IFC_ventilatierooster_DucoFIT_50_ZR' (material)?",
+  "message": "What is 'IFC_ventilatierooster_DucoFIT_50_ZR' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -715,7 +717,7 @@
  {
   "id": "name:material:IFC_ventilatierooster_Ducomax_Corto_20_ZR",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "IFC_ventilatierooster_Ducomax_Corto_20_ZR",
   "occurrences": 4,
@@ -730,9 +732,10 @@
    "field": "material",
    "raw": "IFC_ventilatierooster_Ducomax_Corto_20_ZR",
    "count": 4,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'IFC_ventilatierooster_Ducomax_Corto_20_ZR' (material)?",
+  "message": "What is 'IFC_ventilatierooster_Ducomax_Corto_20_ZR' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -790,7 +793,8 @@
    "raw": "Lege arcering (2)",
    "count": 1,
    "blocking": false,
-   "placeholder": true
+   "placeholder": true,
+   "unmeasured": true
   },
   "message": "'Lege arcering (2)' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {

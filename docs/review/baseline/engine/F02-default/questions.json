@@ -51,7 +51,7 @@
    },
    {
     "key": "paint-walls | wall.party | m2",
-    "description": "Paint to plasterboard wall surfaces, wall.party",
+    "description": "Paint to plasterboard wall surfaces, Party / separating wall",
     "unit": "m2",
     "quantity": 157.67
    }
@@ -111,7 +111,7 @@
    },
    {
     "key": "paint-walls | wall.party | m2",
-    "description": "Paint to plasterboard wall surfaces, wall.party",
+    "description": "Paint to plasterboard wall surfaces, Party / separating wall",
     "unit": "m2",
     "quantity": 157.67
    }

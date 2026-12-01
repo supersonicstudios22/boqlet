@@ -2,7 +2,7 @@
  {
   "id": "name:material:AR | MW | KS 2,0-20",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "AR | MW | KS 2,0-20",
   "occurrences": 1,
@@ -14,9 +14,10 @@
    "field": "material",
    "raw": "AR | MW | KS 2,0-20",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'AR | MW | KS 2,0-20' (material)?",
+  "message": "What is 'AR | MW | KS 2,0-20' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -36,8 +37,8 @@
   ],
   "candidates": [
    "wall.external",
-   "wall.foundation",
-   "wall.lining"
+   "wall.party",
+   "wall"
   ],
   "code": "question.unknown_name",
   "params": {

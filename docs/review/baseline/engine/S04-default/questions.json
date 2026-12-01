@@ -2,7 +2,7 @@
  {
   "id": "name:type_name:geo-reference",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "geo-reference",
   "occurrences": 1,
@@ -14,9 +14,10 @@
    "field": "type_name",
    "raw": "geo-reference",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'geo-reference' (type name)?",
+  "message": "What is 'geo-reference' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -27,7 +28,7 @@
  {
   "id": "name:type_name:origin",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "origin",
   "occurrences": 1,
@@ -39,9 +40,10 @@
    "field": "type_name",
    "raw": "origin",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'origin' (type name)?",
+  "message": "What is 'origin' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"

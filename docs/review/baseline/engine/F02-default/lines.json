@@ -470,7 +470,7 @@
  {
   "key": "paint-walls | wall.external | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.external",
+  "description": "Paint to plasterboard wall surfaces, External wall",
   "unit": "m2",
   "quantity": 262.31,
   "source": "measured",
@@ -480,21 +480,9 @@
   "elements": 80
  },
  {
-  "key": "paint-walls | wall.lining | m2",
-  "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.lining",
-  "unit": "m2",
-  "quantity": 61.11,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "H.03"
-  },
-  "elements": 32
- },
- {
   "key": "paint-walls | wall.partition | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.partition",
+  "description": "Paint to plasterboard wall surfaces, Partition",
   "unit": "m2",
   "quantity": 231.57,
   "source": "measured",
@@ -506,7 +494,7 @@
  {
   "key": "paint-walls | wall.party | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.party",
+  "description": "Paint to plasterboard wall surfaces, Party / separating wall",
   "unit": "m2",
   "quantity": 157.67,
   "source": "measured",
@@ -514,6 +502,18 @@
    "acme-cost-codes": "H.03"
   },
   "elements": 50
+ },
+ {
+  "key": "paint-walls | wall.lining | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, Wall lining / furring",
+  "unit": "m2",
+  "quantity": 61.11,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.03"
+  },
+  "elements": 32
  },
  {
   "key": "pipes | IfcCableSegment | None | None |  | m",

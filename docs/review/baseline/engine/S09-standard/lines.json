@@ -50,7 +50,7 @@
  {
   "key": "wall-layers | wall.external | True | masonry.brick | 0.29 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "masonry.brick, 290 mm (normal height)",
+  "description": "Brick, 290 mm (normal height)",
   "unit": "m2",
   "quantity": 44.52,
   "source": "measured",
@@ -60,21 +60,9 @@
   "elements": 3
  },
  {
-  "key": "wall-layers | wall.partition | False | finish.plaster | 0.0125 | normal height | m2",
-  "ruleId": "wall-layers",
-  "description": "finish.plaster, 12.5 mm (normal height)",
-  "unit": "m2",
-  "quantity": 39.69,
-  "source": "measured",
-  "codes": {
-   "demo-trades": "03"
-  },
-  "elements": 4
- },
- {
   "key": "wall-layers | wall.partition | False | metal | 0.07 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "metal, 70 mm (normal height)",
+  "description": "Metal, 70 mm (normal height)",
   "unit": "m2",
   "quantity": 19.85,
   "source": "measured",
@@ -82,6 +70,18 @@
    "demo-trades": "03"
   },
   "elements": 2
+ },
+ {
+  "key": "wall-layers | wall.partition | False | finish.plaster | 0.0125 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Plaster / render, 12.5 mm (normal height)",
+  "unit": "m2",
+  "quantity": 39.69,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "03"
+  },
+  "elements": 4
  },
  {
   "key": "windows | Windows_Sgl_Plain | 1810x1210mm |  | m2",

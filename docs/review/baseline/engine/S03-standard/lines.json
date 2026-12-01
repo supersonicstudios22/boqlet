@@ -86,7 +86,7 @@
  {
   "key": "wall-layers | wall.external | None | masonry.calcium_silicate | 0.2 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "masonry.calcium_silicate, 200 mm (above limit)",
+  "description": "Calcium silicate (sand-lime) masonry, 200 mm (above limit)",
   "unit": "m2",
   "quantity": 27.51,
   "source": "measured",
@@ -98,7 +98,7 @@
  {
   "key": "wall-layers | wall.external | None | masonry.calcium_silicate | 0.2 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "masonry.calcium_silicate, 200 mm (normal height)",
+  "description": "Calcium silicate (sand-lime) masonry, 200 mm (normal height)",
   "unit": "m2",
   "quantity": 8.93,
   "source": "measured",
@@ -122,7 +122,7 @@
  {
   "key": "wall-layers | wall.partition | None | board.plasterboard | 0.024 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 24 mm (normal height)",
+  "description": "Plasterboard, 24 mm (normal height)",
   "unit": "m2",
   "quantity": 6.87,
   "source": "measured",

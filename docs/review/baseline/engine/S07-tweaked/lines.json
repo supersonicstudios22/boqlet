@@ -278,7 +278,7 @@
  {
   "key": "paint-walls | wall.partition | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.partition",
+  "description": "Paint to plasterboard wall surfaces, Partition",
   "unit": "m2",
   "quantity": 416.46,
   "source": "measured",

@@ -3,6 +3,7 @@
   "status": "deduplicated"
  },
  "version": {
+  "archived": false,
   "error": {
    "code": "not_ifc",
    "details": {

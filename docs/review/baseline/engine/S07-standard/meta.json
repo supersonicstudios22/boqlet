@@ -20,10 +20,10 @@
  ],
  "timing": {
   "parseSeconds": {
-   "S07": 42.18
+   "S07": 63.7
   },
-  "runSeconds": 0.36,
-  "totalSeconds": 43.86
+  "runSeconds": 1.66,
+  "totalSeconds": 71.41
  },
  "outcome": "result",
  "status": "needs_input",
@@ -40,10 +40,10 @@
   "flaggedLines": 27,
   "decisionsApplied": 0,
   "questions": 59,
-  "blockingQuestions": 18,
+  "blockingQuestions": 8,
   "warnings": 8
  },
- "peakMemoryMB": 1602.0,
+ "peakMemoryMB": 1604.2,
  "versions": {
   "python": "3.10.7",
   "ifcopenshell": "0.9.0"

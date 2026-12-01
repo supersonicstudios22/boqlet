@@ -20,13 +20,13 @@
  ],
  "timing": {
   "parseSeconds": {
-   "S03": 0.24
+   "S03": 0.2
   },
-  "runSeconds": 0.07,
-  "totalSeconds": 0.99
+  "runSeconds": 0.06,
+  "totalSeconds": 0.84
  },
  "outcome": "result",
- "status": "needs_input",
+ "status": "complete",
  "ruleSet": {
   "id": "demo-tweaked",
   "version": "0.1.0"
@@ -40,10 +40,10 @@
   "flaggedLines": 3,
   "decisionsApplied": 0,
   "questions": 8,
-  "blockingQuestions": 6,
+  "blockingQuestions": 0,
   "warnings": 0
  },
- "peakMemoryMB": 100.1,
+ "peakMemoryMB": 101.1,
  "versions": {
   "python": "3.10.7",
   "ifcopenshell": "0.9.0"

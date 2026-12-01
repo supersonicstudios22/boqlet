@@ -369,7 +369,7 @@
    },
    {
     "key": "paint-walls | wall.partition | m2",
-    "description": "Paint to plasterboard wall surfaces, wall.partition",
+    "description": "Paint to plasterboard wall surfaces, Partition",
     "unit": "m2",
     "quantity": 416.46
    }
@@ -1181,7 +1181,7 @@
  {
   "id": "name:material:Buttons",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Buttons",
   "occurrences": 2,
@@ -1194,9 +1194,10 @@
    "field": "material",
    "raw": "Buttons",
    "count": 2,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Buttons' (material)?",
+  "message": "What is 'Buttons' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1262,7 +1263,8 @@
    "raw": "Door - Frame",
    "count": 7,
    "blocking": false,
-   "placeholder": true
+   "placeholder": true,
+   "unmeasured": true
   },
   "message": "'Door - Frame' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {
@@ -1299,7 +1301,8 @@
    "raw": "Door - Panel",
    "count": 4,
    "blocking": false,
-   "placeholder": true
+   "placeholder": true,
+   "unmeasured": true
   },
   "message": "'Door - Panel' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {
@@ -1325,7 +1328,7 @@
  {
   "id": "name:material:Flower",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Flower",
   "occurrences": 1,
@@ -1337,9 +1340,10 @@
    "field": "material",
    "raw": "Flower",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Flower' (material)?",
+  "message": "What is 'Flower' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1350,7 +1354,7 @@
  {
   "id": "name:material:Juice",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Juice",
   "occurrences": 8,
@@ -1369,9 +1373,10 @@
    "field": "material",
    "raw": "Juice",
    "count": 8,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Juice' (material)?",
+  "message": "What is 'Juice' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1546,7 +1551,8 @@
    "raw": "Metal - Paint Finish - Dark Gray, Matte",
    "count": 146,
    "blocking": false,
-   "general": true
+   "general": true,
+   "unmeasured": true
   },
   "message": "'Metal - Paint Finish - Dark Gray, Matte' (material) names only a general material and is measured as that until you answer. Which material is it?",
   "answer": {
@@ -1559,7 +1565,7 @@
  {
   "id": "name:material:TV - Black",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "TV - Black",
   "occurrences": 1,
@@ -1571,9 +1577,10 @@
    "field": "material",
    "raw": "TV - Black",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'TV - Black' (material)?",
+  "message": "What is 'TV - Black' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1617,7 +1624,7 @@
  {
   "id": "name:type_name:Alex",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "Alex",
   "occurrences": 1,
@@ -1629,9 +1636,10 @@
    "field": "type_name",
    "raw": "Alex",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Alex' (type name)?",
+  "message": "What is 'Alex' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -1829,7 +1837,7 @@
  {
   "id": "name:type_name:Walvit",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "Walvit",
   "occurrences": 4,
@@ -1844,9 +1852,10 @@
    "field": "type_name",
    "raw": "Walvit",
    "count": 4,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Walvit' (type name)?",
+  "message": "What is 'Walvit' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -1857,7 +1866,7 @@
  {
   "id": "name:type_name:White",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "White",
   "occurrences": 1,
@@ -1869,9 +1878,10 @@
    "field": "type_name",
    "raw": "White",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'White' (type name)?",
+  "message": "What is 'White' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -1882,7 +1892,7 @@
  {
   "id": "name:type_name:YinYin",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "YinYin",
   "occurrences": 3,
@@ -1896,9 +1906,10 @@
    "field": "type_name",
    "raw": "YinYin",
    "count": 3,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'YinYin' (type name)?",
+  "message": "What is 'YinYin' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -1909,7 +1920,7 @@
  {
   "id": "name:type_name:fire place hang",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "fire place hang",
   "occurrences": 1,
@@ -1921,9 +1932,10 @@
    "field": "type_name",
    "raw": "fire place hang",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'fire place hang' (type name)?",
+  "message": "What is 'fire place hang' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -1934,7 +1946,7 @@
  {
   "id": "name:type_name:water",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "water",
   "occurrences": 1,
@@ -1946,9 +1958,10 @@
    "field": "type_name",
    "raw": "water",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'water' (type name)?",
+  "message": "What is 'water' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"

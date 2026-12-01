@@ -390,35 +390,9 @@
   "elements": 2
  },
  {
-  "key": "formwork-walls | wall-layers | None | True | concrete | 0.28 | above limit | m2 | m2",
-  "ruleId": "formwork-walls",
-  "description": "Formwork to walls, both faces, concrete, 280 mm, above limit",
-  "unit": "m2",
-  "quantity": 541.76,
-  "source": "derived",
-  "codes": {
-   "acme-cost-codes": "C.04",
-   "demo-trades": "01"
-  },
-  "elements": 1
- },
- {
-  "key": "formwork-walls | wall-layers | None | True | concrete | 0.28 | normal height | m2 | m2",
-  "ruleId": "formwork-walls",
-  "description": "Formwork to walls, both faces, concrete, 280 mm, normal height",
-  "unit": "m2",
-  "quantity": 414.81,
-  "source": "derived",
-  "codes": {
-   "acme-cost-codes": "C.04",
-   "demo-trades": "01"
-  },
-  "elements": 1
- },
- {
   "key": "formwork-walls | wall-layers | None | True | concrete.screed | 0.022 | above limit | m2 | m2",
   "ruleId": "formwork-walls",
-  "description": "Formwork to walls, both faces, concrete.screed, 22 mm, above limit",
+  "description": "Formwork to walls, both faces, Cement screed, 22 mm, above limit",
   "unit": "m2",
   "quantity": 153.85,
   "source": "derived",
@@ -431,7 +405,7 @@
  {
   "key": "formwork-walls | wall-layers | None | True | concrete.screed | 0.022 | normal height | m2 | m2",
   "ruleId": "formwork-walls",
-  "description": "Formwork to walls, both faces, concrete.screed, 22 mm, normal height",
+  "description": "Formwork to walls, both faces, Cement screed, 22 mm, normal height",
   "unit": "m2",
   "quantity": 94.56,
   "source": "derived",
@@ -442,9 +416,35 @@
   "elements": 1
  },
  {
+  "key": "formwork-walls | wall-layers | None | True | concrete | 0.28 | above limit | m2 | m2",
+  "ruleId": "formwork-walls",
+  "description": "Formwork to walls, both faces, Concrete, 280 mm, above limit",
+  "unit": "m2",
+  "quantity": 541.76,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.04",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-walls | wall-layers | None | True | concrete | 0.28 | normal height | m2 | m2",
+  "ruleId": "formwork-walls",
+  "description": "Formwork to walls, both faces, Concrete, 280 mm, normal height",
+  "unit": "m2",
+  "quantity": 414.81,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.04",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
   "key": "formwork-walls | wall-layers | wall.retaining | True | concrete.in_situ | 0.3 | normal height | m2 | m2",
   "ruleId": "formwork-walls",
-  "description": "Formwork to walls, both faces, wall.retaining, concrete.in_situ, 300 mm, normal height",
+  "description": "Formwork to walls, both faces, Retaining wall, In-situ concrete, 300 mm, normal height",
   "unit": "m2",
   "quantity": 405.49,
   "source": "derived",
@@ -676,74 +676,9 @@
   "elements": 2
  },
  {
-  "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
-  "ruleId": "wall-layers",
-  "description": "board.plasterboard, 13 mm (above limit), external",
-  "unit": "m2",
-  "quantity": 155.84,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "D.01",
-   "demo-trades": "99"
-  },
-  "elements": 5
- },
- {
-  "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
-  "ruleId": "wall-layers",
-  "description": "board.plasterboard, 13 mm (normal height)",
-  "unit": "m2",
-  "quantity": 83.15,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "D.01",
-   "demo-trades": "99"
-  },
-  "elements": 6
- },
- {
-  "key": "wall-layers | None | True | concrete | 0.28 | above limit | m2",
-  "ruleId": "wall-layers",
-  "description": "concrete, 280 mm (above limit)",
-  "unit": "m2",
-  "quantity": 257.98,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "D.01",
-   "demo-trades": "01"
-  },
-  "elements": 4
- },
- {
-  "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
-  "ruleId": "wall-layers",
-  "description": "concrete, 280 mm (normal height)",
-  "unit": "m2",
-  "quantity": 197.53,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "D.01",
-   "demo-trades": "01"
-  },
-  "elements": 7
- },
- {
-  "key": "wall-layers | wall.retaining | True | concrete.in_situ | 0.3 | normal height | m2",
-  "ruleId": "wall-layers",
-  "description": "concrete.in_situ, 300 mm (normal height)",
-  "unit": "m2",
-  "quantity": 193.09,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "D.01",
-   "demo-trades": "01"
-  },
-  "elements": 10
- },
- {
   "key": "wall-layers | None | True | concrete.screed | 0.022 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "concrete.screed, 22 mm (above limit)",
+  "description": "Cement screed, 22 mm (above limit)",
   "unit": "m2",
   "quantity": 73.26,
   "source": "measured",
@@ -756,7 +691,7 @@
  {
   "key": "wall-layers | None | True | concrete.screed | 0.022 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "concrete.screed, 22 mm (normal height)",
+  "description": "Cement screed, 22 mm (normal height)",
   "unit": "m2",
   "quantity": 45.03,
   "source": "measured",
@@ -767,9 +702,48 @@
   "elements": 1
  },
  {
+  "key": "wall-layers | None | True | concrete | 0.28 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Concrete, 280 mm (above limit)",
+  "unit": "m2",
+  "quantity": 257.98,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "01"
+  },
+  "elements": 4
+ },
+ {
+  "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Concrete, 280 mm (normal height)",
+  "unit": "m2",
+  "quantity": 197.53,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "01"
+  },
+  "elements": 7
+ },
+ {
+  "key": "wall-layers | wall.retaining | True | concrete.in_situ | 0.3 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "In-situ concrete, 300 mm (normal height)",
+  "unit": "m2",
+  "quantity": 193.09,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "01"
+  },
+  "elements": 10
+ },
+ {
   "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "insulation, 112 mm (above limit), external",
+  "description": "Insulation, 112 mm (above limit), external",
   "unit": "m2",
   "quantity": 155.84,
   "source": "measured",
@@ -782,7 +756,33 @@
  {
   "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "insulation, 112 mm (normal height)",
+  "description": "Insulation, 112 mm (normal height)",
+  "unit": "m2",
+  "quantity": 83.15,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 6
+ },
+ {
+  "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 13 mm (above limit), external",
+  "unit": "m2",
+  "quantity": 155.84,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 5
+ },
+ {
+  "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 13 mm (normal height)",
   "unit": "m2",
   "quantity": 83.15,
   "source": "measured",
@@ -795,7 +795,7 @@
  {
   "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 15 mm (above limit), external",
+  "description": "Timber, 15 mm (above limit), external",
   "unit": "m2",
   "quantity": 311.67,
   "source": "measured",
@@ -808,7 +808,7 @@
  {
   "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 15 mm (normal height)",
+  "description": "Timber, 15 mm (normal height)",
   "unit": "m2",
   "quantity": 166.3,
   "source": "measured",
@@ -821,7 +821,7 @@
  {
   "key": "wall-layers | None | True | timber | 0.022 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 22 mm (above limit), external",
+  "description": "Timber, 22 mm (above limit), external",
   "unit": "m2",
   "quantity": 82.59,
   "source": "measured",
@@ -834,7 +834,7 @@
  {
   "key": "wall-layers | None | True | timber | 0.022 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 22 mm (normal height)",
+  "description": "Timber, 22 mm (normal height)",
   "unit": "m2",
   "quantity": 38.13,
   "source": "measured",
@@ -847,7 +847,7 @@
  {
   "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 25 mm (above limit), external",
+  "description": "Timber, 25 mm (above limit), external",
   "unit": "m2",
   "quantity": 155.84,
   "source": "measured",
@@ -860,7 +860,7 @@
  {
   "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 25 mm (normal height)",
+  "description": "Timber, 25 mm (normal height)",
   "unit": "m2",
   "quantity": 83.15,
   "source": "measured",
@@ -871,9 +871,35 @@
   "elements": 6
  },
  {
+  "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Metal, 20 mm (normal height)",
+  "unit": "m2",
+  "quantity": 20.25,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Not relevant, 220 mm (normal height)",
+  "unit": "m2",
+  "quantity": 10.13,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
   "key": "wall-layers | wall.partition | False | board.plasterboard | 0.01 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 10 mm (above limit)",
+  "description": "Plasterboard, 10 mm (above limit)",
   "unit": "m2",
   "quantity": 377.22,
   "source": "measured",
@@ -886,7 +912,7 @@
  {
   "key": "wall-layers | wall.partition | False | board.plasterboard | 0.01 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 10 mm (normal height)",
+  "description": "Plasterboard, 10 mm (normal height)",
   "unit": "m2",
   "quantity": 4.74,
   "source": "measured",
@@ -899,7 +925,7 @@
  {
   "key": "wall-layers | wall.partition | False | board.plasterboard | 0.0127 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 12.7 mm (normal height)",
+  "description": "Plasterboard, 12.7 mm (normal height)",
   "unit": "m2",
   "quantity": 34.51,
   "source": "measured",
@@ -910,22 +936,9 @@
   "elements": 6
  },
  {
-  "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
-  "ruleId": "wall-layers",
-  "description": "metal, 20 mm (normal height)",
-  "unit": "m2",
-  "quantity": 20.25,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "D.02",
-   "demo-trades": "99"
-  },
-  "elements": 2
- },
- {
   "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 10 mm (normal height)",
+  "description": "Timber, 10 mm (normal height)",
   "unit": "m2",
   "quantity": 20.25,
   "source": "measured",
@@ -938,7 +951,7 @@
  {
   "key": "wall-layers | wall.partition | False | timber | 0.1 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 100 mm (above limit)",
+  "description": "Timber, 100 mm (above limit)",
   "unit": "m2",
   "quantity": 188.61,
   "source": "measured",
@@ -951,7 +964,7 @@
  {
   "key": "wall-layers | wall.partition | False | timber | 0.1 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 100 mm (normal height)",
+  "description": "Timber, 100 mm (normal height)",
   "unit": "m2",
   "quantity": 2.37,
   "source": "measured",
@@ -964,7 +977,7 @@
  {
   "key": "wall-layers | wall.partition | False | timber | 0.1397 | normal height | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 139.7 mm (normal height)",
+  "description": "Timber, 139.7 mm (normal height)",
   "unit": "m2",
   "quantity": 17.26,
   "source": "measured",
@@ -973,19 +986,6 @@
    "demo-trades": "03"
   },
   "elements": 3
- },
- {
-  "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
-  "ruleId": "wall-layers",
-  "description": "unspecified, 220 mm (normal height)",
-  "unit": "m2",
-  "quantity": 10.13,
-  "source": "measured",
-  "codes": {
-   "acme-cost-codes": "D.02",
-   "demo-trades": "99"
-  },
-  "elements": 1
  },
  {
   "key": "curtain-walls | SH_Curtain wall |  | m2",
@@ -1328,7 +1328,7 @@
  {
   "key": "paint-walls | wall.partition | m2",
   "ruleId": "paint-walls",
-  "description": "Paint to plasterboard wall surfaces, wall.partition",
+  "description": "Paint to plasterboard wall surfaces, Partition",
   "unit": "m2",
   "quantity": 421.0,
   "source": "measured",
@@ -1534,9 +1534,9 @@
   "elements": 0
  },
  {
-  "key": "wall-layers | None | None | board.plasterboard | 0.013 | above limit | m2",
+  "key": "wall-layers | None | None | insulation | 0.112 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "board.plasterboard, 13 mm (above limit), external or internal not stated",
+  "description": "Insulation, 112 mm (above limit), external or internal not stated",
   "unit": "m2",
   "quantity": 42.76,
   "source": "measured",
@@ -1547,9 +1547,9 @@
   "elements": 1
  },
  {
-  "key": "wall-layers | None | None | insulation | 0.112 | above limit | m2",
+  "key": "wall-layers | None | None | board.plasterboard | 0.013 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "insulation, 112 mm (above limit), external or internal not stated",
+  "description": "Plasterboard, 13 mm (above limit), external or internal not stated",
   "unit": "m2",
   "quantity": 42.76,
   "source": "measured",
@@ -1562,7 +1562,7 @@
  {
   "key": "wall-layers | None | None | timber | 0.015 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 15 mm (above limit), external or internal not stated",
+  "description": "Timber, 15 mm (above limit), external or internal not stated",
   "unit": "m2",
   "quantity": 85.51,
   "source": "measured",
@@ -1575,7 +1575,7 @@
  {
   "key": "wall-layers | None | None | timber | 0.022 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 22 mm (above limit), external or internal not stated",
+  "description": "Timber, 22 mm (above limit), external or internal not stated",
   "unit": "m2",
   "quantity": 42.76,
   "source": "measured",
@@ -1588,7 +1588,7 @@
  {
   "key": "wall-layers | None | None | timber | 0.025 | above limit | m2",
   "ruleId": "wall-layers",
-  "description": "timber, 25 mm (above limit), external or internal not stated",
+  "description": "Timber, 25 mm (above limit), external or internal not stated",
   "unit": "m2",
   "quantity": 42.76,
   "source": "measured",

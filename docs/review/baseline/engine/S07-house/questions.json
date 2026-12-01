@@ -304,62 +304,62 @@
   "message": "2 x IfcWall 'SIP 202mm Wall - conc clad': the file says 0.202 m thick; the geometry measures 0.18 m (-11%; -11% to -10% across the 2). Until you answer, the stated value is used. Which should we use?",
   "affectedLines": [
    {
-    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
-    "description": "board.plasterboard, 13 mm (above limit), external",
-    "unit": "m2",
-    "quantity": 155.84
-   },
-   {
-    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
-    "description": "board.plasterboard, 13 mm (normal height)",
-    "unit": "m2",
-    "quantity": 83.15
-   },
-   {
     "key": "wall-layers | None | True | concrete.screed | 0.022 | above limit | m2",
-    "description": "concrete.screed, 22 mm (above limit)",
+    "description": "Cement screed, 22 mm (above limit)",
     "unit": "m2",
     "quantity": 73.26
    },
    {
     "key": "wall-layers | None | True | concrete.screed | 0.022 | normal height | m2",
-    "description": "concrete.screed, 22 mm (normal height)",
+    "description": "Cement screed, 22 mm (normal height)",
     "unit": "m2",
     "quantity": 45.03
    },
    {
     "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
-    "description": "insulation, 112 mm (above limit), external",
+    "description": "Insulation, 112 mm (above limit), external",
     "unit": "m2",
     "quantity": 155.84
    },
    {
     "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
-    "description": "insulation, 112 mm (normal height)",
+    "description": "Insulation, 112 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+    "description": "Plasterboard, 13 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
+    "description": "Plasterboard, 13 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    },
    {
     "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
-    "description": "timber, 15 mm (above limit), external",
+    "description": "Timber, 15 mm (above limit), external",
     "unit": "m2",
     "quantity": 311.67
    },
    {
     "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
-    "description": "timber, 15 mm (normal height)",
+    "description": "Timber, 15 mm (normal height)",
     "unit": "m2",
     "quantity": 166.3
    },
    {
     "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
-    "description": "timber, 25 mm (above limit), external",
+    "description": "Timber, 25 mm (above limit), external",
     "unit": "m2",
     "quantity": 155.84
    },
    {
     "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
-    "description": "timber, 25 mm (normal height)",
+    "description": "Timber, 25 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    }
@@ -411,19 +411,19 @@
   "affectedLines": [
    {
     "key": "wall-layers | wall.partition | False | board.plasterboard | 0.01 | above limit | m2",
-    "description": "board.plasterboard, 10 mm (above limit)",
+    "description": "Plasterboard, 10 mm (above limit)",
     "unit": "m2",
     "quantity": 377.22
    },
    {
     "key": "wall-layers | wall.partition | False | timber | 0.1 | above limit | m2",
-    "description": "timber, 100 mm (above limit)",
+    "description": "Timber, 100 mm (above limit)",
     "unit": "m2",
     "quantity": 188.61
    },
    {
     "key": "paint-walls | wall.partition | m2",
-    "description": "Paint to plasterboard wall surfaces, wall.partition",
+    "description": "Paint to plasterboard wall surfaces, Partition",
     "unit": "m2",
     "quantity": 421.0
    }
@@ -1153,21 +1153,21 @@
   "affectedLines": [
    {
     "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
-    "description": "metal, 20 mm (normal height)",
-    "unit": "m2",
-    "quantity": 20.25
-   },
-   {
-    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
-    "description": "timber, 10 mm (normal height)",
+    "description": "Metal, 20 mm (normal height)",
     "unit": "m2",
     "quantity": 20.25
    },
    {
     "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
-    "description": "unspecified, 220 mm (normal height)",
+    "description": "Not relevant, 220 mm (normal height)",
     "unit": "m2",
     "quantity": 10.13
+   },
+   {
+    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
+    "description": "Timber, 10 mm (normal height)",
+    "unit": "m2",
+    "quantity": 20.25
    }
   ],
   "affectedLineCount": 3
@@ -1237,21 +1237,21 @@
   "affectedLines": [
    {
     "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
-    "description": "metal, 20 mm (normal height)",
-    "unit": "m2",
-    "quantity": 20.25
-   },
-   {
-    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
-    "description": "timber, 10 mm (normal height)",
+    "description": "Metal, 20 mm (normal height)",
     "unit": "m2",
     "quantity": 20.25
    },
    {
     "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
-    "description": "unspecified, 220 mm (normal height)",
+    "description": "Not relevant, 220 mm (normal height)",
     "unit": "m2",
     "quantity": 10.13
+   },
+   {
+    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
+    "description": "Timber, 10 mm (normal height)",
+    "unit": "m2",
+    "quantity": 20.25
    }
   ],
   "affectedLineCount": 3
@@ -1259,7 +1259,7 @@
  {
   "id": "name:material:Buttons",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Buttons",
   "occurrences": 2,
@@ -1272,9 +1272,10 @@
    "field": "material",
    "raw": "Buttons",
    "count": 2,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Buttons' (material)?",
+  "message": "What is 'Buttons' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1340,7 +1341,8 @@
    "raw": "Door - Frame",
    "count": 7,
    "blocking": false,
-   "placeholder": true
+   "placeholder": true,
+   "unmeasured": true
   },
   "message": "'Door - Frame' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {
@@ -1377,7 +1379,8 @@
    "raw": "Door - Panel",
    "count": 4,
    "blocking": false,
-   "placeholder": true
+   "placeholder": true,
+   "unmeasured": true
   },
   "message": "'Door - Panel' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
   "answer": {
@@ -1403,7 +1406,7 @@
  {
   "id": "name:material:Flower",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Flower",
   "occurrences": 1,
@@ -1415,9 +1418,10 @@
    "field": "material",
    "raw": "Flower",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Flower' (material)?",
+  "message": "What is 'Flower' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1428,7 +1432,7 @@
  {
   "id": "name:material:Juice",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "Juice",
   "occurrences": 8,
@@ -1447,9 +1451,10 @@
    "field": "material",
    "raw": "Juice",
    "count": 8,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Juice' (material)?",
+  "message": "What is 'Juice' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1624,7 +1629,8 @@
    "raw": "Metal - Paint Finish - Dark Gray, Matte",
    "count": 146,
    "blocking": false,
-   "general": true
+   "general": true,
+   "unmeasured": true
   },
   "message": "'Metal - Paint Finish - Dark Gray, Matte' (material) names only a general material and is measured as that until you answer. Which material is it?",
   "answer": {
@@ -1637,7 +1643,7 @@
  {
   "id": "name:material:TV - Black",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "material",
   "raw": "TV - Black",
   "occurrences": 1,
@@ -1649,9 +1655,10 @@
    "field": "material",
    "raw": "TV - Black",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'TV - Black' (material)?",
+  "message": "What is 'TV - Black' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "material"
@@ -1702,7 +1709,7 @@
  {
   "id": "name:type_name:Alex",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "Alex",
   "occurrences": 1,
@@ -1714,9 +1721,10 @@
    "field": "type_name",
    "raw": "Alex",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Alex' (type name)?",
+  "message": "What is 'Alex' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -1759,13 +1767,13 @@
   "affectedLines": [
    {
     "key": "wall-layers | None | True | concrete | 0.28 | above limit | m2",
-    "description": "concrete, 280 mm (above limit)",
+    "description": "Concrete, 280 mm (above limit)",
     "unit": "m2",
     "quantity": 24.3
    },
    {
     "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
-    "description": "concrete, 280 mm (normal height)",
+    "description": "Concrete, 280 mm (normal height)",
     "unit": "m2",
     "quantity": 203.42
    }
@@ -1802,21 +1810,21 @@
   "affectedLines": [
    {
     "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
-    "description": "metal, 20 mm (normal height)",
-    "unit": "m2",
-    "quantity": 20.25
-   },
-   {
-    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
-    "description": "timber, 10 mm (normal height)",
+    "description": "Metal, 20 mm (normal height)",
     "unit": "m2",
     "quantity": 20.25
    },
    {
     "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
-    "description": "unspecified, 220 mm (normal height)",
+    "description": "Not relevant, 220 mm (normal height)",
     "unit": "m2",
     "quantity": 10.13
+   },
+   {
+    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
+    "description": "Timber, 10 mm (normal height)",
+    "unit": "m2",
+    "quantity": 20.25
    }
   ],
   "affectedLineCount": 3
@@ -1853,62 +1861,62 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
-    "description": "board.plasterboard, 13 mm (above limit), external",
-    "unit": "m2",
-    "quantity": 155.84
-   },
-   {
-    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
-    "description": "board.plasterboard, 13 mm (normal height)",
-    "unit": "m2",
-    "quantity": 83.15
-   },
-   {
     "key": "wall-layers | None | True | concrete.screed | 0.022 | above limit | m2",
-    "description": "concrete.screed, 22 mm (above limit)",
+    "description": "Cement screed, 22 mm (above limit)",
     "unit": "m2",
     "quantity": 73.26
    },
    {
     "key": "wall-layers | None | True | concrete.screed | 0.022 | normal height | m2",
-    "description": "concrete.screed, 22 mm (normal height)",
+    "description": "Cement screed, 22 mm (normal height)",
     "unit": "m2",
     "quantity": 45.03
    },
    {
     "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
-    "description": "insulation, 112 mm (above limit), external",
+    "description": "Insulation, 112 mm (above limit), external",
     "unit": "m2",
     "quantity": 155.84
    },
    {
     "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
-    "description": "insulation, 112 mm (normal height)",
+    "description": "Insulation, 112 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+    "description": "Plasterboard, 13 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
+    "description": "Plasterboard, 13 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    },
    {
     "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
-    "description": "timber, 15 mm (above limit), external",
+    "description": "Timber, 15 mm (above limit), external",
     "unit": "m2",
     "quantity": 311.67
    },
    {
     "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
-    "description": "timber, 15 mm (normal height)",
+    "description": "Timber, 15 mm (normal height)",
     "unit": "m2",
     "quantity": 166.3
    },
    {
     "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
-    "description": "timber, 25 mm (above limit), external",
+    "description": "Timber, 25 mm (above limit), external",
     "unit": "m2",
     "quantity": 155.84
    },
    {
     "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
-    "description": "timber, 25 mm (normal height)",
+    "description": "Timber, 25 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    }
@@ -1951,62 +1959,62 @@
   },
   "affectedLines": [
    {
-    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
-    "description": "board.plasterboard, 13 mm (above limit), external",
-    "unit": "m2",
-    "quantity": 155.84
-   },
-   {
-    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
-    "description": "board.plasterboard, 13 mm (normal height)",
-    "unit": "m2",
-    "quantity": 83.15
-   },
-   {
     "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
-    "description": "insulation, 112 mm (above limit), external",
+    "description": "Insulation, 112 mm (above limit), external",
     "unit": "m2",
     "quantity": 155.84
    },
    {
     "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
-    "description": "insulation, 112 mm (normal height)",
+    "description": "Insulation, 112 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+    "description": "Plasterboard, 13 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
+    "description": "Plasterboard, 13 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    },
    {
     "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
-    "description": "timber, 15 mm (above limit), external",
+    "description": "Timber, 15 mm (above limit), external",
     "unit": "m2",
     "quantity": 311.67
    },
    {
     "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
-    "description": "timber, 15 mm (normal height)",
+    "description": "Timber, 15 mm (normal height)",
     "unit": "m2",
     "quantity": 166.3
    },
    {
     "key": "wall-layers | None | True | timber | 0.022 | above limit | m2",
-    "description": "timber, 22 mm (above limit), external",
+    "description": "Timber, 22 mm (above limit), external",
     "unit": "m2",
     "quantity": 82.59
    },
    {
     "key": "wall-layers | None | True | timber | 0.022 | normal height | m2",
-    "description": "timber, 22 mm (normal height)",
+    "description": "Timber, 22 mm (normal height)",
     "unit": "m2",
     "quantity": 38.13
    },
    {
     "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
-    "description": "timber, 25 mm (above limit), external",
+    "description": "Timber, 25 mm (above limit), external",
     "unit": "m2",
     "quantity": 155.84
    },
    {
     "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
-    "description": "timber, 25 mm (normal height)",
+    "description": "Timber, 25 mm (normal height)",
     "unit": "m2",
     "quantity": 83.15
    }
@@ -2016,7 +2024,7 @@
  {
   "id": "name:type_name:Walvit",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "Walvit",
   "occurrences": 4,
@@ -2031,9 +2039,10 @@
    "field": "type_name",
    "raw": "Walvit",
    "count": 4,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'Walvit' (type name)?",
+  "message": "What is 'Walvit' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -2044,7 +2053,7 @@
  {
   "id": "name:type_name:White",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "White",
   "occurrences": 1,
@@ -2056,9 +2065,10 @@
    "field": "type_name",
    "raw": "White",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'White' (type name)?",
+  "message": "What is 'White' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -2069,7 +2079,7 @@
  {
   "id": "name:type_name:YinYin",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "YinYin",
   "occurrences": 3,
@@ -2083,9 +2093,10 @@
    "field": "type_name",
    "raw": "YinYin",
    "count": 3,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'YinYin' (type name)?",
+  "message": "What is 'YinYin' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -2096,7 +2107,7 @@
  {
   "id": "name:type_name:fire place hang",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "fire place hang",
   "occurrences": 1,
@@ -2108,9 +2119,10 @@
    "field": "type_name",
    "raw": "fire place hang",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'fire place hang' (type name)?",
+  "message": "What is 'fire place hang' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"
@@ -2121,7 +2133,7 @@
  {
   "id": "name:type_name:water",
   "kind": "unknown_name",
-  "blocking": true,
+  "blocking": false,
   "field": "type_name",
   "raw": "water",
   "occurrences": 1,
@@ -2133,9 +2145,10 @@
    "field": "type_name",
    "raw": "water",
    "count": 1,
-   "blocking": true
+   "blocking": false,
+   "unmeasured": true
   },
-  "message": "What is 'water' (type name)?",
+  "message": "What is 'water' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
   "answer": {
    "kind": "term",
    "category": "element_type"

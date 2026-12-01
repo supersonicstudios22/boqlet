@@ -33,7 +33,7 @@
   "totalSeconds": 11.5
  },
  "runJob": "succeeded",
- "status": "needs_input",
+ "status": "complete",
  "outcome": "result",
  "counts": {
   "lines": 7
