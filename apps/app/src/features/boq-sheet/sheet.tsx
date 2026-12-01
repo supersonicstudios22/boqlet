@@ -188,7 +188,18 @@ export function Sheet(props: SheetProps) {
   if (total.data > SERVER_GROUPED_ABOVE) {
     const base = `/${org.slug}/projects/${props.boq.projectId}/boqs/${props.boq.id}`;
     const hasModels = (props.run.snapshotVersions?.models?.length ?? 0) > 0;
-    return <LargeSheet run={props.run} total={total.data} showIn3d={hasModels ? (key) => showIn3dHref(base, { line: key }) : undefined} />;
+    // The working version's current run shows its edits and, for leads and estimators, takes new ones (review E-30).
+    const working = !props.readOnly && !props.frozen && !props.asRun && props.boq.currentRevision.currentRun?.id === props.run.id;
+    return (
+      <LargeSheet
+        run={props.run}
+        boq={props.boq}
+        total={total.data}
+        showIn3d={hasModels ? (key) => showIn3dHref(base, { line: key }) : undefined}
+        showEdits={working}
+        editable={working && props.boq.currentRevision.permissions.editLines === true}
+      />
+    );
   }
   return <FullSheet {...props} />;
 }

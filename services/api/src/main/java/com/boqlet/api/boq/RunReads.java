@@ -101,7 +101,15 @@ class RunReads {
         }
         int total = named.queryForObject("SELECT count(*)" + filter, args, Integer.class);
         List<LineGroup> groups = null;
-        if (system != null && level != null) {
+        BuiltIn builtIn = BuiltIn.of(system);
+        if (builtIn != null && level != null) {
+            // Review E-30: by storey or "measured as" (the sheet's `~storey` / `~rule`), one level.
+            if (level < 1 || level > 50) throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_parameter", "Invalid grouping level.");
+            groups = builtInGroups(named, filter.toString(), args, builtIn);
+            if (path == null) return new LinesPage(List.of()).groups(groups).total(total).nextCursor(null);
+            args.addValue("path", path);
+            filter.append(" AND ").append(builtIn.lineKey()).append(" = :path");
+        } else if (system != null && level != null) {
             if (level < 1 || level > 50) throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_parameter", "Invalid grouping level.");
             args.addValue("system", system).addValue("depth", level);
             groups = groups(named, filter.toString(), args);
@@ -115,7 +123,7 @@ class RunReads {
                          WHERE part.ordinality <= :pathDepth), '') = :path
                     """);
         }
-        var numbers = positions.numbers(id, system != null ? system : primary(run));
+        var numbers = positions.numbers(id, system != null && builtIn == null ? system : primary(run));
         // The page is chosen on sort_index alone, so the lines skipped by the offset are never read (TF-179).
         // A stored view needs no parsing; without one (or for callers in Java) the line is read as before.
         String columns = !fullTrace ? SUMMARY + " AS line, NULL AS view"
@@ -154,19 +162,7 @@ class RunReads {
         String from = filter.replaceFirst(" FROM run_lines l WHERE ",
                 " FROM run_lines l CROSS JOIN LATERAL jsonb_to_record(l.line) AS r(codes jsonb, unit text, quantity numeric, excluded boolean, display jsonb) WHERE ");
         if (from.equals(filter)) throw new IllegalArgumentException("Unexpected line filter: " + filter);
-        String sql = """
-                SELECT grp.path, max(grp.code) AS code, max(grp.title) AS title,
-                    count(*) FILTER (WHERE NOT grp.excluded) AS count,
-                    CASE WHEN count(DISTINCT grp.unit) FILTER (WHERE NOT grp.excluded) = 1
-                         THEN min(grp.unit) FILTER (WHERE NOT grp.excluded) END AS unit,
-                    CASE WHEN count(DISTINCT grp.unit) FILTER (WHERE NOT grp.excluded) = 1
-                         THEN sum(grp.quantity) FILTER (WHERE NOT grp.excluded) END AS quantity,
-                    CASE WHEN bool_or(grp.has_display) FILTER (WHERE NOT grp.excluded)
-                              AND count(DISTINCT grp.shown_unit) FILTER (WHERE NOT grp.excluded) = 1
-                         THEN min(grp.shown_unit) FILTER (WHERE NOT grp.excluded) END AS display_unit,
-                    CASE WHEN bool_or(grp.has_display) FILTER (WHERE NOT grp.excluded)
-                              AND count(DISTINCT grp.shown_unit) FILTER (WHERE NOT grp.excluded) = 1
-                         THEN sum(grp.shown_quantity) FILTER (WHERE NOT grp.excluded) END AS display_quantity
+        String sql = "SELECT grp.path, max(grp.code) AS code, max(grp.title) AS title, " + AGGREGATES + """
                 FROM (
                     SELECT coalesce((SELECT string_agg(part.value->>'code','/' ORDER BY part.ordinality)
                                FROM jsonb_array_elements(x.path) WITH ORDINALITY part
@@ -179,12 +175,106 @@ class RunReads {
                         CASE WHEN jsonb_typeof(x.display) = 'object' THEN CAST(x.display->>'quantity' AS numeric) ELSE x.quantity END AS shown_quantity
                     FROM (SELECT r.codes->CAST(:system AS text)->'path' AS path, r.unit, coalesce(r.excluded, false) AS excluded, r.quantity, r.display
                 """ + from + ") x) grp GROUP BY grp.path ORDER BY grp.path";
-        return named.query(sql, args, (row, index) -> {
-            var group = new LineGroup(row.getString("path"), Objects.toString(row.getString("title"), ""), row.getInt("count"))
-                    .code(Objects.toString(row.getString("code"), "")).unit(row.getString("unit")).quantity(row.getBigDecimal("quantity"));
-            String shownUnit = row.getString("display_unit");
-            return shownUnit == null ? group : group.displayUnit(shownUnit).displayQuantity(row.getBigDecimal("display_quantity"));
-        });
+        return named.query(sql, args, (row, index) -> group(row));
+    }
+
+    /** BR-63 over the rows of {@code grp} (unit, excluded, quantity, has_display, shown_unit, shown_quantity). */
+    private static final String AGGREGATES = """
+                count(*) FILTER (WHERE NOT grp.excluded) AS count,
+                CASE WHEN count(DISTINCT grp.unit) FILTER (WHERE NOT grp.excluded) = 1
+                     THEN min(grp.unit) FILTER (WHERE NOT grp.excluded) END AS unit,
+                CASE WHEN count(DISTINCT grp.unit) FILTER (WHERE NOT grp.excluded) = 1
+                     THEN sum(grp.quantity) FILTER (WHERE NOT grp.excluded) END AS quantity,
+                CASE WHEN bool_or(grp.has_display) FILTER (WHERE NOT grp.excluded)
+                          AND count(DISTINCT grp.shown_unit) FILTER (WHERE NOT grp.excluded) = 1
+                     THEN min(grp.shown_unit) FILTER (WHERE NOT grp.excluded) END AS display_unit,
+                CASE WHEN bool_or(grp.has_display) FILTER (WHERE NOT grp.excluded)
+                          AND count(DISTINCT grp.shown_unit) FILTER (WHERE NOT grp.excluded) = 1
+                     THEN sum(grp.shown_quantity) FILTER (WHERE NOT grp.excluded) END AS display_quantity
+            """;
+
+    private static LineGroup group(java.sql.ResultSet row) throws java.sql.SQLException {
+        var group = new LineGroup(row.getString("path"), Objects.toString(row.getString("title"), ""), row.getInt("count"))
+                .code(Objects.toString(row.getString("code"), "")).unit(row.getString("unit")).quantity(row.getBigDecimal("quantity"));
+        String shownUnit = row.getString("display_unit");
+        return shownUnit == null ? group : group.displayUnit(shownUnit).displayQuantity(row.getBigDecimal("display_quantity"));
+    }
+
+    /**
+     * The built-in groupings of {@code /lines?groupBy} (review E-30, C-07): the same sections as the sheet's
+     * {@code groupPath} in {@code model.ts}. By storey: the line's one storey, {@code ~several} for a line on several,
+     * else its facility part (review D-43), {@code ""} for none. By rule ("measured as"): the rule id, {@code ~manual}
+     * for a line added by hand. A view only (rule 6).
+     */
+    enum BuiltIn {
+        STOREY("~storey"), RULE("~rule");
+
+        final String id;
+
+        BuiltIn(String id) {
+            this.id = id;
+        }
+
+        static BuiltIn of(String groupBy) {
+            for (BuiltIn b : values()) if (b.id.equals(groupBy)) return b;
+            return null;
+        }
+
+        /** The section of a location (a jsonb expression): its storey, else its facility part. */
+        static String storeyOf(String loc) {
+            String storeys = "(CASE WHEN jsonb_typeof(" + loc + "->'storeys') = 'array' THEN " + loc + "->'storeys' ELSE '[]'::jsonb END)";
+            String parts = "(CASE WHEN jsonb_typeof(" + loc + "->'parts') = 'array' THEN " + loc + "->'parts' ELSE '[]'::jsonb END)";
+            return "CASE WHEN coalesce(" + loc + "->>'storey', '') <> '' THEN " + loc + "->>'storey'"
+                    + " WHEN jsonb_array_length(" + storeys + ") > 1 THEN '~several'"
+                    + " WHEN jsonb_array_length(" + storeys + ") = 1 THEN " + storeys + "->>0"
+                    + " WHEN coalesce(" + loc + "->>'part', '') <> '' THEN " + loc + "->>'part'"
+                    + " WHEN jsonb_array_length(" + parts + ") > 1 THEN '~several'"
+                    + " WHEN jsonb_array_length(" + parts + ") = 1 THEN " + parts + "->>0"
+                    + " ELSE '' END";
+        }
+
+        static String ruleOf(String kind, String rule) {
+            return "CASE WHEN " + kind + " = 'manual' THEN '~manual' ELSE coalesce(" + rule + ", '') END";
+        }
+
+        /** The section of the line {@code l}, reading its JSON once. */
+        String lineKey() {
+            return this == STOREY ? "(SELECT " + storeyOf("s.loc") + " FROM (SELECT l.line->'location' AS loc) s)"
+                    : "(SELECT " + ruleOf("s.\"ruleKind\"", "s.\"ruleId\"") + " FROM jsonb_to_record(l.line) AS s(\"ruleKind\" text, \"ruleId\" text))";
+        }
+
+        /** The section over the columns {@link #builtInGroups} reads ({@code x.location}, {@code x.rule_kind}, {@code x.rule_id}). */
+        String groupKey() {
+            return this == STOREY ? storeyOf("x.location") : ruleOf("x.rule_kind", "x.rule_id");
+        }
+    }
+
+    /**
+     * Group subtotals of a built-in grouping (review E-30), by the same rule as {@link #groups} (BR-63, review D-09).
+     * The path is the section; storeys in name order, rules in the order the sheet first lists them; the sections
+     * {@code ~several} / {@code ~manual} and the empty one (no storey) last. Code and title are the section (the app
+     * names the rules and the special sections).
+     */
+    static List<LineGroup> builtInGroups(NamedParameterJdbcTemplate named, String filter, MapSqlParameterSource args, BuiltIn builtIn) {
+        String from = filter.replaceFirst(" FROM run_lines l WHERE ",
+                " FROM run_lines l CROSS JOIN LATERAL jsonb_to_record(l.line) AS r(location jsonb, \"ruleId\" text, \"ruleKind\" text,"
+                        + " unit text, quantity numeric, excluded boolean, display jsonb) WHERE ");
+        if (from.equals(filter)) throw new IllegalArgumentException("Unexpected line filter: " + filter);
+        String sql = "SELECT grp.path, grp.path AS code, grp.path AS title, " + AGGREGATES + """
+                FROM (
+                    SELECT""" + " " + builtIn.groupKey() + """
+                         AS path, x.unit, x.excluded, x.quantity, x.sort_index,
+                        coalesce(jsonb_typeof(x.display) = 'object', false) AS has_display,
+                        CASE WHEN jsonb_typeof(x.display) = 'object' THEN x.display->>'unit' ELSE x.unit END AS shown_unit,
+                        CASE WHEN jsonb_typeof(x.display) = 'object' THEN CAST(x.display->>'quantity' AS numeric) ELSE x.quantity END AS shown_quantity
+                    FROM (SELECT r.location, r."ruleId" AS rule_id, r."ruleKind" AS rule_kind, r.unit,
+                              coalesce(r.excluded, false) AS excluded, r.quantity, r.display, l.sort_index
+                """ + from + """
+                    ) x) grp
+                GROUP BY grp.path
+                ORDER BY grp.path = '', grp.path LIKE '~%',
+                """ + (builtIn == BuiltIn.RULE ? "min(grp.sort_index), grp.path" : "grp.path");
+        return named.query(sql, args, (row, index) -> group(row));
     }
 
     LineDetail detail(UUID id, UUID actor, String key) {

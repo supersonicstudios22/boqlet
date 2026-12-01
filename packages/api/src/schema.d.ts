@@ -11482,7 +11482,7 @@ export interface operations {
                 /** @description `trace`: every line with its full trace */
                 include?: "trace";
                 limit?: number;
-                /** @description classification id */
+                /** @description a classification id, or `~storey` / `~rule` (review E-30): by the line's storey (`~several` for a line on several, its facility part without one, empty for none) or by the rule that measured it (`~manual` for lines added by hand), one level; a group's `path`, `code` and `title` are then the section */
                 groupBy?: string;
                 level?: number;
                 /** @description code path prefix, e.g. 2/2.5; empty: the lines without a code in the system (review B-19) */

@@ -178,6 +178,33 @@ test.describe("a 25,000-line BoQ (review B-19)", () => {
     await expect(page.getByTestId("line-detail")).toBeVisible({ timeout: 60_000 });
     expect(median(times)).toBeLessThanOrEqual(BUDGET.largeFirstRowsMs);
   });
+
+  test("above the threshold a person edits a quantity, adds a manual line and groups by storey (review E-30) @perf", async ({ page }) => {
+    await useSession(page.context(), owner);
+    await page.goto(url, { waitUntil: "commit" });
+    await expect(page.getByTestId("large-sheet")).toHaveAttribute("data-editable", "true", { timeout: 120_000 });
+    // By storey, on the server: the Duplex's levels.
+    await page.getByTestId("group-by").selectOption("~storey");
+    await expect(page.getByTestId("sheet-group").first()).toBeVisible({ timeout: 60_000 });
+    expect(await page.getByTestId("sheet-group").count()).toBeGreaterThan(1);
+    // A quantity edited in its cell, with a reason: the line shows the edit at once.
+    await page.getByTestId("sheet-group-toggle").first().click();
+    const line = page.getByTestId("sheet-line").first();
+    await expect(line).toBeVisible({ timeout: 60_000 });
+    await line.getByTestId("large-quantity").click();
+    await line.getByTestId("large-quantity-input").fill("123.5");
+    await line.getByTestId("large-quantity-input").press("Enter");
+    await page.getByTestId("reason-input").fill("Measured on site");
+    await page.getByTestId("reason-confirm").click();
+    await expect(line).toHaveAttribute("data-edited", "true", { timeout: 30_000 });
+    await expect(line.getByTestId("large-quantity")).toHaveText("123.5");
+    // A manual line: listed on top until the next run places it.
+    await page.getByTestId("add-line").click();
+    await page.getByTestId("manual-description").fill("Site fence (E-30)");
+    await page.getByTestId("manual-quantity").fill("40");
+    await page.getByTestId("manual-save").click();
+    await expect(page.getByTestId("large-sheet-pending")).toContainText("Site fence (E-30)", { timeout: 30_000 });
+  });
 });
 
 /**

@@ -123,6 +123,28 @@ describe("lines (F06 §1)", () => {
       else expect(g.quantity).toBeCloseTo(measured.reduce((s, l) => s + l.quantity!, 0), 6);
     }
   });
+
+  it("groups server-side by storey and by 'measured as', the sheet's sections (review E-30)", async () => {
+    const api = client(owner.token);
+    // The sheet's sections (model.ts groupPath): one storey, several, none; a rule, or the lines added by hand.
+    const storeyOf = (l: (typeof lines)[number]) => {
+      const loc = l.location ?? {};
+      const storeys = loc.storey ? [loc.storey] : loc.storeys?.length ? loc.storeys : loc.part ? [loc.part] : (loc.parts ?? []);
+      return storeys.length === 1 ? storeys[0]! : storeys.length ? "~several" : "";
+    };
+    const ruleOf = (l: (typeof lines)[number]) => (l.ruleKind === "manual" ? "~manual" : l.ruleId);
+    for (const [groupBy, sectionOf] of [["~storey", storeyOf], ["~rule", ruleOf]] as const) {
+      const grouped = (await api.GET("/runs/{runId}/lines", { params: { path: { runId: run.id }, query: { groupBy, level: 1 } } })).data!;
+      expect(grouped.items).toEqual([]);
+      const expected = new Map<string, number>();
+      for (const l of lines) if (!l.excluded) expected.set(sectionOf(l), (expected.get(sectionOf(l)) ?? 0) + 1);
+      expect(Object.fromEntries(grouped.groups!.filter((g) => g.lineCount > 0).map((g) => [g.path, g.lineCount]))).toEqual(Object.fromEntries(expected));
+      const group = grouped.groups!.find((g) => g.lineCount > 0)!;
+      const inGroup = (await api.GET("/runs/{runId}/lines", { params: { path: { runId: run.id }, query: { groupBy, level: 1, groupPath: group.path } } })).data!;
+      expect(inGroup.items.length).toBeGreaterThanOrEqual(group.lineCount);
+      expect(inGroup.items.every((l) => sectionOf(l) === group.path)).toBe(true);
+    }
+  });
 });
 
 describe("line detail (F06 §5)", () => {

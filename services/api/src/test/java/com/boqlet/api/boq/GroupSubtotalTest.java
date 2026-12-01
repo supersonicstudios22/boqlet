@@ -99,6 +99,53 @@ class GroupSubtotalTest {
         else assertThat(group.getDisplayQuantity().get()).isEqualByComparingTo(new BigDecimal(displayQuantity));
     }
 
+    /**
+     * Review E-30: the built-in groupings of the server-grouped sheet make the sheet's sections ({@code model.ts}
+     * {@code groupPath}): one storey, several, a facility part, none; a rule, the manual lines. A group's lines are
+     * those whose section is its path.
+     */
+    @org.junit.jupiter.api.Test
+    void builtInGroupingsMakeTheSheetsSections() throws Exception {
+        var source = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+        var named = new NamedParameterJdbcTemplate(source);
+        named.getJdbcTemplate().execute("CREATE TABLE IF NOT EXISTS run_lines (run_id uuid NOT NULL, line jsonb NOT NULL)");
+        named.getJdbcTemplate().execute("ALTER TABLE run_lines ADD COLUMN IF NOT EXISTS sort_index integer");
+        UUID run = UUID.randomUUID();
+        String[] lines = {
+                "{\"ruleId\": \"walls\", \"ruleKind\": \"item\", \"unit\": \"m2\", \"quantity\": 2, \"location\": {\"storey\": \"Level 2\"}}",
+                "{\"ruleId\": \"slabs\", \"ruleKind\": \"item\", \"unit\": \"m3\", \"quantity\": 1, \"location\": {\"storeys\": [\"Level 1\", \"Level 2\"]}}",
+                "{\"ruleId\": \"walls\", \"ruleKind\": \"item\", \"unit\": \"m2\", \"quantity\": 3, \"location\": {\"storeys\": [\"Level 1\"]}}",
+                "{\"ruleId\": \"boq.extra\", \"ruleKind\": \"manual\", \"unit\": \"item\", \"quantity\": 1, \"location\": {}}",
+                "{\"ruleId\": \"deck\", \"ruleKind\": \"item\", \"unit\": \"m2\", \"quantity\": 5, \"location\": {\"part\": \"Span 1\", \"storeys\": null}}",
+                "{\"ruleId\": \"walls\", \"ruleKind\": \"item\", \"unit\": \"m2\", \"quantity\": 4, \"location\": {\"storey\": \"Level 2\"}, \"excluded\": true}",
+        };
+        for (int i = 0; i < lines.length; i++) {
+            named.update("INSERT INTO run_lines (run_id, line, sort_index) VALUES (:run, CAST(:line AS jsonb), :index)",
+                    new MapSqlParameterSource().addValue("run", run).addValue("line", lines[i]).addValue("index", i));
+        }
+        String filter = " FROM run_lines l WHERE l.run_id = :run";
+        var args = new MapSqlParameterSource().addValue("run", run);
+        var storeys = RunReads.builtInGroups(named, filter, args, RunReads.BuiltIn.STOREY);
+        assertThat(storeys).extracting(com.boqlet.contract.model.LineGroup::getPath)
+                .containsExactly("Level 1", "Level 2", "Span 1", "~several", "");
+        var level2 = storeys.get(1);
+        assertThat(level2.getLineCount()).isEqualTo(1);                   // the excluded line is out of the count
+        assertThat(level2.getQuantity().get()).isEqualByComparingTo("2");
+        var rules = RunReads.builtInGroups(named, filter, args, RunReads.BuiltIn.RULE);
+        // in the order the sheet first lists them, the manual lines last
+        assertThat(rules).extracting(com.boqlet.contract.model.LineGroup::getPath).containsExactly("walls", "slabs", "deck", "~manual");
+        assertThat(rules.getFirst().getQuantity().get()).isEqualByComparingTo("5");
+        for (var b : RunReads.BuiltIn.values()) {
+            for (var g : RunReads.builtInGroups(named, filter, args, b)) {
+                int inGroup = named.queryForObject("SELECT count(*)" + filter + " AND " + b.lineKey() + " = :path",
+                        new MapSqlParameterSource().addValue("run", run).addValue("path", g.getPath()), Integer.class);
+                int excluded = named.queryForObject("SELECT count(*)" + filter + " AND " + b.lineKey() + " = :path AND coalesce((l.line->>'excluded')::boolean, false)",
+                        new MapSqlParameterSource().addValue("run", run).addValue("path", g.getPath()), Integer.class);
+                assertThat(inGroup - excluded).as("%s %s", b, g.getPath()).isEqualTo(g.getLineCount());
+            }
+        }
+    }
+
     /** The one group the lines make, from the grouped view's SQL on PostgreSQL. */
     private static com.boqlet.contract.model.LineGroup group(JsonNode lines) throws Exception {
         var source = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
