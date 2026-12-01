@@ -439,6 +439,7 @@ item. The package's PROGRESS.md row points here.
 | DEC-334 | WP-E6 E-19, E-23 | **Ranges in the check, not the schema; a stored `flags` is dropped on edit; the key-order bug fixed inside E-23.** E-19's federation ranges (`storeyTolerance` ≥ 0, `duplicateOverlap` in (0, 1], 0 refused because `ratio >= 0` would make every pair of one class a duplicate) live in `presets.check`, so an already stored preset outside them still runs and only new drafts are refused; several `rest` disciplines are not refused (the engine accepts them). The scenario sits in `library.test.ts` on its own org (no model or run needed). E-23: editing a regex entry drops a stored `flags` (ignored, unknown to the editor). The resolver took an entry's match method from the first key of `match`, and PostgreSQL's jsonb orders `flags` before `regex`, so a stored regex entry with `flags` never matched: fixed (`names.match_method`), because E-23's acceptance ("a dictionary with `flags` still loads and runs") fails without it; pilot dictionaries with `flags` now match names they silently missed. Written in a parallel worktree (DEC-325). | E-19, E-23; D288. |
 | DEC-335 | WP-E6 E-22 | **The PDF follows its profile's workbook; Noto Sans for Latin, Greek and Cyrillic only.** Pages are the workbook's: issue gets the Calculation only when it is asked for (DEC-40), working always (the working workbook has it), so the Exports tab offers "with the calculation" for the PDF too (the backend already passed it; file name `_issue-calculation`). The Calculation lists the lines the Excel's sheet lists (excluded ones included): kept alike, a fix belongs to both. Noto Sans (OFL, a licence for fonts, not standard content, rule 8) covers Latin, Greek and Cyrillic; CJK, Arabic, Hebrew, Indic and Georgian still print as boxes (known limitation: a font per script would grow the image by megabytes). No pypdf: the test reads text through ToUnicode itself. Not made byte-deterministic (nothing depends on it). Written in a parallel worktree (DEC-325). | E-22; D289. |
 | DEC-336 | WP-E7b E-24b | **The harness move first, then the removal; the queue stopped, not dropped.** The harness move is its own commit (73ca51a7), then the removal (6257c8aa). `provider_session_revocations` is stopped (V57 drops its trigger and function and empties it), not dropped, because a rollback to the previous release still prunes it (TF-186); a later release drops it (N-153). `IdentityFilter` goes whole (all of it was the bearer path). `POST /sessions` stays in the contract answering the native session (its stale 409 is N-152); `BOQLET_NATIVE_AUTH` stays (N-151). Proved by `mvn verify` with the native CI variables at the shared exit check (DEC-325): every `NativeWorkerTest` scenario now signs in natively. Alternatives not taken: dropping the table now (breaks rollback), removing the native flag in the same package (scope). | E-24b; D290. |
+| DEC-337 | WP-E11 E-45 | **The second consolidation under the stopping rule (DEC-323): two rows packaged, the rest closed with a reason.** Part 1: no row was `open (owner)`, no E package is blocked; WP-E8b's leftovers are judged when it reports. Part 2: the 30 open rows (N-103…N-156) were checked against the code (a read-only agent, spot-checked): N-149 (an answer the firm's settings gave cannot be changed in the product: a lost decision, a main flow) → E-46; N-147 (the save gate's race: a main flow's gate) → E-47; both in WP-E12 (no numbers, no baseline). N-132, N-140, N-150, N-156 fixed directly (docs, a text, a Windows-only memory read). N-154 → the operator checklist. Ten rows → known limitations (no wrong number: a fallback is traceable, a model defect is flagged, a switch is inert, an aid is approximate, or a measurement is pending): N-103, 104, 105, 111, 113, 114, 121, 123, 145, 146. Fourteen → roadmap (performance at scale, tooling, typing, test debt, unreachable edge cases, cleanups after E-24b): N-112, 122, 130, 131, 133, 134, 141, 142, 143, 148, 151, 152, 153, 155. Alternatives not taken: packaging N-146 (needs seed terms nobody asked for, DEC-317) and N-152 (contract text only). | E-45; D291. |
 
 ### 3.5 Spec-issue findings: which doc changes and how
 
@@ -2997,6 +2998,26 @@ to the operator checklist are in PROGRESS.md's "New items discovered" with their
 - **Tests:** `docs/review/tools/check-blueprint.py`; no code changes in this item.
 - **Effort:** M · **Depends on:** — · **Risk:** a decision the owner would have made differently; mitigated by recording the reasoning and the alternative, so a later item can reverse it.
 
+#### E-46 · Questions the firm's settings answered are listed, and a project can change them  (WP-E12)
+- **Sources:** N-149
+- **Problem:** E-18 applies a firm's `contradictionPreferences` where a project has not answered, and drops the question; the Questions tab cannot list it, so a project that wants the other value can only post a decision through the API.
+- **Why it matters:** an answer the engine applied for a project must be one the project can overturn (questions are a main flow; a decision no one can change is a lost decision).
+- **Change and approach:** the result lists the questions the settings answered (`BoqResult.settingsAnswered`: the question as it would have been asked, with the answer; absent when empty, so the baseline does not move); Java stores and serves them with the run's questions; the Questions tab shows them under "Answered by the firm's settings" with the answer and "Change", which posts a project decision on that id; How it is calculated links to it. The preferences form and the proposal path stay on the roadmap.
+- **Files:** `packages/types/src/engine.ts` (+ codegen), `engine/ifc_boq/pipeline.py`, `packages/api/openapi.yaml` (+ api:gen), the run ingestion and questions read in `services/api`, `apps/app/src/features/questions`, `apps/app/src/features/boq-sheet/how-calculated.tsx`, `apps/app/messages/*`, `docs/product/known-limitations.md`.
+- **Acceptance:** a run with a preference lists the question under "Answered by the firm's settings"; "Change" posts a decision and the next run uses the project's answer (the trace's source is the decision); without preferences the result has no new key and compare-baseline is unchanged.
+- **Tests:** engine (listed, and absent when empty; the contract test); a Java ingestion/read test; an app unit test; a scenario on the decision path.
+- **Effort:** M · **Depends on:** — · **Risk:** a second list of questions to keep consistent with the first.
+
+#### E-47 · TF-159 waits for the save before reading the overrides  (WP-E12)
+- **Sources:** N-147
+- **Problem:** `resilience.spec.ts` (TF-159) reads `/boqs/{id}/overrides` as soon as the sheet shows the edited 77.5, before the save has landed; it failed once ("Received: undefined").
+- **Why it matters:** the browser gate on a keyboard edit's save (a main flow) must fail only when a save is lost, never on a race; a flaky gate either blocks deploys or gets retried until it hides a real loss.
+- **Change and approach:** wait for the overrides POST's 2xx response (`page.waitForResponse`) or poll the API (`expect.poll`) before asserting; the same for TF-183's read after the retry click.
+- **Files:** `apps/app/e2e-java/resilience.spec.ts`.
+- **Acceptance:** TF-159 passes 10 of 10 with `--repeat-each=10` against the native harness.
+- **Tests:** the spec itself.
+- **Effort:** S · **Depends on:** — · **Risk:** none.
+
 ### Deferred / out of scope
 
 | What | Why | Rows |
@@ -3703,6 +3724,14 @@ means compare-baseline must report 0 differences.
 - **Entry check:** no package before WP-E11 can still be taken. Part 1 treats every blocked or stuck package as an open decision: decide what unblocks it, or record what is missing (an input only the owner has) and plan the rest as new E items. No stack or baseline run needed. No questions to the owner: every decision is the session's own (E-45 part 1).
 - **Exit check:** `docs/review/tools/check-blueprint.py` OK; every N row in PROGRESS.md has a final status; the new packages WP-E12… are in section 5 and PROGRESS.md.
 - **Expected baseline changes:** none (no code).
+
+#### WP-E12 · Questions answered by the firm's settings; a steady save gate
+- **Items:** E-46, E-47
+- **Requires:** WP-E11
+- **Touches:** `packages/types/src` (+ codegen), `engine/ifc_boq/pipeline.py`, `packages/api/openapi.yaml` (+ api:gen), `services/api` (run ingestion, questions), `apps/app` (questions, how it is calculated, `e2e-java/resilience.spec.ts`).
+- **Entry check:** standard (with check economy).
+- **Exit check:** standard; compare-baseline 0 differences (no preferences in any review run); `mvn verify` with the CI variables (Java and contract changes); TF-159 `--repeat-each=10`. Shares the Phase E end check (DEC-325).
+- **Expected baseline changes:** none.
 
 ---
 

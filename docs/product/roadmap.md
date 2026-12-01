@@ -53,6 +53,15 @@ a gap in [known-limitations.md](known-limitations.md).
     frontend (FE-P1…), on the extension points that already exist (O10). The task lists are in
     [../archive/plan/](../archive/plan/) (`tasks-*.md`, "MP1", "MP2").
 
+15. **Review leftovers (E-45, DEC-337)**, none of which moves a number or blocks a main flow:
+    the preferences form and "make it the firm's standing answer" on an accepted proposal (N-149, after E-46);
+    model versions' usage in one query (N-112); element names and unread runs in the command palette (N-122);
+    a seed hint that names the language (N-130); browser specs for the rebase and the Library at scale (N-131, N-133);
+    an `allowProjects` helper for the browser specs (N-134); checker-qual for Error Prone (N-141); typed worker-queue
+    and xlsx-guard edge cases (N-142, N-143); two unreachable measure edge cases guarded (N-148); native sign-in made
+    unconditional (N-151), the `POST /sessions` contract text (N-152), the emptied revocation table dropped (N-153)
+    and the app's inert bearer plumbing removed (N-155).
+
 ## Product and business (non-engineering)
 
 - Interview and pilot with design and engineering firms (Q1–Q3): do they produce tender BoQs

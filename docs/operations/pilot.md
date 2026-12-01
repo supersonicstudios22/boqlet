@@ -46,7 +46,9 @@ not allowed, the Serbian catalogue offered, alerts as log lines.
       `traefik-routes.json` so the `auth.booqlet.com` route leaves the shared proxy; remove the stopped
       `identity` container and its image, the `boqlet_identity` database and role (after a final dump kept
       with the backups), `IDENTITY_ADMIN_PASSWORD` from `pilot.env`, `$PILOT_STATE_DIR/boqlet-realm.json`, and
-      the `auth.booqlet.com` A record (Route 53). Review N-32.
+      the `auth.booqlet.com` A record (Route 53). Review N-32. Then a commit removes `IDENTITY_DB_PASSWORD`
+      (`ops/pilot/prepare-state.sh`, `compose.yaml`) and `boqlet_identity` (`init-db.sh`, `check-private.sh`) from the
+      repository (review N-154).
 - [ ] When the owner chooses the accounts: an alert destination, an error tracker and an OTLP collector
       (`MANAGEMENT_OTLP_TRACING_ENDPOINT`). Until then alerts are log lines (the owner, 2026-11-21). Review D-56.
 
