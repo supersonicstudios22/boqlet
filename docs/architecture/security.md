@@ -100,22 +100,28 @@ provider sessions are also revoked through `ProviderSessionRevocations` when con
   (`docs/architecture/engine-worker.md`). Job timeouts: `BOQLET_ENGINE_JOB_TIMEOUT` (default
   30 min) for HTTP jobs and `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS` (default 1800 s) for queue jobs.
   Container CPU and memory limits are set in `ops/pilot/compose.yaml`.
-- **Engine workers: a shared secret and the network boundary (P54 Q47, TF-045, D98).** The HTTP
-  worker (`engine`, port 8788 on all its interfaces) takes jobs and rpc calls only with
-  `Authorization: Bearer <BOQLET_WORKER_TOKEN>` (`worker_http.py`, constant-time compare; `401`
-  otherwise; `WorkerClient.java` sends it), once the token is set on the API and the engine
+- **Engine workers: a shared secret, per-job signed storage URLs and the network boundary (P54 Q47,
+  TF-045, D98, D191).** The HTTP worker (`engine`, port 8788 on all its interfaces) takes jobs and rpc
+  calls only with `Authorization: Bearer <BOQLET_WORKER_TOKEN>` (`worker_http.py`, constant-time compare;
+  `401` otherwise; `WorkerClient.java` sends it), once the token is set on the API and the engine
   (`ops/local` sets a fixed local value, `ops/pilot` `WORKER_TOKEN` from `pilot.env`); without one it
-  accepts every call and logs a warning. An rpc such as `codelist-read` still reads whatever storage
-  key it is given. The `engine`, `queue` and
-  `queue-interactive` containers hold the same full-bucket storage key as the API
-  (`x-engine-environment` in `ops/pilot/compose.yaml`). What keeps them apart from callers is the
-  Compose networks: `backend` and `database` are `internal: true`, no Boqlet container publishes a
-  host port, and of the backend containers only the API and the storage also sit on the ingress
-  network. The edge (`ops/pilot/traefik-routes.json`) routes `/api/v1` to the API and only signed
-  GET/PUT requests under the bucket on `files.booqlet.com` to the storage; nothing reaches a worker. A parser exploit or a foothold on the backend network could therefore
-  read, write or delete every org's files. Before a wider rollout the workers get a storage identity
-  limited to model sources and job output prefixes (D-50; a known limitation,
-  `docs/product/known-limitations.md`).
+  accepts every call and logs a warning. The `engine`, `queue` and `queue-interactive` containers hold
+  **no storage credentials** (review D-50, `ENGINE_STORAGE=presigned` in both Compose files): each job
+  and each rpc that reads a stored file carries signed GET URLs for exactly the keys it reads and signed
+  PUT URLs for the fixed names its type writes under its own attempt's prefix
+  (`worker/StorageGrants.java`, [engine-worker.md](engine-worker.md#storage-signed-urls)), valid for the
+  job's time limit plus 15 minutes (a queued job: plus the hour it may wait to be claimed). A key outside
+  them is refused (`storage_denied`). Only the API (and the one-off `storage-config` setup service on
+  the pilot) holds the storage key. A parser exploit in a worker therefore reaches the objects of the
+  jobs it is given (a queue worker: the jobs it claims, each URL for at most its lifetime), not every
+  org's files, and can no longer list or delete anything. What keeps callers
+  away from the workers is still the Compose networks: `backend` and `database` are `internal: true`,
+  no Boqlet container publishes a host port, and of the backend containers only the API and the storage
+  also sit on the ingress network. The edge (`ops/pilot/traefik-routes.json`) routes `/api/v1` to the
+  API and only signed GET/PUT requests under the bucket on `files.booqlet.com` to the storage; nothing
+  reaches a worker. A foothold on the backend network that is not a worker still meets the storage's
+  own signature check. On the pilot the change takes effect once the operator installs the new Compose
+  file ([pilot operations](../operations/pilot.md#worker-storage-access)).
 - Spreadsheets (code lists, preset templates, BoQ edits; in the planned module also offers and
   pricebooks): parsed only in the worker or rpc, with openpyxl in read-only, data-only mode (no
   formulas evaluated, no macros: `.xlsm` rejected). Size ≤ 20 MB. Before openpyxl reads anything,

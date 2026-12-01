@@ -48,6 +48,7 @@ public class Jobs {
     private final ObjectStorage storage;
     private final Notifications notifications;
     private final AuditWriter audit;
+    private final StorageGrants grants;
     private final Map<String, JobHandler> handlers;
     private final String transport;
     private final String modelPool;
@@ -55,6 +56,7 @@ public class Jobs {
 
     Jobs(JdbcTemplate database, StoredJson json, EntitlementService limits, ProjectAccess projects, OrgAccess orgs, ObjectStorage storage,
          List<JobHandler> handlers, Notifications notifications, AuditWriter audit, io.micrometer.core.instrument.MeterRegistry meters,
+         StorageGrants grants,
          @Value("${BOQLET_ENGINE_TRANSPORT:http}") String transport,
          @Value("${BOQLET_ENGINE_MODEL_POOL:default}") String modelPool,
          @Value("${BOQLET_ENGINE_GENERAL_POOL:default}") String generalPool) {
@@ -67,6 +69,7 @@ public class Jobs {
         this.notifications = notifications;
         this.audit = audit;
         this.meters = meters;
+        this.grants = grants;
         if (!Set.of("http", "postgres").contains(transport)) throw new IllegalArgumentException("Invalid BOQLET_ENGINE_TRANSPORT.");
         this.transport = transport;
         this.modelPool = modelPool;
@@ -77,6 +80,10 @@ public class Jobs {
     public record Attempt(UUID id, String type, UUID org, UUID project, UUID subject, UUID actor, String prefix,
                           JsonNode input, int number, int maxAttempts, String contract, OffsetDateTime startedAt, boolean metered) {
         public String attemptPrefix() {
+            return attemptPrefix(prefix, number);
+        }
+
+        static String attemptPrefix(String prefix, int number) {
             return prefix.replaceAll("/+$", "") + "/attempt-" + number + "/";
         }
 
@@ -107,7 +114,50 @@ public class Jobs {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), ?, ?, ?, ?)
                 """, id, type, org, project, actor, subjectType, subject, prefix, json.object(input).toString(), priority,
                 metered, transport, METERED.contains(type) || type.equals("diff") ? modelPool : generalPool);
+        if (transport.equals("postgres")) grantQueued(id);
         return id;
+    }
+
+    /**
+     * Review D-50: a queued job of the PostgreSQL transport carries the signed storage URLs of its next attempt
+     * ({@code worker_grant}), which {@code queue_claim} hands to the worker with the envelope: the queue worker
+     * reaches storage through them only. They are signed when the job is queued (here and on a retry) and may be
+     * handed out until {@code worker_grant_until}; {@link #refreshQueueGrants} signs them again before then.
+     */
+    private void grantQueued(UUID id) {
+        if (grants.enabled()) queued("id = ?", id).forEach(this::grant);
+    }
+
+    /** Signs again the URLs of queued jobs whose grant ends within 10 minutes (or is missing: queued before D-50). */
+    @Transactional
+    public int refreshQueueGrants() {
+        if (!grants.enabled()) return 0;
+        var due = queued("""
+                (worker_grant_until IS NULL OR worker_grant_until < ?
+                 OR (worker_grant->>'attempt')::int IS DISTINCT FROM attempts + 1)
+                ORDER BY priority, available_at, id LIMIT 100 FOR UPDATE SKIP LOCKED
+                """, OffsetDateTime.now(ZoneOffset.UTC).plus(GRANT_REFRESH_BEFORE));
+        due.forEach(this::grant);
+        return due.size();
+    }
+
+    static final java.time.Duration GRANT_REFRESH_BEFORE = java.time.Duration.ofMinutes(10);
+
+    private record Queued(UUID id, String type, JsonNode input, String prefix, int next) {}
+
+    private List<Queued> queued(String condition, Object... args) {
+        return database.query("SELECT id, type, input, output_prefix, attempts FROM jobs WHERE status = 'queued' AND transport = 'postgres' AND "
+                + condition, (row, index) -> new Queued(row.getObject("id", UUID.class), row.getString("type"),
+                json.read(row.getString("input"), JsonNode.class), row.getString("output_prefix"), row.getInt("attempts") + 1), args);
+    }
+
+    private void grant(Queued job) {
+        // Java's clock, not the database's: the URLs' own expiry is Java's, and queue_claim compares with the real time.
+        var until = OffsetDateTime.now(ZoneOffset.UTC).plus(StorageGrants.QUEUE_WINDOW);
+        var grant = grants.job(job.type(), job.input(), Attempt.attemptPrefix(job.prefix(), job.next()), grants.queueTtl());
+        grant.put("attempt", job.next());
+        database.update("UPDATE jobs SET worker_grant = CAST(? AS jsonb), worker_grant_until = ? WHERE id = ?",
+                json.object(grant).toString(), until, job.id());
     }
 
     public Job get(UUID id, UUID actor) {
@@ -304,6 +354,7 @@ public class Jobs {
                                 worker_id = NULL, heartbeat_at = NULL, progress = NULL, worker_result = NULL, worker_announced = false
                 WHERE id = ?
                 """, attempt.number(), attempt.id());
+        grantQueued(attempt.id());
     }
 
     private void finishTerminal(Attempt attempt, String status, JsonNode result, OffsetDateTime finished) {
@@ -335,7 +386,8 @@ public class Jobs {
         JsonNode error = "failed".equals(status) ? result.get("error") : null;
         database.update("""
                 UPDATE jobs SET status = ?, finished_at = ?, output = CAST(? AS jsonb), error = CAST(? AS jsonb),
-                                worker_id = NULL, heartbeat_at = NULL, worker_result = NULL WHERE id = ?
+                                worker_id = NULL, heartbeat_at = NULL, worker_result = NULL, worker_grant = NULL,
+                                worker_grant_until = NULL WHERE id = ?
                 """, status, finished, output == null ? null : json.object(output).toString(),
                 error == null ? null : error.toString(), attempt.id());
         // A usage event for every parse, run and preview that ends, cancelled ones too (BR-62, TF-036): the

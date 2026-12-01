@@ -91,6 +91,8 @@ boqlet:
     region: ${BOQLET_S3_REGION:eu-central-1}
     endpoint: ${BOQLET_S3_ENDPOINT:}
     public-endpoint: ${BOQLET_S3_PUBLIC_ENDPOINT:}
+    # Review D-50: the address engine workers reach storage at, for their signed URLs (default: endpoint).
+    worker-endpoint: ${BOQLET_S3_WORKER_ENDPOINT:}
   worker:
     url: ${BOQLET_ENGINE_HTTP_URL:http://127.0.0.1:8788}
     token: ${BOQLET_WORKER_TOKEN:}

@@ -11,7 +11,7 @@ from .expr import Expr, syntax_problem
 from .names import Resolver, TermIndex, name_proposals
 from .pipeline import names_in_model
 from .sheets import line_import
-from .storage import Storage, read_json_gzip
+from .storage import Storage, granted, read_json_gzip
 from .worker import validate
 
 TEMPLATE_OPERATIONS = {"template-export", "template-import"}
@@ -40,6 +40,9 @@ def _workbook_slot():
 
 
 def call(op: str, request: dict, storage: Storage) -> dict:
+    """One rpc. An rpc that reads a stored file (`names`, `codelist-read`, `lines-read`) carries a signed URL for
+    it from the API (`storage`, review D-50); `storage` serves a call without one (tests)."""
+    storage = granted(request.get("storage"), storage)
     if op in TEMPLATE_OPERATIONS:
         from .sheets import templates
 

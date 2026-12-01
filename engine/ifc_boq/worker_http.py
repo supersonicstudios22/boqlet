@@ -21,7 +21,7 @@ from starlette.responses import StreamingResponse
 
 from . import rpc
 from .paths import CACHE
-from .storage import LocalStorage, S3Storage, Storage
+from .storage import LocalStorage, NoStorage, S3Storage, Storage, StorageDenied
 from .worker import JOB_TYPES, JobCancelled, execute, health
 
 TOKEN_ENV = "BOQLET_WORKER_TOKEN"
@@ -53,12 +53,16 @@ app.get("/health")(health)
 
 @lru_cache(maxsize=1)
 def storage() -> Storage:
+    """The worker's own storage, for jobs and rpcs that carry no signed URLs. `presigned` (the local stack and the
+    pilot, review D-50): none; the container holds no storage credentials and every job brings its own URLs."""
     location = os.environ.get("ENGINE_STORAGE", "file://" + str(CACHE / "worker"))
+    if location == "presigned":
+        return NoStorage()
     if location.startswith("file://"):
         return LocalStorage(Path(location[7:]))
     if location.startswith("s3://") and location[5:]:
         return S3Storage(location[5:], endpoint_url=os.environ.get("ENGINE_S3_ENDPOINT"))
-    raise RuntimeError("ENGINE_STORAGE must be file://<directory> or s3://<bucket>")
+    raise RuntimeError("ENGINE_STORAGE must be presigned, file://<directory> or s3://<bucket>")
 
 
 # Review D-45: a parse spends minutes in native geometry calls that never reach a cancel checkpoint; it runs in a
@@ -170,6 +174,8 @@ def invoke(op: str, request: dict):
         return rpc.call(op, request, storage())
     except FileNotFoundError as exc:
         raise HTTPException(404, "RPC input was not found") from exc
+    except StorageDenied as exc:
+        raise HTTPException(403, str(exc)) from exc
     except rpc.Busy as exc:
         raise HTTPException(503, str(exc), headers={"Retry-After": "5"}) from exc
     except (KeyError, TypeError, ValueError, RecursionError) as exc:

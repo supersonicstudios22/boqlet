@@ -58,10 +58,10 @@ services:
     image: boqlet-local-engine
     depends_on:
       storage-init: {condition: service_completed_successfully}
+    # No storage credentials (review D-50): every job and storage rpc brings signed URLs for exactly its own
+    # objects, signed by the API for http://storage:8333 (its BOQLET_S3_ENDPOINT).
     environment:
-      <<: *storage-credentials
-      ENGINE_STORAGE: s3://boqlet-local
-      ENGINE_S3_ENDPOINT: http://storage:8333
+      ENGINE_STORAGE: presigned
       BOQLET_WORKER_TOKEN: &worker-token boqlet-local-worker-token-not-for-production
 
   api:

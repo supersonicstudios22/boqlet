@@ -53,6 +53,16 @@ class JobDispatcher {
         poller.scheduleWithFixedDelay(this::dispatch, 0, 500, TimeUnit.MILLISECONDS);
         poller.scheduleWithFixedDelay(this::ingestQueue, 500, 1000, TimeUnit.MILLISECONDS);
         poller.scheduleWithFixedDelay(this::reclaim, 30, 30, TimeUnit.SECONDS);
+        poller.scheduleWithFixedDelay(this::refreshGrants, 1, 5, TimeUnit.SECONDS);
+    }
+
+    /** Review D-50: queued jobs' signed storage URLs, signed again before they may no longer be handed out. */
+    private void refreshGrants() {
+        try {
+            jobs.refreshQueueGrants();
+        } catch (RuntimeException failure) {
+            LOG.error("Could not sign the storage URLs of queued jobs again.", failure);
+        }
     }
 
     private void reclaim() {

@@ -92,11 +92,12 @@ usage limits.
 
 ## Model uploads and worker jobs
 
-Set `BOQLET_S3_BUCKET` and `BOQLET_S3_REGION` for both API and worker access to the same
-private bucket. For a local S3-compatible server set `BOQLET_S3_ENDPOINT` and optionally
-`BOQLET_S3_PUBLIC_ENDPOINT` if the browser reaches storage at a different address.
-The Java SDK uses its default credential chain. The Python worker needs
-`ENGINE_STORAGE=s3://<bucket>` and the same storage region and endpoint if applicable.
+Set `BOQLET_S3_BUCKET` and `BOQLET_S3_REGION` for the private bucket. For a local S3-compatible
+server set `BOQLET_S3_ENDPOINT` and optionally `BOQLET_S3_PUBLIC_ENDPOINT` if the browser reaches
+storage at a different address. The Java SDK uses its default credential chain; only the API holds
+storage credentials. The Python workers get signed GET and PUT URLs for exactly each job's objects
+(`worker/StorageGrants.java`, review D-50), signed for `BOQLET_S3_WORKER_ENDPOINT` (default
+`BOQLET_S3_ENDPOINT`), and run with `ENGINE_STORAGE=presigned`.
 Allow the web origin to PUT and GET signed objects and expose the ETag for part uploads.
 
 For an HTTP-only local run the API sends jobs to `BOQLET_ENGINE_HTTP_URL`
@@ -109,8 +110,8 @@ The plan can apply a lower upload limit. Uploads above 100 MiB use multipart.
 For separate workers set `BOQLET_ENGINE_TRANSPORT=postgres`. Models, runs, previews and
 comparisons use `BOQLET_ENGINE_MODEL_POOL`. Excel and import jobs use
 `BOQLET_ENGINE_GENERAL_POOL`. Both pools default to `default`. Run one or more
-`boqlet-worker --pool <name>` processes and set `ENGINE_QUEUE_DSN` and the storage
-credentials for each. Worker settings also include `ENGINE_QUEUE_TYPES`,
+`boqlet-worker --pool <name>` processes and set `ENGINE_QUEUE_DSN` and `ENGINE_STORAGE=presigned`
+for each (a queued job carries its signed storage URLs, `queue_claim` hands them over). Worker settings also include `ENGINE_QUEUE_TYPES`,
 `ENGINE_QUEUE_CONCURRENCY`, `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS`,
 `ENGINE_QUEUE_POLL_SECONDS`, and `ENGINE_MAX_MODEL_MB`.
 An active worker slot starts a dedicated child process for the IFC task. The slot
@@ -171,7 +172,7 @@ ingested on `LISTEN job_finished` with one-second polling as fallback.
 To include the native integration test in Maven `verify`, install the engine Python
 dependencies and set `BOQLET_NATIVE_WORKER_PYTHON` to the interpreter's absolute path,
 `AWS_ACCESS_KEY_ID=boqlet-test` and `AWS_SECRET_ACCESS_KEY=boqlet-local-test-only` in
-the test process. The suite starts PostgreSQL 16, SeaweedFS (the S3 server the pilot
+the test process (for the API: the test starts its workers without them, `ENGINE_STORAGE=presigned`). The suite starts PostgreSQL 16, SeaweedFS (the S3 server the pilot
 runs) and MailHog in temporary containers and runs its own Python workers. Set `BOQLET_NATIVE_QUEUE_TEST=1` to
 run it against PostgreSQL job delivery with a restricted worker login.
 The integration flow covers the Duplex upload, Library preview and workbook,

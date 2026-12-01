@@ -4,7 +4,7 @@ The engine (`engine/ifc_boq`) runs as a worker with a fixed JSON contract, which
 backend uses (phases 1–3 also used it from a mock API, removed by P53;
 `docs/archive/plan/mock-api.md`). The worker is: `engine/ifc_boq/worker.py` (job
 execution, `JOB_TYPES`, `CONTRACT = "1"`), `engine/ifc_boq/rpc.py` (quick calls),
-`engine/ifc_boq/storage.py` (local folder or S3), `engine/ifc_boq/worker_http.py` (HTTP
+`engine/ifc_boq/storage.py` (signed URLs, a local folder or S3), `engine/ifc_boq/worker_http.py` (HTTP
 transport), `engine/ifc_boq/worker_queue.py` (PostgreSQL queue transport) and
 `engine/ifc_boq/sheets/` (core workbooks: `boq_import.py`, `diff_export.py`, `templates.py`).
 The pricing module's workbooks (`sheets/pricing/`, EN-P1) are **not built** (P48;
@@ -23,7 +23,10 @@ Public engine functions the worker wraps (docs/architecture/engine.md): `parse.p
   "orgId": "uuid",
   "input": { "...per type..." },
   "outputPrefix": "orgs/{orgId}/…/",
-  "attempt": 1
+  "attempt": 1,
+  "contract": "1",
+  "storage": { "get": { "<key read>": "<signed GET URL>" }, "put": { "<key written>": "<signed PUT URL>" },
+               "expiresAt": "…" }
 }
 ```
 
@@ -41,6 +44,32 @@ Progress events (any number, before the result):
 All storage references are **keys** relative to the configured bucket/root. The worker reads
 inputs from keys and writes outputs under `outputPrefix`. Writing is idempotent: a retried
 job overwrites its own outputs.
+
+### Storage: signed URLs
+
+Review D-50: the engine workers hold **no storage credentials**. With each job the API sends `storage`
+(optional in contract 1; `worker/StorageGrants.java`): a signed GET URL for each key the job reads (its
+input keys: `sourceKey`; the models' `parsedKey` and `meshesKey`; `fromResultKey`, `toResultKey`; `resultKey`,
+`diffKey`, `fileKey`) and a signed PUT URL for each fixed name its type writes under its attempt's
+`outputPrefix` (parse: `parsed.json.gz`, `meshes.npz`, `geometry.glb`, `scene.json`; run: `result.json.gz`,
+`boq.xlsx`; preview: `result.json.gz`, `preview.json`, `diff.json.gz`, `compare/result.json.gz`; diff:
+`diff.json.gz`; export: `export.<ext>` of its format; edits import: `edits.json.gz`). The engine serves the
+job from them (`SignedUrlStorage` in `storage.py`, through `granted()` in `worker.execute`); a key outside them
+fails the job `storage_denied`, not retried. The rpcs that read a stored file (`names`, `codelist-read`,
+`lines-read`) carry `storage` the same way (5 minutes). A job or rpc without `storage` uses the worker's
+own storage (`ENGINE_STORAGE`): a folder in tests and the CLI; `presigned` on the local stack and the pilot,
+where it has none and refuses the job (`storage_denied`, retryable, so the API signs the retry).
+
+- **Expiry.** A signature is checked when a request starts, so a URL must outlast only the last request a
+  job can make, and no job runs past its limit (`BOQLET_ENGINE_JOB_TIMEOUT`, PT30M; the queue worker's
+  `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS`, which must not be longer). An HTTP job is signed as it is sent, for
+  its limit plus 15 minutes (clock differences, an upload started at the limit). A queued job is signed
+  when it is queued and on each retry (`Jobs.java`, columns `worker_grant`, `worker_grant_until`), for one
+  hour in which a worker may claim it plus the limit plus 15 minutes; the API signs it again 10 minutes
+  before that hour ends (`Jobs.refreshQueueGrants`, every 5 s), so no job needs new URLs while it runs and
+  there is no refresh endpoint. A URL lives at most 7 days (the SigV4 limit).
+- **Address.** URLs are signed for `BOQLET_S3_WORKER_ENDPOINT`, by default the API's own
+  `BOQLET_S3_ENDPOINT` (`http://storage:8333` in both Compose files), not the browsers' public address.
 
 ## Job types
 
@@ -178,7 +207,8 @@ Excel (`boq/PublicShares.java`).
 - With `BOQLET_WORKER_TOKEN` set, `/jobs` and `/rpc` need `Authorization: Bearer <token>` (else `401`,
   constant-time compare); Java sends it from `boqlet.worker.token` (the same variable). `/health` stays
   open; the interactive docs and `/openapi.json` are off (review A-36). The local stack and the pilot set it.
-- Storage: `ENGINE_STORAGE=file://…` (default `engine/.cache/worker`; `npm run dev:engine-worker`
+- Storage: the job's signed URLs ([above](#storage-signed-urls)); for a job without them
+  `ENGINE_STORAGE=presigned` (none), `file://…` (default `engine/.cache/worker`; `npm run dev:engine-worker`
   uses `engine/.cache/blobs`) or `s3://bucket` with `ENGINE_S3_ENDPOINT`.
 - `ENGINE_HTTP_CONCURRENCY` sets simultaneous jobs per HTTP process (default 1).
   `ENGINE_MAX_MODEL_MB` caps input IFC bytes and expanded IFCZIP bytes (default 1024).
@@ -190,7 +220,9 @@ Excel (`boq/PublicShares.java`).
   `queue_renew(worker, job, attempt, report)` (heartbeat and progress) and
   `queue_finish(worker, job, attempt, result)`, which runs `pg_notify('job_finished', id)`.
   The worker's DB role (`boqlet_queue` on the pilot, `ops/pilot/queue-grants.sql`) may only
-  EXECUTE these functions; it touches no other table.
+  EXECUTE these functions; it touches no other table. `queue_claim` puts the job's signed storage URLs
+  in the envelope (`storage`, from `worker_grant`, `V44__worker_storage_grants.sql`) and leaves a job
+  whose URLs are past their claim window until the API has signed them again.
 - Each lease runs the IFC work in a child process of its own, started by a fork server that has
   imported the engine once (Linux; Windows spawns, importing it per job). **Heartbeat** every 3 s
   (`HEARTBEAT_SECONDS`); a new stage goes to `jobs.progress` within 0.5 s (`STAGE_SECONDS`), not at

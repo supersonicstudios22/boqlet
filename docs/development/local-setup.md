@@ -86,9 +86,9 @@ same values for every `local:*` command and for the app (`API_PROXY_TARGET`, `--
 - **Java with your own build.** Stop the `api` container (`docker compose -f ops/local/compose.yaml
   stop api`) and run the jar against the same services with the variables in the `api` service
   of `ops/local/compose.yaml`, replacing the service names with `localhost` and the published
-  ports. The engine is not published; run `npm run dev:engine-worker` with
-  `ENGINE_STORAGE=s3://boqlet-local`, `ENGINE_S3_ENDPOINT=http://localhost:8333` and the
-  storage credentials from the Compose file.
+  ports. The engine is not published; run `npm run dev:engine-worker`: it needs no storage
+  settings, since the API sends every job and storage rpc with signed URLs for
+  `BOQLET_S3_ENDPOINT` (`http://localhost:8333` here; review D-50).
 - **The app against the pilot or another API.** `API_PROXY_TARGET=<api origin> npm run dev -w @ifc-boq/app`.
   Java accepts changes only from its configured app origin (`BOQLET_APP_URL`).
 

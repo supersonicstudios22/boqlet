@@ -31,6 +31,7 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V23__plan_admin_and_public_sign_up` | `platform_settings` (one row: plan price `currency`, `public_sign_up`); columns `plans.description`, `position`, `price_amount`, `price_period`, `updated_at` (Free: 1 seat, `ownedOrgsPerUser` 1); `native_setup_links.nonce` (emailed links); `email_outbox.org_id` nullable (sign-up and reset mail; P57) |
 | `V43__teams` | `teams` (org_id, name unique per org case-insensitively, default_role), `team_members` (team_id, user_id; cascades with the membership); column `org_invitations.projects jsonb` (`[{projectId, role}]` joined on accepting; review D-31) |
 | `V45__org_data_exports` | `org_data_exports` (org_id, status `queued`/`running`/`succeeded`/`failed`/`expired`, created_by, heartbeat_at, attempts, storage_key, file_name, size_bytes, files, error, expires_at; one queued or running per org; review D-48) |
+| `V51__worker_storage_grants` | columns `jobs.worker_grant jsonb` (a queued job's signed storage URLs for its next attempt), `worker_grant_until`; `queue_claim` replaced (same signature and grants) to hand them over as the envelope's `storage` (review D-50) |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes (its checksum
 covers every shipped preset file): a system preset whose file differs from its latest published version, or whose
@@ -120,7 +121,7 @@ only their `result_key` in storage and are rehydrated on demand.
 
 | Table | Columns | Keys and indexes |
 |---|---|---|
-| `jobs` | id, org_id, project_id, type, pool, priority, status, progress jsonb, input jsonb, output jsonb, error jsonb, attempts, max_attempts, cancel_requested, worker_id, heartbeat_at, subject_type, subject_id, created_by, started_at, finished_at, contract_version | idx(status, pool, priority, created_at) where status = 'queued', idx(subject_type, subject_id) |
+| `jobs` | id, org_id, project_id, type, pool, priority, status, progress jsonb, input jsonb, output jsonb, error jsonb, attempts, max_attempts, cancel_requested, worker_id, heartbeat_at, subject_type, subject_id, created_by, started_at, finished_at, contract_version, worker_grant jsonb, worker_grant_until | idx(status, pool, priority, created_at) where status = 'queued', idx(subject_type, subject_id) |
 | `exports` | id, org_id, project_id, kind, subject_type, subject_id, file_name, storage_key, size_bytes, job_id, created_by | idx(subject_type, subject_id) |
 | `notifications` | id, user_id, org_id, kind, params jsonb, entity_type, entity_id, url, read_at | idx(user_id, created_at desc), idx(user_id) where read_at is null |
 | (no table) | notification preferences are `users.notification_preferences` jsonb | — |
@@ -135,6 +136,7 @@ The queue worker (`boqlet-worker`) connects as a role (`boqlet_queue` on the pil
 `ops/pilot/queue-grants.sql`) that may only `EXECUTE` the three `SECURITY DEFINER` queue
 functions from `V12` (`queue_claim`, `queue_renew`, `queue_finish`); those update `jobs` and run
 `pg_notify('job_finished', …)`. No table grants. The HTTP worker has no database access.
+Neither has storage credentials: `queue_claim` hands a queued job's signed storage URLs over with it (V44, review D-50).
 
 ## Pricing module: schema `pricing` (removable, P36) — planned, not built (P48)
 

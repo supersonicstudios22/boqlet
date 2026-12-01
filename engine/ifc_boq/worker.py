@@ -25,7 +25,7 @@ from .parse import PARSE_FORMAT, IfcFileError, parse_file, sha256
 from .pipeline import get_boq
 from .preview import compare_lines, sample
 from .sheets import boq_import, diff_export
-from .storage import Storage, read_json_gzip, validate_key, write_json_gzip
+from .storage import Storage, StorageDenied, granted, read_json_gzip, validate_key, write_json_gzip
 
 CONTRACT = "1"
 JOB_TYPES = {"parse", "run", "preview", "diff", "export_xlsx", "import_boq_edits"}
@@ -412,7 +412,8 @@ OPERATIONS = {"parse": _parse, "run": _run, "preview": _preview, "diff": _diff,
 
 
 def execute(envelope: dict, storage: Storage, progress=None) -> dict:
-    """Run a validated job and return its terminal event."""
+    """Run a validated job and return its terminal event. A job that carries signed URLs (`storage`, review
+    D-50) reads and writes through them only; `storage` serves a job without them (tests, the CLI)."""
     started = time.monotonic()
     result = {"jobId": envelope.get("jobId")}
     try:
@@ -426,12 +427,15 @@ def execute(envelope: dict, storage: Storage, progress=None) -> dict:
         job = envelope["input"]
         callback = progress or (lambda stage, pct, message: None)
         operation = OPERATIONS[kind]
-        output, metrics = operation(job, storage, prefix + "/", callback)
+        output, metrics = operation(job, granted(envelope.get("storage"), storage), prefix + "/", callback)
         result.update(status="succeeded", output=output, metrics=metrics)
     except JobCancelled:
         result.update(status="cancelled")
     except JobError as exc:
         result.update(status="failed", error={"code": exc.code, "message": str(exc), "retryable": exc.retryable})
+    except StorageDenied as exc:
+        logger.warning("Engine job %s: %s", result["jobId"], exc)
+        result.update(status="failed", error={"code": "storage_denied", "message": str(exc), "retryable": exc.retryable})
     except (KeyError, ValueError, AttributeError, TypeError) as exc:
         result.update(status="failed", error={"code": "invalid_input", "message": str(exc), "retryable": False})
     except Exception:

@@ -124,11 +124,7 @@ class NativeWorkerTest {
                 "--host", "127.0.0.1", "--port", Integer.toString(port))
                 .directory(ROOT.resolve("engine").toFile()).redirectErrorStream(true)
                 .redirectOutput(Path.of("target/native-worker.log").toFile());
-        start.environment().put("ENGINE_STORAGE", "s3://" + BUCKET);
-        start.environment().put("ENGINE_S3_ENDPOINT", endpoint);
-        start.environment().put("AWS_ACCESS_KEY_ID", ACCESS);
-        start.environment().put("AWS_SECRET_ACCESS_KEY", SECRET);
-        start.environment().put("AWS_DEFAULT_REGION", "us-east-1");
+        withoutStorageCredentials(start);
         start.environment().put("BOQLET_WORKER_TOKEN", WORKER_TOKEN);   // the worker refuses calls without it (review A-36)
         workerStart = start;
         worker = start.start();
@@ -162,6 +158,16 @@ class NativeWorkerTest {
             SETTINGS.put("BOQLET_ENGINE_MODEL_POOL", "ifc");
         }
         SETTINGS.forEach((name, value) -> properties.add(name, () -> value));
+    }
+
+    /**
+     * Review D-50: the workers run as on the pilot, with no storage credentials (not even the ones this test process
+     * has for the API) and `ENGINE_STORAGE=presigned`: every job and storage rpc reaches the bucket only through
+     * the signed URLs the API sends with it.
+     */
+    private static void withoutStorageCredentials(ProcessBuilder start) {
+        start.environment().keySet().removeIf(name -> name.startsWith("AWS_") || name.startsWith("ENGINE_S3"));
+        start.environment().put("ENGINE_STORAGE", "presigned");
     }
 
     private static final String WORKER_TOKEN = "native-worker-test-token-" + java.util.UUID.randomUUID();
@@ -651,18 +657,13 @@ class NativeWorkerTest {
     private void launchQueueWorkers() throws Exception {
         var dsn = "postgresql://boqlet_queue_test:local-queue-test-only@" + POSTGRES.getHost() + ":"
                 + POSTGRES.getMappedPort(5432) + "/" + POSTGRES.getDatabaseName();
-        var endpoint = "http://" + S3.getHost() + ":" + S3.getMappedPort(S3_PORT);
         for (String pool : java.util.List.of("ifc", "default")) {
             var start = new ProcessBuilder(System.getenv("BOQLET_NATIVE_WORKER_PYTHON"), "-m", "ifc_boq.worker_queue", "--pool", pool,
                     "--concurrency", pool.equals("ifc") ? "2" : "1", "--poll-seconds", "0.2")
                     .directory(ROOT.resolve("engine").toFile()).redirectErrorStream(true)
                     .redirectOutput(ProcessBuilder.Redirect.appendTo(Path.of("target/queue-worker-" + pool + ".log").toFile()));
             start.environment().put("ENGINE_QUEUE_DSN", dsn);
-            start.environment().put("ENGINE_STORAGE", "s3://" + BUCKET);
-            start.environment().put("ENGINE_S3_ENDPOINT", endpoint);
-            start.environment().put("AWS_ACCESS_KEY_ID", ACCESS);
-            start.environment().put("AWS_SECRET_ACCESS_KEY", SECRET);
-            start.environment().put("AWS_DEFAULT_REGION", "us-east-1");
+            withoutStorageCredentials(start);
             queueWorkers.add(start.start());
         }
     }

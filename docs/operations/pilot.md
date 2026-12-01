@@ -38,7 +38,7 @@ The first boot used [prepare-state.sh](../../ops/pilot/prepare-state.sh), a Dock
 
 ```sh
 docker exec -i boqlet-pilot-db-1 psql -v ON_ERROR_STOP=1 -U boqlet_admin -d boqlet < queue-grants.sql
-docker compose --env-file /srv/boqlet/state/pilot.env exec -T engine python - < configure-storage.py
+docker compose --env-file /srv/boqlet/state/pilot.env run --rm storage-config
 docker compose --env-file /srv/boqlet/state/pilot.env up -d queue
 sh check-private.sh
 ```
@@ -111,6 +111,28 @@ DELETE FROM user_mfa WHERE user_id = (SELECT id FROM users WHERE lower(email) = 
 ```
 
 Write the reason in the support log; the person's next sign-in is audited as usual.
+
+## Worker storage access
+
+Since review D-50 (D191) the engine containers (`engine`, `queue`, `queue-interactive`) hold no storage
+key: the API sends every job and storage rpc with signed URLs for exactly the objects it reads and
+writes ([engine-worker.md](../architecture/engine-worker.md#storage-signed-urls)), signed for
+`BOQLET_S3_ENDPOINT` (`http://storage:8333`). Images from that release on use the URLs whatever their
+Compose file says, so a deploy whose trusted Compose file still gives the engines the key keeps working;
+**taking the key away is an operator task**:
+
+1. Point `/srv/boqlet/current` at a release whose `ops/pilot/compose.yaml` has `ENGINE_STORAGE: presigned`
+   in `x-engine-environment` and the `storage-config` service.
+2. Recreate the engines: `docker compose --env-file /srv/boqlet/state/pilot.env up -d --no-deps engine queue queue-interactive`,
+   then `sh check-private.sh` and `python3 check-public-edge.py`.
+3. Check: `docker compose --env-file /srv/boqlet/state/pilot.env exec -T queue env | grep -c '^AWS_'` prints `0`
+   (likewise for `engine`), and a model upload parses and its BoQ runs.
+
+The bucket's CORS check (`configure-storage.py`) now runs in the one-off `storage-config` service
+(profile `setup`), the only container besides the API and the storage itself that gets the key. To roll
+back, restore the previous Compose file and repeat step 2. `BOQLET_ENGINE_JOB_TIMEOUT` (the API) must
+not be shorter than `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS` (the queue workers): the URLs are signed for the
+API's limit. Both come from `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS` in this Compose file.
 
 ## Rolling back across a repeatable migration
 

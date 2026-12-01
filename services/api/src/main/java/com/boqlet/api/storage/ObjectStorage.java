@@ -37,25 +37,56 @@ public class ObjectStorage {
     private final String bucket;
     private final S3Client client;
     private final S3Presigner presigner;
+    /** Signs the URLs engine workers use (review D-50), for the address they reach storage at. */
+    private final S3Presigner workerPresigner;
 
     public ObjectStorage(@Value("${boqlet.storage.bucket:}") String bucket,
                          @Value("${boqlet.storage.region}") String region,
                          @Value("${boqlet.storage.endpoint:}") String endpoint,
-                         @Value("${boqlet.storage.public-endpoint:}") String publicEndpoint) {
+                         @Value("${boqlet.storage.public-endpoint:}") String publicEndpoint,
+                         @Value("${boqlet.storage.worker-endpoint:}") String workerEndpoint) {
         this.bucket = bucket;
         if (bucket.isBlank()) {
             client = null;
             presigner = null;
+            workerPresigner = null;
             return;
         }
         var clientBuilder = S3Client.builder().region(Region.of(region));
-        var signerBuilder = S3Presigner.builder().region(Region.of(region));
         if (!endpoint.isBlank()) clientBuilder.endpointOverride(URI.create(endpoint)).forcePathStyle(true);
         String signingEndpoint = publicEndpoint.isBlank() ? endpoint : publicEndpoint;
-        if (!signingEndpoint.isBlank()) signerBuilder.endpointOverride(URI.create(signingEndpoint))
-                .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build());
+        String workerSigningEndpoint = workerEndpoint.isBlank() ? endpoint : workerEndpoint;
         client = clientBuilder.build();
-        presigner = signerBuilder.build();
+        presigner = presigner(region, signingEndpoint);
+        workerPresigner = workerSigningEndpoint.equals(signingEndpoint) ? presigner : presigner(region, workerSigningEndpoint);
+    }
+
+    private static S3Presigner presigner(String region, String endpoint) {
+        var builder = S3Presigner.builder().region(Region.of(region));
+        if (!endpoint.isBlank()) builder.endpointOverride(URI.create(endpoint))
+                .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build());
+        return builder.build();
+    }
+
+    /** Whether a bucket is configured (a test or a local run without storage has none). */
+    public boolean available() {
+        return client != null;
+    }
+
+    /**
+     * A URL an engine worker uses to read ({@code GET}) or write ({@code PUT}) one object for {@code ttl} (review
+     * D-50): signed for the storage address the workers reach ({@code boqlet.storage.worker-endpoint}, else the
+     * API's own {@code endpoint}), not the browsers' public one. Workers hold no storage credentials.
+     */
+    public String workerUrl(String method, String key, Duration ttl) {
+        configured();
+        return switch (method) {
+            case "GET" -> workerPresigner.presignGetObject(request -> request.signatureDuration(ttl)
+                    .getObjectRequest(object -> object.bucket(bucket).key(key))).url().toString();
+            case "PUT" -> workerPresigner.presignPutObject(request -> request.signatureDuration(ttl)
+                    .putObjectRequest(object -> object.bucket(bucket).key(key))).url().toString();
+            default -> throw new IllegalArgumentException("Workers read with GET and write with PUT.");
+        };
     }
 
     public record Upload(String multipartId, UploadInstructions instructions) {}
@@ -347,6 +378,7 @@ public class ObjectStorage {
 
     @PreDestroy
     void close() {
+        if (workerPresigner != null && workerPresigner != presigner) workerPresigner.close();
         if (presigner != null) presigner.close();
         if (client != null) client.close();
     }

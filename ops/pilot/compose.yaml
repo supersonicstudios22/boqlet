@@ -1,11 +1,9 @@
 name: boqlet-pilot
 
+# The engine containers hold no storage credentials (review D-50): every job and storage rpc brings signed URLs
+# for exactly the objects it reads and writes, signed by the API for http://storage:8333 (its BOQLET_S3_ENDPOINT).
 x-engine-environment: &engine-environment
-  AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:?}
-  AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:?}
-  AWS_DEFAULT_REGION: us-east-1
-  ENGINE_STORAGE: s3://boqlet-pilot
-  ENGINE_S3_ENDPOINT: http://storage:8333
+  ENGINE_STORAGE: presigned
   ENGINE_MAX_MODEL_MB: ${MAX_UPLOAD_MIB:-512}
 
 x-service: &service
@@ -47,6 +45,24 @@ services:
       ingress:
         aliases: [boqlet-storage]
     mem_limit: 1g
+
+  # One-off, not started by `up` (profile `setup`): the bucket's CORS and privacy check (configure-storage.py,
+  # docs/operations/pilot.md). It holds the storage key the engine containers no longer have (review D-50).
+  storage-config:
+    <<: *service
+    profiles: [setup]
+    restart: "no"
+    image: boqlet-engine:${PILOT_RELEASE:?}
+    command: ["python", "/config/configure-storage.py"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:?}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:?}
+      AWS_DEFAULT_REGION: us-east-1
+      ENGINE_STORAGE: s3://boqlet-pilot
+      ENGINE_S3_ENDPOINT: http://storage:8333
+    volumes:
+      - ./configure-storage.py:/config/configure-storage.py:ro
+    networks: [backend]
 
   identity:
     # Rollback only (P50, review B-16): legacy Keycloak sign-in, not started unless --profile legacy-identity.

@@ -6,8 +6,10 @@ S3-compatible API (AWS S3, Cloudflare R2, MinIO, Hetzner, GCS interop), through
 `storage/ObjectStorage.java` (AWS SDK v2) in Java and `engine/ifc_boq/storage.py` in the engine.
 One bucket per environment, private. Every environment today runs **SeaweedFS** (S3 API): the
 local stack (`ops/local`, bucket and CORS made by `ops/local/init-storage.py`), the pilot and the
-Java tests. A standalone engine worker can use a local folder with the same key layout
-(`ENGINE_STORAGE=file://…`). (Phases 1–3 used a mock API with a local blob folder, removed by P53.)
+Java tests. Only the API holds the storage key: an engine worker reaches the bucket through the signed
+GET and PUT URLs each job and storage rpc carries, for exactly the objects it reads and writes (review D-50,
+[engine-worker.md](engine-worker.md#storage-signed-urls)). A standalone engine worker can use a local folder
+with the same key layout (`ENGINE_STORAGE=file://…`). (Phases 1–3 used a mock API with a local blob folder, removed by P53.)
 
 ### Key layout
 

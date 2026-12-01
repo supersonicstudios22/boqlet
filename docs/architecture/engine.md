@@ -389,6 +389,7 @@ keeps parsed.json, result.json and summary.json per file to compare runs after a
 | `test_codelist_import.py` | Code lists from spreadsheets |
 | `test_mesh_repair.py`, `test_model_summary.py` | numpy mesh repair; the model summary the worker writes |
 | `test_worker.py`, `test_worker_logging.py` | The HTTP worker on the Duplex; unsafe storage keys refused; worker JSON logs |
+| `test_signed_storage.py` | Review D-50: parse, run and export through signed URLs only (a local stand-in for S3; the HTTP worker's child process, its own process and a queue worker's child) on a worker without storage credentials; a key outside the URLs refused (`storage_denied`); the storage rpcs; retries and URL checks |
 | `test_invariants.py` | Review B-01: the result invariants on broken results fed by hand, and on the Duplex |
 | `test_properties.py` | Review B-02: Hypothesis properties (a few seconds): any text as a literal reads back, FLOOR / CEIL / ROUND bracket the value on the step, null arithmetic and ordering, printed numbers read back, layer / material / face / child parts add up to the element |
 | `test_adversarial.py` | Review B-02: the malformed-file corpus `fixtures/adversarial/` (made by `make.py`): not STEP, empty, binary, cut short and fragment files give their parse error code; odd property sets and elements without geometry give the lines in `expected.json` |
