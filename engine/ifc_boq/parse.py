@@ -25,7 +25,9 @@ import os
 import re
 import sys
 import time
+from collections.abc import Callable, Iterable, Sequence
 from datetime import datetime, timezone
+from typing import Any
 
 import ifcopenshell
 import ifcopenshell.geom
@@ -33,10 +35,15 @@ import ifcopenshell.util.element as ue
 import ifcopenshell.util.placement as up
 import ifcopenshell.util.unit as uu
 import numpy as np
+import numpy.typing as npt
 import trimesh
 
 from . import geometry
-from .geometry import components, fix_winding
+from .geometry import Array, RoomIndex, components, fix_winding
+
+Json = dict[str, Any]
+Entity = ifcopenshell.entity_instance
+Progress = Callable[[str, float, str], object]   # (stage, percent, message)
 
 ENGINE_VERSION = "0.1.0"
 # Bump when the parse output changes so that older parses would be measured wrongly; a run on a parse with another
@@ -75,15 +82,15 @@ ANGLE_MEASURES = {"IfcPlaneAngleMeasure", "IfcPositivePlaneAngleMeasure"}
 
 
 # --------------------------------------------------------------------------- helpers
-def r6(x):
+def r6(x: Any) -> float | None:
     return None if x is None else float(round(float(x), 6))
 
 
-def vec(a):
+def vec(a: Iterable[Any]) -> list[float | None]:
     return [r6(v) for v in a]
 
 
-def solid_member(g: dict) -> bool:
+def solid_member(g: Json) -> bool:
     """A column or beam whose faces are worth measuring for formwork (D-02): a solid section at least
     MEMBER_FACES_MIN thick both ways whose body fills MEMBER_FILL_MIN of its oriented box (a concrete
     column or beam; not a timber joist, a rolled steel section or a hollow tube)."""
@@ -94,16 +101,16 @@ def solid_member(g: dict) -> bool:
     return bool(a >= MEMBER_FACES_MIN and vol >= MEMBER_FILL_MIN * a * b * c)
 
 
-def faces_record(f: dict, ids: list[str], per_element: bool) -> dict:
+def faces_record(f: Json, ids: list[str], per_element: bool) -> Json:
     """verticalFaces / downFaces: area and contact; with `per_element` (columns and beams, D-02) also the
     contact per touching element (`with`), so measuring can keep only the solids formwork is struck from."""
-    out = {"area": r6(f["area"]), "contact": r6(f["contact"])}
+    out: Json = {"area": r6(f["area"]), "contact": r6(f["contact"])}
     if per_element:
         out["with"] = [{"elementId": i, "area": r6(a)} for i, a in zip(ids, f["by"]) if a > 0]
     return out
 
 
-def scalar(v):
+def scalar(v: object) -> str | int | float | bool | None:
     """Coerce any IFC value into a JSON scalar."""
     if v is None or isinstance(v, (bool, str)):
         return v
@@ -131,18 +138,18 @@ def class_base(cls: str) -> str:
     return re.sub(r"(StandardCase|ElementedCase)$", "", cls)
 
 
-def is_any(e, classes):
+def is_any(e: Entity, classes: Iterable[str]) -> bool:
     return any(e.is_a(c) for c in classes)
 
 
-def _hull2d(p: np.ndarray) -> np.ndarray:
+def _hull2d(p: Array) -> Array:
     """Convex hull of 2D points (Andrew's monotone chain), counter-clockwise."""
     p = np.unique(np.round(p, 9), axis=0)                 # sorted by x, then y
     if len(p) < 3:
         return p
 
-    def half(points):
-        h: list = []
+    def half(points: Array) -> list[Any]:
+        h: list[Any] = []
         for q in points:
             while len(h) >= 2 and ((h[-1][0] - h[-2][0]) * (q[1] - h[-2][1])
                                    - (h[-1][1] - h[-2][1]) * (q[0] - h[-2][0])) <= 0:
@@ -196,7 +203,7 @@ def memory_limit_mb() -> float | None:
 class Parser:
     def __init__(self, path: str, overlaps: bool = True):
         self.path = path
-        self.f = ifcopenshell.open(path)
+        self.f: ifcopenshell.file = ifcopenshell.open(path)
         self.schema = self.f.schema
         self.do_overlaps = overlaps
         self.L = uu.calculate_unit_scale(self.f)                                   # length -> m
@@ -206,21 +213,21 @@ class Parser:
         assigned = self.unit_names()
         self.M = self._scale("MASSUNIT", 1000.0) / 1000 if "MASSUNIT" in assigned else 1.0
         self.ANGLE = self._scale("PLANEANGLEUNIT", 1.0) if "PLANEANGLEUNIT" in assigned else 1.0
-        self.checks: list[dict] = []
-        self.renamed_sets: list[tuple] = []      # (GlobalId, name in the file, key used), review A-31
-        self.split_sets: list[tuple] = []        # (GlobalId, flattened set's name), review A-33
+        self.checks: list[Json] = []
+        self.renamed_sets: list[tuple[Any, Any, str]] = []      # (GlobalId, name in the file, key used), review A-31
+        self.split_sets: list[tuple[Any, str]] = []        # (GlobalId, flattened set's name), review A-33
         self.mat_ids: dict[int, str] = {}
         self.meshes: dict[str, trimesh.Trimesh] = {}
 
     # ----- units -----
-    def _scale(self, unit_type, fallback):
+    def _scale(self, unit_type: str, fallback: float) -> float:
         try:
             return uu.calculate_unit_scale(self.f, unit_type)
         except Exception:
             return fallback
 
-    def unit_names(self):
-        out = {}
+    def unit_names(self) -> dict[str, str]:
+        out: dict[str, str] = {}
         for ua in self.f.by_type("IfcUnitAssignment"):
             for u in ua.Units:
                 if u.is_a("IfcNamedUnit") and getattr(u, "UnitType", None):
@@ -229,7 +236,7 @@ class Parser:
                     out[u.UnitType] = f"{prefix}{name}"
         return out
 
-    def convert(self, value, measure_type, unit=None):
+    def convert(self, value: Any, measure_type: str, unit: Entity | None = None) -> Any:
         """A measure in SI: m, m2, m3, kg; plane angles in degrees (the documented unit, review A-29). `unit`:
         the value's own IfcNamedUnit (a property's or quantity's `Unit`), which wins over the project's."""
         if not isinstance(value, (int, float)) or isinstance(value, bool):
@@ -258,13 +265,13 @@ class Parser:
             return math.degrees(value * self.ANGLE)
         return value
 
-    def check(self, code, severity, ids, message, **data):
+    def check(self, code: str, severity: str, ids: Iterable[str], message: str, **data: Any) -> None:
         self.checks.append(dict(id=f"chk-{len(self.checks) + 1:04d}", code=code, severity=severity,
                                 elementIds=list(ids), message=message,
                                 **({"data": {k: scalar(v) for k, v in data.items()}} if data else {})))
 
     # ----- properties & quantities (own reader so measures get unit-converted) -----
-    def prop_value(self, p):
+    def prop_value(self, p: Entity) -> Any:
         if p.is_a("IfcPropertySingleValue"):
             nv = p.NominalValue
             if nv is None:
@@ -280,15 +287,15 @@ class Parser:
             return [scalar(lo), scalar(hi)]
         return str(p.is_a())
 
-    def pset_dict(self, pset):
-        out = {}
+    def pset_dict(self, pset: Entity) -> Json:
+        out: Json = {}
         if pset.is_a("IfcPropertySet"):
             for p in pset.HasProperties or []:
                 out[p.Name] = self.prop_value(p)
         return out
 
-    def qto_dict(self, qto):
-        out = {}
+    def qto_dict(self, qto: Entity) -> dict[str, float | None]:
+        out: Json = {}
         for q in qto.Quantities or []:
             own = getattr(q, "Unit", None)                  # a quantity's own unit wins (review A-29)
             if q.is_a("IfcQuantityLength"):
@@ -305,7 +312,7 @@ class Parser:
                 out[q.Name] = q.TimeValue
         return {k: r6(v) for k, v in out.items() if isinstance(v, (int, float))}
 
-    def set_name(self, obj, d, taken: dict) -> str:
+    def set_name(self, obj: Entity, d: Entity, taken: Json) -> str:
         """The key a property or quantity set is stored under (review A-31): its Name; an unnamed set is
         `#<step id>`, and a name the element already has gets `#2`, `#3`..., so no set is lost or overwritten
         (and the in-memory parse equals its JSON). Renames are listed in one `pset_renamed` check."""
@@ -319,8 +326,10 @@ class Parser:
             self.renamed_sets.append((getattr(obj, "GlobalId", None), d.Name, name))
         return name
 
-    def definitions(self, obj):
+    def definitions(self, obj: Entity) -> tuple[Json, Json]:
         """Instance-level psets and qtos (not inherited from type)."""
+        psets: Json
+        qtos: Json
         psets, qtos = {}, {}
         for rel in getattr(obj, "IsDefinedBy", []) or []:
             if rel.is_a("IfcRelDefinesByProperties"):
@@ -331,35 +340,35 @@ class Parser:
                     psets[self.set_name(obj, d, psets)] = self.pset_dict(d)
         return self.unflatten(obj, psets), qtos
 
-    def unflatten(self, obj, psets: dict) -> dict:
+    def unflatten(self, obj: Entity, psets: Json) -> Json:
         """A set whose every property is named "[Set]Property" holds other sets flattened into it (review A-33:
         Synchro's 4D exporter puts all of an ArchiCAD model's sets into one `SynchroResourceProperty`, so
         Pset_WallCommon, the materials and the rest were never read): split it back into those sets."""
-        out = {}
+        out: Json = {}
         for name, props in psets.items():
             keys = [FLATTENED.match(k) for k in props] if props else []
             if not keys or not all(keys):
                 out.setdefault(name, {}).update(props)
                 continue
             for m, v in zip(keys, props.values()):
-                out.setdefault(m[1], {})[m[2]] = v
+                out.setdefault(m[1], {})[m[2]] = v  # type: ignore[index]  # all(keys): every key matched
             self.split_sets.append((getattr(obj, "GlobalId", None), name))
         return out
 
-    def type_psets(self, t):
-        out = {}
+    def type_psets(self, t: Entity) -> Json:
+        out: Json = {}
         for d in getattr(t, "HasPropertySets", None) or []:
             if d.is_a("IfcPropertySet"):
                 out[self.set_name(t, d, out)] = self.pset_dict(d)
         return self.unflatten(t, out)
 
     # ----- materials -----
-    def material_id(self, m):
+    def material_id(self, m: Entity) -> str:
         if m.id() not in self.mat_ids:
             self.mat_ids[m.id()] = f"mat:{m.id()}"
         return self.mat_ids[m.id()]
 
-    def material_ref(self, obj):
+    def material_ref(self, obj: Entity) -> Json | None:
         m = ue.get_material(obj, should_inherit=True)
         if m is None:
             return None
@@ -368,7 +377,7 @@ class Parser:
         if m.is_a("IfcMaterialList"):
             return {"kind": "list", "materialIds": [self.material_id(x) for x in m.Materials]}
         if m.is_a("IfcMaterialLayerSetUsage"):
-            ref = {"kind": "layerSet", "layerSetId": f"mls:{m.ForLayerSet.id()}",
+            ref: Json = {"kind": "layerSet", "layerSetId": f"mls:{m.ForLayerSet.id()}",
                    "direction": str(m.LayerSetDirection), "sense": str(m.DirectionSense)}
             if m.OffsetFromReferenceLine is not None:
                 ref["offset"] = r6(m.OffsetFromReferenceLine * self.L)
@@ -417,7 +426,7 @@ class Parser:
         return True
 
     @staticmethod
-    def bodies(m: trimesh.Trimesh) -> list[np.ndarray]:
+    def bodies(m: trimesh.Trimesh) -> list[Array]:
         """Vertex sets of the disjoint pieces of a mesh (one IfcWall can hold both spandrel walls
         of a bridge), largest surface area first."""
         keys, piece = np.unique(components(len(m.vertices), m.edges), return_inverse=True)
@@ -429,7 +438,7 @@ class Parser:
         return [groups[i] for i in np.argsort(-area, kind="stable")]
 
     @staticmethod
-    def oriented_box(points: np.ndarray):
+    def oriented_box(points: Array) -> tuple[list[float | None], list[list[float | None]]] | None:
         """(extents largest first, unit axes) of an oriented bounding box, numpy only.
         Two candidates, the smaller wins: the minimum-area plan rectangle with the vertical
         extent (exact for rotated walls and slabs), and the principal axes (exact for sloped
@@ -437,7 +446,7 @@ class Parser:
         pts = np.unique(np.round(points, 9), axis=0)
         if len(pts) < 4:
             return None
-        cands = []
+        cands: list[tuple[list[Any], list[list[Any]]]] = []
         hull = _hull2d(pts[:, :2])
         if len(hull) >= 3:
             e = np.roll(hull, -1, axis=0) - hull
@@ -451,14 +460,14 @@ class Parser:
         _, vecs = np.linalg.eigh(np.cov((pts - pts.mean(0)).T))
         cands.append((list(np.ptp(pts @ vecs, axis=0)), [list(vecs[:, k]) for k in range(3)]))
 
-        def size(c):
+        def size(c: tuple[list[Any], list[list[Any]]]) -> tuple[float, float]:
             ext = sorted(c[0], reverse=True)
             return (ext[0] * ext[1] * ext[2], ext[0] * ext[1])   # volume, then area for flat sheets
         ext, axes = min(cands, key=size)
         order = np.argsort(-np.asarray(ext))
         return [r6(ext[k]) for k in order], [vec(axes[k]) for k in order]
 
-    def run_geometry(self, progress=None):
+    def run_geometry(self, progress: Progress | None = None) -> dict[str, Json]:
         """Meshes and their measurements per element. With `progress`, reports every 10 s while it
         runs (a medium model's geometry takes minutes: a silent stream reads as a dead worker, and
         each report is a point where a cancelled job stops)."""
@@ -469,7 +478,7 @@ class Parser:
         # Ask for file units and scale with our own factor: the geometry kernel can miss a unit
         # assignment and silently return millimetres as metres (ISO sample wall-with-opening-and-window).
         s.set("convert-back-units", True)
-        geo = {}
+        geo: dict[str, Json] = {}
         limit = memory_limit_mb()
         for include_openings in (False, True):
             kwargs = ({"include": list(self.f.by_type("IfcOpeningElement"))} if include_openings
@@ -524,14 +533,14 @@ class Parser:
         return geo
 
     @staticmethod
-    def rep_types(obj):
+    def rep_types(obj: Entity) -> list[str]:
         rep = getattr(obj, "Representation", None)
         if not rep:
             return []
         return sorted({r.RepresentationType for r in rep.Representations
                        if r.RepresentationIdentifier in ("Body", None) and r.RepresentationType})
 
-    def profile_of(self, obj):
+    def profile_of(self, obj: Entity) -> Any:
         rep = getattr(obj, "Representation", None)
         if not rep:
             return None
@@ -549,14 +558,14 @@ class Parser:
                     return item.SweptArea
         return None
 
-    def profile_record(self, p):
-        params = {}
+    def profile_record(self, p: Entity) -> Json:
+        params: dict[str, float | None] = {}
         for k, v in p.get_info(recursive=False).items():
             if k in ("id", "type", "ProfileType", "ProfileName", "Position") or isinstance(v, bool):
                 continue
             if isinstance(v, (int, float)):
                 params[k] = r6(v * self.L)
-        rec = {"id": f"prf:{p.id()}", "ifcClass": p.is_a(), "params": params}
+        rec: Json = {"id": f"prf:{p.id()}", "ifcClass": p.is_a(), "params": params}
         if p.ProfileName:
             rec["name"] = p.ProfileName
         return rec
@@ -568,9 +577,10 @@ class Parser:
             return False
 
     # ----- spatial -----
-    def in_building(self, e) -> bool:
+    def in_building(self, e: Entity) -> bool:
         """Spatially inside an IfcBuilding, or not placed in the spatial structure at all.
         Elements on a site or in an infrastructure facility have no storey by design."""
+        seen: set[int]
         seen, x = set(), e
         while x is not None and x.id() not in seen:
             seen.add(x.id())
@@ -584,7 +594,7 @@ class Parser:
             x = nxt
         return False
 
-    def storey_of(self, e, seen=None):
+    def storey_of(self, e: Entity, seen: set[int] | None = None) -> Entity | None:
         seen = seen or set()
         if e.id() in seen:
             return None
@@ -596,14 +606,14 @@ class Parser:
             c = ue.get_aggregate(e)
         return self.storey_of(c, seen) if c is not None else None
 
-    def part_of(self, e, seen=None):
+    def part_of(self, e: Entity, seen: set[int] | None = None) -> Entity | None:
         """Review D-43: the nearest IfcFacilityPart (a bridge or road part), else the IfcFacility, that holds an element
         with no storey: an infrastructure model's location level. IFC4.3 only (older schemas have neither)."""
         if self.schema in ("IFC2X3", "IFC4"):
             return None
         seen = seen or set()
         found = None
-        x = e
+        x: Entity | None = e
         while x is not None and x.id() not in seen:
             seen.add(x.id())
             if x.is_a("IfcFacilityPart"):
@@ -615,7 +625,7 @@ class Parser:
         return found
 
     # ----- main -----
-    def parse(self, progress=None):
+    def parse(self, progress: Progress | None = None) -> Json:
         t0 = time.time()
         f = self.f
         if progress:
@@ -626,13 +636,14 @@ class Parser:
         # header -----------------------------------------------------------
         hdr = f.header
         fn, fd = hdr.file_name, hdr.file_description
+        app: tuple[Entity, ...] | Entity | None
         app = f.by_type("IfcApplication")
         app = app[0] if app else None
         project = f.by_type("IfcProject")[0]
         mvd = next((m.group(1) for d in (fd.description or []) for m in [re.search(r"ViewDefinition\s*\[([^\]]+)\]", d)] if m), None)
         site = (f.by_type("IfcSite") or [None])[0]
 
-        def dms(t):
+        def dms(t: Any) -> float | None:
             if not t:
                 return None
             parts = list(t) + [0] * (4 - len(t))
@@ -640,7 +651,7 @@ class Parser:
             d, m, s, us = (abs(p) for p in parts[:4])
             return r6(sign * (d + m / 60 + (s + us / 1e6) / 3600))
 
-        geo_ref = {}
+        geo_ref: Json = {}
         if site is not None:
             if site.RefLatitude:
                 geo_ref["latitude"] = dms(site.RefLatitude)
@@ -667,7 +678,7 @@ class Parser:
                 if mc.TargetCRS is not None:
                     geo_ref["crs"] = mc.TargetCRS.Name
         units = self.unit_names()
-        header = {
+        header: Json = {
             "source": {"fileName": os.path.basename(self.path), "sizeBytes": os.path.getsize(self.path),
                        "sha256": sha256(self.path)},
             "ifcSchema": self.schema,
@@ -725,6 +736,7 @@ class Parser:
                                                      totalThickness=r6(sum(x["thickness"] for x in layers)),
                                                      layers=layers).items() if v is not None})
         types = []
+        t: Entity | None                                   # a type here, an element's type below
         for t in f.by_type("IfcTypeObject"):
             if not getattr(t, "GlobalId", None):
                 continue
@@ -763,7 +775,7 @@ class Parser:
 
         # spatial ---------------------------------------------------------
         spatial = []
-        zone_members = {}
+        zone_members: dict[str, list[str]] = {}
         for rel in f.by_type("IfcRelAssignsToGroup"):
             if rel.RelatingGroup.is_a("IfcZone"):
                 zone_members.setdefault(rel.RelatingGroup.GlobalId, []).extend(o.GlobalId for o in rel.RelatedObjects)
@@ -800,6 +812,8 @@ class Parser:
                 spatial.append(rec)
 
         # elements --------------------------------------------------------
+        elements: list[Json]
+        by_class: dict[str, int]
         elements, by_class = [], {}
         for e in f.by_type("IfcElement"):
             if e.is_a("IfcOpeningElement") or e.is_a("IfcFeatureElementSubtraction") or e.is_a("IfcVirtualElement"):   # never physical
@@ -912,7 +926,7 @@ class Parser:
         # relationships ---------------------------------------------------
         rels = []
 
-        def gid(x):
+        def gid(x: Any) -> Any:
             return getattr(x, "GlobalId", None)
 
         for r in f.by_type("IfcRelContainedInSpatialStructure"):
@@ -976,7 +990,7 @@ class Parser:
             self.verify(elements, materials, openings)
 
         # discipline guess -------------------------------------------------
-        def count(classes):
+        def count(classes: Iterable[str]) -> int:
             return sum(1 for e in f.by_type("IfcElement") if is_any(e, classes))
         mep, struct, arch = count(MEP_ROOTS), count(STRUCT_CLASSES), count(ARCH_CLASSES) + len(f.by_type("IfcSpace"))
         total = max(1, len(elements))
@@ -1013,9 +1027,9 @@ class Parser:
                        f"as a 4D exporter writes them); read back as the sets they name", count=len(self.split_sets),
                        sets=", ".join(names)[:200])
         self.group_checks(elements)
-        summary = {}
-        for c in self.checks:
-            summary[c["code"]] = summary.get(c["code"], 0) + 1
+        summary: dict[str, int] = {}
+        for chk in self.checks:
+            summary[chk["code"]] = summary.get(chk["code"], 0) + 1
         header["parse"]["durationMs"] = int((time.time() - t0) * 1000)
         doc = {
             "schemaVersion": "1.0",
@@ -1035,7 +1049,7 @@ class Parser:
 
     # ----- 2nd-level space boundaries (review D-42b) -----
     @staticmethod
-    def second_level(r) -> bool:
+    def second_level(r: Entity) -> bool:
         """A 2nd-level space boundary: IFC4's own class, or (IFC2x3, and exporters that write the plain class) one
         named "2ndLevel" or described "2a" / "2b"."""
         if r.is_a("IfcRelSpaceBoundary2ndLevel"):
@@ -1045,7 +1059,7 @@ class Parser:
         name = re.sub(r"[\s_-]", "", str(r.Name or "")).lower()
         return name in ("2ndlevel", "secondlevel") or str(r.Description or "").strip().lower() in ("2a", "2b")
 
-    def curve_points(self, c) -> list[tuple]:
+    def curve_points(self, c: Entity) -> list[tuple[float, ...]]:
         """The points of a polygonal boundary curve, as written (2D or 3D, file units, no repeated end point).
         Raises ValueError on a curve that is not polygonal."""
         if c.is_a("IfcPolyline"):
@@ -1071,7 +1085,7 @@ class Parser:
             raise ValueError("fewer than 3 points")
         return pts
 
-    def boundary_polygons(self, r) -> list[tuple[np.ndarray, list[np.ndarray]]]:
+    def boundary_polygons(self, r: Entity) -> list[tuple[Array, list[Array]]]:
         """[(outer, [inner])]: a space boundary's connection surface as polygons in world coordinates (m). The
         geometry is placed in the relating space's coordinate system; a curve-bounded plane's boundaries are 2D in
         its plane, a face's loops 3D. Raises ValueError when there is none or it is not polygonal."""
@@ -1080,17 +1094,17 @@ class Parser:
             raise ValueError("no connection surface")
         place = up.get_local_placement(r.RelatingSpace.ObjectPlacement) if r.RelatingSpace.ObjectPlacement else np.eye(4)
 
-        def world(pts, m):
+        def world(pts: Iterable[Sequence[float]], m: Array) -> Any:   # an array (numpy types np.c_ as Any)
             p = np.array([tuple(q) + (0.0,) * (3 - len(q)) for q in pts], dtype=float)
             return (np.c_[p, np.ones(len(p))] @ m.T)[:, :3] * self.L
 
-        def faces_of(s):
+        def faces_of(s: Entity) -> list[Any]:
             if s.is_a("IfcFaceBasedSurfaceModel"):
                 return [fc for cfs in s.FbsmFaces for fc in cfs.CfsFaces]
             return [s]
 
         s = cg.SurfaceOnRelatingElement
-        out = []
+        out: list[tuple[Array, list[Array]]] = []
         if s.is_a("IfcCurveBoundedPlane"):
             m = place @ up.get_axis2placement(s.BasisSurface.Position)
             out.append((world(self.curve_points(s.OuterBoundary), m),
@@ -1107,10 +1121,10 @@ class Parser:
             raise ValueError(f"{s.is_a()} is not read")
         return out
 
-    def space_boundaries(self, space_ids: set) -> dict[str, list[dict]]:
+    def space_boundaries(self, space_ids: set[str]) -> dict[str, list[Json]]:
         """{element id: [{spaceId, polygons} | {spaceId, error}]}: the physical 2nd-level boundaries of each element
         against a space, read from their connection geometry (empty when the model has none)."""
-        out: dict[str, list[dict]] = {}
+        out: dict[str, list[Json]] = {}
         for r in self.f.by_type("IfcRelSpaceBoundary"):
             el, sp = r.RelatedBuildingElement, r.RelatingSpace
             if el is None or sp is None or getattr(sp, "GlobalId", None) not in space_ids or not self.second_level(r):
@@ -1125,7 +1139,8 @@ class Parser:
         return out
 
     @staticmethod
-    def boundary_contacts(m: trimesh.Trimesh, axis, bounds: list[dict], rooms: dict) -> tuple[list[dict], list[dict]]:
+    def boundary_contacts(m: trimesh.Trimesh, axis: npt.ArrayLike, bounds: list[Json], rooms: dict[str, RoomIndex]
+                          ) -> tuple[list[Json], list[Json]]:
         """(contacts, fallbacks): the rooms' contacts on each side of a planar element from its 2nd-level boundaries:
         the boundary's area on its plane less its inner boundaries (openings), on the side its plane lies nearer
         along the thin axis (a boundary at the centre line: the side its room is on). A boundary not parallel to the
@@ -1135,7 +1150,7 @@ class Parser:
         proj = m.vertices @ n
         lo, hi = float(proj.min()), float(proj.max())
         mid = (lo + hi) / 2
-        area: dict[tuple, float] = {}
+        area: dict[tuple[str, str], float] = {}
         failed = {b["spaceId"]: b["error"] for b in bounds if "error" in b}
         for b in bounds:
             if b["spaceId"] in failed:
@@ -1158,12 +1173,12 @@ class Parser:
         return contacts, [{"spaceId": sid, "reason": why} for sid, why in sorted(failed.items())]
 
     # ----- faces and rooms -----
-    def faces_and_rooms(self, elements, spatial, openings=()):
+    def faces_and_rooms(self, elements: list[Json], spatial: list[Json], openings: Iterable[Json] = ()) -> None:
         """Geometry only (decisions are in measure.py; the measuring is in geometry.py):
         - spaces: floor, ceiling and wall surface of the room solid, floor perimeter, height
         - planar elements: area of the faces on each side of the thin axis (openings already cut),
           and the area of every room surface lying on a side (clipped to the element's extent)."""
-        rooms = {}
+        rooms: dict[str, RoomIndex] = {}
         for s in spatial:
             if s["kind"] != "space" or s["id"] not in self.meshes:
                 continue
@@ -1179,7 +1194,7 @@ class Parser:
                 v = geometry.shared_volume(self.meshes[s["id"]], self.meshes[c])
                 if v and v > geometry.SHARED_MIN:
                     s["geometry"].setdefault("intersections", []).append({"elementId": c, "volume": r6(v)})
-        hosted: dict[str, list[dict]] = {}
+        hosted: dict[str, list[Json]] = {}
         for o in openings:
             if o.get("hostId"):
                 hosted.setdefault(o["hostId"], []).append(o)
@@ -1216,8 +1231,8 @@ class Parser:
                 g["contacts"] = contacts
             if rods:                                 # D-42b: what an embedded column or beam takes off each face
                 lo, hi = m.bounds
-                near = np.flatnonzero(np.all(rod_hi > lo + geometry.EMBED_MIN, axis=1) & np.all(rod_lo < hi - geometry.EMBED_MIN, axis=1))
-                for k in near:
+                near_rods = np.flatnonzero(np.all(rod_hi > lo + geometry.EMBED_MIN, axis=1) & np.all(rod_lo < hi - geometry.EMBED_MIN, axis=1))
+                for k in near_rods:
                     if rods[k] == e["id"]:
                         continue
                     try:
@@ -1264,7 +1279,7 @@ class Parser:
             g["upFaces"] = {"area": r6(up["area"]), "plan": r6(up["plan"])}
 
     # ----- verification -----
-    def verify(self, elements, materials, openings):
+    def verify(self, elements: list[Json], materials: list[Json], openings: list[Json]) -> None:
         f = self.f
         if not f.by_type("IfcElementQuantity"):
             self.check("no_quantities", "info", [], "No IFC quantity sets (BaseQuantities / Qto_*) in the file; "
@@ -1314,7 +1329,7 @@ class Parser:
                 self.check("unassigned_storey", "info", [e["id"]], f"{e['ifcClass']} '{e.get('name', '')}' has no storey.")
             # door/window external flag vs host
             if e.get("hostId") and e["hostId"] in elem_by_id:
-                def ext(x):
+                def ext(x: Json) -> Any:
                     for ps, props in x["psets"].items():
                         if ps.startswith("Pset_") and ps.endswith("Common") and "IsExternal" in props:
                             return props["IsExternal"]
@@ -1361,10 +1376,12 @@ class Parser:
 
     GROUPED = ("inconsistent_winding", "not_watertight", "placeholder_value", "unassigned_storey", "proxy_element")
 
-    def group_checks(self, elements):
+    def group_checks(self, elements: list[Json]) -> None:
         """Collapse per-element informational checks into one check per (code, class).
         Per-element detail stays on the element itself (geometry.normalsRepaired, watertight...)."""
         cls = {e["id"]: e["ifcClassBase"] for e in elements}
+        keep: list[Json]
+        groups: dict[tuple[str, str, str], list[Json]]
         keep, groups = [], {}
         for c in self.checks:
             if c["code"] in self.GROUPED and len(c["elementIds"]) == 1:
@@ -1387,7 +1404,7 @@ class Parser:
             c["id"] = f"chk-{i:04d}"
         self.checks = keep
 
-    def export_glb(self, out_path):
+    def export_glb(self, out_path: str) -> None:
         from trimesh.exchange.gltf import export_glb
 
         scene = trimesh.Scene()
@@ -1428,7 +1445,7 @@ def check_ifc_file(path: str) -> None:
                                          f"END-ISO-10303-21;: it was cut short. Export or upload it again.")
 
 
-def parse_file(path: str, overlaps: bool = True, progress=None):
+def parse_file(path: str, overlaps: bool = True, progress: Progress | None = None) -> tuple[Json, Parser]:
     """Parse one IFC file. Returns (ParsedModel dict, Parser) - keep the parser to export geometry.
 
     The ParsedModel is returned as its JSON reads back (review A-31, DEC-06): the worker stores parsed.json and runs
@@ -1443,7 +1460,7 @@ def parse_file(path: str, overlaps: bool = True, progress=None):
     return json.loads(json.dumps(p.parse(progress))), p
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("ifc")
     ap.add_argument("out_dir")
@@ -1468,4 +1485,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main())  # type: ignore[func-returns-value]  # main returns nothing: exit status 0

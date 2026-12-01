@@ -72,20 +72,16 @@ strict = true
 warn_unreachable = false
 # Review E-42b: ifcopenshell and trimesh ship their own types (py.typed); these few functions in them have no
 # annotations, so a call to them would count as an untyped call. Named one by one: anything else untyped is flagged.
-untyped_calls_exclude = ["trimesh.intersections.mesh_plane"]
+untyped_calls_exclude = ["ifcopenshell.ifcopenshell_wrapper.entity_instance.is_a", "ifcopenshell.geom.main.settings",
+                         "ifcopenshell.geom.main.iterator.get", "trimesh.intersections.mesh_plane",
+                         "trimesh.grouping.group_rows", "trimesh.exchange.gltf.export_glb"]
 
 [[tool.mypy.overrides]]
 # Libraries without type hints.
-module = ["ifcopenshell", "ifcopenshell.*", "trimesh", "trimesh.*", "manifold3d", "re2", "networkx", "networkx.*",
+module = ["manifold3d", "re2", "networkx", "networkx.*",
           "boto3", "boto3.*", "botocore", "botocore.*", "jsonschema", "jsonschema.*", "openpyxl", "openpyxl.*",
           "uvicorn", "psycopg", "psycopg.*", "shapely", "shapely.*", "reportlab", "reportlab.*"]
 ignore_missing_imports = true
 
-# Baseline (review B-10, burned down in E-42 on 2026-12-01): every module is fully strict except the geometry
-# kernel below, where the values come from untyped libraries (ifcopenshell, trimesh, manifold3d, numpy arrays);
-# typing them means stubs for those libraries first (WP-E10b). A module not listed here is fully strict.
-
-[[tool.mypy.overrides]]
-# the IFC reader: every value comes from ifcopenshell (untyped) entity attributes
-module = "ifc_boq.parse"
-disable_error_code = ["arg-type", "assignment", "index", "list-item", "misc", "no-untyped-call", "no-untyped-def", "type-arg", "union-attr", "var-annotated"]
+# Baseline (review B-10): burned down in E-42 and, for the geometry kernel (parse, measure, geometry), in E-42b
+# on 2026-12-01. No module has an override: every module, and a new one, is fully strict.
