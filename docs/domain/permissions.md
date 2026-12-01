@@ -48,8 +48,18 @@ isn't built (P48), so the vendor sections below are specification only.
 | See org usage | ✓ | ✓ | | |
 | See org audit log (a library editor: the Library's part, presets, promotions and proposals; review D-26) | ✓ | ✓ | ✓ | |
 | See and revoke every share link of the org | ✓ | ✓ | | |
+| Enterprise sign-in (review D-51): see the email domains, the SSO connection (never its client secret) and when the SCIM token was made and used (Settings › Sign-in) | ✓ | ✓ | | |
+| Enterprise sign-in: claim, verify and remove domains; configure, turn on, require or remove SSO; make, replace and revoke the SCIM token (shown once) | ✓ | | | |
 
 An org must always have at least one owner. The last owner can't leave or be demoted. Anyone may delete their own account (`DELETE /me`, review D-48), except an org's only owner (`409 last_owner`) and the platform's only admin (`409 last_platform_admin`).
+
+**An org's identity provider (review D-51)** is a principal of its own, never a person: its SCIM token
+(`/api/v1/scim/v2`) acts on that org only. It adds people whose addresses are in the org's verified
+domains (with the SSO connection's default role, never owner), deactivates or deletes them (the
+membership goes, their session ends, the account and its audit stay; the last owner can't be
+deprovisioned) and keeps teams' members as its groups (projects keep theirs, DEC-218). Its changes are
+audited with actor kind `system`. An SSO sign-in that adds someone to the org is that person's own
+action (`member.joined`, `via: sso`), with the connection's default role.
 
 ## Project roles
 

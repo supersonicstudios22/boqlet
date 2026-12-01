@@ -32,6 +32,7 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V43__teams` | `teams` (org_id, name unique per org case-insensitively, default_role), `team_members` (team_id, user_id; cascades with the membership); column `org_invitations.projects jsonb` (`[{projectId, role}]` joined on accepting; review D-31) |
 | `V44__mfa` | `user_mfa` (user_id, the TOTP secret, confirmed_at, last_step against a code's reuse, recovery_hashes: SHA-256 of the unused recovery codes; review D-47) |
 | `V45__org_data_exports` | `org_data_exports` (org_id, status `queued`/`running`/`succeeded`/`failed`/`expired`, created_by, heartbeat_at, attempts, storage_key, file_name, size_bytes, files, error, expires_at; one queued or running per org; review D-48) |
+| `V46__org_sso_and_scim` | `org_domains` (claimed email domains, DNS TXT token, `verified_at`; a verified domain belongs to one org), `org_sso_connections` (one OIDC connection per org; client secret sealed), `sso_sign_ins` (sign-ins in progress: state hash, browser hash, nonce, PKCE verifier, ten minutes), `sso_identities` (issuer + subject → user), `org_scim_tokens` (sha256 only; one active per org), `org_scim_users` (per org: `externalId`, deactivated, deleted); column `teams.scim_external_id` (review D-51) |
 | `V51__worker_storage_grants` | columns `jobs.worker_grant jsonb` (a queued job's signed storage URLs for its next attempt), `worker_grant_until`; `queue_claim` replaced (same signature and grants) to hand them over as the envelope's `storage` (review D-50) |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes (its checksum
@@ -71,6 +72,12 @@ migration wins**; tables added during the build are listed above but not all are
 | `email_outbox` | queued email (invitations, notifications; sign-up and reset links, with no org, P57) sent by `mail/EmailDelivery.java` | — |
 | `native_credentials`, `native_setup_links`, `native_auth_limits` | Argon2id hashes; one-hour setup and reset links (token sha256; `nonce` for an emailed link, whose token is derived from it, P57); sign-in, sign-up and reset rate-limit windows (P50) | — |
 | `platform_settings` | the platform's one row: plan price currency, public sign-up on or off (P57) | — |
+| `org_domains` | org_id, domain (lower case, IDNA), verification_token, verified_at, created_by | pk(org_id, domain), unique(domain) where verified (V46) |
+| `org_sso_connections` | org_id, issuer, client_id, client_secret (AES-GCM sealed, `identity/sso/SecretBox`), default_role (not owner), enabled, enforced | pk(org_id) (V46) |
+| `sso_sign_ins` | state_hash, org_id, browser_hash, nonce, code_verifier (cleared when the code is exchanged), return_to, user_id (set once checked), expires_at | pk(state_hash), idx(expires_at); expired rows deleted hourly (V46) |
+| `sso_identities` | issuer, subject, user_id, org_id, last_sign_in_at | pk(issuer, subject), idx(user_id) (V46) |
+| `org_scim_tokens` | id, org_id, token_hash, created_by, last_used_at, revoked_at | unique(token_hash), unique(org_id) where not revoked (V46) |
+| `org_scim_users` | org_id, user_id, external_id, active, deleted_at | pk(org_id, user_id) (V46) |
 
 Not built: `billing_events` (no billing provider, D7).
 ## Projects and models

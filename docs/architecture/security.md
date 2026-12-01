@@ -41,13 +41,67 @@ email and password on the boqlet domain; the Java API owns the credentials:
   `Secure` unless `BOQLET_SECURE_COOKIE=false` (local plain HTTP only). `NativeIdentityFilter`
   refuses bearer tokens and requires the exact app origin (`BOQLET_APP_URL`) on state-changing
   requests.
-- Not built: MFA (also for platform admins), enterprise SSO (SAML/OIDC per org), vendor sign-up
-  (pricing module).
+- Not built: MFA (also for platform admins), SAML (enterprise SSO is OIDC only, below), vendor
+  sign-up (pricing module).
 - **Rollback only:** an OIDC path (Keycloak) stays in the code: `identity/OidcConfiguration.java`
   and `IdentityFilter` when `BOQLET_OIDC_ISSUER` is set, the app's `keycloak` adapter
   (`NEXT_PUBLIC_AUTH_ADAPTER=keycloak`) and the pilot's `legacy-identity` compose profile
   (`services/api/README.md`). The shared test suites authenticate through a test-only JWT
   decoder on this path (`docs/testing/README.md`).
+
+**Enterprise sign-in and provisioning per org (review D-51, D192, D193).** An org's owner proves an email
+domain, connects the org's identity provider (OpenID Connect) and may give it a SCIM token
+(Settings › Sign-in; `docs/domain/permissions.md`).
+- **Domains** (`org_domains`, `identity/sso/OrgDomains.java`): claimed by an owner, proven by a DNS TXT
+  record `_boqlet-verification.<domain>` = `boqlet-domain-verification=<random token>`, looked up when the
+  owner asks (`DnsDomainVerifier`, JNDI DNS, 3 s timeout; `DomainVerifier` is the seam tests replace).
+  A verified domain belongs to one org (partial unique index). SSO routes an address to an org, and SCIM
+  makes an account for it, only through the org's verified domains: an org can't take over addresses it
+  doesn't control. Because the org controls the domain, its identity provider speaks for those addresses:
+  an existing account with the address (made by password) is linked at its first SSO sign-in.
+- **The connection** (`org_sso_connections`, `SsoConnections`): issuer, client id, client secret, the
+  org role a new person gets (never owner), `enabled`, `enforced`. The client secret is sealed with
+  AES-256-GCM under a key derived (HMAC-SHA256) from `BOQLET_INVITATION_SECRET`, with the org id as
+  associated data (`SecretBox`); the API never returns it and the audit never records it. Saving reads
+  the issuer's discovery document and requires its `issuer` to match. `enforced` refuses password
+  sign-in for the verified domains (`403 sso_required`); a misconfigured provider then locks the domain
+  out until an owner outside it, or the operator (`UPDATE org_sso_connections SET enforced = false`),
+  turns it off.
+- **Sign-in** (`SsoAuthController`, `SsoSignIn`, `OidcClient`): the sign-in page's email-first step
+  (`POST /auth/sso/start`) answers whether the address's domain uses SSO (domain level only, never
+  whether an account exists) and, if so, the authorization URL: code flow with PKCE S256, a random
+  `state` and `nonce` (`sso_sign_ins` keeps the state's hash, the nonce and the verifier for ten minutes), `login_hint`,
+  redirect URI `{BOQLET_APP_URL}/sso/callback`. An HttpOnly `boqlet_sso` cookie (path
+  `/api/v1/auth/sso`) binds the sign-in to the browser that started it (login CSRF). The app's callback
+  page posts `state` and `code` (`POST /auth/sso/callback`); the verifier is cleared as the code is
+  exchanged (once), with `client_secret_basic` (or `_post` when that is all the provider offers). The ID
+  token is checked with Nimbus: an asymmetric signature (RS/PS/ES; `HS256` and `none` refused) by a key
+  of the issuer's JWKS (cached an hour, fetched again for an unknown key at most every 30 s), `iss`,
+  `aud` and `azp`, `exp` and `iat` (60 s skew), `nonce`; the address (`email`, else Entra ID's
+  `preferred_username`) must be in a verified domain of the connection and not `email_verified: false`.
+  The account is found by `(issuer, sub)` (`sso_identities`), else by address, else made without a
+  password (just-in-time); if not a member it joins with the default role through `org/Provisioning`
+  (seats checked, `402`; a suspended org adds nobody). The session then opens exactly as a password
+  sign-in's (`NativeCredentials.signInVerified` → `Sessions.open`): the same cookie, and P22's
+  `409 session_active`, answered with the same `state` and `takeover` (the account checked already, no
+  second exchange). Refusals are `400 sso_failed` with `details.reason` and an org audit row
+  `auth.sso_sign_in_failed` (reason only); success is `auth.sso_sign_in`. An account an identity
+  provider made has no password; "Forgot your password?" sets one (`NativeCredentials.RESETTABLE`).
+- **Outbound calls** (`OutboundHttp`): discovery, JWKS and the token endpoint are https only, no user
+  info, no host resolving to a loopback, private, link-local, shared or multicast address (the issuer is
+  an org owner's input: no way into the pilot's networks), no redirects, 5 s to connect, 10 s per answer,
+  1 MiB at most. `BOQLET_SSO_ALLOW_LOCAL_HTTP=true` also allows loopback (tests, a local identity
+  provider). The resolver is asked before the call and again by the HTTP client, so DNS rebinding between
+  the two is not prevented (an accepted gap). Nothing logs a code, token, nonce or secret.
+- **SCIM 2.0** (`scim/*`, `/api/v1/scim/v2`): inside `/api/v1` so the edge route, request size limits and
+  logs apply; `RequestPaths.scim` keeps the session filters and the Origin check off it, and Spring
+  Security permits it because `ScimController` checks the org's bearer token on every call
+  (`org_scim_tokens`: shown once, sha256 kept, one active per org, `last_used_at`). The token acts on its
+  org only. Users are the org's members plus the people SCIM deactivated; Groups are teams.
+  Deprovisioning (`active: false` or `DELETE`) removes the membership (and with it the person's project
+  and team places), ends the person's session (`session.revoked` on SSE) and blocks SSO from adding them
+  back; the account and its audit history stay. The last owner can't be deprovisioned (`409`). Audit:
+  `scim.*` events with the token id, actor kind `system`.
 
 **One active session per account** (BR-54) is enforced by the backend: a `sessions` row is
 created at sign-in, its id travels in the `boqlet_session` cookie, and every request checks it is
