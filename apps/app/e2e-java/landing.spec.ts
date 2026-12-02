@@ -19,6 +19,13 @@ test("P58: signed out, / is the landing page with Sign in, and its links lead on
   await expect(page.getByRole("banner").getByRole("link", { name: "Request access" })).toHaveCount(0);
   // The sample sheet scrolls sideways on a phone, so the keyboard can reach it (review L-08).
   await expect(page.getByRole("region", { name: "Sample bill of quantities lines from the Duplex model" })).toHaveAttribute("tabindex", "0");
+  // G-045: the canonical URL and a shared image that loads (the origin is BOQLET_APP_URL; in development the local app).
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/);
+  const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
+  expect(image.pathname).toMatch(/^\/opengraph-image/);
+  const served = await page.request.get(image.pathname + image.search);
+  expect(served.status()).toBe(200);
+  expect(served.headers()["content-type"]).toBe("image/png");
   await page.getByTestId("landing-sign-in").click();
   await expect(page).toHaveURL(/\/sign-in$/);
   expect(violations).toEqual([]);

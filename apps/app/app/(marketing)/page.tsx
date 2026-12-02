@@ -6,12 +6,13 @@ import { APP_HOME } from "@/auth/AuthAdapter";
 import { SIGNED_IN_HINT } from "@/auth/signed-in-hint";
 import { APP_NAME } from "@/config";
 import { LandingPage } from "@/features/landing/landing-page";
+import { landingMetadata } from "@/features/landing/landing-metadata";
+import { appUrl } from "@/lib/app-url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("landing.meta");
-  // TODO(owner): an Open Graph image and the canonical URL, once the domain is settled (P58).
-  // An absolute title: the layout's "%s · boqlet" template would name the product twice.
-  return { title: { absolute: t("title", { appName: APP_NAME }) }, description: t("description") };
+  // The canonical URL and the Open Graph image (opengraph-image.tsx) on the app's public origin (G-045).
+  return landingMetadata({ title: t("title", { appName: APP_NAME }), description: t("description"), base: appUrl() });
 }
 
 /**

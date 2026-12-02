@@ -72,6 +72,8 @@ services:
       # storage origin signed URLs point at, and report-only until one deploy has run without reports.
       BOQLET_STORAGE_ORIGIN: https://files.booqlet.com
       BOQLET_CSP: ${WEB_CSP:-report-only}
+      # The landing page's canonical URL and Open Graph image (review G-045): the same origin the API allows.
+      BOQLET_APP_URL: https://booqlet.com
     networks:
       ingress:
         aliases: [boqlet-web]

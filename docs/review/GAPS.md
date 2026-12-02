@@ -430,7 +430,7 @@ or operator step it names is written down.
 | G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | open |  |
 | G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | open |  |
 | G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | fixed |  |
-| G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | open |  |
+| G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | fixed |  |
 | G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | open |  |
 | G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | open |  |
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
@@ -1396,6 +1396,27 @@ or operator step it names is written down.
 - **Acceptance criteria:** no `TODO` in `apps/app/app` or `apps/app/src`; the landing page has `<link rel="canonical">`
   and `og:image`.
 - **Tests:** a unit/e2e assertion on the landing page metadata.
+- **Resolution:** the domain is settled (booqlet.com, P51), so the metadata is added rather than deferred. The landing
+  page's `generateMetadata` uses `features/landing/landing-metadata.ts`: `metadataBase` = the app's public origin,
+  `alternates.canonical` "/", Open Graph type, site name, title, description and URL. The origin is the new app
+  variable `BOQLET_APP_URL` (`src/lib/app-url.ts`, read at run time; the same value the API checks as its Origin;
+  `http://localhost:3000` in development, none in production when unset), set to `https://booqlet.com` on
+  `boqlet-web` in `ops/pilot/compose.yaml` and documented in `environment.md` and `deployment.md`. The image is
+  `app/(marketing)/opengraph-image.tsx` (`next/og`, 1200×630 PNG: the wordmark from `components/shell/logo.ts`, the
+  page's title and description from `landing.meta`, the light tokens' values since an image can't read CSS variables);
+  `og:image:alt` is the product name. The TODO is gone: `git grep TODO -- apps/app/app apps/app/src` is empty. No
+  decision row: the variable and its default are documented where variables live. Tests: `app-url.test.ts` and
+  `landing-metadata.test.ts` (5 tests, new modules); `e2e-java/landing.spec.ts` "P58" now expects a canonical link and
+  an `og:image` under `/opengraph-image…` that answers 200 `image/png` (runs in the batch's browser smoke). Confirmed in
+  the running app (own `next dev` on :3100, Playwright): before the fix no canonical and no `og:image`; after it
+  canonical `http://localhost:3000`, `og:url` the same, `og:image` `/opengraph-image-pwu6ef?…` answering 200 PNG, the
+  image rendered as intended. In development Next builds the file image's URL from the request's host (:3100), not
+  `metadataBase`; on the pilot both are booqlet.com. Checks run: the two unit files, app `lint` and `typecheck` green.
+  Slow checks this diff needs in the batch: **the app build** (first `next/og` route; it reads the locale cookie, so
+  it is rendered per request) and the browser smoke (`mvn verify` with the CI variables) for `landing.spec.ts`; the
+  pilot compose change takes effect on the next deploy. It can't affect the engine, Java, the contract,
+  `verify-quantities` or `compare-baseline` (`git diff --stat`: `apps/app/app/(marketing)/*`, `apps/app/src/lib/app-url*`,
+  `apps/app/src/features/landing/landing-metadata*`, `apps/app/e2e-java/landing.spec.ts`, `ops/pilot/compose.yaml`, docs).
 
 ### G-046 · Wall-clock assertions in the unit suites fail on a loaded machine
 - **Source:** B-08 (load tolerance); checks run by this audit · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
