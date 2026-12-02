@@ -139,6 +139,25 @@ def _as_measured(q: float, was: dict[str, Any], line: dict[str, Any]) -> float:
     return round(float(q * PER_SI[own] / PER_SI[shown]), 6)
 
 
+def position_code(ref: str, separator: str) -> str | None:
+    """The code part of a position number "<code><separator><digits>" ("C.02.3" -> "C.02"), or None. The same
+    answer `re.fullmatch("(.+)" + re.escape(separator) + r"\\d+", ref)` gave, found in linear time (review G-047):
+    the separator comes from the uploaded workbook, and that pattern backtracked quadratically ("1" * 32,767 + "x"
+    with separator "1" took 10 s per row). The last separator that leaves digits only after it and no line break
+    before it wins, as the greedy group did; digits are Unicode decimals, as `\\d` matched."""
+    n, width = len(ref), len(separator)
+    digits = n                                   # where the run of decimals at the end starts
+    while digits > 0 and ref[digits - 1].isdecimal():
+        digits -= 1
+    at = ref.rfind(separator, 1, n - 1)          # a code of one character or more, a digit or more after it
+    newline = ref.find("\n")                     # `.` stops at a line break: the code can't hold one
+    if at != -1 and newline != -1 and newline < at:
+        at = ref.rfind(separator, 1, min(n - 1, newline + width))
+    if at == -1 or at + width < digits:
+        return None
+    return ref[:at]
+
+
 def _problem(report: Report, row: int, column: str, message: str) -> None:
     report["problems"].append({"sheet": "BoQ", "row": row, "column": column, "message": message})
 
@@ -187,11 +206,11 @@ def _read(wb: Any, info: dict[str, Any], report: Report) -> Report:
             return ref_s
         if exported_ref is not None and ref_s.count(separator) != exported_ref.count(separator):
             return ref_s
-        number = re.fullmatch(r"(.+)" + re.escape(separator) + r"\d+", ref_s)
-        if number and number[1] == "0" and (known is None or "0" not in known):
+        code = position_code(ref_s, separator)
+        if code == "0" and (known is None or "0" not in known):
             return ""
-        if number and (known is None or number[1] in known or number[1] in sections):
-            return number[1]
+        if code is not None and (known is None or code in known or code in sections):
+            return code
         return ref_s
 
     ids: dict[str, int] = {}

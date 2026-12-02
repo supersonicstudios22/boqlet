@@ -1,10 +1,15 @@
 """Edits read back from an exported BoQ workbook (F12-AC4, sheets/boq_import.py)."""
+import re
+import time
 from io import BytesIO
 from pathlib import Path
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 from openpyxl import load_workbook
 from test_duplex import run
+from time_factor import time_factor
 
 from ifc_boq import presets
 from ifc_boq.sheets import boq_import
@@ -151,3 +156,68 @@ def test_the_firms_format_reaches_the_review(exported):
     report = boq_import.read(edited(data, new_rows([[None, "Extra wall", "m2", "1,5"]])),
                              {"boqId": "b1", "primary": codes["id"], "lines": result["lines"], "numberFormat": POINT})
     assert not report["manualItems"] and any(p["column"] == "D" and "1,5" in p["message"] for p in report["problems"])
+
+
+# ------------------------------------------------------------------ position-number Refs (review C-23, G-047)
+def _regex_position_code(ref, separator):
+    """The read before G-047: a pattern built from the workbook's separator, run on Python's backtracking `re`. Kept
+    here as the reference the linear read must agree with (safe on the short Refs below, never on an upload)."""
+    number = re.fullmatch(r"(.+)" + re.escape(separator) + r"\d+", ref)
+    return number[1] if number else None
+
+
+@pytest.mark.parametrize("ref, separator", [
+    ("C.02.3", "."), ("0.4", "."), ("B.02.12", "."), ("B.02", "."), ("H.03.7", "."), ("99", "."), (".3", "."),
+    ("B.02.", "."), ("B.02.x", "."), ("B/02/3", "/"), ("B-02-3", "-"), ("B::3", "::"), ("B 1", " "),
+    ("a121", "1"), ("a1212", "1"), ("111", "1"), ("1", "1"), ("A.\u0663", "."), ("A.\u00b2", "."),
+    ("A\n.3", "."), ("A.3\n.4", "."), ("\n.3", "."), ("A\nB\n.3", "\n"), ("A\n3", "\n"), ("", "."),
+    ("B.3", ""), ("B\n3", ""),
+])
+def test_a_position_ref_is_read_as_the_old_pattern_read_it(ref, separator):
+    assert boq_import.position_code(ref, separator) == _regex_position_code(ref, separator)
+
+
+@settings(max_examples=600, deadline=None)
+@given(st.text("ab1.\n\u0663", max_size=12), st.text("1.\nab", max_size=3))
+def test_any_position_ref_is_read_as_the_old_pattern_read_it(ref, separator):
+    assert boq_import.position_code(ref, separator) == _regex_position_code(ref, separator)
+
+
+@pytest.mark.parametrize("ref, code", [
+    ("1" * 32_767 + "x", None), ("1" * 32_766 + "\n1", None), ("1" * 16_383 + "\n" + "1" * 16_383, None),
+    ("1" * 32_767, "1" * 32_765), ("x" * 32_765 + "1" + "٣", "x" * 32_765),
+], ids=["no-digits-after", "line-break-before-the-digits", "line-break-in-the-middle", "all-ones", "unicode-digit"])
+def test_a_crafted_position_ref_is_read_at_once(ref, code):
+    """G-047: with separator "1", "1" * 32,767 + "x" (Excel's cell limit) took 9.9 s per row on the old pattern."""
+    start = time.process_time()                     # CPU time, so a busy machine doesn't fail it (G-046)
+    assert boq_import.position_code(ref, "1") == code
+    assert time.process_time() - start < 0.05 * time_factor()      # the acceptance's 50 ms
+
+
+def test_a_crafted_ref_in_a_workbook_with_a_crafted_separator_doesnt_hold_the_import(exported):
+    """The whole edits import (the worker's job) with a `_boqlet` head whose separator is "1" and a new row whose Ref
+    is 32,767 characters (Excel's cell limit): read about as fast as an ordinary row (10 s more before G-047), and kept as typed."""
+    result, codes, data = exported
+    info = {"boqId": "b1", "primary": codes["id"], "lines": result["lines"]}
+
+    def crafted(ref):
+        book = load_workbook(BytesIO(edited(data, new_rows([[ref, "Extra wall", "m2", 5]]))))
+        snap = book["_boqlet"]
+        head = [cell.value for cell in snap[1]]
+        if "separator" in head:
+            snap.cell(1, head.index("separator") + 2, "1")
+        else:
+            column = len([v for v in head if v not in (None, "")]) + 1
+            for offset, value in enumerate(["refs", "positions", "separator", "1"]):
+                snap.cell(1, column + offset, value)
+        out = BytesIO()
+        book.save(out)
+        return out.getvalue()
+    ordinary, evil = crafted("B.02"), crafted("1" * 32_766 + "x")
+    start = time.process_time()
+    boq_import.read(ordinary, info)
+    plain = time.process_time() - start
+    start = time.process_time()
+    report = boq_import.read(evil, info)
+    assert time.process_time() - start < plain + 1.0 * time_factor()
+    assert [entry["item"]["codes"] for entry in report["manualItems"]] == [{codes["id"]: "1" * 32_766 + "x"}]

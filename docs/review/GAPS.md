@@ -432,7 +432,7 @@ or operator step it names is written down.
 | G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | fixed |  |
 | G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | fixed |  |
 | G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | fixed |  |
-| G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | open |  |
+| G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | fixed |  |
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | open |  |
 | G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed |  |
@@ -1651,6 +1651,25 @@ or operator step it names is written down.
 - **Acceptance criteria:** the 32,767-character Ref with separator `1` is read in < 50 ms; every existing edits-import
   test and the C-23 position-ref cases give the same sections as today.
 - **Tests:** a bounded-time test on the crafted Ref; an equality test against the old regex on ordinary Refs.
+- **Resolution:** `section_of` no longer builds a pattern from the workbook's separator: the new
+  `boq_import.position_code(ref, separator)` finds the code with one `rfind` and a scan of the trailing decimals,
+  linear in the Ref. It gives exactly what the old `re.fullmatch(r"(.+)" + re.escape(sep) + r"\d+", ref)` gave,
+  including its corners (the last separator with only digits after it wins, as the greedy group did; a line break
+  can't be in the code, as `.` stopped at it; Unicode decimals count, as `\d` matched them, `isdecimal` not
+  `isdigit`; a separator made of digits, "a121" with "1" -> "a"). No length limit on the separator was needed.
+  Tests (`engine/tests/test_boq_import.py`): the old pattern kept as the reference, equal on 27 listed Refs
+  (C-23's "C.02.3", "0.4", the corners above) and on 600 generated Refs and separators (hypothesis); the crafted Refs
+  read in under 50 ms of CPU time (× `BOQLET_TEST_TIME_FACTOR`; measured 0.002-0.9 ms, the old pattern 0.85-3.4 s on this machine); and
+  the whole edits import of an exported Duplex workbook whose `_boqlet` head says separator "1", with a new row whose
+  Ref is 32,767 characters (Excel's cell limit), read within 1 s of an ordinary one and the Ref kept as typed. On
+  the old pattern the timing tests fail (the workbook read took 4.6 s more); the equality
+  tests pass on both. The C-23 position-ref cases (`test_export_xlsx.py`) and the worker's import tests give the same
+  sections as before. Checks run: pytest `test_boq_import.py`, `test_export_xlsx.py`, `test_worker.py` (106 passed),
+  `ruff check`, `mypy` (45 files). Slow checks for the batch: by the rule (`engine/` changed) `verify-quantities` and
+  the engine layer of `compare-baseline`, and the engine tests in `npm run test`; neither layer of the baseline runs
+  the edits import, so no baseline number or text can move. Not `mvn verify`, the app build or the stack layer (no
+  API, contract, app, export or measuring change: `git diff --stat`: `engine/ifc_boq/sheets/boq_import.py`,
+  `engine/tests/test_boq_import.py`, docs).
 ### G-101 · F02's status block still says the project's unit system has no effect
 - **Source:** found while fixing G-015 (D-09) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
 - **Blueprint expected:** after each item the docs describe the current state (CLAUDE.md working rules).
