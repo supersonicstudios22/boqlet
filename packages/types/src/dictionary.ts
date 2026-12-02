@@ -215,18 +215,18 @@ export interface ResolutionSettings {
    */
   contradictionBlockPct?: number;
   /**
-   * Plausibility warnings (review A-07): never a number, never blocking. `maxSlabThickness` (m, default 1.5): a
-   * slab thicker than this; `storeySlabAreaFactor` (default 3): a storey whose floor slabs exceed this times the
-   * footprint; `slabNameWords`: whole words in a slab's name or type that say it is something else (default: pile,
-   * pad and cap in several languages, `engine/ifc_boq/plausibility.py`; an empty list turns the check off).
-   */
-  /**
    * The firm's answers to `contradiction` questions (review E-18): applied when a project has no answer of its own
    * (a project's answer always wins), named on the trace as the firm's resolution settings and logged. Empty by
    * default. Each matches one question id, or every question of a quantity (and, optionally, an IFC class).
    * @maxItems 500
    */
   contradictionPreferences?: ContradictionPreference[];
+  /**
+   * Plausibility warnings (review A-07): never a number, never blocking. `maxSlabThickness` (m, default 1.5): a
+   * slab thicker than this; `storeySlabAreaFactor` (default 3): a storey whose floor slabs exceed this times the
+   * footprint; `slabNameWords`: whole words in a slab's name or type that say it is something else (default: pile,
+   * pad and cap in several languages, `engine/ifc_boq/plausibility.py`; an empty list turns the check off).
+   */
   plausibility?: {
     /** @exclusiveMinimum 0 */
     maxSlabThickness?: number;

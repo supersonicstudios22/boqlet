@@ -424,7 +424,7 @@ or operator step it names is written down.
 | G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | fixed |  |
 | G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | open |  |
 | G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | open |  |
-| G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | open |  |
+| G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | fixed |  |
 | G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | open |  |
 | G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | fixed |  |
 | G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | fixed |  |
@@ -1330,6 +1330,18 @@ or operator step it names is written down.
 - **Files:** `packages/types/src/dictionary.ts`, the generated schema.
 - **Acceptance criteria:** the schema's `plausibility` carries its description again; `test_result_matches_the_typescript_contract` green.
 - **Tests:** the contract test.
+- **Resolution:** in `packages/types/src/dictionary.ts`, `contradictionPreferences` (its comment and property) now sits
+  above `plausibility`'s doc comment, so the comment belongs to `plausibility?:` again. `npm run codegen`: the only
+  generated change is `resolution-settings.schema.json`'s `plausibility` getting its description back ("Plausibility
+  warnings (review A-07): …"). Tests: `engine/tests/test_plausibility.py`
+  "test_the_settings_schema_keeps_every_settings_doc" (new): every `ResolutionSettings` property except `name` has a
+  description, and `plausibility`'s is the A-07 text. It fails without the fix. `test_result_matches_the_typescript_contract`
+  (2 cases) is green. Checks run: pytest `test_plausibility.py` + `test_duplex.py` (70 passed, slow ones deselected),
+  `ruff check .`, `mypy` (45 files), `tsc -p packages/types` green. Slow checks this diff needs in the batch: since
+  `packages/types` changed, the **engine layer of compare-baseline** (by the rule; only a schema description changed,
+  so it can't move a number) and `npm run test`. Codegen changed no app or engine type file (`git diff --stat`:
+  `packages/types/src/dictionary.ts`, `packages/types/schema/resolution-settings.schema.json`,
+  `engine/tests/test_plausibility.py`, docs), so it can't affect the app build, Java, the contract or the stack layer.
 
 ### G-040 · An ASCII "m3" in a preset setting label shown to clients
 - **Source:** C-11 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S

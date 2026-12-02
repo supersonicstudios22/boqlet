@@ -4,10 +4,13 @@ change a number and never block. Synthetic documents from test_reported_quantiti
 """
 from __future__ import annotations
 
+import json
+
 import pytest
 from test_reported_quantities import doc, review_sample, sample_lines, slab
 
 from ifc_boq import presets
+from ifc_boq.paths import SCHEMAS
 from ifc_boq.pipeline import get_boq
 
 
@@ -122,3 +125,13 @@ def test_a_model_without_openings_gets_one_warning_for_all_its_doors_and_windows
     (model,) = [w for w in out if w["params"].get("scope") == "model"]
     assert model["params"]["count"] == 3 and model["params"]["model"] == "S10.ifc"
     assert model["guids"] == ["s10-0", "s10-1", "s10-2"] and len(out) == 1 + 3
+
+
+def test_the_settings_schema_keeps_every_settings_doc():
+    """Review G-039: a doc comment left above another property (E-18's `contradictionPreferences` once sat between
+    `plausibility`'s comment and its property) drops the description from the generated schema. Every resolution
+    setting but `name` is documented."""
+    schema = json.loads((SCHEMAS / "resolution-settings.schema.json").read_text(encoding="utf-8"))
+    props = schema["definitions"][schema["$ref"].split("/")[-1]]["properties"]
+    assert [key for key, prop in props.items() if key != "name" and not prop.get("description")] == []
+    assert props["plausibility"]["description"].startswith("Plausibility warnings (review A-07)")
