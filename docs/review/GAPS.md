@@ -396,7 +396,7 @@ or operator step it names is written down.
 | G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | fixed |  |
 | G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | fixed |  |
 | G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | fixed |  |
-| G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | open |  |
+| G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | fixed |  |
 | G-012 | E-46 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | partial | medium | — | open |  |
 | G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | open |  |
 | G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | open |  |
@@ -837,6 +837,27 @@ or operator step it names is written down.
   number format; a test renders `volume_conflict` with numberFormat {decimal ".", thousands ","} in `sr` and gets
   "0.057".
 - **Tests:** the `engine-message.test.ts` case above.
+- **Resolution:** `useEngineMessage` now renders the catalogue through `engineTranslator` (`engine-message.ts`): next-intl's
+  `createTranslator` over the same messages, locale and time zone, with `_formatters` whose `getNumberFormat` is the
+  firm's `useBoqFormat().number`. So every ICU number (`{x, number}` in 18 placeholders, a plural's `#`) is written in
+  the firm's separators by the one place that formats them, without touching the catalogues or pre-formatting params
+  (which would break `plural`/`select` on string values). The `Format` passed to the derived values (the percentages
+  of `volume_conflict` and `contradiction`, a duplicate copy's values, a plausibility width) takes the firm's number
+  too; lists and plural forms stay the reader's language. The translator has its own cache, since compiled messages
+  keep their formatters. Counts inside an engine message (`# elements`) follow the firm's format as well: one format
+  per sentence, as the measured inputs beside it (judgement, recorded here; UI chrome outside engine messages keeps the
+  locale). Tests: `engine-message-format.test.tsx` renders through the hook in `sr` with {".", ","} ("zapremina po
+  geometriji 0.057 m³ … (+4.7%)") and in `en` with {",", "."} ("0,057 m³", "12.345,6 m³ from 1.200 elements"), and a
+  question (`stale_override`, "1,512.5"); all three fail on the unfixed code ("0,057", "0.057", "1.512,5") and pass
+  with it; `engine-message.test.ts` adds the same `volume_conflict` case on `engineTranslator`. Checks run: those
+  tests and the 10 `src/i18n` test files (64 passed), the app's `typecheck`, `eslint` on the changed files. In the
+  app (`next dev` on :3000 over the local stack, org `audit-e1`, {".", " "}, UI in `sr`): the Log tab now reads
+  "zapremina po geometriji 0.057 m³, a navedena 0.055 m³ (+4.7%)" beside "Neto zapremina 0.055 m³ … geometrija
+  0.057 m³" (was "0,057 … (+4,7%)"). Slow checks: the diff is `apps/app/src/i18n/` only
+  (`engine-message.ts`, `engine-message.test.ts`, the new `engine-message-format.test.tsx`; `git diff --stat`), so
+  the batch needs the full `npm run test` and `npm run build:app`; it can't affect `verify-quantities`,
+  either layer of `compare-baseline` (no engine input, API, worker or export change; the baseline holds the engine's
+  output, not the app's rendering) or `mvn verify`. Nothing left to CI beyond the batch's usual run.
 
 ### G-012 · Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated"
 - **Source:** E-46 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** M

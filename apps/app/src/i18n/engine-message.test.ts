@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { createFormatter, createTranslator } from "next-intl";
 import engine from "../../messages/en/engine.json";
 import srEngine from "../../messages/sr/engine.json";
-import { labelUnits, renderEngineMessage, type EngineMessage } from "./engine-message";
+import { boqFormatter } from "./boq-format";
+import { engineTranslator, labelUnits, renderEngineMessage, type EngineMessage } from "./engine-message";
 
 const t = createTranslator({ locale: "en", messages: { engine }, namespace: "engine", onError: () => {} });
 const format = createFormatter({ locale: "en" });
@@ -312,6 +313,18 @@ describe("engine messages (F15 §4, contract change C01)", () => {
       expect(sr(code).text, code).not.toMatch(/FALLBACK|taken from|owns them/);
     }
     expect(sr("log.invariants.violation").text).toContain("24,6");
+  });
+
+  it("writes numbers in the firm's number format, not the reader's locale (review G-011)", () => {
+    const firm = boqFormatter("sr-Latn", { numberFormat: { decimal: ".", thousands: "," } });
+    const firmT = engineTranslator("sr-Latn", { engine: srEngine }, firm.number, "UTC");
+    const intl = createFormatter({ locale: "sr-Latn" });
+    const m = renderEngineMessage(firmT, { number: firm.number, list: (v) => intl.list(v) }, {
+      code: "log.measure.volume_conflict", params: { name: "Zid 1", geometry: 0.057, reported: 0.055, difference: 0.047 }, message: "FALLBACK",
+    });
+    expect(m.source).toBe("key");
+    expect(m.text).toContain("0.057 m³");
+    expect(m.text).not.toContain("0,057");
   });
 
   it("keeps the engine's English for a log entry whose params don't carry the message", () => {

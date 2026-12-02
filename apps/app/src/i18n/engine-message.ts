@@ -1,9 +1,10 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useMemo } from "react";
+import { _createCache, _createIntlFormatters, createTranslator, useFormatter, useLocale, useMessages, useTimeZone, useTranslations } from "next-intl";
 import { displayUnit } from "@/features/boq-sheet/model";
 import { useUnit } from "@/i18n/units";
-import { useBoqFormat } from "@/i18n/boq-format";
+import { useBoqFormat, type BoqFormatter } from "@/i18n/boq-format";
 import { describeInput, type TraceInput } from "@/features/boq-sheet/element-inputs";
 
 /** A question, warning or log entry as the engine writes it (EN-004): a stable code, its params, and an English fallback. */
@@ -264,13 +265,34 @@ export function withSystemName<M extends EngineMessage>(m: M, names: ReadonlyMap
   return name ? { ...m, params: { ...m.params, system: name } } : m;
 }
 
-/** `renderEngineMessage` with the current language; measured inputs as the line detail writes them (review E-15). */
+/**
+ * The engine catalogue's translator with every ICU number (`{x, number}`, a plural's `#`) in the firm's number
+ * format rather than the UI locale's (review G-011): a log entry's "0.057 m³" reads as the line detail's inputs do,
+ * and a firm whose thousands separator is "," never sees a locale's "1,234" meaning 1.234. Words and plural forms
+ * stay the reader's language. A cache of its own, as compiled messages hold their formatters.
+ */
+export function engineTranslator(locale: string, messages: Record<string, unknown>, number: BoqFormatter["number"], timeZone?: string): Translate {
+  const formatters = _createIntlFormatters(_createCache());
+  // only `format` is called on it (intl-messageformat and next-intl's ICU formatting)
+  formatters.getNumberFormat = (_locales, options) => ({ format: (value: number | bigint) => number(Number(value), options) }) as Intl.NumberFormat;
+  return createTranslator({ locale, messages, namespace: "engine" as never, timeZone, _formatters: formatters }) as unknown as Translate;
+}
+
+/**
+ * `renderEngineMessage` with the current language and numbers in the firm's format (review G-011); measured inputs
+ * as the line detail writes them (review E-15).
+ */
 export function useEngineMessage(): (m: EngineMessage) => RenderedMessage {
-  const t = useTranslations("engine") as unknown as Translate;
+  const locale = useLocale();
+  const messages = useMessages() as Record<string, unknown>;
+  const timeZone = useTimeZone();
   const ti = useTranslations("boqs.detail.input") as unknown as Parameters<typeof describeInput>[1];
   const tl = useTranslations("library") as unknown as Translate;
-  const format = useFormatter() as unknown as Format;
+  const intl = useFormatter() as unknown as Format;
   const boq = useBoqFormat();          // measured values in the firm's number format (TF-021)
+  const t = useMemo(() => engineTranslator(locale, messages, boq.number, timeZone), [locale, messages, boq, timeZone]);
+  // derived values (percentages, a copy's values) in the firm's format too; lists in the reader's language
+  const format = useMemo<Format>(() => ({ number: boq.number, list: (value, options) => intl.list(value, options) }), [boq, intl]);
   const unitLabel = useUnit();
   const fieldLabel = (f: string) => (tl.has(`names.${f}.label`) ? tl(`names.${f}.label`) : f);
   const helpers: MessageHelpers = {
