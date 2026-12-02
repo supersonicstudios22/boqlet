@@ -407,7 +407,7 @@ or operator step it names is written down.
 | G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | fixed | 98f08d32 |
 | G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | fixed | a08626d9 |
 | G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | fixed | f9338a3b |
-| G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | open |  |
+| G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | fixed |  |
 | G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | open |  |
 | G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | open |  |
 | G-025 | E-37 | A second debounce implementation remains | partial | low | — | fixed | 48dfaf55 |
@@ -1275,6 +1275,17 @@ or operator step it names is written down.
 - **Files:** `tests/scenarios/` (new or `boqs.test.ts`).
 - **Acceptance criteria:** the scenario green under `mvn verify` and `local:suites`.
 - **Tests:** as above.
+- **Resolution:** `boqs.test.ts` "the project's unit system through the worker": a Duplex BoQ run on a metric project
+  has no `display` on any line; the project is set to imperial (`PATCH /projects/{id}`, the job input's `unitSystem`,
+  `Runs.java`), the BoQ regenerated: keys, units and quantities equal the metric run's line for line, and every m2, m3
+  and m line carries `display` in ft2, yd3 and ft (the registry's counterparts, `IMPERIAL_DISPLAY`: a volume shows in
+  cubic yards, not ft3 as the gap's sketch said), converted exactly (0.3048 m to the foot, 0.9144 m to the yard, to 5
+  decimals); counts (`nr`) have none; the project is set back to metric in a `finally`. It exercises the path: with
+  the project left metric the test fails ("walls | Exterior - Brick on Block … m2: expected undefined to be
+  defined", proved on the local stack). Checks run: `tests` `tsc --noEmit`; the scenario file on the local stack
+  (16 passed). Slow checks for the batch: `mvn verify` with the CI variables (`tests/scenarios` changed); not
+  `verify-quantities`, `compare-baseline`, `npm run test` or `build:app` (no engine input, API, export, app or
+  package: `git diff --stat`: `tests/scenarios/boqs.test.ts`, docs). Test data: the file's own "BoQ Firm" orgs.
 
 ### G-023 · Help menu, support contact and checkout-error link: no e2e test
 - **Source:** D-11 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S

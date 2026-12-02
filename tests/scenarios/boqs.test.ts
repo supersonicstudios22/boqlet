@@ -328,3 +328,47 @@ describe("Archive and permissions (F04 §6, permissions.md)", () => {
     expect(archive.response.status).toBe(403);
   });
 });
+
+describe("the project's unit system through the worker (review D-09, G-022)", () => {
+  it("an imperial project's run shows area, volume and length lines in imperial units beside the unchanged metric quantities", async () => {
+    const api = client(owner.token);
+    const setUnits = async (unitSystem: "metric" | "imperial") => {
+      const res = await api.PATCH("/projects/{projectId}", { params: { path: { projectId } }, body: { unitSystem } });
+      expect(res.response.status, JSON.stringify(res.error)).toBe(200);
+      expect(res.data!.unitSystem).toBe(unitSystem);
+    };
+    const linesOf = async (revisionId: string) => {
+      const run = await waitForRun((await generate(revisionId)).run.id);
+      expect(run.status).not.toBe("failed");
+      return (await api.GET("/runs/{runId}/lines", { params: { path: { runId: run.id } } })).data!.items;
+    };
+    const boq = await newBoq("Units", { inputs: { models: [{ modelId: models[0]!.modelId, modelVersionId: models[0]!.versionId, discipline: "architecture" }] } });
+    const metric = await linesOf(boq.currentRevision.id);
+    expect(metric.length).toBeGreaterThan(30);
+    expect(metric.filter((l) => l.display)).toEqual([]);
+
+    await setUnits("imperial");
+    try {
+      const imperial = await linesOf(boq.currentRevision.id);
+      // The measured lines are the same: keys, units and quantities (rules, keys and edits stay in the rule's unit).
+      expect(imperial.map((l) => [l.key, l.unit, l.quantity])).toEqual(metric.map((l) => [l.key, l.unit, l.quantity]));
+      // Each line with an imperial counterpart carries it, exactly converted (0.3048 m to the foot, 0.9144 m to the yard).
+      const factor: Record<string, [string, number]> = { m2: ["ft2", 0.3048 ** 2], m3: ["yd3", 0.9144 ** 3], m: ["ft", 0.3048] };
+      for (const unit of ["m2", "m3", "m"]) expect(imperial.some((l) => l.unit === unit), unit).toBe(true);
+      for (const line of imperial) {
+        const expected = factor[line.unit];
+        if (!expected) {
+          // counts and other units without an imperial counterpart are shown as measured
+          if (line.unit === "nr") expect(line.display, line.key).toBeUndefined();
+          continue;
+        }
+        expect(line.display, line.key).toBeDefined();
+        expect(line.display!.unit).toBe(expected[0]);
+        if (line.quantity === null) expect(line.display!.quantity).toBeNull();
+        else expect(line.display!.quantity!).toBeCloseTo(line.quantity / expected[1], 5);
+      }
+    } finally {
+      await setUnits("metric");
+    }
+  }, 300_000);
+});
