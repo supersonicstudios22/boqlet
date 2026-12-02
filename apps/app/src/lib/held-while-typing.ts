@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useDebounced } from "@/lib/use-debounced";
 
 /** How long typing must pause before what follows the search catches up (review E-33). */
 export const TYPING_PAUSE_MS = 300;
@@ -11,16 +12,12 @@ export const TYPING_PAUSE_MS = 300;
  * key press re-renders the grid only and the model repaints once per pause instead of once per key.
  */
 export function useHeldWhileTyping<T>(value: T, text: string, delay = TYPING_PAUSE_MS): T {
-  const [settledText, setSettledText] = useState(text);
+  // The text once typing pauses: the app's one debounce (E-37, G-025).
+  const settledText = useDebounced(text, delay);
   const [held, setHeld] = useState(value);
   const typing = text !== settledText;
   // Derived from the previous render (React's "adjusting state when a prop changes"): while not typing, the held
   // value follows `value`, so it is the value from just before the first key.
   if (!typing && held !== value) setHeld(value);
-  useEffect(() => {
-    if (!typing) return;
-    const timer = setTimeout(() => setSettledText(text), delay);
-    return () => clearTimeout(timer);
-  }, [text, typing, delay]);
   return typing ? held : value;
 }

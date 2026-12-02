@@ -410,7 +410,7 @@ or operator step it names is written down.
 | G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | open |  |
 | G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | open |  |
 | G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | open |  |
-| G-025 | E-37 | A second debounce implementation remains | partial | low | — | open |  |
+| G-025 | E-37 | A second debounce implementation remains | partial | low | — | fixed |  |
 | G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | open |  |
 | G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | open |  |
 | G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | open |  |
@@ -1111,6 +1111,16 @@ or operator step it names is written down.
 - **Acceptance criteria:** `git grep setTimeout apps/app/src/lib` shows only `use-debounced.ts`;
   `held-while-typing.test.tsx` green.
 - **Tests:** the existing test, unchanged and green.
+- **Resolution:** `useHeldWhileTyping` takes the settled search text from `useDebounced(text, delay)` and keeps its
+  pass-through (a change while the text is unchanged reaches the caller at once); its own `setTimeout` effect is gone
+  (`apps/app/src/lib/held-while-typing.ts`). `held-while-typing.test.tsx` unchanged and green. New guard in
+  `use-debounced.test.tsx` ("one debounce"): no file in `src/lib` but `use-debounced.ts` starts a timer; it fails on
+  `held-while-typing.ts` before the fix and passes after. `git grep setTimeout apps/app/src/lib` → only
+  `use-debounced.ts`. Checks run: `src/lib` and `src/features/boq-sheet` (the hook's one user, `sheet.tsx`) unit tests
+  (26 files, 174 tests), app `lint` and `typecheck` green. Slow checks this diff needs in the batch: the app build;
+  it can't affect the engine, Java, the contract, `verify-quantities` or `compare-baseline` (`git diff --stat`:
+  `apps/app/src/lib/held-while-typing.ts`, `use-debounced.test.tsx`, plus docs). Not user-visible (same timing), so no
+  browser check.
 
 ### G-026 · Ten consecutive green accessibility sweeps never recorded
 - **Source:** E-34 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S

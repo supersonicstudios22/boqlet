@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -52,5 +54,13 @@ describe("useDebounced", () => {
     const renders = seen.length;
     act(() => vi.advanceTimersByTime(2000));
     expect(seen.length).toBe(renders);
+  });
+});
+
+/** E-37 (G-025): the one debounce. Nothing else in `src/lib` waits on a timer of its own (`useHeldWhileTyping` builds on this hook). */
+describe("one debounce", () => {
+  it("no other file in src/lib starts a timer", () => {
+    const others = readdirSync(__dirname).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && f !== "use-debounced.ts" && /\bset[T]imeout\(/.test(readFileSync(path.join(__dirname, f), "utf8")));
+    expect(others).toEqual([]);
   });
 });
