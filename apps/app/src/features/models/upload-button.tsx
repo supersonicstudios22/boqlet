@@ -9,6 +9,7 @@ import { usePlans } from "@/api/hooks/models";
 import { DimensionRule } from "@/components/dimension-rule";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useOrg } from "@/features/orgs/org-context";
 import { checkFile, looksLikeIfc, refusedMb, resumeModelUpload, sameUpload, sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
 
@@ -149,6 +150,7 @@ export function UploadButton({
   onUploaded,
   variant = "default",
   state,
+  className,
 }: {
   modelId: string;
   label: string;
@@ -156,12 +158,13 @@ export function UploadButton({
   variant?: "default" | "outline";
   /** The upload of a row that also takes dropped files (C-38); otherwise the button keeps its own. */
   state?: VersionUpload;
+  className?: string;
 }) {
   const own = useVersionUpload(modelId, onUploaded);
   const upload = state ?? own;
   const input = useRef<HTMLInputElement>(null);
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn("flex flex-col gap-2", className)}>
       <input
         ref={input}
         type="file"

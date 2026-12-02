@@ -119,7 +119,7 @@ test("TF-172: the share page shows Quantity at 360 px", async ({ browser }) => {
   await context.close();
 });
 
-test("@c12b review C-56: no horizontal scroll at 390 px on the dashboard, the sheet, the questions and the Library", async ({ page }) => {
+test("@c12b review C-56: no horizontal scroll at 390 px on the dashboard, the sheet, the questions, the Library and the Models page", async ({ page }) => {
   const owner = await newPerson("Nora Narrow");
   const org = await createOrg(owner, "Narrow Firm");
   const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
@@ -130,7 +130,7 @@ test("@c12b review C-56: no horizontal scroll at 390 px on the dashboard, the sh
   });
   await useSession(page.context(), owner);
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of [`/${org.slug}`, `/${org.slug}/projects/${project.id}/boqs/${boq.id}`, `/${org.slug}/projects/${project.id}/boqs/${boq.id}?tab=questions`, `/${org.slug}/library`]) {
+  for (const route of [`/${org.slug}`, `/${org.slug}/projects/${project.id}/boqs/${boq.id}`, `/${org.slug}/projects/${project.id}/boqs/${boq.id}?tab=questions`, `/${org.slug}/library`, `/${org.slug}/projects/${project.id}/models`]) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1_500);
     const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);

@@ -89,9 +89,15 @@ function ModelRow({ model: m, base, canUpload }: { model: Schemas["Model"]; base
       }
     : {};
   return (
-    <li className={cn("grid grid-cols-[1fr_auto] items-start gap-6 py-4", over && "bg-muted")} data-testid={`model-${m.name}`} {...drop}>
-      <div className="flex flex-col gap-2">
-        <div className="flex items-baseline gap-3">
+    // Review C-56 (G-042): below 480 px the upload button goes under the model, and a long file name wraps, so the row
+    // never widens the page at 390 px.
+    <li
+      className={cn("grid grid-cols-1 items-start gap-3 py-4 min-[480px]:grid-cols-[minmax(0,1fr)_auto] min-[480px]:gap-6", over && "bg-muted")}
+      data-testid={`model-${m.name}`}
+      {...drop}
+    >
+      <div className="flex min-w-0 flex-col gap-2 [overflow-wrap:anywhere]">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <Link href={`${base}/${m.id}`} className="text-title hover:underline">
             {m.name}
           </Link>
@@ -123,7 +129,7 @@ function ModelRow({ model: m, base, canUpload }: { model: Schemas["Model"]; base
       </div>
       {canUpload && (
         // Review C-53 (G-020): the drop zone's "Choose files…" is the page's one primary; a row's upload is secondary.
-        <UploadButton modelId={m.id} variant="outline" label={m.latestVersion ? t("list.uploadNew") : t("list.upload")} state={upload} />
+        <UploadButton modelId={m.id} variant="outline" label={m.latestVersion ? t("list.uploadNew") : t("list.upload")} state={upload} className="justify-self-start" />
       )}
     </li>
   );

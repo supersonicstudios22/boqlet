@@ -427,7 +427,7 @@ or operator step it names is written down.
 | G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | open |  |
 | G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | open |  |
 | G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | fixed |  |
-| G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | open |  |
+| G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | fixed |  |
 | G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | open |  |
 | G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | fixed |  |
 | G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | fixed |  |
@@ -436,6 +436,7 @@ or operator step it names is written down.
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | open |  |
 | G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed |  |
+| G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | open |  |
 
 ---
 
@@ -1351,6 +1352,21 @@ or operator step it names is written down.
 - **Files:** `apps/app/app/(app)/[org]/projects/[projectId]/models/page.tsx`, `apps/app/e2e-java/a11y-layout.spec.ts`.
 - **Acceptance criteria:** no horizontal scroll on the Models page at 390 px; the check covers it.
 - **Tests:** the layout spec.
+- **Resolution:** reproduced first (own `next dev` on :3200 against the local stack, Playwright, the sample project's
+  Models page at 390×844): the document was 440 px wide, the row's "Upload new version" button reaching 440 px (the
+  grid's `1fr` column kept the unbreakable file name `Ifc2x3_Duplex_Architecture.ifc` at its min-content width beside
+  the button). The model row in `models/page.tsx` is now one column below 480 px (the upload button under the model,
+  at its own width) and `minmax(0,1fr) auto` from 480 px; the name and discipline wrap, and a long file name breaks
+  (`overflow-wrap: anywhere`). `UploadButton` takes a `className` for that. After the fix: 390 px wide at 390 px, and
+  1440 px and 480 px unchanged in layout. Tests: `e2e-java/a11y-layout.spec.ts` "@c12b review C-56" now also visits
+  the sample project's Models page at 390 px (it fails without the fix: 440 > 390); it runs in the batch's browser
+  smoke (the e2e-java harness isn't on the local stack). New gap G-102: at 360 px the shell's account menu is 4 px past
+  the edge on every page (not this page's row). Checks run: eslint on the three files, app `tsc --noEmit`, vitest
+  `src/features/models` (12 files, 69 tests) green. Slow checks this diff needs in the batch: **the app build** and
+  **the browser smoke** (`mvn verify` with the CI variables) for `a11y-layout.spec.ts`. It can't affect the engine,
+  Java, the contract, `verify-quantities` or `compare-baseline` (`git diff --stat`:
+  `apps/app/app/(app)/[org]/projects/[projectId]/models/page.tsx`, `apps/app/src/features/models/upload-button.tsx`,
+  `apps/app/e2e-java/a11y-layout.spec.ts`, docs).
 
 ### G-043 · Wizard step 2 may show another code's item text until the preview reruns (unconfirmed)
 - **Source:** C-36b · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
@@ -1532,6 +1548,20 @@ or operator step it names is written down.
   row overlaps the next cell.
 - **Tests:** a browser spec measuring header and cell positions on the sample's Decisions page.
 
+### G-102 · The shell's top bar is 4 px wider than a 360 px screen (the account menu)
+- **Source:** found while fixing G-042 (C-56) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-56 checks the chrome at 390 px; TF-172 reads the share page at 360 px; the guidelines ask for
+  no sideways page scroll at phone width.
+- **What exists (evidence):** at 360×800 (own `next dev`, the local stack, signed in, a project's Models page) the
+  document is 364 px wide: the only element past the right edge is the top bar's `user-menu` button (right edge
+  364 px). At 390 px it fits. The shell is on every signed-in page, so all of them scroll sideways by 4 px at 360 px.
+- **Missing / wrong:** the top bar's items don't give way at 360 px.
+- **Fix approach:** let the top bar's middle items shrink (or hide the org switcher's name / the search box's text
+  below 380 px) so the account menu stays inside the screen; add 360 px to the C-56 layout check.
+- **Files:** `apps/app/src/components/shell/*` (top bar), `apps/app/e2e-java/a11y-layout.spec.ts`.
+- **Acceptance criteria:** no horizontal scroll on the dashboard and the Models page at 360 px.
+- **Tests:** the layout spec at 360 px.
+
 ---
 
 ## 6. Order of work
@@ -1589,5 +1619,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 47 | G-047 | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | medium | — | S |
 | 48 | G-048 | An org on a private plan sees its plan id as the plan's name and no card with its own terms | medium | — | S |
 | 49 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
+| 48 | G-102 | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
