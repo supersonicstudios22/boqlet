@@ -17,6 +17,7 @@ import { isRef, useFmtParam } from "../shared/fields";
 import { decomposeMatch, listOf, useStoryWords, type StoryWords } from "../shared/story";
 import { useVocab, type Vocab, type VocabGroup } from "../shared/use-vocab";
 import { answersUsed, type Slots } from "./model";
+import { Tooltip } from "@/components/ui/tooltip";
 
 /** Where a part of the sentence is edited. */
 export type Part = "name" | "what" | "how" | "lines" | "text" | "more";
@@ -242,6 +243,7 @@ export function TemplateWords({ value, slots }: { value: Value<string>; slots: S
 function Seg({ part, onJump, children }: { part: Part; onJump: (p: Part) => void; children: ReactNode }) {
   const t = useTranslations("ruleSetEditor.story");
   return (
+    <Tooltip content={t("segTitle")}>
     <span
       role="button"
       tabIndex={0}
@@ -254,10 +256,10 @@ function Seg({ part, onJump, children }: { part: Part; onJump: (p: Part) => void
           onJump(part);
         }
       }}
-      title={t("segTitle")}
     >
       {children}
     </span>
+    </Tooltip>
   );
 }
 

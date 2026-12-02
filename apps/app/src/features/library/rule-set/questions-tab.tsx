@@ -20,6 +20,7 @@ import { ExprInput, Num, Select, Text, inputClass, linkButton, useFmtParam } fro
 import { sameFormula } from "../lib/readable";
 import { answerParams, applies, bySection, effectiveSections, followUps, orderQuestions, sameValue, type OwnParams, type ScopeEntry, type Slots } from "./model";
 import { NavLink, Tag } from "./nav";
+import { Tooltip } from "@/components/ui/tooltip";
 
 type Value = Param["value"];
 
@@ -148,9 +149,9 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
                   style={depth ? { marginLeft: 24 * depth } : undefined}
                 >
                   <div className="flex min-w-0 flex-col gap-1">
-                    <div className="text-prose font-medium" title={t("storedAs", { name: n })}>
-                      {p.question ?? p.label}
-                    </div>
+                    <Tooltip content={t("storedAs", { name: n })}>
+                      <div className="text-prose font-medium">{p.question ?? p.label}</div>
+                    </Tooltip>
                     {p.help && <p className="max-w-[72ch] text-muted-foreground">{p.help}</p>}
                     {p.example && (
                       <details>
@@ -166,7 +167,7 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
                           {usage[n]!.map((id, i) => (
                             <span key={id}>
                               {i > 0 && t("listSeparator")}
-                              <NavLink onClick={() => onOpenRule(id)} title={t("openItem")} data-testid="used-by-link">
+                              <NavLink onClick={() => onOpenRule(id)} hint={t("openItem")} data-testid="used-by-link">
                                 {ruleLabel(id)}
                               </NavLink>
                             </span>

@@ -45,7 +45,8 @@ describe("StatusMark", () => {
     expect(mark.textContent).toBe(letter);
     expect(mark.getAttribute("role")).toBe("img");
     expect(mark.getAttribute("aria-label")).toBe(word);
-    expect(mark.getAttribute("title")).toBe(word);
+    // G-018: the word shows in a tooltip (the Tooltip is mocked in unit tests), no native title.
+    expect(mark.hasAttribute("title")).toBe(false);
     expect(mark.getAttribute("data-mark")).toBe(source);
   });
 

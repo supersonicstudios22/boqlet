@@ -223,8 +223,10 @@ export function WhatEditor({ value, onChange, slots, counts }: { value: Selector
       <Field label={t("kinds")} group wide hint={counts ? t("kindsHintCounts") : t("kindsHint")}>
         <div className="flex flex-wrap items-center gap-1">
           {classes.map((c, i) => (
-            <span key={c} className="inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-1.5 text-ui" title={c}>
-              {cap(vocab.classWords(c))}
+            <span key={c} className="inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-1.5 text-ui">
+              <Tooltip content={c}>
+                <span>{cap(vocab.classWords(c))}</span>
+              </Tooltip>
               {counts && <span className="text-muted-foreground tabular-nums">{counts[c] ?? 0}</span>}
               <RemoveButton label={t("removeWhat", { what: vocab.classWords(c) })} className="h-6" onClick={() => set(removeAt(classes, i), extra)} />
             </span>

@@ -9,6 +9,7 @@ import { apiAs, createOrg, newPerson, useSession, waitFor, type Person } from ".
  * - TF-171: a saved version is readable at 768 px (Quantity in view, no sideways page scroll).
  * - TF-172: the share page shows Quantity at 360 px.
  * - G-049: the Decisions table's columns line up (header and rows) at 1400 and 768 px.
+ * - G-018: a tooltip on hover, on keyboard focus, and dismissed with Esc.
  */
 
 test.describe.configure({ timeout: 360_000 });
@@ -199,4 +200,28 @@ test("review C-18, C-57 (G-049): the Decisions table's header lines up with its 
       expect(row.overlaps, `at ${width} px`).toEqual([]);
     }
   }
+});
+
+test("review C-52, C-58b (G-018): a tooltip shows on hover and on keyboard focus and Esc dismisses it", async ({ page }) => {
+  const owner = await newPerson("Tilda Tips");
+  const org = await createOrg(owner, "Tips Firm");
+  await useSession(page.context(), owner);
+  await page.goto(`/${org.slug}/library`);
+  const tab = page.getByTestId("library-kind-classification");
+  await expect(tab).toBeVisible();
+  const tip = page.locator('[data-slot="tooltip"]');
+  const hint = "Codes, grouping and item texts. Never changes a number.";
+  // Hover: the kind's glossary hint; it goes when the pointer leaves.
+  await tab.hover();
+  await expect(tip).toHaveText(hint);
+  await page.mouse.move(5, 800);
+  await expect(tip).toBeHidden();
+  // Keyboard focus (Tab from the tab before it): the same hint; Esc dismisses it while focus stays.
+  await page.getByTestId("library-kind-rule_set").focus();
+  await page.keyboard.press("Tab");
+  await expect(tab).toBeFocused();
+  await expect(tip).toHaveText(hint);
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await expect(tab).toBeFocused();
 });

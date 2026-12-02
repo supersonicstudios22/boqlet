@@ -533,9 +533,9 @@ export function ValueField<T>({ value, onChange, slots, slotType, children }: {
               </option>
             ))}
           </select>
-          <span className="whitespace-nowrap text-muted-foreground" title={ref.param}>
-            {t("now", { value: fmt(slots[ref.param]) })}
-          </span>
+          <Tooltip content={ref.param}>
+            <span className="whitespace-nowrap text-muted-foreground">{t("now", { value: fmt(slots[ref.param]) })}</span>
+          </Tooltip>
         </>
       ) : (
         <div className="min-w-0 flex-1">{children(value as T | undefined, onChange as (v: T | undefined) => void)}</div>

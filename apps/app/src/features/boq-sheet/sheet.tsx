@@ -479,9 +479,9 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
         sort: "quantity",
         cell: (l) => {
           const { quantity } = shown(l);
-          if (quantity === null) return <span title={l.notes[0] ?? toConfirm}>—</span>;
+          if (quantity === null) return <Tooltip content={l.notes[0] ?? toConfirm}><span>—</span></Tooltip>;
           // In another unit than measured (D-09): the measured value on hover.
-          return shownInOtherUnit(l) && l.quantity !== null ? <span title={t("asMeasured", { value: `${num(l.quantity)} ${unitLabel(l.unit)}` })}>{num(quantity)}</span> : num(quantity);
+          return shownInOtherUnit(l) && l.quantity !== null ? <Tooltip content={t("asMeasured", { value: `${num(l.quantity)} ${unitLabel(l.unit)}` })}><span>{num(quantity)}</span></Tooltip> : num(quantity);
         },
         engine: (l) => engine(l, "quantity", l.edit?.engine.quantity === null || l.edit?.engine.quantity === undefined ? toConfirm : shownInOtherUnit(l) ? `${num(l.edit.engine.quantity)} ${unitLabel(l.edit.engine.unit)}` : num(l.edit.engine.quantity)),
       }),

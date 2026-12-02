@@ -18,6 +18,7 @@ import { CodePicker } from "./class-table";
 import { useClassWords } from "./class-story";
 import { asList, targetCodes, type LineKind } from "./model";
 import { NavLink } from "./nav";
+import { Tooltip } from "@/components/ui/tooltip";
 
 type LeafKind = "ruleId" | "tag" | "manualKind" | "where";
 const LEAF_KINDS = ["ruleId", "tag", "manualKind", "where"] as const satisfies readonly LeafKind[];
@@ -51,8 +52,10 @@ function ItemsPicker({ ids, onChange, kinds, itemLabel }: { ids: string[]; onCha
   return (
     <div className="flex flex-wrap items-center gap-1">
       {ids.map((id) => (
-        <span key={id} className="inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-1.5 py-0.5" title={id}>
-          {itemLabel(id)}
+        <span key={id} className="inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-1.5 py-0.5">
+          <Tooltip content={id}>
+            <span>{itemLabel(id)}</span>
+          </Tooltip>
           <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={t("removeItem", { item: itemLabel(id) })} onClick={() => onChange(ids.filter((x) => x !== id))}>
             ×
           </button>

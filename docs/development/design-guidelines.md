@@ -261,6 +261,13 @@ what is under them, or it isn't drawn. The brand identity behind these rules: [d
 **Lucide**, sparingly. An icon only where it carries meaning (viewer tools, file types,
 status marks), always with text or a tooltip. No decorative icons.
 
+## Hints
+
+A hint is the `Tooltip` (`components/ui/tooltip.tsx`: on hover and on keyboard focus, Esc dismisses it) on a focusable
+trigger; a mark that isn't a control (a "Starred" tag) is a `HintMark`, which makes it one and gives it the hint as its
+description. A disabled action's reason is visible text beside it, never only a hint. A native `title` is only for a
+truncated value's full text (review C-52, G-018; `title-count.test.ts` keeps them under 20).
+
 ## Numbers and units
 
 - Default for new orgs (changeable per org and project, P35, F15): thousands separated by a

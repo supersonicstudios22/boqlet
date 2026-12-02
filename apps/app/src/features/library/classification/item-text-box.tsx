@@ -14,6 +14,7 @@ import { useVocab } from "../shared/use-vocab";
 import { useItemTextSample } from "@/api/hooks/item-texts";
 import { engineText, ITEM_TEXT_NAMES, insertBlank, type PreviewLine } from "./item-text";
 import { useCodes } from "./nav";
+import { Tooltip } from "@/components/ui/tooltip";
 
 /** The words for a name an item text can use. */
 function useNameLabel() {
@@ -51,9 +52,9 @@ export function ItemTextWords({ template, line, filled, filledFrom }: { template
             p.blank === undefined ? (
               <span key={i}>{p.text}</span>
             ) : p.value !== undefined ? (
-              <span key={i} className="text-link" title={p.name && label(p.name)}>
-                {p.value}
-              </span>
+              <Tooltip key={i} content={p.name && label(p.name)}>
+                <span className="text-link">{p.value}</span>
+              </Tooltip>
             ) : p.name && !line ? (
               <span key={i} className="text-link">
                 {label(p.name)}

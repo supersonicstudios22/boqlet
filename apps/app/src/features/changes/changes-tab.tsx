@@ -24,6 +24,7 @@ import { useUnit } from "@/i18n/units";
 import { useBoqFormat, type BoqFormatter } from "@/i18n/boq-format";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { HintMark } from "@/components/ui/hint-mark";
 
 const CHANGE_CLASS: Record<string, string> = {
   // Blue and red may be text; orange only a fill, with ink text (design-guidelines.md, TF-022).
@@ -340,9 +341,9 @@ function LineRow({ line: l, qty, format, openInSheet }: { line: LineChange; qty:
   const engine = engineChange(l);
   const shown = shownChange(l);                    // the project's display unit when the lines carry one (E-07)
   const underEdit = (text: string) => (
-    <span className="block text-muted-foreground" title={t("lines.engineHint")} data-testid="change-engine">
+    <HintMark hint={t("lines.engineHint")} className="block text-muted-foreground" data-testid="change-engine">
       {t("lines.engine", { value: text })}
-    </span>
+    </HintMark>
   );
   return (
     <TableRow data-testid="change-line" data-key={l.lineKey} data-change={l.change}>

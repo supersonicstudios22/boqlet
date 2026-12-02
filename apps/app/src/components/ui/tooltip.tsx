@@ -9,7 +9,11 @@ import { cn } from "@/lib/utils";
  * gone when the pointer and focus leave. For an icon button's name, a truncated value's full text, a mark's meaning.
  * Not for anything a person must read to act: a disabled action's reason is visible text next to it.
  *
- * `children` is the trigger; it must be focusable (a button or link), so keyboard users get the tip too.
+ * `children` is the trigger; it must be focusable (a button or link), so keyboard users get the tip too. A mark that
+ * isn't a control takes `HintMark` (hint-mark.tsx). Hover only, the trigger the element itself, where a focus stop
+ * would be wrong and the text is reachable another way: a cell of the sheet (one Tab stop; the line detail says the
+ * same), a mark with the text as its accessible name, an id behind its label in an editor. Native `title` stays only
+ * for a truncated value's full text (G-018; `title-count.test.ts` keeps their number under 20).
  */
 export function Tooltip({ content, children, side = "top", className }: { content: ReactNode; children: ReactElement; side?: "top" | "bottom" | "left" | "right"; className?: string }) {
   if (content === undefined || content === null || content === "" || content === false) return children;

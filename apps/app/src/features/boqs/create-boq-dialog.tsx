@@ -163,7 +163,7 @@ export function CreateBoqDialog({
             {classifications.map((p) => {
               const id = p.latestPublishedVersion!.id;
               return (
-                <label key={p.id} className="flex items-center gap-2" title={p.available === false ? ts("unavailable", { name: p.name }) : undefined}>
+                <label key={p.id} className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     disabled={p.available === false}

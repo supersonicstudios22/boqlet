@@ -20,6 +20,7 @@ import { EXAMPLE } from "./examples";
 import { DerivedStory, ItemStory, ManualStory, TemplateWords, useLexicon, useStoryText, type Part } from "./item-story";
 import { suggestedKinds, type Slots } from "./model";
 import { BoolValue, ClassPicker, FormulaValue, NumberValue, OnMissingEditor, QuantityEditor, RemoveButton, RoundingEditor, UnitInput, WhatEditor } from "./rule-parts";
+import { Tooltip } from "@/components/ui/tooltip";
 
 function TextValue({ label, value, onChange, slots, placeholder, hint }: { label: string; value: Value<string> | undefined; onChange: (v: Value<string>) => void; slots: Slots; placeholder?: string; hint?: string }) {
   return (
@@ -183,8 +184,10 @@ function LineSplitEditor({ value, onChange, slots, hint }: { value: string[] | u
       <Field label={t("alsoSplit")} group wide hint={t("alsoSplitHint")}>
         <div className="flex flex-wrap items-center gap-1">
           {others.map((k) => (
-            <span key={k} className="inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-1.5" title={k}>
-              {story.lineKeyWords(k, slots, lex)}
+            <span key={k} className="inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-1.5">
+              <Tooltip content={k}>
+                <span>{story.lineKeyWords(k, slots, lex)}</span>
+              </Tooltip>
               <RemoveButton label={t("removeSplit", { what: k })} className="h-6" onClick={() => commit(list.filter((x) => x !== k))} />
             </span>
           ))}

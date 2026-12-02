@@ -35,6 +35,7 @@ import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { tabClass } from "@/components/nav-styles";
+import { HintMark } from "@/components/ui/hint-mark";
 
 const TABS = ["edit", "versions", "usage"] as const;
 /** Review A-45: the kinds new projects take defaults of (one rule set; classifications and dictionaries may be several). */
@@ -118,8 +119,8 @@ function PresetHeader({ preset: p, canCopy, orgId, orgSlug }: { preset: Preset; 
         </h1>
         <Tag>{t(`kindsOne.${p.kind}`)}</Tag>
         <Tag data-testid="preset-layer">{t(`layers.${p.layer}`)}</Tag>
-        {p.starred && <Tag title={t("preset.starredHint")}>{t("preset.starred")}</Tag>}
-        {p.defaultForNewProjects && <Tag title={t("preset.defaultHint")} data-testid="preset-default">{t("preset.default")}</Tag>}
+        {p.starred && <HintMark hint={t("preset.starredHint")}><Tag>{t("preset.starred")}</Tag></HintMark>}
+        {p.defaultForNewProjects && <HintMark hint={t("preset.defaultHint")}><Tag data-testid="preset-default">{t("preset.default")}</Tag></HintMark>}
         {p.archived && <Tag data-testid="preset-archived">{t("preset.archived")}</Tag>}
       </div>
       {p.description && <p>{p.description}</p>}
@@ -178,7 +179,7 @@ function PresetHeader({ preset: p, canCopy, orgId, orgSlug }: { preset: Preset; 
           </Button>
         )}
         {editable && p.layer === "org" && DEFAULT_KINDS.includes(p.kind) && (
-          <label className="flex items-center gap-2" title={p.latestPublishedVersion ? undefined : t("preset.defaultNeedsVersion")}>
+          <label className="flex items-center gap-2">
             <input
               type="checkbox"
               checked={p.defaultForNewProjects === true}
@@ -187,6 +188,12 @@ function PresetHeader({ preset: p, canCopy, orgId, orgSlug }: { preset: Preset; 
               data-testid="preset-default-toggle"
             />
             {t(p.kind === "rule_set" ? "preset.defaultRuleSet" : "preset.defaultMany")}
+            {/* Review C-52 (G-018): a disabled toggle says why, beside it. */}
+            {!p.latestPublishedVersion && !p.defaultForNewProjects && (
+              <span className="text-muted-foreground" data-testid="preset-default-reason">
+                {t("preset.defaultNeedsVersion")}
+              </span>
+            )}
           </label>
         )}
         {canCopy && copyFrom && <CloneDialog preset={p} orgId={orgId} orgSlug={orgSlug} />}

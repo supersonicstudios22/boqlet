@@ -5,6 +5,7 @@ import type { RunLine } from "@/api/hooks/sheet";
 import { cn } from "@/lib/utils";
 import { shownSource, type Source } from "./model";
 import { toConfirmReason } from "./source-tag";
+import { Tooltip } from "@/components/ui/tooltip";
 
 /** One letter per source the sheet marks; measured lines carry no mark. */
 const MARK: Record<Exclude<Source, "measured">, { letter: string; style: string }> = {
@@ -28,15 +29,16 @@ export function StatusMark({ source, toConfirm, className }: { source: string; t
   const why = toConfirm && shown === "flagged" && source !== "flagged" ? toConfirmReason(t, toConfirm) : undefined;
   const label = why ? `${word}: ${why}` : word;
   return (
+    <Tooltip content={label}>
     <span
       role="img"
       aria-label={label}
-      title={label}
       className={cn("inline-grid size-4 shrink-0 place-items-center rounded-[var(--radius)] border text-[0.625rem] leading-none font-bold", mark.style, className)}
       data-testid="status-mark"
       data-mark={shown}
     >
       <span aria-hidden>{mark.letter}</span>
     </span>
+    </Tooltip>
   );
 }

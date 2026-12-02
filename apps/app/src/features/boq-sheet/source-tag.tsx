@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { RunLine } from "@/api/hooks/sheet";
 import { cn } from "@/lib/utils";
 import { shownSource, type Source } from "./model";
+import { Tooltip } from "@/components/ui/tooltip";
 
 /**
  * A line's source as the design guidelines show it: measured plain, derived with a blue outline,
@@ -26,9 +27,11 @@ export function SourceTag({ source, toConfirm, className }: { source: string; to
   const label = t.has(shown) ? t(shown) : shown;
   const why = toConfirm && shown === "flagged" && source !== "flagged" ? toConfirmReason(t, toConfirm) : undefined;
   return (
-    <span className={cn("label-caps rounded-[var(--radius)] border px-1", style, className)} title={why} aria-label={why ? `${label}: ${why}` : undefined} data-to-confirm={why ? "" : undefined}>
-      {label}
-    </span>
+    <Tooltip content={why}>
+      <span className={cn("label-caps rounded-[var(--radius)] border px-1", style, className)} aria-label={why ? `${label}: ${why}` : undefined} data-to-confirm={why ? "" : undefined}>
+        {label}
+      </span>
+    </Tooltip>
   );
 }
 

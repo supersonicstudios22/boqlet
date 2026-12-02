@@ -14,6 +14,7 @@ import { ADVANCED_KINDS, createHref, isLibraryKind, LIBRARY_KINDS, presetHref, T
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { tabClass } from "@/components/nav-styles";
+import { HintMark } from "@/components/ui/hint-mark";
 
 /**
  * The Library's tables (F10 §1): one tab per kind; name, layer, based on, latest version, draft, last
@@ -69,8 +70,8 @@ export function LibraryList({ projectId, canCreate }: { projectId?: string; canC
           <Link href={presetHref(org.slug, p)} className="hover:underline">
             {p.name}
           </Link>
-          {p.starred && <Tag title={t("preset.starredHint")}>{t("preset.starred")}</Tag>}
-          {p.defaultForNewProjects && <Tag title={t("preset.defaultHint")}>{t("preset.default")}</Tag>}
+          {p.starred && <HintMark hint={t("preset.starredHint")}><Tag>{t("preset.starred")}</Tag></HintMark>}
+          {p.defaultForNewProjects && <HintMark hint={t("preset.defaultHint")}><Tag>{t("preset.default")}</Tag></HintMark>}
           {p.example && <Tag className="text-muted-foreground">{t("examples.tag")}</Tag>}
           {p.archived && <Tag>{t("preset.archived")}</Tag>}
           {p.available === false && <Tag>{t("preset.unavailable")}</Tag>}

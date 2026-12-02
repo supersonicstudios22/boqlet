@@ -14,6 +14,7 @@ import { useOrg } from "@/features/orgs/org-context";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { cn } from "@/lib/utils";
+import { Tooltip } from "@/components/ui/tooltip";
 
 type Usage = Schemas["UsageResponse"];
 
@@ -149,13 +150,13 @@ function History({ history, selected, label, longLabel, minutes, onSelect }: {
           const text = t("historyBar", { month: longLabel(h.month), minutes: minutes(h.minutes) });
           return (
             <li key={h.month} className="flex h-full flex-col justify-end">
+              <Tooltip content={text}>
               <button
                 type="button"
                 className="group flex h-full w-full flex-col justify-end outline-offset-2"
                 onClick={() => onSelect(h.month)}
                 aria-label={text}
                 aria-current={current ? "date" : undefined}
-                title={text}
                 data-testid="usage-history-bar"
                 data-month={h.month}
                 data-minutes={h.minutes}
@@ -165,6 +166,7 @@ function History({ history, selected, label, longLabel, minutes, onSelect }: {
                   style={{ height: max > 0 ? `${Math.max((h.minutes / max) * 100, h.minutes > 0 ? 2 : 0)}%` : 0 }}
                 />
               </button>
+              </Tooltip>
             </li>
           );
         })}

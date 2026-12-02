@@ -8,6 +8,7 @@ import { InlineError } from "@/components/errors/inline-error";
 import { VirtualRows } from "@/components/virtual-rows";
 import { useOrgScope } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
+import { Tooltip } from "@/components/ui/tooltip";
 
 /**
  * A question's subject from its id (review C-51): "name:material:Beton" → "Beton";
@@ -58,9 +59,11 @@ export function ActivityList({ projectId, limit }: { projectId: string; limit?: 
   const row = (e: (typeof items)[number]) => (
         <div className="flex items-baseline gap-4 border-b border-border py-2" data-testid="activity-row">
           {/* Review C-51: relative, with the exact time on hover and focus; never wrapped. */}
-          <time dateTime={e.at} title={format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })} className="w-32 shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
-            {relativeTime(e.at)}
-          </time>
+          <Tooltip content={format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}>
+            <time dateTime={e.at} className="w-32 shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
+              {relativeTime(e.at)}
+            </time>
+          </Tooltip>
           <span className="w-40 shrink-0 truncate">{e.actor?.name ?? t("system")}</span>
           <span className="min-w-0 flex-1">
             {actionText(e.action)}

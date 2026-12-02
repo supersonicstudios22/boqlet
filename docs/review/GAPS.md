@@ -403,7 +403,7 @@ or operator step it names is written down.
 | G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | fixed | 10450bd1 |
 | G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | open |  |
 | G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | open |  |
-| G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | open |  |
+| G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | fixed |  |
 | G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | fixed | 98f08d32 |
 | G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | fixed | a08626d9 |
 | G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | fixed | f9338a3b |
@@ -1058,6 +1058,40 @@ or operator step it names is written down.
 - **Acceptance criteria:** native `title` only on truncated values (< 20 in `apps/app/src`); the tooltip tests exist
   and pass.
 - **Tests:** as above.
+- **Resolution:** native `title`s on DOM elements in `apps/app/src` went from 41 to 19 (counted on the element each
+  `title=` sits on, component props such as a section's or a dialog's `title` left out). Hints moved to the `Tooltip`:
+  - on a focusable trigger: the Library's starred and default tags (list and preset page) and the Changes tab's
+    "engine: …" line through the new `HintMark` (`components/ui/hint-mark.tsx`: a `cursor-default` button around the
+    mark, the hint its `aria-describedby`, as the presence avatars already did), `NavLink`'s new `hint` prop (the
+    rule-set questions' "used by" links), the item story's parts and the usage bars (already focusable);
+  - hover only, the element itself the trigger, where a Tab stop would be wrong and the text is reachable another way:
+    the sheet's quantity cell (its note, or the measured value in another unit; the sheet is one Tab stop and the line
+    detail says the same), the source tag and the status mark (the text is their accessible name), the activity's
+    exact time, a question's stored name, and the ids behind their labels in the Library editors (item and class
+    chips, "now" values, filled blanks);
+  - disabled reasons as visible text: the preset page's "Default for new projects" toggle says "Publish a version
+    first." beside it; the New BoQ dialog's unavailable code list already said so in its label, so its `title` went.
+  The 19 left: truncated values' full text (the sheet's description, the run summary, file names, notes, team
+  members, model labels), element GUIDs and line keys behind names (line detail, How it is calculated, Log, Changes),
+  the sheet's row presence, cell edit hints, resize handle and in-cell editor (the one-Tab-stop grid; left as they
+  were to keep the sheet's change small), a class row's "uncoded", and two cells of the pricing module (left alone,
+  G-037's area). The `Tooltip`'s doc and `design-guidelines.md` ("Hints") say which to use. Tests:
+  `components/ui/title-count.test.ts` (new: fewer than 20 native titles, none on a tag; fails on the old code, 41),
+  `features/library/library-list.test.tsx` (new: each kind tab passes its glossary hint to the tooltip; the starred and
+  default tags are focusable marks with the hint as tooltip and description and no `title`; the second fails on the old
+  code), `status-mark.test.tsx` updated (no `title`), and the browser spec `a11y-layout.spec.ts` "review C-52, C-58b
+  (G-018)" (hover shows the Classifications tab's hint, leaving hides it, Tab focus shows it, Esc hides it with focus
+  kept). Running app (own `next dev` :3200, the local stack, the lane-2 account): those same steps pass on the Library
+  (hover, leave, focus, Esc), no `title` left in the Library's main area, and the sample BoQ's sheet renders (21
+  lines, 7 status marks, no page error) with a mark's tooltip "To confirm" on hover. A `HintMark` was not seen live:
+  the lane-2 org has no org preset to star (system presets refuse it, 403); the unit test covers it. Checks run: vitest
+  on `features/library`, `boq-sheet`, `changes`, `settings`, `projects`, `boqs`, `audit` and `components` (60 files,
+  315 tests, green after updating `status-mark.test.tsx`), app `tsc --noEmit` (includes `e2e-java`), eslint on every
+  changed file. The browser spec needs the harness: it runs in the batch's `mvn verify`. Slow checks for the batch:
+  `mvn verify` with the CI variables (a browser-smoke spec changed; the sheet, Library and Changes pages changed), the
+  full `npm run test` and `npm run build:app` (`apps/app` changed); not `verify-quantities` or `compare-baseline` (no
+  engine input, API or export: `git diff --stat`: 20 files under `apps/app/src` and `apps/app/e2e-java`, 3 new ones
+  (`hint-mark.tsx`, `title-count.test.ts`, `library-list.test.tsx`), `docs/development/design-guidelines.md`, docs).
 
 ### G-019 · The project's Activity tab names only the entity type, not the subject
 - **Source:** C-51 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S

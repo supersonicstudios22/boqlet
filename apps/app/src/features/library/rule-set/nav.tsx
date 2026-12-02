@@ -19,11 +19,13 @@ const onKey = (run: () => void) => (e: KeyboardEvent) => {
 };
 
 /** A link-looking control that keeps working in a read-only region. */
-export function NavLink({ onClick, children, title, className, ...rest }: { onClick: () => void; children: ReactNode; title?: string; className?: string; "data-testid"?: string }) {
+export function NavLink({ onClick, children, hint, className, ...rest }: { onClick: () => void; children: ReactNode; hint?: string; className?: string; "data-testid"?: string }) {
   return (
-    <span role="button" tabIndex={0} className={cn("cursor-pointer text-link hover:underline", className)} title={title} onClick={onClick} onKeyDown={onKey(onClick)} {...rest}>
-      {children}
-    </span>
+    <Tooltip content={hint}>
+      <span role="button" tabIndex={0} className={cn("cursor-pointer text-link hover:underline", className)} onClick={onClick} onKeyDown={onKey(onClick)} {...rest}>
+        {children}
+      </span>
+    </Tooltip>
   );
 }
 
