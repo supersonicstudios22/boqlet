@@ -406,7 +406,7 @@ or operator step it names is written down.
 | G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | open |  |
 | G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | open |  |
 | G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | fixed |  |
-| G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | open |  |
+| G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | fixed |  |
 | G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | open |  |
 | G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | open |  |
 | G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | open |  |
@@ -1050,6 +1050,19 @@ or operator step it names is written down.
 - **Files:** `apps/app/src/features/viewer/scene-view.ts`.
 - **Acceptance criteria:** `git grep -nE "#[0-9a-fA-F]{6}|rgba\(" apps/app/src/features/viewer -- ':!palette.ts'` empty.
 - **Tests:** none beyond the grep (optionally a palette unit test).
+- **Resolution:** the box-select band takes `var(--data-blue)` for its border and
+  `color-mix(in srgb, var(--data-blue) 12%, transparent)` for its fill (`scene-view.ts`), so it follows the tokens and
+  the theme like the rest of the viewer. New `src/features/viewer/colours.test.ts` reads every non-test file of
+  `features/viewer` except `palette.ts` and fails on a `#rrggbb` or `rgb(a)(` colour: it failed on `scene-view.ts:193`
+  before the fix and passes after. The acceptance grep is empty for product code; it still matches
+  `links.test.ts:128`, a dark theme's token values given to `paletteFrom` as test input, which is not a colour of the
+  viewer (kept). The three.js lights' white and ground grey (`0xffffff`, `0x8a8f94`) are lighting, not design colours,
+  and stay. Confirmed in the running app (own `next dev` on :3100, the local stack, Playwright, the sample Duplex's
+  viewer, shift-drag): the band's border is `rgb(30, 79, 184)` (= `--data-blue`) with a 12 % fill, in light and in dark
+  mode (the model's geometry itself didn't load there: local storage's CORS allows only the stack's :3000 origin). Checks run: `src/features/viewer` unit tests (4 files, 32 tests), app `lint` and `typecheck` green. Slow checks
+  this diff needs in the batch: the app build (and the browser smoke's viewer specs); it can't affect the engine,
+  Java, the contract, `verify-quantities` or `compare-baseline` (`git diff --stat`: `scene-view.ts` and the new test,
+  plus docs).
 
 ### G-022 · Imperial output: no scenario test of the project unit system through the worker
 - **Source:** D-09 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S

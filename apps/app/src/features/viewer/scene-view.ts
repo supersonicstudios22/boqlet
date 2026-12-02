@@ -190,7 +190,8 @@ export class SceneView {
         // Box selection instead of panning.
         this.controls.enabled = false;
         const band = document.createElement("div");
-        band.style.cssText = "position:absolute;border:1px solid #1e4fb8;background:rgba(30,79,184,.12);pointer-events:none;";
+        // The band in the selection blue of the design tokens (review C-55, G-021), so it follows the theme.
+        band.style.cssText = "position:absolute;border:1px solid var(--data-blue);background:color-mix(in srgb, var(--data-blue) 12%, transparent);pointer-events:none;";
         band.dataset.testid = "viewer-box";
         host.appendChild(band);
         this.band = { x: e.clientX, y: e.clientY, el: band };
