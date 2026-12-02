@@ -428,7 +428,7 @@ or operator step it names is written down.
 | G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | open |  |
 | G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | fixed |  |
 | G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | fixed |  |
-| G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | open |  |
+| G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | fixed |  |
 | G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | fixed |  |
 | G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | fixed |  |
 | G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | open |  |
@@ -1381,6 +1381,25 @@ or operator step it names is written down.
 - **Acceptance criteria:** after choosing a code the row never shows another code's text; reproduce first, and close as
   `fixed` with "not reproducible" if it doesn't happen.
 - **Tests:** a unit test of the row while the preview is pending.
+- **Resolution:** confirmed first, so not closed as "not reproducible". In the running app (own `next dev` on :3200
+  against the local stack, Playwright, a new org's wizard on the sample Duplex, step 2 after "Suggest codes" and the
+  preview): "slabs" coded B.02 showed "Ground slab: Slab, 127mm Slab on Grade; …"; after choosing A.01 the row still
+  showed that B.02 text while the preview was running, and only after the rerun "Site setup and welfare: …". Cause:
+  the row printed the preview line's `codes[system].text` whatever code that line had. Now (`setup/items-step.tsx`)
+  the preview's text shows only when its line has the chosen code (`engineText`, the check the Library's Codes per
+  line tab already makes); until then the row shows the chosen code's own item text (`setup-item-text-pending`,
+  `ItemTextWords`, filled from the line's values by the engine's item-text sample, as in the Library). After the fix,
+  B.01 → C.01: during the rerun the row read "“Structural steel: {description}; …”" (C.01's own text, its blank
+  filled a moment later), after it "Structural steel: Slab, 127mm Slab on Grade; …"; never another code's text. No
+  new message keys. Tests: `setup/items-step-text.test.tsx` (new, jsdom): the filled text when the line has the code;
+  after a new choice with the old preview, no other code's text and the chosen code's own; then the caught-up text.
+  It fails without the fix ("expected … not to contain 'Foundations: Wall'"). `e2e-java/areas.spec.ts`'s wizard
+  check (`setup-item-text` after "Use all suggestions" and the preview) is unchanged and still holds. Checks run:
+  eslint on the two files, app `tsc --noEmit`, vitest `src/features/setup` + `src/features/library/classification`
+  (6 files, 37 tests) green. Slow checks this diff needs in the batch: **the app build**; the browser smoke covers
+  `areas.spec.ts`. It can't affect the engine, Java, the contract, `verify-quantities` or `compare-baseline` (`git diff
+  --stat`: `apps/app/src/features/setup/items-step.tsx`, `apps/app/src/features/setup/items-step-text.test.tsx`,
+  docs).
 
 ### G-044 · Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes
 - **Source:** B-16, B-17, E-24, D-31, D-51, D-55, E-01 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S

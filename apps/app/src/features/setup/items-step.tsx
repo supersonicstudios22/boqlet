@@ -8,6 +8,8 @@ import { usePresetVersion, type Preset } from "@/api/hooks/library";
 import { Button } from "@/components/ui/button";
 import { CodePicker } from "@/features/library/classification/class-table";
 import { emptyRow, lineKinds, readTable, suggest, writeRow, type LineKind } from "@/features/library/classification/model";
+import { engineText, type PreviewLine } from "@/features/library/classification/item-text";
+import { ItemTextWords } from "@/features/library/classification/item-text-box";
 import { CodesContext } from "@/features/library/classification/nav";
 import { PreviewResultContext } from "@/features/library/preview/preview-context";
 import type { ClassificationDoc } from "@/features/library/shared/doc";
@@ -34,7 +36,8 @@ export function switchedOn(rs: RuleSet): LineKind[] {
  * Step 2 "Item numbers and texts" (F16 §2, review C-36b): one row per BoQ item the step-1 rule set switches on,
  * those with elements in the preview model first (with their line count), then the rest; a code per row from the
  * classification draft's code list, "Suggest codes" matching each row's label to the codes' titles (the Library's
- * own matcher, `suggest`), and under each chosen code its item text as the preview fills it. Each row is one map
+ * own matcher, `suggest`), and under each chosen code its item text as the preview fills it; until the preview has
+ * caught up with a new choice, the chosen code's own text, never another code's (G-043). Each row is one map
  * rule (`match: {ruleId}`); rows without a code stay unclassified (`onUnmapped: "flag"`). Classification only:
  * no quantity depends on it (rule 6).
  */
@@ -67,7 +70,7 @@ export function ItemsStep({ draft, rules, href, onNext }: { draft: Draft<unknown
   // Lines of the preview per BoQ item, and each item's first line (for its filled item text).
   const lines = useMemo(() => {
     const count = new Map<string, number>();
-    const first = new Map<string, NonNullable<typeof preview>["lines"][number]>();
+    const first = new Map<string, PreviewLine>();
     for (const l of preview?.lines ?? []) {
       count.set(l.ruleId, (count.get(l.ruleId) ?? 0) + 1);
       if (!first.has(l.ruleId)) first.set(l.ruleId, l);
@@ -96,7 +99,11 @@ export function ItemsStep({ draft, rules, href, onNext }: { draft: Draft<unknown
 
   const row = (k: LineKind) => {
     const code = codeOf(k.id);
-    const text = code ? lines.first.get(k.id)?.codes?.[codeList.id]?.text : undefined;
+    // The preview's text only when its line has this code: while the preview reruns after a new choice, its line still
+    // carries the previous code's text (G-043). Until then, the chosen code's own text, filled from that line's values.
+    const first = lines.first.get(k.id);
+    const text = code && first ? engineText(first, codeList.id, code) : undefined;
+    const template = code && !text ? codes.texts.get(code) : undefined;
     return (
       <li key={k.id} className="grid grid-cols-1 gap-2 py-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" data-testid="setup-item" data-item={k.id}>
         <div className="flex flex-col">
@@ -115,6 +122,11 @@ export function ItemsStep({ draft, rules, href, onNext }: { draft: Draft<unknown
             </Button>
           )}
           {text && <p className="text-muted-foreground" data-testid="setup-item-text">{text}</p>}
+          {template && (
+            <p className="text-muted-foreground" data-testid="setup-item-text-pending">
+              <ItemTextWords template={template} line={first} />
+            </p>
+          )}
         </div>
       </li>
     );
