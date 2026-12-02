@@ -166,7 +166,7 @@ Order: blue, orange, yellow, red, ink (full), then the mids, then the pales.
 | All UI, tables, numbers, body text | **JetBrains Mono** (variable, self-hosted, Latin Extended + Cyrillic) | 13 px in tables and controls |
 | Prose: explanations, item texts, wizard questions, help | JetBrains Mono | 14 px, line height 1.6, at most about 72 characters per line |
 | Labels: column headers, section labels, tabs, badges, small meta | JetBrains Mono, UPPERCASE, letter-spacing 0.08em | 11–12 px, medium |
-| Display: the wordmark (until its SVG exists), wizard and onboarding titles, sign-in, empty-dashboard and share-page headers | **Inter Tight** (OFL, self-hosted, Latin Extended + Cyrillic) | 800, 32–64 px, tight letter-spacing (−0.02em) |
+| Display: wizard and onboarding titles, sign-in, empty-dashboard and share-page headers | **Inter Tight** (OFL, self-hosted, Latin Extended + Cyrillic) | 800, 32–64 px, tight letter-spacing (−0.02em) |
 | Page and card titles in the working screens | JetBrains Mono | 16–20 px, semibold, sentence case |
 
 - Buttons, menus, questions and all content are in sentence case. Only labels are in caps.

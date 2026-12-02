@@ -429,7 +429,7 @@ or operator step it names is written down.
 | G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | open |  |
 | G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | open |  |
 | G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | open |  |
-| G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | open |  |
+| G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | fixed |  |
 | G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | open |  |
 | G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | open |  |
 | G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | open |  |
@@ -1370,6 +1370,18 @@ or operator step it names is written down.
 - **Files:** the docs above.
 - **Acceptance criteria:** none of the quoted statements remain; the N rows carry hashes.
 - **Tests:** none.
+- **Resolution:** each line now states the current state. `pilot.md` live-deployment paragraph: the API owns
+  `boqlet`, sign-in is native (P50, D209), no token issuer or Keycloak; the go-live Keycloak role kept as a marked
+  record with `boqlet_identity` left to the operator checklist (N-154). `pilot.md` operator commands: no `identity`
+  service or `legacy-identity` profile today; start `db storage boqlet-web api engine`. `design-guidelines.md`: the
+  wordmark left the Inter Tight "Display" row (it is the SVG, `components/shell/wordmark.tsx`). `roadmap.md` "Later":
+  teams, OpenID Connect SSO and SCIM are built (D-31, D-51); SAML sign-in stays later. `known-limitations.md` N-105
+  line: the two nightlies' measured results (viewer 200k pick 760 ms median and missing, G-006; search typing
+  146–200 ms against 100 ms, G-005; the ingestion outlier waits for a slow run). PROGRESS N-150 → `2a8baa35`, N-156 →
+  `4e978279` (each the commit that changed the cited file, `dictionaryEditor.json` and `parse.py`).
+  `scope-and-acceptance.md` still lists "Teams" and "SSO / SCIM" as out of v1: that is the v1 scope record, true of
+  v1.0.0, so kept. Checks: none apply (docs only; `git diff --stat`: five files under `docs/`); no slow check in the
+  batch is affected. Integration note: G-006's fix also rewrites the N-105 known-limitations line.
 
 ### G-045 · A `TODO(owner)` left in the marketing page
 - **Source:** Leftovers check (P58) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
