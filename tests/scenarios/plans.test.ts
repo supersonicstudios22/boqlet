@@ -334,6 +334,34 @@ describe("D-18 plan versions", () => {
     }
   });
 
+  /** Gap G-048: a hidden plan (a custom deal) is on its own org's billing page, with the terms of the org's version. */
+  it("an org on a hidden plan sees it among its billing plans with its version's terms; others don't; choosing it is refused", async () => {
+    const id = slug("suite-hidden");
+    expect((await admin().POST("/admin/plans", { body: plan(id, { seats: 7, viewerSeatsFree: true }) })).response.status).toBe(201);
+    const mine = await freshOrg("hidden-org");
+    const other = await freshOrg("public-org");
+    try {
+      await setPlan(mine.owner, mine.org.id, id);
+      expect((await save(id, { seats: 9 }, "never")).response.status).toBe(200);
+      const billing = await billingOf(mine.owner.token, mine.org.id);
+      expect(billing).toMatchObject({ planId: id, planVersion: 1 });
+      expect(billing.plans!.filter((p) => p.id === id)).toEqual([
+        expect.objectContaining({ name: `Suite ${id}`, entitlements: { seats: 7, viewerSeatsFree: true } }),
+      ]);
+      expect((await billingOf(other.owner.token, other.org.id)).plans!.map((p) => p.id)).not.toContain(id);
+      expect((await client(null).GET("/plans")).data!.map((p) => p.id)).not.toContain(id);
+      for (const { owner, org } of [mine, other]) {
+        const chosen = await client(owner.token).POST("/orgs/{orgId}/billing/checkout", {
+          params: { path: { orgId: org.id } },
+          body: { planId: id, returnUrl: "http://localhost:3000/back" },
+        });
+        expect(chosen.response.status).toBe(404);
+      }
+    } finally {
+      await cleanUp(id, [mine]);
+    }
+  });
+
   it.runIf(hasTestClock)("'at renewal' waits for the end of the org's billing period", async () => {
     const id = slug("suite-renewal");
     expect((await admin().POST("/admin/plans", { body: plan(id, { seats: 3 }) })).response.status).toBe(201);

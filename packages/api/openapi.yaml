@@ -5245,7 +5245,7 @@ components:
         checkout: { type: boolean, description: "the payment provider has a hosted checkout; false for the stub, where choosing a plan sends a request (review D-19)" }
         request: { $ref: "#/components/schemas/PlanRequestSummary" }
         closedRequest: { $ref: "#/components/schemas/ClosedPlanRequest" }
-        plans: { type: array, items: { $ref: "#/components/schemas/Plan" } }
+        plans: { type: array, items: { $ref: "#/components/schemas/Plan" }, description: "the plans customers see (`listPlans`) and, when it is hidden, the org's own plan (gap G-048: a plan the platform admin assigned), in the admin's order; a hidden plan is listed, not choosable (`createCheckout` answers `404`)" }
     PlanRequestSummary:
       type: object
       description: "The org's open plan request (review D-19): the plan asked for and when; gone once the plan changes"

@@ -433,6 +433,53 @@ class ApiFoundationTest {
         assertThat(usage.path("byProject").get(0).path("minutes").asDouble()).isZero();
     }
 
+    /**
+     * Gap G-048 (review C-43, D-18): an org on a hidden plan (a custom deal) finds it among its billing page's plans, with
+     * the terms of the version it is on; another org doesn't see it, and choosing it is still refused (404, as for any
+     * plan customers don't see).
+     */
+    @Test
+    void anOrgOnAHiddenPlanSeesItsOwnPlanAndNobodyElseDoes() throws Exception {
+        var owner = session("custom-deal-owner");
+        String org = json.readTree(http.perform(auth(post("/api/v1/orgs"), owner)
+                .content("{\"name\":\"Custom deal firm\",\"slug\":\"custom-deal-firm\"}")).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).path("id").asText();
+        var other = session("public-plans-owner");
+        String otherOrg = json.readTree(http.perform(auth(post("/api/v1/orgs"), other)
+                .content("{\"name\":\"Public plans firm\",\"slug\":\"public-plans-firm\"}")).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).path("id").asText();
+        database.update("""
+                INSERT INTO plans (id, name, description, public, default_plan, position, entitlements)
+                VALUES ('custom-deal', 'Custom deal', 'Agreed terms', false, false, 500, '{"seats": 7, "viewerSeatsFree": true}')
+                """);
+        database.update("UPDATE subscriptions SET plan_id = 'custom-deal' WHERE org_id = ?::uuid", org);
+        // D-18: newer terms the org was never moved to; its card keeps the version it is on.
+        database.update("UPDATE plans SET version = 2, entitlements = '{\"seats\": 9}' WHERE id = 'custom-deal'");
+
+        var billing = json.readTree(http.perform(auth(get("/api/v1/orgs/" + org + "/billing"), owner))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.planId").value("custom-deal"))
+                .andExpect(jsonPath("$.planVersion").value(1)).andReturn().getResponse().getContentAsString());
+        var own = java.util.stream.StreamSupport.stream(billing.path("plans").spliterator(), false)
+                .filter(plan -> plan.path("id").asText().equals("custom-deal")).toList();
+        assertThat(own).hasSize(1);
+        assertThat(own.getFirst().path("name").asText()).isEqualTo("Custom deal");
+        assertThat(own.getFirst().path("entitlements").path("seats").asInt()).isEqualTo(7);
+        assertThat(own.getFirst().path("entitlements").path("viewerSeatsFree").asBoolean()).isTrue();
+        assertThat(billing.path("plans").size()).isGreaterThan(1);
+
+        var others = json.readTree(http.perform(auth(get("/api/v1/orgs/" + otherOrg + "/billing"), other))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(others.path("plans").findValuesAsText("id")).isNotEmpty().doesNotContain("custom-deal");
+        http.perform(get("/api/v1/plans")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == 'custom-deal')]").isEmpty());
+        http.perform(auth(post("/api/v1/orgs/" + otherOrg + "/billing/checkout"), other)
+                        .content("{\"planId\":\"custom-deal\",\"returnUrl\":\"" + ORIGIN + "/back\"}"))
+                .andExpect(status().isNotFound());
+        http.perform(auth(post("/api/v1/orgs/" + org + "/billing/checkout"), owner)
+                        .content("{\"planId\":\"custom-deal\",\"returnUrl\":\"" + ORIGIN + "/back\"}"))
+                .andExpect(status().isNotFound());
+    }
+
     private String systemVersion(String slug) {
         return database.queryForObject("""
                 SELECT latest_published_version_id::text FROM presets WHERE layer = 'system' AND kind = 'dictionary' AND slug = ?

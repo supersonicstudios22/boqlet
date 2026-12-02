@@ -433,7 +433,7 @@ or operator step it names is written down.
 | G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | fixed | 07db1306 |
 | G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | fixed | b2a213e8 |
 | G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | fixed | 51d67c98 |
-| G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
+| G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | fixed |  |
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | fixed |  |
 | G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed | 1e7067d5 |
 | G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed | 7e98a323 |
@@ -1902,6 +1902,24 @@ or operator step it names is written down.
 - **Acceptance criteria:** an org on a private plan sees the plan's name in the heading and its card with its limits;
   other orgs don't see that plan; choosing or requesting it is still refused.
 - **Tests:** a billing scenario test for an org on a private plan (own card present, other org's list unchanged).
+- **Resolution:** `EntitlementService.subscription` fills `Subscription.plans` from the new `plansFor(org)`: the public
+  plans and, when it is hidden, the org's own plan, in the admin's order (one query; the row mapping shared with
+  `plans()`); the D-18 overlay then gives the own card the terms of the org's version. `plans()` (`listPlans`, and the
+  checkout's "a plan customers see" check) is unchanged, so choosing or requesting the hidden plan is still `404`. The
+  billing page needed no change: its heading and its "Current plan" card read the plan from `plans`. Contract: a
+  description on `Subscription.plans` (C109, `api:gen`: a comment in `schema.d.ts`); F14's status block says it. Tests:
+  `ApiFoundationTest` `anOrgOnAHiddenPlanSeesItsOwnPlanAndNobodyElseDoes` (an org moved to a hidden plan, whose terms
+  then moved to version 2: its billing lists the plan once, named, with version 1's `seats: 7` and `viewerSeatsFree`;
+  another org's billing and `GET /plans` don't list it; checkout of it 404 for both) fails without the fix ("Expected
+  size: 1 but was: 0") and passes with it; scenario `plans.test.ts` "an org on a hidden plan sees it among its billing
+  plans …" (the same through the admin API, a version 2 published with `never`; runs in the batch's `mvn verify`,
+  type-checked here). Checks: `ApiFoundationTest` (11), `StubPaymentProviderTest` (3) green, `api:lint` (the 3
+  existing warnings), `api:gen`, `typecheck -w @ifc-boq/tests`. `git diff --stat`: `services/api`
+  (`EntitlementService.java`, `ApiFoundationTest.java`), `packages/api` (`openapi.yaml`, `src/schema.d.ts`: a
+  description), `tests/scenarios/plans.test.ts`, docs. The batch needs `mvn verify` with the CI variables and the CI
+  "Contract" job; no app source changed (the generated type gains a comment), no engine input, worker or export, so
+  compare-baseline and `verify-quantities` can't be affected. The billing page in the running app is left to the batch
+  (lane 2 doesn't rebuild the stack, which serves main's API).
 
 ### G-102 · The shell's top bar is 4 px wider than a 360 px screen (the account menu)
 - **Source:** found while fixing G-042 (C-56) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S

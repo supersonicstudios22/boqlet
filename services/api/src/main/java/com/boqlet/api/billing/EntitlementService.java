@@ -43,21 +43,36 @@ public class EntitlementService {
         this.requests = requests;
     }
 
+    private static final String PLAN_ROWS = """
+            SELECT p.id, p.name, p.description, p.entitlements::text, p.price_amount, p.price_period, p.default_plan, s.currency
+            FROM plans p CROSS JOIN platform_settings s
+            """;
+
     /** The plans customers see (P57): public ones, in the platform admin's order, with the price in the platform currency. */
     public List<Plan> plans() {
-        return database.query("""
-                SELECT p.id, p.name, p.description, p.entitlements::text, p.price_amount, p.price_period, p.default_plan, s.currency
-                FROM plans p CROSS JOIN platform_settings s WHERE p.public ORDER BY p.position, p.created_at, p.id
-                """,
-                (row, index) -> {
-                    var plan = new Plan(row.getString("id"), row.getString("name"),
-                            json.read(row.getString("entitlements"), Entitlements.class)).description(row.getString("description"));
-                    if (row.getBoolean("default_plan")) plan.setDefault(true);      // review C-43
-                    BigDecimal amount = row.getBigDecimal("price_amount");
-                    if (amount != null) plan.price(new PlanPrice(amount, row.getString("currency"),
-                            PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
-                    return plan;
-                });
+        return database.query(PLAN_ROWS + "WHERE p.public ORDER BY p.position, p.created_at, p.id", this::plan);
+    }
+
+    /**
+     * The plans an org's billing page lists: the public ones and, when it isn't public, the org's own plan (gap G-048: a
+     * custom deal the platform admin assigned), in the admin's order. Only listed: choosing a plan still checks
+     * {@link #plans()}, so a hidden plan stays the platform admin's to assign.
+     */
+    private List<Plan> plansFor(UUID org) {
+        return database.query(PLAN_ROWS + """
+                WHERE p.public OR p.id = (SELECT plan_id FROM subscriptions WHERE org_id = ?)
+                ORDER BY p.position, p.created_at, p.id
+                """, this::plan, org);
+    }
+
+    private Plan plan(java.sql.ResultSet row, int index) throws java.sql.SQLException {
+        var plan = new Plan(row.getString("id"), row.getString("name"),
+                json.read(row.getString("entitlements"), Entitlements.class)).description(row.getString("description"));
+        if (row.getBoolean("default_plan")) plan.setDefault(true);      // review C-43
+        BigDecimal amount = row.getBigDecimal("price_amount");
+        if (amount != null) plan.price(new PlanPrice(amount, row.getString("currency"),
+                PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
+        return plan;
     }
 
     /** The plan a new org starts on. */
@@ -92,7 +107,7 @@ public class EntitlementService {
                         .endsAt(row.getObject("ends_at", OffsetDateTime.class)).fallbackPlanId(row.getString("fallback_plan_id"))
                         .planVersion(row.getInt("plan_version")).nextPlanVersion((Integer) row.getObject("next_plan_version"))
                         .portal(providers.current().hasPortal()).checkout(providers.current().hasCheckout())
-                        .request(requests.open(org)).closedRequest(requests.closed(org)).plans(plans()), org);
+                        .request(requests.open(org)).closedRequest(requests.closed(org)).plans(plansFor(org)), org);
         // Review D-18: the org's own plan shows the terms of the version it is on, which may be an earlier one.
         database.query("""
                 SELECT v.entitlements::text, v.price_amount, v.price_period, c.currency FROM subscriptions s

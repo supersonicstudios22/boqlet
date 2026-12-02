@@ -5119,6 +5119,7 @@ export interface components {
             checkout?: boolean;
             request?: components["schemas"]["PlanRequestSummary"];
             closedRequest?: components["schemas"]["ClosedPlanRequest"];
+            /** @description the plans customers see (`listPlans`) and, when it is hidden, the org's own plan (gap G-048: a plan the platform admin assigned), in the admin's order; a hidden plan is listed, not choosable (`createCheckout` answers `404`) */
             plans?: components["schemas"]["Plan"][];
         };
         /** @description The org's open plan request (review D-19): the plan asked for and when; gone once the plan changes */
