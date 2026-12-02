@@ -10,7 +10,9 @@ cli.py - run the engine without the web app.
 
 Presets are referenced by id (folder /presets) or by path. Several IFC files are combined into
 one BoQ (federation); --disciplines tags them in order (default: each file's discipline guess).
-Exit code 2 when the result needs input (blocking questions), so scripts can tell.
+Exit codes, so scripts can tell: 0 the BoQ is complete; 2 the result needs input (blocking questions); 3 a file the
+engine refuses (not IFC, cut short, no IfcProject, too complex: review A-32), printed as `error (<code>): <message>`
+on stderr with no traceback (review G-031). argparse's own usage errors also exit 2.
 """
 from __future__ import annotations
 
@@ -23,9 +25,12 @@ from pathlib import Path
 from . import presets
 from .export_xlsx import export
 from .geometry import load_meshes, save_meshes
-from .parse import parse_file
+from .parse import IfcFileError, parse_file
 from .pipeline import get_boq
 from .units import UNIT_SYSTEMS
+
+EXIT_REFUSED_FILE = 3
+"""The exit code for a file the engine refuses (`IfcFileError`)."""
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -55,7 +60,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             side = src.with_name("meshes.npz")
             meshes = load_meshes(side) if side.exists() else None
         else:
-            parsed, parser = parse_file(str(src))
+            try:
+                parsed, parser = parse_file(str(src))
+            except IfcFileError as e:
+                # The worker reports the code to the app; here it is one line, not a traceback (review G-031).
+                print(f"error ({e.code}): {src}: {e}", file=sys.stderr)
+                return EXIT_REFUSED_FILE
             meshes = parser.meshes
             if a.save_parsed and len(a.ifc) == 1:
                 Path(a.save_parsed).write_text(json.dumps(parsed), encoding="utf-8")

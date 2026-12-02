@@ -41,7 +41,7 @@ Every npm script, run from the repository root (`package.json`). The most used o
 
 | Command | What it does |
 |---|---|
-| `npm run boq -- <file.ifc> [more.ifc] --out boq.xlsx` | Command-line run, no backend. Several files are federated. `--rules`, `--dict`, `--class`, `--decisions`, `--disciplines`, `--json`, `--save-parsed`, `--quiet`; `--help` for all |
+| `npm run boq -- <file.ifc> [more.ifc] --out boq.xlsx` | Command-line run, no backend. Several files are federated. `--rules`, `--dict`, `--class`, `--decisions`, `--disciplines`, `--json`, `--save-parsed`, `--quiet`; `--help` for all. Exit code 0 complete, 2 needs input (blocking questions), 3 a file the engine refuses (`error (<code>): <file>: <message>` on stderr: `not_ifc`, `truncated_file`, `no_project`, `too_complex`) |
 | `npm run corpus -- <folder>` | Run every IFC in a folder; one summary row per file, schema-validated. Use before adding fixtures |
 | `npm run catalogue` | Regenerate `docs/testing/ifc-corpus-catalogue.md` from `fixtures/corpus/catalogue.json` |
 | `npm run setup:engine` | Recreate the Python venv (after editing `engine/requirements.txt`) |

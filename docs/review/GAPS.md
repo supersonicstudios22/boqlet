@@ -416,7 +416,7 @@ or operator step it names is written down.
 | G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | open |  |
 | G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | open |  |
 | G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
-| G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | open |  |
+| G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed |  |
 | G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | open |  |
 | G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | open |  |
 | G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | open |  |
@@ -1200,6 +1200,18 @@ or operator step it names is written down.
 - **Files:** `engine/ifc_boq/cli.py`, a CLI test, `docs/development/commands.md`.
 - **Acceptance criteria:** no traceback; code and message on stderr; exit code documented.
 - **Tests:** a CLI test on S13-like bytes (generated in the test).
+- **Resolution:** `cli.py` catches `IfcFileError` around the parse and prints one line on stderr,
+  `error (<code>): <file>: <message>`, and exits **3** (`EXIT_REFUSED_FILE`); 0 (complete) and 2 (needs input) are
+  unchanged. The exit codes are in the module's help text and `commands.md`'s `npm run boq` row. Live:
+  `npm run boq -- S13-truncated-duplex.ifc` → "error (truncated_file): …S13-truncated-duplex.ifc: The file stops at line
+  16,216 (byte 1,000,000) …", exit 3; S14 → "error (not_ifc): …", exit 3; no traceback. Tests: `engine/tests/test_cli.py`
+  (new): the Duplex cut in half and an HTML file, generated in the test, each give one stderr line with the code, no
+  traceback, nothing on stdout, exit 3; both fail without the fix (the `IfcFileError` escapes). Checks run: pytest
+  `test_cli.py` + `test_adversarial.py` (10 passed), `ruff check .` and `mypy` (45 files) green. Slow checks this diff
+  needs in the batch: none beyond the engine tests (`npm run test` runs `test_cli.py`); the CLI is not on the worker's
+  path (`worker.py` calls `parse_file` itself), so it can't affect `verify-quantities`, `compare-baseline`, the app,
+  Java or the contract (`git diff --stat`: `engine/ifc_boq/cli.py`, `engine/tests/test_cli.py`,
+  `docs/development/commands.md`, docs).
 
 ### G-032 · Unit-check message reads "the quantity is a area"
 - **Source:** A-28 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
