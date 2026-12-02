@@ -435,7 +435,7 @@ or operator step it names is written down.
 | G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | open |  |
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | open |  |
-| G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | open |  |
+| G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed |  |
 
 ---
 
@@ -1468,6 +1468,12 @@ or operator step it names is written down.
 - **Files:** `docs/product/features/F02-projects.md`.
 - **Acceptance criteria:** no feature doc says the unit system has no effect.
 - **Tests:** none.
+- **Resolution:** F02's "Not built / differs" line now says what differs today: an imperial project shows and exports
+  quantities converted after measuring (review D-09, D156, linking F15), with no imperial presets or descriptions,
+  linking known-limitations. The same stale claim in `overview.md`'s "Languages other than English" row ("imperial
+  output is deferred") is corrected too. `grep -rni "no effect\|imperial output is deferred" docs/product/features docs/product/overview.md` is empty.
+  Docs only: no check can be affected and none is needed in the batch (`git diff --stat`:
+  `docs/product/features/F02-projects.md`, `docs/product/overview.md`, `docs/review/GAPS.md`, `docs/changelog.md`).
 
 ### G-048 · An org on a private plan sees its plan id as the plan's name and no card with its own terms
 - **Source:** found by G-008 (C-43, D-18) · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S

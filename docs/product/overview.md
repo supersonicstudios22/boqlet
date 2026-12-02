@@ -145,7 +145,7 @@ Planned in the specs but **not built**:
 | Setup wizard as specified | F16 | Simplified: steps 2 and 3 are the full editors; no "Suggest codes", no "setup in progress by…" |
 | Pricing module (vendors, pricebooks, estimates, offer requests) | P32–P36, F11, F17, F20 | Deferred (P48). Only `openapi-pricing.yaml` and the core's extension points exist; `packages/pricing-ui` does not exist |
 | AI name suggestions; coordinate alignment between models | v1 scope "out" | Settings type exists for AI; federation assumes shared coordinates and warns |
-| Languages other than English | P07, F15 | Infrastructure only; engine log texts are still English strings. The org's number and date formats apply everywhere (TF-021); imperial output is deferred (EN-imperial) |
+| Languages other than English | P07, F15 | Infrastructure only; engine log texts are still English strings. The org's number and date formats apply everywhere (TF-021); imperial projects show and export converted quantities (review D-09, D156), with no imperial presets or descriptions |
 | Opening an earlier run read-only; searching elements and line texts (the ⌘K palette searches names, review C-09) | F04 §5 (FE-048), FE-034 | Deferred ([known-limitations.md](known-limitations.md)) |
 | Admin MFA, revenue received, email health | F19 | Revenue is shown at the configured prices (review D-21); health counts refused webhooks (D-15) and the emails the SMTP server refused at send time, not bounces reported later by email (D-57); every admin read is audited (P54 Q59) |
 | Separate staging environment | P51 | A future todo |
