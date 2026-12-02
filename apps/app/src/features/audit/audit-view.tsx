@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { VirtualRows } from "@/components/virtual-rows";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { ActivitySubject } from "@/features/projects/activity-list";
 
 /**
  * Actions the filter offers: the ones Java writes (F09 "Audit log"; `audit-actions.test.ts` checks them
@@ -156,7 +157,16 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
               <span role="cell" className="whitespace-nowrap tabular-nums text-muted-foreground">{format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}</span>
               <span role="cell" className="truncate">{e.actor?.name ?? ta("system")}</span>
               <span role="cell">{actionText(e.action)}</span>
-              <span role="cell" className="text-muted-foreground">{entityText(e.entityType)}</span>
+              {/* Review C-51 (G-019): the subject by name, linked to its page, after its kind; a long name wraps (rows are measured). */}
+              <span role="cell" className="min-w-0 break-words" data-testid="audit-on">
+                <span className="text-muted-foreground">{entityText(e.entityType)}</span>
+                {e.subject && (
+                  <>
+                    {" "}
+                    <ActivitySubject subject={e.subject} entityType={e.entityType} />
+                  </>
+                )}
+              </span>
               {scope.kind === "org" && (
                 <span role="cell">
                   {e.projectId && projectHref ? (
@@ -175,8 +185,9 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
   );
 }
 
-const ORG_GRID = "grid grid-cols-[10rem_8rem_minmax(0,1fr)_7rem_4rem_minmax(0,1fr)] gap-3 px-1";
-const PROJECT_GRID = "grid grid-cols-[10rem_8rem_minmax(0,1fr)_7rem_minmax(0,1fr)] gap-3 px-1";
+// "On" names the subject too (G-019), so it takes a share of the width instead of a fixed 7rem.
+const ORG_GRID = "grid grid-cols-[10rem_8rem_minmax(0,1fr)_minmax(0,1fr)_4rem_minmax(0,1fr)] gap-3 px-1";
+const PROJECT_GRID = "grid grid-cols-[10rem_8rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 px-1";
 
 /** A short line from an event's data: its values, in order (names, labels, reasons), and line edits' quantities. */
 function details(data: Record<string, unknown> | undefined) {

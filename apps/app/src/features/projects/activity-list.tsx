@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import type { AuditEvent } from "@/api/hooks/audit";
 import { useProjectAudit } from "@/api/hooks/projects";
 import { InlineError } from "@/components/errors/inline-error";
 import { VirtualRows } from "@/components/virtual-rows";
@@ -19,12 +20,28 @@ export function questionSubject(id: string): string {
   return parts.length > 1 ? parts.slice(parts[0] === "unmatched" ? 2 : 1).join(":") || id : id;
 }
 
+/**
+ * What an activity or audit row is about (review C-51): its name, quoted, as a link to its page when it has one
+ * (`path` is under the org). A decision is named by its question's subject.
+ */
+export function ActivitySubject({ subject, entityType }: { subject: NonNullable<AuditEvent["subject"]>; entityType: string }) {
+  const t = useTranslations("projects.activity");
+  const org = useOrgScope()?.org.slug;
+  const name = t("subject", { name: entityType === "decision" ? questionSubject(subject.name) : subject.name });
+  return subject.path && org ? (
+    <Link href={`/${org}/${subject.path}`} className="text-link underline underline-offset-2" data-testid="activity-subject">
+      {name}
+    </Link>
+  ) : (
+    <span data-testid="activity-subject">{name}</span>
+  );
+}
+
 /** The project's audit log, newest first (S18). An action without a label reads "Another change". */
 export function ActivityList({ projectId, limit }: { projectId: string; limit?: number }) {
   const t = useTranslations("projects.activity");
   const format = useFormatter();
   const relativeTime = useRelativeTime();
-  const org = useOrgScope()?.org.slug;
   const audit = useProjectAudit(projectId);
   if (audit.isError) {
     return (
@@ -50,13 +67,7 @@ export function ActivityList({ projectId, limit }: { projectId: string; limit?: 
             {e.subject && (
               <>
                 {" "}
-                {e.subject.path && org ? (
-                  <Link href={`/${org}/${e.subject.path}`} className="text-link underline underline-offset-2" data-testid="activity-subject">
-                    {t("subject", { name: e.entityType === "decision" ? questionSubject(e.subject.name) : e.subject.name })}
-                  </Link>
-                ) : (
-                  <span data-testid="activity-subject">{t("subject", { name: e.entityType === "decision" ? questionSubject(e.subject.name) : e.subject.name })}</span>
-                )}
+                <ActivitySubject subject={e.subject} entityType={e.entityType} />
               </>
             )}
           </span>

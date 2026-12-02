@@ -404,7 +404,7 @@ or operator step it names is written down.
 | G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | open |  |
 | G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | open |  |
 | G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | open |  |
-| G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | open |  |
+| G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | fixed |  |
 | G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | fixed |  |
 | G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | fixed |  |
 | G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | open |  |
@@ -1021,6 +1021,22 @@ or operator step it names is written down.
 - **Files:** `apps/app/src/features/audit/audit-view.tsx` and its test.
 - **Acceptance criteria:** every Activity-tab row with a subject shows its name as a link.
 - **Tests:** a unit test for the audit row.
+- **Resolution:** the Activity tab's "On" column names the subject after its kind, linked to its page:
+  "Model version “Duplex architecture v1”", "BoQ “Duplex quantities”" (`AuditView`, `audit-view.tsx`). The overview's
+  rendering moved into `ActivitySubject` (`activity-list.tsx`), which both lists use: the name quoted, a link to
+  `/{org}/{subject.path}` when the subject has a page, a decision named by its question's subject, plain text when
+  there is no path. The column is a share of the width (it was a fixed 7rem) and a long name wraps (the virtual rows
+  are measured); the org audit (Settings → Audit log, same component) shows it too. No API change: `AuditEvent.subject`
+  is filled for the project and the org audit alike (`AuditReader`). Test: `apps/app/src/features/audit/audit-view.test.tsx`
+  (new; four rows: a run's and a model version's subject linked, a decision's named without a link, a row without a
+  subject shows its kind alone); it fails without the fix (no subject in the column). Running app (own `next dev` on
+  :3200, the local stack, the lane-2 account's sample project at 1440×900): all 8 rows show their subject as a link,
+  "Model version “Duplex architecture v1”" wraps to two lines instead of being cut, header and cells aligned.
+  Checks run: vitest `src/features/audit` and `src/features/projects` (30 passed), app `tsc --noEmit`, eslint on the
+  changed files. Slow checks for the batch: the full `npm run test` and `npm run build:app` (`apps/app` changed); not
+  `mvn verify`, `verify-quantities` or `compare-baseline` (no API, contract, e2e spec, engine input or export:
+  `git diff --stat`: `apps/app/src/features/audit/audit-view.tsx`, `audit-view.test.tsx`,
+  `apps/app/src/features/projects/activity-list.tsx`, docs).
 
 ### G-020 · Two primary buttons on the Models page
 - **Source:** C-53 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
