@@ -137,3 +137,18 @@ test("@c12b review C-56: no horizontal scroll at 390 px on the dashboard, the sh
     expect(scroll, `${route} is ${scroll} px wide at ${width} px`).toBeLessThanOrEqual(width);
   }
 });
+
+test("review C-53 (G-020): the Models page has one primary button with an empty model listed", async ({ page }) => {
+  const owner = await newPerson("Una Uploader");
+  const org = await createOrg(owner, "Upload Firm");
+  const project = await apiAs<{ id: string }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "One primary" });
+  await apiAs(owner, "POST", `/projects/${project.id}/models`, { name: "Structure", discipline: "structure" });
+  await useSession(page.context(), owner);
+  await page.goto(`/${org.slug}/projects/${project.id}/models`);
+  await expect(page.getByTestId("model-Structure")).toBeVisible();
+  // The empty model's "Upload IFC" is there, but as a secondary: the drop zone's "Choose files…" is the one primary.
+  await expect(page.getByTestId("model-Structure").getByRole("button")).toHaveCount(1);
+  const primaries = page.locator("button.bg-action:visible, a.bg-action:visible");
+  await expect(primaries).toHaveCount(1);
+  await expect(primaries).toHaveAttribute("data-testid", "model-drop-choose");
+});

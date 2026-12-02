@@ -122,7 +122,8 @@ function ModelRow({ model: m, base, canUpload }: { model: Schemas["Model"]; base
         {!m.latestVersion && !m.latestAttempt && <p className="text-muted-foreground">{t("list.noVersion")}</p>}
       </div>
       {canUpload && (
-        <UploadButton modelId={m.id} variant={m.latestVersion ? "outline" : "default"} label={m.latestVersion ? t("list.uploadNew") : t("list.upload")} state={upload} />
+        // Review C-53 (G-020): the drop zone's "Choose files…" is the page's one primary; a row's upload is secondary.
+        <UploadButton modelId={m.id} variant="outline" label={m.latestVersion ? t("list.uploadNew") : t("list.upload")} state={upload} />
       )}
     </li>
   );

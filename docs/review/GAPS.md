@@ -405,7 +405,7 @@ or operator step it names is written down.
 | G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | open |  |
 | G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | open |  |
 | G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | open |  |
-| G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | open |  |
+| G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | fixed |  |
 | G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | open |  |
 | G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | open |  |
 | G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | open |  |
@@ -1028,6 +1028,18 @@ or operator step it names is written down.
 - **Files:** `apps/app/app/(app)/[org]/projects/[projectId]/models/page.tsx` (or the upload button component).
 - **Acceptance criteria:** one `bg-action` button on the Models page with an empty model present.
 - **Tests:** a unit or layout assertion counting primaries on the page.
+- **Resolution:** the Models page's row upload is always `outline` ("Upload IFC" on an empty model, "Upload new
+  version" otherwise); the drop zone's "Choose files…" stays the one primary
+  (`apps/app/app/(app)/[org]/projects/[projectId]/models/page.tsx`). Test: `e2e-java/a11y-layout.spec.ts` "review C-53
+  (G-020)" lists a project with one empty model and expects one visible `bg-action` button, `model-drop-choose`. The
+  browser smoke needs the Java harness (`/_test`), so the spec itself runs in the batch's `mvn verify` with
+  `BOQLET_NATIVE_*`; its locators were run against the app instead (own `next dev` on :3100, the local stack,
+  Playwright): before the fix two primaries ("Choose files…", "Upload IFC"), after it one (`model-drop-choose`),
+  the row holding its one (secondary) button. Checks run: app `lint`, `typecheck` (covers `e2e-java`),
+  `src/features/models` unit tests (10 files, 56 tests) green. Slow checks this diff needs in the batch: the app
+  build and the browser smoke (`mvn verify` with the CI variables); it can't affect the engine, Java code, the
+  contract, `verify-quantities` or `compare-baseline` (`git diff --stat`: the models page and `e2e-java/a11y-layout.spec.ts`
+  only, plus docs).
 
 ### G-021 · One hard-coded colour left in the viewer
 - **Source:** C-55 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
