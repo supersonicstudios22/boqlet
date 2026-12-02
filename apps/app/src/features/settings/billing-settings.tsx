@@ -24,11 +24,23 @@ const USAGE_OF: Record<(typeof METERED)[number], "seats" | "activeProjects" | "p
  * Every limit the API enforces, as the plan cards list them (review C-43): the core keys of
  * `EntitlementCatalogue.java`, in its order (`billing-settings.test.ts` checks the two agree).
  */
-export const LISTED = [
+const NUMBERS = [
   "seats", "activeProjects", "ownedOrgsPerUser", "maxModelVersionMb", "maxModelsPerBoq", "processingMinutesPerMonth",
-  "libraryOrgPresets", "auditLogRetentionDays", "shareLinks", "approvalWorkflow", "exportWatermark", "viewerSeatsFree",
-  "approverSeatsFree",
+  "libraryOrgPresets", "auditLogRetentionDays",
 ] as const;
+/** The catalogue's boolean keys (features and the D-20 seat switches). */
+const SWITCHES = ["shareLinks", "approvalWorkflow", "exportWatermark", "viewerSeatsFree", "approverSeatsFree"] as const;
+export const LISTED = [...NUMBERS, ...SWITCHES] as const;
+const IS_SWITCH: ReadonlySet<string> = new Set(SWITCHES);
+
+/**
+ * A plan's value for a listed key as the API enforces it (review G-008): an unset switch is off
+ * (`EntitlementService` reads it with `asBoolean(false)`), an unset number has no limit (`null`).
+ */
+export function planLimit(key: string, v: unknown): boolean | number | null {
+  if (IS_SWITCH.has(key)) return v === true;
+  return typeof v === "number" ? v : null;
+}
 
 /** A plan's price in words: its price, "Free" for a price of 0 or for the default plan without one (C-43). */
 export function priceKind(p: Pick<Plan, "price" | "default">): "price" | "free" | "onRequest" {
@@ -55,8 +67,10 @@ export function BillingSettings() {
   const usage = entitlements.data.usage as Record<string, number | undefined>;
   const free = freeSeatRoles(limits);
   const here = () => window.location.href;
-  const value = (key: string, v: unknown) =>
-    typeof v === "boolean" ? (v ? t("yes") : t("no")) : typeof v === "number" ? t(`units.${key}`, { n: format.number(v) }) : t("unlimited");
+  const value = (key: string, raw: unknown) => {
+    const v = planLimit(key, raw);
+    return typeof v === "boolean" ? (v ? t("yes") : t("no")) : typeof v === "number" ? t(`units.${key}`, { n: format.number(v) }) : t("unlimited");
+  };
 
   return (
     <div className="flex max-w-4xl flex-col gap-8" data-testid="billing-settings" data-plan={billing.data.planId}>

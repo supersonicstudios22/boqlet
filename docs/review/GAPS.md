@@ -393,7 +393,7 @@ or operator step it names is written down.
 | G-005 | E-33 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | partial | medium | — | open |  |
 | G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | open |  |
 | G-007 | D-47 | SSO sign-in skips the second factor, including for platform admins | partial | medium | — | open |  |
-| G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | open |  |
+| G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | fixed |  |
 | G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | open |  |
 | G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | open |  |
 | G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | open |  |
@@ -433,6 +433,7 @@ or operator step it names is written down.
 | G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | open |  |
 | G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | open |  |
 | G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | open |  |
+| G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
 
 ---
 
@@ -695,6 +696,22 @@ or operator step it names is written down.
 - **Acceptance criteria:** Free shows "No" for both seat flags; a plan with the flag on shows "Yes"; numeric limits
   unchanged ("No limit" only for unset numbers).
 - **Tests:** `billing-settings` unit test cases for an unset boolean and a set one.
+- **Resolution:** `billing-settings.tsx` splits `LISTED` into the catalogue's numbers and switches, and the plan
+  cards read each value through `planLimit(key, v)`: an unset switch is off ("No", as `EntitlementService` reads it
+  with `asBoolean(false)`), an unset number has no limit ("No limit"), a set value shows as before. This also fixes
+  the other three switches (`shareLinks`, `approvalWorkflow`, `exportWatermark`), which read "No limit" on any plan
+  that left them unset. Test: `billing-settings.test.ts` "reads an unset switch as off…" (fails without the fix:
+  `planLimit is not a function`; passes with it). Confirmed in the running app (`next dev` on :3000 over the local
+  stack, a throwaway account and org, Playwright): Free's card reads "No" for both seat switches, "1" seats, "1" org
+  per person; Professional and Team read "No limit" for orgs per person and Enterprise for every number; with
+  Professional's `viewerSeatsFree` set to true in the page's billing response (route interception, no shared plan
+  edited) its card reads "Yes" and approvers "No". Checks: entry and after, the settings and api unit tests (14
+  files, 63 then 64 tests), app `tsc --noEmit`, `eslint` on the two files. The diff touches only
+  `apps/app/src/features/settings/billing-settings.{tsx,test.ts}` and docs (`git diff --stat`): no engine input, API,
+  contract, worker or export, so compare-baseline (both layers), `verify-quantities` and `mvn verify` can't be
+  affected; the batch needs the app's `npm run test`, `build:app`, `bundle:check` and the browser smoke (`@c10`
+  covers the billing page). Nothing left to CI beyond that. Found on the way: **G-048** (an org on a private plan,
+  the only place a seat switch is on today, sees no card of its own plan).
 
 ### G-009 · BoQ and review emails don't name the project, the submitter's message or the open questions
 - **Source:** C-49 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
@@ -1277,6 +1294,27 @@ or operator step it names is written down.
   test and the C-23 position-ref cases give the same sections as today.
 - **Tests:** a bounded-time test on the crafted Ref; an equality test against the old regex on ordinary Refs.
 
+### G-048 · An org on a private plan sees its plan id as the plan's name and no card with its own terms
+- **Source:** found by G-008 (C-43, D-18) · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-43 — the billing page shows every enforced limit of the org's plan with its real value;
+  D-18 — the org's own plan card shows the terms of the version it is on.
+- **What exists (evidence):** `EntitlementService.plans()` (`EntitlementService.java:47`) lists only public plans
+  (`WHERE p.public`), and `subscription()` fills `Subscription.plans` from it, so the D-18 own-version overlay
+  (`:96`) finds nothing for an org on a private plan. The billing page then heads "audit-d1-seats plan" (the id, from
+  `current?.name ?? planId` in `billing-settings.tsx`) and no card lists the org's own limits (seen in the G-008
+  check: a throwaway org moved to the local private plan `audit-d1-seats`, cards free, professional, team,
+  enterprise). Private plans are how custom deals are set (the admin's visibility switch), and today every plan with
+  a D-20 seat switch on is private, so no owner sees a "Yes" for a seat switch on their own plan.
+- **Missing / wrong:** the org's own plan is missing from the billing response when it isn't public.
+- **Fix approach:** include the org's own plan in `Subscription.plans` (current version's terms, D-18) when it isn't
+  public, without making it choosable (checkout and plan requests keep refusing private plans); the card shows
+  "Current plan" as today. No contract change if it rides in `plans`; otherwise a `currentPlan` field (contract first).
+- **Files:** `services/api/src/main/java/com/boqlet/api/billing/EntitlementService.java`,
+  `apps/app/src/features/settings/billing-settings.tsx` (only if the card needs it), `tests/scenarios/billing*.test.ts`.
+- **Acceptance criteria:** an org on a private plan sees the plan's name in the heading and its card with its limits;
+  other orgs don't see that plan; choosing or requesting it is still refused.
+- **Tests:** a billing scenario test for an org on a private plan (own card present, other org's list unchanged).
+
 ---
 
 ## 6. Order of work
@@ -1332,5 +1370,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 45 | G-037 | No CI job builds the core without the pricing module or runs the module suite | low | — | M |
 | 46 | G-027 | Seven nightly API-budget runs not yet observed and recorded | low | — | S |
 | 47 | G-047 | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | medium | — | S |
+| 48 | G-048 | An org on a private plan sees its plan id as the plan's name and no card with its own terms | medium | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
