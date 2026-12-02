@@ -25,6 +25,9 @@ product's path rather than the CLI's: on the current code S12-default then succe
 (the in-memory ParsedModel holds a value JSON turns into a string). Use --parse-cache for quick iterations and
 the default for the exit check.
 
+The engine layer runs with IFC_BOQ_STRICT_INVARIANTS=1 (unless set): a result that breaks an invariant is that run's
+error, as in the engine tests (review B-01, G-034).
+
 Exit code: 0 no differences, 1 differences found, 3 a layer could not run (e.g. the stack is down).
 Each run is compared in two passes (review E-41, N-102): first every line's quantity, unit and element count,
 uncapped (the engine's lines.json, the stack's lines.json.gz), with a summary of the lines and questions
@@ -60,6 +63,11 @@ SCRATCH = REVIEW / "_scratch"
 # old dev build) is replaced by an empty folder so a developer's local files can't change results.
 EMPTY_USER = SCRATCH / "empty-user-presets"
 os.environ["IFC_BOQ_USER_PRESETS"] = str(EMPTY_USER)
+# Review B-01, G-034: the engine layer checks every result's invariants strictly, as the engine tests do, so a soft
+# violation is that run's error (InvariantError, named in the differences) instead of a log line a --capture could
+# take into the baseline. The stack layer's worker runs in Docker and is not affected. IFC_BOQ_STRICT_INVARIANTS=0
+# turns it off for one investigation.
+os.environ.setdefault("IFC_BOQ_STRICT_INVARIANTS", "1")
 for sub in ("rules", "dictionaries", "classifications"):
     (EMPTY_USER / sub).mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ROOT / "engine"))

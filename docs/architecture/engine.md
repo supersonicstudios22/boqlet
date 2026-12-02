@@ -428,7 +428,8 @@ keeps parsed.json, result.json and summary.json per file to compare runs after a
 
 `conftest.py` parses the Duplex once per session (about 5 s) and turns the result invariants strict
 (`IFC_BOQ_STRICT_INVARIANTS=1`, review B-01): every `get_boq` in a test raises on a violation
-(`test_invariants.py` feeds broken results). `npm run test:engine` runs them
+(`test_invariants.py` feeds broken results); so does the review's `compare-baseline` for its engine layer (G-034), so a
+violation is that run's error there, never a log line a `--capture` could keep. `npm run test:engine` runs them
 all (211 collected); how they fit the other suites: [docs/testing/README.md](../testing/README.md).
 
 ## Measured on the Duplex (2.4 MB, 218 elements)

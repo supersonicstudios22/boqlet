@@ -419,7 +419,7 @@ or operator step it names is written down.
 | G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed |  |
 | G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | open |  |
 | G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | open |  |
-| G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | open |  |
+| G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | fixed |  |
 | G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | open |  |
 | G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | fixed |  |
 | G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | open |  |
@@ -1250,6 +1250,20 @@ or operator step it names is written down.
 - **Files:** `.github/workflows/ci.yml` (or `docs/review/tools/compare_baseline.py`).
 - **Acceptance criteria:** a forced invariant violation fails the CI compare step.
 - **Tests:** none beyond CI.
+- **Resolution:** `compare_baseline.py` sets `IFC_BOQ_STRICT_INVARIANTS=1` for itself unless the caller set it (`=0`
+  turns it off for an investigation), so the engine layer runs strictly everywhere: in CI's subset step and in every
+  local compare or `--capture` (a capture can no longer take a violation into the baseline as a log line). Chosen over
+  an `env:` on the CI step: one place, and the local exit checks get the same rule. The stack layer (the Docker worker)
+  is unchanged. Found on the way: without the fix a *new* soft violation already failed the step, through the log
+  difference it makes (a forced one on S01: 406 differences, exit 1); what was open was a violation captured into the
+  baseline, which would then compare equal. Proof with a temporary forced soft violation in `invariants.py` (reverted):
+  with the fix S01-default ends `error InvariantError` with "forced violation" named in the differences, exit 1;
+  `IFC_BOQ_STRICT_INVARIANTS=0` gives back the old log-only behaviour. No engine baseline run (all 34) holds a
+  `log.invariants.violation` entry, so strict mode can't change a clean run: the CI subset (S01–S05, S09) gives 0
+  differences, exit 0, with the fix. `engine.md` says compare-baseline runs strictly. Slow checks for the batch: the
+  engine layer of `compare-baseline` (its tool changed; the CI subset already run here, 0 differences); not
+  `verify-quantities`, the stack layer, `npm run test`, the build or `mvn verify` (`git diff --stat`:
+  `docs/review/tools/compare_baseline.py`, `docs/architecture/engine.md`, docs).
 
 ### G-035 · The stale-edit question says "Its elements feed no line yet"
 - **Source:** D-36 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
