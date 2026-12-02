@@ -1854,8 +1854,9 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 47 | G-047 | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | medium | — | S |
 | 48 | G-048 | An org on a private plan sees its plan id as the plan's name and no card with its own terms | medium | — | S |
 | 49 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
-| 48 | G-102 | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | low | — | S |
-| 49 | G-103 | The dashboard's Projects heading row is 14 px wider than a 320 px screen | low | — | S |
-| 50 | G-104 | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | medium | — | M |
+| 50 | G-101 | F02's status block still says the project's unit system has no effect | low | — | S |
+| 51 | G-102 | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | low | — | S |
+| 52 | G-103 | The dashboard's Projects heading row is 14 px wider than a 320 px screen | low | — | S |
+| 53 | G-104 | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | medium | — | M |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
