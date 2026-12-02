@@ -426,7 +426,7 @@ or operator step it names is written down.
 | G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | open |  |
 | G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | open |  |
 | G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | open |  |
-| G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | open |  |
+| G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | fixed |  |
 | G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | open |  |
 | G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | open |  |
 | G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | fixed |  |
@@ -1325,6 +1325,22 @@ or operator step it names is written down.
 - **Files:** the BoQ workspace header component (`apps/app/src/features/boq-sheet/…header`).
 - **Acceptance criteria:** at 1440×900 the line count reads in full.
 - **Tests:** a layout assertion in the workspace e2e.
+- **Resolution:** reproduced first (own `next dev` on :3200 against the local stack, Playwright, the sample Duplex
+  BoQ at 1440×900): the summary span was 66 px wide and cut ("44 line…") beside Complete, "5 lines to confirm",
+  "3 optional questions" and three actions. The run summary in `boqs/boq-header.tsx` (`CurrentRunSummary`) is now two
+  pieces: the line count (`run-line-count`, `shrink-0`, no wrap) and "· generated …" (`run-generated`, `min-w-0
+  truncate`), so the time gives way first and the count never does; the whole sentence stays the hover title. New
+  message keys `boqs.run.lineCount` and `boqs.run.generatedWhen` (en, sr; `summary` stays as the title). After the fix
+  at 1440×900 the count reads "44 lines" in full (62 px, not cut) and the time collapses; at 1920 and 1024 px (where
+  the header wraps) both read in full. No decision row: DEC-128's one line is kept. Tests: `e2e-java/workspace.spec.ts`
+  "@c1-layout C-01" now expects `run-line-count` to read "N lines" and not be cut at 1440×900 (it fails without the
+  fix: the element doesn't exist and the old span was cut); it runs in the batch's browser smoke, since the e2e-java
+  harness (`/_test`) isn't on the local stack. Checks run: eslint on the two files, app `tsc --noEmit`, vitest
+  `src/i18n` + `src/features/boqs` (13 files, 71 tests) green. Slow checks this diff needs in the batch: **the app
+  build** and **the browser smoke** (`mvn verify` with the CI variables) for `workspace.spec.ts`. It can't affect the
+  engine, Java, the contract, `verify-quantities` or `compare-baseline` (`git diff --stat`:
+  `apps/app/src/features/boqs/boq-header.tsx`, `apps/app/messages/{en,sr}/boqs.json`,
+  `apps/app/e2e-java/workspace.spec.ts`, docs).
 
 ### G-042 · The Models page overflows at 390 px (423 px wide)
 - **Source:** C-56 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S

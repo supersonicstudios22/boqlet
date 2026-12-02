@@ -9,7 +9,8 @@ import { apiAs, createOrg, newPerson, useSession, waitFor, type Person } from ".
  *   viewport's height; "Model open" and the split are the user's preferences, the same in a fresh browser.
  * - C-02: beside the model, at 1440 and 1024 px, every derived, manual and to-confirm line shows its status mark.
  * - C-01: at 1440×900 the sheet fills the screen: one scroll container (the grid), ≥ 20 rows in view with the
- *   "not in the models" notice collapsed, the toolbar in its fixed order, no layout shift when a line is ticked.
+ *   "not in the models" notice collapsed, the toolbar in its fixed order, no layout shift when a line is ticked, the
+ *   header's line count in full (G-041).
  */
 
 test.describe.configure({ timeout: 360_000 });
@@ -63,6 +64,11 @@ test("@c1-layout C-01: the sheet fills the screen at 1440×900, one scroll conta
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("sheet-grid")).toBeVisible({ timeout: 60_000 });
   await dayToDay(page);
+
+  // The one-line header (G-041): the run's line count reads in full; "generated …" gives way first.
+  const lineCount = page.getByTestId("run-line-count");
+  await expect(lineCount).toHaveText(/^\d+ lines?$/);
+  expect(await lineCount.evaluate((el) => el.getBoundingClientRect().width > 0 && el.scrollWidth <= el.clientWidth)).toBe(true);
 
   // The page is exactly the viewport: neither the document nor main scrolls; the grid does.
   await expect

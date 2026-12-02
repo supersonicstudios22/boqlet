@@ -63,6 +63,8 @@
     "waiting": "Čeka na početak",
     "notGenerated": "Još nije obračunat",
     "summary": "{lines, plural, one {# stavka} few {# stavke} other {# stavki}} · obračunato {when}",
+    "lineCount": "{lines, plural, one {# stavka} few {# stavke} other {# stavki}}",
+    "generatedWhen": "· obračunato {when}",
     "needsInput": "{count, plural, one {# pitanje zahteva} few {# pitanja zahtevaju} other {# pitanja zahteva}} odgovor pre nego što ovaj predmer bude potpun",
     "openQuestions": "Otvorena pitanja",
     "failed": "Obračun nije uspeo: {message}",

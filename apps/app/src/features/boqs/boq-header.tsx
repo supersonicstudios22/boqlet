@@ -321,12 +321,19 @@ function CurrentRunSummary({ run, base, relative }: { run: Run; base: string; re
   const questions = useQuestions(run.id);
   // review C-20: one line — complete or not, then what is left to look at
   const status = statusLine(run, questions.data ? counts(questions.data) : undefined);
-  const summary = t("summary", { lines: stats?.lines ?? 0, when: relative(run.finishedAt ?? run.createdAt) });
+  const lines = stats?.lines ?? 0;
+  const when = relative(run.finishedAt ?? run.createdAt);
   return (
     <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 xl:flex-nowrap" data-testid="current-run" data-status={run.status} data-run={run.id}>
-      {/* On one line with the name and the actions (review C-01): the figures give way first, in full on hover. */}
-      <span className="min-w-0 truncate tabular-nums" title={summary}>
-        {summary}
+      {/* On one line with the name and the actions (review C-01): "generated …" gives way first, in full on hover; the
+          line count never does (G-041). */}
+      <span className="flex min-w-0 items-baseline gap-x-1 tabular-nums" title={t("summary", { lines, when })} data-testid="run-summary">
+        <span className="shrink-0 whitespace-nowrap" data-testid="run-line-count">
+          {t("lineCount", { lines })}
+        </span>
+        <span className="min-w-0 truncate" data-testid="run-generated">
+          {t("generatedWhen", { when })}
+        </span>
       </span>
       {status.complete ? (
         <span className="label-caps shrink-0" data-testid="run-complete">

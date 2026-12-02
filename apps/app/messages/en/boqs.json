@@ -63,6 +63,8 @@
     "waiting": "Waiting to start",
     "notGenerated": "Not generated yet",
     "summary": "{lines, plural, one {# line} other {# lines}} · generated {when}",
+    "lineCount": "{lines, plural, one {# line} other {# lines}}",
+    "generatedWhen": "· generated {when}",
     "needsInput": "{count, plural, one {# question needs} other {# questions need}} an answer before this BoQ is complete",
     "openQuestions": "Open questions",
     "failed": "Generating failed: {message}",
