@@ -50,6 +50,16 @@ export function elementCount(q: Pick<Question, "guids" | "occurrences">): number
   return q.guids?.length ? new Set(q.guids).size : q.occurrences;
 }
 
+/**
+ * Review C-15, G-035: what the "affects" line under a question says. `lines` lists the lines its elements feed, `none`
+ * says they feed none yet; nothing (undefined) for a question that names no elements (a stale or orphaned edit,
+ * keyed to a line by its own message): the API sends every question an `affectedLines`, empty when the engine gave none.
+ */
+export function affectsShown(q: Pick<Question, "guids" | "affectedLines">): "lines" | "none" | undefined {
+  if (q.affectedLines?.length) return "lines";
+  return q.affectedLines && q.guids?.length ? "none" : undefined;
+}
+
 /** Kinds present, in list order (for the kind filter). */
 export function kindsOf(list: readonly Question[]): string[] {
   return [...new Set(list.map((q) => q.kind))];

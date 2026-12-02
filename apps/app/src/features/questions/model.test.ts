@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Question, Term } from "@/api/hooks/decisions";
-import { alikeKey, bulkKey, counts, groupAlike, decisionMessage, groupByModel, describeAnswer, elementCount, termLabel, filterQuestions, initialValue, searchTerms, selectable, sortQuestions, splitByEffect, termPath } from "./model";
+import { affectsShown, alikeKey, bulkKey, counts, groupAlike, decisionMessage, groupByModel, describeAnswer, elementCount, termLabel, filterQuestions, initialValue, searchTerms, selectable, sortQuestions, splitByEffect, termPath } from "./model";
 
 const decision = (answer: string | number | boolean | null): NonNullable<Question["decision"]> => ({
   id: "d",
@@ -206,5 +206,19 @@ describe("alike questions (review E-08)", () => {
   it("keeps questions with another answer control apart", () => {
     const other = pile("b", { answer: { kind: "choice", options: [{ value: "architecture", label: "A" }, { value: "services", label: "M" }] } });
     expect(groupAlike([pile("a"), other])).toHaveLength(2);
+  });
+});
+
+describe("affectsShown (review C-15, G-035)", () => {
+  const line = { key: "walls | x", description: "Walls", unit: "m2", quantity: 12 };
+  it("lists the lines a question's elements feed, or says they feed none", () => {
+    expect(affectsShown(q("a", { guids: ["g1"], affectedLines: [line] }))).toBe("lines");
+    expect(affectsShown(q("b", { guids: ["g1"], affectedLines: [] }))).toBe("none");
+  });
+  it("says nothing for a question that names no elements, as a stale edit's (the API sends it an empty list)", () => {
+    const stale = q("stale_override:walls | x:96.38", { kind: "stale_override", params: { lineKey: "walls | x" }, affectedLines: [], guids: [] });
+    expect(affectsShown(stale)).toBeUndefined();
+    expect(affectsShown(q("orphan:walls | x", { kind: "orphan_override", affectedLines: [] }))).toBeUndefined();
+    expect(affectsShown(q("c", { guids: ["g1"] }))).toBeUndefined();
   });
 });

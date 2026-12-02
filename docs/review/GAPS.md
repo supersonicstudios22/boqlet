@@ -420,7 +420,7 @@ or operator step it names is written down.
 | G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | fixed |  |
 | G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | open |  |
 | G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | fixed |  |
-| G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | open |  |
+| G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | fixed |  |
 | G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | fixed |  |
 | G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | open |  |
 | G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | open |  |
@@ -1288,6 +1288,21 @@ or operator step it names is written down.
 - **Files:** `engine/ifc_boq/overrides.py` or `apps/app/src/features/questions/questions-tab.tsx`.
 - **Acceptance criteria:** the stale question names its line (or shows no such text), never "feed no line".
 - **Tests:** `test_overrides.py` asserts `affectedLines` on the stale question, or a questions-tab unit test.
+- **Resolution:** the cause is wider than the stale question: the engine gives `affectedLines` only to questions that
+  name elements (`pipeline.affected_lines`, by `guids`; checked: the stale question carries neither), but the Java
+  contract model defaults the list to `[]` (`QuestionWithDecision.affectedLines = new ArrayList<>()`), so every question
+  without elements (`stale_override`, `orphan_override`) reached the tab with an empty list and read "Its elements feed
+  no line yet". Fixed in the app (the gap's second approach, chosen over giving the stale question an `affectedLines`
+  in the engine: its message already names the line and both values, the fix covers the orphaned edit too, and no
+  engine output, question text or id changes): `model.affectsShown(q)` says `lines` when the list has lines, `none`
+  only when the question names elements (`guids`) that feed none, and nothing otherwise; `questions-tab.tsx` uses it.
+  Test: `model.test.ts` "affectsShown" (a stale and an orphan question with the API's empty list show nothing; failed
+  with the old rule `affectedLines ? … : …` put back, 1 of 22). Checks run: vitest `src/features/questions` (5 files,
+  33 passed), eslint, `tsc --noEmit`. Not confirmed in the running app: a stale question needs a second model version
+  under an edited line, i.e. an upload and parse on the shared stack, and the rendered branch is the helper's result
+  alone. Slow checks for the batch: the full `npm run test` and `npm run build:app` (`apps/app` changed); not
+  `verify-quantities`, `compare-baseline` or `mvn verify` (`git diff --stat`:
+  `apps/app/src/features/questions/model.ts`, `model.test.ts`, `questions-tab.tsx`, docs).
 
 ### G-036 · The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule)
 - **Source:** D-40 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S

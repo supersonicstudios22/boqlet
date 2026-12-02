@@ -21,7 +21,7 @@ import { useUnit } from "@/i18n/units";
 import { cn } from "@/lib/utils";
 import { AnswerControl, type AnswerContext } from "./answer-control";
 import { useAnswerFlow } from "./answer-flow";
-import { counts, describeAnswer, elementCount, filterQuestions, groupAlike, groupByModel, initialValue, kindsOf, NOT_RELEVANT, selectable, splitByEffect, termPath, type AnswerState } from "./model";
+import { affectsShown, counts, describeAnswer, elementCount, filterQuestions, groupAlike, groupByModel, initialValue, kindsOf, NOT_RELEVANT, selectable, splitByEffect, termPath, type AnswerState } from "./model";
 import { AnswersElsewhere } from "./elsewhere";
 import { NameProposalsControl } from "./name-proposals";
 import { PromoteDialog } from "./promote-dialog";
@@ -336,6 +336,7 @@ function QuestionRow({
   const count = elementCount(q);
   const initial = initialValue(q);
   const affected = q.affectedLines ?? [];
+  const affects = affectsShown(q);
   const more = (q.affectedLineCount ?? affected.length) - Math.min(affected.length, SHOWN_LINES);
   const source = typeof q.params?.source === "string" ? q.params.source : undefined;
   const [value, setValue] = useState<Answer | undefined>(initial.value);
@@ -386,9 +387,9 @@ function QuestionRow({
         </div>
         {/* review D-24: how the firm's other projects answered, and the firm's answer */}
         <AnswersElsewhere others={q.otherAnswers} firm={q.firmAnswer} current={answered?.answer} answered={!!answered} type={q.answer} lookups={{ terms: byId }} busy={busy} onUse={canAnswer ? onAnswer : undefined} />
-        {q.affectedLines && (
+        {affects && (
           <p className="text-muted-foreground" data-testid="question-affects">
-            {affected.length === 0
+            {affects === "none"
               ? t("affectsNone")
               : t("affects", {
                   lines: affected
