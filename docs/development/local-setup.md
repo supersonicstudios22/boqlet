@@ -11,6 +11,8 @@ other backend: the mock API was removed (P53).
 - **Python 3.10–3.13** on your PATH (`python3`, or `py` on Windows) for the engine's own tests and
   CLI: `npm install` creates `engine/.venv` (use `IFC_BOQ_PYTHON=/path/to/python npm install` to pick
   one; if Python is missing, npm still installs and prints what to do; `npm run setup:engine` later).
+  It installs the pinned versions of `engine/requirements-dev.lock`, and again after a pull that changes a lock
+  ([engine dependencies](engine-dependencies.md)).
 - **Docker with Compose v2** (Docker Desktop on Windows and macOS) for the backend. The images build
   the Java service with Maven and install the engine inside Docker, so Java, Maven and Python are not
   needed on the host to run the product.

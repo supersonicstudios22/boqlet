@@ -64,6 +64,7 @@ docs/
     environment.md             every environment variable, by component
     workflow.md                how to work: before a task, while working, what to ask, what to record
     contract-changes.md        how to change the HTTP contract; the C-series log
+    engine-dependencies.md     the engine's pinned Python packages (the locks) and how to upgrade one
     design-guidelines.md       the owner's visual direction (P43): tokens, type, colour meanings
     design-system.md           components and patterns (the guidelines win where they differ)
   brand/                       the owner's logo: boqlet.svg, and the animation (boqlet.mp4, boqlet.gif) the sign-in splash follows

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
- * Creates engine/.venv and installs the Python engine into it.
- * Runs automatically after `npm install` (postinstall); rerun with `npm run setup:engine`.
+ * Creates engine/.venv and installs the Python engine into it, at the pinned versions of
+ * engine/requirements-dev.lock (the runtime lock plus the dev tools; review G-051).
+ * Runs automatically after `npm install` (postinstall), and again whenever a lock or pyproject.toml
+ * changes; rerun with `npm run setup:engine`.
  *
  * Skips quietly when IFC_BOQ_SKIP_ENGINE_SETUP=1, and never fails `npm install`:
  * if Python is missing it prints what to do instead.
@@ -42,11 +44,12 @@ function findPython() {
   return null;
 }
 
-const reqFile = join(engine, "requirements.txt");
-const pyproject = join(engine, "pyproject.toml");
+// Review G-051: the locks, not the ranges in requirements.txt, decide what is installed.
+const lockFile = join(engine, "requirements-dev.lock");
 const hash = createHash("sha256")
-  .update(readFileSync(reqFile))
-  .update(readFileSync(pyproject))
+  .update(readFileSync(join(engine, "requirements.lock")))
+  .update(readFileSync(lockFile))
+  .update(readFileSync(join(engine, "pyproject.toml")))
   .digest("hex");
 
 if (!force && existsSync(venvPython) && existsSync(stamp) && readFileSync(stamp, "utf8") === hash) {
@@ -75,7 +78,7 @@ if (!existsSync(venvPython) || force) {
   run(py.cmd, [...py.args, "-m", "venv", venv], `creating engine/.venv with Python ${py.version}`);
 }
 run(venvPython, ["-m", "pip", "install", "--upgrade", "pip", "--quiet"], "upgrading pip");
-run(venvPython, ["-m", "pip", "install", "-r", reqFile, "--quiet"], "installing engine dependencies (ifcopenshell, trimesh, ...) - first time takes a minute");
+run(venvPython, ["-m", "pip", "install", "-r", lockFile, "--quiet"], "installing the pinned engine dependencies (ifcopenshell, trimesh, ...) - first time takes a minute");
 run(venvPython, ["-m", "pip", "install", "-e", ".", "--no-deps", "--quiet"], "installing the engine package (editable)");
 writeFileSync(stamp, hash);
 log(`ready (${venvPython}, ${statSync(venvPython).isFile() ? "ok" : "?"})`);

@@ -1,4 +1,5 @@
-# Engine runtime. Keep in sync with pyproject.toml.
+# The ranges the engine accepts (runtime, then dev). Keep in sync with pyproject.toml. What is installed is pinned in
+# requirements.lock and requirements-dev.lock (review G-051): docs/development/engine-dependencies.md.
 ifcopenshell>=0.8.0,<0.9.99
 numpy>=1.26
 trimesh>=4.4

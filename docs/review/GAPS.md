@@ -442,6 +442,7 @@ or operator step it names is written down.
 | G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | open |  |
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | open |  |
 | G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | open |  |
+| G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | fixed |  |
 | G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | open |  |
 
 ---
@@ -2100,6 +2101,54 @@ or operator step it names is written down.
   project's answered questions.
 - **Tests:** the scenario's second-run assertion; a Java or app unit test.
 
+
+### G-051 · The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results
+- **Source:** found by the orchestrator's merged-batch check during `/fix-gaps all` (B-01, the baseline's reproducibility) · **Type:** leftover · **Severity:** medium · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** B-01 — the baseline reproduces the product's numbers; CLAUDE.md rule 7 (a number changes only on purpose, with `HAND_BOQ` and the baseline updated in the same commit).
+- **What exists (evidence):** `engine/pyproject.toml` and `engine/requirements.txt` give only lower bounds (`ifcopenshell>=0.8.0,<0.9.99`, `trimesh>=4.4`, `manifold3d>=2.5`, `numpy>=1.26`, …); CI (`ci.yml:35,151`), the nightly (`nightly.yml:41,81`) and the pilot's engine image (`ops/pilot/engine.Dockerfile:10`, `pip install -e .`) install whatever is newest. A fresh `npm install` on 2026-12-02 resolved ifcopenshell 0.9.0 → 0.9.0.post1, trimesh 5.1.1 → 5.2.2, manifold3d 3.5.4 → 3.5.5 (and others). On the same code, `compare-baseline --layer engine` then gave 124,477 differences in S06-default, S10-default, S10-nl and F02-default, all in `result.checks` (which elements are "not watertight" / had "inconsistent face winding": e.g. S06 gains "3 IfcFlowSegment element(s) are not watertight"); with the older set the same four runs gave 0 differences. No line or question moved in these four runs, but the geometry kernel decides measured volumes too, so a library release can move a quantity with no commit in this repository.
+- **Missing / wrong:** no lock: the numbers a firm gets depend on the day the image was built, and the review baseline can drift without a code change.
+- **Fix approach:** a pinned lock for the runtime (e.g. `engine/requirements.lock` from `pip-compile`/`uv pip compile`, hashes optional) used by `scripts/setup-engine.mjs`, both workflows and `ops/pilot/engine.Dockerfile`; upgrades become deliberate commits that rerun `compare-baseline` and capture intended differences; pin to the versions the current baseline was captured with (ifcopenshell 0.9.0, trimesh 5.1.1, manifold3d 3.5.4, numpy 2.2.6, …: `pip freeze` of an environment that reproduces the baseline with 0 differences). Keep the dependency audit (`pip-audit`) running against the lock.
+- **Files:** `engine/requirements*.txt` / a new lock, `engine/pyproject.toml`, `scripts/setup-engine.mjs`, `.github/workflows/ci.yml`, `.github/workflows/nightly.yml`, `ops/pilot/engine.Dockerfile`, `docs/development/local-setup.md`, `docs/architecture/engine.md`.
+- **Acceptance criteria:** a fresh `npm install` in a new worktree and the CI and pilot images install exactly the locked versions; `compare-baseline --layer engine` in a fresh worktree gives 0 differences; the docs say how to upgrade a dependency (lock, compare, capture, commit).
+- **Tests:** a check (CI step or engine test) that the installed versions of the geometry libraries match the lock.
+- **Resolution:** the engine's packages are pinned (D301). `engine/requirements.lock` (the runtime's closure, 46
+  lines) and `engine/requirements-dev.lock` (`-r` it, plus the dev tools, 18) were resolved in a new Python 3.10 venv
+  from `requirements.txt` constrained by `pip freeze` of the main checkout's `engine/.venv` (the environment that
+  reproduces the baseline): all 63 packages at its versions (ifcopenshell 0.9.0, trimesh 5.1.1, manifold3d 3.5.4,
+  numpy 2.2.6, shapely 2.1.2, networkx 3.4.2, …), except two taken for `pip-audit` findings that no number reads:
+  opentelemetry-api 1.45.1 → 1.45.3 (FastAPI's tracing API, a ReDoS advisory) and pillow, pinned per Python
+  (12.3.0 on 3.10, 13.0.0 from 3.11: the fix for its 58 advisories needs 3.11; the image runs 3.12). One lock for
+  every Python, not one per version: every pin has binary wheels for CPython 3.10, 3.12 and 3.13 on manylinux x86_64
+  and Windows x64 (and macOS arm64), checked with `pip install --dry-run --only-binary=:all: --platform …
+  --python-version …`; `exceptiongroup`/`tomli` (`python_version < "3.11"`) and `tzdata`/`colorama` (`sys_platform ==
+  "win32"`) carry markers. Installs: `scripts/setup-engine.mjs` installs `requirements-dev.lock` and then the engine
+  `--no-deps` (its stamp now hashes the two locks and `pyproject.toml`, so `npm install` after a pull that moves a pin
+  reinstalls); CI's core job and the nightly's two jobs `pip install -r engine/requirements.lock` then `--no-deps -e`;
+  the workbooks job the dev lock; the engine matrix through `npm ci`; `ops/pilot/engine.Dockerfile` (so the local
+  stack too) installs the lock in its own layer, then the engine `--no-deps`; `pip-audit` reads
+  `engine/requirements.lock`. The check: `engine/tests/test_dependency_lock.py` (in every `test:engine`, so all three
+  CI legs) fails when an installed version differs from a lock (naming each package and its pin), when a package is
+  pinned twice for one environment, or when a requirement of `pyproject.toml` is not locked within its range. Docs:
+  `docs/development/engine-dependencies.md` (the files, the wheels, how to upgrade: lock, compare, capture, commit),
+  linked from local-setup, commands, the docs index, engine.md, overview.md and the testing README's CI table.
+  Acceptance, on this machine: a fresh venv from the lock (Python 3.10.7, `scratchpad/g051/venv-fresh`) holds
+  exactly the baseline's 63 versions; `compare_baseline.py --layer engine` with it (`PYTHONPATH=engine`) gave
+  0 differences in all 34 runs (S06-default, S10-default, S10-nl and F02-default, which had moved with the newer releases, included; run 20261202-143514, before the two changes below); the lane's `engine/.venv`, deleted and recreated by `setup-engine.mjs` (as `npm install` does),
+  installed the locked versions (it had ifcopenshell 0.9.0.post1, trimesh 5.2.2, manifold3d 3.5.5 before) and
+  `test_dependency_lock.py` passes there (3 passed); in the old venv it failed naming ifcopenshell, trimesh,
+  manifold3d and eleven others. `pip-audit` on the lock: no known vulnerabilities as Python 3.12 on Linux resolves it
+  (the audit job's and the image's); on 3.10 only pillow 12.3.0's advisories (no fixed release for 3.10). The
+  final lock's two changes after the full comparison (opentelemetry-api, and pillow 13 which a 3.10 venv doesn't
+  install) were installed into that venv and S01, S05, S09 and S05-imperial rerun: 0 differences (run 20261202-145334). Checks run: ruff on the new test, `test_dependency_lock.py`, `test_duplex.py`,
+  `test_export_formats.py`, `test_worker.py` (78 passed) on the locked venv. Slow checks for the batch: the engine
+  layer of `compare-baseline` and `verify-quantities` (an engine input changed: the installed libraries; this lane's
+  run above already gives 0), the stack layer after `npm run local:up` (the engine image now installs the lock), the
+  full `npm run test` (engine tests). Not affected: `mvn verify`, `build:app` (no `services/api`, contract, scenario,
+  `apps/app` or `packages/` change). Left to CI: the 3.12 and 3.13 legs (pillow 13 there) and the image build.
+  `git diff --stat`: `.github/workflows/{ci,nightly}.yml`, `ops/pilot/engine.Dockerfile`, `scripts/setup-engine.mjs`,
+  `engine/requirements.txt` (a comment), `engine/requirements{,-dev}.lock` (new), `engine/tests/test_dependency_lock.py`
+  (new), docs. `package-lock.json` unchanged.
+
 ---
 
 ### G-051 · The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results
@@ -2184,6 +2233,7 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 54 | G-050 | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | low | — | S |
 | 55 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
 | 56 | G-052 | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | medium | G-004 | L |
+| 55 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
 | 56 | G-105 | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

@@ -44,7 +44,7 @@ Every npm script, run from the repository root (`package.json`). The most used o
 | `npm run boq -- <file.ifc> [more.ifc] --out boq.xlsx` | Command-line run, no backend. Several files are federated. `--rules`, `--dict`, `--class`, `--decisions`, `--disciplines`, `--json`, `--save-parsed`, `--quiet`; `--out` writes the format its extension names (`.xlsx`, `.csv`, `.pdf`, `.ifc`) or `--format xlsx|csv|pdf|dimsheet|ifc` (the API's export formats, review D-40); `--help` for all. Exit code 0 complete, 2 needs input (blocking questions), 3 a file the engine refuses (`error (<code>): <file>: <message>` on stderr: `not_ifc`, `truncated_file`, `no_project`, `too_complex`) |
 | `npm run corpus -- <folder>` | Run every IFC in a folder; one summary row per file, schema-validated. Use before adding fixtures |
 | `npm run catalogue` | Regenerate `docs/testing/ifc-corpus-catalogue.md` from `fixtures/corpus/catalogue.json` |
-| `npm run setup:engine` | Recreate the Python venv (after editing `engine/requirements.txt`) |
+| `npm run setup:engine` | Install the engine into its venv at the pinned versions (`engine/requirements-dev.lock`; `npm install` does it when a lock changes). Upgrading a pin: [engine-dependencies.md](engine-dependencies.md) |
 | `npm run import:uniclass` | Download Uniclass 2015 EF into `presets/classifications/uniclass2015-ef/codelist.json` |
 | `npm run i18n:pseudo -w @ifc-boq/app` | Write the pseudo-locale (`apps/app/messages/en-XA`) from the English messages (F15) |
 | `npm run start -w @ifc-boq/app` | Serve a production build of the app (`build:app` first) on port 3000 |

@@ -39,7 +39,8 @@ jobs:
       - run: npm ci
         env:
           IFC_BOQ_SKIP_ENGINE_SETUP: "1"
-      - run: python -m pip install -e ./engine
+      # Review G-051: the pinned runtime (engine/requirements.lock), then the engine itself without resolving again.
+      - run: python -m pip install -r engine/requirements.lock && python -m pip install --no-deps -e ./engine
       - run: npx playwright install --with-deps chromium
         working-directory: apps/app
       - name: The @perf browser tests against Java
@@ -79,7 +80,8 @@ jobs:
       - run: npm ci
         env:
           IFC_BOQ_SKIP_ENGINE_SETUP: "1"
-      - run: python -m pip install -e ./engine
+      # Review G-051: the pinned runtime (engine/requirements.lock), then the engine itself without resolving again.
+      - run: python -m pip install -r engine/requirements.lock && python -m pip install --no-deps -e ./engine
       - name: The API perf suite and run ingestion against Java
         run: |
           export BOQLET_NATIVE_WORKER_PYTHON="$(command -v python)"

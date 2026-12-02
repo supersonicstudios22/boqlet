@@ -78,7 +78,9 @@ Lines are sorted by the first classification's code path, then by rule order, th
 ### 1. Parse (`parse.py`)
 
 ifcopenshell reads the file; `ifcopenshell.geom` meshes every element with openings cut
-(world coordinates, parallel iterator). Geometry is requested in file units and scaled with
+(world coordinates, parallel iterator). The geometry libraries run at pinned versions
+(`engine/requirements.lock`, review G-051): a kernel release can move a quantity, so it comes in only by
+[an upgrade that reruns the baseline](../development/engine-dependencies.md#upgrading-a-dependency). Geometry is requested in file units and scaled with
 the parser's own unit factor: the kernel can miss a unit assignment and return millimetres as
 metres (ISO sample `wall-with-opening-and-window`: a 6 m2 wall came out as 5,000,000,000 m2).
 Each mesh goes into trimesh for volume, area, bounding box and watertightness; inconsistent face
