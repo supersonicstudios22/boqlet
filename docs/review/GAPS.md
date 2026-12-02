@@ -440,7 +440,6 @@ or operator step it names is written down.
 | G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | fixed |  |
 | G-104 | G-029 (found while fixing) | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | partial | medium | — | open |  |
 | G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | open |  |
-| G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | open |  |
 | G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | open |  |
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | fixed |  |
 | G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | open |  |
@@ -2151,16 +2150,6 @@ or operator step it names is written down.
 
 ---
 
-### G-051 · The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results
-- **Source:** found by the orchestrator's merged-batch check during `/fix-gaps all` (B-01, the baseline's reproducibility) · **Type:** leftover · **Severity:** medium · **Depends on:** — · **Effort:** S
-- **Blueprint expected:** B-01 — the baseline reproduces the product's numbers; CLAUDE.md rule 7 (a number changes only on purpose, with `HAND_BOQ` and the baseline updated in the same commit).
-- **What exists (evidence):** `engine/pyproject.toml` and `engine/requirements.txt` give only lower bounds (`ifcopenshell>=0.8.0,<0.9.99`, `trimesh>=4.4`, `manifold3d>=2.5`, `numpy>=1.26`, …); CI (`ci.yml:35,151`), the nightly (`nightly.yml:41,81`) and the pilot's engine image (`ops/pilot/engine.Dockerfile:10`, `pip install -e .`) install whatever is newest. A fresh `npm install` on 2026-12-02 resolved ifcopenshell 0.9.0 → 0.9.0.post1, trimesh 5.1.1 → 5.2.2, manifold3d 3.5.4 → 3.5.5 (and others). On the same code, `compare-baseline --layer engine` then gave 124,477 differences in S06-default, S10-default, S10-nl and F02-default, all in `result.checks` (which elements are "not watertight" / had "inconsistent face winding": e.g. S06 gains "3 IfcFlowSegment element(s) are not watertight"); with the older set the same four runs gave 0 differences. No line or question moved in these four runs, but the geometry kernel decides measured volumes too, so a library release can move a quantity with no commit in this repository.
-- **Missing / wrong:** no lock: the numbers a firm gets depend on the day the image was built, and the review baseline can drift without a code change.
-- **Fix approach:** a pinned lock for the runtime (e.g. `engine/requirements.lock` from `pip-compile`/`uv pip compile`, hashes optional) used by `scripts/setup-engine.mjs`, both workflows and `ops/pilot/engine.Dockerfile`; upgrades become deliberate commits that rerun `compare-baseline` and capture intended differences; pin to the versions the current baseline was captured with (ifcopenshell 0.9.0, trimesh 5.1.1, manifold3d 3.5.4, numpy 2.2.6, …: `pip freeze` of an environment that reproduces the baseline with 0 differences). Keep the dependency audit (`pip-audit`) running against the lock.
-- **Files:** `engine/requirements*.txt` / a new lock, `engine/pyproject.toml`, `scripts/setup-engine.mjs`, `.github/workflows/ci.yml`, `.github/workflows/nightly.yml`, `ops/pilot/engine.Dockerfile`, `docs/development/local-setup.md`, `docs/architecture/engine.md`.
-- **Acceptance criteria:** a fresh `npm install` in a new worktree and the CI and pilot images install exactly the locked versions; `compare-baseline --layer engine` in a fresh worktree gives 0 differences; the docs say how to upgrade a dependency (lock, compare, capture, commit).
-- **Tests:** a check (CI step or engine test) that the installed versions of the geometry libraries match the lock.
-
 ### G-052 · Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON)
 - **Source:** found by G-004 (E-30b's 50,000-line acceptance, B-19's budgets) · **Type:** partial · **Severity:** medium · **Depends on:** G-004 · **Effort:** L
 - **Blueprint expected:** E-30b — "on a 50,000-line run every sheet action works within B-19's budgets" (2 s).
@@ -2233,7 +2222,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 54 | G-050 | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | low | — | S |
 | 55 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
 | 56 | G-052 | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | medium | G-004 | L |
-| 55 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
-| 56 | G-105 | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | low | — | S |
+| 57 | G-105 | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
