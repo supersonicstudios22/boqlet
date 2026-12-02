@@ -2147,6 +2147,7 @@ or operator step it names is written down.
   `git diff --stat`: `.github/workflows/{ci,nightly}.yml`, `ops/pilot/engine.Dockerfile`, `scripts/setup-engine.mjs`,
   `engine/requirements.txt` (a comment), `engine/requirements{,-dev}.lock` (new), `engine/tests/test_dependency_lock.py`
   (new), docs. `package-lock.json` unchanged.
+- **Batch 4 check (orchestrator):** the stack layer's baseline had always been captured on a Docker engine image built from the unpinned requirements (newer geometry libraries than the engine layer's venv), so with the locked image S06-default and S10-default moved: 103,705 differences, all geometry checks (`checks[].elementIds`, the "not watertight" sets) and the log entries that shift with them; lines and questions +0 -0 ~0. Comparing against the pre-G-013 stack baseline (0c47abc2) gave the same differences, so G-013's capture was not the cause. The two runs were recaptured with the locked image (`--layer stack --only S06-default S10-default --capture`); S10's `lines.json.gz` changes only trace values in the sixth decimal (e.g. one wall's net area 24.87827 → 24.878264 m²), every line quantity identical (2,191.45 / 3,363.8 / 1,537.21). Full stack layer afterwards: 0 differences; engine layer from a fresh locked venv: 0 differences.
 
 ---
 
