@@ -395,7 +395,7 @@ or operator step it names is written down.
 | G-007 | D-47 | SSO sign-in skips the second factor, including for platform admins | partial | medium | — | open |  |
 | G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | fixed |  |
 | G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | fixed |  |
-| G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | open |  |
+| G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | fixed |  |
 | G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | open |  |
 | G-012 | E-46 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | partial | medium | — | open |  |
 | G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | open |  |
@@ -434,6 +434,7 @@ or operator step it names is written down.
 | G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | open |  |
 | G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | open |  |
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
+| G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | open |  |
 
 ---
 
@@ -781,6 +782,40 @@ or operator step it names is written down.
   `reported`; the decisions CSV's `answer_text` is readable.
 - **Tests:** a scenario asserting `questionCode` and `answerType` on the sample decision; extend
   `SampleProjectsTest`/`NativeWorkerTest`.
+- **Resolution:** the sample's example answer now stores the question it answers, as an answer given in the app
+  does. The planned fallback (take the question from the project's latest run) can't work for it: the decision exists
+  before the sample's first run, so the engine applies it and lists the id only in `answeredQuestionIds`, and no run
+  of the project ever carries the question object. So `SampleProjects` stores a fixed copy,
+  `services/api/src/main/resources/samples/duplex-example-question.json`: the engine's thickness question on the
+  Duplex (id, code, params, message, options), without `affectedLines`/`affectedLineCount`, which depend on the rule
+  set. It is data the engine wrote, not Java computing anything (rule 4), and the new engine test
+  `test_sample_question.py` keeps it equal to what the engine asks (its failure prints the replacement). Samples made
+  before this get the same question at API start-up (`completeEarlierExamples`, one idempotent `UPDATE` of the
+  sample actor's snapshot-less answer; on the local stack it filled 209 of 209). No `Decisions.view` fallback for
+  other decisions: an answer posted in the app or the API already stores the question whenever a run of the project
+  raised it (`Decisions.java:163`), so only answers to questions no run asked lack it, and there is nothing to render
+  those from. Effects: the Decisions page shows the question's sentence and "Use the thickness stated in the file";
+  the CSV's `answer_text` reads the same; the sample run's Questions tab now lists the answered thickness question
+  with its answer (from the run's decision snapshot), as for any answered question. The run's numbers don't move: the
+  engine reads the decision's `questionId` and `answer`, not its `question` (only `diff.py` reads its `guids`, for a
+  version diff). Tests: scenario `projects.test.ts` C-34 (the decision's `questionCode`, `questionParams`,
+  `answerType`, its summary not the id, the CSV's `answer_text`, the question listed as answered) failed on the old
+  stack (`expected { …(12) } to match object { …(3) }`) and passes after `local:up` (14 of 14); `SampleProjectsTest`
+  (new: the stored question's id, code, params and option label); `test_sample_question.py` (fails when the file
+  differs from the engine's question, shown by changing one param); `NativeWorkerTest.verifySample` asserts the same
+  fields (left to the batch's `mvn verify`). Confirmed in the running app (`next dev` on :3000 over the rebuilt local
+  stack, a throwaway account and org, headless Playwright): the sample's Decisions page reads "3 × IfcWall “Party Wall
+  - CMU Residential Unit Dimising Wall”: the file says 0.55 m thick; the geometry measures 0.493 m (…). Which should we
+  use?" and "Use the thickness stated in the file", by "boqlet sample"; no raw id. Checks run: entry `projects`
+  scenarios green (14), engine `test_sample_question.py`, `test_decisions_applied.py`, `test_more_contradictions.py`
+  (15 passed), ruff on the new test, `mvn test -Dtest=SampleProjectsTest` (compiles the API with Error Prone, 1
+  passed), `tsc --noEmit` on `tests/`. `git diff --stat`: `SampleProjects.java`, the new resource, `SampleProjectsTest`,
+  `NativeWorkerTest`, `engine/tests/test_sample_question.py`, `tests/scenarios/projects.test.ts`, docs. No engine
+  code, preset, type, sample model or baseline changed, and the compare tool's runs are in their own projects, not the
+  sample (the sample's decision is project-scoped), so neither layer of `compare-baseline` nor `verify-quantities` can
+  be affected; no contract change. The batch needs `mvn verify` (the API changed: `NativeWorkerTest`, the shared
+  scenarios) and the engine suite (`npm run test`'s engine part, for the new test). The app is unchanged. Found on the
+  way: **G-049** (the Decisions table's columns are misaligned).
 
 ### G-011 · Engine messages format numbers in the UI locale, not the firm's number format
 - **Source:** E-15 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
@@ -1339,6 +1374,26 @@ or operator step it names is written down.
   other orgs don't see that plan; choosing or requesting it is still refused.
 - **Tests:** a billing scenario test for an org on a private plan (own card present, other org's list unchanged).
 
+### G-049 · Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note"
+- **Source:** found by G-010 (C-18, C-57) · **Type:** regressed · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-18 — the Decisions page reads like the questions, `label-caps` headers over their columns;
+  C-57 — the long lists (Log, Audit, Decisions, Activity) as `VirtualRows` with a sticky header.
+- **What exists (evidence):** since C-57 the header and each row are separate CSS grids with the same template
+  (`DECISION_GRID`, `decisions-table.tsx:33`), whose last column is `auto`: in the header it holds only the
+  screen-reader "Actions" text, in a row the History/Edit/Clear/Propose buttons (393 px), so the `fr` columns get
+  different widths. On a fresh org's sample at 1400 px (G-010 check, headless) the header starts its columns at x =
+  244, 384, 705, 911, 1099, 1304, 1364 and the row's cells at 244, 384, 531, 627, 815, 911, 971: the answer sits under
+  "Question", the decider under "Answer", "Used by latest runs" under "Note". The "Decided" cell is `whitespace-nowrap`
+  in an 11rem column, so "boqlet sample, Dec 2, 2026, 11:31 AM" (281 px in a 176 px cell) runs over the note.
+- **Missing / wrong:** one column sizing for the header and every row; a decider and date that fit their column.
+- **Fix approach:** give the actions column a fixed width (or a measured one shared by header and rows) in
+  `DECISION_GRID`, so header and rows resolve the same tracks, and let the "Decided" cell wrap (name, then date).
+  Check the other `VirtualRows` lists (Log, Audit, Activity) for an `auto` track the same way.
+- **Files:** `apps/app/src/features/decisions/decisions-table.tsx`; maybe the other `VirtualRows` users.
+- **Acceptance criteria:** at 1400 px and 768 px every header label starts where its cells start (±2 px); nothing in a
+  row overlaps the next cell.
+- **Tests:** a browser spec measuring header and cell positions on the sample's Decisions page.
+
 ---
 
 ## 6. Order of work
@@ -1395,5 +1450,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 46 | G-027 | Seven nightly API-budget runs not yet observed and recorded | low | — | S |
 | 47 | G-047 | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | medium | — | S |
 | 48 | G-048 | An org on a private plan sees its plan id as the plan's name and no card with its own terms | medium | — | S |
+| 49 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

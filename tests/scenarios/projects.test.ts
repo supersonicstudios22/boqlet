@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { client } from "../support/env";
+import { authentication, client, ROOT_URL } from "../support/env";
 import { invitationToken } from "../support/mail";
 import { allowProjects, allowSeats } from "../support/plans";
 import { STUDIO_SLUG, signUp, uniqueEmail, user, type TestUser } from "../support/users";
@@ -101,7 +101,19 @@ describe("F02 projects", () => {
     ]);
     expect(decisions[0]!.decidedBy?.id).not.toBe(owner.id);
     expect(decisions[0]!.note).toMatch(/not from a person/);
+    // Gap G-010: the example answer reads like the question it answers (C-18), not its id and "reported".
+    expect(decisions[0]).toMatchObject({
+      questionCode: "question.contradiction",
+      questionParams: { quantity: "thickness", typeName: "Party Wall - CMU Residential Unit Dimising Wall" },
+      answerType: { kind: "choice" },
+    });
+    expect(decisions[0]!.summary).not.toBe(decisions[0]!.questionId);
+    const csv = await fetch(`${ROOT_URL}/api/v1/projects/${sample.id}/decisions.csv`, { headers: await authentication(owner.token) });
+    const example = (await csv.text()).split(/\r?\n/).find((l) => l.includes("contradiction:thickness"))!;
+    expect(example).toContain(",reported,Use the thickness stated in the file,");
     const questions = (await api.GET("/runs/{runId}/questions", { params: { path: { runId: boq.currentRevision.currentRun!.id } } })).data!;
+    // the answered question is listed with its answer, as one answered in the app is
+    expect(questions.find((q) => q.id === decisions[0]!.questionId)?.decision?.answer).toBe("reported");
     const volume = questions.find((q) => q.id === "contradiction:volume:IfcWall:Party Wall - CMU Residential Unit Dimising Wall");
     expect(volume).toBeTruthy();
     expect(volume!.decision ?? null).toBeNull();

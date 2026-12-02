@@ -1,0 +1,44 @@
+{
+  "id": "contradiction:thickness:IfcWall:Party Wall - CMU Residential Unit Dimising Wall",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+    "2O2Fr$t4X7Zf8NOew3FNbT",
+    "2O2Fr$t4X7Zf8NOew3FKRi",
+    "2O2Fr$t4X7Zf8NOew3FKRH"
+  ],
+  "occurrences": 3,
+  "suggestion": "reported",
+  "answer": {
+    "kind": "choice",
+    "options": [
+      {
+        "value": "reported",
+        "label": "Use the thickness stated in the file",
+        "recommended": true
+      },
+      {
+        "value": "geometry",
+        "label": "Use the thickness measured from the geometry",
+        "recommended": false
+      }
+    ]
+  },
+  "code": "question.contradiction",
+  "params": {
+    "count": 3,
+    "ifcClass": "IfcWall",
+    "typeName": "Party Wall - CMU Residential Unit Dimising Wall",
+    "quantity": "thickness",
+    "minDifference": -0.15545439761084587,
+    "maxDifference": -0.10363635357130817,
+    "reported": 0.55,
+    "geometry": 0.49300000553578055,
+    "source": "material layer set",
+    "unit": "m",
+    "used": "reported",
+    "unitError": false,
+    "scale": null
+  },
+  "message": "3 x IfcWall 'Party Wall - CMU Residential Unit Dimising Wall': the file says 0.55 m thick; the geometry measures 0.493 m (-10%; -16% to -10% across the 3). Until you answer, the stated value is used. Which should we use?"
+}

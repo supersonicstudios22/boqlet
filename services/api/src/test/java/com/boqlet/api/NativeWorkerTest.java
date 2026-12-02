@@ -728,6 +728,11 @@ class NativeWorkerTest {
                             java.util.UUID.fromString(project));
                     assertThat(events).extracting(e -> e.get("kind")).containsExactly("parse", "run");
                     assertThat(events).extracting(e -> ((Number) e.get("duration_ms")).longValue()).containsOnly(0L);
+                    // Gap G-010: the example answer reads like the question it answers, not its id and "reported".
+                    var example = perform(get("/api/v1/projects/" + project + "/decisions"), cookie, 200).get(0);
+                    assertThat(example.path("questionCode").asText()).isEqualTo("question.contradiction");
+                    assertThat(example.path("questionParams").path("quantity").asText()).isEqualTo("thickness");
+                    assertThat(example.path("answerType").path("kind").asText()).isEqualTo("choice");
                     return;
                 }
             }
