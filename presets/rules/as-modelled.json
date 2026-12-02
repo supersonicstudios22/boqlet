@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "as-modelled",
   "name": "As modelled",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "meta": {
     "unitSystem": "metric",
     "locale": "en",
@@ -1221,8 +1221,8 @@
       "value": false,
       "label": "Terrain and planting by area",
       "section": "general",
-      "question": "Should terrain and planting (IfcGeographicElement) be measured by their area?",
-      "help": "Off: they are counted with the other components. On: each is measured by its plan area (the surface looking up, projected), for grass, soil or paving modelled as terrain.",
+      "question": "Should terrain and planting (IfcGeographicElement, and Revit building pads) be measured by their area?",
+      "help": "Off: they are counted with the other components, and a Revit building pad (a slab of the Revit family \"Pad\") is a floor slab. On: each is measured by its plan area (the surface looking up, projected), for grass, soil or paving modelled as terrain and for building pads.",
       "setup": "skip"
     }
   },
@@ -1429,6 +1429,9 @@
             "ifcClass": "IfcSlab"
           },
           {
+            "expr": "NOT (p.measure_terrain AND family_name = \"Pad\")"
+          },
+          {
             "field": "predefined_type",
             "op": "neq",
             "value": "ROOF"
@@ -1484,6 +1487,9 @@
         "all": [
           {
             "ifcClass": "IfcSlab"
+          },
+          {
+            "expr": "NOT (p.measure_terrain AND family_name = \"Pad\")"
           },
           {
             "expr": "COUNT(layers WHERE UNDER(material, \"concrete\") AND (p.slab_concrete_layers = \"all_concrete\" OR (NOT UNDER(material, \"concrete.screed\") AND NOT UNDER(material, \"concrete.precast\")))) > 0 OR (COUNT(layers) = 0 AND UNDER(material, \"concrete\") AND (p.slab_concrete_layers = \"all_concrete\" OR (NOT UNDER(material, \"concrete.screed\") AND NOT UNDER(material, \"concrete.precast\"))))"
@@ -2174,8 +2180,22 @@
         "param": "measure_terrain"
       },
       "match": {
-        "ifcClass": [
-          "IfcGeographicElement"
+        "any": [
+          {
+            "ifcClass": [
+              "IfcGeographicElement"
+            ]
+          },
+          {
+            "all": [
+              {
+                "ifcClass": "IfcSlab"
+              },
+              {
+                "expr": "p.measure_terrain AND family_name = \"Pad\""
+              }
+            ]
+          }
         ]
       },
       "quantity": {

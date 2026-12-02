@@ -398,7 +398,7 @@ or operator step it names is written down.
 | G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | fixed | 3e0448c0 |
 | G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | fixed | 32dfdec7 |
 | G-012 | E-46 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | partial | medium | — | open |  |
-| G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | open |  |
+| G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | fixed |  |
 | G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | open |  |
 | G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | fixed | 10450bd1 |
 | G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | open |  |
@@ -439,6 +439,7 @@ or operator step it names is written down.
 | G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed | 7e98a323 |
 | G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | open |  |
 | G-104 | G-029 (found while fixing) | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | partial | medium | — | open |  |
+| G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | open |  |
 
 ---
 
@@ -911,6 +912,47 @@ or operator step it names is written down.
   longer a slab line; off, nothing changes (compare-baseline 0 differences on the default configs); or the decision
   and the limitation are written.
 - **Tests:** a slow-marked engine test on S07 (skipped without the samples) asserting the terrain line.
+- **Resolution:** approach (a), with the condition on the Revit family instead of a dictionary term (D295). As
+  modelled 1.7.0: "Terrain and planting" (`terrain`) also matches an IfcSlab whose `family_name` is `Pad` (Revit's
+  "Family:Type:Id" name, as S07's `Pad:Pad 2:490319`) while `measure_terrain` is on, measured by `footprint_area`
+  (a slab's adopted net area, its plan for a flat pad); "Floors and slabs" and "Concrete in slabs" gain
+  `NOT (p.measure_terrain AND family_name = "Pad")`, so nothing is counted twice and derived rules follow (hardcore,
+  slab formwork and rebar estimates read those items' lines). The switch's question and help name building pads. Why
+  not the planned `site.pad` term: a term is read through `element_type`, and an `element_type` in an enabled item's
+  match makes every unresolved type name of the model needed (A-26's `referenced_fields` is per field, not per class):
+  tried on S07, the blocking questions went from 5 to 8 (`3000 x 3000mm Grid`, `CL_W1`, `Cavity wall_sliders`), whereas
+  `family_name` is no question field. A localised Revit family name or another tool's pad is a firm's patch (known
+  limitation). With the switch on, A-07's `slab_name` warning still names the pads: new gap G-050.
+  **Numbers:** S07 with the switch on: the "Slab, Pad 2" line (436.76 m², 149.42 + 287.34) becomes one `terrain` line
+  "IfcSlab, Pad 2" of the same 436.76 m², the same two elements; the switch off (every baseline config): no quantity,
+  line or question moves. Also: this does **not** move S07's building floor area (gross floor area 677.36 m², footprint
+  287.34 m² with the switch off and on): building measures come from `measure.py`'s floor slabs before any rule runs,
+  so G-104's Pad 2 finding keeps its full scope.
+  **Baseline:** intended differences, every engine run (pre-bump run 20261202-115411 with `--parse-cache`, 34 runs:
+  370 differences, all of two kinds: 185 slab and slab-concrete lines whose trace params gain `measure_terrain: false`
+  (the switch the items now read) and the same 185 Calculation-sheet cells; then, after the 1.6.0 → 1.7.0 bump, run
+  20261202-120131 without the cache on S07-default/-house/-standard/-tweaked and F01-default/-house: 208 differences,
+  those two kinds plus the version label (BoQ A2, Inputs B5/B6) and `meta.ruleSet.version`; lines +0 -0 ~0 and
+  questions +0 -0 ~0 in every run). Stack layer after `npm run local:up` (run 20261202-122443, 16 runs): 246
+  differences, the same two kinds (68 lines' trace params and their Calculation cells, F01, S03, S05, S05-house, S07,
+  S08, S09, S10) plus the system version label "As modelled v2" → "v3" (BoQ A2, Inputs B5/B6: R__Sync publishes the
+  changed file as the next version); lines and questions +0 -0 ~0. Both layers recaptured (`--capture`, engine without
+  the parse cache, in the main checkout's `engine/.venv`: Python 3.10.7, ifcopenshell 0.9.0, trimesh 5.1.1,
+  manifold3d 3.5.4), then audited file by file against HEAD: every changed result, lines, Calculation and Inputs value
+  is one of the three kinds above, nothing else; the files whose only change was a timing or peak-memory value were
+  reverted (32 `meta.json`: the patch-config engine runs, S13/S14, every stack run), so the commit holds 151 baseline
+  files: 25 engine `result.json.gz` and 46 `xlsx-cells.json.gz` with their `boq.xlsx`/`export.xlsx`, 18 engine
+  `meta.json` (the as-modelled runs' `ruleSet.version`), 8 stack `lines.json.gz` and `stack-result.json.gz`.
+  Re-check of the new engine baseline (run 20261202-131255, all 34 runs, `--parse-cache`): 0 differences;
+  `verify-quantities --strict`: 33 OK, exit 0. Step 6 (the running app): no screen changes;
+  the stack layer ran the changed preset through the API, worker and export, and the switch-on path is the engine's,
+  proven by the tests.
+  **Checks:** `npm run test:engine` (ruff, mypy strict, 929 passed); the two new pad tests fail on the unfixed preset
+  (2 failed, 3 passed) and pass with it, the slow S07 test included. Slow checks the batch needs (`git diff --stat`:
+  `presets/rules/as-modelled.json`, `engine/tests/test_infrastructure_terrain.py`, `docs/review/baseline/**`, docs):
+  `verify-quantities` and both layers of `compare-baseline` (an engine input changed; all run here, above); `mvn verify`
+  not needed (no `services/api`, contract, scenario or browser-spec change; the API image only copies the presets, which
+  the stack layer exercises); `npm run test` / `build:app` not needed (no `apps/app` or `packages/` change).
 
 ### G-014 · Sign-in without the required `deviceLabel` answers 500 instead of 400
 - **Source:** K2 (keep and reinforce); A-37 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
@@ -1797,6 +1839,22 @@ or operator step it names is written down.
 - **Acceptance criteria:** no horizontal scroll on the dashboard at 320 px.
 - **Tests:** the layout spec at 320 px.
 
+### G-050 · With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab
+- **Source:** found by G-013 (D-43, A-07) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** A-07 — the `slab_name` warning flags a slab "a slab rule should not price as a floor"; D-43 /
+  G-013 — with `measure_terrain` on, S07's "Pad 2" is a terrain line, not a slab line.
+- **What exists (evidence):** with `measure_terrain` on, S07's two "Pad 2" slabs are on the `terrain` line (D295), yet
+  the run still warns "2 x IfcSlab 'Pad 2': the name says 'pad'. Is it a slab? Check the class before pricing it as
+  one." `plausibility.element_warnings` checks every IfcSlab a rule measures (`eng.matched`), whichever rule it is.
+- **Missing / wrong:** the warning is noise once no slab rule prices the element.
+- **Fix approach:** pass `element_warnings` only the elements on lines of item rules that measure them as planar
+  floors (for example the guids on lines of items of family `planar`), or leave out elements a rule measures by a
+  formula over `footprint_area`; keep the check rule-agnostic (no rule ids in Python).
+- **Files:** `engine/ifc_boq/plausibility.py`, `engine/ifc_boq/pipeline.py`, `engine/tests/test_plausibility.py`.
+- **Acceptance criteria:** S07 with `measure_terrain` on has no `slab_name` warning for "Pad 2"; off, the warning stays
+  (`test_s07_warns_on_pad_2_and_the_600mm_piles`); compare-baseline 0 differences on the default configs.
+- **Tests:** a case in `test_infrastructure_terrain.py` (the built pad) and the slow S07 case.
+
 ---
 
 ## 6. Order of work
@@ -1858,5 +1916,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 51 | G-102 | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | low | — | S |
 | 52 | G-103 | The dashboard's Projects heading row is 14 px wider than a 320 px screen | low | — | S |
 | 53 | G-104 | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | medium | — | M |
+| 50 | G-050 | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

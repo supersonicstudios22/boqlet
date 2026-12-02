@@ -1,7 +1,8 @@
 """Review D-43: infrastructure parts give a location; terrain and planting measured by area (a rule item, off by default).
 
 An IFC4.3 model built here: a bridge (IfcBridge) with a bridge part, a 10 x 1 x 0.5 m deck slab in the part (no storey),
-and a 10 x 5 m terrain element (IfcGeographicElement, 0.2 m thick) on the site.
+and a 10 x 5 m terrain element (IfcGeographicElement, 0.2 m thick) on the site; and a 6 x 4 x 0.3 m Revit building
+pad, an IfcSlab named as Revit exports it ("Pad:Pad 1:<id>", family "Pad"), on the site (review G-013).
 """
 from __future__ import annotations
 
@@ -41,6 +42,7 @@ def _model(path) -> None:
 
     solid("IfcSlab", "Deck", 10.0, 1.0, 0.5, part)
     solid("IfcGeographicElement", "Grass", 10.0, 5.0, 0.2, site)
+    solid("IfcSlab", "Pad:Pad 1:4711", 6.0, 4.0, 0.3, site)
     f.write(str(path))
 
 
@@ -72,3 +74,44 @@ def test_terrain_is_counted_by_default_and_measured_by_area_when_asked(bridge_do
     measured = [l for l in on["lines"] if any(t.get("name") == "Grass" for t in l["trace"]["elements"])]
     assert len(measured) == 1 and measured[0]["ruleId"] == "terrain" and measured[0]["unit"] == "m2"
     assert measured[0]["quantity"] == pytest.approx(50.0, abs=0.01)
+
+
+def lines_of(result, name):
+    return [l for l in result["lines"] if any(t.get("name") == name for t in l["trace"]["elements"])]
+
+
+def test_a_revit_building_pad_is_terrain_by_plan_area_only_when_asked(bridge_doc):
+    """G-013 (D-43 acceptance): a Revit pad (an IfcSlab of family "Pad") stays a slab with the switch off; on, it is one
+    terrain line by its plan area and no slab or slab-concrete line takes it."""
+    off = lines_of(run(bridge_doc), "Pad:Pad 1:4711")
+    assert [(l["ruleId"], l["unit"]) for l in off] == [("slabs", "m2")]
+    assert off[0]["quantity"] == pytest.approx(24.0, abs=0.01)
+    on = lines_of(run(bridge_doc, terrain=True), "Pad:Pad 1:4711")
+    assert [(l["ruleId"], l["unit"]) for l in on] == [("terrain", "m2")]
+    assert on[0]["quantity"] == pytest.approx(24.0, abs=0.01)
+
+
+def test_a_slab_of_another_family_stays_a_slab_with_terrain_on(bridge_doc):
+    deck = lines_of(run(bridge_doc, terrain=True), "Deck")
+    assert [l["ruleId"] for l in deck] == ["slabs"]
+
+
+@pytest.mark.slow
+def test_s07_pad_2_is_one_terrain_line_by_plan_area_with_the_switch():
+    """G-013: S07's two "Pad 2" slabs (Revit family "Pad", 0.3 m flat prisms of 149.42 and 287.34 m2 plan) are the
+    "Slab, Pad 2" line by default and one terrain line of the same plan area with `measure_terrain` on."""
+    from test_reported_quantities import review_sample
+    doc = review_sample("S07-revit-arc-ifc4.ifc")
+    pads = {e["id"] for e in doc["elements"] if str(e.get("name", "")).startswith("Pad:")}
+    assert len(pads) == 2
+
+    def pad_lines(result):
+        return [l for l in result["lines"] if any(t.get("guid") in pads for t in l["trace"]["elements"])]
+
+    off = pad_lines(run(doc))
+    assert [(l["ruleId"], l["description"]) for l in off] == [("slabs", "Slab, Pad 2")]
+    on = pad_lines(run(doc, terrain=True))
+    assert [(l["ruleId"], l["unit"]) for l in on] == [("terrain", "m2")]
+    assert {t["guid"] for t in on[0]["trace"]["elements"]} == pads
+    assert on[0]["quantity"] == pytest.approx(149.42 + 287.34, abs=0.02)
+    assert on[0]["quantity"] == pytest.approx(off[0]["quantity"], abs=0.01)

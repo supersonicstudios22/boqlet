@@ -20,16 +20,16 @@
  ],
  "timing": {
   "parseSeconds": {
-   "S06": 45.93
+   "S06": 96.32
   },
-  "runSeconds": 0.66,
-  "totalSeconds": 49.31
+  "runSeconds": 2.38,
+  "totalSeconds": 109.34
  },
  "outcome": "result",
  "status": "complete",
  "ruleSet": {
   "id": "as-modelled",
-  "version": "1.6.0"
+  "version": "1.7.0"
  },
  "counts": {
   "elements": 968,
