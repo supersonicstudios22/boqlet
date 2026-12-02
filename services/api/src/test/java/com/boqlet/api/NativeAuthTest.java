@@ -57,6 +57,7 @@ class NativeAuthTest {
     @Autowired MockMvc http;
     @Autowired ObjectMapper json;
     @Autowired com.boqlet.api.identity.LinkTokens links;
+    @Autowired com.boqlet.api.identity.NativeCredentials credentials;
 
     /**
      * P57: public sign-up and self-service reset. Closed, sign-up is refused; open, a person asks for
@@ -472,6 +473,46 @@ class NativeAuthTest {
                 .andExpect(jsonPath("$.code").value("mfa_required_by_org"));
         http.perform(get("/api/v1/me").cookie(third)).andExpect(status().isOk());
         http.perform(get("/api/v1/me/mfa").cookie(third)).andExpect(status().isOk());
+    }
+
+    /**
+     * Gap G-014 (K2, A-37): a sign-in without a usable `deviceLabel` (missing, blank, over 120 characters) answers
+     * {@code 400 invalid_body}, not {@code 500}; and the session's own refusal, reached past the controller, stays a
+     * refusal: it doesn't mark the password sign-in's transaction (which commits on an {@code ApiException})
+     * rollback-only. A right sign-in afterwards is unchanged.
+     */
+    @Test
+    void aSignInWithoutAUsableDeviceLabelIsABadRequest() throws Exception {
+        String email = "no-device@example.test";
+        String token = "n".repeat(43);
+        issue(email, token, "setup");
+        http.perform(post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("token", token, "password", PASSWORD, "name", "No Device",
+                        "acceptTerms", true)))).andExpect(status().isNoContent());
+        var missing = new java.util.HashMap<String, Object>(Map.of("email", email, "password", PASSWORD, "takeover", true));
+        var bodies = new java.util.ArrayList<Map<String, Object>>(List.of(missing));
+        for (String label : List.of("", "   ", "x".repeat(121))) {
+            var body = new java.util.HashMap<String, Object>(missing);
+            body.put("deviceLabel", label);
+            bodies.add(body);
+        }
+        for (var body : bodies) {
+            http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                            .content(json.writeValueAsString(body)))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("invalid_body"))
+                    .andExpect(header().doesNotExist("Set-Cookie"));
+        }
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> credentials.signIn(email, PASSWORD, null,
+                        "z".repeat(43), null, new com.boqlet.api.identity.UserAgents.Client(null, null), true))
+                .isInstanceOfSatisfying(com.boqlet.api.http.ApiException.class,
+                        refused -> assertThat(refused.body().code()).isEqualTo("invalid_body"));
+        assertThat(db.queryForObject("SELECT count(*) FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.email = ?",
+                Long.class, email)).isZero();
+        var right = new java.util.HashMap<String, Object>(missing);
+        right.put("deviceLabel", "Test browser");
+        http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(right))).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.deviceLabel").value("Test browser"));
     }
 
     private void issue(String token, String purpose) throws Exception {

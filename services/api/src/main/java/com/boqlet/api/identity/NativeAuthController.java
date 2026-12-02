@@ -102,6 +102,11 @@ class NativeAuthController {
         if (email.length() > 254 || email.isBlank()) {
             throw IdentityService.failure(HttpStatus.BAD_REQUEST, "invalid_body", "Enter an email and password.");
         }
+        // Gap G-014: the required device label is checked before the sign-in's transaction, so a body without one
+        // is a 400 like any other bad body (it was a 500 once the session refused it inside the transaction).
+        if (body.deviceLabel() == null || body.deviceLabel().isBlank() || body.deviceLabel().length() > 120) {
+            throw IdentityService.failure(HttpStatus.BAD_REQUEST, "invalid_body", "A valid session device is required.");
+        }
         String account = "email:" + NativeCredentials.hash(email);
         credentials.requireUnder(account, NativeCredentials.FAILURES_PER_EMAIL);
         // Review D-51: an org that requires SSO for its verified domains: the address signs in at its identity provider.

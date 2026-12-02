@@ -12281,6 +12281,7 @@ export interface operations {
                     /** @description at most 254 characters, else `400 invalid_body` */
                     email: string;
                     password: string;
+                    /** @description the session's device; missing, blank or over 120 characters is `400 invalid_body` (gap G-014) */
                     deviceLabel: string;
                     /** @default false */
                     takeover?: boolean;

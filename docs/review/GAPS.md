@@ -399,7 +399,7 @@ or operator step it names is written down.
 | G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | fixed | 32dfdec7 |
 | G-012 | E-46 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | partial | medium | — | open |  |
 | G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | fixed |  |
-| G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | open |  |
+| G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | fixed |  |
 | G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | fixed | 10450bd1 |
 | G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | open |  |
 | G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | open |  |
@@ -978,6 +978,28 @@ or operator step it names is written down.
 - **Acceptance criteria:** sign-in without `deviceLabel` (or blank) answers `400 invalid_body`; a correct sign-in is
   unchanged; no `UnexpectedRollbackException` in the log.
 - **Tests:** a contract/scenario case for the missing field; a `NativeAuthTest` case.
+- **Resolution:** two fixes, both needed. (1) `NativeAuthController.signIn` checks `deviceLabel` (missing, blank or over
+  120 characters → `400 invalid_body`) before the sign-in's transaction, like the email; the contract says so
+  (`deviceLabel` `minLength: 1` and a description, contract change C108, `npm run api:gen`: only the generated
+  description changes). (2) `Sessions.open` is `@Transactional(noRollbackFor = ApiException.class)`: its own refusals
+  no longer mark the caller's transaction rollback-only, so the caller's rule decides (the password sign-in commits on
+  an `ApiException` and now answers the refusal; the SSO and set-password callers still roll back). The grep for the
+  pattern: `NativeCredentials.signIn` is the only `noRollbackFor` in `services/api`, and its inner transactional calls
+  are `Mfa.verify` (returns a boolean, throws nothing) and `Sessions.open` (fixed). Tests: `NativeAuthTest`
+  `aSignInWithoutAUsableDeviceLabelIsABadRequest` (missing, `""`, blank, 121 characters → 400 `invalid_body` and no
+  cookie; `NativeCredentials.signIn` called past the controller with no device throws the `invalid_body` refusal, not
+  `UnexpectedRollbackException`; no session row; a right sign-in 201): before the fix 500 (`UnexpectedRollbackException`
+  in the log), with only (1) the direct call still failed with `UnexpectedRollbackException`, with both it passes;
+  `tests/contract/auth.test.ts` "a sign-in without a device label, or with a blank one, answers 400 invalid_body"
+  (before the fix it answers 401 for the unknown address; runs in the batch's `mvn verify` against Java, type-checked
+  here). Checks: `NativeAuthTest`, `EnterpriseSignInTest`, `AccountSecurityTest` green (6, 1, 17 tests, Error Prone in
+  the compile), `api:lint` (the 3 warnings are the existing ones), `api:gen`, `typecheck -w @ifc-boq/tests`. `git diff
+  --stat`: `services/api` (`NativeAuthController.java`, `Sessions.java`, `NativeAuthTest.java`), `packages/api`
+  (`openapi.yaml`, `src/schema.d.ts`: a description), `tests/contract/auth.test.ts`, docs. The batch needs `mvn verify`
+  with the CI variables (the shared contract suite against Java) and the CI "Contract" job (`api:check`); the
+  generated TS type gains a comment only, so the app's `npm run test`/build can't be affected beyond type-checking;
+  no engine input, worker or export changed, so compare-baseline and `verify-quantities` can't be. Confirming against
+  the running stack is left to the batch (lane 2 doesn't rebuild the stack).
 
 ### G-015 · Project-default pickers: no app unit test; a stale known-limitations line still says they are missing
 - **Source:** A-44 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S

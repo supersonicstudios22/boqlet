@@ -54,6 +54,19 @@ describe("native sign-in (P50)", () => {
     expect(((await res.json()) as { code: string }).code).toBe("unauthenticated");
   });
 
+  // Gap G-014: the required device label is a body check (400), not a 500 from inside the sign-in.
+  it("a sign-in without a device label, or with a blank one, answers 400 invalid_body", async () => {
+    for (const deviceLabel of [undefined, "", "   "]) {
+      const res = await fetch(API_URL + "/auth/sign-in", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: appOrigin() },
+        body: JSON.stringify({ email: "nobody@example.com", password: "a long enough password", deviceLabel, takeover: true }),
+      });
+      expect(res.status).toBe(400);
+      expect(((await res.json()) as { code: string }).code).toBe("invalid_body");
+    }
+  });
+
   it("an unsafe request from another origin answers 403 invalid_origin", async () => {
     const res = await fetch(API_URL + "/orgs", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://elsewhere.example" }, body: "{}" });
     expect(res.status).toBe(403);

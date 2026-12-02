@@ -28,8 +28,13 @@ public class Sessions {
         this.json = json;
     }
 
-    /** Opens the account's session; `client` is where it is (review D-13), from the request's User-Agent. */
-    @Transactional
+    /**
+     * Opens the account's session; `client` is where it is (review D-13), from the request's User-Agent. Its own
+     * refusals (`ApiException`) leave the caller's transaction as it is (gap G-014): the caller's rule decides, so a
+     * caller that commits on a refusal (the password sign-in) answers the refusal instead of a 500 from a
+     * rollback-only commit. Every other exception still rolls back.
+     */
+    @Transactional(noRollbackFor = com.boqlet.api.http.ApiException.class)
     public Session open(Login login, String device, UserAgents.Client client, boolean takeover) {
         database.queryForObject("SELECT id FROM users WHERE id = ? FOR NO KEY UPDATE", UUID.class, login.userId());
         database.update("""

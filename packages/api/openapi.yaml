@@ -2775,7 +2775,7 @@ paths:
               properties:
                 email: { type: string, maxLength: 254, description: "at most 254 characters, else `400 invalid_body`" }
                 password: { type: string, maxLength: 256 }
-                deviceLabel: { type: string, maxLength: 120 }
+                deviceLabel: { type: string, minLength: 1, maxLength: 120, description: "the session's device; missing, blank or over 120 characters is `400 invalid_body` (gap G-014)" }
                 takeover: { type: boolean, default: false }
                 code: { type: string, maxLength: 64, description: "review D-47: the authenticator's six digits or a recovery code, for an account with two-step sign-in" }
       responses:
