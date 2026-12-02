@@ -1510,6 +1510,10 @@ or operator step it names is written down.
 - **Acceptance criteria:** no ASCII unit in shipped slot labels (`git grep -nE '"label": "[^"]*\bm[23]\b' presets`);
   compare-baseline differences only in labels/versions (recaptured).
 - **Tests:** none beyond the compare.
+- **Note (lane 2, 2026-12-02):** moved to lane 1: changes the baseline. The label "m3 from wall thickness" is in the
+  engine baseline's `xlsx-cells.json.gz` of 46 runs (the workbook's settings rows), and publishing the preset version
+  changes `meta.ruleSet.version` ("1.6.0", a `STABLE_META` field compared on every run); so the fix must recapture the
+  baseline in a batch of its own (DEC-74). Nothing changed here.
 
 ### G-041 · The one-line BoQ header truncates the run figures at 1440 px
 - **Source:** C-01 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
