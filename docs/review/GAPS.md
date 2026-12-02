@@ -1143,6 +1143,14 @@ or operator step it names is written down.
   full `npm run test` and `npm run build:app` (`apps/app` changed); not `verify-quantities` or `compare-baseline` (no
   engine input, API or export: `git diff --stat`: 20 files under `apps/app/src` and `apps/app/e2e-java`, 3 new ones
   (`hint-mark.tsx`, `title-count.test.ts`, `library-list.test.tsx`), `docs/development/design-guidelines.md`, docs).
+  Batch 3 smoke: the spec failed at "Tab focus shows it" with a strict-mode violation, `[data-slot="tooltip"]`
+  resolving to two popups: the Rule sets tab's tip, opened by the spec's `focus()` and closing as Tab left it
+  (`data-closed data-ending-style`, still mounted for its fade-out), and the Classifications tab's open tip. Not a
+  product bug: the page snapshot taken after the failure holds only the Classifications tip, so the closing one
+  unmounted on its own. The spec now asserts on the open tooltip (`[data-slot="tooltip"][data-open]` has the hint:
+  exactly one open, and it is this tab's) and on the hint's own popup being hidden after the pointer leaves and after
+  Esc, plus no open tooltip then. `NativeWorkerTest#browserSmokeAgainstJava` with the whole of `a11y-layout.spec.ts`
+  (7 tests) green; no product code changed.
 
 ### G-019 · The project's Activity tab names only the entity type, not the subject
 - **Source:** C-51 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
@@ -1893,6 +1901,13 @@ or operator step it names is written down.
   `npm run test` and `npm run build:app` (`apps/app` changed); not `verify-quantities` or `compare-baseline` (no
   engine input, API or export: `git diff --stat`: `apps/app/src/features/decisions/decisions-table.tsx`,
   `apps/app/src/components/virtual-rows.test.tsx`, `apps/app/e2e-java/a11y-layout.spec.ts`, docs).
+  Batch 3 smoke: the spec failed waiting 120 s for a `decision-row`: it opened the fresh org's sample Decisions page
+  right after creating the org, before the sample was provisioned (`SampleProjects` stores the example answer with
+  the sample BoQ, once the Duplex is parsed), and the page doesn't refresh, so it stayed on "No decisions yet" (the
+  failure's page snapshot). The lane-2 account used for the fix already had its sample. Not a product bug: the spec
+  now waits for the sample BoQ's run (`complete` or `needs_input`, as the other sample specs do) and checks the
+  decision is there through the API before opening the page. `NativeWorkerTest#browserSmokeAgainstJava` with the
+  whole of `a11y-layout.spec.ts` (7 tests) green; no product code changed.
 
 ### G-101 · F02's status block still says the project's unit system has no effect
 - **Source:** found while fixing G-015 (D-09) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S

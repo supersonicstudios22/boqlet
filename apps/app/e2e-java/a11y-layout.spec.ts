@@ -166,6 +166,14 @@ test("review C-18, C-57 (G-049): the Decisions table's header lines up with its 
   const owner = await newPerson("Dora Decided");
   const org = await createOrg(owner, "Decided Firm");
   const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
+  // The sample's example answer is stored with its BoQ, once the model is parsed (SampleProjects), and the page
+  // doesn't refresh: wait for the sample's run (its "Used by latest runs" filled too) before opening it.
+  await waitFor("the sample BoQ", async () => {
+    const boqs = await apiAs<Boq[]>(owner, "GET", `/projects/${project.id}/boqs`);
+    const status = boqs[0]?.currentRevision.currentRun?.status;
+    return status === "complete" || status === "needs_input" ? boqs[0] : undefined;
+  });
+  expect((await apiAs<unknown[]>(owner, "GET", `/projects/${project.id}/decisions`)).length).toBeGreaterThan(0);
   await useSession(page.context(), owner);
   for (const width of [1400, 768]) {
     await page.setViewportSize({ width, height: 900 });
@@ -209,19 +217,25 @@ test("review C-52, C-58b (G-018): a tooltip shows on hover and on keyboard focus
   await page.goto(`/${org.slug}/library`);
   const tab = page.getByTestId("library-kind-classification");
   await expect(tab).toBeVisible();
-  const tip = page.locator('[data-slot="tooltip"]');
   const hint = "Codes, grouping and item texts. Never changes a number.";
+  // The one open tooltip (a tooltip that is closing stays mounted, `data-closed`, until its fade-out ends), and this
+  // tab's own tooltip, open or closing.
+  const open = page.locator('[data-slot="tooltip"][data-open]');
+  const tip = page.locator('[data-slot="tooltip"]').filter({ hasText: hint });
   // Hover: the kind's glossary hint; it goes when the pointer leaves.
   await tab.hover();
-  await expect(tip).toHaveText(hint);
+  await expect(open).toHaveText(hint);
   await page.mouse.move(5, 800);
   await expect(tip).toBeHidden();
-  // Keyboard focus (Tab from the tab before it): the same hint; Esc dismisses it while focus stays.
+  await expect(open).toHaveCount(0);
+  // Keyboard focus (Tab from the tab before it): the same hint, and only it open (the Rule sets tab's tip, shown on
+  // its focus, closes as focus leaves); Esc dismisses it while focus stays.
   await page.getByTestId("library-kind-rule_set").focus();
   await page.keyboard.press("Tab");
   await expect(tab).toBeFocused();
-  await expect(tip).toHaveText(hint);
+  await expect(open).toHaveText(hint);
   await page.keyboard.press("Escape");
   await expect(tip).toBeHidden();
+  await expect(open).toHaveCount(0);
   await expect(tab).toBeFocused();
 });
