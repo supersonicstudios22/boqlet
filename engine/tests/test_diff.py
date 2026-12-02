@@ -1,11 +1,12 @@
 import json
 from io import BytesIO
 from pathlib import Path
-from time import monotonic
+from time import process_time
 
 import pytest
 from openpyxl import load_workbook
 from test_duplex import run
+from time_factor import time_factor
 
 from ifc_boq.diff import compare
 from ifc_boq.parse import parse_file
@@ -44,15 +45,17 @@ def test_duplex_revision_matches_known_changes(duplex_parsed, tmp_path):
 
 
 def test_large_diff_compares_40000_lines_under_five_seconds():
+    """The 5 s budget, checked well inside it: CPU time (not the wall clock a loaded machine stretches) under 2 s, times
+    BOQLET_TEST_TIME_FACTOR (G-046). A quiet machine takes about 0.4 s, so a 10× slower diff fails."""
     lines = [{"key": str(i), "ruleId": "walls", "ruleKind": "item", "description": f"Wall {i}",
               "quantity": i, "unit": "m2", "codes": {}} for i in range(40_000)]
-    start = monotonic()
+    start = process_time()
     base = {"lines": lines}
     unchanged = compare(base, base)
     assert unchanged["summary"]["linesUnchanged"] == 40_000
     changed = compare(base, {"lines": [{**lines[0], "quantity": 1}, *lines[1:]]})
     assert changed["summary"]["linesChanged"] == 1
-    assert monotonic() - start < 5
+    assert process_time() - start < 2 * time_factor()
 
 
 def test_an_edited_line_is_listed_when_the_model_under_it_changes(duplex_parsed):

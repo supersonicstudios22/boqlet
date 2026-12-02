@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { timeFactor } from "../../tests/support/time-factor.mjs";
 
 // On Windows a shell can hand over the cwd with a lower-case drive letter ("c:\..."), and Vitest
 // then loads `vitest` twice ("Cannot read properties of undefined (reading 'config')").
@@ -30,6 +31,7 @@ export default defineConfig({
     setupFiles: ["src/test-setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs"],
     environment: "node",
-    testTimeout: 30_000,
+    // Times BOQLET_TEST_TIME_FACTOR on a loaded machine (review B-08, G-046), as the shared and browser suites.
+    testTimeout: 30_000 * timeFactor(),
   },
 });

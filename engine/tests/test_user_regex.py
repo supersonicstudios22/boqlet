@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 import pytest
+from time_factor import time_factor
 
 from ifc_boq import presets, user_regex
 from ifc_boq.expr import Expr
@@ -31,7 +32,9 @@ def test_a_catastrophic_pattern_returns_at_once_in_names_and_selectors():
     rv.resolve("material", NAME, {"ifc_class": "IfcWall"})
     assert select({"field": "material", "op": "matches", "value": EVIL}, {"material": NAME}, Expr()) is False
     assert user_regex.search(EVIL, NAME + "X")
-    assert time.perf_counter() - start < 0.05      # the acceptance's 10 ms per call, with room for a slow CI machine
+    # the acceptance's 10 ms per call, with room for a slow CI machine, times BOQLET_TEST_TIME_FACTOR on a loaded one
+    # (G-046); a backtracking engine takes minutes here, so the factor can't hide the regression this guards
+    assert time.perf_counter() - start < 0.05 * time_factor()
 
 
 @pytest.mark.parametrize("pattern, words", [

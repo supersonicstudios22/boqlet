@@ -431,7 +431,7 @@ or operator step it names is written down.
 | G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | fixed |  |
 | G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | fixed |  |
 | G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | fixed |  |
-| G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | open |  |
+| G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | fixed |  |
 | G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | open |  |
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | open |  |
@@ -1515,6 +1515,26 @@ or operator step it names is written down.
 - **Acceptance criteria:** the three pass with `BOQLET_TEST_TIME_FACTOR=3` while `npm run test` runs beside a
   `compare-baseline`; on a quiet machine they still fail if the code gets 10× slower.
 - **Tests:** the tests themselves.
+- **Resolution:** the three checks follow the existing `BOQLET_TEST_TIME_FACTOR` (B-08, DEC-07), so no new variable
+  and no decision row. **App:** `apps/app/vitest.config.ts`'s `testTimeout` is `30_000 × timeFactor()` (the same
+  `tests/support/time-factor.mjs` as the shared and browser suites). The rule-set editor test is also split into four
+  parts ("renders every item of a full rule set (part n of 4)") plus "renders every Advanced tab of a full rule set",
+  so no single test holds the whole render loop (it took about 4.9 s on a quiet machine). **Engine:** new
+  `engine/tests/time_factor.py` (the same 1–10 validation). `test_diff`'s 40,000-line diff is measured in CPU time
+  (`process_time`, which a loaded machine stretches far less than the wall clock), under 2 s × factor; it takes
+  0.35–0.42 s here. That is tighter than the 5 s budget, so a 10× slower diff now fails: shown by repeating `compare`
+  10 times, which fails at factor 1. `test_user_regex`'s RE2 bound is 50 ms × factor; the timed part takes about
+  2 ms. Judgement call: the 50 ms bound is kept, not tightened to catch a 10× slowdown, because the regression it
+  guards (backtracking) is minutes, not milliseconds, and a tighter wall-clock bound would make CI flaky. A factor
+  outside 1–10 raises, as in JS. Documented in `docs/testing/README.md`'s `BOQLET_TEST_TIME_FACTOR` row. Checks run:
+  pytest `test_diff.py` + `test_user_regex.py` (29 passed; also with factor 3), vitest `rule-set-editor.test.tsx`
+  (15 passed, also with factor 3), eslint on the changed app files, app `tsc --noEmit`, `ruff check .`, `mypy` green.
+  Not reproduced under load here: the "beside a `compare-baseline`" run of the acceptance is for the batch's exit
+  check. Slow checks this diff needs in the batch: none beyond `npm run test`, which runs all three. Only test files,
+  the app's vitest config and docs changed, so it can't affect the build, Java, the contract, `verify-quantities` or
+  `compare-baseline` (`git diff --stat`: `apps/app/vitest.config.ts`,
+  `apps/app/src/features/library/rule-set/rule-set-editor.test.tsx`, `engine/tests/test_diff.py`,
+  `engine/tests/test_user_regex.py`, `engine/tests/time_factor.py`, `docs/testing/README.md`, docs).
 
 ### G-047 · Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell)
 - **Source:** found by G-001 (A-35's "no `re` on user-built patterns" review) · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S

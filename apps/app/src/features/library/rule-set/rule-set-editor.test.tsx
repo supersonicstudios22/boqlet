@@ -169,15 +169,23 @@ describe("RuleSetEditor", () => {
     expect((onChange.mock.calls.at(-1)![0] as RuleSetPatch).params).toEqual(mode);
   });
 
-  it("renders every item of a full rule set, and every Advanced tab", () => {
+  // Every item of a full rule set opens, in four parts so no single test holds the whole render loop: one test took
+  // 4.9 s on a quiet machine and 41-47 s beside a Docker build, past its 30 s timeout (review G-046).
+  const PARTS = 4;
+  it.each(Array.from({ length: PARTS }, (_, i) => i + 1))("renders every item of a full rule set (part %i of 4)", (part) => {
     renderEditor({ initial: base, parent: null });
     fireEvent.click(screen.getByTestId("rule-tab-items"));
     const rows = screen.getAllByTestId("row");
     expect(rows.length).toBe(base.items.length + (base.derived?.length ?? 0) + (base.manual?.length ?? 0));
-    for (const row of rows) {
+    const size = Math.ceil(rows.length / PARTS);
+    for (const row of rows.slice((part - 1) * size, part * size)) {
       fireEvent.click(row);
       expect(screen.getByTestId("item-story")).toBeTruthy();
     }
+  });
+
+  it("renders every Advanced tab of a full rule set", () => {
+    renderEditor({ initial: base, parent: null });
     fireEvent.click(screen.getByTestId("rule-tab-advanced"));
     expect(screen.getByTestId("rule-set-about")).toBeTruthy();
     fireEvent.click(screen.getByTestId("rule-tab-setup"));
