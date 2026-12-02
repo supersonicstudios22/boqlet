@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Box, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Param } from "@ifc-boq/types";
@@ -73,6 +74,9 @@ export function LineDetailPanel({
   const lex = useMemo(() => lexicon(slots, (name) => (tl.has(`names.${name}.label`) ? tl(`names.${name}.label`) : name)), [slots, tl]);
   const presetId = ruleSet.data?.presetId;
   const libraryHref = presetId ? `/${org.slug}/library/rule_set/${presetId}` : null;
+  // The panel is on the BoQ page: its Questions tab, opened on one question (review G-012).
+  const pathname = usePathname();
+  const questionHref = useCallback((id: string) => `${pathname}?tab=questions&question=${encodeURIComponent(id)}`, [pathname]);
 
   return (
     <aside className={cn("flex w-full flex-col gap-5 border-l border-border pl-5 lg:w-[440px] lg:shrink-0", className)} aria-label={t("title")} data-testid="line-detail">
@@ -94,7 +98,7 @@ export function LineDetailPanel({
       )}
       {!detail.data && !detail.isError && <LoadingLines />}
       {detail.data && (
-        <LineDetailBody line={detail.data} groupBy={groupBy} slots={slots} lex={lex} libraryHref={libraryHref} modelNames={modelNames} systemNames={systemNames} describe={describe ?? ((key) => descriptions.get(key))} onSelect={onSelect} />
+        <LineDetailBody line={detail.data} groupBy={groupBy} slots={slots} lex={lex} libraryHref={libraryHref} questionHref={questionHref} modelNames={modelNames} systemNames={systemNames} describe={describe ?? ((key) => descriptions.get(key))} onSelect={onSelect} />
       )}
     </aside>
   );
@@ -110,6 +114,7 @@ export function LineDetailBody({
   slots,
   lex,
   libraryHref,
+  questionHref = null,
   modelNames,
   systemNames,
   describe,
@@ -122,6 +127,8 @@ export function LineDetailBody({
   slots: Record<string, Param>;
   lex: Lexicon;
   libraryHref: string | null;
+  /** A question on the BoQ's Questions tab (review G-012); the share page has none. */
+  questionHref?: ((questionId: string) => string) | null;
   modelNames: Map<string, string>;
   systemNames: Map<string, string>;
   describe: (key: string) => string | undefined;
@@ -187,7 +194,7 @@ export function LineDetailBody({
               </div>
 
               <Section title={t("howCalculated")}>
-                <HowCalculated line={line} slots={slots} lex={lex} libraryHref={libraryHref} modelNames={modelNames} describe={describe} onSelect={onSelect} />
+                <HowCalculated line={line} slots={slots} lex={lex} libraryHref={libraryHref} questionHref={questionHref} modelNames={modelNames} describe={describe} onSelect={onSelect} />
               </Section>
 
               <Section title={t("formula")}>

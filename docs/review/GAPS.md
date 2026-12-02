@@ -397,7 +397,7 @@ or operator step it names is written down.
 | G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | fixed | 32163e35 |
 | G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | fixed | 3e0448c0 |
 | G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | fixed | 32dfdec7 |
-| G-012 | E-46 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | partial | medium | — | open |  |
+| G-012 | E-46 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | partial | medium | — | fixed |  |
 | G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | fixed |  |
 | G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | fixed |  |
 | G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | fixed | 10450bd1 |
@@ -442,6 +442,7 @@ or operator step it names is written down.
 | G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | open |  |
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | open |  |
 | G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | open |  |
+| G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | open |  |
 
 ---
 
@@ -923,6 +924,36 @@ or operator step it names is written down.
   `services/api/src/test/java/...` (RunJob), `apps/app/src/features/boq-sheet/how-calculated.tsx`, messages.
 - **Acceptance criteria:** the scenario is green under `mvn verify` and `local:suites`; the link opens the question.
 - **Tests:** as above.
+- **Resolution:** the main path is covered and the link is there. Scenario `questions.test.ts` "questions the firm's
+  settings answered" (its own org): a published resolution preset with `contradictionPreferences` [volume, IfcWall,
+  geometry] on a Duplex BoQ; the run lists the party wall's volume question with `code: question.settings_answered`,
+  `settingsAnswer` = `suggestion` = geometry, not blocking, no decision, both choices; `stats.questions` equals the
+  questions without `settingsAnswer` (RunJob's count); the party wall's trace names the answer with `source: settings`
+  and no person. A project decision "reported" on the same id, regenerate: the trace names the project's answer and its
+  author (no `source`), the question is listed answered with "reported", and the open count still matches. Java:
+  RunJob's count moved into `RunJob.QuestionCounts.of` (same rule), tested by `RunQuestionCountsTest` (a settings
+  answer is not open, blocking still counted; it fails with the `settingsAnswer` check removed, proved).
+  App: "How it is calculated" adds "Change it for this project" after a decision whose source is the firm's settings,
+  linking to `<BoQ>?tab=questions&question=<id>` (`LineDetailPanel` builds it from the BoQ page's path; the share page
+  passes none); the Questions tab reads `?question=`, always shows that question whatever the filters
+  (`filterQuestions`' `focus`), opens its group (settings, information or an alike group), marks the row
+  (`data-focused`) and scrolls it into view once. Tests: `how-calculated.test.tsx` (the link for a settings answer,
+  none for a project's answer or without a Questions tab) and `model.test.ts` (the focus filter); both fail on the
+  unfixed code (proved). Confirmed with Playwright on an own `next dev` (:3200) against the local stack: the party
+  wall's line detail reads "Per the firm's resolution settings: the value measured from the geometry (1 element).
+  Change it for this project"; the link opens the Questions tab with the "Answered by your firm's resolution settings"
+  group open (the main list wasn't empty) and the question marked and in view. Found while testing: the answered row
+  keeps the firm's sentence and group (G-105: the Java listing reuses the question stored with the decision).
+  Checks run: the scenario file on the local stack (12 passed; the Java change is a refactor, so main's stack already
+  serves the counted behaviour), `RunQuestionCountsTest` (2 passed), app `typecheck`, eslint on the changed files,
+  `src/features/boq-sheet`, `questions` and `shares` (192 passed), `src/i18n` (64 passed), `check-locale sr boqs`.
+  Slow checks for the batch: `mvn verify` with the CI variables (`services/api` and `tests/scenarios` changed), the full
+  `npm run test` and `npm run build:app` (`apps/app` changed); not `verify-quantities` or `compare-baseline` (no engine
+  input; the Java change keeps the stored stats). `git diff --stat`: `apps/app/messages/{en,sr}/boqs.json`,
+  `apps/app/src/features/boq-sheet/{how-calculated,line-detail}.tsx` (+ test), `apps/app/src/features/questions/
+  {model,questions-tab}.tsx` (+ test), `services/api/.../boq/RunJob.java` (+ `RunQuestionCountsTest.java`),
+  `tests/scenarios/questions.test.ts`, docs. Test data left on the local stack: orgs "Settings Firm" (scenario runs) and
+  "G012 Firm" (`lane2-g012-confirm2@example.com`; also `lane2-g012-confirm@example.com`, its org's setup unfinished).
 
 ### G-013 · S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it
 - **Source:** D-43 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
@@ -2037,6 +2068,27 @@ or operator step it names is written down.
   (`test_s07_warns_on_pad_2_and_the_600mm_piles`); compare-baseline 0 differences on the default configs.
 - **Tests:** a case in `test_infrastructure_terrain.py` (the built pad) and the slow S07 case.
 
+
+### G-105 · Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence
+- **Source:** G-012 (found while fixing; E-46) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **What exists (evidence):** G-012's scenario on the local stack: after a project decision "reported" on
+  `contradiction:volume:IfcWall:Party Wall - …` and a new run, the engine no longer lists the question and the trace
+  names the project's answer, but `GET /runs/{id}/questions` returns it with `code: question.settings_answered`,
+  `settingsAnswer: geometry` and `decision.answer: reported`: `Decisions.questions` re-adds an answered question from
+  the question stored with the decision (`snapshot.decisions[].question`), which was the settings-answered row the
+  project answered. The Questions tab then shows it in "Answered by your firm's resolution settings" with "the volume
+  measured from the geometry is used, as your firm's resolution settings say", while its choice shows the project's
+  "stated in the file" (the one used). No number is wrong.
+- **Missing / wrong:** an answered row that reads as the project's answer.
+- **Fix approach:** when `Decisions.questions` re-adds a stored question for a decision the run applied, drop
+  `settingsAnswer` and use the contradiction's own code and sentence (or let the app's `splitByEffect` put a question
+  with a decision in the main list and word it as the project's answer); extend G-012's scenario to assert it.
+- **Files:** `services/api/src/main/java/com/boqlet/api/boq/Decisions.java` or `apps/app/src/features/questions/`,
+  `tests/scenarios/questions.test.ts`.
+- **Acceptance criteria:** after the project answers, the next run's row has no `settingsAnswer` and is listed with the
+  project's answered questions.
+- **Tests:** the scenario's second-run assertion; a Java or app unit test.
+
 ---
 
 ### G-051 · The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results
@@ -2121,5 +2173,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 54 | G-050 | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | low | — | S |
 | 55 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
 | 56 | G-052 | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | medium | G-004 | L |
+| 56 | G-105 | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

@@ -219,10 +219,12 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - The firm's answer to a question that is not a name (a contradiction, a missing value) is offered in every
   project that is asked it ("Use the firm's answer", review D-24, DEC-208). A firm can also make a contradiction
   answer standing in its resolution settings (`contradictionPreferences`, review E-18, by question id or by
-  quantity and class): it is applied where the project has not answered, named on the line as the firm's settings,
-  and the question is not asked. Such preferences are edited in the resolution editor's JSON (no form) and accepting a
+  quantity and class): it is applied where the project has not answered, named on the line as the firm's settings
+  (How it is calculated links to the question, review G-012), and the question is not asked. Such preferences are edited in the resolution editor's JSON (no form) and accepting a
   proposal does not write one (roadmap, N-149); the Questions tab lists the questions they answered under "Answered by
-  your firm's resolution settings", where a project's own answer replaces the firm's (review E-46). A firm's answer is
+  your firm's resolution settings", where a project's own answer replaces the firm's (review E-46). Once the project
+  has answered, the next run still lists that question in the same group with the firm's sentence, marked answered
+  with the project's answer (the one used; G-105). A firm's answer is
   replaced by accepting another proposal; there is no "withdraw". Other projects' answers count only active,
   non-sample projects.
 - The org's preset policy (review D-29) checks new choices only: BoQs and project defaults chosen before it keep

@@ -24,13 +24,15 @@ const COMPARE_UNIT: Record<string, string> = { area: "m2", width: "m", height: "
  * engine's structured trace steps (EN-013). Each step can
  * be expanded to its elements; each rule-set value links to its Settings question in the Library;
  * a derived line links to its source line; an edited line shows the engine's value, the edit, who
- * and why. The steps add up to the result.
+ * and why; an answer the firm's resolution settings gave links to its question, where the project can
+ * change it (review E-46, G-012). The steps add up to the result.
  */
 export function HowCalculated({
   line,
   slots,
   lex,
   libraryHref,
+  questionHref = null,
   modelNames,
   describe,
   onSelect,
@@ -41,6 +43,8 @@ export function HowCalculated({
   lex: Lexicon;
   /** The Library page of the run's rule set, where `?question=<slot>` opens a Settings question. */
   libraryHref: string | null;
+  /** The BoQ's Questions tab opened on a question (review G-012); null where there is none (the share page). */
+  questionHref?: ((questionId: string) => string) | null;
   modelNames: Map<string, string>;
   /** Another line's description, by key (a derived line's sources). */
   describe: (key: string) => string | undefined;
@@ -57,7 +61,7 @@ export function HowCalculated({
   return (
     <ol className="flex flex-col" data-testid="how-calculated">
       {steps.map((step, i) => (
-        <StepRow key={i} step={step} line={line} slots={slots} lex={lex} libraryHref={libraryHref} modelNames={modelNames} describe={describe} onSelect={onSelect} />
+        <StepRow key={i} step={step} line={line} slots={slots} lex={lex} libraryHref={libraryHref} questionHref={questionHref} modelNames={modelNames} describe={describe} onSelect={onSelect} />
       ))}
     </ol>
   );
@@ -69,6 +73,7 @@ function StepRow({
   slots,
   lex,
   libraryHref,
+  questionHref,
   modelNames,
   describe,
   onSelect,
@@ -78,6 +83,7 @@ function StepRow({
   slots: Record<string, Param>;
   lex: Lexicon;
   libraryHref: string | null;
+  questionHref: ((questionId: string) => string) | null;
   modelNames: Map<string, string>;
   describe: (key: string) => string | undefined;
   onSelect: (key: string) => void;
@@ -196,6 +202,15 @@ function StepRow({
             who: d.source === "settings" ? "settings" : (d.by ?? "none"),
             when: d.at ? format.dateTime(new Date(d.at), { dateStyle: "medium" }) : "none",
           })}
+          {/* review G-012: the firm's answer is the project's to change, on its question */}
+          {d.source === "settings" && questionHref && (
+            <>
+              {" "}
+              <Link href={questionHref(d.questionId)} className="text-link hover:underline" data-testid="how-decision-question">
+                {t("changeSettingsAnswer")}
+              </Link>
+            </>
+          )}
         </p>
       ))}
       {step.kind === "edit" && str("reason") && <p className="text-muted-foreground">{t("reason", { reason: str("reason") })}</p>}

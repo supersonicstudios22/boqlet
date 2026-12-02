@@ -12,6 +12,8 @@ export interface QuestionFilters {
   /** A model of a federated run (`ModelReport.id`, review C-19): questions naming its elements. */
   model?: string;
   state: AnswerState;
+  /** A question opened by its id (`?question=`, review G-012): always shown, whatever the other filters say. */
+  focus?: string | null;
 }
 
 /** F05 §1: unanswered first, blocking first, then by kind, then by occurrences (most first). */
@@ -28,7 +30,9 @@ export function sortQuestions<Q extends Pick<Question, "id" | "kind" | "blocking
 
 export function filterQuestions(list: readonly Question[], f: QuestionFilters): Question[] {
   return list.filter(
-    (q) => (!f.kind || q.kind === f.kind) && (!f.model || !!q.modelIds?.includes(f.model)) && (f.state === "all" || (f.state === "answered") === !!q.decision),
+    (q) =>
+      (!!f.focus && q.id === f.focus) ||
+      ((!f.kind || q.kind === f.kind) && (!f.model || !!q.modelIds?.includes(f.model)) && (f.state === "all" || (f.state === "answered") === !!q.decision)),
   );
 }
 

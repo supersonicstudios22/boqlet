@@ -56,14 +56,9 @@ class RunJob implements JobHandler {
         JsonNode doc = artifacts.read(key);
         index.populate(run, doc);
         var stats = json.object(doc.path("stats"));
-        int blocking = 0;
-        int open = 0;
-        for (JsonNode question : doc.path("questions")) {
-            if (question.path("blocking").asBoolean()) blocking++;
-            // a question the firm's resolution settings answered is answered, not open (review E-46)
-            if (!question.hasNonNull("settingsAnswer")) open++;
-        }
-        stats.put("questions", open);
+        var counts = QuestionCounts.of(doc);
+        int blocking = counts.blocking();
+        stats.put("questions", counts.open());
         stats.put("blockingQuestions", blocking);
         stats.put("warnings", doc.path("warnings").size());
         stats.retain("elements", "measuredElements", "excludedElements", "unmatchedElements", "lines", "flaggedLines",
@@ -90,6 +85,23 @@ class RunJob implements JobHandler {
         audit.record(new RequestContext(attempt.actor(), null, attempt.org(), null), AuditWriter.ActorKind.SYSTEM, attempt.project(),
                 "run.completed", "run", run, event);
         return Map.of("runId", run);
+    }
+
+    /**
+     * The run's `stats.questions` and `stats.blockingQuestions` from the engine's questions: a question the firm's
+     * resolution settings answered (`settingsAnswer`, review E-46) is listed but answered, so it is not open; it never
+     * blocks.
+     */
+    record QuestionCounts(int open, int blocking) {
+        static QuestionCounts of(JsonNode doc) {
+            int blocking = 0;
+            int open = 0;
+            for (JsonNode question : doc.path("questions")) {
+                if (question.path("blocking").asBoolean()) blocking++;
+                if (!question.hasNonNull("settingsAnswer")) open++;
+            }
+            return new QuestionCounts(open, blocking);
+        }
     }
 
     private static String optional(JsonNode doc, String name) {

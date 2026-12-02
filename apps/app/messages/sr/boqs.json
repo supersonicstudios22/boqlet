@@ -533,6 +533,7 @@
     "reason": "Razlog: {reason}",
     "missingNote": "{count, plural, one {# element nema} few {# elementa nemaju} other {# elemenata nema}} vrednost i {count, plural, one {nije uključen} few {nisu uključena} other {nije uključeno}}.",
     "decision": "Prema {who, select, none {odluci} settings {podešavanjima razrešavanja firme} other {odluci korisnika {who}}}{when, select, none {} other { od {when}}}: {answer} ({count, plural, one {# element} few {# elementa} other {# elemenata}}).",
+    "changeSettingsAnswer": "Promenite ga za ovaj projekat",
     "answerGeometry": "vrednost izmerena iz geometrije",
     "answerReported": "vrednost navedena u datoteci",
     "yes": "da",

@@ -3,7 +3,8 @@
 import { Tooltip } from "@/components/ui/tooltip";
 import { HelpLink } from "@/features/help/support";
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { useGenerate, usePresetCatalogue, useUpdateInputs, type Boq } from "@/api/hooks/boqs";
@@ -32,7 +33,8 @@ import { LoadingLines } from "@/components/loading";
 /**
  * S12b Questions (F05 §1–6): the current run's questions joined with the project's decisions,
  * answered one at a time or many at once (one kind and one control), dismissed, promoted. Answers
- * apply on the next run: the toolbar and the header say how many wait (F05 §3).
+ * apply on the next run: the toolbar and the header say how many wait (F05 §3). `?question=<id>` opens
+ * the tab on one question ("How it is calculated" links a firm's settings answer here, review G-012).
  */
 export function QuestionsTab({ boq }: { boq: Boq }) {
   const t = useTranslations("questions");
@@ -68,12 +70,22 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
   const [toDictionary, setToDictionary] = useState(true);
   const [promoting, setPromoting] = useState<string[] | null>(null);
 
+  const focus = useSearchParams().get("question");
   const list = useMemo(() => questions.data ?? [], [questions.data]);
-  const shown = useMemo(() => filterQuestions(list, { state, ...(kind ? { kind } : {}), ...(model ? { model } : {}) }), [list, state, kind, model]);
+  const shown = useMemo(() => filterQuestions(list, { state, focus, ...(kind ? { kind } : {}), ...(model ? { model } : {}) }), [list, state, focus, kind, model]);
   // review C-15: questions whose answer changes nothing come last, collapsed ("For information")
   const groups = useMemo(() => splitByEffect(shown), [shown]);
   const selection = useMemo(() => list.filter((q) => selected.has(q.id)), [list, selected]);
   const n = counts(list);
+  // The opened question, brought into view once its row is there.
+  const scrolledTo = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focus || scrolledTo.current === focus || !questions.data) return;
+    const row = document.querySelector(`[data-testid="question-row"][data-question-id="${CSS.escape(focus)}"]`);
+    if (!row) return;
+    scrolledTo.current = focus;
+    row.scrollIntoView({ block: "center" });
+  }, [focus, questions.data]);
 
   if (!run) return <p className="text-muted-foreground">{t("noRun")}</p>;
   if (questions.isError) return <InlineError error={questions.error} onRetry={() => questions.refetch()} />;
@@ -101,6 +113,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       context={context}
       canAnswer={canAnswer}
       checked={selected.has(q.id)}
+      focused={q.id === focus}
       selectable={selectable(selection, q)}
       onToggle={() => toggle(q)}
       showIn3d={q.guids?.length && boq.currentRevision.currentRun ? showIn3dHref(`/${org.slug}/projects/${boq.projectId}/boqs/${boq.id}`, { guids: q.guids, question: q.id }) : undefined}
@@ -116,7 +129,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       g.length === 1 ? (
         row(g[0]!)
       ) : (
-        <AlikeGroup key={`alike:${g[0]!.id}`} questions={g} context={context} canAnswer={canAnswer} busy={flow.busy} onAnswerAll={(answer) => save(g, answer)}>
+        <AlikeGroup key={`alike:${g[0]!.id}`} questions={g} open={g.some((q) => q.id === focus)} context={context} canAnswer={canAnswer} busy={flow.busy} onAnswerAll={(answer) => save(g, answer)}>
           {g.map(row)}
         </AlikeGroup>
       ),
@@ -245,14 +258,14 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
           )}
           {groups.settings.length > 0 && (
             // review E-46: answered by the firm's resolution settings; answering one here replaces it for this project
-            <details className="mt-3" open={groups.main.length === 0} data-testid="questions-settings">
+            <details className="mt-3" open={groups.main.length === 0 || groups.settings.some((q) => q.id === focus)} data-testid="questions-settings">
               <summary className="cursor-pointer py-2 text-muted-foreground">{t("settingsGroup", { count: groups.settings.length })}</summary>
               <ul className="flex flex-col">{rows(groups.settings)}</ul>
             </details>
           )}
           {groups.info.length > 0 && (
             // collapsed below the questions that matter; open when there are none, so the tab never looks empty
-            <details className="mt-3" open={groups.main.length === 0} data-testid="questions-info">
+            <details className="mt-3" open={groups.main.length === 0 || groups.info.some((q) => q.id === focus)} data-testid="questions-info">
               <summary className="cursor-pointer py-2 text-muted-foreground">{t("infoGroup", { count: groups.info.length })}</summary>
               <ul className="flex flex-col">{rows(groups.info)}</ul>
             </details>
@@ -269,7 +282,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
  * Review E-08 (N-15): alike questions (F01's eight pile copies) under one heading with one answer for all of them;
  * each question keeps its own row (and id, rule 9) inside, collapsed.
  */
-function AlikeGroup({ questions, context, canAnswer, busy, onAnswerAll, children }: { questions: Question[]; context: AnswerContext; canAnswer: boolean; busy: boolean; onAnswerAll: (answer: Answer) => void; children: ReactNode }) {
+function AlikeGroup({ questions, open, context, canAnswer, busy, onAnswerAll, children }: { questions: Question[]; open: boolean; context: AnswerContext; canAnswer: boolean; busy: boolean; onAnswerAll: (answer: Answer) => void; children: ReactNode }) {
   const t = useTranslations("questions.alike");
   const first = questions[0]!;
   const message = useEngineMessage()(first);
@@ -290,7 +303,7 @@ function AlikeGroup({ questions, context, canAnswer, busy, onAnswerAll, children
           </Button>
         </div>
       )}
-      <details data-testid="question-group-items">
+      <details open={open || undefined} data-testid="question-group-items">
         <summary className="cursor-pointer text-muted-foreground">{t("show", { count: questions.length })}</summary>
         <ul className="flex flex-col pl-6">{children}</ul>
       </details>
@@ -307,6 +320,7 @@ function QuestionRow({
   context,
   canAnswer,
   checked,
+  focused,
   selectable: canSelect,
   onToggle,
   showIn3d,
@@ -320,6 +334,8 @@ function QuestionRow({
   context: AnswerContext;
   canAnswer: boolean;
   checked: boolean;
+  /** Opened by its id (`?question=`, review G-012): marked. */
+  focused: boolean;
   selectable: boolean;
   onToggle: () => void;
   /** "Show in 3D" (F07 §7): the Viewer tab on the question's elements. */
@@ -347,7 +363,7 @@ function QuestionRow({
   // review C-16: terms that fit the name, one click each; "Not relevant" for any name question
   const offered = !answered && q.kind === "unknown_name" ? (q.candidates ?? []).filter((id) => byId.has(id)) : [];
   return (
-    <li className={cn("grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 border-b border-border py-3 lg:grid-cols-[auto_auto_minmax(0,1fr)_minmax(14rem,28rem)]", answered && "text-muted-foreground")} data-testid="question-row" data-question-id={q.id} data-answered={answered ? "true" : "false"}>
+    <li className={cn("grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 border-b border-border py-3 lg:grid-cols-[auto_auto_minmax(0,1fr)_minmax(14rem,28rem)]", answered && "text-muted-foreground", focused && "border-l-2 border-l-link bg-selection pl-2")} data-testid="question-row" data-question-id={q.id} data-answered={answered ? "true" : "false"} data-focused={focused ? "true" : undefined}>
       <input
         type="checkbox"
         aria-label={t("select", { question: message.text })}

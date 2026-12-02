@@ -49,6 +49,12 @@ describe("filters and counts", () => {
     expect(filterQuestions(list, { state: "answered" }).map((x) => x.id)).toEqual(["b"]);
     expect(filterQuestions(list, { state: "all", kind: "unmatched" }).map((x) => x.id)).toEqual(["c"]);
   });
+  it("always shows a question opened by its id, in its place (review G-012: How it is calculated links to it)", () => {
+    expect(filterQuestions(list, { state: "unanswered", focus: "b" }).map((x) => x.id)).toEqual(["a", "b", "c", "d"]);
+    expect(filterQuestions(list, { state: "answered", kind: "unmatched", focus: "a" }).map((x) => x.id)).toEqual(["a"]);
+    expect(filterQuestions(list, { state: "answered", focus: "gone" }).map((x) => x.id)).toEqual(["b"]);
+    expect(filterQuestions(list, { state: "answered", focus: null }).map((x) => x.id)).toEqual(["b"]);
+  });
   it("counts open, blocking and answers not applied yet (a cleared answer counts too)", () => {
     expect(counts(list)).toEqual({ unanswered: 3, blocking: 1, modelsToCheck: 0, notApplied: 2 });
   });

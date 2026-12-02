@@ -286,6 +286,68 @@ describe("contradiction thresholds are resolution settings (review WP-A1, A-04)"
   }, 360_000);
 });
 
+describe("questions the firm's settings answered (review E-46, G-012)", () => {
+  it("a firm's contradiction preference is listed as answered and not counted open; a project decision replaces it on the next run", async () => {
+    // Its own org: Free allows one org preset (P57).
+    const lead = await signUp("Settings Lead", uniqueEmail("settings-answered"));
+    const api = client(lead.token);
+    const { data: org } = await api.POST("/orgs", { body: { name: "Settings Firm", slug: slug("settings") } });
+    const { data: project } = await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: org!.id } }, body: { name: "Duplex" } });
+    const { data: model } = await api.POST("/projects/{projectId}/models", { params: { path: { projectId: project!.id } }, body: { name: "Architecture", discipline: "architecture" } });
+    const version = await uploadVersion(lead, model!.id, await duplexBytes(), "Ifc2x3_Duplex_Architecture.ifc");
+    expect((await waitForVersion(lead, version.id)).status).toBe("ready");
+
+    // The firm's standing answer: a wall's volume is the one measured from the geometry.
+    const { data: preset } = await api.POST("/orgs/{orgId}/presets", { params: { path: { orgId: org!.id } }, body: { kind: "resolution", name: `Geometry ${slug("r")}`, start: { mode: "empty" } } });
+    const p = (await api.GET("/presets/{presetId}", { params: { path: { presetId: preset!.id } } })).data!;
+    const doc = (await api.GET("/preset-versions/{presetVersionId}", { params: { path: { presetVersionId: (p.draft ?? p.latestPublishedVersion)!.id } } })).data!.doc as Record<string, unknown>;
+    const saved = await api.PUT("/presets/{presetId}/draft", { params: { path: { presetId: preset!.id } }, body: { doc: { ...doc, contradictionPreferences: [{ quantity: "volume", ifcClass: "IfcWall", answer: "geometry" }] } } });
+    expect(saved.response.status, JSON.stringify(saved.error)).toBe(200);
+    const published = await api.POST("/presets/{presetId}/publish", { params: { path: { presetId: preset!.id } }, body: { changeNote: "Wall volumes from the geometry" } });
+    expect(published.response.status, JSON.stringify(published.error)).toBe(200);
+
+    const bill = (await api.POST("/projects/{projectId}/boqs", { params: { path: { projectId: project!.id } }, body: { name: "Firm answers", inputs: { resolutionVersionId: published.data!.id } } })).data!;
+    const run = async () => {
+      const { data: started } = await api.POST("/revisions/{revisionId}/runs", { params: { path: { revisionId: bill.currentRevision.id } } });
+      return finished(api, started!.run.id);
+    };
+    const partyWall = async (runId: string) => {
+      const lines = (await api.GET("/runs/{runId}/lines", { params: { path: { runId }, query: { include: "trace" } } })).data!.items;
+      return lines.filter((l) => l.ruleId === "walls" && l.description.includes("Party Wall"));
+    };
+    const decisionsOn = (lines: Schemas["RunLine"][], questionId: string) =>
+      lines.flatMap((l) => l.trace.elements.flatMap((e) => e.decisions ?? [])).filter((d) => d.questionId === questionId);
+    const id = "contradiction:volume:IfcWall:Party Wall - CMU Residential Unit Dimising Wall";
+
+    // Listed, answered by the settings, never blocking, and not counted open (Java's `stats.questions`, RunJob).
+    const first = await run();
+    const listed = await questionsOf(api, first.id);
+    const question = listed.find((q) => q.id === id)!;
+    expect(question, JSON.stringify(listed.map((q) => q.id))).toBeDefined();
+    expect(question).toMatchObject({ kind: "contradiction", blocking: false, code: "question.settings_answered", settingsAnswer: "geometry", suggestion: "geometry" });
+    expect(question.decision).toBeUndefined();
+    expect((question.answer as { options: { value: string }[] }).options.map((o) => o.value).sort()).toEqual(["geometry", "reported"]);
+    expect(first.stats!.questions).toBe(listed.filter((q) => !q.settingsAnswer).length);
+    expect(listed.some((q) => q.settingsAnswer)).toBe(true);
+    const bySettings = decisionsOn(await partyWall(first.id), id);
+    expect(bySettings.length).toBeGreaterThan(0);
+    expect(bySettings.every((d) => d.source === "settings" && d.answer === "geometry" && !d.by)).toBe(true);
+
+    // "Change" posts a project decision on the same id; the next run uses the project's answer.
+    const answer = await api.POST("/projects/{projectId}/decisions", { params: { path: { projectId: project!.id } }, body: { decisions: [{ questionId: id, kind: "contradiction", answer: "reported" }] } });
+    expect(answer.response.status, JSON.stringify(answer.error)).toBe(200);
+    const second = await run();
+    expect(second.stats!.decisionsApplied).toBeGreaterThanOrEqual(1);
+    const after = await questionsOf(api, second.id);
+    // Listed as answered by the project's decision (TF-137), not asked again.
+    expect(after.filter((q) => q.id === id).map((q) => [q.decision?.answer, q.answeredAfterRun])).toEqual([["reported", false]]);
+    expect(second.stats!.questions).toBe(after.filter((q) => !q.settingsAnswer && !q.decision).length);
+    const byProject = decisionsOn(await partyWall(second.id), id);
+    expect(byProject.length).toBe(bySettings.length);
+    expect(byProject.every((d) => d.source === undefined && d.answer === "reported" && d.by === "Settings Lead")).toBe(true);
+  }, 360_000);
+});
+
 describe("names that can always be answered (review WP-C4, C-16)", () => {
   it("finds terms by their aliases and translations, and returns both", async () => {
     const api = client(owner.token);
