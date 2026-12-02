@@ -29,8 +29,15 @@ import { LoadingLines } from "@/components/loading";
  * runs used it; edit, clear, promote (library editors) and the CSV export. A name answer whose term
  * is in none of the project's dictionaries any more is marked (F05 edge cases).
  */
-/** Kind · question · answer · decided · note · used · actions. */
-const DECISION_GRID = "grid grid-cols-[8rem_minmax(0,1.6fr)_minmax(0,1fr)_11rem_minmax(0,1fr)_3rem_auto] items-start gap-3 px-1";
+/**
+ * Kind · question · answer · decided · note · used · actions. Every track's size is fixed or a share of the width, never
+ * `auto` (G-049): the header and each row are separate grids (C-57's virtual rows), so a track sized by its content
+ * gave them different columns. From `xl` the actions are the last column, their buttons wrapping inside it; below, they
+ * take a line of their own under the row.
+ */
+const DECISION_GRID =
+  "grid grid-cols-[7rem_minmax(0,1.6fr)_minmax(0,1fr)_9rem_minmax(0,1fr)_4rem] xl:grid-cols-[8rem_minmax(0,1.6fr)_minmax(0,1fr)_10rem_minmax(0,1fr)_4rem_13rem] items-start gap-x-3 gap-y-1 px-1";
+const ACTIONS_CELL = "col-span-full flex flex-wrap justify-end xl:col-span-1";
 
 export function DecisionsTable() {
   const t = useTranslations("questions.decisions");
@@ -126,7 +133,7 @@ export function DecisionsTable() {
               <span role="columnheader">{t("decided")}</span>
               <span role="columnheader">{t("note")}</span>
               <span role="columnheader">{t("used")}</span>
-              <span role="columnheader"><span className="sr-only">{t("actions")}</span></span>
+              <span role="columnheader" className={ACTIONS_CELL}><span className="sr-only">{t("actions")}</span></span>
             </div>
           }
           renderRow={(d) => {
@@ -138,11 +145,11 @@ export function DecisionsTable() {
               const others = d.otherAnswers ?? [];
               return (
                 <div className={cn(DECISION_GRID, "border-b border-border py-1.5")} data-testid="decision-row" data-question-id={d.questionId}>
-                  <span role="cell" className="whitespace-nowrap">{tq.has(`kinds.${d.kind}`) ? tq(`kinds.${d.kind}`) : d.kind}</span>
-                  <span role="cell" className="max-w-md whitespace-normal" data-testid="decision-question">
+                  <span role="cell" className="break-words">{tq.has(`kinds.${d.kind}`) ? tq(`kinds.${d.kind}`) : d.kind}</span>
+                  <span role="cell" className="max-w-md break-words" data-testid="decision-question">
                     {sentence(decisionMessage(d)).text}
                   </span>
-                  <span role="cell" className="whitespace-normal">
+                  <span role="cell" className="break-words">
                     <span data-testid="decision-answer">{"text" in shownAnswer ? shownAnswer.text : tq(`special.${shownAnswer.special}`)}</span>
                     {termGone && (
                       <StatusTag kind="error" className="ml-2" data-testid="term-gone">
@@ -171,12 +178,13 @@ export function DecisionsTable() {
                       </span>
                     )}
                   </span>
-                  <span role="cell" className="whitespace-nowrap text-muted-foreground">
+                  {/* G-049: wraps in its column (name, then date) instead of running over the note */}
+                  <span role="cell" className="break-words text-muted-foreground" data-testid="decision-decided">
                     {t("decidedBy", { name: d.decidedBy?.name ?? "", when: format.dateTime(new Date(d.decidedAt), { dateStyle: "medium", timeStyle: "short" }) })}
                   </span>
-                  <span role="cell" className="max-w-xs whitespace-normal text-muted-foreground">{d.note ?? ""}</span>
+                  <span role="cell" className="max-w-xs break-words text-muted-foreground">{d.note ?? ""}</span>
                   <span role="cell" data-testid="decision-used">{d.usedByLatestRuns ? t("yes") : t("no")}</span>
-                  <span role="cell" className="whitespace-nowrap text-right">
+                  <span role="cell" className={ACTIONS_CELL}>
                     {/* review D-25: the answers this one replaced, and who gave them */}
                     <Button variant="ghost" onClick={() => setHistory(d)} data-testid="decision-history">
                       {t("history.open")}

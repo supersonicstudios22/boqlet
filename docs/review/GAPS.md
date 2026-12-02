@@ -435,6 +435,7 @@ or operator step it names is written down.
 | G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | fixed | 51d67c98 |
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | open |  |
+| G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | fixed |  |
 | G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed | 1e7067d5 |
 | G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed | 7e98a323 |
 | G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | open |  |
@@ -1740,6 +1741,47 @@ or operator step it names is written down.
   the edits import, so no baseline number or text can move. Not `mvn verify`, the app build or the stack layer (no
   API, contract, app, export or measuring change: `git diff --stat`: `engine/ifc_boq/sheets/boq_import.py`,
   `engine/tests/test_boq_import.py`, docs).
+### G-049 · Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note"
+- **Source:** found by G-010 (C-18, C-57) · **Type:** regressed · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-18 — the Decisions page reads like the questions, `label-caps` headers over their columns;
+  C-57 — the long lists (Log, Audit, Decisions, Activity) as `VirtualRows` with a sticky header.
+- **What exists (evidence):** since C-57 the header and each row are separate CSS grids with the same template
+  (`DECISION_GRID`, `decisions-table.tsx:33`), whose last column is `auto`: in the header it holds only the
+  screen-reader "Actions" text, in a row the History/Edit/Clear/Propose buttons (393 px), so the `fr` columns get
+  different widths. On a fresh org's sample at 1400 px (G-010 check, headless) the header starts its columns at x =
+  244, 384, 705, 911, 1099, 1304, 1364 and the row's cells at 244, 384, 531, 627, 815, 911, 971: the answer sits under
+  "Question", the decider under "Answer", "Used by latest runs" under "Note". The "Decided" cell is `whitespace-nowrap`
+  in an 11rem column, so "boqlet sample, Dec 2, 2026, 11:31 AM" (281 px in a 176 px cell) runs over the note.
+- **Missing / wrong:** one column sizing for the header and every row; a decider and date that fit their column.
+- **Fix approach:** give the actions column a fixed width (or a measured one shared by header and rows) in
+  `DECISION_GRID`, so header and rows resolve the same tracks, and let the "Decided" cell wrap (name, then date).
+  Check the other `VirtualRows` lists (Log, Audit, Activity) for an `auto` track the same way.
+- **Files:** `apps/app/src/features/decisions/decisions-table.tsx`; maybe the other `VirtualRows` users.
+- **Acceptance criteria:** at 1400 px and 768 px every header label starts where its cells start (±2 px); nothing in a
+  row overlaps the next cell.
+- **Tests:** a browser spec measuring header and cell positions on the sample's Decisions page.
+- **Resolution:** `DECISION_GRID` (`decisions-table.tsx`) has no content-sized track any more: from `xl` it is
+  `8rem · 1.6fr · 1fr · 10rem · 1fr · 4rem · 13rem` with the action buttons wrapping inside the 13rem column; below
+  `xl` the six data columns (`7rem · 1.6fr · 1fr · 9rem · 1fr · 4rem`) and the actions on a line of their own under
+  the row (`col-span-full`, right-aligned), the header's screen-reader "Actions" cell placed the same way. "Decided"
+  wraps in its column (name, then date: the message is unchanged, the cell no longer `whitespace-nowrap`); every cell
+  breaks a long word instead of running over the next; "Used by latest runs" got 4rem (its header word "LATEST" was
+  wider than 3rem). The other virtual tables had no content-sized track (Audit, Log; Activity has no header). Measured
+  with Playwright on an own `next dev` (:3200) against the local stack, the lane-2 account's sample Decisions page:
+  before, header lefts 244, 384, 705, 911, 1099, 1304, 1364 against the row's 244, 384, 531, 627, 815, 911, 971 at
+  1400 px, and at 768 px 20, 160, 307, 404, 592, 688, 748 against 20, 160, 172, 184, 372, 384, 444 with four cells
+  over their neighbours; after, identical lefts at 1400 (244, 384, 613, 760, 932, 1080, 1156), 1280 and 768 px, no
+  cell's text inside another cell's box, no sideways scroll. Tests: `a11y-layout.spec.ts` "review C-18, C-57 (G-049)"
+  (new browser spec: a fresh org's sample at 1400 and 768 px, every column within 2 px of its header, no overlap; the
+  same measure as above, so it fails on the old grid); `virtual-rows.test.tsx` "no grid template of a virtual table
+  sizes a track by its content" (new unit test over the files that render `VirtualRows` with a header; fails on the
+  old `…_3rem_auto]`). Checks run: vitest `virtual-rows.test.tsx` (17 passed), app `tsc --noEmit` (includes
+  `e2e-java`), eslint on the three files. The browser spec needs the harness: it runs in the batch's `mvn verify`.
+  Slow checks for the batch: `mvn verify` with the CI variables (a browser-smoke spec changed), the full
+  `npm run test` and `npm run build:app` (`apps/app` changed); not `verify-quantities` or `compare-baseline` (no
+  engine input, API or export: `git diff --stat`: `apps/app/src/features/decisions/decisions-table.tsx`,
+  `apps/app/src/components/virtual-rows.test.tsx`, `apps/app/e2e-java/a11y-layout.spec.ts`, docs).
+
 ### G-101 · F02's status block still says the project's unit system has no effect
 - **Source:** found while fixing G-015 (D-09) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
 - **Blueprint expected:** after each item the docs describe the current state (CLAUDE.md working rules).
@@ -1929,5 +1971,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 53 | G-104 | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | medium | — | M |
 | 54 | G-050 | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | low | — | S |
 | 55 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
+| 51 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

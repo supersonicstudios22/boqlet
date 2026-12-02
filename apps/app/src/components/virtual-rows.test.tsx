@@ -80,3 +80,28 @@ describe("VirtualRows", () => {
     expect(host.querySelector("[role=region]")).not.toBeNull();
   });
 });
+
+/**
+ * Review G-049: a virtual table's header and each row are separate grids with the same template, so a track sized by
+ * its content (`auto`, `min-content`, `max-content`, `fit-content`) resolves differently in each and the columns
+ * drift apart (the Decisions table's actions column put the answer under "Question"). Every grid template in a file
+ * that renders `VirtualRows` with a header uses fixed sizes and shares of the width only.
+ */
+describe("virtual tables' column tracks", () => {
+  it("no grid template of a virtual table sizes a track by its content", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const src = join(process.cwd(), "src");
+    const files = (readdirSync(src, { recursive: true }) as string[])
+      .filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"))
+      .map((f) => ({ f, text: readFileSync(join(src, f), "utf8") }))
+      .filter(({ text }) => /<VirtualRows\b[\s\S]*?\bheader=/.test(text));
+    expect(files.map(({ f }) => f.replaceAll("\\", "/")).sort()).toEqual(
+      expect.arrayContaining(["features/audit/audit-view.tsx", "features/boq-sheet/log-tab.tsx", "features/decisions/decisions-table.tsx"]),
+    );
+    const contentSized = files.flatMap(({ f, text }) =>
+      [...text.matchAll(/grid-cols-\[([^\]]+)\]/g)].filter((m) => /(^|[_(,])(auto|min-content|max-content|fit-content)\b/.test(m[1]!)).map((m) => `${f}: ${m[0]}`),
+    );
+    expect(contentSized).toEqual([]);
+  });
+});

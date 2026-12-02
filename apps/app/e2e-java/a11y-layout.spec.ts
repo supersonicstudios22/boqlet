@@ -8,6 +8,7 @@ import { apiAs, createOrg, newPerson, useSession, waitFor, type Person } from ".
  * - TF-160: focus returns to the trigger or the grid, or moves to what replaced the focused button.
  * - TF-171: a saved version is readable at 768 px (Quantity in view, no sideways page scroll).
  * - TF-172: the share page shows Quantity at 360 px.
+ * - G-049: the Decisions table's columns line up (header and rows) at 1400 and 768 px.
  */
 
 test.describe.configure({ timeout: 360_000 });
@@ -155,4 +156,44 @@ test("review C-53 (G-020): the Models page has one primary button with an empty 
   const primaries = page.locator("button.bg-action:visible, a.bg-action:visible");
   await expect(primaries).toHaveCount(1);
   await expect(primaries).toHaveAttribute("data-testid", "model-drop-choose");
+});
+
+test("review C-18, C-57 (G-049): the Decisions table's header lines up with its rows at 1400 and 768 px, nothing overlaps", async ({ page }) => {
+  const owner = await newPerson("Dora Decided");
+  const org = await createOrg(owner, "Decided Firm");
+  const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
+  await useSession(page.context(), owner);
+  for (const width of [1400, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/${org.slug}/projects/${project.id}/decisions`);
+    await expect(page.getByTestId("decision-row").first()).toBeVisible({ timeout: 120_000 });
+    const measured = await page.getByTestId("decisions-table").evaluate((table) => {
+      const left = (el: Element) => Math.round(el.getBoundingClientRect().left);
+      const heads = [...table.querySelectorAll('[role="columnheader"]')].map(left);
+      const rows = [...table.querySelectorAll('[data-testid="decision-row"]')].map((row) => {
+        const cells = [...row.querySelectorAll(':scope > [role="cell"]')];
+        // A cell's text drawn inside another cell's box ("Decided" ran over "Note" before G-049).
+        const overlaps: string[] = [];
+        cells.forEach((cell, i) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          for (const box of range.getClientRects()) {
+            cells.forEach((other, j) => {
+              const o = other.getBoundingClientRect();
+              if (j !== i && box.right > o.left + 0.5 && box.left < o.right - 0.5 && box.bottom > o.top + 0.5 && box.top < o.bottom - 0.5) overlaps.push(`${i} over ${j}`);
+            });
+          }
+        });
+        return { lefts: cells.map(left), overlaps };
+      });
+      return { heads, rows };
+    });
+    expect(measured.rows.length).toBeGreaterThan(0);
+    for (const row of measured.rows) {
+      // Before G-049 the rows' columns started up to 393 px left of their headers (the actions column was `auto`).
+      expect(row.lefts.length).toBe(measured.heads.length);
+      row.lefts.forEach((x, i) => expect(Math.abs(x - measured.heads[i]!), `column ${i} at ${width} px`).toBeLessThanOrEqual(2));
+      expect(row.overlaps, `at ${width} px`).toEqual([]);
+    }
+  }
 });
