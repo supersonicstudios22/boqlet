@@ -386,57 +386,57 @@ or operator step it names is written down.
 
 | ID | Source | Title | Type | Severity | Depends on | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| G-001 | A-35 | Item-text read-back runs a backtracking regex built from user text (shared-engine ReDoS) | partial | high | — | fixed |  |
-| G-002 | D-49 | Refused calls are never audited: the audit write needs a transaction the error handler doesn't have | partial | high | — | fixed |  |
-| G-003 | B-19, E-30b | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | regressed | high | — | fixed |  |
+| G-001 | A-35 | Item-text read-back runs a backtracking regex built from user text (shared-engine ReDoS) | partial | high | — | fixed | 4536ec55 |
+| G-002 | D-49 | Refused calls are never audited: the audit write needs a transaction the error handler doesn't have | partial | high | — | fixed | add8726d |
+| G-003 | B-19, E-30b | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | regressed | high | — | fixed | 30a6cff6 |
 | G-004 | E-30b | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | partial | medium | G-003 | open |  |
 | G-005 | E-33 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | partial | medium | — | open |  |
 | G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | open |  |
 | G-007 | D-47 | SSO sign-in skips the second factor, including for platform admins | partial | medium | — | open |  |
-| G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | fixed |  |
-| G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | fixed |  |
-| G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | fixed |  |
-| G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | fixed |  |
+| G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | fixed | 5636606a |
+| G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | fixed | 32163e35 |
+| G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | fixed | 3e0448c0 |
+| G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | fixed | 32dfdec7 |
 | G-012 | E-46 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | partial | medium | — | open |  |
 | G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | open |  |
 | G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | open |  |
-| G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | fixed |  |
+| G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | fixed | 10450bd1 |
 | G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | open |  |
 | G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | open |  |
 | G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | open |  |
-| G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | fixed |  |
-| G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | fixed |  |
-| G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | fixed |  |
+| G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | fixed | 98f08d32 |
+| G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | fixed | a08626d9 |
+| G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | fixed | f9338a3b |
 | G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | open |  |
 | G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | open |  |
 | G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | open |  |
-| G-025 | E-37 | A second debounce implementation remains | partial | low | — | fixed |  |
+| G-025 | E-37 | A second debounce implementation remains | partial | low | — | fixed | 48dfaf55 |
 | G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | open |  |
 | G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | open |  |
 | G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | open |  |
-| G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | fixed |  |
+| G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | fixed | f8354677 |
 | G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
-| G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed |  |
-| G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | fixed |  |
+| G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed | d70b72ad |
+| G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | fixed | 908ea33b |
 | G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | open |  |
-| G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | fixed |  |
-| G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | fixed |  |
-| G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | fixed |  |
+| G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | fixed | 412304a9 |
+| G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | fixed | f89efaff |
+| G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | fixed | 88087258 |
 | G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | open |  |
 | G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | open |  |
-| G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | fixed |  |
+| G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | fixed | 9ac23b19 |
 | G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | open |  |
-| G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | fixed |  |
-| G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | fixed |  |
-| G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | fixed |  |
-| G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | fixed |  |
-| G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | fixed |  |
-| G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | fixed |  |
-| G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | fixed |  |
+| G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | fixed | 371c0341 |
+| G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | fixed | f6755f5e |
+| G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | fixed | 0935b088 |
+| G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | fixed | c32d56a9 |
+| G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | fixed | 07db1306 |
+| G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | fixed | b2a213e8 |
+| G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | fixed | 51d67c98 |
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | open |  |
-| G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed |  |
-| G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed |  |
+| G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed | 1e7067d5 |
+| G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed | 7e98a323 |
 | G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | open |  |
 | G-104 | G-029 (found while fixing) | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | partial | medium | — | open |  |
 
