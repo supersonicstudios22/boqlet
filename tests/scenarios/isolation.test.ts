@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { client } from "../support/env";
 import { invitationToken, mailsTo } from "../support/mail";
 import { allowSeats } from "../support/plans";
-import { signUp, uniqueEmail, type TestUser } from "../support/users";
+import { signUp, uniqueEmail, user, type TestUser } from "../support/users";
 
 /**
  * BR-50 (every read and write is scoped to the caller's org and project role; others get 404), BR-52
@@ -52,6 +52,21 @@ describe("BR-50: another org's people see nothing of it", () => {
       api.POST("/boqs/{boqId}/overrides", { params: { path: { boqId } }, body: { lineKey: "x", excluded: true, reason: "no" } }),
     ];
     for (const res of await Promise.all(calls)) expect({ url: res.response.url, status: res.response.status }).toEqual({ url: res.response.url, status: 404 });
+  });
+});
+
+describe("a refused call is audited, and the admin health page counts it (review D-49, gap G-002)", () => {
+  it("a cross-org 404 raises deniedAccess24h", async () => {
+    // The count is platform-wide and other suites run alongside, so this checks it rises; the exact one-row-a-minute
+    // rule, the 403 and the row's content are AccountSecurityTest's (it reads the rows).
+    const pat = await user("pat");
+    const count = async () => (await client(pat.token).GET("/admin/health")).data!.deniedAccess24h ?? 0;
+    const prober = await signUp("Iso Prober", uniqueEmail("iso-prober"));
+    const before = await count();
+    for (let i = 0; i < 3; i++) {
+      expect((await client(prober.token).GET("/orgs/{orgId}/projects", { params: { path: { orgId } } })).response.status).toBe(404);
+    }
+    expect(await count()).toBeGreaterThan(before);
   });
 });
 

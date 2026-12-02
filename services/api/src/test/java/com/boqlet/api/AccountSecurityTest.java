@@ -46,7 +46,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * Stage 6 B2 (identity, http, org): HEAD on public routes (TF-083), no tokens in the access log
  * (TF-042), request ids in text logs (TF-185), account audit events (TF-044, TF-114), last active
  * (TF-118), org.updated data (TF-119), locale (TF-121), names (TF-176), invitation mail limit (TF-043)
- * and the share limit per token (TF-087).
+ * and the share limit per token (TF-087); a refused call leaves one {@code access.denied} row a minute (review D-49,
+ * gap G-002).
  */
 @SpringBootTest(properties = {"BOQLET_NATIVE_AUTH=true", "BOQLET_APP_URL=https://booqlet.test",
         "boqlet.auth.invitation-secret=local-test-signing-secret-2026-only", "BOQLET_PUBLIC_SHARE_REQUESTS_PER_MINUTE=3"})
@@ -360,6 +361,41 @@ class AccountSecurityTest {
     private org.springframework.test.web.servlet.ResultActions org(Cookie session, UUID org, String body) throws Exception {
         return http.perform(patch("/api/v1/orgs/" + org).header("Origin", ORIGIN).cookie(session)
                 .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    @Test
+    void g002ARefusedCallWritesOneAccessDeniedRowAMinute(CapturedOutput output) throws Exception {
+        UUID org = org(account(email("denied-owner"), "Laptop"), "denied");
+        String strangerEmail = email("denied-stranger");
+        Cookie stranger = account(strangerEmail, "Laptop");
+        UUID strangerId = userId(strangerEmail);
+        // A cross-org probe answers 404; six in the same minute leave one row, with the route pattern, never the id.
+        for (int i = 0; i < 6; i++) {
+            http.perform(get("/api/v1/orgs/" + org + "/projects").header("Origin", ORIGIN).cookie(stranger))
+                    .andExpect(status().isNotFound());
+        }
+        var probe = denied(strangerId, "/api/v1/orgs/{orgId}/projects");
+        assertThat(probe).hasSize(1);
+        assertThat(probe.get(0)).containsEntry("entity_type", "orgs").containsEntry("org_id", null).containsEntry("entity_id", null);
+        JsonNode data = json.readTree((String) probe.get(0).get("data"));
+        assertThat(data.path("method").asText()).isEqualTo("GET");
+        assertThat(data.path("status").asInt()).isEqualTo(404);
+        assertThat(data.path("code").asText()).isEqualTo("not_found");
+        assertThat(data.toString()).doesNotContain(org.toString());
+        // A member's call their role doesn't allow answers 403: likewise one row.
+        db.update("INSERT INTO memberships (org_id, user_id, role) VALUES (?, ?, 'member')", org, strangerId);
+        for (int i = 0; i < 3; i++) org(stranger, org, "{\"name\":\"Mine now\"}").andExpect(status().isForbidden());
+        var forbidden = denied(strangerId, "/api/v1/orgs/{orgId}");
+        assertThat(forbidden).hasSize(1);
+        assertThat(json.readTree((String) forbidden.get(0).get("data")).path("status").asInt()).isEqualTo(403);
+        assertThat(output.getOut() + output.getErr()).doesNotContain("Could not audit a refused call");
+    }
+
+    private List<Map<String, Object>> denied(UUID actor, String route) {
+        return db.queryForList("""
+                SELECT org_id, entity_type, entity_id, data::text AS data FROM audit_events
+                WHERE action = 'access.denied' AND actor_id = ? AND data->>'route' = ?
+                """, actor, route);
     }
 
     @Test

@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -15,6 +17,7 @@ import java.time.ZoneOffset;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.support.TransactionOperations;
 
 /** Review D-49: a refused call is audited once a minute per person, method and route; never with the ids tried. */
 class DeniedAccessAuditTest {
@@ -25,7 +28,7 @@ class DeniedAccessAuditTest {
         @Override public Instant instant() { return Instant.ofEpochMilli(now.get()); }
     };
     private final AuditWriter audit = mock(AuditWriter.class);
-    private final DeniedAccessAudit denied = new DeniedAccessAudit(audit, new ObjectMapper(), clock);
+    private final DeniedAccessAudit denied = new DeniedAccessAudit(audit, new ObjectMapper(), TransactionOperations.withoutTransaction(), clock);
 
     @Test
     void aCrossOrgProbeWritesOneRowPerMinutePerActorAndRoute() {
@@ -37,6 +40,18 @@ class DeniedAccessAuditTest {
         now.addAndGet(DeniedAccessAudit.WINDOW_MS);
         denied.denied(actor, "GET", "/api/v1/boqs/{boqId}", 404, "not_found");            // the next minute
         verify(audit, times(3)).record(any(), any(), any(), eq("access.denied"), any(), any(), any());
+    }
+
+    @Test
+    void aFailedWriteDoesNotUseUpTheMinute() {                                        // gap G-002
+        UUID actor = UUID.randomUUID();
+        doThrow(new IllegalStateException("database down")).doNothing()
+                .when(audit).record(any(), any(), any(), eq("access.denied"), any(), any(), any());
+        assertThatThrownBy(() -> denied.denied(actor, "GET", "/api/v1/boqs/{boqId}", 404, "not_found"))
+                .hasMessage("database down");
+        denied.denied(actor, "GET", "/api/v1/boqs/{boqId}", 404, "not_found");            // tries again, and writes
+        denied.denied(actor, "GET", "/api/v1/boqs/{boqId}", 404, "not_found");            // now the minute is used
+        verify(audit, times(2)).record(any(), any(), any(), eq("access.denied"), any(), any(), any());
     }
 
     @Test

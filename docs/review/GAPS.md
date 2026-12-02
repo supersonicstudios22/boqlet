@@ -387,7 +387,7 @@ or operator step it names is written down.
 | ID | Source | Title | Type | Severity | Depends on | Status | Commit |
 |---|---|---|---|---|---|---|---|
 | G-001 | A-35 | Item-text read-back runs a backtracking regex built from user text (shared-engine ReDoS) | partial | high | — | fixed |  |
-| G-002 | D-49 | Refused calls are never audited: the audit write needs a transaction the error handler doesn't have | partial | high | — | open |  |
+| G-002 | D-49 | Refused calls are never audited: the audit write needs a transaction the error handler doesn't have | partial | high | — | fixed |  |
 | G-003 | B-19, E-30b | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | regressed | high | — | open |  |
 | G-004 | E-30b | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | partial | medium | G-003 | open |  |
 | G-005 | E-33 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | partial | medium | — | open |  |
@@ -513,6 +513,31 @@ or operator step it names is written down.
   none; a 403 likewise; `/admin/health.deniedAccess24h` counts it; no "Could not audit a refused call" in the log.
 - **Tests:** a scenario in `isolation.test.ts` (probe another org, read the count through `/admin/health` or the audit
   API) that runs in `mvn verify` and `local:suites`; the unit test keeps the rate limit.
+- **Resolution:** `DeniedAccessAudit` writes the row through a `TransactionTemplate` with `PROPAGATION_REQUIRES_NEW`
+  (built from the `PlatformTransactionManager`), so `AuditWriter.record` stays `MANDATORY` for every other caller and
+  the refusal's row commits on its own; a write that throws gives the minute back (`windows.remove(key, outcome)`), so
+  the next refusal tries again; `ApiErrors` is unchanged (it still logs and answers if the write fails). Tests:
+  `AccountSecurityTest.g002ARefusedCallWritesOneAccessDeniedRowAMinute` (Testcontainers; six cross-org
+  `GET /orgs/{orgId}/projects` 404s → exactly one row: route pattern, `entity_type` `orgs`, no org, no entity, status,
+  code, no foreign id; three member `PATCH /orgs/{orgId}` 403s → one row; no "Could not audit a refused call"),
+  `DeniedAccessAuditTest.aFailedWriteDoesNotUseUpTheMinute`, and the scenario `isolation.test.ts` "a cross-org 404
+  raises deniedAccess24h" (it checks a rise, not +1: the count is platform-wide and suites run alongside; the exact
+  rule is the Java test's). Without the fix (the constructor given `TransactionOperations.withoutTransaction()`, the
+  minute not given back) both Java tests fail ("Expected size: 1 but was: 0", and the log shows the old WARN); with
+  it they pass. The scenario can't rise on the old code (the old stack had 1,899 failed audit writes and 0
+  `access.denied` rows). Checks: entry `DeniedAccessAuditTest` + `AccountSecurityTest` 18 passed; exit
+  `DeniedAccessAuditTest`, `AccountSecurityTest`, `CoreArchitectureTest`, `ErrorResponsesTest` 22 passed;
+  `npm run typecheck -w @ifc-boq/tests` clean; `local:up` (the stack now runs this code), then
+  `local:suites --suite scenarios --filter isolation` 10 passed. Running app: a fresh stranger's six cross-org 404s
+  left one row (`{"code":"not_found","route":"/api/v1/orgs/{orgId}/projects","method":"GET","status":404}`, no org,
+  no entity id), `GET /admin/health` → `deniedAccess24h: 1`, the admin health page's "Refused calls, last 24 h"
+  tile showed 1 (Playwright); 0 "Could not audit a refused call" lines in the rebuilt API's log. Slow checks for the
+  batch: `mvn verify` with the CI variables (`services/api` and `tests/scenarios` changed; it runs the new scenario
+  on the CI stack). Not affected (diff: `audit/DeniedAccessAudit.java`, two Java tests, `isolation.test.ts`, docs):
+  the engine layer of compare-baseline and verify-quantities (no engine input changed); the stack layer is formally
+  in scope (an API change) but the diff only adds the refused call's audit write, after the response is decided, so
+  no quantity, export or baseline can move; `npm run test` (app and engine untouched; the tests workspace
+  type-checks).
 
 ### G-003 · Large sheet (> 20,000 lines): clicking a line no longer opens its detail
 - **Source:** B-19, E-30b · **Type:** regressed · **Severity:** high · **Depends on:** — · **Effort:** S
