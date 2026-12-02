@@ -434,7 +434,6 @@ or operator step it names is written down.
 | G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | fixed | b2a213e8 |
 | G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | fixed | 51d67c98 |
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
-| G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | open |  |
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | fixed |  |
 | G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed | 1e7067d5 |
 | G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed | 7e98a323 |
@@ -1882,26 +1881,6 @@ or operator step it names is written down.
   other orgs don't see that plan; choosing or requesting it is still refused.
 - **Tests:** a billing scenario test for an org on a private plan (own card present, other org's list unchanged).
 
-### G-049 · Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note"
-- **Source:** found by G-010 (C-18, C-57) · **Type:** regressed · **Severity:** low · **Depends on:** — · **Effort:** S
-- **Blueprint expected:** C-18 — the Decisions page reads like the questions, `label-caps` headers over their columns;
-  C-57 — the long lists (Log, Audit, Decisions, Activity) as `VirtualRows` with a sticky header.
-- **What exists (evidence):** since C-57 the header and each row are separate CSS grids with the same template
-  (`DECISION_GRID`, `decisions-table.tsx:33`), whose last column is `auto`: in the header it holds only the
-  screen-reader "Actions" text, in a row the History/Edit/Clear/Propose buttons (393 px), so the `fr` columns get
-  different widths. On a fresh org's sample at 1400 px (G-010 check, headless) the header starts its columns at x =
-  244, 384, 705, 911, 1099, 1304, 1364 and the row's cells at 244, 384, 531, 627, 815, 911, 971: the answer sits under
-  "Question", the decider under "Answer", "Used by latest runs" under "Note". The "Decided" cell is `whitespace-nowrap`
-  in an 11rem column, so "boqlet sample, Dec 2, 2026, 11:31 AM" (281 px in a 176 px cell) runs over the note.
-- **Missing / wrong:** one column sizing for the header and every row; a decider and date that fit their column.
-- **Fix approach:** give the actions column a fixed width (or a measured one shared by header and rows) in
-  `DECISION_GRID`, so header and rows resolve the same tracks, and let the "Decided" cell wrap (name, then date).
-  Check the other `VirtualRows` lists (Log, Audit, Activity) for an `auto` track the same way.
-- **Files:** `apps/app/src/features/decisions/decisions-table.tsx`; maybe the other `VirtualRows` users.
-- **Acceptance criteria:** at 1400 px and 768 px every header label starts where its cells start (±2 px); nothing in a
-  row overlaps the next cell.
-- **Tests:** a browser spec measuring header and cell positions on the sample's Decisions page.
-
 ### G-102 · The shell's top bar is 4 px wider than a 360 px screen (the account menu)
 - **Source:** found while fixing G-042 (C-56) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
 - **Blueprint expected:** C-56 checks the chrome at 390 px; TF-172 reads the share page at 360 px; the guidelines ask for
@@ -2044,6 +2023,5 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 53 | G-104 | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | medium | — | M |
 | 54 | G-050 | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | low | — | S |
 | 55 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
-| 51 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
