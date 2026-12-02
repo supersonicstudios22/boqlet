@@ -52,6 +52,7 @@ import { useSharedFilters } from "./filter-store";
 import { LineEdits, type LineActions } from "./line-edits";
 import { codeSystemOf, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, MANUAL_LINES, SEVERAL_STOREYS, shown, shownDescription, shownGroup, UNCLASSIFIED, type SheetFilters } from "./model";
 import { SourceTag } from "./source-tag";
+import { useSectionTicks } from "./section-ticks";
 import { useCodeLists } from "./use-code-lists";
 
 export { typedQuantity };
@@ -294,19 +295,28 @@ export function LargeSheet({
       else next.delete(k);
       return next;
     });
-  /** A group's lines (or every line the filters leave), ticked or unticked by key without loading them. */
-  const checkSection = (path: string | null, on: boolean): Promise<string[]> =>
+  /**
+   * A group's lines (or every line the filters leave, `path` null), ticked or unticked by key without loading them. The
+   * box answers at once while the keys are read (review G-004, `useSectionTicks`).
+   */
+  const ticks = useSectionTicks(checked, check);
+  const sectionKeys = (path: string | null, on: boolean): Promise<string[] | null> =>
     fetchLineKeys(run.id, path === null ? null : grouping, path, query).then(
       (page) => {
-        check(page.keys, on);
         if (on && page.truncated) toast(t("large.keysTruncated", { count: page.keys.length }));
         return page.keys;
       },
       (error: unknown) => {
         toast.error(message(error));
-        return [];
+        return null;
       },
     );
+  const sectionId = (path: string | null) => `${grouping ?? ""}|${JSON.stringify(query)}|${path === null ? "*" : `=${path}`}`;
+  const sections: Sections = {
+    isTicked: (path) => ticks.isTicked(sectionId(path)),
+    isLoading: (path) => ticks.isLoading(sectionId(path)),
+    tick: (path, on) => ticks.tick(sectionId(path), on, () => sectionKeys(path, on)),
+  };
   const checkedKeys = useMemo(() => [...checked], [checked]);
   const showBulk = editable && checkedKeys.length > 0;
   const editing: Editing = { overrides: shownOverrides, lists, editable, codeSystem, editCell, drop, checked, check };
@@ -380,9 +390,9 @@ export function LargeSheet({
           </section>
         )}
         {grouping ? (
-          <Groups key={grouping} run={run} grouping={grouping} codeSystem={codeSystem} ruleLabels={ruleLabels} onSelect={setSelected} selected={selected} remember={remember} editing={editing} query={query} checkSection={checkSection} />
+          <Groups key={grouping} run={run} grouping={grouping} codeSystem={codeSystem} ruleLabels={ruleLabels} onSelect={setSelected} selected={selected} remember={remember} editing={editing} query={query} sections={sections} />
         ) : (
-          <Lines run={run} grouping={null} codeSystem={codeSystem} path={null} onSelect={setSelected} selected={selected} remember={remember} editing={editing} query={query} onCheckAll={(on) => void checkSection(null, on)} />
+          <Lines run={run} grouping={null} codeSystem={codeSystem} path={null} onSelect={setSelected} selected={selected} remember={remember} editing={editing} query={query} onCheckAll={(on) => sections.tick(null, on)} allChecked={sections.isTicked(null)} />
         )}
         {showBulk && (
           <div className="sticky bottom-3 z-20 flex justify-center">
@@ -462,20 +472,21 @@ export function LargeSheet({
   );
 }
 
+/** The whole-section ticks (review E-30b, G-004): `path` names a group, null every line the filters leave. */
+type Sections = { isTicked: (path: string | null) => boolean; isLoading: (path: string | null) => boolean; tick: (path: string | null, on: boolean) => void };
+
 type RowProps = { run: Run; codeSystem: string | null; onSelect: (key: string) => void; selected: string | null; remember: (lines: RunLine[]) => void; editing: Editing; query: LineFilterQuery };
 
 function Groups({
   run,
   grouping,
   ruleLabels,
-  checkSection,
+  sections,
   ...rest
-}: RowProps & { grouping: string; ruleLabels: ReadonlyMap<string, string>; checkSection: (path: string, on: boolean) => Promise<string[]> }) {
+}: RowProps & { grouping: string; ruleLabels: ReadonlyMap<string, string>; sections: Sections }) {
   const t = useTranslations("boqs.sheet");
   const groups = useLineGroups(run.id, grouping, rest.query);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  // Each ticked group's keys under the filters it was ticked with: its box shows ticked while all of them are.
-  const [sectionKeys, setSectionKeys] = useState<ReadonlyMap<string, readonly string[]>>(new Map());
   const [over, setOver] = useState<string | null>(null);
   const ordered = useMemo(() => orderGroups(groups.data?.groups ?? [], grouping), [groups.data, grouping]);
   const { editing } = rest;
@@ -488,15 +499,6 @@ function Groups({
     if (grouping === GROUP_STOREY) return { code: "", title: g.path === "" ? t("noStorey") : g.path === SEVERAL_STOREYS ? t("severalStoreys") : g.path };
     if (grouping === GROUP_RULE) return { code: "", title: g.path === MANUAL_LINES ? t("manualLines") : (ruleLabels.get(g.path) ?? g.path) };
     return { code: g.path ? (g.code ?? "") : "", title: g.path ? g.title : t("unclassified") };
-  };
-  const scope = (path: string) => `${JSON.stringify(rest.query)}|${path}`;
-  const isTicked = (path: string) => {
-    const keys = sectionKeys.get(scope(path));
-    return !!keys && keys.length > 0 && keys.every((k) => editing.checked.has(k));
-  };
-  const tick = (path: string, on: boolean) => {
-    const id = scope(path);
-    void checkSection(path, on).then((keys) => setSectionKeys((m) => new Map(m).set(id, keys)));
   };
   return (
     <ul className="flex flex-col divide-y divide-border border-y border-border" aria-label={t("tableLabel")}>
@@ -524,8 +526,9 @@ function Groups({
                 <input
                   type="checkbox"
                   aria-label={t("large.selectGroup", { group: `${name.code} ${name.title}`.trim() })}
-                  checked={isTicked(g.path)}
-                  onChange={(e) => tick(g.path, e.target.checked)}
+                  checked={sections.isTicked(g.path)}
+                  aria-busy={sections.isLoading(g.path) || undefined}
+                  onChange={(e) => sections.tick(g.path, e.target.checked)}
                   data-testid="group-check"
                 />
               )}
@@ -540,7 +543,7 @@ function Groups({
                 <GroupHeading group={g} {...name} />
               </button>
             </div>
-            {isOpen && <Lines run={run} grouping={grouping} path={g.path} {...rest} onCheckAll={(on) => tick(g.path, on)} allChecked={isTicked(g.path)} />}
+            {isOpen && <Lines run={run} grouping={grouping} path={g.path} {...rest} onCheckAll={(on) => sections.tick(g.path, on)} allChecked={sections.isTicked(g.path)} />}
           </li>
         );
       })}

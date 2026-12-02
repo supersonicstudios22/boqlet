@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, type Page } from "./fixtures";
+import { timeFactor } from "../../../tests/support/time-factor.mjs";
 import { API, APP, apiAs, createOrg, inflateRun, newPerson, useSession, waitFor, type Person } from "./helpers";
 
 /**
@@ -14,12 +15,23 @@ import { API, APP, apiAs, createOrg, inflateRun, newPerson, useSession, waitFor,
  * The first row is a regression gate above today's spread (2026-11-25, three runs: first row 2.1-2.8 s); B-18
  * and B-19 work to the target 2 s (DEC-114). The search is at its target, 100 ms, since review E-33 (the 3D view
  * beside the sheet follows the search once typing pauses; it was 250 ms, the spread 87-141 ms).
+ * - the server-grouped sheet (review B-19, E-30b): its first rows, its change report's first lines, a group ticked, the
+ *   shared filter, each <= 2 s, at 25,000 lines (B-19's size). E-30b names 50,000: `BOQLET_PERF_LARGE_LINES=50000`
+ *   runs the same tests at that size; its figures are in nfr.md, and the nightly gates 25,000 until they hold (D296).
+ * Every budget is multiplied by `BOQLET_TEST_TIME_FACTOR` (1 unless set; the nightly leaves it unset, so the budgets
+ * hold as written there), as the suites' timeouts and the engine's timed tests are (review B-08, G-046): a run beside
+ * other work on a developer machine sets it.
  */
 // Not serial: each budget is measured even when another is over (a failure restarts the worker, which sets up again).
 test.describe.configure({ timeout: 900_000 });
 
-const BUDGET = { changeReportMs: 3_000, firstRowMs: 4_000, searchLongestTaskMs: 100, largeFirstRowsMs: 2_000, largeActionMs: 2_000 };
-const LARGE = 25_000;
+const factor = timeFactor();
+const BUDGET = Object.fromEntries(
+  Object.entries({ changeReportMs: 3_000, firstRowMs: 4_000, searchLongestTaskMs: 100, largeFirstRowsMs: 2_000, largeActionMs: 2_000 }).map(([k, ms]) => [k, ms * factor]),
+) as Record<"changeReportMs" | "firstRowMs" | "searchLongestTaskMs" | "largeFirstRowsMs" | "largeActionMs", number>;
+const LARGE = Number(process.env.BOQLET_PERF_LARGE_LINES || 25_000);
+/** The lines a large change report shows first (`DIFF_FIRST_PAGE`, review G-004). */
+const FIRST_CHANGE_LINES = 100;
 const LINES = 4_000;
 
 type Boq = { id: string; currentRevision: { id: string; currentRun?: { id: string; status: string } } };
@@ -27,7 +39,7 @@ type Job = { id: string; status: string; output?: { diffId?: string } };
 
 const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!;
 const report = (name: string, values: number[], budget: number) =>
-  console.log(`[perf] ${JSON.stringify({ name, ms: median(values), runs: values, budget, against: "java" })}`);
+  console.log(`[perf] ${JSON.stringify({ name, ms: median(values), runs: values, budget, against: "java", ...(factor > 1 ? { timeFactor: factor } : {}) })}`);
 
 let owner: Person;
 let boq: Boq;
@@ -145,7 +157,7 @@ test.describe("a 4,000-line BoQ", () => {
   });
 });
 
-test.describe("a 25,000-line BoQ (review B-19)", () => {
+test.describe(`a ${LARGE.toLocaleString("en")}-line BoQ (review B-19, E-30b)`, () => {
   let largeRun: string;
   test.beforeAll(async () => {
     largeRun = await generate();
@@ -170,7 +182,7 @@ test.describe("a 25,000-line BoQ (review B-19)", () => {
     for (let i = 0; i < 3; i++) times.push(await open());
     report(`change report, first lines, ${LARGE} lines (paged)`, times, BUDGET.largeActionMs);
     await expect(page.getByTestId("changes-more-lines")).toBeVisible();
-    expect(await page.getByTestId("change-line").count()).toBeLessThanOrEqual(500);
+    expect(await page.getByTestId("change-line").count()).toBeLessThanOrEqual(FIRST_CHANGE_LINES);
     // The run's lines are never listed whole (a picked element's are read by key).
     expect(lineRequests.filter((u) => !u.includes("limit=1&") && !u.endsWith("limit=1"))).toEqual([]);
     expect(median(times)).toBeLessThanOrEqual(BUDGET.largeActionMs);
@@ -237,21 +249,24 @@ test.describe("a 25,000-line BoQ (review B-19)", () => {
     await useSession(page.context(), owner);
     await page.goto(url, { waitUntil: "commit" });
     await expect(page.getByTestId("large-sheet")).toHaveAttribute("data-editable", "true", { timeout: 120_000 });
-    const group = page.getByTestId("sheet-group").first();
-    await expect(group).toBeVisible({ timeout: 60_000 });
-    // Ticking a whole group: its keys from the server (`/lines/keys`), none of its lines loaded.
+    await expect(page.getByTestId("sheet-group").first()).toBeVisible({ timeout: 60_000 });
+    expect(await page.getByTestId("sheet-group").count()).toBeGreaterThanOrEqual(3);
+    // Ticking a whole group: its keys from the server (`/lines/keys`), none of its lines loaded. Three groups, so each
+    // tick reads its keys (a group's keys are read once). `check` fails unless the box shows the tick at once, before
+    // its keys are read (review G-004); the untick of a group whose keys are known is at once too.
     const ticks: number[] = [];
     for (let i = 0; i < 3; i++) {
+      const box = page.getByTestId("sheet-group").nth(i).getByTestId("group-check");
       const started = Date.now();
-      await group.getByTestId("group-check").check();
+      await box.check();
       await expect(page.getByTestId("sheet-bulk-bar")).toBeVisible({ timeout: 30_000 });
       ticks.push(Date.now() - started);
-      await group.getByTestId("group-check").uncheck();
+      await box.uncheck();
       await expect(page.getByTestId("sheet-bulk-bar")).toHaveCount(0, { timeout: 30_000 });
     }
     report(`tick a group, ${LARGE} lines (server-grouped)`, ticks, BUDGET.largeActionMs);
-    // Not one of the group's lines was loaded to tick it.
-    await expect(page.getByTestId("sheet-line")).toHaveCount(0);
+    // Not one of the group's lines was loaded to tick it (the pending manual line of the test before is listed on top).
+    await expect(page.getByTestId("sheet-group").getByTestId("sheet-line")).toHaveCount(0);
     // The shared filter through `/lines`: the groups count only the lines it leaves.
     const filters: number[] = [];
     for (const word of ["wall", "slab", "door"]) {
@@ -286,7 +301,7 @@ test.describe("a 25,000-line BoQ (review B-19)", () => {
  * 3 clicks), and the longest main-thread task while changing the colour mode and while orbiting (medians of 3).
  */
 const MODEL_ELEMENTS = 200_000;
-const VIEWER_BUDGET = { readyMs: 60_000, pickMs: 100, longestTaskMs: 250 };
+const VIEWER_BUDGET = { readyMs: 60_000 * factor, pickMs: 100 * factor, longestTaskMs: 250 * factor };
 
 /** A GLB of `count` unit boxes on a 500-wide grid (nodes named by a synthetic GlobalId), and its scene index. */
 function syntheticModel(count: number) {

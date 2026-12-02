@@ -151,6 +151,10 @@ class GroupSubtotalTest {
                 .extracting(com.boqlet.contract.model.LineGroup::getPath)
                 .containsExactly("Basement", "Ground floor", "First floor", "Attic");
         for (var b : RunReads.BuiltIn.values()) {
+            // Review G-004: the groups' read counts every line it grouped, the excluded ones too (the page's total).
+            int[] total = {0};
+            RunReads.builtInGroups(named, filter, args, b, total);
+            assertThat(total[0]).as("%s total", b).isEqualTo(lines.length);
             for (var g : RunReads.builtInGroups(named, filter, args, b)) {
                 int inGroup = named.queryForObject("SELECT count(*)" + filter + " AND " + b.lineKey() + " = :path",
                         new MapSqlParameterSource().addValue("run", run).addValue("path", g.getPath()), Integer.class);
@@ -201,7 +205,9 @@ class GroupSubtotalTest {
                     new MapSqlParameterSource().addValue("run", run).addValue("line", JSON.writeValueAsString(stored)));
         }
         var args = new MapSqlParameterSource().addValue("run", run).addValue("system", "x").addValue("depth", 1);
-        List<com.boqlet.contract.model.LineGroup> groups = RunReads.groups(named, " FROM run_lines l WHERE l.run_id = :run", args);
+        int[] total = {0};
+        List<com.boqlet.contract.model.LineGroup> groups = RunReads.groups(named, " FROM run_lines l WHERE l.run_id = :run", args, total);
+        assertThat(total[0]).isEqualTo(lines.size());                       // review G-004: the page's total, excluded lines too
         assertThat(groups).hasSize(1);
         assertThat(groups.getFirst().getPath()).isEqualTo("1");
         return groups.getFirst();

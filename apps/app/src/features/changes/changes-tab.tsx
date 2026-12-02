@@ -1,7 +1,7 @@
 "use client";
 
 import { Tooltip } from "@/components/ui/tooltip";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
@@ -128,7 +128,11 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
   const [focus, setFocus] = useState<string[] | null>(null);
   const query = useMemo(() => diffQuery(filters, system), [filters, system]);
   const pages = useDiffLinePages(paged ? diff.data?.id : undefined, query);
-  const changedShown = useDiffLineCount(paged ? diff.data?.id : undefined, { change: "changed", minDeltaPct: filters.minDeltaPct });
+  // A paged report's 3D view starts once its first lines are on screen (review G-004): loading and drawing the models
+  // took the CPU the first lines needed on a loaded runner.
+  const viewerShown = useAfterPaint(!paged || !!pages.data || pages.isError);
+  // Only a report with changed lines can hide some under the threshold: no request otherwise (review G-004).
+  const changedShown = useDiffLineCount(paged && (summary?.linesChanged ?? 0) > 0 ? diff.data?.id : undefined, { change: "changed", minDeltaPct: filters.minDeltaPct });
 
   const all = useMemo(() => (paged ? (pages.data?.pages ?? []).flatMap((p) => p.items) : (lines.data ?? [])), [paged, pages.data, lines.data]);
   const shown = useMemo(() => (paged ? all : all.filter((l) => passes(l, filters, system))), [paged, all, filters, system]);
@@ -312,7 +316,7 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
         {elements.data && elements.data.length > 0 && <ElementsTable elements={elements.data} onShow={(g) => setFocus([g])} />}
       </section>
 
-      {toRun && (
+      {toRun && viewerShown && (
         <section className="flex flex-col gap-3">
           <h3 className="label-caps">{t("viewer")}</h3>
           <ChangesViewer
@@ -330,6 +334,21 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
       )}
     </div>
   );
+}
+
+/** True from a frame after `ready` first is (then for good): what waits for it starts once the browser has painted. */
+function useAfterPaint(ready: boolean): boolean {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!ready || shown) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const frame = requestAnimationFrame(() => (timer = setTimeout(() => setShown(true), 0)));
+    return () => {
+      cancelAnimationFrame(frame);
+      if (timer) clearTimeout(timer);
+    };
+  }, [ready, shown]);
+  return shown;
 }
 
 function LineRow({ line: l, qty, format, openInSheet }: { line: LineChange; qty: (v: number | null | undefined) => string; format: BoqFormatter; openInSheet?: () => void }) {

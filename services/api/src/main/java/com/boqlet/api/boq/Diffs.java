@@ -27,6 +27,18 @@ class Diffs {
     private final BoqInputs inputs;
     private final BoqExports exports;
     private final Jobs jobs;
+    /**
+     * A ready report's aggregates (review G-004): the count a filter leaves and the groups of a grouping, read once.
+     * A report's lines never change once it is ready, and each aggregate reads every line of it (three such reads made
+     * the first page of a 25,000-line report the slowest request of the Changes tab). At most 64, the least recently
+     * used dropped; each is a number or a list of groups.
+     */
+    private final Map<String, Object> aggregates = Collections.synchronizedMap(new LinkedHashMap<>(64, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Object> eldest) {
+            return size() > 64;
+        }
+    });
 
     Diffs(JdbcTemplate database, NamedParameterJdbcTemplate named, StoredJson json, Runs runs, ProjectAccess projects,
           BoqAccess boqs, BoqInputs inputs, BoqExports exports, Jobs jobs) {
@@ -108,9 +120,33 @@ class Diffs {
         var items = named.query("SELECT row_data::text FROM diff_lines WHERE diff_id = :id" + where + " ORDER BY seq LIMIT :max OFFSET :start",
                 args, (row, index) -> json.read(row.getString(1), LineChange.class));
         var page = new ListDiffLines200Response(slice(items, limit)).nextCursor(next(items, start, limit))
-                .total(named.queryForObject("SELECT count(*) FROM diff_lines WHERE diff_id = :id" + where, args, Integer.class));
-        if (groupBy != null && !groupBy.isBlank() && start == 0) page.setGroups(groups(named, id, groupBy));
+                .total(aggregate(totalKey(id, change, minimum, groupBy, group, lineKeys),
+                        () -> named.queryForObject("SELECT count(*) FROM diff_lines WHERE diff_id = :id" + where, args, Integer.class)));
+        if (groupBy != null && !groupBy.isBlank() && start == 0) page.setGroups(aggregate("groups|" + id + "|" + groupBy, () -> groups(named, id, groupBy)));
         return page;
+    }
+
+    /** A ready report's aggregate from {@link #aggregates}, read when it isn't there; a null key is never kept. */
+    @SuppressWarnings("unchecked")
+    private <T> T aggregate(String key, java.util.function.Supplier<T> read) {
+        if (key == null) return read.get();
+        var kept = (T) aggregates.get(key);
+        if (kept != null) return kept;
+        T value = read.get();
+        aggregates.put(key, value);
+        return value;
+    }
+
+    /**
+     * The key of the count of a report's lines under the Changes tab's filters: every filter that narrows it, the
+     * threshold by its value (1 and 1.0 are one key); null (not kept) for given line keys, a picked element's few lines.
+     */
+    static String totalKey(UUID id, String change, BigDecimal minimum, String groupBy, String group, List<String> lineKeys) {
+        if (lineKeys != null && !lineKeys.isEmpty()) return null;
+        boolean grouped = groupBy != null && !groupBy.isBlank() && group != null;
+        return String.join("|", "total", id.toString(), change == null ? "" : change,
+                minimum == null ? "" : minimum.stripTrailingZeros().toPlainString(),
+                grouped ? groupBy : "", grouped ? "=" + group : "");
     }
 
     /** The top-level code (or title) of a report line in {@code :groupBy}: on its newer side, else its older; empty for none. */

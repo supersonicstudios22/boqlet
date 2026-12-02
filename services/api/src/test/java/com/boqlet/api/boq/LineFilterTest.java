@@ -104,4 +104,24 @@ class LineFilterTest {
         assertThat(capped.getTotal()).isEqualTo(5);
         assertThat(capped.getTruncated()).isTrue();
     }
+
+    @Test
+    void aTopLevelGroupIsReadByItsFirstCodeAndADeeperOneByItsPath() {
+        // Review G-004: a top-level group (the server-grouped sheet's) is matched on its first code directly.
+        assertThat(keys(source(null), "uni", 1, "2", 100).getTotal()).isEqualTo(1);
+        var unclassified = keys(source(null), "uni", 1, "", 100);
+        assertThat(unclassified.getKeys()).containsExactly("b", "c", "d", "e");
+        assertThat(unclassified.getTotal()).isEqualTo(4);
+        assertThat(keys(source(null), "uni", 2, "2/2.5", 100).getKeys()).containsExactly("a");
+        assertThat(keys(source(null), "uni", 2, "2/2.4", 100).getKeys()).isEmpty();
+        // Nothing in the section: no keys, a total of 0.
+        var none = keys(source(null), "uni", 1, "3", 100);
+        assertThat(none.getKeys()).isEmpty();
+        assertThat(none.getTotal()).isZero();
+        assertThat(none.getTruncated()).isFalse();
+        // The filters and the section together: one read counts what both leave.
+        var measured = keys(source("measured"), "uni", 1, "", 1);
+        assertThat(measured.getKeys()).isEmpty();
+        assertThat(keys(source("flagged"), "uni", 1, "", 1).getTotal()).isEqualTo(2);
+    }
 }

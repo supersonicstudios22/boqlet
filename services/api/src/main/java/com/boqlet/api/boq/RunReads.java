@@ -150,11 +150,18 @@ class RunReads {
         return keys(named, filter.toString(), args);
     }
 
-    /** The keys under {@code filter} in the sheet's order, at most {@code :count}, with their total. */
+    /**
+     * The keys under {@code filter} in the sheet's order, at most {@code :count}, with their total: one read of the
+     * lines (the total is counted before the limit), not one for the count and one for the keys (review G-004).
+     */
     static ListLineKeys200Response keys(NamedParameterJdbcTemplate named, String filter, MapSqlParameterSource args) {
-        int total = named.queryForObject("SELECT count(*)" + filter, args, Integer.class);
-        var keys = named.queryForList("SELECT l.line_key" + filter + " ORDER BY l.sort_index LIMIT :count", args, String.class);
-        return new ListLineKeys200Response(keys, total, total > keys.size());
+        var keys = new ArrayList<String>();
+        int[] total = {0};
+        named.query("SELECT l.line_key, count(*) OVER () AS total" + filter + " ORDER BY l.sort_index LIMIT :count", args, row -> {
+            keys.add(row.getString("line_key"));
+            total[0] = row.getInt("total");
+        });
+        return new ListLineKeys200Response(keys, total[0], total[0] > keys.size());
     }
 
     /**
@@ -189,9 +196,19 @@ class RunReads {
             filter.append(" AND ").append(builtIn.lineKey()).append(" = :path");
             return;
         }
-        args.addValue("system", system).addValue("depth", level).addValue("pathDepth", path.isEmpty() ? level : path.split("/", -1).length);
-        filter.append(" ").append(IN_PATH);
+        int pathDepth = path.isEmpty() ? level : path.split("/", -1).length;
+        args.addValue("system", system).addValue("depth", level).addValue("pathDepth", pathDepth);
+        filter.append(" ").append(pathDepth == 1 ? IN_TOP_CODE : IN_PATH);
     }
+
+    /**
+     * {@link #IN_PATH} for a top-level group, the server-grouped sheet's own (review G-004): its first code read
+     * directly, not by expanding the path for every line (1.35 s against 0.48 s over 50,000 lines). The same lines: a
+     * path that is no array, or whose first step has no code, is the empty path.
+     */
+    private static final String IN_TOP_CODE = """
+            AND coalesce(l.line->'codes'->CAST(:system AS text)->'path'->0->>'code', '') = :path
+            """;
 
     /** A line under the code path {@code :path} of {@code :system} (its first {@code :pathDepth} codes). */
     private static final String IN_PATH = """
@@ -230,23 +247,27 @@ class RunReads {
         int count = Math.clamp(limit, 1, 20_000);
         var args = new MapSqlParameterSource().addValue("run", id).addValue("count", count + 1).addValue("offset", offset);
         var filter = where(args, lineFilter);
-        int total = named.queryForObject("SELECT count(*)" + filter, args, Integer.class);
         List<LineGroup> groups = null;
+        // With groups, the total is theirs: every line is in one group, so the lines are read once, not once to count
+        // them and once to group them (review G-004: a search on a 25,000-line sheet read each line five times).
+        int[] total = {0};
         BuiltIn builtIn = BuiltIn.of(system);
         if (builtIn != null && level != null) {
             // Review E-30: by storey or "measured as" (the sheet's `~storey` / `~rule`), one level.
             if (level < 1 || level > 50) throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_parameter", "Invalid grouping level.");
-            groups = builtInGroups(named, filter.toString(), args, builtIn);
-            if (path == null) return new LinesPage(List.of()).groups(groups).total(total).nextCursor(null);
+            groups = builtInGroups(named, filter.toString(), args, builtIn, total);
+            if (path == null) return new LinesPage(List.of()).groups(groups).total(total[0]).nextCursor(null);
             section(filter, args, system, level, path);
         } else if (system != null && level != null) {
             if (level < 1 || level > 50) throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_parameter", "Invalid grouping level.");
             args.addValue("system", system).addValue("depth", level);
-            groups = groups(named, filter.toString(), args);
+            groups = groups(named, filter.toString(), args, total);
             // No groupPath: the groups only. An empty one: the lines without a code in the system (the
             // "Unclassified" group, whose path is empty), review B-19.
-            if (path == null) return new LinesPage(List.of()).groups(groups).total(total).nextCursor(null);
+            if (path == null) return new LinesPage(List.of()).groups(groups).total(total[0]).nextCursor(null);
             section(filter, args, system, level, path);
+        } else {
+            total[0] = named.queryForObject("SELECT count(*)" + filter, args, Integer.class);
         }
         var numbers = positions.numbers(id, system != null && builtIn == null ? system : primary(run));
         // The page is chosen on sort_index alone, so the lines skipped by the offset are never read (TF-179).
@@ -264,7 +285,7 @@ class RunReads {
                     return views.line(row.getString("view"), row.getString("line"), sortIndex,
                             sortIndex < numbers.length ? numbers[sortIndex] : null);
                 });
-        var page = new LinesPage(items.size() > count ? items.subList(0, count) : items).total(total)
+        var page = new LinesPage(items.size() > count ? items.subList(0, count) : items).total(total[0])
                 .nextCursor(items.size() > count ? Long.toString((long) offset + count) : null);
         if (groups != null) page.setGroups(groups);
         return page;
@@ -282,6 +303,11 @@ class RunReads {
      * {@code filter} is the {@code FROM run_lines l WHERE ...} part; {@code args} carry {@code system} and {@code depth}.
      */
     static List<LineGroup> groups(NamedParameterJdbcTemplate named, String filter, MapSqlParameterSource args) {
+        return groups(named, filter, args, new int[1]);
+    }
+
+    /** {@link #groups(NamedParameterJdbcTemplate, String, MapSqlParameterSource)}, adding every line it read to {@code total[0]}. */
+    static List<LineGroup> groups(NamedParameterJdbcTemplate named, String filter, MapSqlParameterSource args, int[] total) {
         // Each line is read from its stored JSON once (jsonb_to_record): reading `l.line->...` five times per line
         // decompressed the whole line five times, 3.7 s for 25,000 lines (review B-19).
         String from = filter.replaceFirst(" FROM run_lines l WHERE ",
@@ -305,11 +331,12 @@ class RunReads {
                 """ + from + ") x) grp GROUP BY grp.path"
                 // a list kept in its own order (review E-21): its steps' places in the list; else the codes, as before
                 + " ORDER BY min(grp.list_order), grp.path";
-        return named.query(sql, args, (row, index) -> group(row));
+        return named.query(sql, args, (row, index) -> counted(row, total));
     }
 
     /** BR-63 over the rows of {@code grp} (unit, excluded, quantity, has_display, shown_unit, shown_quantity). */
     private static final String AGGREGATES = """
+                count(*) AS all_lines,
                 count(*) FILTER (WHERE NOT grp.excluded) AS count,
                 CASE WHEN count(DISTINCT grp.unit) FILTER (WHERE NOT grp.excluded) = 1
                      THEN min(grp.unit) FILTER (WHERE NOT grp.excluded) END AS unit,
@@ -322,6 +349,12 @@ class RunReads {
                           AND count(DISTINCT grp.shown_unit) FILTER (WHERE NOT grp.excluded) = 1
                      THEN sum(grp.shown_quantity) FILTER (WHERE NOT grp.excluded) END AS display_quantity
             """;
+
+    /** A group's row, its lines (the excluded ones too: {@code all_lines}) added to {@code total[0]}. */
+    private static LineGroup counted(java.sql.ResultSet row, int[] total) throws java.sql.SQLException {
+        total[0] += row.getInt("all_lines");
+        return group(row);
+    }
 
     private static LineGroup group(java.sql.ResultSet row) throws java.sql.SQLException {
         var group = new LineGroup(row.getString("path"), Objects.toString(row.getString("title"), ""), row.getInt("count"))
@@ -387,6 +420,11 @@ class RunReads {
      * names the rules and the special sections).
      */
     static List<LineGroup> builtInGroups(NamedParameterJdbcTemplate named, String filter, MapSqlParameterSource args, BuiltIn builtIn) {
+        return builtInGroups(named, filter, args, builtIn, new int[1]);
+    }
+
+    /** {@link #builtInGroups(NamedParameterJdbcTemplate, String, MapSqlParameterSource, BuiltIn)}, adding every line it read to {@code total[0]}. */
+    static List<LineGroup> builtInGroups(NamedParameterJdbcTemplate named, String filter, MapSqlParameterSource args, BuiltIn builtIn, int[] total) {
         String from = filter.replaceFirst(" FROM run_lines l WHERE ",
                 " FROM run_lines l CROSS JOIN LATERAL jsonb_to_record(l.line) AS r(location jsonb, \"ruleId\" text, \"ruleKind\" text,"
                         + " unit text, quantity numeric, excluded boolean, display jsonb) WHERE ");
@@ -408,7 +446,7 @@ class RunReads {
                 ORDER BY grp.path = '', grp.path LIKE '~%',
                 """ + (builtIn == BuiltIn.RULE ? "min(grp.sort_index), grp.path"
                         : "min(grp.elevation) IS NULL, min(grp.elevation), grp.path");
-        return named.query(sql, args, (row, index) -> group(row));
+        return named.query(sql, args, (row, index) -> counted(row, total));
     }
 
     LineDetail detail(UUID id, UUID actor, String key) {

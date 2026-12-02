@@ -185,7 +185,9 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   and the Edited / Excluded filters are the run's (edits saved since show at the next run); the family and material
   menus are empty (no server listing); a bulk edit of more than 20,000 lines is several requests, not one; the
   paged Changes viewer colours by change only and its element list still loads every changed element; the edits
-  import asks a reason per proposal.
+  import asks a reason per proposal. At 50,000 lines the groups, a search and a group's first lines take 2-3 s on the
+  review machine (each read decompresses every line's stored JSON), over B-19's 2 s: the nightly gates 25,000 lines
+  until G-052 gives the grouped reads narrow columns (D296; the figures in [nfr.md](../architecture/nfr.md)).
   The viewer parses a model's glTF on the main thread (one long task while a large model loads); its 200k-element
   budget is checked only by the nightly `@perf-viewer` spec (a synthetic model; review D-55). The shared filter's
   material is the term a line is keyed by: a line whose rule does not key by material has none, because the scene
