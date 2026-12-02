@@ -493,6 +493,11 @@ or operator step it names is written down.
   parse → get_boq → export, so no quantity or baseline can move; the batch's run of those checks covers it. The
   running stack's engine image needs a rebuild to serve the fix (no Playwright: the "Reads as" values are the same by
   the equality tests; checked through the worker's HTTP app in-process instead).
+  Batch 1 check: `scenarios/library-publish.test.ts` "F10 §6 preview" failed, but in its `beforeAll`, waiting for
+  the Duplex parse (`version … still processing` after 180 s), before any preview or read-back ran; with
+  `scenarios/models.test.ts` F03-AC1 (60 s timeout, `BOQLET_TEST_TIME_FACTOR` unset) and the four tests that read its
+  version. Load, not this diff: three Duplex parses took 97 s, 95 s and 81 s (6–17 s before and after in the same
+  run) and the HTTP dispatch runs them one at a time; the filtered rerun of both files was green.
 
 ### G-002 · Refused calls are never audited: the audit write needs a transaction the error handler doesn't have
 - **Source:** D-49 · **Type:** partial · **Severity:** high · **Depends on:** — · **Effort:** S
@@ -1059,6 +1064,12 @@ or operator step it names is written down.
   build and the browser smoke (`mvn verify` with the CI variables); it can't affect the engine, Java code, the
   contract, `verify-quantities` or `compare-baseline` (`git diff --stat`: the models page and `e2e-java/a11y-layout.spec.ts`
   only, plus docs).
+  Batch 1 check (`mvn verify`, a heavily loaded machine): `areas.spec.ts` `@c11-titles` failed with the model page
+  and the Models page both titled "Models · Duplex (sample) · boqlet". Not this diff (it touches neither page's title):
+  the model page names itself only once `useModel` answers, and the spec read the title 300 ms after it left
+  "boqlet"; the trace shows the page's first compile took 8.3 s and the model's `GET` answered about 1.3 s after the
+  read. The spec now waits, on the four pages whose title leads with their data's name (model, version, BoQ, rule
+  set), until that name leads it (a stricter check, no fixed pause); rerun green.
 
 ### G-021 · One hard-coded colour left in the viewer
 - **Source:** C-55 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S

@@ -225,10 +225,20 @@ test("@c8b review C-36: a second admin sees whose setup is in progress and opens
 
 test("@c11-titles review C-47: every route has its own title; deep project pages show breadcrumbs", async ({ page }) => {
   await useSession(page.context(), owner);
-  const models = await apiAs<{ id: string; latestVersion?: { id: string } }[]>(owner, "GET", `/projects/${project.id}/models`);
+  const models = await apiAs<{ id: string; name: string; latestVersion?: { id: string; number: number } }[]>(owner, "GET", `/projects/${project.id}/models`);
   const model = models[0]!;
-  const rules = (await apiAs<Preset[]>(owner, "GET", `/orgs/${org.id}/presets?kind=rule_set`))[0]!;
+  const rules = (await apiAs<(Preset & { name: string })[]>(owner, "GET", `/orgs/${org.id}/presets?kind=rule_set`))[0]!;
+  const boqName = (await apiAs<{ name: string }>(owner, "GET", `/boqs/${boq.id}`)).name;
   const base = `/${org.slug}/projects/${project.id}`;
+  // The pages whose deepest title part is their data's name: until that data loads they show the level above
+  // ("Models · Duplex (sample)" on a model), so the title is read once that part leads it, never after a fixed
+  // pause (a loaded machine took longer than 300 ms to load a model, batch 1 check of /fix-gaps).
+  const leads: Record<string, string> = {
+    [`${base}/models/${model.id}`]: model.name,
+    [`${base}/models/${model.id}/versions/${model.latestVersion!.id}`]: `v${model.latestVersion!.number}`,
+    [`${base}/boqs/${boq.id}`]: boqName,
+    [`/${org.slug}/library/rule_set/${rules.id}`]: rules.name,
+  };
   const routes = [
     `/${org.slug}`, `/${org.slug}/projects`, `/${org.slug}/projects/new`, base, `${base}/models`, `${base}/models/${model.id}`,
     `${base}/models/${model.id}/versions/${model.latestVersion!.id}`, `${base}/boqs`, `${base}/boqs/${boq.id}`, `/${org.slug}/library`,
@@ -238,7 +248,9 @@ test("@c11-titles review C-47: every route has its own title; deep project pages
   for (const route of routes) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
     await expect.poll(() => page.title(), { timeout: 60_000 }).not.toBe("boqlet");
-    await page.waitForTimeout(300);      // the deepest title settles after the page's data
+    const lead = leads[route];
+    if (lead) await expect.poll(async () => (await page.title()).split(" · ")[0], { timeout: 60_000, message: route }).toBe(lead);
+    else await page.waitForTimeout(300);      // the others name themselves in fixed words plus the org or project their layout loaded
     titles.set(route, await page.title());
   }
   const seen = new Map<string, string>();
