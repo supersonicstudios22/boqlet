@@ -68,7 +68,8 @@ class SsoAuthController {
         String source = "source:" + NativeCredentials.hash(request.getRemoteAddr());
         credentials.requireUnder(source, NativeCredentials.FAILURES_PER_SOURCE);
         if (body.state() == null || body.state().length() > 200 || (body.code() != null && body.code().length() > 4000)
-                || (body.deviceLabel() != null && body.deviceLabel().length() > 120)) {
+                || (body.deviceLabel() != null && body.deviceLabel().length() > 120)
+                || (body.mfaCode() != null && body.mfaCode().length() > 64)) {
             throw IdentityService.failure(HttpStatus.BAD_REQUEST, "invalid_body", "The sign-in answer is malformed.");
         }
         var cookie = WebUtils.getCookie(request, BROWSER_COOKIE);
@@ -81,8 +82,15 @@ class SsoAuthController {
         }
         String device = body.deviceLabel() == null || body.deviceLabel().isBlank() ? "Web browser" : body.deviceLabel().strip();
         String secret = NativeCredentials.token();
-        Session session = credentials.signInVerified(completed.user(), secret, device,
-                UserAgents.client(request.getHeader(HttpHeaders.USER_AGENT)), Boolean.TRUE.equals(body.takeover()));
+        Session session;
+        try {
+            // Gap G-007: an account with two-step sign-in gives its code (the same state, within its ten minutes).
+            session = credentials.signInVerified(completed.user(), body.mfaCode(), secret, device,
+                    UserAgents.client(request.getHeader(HttpHeaders.USER_AGENT)), Boolean.TRUE.equals(body.takeover()));
+        } catch (ApiException refused) {
+            if ("mfa_invalid".equals(refused.body().code())) credentials.count(source);
+            throw refused;
+        }
         sso.finish(body.state());
         var answer = new LinkedHashMap<String, Object>();
         answer.put("session", session);
@@ -114,5 +122,5 @@ class SsoAuthController {
     }
 
     record Start(String email, String returnTo) {}
-    record Callback(String state, String code, String deviceLabel, Boolean takeover) {}
+    record Callback(String state, String code, String deviceLabel, Boolean takeover, String mfaCode) {}
 }

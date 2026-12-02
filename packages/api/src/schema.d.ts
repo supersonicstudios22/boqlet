@@ -2991,7 +2991,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Completes an SSO sign-in (review D-51): the app's `/sso/callback` page sends the `state` and `code` the identity provider returned, from the browser that started it (`boqlet_sso` cookie). The code is exchanged at the token endpoint (with the PKCE verifier and the client secret) and the ID token checked: signature against the issuer's JWKS, `iss`, `aud` (and `azp`), `exp`, `iat`, `nonce`, and an email in a verified domain of the connection (`email_verified` not false). The account is found by the provider's subject, else by email, else made (just-in-time provisioning); an account not yet in the org joins it with the connection's default role (the plan's seats are checked, `402 limit_reached`); someone SCIM deprovisioned is refused (`403 sso_deprovisioned`). The session opens as on `POST /auth/sign-in`: `201` sets `boqlet_session`; `409 session_active` when another session is active, and the same `state` with `takeover: true` replaces it within the ten minutes (the code is used once). Any failed check is `400 sso_failed` (`details.reason`). Audited `auth.sso_sign_in` in the org. */
+        /** @description Completes an SSO sign-in (review D-51): the app's `/sso/callback` page sends the `state` and `code` the identity provider returned, from the browser that started it (`boqlet_sso` cookie). The code is exchanged at the token endpoint (with the PKCE verifier and the client secret) and the ID token checked: signature against the issuer's JWKS, `iss`, `aud` (and `azp`), `exp`, `iat`, `nonce`, and an email in a verified domain of the connection (`email_verified` not false). The account is found by the provider's subject, else by email, else made (just-in-time provisioning); an account not yet in the org joins it with the connection's default role (the plan's seats are checked, `402 limit_reached`); someone SCIM deprovisioned is refused (`403 sso_deprovisioned`). The session opens as on `POST /auth/sign-in`: `201` sets `boqlet_session`; `409 session_active` when another session is active, and the same `state` with `takeover: true` replaces it within the ten minutes (the code is used once). An account with two-step sign-in gives its own code too (gap G-007, D300: the identity provider proves who the person is, not the account's second factor): without `mfaCode` the answer is `401 mfa_required` and no session opens; the same `state` with `mfaCode` (within the ten minutes, the provider's code not sent again) finishes the sign-in, a wrong one is `401 mfa_invalid` (counted as a failed sign-in, audited `auth.sign_in_failed` with reason `wrong_code`). Any failed check is `400 sso_failed` (`details.reason`). Audited `auth.sso_sign_in` in the org. */
         post: operations["completeSsoSignIn"];
         delete?: never;
         options?: never;
@@ -4463,6 +4463,8 @@ export interface components {
             deviceLabel?: string;
             /** @default false */
             takeover?: boolean;
+            /** @description gap G-007: the account's authenticator code or a recovery code, after `401 mfa_required` */
+            mfaCode?: string;
         };
         SsoSignedIn: {
             session: components["schemas"]["Session"];
@@ -12788,6 +12790,15 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            /** @description gap G-007: the account has two-step sign-in: no `mfaCode` (`mfa_required`) or a wrong one (`mfa_invalid`) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             402: components["responses"]["LimitReached"];
             /** @description Not from the app's origin (`invalid_origin`), deprovisioned by SCIM (`sso_deprovisioned`), the account was deleted (`account_deleted`) */
             403: {

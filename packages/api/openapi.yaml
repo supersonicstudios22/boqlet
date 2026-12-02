@@ -3022,14 +3022,19 @@ paths:
         provisioning); an account not yet in the org joins it with the connection's default role (the plan's seats are
         checked, `402 limit_reached`); someone SCIM deprovisioned is refused (`403 sso_deprovisioned`). The session opens
         as on `POST /auth/sign-in`: `201` sets `boqlet_session`; `409 session_active` when another session is active, and
-        the same `state` with `takeover: true` replaces it within the ten minutes (the code is used once). Any failed check
-        is `400 sso_failed` (`details.reason`). Audited `auth.sso_sign_in` in the org.
+        the same `state` with `takeover: true` replaces it within the ten minutes (the code is used once). An account with
+        two-step sign-in gives its own code too (gap G-007, D300: the identity provider proves who the person is, not the
+        account's second factor): without `mfaCode` the answer is `401 mfa_required` and no session opens; the same
+        `state` with `mfaCode` (within the ten minutes, the provider's code not sent again) finishes the sign-in, a wrong
+        one is `401 mfa_invalid` (counted as a failed sign-in, audited `auth.sign_in_failed` with reason `wrong_code`).
+        Any failed check is `400 sso_failed` (`details.reason`). Audited `auth.sso_sign_in` in the org.
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/SsoCallbackRequest" } } }
       responses:
         "201": { description: Signed in; the session cookie is set, content: { application/json: { schema: { $ref: "#/components/schemas/SsoSignedIn" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { description: "gap G-007: the account has two-step sign-in: no `mfaCode` (`mfa_required`) or a wrong one (`mfa_invalid`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "402": { $ref: "#/components/responses/LimitReached" }
         "403": { description: "Not from the app's origin (`invalid_origin`), deprovisioned by SCIM (`sso_deprovisioned`), the account was deleted (`account_deleted`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "404": { description: This backend doesn't run native sign-in (`native_auth_disabled`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -4626,6 +4631,7 @@ components:
         code: { type: string, maxLength: 4000, description: "the authorization code; may be left out only on a takeover retry" }
         deviceLabel: { type: string, maxLength: 120 }
         takeover: { type: boolean, default: false }
+        mfaCode: { type: string, maxLength: 64, description: "gap G-007: the account's authenticator code or a recovery code, after `401 mfa_required`" }
     SsoSignedIn:
       type: object
       required: [session, returnTo]

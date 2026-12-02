@@ -265,7 +265,35 @@ class EnterpriseSignInTest {
         assertThat(db.queryForObject("SELECT count(*) FROM teams WHERE id = ?::uuid", Long.class, team)).isZero();
         send(delete(base + "/scim/token"), owner, null).andExpect(status().isNoContent());
         scimCall(get("/api/v1/scim/v2/Users"), token, null).andExpect(status().isUnauthorized());
+
+        // ── gap G-007 (D-47, D300): the identity provider proves who it is, not the account's second factor ──
+        // Ana turns two-step sign-in on and is a platform admin: an SSO sign-in opens no session until her code is given.
+        db.update("UPDATE users SET platform_role = 'admin' WHERE id = ?::uuid", anaId);
+        db.update("INSERT INTO user_mfa (user_id, secret, confirmed_at) VALUES (?::uuid, ?, now())", anaId, TOTP_SECRET);
+        db.update("UPDATE sessions SET status = 'ended', ended_at = now() WHERE user_id = ?::uuid AND status = 'active'", anaId);
+        int exchanges = IDP.tokenCalls.get();
+        var stepUp = startAndAuthorize("ana@corp.test", "subject-ana", "/admin");
+        var asked = callback(stepUp, stepUp.browser(), false).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("mfa_required")).andReturn().getResponse();
+        assertThat(asked.getCookie("boqlet_session")).isNull();
+        assertThat(db.queryForObject("SELECT count(*) FROM sessions WHERE user_id = ?::uuid AND status = 'active'", Long.class, anaId))
+                .isZero();
+        withBrowser(callbackRequest(stepUp.state(), null, false, "000000"), stepUp.browser()).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("mfa_invalid"));
+        long step = com.boqlet.api.identity.Totp.step(java.time.Instant.now().getEpochSecond());
+        Cookie stepped = withBrowser(callbackRequest(stepUp.state(), null, false, com.boqlet.api.identity.Totp.code(TOTP_SECRET, step)),
+                stepUp.browser()).andExpect(status().isCreated()).andExpect(jsonPath("$.returnTo").value("/admin"))
+                .andReturn().getResponse().getCookie("boqlet_session");
+        http.perform(get("/api/v1/admin/orgs").cookie(stepped)).andExpect(status().isOk());
+        // The provider's code was exchanged once; the state is used up with the session.
+        assertThat(IDP.tokenCalls.get()).isEqualTo(exchanges + 1);
+        withBrowser(callbackRequest(stepUp.state(), null, false, "000000"), stepUp.browser()).andExpect(status().isBadRequest());
+        assertThat(db.queryForObject("""
+                SELECT count(*) FROM audit_events WHERE action = 'auth.sign_in_failed' AND entity_id = ?::uuid AND data->>'reason' = 'wrong_code'
+                """, Long.class, anaId)).isEqualTo(1);
     }
+
+    private static final String TOTP_SECRET = "JBSWY3DPEHPK3PXP";
 
     /** A sign-in started on the page and completed at the provider: the state, the code and the browser cookie. */
     private record Started(String state, String code, Cookie browser) {}
@@ -292,8 +320,13 @@ class EnterpriseSignInTest {
     }
 
     private MockHttpServletRequestBuilder callbackRequest(String state, String code, boolean takeover) throws Exception {
+        return callbackRequest(state, code, takeover, null);
+    }
+
+    private MockHttpServletRequestBuilder callbackRequest(String state, String code, boolean takeover, String mfaCode) throws Exception {
         var body = new LinkedHashMap<String, Object>(Map.of("state", state, "deviceLabel", "Test browser", "takeover", takeover));
         if (code != null) body.put("code", code);
+        if (mfaCode != null) body.put("mfaCode", mfaCode);
         return post("/api/v1/auth/sso/callback").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(body));
     }

@@ -20,6 +20,7 @@ let search = "code=the-code&state=the-state";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search) }));
 vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a> }));
 vi.mock("@/components/shell/splash", () => ({ requestSplash: () => {} }));
+vi.mock("@/components/ui/input", () => ({ Input: (props: Record<string, unknown>) => <input {...props} /> }));
 vi.mock("@/components/ui/button", () => ({
   Button: (props: Record<string, unknown>) => <button {...Object.fromEntries(Object.entries(props).filter(([k]) => k !== "variant" && k !== "size"))} />,
 }));
@@ -60,6 +61,43 @@ describe("SSO callback", () => {
       .toContain("You're signed in on Firefox on Windows, last active 5 minutes ago.");
     await act(async () => host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!.click());
     expect(bodies[1]).toEqual({ state: "the-state", takeover: true, deviceLabel: "Web browser" });
+    host.remove();
+  });
+
+  /** Gap G-007: an account with two-step sign-in gives its code after the provider; the retries send the state alone. */
+  it("asks for the account's code, sends it with the state, says a wrong one, and keeps it for the takeover", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const answers = [
+      () => Response.json({ code: "mfa_required", message: "Code." }, { status: 401 }),
+      () => Response.json({ code: "mfa_invalid", message: "Wrong." }, { status: 401 }),
+      () => Response.json({ code: "session_active", message: "Active.", activeSession: { id: "s", status: "active", deviceLabel: "Firefox on Windows", lastSeenAt: "2026-12-01T10:00:00Z" } }, { status: 409 }),
+      () => Response.json({ session: { id: "n", status: "active" }, returnTo: "/acme" }, { status: 201 }),
+    ];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return answers[bodies.length - 1]!();
+      }),
+    );
+    const host = await render();
+    expect(bodies).toEqual([{ state: "the-state", code: "the-code", deviceLabel: "Web browser" }]);
+    expect(host.querySelector("[data-testid=sso-mfa]")!.textContent).toContain(auth.sso.mfa);
+    // The form is drawn again after each answer: always the current one.
+    const submit = async (value: string) => {
+      host.querySelector<HTMLInputElement>("[data-testid=mfa-code] input")!.value = value;
+      await act(async () => host.querySelector<HTMLFormElement>("[data-testid=sso-mfa]")!.requestSubmit());
+    };
+    await submit("  ");
+    expect(bodies).toHaveLength(1);
+    expect(host.querySelector("[data-testid=sso-code-hint]")!.textContent).toBe(auth.native.codeMissing);
+    await submit("123456");
+    expect(bodies[1]).toEqual({ state: "the-state", mfaCode: "123456", deviceLabel: "Web browser" });
+    expect(host.querySelector("[data-testid=sso-mfa-error]")!.textContent).toBe(errors.codes.mfa_invalid);
+    await submit("654321");
+    expect(bodies[2]).toEqual({ state: "the-state", mfaCode: "654321", deviceLabel: "Web browser" });
+    await act(async () => host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!.click());
+    expect(bodies[3]).toEqual({ state: "the-state", takeover: true, mfaCode: "654321", deviceLabel: "Web browser" });
     host.remove();
   });
 

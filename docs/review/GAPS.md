@@ -392,7 +392,7 @@ or operator step it names is written down.
 | G-004 | E-30b | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | partial | medium | G-003 | open |  |
 | G-005 | E-33 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | partial | medium | — | open |  |
 | G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | open |  |
-| G-007 | D-47 | SSO sign-in skips the second factor, including for platform admins | partial | medium | — | open |  |
+| G-007 | D-47 | SSO sign-in skips the second factor, including for platform admins | partial | medium | — | fixed |  |
 | G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | fixed | 5636606a |
 | G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | fixed | 32163e35 |
 | G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | fixed | 3e0448c0 |
@@ -691,6 +691,36 @@ or operator step it names is written down.
   access, for an admin) until a TOTP or recovery code is given; the decision is recorded.
 - **Tests:** `EnterpriseSignInTest`: SSO sign-in of an account with confirmed `user_mfa` (and `platform_role='admin'`)
   → no session / no console without the code.
+- **Resolution:** the fix approach's first option, recorded as **D300**: after the identity provider, an account with
+  two-step sign-in gives its own code before any session opens. `NativeCredentials.signInVerified` (now
+  `noRollbackFor = ApiException`, like the password sign-in) checks `mfa.enabled`: no `mfaCode` → `401 mfa_required`;
+  a wrong one → `401 mfa_invalid`, counted per account (`email:` bucket, checked first) and per source (in
+  `SsoAuthController`), audited `auth.sign_in_failed` reason `wrong_code`; a right one (TOTP or recovery code) is
+  used up with the session; a `409 session_active` rolls back, so the takeover retry takes the same code. The retry is
+  the existing one: the same `state` (its ten minutes; `SsoSignIn.complete` already stored the account, the provider's
+  code is not exchanged again) with `mfaCode`. Platform admins are covered by the same path, so the console gate's
+  "enrolled" again means every session of the account passed the factor; `PlatformAdminGate` is unchanged. Rejected,
+  in D300: refusing SSO to platform admins (an admin whose domain enforces SSO would have no way in) and a per-session
+  flag checked only at the console (members' factor and `requireMfa` would stay skippable). No lockout: accounts
+  without a factor sign in as before (an org's `requireMfa` still lets them reach the account page to turn it on).
+  Contract C110 (`SsoCallbackRequest.mfaCode`, a `401`), `api:gen`. App: `/sso/callback` (`sso-callback.tsx`) asks
+  for the code on `mfa_required` (the sign-in form's label, hint and "missing" texts; new `auth.sso.mfa` in en and
+  sr), says `mfa_invalid`, sends retries with the state only and keeps the code for a takeover. Docs: security.md
+  (two-step and SSO sign-in), F01's status. Tests: `EnterpriseSignInTest` (Ana, a platform admin with a confirmed
+  factor: the callback answers `401 mfa_required` with no cookie and no active session; `000000` → `mfa_invalid`;
+  the right TOTP code → 201 with `returnTo`, and `/admin/orgs` 200; one token exchange; the state then used up; one
+  `wrong_code` audit row) fails without the fix ("Status expected:<401> but was:<201>") and passes;
+  `sso-callback.test.tsx` "asks for the account's code …" (blank refused locally, the code sent with the state, a
+  wrong one said, the takeover keeps it) fails on the unchanged page and passes. Checks: `EnterpriseSignInTest` (1),
+  `NativeAuthTest` (6), `AccountSecurityTest` (17) green; app vitest `src/auth` + `src/i18n` (18 files, 87 tests),
+  `eslint` on the two files, `tsc --noEmit`; `api:lint` (3 existing warnings), `api:gen`. `git diff --stat`:
+  `services/api` (`NativeCredentials.java`, `SsoAuthController.java`, `EnterpriseSignInTest.java`), `packages/api`
+  (`openapi.yaml`, `src/schema.d.ts`), `apps/app` (`sso-callback.tsx`, its test, `messages/{en,sr}/auth.json`), docs.
+  The batch needs `mvn verify` with the CI variables, the CI "Contract" job, and the app's `npm run test` and
+  `build:app`; no engine input, worker or export changed, so compare-baseline and `verify-quantities` can't be
+  affected. No browser spec drives SSO (the test IdP lives in the Java test), so the page is covered by its unit
+  test; trying it in the running app is left to the batch (lane 2 doesn't rebuild the stack, and the local stack has
+  no identity provider).
 
 ### G-008 · Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat)
 - **Source:** C-43, D-20 · **Type:** regressed · **Severity:** medium · **Depends on:** — · **Effort:** S

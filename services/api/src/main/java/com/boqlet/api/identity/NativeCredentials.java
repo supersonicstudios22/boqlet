@@ -133,10 +133,30 @@ public class NativeCredentials {
      * Opens the session of an account whose identity was proven another way (review D-51: an org's identity provider):
      * the same opaque cookie and the same single-session rule (P22: `409 session_active` unless `takeover`) as a
      * password sign-in. `cookie` is the new cookie's value.
+     * <p>
+     * Gap G-007 (D300): the identity provider proves who the person is, not the account's own second factor (the org's
+     * owner runs the provider). An account with two-step sign-in on gives its code here too, as after a password:
+     * `401 mfa_required` without one, `401 mfa_invalid` for a wrong one (counted against the account, as a wrong
+     * password is). Like the password sign-in, the transaction commits on a refusal, so a code used here stays used;
+     * a `409 session_active` rolls back, so the takeover retry takes the same code.
      */
-    @Transactional
-    public com.boqlet.contract.model.Session signInVerified(UUID user, String cookie, String device, UserAgents.Client client,
-                                                            boolean takeover) {
+    @Transactional(noRollbackFor = com.boqlet.api.http.ApiException.class)
+    public com.boqlet.contract.model.Session signInVerified(UUID user, String code, String cookie, String device,
+                                                            UserAgents.Client client, boolean takeover) {
+        if (mfa.enabled(user)) {
+            String account = "email:" + hash(IdentityService.normalizeEmail(
+                    db.queryForObject("SELECT email FROM users WHERE id = ?", String.class, user)));
+            requireUnder(account, FAILURES_PER_EMAIL);
+            if (code == null || code.isBlank()) {
+                throw IdentityService.failure(HttpStatus.UNAUTHORIZED, "mfa_required", "Enter the code from your authenticator app.");
+            }
+            if (!mfa.verify(user, code)) {
+                count(account);
+                sessions.record(null, null, "auth.sign_in_failed", user, JsonNodeFactory.instance.objectNode()
+                        .put("reason", "wrong_code").put("via", "sso"));
+                throw IdentityService.failure(HttpStatus.UNAUTHORIZED, "mfa_invalid", "That code is not right.");
+            }
+        }
         return sessions.open(new Login(user, secret(cookie), null), device, client, takeover);
     }
 

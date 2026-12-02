@@ -43,7 +43,9 @@ email and password on the boqlet domain; the Java API owns the credentials:
   (`BOQLET_APP_URL`) on state-changing requests; a bearer token signs nobody in (a request with only
   one is `401`, `ApiFoundationTest`). SCIM's org token is checked by `ScimController` alone.
 - Two-step sign-in (TOTP and recovery codes) is built (D-47): per person, required by an org's
-  setting, and required of platform admins for the console (`BOQLET_PLATFORM_ADMIN_MFA`). A vendor
+  setting, and required of platform admins for the console (`BOQLET_PLATFORM_ADMIN_MFA`). It is asked
+  after a password and after an SSO sign-in alike (D300): an identity provider proves who the person
+  is, not the account's own factor, so no session of an account with the factor opens without its code. A vendor
   (pricing module) signs up from an invitation through the same native sign-in. Not built: SAML
   (enterprise SSO is OIDC only, below).
 - **The legacy OIDC sign-in is removed (D209, reviews E-24 and E-24b).** No Keycloak adapter, compose
@@ -88,7 +90,10 @@ domain, connects the org's identity provider (OpenID Connect) and may give it a 
   (seats checked, `402`; a suspended org adds nobody). The session then opens exactly as a password
   sign-in's (`NativeCredentials.signInVerified` → `Sessions.open`): the same cookie, and P22's
   `409 session_active`, answered with the same `state` and `takeover` (the account checked already, no
-  second exchange). Refusals are `400 sso_failed` with `details.reason` and an org audit row
+  second exchange). An account with two-step sign-in then gives its code (D300, gap G-007):
+  `401 mfa_required` and no session, then the same `state` with `mfaCode` (`signInVerified` checks it
+  with `Mfa.verify` in the session's transaction; a wrong code is `401 mfa_invalid`, counted per source
+  and per account and audited `auth.sign_in_failed` `wrong_code`). Refusals are `400 sso_failed` with `details.reason` and an org audit row
   `auth.sso_sign_in_failed` (reason only); success is `auth.sso_sign_in`. An account an identity
   provider made has no password; "Forgot your password?" sets one (`NativeCredentials.RESETTABLE`).
 - **Outbound calls** (`OutboundHttp`): discovery, JWKS and the token endpoint are https only, no user
