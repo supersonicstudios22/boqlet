@@ -386,7 +386,7 @@ or operator step it names is written down.
 
 | ID | Source | Title | Type | Severity | Depends on | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| G-001 | A-35 | Item-text read-back runs a backtracking regex built from user text (shared-engine ReDoS) | partial | high | — | open |  |
+| G-001 | A-35 | Item-text read-back runs a backtracking regex built from user text (shared-engine ReDoS) | partial | high | — | fixed |  |
 | G-002 | D-49 | Refused calls are never audited: the audit write needs a transaction the error handler doesn't have | partial | high | — | open |  |
 | G-003 | B-19, E-30b | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | regressed | high | — | open |  |
 | G-004 | E-30b | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | partial | medium | G-003 | open |  |
@@ -432,6 +432,7 @@ or operator step it names is written down.
 | G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | open |  |
 | G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | open |  |
 | G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | open |  |
+| G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | open |  |
 
 ---
 
@@ -460,6 +461,32 @@ or operator step it names is written down.
   `engine/ifc_boq` (`git grep -n "re\.\(fullmatch\|match\|search\|compile\)" engine/ifc_boq` reviewed).
 - **Tests:** a bounded-time test like A-35's (`test_a_catastrophic_pattern_returns_at_once…`); an equality test over
   every shipped template's read-back.
+- **Resolution:** `_read_back` no longer builds a regex: the text must start with the template's first literal piece
+  and end with its last, and each piece in between is found with `str.find` after the previous one. That is exactly
+  the decomposition the lazy groups chose under `re.fullmatch` (the shortest first value that still lets the rest fit,
+  then the next: the earliest occurrence of each piece always leaves the most room for the rest), in time linear in
+  the text. Measured: 4 blanks × 200 characters 0.01 ms (was 0.38 s), 10 blanks × 20,000 characters 0.007 ms (was
+  hours), 2,401 blanks in a 9,604-character template 0.4 ms (5 ms for the whole sample); a 500-item page of the
+  10 × 20,000 case through the worker's `/rpc/item-text-sample` in 0.42 s, mostly JSON. No blank cap: the scan's cost
+  does not depend on the number of blanks, and a cap would only take values away from long legitimate templates.
+  Tests in `engine/tests/test_editor_rpc.py`: `test_a_read_back_that_cannot_match_returns_at_once` (4 cases, CPU
+  time < 50 ms so a loaded machine doesn't fail it, cf. G-046; on the unfixed code the first case failed at 0.21 s
+  and the 10-blank cases did not return within the 60 s run limit), `test_every_shipped_template_reads_back_as_before`
+  (all 81 strings with blanks in the shipped rule sets and code lists, 8 filled texts each incl. ambiguous and
+  non-fitting ones, against the old regex kept in the test as reference) and a Hypothesis property over random
+  templates and texts (400 examples). `git grep -n "re\.\(fullmatch\|match\|search\|compile\)" engine/ifc_boq`
+  reviewed: every other call uses a constant pattern or engine data files (`data/sections.json`,
+  `data/quantity_sources.json` through `fnmatch.translate`), except `sheets/boq_import.py:190`, which builds
+  `(.+)<escaped separator>\d+` from the uploaded workbook's `_boqlet` head: not exponential but quadratic (10 s for one
+  32,767-character Ref with separator `1`), recorded as **G-047**. Checks: entry `npm run test:engine`-equivalent
+  pytest 839 passed / 3 skipped, `verify-quantities` 33 OK; exit: the touched modules' tests
+  (`test_editor_rpc.py`, `test_item_texts.py`, `test_names.py`) 111 passed, ruff and mypy on `engine/` clean.
+  Not run (owner's per-gap check plan): the full engine suite, the engine layer of compare-baseline and
+  verify-quantities at exit; the diff (`engine/ifc_boq/templates.py`, `engine/tests/test_editor_rpc.py`, docs) changes
+  only `_read_back`, called only by `templates.sample`, called only by the `item-text-sample` rpc, never by
+  parse → get_boq → export, so no quantity or baseline can move; the batch's run of those checks covers it. The
+  running stack's engine image needs a rebuild to serve the fix (no Playwright: the "Reads as" values are the same by
+  the equality tests; checked through the worker's HTTP app in-process instead).
 
 ### G-002 · Refused calls are never audited: the audit write needs a transaction the error handler doesn't have
 - **Source:** D-49 · **Type:** partial · **Severity:** high · **Depends on:** — · **Effort:** S
@@ -1183,6 +1210,25 @@ or operator step it names is written down.
   `compare-baseline`; on a quiet machine they still fail if the code gets 10× slower.
 - **Tests:** the tests themselves.
 
+### G-047 · Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell)
+- **Source:** found by G-001 (A-35's "no `re` on user-built patterns" review) · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** A-35 / ENG-006 — nothing a user sends can stall the shared engine; G-001's acceptance asks
+  that no `re` call on user-built patterns remain in `engine/ifc_boq`.
+- **What exists (evidence):** `engine/ifc_boq/sheets/boq_import.py:162` takes `separator` from the uploaded workbook's
+  `_boqlet` head (`refs positions separator <text>`), and `section_of` (`:190`) runs
+  `re.fullmatch(r"(.+)" + re.escape(separator) + r"\d+", ref_s)` on each line's Ref. With separator `1` and a Ref of
+  `"1" * n + "x"` the backtracking is quadratic: n = 5,000 0.12 s, 10,000 0.47 s, 32,767 (Excel's cell limit) 9.9 s,
+  per row, in the worker's edits-import job (`worker.py:409`), up to 250,000 rows. Not exponential, and only someone
+  who can import edits into a BoQ can send it, but one workbook can hold a worker for hours.
+- **Missing / wrong:** a pattern built from an uploaded value runs on the backtracking engine with no bound.
+- **Fix approach:** split instead of matching: `head, sep, tail = ref_s.rpartition(separator)`, a number when `sep`
+  and `tail.isdigit()` (ASCII digits, as `\d` matched Unicode digits before: check `isdecimal` vs the old behaviour);
+  optionally refuse a separator longer than a few characters in the head.
+- **Files:** `engine/ifc_boq/sheets/boq_import.py`, `engine/tests/test_boq_import*.py` (or the edits-import tests).
+- **Acceptance criteria:** the 32,767-character Ref with separator `1` is read in < 50 ms; every existing edits-import
+  test and the C-23 position-ref cases give the same sections as today.
+- **Tests:** a bounded-time test on the crafted Ref; an equality test against the old regex on ordinary Refs.
+
 ---
 
 ## 6. Order of work
@@ -1237,5 +1283,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 44 | G-018 | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | low | — | M |
 | 45 | G-037 | No CI job builds the core without the pricing module or runs the module suite | low | — | M |
 | 46 | G-027 | Seven nightly API-budget runs not yet observed and recorded | low | — | S |
+| 47 | G-047 | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | medium | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

@@ -116,19 +116,32 @@ def _formatted(value: object) -> str | None:
 
 def _read_back(template: str, filled: str) -> dict[str, str] | None:
     """What the engine put in each blank of `template` (by the blank as written), read back from a text it
-    filled; None when the text does not follow the template (it was edited since)."""
-    blanks, pattern, last = [], "", 0
-    for match in BLANK.finditer(template):
-        pattern += re.escape(template[last:match.start()]) + r"([\s\S]*?)"
-        blanks.append(match[0])
-        last = match.end()
-    pattern += re.escape(template[last:])
-    hit = re.fullmatch(pattern, filled)
-    if not hit:
+    filled; None when the text does not follow the template (it was edited since).
+
+    Both come from the person calling (review G-001), so this is a scan, never a regex built from them: the
+    text must start with the first literal piece and end with the last, and each piece in between is taken
+    at its first occurrence after the previous one. That is what one lazy group per blank under a full match
+    chose (the shortest first value that still lets the rest fit, then the next), in time linear in the text
+    whatever the number of blanks; Python's backtracking `re` took O(n^blanks) on a text that doesn't fit."""
+    pieces = BLANK.split(template)          # literal, blank source, literal, ..., literal
+    literals, blanks = pieces[::2], [f"{{{source}}}" for source in pieces[1::2]]
+    if not blanks:
+        return {} if filled == template else None
+    head, tail = literals[0], literals[-1]
+    if len(filled) < len(head) + len(tail) or not filled.startswith(head) or not filled.endswith(tail):
         return None
+    end = len(filled) - len(tail)
+    values, at = [], len(head)
+    for literal in literals[1:-1]:
+        found = filled.find(literal, at, end)
+        if found < 0:
+            return None
+        values.append(filled[at:found])
+        at = found + len(literal)
+    values.append(filled[at:end])
     out: dict[str, str] = {}
-    for index, blank in enumerate(blanks):
-        out.setdefault(blank, hit[index + 1])
+    for blank, value in zip(blanks, values):
+        out.setdefault(blank, value)
     return out
 
 

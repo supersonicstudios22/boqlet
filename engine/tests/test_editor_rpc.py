@@ -1,8 +1,13 @@
 """The Library editors' engine calls (review B-13, ENG-017, FM-42): "Reads as" and samples are filled by
 the engine, and a slot rename parses the expressions instead of a regex over the document."""
-import pytest
+import re
+import time
 
-from ifc_boq import rpc
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from ifc_boq import presets, rpc, templates
 
 
 def _sample(template, line=None, filled=None, filled_from=None):
@@ -51,6 +56,87 @@ def test_the_text_the_engine_filled_in_a_preview_gives_every_blank_its_value():
     # a draft being typed keeps the values the engine filled for the saved template, blank by blank
     draft = _sample("{material}, {src.width} wide", None, "0.3 x Steel", "{src.width} x {material}")
     assert draft["text"] == "Steel, 0.3 wide"
+
+
+def _regex_read_back(template, filled):
+    """The read-back as it was before G-001: one lazy group per blank, run on Python's backtracking `re`. Kept
+    here as the reference the linear scan must agree with (safe on the short texts below, never on user input)."""
+    blanks, pattern, last = [], "", 0
+    for match in templates.BLANK.finditer(template):
+        pattern += re.escape(template[last:match.start()]) + r"([\s\S]*?)"
+        blanks.append(match[0])
+        last = match.end()
+    pattern += re.escape(template[last:])
+    hit = re.fullmatch(pattern, filled)
+    if not hit:
+        return None
+    out = {}
+    for index, blank in enumerate(blanks):
+        out.setdefault(blank, hit[index + 1])
+    return out
+
+
+def _shipped_templates():
+    docs = [*presets.rule_sets().values()]
+    docs += [{"codeList": e["codeList"], "map": e["map"]} for e in presets.classifications().values() if e["available"]]
+    found = set()
+
+    def walk(node):
+        if isinstance(node, str) and templates.BLANK.search(node):
+            found.add(node)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+        elif isinstance(node, dict):
+            for item in node.values():
+                walk(item)
+    for doc in docs:
+        walk(doc)
+    return sorted(found)
+
+
+def _fills(template):
+    """Filled texts for a template: plain values, empty ones, values holding the template's own literal pieces
+    (where a lazy group has to choose), and texts that no longer follow it."""
+    blanks = templates.BLANK.findall(template)
+    literals = [piece for piece in templates.BLANK.split(template)[::2] if piece] or [" "]
+
+    def fill(values):
+        values = iter(values)
+        return templates.BLANK.sub(lambda m: next(values), template)
+    texts = [fill(f"v{i}" for i in range(len(blanks))), fill("" for _ in blanks),
+             fill(["0.3", "Party wall, load-bearing", "C30/37; 200 mm", " - "] * len(blanks)),
+             fill(literals[i % len(literals)] * 2 for i in range(len(blanks)))]
+    texts += ["x" + texts[0], texts[0] + "x", texts[0][: len(texts[0]) // 2], ""]
+    return texts
+
+
+@pytest.mark.parametrize("template", _shipped_templates(), ids=lambda template: template[:40])
+def test_every_shipped_template_reads_back_as_before(template):
+    for filled in _fills(template):
+        assert templates._read_back(template, filled) == _regex_read_back(template, filled), (template, filled)
+
+
+@settings(max_examples=400, deadline=None)
+@given(st.lists(st.one_of(st.text("ab, ", max_size=3), st.sampled_from(["{x}", "{y}", "{z}"])), max_size=6),
+       st.text("ab, ", max_size=12))
+def test_any_template_reads_back_as_the_lazy_regex_did(parts, filled):
+    template = "".join(parts)
+    assert templates._read_back(template, filled) == _regex_read_back(template, filled)
+
+
+@pytest.mark.parametrize("template, filled", [
+    ("{f0} {f1} {f2} {f3} Z", "a " * 100),                         # 0.38 s on the backtracking read-back
+    ("".join(f"{{f{i}}} " for i in range(10)) + "Z", "a " * 10_000),  # 10 blanks, 20,000 characters: hours before
+    # both ends fit, only the last separator is missing: the scan finds the others once and stops
+    (" ".join(f"{{f{i}}}" for i in range(9)) + "|{f9} Z", "a " * 9_999 + " Z"),
+    ("{a}" + "x{b}" * 2_400 + "Z", "x" * 20_000),                    # 2,401 blanks in under 10,000 characters
+], ids=["4-blanks", "10-blanks", "10-blanks-last-separator-missing", "2401-blanks"])
+def test_a_read_back_that_cannot_match_returns_at_once(template, filled):
+    start = time.process_time()                     # CPU time, so a busy machine doesn't fail it (G-046)
+    got = _sample(template, None, filled)
+    assert time.process_time() - start < 0.05       # the acceptance's 50 ms (G-001); measured 0.03-5 ms
+    assert all("value" not in piece for piece in got["pieces"])
 
 
 def test_a_page_of_samples_is_capped():

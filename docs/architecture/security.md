@@ -200,6 +200,10 @@ User-Agent (`UserAgents.java`; no versions, no IP geolocation) for the takeover 
   unsaved dictionaries (`draftDictionaries`) only from someone who may edit presets: an org
   library editor, or a lead or estimator of the model's project (`ProjectAccess.presetEditor`;
   others `403`, `required: estimator`); with saved dictionaries it stays open to every project role.
+- No regular expression is built from user text either: the item-text read-back
+  (`POST /presets/item-texts/sample`, `templates._read_back`) finds a template's literal pieces in
+  the filled text with a left-to-right scan, linear in the text whatever the number of blanks
+  (review G-001).
 - JSON inputs are validated against the OpenAPI schemas by Java's generated interfaces and bean
   validation: `400 unknown_field`, `invalid_body` (`tests/contract/validation.test.ts`). Every
   free-text request field has a `maxLength` and every request array a `maxItems` (the families are
