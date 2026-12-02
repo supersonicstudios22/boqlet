@@ -400,7 +400,7 @@ or operator step it names is written down.
 | G-012 | E-46 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | partial | medium | — | open |  |
 | G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | open |  |
 | G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | open |  |
-| G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | open |  |
+| G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | fixed |  |
 | G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | open |  |
 | G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | open |  |
 | G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | open |  |
@@ -435,6 +435,7 @@ or operator step it names is written down.
 | G-047 | Found by G-001 (A-35) | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | partial | medium | — | open |  |
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | open |  |
+| G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | open |  |
 
 ---
 
@@ -943,6 +944,21 @@ or operator step it names is written down.
 - **Acceptance criteria:** a test fails if the picker sends the wrong version id; no doc line claims the pickers are
   missing.
 - **Tests:** as above.
+- **Resolution:** the settings section moved to `apps/app/src/features/projects/project-defaults.tsx` (`ProjectDefaults`,
+  with the page's refresh hook in `use-refresh-project.ts`), since the app's unit tests run only under `src/`; the page
+  renders it unchanged. `project-defaults.test.tsx` renders it with the real rule-set and ordered pickers over a fake
+  catalogue and checks the `PATCH /projects/{id}` body: an older rule-set version, another rule set (its latest
+  version), an added classification (after the chosen ones), "Use version 2" (swaps the one default behind), and no
+  request and disabled pickers without the edit right. Proof it guards the id: with the body built as
+  `{ ...patch, ...ids }` (the old ids win) 4 of 5 fail; with the fix 5 pass. Stale lines removed: known-limitations
+  "No default-preset pickers…", F02's "No default-preset pickers at creation" (built by E-36) and overview O2's "no
+  per-project default-preset pickers". Checks run: the new test (5 passed), `src/features/projects`, `boqs`,
+  `library/newer-presets` (11 files, 38 tests), app `lint` and `typecheck` green. Slow checks this diff needs in the
+  batch: the app build (`build:app`) and `npm run test`'s app suite; it can't affect the engine, Java, the contract,
+  `verify-quantities` or `compare-baseline` (`git diff --stat`: only `apps/app/app/(app)/[org]/projects/[projectId]/settings/page.tsx`,
+  `apps/app/src/features/projects/*` and `docs/`). Confirmed in the running app (own `next dev` on :3100 against the local stack, Playwright): project settings
+  shows "Defaults for new BoQs" with its pickers as before. New gap found: G-101 (F02 still says the unit system has
+  no effect).
 
 ### G-016 · No UI test that a viewer sees the Changes tab
 - **Source:** C-14 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S
@@ -1373,6 +1389,17 @@ or operator step it names is written down.
 - **Acceptance criteria:** the 32,767-character Ref with separator `1` is read in < 50 ms; every existing edits-import
   test and the C-23 position-ref cases give the same sections as today.
 - **Tests:** a bounded-time test on the crafted Ref; an equality test against the old regex on ordinary Refs.
+### G-101 · F02's status block still says the project's unit system has no effect
+- **Source:** found while fixing G-015 (D-09) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** after each item the docs describe the current state (CLAUDE.md working rules).
+- **What exists (evidence):** `docs/product/features/F02-projects.md` "Not built / differs": "The project's unit
+  system has no effect yet (EN-imperial, deferred)"; imperial output is built (review D-09, D156;
+  `known-limitations.md` "Imperial projects … show and export quantities converted").
+- **Missing / wrong:** a stale "not built" line.
+- **Fix approach:** replace it with what differs today (no imperial presets or descriptions), linking known-limitations.
+- **Files:** `docs/product/features/F02-projects.md`.
+- **Acceptance criteria:** no feature doc says the unit system has no effect.
+- **Tests:** none.
 
 ### G-048 · An org on a private plan sees its plan id as the plan's name and no card with its own terms
 - **Source:** found by G-008 (C-43, D-18) · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
