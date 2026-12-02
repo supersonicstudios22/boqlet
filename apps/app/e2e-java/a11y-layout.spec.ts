@@ -119,7 +119,7 @@ test("TF-172: the share page shows Quantity at 360 px", async ({ browser }) => {
   await context.close();
 });
 
-test("@c12b review C-56: no horizontal scroll at 390 px on the dashboard, the sheet, the questions, the Library and the Models page", async ({ page }) => {
+test("@c12b review C-56, G-102: no horizontal scroll at 390 and 360 px on the dashboard, the sheet, the questions, the Library and the Models page", async ({ page }) => {
   const owner = await newPerson("Nora Narrow");
   const org = await createOrg(owner, "Narrow Firm");
   const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
@@ -129,12 +129,16 @@ test("@c12b review C-56: no horizontal scroll at 390 px on the dashboard, the sh
     return status === "complete" || status === "needs_input" ? boqs[0] : undefined;
   });
   await useSession(page.context(), owner);
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of [`/${org.slug}`, `/${org.slug}/projects/${project.id}/boqs/${boq.id}`, `/${org.slug}/projects/${project.id}/boqs/${boq.id}?tab=questions`, `/${org.slug}/library`, `/${org.slug}/projects/${project.id}/models`]) {
-    await page.goto(route, { waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(1_500);
-    const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
-    expect(scroll, `${route} is ${scroll} px wide at ${width} px`).toBeLessThanOrEqual(width);
+  const routes = [`/${org.slug}`, `/${org.slug}/projects/${project.id}/boqs/${boq.id}`, `/${org.slug}/projects/${project.id}/boqs/${boq.id}?tab=questions`, `/${org.slug}/library`, `/${org.slug}/projects/${project.id}/models`];
+  // 360 px (G-102): the shell's top bar was 364 px wide there, its account menu past the edge on every page.
+  for (const [viewport, pages] of [[390, routes], [360, [routes[0]!, routes[4]!]]] as const) {
+    await page.setViewportSize({ width: viewport, height: 844 });
+    for (const route of pages) {
+      await page.goto(route, { waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(1_500);
+      const [scroll, width] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+      expect(scroll, `${route} is ${scroll} px wide at ${width} px`).toBeLessThanOrEqual(width);
+    }
   }
 });
 

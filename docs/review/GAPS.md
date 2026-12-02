@@ -436,7 +436,8 @@ or operator step it names is written down.
 | G-048 | Found by G-008 (C-43, D-18) | An org on a private plan sees its plan id as the plan's name and no card with its own terms | partial | medium | — | open |  |
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | open |  |
 | G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed |  |
-| G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | open |  |
+| G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed |  |
+| G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | open |  |
 
 ---
 
@@ -1638,6 +1639,33 @@ or operator step it names is written down.
 - **Files:** `apps/app/src/components/shell/*` (top bar), `apps/app/e2e-java/a11y-layout.spec.ts`.
 - **Acceptance criteria:** no horizontal scroll on the dashboard and the Models page at 360 px.
 - **Tests:** the layout spec at 360 px.
+- **Resolution:** the top bar's gap between items is 8 px below 640 px (`gap-2 sm:gap-4` in `shell-frame.tsx`; 16 px
+  from `sm` up, as before): its nine items and their gaps added up to 364 px at 360. Measured with Playwright on an own
+  `next dev` (:3200) against the local stack, signed in, the C-56 spec's measure (`scrollWidth` against `innerWidth`):
+  before, the dashboard and the Models page were 364 px wide at 360 and at 320, the user menu's right edge at 364; after,
+  360 at 360 (user menu 294–344, the search and bell buttons back to their full 32 px instead of squeezed), 390 at 390,
+  and the Models page 320 at 320. The dashboard at 320 is still 334 px wide, from its own Projects heading row, not the
+  shell: new gap G-103. Test: `a11y-layout.spec.ts`'s `@c12b` C-56 check now also loads the dashboard and the Models page
+  at 360 px (it fails on the old top bar by the measure above: 364 > 360). Checks run: app `tsc --noEmit` (includes
+  `e2e-java`), eslint on both files. Slow checks for the batch: `mvn verify` with the CI variables (a browser-smoke
+  spec changed; runs the new 360 px check), the full `npm run test` and `npm run build:app` (`apps/app` changed); not
+  `verify-quantities` or `compare-baseline` (no engine input, API or export: `git diff --stat`:
+  `apps/app/src/components/shell/shell-frame.tsx`, `apps/app/e2e-java/a11y-layout.spec.ts`, docs).
+
+### G-103 · The dashboard's Projects heading row is 14 px wider than a 320 px screen
+- **Source:** found while fixing G-102 (C-56) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-56 / the guidelines: no sideways page scroll at phone width; WCAG 2.1 reflow (1.4.10) asks
+  for 320 CSS px.
+- **What exists (evidence):** at 320×800 (own `next dev`, local stack, signed in, an org with a project and the sample)
+  the dashboard is 334 px wide: the Projects section's heading row (`app/(app)/[org]/page.tsx` ~88, the heading,
+  "Explore the sample" and "New project" in one `flex` row without wrapping) puts `new-project`'s right edge at 334 px.
+  The top bar fits at 320 since G-102; the Models page is 320 px wide.
+- **Missing / wrong:** the heading row doesn't wrap.
+- **Fix approach:** `flex-wrap` on that row (or the two buttons under the heading below 360 px); add 320 px to the
+  C-56 layout check for the dashboard.
+- **Files:** `apps/app/app/(app)/[org]/page.tsx`, `apps/app/e2e-java/a11y-layout.spec.ts`.
+- **Acceptance criteria:** no horizontal scroll on the dashboard at 320 px.
+- **Tests:** the layout spec at 320 px.
 
 ---
 
@@ -1697,5 +1725,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 48 | G-048 | An org on a private plan sees its plan id as the plan's name and no card with its own terms | medium | — | S |
 | 49 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
 | 48 | G-102 | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | low | — | S |
+| 49 | G-103 | The dashboard's Projects heading row is 14 px wider than a 320 px screen | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
