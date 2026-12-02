@@ -421,7 +421,7 @@ or operator step it names is written down.
 | G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | open |  |
 | G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | open |  |
 | G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | open |  |
-| G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | open |  |
+| G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | fixed |  |
 | G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | open |  |
 | G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | open |  |
 | G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | open |  |
@@ -1276,6 +1276,20 @@ or operator step it names is written down.
 - **Files:** `engine/ifc_boq/cli.py`, `docs/development/commands.md`.
 - **Acceptance criteria:** `npm run boq -- S05.ifc --out x.pdf` writes the landscape PDF; `--format csv` the CSV.
 - **Tests:** a CLI test per format (bytes start `%PDF`, `ISO-10303-21;`, BOM + header row).
+- **Resolution:** `cli.py` renders `--out` through the export registry, `FORMATS[fmt].render(result, meta)` (the
+  worker's path), instead of importing `export_xlsx.export`. New `--format xlsx|csv|pdf|dimsheet|ifc`; without it the
+  format follows `--out`'s extension (`.csv`, `.pdf`, `.ifc`; anything else, including `.xlsx`, the workbook, so
+  existing calls are unchanged); the dimension sheet (also an .xlsx) is only named. `--format` without `--out` is a
+  usage error. Documented in the module's help text and `commands.md`. Tests: `engine/tests/test_cli.py`
+  "test_every_export_format_from_the_command_line" (the Duplex, parsed once and read back as JSON): `.xlsx` → `PK`,
+  `.pdf` → `%PDF` with landscape pages, `.ifc` → `ISO-10303-21;`, `--format csv` → BOM and a header row with
+  Quantity and Unit, `--format dimsheet` → one "Dimensions" sheet; and "test_format_needs_out". Without the fix 5 of
+  them fail (unknown `--format`; `.pdf`/`.ifc` written as a workbook). Checks run: pytest `test_cli.py` +
+  `test_export_formats.py` (16 passed), `ruff check .`, `mypy` (45 files) green. Slow checks this diff needs in the
+  batch: none beyond the engine tests; the CLI is not on the worker's or `compare-baseline`'s path (both call
+  `parse_file`/`get_boq`/the renderers directly), so it can't affect `verify-quantities`, `compare-baseline`, the app,
+  Java or the contract (`git diff --stat`: `engine/ifc_boq/cli.py`, `engine/tests/test_cli.py`,
+  `docs/development/commands.md`, docs).
 
 ### G-037 · No CI job builds the core without the pricing module or runs the module suite
 - **Source:** D-60, D-61, D-62, D-63 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** M

@@ -2,6 +2,8 @@
 cli.py - run the engine without the web app.
 
     npm run boq -- fixtures/ifc/Ifc2x3_Duplex_Architecture.ifc --out boq.xlsx
+    npm run boq -- model.ifc --out boq.pdf                        # the format follows the extension: .csv .pdf .ifc
+    npm run boq -- model.ifc --format dimsheet --out dims.xlsx    # or is named: xlsx csv pdf dimsheet ifc
     npm run boq -- arch.ifc str.ifc mep.ifc --disciplines architecture structure mep --out boq.xlsx
     python -m ifc_boq.cli model.ifc --rules demo-custom --class demo-trades --json result.json
     python -m ifc_boq.cli model.ifc --units imperial --out boq.xlsx    # lines shown in ft, ft2, yd3, lb, tn
@@ -23,7 +25,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import presets
-from .export_xlsx import export
+from .export_formats import FORMATS
 from .geometry import load_meshes, save_meshes
 from .parse import IfcFileError, parse_file
 from .pipeline import get_boq
@@ -31,6 +33,15 @@ from .units import UNIT_SYSTEMS
 
 EXIT_REFUSED_FILE = 3
 """The exit code for a file the engine refuses (`IfcFileError`)."""
+
+# The format an --out extension names when --format doesn't (review D-40, G-036); the dimension sheet is an .xlsx too,
+# so it is only ever named.
+BY_EXTENSION = {".xlsx": "xlsx", ".csv": "csv", ".pdf": "pdf", ".ifc": "ifc"}
+
+
+def out_format(out: str, named: str | None) -> str:
+    """The export format: the one named, else the one --out's extension names, else the workbook."""
+    return named or BY_EXTENSION.get(Path(out).suffix.lower(), "xlsx")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -44,12 +55,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--decisions", help="JSON file: list of Decision")
     ap.add_argument("--units", choices=UNIT_SYSTEMS, default="metric",
                     help="the project's unit system; imperial adds each line's display quantity (review D-09)")
-    ap.add_argument("--out", help="write Excel here")
+    ap.add_argument("--out", help="write the BoQ here: Excel, or the format --format names or the extension gives "
+                                  "(.csv, .pdf, .ifc)")
+    ap.add_argument("--format", choices=sorted(FORMATS),
+                    help="the export format (review D-40): xlsx (default), csv, pdf (landscape A4), dimsheet (a dimension "
+                         "sheet, .xlsx) or ifc (an IFC4 IfcCostSchedule); default from --out's extension")
     ap.add_argument("--json", help="write BoqResult JSON here")
     ap.add_argument("--save-parsed", help="also write the ParsedModel JSON here (reuse it as input next time; "
                                           "meshes.npz is written beside it)")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args(argv)
+    if a.format and not a.out:
+        ap.error("--format needs --out")
 
     models = []
     for n, f in enumerate(a.ifc):
@@ -102,9 +119,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "dictionaries": [f"{d['name']} ({d['layer']})" for d in dicts],
                 "classifications": [{"id": cl["id"], "name": cl["name"], **({"separator": cl["separator"]} if cl.get("separator") else {})}
                                     for cl, _ in systems], "decisions": decisions}
-        Path(a.out).write_bytes(export(result, meta))
+        fmt = out_format(a.out, a.format)
+        Path(a.out).write_bytes(FORMATS[fmt].render(result, meta))
         if not a.quiet:
-            print(f"Excel: {a.out}")
+            print(f"{fmt}: {a.out}")
     return 2 if result["status"] == "needs_input" else 0
 
 
