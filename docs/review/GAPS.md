@@ -422,7 +422,7 @@ or operator step it names is written down.
 | G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | fixed | 412304a9 |
 | G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | fixed | f89efaff |
 | G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | fixed | 88087258 |
-| G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | open |  |
+| G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | fixed |  |
 | G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | open |  |
 | G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | fixed | 9ac23b19 |
 | G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | open |  |
@@ -1496,6 +1496,29 @@ or operator step it names is written down.
 - **Files:** `.github/workflows/ci.yml` (or `nightly.yml`), `docs/product/known-limitations.md`.
 - **Acceptance criteria:** both jobs exist and are green; the limitation line is current.
 - **Tests:** the jobs themselves.
+- **Resolution:** two jobs. **`core-only`** in `ci.yml` (parallel with the others, a deploy gate, 40 min limit): `npm ci`,
+  then the new `scripts/remove-modules.mjs` removes the pricing module exactly as modules.md's removal checklist says
+  (the app's `src/modules/pricing` and `messages/*/pricing.json`, the Java package and its tests, `db/migration-pricing`,
+  `packages/pricing-api`, `tests/modules`; the lines naming it in `src/modules.ts`, `src/module-namespaces.ts`,
+  `next.config.ts` and the auto-configuration list), failing if a path or line it names has moved; then `typecheck`,
+  `lint`, `test:app`, `build:app` and the API's `mvn verify` (no native suites: they run in `api` with the module
+  present and off). **`module-suite`** in `nightly.yml`: `npm ci` (with the engine venv the workbook tests read with),
+  `npm run local:up` with `BOQLET_MODULES_PRICING_ENABLED=true`, `npm run local:suites -- --suite modules`. Nightly, as
+  the gap planned, not a deploy gate (the module is off on the pilot); the app's `MODULE_PRICING=1` is not needed by
+  this API suite. Docs: modules.md (the checklist names the script; the boundary rows), testing/README.md (the CI
+  table, the boundary paragraph, O10's row), backend.md, frontend.md, and the stale known-limitations sentence ("not
+  run in its session") now says what runs where. The job's commands were run locally first, in this worktree (the
+  module removed by the script, then restored with `git checkout -- .`): the script removed 9 paths and rewrote 7 lines;
+  `npm run typecheck` (types, app, tests) green; `test:app` 148 files, 772 tests green (the module's own test file
+  gone); `build:app` green; `eslint .` green (a first run counted errors only in a local `.next-lane2` build folder, which
+  CI doesn't have); Java: main and tests compile without the package and `CoreArchitectureTest`,
+  `CoreTestsArchitectureTest`, `CoreModulesTest` pass (4 tests; the full `mvn verify` without the module is left to
+  CI). Left to CI: both jobs' first runs (`core-only` on the batch's push; `module-suite` on the next nightly or a
+  `workflow_dispatch`); the module suite could not run here, the local stack runs with the module off and lane 2 may not
+  restart it. Slow checks for the batch: none beyond what CI runs (the diff is workflows, a script nothing else calls,
+  and docs: `git diff --stat`: `.github/workflows/ci.yml`, `.github/workflows/nightly.yml`,
+  `scripts/remove-modules.mjs`, docs); it can't affect `verify-quantities`, `compare-baseline`, `mvn verify`, the app
+  build or `npm run test`.
 
 ### G-038 · Revit placeholder fire ratings ("FireRating") printed in client item texts
 - **Source:** E-16 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S

@@ -19,7 +19,7 @@ possible to **delete it from the codebase without changing a line of core code**
 | Core events | `version.saved` freezes a saved version's estimate (`EstimateVersions`); the others are not used (an offer request compares its frozen lines with the BoQ's current run when it is read, rather than on `run.completed`) |
 | Module tasks | `close-due-offer-requests` (every 5 minutes): open requests past their deadline close |
 | Engine `sheets/pricing/`, `pricing.*` jobs | No: the Rate column is filled by the core export from `meta.rates`; a pricebook import reads the file with the engine's generic table reader |
-| Boundary checks | ArchUnit `CoreArchitectureTest` (core code) and `CoreTestsArchitectureTest` (core tests) never depend on `com.boqlet.pricing..` / `com.boqlet.modules..`; the ESLint `no-restricted-imports` rule (BR-41): `@/modules/*` only in `src/modules.ts`, `@ifc-boq/pricing-api` only in `src/modules/`; `PricingSwitchTest` (no bean without the flag); the core's error-code and audit-action tests read the core's package only. **No "core only" CI job** yet (a todo, below) |
+| Boundary checks | ArchUnit `CoreArchitectureTest` (core code) and `CoreTestsArchitectureTest` (core tests) never depend on `com.boqlet.pricing..` / `com.boqlet.modules..`; the ESLint `no-restricted-imports` rule (BR-41): `@/modules/*` only in `src/modules.ts`, `@ifc-boq/pricing-api` only in `src/modules/`; `PricingSwitchTest` (no bean without the flag); the core's error-code and audit-action tests read the core's package only. CI's `core-only` job builds and tests the core with the module removed (below) |
 
 Extension points in use: `nav.orgItems`, `boq.workspaceTabs` (Pricing, Offers), `sheet.selectionActions` (Request
 offers), `settings.orgSections` (Pricing: rate list, pricebooks, vendors, settings), `area.routes` (`/vendor`),
@@ -50,7 +50,7 @@ the core only through the extension points and events below.
 | **Backend (Java)** | core modules (`orgs`, `projects`, `boqs`, …) | one module `pricing` with its own controllers, services and Policy. Talks to the core only through the core's public service interfaces (`BoqReadService`, `NotificationRegistry`, `AuditRegistry`, `EntitlementService`, `ExportDataService`) and core events |
 | **Database** | core tables | Postgres schema `pricing` (tables `pricing.rates`, `pricing.settings`, `pricing.pricebooks`, …). Foreign keys only **from** `pricing` **to** core tables (`orgs`, `users`, `boqs`, `boq_revisions`), with `ON DELETE CASCADE` (`SET NULL` for people). Its own Flyway location (`db/migration-pricing`) and history table, migrated by the module, so it can be left out. Dropping the schema leaves the core intact |
 | **Engine (Python)** | parse, run, preview, diff, core exports | pricing spreadsheets in `engine/ifc_boq/sheets/pricing/` (offer request xlsx, offer import, comparison, pricebook template, priced BoQ) behind job types `pricing.*`; the core worker loads them only if present |
-| **Tests** | the core suites | separate suites; **the core suites run and pass with the module absent** (a CI job "core only" to add once the module exists) |
+| **Tests** | the core suites | separate suites; **the core suites run and pass with the module absent** (CI's `core-only` job); the module's suite `tests/modules` runs nightly with the module on (`module-suite`) |
 
 ## Extension points the core offers (generic, no pricing in their names)
 
@@ -102,8 +102,9 @@ the same transaction commit; the module's handlers never block or fail a core tr
   `services/api/src/main/java/com/boqlet/pricing`, its tests (`src/test/java/com/boqlet/pricing`),
   `db/migration-pricing` and the line in the auto-configuration list; delete `packages/pricing-api`
   and `tests/modules`; drop the schema `pricing`; remove `pricingModule` from plans and overrides. The core builds, migrates and passes
-  its suites unchanged. Once the module exists, a CI job must build and test the core without it
-  on every change, so the boundary can't erode (not in `ci.yml` today).
+  its suites unchanged. `scripts/remove-modules.mjs` does exactly this list in a checkout (and fails if a
+  path or line it names has moved, so update both together); CI's `core-only` job runs it on every change and then
+  `typecheck`, `lint`, `test:app`, `build:app` and the API's `mvn verify`, so the boundary can't erode (G-037).
 
 ## The vendor access kind: security review (WP-D16)
 

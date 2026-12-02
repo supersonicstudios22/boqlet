@@ -315,9 +315,10 @@ sheet's "sent to N vendors" badges; "deadline in 24 h" notifications; inviting a
 (the API takes it); the plan limits `openOfferRequests` and `vendorsPerRequest` (at most 50 vendors per request); an
 undeliverable vendor invitation is not shown. A vendor creates the account from the invitation only with native
 sign-in (with an identity provider they sign up there first). A working workbook exported by a lead, estimator or
-approver carries the firm's rates and is listed for the whole project (viewers included). No CI job yet builds the
-core without the module or runs the module's suite (`node tests/run.mjs modules`, written for WP-D16 but not run in
-its session); a pricebook batch over 1 MiB is sent in parts by the app (each part all or nothing). The module's email
+approver carries the firm's rates and is listed for the whole project (viewers included). CI builds and tests the
+core with the module removed on every change (`core-only`, G-037), and the nightly runs the module's own suite with
+the module on (`module-suite`: `tests/modules` against the local stack; it passed once by hand in the review's
+shared exit check, 49 tests); a pricebook batch over 1 MiB is sent in parts by the app (each part all or nothing). The module's email
 category `offers` shows in a person's email preferences by its key (no label in the core's catalogue).
 
 **Smaller gaps closed as limitations by the review's second consolidation** (E-45, DEC-337; each names its row)

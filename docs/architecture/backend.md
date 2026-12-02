@@ -184,5 +184,5 @@ As built (details and commands in `docs/testing/README.md`):
   then the shared contract and scenario suites and the Java browser smoke against this service,
   using the test-only routes in `com.boqlet.suite.SuiteSupport`.
 - **Gaps:** no unit tests per policy or state machine (the plan's role × state × action tables);
-  most packages are covered only through the integration flows. No core-only build (no module
-  exists yet; P36 needs one once pricing is built).
+  most packages are covered only through the integration flows. The core without the pricing module is built and
+  tested by CI's `core-only` job (P36, G-037).

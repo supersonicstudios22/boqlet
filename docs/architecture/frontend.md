@@ -282,7 +282,8 @@ call their own contract through their own generated client (`@ifc-boq/pricing-ap
 and `@ifc-boq/pricing-api` outside `src/modules/`. Per org, the module's entries show only where `GET /me`
 lists the org under `modules.pricing.orgs` (org scope `modules`, the `me.extensions` point). Everything
 it shows loads on demand (`next/dynamic`), so the core's bundles carry only its registration. CI builds
-the app once (core only); a build with the module is to be added.
+the app without the module flag (`typecheck`) and with the module's files removed (`core-only`, G-037); a build with
+`MODULE_PRICING=1` is to be added.
 
 The extension points (FE-039) are typed registries in `src/extensions/registry.ts`, read through
 `@/extensions` (importing it runs `src/modules.ts` first): `nav.orgItems` (left navigation, after
