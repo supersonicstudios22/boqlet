@@ -414,7 +414,7 @@ or operator step it names is written down.
 | G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | open |  |
 | G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | open |  |
 | G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | open |  |
-| G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | open |  |
+| G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | fixed |  |
 | G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
 | G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed |  |
 | G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | fixed |  |
@@ -438,6 +438,7 @@ or operator step it names is written down.
 | G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed |  |
 | G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed |  |
 | G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | open |  |
+| G-104 | G-029 (found while fixing) | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | partial | medium | — | open |  |
 
 ---
 
@@ -1172,6 +1173,50 @@ or operator step it names is written down.
   `engine/tests/independent/verify_quantities.py`.
 - **Acceptance criteria:** hand values and tolerance written; engine values within it (or the difference explained).
 - **Tests:** optional verify-quantities rows.
+- **Resolution:** hand outlines read from the models and written with the engine's values and a tolerance (0.5 % of
+  the hand value per storey) in `engine.md` "Building floor areas against hand outlines". Floor slabs are read from
+  their STEP profiles by the new `docs/review/tools/hand_outlines.py` (ifcopenshell's entity reader, the placement chain
+  and shoelace; no engine code, no geometry kernel); S09's enclosure from its walls' and curtain-wall members'
+  coordinates. Within tolerance: S09's two storeys against their slabs (146.20, 80.26: equal), S07 Living Rm. (92.22).
+  Not within it, each explained: S07 Level 1 287.34 for 144.37 (the storey's slab union takes Revit's site pad "Pad 2",
+  #63531, exactly 287.3375 m2: so the footprint PROGRESS WP-E3 called "the external walls' outer outline" is in fact
+  that pad), Level 2 147.10 for 109.49 (the wall band is closed by landscape retaining walls flagged external), the
+  "Ceiling" reference level 147.10 for none (the same band again), Foundation 3.60 for none (pile caps and piles as
+  IfcSlab): GFA 677.36 for 346.08; S09's ground floor 146.20 against an enclosure of 85.60 (the slab reaches 1.5 m past
+  the walls; the curtain wall has no body of its own, so the walls never close) and its roof-void floor counted as a
+  storey: GFA 226.46 for 85.60. Fixing them moves baseline values (the `building` block of S07, S09 and F01 runs), so
+  that is new gap G-104 for lane 1, not this one. `known-limitations.md`'s building row now gives these figures and
+  points to G-104. No `verify_quantities.py` rows (optional): that tool checks BoQ lines, not the `building` block, and
+  every row would be KNOWN until G-104; G-104 lists them as its test. Nothing in the engine changed. Checks run:
+  `hand_outlines.py` on both samples (values above), ruff on it. Slow checks for the batch: none (`git diff --stat`:
+  `docs/review/tools/hand_outlines.py` (new, not on any check's path), `docs/architecture/engine.md`,
+  `docs/product/known-limitations.md`, docs).
+
+### G-104 · Building floor areas count site pads, piles, reference levels and landscape walls
+- **Source:** found while fixing G-029 (E-06) · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** M
+- **Blueprint expected:** E-06 / D217 — a storey's floor area is the building's outline on that storey, within a
+  stated tolerance of a hand outline.
+- **What exists (evidence):** `engine.md` "Building floor areas against hand outlines" (G-029): S07 gross floor area
+  677.36 m2 for 346.08 by hand, S09 226.46 for 85.60. Causes, in `measure.building_measures` / `floor_slabs` /
+  `envelope_volume`: (1) a Revit site pad exported as IfcSlab ("Pad:Pad 2", S07 #63531, 287.34 m2) is a floor slab, so
+  it is S07's Level 1 floor area and footprint; (2) pile caps and piles exported as IfcSlab ("M_Pile Cap", "M_Pile")
+  give the Foundation level 3.60 m2; (3) a reference level with no floor of its own (S07 "Ceiling", 2.7 m) takes the
+  wall band above it, counting Level 2's 147.10 twice; (4) landscape retaining walls flagged IsExternal close S07's
+  3.0–4.1 m band (147.10 for the house's 109.49); (5) S09's curtain wall (IfcCurtainWall, body in its members and
+  plates) is not in the envelope, so its walls never close and the ground floor takes the slab that reaches 1.5 m past
+  them (146.20 for 85.60); (6) S09's roof-void floor ("4 - Roof" space above it) counts as a storey, and the void's
+  76.47 m2 is in `net_floor_area`. No shipped preset reads `building.*`; a firm's formula on it would be off by 2x.
+- **Missing / wrong:** the floor-area outline is not limited to the building.
+- **Fix approach:** leave out of `floor_slabs` slabs whose type or name says pad, pile or cap (dictionary terms, not
+  preset ids: rule 3), and storeys with no floor slab of their own from the wall bands; read an IfcCurtainWall's outline
+  from its parts' meshes; leave walls a dictionary or name marks as retaining / landscape out of the envelope; a
+  storey whose spaces are all roof voids gets no floor area (or ask). Each with its own decision (D217 follow-up).
+- **Files:** `engine/ifc_boq/measure.py`, `presets/dictionaries/global-seed` (terms), `engine/tests/test_building*.py`,
+  `engine/tests/independent/verify_quantities.py` (building rows), `docs/architecture/engine.md`.
+- **Acceptance criteria:** S07 and S09 storeys within 0.5 % of the hand outlines in `engine.md` (or each remaining
+  difference explained); the Duplex unchanged (156.64 per storey); `compare-baseline` differences only in the
+  `building` block, recaptured (DEC-74: a batch of its own).
+- **Tests:** `verify_quantities.py` rows for the building values (new check kind), unit tests per cause.
 
 ### G-030 · Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME
 - **Source:** A-21 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
@@ -1765,5 +1810,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 49 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
 | 48 | G-102 | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | low | — | S |
 | 49 | G-103 | The dashboard's Projects heading row is 14 px wider than a 320 px screen | low | — | S |
+| 50 | G-104 | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | medium | — | M |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

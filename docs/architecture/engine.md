@@ -442,6 +442,27 @@ all (211 collected); how they fit the other suites: [docs/testing/README.md](../
 
 Performance targets for larger models and what was measured: [nfr.md](nfr.md).
 
+## Building floor areas against hand outlines (review E-06, G-029)
+
+The derived `building` values (D217) checked against outlines read by hand from the models: floor slab profiles from
+their STEP points (`docs/review/tools/hand_outlines.py <sample> <ids>`, no engine code, no geometry kernel) and wall
+coordinates. **Tolerance: 0.5 % of the hand value per storey** (the outlines are the same polygons; the engine's come
+from the tessellated top faces). The Duplex: 156.64 m2 per storey, the walls' outline, ≈ 157 m2 by hand (E-06).
+
+| Sample, storey | Hand outline (m2) | Engine (m2) | Within 0.5 % | Why not |
+|---|---|---|---|---|
+| S09 Ground Floor | 85.60: the outer faces of the three external walls (#1229, #1752, #2327) and the curtain wall's members on the west and south-west (x −7.750 … 6.410, y −1.261 / −1.391 … 4.699). The ground slab #33951 alone: 146.20 (8.6675 × 16.8675) | 146.20 | against the slab, yes; against the enclosure, no (+71 %) | The curtain wall has no body of its own (its members and plates do), so the walls don't close and the storey takes its slab, which reaches about 1.5 m past the walls on every side |
+| S09 Roof (2.5 m) | 80.26 (#78145, the floor at 2.335–2.5 m over the rooms) | 80.26 | yes | It is the floor of the roof void (the model's space "4 - Roof", 2.5–3.5 m, under the flat roof), counted as a storey: the house's three rooms are all on the ground floor, so a QS counts one storey (the void's 76.47 m2 is also in `net_floor_area`, 152.57 for 76.10 of rooms) |
+| S07 Level 1 Living Rm. (−0.55 m) | 92.22 (#62956 ∪ #63942) | 92.22 | yes | — |
+| S07 Level 1 (0 m) | 144.37 (#3442 ∪ #43794, the house's floors) | 287.34 | no (+99 %) | The storey's union takes Revit's site pad "Pad 2" (#63531, an IfcSlab of exactly 287.34 m2 around the house) |
+| S07 Level 2 (3 m) | 109.49 (#20630 ∪ #63864, the floor slabs; the SIP walls don't close in the model) | 147.10 | no (+34 %) | The "closed" band 3.0–4.1 m is closed by the landscape retaining walls (IsExternal), not the house |
+| S07 Ceiling (2.7 m) | none (a reference level: a stair landing and a roof) | 147.10 | no | The same wall band counted again for a storey with no floor |
+| S07 Foundation (−0.8 m) | none (pile caps and piles) | 3.60 | no | Pile caps and piles exported as IfcSlab count as floor slabs |
+
+So S07's gross floor area is 677.36 m2 by the engine and 346.08 m2 by hand (Level 1, Living Rm., Level 2), its footprint
+287.34 against 236.46 (the two ground-level floors), and S09's 226.46 against 85.60 (one storey). The defects are gap
+G-104 (they move baseline values, so they are fixed with a baseline capture); no shipped preset reads `building.*`.
+
 ## Extending: where things go
 
 | You want to | Change |
