@@ -357,6 +357,12 @@ class EmailDelivery {
             var rendered = template.render().apply(locale, data.path("params"));
             return withLinks(rendered.subject(), rendered.body(), url, sr);
         }
+        var text = wording(kind, data.path("params"), sr);
+        return withLinks(text.subject(), text.body(), url, sr);
+    }
+
+    /** A core notification's subject and body, before the links (review C-49; G-009 for the BoQ and review emails). */
+    static Text wording(String kind, JsonNode params, boolean sr) {
         String subject = switch (kind) {
             case "job.failed" -> sr ? "Obrada nije uspela" : "Processing failed";
             case "model_version.ready" -> sr ? "Model je spreman" : "Your model is ready";
@@ -373,7 +379,6 @@ class EmailDelivery {
             default -> sr ? "Imate novo obaveštenje" : "You have a new notification";
         };
         // Review C-49: the subject names what it is about and the project; the body says what happened to it.
-        JsonNode params = data.path("params");
         String about = about(params);
         String project = params.path("project").asText("");
         String fullSubject = subject + (about.isEmpty() ? "" : ": " + about) + (project.isEmpty() ? "" : " · " + project);
@@ -398,9 +403,16 @@ class EmailDelivery {
                       + " has ended: you are now on " + params.path("fallback").asText() + ". Nothing was deleted.";
             default -> fullSubject + ".";
         };
+        // G-009: a review request says how many questions are open (an older notice has no count and says nothing).
+        JsonNode open = params.path("openQuestions");
+        if (open.isNumber()) {
+            long count = open.asLong();
+            body += "\n\n" + (sr ? (count == 0 ? "Nema otvorenih pitanja." : "Otvorenih pitanja: " + count + ".")
+                    : (count == 0 ? "No questions open." : count + (count == 1 ? " question open." : " questions open.")));
+        }
         String message = params.path("message").asText("");
         if (!message.isBlank()) body += "\n\n" + (sr ? "Poruka: " : "Message: ") + message;
-        return withLinks(fullSubject, body, url, sr);
+        return new Text(fullSubject, body);
     }
 
     /** What a notification is about, in words: "Garage v2 (garage.ifc)", or the BoQ (review C-49). */
@@ -441,7 +453,7 @@ class EmailDelivery {
     }
 
     private record Item(UUID id, UUID org, String kind, UUID entity, String email, JsonNode payload, int attempts) {}
-    private record Text(String subject, String body, String replyTo) {
+    record Text(String subject, String body, String replyTo) {
         Text(String subject, String body) { this(subject, body, null); }
     }
 }

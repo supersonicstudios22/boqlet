@@ -187,7 +187,10 @@ describe("confirm and reopen (F09 §5–6, BR-27)", () => {
     expect(await kinds(estimator)).toContain("boq.reopened");
     // TF-097: the texts say who and why.
     const reopened = (await as(estimator).GET("/notifications", { params: { query: { limit: 200 } } })).data!.items.find((n) => n.kind === "boq.reopened")!;
-    expect(reopened.params).toMatchObject({ by: expect.any(String), reason: "Client changed the brief", boq: expect.any(String) });
+    expect(reopened.params).toMatchObject({ by: expect.any(String), reason: "Client changed the brief", boq: expect.any(String), project: "Duplex" });
+    // G-009: the confirm notice names its project too (the email's subject ends in "· Duplex").
+    const confirmed = (await as(estimator).GET("/notifications", { params: { query: { limit: 200 } } })).data!.items.find((n) => n.kind === "boq.confirmed")!;
+    expect(confirmed.params).toMatchObject({ boq: "Tender", project: "Duplex" });
     const { data: audit } = await as(lead).GET("/projects/{projectId}/audit", { params: { path: { projectId } } });
     expect(audit!.items.some((a) => a.action === "boq.reopened" && (a.data as { reason?: string }).reason === "Client changed the brief")).toBe(true);
   });
@@ -223,6 +226,10 @@ describe("review and approval (F09 §4, approvalRequired on)", () => {
     expect(await kinds(approver)).toContain("revision.review_requested");
     const asked = (await as(approver).GET("/notifications", { params: { query: { limit: 200 } } })).data!.items.find((n) => n.kind === "revision.review_requested")!;
     expect(asked.params).toMatchObject({ by: expect.any(String), revision: expect.any(String) }); // TF-097
+    // Review C-49 (G-009): the review request names the project, the submitter's message and the open questions
+    // (the questions the Questions tab lists without a decision); the email reads them.
+    const questions = (await as(lead).GET("/runs/{runId}/questions", { params: { path: { runId: revision.currentRun!.id } } })).data!;
+    expect(asked.params).toMatchObject({ project: "Duplex", boq: "Tender", message: "Please check the walls", openQuestions: questions.filter((q) => !q.decision).length });
     // F02 §5, F02-AC5: the review is in the approver's "Needs you", not in the submitter's.
     const needs = async (u: TestUser) => (await as(u).GET("/orgs/{orgId}/attention", { params: { path: { orgId } } })).data!;
     expect(await needs(approver)).toEqual(expect.arrayContaining([expect.objectContaining({ kind: "review_requested", params: expect.objectContaining({ boq: expect.any(String) }), url: expect.stringContaining("tab=review") })]));

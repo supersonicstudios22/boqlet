@@ -154,7 +154,7 @@ public class Boqs {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_reviewer", "Choose project leads or approvers.", Map.of("userId", reviewer));
             }
         }
-        ready(scope);
+        var run = ready(scope);
         String membership = "{" + reviewers.stream().map(UUID::toString).reduce((first, second) -> first + "," + second).orElse("") + "}";
         database.update("""
                 UPDATE boq_revisions SET status = 'in_review', reviewers = CAST(? AS uuid[]), submitted_by = ?, submitted_at = now(),
@@ -167,7 +167,11 @@ public class Boqs {
         var names = reviewers.stream().map(access::user).filter(Objects::nonNull).map(UserRef::getName).toList();
         event(scope, actor, "revision.submitted", "revision", id, Map.of("reviewers", reviewers.size(),
                 "reviewerIds", List.copyOf(reviewers), "reviewerNames", String.join(", ", names)));
-        for (UUID reviewer : reviewers) if (!reviewer.equals(actor)) notify(scope, reviewer, "revision.review_requested", "reviews", "review", actor, Map.of());
+        // Review C-49 (G-009): the reviewers' notice carries the submitter's message and how many questions are open.
+        var asked = new LinkedHashMap<String, Object>();
+        asked.put("openQuestions", openQuestions(scope.project().getId(), run.run().getId()));
+        if (request.getMessage() != null && !request.getMessage().isBlank()) asked.put("message", request.getMessage().strip());
+        for (UUID reviewer : reviewers) if (!reviewer.equals(actor)) notify(scope, reviewer, "revision.review_requested", "reviews", "review", actor, asked);
         return revision(id, actor);
     }
 
@@ -393,15 +397,27 @@ public class Boqs {
                 scope.project().getId(), action, type, entity, json.object(details));
     }
 
+    /** The run's questions without a current decision: the BoQ's "open questions" (as the project card counts them, C-50). */
+    private int openQuestions(UUID project, UUID run) {
+        Integer open = database.queryForObject("""
+                SELECT count(*) FROM run_questions q WHERE q.run_id = ?
+                    AND NOT EXISTS(SELECT 1 FROM decisions d WHERE d.project_id = ? AND d.question_id = q.question_id AND d.superseded_at IS NULL)
+                """, Integer.class, run, project);
+        return open == null ? 0 : open;
+    }
+
     private void notifyMembers(BoqAccess.Scope scope, UUID actor, String kind, String category, String tab, Map<String, String> extra) {
         for (UUID member : notifications.projectAudience(scope.project().getOrgId(), scope.project().getId(), actor)) {
             notify(scope, member, kind, category, tab, actor, extra);
         }
     }
 
-    /** Every notification says who did it (`by`), and a reopen why (`reason`): the app's texts need them (TF-097). */
+    /**
+     * Every notification says who did it (`by`), and a reopen why (`reason`): the app's texts need them (TF-097);
+     * and in which project, for the bell, the notifications page and the email's subject (review C-49, G-009).
+     */
     private void notify(BoqAccess.Scope scope, UUID recipient, String kind, String category, String tab, UUID actor,
-                        Map<String, String> extra) {
+                        Map<String, ?> extra) {
         UUID org = scope.project().getOrgId();
         UUID project = scope.project().getId();
         UUID boq = scope.bill().id();
@@ -410,6 +426,7 @@ public class Boqs {
                 "revision", scope.revision().label(), "label", scope.revision().label()));
         var by = access.user(actor);
         if (by != null) params.put("by", by.getName());
+        if (scope.project().getName() != null) params.put("project", scope.project().getName());
         params.putAll(extra);
         notifications.send(recipient, org, project, kind, category, params,
                 url, kind.startsWith("revision.") ? "revision" : "boq",

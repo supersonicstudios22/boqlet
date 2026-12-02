@@ -8,6 +8,7 @@ import { useMarkAllRead, useMarkRead, useNotifications, type Notification } from
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { cn } from "@/lib/utils";
+import { projectPrefix } from "./notification-project";
 import { useNotificationText } from "./use-notification-text";
 
 /** The bell (F13, screens.md "Global chrome"): unread count, the newest notifications, mark read. */
@@ -62,7 +63,7 @@ export function NotificationBell() {
             <span className={cn("whitespace-normal", !n.readAt && "font-semibold")}>{text(n)}</span>
             <span className="text-muted-foreground">
               {/* Review C-49: which project, for someone in many. */}
-              {typeof n.params?.project === "string" && n.params.project ? `${n.params.project} · ` : ""}
+              {projectPrefix(n)}
               {relative(n.createdAt)}
             </span>
           </DropdownMenuItem>

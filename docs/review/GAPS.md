@@ -394,7 +394,7 @@ or operator step it names is written down.
 | G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | open |  |
 | G-007 | D-47 | SSO sign-in skips the second factor, including for platform admins | partial | medium | — | open |  |
 | G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | fixed |  |
-| G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | open |  |
+| G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | fixed |  |
 | G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | open |  |
 | G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | open |  |
 | G-012 | E-46 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | partial | medium | — | open |  |
@@ -735,6 +735,30 @@ or operator step it names is written down.
   message and "2 questions open"; confirm/reopen subjects end in "· <project>"; the notifications page names the
   project.
 - **Tests:** `EmailWordingTest` cases; a notifications/events scenario asserting the params.
+- **Resolution:** `Boqs.notify` adds `project` (the project's name) to every BoQ and revision notice
+  (`boq.confirmed`/`reopened`, `version.saved`, `revision.*`), so `EmailDelivery` ends their subjects in "· <project>";
+  `submit` gives the reviewers' notice `openQuestions` (the submitted run's questions without a current decision, the
+  count the project card shows since C-50) and the submitter's `message`. The core email wording moved into a static
+  `EmailDelivery.wording(kind, params, sr)` (testable; same texts as before for every other kind), which adds
+  "2 questions open" / "1 question open" / "No questions open" (sr "Otvorenih pitanja: 2." / "Nema otvorenih
+  pitanja.") before "Message: …"; a notice from before this fix has no count and says nothing about questions. The
+  notifications page shows "Duplex · <time>" under each row through `projectPrefix` (`notification-project.ts`), the
+  same helper the bell now uses; no new UI string (the separator is the bell's), so `messages/*/notifications.json`
+  is unchanged. Tests: `EmailWordingTest` (two new cases; the count case fails with the count block disabled, 4 run /
+  1 failure, and passes with it), `kinds.test.ts` (`projectPrefix`), scenario `versions` (the review request's params
+  `project`, `boq`, `message`, `openQuestions` equal to the run's undecided questions; `boq.confirmed`/`reopened`
+  carry `project`): against the stack before the fix 2 failed / 87 passed (`versions`, `versions-roles`), after
+  `local:up` with the fix 89 passed. Confirmed on the stack: MailHog has "A BoQ is ready for your review: Tender D ·
+  Duplex | boqlet" with "4 questions open." and "Message: Please check the walls", and "A BoQ was confirmed:
+  Confirmed A · Duplex | boqlet"; the scenario's approver's `/notifications` page (Playwright, `next dev` on :3000)
+  reads "Duplex · Dec 2, 2026, 10:57 AM" under every row. Checks: `EmailWordingTest` (entry 2/2, after 4/4), the
+  notifications unit tests (entry 42, after 43), app `tsc --noEmit` and `eslint` on the changed files, `tests`
+  `tsc --noEmit`. The diff (`git diff --stat`: `services/api` `boq/Boqs.java`, `mail/EmailDelivery.java`, its test;
+  `apps/app` notifications page, bell, helper, test; `tests/scenarios/versions.test.ts`; docs) touches the API but
+  no engine input, worker, export or quantity: the batch needs `mvn verify` with the CI variables (the shared
+  scenarios); the engine layer of compare-baseline and `verify-quantities` can't be affected (no `engine/`,
+  `presets/`, `packages/types/`, baseline or samples), and the stack layer can't either (only notification params
+  and email text change, which no run, line or export reads).
 
 ### G-010 · The sample project's decision shows its raw question id and "reported"
 - **Source:** C-18, C-34 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S

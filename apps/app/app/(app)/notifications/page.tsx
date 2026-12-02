@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useMarkAllRead, useMarkRead, useNotificationPages } from "@/api/hooks/notifications";
 import { LastOrgShell } from "@/components/shell/last-org-shell";
 import { Button } from "@/components/ui/button";
+import { projectPrefix } from "@/features/notifications/notification-project";
 import { useNotificationText } from "@/features/notifications/use-notification-text";
 import { cn } from "@/lib/utils";
 import { InlineError } from "@/components/errors/inline-error";
@@ -59,7 +60,11 @@ function NotificationsPage() {
               <Link href={n.url} className={cn("hover:underline", !n.readAt && "font-semibold")} onClick={() => !n.readAt && markRead.mutate(n.id)}>
                 {text(n)}
               </Link>
-              <span className="text-muted-foreground">{format.dateTime(new Date(n.createdAt), { dateStyle: "medium", timeStyle: "short" })}</span>
+              <span className="text-muted-foreground" data-testid="notification-meta">
+                {/* Review C-49 (G-009): which project, as the bell shows it. */}
+                {projectPrefix(n)}
+                {format.dateTime(new Date(n.createdAt), { dateStyle: "medium", timeStyle: "short" })}
+              </span>
             </div>
             {!n.readAt && (
               <button className="shrink-0 text-link hover:underline" onClick={() => markRead.mutate(n.id)} data-testid="notification-mark-read">

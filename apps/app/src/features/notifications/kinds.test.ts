@@ -1,6 +1,7 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import messages from "../../../messages/en/notifications.json";
+import { projectPrefix } from "./notification-project";
 
 /**
  * F13 (FE-034): every core notification kind is rendered through the catalogue, never shown as its
@@ -50,5 +51,14 @@ describe("job notices name what happened to what (review C-49)", () => {
     expect(render("kinds.job_failed", { type: "parse", model: "Garage", version: 2, fileName: "S13.ifc", code: "none", boq: "", file: "" }))
       .toBe("Garage v2 (S13.ifc) could not be processed");
     expect(render("kinds.job_failed", { type: "export_xlsx", boq: "Tender", file: "Tender.xlsx", code: "none" })).toBe("Tender: the Excel export Tender.xlsx failed");
+  });
+});
+
+describe("the project a notice is about (review C-49, G-009)", () => {
+  it("prefixes the time with the project on the bell and the notifications page, or nothing", () => {
+    expect(projectPrefix({ params: { project: "Duplex", boq: "Tender" } })).toBe("Duplex · ");
+    expect(projectPrefix({ params: { boq: "Tender" } })).toBe("");
+    expect(projectPrefix({ params: { project: " " } })).toBe("");
+    expect(projectPrefix({})).toBe("");
   });
 });
