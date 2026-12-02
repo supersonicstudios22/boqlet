@@ -120,10 +120,12 @@ test("TF-172: the share page shows Quantity at 360 px", async ({ browser }) => {
   await context.close();
 });
 
-test("@c12b review C-56, G-102: no horizontal scroll at 390 and 360 px on the dashboard, the sheet, the questions, the Library and the Models page", async ({ page }) => {
+test("@c12b review C-56, G-102, G-103: no horizontal scroll at 390, 360 and 320 px on the dashboard, the sheet, the questions, the Library and the Models page", async ({ page }) => {
   const owner = await newPerson("Nora Narrow");
   const org = await createOrg(owner, "Narrow Firm");
   const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
+  // A project of the org's own: the dashboard's Projects heading then has "Explore the sample" and "New project" (G-103).
+  await apiAs(owner, "POST", `/orgs/${org.id}/projects`, { name: "Narrow project" });
   const boq = await waitFor("the sample BoQ", async () => {
     const boqs = await apiAs<{ id: string; currentRevision: { currentRun?: { status: string } } }[]>(owner, "GET", `/projects/${project.id}/boqs`);
     const status = boqs[0]?.currentRevision.currentRun?.status;
@@ -132,7 +134,8 @@ test("@c12b review C-56, G-102: no horizontal scroll at 390 and 360 px on the da
   await useSession(page.context(), owner);
   const routes = [`/${org.slug}`, `/${org.slug}/projects/${project.id}/boqs/${boq.id}`, `/${org.slug}/projects/${project.id}/boqs/${boq.id}?tab=questions`, `/${org.slug}/library`, `/${org.slug}/projects/${project.id}/models`];
   // 360 px (G-102): the shell's top bar was 364 px wide there, its account menu past the edge on every page.
-  for (const [viewport, pages] of [[390, routes], [360, [routes[0]!, routes[4]!]]] as const) {
+  // 320 px (G-103, WCAG reflow): the dashboard's Projects heading row put "New project" at 334 px.
+  for (const [viewport, pages] of [[390, routes], [360, [routes[0]!, routes[4]!]], [320, [routes[0]!]]] as const) {
     await page.setViewportSize({ width: viewport, height: 844 });
     for (const route of pages) {
       await page.goto(route, { waitUntil: "domcontentloaded" });

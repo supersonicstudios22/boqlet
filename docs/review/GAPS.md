@@ -438,7 +438,7 @@ or operator step it names is written down.
 | G-049 | Found by G-010 (C-18, C-57) | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | regressed | low | — | fixed |  |
 | G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed | 1e7067d5 |
 | G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed | 7e98a323 |
-| G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | open |  |
+| G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | fixed |  |
 | G-104 | G-029 (found while fixing) | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | partial | medium | — | open |  |
 | G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | open |  |
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | open |  |
@@ -1881,6 +1881,18 @@ or operator step it names is written down.
 - **Files:** `apps/app/app/(app)/[org]/page.tsx`, `apps/app/e2e-java/a11y-layout.spec.ts`.
 - **Acceptance criteria:** no horizontal scroll on the dashboard at 320 px.
 - **Tests:** the layout spec at 320 px.
+- **Resolution:** the dashboard's Projects heading row wraps (`flex-wrap`, 16 px between items in a line, 8 px between
+  lines; `app/(app)/[org]/page.tsx`): at 320 px "Explore the sample" stays beside the heading and "New project" moves to
+  the next line. Measured with Playwright on an own `next dev` (:3200) against the local stack, the lane-2 account (the
+  sample and a project of its own), C-56's measure (`scrollWidth` against `innerWidth`): before, 334 px at 320 (the
+  only element past the edge `new-project`, right edge 334); after, 320 at 320, 360 at 360, 390 at 390 and 1440 at
+  1440 (one line from 360 up). Test: `a11y-layout.spec.ts`'s `@c12b` C-56 check now gives its org a project of its own
+  (so the heading row has both buttons, as in the evidence) and loads the dashboard at 320 px too; by the measure above
+  it fails on the old row (334 > 320). The spec needs the harness, so it runs in the batch's `mvn verify`. Checks run:
+  app `tsc --noEmit` (includes `e2e-java`), eslint on both files. Slow checks for the batch: `mvn verify` with the CI
+  variables (a browser-smoke spec changed), the full `npm run test` and `npm run build:app` (`apps/app` changed); not
+  `verify-quantities` or `compare-baseline` (no engine input, API or export: `git diff --stat`:
+  `apps/app/app/(app)/[org]/page.tsx`, `apps/app/e2e-java/a11y-layout.spec.ts`, docs).
 
 ### G-050 · With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab
 - **Source:** found by G-013 (D-43, A-07) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S

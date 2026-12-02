@@ -86,7 +86,8 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
       </section>
 
       <section className="flex flex-col gap-4">
-        <div className="flex items-center gap-4">
+        {/* G-103: the two buttons wrap under the heading on a narrow screen (334 px wide at 320 before). */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h2 className="label-caps flex-1">{t("projects")}</h2>
           {!!own.length && <ExploreSample org={org} variant="ghost" />}
           {/* Review C-53: while the empty card shows, its "Create your first project" is the one primary. */}
