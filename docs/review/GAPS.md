@@ -388,7 +388,7 @@ or operator step it names is written down.
 |---|---|---|---|---|---|---|---|
 | G-001 | A-35 | Item-text read-back runs a backtracking regex built from user text (shared-engine ReDoS) | partial | high | — | fixed |  |
 | G-002 | D-49 | Refused calls are never audited: the audit write needs a transaction the error handler doesn't have | partial | high | — | fixed |  |
-| G-003 | B-19, E-30b | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | regressed | high | — | open |  |
+| G-003 | B-19, E-30b | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | regressed | high | — | fixed |  |
 | G-004 | E-30b | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | partial | medium | G-003 | open |  |
 | G-005 | E-33 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | partial | medium | — | open |  |
 | G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | open |  |
@@ -562,6 +562,29 @@ or operator step it names is written down.
   opened from a large-sheet group shows its detail without loading every line; in-place editing (E-30b) still works.
 - **Tests:** an app unit test for `LargeSheet` row selection vs cell edit; the perf spec. Left to CI: the `@perf` spec
   (nightly, needs a quiet runner).
+- **Resolution:** a large-sheet line now opens the way a full-sheet line does (TF-104): a click anywhere on the row
+  selects it and opens its detail, on an editable cell too, after the double-click time (250 ms, `DOUBLE_CLICK_MS`, now
+  shared from `edits.ts`) when the click lands on an editable cell of a line not selected yet, at once elsewhere; a
+  double-click on Item, Description, Unit or Quantity edits that cell (and selects the line); the cells' buttons stay
+  the keyboard's way in (Enter or Space edits at once, no mouse needed), and the cell being edited keeps its clicks
+  (its picker's too). Chosen (D294) over the fix approach's "only non-editable cells select": a click in the middle of a row,
+  what a person (and the perf spec) does, would still have edited a cell instead of opening the line, and the two
+  sheets would have behaved differently. The sheet's note says "Double-click a cell (or press Enter on it) to edit it
+  in place" (en, sr); F06's status block says the same. The perf spec clicks the first line's quantity cell and checks
+  the detail opens with no editor; E-30/E-30b's in-place edits double-click their cells. Tests:
+  `large-sheet-table.test.tsx` (7: a click on an editable cell selects after the double-click time and opens no
+  editor, No. selects at once, the selected line at once, a double-click edits and selects once, Enter edits without
+  selecting, clicks inside the editor stay there, a read-only line selects at once); 3 of them fail on the old
+  `LineTable`. Confirmed in the running app (`next dev` over the local stack, the Duplex sample inflated to 25,000
+  lines as `/_test/runs/{id}/inflate` does): a click on a quantity cell opens the detail with no editor, a click on a
+  description selects that line, a double-click on a quantity edits it with the line selected, Enter on a focused
+  unit cell edits it, a click on No. selects. Checks: the sheet and i18n unit tests (23 files, 172 tests), typecheck,
+  `eslint .`, `check-locale sr boqs`. The diff touches only the app (`apps/app/src/features/boq-sheet`,
+  `apps/app/messages`, `apps/app/e2e-java/perf.spec.ts`) and docs: no engine input, API, contract, worker or export,
+  so compare-baseline (both layers), `verify-quantities` and `mvn verify` can't be affected; the batch needs the app's
+  build (`build:app`, `bundle:check`) and the browser smoke (the sheet's double-click timing is shared with
+  `sheet.tsx`, whose only change is importing it). Left to CI: the `@perf` spec (nightly, `BOQLET_BROWSER_PERF`; the
+  harness's fixed app port 3100 was in use by the other lane here).
 
 ### G-004 · Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured
 - **Source:** E-30b · **Type:** partial · **Severity:** medium · **Depends on:** G-003 · **Effort:** M

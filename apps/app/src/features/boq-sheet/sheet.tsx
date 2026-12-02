@@ -44,7 +44,7 @@ const ManualLineDialog = dynamic(() => import("./edit-dialogs").then((m) => m.Ma
 const LineImportDialog = dynamic(() => import("./line-import-dialog").then((m) => m.LineImportDialog), { ssr: false });
 import { exportChoice } from "./export-choice";
 import { ExportStaleDialog } from "./export-dialog";
-import { batchFor, cellEdit, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
+import { batchFor, cellEdit, DOUBLE_CLICK_MS, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
 import { LargeSheet } from "./large-sheet";
 import { LineEdits, type LineActions } from "./line-edits";
 import { SystemRulesHint } from "@/features/setup/system-rules-hint";
@@ -99,8 +99,6 @@ const BULK_SPACE = 64;
 /** F06 §6: the last 20 edits can be undone. */
 const UNDO_DEPTH = 20;
 const DRAG_TYPE = "application/x-boqlet-line";
-/** How long a click on an editable cell of a line not selected yet waits for a second click (TF-104). */
-const DOUBLE_CLICK_MS = 250;
 
 type EditableColumn = "item" | "description" | "unit" | "quantity";
 const FIELD_OF: Record<EditableColumn, EditField> = { item: "codes", description: "description", unit: "unit", quantity: "quantity" };

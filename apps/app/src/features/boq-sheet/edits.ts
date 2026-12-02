@@ -217,6 +217,12 @@ export function typedQuantity(text: string): number | null | undefined {
 export type EditableCell = "item" | "description" | "unit" | "quantity";
 
 /**
+ * How long a click on an editable cell of a line not selected yet waits for a second click (TF-104): a click selects
+ * the line (its detail opens and the table narrows), a double-click edits the cell; in both sheets (review G-003).
+ */
+export const DOUBLE_CLICK_MS = 250;
+
+/**
  * What a value typed in a cell asks for (F06 §6), the same in the full and the server-grouped sheet (review E-30b):
  * nothing (empty or unchanged), a change laid over the line's edit, a unit sent as it is (without a quantity edit the
  * API refuses it with the reason, 409 `unit_needs_quantity`), or a quantity that needs its reason first.

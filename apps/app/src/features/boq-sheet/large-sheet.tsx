@@ -8,7 +8,8 @@
  *
  * Edits (review E-30, E-30b): the working version's edits lie over each loaded page by line key (`effectiveLines`), so
  * an edit, here or by someone else (the realtime stream refreshes the BoQ's edits), shows in every open group at once.
- * Item (a move to another code), description, unit and quantity are edited in their cells (a quantity with a reason);
+ * Item (a move to another code), description, unit and quantity are edited in their cells (a quantity with a reason): a
+ * double-click or Enter on the cell edits it, a click opens the line's detail, as in the sheet (TF-104, review G-003);
  * a line is dragged onto another (placed after it, and moved to its code) or onto a group of the Group-by
  * classification (moved there). Lines are ticked one by one (shift-click: a range of the loaded lines), a whole group
  * or every line the filters leave, by key, without loading them (`/lines/keys`); the bulk bar moves, excludes and
@@ -45,7 +46,7 @@ import { useUnit } from "@/i18n/units";
 import { LIMITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 import { BulkBar } from "./bulk-bar";
-import { batchFor, cellEdit, effectiveLines, restoreField, typedQuantity, withChange, type CodeLists, type EditableCell, type SheetLine } from "./edits";
+import { batchFor, cellEdit, DOUBLE_CLICK_MS, effectiveLines, restoreField, typedQuantity, withChange, type CodeLists, type EditableCell, type SheetLine } from "./edits";
 import { FilterBar } from "./filter-bar";
 import { useSharedFilters } from "./filter-store";
 import { LineEdits, type LineActions } from "./line-edits";
@@ -600,7 +601,8 @@ function Lines({
   );
 }
 
-function LineTable({
+/** The lines of a page (exported for its tests): a click selects a line, a double-click or Enter on a cell edits it. */
+export function LineTable({
   lines,
   codeSystem,
   selected,
@@ -630,14 +632,35 @@ function LineTable({
   const codeItems = useMemo(() => (list ? [...list.values()].map((c) => ({ value: c.code, label: c.code, hint: c.title })) : []), [list]);
   const keys = useMemo(() => lines.filter((l) => !l.pending).map((l) => l.key), [lines]);
   const tickable = editing.editable;
+  // A click selects the line, which opens its detail and narrows the table, as in the sheet (TF-104, review G-003). On
+  // an editable cell of a line not selected yet it waits out the double-click time, so the second click of a
+  // double-click lands on the same cell and edits it; the cell is the one the first click was on.
+  const firstCell = useRef<EditableCell | null>(null);
+  const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (clickTimer.current) clearTimeout(clickTimer.current);
+    },
+    [],
+  );
+  const canEditCell = (l: SheetLine, column: EditableCell) => editing.editable && !l.pending && (column !== "item" || !!list);
+  const isEdited = (l: SheetLine, column: EditableCell) => cell?.key === l.key && cell.column === column;
+  /** A cell's props: editable ones are marked for the row's click; the one being edited keeps its clicks (its picker's too). */
+  const cellProps = (l: SheetLine, column: EditableCell) => ({
+    "data-editable-column": canEditCell(l, column) ? column : undefined,
+    onClick: (e: React.MouseEvent) => isEdited(l, column) && e.stopPropagation(),
+    onDoubleClick: (e: React.MouseEvent) => isEdited(l, column) && e.stopPropagation(),
+  });
   const commitCell = (line: SheetLine, column: EditableCell, value: string) => {
     setCell(null);
     editing.editCell(line, column, value);
   };
-  /** A cell: its editor while edited, else a button that edits it (on a line that can be edited), else its text. */
+  /**
+   * A cell: its editor while edited, else (on a line that can be edited) a button that the keyboard edits it with (Enter
+   * or Space; a mouse click goes on to the row, which selects the line, and a double-click edits), else its text.
+   */
   const editableCell = (l: SheetLine, column: EditableCell, text: string, label: string, testId: string) => {
-    const canEdit = editing.editable && !l.pending && (column !== "item" || !!list);
-    if (cell?.key === l.key && cell.column === column) {
+    if (isEdited(l, column)) {
       if (column === "item")
         return <SearchPicker items={codeItems} value={undefined} onPick={(v) => commitCell(l, "item", v)} onDismiss={() => setCell(null)} autoFocus portal label={label} empty="—" className="min-w-40" data-testid="large-cell-input" />;
       return (
@@ -652,9 +675,19 @@ function LineTable({
         />
       );
     }
-    if (!canEdit) return text;
+    if (!canEditCell(l, column)) return text;
     return (
-      <button type="button" className={cn("text-left hover:underline", column === "quantity" && "tabular-nums")} aria-label={label} onClick={() => setCell({ key: l.key, column })} data-testid={testId}>
+      <button
+        type="button"
+        className={cn("text-left hover:underline", column === "quantity" && "tabular-nums")}
+        aria-label={label}
+        onClick={(e) => {
+          if (e.detail !== 0) return;
+          e.stopPropagation();
+          setCell({ key: l.key, column });
+        }}
+        data-testid={testId}
+      >
         {text}
       </button>
     );
@@ -686,7 +719,23 @@ function LineTable({
             <TableRow
               key={l.key}
               className={cn("cursor-pointer", selected === l.key && "bg-muted", l.excluded && "text-muted-foreground line-through", over === l.key && "outline-2 -outline-offset-2 outline-[var(--link)]")}
-              onClick={() => onSelect(l.key)}
+              onMouseDown={(e) => {
+                if (e.detail <= 1) firstCell.current = ((e.target as HTMLElement).closest<HTMLElement>("[data-editable-column]")?.dataset.editableColumn as EditableCell | undefined) ?? null;
+              }}
+              onClick={(e) => {
+                if (e.detail > 1) return;
+                if (clickTimer.current) clearTimeout(clickTimer.current);
+                clickTimer.current = null;
+                if (selected === l.key || !firstCell.current) return onSelect(l.key);
+                clickTimer.current = setTimeout(() => onSelect(l.key), DOUBLE_CLICK_MS);
+              }}
+              onDoubleClick={() => {
+                if (clickTimer.current) clearTimeout(clickTimer.current);
+                clickTimer.current = null;
+                const column = firstCell.current;
+                onSelect(l.key);
+                if (column && canEditCell(l, column)) setCell({ key: l.key, column });
+              }}
               draggable={canDrag}
               onDragStart={(e) => {
                 e.dataTransfer.setData(DRAG_TYPE, l.key);
@@ -729,10 +778,10 @@ function LineTable({
               <TableCell className="tabular-nums" data-testid="position-no">
                 {l.positionNo ?? ""}
               </TableCell>
-              <TableCell className="font-mono" onClick={(e) => editing.editable && !l.pending && e.stopPropagation()}>
+              <TableCell className="font-mono" {...cellProps(l, "item")}>
                 {codeSystem ? editableCell(l, "item", l.codes[codeSystem]?.code ?? "", t("large.editItem", { line: l.description }), "large-item") : ""}
               </TableCell>
-              <TableCell onClick={(e) => editing.editable && !l.pending && e.stopPropagation()}>
+              <TableCell {...cellProps(l, "description")}>
                 {editing.editable && !l.pending ? (
                   editableCell(l, "description", description, t("large.editDescription", { line: l.description }), "large-description")
                 ) : (
@@ -741,8 +790,8 @@ function LineTable({
                   </button>
                 )}
               </TableCell>
-              <TableCell onClick={(e) => editing.editable && !l.pending && e.stopPropagation()}>{editableCell(l, "unit", unitLabel(own.unit), t("large.editUnit", { line: l.description }), "large-unit")}</TableCell>
-              <TableCell className="text-right tabular-nums" onClick={(e) => editing.editable && !l.pending && e.stopPropagation()}>
+              <TableCell {...cellProps(l, "unit")}>{editableCell(l, "unit", unitLabel(own.unit), t("large.editUnit", { line: l.description }), "large-unit")}</TableCell>
+              <TableCell className="text-right tabular-nums" {...cellProps(l, "quantity")}>
                 {editableCell(l, "quantity", quantityText, t("large.editQuantity", { line: l.description }), "large-quantity")}
               </TableCell>
               <TableCell>

@@ -199,8 +199,10 @@ test.describe("a 25,000-line BoQ (review B-19)", () => {
     }, 10_000);
     await page.getByTestId("sheet-group-toggle").first().click();
     await expect(page.getByTestId("sheet-line").first()).toBeVisible({ timeout: 60_000 }).finally(() => clearTimeout(watch));
-    await page.getByTestId("sheet-line").first().click();
+    // A click anywhere on the line opens its detail, on an editable cell too (review G-003: E-30b's cells took the click).
+    await page.getByTestId("sheet-line").first().getByTestId("large-quantity").click();
     await expect(page.getByTestId("line-detail")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId("large-quantity-input")).toHaveCount(0);
     expect(median(times)).toBeLessThanOrEqual(BUDGET.largeFirstRowsMs);
   });
 
@@ -216,7 +218,7 @@ test.describe("a 25,000-line BoQ (review B-19)", () => {
     await page.getByTestId("sheet-group-toggle").first().click();
     const line = page.getByTestId("sheet-line").first();
     await expect(line).toBeVisible({ timeout: 60_000 });
-    await line.getByTestId("large-quantity").click();
+    await line.getByTestId("large-quantity").dblclick(); // a click opens the line's detail, a double-click edits (G-003)
     await line.getByTestId("large-quantity-input").fill("123.5");
     await line.getByTestId("large-quantity-input").press("Enter");
     await page.getByTestId("reason-input").fill("Measured on site");
@@ -266,7 +268,7 @@ test.describe("a 25,000-line BoQ (review B-19)", () => {
     const line = page.getByTestId("sheet-line").first();
     await expect(line).toBeVisible({ timeout: 60_000 });
     await expect(line.getByTestId("position-no")).not.toBeEmpty();
-    await line.getByTestId("large-description").click();
+    await line.getByTestId("large-description").dblclick();
     await line.getByTestId("large-cell-input").fill("Renamed in the large sheet (E-30b)");
     await line.getByTestId("large-cell-input").press("Enter");
     await expect(line).toHaveAttribute("data-edited", "true", { timeout: 30_000 });

@@ -249,7 +249,7 @@
       "generateFailed": "Generating failed, so nothing was exported: {message}"
     },
     "large": {
-      "note": "This BoQ has {count, number} lines, so it opens grouped: open a group to see its lines and a line to see how it is calculated and edit it. Quantities are edited in their cells.",
+      "note": "This BoQ has {count, number} lines, so it opens grouped: open a group to see its lines and a line to see how it is calculated and edit it. Double-click a cell (or press Enter on it) to edit it in place.",
       "more": "Show more lines",
       "editQuantity": "Edit the quantity of “{line}”",
       "editDescription": "Edit the description of “{line}”",

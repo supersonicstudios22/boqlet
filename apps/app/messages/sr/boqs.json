@@ -249,7 +249,7 @@
       "generateFailed": "Obračun nije uspeo, pa ništa nije izvezeno: {message}"
     },
     "large": {
-      "note": "Ovaj predmer ima {count, number} stavki, pa se otvara grupisan: otvorite grupu da biste videli njene stavke, a stavku da biste videli kako je izračunata i izmenili je. Količine se menjaju u svojim ćelijama.",
+      "note": "Ovaj predmer ima {count, number} stavki, pa se otvara grupisan: otvorite grupu da biste videli njene stavke, a stavku da biste videli kako je izračunata i izmenili je. Dvaput kliknite ćeliju (ili pritisnite Enter na njoj) da biste je izmenili na mestu.",
       "more": "Prikaži još stavki",
       "editQuantity": "Izmeni količinu stavke „{line}“",
       "editDescription": "Izmeni opis stavke „{line}“",
