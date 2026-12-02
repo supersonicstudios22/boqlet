@@ -44,7 +44,8 @@ def test_each_unit_converts_by_its_own_factor(duplex_parsed, kind, si, unit, fac
 
 
 @pytest.mark.parametrize("kind,unit,words", [
-    ("area", "cm", "measures length, but the quantity is a area"),
+    ("area", "cm", "measures length, but the quantity is an area (area)"),
+    ("volume", "m2", "measures area, but the quantity is a volume (volume)"),
     ("length", "l", "measures volume"),
     ("count", "furlong", "not a known unit"),
 ])

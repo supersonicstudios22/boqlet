@@ -30,7 +30,8 @@ def unit_problem(unit: object, kind: str | None = None) -> str | None:
         return f"unit '{unit}' is not a known unit (known: {', '.join(UNITS)})"
     want = KIND_DIMENSION.get(kind or "")
     if want and DIMENSION[unit] != want:
-        return (f"unit '{unit}' measures {DIMENSION[unit]}, but the quantity is a {kind} ({want}); "
+        article = "an" if str(kind)[0] in "aeiou" else "a"          # "an area", "a volume" (review A-28, G-032)
+        return (f"unit '{unit}' measures {DIMENSION[unit]}, but the quantity is {article} {kind} ({want}); "
                 f"use one of {', '.join(of_dimension(want))}")
     return None
 

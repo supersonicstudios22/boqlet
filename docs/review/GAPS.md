@@ -417,7 +417,7 @@ or operator step it names is written down.
 | G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | open |  |
 | G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
 | G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed |  |
-| G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | open |  |
+| G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | fixed |  |
 | G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | open |  |
 | G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | fixed |  |
 | G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | open |  |
@@ -1224,6 +1224,16 @@ or operator step it names is written down.
 - **Files:** `engine/ifc_boq/units.py` (or wherever `integrity()` words it), `engine/tests/test_units.py`.
 - **Acceptance criteria:** the message reads correctly in `en`; tests green.
 - **Tests:** the updated assertion.
+- **Resolution:** `units.unit_problem` picks the article from the kind ("an area", "a volume", "a length", "a count",
+  "a perimeter", "a mass"); the message has no key in `messages/*` (the check's text goes out as the `rule_set`
+  warning's and `/presets/check`'s problem string), so the engine is the one place. Baseline guard: the text is in no
+  file of `docs/review/baseline/` (plain or gzipped; every shipped rule set passes the unit check) and feeds no question
+  id (it is a warning and a check problem, never a question). Test: `test_units.py`'s wrong-dimension case asserts
+  "the quantity is an area (area)" (failed on the old text) and a new case "a volume (volume)"; `test_units.py` +
+  `test_presets*.py` 39 passed, ruff and mypy green. Slow checks for the batch: by the rule for `engine/` changes,
+  `verify-quantities`, both layers of `compare-baseline` and `npm run test` (expected: 0 differences, as no baseline
+  run carries the message); not `build:app` or `mvn verify` (`git diff --stat`: `engine/ifc_boq/units.py`,
+  `engine/tests/test_units.py`, docs).
 
 ### G-033 · Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined
 - **Source:** B-23 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
