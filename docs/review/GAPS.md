@@ -1,0 +1,1241 @@
+# boqlet review — GAPS (completion audit)
+
+Completion audit of `docs/review/BLUEPRINT.md` against the code and the running app, run on 2026-12-02 at `25840e6c`
+(the last package commit; nothing between the review's end and this audit). Step 1 of 4: this file → `/fix-gaps all`
+(`.claude/commands/fix-gaps.md`) → `QA_PROMPT.md` → `/fix-qa all`.
+
+**How it was done.** Ten verifier subagents, one per slice of BLUEPRINT §4 (A-01…A-21, A-22…A-46, B, C-01…C-30
+(+C-31…C-33), C-31…C-59 (+C-36b, C-58b), D-01…D-23 (+D-06b), D-24…D-46 (+D-35b, D-41b, D-42b), D-47…D-63,
+E-01…E-23, E-24…E-47 (+E-24b, E-30b, E-42b)), checked every item's **Acceptance** and **Tests** lines against the
+code, the tests (run where cheap) and the running local stack (`npm run local:up` + `next dev`, one org per verifier,
+headless Playwright, the engine CLI on the public samples S01–S14). The main session ran the checks below, the
+feature-matrix, keep-and-reinforce, baseline, quantity, discovered-items, split-package and leftover checks.
+Verifier reports with all evidence (screenshots, logs, scripts): `docs/review/_scratch/audit/<id>.md` and
+`docs/review/_scratch/audit/<id>/` (git-ignored, local to the audit machine; every gap below repeats the evidence it
+needs, so the gaps stand without them).
+
+**Assumptions recorded (no questions to the owner).**
+- An item whose acceptance is met but whose code leaves a defect next to it (same purpose, sibling path) is `partial`
+  when the item's *why* is not met (A-35), and `done` + a `leftover` gap otherwise (A-21, D-36…).
+- A deviation backed by a recorded decision (DEC in BLUEPRINT §3.6 or a D row in `docs/decisions.md`) is acceptable
+  and not a gap; every one of the 31 below cites its decision.
+- An item whose remaining criterion an owner decision assigned to the owner (C-36 criterion 12, DEC-171) is counted
+  `done` with that criterion listed under "Skipped by decision".
+- The `@perf` nightly is the check for budgets the blueprint names (B-07, E-30b, E-33, D-55): a budget that fails on
+  GitHub's runner is unmet, whatever the review machine measured.
+- C-31…C-33 were checked by two verifiers; where they differed (C-32) the stricter finding is used.
+- Severities follow the brief: critical = a wrong quantity reaching a client silently, a security hole, data loss;
+  high = a main flow or a high-severity item's acceptance unmet, or a shared-service denial of service;
+  medium = a criterion unmet with a workaround; low = docs, polish, a missing test of a working feature.
+
+---
+
+## 1. Summary
+
+**Verdict: the blueprint is substantially delivered — no item is missing, no quantity regressed — with 3 high gaps to
+close before the QA run.** Of 248 items, 182 are done and 31 deviate by recorded, acceptable decisions (213 = 86 %
+meet the plan); 6 are skipped by owner decisions. 29 items need work (20 partial, 7 untested, 2 regressed), plus
+leftovers found beside done items. Every quantity check is green: `verify-quantities --strict` 33 OK, and
+`compare-baseline` 0 differences in 50 runs (34 engine, 16 stack). The engine is sound; the gaps are in the perf gates of very large sheets and
+models, two security paths next to finished items (an unbounded regex, a dead denied-access audit), an MFA bypass
+through SSO, notification and decision wording, and missing tests.
+
+**Items by status and phase** (248 items: BLUEPRINT §4 headings, incl. the split items C-36b, C-58b, D-06b, D-35b,
+D-41b, D-42b, E-24b, E-30b, E-42b):
+
+| Phase | Items | done | deviated (acceptable) | partial | untested | regressed | missing | skipped (decided) |
+|---|---|---|---|---|---|---|---|---|
+| A correctness and safety | 46 | 36 | 8 | 1 | 1 | 0 | 0 | 0 |
+| B architecture and tests | 24 | 19 | 4 | 0 | 0 | 1 | 0 | 0 |
+| C UX, design and flows | 61 | 48 | 3 | 6 | 3 | 1 | 0 | 0 |
+| D features | 67 | 43 | 11 | 4 | 3 | 0 | 0 | 6 |
+| E consolidation | 50 | 36 | 5 | 9 | 0 | 0 | 0 | 0 |
+| **Total** | **248** | **182** | **31** | **20** | **7** | **2** | **0** | **6** |
+
+**Gaps by type and severity** (46 gaps; several items share a gap, several leftovers sit on done items):
+
+| Type | critical | high | medium | low | total |
+|---|---|---|---|---|---|
+| partial | 0 | 2 | 9 | 10 | 21 |
+| missing | 0 | 0 | 0 | 0 | 0 |
+| deviated | 0 | 0 | 0 | 0 | 0 |
+| regressed | 0 | 1 | 1 | 0 | 2 |
+| untested | 0 | 0 | 0 | 6 | 6 |
+| leftover | 0 | 0 | 0 | 17 | 17 |
+| **total** | **0** | **3** | **10** | **33** | **46** |
+
+**Items that need work** (29; their status, and the gaps that close them):
+
+| Item | Title | Status | Gap(s) |
+|---|---|---|---|
+| A-35 | User regexes run on RE2 with caps; draft previews need edit rights | partial | G-001 |
+| A-44 | Project default presets: pickers, "newer version" badge, move to latest, archived-default warning | untested | G-015 |
+| B-19 | Server-side grouping and windowing above a threshold | regressed | G-003 |
+| C-14 | The Changes tab for everyone who can view the BoQ (refines P54 Q44 — owner to confirm) | untested | G-016 |
+| C-18 | Decisions page in human sentences | partial | G-010 |
+| C-32 | New members see who to ask, not "Create your first project"; an org setting for who may create projects | untested | G-017 |
+| C-43 | Billing page: "Free" for free, every enforced limit, units | regressed | G-008 |
+| C-49 | Notifications and emails say what happened to what; the model-ready email is sent | partial | G-009 |
+| C-51 | Project activity names its subject | partial | G-019 |
+| C-52 | A Tooltip component and visible reasons for disabled actions | partial | G-018 |
+| C-53 | One primary per screen; one checkbox look; inputs at control height | partial | G-020 |
+| C-55 | Viewer colours from the design tokens; a dark-mode viewer | partial | G-021 |
+| C-58b | The rest of the microcopy pass: the preset name, glossary tooltips | untested | G-018 |
+| D-09 | Imperial output | untested | G-022 |
+| D-11 | In-product help, a short guide and a support contact | untested | G-023 |
+| D-43 | Infrastructure parts get a location; terrain and planting measured by area/volume | partial | G-013 |
+| D-47 | MFA for users and platform admins | partial | G-007 |
+| D-49 | Audit rows for failed permission checks | partial | G-002 |
+| D-54 | Viewer filter bar shared with the sheet: class, type, material, "changed since" | untested | G-024 |
+| D-55 | Viewer at scale: merged meshes, id-buffer picking, large "Show in 3D" | partial | G-006, G-044 |
+| E-06 | Building measures: the envelope per height band, one slab outline per storey | partial | G-029 |
+| E-15 | Structured parameters for log and trace texts | partial | G-011 |
+| E-30b | The server-grouped sheet II: moves, bulk ticks, positions, the 3D filter; paged Changes and edits import | partial | G-003, G-004 |
+| E-33 | The BoQ workspace: search under 100 ms, room in the bundle | partial | G-005 |
+| E-34 | Accessibility: column widths by keyboard, grid roles, a read-only Library, a steady axe sweep | partial | G-026 |
+| E-37 | Small app fixes: one debounce hook, excluded lines on the share sheet, browser and system on sessions | partial | G-025 |
+| E-44 | The nightly API budget measured on GitHub's runners | partial | G-027 |
+| E-46 | Questions the firm's settings answered are listed, and a project can change them | partial | G-012 |
+| E-47 | TF-159 waits for the save before reading the overrides | partial | G-028 |
+
+**Checks run (Phase 0)** — machine: Windows 11, Docker stack from `npm run local:up` at `25840e6c`.
+
+| Check | Result | Source |
+|---|---|---|
+| `bash docs/review/tools/fetch-samples.sh` | 14/14 present, SHA-256 verified | local |
+| `python docs/review/tools/make-edge-cases.py` (new, this audit) | 5 derived edge-case files (`.ifczip`, empty, renamed, fake zip, two-file zip); reproducible | local |
+| `npm run typecheck`, `npm run lint` | green | local |
+| `npm run test:app` | 760 tests: 759 passed; 1 failed only by its 30 s timeout under load (`rule-set-editor.test.tsx`, 41–47 s while Docker built and ten verifiers ran), 11/11 on the re-run on a quiet machine (G-046) | local |
+| `npm run test:engine` (incl. Duplex acceptance) | 842 tests: 837 passed, 3 skipped (LibreOffice, no `soffice` locally), 2 failed only on wall-clock limits under load (`test_diff` 10.4 s > 5 s, `test_user_regex` 55 ms > 50 ms), both green on the quiet re-run (G-046); Duplex acceptance green | local |
+| `npm run build:app`, `bundle:check` | green on `25840e6c` (largest route 364 KiB of 400) | CI 46749350153 "Typecheck and build" |
+| `npm run api:lint`, `api:check`, codegen drift | green on `25840e6c` | CI 46749350153 "Contract" |
+| `mvn -f services/api/pom.xml verify` with every native suite (`BOQLET_NATIVE_SCENARIOS`, `BOQLET_BROWSER_SMOKE`, queue, resilience) | green on `25840e6c` | CI 46749350153 "Core API, PostgreSQL workers and HTTP contract" (not re-run locally: the same commit, and the machine was shared with ten verifiers, DEC-07) |
+| Engine tests on Python 3.10, 3.12, 3.13; CI `verify-quantities --strict` and compare subset (S01–S05, S09) | green on `25840e6c` | CI 46749350153 |
+| Exported workbooks in LibreOffice (`pytest -m libreoffice`, needs `soffice`) | green on `25840e6c` (3 passed) | CI 46749350153 |
+| Local stack (`local:up` + `local:check`), previous release's API on the current schema, dependency audit | green on `25840e6c` | CI 46749350153 |
+| `docs/review/tools/verify-quantities --strict` | **33 OK, exit 0** | local |
+| `docs/review/tools/compare-baseline` (full default run, both layers) | **0 differences** in 50 runs (34 engine incl. S06, S10, F01, F02; 16 stack), exit 0 — run `20261202-091615`, stack layer on the images `local:up` built from `25840e6c` | local |
+| `npm run local:suites` (targeted: permissions, versions-roles, sheet, library-publish, uploads, versions, shares, isolation, projects, library, edits-import, setup, account-data, scim, models) | green (≈ 3,600 tests across the verifiers' runs) | local |
+| `@perf` browser specs (`BOQLET_BROWSER_PERF`) and API budgets | **UI job red**, API job green — nightly 46832066121 dispatched on `25840e6c` for this audit (the previous nightly 46724839921 on 487a20c9 was red too): search typing 200 ms > 100 (G-005), 25k change report 3,428 ms > 2,000 and group tick (G-004), 25k line detail (G-003), 200k viewer pick 760 ms > 100 and no hit (G-006) | CI nightly |
+| `python docs/review/tools/check-blueprint.py` | OK | local |
+| Keep-and-reinforce probes (`docs/review/_scratch/audit/k-sweep.mjs`) | K1 62/71 foreign-id calls 404, the rest 405/400 or a shared system preset, no data of another org; K2 `unknown_field`; K3 `HttpOnly; SameSite=Lax` (+`Secure` off only by `BOQLET_SECURE_COOKIE=false` locally), foreign Origin 403, `/admin` 404, throttle 429 + `Retry-After`; K24 `noindex` | local |
+
+---
+
+## 2. Verified done
+
+Every acceptance criterion met, the tests exist and pass, the behaviour confirmed in the app, the CLI or the API.
+Evidence is the verifier's (id in brackets). Not worked on by `/fix-gaps`; a leftover found next to a done item is a
+separate gap and names the item as its source.
+
+| Item | Title | Evidence |
+|---|---|---|
+| A-01 | Area sources include `BaseQuantities.GrossArea`; never derive an area from a contradicted volume | S09.json: "Slab, Floor-Grnd-Susp…" 146.2 m2, "Slab, Simple floor" 80.26 m2; `quantity_sources.json` generic `BaseQuantities` twins … (a1) |
+| A-02 | Unit-scale guard: a reported quantity 10^±3 / 10^±6 off the closed mesh is an exporter unit error | S09 both `contradiction:volume:IfcSlab:*` questions `suggestion=geometry`, `unitError=true`, `scale=1000`, geometry 68.71 / 13.24 m3 used … (a1) |
+| A-03 | Slab area cross-check and quantity-set sanity (NetArea > GrossArea, thickness from the thin axis) | S08 pile cap "3800 x 3800" slab 14.44 m2, edge formwork 15.2 m2; S08 slab sum 413.27 m2 (= volume ÷ thickness, PROGRESS); S07 Pad 2 436.76 … (a1) |
+| A-04 | Contradictions: a block threshold, a plausibility-based recommendation, thresholds as settings | S07 landing thickness `blocking sugg=geometry` (6.0 vs 0.294), S08 3800 cap thickness `blocking sugg=geometry`; S05 party wall both optional … (a1) |
+| A-05 | Partially measured lines and lines fed by an open contradiction are flagged | S09 "Wall, Wall-Ext…" `toConfirm {measured:2, elements:3}`; S09.xlsx row 19 fill FFF2CC, H19 "To confirm: 2 of 3 elements measured…" … (a1) |
+| A-06 | Quantity-changing decisions are counted and visible on the line | Stack run 01a235ac…: `stats.decisionsApplied` 2; party-wall line detail (`/runs/{id}/lines/by-key`) names both questions with `by` "Audit a1 User" and `at` … (a1) |
+| A-08 | Warn on an unhosted door or window in any model | `test_the_duplex_v2_window_without_a_host_is_named_with_the_nearest_wall`, v1 none (pass); S07 4 `unhosted_opening`, each naming its nearest wall (a1) |
+| A-09 | Wall area from the measured faces; volume ÷ thickness becomes a cross-check | S05 "Party Wall…" 78.83 m2; verify rows S05-partywall-area/-line have no `known` (hand 78.834); notched-wall tests and Duplex `HAND_BOQ` pass (DEC-87 gate) (a1) |
+| A-10 | Formwork to footings from the measured vertical faces | S04 "Formwork to sides of foundations" 15.15 m2; S05 36.19 m2 from `vertical_face_area` per footing (ends included); pad/ring/strip tests pass (a1) |
+| A-11 | Finishes follow the wall opening rule and measure their own face | S05 default paint 712.66 (262.31 + 231.57 + 157.67 + 61.11, E-09 split); tweaked 720.12 (external 269.77 vs 262.31); 0.8 / 1.5 m2 opening test passes (a1) |
+| A-13 | Slab-edge formwork: outer perimeter and opening perimeter as separate measured fields | `as-modelled.json:277-285` choices on `perimeter_outer` / `perimeter_openings`; `test_edge_formwork_choices_do_what_they_say` passes (a1) |
+| A-15 | Roof area from the closed mesh when there is no layer set | S09 "Roof, Roof_Flat-4Felt…" 116.92 m2 (verify row S09-roof-area `up_true`); roof tests pass (a1) |
+| A-16 | Proxies are not billed by default; they become unmatched questions | S07: no "Unclassified object" line, 25 `unmatched:IfcBuildingElementProxy:*` questions, `unmatchedElements` 69; S03 chimney + sand bedding unmatched … (a1) |
+| A-17 | Steel mass from the member's cut/body length | S05 W310X60 element `2OrWItJ6zAwBNp0OUxK_l8` 0.445278 t from `PSet_Revit_Structural.Cut Length` 7.4213; line 0.89 t; Duplex test passes (a1) |
+| A-18 | Same-GlobalId copies that disagree raise a `duplicate_conflict` question | F01: 15 `duplicate_conflict:*`, 2 blocking (`1cCK8nA61FduUezO75i8dB`, `0NWseyvsH7_gBW225aGtuD`), `suggestion=structure`; CL_W1 455.49 m2 (structure copy) … (a1) |
+| A-19 | Overlap questions block by default, so "complete" can't hide a double count | `overlapBlocking` default true (engine.md:195,326); `test_overlap_question_and_answer` / `…_inform_when_the_setting_is_off` pass; scenario … (a1) |
+| A-20 | `double_count` warning when an element feeds two item rules of the same family without a claim | `test_two_catch_all_item_rules_without_claims_warn` and the invariant test pass; 0 `double_count` warnings on S01, S03, S04, S05 (default, tweaked, standard), S07, S08 … (a1) |
+| A-21 | Wall codes: `IsExternal` fallback and no real code as a catch-all | S01, S09 external walls D.01; S04 / S03 outer walls D.01; catch-all → Z.99; `code_check` on the Duplex party wall; `test_classify_walls.py` passes … (a1) |
+| A-22 | Non-ASCII string literals in expressions are decoded correctly | `expr.py:54-61` explicit escape table; probe: `CONTAINS(name,"béton")` on "Béton armé" → True, `"漢字 ü é \" \\"` decodes exactly (`a2/expr_probe.py`) … (a2) |
+| A-23 | One step-rounding helper for FLOOR, CEIL, ROUND and rule rounding | `expr.step_round` (`expr.py:314`) used by FLOOR/CEIL/ROUND and `rules.py:701`; probe: FLOOR(0.3,0.1)=0.3, FLOOR(4.35,0.05)=4.35, CEIL(0.3,0.1)=0.3 … (a2) |
+| A-25 | Per-part `missing` questions have unique ids; data-caused ingest failures are not retryable | one question per rule×element + pipeline merge (`pipeline.py` "BR-04" block); Java `JobDispatcher.ingestionFailure` → `result_invalid`, retryable false … (a2) |
+| A-26 | Which name fields block is decided from the parsed expressions, not a regex over JSON | `rules.referenced_fields`; label repro → `set()` (`test_names.py:68`); passes (a2) |
+| A-28 | One unit registry with dimensions; unknown or wrong-dimension units are refused | live `/presets/check`: cm on area, l on length, furlong refused with the allowed units named; cm2 on area ok (`a2/probe-check.mjs`); `test_units.py` passes (a2) |
+| A-29 | Mass quantities and property-level units are converted | `test_parse_units.py` (g/lb → kg, own `Unit`, plane angles) passes (a2) |
+| A-30 | Excel edits import parses numbers with the org's number format | `parse_number` probe: "1,234" → 1234 under `1,234.5`, 1.234 under `1.234,5`, refused without a format / under point+narrow space … (a2) |
+| A-31 | Unnamed and duplicate property/quantity sets normalised; the CLI runs the same path as the worker | CLI on S12: result, 5 lines (same as the stack per PROGRESS), `pset_renamed` check present; `test_parse_sets.py` (fixture + CLI-vs-worker on the Duplex) passes … (a2) |
+| A-32 | Specific parse error codes for truncated files and files without a project | live upload S13 → version failed `truncated_file` "line 16,216 (byte 1,000,000)", S14 → `not_ifc`; `test_worker.py:198`; scenario `model-lifecycle.test.ts:164` … (a2) |
+| A-33 | S10 resolves "0 of 0 distinct names": find why names never reach the names stage | baseline engine S10-default: needs_input, 114 questions (111 name questions); `docs/testing/engine-validation.md:177` explanation; `test_flattened_sets.py` fixture passes (a2) |
+| A-34 | The Excel rule-chain label shows preset names/slugs, never a version id | live export of an org rule set: BoQ!A2 "Rules: Audit A2 rules v1 → As modelled v2", Inputs "Rule set chain" same (`a2/a41-newrun.xlsx`); `test_export_xlsx.py:180` passes (a2) |
+| A-37 | One generic 404 for any inaccessible resource | live, second org: project, BoQ, revision, run, run lines, share-links, org preset, preset version … (a2) |
+| A-39 | Archived BoQs can't be shared through the API; the permission hint is correct | live: pinned and latest_issued → `409 boq_archived`, edit of an existing link 409, revoke 204, `currentRevision.permissions.share` false (`a2/probe-a39*.mjs`) … (a2) |
+| A-40 | Browser multipart upload for models over 100 MiB, with per-part retry and resume | `uploads.test.ts` live: 101 MiB, seven parts, URLs renewed, parses (101 s); `upload.test.ts` slicer/retry/resume 45-test run green … (a2) |
+| A-41 | The sheet's Excel never silently exports a stale run; export names carry the run | browser: dialog "The last run doesn't include your latest changes … Export the last run / Generate and export" (`a2/03-export-dialog.png`) … (a2) |
+| A-42 | Admin plan editor: the watermark feature is shown the right way round | admin editor, Free plan: "Watermark on exports ☑ On", Share links "Included" (`a2/10-admin-free-plan.png`); `limits.test.ts:34` green (a2) |
+| A-45 | One explicit default per preset kind; draft saves never change it | V25 migration + unique index `presets_one_default_rule_set`; library page shows Star separate from "Default for new projects" (`a2/05-library-preset.png`) … (a2) |
+| A-46 | With approval required, people who can't approve share only saved versions | `versions.test.ts` "A-46 sharing under approval" 2/2 live green; `BoqAccess.java:105-125` codes `approval_required_for_share` / `saved_versions_only` (a2) |
+| B-01 | Engine result invariants checked on every result | `engine/ifc_boq/invariants.py` (hard: dup question ids / line keys always raise; soft: stats, line = sum of shares, unwarned double count → raise in strict … (b) |
+| B-02 | Property-based tests for the evaluator and breakdowns; an adversarial IFC corpus in the engine tests | `test_properties.py` 9 properties, 23.8 s wall incl. collection (slowest 3.1 s) < 60 s; `fixtures/adversarial/` 7 files + `expected.json` … (b) |
+| B-03 | Independent oracles: Duplex hand values from geometry, unit assertions, tests that can fail | `HAND_BOQ` wall rows written as axis × height − openings (`test_duplex.py:25-60`), `independent/duplex_walls.py` + `test_independent_walls.py` (incl … (b) |
+| B-04 | `verify-quantities` and a fast compare-baseline subset as CI gates | `ci.yml:121-131`; CI log (3.12 leg): fetch-samples SHA-verified (cache hit), `verify-quantities --strict` "OK 28", compare 6 runs "0 difference(s)" … (b) |
+| B-05 | Shared contract and scenario suites runnable against the local stack | `npm run local:suites -- --filter permissions,versions-roles,sheet`: 3 files, **1,762 passed**, exit 0 (`b/suites.log`) (b) |
+| B-06 | Browser coverage restored: Library editors, viewer, notifications, admin, wizard, axe and pseudo-locale | `e2e-java/sweep.spec.ts` (axe serious/critical vs `axe-known.json`, now empty; `en-XA` + 2nd locale on core screens); `areas.spec.ts` (notifications, viewer, 2× library … (b) |
+| B-07 | UI performance gate and the F08-AC4 timing | `e2e-java/perf.spec.ts` budgets (`:21`), median of 3, nightly job `nightly.yml`; budgets in `nfr.md:48-50`; the job fails when exceeded (nightlies 46252274900 … (b) |
+| B-08 | `NativeWorkerTest` tolerant of load | `BOQLET_TEST_TIME_FACTOR` (`NativeWorkerTest.java:76-89`, CI sets 2), smoke limit 5 min + 2 min/spec (`:96-101`), timeout-only retry (`tests/vitest.config.ts:14` … (b) |
+| B-10 | Static analysis: ruff and mypy on the engine, Error Prone or SpotBugs on Java, stricter app TypeScript | `pyproject.toml` ruff + strict mypy (baseline since burned down, E-42/E-42b: "no module has an override"); CI log "Success: no issues found in 45 source files" … (b) |
+| B-11 | Exported workbooks verified in LibreOffice in CI | CI job `workbooks` (`ci.yml:133-157`, `BOQLET_REQUIRE_LIBREOFFICE=1`): "3 passed" in `test_export_libreoffice.py` (recalculated totals, version + change report … (b) |
+| B-12 | One definition of a group subtotal | `fixtures/subtotals.json` read by `model.test.ts:74` (46 passed locally), `test_export_xlsx.py:220-223` (passed locally), `GroupSubtotalTest` (17 tests, CI green) … (b) |
+| B-13 | Item-text preview and slot rename go through the engine | rpc ops `item-text-sample`, `rename-param` (`rpc.py:21,135`), Java `Library.java:264`, app `api/hooks/item-texts.ts` (`useItemTextSample`, `renamePresetParam`) … (b) |
+| B-14 | Reviewer eligibility comes from the API | `GET /revisions/{id}/reviewer-candidates` (openapi:2151), `useReviewerCandidates` in `version-dialogs.tsx` … (b) |
+| B-15 | One job-polling hook, one CSV writer, the app reads the unit registry | `api/jobs.ts` `waitForJob` used by diffs/exports/library/edits-import (+ `jobs.test.ts`); `http/Csv.java` used by Export/Admin controllers (+ `CsvTest`, CI) … (b) |
+| B-16 | Legacy OIDC/Keycloak path removed (owner to confirm) | B-16 itself did the declined variant (D110); removal followed in E-24/E-24b: no `OidcConfiguration`, `IdentityFilter`, `ProviderSessionRevocations`, `keycloak.tsx` … (b) |
+| B-17 | Spec corrections that need no code | design-system.md "built / not built" lists (`:45-82`), `select.tsx` deleted, overview O1/O3 "accuracy not yet validated" (`overview.md:57,59`) … (b) |
+| B-20 | No N+1 queries in BoQ and revision views | `BoqAccess.Loads` (`BoqAccess.java:250`); `NativeWorkerTest.verifyListQueries` with `QueryCounter`: CI log "[b-20] statements to list 3 BoQs: 19, 10 BoQs: 19" … (b) |
+| B-21 | One 429 code with `Retry-After` everywhere | Live: throwaway account `audit-b-throttle@example.test`, 12 wrong passwords → 401, 13th → `429 auth_throttled`, `Retry-After: 712`, `details.retryAfterSeconds: 712` … (b) |
+| B-24 | Spatial index for the overlap check | `geometry.box_pairs` uniform grid (`geometry.py:490`); `test_federation_index.py` (same pairs/order as the sweep on random sets, Duplex pairs … (b) |
+| C-01 | Full-height BoQ workspace: sticky top bar, one-line header, grid fills the rest | 1440×900: grid at y=221, **20 rows** in view (notice collapsed, hint dismissed), document height = 900 = viewport … (c1) |
+| C-02 | An always-visible status gutter replaces the hidden Source column | No `[data-column=source]`. Every flagged/derived line has a `status-mark` in view with an aria-label ("To confirm", "Derived" … (c1) |
+| C-03 | Line detail as a resizable drawer over the 3D pane; descriptions keep their width | 1440 with the model and a detail open: Description **347 px** (≥ 320), page 900 = viewport, drawer 357 px over the model (`ws-1440-detail.png`) … (c1) |
+| C-04 | Keyboard: no focus jump on load, a "Skip to the sheet" link, visible separator focus, one Tab stop per toolbar | `next dev`: focus = body after load; Tab, Tab lands on `skip-to-sheet`, Enter puts focus on `sheet-grid`; the split handle shows a 2px+4px ring; 2 `role=toolbar` … (c1) |
+| C-05 | While the first run is in progress the sheet shows a skeleton, not "Generate the BoQ" | `SheetPlaceholder` (`features/boq-sheet/first-run.tsx`) is used by the BoQ page while `headerState=active` with no finished run; unit `first-run.test.tsx` passes … (c1) |
+| C-06 | Sortable headers, density switch, column resize and a "Wrap text" (three-line clamp) toggle | Live: `aria-sort` none → descending after 2 clicks; row height 28 (compact) / 36 (comfortable); "Wrap text" gives 16 `line-clamp-3` spans; 5 resize handles … (c1) |
+| C-07 | Group the sheet by storey or by "measured as" without a classification | Group-by offers ACME cost codes, `~storey` Storey, `~rule` Measured as, No grouping. A `groupBy:"~storey"` export has subtotals per storey (T/FDN, Level 1, Level 2 … (c1) |
+| C-08 | Pending edits and answers: a clear "apply" state, never a mystery | Live: "1 edit and 1 answer not applied yet. Apply now (generate again)". The expanded list names the edited line and "1 answer to questions, by Audit c1 User" … (c1) |
+| C-09 | Command palette and global search (⌘K / Ctrl+K) | Live: "duplex q" finds "Duplex quantities in Duplex (sample)"; "members" finds "Settings: members"; "excel" finds the in-BoQ action (`c09-palette-*.png`) … (c1) |
+| C-10 | "How it is calculated" shows each element's measured inputs and where they came from | Live detail for the Duplex foundation wall element 140479 reads "Net area 11 m² · mean of its two measured faces · Net volume 4.587 m³ · from PSet_Revit_Dimensions.Volume … (c1) |
+| C-11 | Line-detail numbers rounded and with units | No number with ≥ 4 decimals in the detail text; shares read "21.729 m²". One leftover (low, below): a setting label "m3 from wall thickness" comes from preset data. (c1) |
+| C-12 | Change summary counts what it hides | `changes-tab.tsx:136-197` shows "n under x % hidden · Show"; `model.test.ts` passes. Live compare: "Lines changed 2" with 2 rows listed … (c1) |
+| C-13 | The review screen shows who made each edit and when | `review-tab.tsx:109-141` `EditEntry` with `editedBy`; `review-tab.test.tsx` passes. Not observable live: the Free plan has `approvalWorkflow:false`. (c1) |
+| C-15 | Questions in plain words, with their effect | Live: "the file gives the volume as 2.011 m³; the geometry measures 2.856 m³ (+42%)… Which should we use? — 1 element", "Affects Wall, Party Wall… (78.83 m²) … (c1) |
+| C-16 | Name questions can always be answered: synonyms, "Not relevant", suggestions from IFC data | Engine `test_questions.py` (aliases, placeholders, candidates) and `test_names.py` pass; the seed has `unspecified` and aliases … (c1) |
+| C-17 | Answer dialog: who answered before, which BoQs it affects, and a notice when replacing a colleague's answer | Scenario `questions.test.ts` (C-17 rows), e2e `replace-warning.spec.ts`, unit `answer-flow.test.ts` (passes). The banner names who answered (live, see C-08) … (c1) |
+| C-19 | Questions filtered and grouped by model | `Question.modelIds` (federated only, DEC-145); `test_federation.py` and the questions `model.test.ts` pass. Not observed live (would need an S07+S08 federation). (c1) |
+| C-20 | One status line: "complete", what's left to check, and accurate badge text | Live header: "COMPLETE · 5 lines to confirm · 3 optional questions"; the Questions badge's accessible text is "3 optional questions, none blocking" … (c1) |
+| C-22 | "Issue" and "Working" export profiles | Issue workbook: Cover (Firm, Project, Bill, Version, Status, readable date "December 2, 2026", Grouping) + BoQ + veryHidden `_boqlet`; row 2 has no ids … (c1) |
+| C-24 | Split lines get distinguishing descriptions | The Duplex Lines sheet has no shared (rule, description) pair, e.g. "Edge formwork to slabs, 127mm…" vs "…150mm…" and "Paint… … (c1) |
+| C-25 | Share page line detail: readable setting names, model names, correct element counts | Signed-out share: settings read "Wall unit", "Lines per storey"…; no raw slot ids; elements named with "Ifc2x3_Duplex_Architecture.ifc"; formula in words only … (c1) |
+| C-26 | Share sheet: line numbers, status marks with a legend, phone-safe cells, virtualised | No. column (A.01.1…), status marks with a one-line legend, "— To confirm" on flagged lines (`c26-share-1440.png`) … (c1) |
+| C-27 | Share page header per the guidelines; watermark kept off the detail; "show edits" option | Header: Poster block + wordmark + display title; WORKING as a note above the sheet. With `editMarks:false`: "123.45", no "Edited" … (c1) |
+| C-28 | Setting a password signs you in; validation is inline | Fresh `local:user` link: "For audit-c1-1@example.test", form `noValidate`, the counter reads "12 / 15 characters…" while typing … (c1) |
+| C-29 | Onboarding: country and currency pickers; "web address" derived from the name | Empty name: "localhost:3000/…" (no "000"); the name gives "localhost:3000/cleo-audit-partners" with "Change"; the country is a combobox … (c1) |
+| C-30 | Invite colleagues during onboarding (or don't promise it) | Free: step 1 reads "You can invite colleagues from Settings › Members when your plan allows." (live). The Team path is in e2e `orgs.spec.ts:84` (CI) … (c1) |
+| C-31 | Joining from an invitation in one step | Code: `invite/[token]/page.tsx:89` shows `JoinForm` when `hasAccount===false`; the email reads "<inviter> invited you to join <org> on boqlet as <role>." (`EmailDelivery … (c1) |
+| C-33 | The sign-in splash honours reduced motion | Live sign-in with `reducedMotion:'reduce'`: the splash was in the DOM **322 ms**; without reduced motion, 4.1 s (`splash2.mjs`). Unit `splash.test.tsx`. DEC-160. (c1) |
+| C-34 | The sample Duplex exists from org creation and is offered everywhere; its decisions are honest | Org made through the UI (`audit-c2-5`) has "Duplex (sample)" on its first dashboard (`c2/one-2-dashboard.png`); decision by "boqlet sample" with a note … (c2) |
+| C-35 | Wizard: one click for the suggested setup, choices only, no embedded editors | One click → dashboard 0.9 s; org create → dashboard 5.9 s (`c2/oneclick.txt`); "Make it ours": 11 screens, 0 textareas, "FORMULAS (5)" closed, % inputs … (c2) |
+| C-36 | Wizard as specified: names worth asking, suggested codes, "in progress by", "start separately" | Names step on the sample: "No name in this model needs an answer" (`c2/wiz-5-names.png`); scenario "a second admin opens the same drafts … or starts separately" green … (c2) |
+| C-37 | Wizard and sign-in in the poster language | "NO. 01 — HOW YOU MEASURE", poster, one dimension-line progress "Step 1 of 4 · screen 1 of 11" (`c2/wiz-3-measure-1.png`); sign-in has its poster (`c2/c37-signin.png` … (c2) |
+| C-38 | One drop zone: drop IFC files, get models and versions; `.ifczip` accepted | Drop zone, `accept=.ifc,.ifczip`; S01+S02 at once → two models, "Uploaded; processing starts", both ready (`c2/c38-3-two.png`); overview upload CTA … (c2) |
+| C-39 | Failed uploads have a reason and a next step; failed versions are visible and removable | S13 → "The file is cut short…" + "Upload a different file" / "Remove this version" (`c2/c39-2-s13.png`); list "v2 failed — file cut short" (`c2/ax1440-5.png`) … (c2) |
+| C-40 | File sizes and the size limit said plainly | S10 drop on Free → "This file is 65.1 MB; your plan allows files up to 50 MB." (`c2/c40-1-s10.png`); S14 size "74 B" (`c2/c39b.txt`) … (c2) |
+| C-41 | Model page: one plain summary, then the technical checks | One header row (title · READY · View in 3D · Generate a BoQ), "Usable: 4 checks may affect quantities. Show", plain class names + IFC name, "Technical checks" closed … (c2) |
+| C-42 | Example presets hidden from customers; "Examples" and "Advanced" in the Library | V27 flags the 8 presets (DB query); Library "EXAMPLES (4)" closed, "ADVANCED" before Federation/Resolution (`c2/mine-9.png`); new-project pickers: As modelled … (c2) |
+| C-44 | Limits shown before the wall: quota next to actions, reasons, archive in the dialog | Members: "All 1 seats of your plan are in use…", invite disabled (`c2/mine2.txt`); new project: "All 1 active projects … Archive a project…" … (c2) |
+| C-45 | Imperial says "output is metric for now" | Every unit choice carries `common.metricOnly`, now "Quantities are shown and exported in imperial units…" since D-09 (its acceptance: "C-45 note removed") … (c2) |
+| C-46 | A suspended org sees a read-only banner and no write buttons | Banner on every page, no create/upload/generate/edit/invite/save enabled on 12 pages incl. the sheet (`c2/c46.txt`, `c2/c46b.txt`, `c2/c46-1.png`) … (c2) |
+| C-47 | Breadcrumbs and specific page titles | Distinct titles on all pages visited (e.g. "v1 · Duplex architecture · Duplex (sample) · boqlet", "New project · Audit c2 · boqlet") … (c2) |
+| C-48 | Account and Notifications inside the app shell | Both inside the org shell with the left nav (`c2/mine-10.png`, `c2/mine-11.png`); axe: none serious/critical on both (c2) |
+| C-50 | Dashboard: project cards with BoQ state; "Needs you" links named by their subject | "BoQs 1 / Questions 3 (0 blocking)" = the BoQ tab's "QUESTIONS 3"; label/value rows; Needs-you title names the subject (`c2/c39-4-needsyou.png`) … (c2) |
+| C-54 | One `StatusTag` with one vocabulary | `status-tag.tsx` used by questions, header, share, decisions, BoQ list, admin; `status-tag.test.ts` green (c2) |
+| C-56 | Axe findings fixed and the 390 px chrome made to fit | `axe-known.json` empty; 0 serious/critical on 17 screens; 390 px: dashboard, sheet, questions, Library scrollWidth = 390 (`c2/ax390*.txt`) … (c2) |
+| C-57 | Long lists virtualised: Log, Decisions, Activity, Audit | Log tab page 1,037 px high (review: 13,034) (`c2/mine2-8.png`); `VirtualRows` in log, audit, decisions, activity; `virtual-rows.test.tsx` green (c2) |
+| C-58 | One microcopy pass over Library, wizard and sheet | "Leave it", "Clone", "Family" gone from messages; "Make a copy", "Measured as", "Dismiss" in use; "Address" left only as a project's postal address (c2) |
+| C-59 | Presence avatars tell people apart | `presence.test.ts` ("ErE"/"EzE", stable colour) green; not seen in the app (needs two people with colliding initials) (c2) |
+| D-02 | Concrete frame items: columns and beams in m³ with formwork and a rebar estimate | CLI S08: `columns-concrete` "450 x 450mm" 0.61 m³ (element 0.6075, Qto GrossVolume), `formwork-columns` 5.4 m² (vertical faces) … (d1) |
+| D-05 | Building gross volume from the envelope | CLI S05: `gross_volume` 1011.42 (hand 1,011.4, test_gross_volume DUPLEX_HAND), log "building: gross_volume = the outline of 16 external wall(s) over their height bands … (d1) |
+| D-06 | Names at scale: per-language seeds and a bSDD lookup | presets/dictionaries seed-nl/-de/-fr/-sr; ProjectPresets.java:49 locale → seed; baseline engine S07-default 5 blocking names (was 61/51) … (d1) |
+| D-07 | AI name suggestions with confirmation | Same endpoint/chips; `NameSuggester` is an HTTP contract the operator implements (D154); NameProposalsTest:149-176 (unconfigured, gets only name + term list) … (d1) |
+| D-08 | UI languages beyond English; emails follow the UI locale; engine log messages translatable | `apps/app/messages/sr` (26 namespaces); live sr dashboard (d1/d08-sr-dashboard.png: "Početna strana (d1) |
+| D-10 | Terms and privacy pages, acceptance at sign-up | Live: `/terms`, `/privacy` placeholders (d1/d10-terms.png, d10-privacy.png); sign-up form checkbox (d10-signup.png) … (d1) |
+| D-12 | Bot protection measured on the server | NativeAuthController.java:43-72 signed `formToken`, server fill time; `HumanCheck` pluggable (stub) … (d1) |
+| D-13 | Sessions: the takeover prompt names the place; configurable idle expiry | Live: API session with Chrome/Windows UA → browser prompt "You're signed in on Chrome on Windows, last active 1 second ago…" (d1/d13-takeover-chrome.png) … (d1) |
+| D-14 | `ownedOrgsPerUser` enforced on ownership transfer | Live (d1/d14d.mjs): Free org (seats override 3) promoting a member who owns a Free org → `402 limit_reached {"limit":"ownedOrgsPerUser","current":1,"max":1,"userId":…}` … (d1) |
+| D-16 | Trials and passes from plan configuration, with an expiry job | Admin pass → owner billing `endsAt`, `fallbackPlanId: free`; expiry, 7 d/1 d notices: plans.test.ts:210-270 (test clock) (d1) |
+| D-18 | Plan versions (grandfathering) | Live plan `audit-d1-v` v1 → v2 "never": org keeps v1 limits, `planVersion 1`; plans.test.ts:298-360 (d1) |
+| D-19 | An upgrade request that reaches the operator | Live: request in `/admin/plan-requests`, admin org page, overview table (bill-admin-overview.png), email to platform admins, owner sees "You asked for…" (d1) |
+| D-22 | Usage over time, per member, as CSV; minutes defined as processing time | Live: 12-month `history`, `byMember`, `usage.csv` text/csv; page (bill-d22-usage.png); billing.test.ts:204-257, usage-settings.test.ts (d1) |
+| D-23 | Pilot success measures instrumented; funnel in minutes | Live `/admin/measures` 200 (5 measures), funnel "0.4 min" (bill-admin-funnel.png); overview.md:166-180 sources / person check; admin.test.ts:211-253 (d1) |
+| D-24 | Consistent answers across projects: conflicts shown, non-name answers promotable as proposals | Live: Dora (A) and Tim (B) answer the same contradiction differently → `otherAnswers` in both projects' decisions and on the run's question … (d2) |
+| D-25 | An audit that says what changed: before/after values, answer history, `edits.imported` | Live: owner overwrites Dora's answer → history `[["reported","Audit d2 User",null],["geometry","Dora Two","Audit d2 User"]]`; `decision.set` row `{before:"geometry" … (d2) |
+| D-26 | Library editors see where their presets are used, can promote, and read the library audit | Live as Lena (on no project): usage 2 by name (`member:false`), `usedByCount` 2; promotes House A's name answer found via `/orgs/{id}/answers` → version 2 … (d2) |
+| D-27 | Optional approval for library publishes | Live: `libraryApproval` on → Lena's publish 409 `library_approval_required`, submit 200, self-approve 403 `four_eyes`, owner approve 200 → published v3 by the owner … (d2) |
+| D-28 | Approval policy: only the chosen reviewers, notices to them, strict four-eyes | Live: Dora submits A to Tim → owner (org owner, not chosen) approve 403 `not_chosen_reviewer`; Tim approves 200; Dora notified (`revision.approved`, by Tim Three) … (d2) |
+| D-29 | Org policy of allowed presets; "differs from the project default" marks | Live: policy `ruleSet: firm` → every system rule set `allowed:false`; switching A's BoQ to "ACME Ltd house rules" → 409 `preset_not_allowed` with name/kind/allow … (d2) |
+| D-30 | A team dashboard and opt-in project-wide "Needs you" | Live: owner `GET /orgs/{id}/team` lists Tim's open review of House B with reviewers and age; member (not a lead) 403 `required: lead` … (d2) |
+| D-31 | Teams, bulk staffing and copying members | Live: team "audit-d2 estimating" (estimator) → `members/bulk {teamIds}` adds Dora and Tim as estimators `viaTeam`; copy from House A skips existing members … (d2) |
+| D-32 | Model version list: used by, notes, compare summaries, delete | UI: House A's model page lists v1/v2 with notes, "Used by" BoQ links, Archive, tick boxes for compare (`d2/d32-model-versions.png` … (d2) |
+| D-34 | Scope rules per model editable | UI: Setup tab "Edit scope" opens "Scope of Architecture … For this BoQ only … Leave out a kind of element…" (`d2/d34-scope-dialog.png`) … (d2) |
+| D-35 | Library depth: rebase on latest, unarchive, rename ids across documents, structured version diff, "keep other columns" on import | Subset per DEC-216; rest in D-35b. Unarchive: `library.test.ts:139`; structured diff `structured-diff.ts` + test green … (d2) |
+| D-35b | Library depth II: rebase a "Based on it" clone on the latest original; rename ids across documents | `GET/POST /presets/{id}/parent-rebase`, `/rename-id`; scenario `library.test.ts:347` (clone pinned to v1 rebased on v2, per-entry conflict, 403 for members … (d2) |
+| D-36 | Stale-edit detection: an edited line whose engine quantity moved is flagged in the sheet | Live: A's partition edited to 117.04 on v1 (engine 106.4, `engineQuantityAtEdit` 106.4) … (d2) |
+| D-37 | Measurement aids for work not in the model: lines from other lines, block import, item templates | Engine `test_expr.py`, `test_boq_import.py` passed; scenario `line-edits.test.ts:276` (`line("X") * 0.1` follows X and its edit; 20-line CSV imports) … (d2) |
+| D-38 | Client template / previous-BoQ import | Engine `test_codelist_import.py::test_a_client_workbook_becomes_a_classification_a_boq_uses` passed (codes, item texts, units, order reported … (d2) |
+| D-39 | Setup wizard "start from your last BoQ" | `POST /orgs/{id}/setup/from-boq` (`SetupFromBoq.java`), wizard option "Or from a BoQ you made" (`setup-wizard.tsx`); scenario `setup.test.ts:65` … (d2) |
+| D-40 | Export formats I: a format adapter with CSV, PDF and a dimension sheet | Engine registry renders all: PDF 3 landscape A4 pages (MediaBox 841.89×595.28) for Duplex; CSV `,` / `;` by the firm's decimal (`64,42` with comma format) … (d2) |
+| D-41 | Export formats II: GAEB DA XML, ÖNORM A 2063, IfcCostSchedule (after a sourcing check) | `export_ifc_cost.py`: Duplex → IFC4, 1 IfcCostSchedule, 45 IfcCostItem, `ifcopenshell.validate` 0 issues (`d2/s05-ifc-dot.ifc`) … (d2) |
+| D-42 | Faces and rooms: recesses from geometry, openings placed on faces, per-face embedded intersection, 2nd-level space boundaries | Engine `test_openings_on_faces.py` (niche + one-sided opening by hand, S07-style opening beside its wall) passed … (d2) |
+| D-42b | Faces II: per-face embedded intersection, 2nd-level space boundaries | Engine `test_faces_embedded_boundaries.py` (column on one face reduces only that face; through-wall both; 2nd-level boundaries are the room's faces … (d2) |
+| D-45 | Cancellation inside long native calls | `test_worker.py::test_a_cancel_inside_a_long_native_call_frees_the_worker_within_seconds` passed (HTTP worker parse in a child, terminated on cancel … (d2) |
+| D-48 | Per-org data export and account deletion | `npm run local:suites -- --suite scenarios --filter account-data`: 5/5 passed (export zip via signed URL with every table + model file + manifest; member 403 … (d3) |
+| D-50 | Scoped storage identity for workers | `docker exec boqlet-local-engine-1 env` → only `ENGINE_STORAGE=presigned` (no `AWS_*`); 314 jobs succeeded in the last hour … (d3) |
+| D-52 | Coordinate alignment between federated models | `pytest engine/tests/test_federation_alignment.py` 9 passed (10 m offset asked, answered `align` gives the single-model BoQ; id from model pair); D194/DEC-234 … (d3) |
+| D-57 | Admin console: ops links, webhook failures and bounces tracked, support inbox and announcements | Live: support message from `audit-d3` reached `/admin/support-messages` with sender and org (`d3/admin.out`); `/admin/health` gives numbers (`billingWebhookFailures: 1` … (d3) |
+| D-60 | Pricing module, slice 1: a firm rate library keyed by item code | Module in `com.boqlet.pricing` + `apps/app/src/modules/pricing`; own Flyway location `db/migration-pricing`; core Java names it only in Spring's auto-config list … (d3) |
+| D-61 | Pricing module: pricebooks and the firm's estimate (F20) | F20 AC1–AC5 each named in `tests/modules/pricing-estimates.test.ts`; `PricebookImportTest`, `EstimateMathTest`; app `pricing.test.tsx` passed … (d3) |
+| D-62 | Pricing module: vendors (F17), including the admin vendors section | F17 AC1–AC3 in `pricing-vendors.test.ts`; `VendorBoundaryTest`, `VendorTokensTest`; admin Vendors section via `admin.sections` (`admin-vendors.tsx`) … (d3) |
+| D-63 | Pricing module: offer requests (F11) | F11 AC1–AC5 in `pricing-offers.test.ts`; `OfferMathTest`, `OfferImportTest`; no packages/sealed bids/award (P34) (d3) |
+| E-01 | Consolidate the new items into packages; settle the open decisions | 137 N rows, none open; D204–D212 present with alternatives (decisions.md 113, 164–171); DEC-246…256; operator checklist in pilot.md:26; `check-blueprint.py` OK … (e1) |
+| E-02 | A reported `Gross*` area is the element's gross area; net is gross less openings | 6bca46bf; measure.py `gross_stated`; `test_reported_quantities.py::test_e02_*` (100 → gross 100, net 96, no question) pass (e1) |
+| E-03 | Footing formwork loses the faces that touch another model's elements | 16efbdf7; `federation._footings_across`; `test_federation.py::test_e03_*` pass; F01 unchanged (no S08 footing within 4 cm of S07 solids, D214, recorded) (e1) |
+| E-04 | ArchiCAD's English quantity set read and cross-checked (S10) | 46a3280a; `ArchiCADQuantities*` in quantity_sources.json; Area removed (plan area, D215); S10 baseline: 2,362 trace elements cite `ArchiCADQuantities[…].Net Volume` … (e1) |
+| E-07 | Imperial output: exact factors, and the display unit on every list of lines | f6fa0d8f; units.ts from 0.3048/0.0254/0.45359237, units.json ft² 10.763910416709722 (= 1/0.3048²); `display` on affected lines, diff snapshots, trace shares … (e1) |
+| E-08 | Fewer questions and warnings with one cause; groups answered at once | d308f841 + 9d3e4ec8; baseline: S07 landing 1 blocking question (thickness only), S10 1 `unhosted_opening` warning, S10 1 untyped-proxy question … (e1) |
+| E-09 | Line keys carry what the classification map reads | 916b8695 + d45cf47a; no `mixed_line` on paint-walls / wall-layers in any of the 33 engine baselines (remaining ones are ground-slabs / concrete / steel) (e1) |
+| E-10 | The trace names every decision and source behind a line | a07c9d43; `test_trace_sources.py` (name/unmatched answers, parts, room_solid, face inputs) pass; F01 baseline: all 11 lines fed by a dup conflict are to confirm … (e1) |
+| E-12 | The change report: real causes, a name per pair of runs, print setup | 03b0ba2c; xfail gone from test_diff.py; live: diff of two runs exported as `…_changes_run20261202-072418-20261202-081532.xlsx`; all three sheets landscape … (e1) |
+| E-14 | Term labels in every seed language, and in descriptions | 71033846 + 46ab792c; 81 terms × de/fr/nl/sr (test); S05 CLI: 0 descriptions with term ids (e1) |
+| E-16 | Richer example item texts | 401088f8; `test_item_texts.py` pass; no `{x}`/None. Leftover: Revit placeholder "fire resistance FireRating" printed in client item texts (N-157; seen in my issue PDF … (e1) |
+| E-17 | Storeys in building order | a8eb8dc3; live client sheet grouped by Storey: T/FDN, Level 1, Level 2, Roof, Several storeys; server grouping API `groupBy=~storey`: T/FDN, Level 1, Level 2, Roof … (e1) |
+| E-19 | Federation settings drafts checked before publishing | 08346f13; `presets.check` federation branch, FEDERATION in Library.java:28; `local:suites --filter library` 29 passed (e1) |
+| E-20 | Parse: in-model intersections paired by box; the kernel's threads as a setting | 5f143a86 + b053cb12; `geometry.box_pairs` used in parse; `BOQLET_KERNEL_THREADS` in environment.md; nfr.md S07 peak 1,589 vs 1,222 MB, S06 60 vs 113–151 s … (e1) |
+| E-21 | Client code lists: their own order, and units in the editor | 7aab11f8; live (classification copy): Codes table headers Code, Title, **Unit**, …; 47 `code-unit` cells … (e1) |
+| E-22 | The PDF in any script, with Cover and Calculation pages | 4d999c32; live PDF exports: fonts NotoSans-Regular/Bold embedded; "To send, with the calculation" = Cover + 4 BoQ pages + 22 "How every quantity was calculated" pages … (e1) |
+| E-23 | The dictionary's unused `flags` field leaves the editor | dbca8d61; live (dictionary copy, Advanced → Values read from names): no Flags field, labels list in `e1/pw2.out`; type keeps `flags` deprecated; tests pass (e1) |
+| E-24 | The legacy OIDC/Keycloak sign-in path removed | No `keycloak`/`legacy-identity`/realm file in app, `ops/local`, `ops/pilot` compose (git grep); `apps/app/src/auth/adapters/` has only `native*` … (e2) |
+| E-24b | The Java OIDC path removed once the test harness signs in natively | No `OidcConfiguration`/`ProviderSessionRevocations`/`BOQLET_OIDC_*`/`BOQLET_PILOT_EMAILS` in `services/api` or workflows … (e2) |
+| E-25 | An admin closes a plan request with a reason | `AdminSupport.closePlanRequest` audited `org.plan_request_closed`; V53 migration; app `plan-requests.tsx:74`, billing page `billing-settings.tsx:182` … (e2) |
+| E-26 | Archived model versions; the model list in one query | `Models.java:80-86` (DISTINCT ON), `:317-330` archive; V54; scenario "an archived version is marked for the pickers, its BoQ keeps it and opens … (e2) |
+| E-28 | The public share: no version ids, and storey and rule groupings | Live: links with `~storey` and `~rule` created; `GET /public/shares/{t}`, `/lines`, `/lines/by-key`, `/scene` contain 0 UUIDs; `models:[{"model":1,…}]` … (e2) |
+| E-29 | bSDD lookup and name suggestions behind a platform switch | DB `platform_settings.bsdd_lookup_allowed/name_suggestions_allowed` default false … (e2) |
+| E-30 | Edits and built-in groupings on the server-grouped sheet | `RunReads.java` (`~storey`/`~rule` groupBy), `large-sheet.tsx`; nightly 46832066121 (HEAD): `perf.spec.ts:207` "above the threshold a person edits a quantity … (e2) |
+| E-31 | Elements and lines in the command palette's search | Live: `GET /orgs/{org}/search?q=2O2Fr$t4X7Zf8NOew3FK80` → `kind:"element"` with `lineKey`; `q=B.01`, `A.01`, `D.02` → `kind:"line"` hits with code … (e2) |
+| E-32 | The scope dialog previews what each rule selects | Live `POST /model-versions/{v}/scope-preview` → `{"elements":239,"exclude":[{"count":61,…IfcFurnishingElement},{"count":0,"classes":[]}],"include":[{"count":57,…IfcWall}] … (e2) |
+| E-35 | Forms: inline, localised validation; short lists shown in full | Live: empty sign-in submit → form `noValidate`, inline "Enter your email address." (`e35-signin-empty.png`); `noValidate` on `native.tsx:326`, `native-links.tsx:155` … (e2) |
+| E-36 | Presets: pickers when a project is created, a language-seed hint, per-entry dictionary rebase, one line for newer versions | Live: new-project form prefilled from `GET /orgs/{org}/project-defaults` (rule set "As modelled v2", Global seed dictionary) with Add… pickers (`e36-new-project.png`) … (e2) |
+| E-38 | Invitations: a role per project; who staffed whom | V52 `project_member_via_team`; `invite-projects.test.ts` passed; projects scenario "an invitation to two projects with two roles joins each with its own" passed on the st … (e2) |
+| E-39 | A favicon from the owner's logo; the pseudo-locale only in development | `app/icon.svg` (light/dark via `prefers-color-scheme`), `app/apple-icon.png`; live `<link rel="icon" href="/icon.svg…">`, `apple-touch-icon` … (e2) |
+| E-40 | Browser specs: the replace warning, the export profiles | `e2e-java/replace-warning.spec.ts` (two sessions, dialog names Erin, bell count +1), `export-profiles.spec.ts` (issue → [Cover, BoQ]; share dialog Excel → [Cover, BoQ]) … (e2) |
+| E-41 | Tooling and docs: compare-baseline past 400 differences, a path-free Duplex import, two notes | `compare_baseline.py:218-238,540-541` counts beyond the cap ("N beyond the 400 listed"), uncapped line summary `:462-502`; `engine/pyproject.toml:44 pythonpath = ["."]` … (e2) |
+| E-42 | Strict mypy: the engine's baseline burned down | `engine/pyproject.toml` `[tool.mypy] strict`, no module override; mypy: "Success: no issues found in 45 source files" … (e2) |
+| E-42b | Strict mypy on the geometry kernel | Same mypy run covers parse/measure/geometry; 33 `type: ignore[code]` each with a reason comment; `untyped_calls_exclude` names six functions (DEC-330 … (e2) |
+| E-43 | Error Prone's warnings fixed and gated | `services/api/pom.xml:137-147` `-Xep:<Check>:ERROR` list incl. `FutureReturnValueIgnored:ERROR` … (e2) |
+| E-45 | Consolidate the new items found in Phase E; settle the open decisions | Every N row has a final status (133 rows, none open); all ten "→ known limitation" rows (N-103,104,105,111,113,114,121,123,145,146) are in `known-limitations.md` … (e2) |
+
+**Deviated, acceptable** (implemented differently from the plan, by a recorded decision; not gaps):
+
+| Item | Title | What was verified | Decision |
+|---|---|---|---|
+| A-07 | Plausibility warnings on what an element is and how big it is | S07: `implausible` on Pad 2 (name) and 600mm Diameter (6.002 m thick, 0.296 m wide; "pile"); S08: piles and caps; S03, S05, S09: none … (a1) | DEC-85 |
+| A-12 | Reveals belong to finishes and are counted once per face | S05-standard paint 743.81 (= 712.66 + 31.14 reveals); `wall_add_reveals` gone, `finish_add_reveals` on paint … (a1) | DEC-90 |
+| A-14 | In-situ concrete from a slab's concrete layers, not the whole build-up | S08 "In-situ concrete, Insitu Concrete" 35.94 m3; S09 has no in-situ concrete line (DEC-93: screed / precast are not in-situ) … (a1) | DEC-93 |
+| A-24 | Breakdown `material` gives each material its own gross volume; parts sum to the element | material groups = layers (243.70 m³, not 1,094); 239.76 ±0.1 % unreachable by the item's own rule (DEC-96, D90) … (a2) | DEC-96, D90 |
+| A-27 | Expression length and nesting caps; `RecursionError` becomes a user error | live `POST /presets/check` with 2,000 brackets → 200 `ok:false` "nested too deeply at 65 (at most 64 levels)" (not 400, DEC-97) … (a2) | DEC-97 |
+| A-36 | Shared secret on the engine worker's HTTP `/jobs` and `/rpc` | live from the api container: `/rpc/check_preset` and `/jobs/parse` without or with a wrong token → 401, with the token → reaches the handler … (a2) | DEC-101 |
+| A-38 | A real Content-Security-Policy | live headers on /sign-in, /, /s/x: nonce + `strict-dynamic`, `frame-ancestors 'none'`, `report-uri`; Chromium pass over dashboard … (a2) | DEC-103 |
+| A-43 | Publishing a stale library draft can't drop a promoted answer | `library-publish.test.ts` "A-43 stale drafts" 4/4 live green (merge keeps promoted entry, conflict 409 + rebase) … (a2) | DEC-108 |
+| B-09 | CI gates and supply-chain scanning | deploy `needs` all 8 jobs (`ci.yml:221`); actions pinned by SHA; Dependabot npm/pip/maven/actions; `audit` job (npm audit --omit=dev … (b) | D157, D208 |
+| B-18 | The line list without traces; traces on demand; compression; a non-blocking search | Live, own org Duplex run: `/lines` 72.6 KB summary vs 200.9 KB `include=trace`; gzip on (`Content-Encoding: gzip`, 7.4 KB = 3.7 % of today's full) … (b) | DEC-123 |
+| B-22 | Parse memory bounded: meshes streamed to the sidecar, `too_complex` before OOM | DEC-127 (measured: the peak is the geometry kernel's; streaming meshes saves ≤ ~90 MB); delivered: `too_complex` guard (`BOQLET_PARSE_MEMORY_MB` … (b) | DEC-127 |
+| B-23 | Parse CPU: volume once, vectorised hull, cached property reads, parallel post-processing | Mass properties once per mesh (643e625); DEC-124: kernel alone 25.6 s of S06's 38.5 s and post-processing overlaps it, so 60 % is out of reach … (b) | DEC-124 |
+| C-21 | A print-ready workbook and a watermark that means something | openpyxl on API exports (`c1/issue.xlsx`, `c1/working.xlsx`): every visible sheet is landscape, fitToWidth 1 / fitToHeight 0, print area set … (c1) | DEC-147, DEC-340 |
+| C-23 | Item numbers in Ref as numbers; shipped classifications carry example item texts | Ref holds the position (`A.01.1`, `B.01.2`…); group codes only on group rows; "No." column dropped; item texts present (`c1/working.xlsx`) … (c1) | DEC-150, DEC-151 |
+| C-36b | Wizard step 2: which item for which line, "Suggest codes" | With a code list in the wizard's draft: 33 rows (18 with lines, "15 more items, not in this model") … (c2) | DEC-181, D142 |
+| D-03 | Steel section tables as data (UB/UC/IPE/HE/PFC/CHS/SHS) | No mass table (rule 8, DEC-188/D144); `data/sections.json` patterns + dimension computation; S08 200UB25.4 trace "4.2426 x 25.4 = 107.762 kg" … (d1) | DEC-188, D144 |
+| D-04 | More contradiction kinds (IsExternal, material) and `classification_conflict` answers that act | No sample has an IsExternal clash after A-21 (S01 CLI: only 2 unknown-name questions), so acceptance shown on built walls (DEC-189) … (d1) | DEC-189 |
+| D-06b | A bSDD lookup that proposes terms, confirmed by a person | Scenario replaced by `NameProposalsTest` with stub clients (DEC-198); E-29 platform switch added (D210). Live … (d1) | DEC-198, D210 |
+| D-15 | `PaymentProvider` interface with a stub; checkout, portal and webhooks go through it | DEC-202 (no portal page): checkout `200 {"outcome":"requested"}`, portal `409 portal_unavailable`, unsigned webhook `400 invalid_signature` … (d1) | DEC-202 |
+| D-17 | Downgrade handling: excess becomes read-only, invites blocked, users told | DEC-206 (most recently active stays writable, no grace period). Live org on Professional with 3 projects → Free: 1 active … (d1) | DEC-206 |
+| D-20 | Seats counted by role (reviewer/viewer seats as plan data) | DEC-203 (two booleans). Live plan `audit-d1-seats`: viewer joins beyond 1 seat, estimator change `402` … (d1) | DEC-203 |
+| D-21 | Admin revenue and "orgs on a paid plan" | DEC-204 (no comped flag). Live: 120/yr plan on one org → `pricedOrgs=1 manualOrgs=1`, revenue €10.00/month "shown, not charged" … (d1) | DEC-204 |
+| D-33 | Open an earlier run read-only | `?run=` in the workspace instead of a new route (DEC-215). UI: Versions tab has "open-run" … (d2) | DEC-215 |
+| D-44 | Tool coverage: ArchiCAD quantity names verified; design options and renovation phases from more tools | `test_tool_coverage.py` (S11 ArchiCAD quantities match geometry, renovation status read) passed. Design options through the model scope … (d2) | DEC-226 |
+| D-46 | IDS input checks per preset | IDS on the rule set (`inputRequirements`), checked on every run, failures as `ids` warnings with GUIDs (Show in 3D) — DEC-228 instead of a model-page … (d2) | DEC-228 |
+| D-51 | Enterprise SSO and SCIM | OIDC per org only, SAML not built (D192, N-100 declined via DEC-255; written in known-limitations). `--filter scim`: 2/2 passed (token once … (d3) | D192, DEC-255 |
+| E-05 | Members whose material is a bare `metal` are asked, not billed by length | be1a155c; one non-blocking `name:material:Metal Stud Layer` (61 elements) on S08 instead of one per type (DEC-258/D216) … (e1) | DEC-258, D216 |
+| E-11 | IsExternal checked on openings and slabs | 6f1e5574; doors/windows vs host wall (S07 `contradiction:external_host:IfcDoor:800 x 2100`); `test_more_contradictions.py::test_e11_*` pass … (e1) | DEC-317 |
+| E-13 | Names block only where they can change a quantity; build-ups as answers | 1936504d; S03 0/6 names blocking; S07 5/22 (engine); S10 build-ups have no layers → `build_up` term measures the element whole (DEC-324/D279) … (e1) | DEC-324, D279 |
+| E-18 | A firm's contradiction preferences in its resolution settings | 6b69788d; slot, application, trace "per the firm's resolution settings", project answer wins, test passes … (e1) | DEC-331, D285 |
+| E-27 | An interrupted upload resumes after a reload | `ObjectStorage.uploadedParts` (ListParts), `upload-button.tsx`, `md5.ts`; uploads scenario (ETags = MD5, sizes) passed on SeaweedFS … (e2) | DEC-284 |
+
+**Other checks verified**
+
+| Check | Result |
+|---|---|
+| Feature matrix (BLUEPRINT §7.2, 123 rows) | Every row marked missing / partial / diverges maps to items that are done, deviated (acceptable) or skipped (decided), except the rows whose items have open gaps: FM-34 (D-55 → G-006), FM-29 (B-19 → G-003, G-004), FM-10 (D-47 → G-007), FM-76 (D-49 → G-002), FM-50 (C-49 → G-009), FM-113 (A-35 → G-001), FM-89 (D-43 → G-013). Rows FM-01…FM-123 marked built still work (keep-and-reinforce below); FM-107, FM-108 are non-goals; FM-52's real provider is out of scope (DEC-04). |
+| Keep and reinforce (K1–K28) | All hold. K1, K2, K3, K24 probed live (table above); K5 uploads: S13, S14 and the five edge cases refused with coded reasons, `.ifczip` single-file rule enforced; K6/K7/K10/K17/K18/K28 by their Java tests in the green CI `mvn verify`; K9/K11/K13/K15/K16/K26/K27 by compare-baseline, verify-quantities and the Duplex acceptance test; K12/K19/K20/K22/K23/K25 confirmed in the app by the C verifiers. One defect next to K2: G-014 (a missing required sign-in field answers 500). |
+| Baseline differences | `compare-baseline` reports **0 differences** on both layers against the baseline recaptured at the Phase E end check (engine run 20261201-195357, stack 20261201-203054, PROGRESS baseline log), so there is nothing unexplained and no `regressed` gap from the baseline. Every recapture since the review started is logged in PROGRESS with its item ids (WP-A1 … WP-E12). |
+| Quantity accuracy | `verify-quantities --strict`: 33 OK / 0 KNOWN / 0 FIXED, exit 0 (all KNOWN rows of the review are FIXED). |
+| Discovered items (PROGRESS "New items discovered", N-01…N-157) | Every row has a final status: → E item (all those E items checked above), fixed (hashes verified, two without a hash → G-044), declined with a decision, → known limitation (each one present in `known-limitations.md`), → roadmap (each in `roadmap.md`), → operator checklist (each in `pilot.md`). Two rows are stale against today's facts: N-105 (D-55's pick, now measured red → G-006) and N-58's line detail fix (verified fixed in adaa571e). |
+| Split packages | 77 packages in the tracker: 73 done, 4 skipped (WP-D1b, WP-D10b, WP-D13b, WP-D14b, each with its decision). Every split (B2b, B5b, B5c, B6b, C8b, C8c, C12b, D2b, D2c, D4b, D7b, D8b, D11b, E7b, E8b, E10b) is done; every blueprint package has a tracker row. |
+| Leftovers (TODO / FIXME / stub / placeholder added since `8c540653`) | One `TODO(owner)` (G-045). The payment-provider stub (D-15) is the intended exception. The terms/privacy placeholder pages (D-10) are intended until the admin publishes texts and are on the operator checklist. Leftovers found inside items are listed as `leftover` gaps. |
+
+---
+
+## 3. Skipped by decision
+
+Not gaps; not worked on (reversing a recorded decision is the owner's call). Each decision exists and the limitation
+or operator step it names is written down.
+
+| Item / package | Title | Decision | Where the limitation / step is written |
+|---|---|---|---|
+| D-01 (WP-D1b) | Accuracy validated against professional BoQs | DEC-186, DEC-195 (owner, 2026-11-30: no reference project, Q36) | `known-limitations.md:18` (Validation row); `open-questions.md` Q36; roadmap |
+| D-41b (WP-D10b) | GAEB DA XML and ÖNORM A 2063 export | DEC-223, D207 ("not at launch") | `known-limitations.md:48`, `:140`; Q12 in `open-questions.md` |
+| D-53 (WP-D13b) | Pull models from CDEs (ACC, Trimble Connect) | DEC-242, DEC-248, D206 | `roadmap.md:77` |
+| D-56 (WP-D14b) | Pilot operations: off-host backups, alert destination, error tracking, traces | DEC-243, D208 | `docs/operations/pilot.md` operator checklist (`:42`, `:52`) |
+| D-58 (WP-D14b) | A staging environment | DEC-243, D204 (P51 kept) | `known-limitations.md:282` |
+| D-59 (WP-D14b) | On-premise packaging | DEC-243, D205 | `known-limitations.md:284` |
+| C-36, criterion 12 only | The timed first-setup run with a new person (v1-12) | DEC-171 (the timed person check stays the owner's) | `known-limitations.md:381`; `pilot.md` operator list (`known-limitations.md:287`) |
+
+---
+
+## 4. Gap tracker
+
+`/fix-gaps` reads and updates this table. Status: `open` → `in progress` → `fixed` / `blocked`.
+
+| ID | Source | Title | Type | Severity | Depends on | Status | Commit |
+|---|---|---|---|---|---|---|---|
+| G-001 | A-35 | Item-text read-back runs a backtracking regex built from user text (shared-engine ReDoS) | partial | high | — | open |  |
+| G-002 | D-49 | Refused calls are never audited: the audit write needs a transaction the error handler doesn't have | partial | high | — | open |  |
+| G-003 | B-19, E-30b | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | regressed | high | — | open |  |
+| G-004 | E-30b | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | partial | medium | G-003 | open |  |
+| G-005 | E-33 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | partial | medium | — | open |  |
+| G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | open |  |
+| G-007 | D-47 | SSO sign-in skips the second factor, including for platform admins | partial | medium | — | open |  |
+| G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | open |  |
+| G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | open |  |
+| G-010 | C-18, C-34 | The sample project's decision shows its raw question id and "reported" | partial | medium | — | open |  |
+| G-011 | E-15 | Engine messages format numbers in the UI locale, not the firm's number format | partial | medium | — | open |  |
+| G-012 | E-46 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | partial | medium | — | open |  |
+| G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | open |  |
+| G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | open |  |
+| G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | open |  |
+| G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | open |  |
+| G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | open |  |
+| G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | open |  |
+| G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | open |  |
+| G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | open |  |
+| G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | open |  |
+| G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | open |  |
+| G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | open |  |
+| G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | open |  |
+| G-025 | E-37 | A second debounce implementation remains | partial | low | — | open |  |
+| G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | open |  |
+| G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | open |  |
+| G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | open |  |
+| G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | open |  |
+| G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
+| G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | open |  |
+| G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | open |  |
+| G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | open |  |
+| G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | open |  |
+| G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | open |  |
+| G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | open |  |
+| G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | open |  |
+| G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | open |  |
+| G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | open |  |
+| G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | open |  |
+| G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | open |  |
+| G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | open |  |
+| G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | open |  |
+| G-044 | B-16, B-17, E-24, D-31, D-51, D-55, E-01 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | leftover | low | — | open |  |
+| G-045 | Leftovers check (P58) | A `TODO(owner)` left in the marketing page | leftover | low | — | open |  |
+| G-046 | B-08 (load tolerance); checks run by this audit | Wall-clock assertions in the unit suites fail on a loaded machine | leftover | low | — | open |  |
+
+---
+
+## 5. Gap details
+
+### G-001 · Item-text read-back runs a backtracking regex built from user text (shared-engine ReDoS)
+- **Source:** A-35 · **Type:** partial · **Severity:** high · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** A-35 — user-controlled patterns run in linear time (RE2) with caps, because "any viewer can
+  stall the shared engine" (ENG-006). FM-113.
+- **What exists (evidence):** dictionary and selector patterns run on RE2 (`user_regex.py`; `(.|.)*X` on 40 chars in
+  0.16 ms; `test_user_regex.py` green). But `engine/ifc_boq/templates.py:117-127` `_read_back` builds a pattern with
+  one `([\s\S]*?)` per blank from the item-text template and runs `re.fullmatch(pattern, filled)` on Python `re`.
+  `template` (≤ 10,000 chars) and `filled` (≤ 20,000 chars) come from `POST /presets/item-texts/sample`
+  (`LibraryController.java:150-153`, any signed-in user, 240 calls/min, ≤ 500 items per call) through the rpc
+  `item-text-sample` (`rpc.py:141`). Measured in-process (`_scratch/audit/a2/tmpl_probe.py`): template
+  `"{f0} {f1} {f2} {f3} Z"` against `"a " * 100` → 0.38 s; growth O(n^blanks): 4 blanks × 200 tokens ≈ 6 s,
+  5 blanks × 200 tokens > 120 s. `re` holds the GIL, so one call freezes the rpc engine for every tenant. (Not
+  triggered on the shared stack on purpose.)
+- **Missing / wrong:** a regex built from user input runs on the backtracking engine with no bound.
+- **Fix approach:** read back without backtracking: split `filled` by the template's literal pieces left to right
+  (a linear scan), or escape the literals and run the built pattern through `user_regex` (RE2 supports lazy groups and
+  full match); cap the number of blanks per template.
+- **Files:** `engine/ifc_boq/templates.py`, `engine/tests/test_templates*.py` or `engine/tests/test_user_regex.py`.
+- **Acceptance criteria:** a template with 10 blanks against a 20,000-character non-matching text returns in < 50 ms;
+  every shipped template's read-back gives the same values as today; no `re` call on user-built patterns remains in
+  `engine/ifc_boq` (`git grep -n "re\.\(fullmatch\|match\|search\|compile\)" engine/ifc_boq` reviewed).
+- **Tests:** a bounded-time test like A-35's (`test_a_catastrophic_pattern_returns_at_once…`); an equality test over
+  every shipped template's read-back.
+
+### G-002 · Refused calls are never audited: the audit write needs a transaction the error handler doesn't have
+- **Source:** D-49 · **Type:** partial · **Severity:** high · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** D-49 — "a cross-org 404 writes one audit row per minute per actor/route" (route pattern,
+  never the ids), counted on the admin health page; scenario `isolation.test.ts`. FM-76.
+- **What exists (evidence):** `ApiErrors.apiFailure` (`services/api/.../http/ApiErrors.java:45-55`) calls
+  `DeniedAccessAudit.denied` (`audit/DeniedAccessAudit.java:55-60`) → `AuditWriter.record`, which is
+  `@Transactional(propagation = MANDATORY)` (`AuditWriter.java:41`). The `@RestControllerAdvice` runs after the
+  request's transaction ended, so **every** call throws `IllegalTransactionStateException: No existing transaction
+  found for transaction marked with propagation 'mandatory'`, swallowed as `WARN Could not audit a refused call`
+  (`docker logs boqlet-local-api-1 | grep -c "Could not audit a refused call"` grew 601 → 624 during four probes).
+  `SELECT count(*) FROM audit_events WHERE action = 'access.denied'` → 0, ever; `GET /admin/health` →
+  `deniedAccess24h: 0`. The rate-limit window is claimed before the write (`windows.compute`, line 55), so a failed
+  write also eats the minute. The only test (`DeniedAccessAuditTest.java:27`) mocks `AuditWriter`; no scenario or
+  integration test exists (`git grep access.denied tests/` → nothing).
+- **Missing / wrong:** the feature never writes a row; the admin tile reports a reassuring 0.
+- **Fix approach:** write the row in its own transaction (`@Transactional(propagation = REQUIRES_NEW)` on a public
+  method called through the proxy, or a `TransactionTemplate` with `PROPAGATION_REQUIRES_NEW`); claim the rate-limit
+  minute only after the write succeeds.
+- **Files:** `services/api/src/main/java/com/boqlet/api/audit/DeniedAccessAudit.java`, possibly
+  `http/ApiErrors.java`; `tests/scenarios/isolation.test.ts` (or a Testcontainers test like `AccountSecurityTest`).
+- **Acceptance criteria:** a signed-in person's cross-org `GET /orgs/{other}/projects` (404) writes exactly one
+  `access.denied` row (route pattern, resource type, status, code; no foreign id), five more in the same minute write
+  none; a 403 likewise; `/admin/health.deniedAccess24h` counts it; no "Could not audit a refused call" in the log.
+- **Tests:** a scenario in `isolation.test.ts` (probe another org, read the count through `/admin/health` or the audit
+  API) that runs in `mvn verify` and `local:suites`; the unit test keeps the rate limit.
+
+### G-003 · Large sheet (> 20,000 lines): clicking a line no longer opens its detail
+- **Source:** B-19, E-30b · **Type:** regressed · **Severity:** high · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** B-19 / DEC-126 — above 20,000 lines the sheet opens server-grouped, groups collapsed, first
+  rows ≤ 2 s, and a line opens its detail (formula, elements) without loading every line; `perf.spec.ts:179-205`
+  checks it. K12 (traceability) on large BoQs.
+- **What exists (evidence):** nightly 46832066121 on `25840e6c`: `perf.spec.ts:179` fails at `:203` —
+  `expect(getByTestId('line-detail')).toBeVisible()` "element(s) not found" after `sheet-line.first().click()`
+  (groups and first rows fine: median 1,738 ms). The same test passed in nightly 46724839921 on `487a20c9`
+  ("✓ … opens grouped on the server … (9.5 s)"). In between, E-30b (912084df) made the item, description, unit and
+  quantity cells editable in place; their buttons stop the row's click (`large-sheet.tsx:655-689`, `:711-735`), so a
+  click in a row edits a cell instead of opening the line. WP-E8b's exit check did not run the `@perf` specs
+  (PROGRESS WP-E8b row), so this was not caught. Log: `_scratch/audit/nightly-46832066121.log`.
+- **Missing / wrong:** a large-sheet line can't be inspected (or the spec clicks a target that no longer selects the
+  line; either way the gate is red and the UX change is undocumented).
+- **Fix approach:** decide how a large-sheet row opens its detail, as the full sheet does (a click on a non-editable
+  cell — position, source, line number — selects; editing stays on the cells' own buttons / F2), implement it in
+  `LargeSheet`, and make the spec click that target. Reproduce with the 25,000-line harness
+  (`BOQLET_BROWSER_PERF=1 BOQLET_BROWSER_SMOKE_FILTER=@perf`, `/_test/runs/{id}/inflate`).
+- **Files:** `apps/app/src/features/boq-sheet/large-sheet.tsx`, `apps/app/e2e-java/perf.spec.ts`.
+- **Acceptance criteria:** `perf.spec.ts:179` ("opens grouped on the server … ≤ 2 s") green in the nightly; a line
+  opened from a large-sheet group shows its detail without loading every line; in-place editing (E-30b) still works.
+- **Tests:** an app unit test for `LargeSheet` row selection vs cell edit; the perf spec. Left to CI: the `@perf` spec
+  (nightly, needs a quiet runner).
+
+### G-004 · Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured
+- **Source:** E-30b · **Type:** partial · **Severity:** medium · **Depends on:** G-003 · **Effort:** M
+- **Blueprint expected:** E-30b — "on a 50,000-line run every sheet action works within B-19's budgets; Changes and
+  the edits import never load all lines"; tests: `perf.spec.ts` @perf.
+- **What exists (evidence):** nightly 46832066121 on `25840e6c` (the first run of these specs: PROGRESS WP-E8b says
+  they were not run at the exit check):
+  - `perf.spec.ts:234` (E-30b's own test) fails at `:244`: `locator.check: Clicking the checkbox did not change its
+    state`. The group checkbox is controlled by `isTicked(g.path)` (`large-sheet.tsx:496-499`, `:523-528`), which turns
+    true only after `checkSection` has fetched the group's keys from `/lines/keys`.
+  - `perf.spec.ts:155` (paged change report, first lines ≤ 2 s): median 3,428 ms (runs 3,428 / 2,570 / 3,437).
+  - The perf spec builds 25,000 lines; the acceptance names 50,000.
+  The moves, positions, the shared filter and the paged edits import work (unit and scenario tests green; the
+  E-30b scenario fixes of 606f7980 are green in CI).
+- **Missing / wrong:** the gate E-30b planned has never passed.
+- **Fix approach:** tick optimistically (show the group as ticked on click, roll back if `/lines/keys` fails) or make
+  the control `aria-checked="mixed"` while loading and the spec wait for it; profile the paged change report's first
+  page (`services/api/.../boq/Diffs.java` filters, the summary count; an index on the diff lines' page key) to get
+  under 2 s on the runner — or record a measured runner budget with a decision as E-44/DEC-316 did; run the
+  large-sheet tests once at 50,000 lines (or amend the acceptance by a recorded decision).
+- **Files:** `apps/app/src/features/boq-sheet/large-sheet.tsx`, `apps/app/src/features/changes/changes-tab.tsx`,
+  `services/api/src/main/java/com/boqlet/api/boq/Diffs.java`, `apps/app/e2e-java/perf.spec.ts`,
+  `docs/architecture/nfr.md`.
+- **Acceptance criteria:** `perf.spec.ts:155` and `:234` green in the nightly on GitHub's runner; a group tick shows
+  at once; the 50,000-line figures recorded in `nfr.md`.
+- **Tests:** an app unit test that a group tick shows at once; the perf specs (left to CI, nightly).
+
+### G-005 · Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms
+- **Source:** E-33 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** M
+- **Blueprint expected:** E-33 — "search under 100 ms median in the perf spec"; "profile the render per key … split or
+  memoise what re-renders"; bundle room under the budget.
+- **What exists (evidence):** `perf.spec.ts:125` "typing in search never blocks the page > 100 ms (median of 3)" fails
+  in both nightlies: 46724839921 (`487a20c9`) 146 ms (162/145/146); 46832066121 (`25840e6c`) 200 ms (208/200/192).
+  PROGRESS cites 99 ms on the review machine. N-121 (known limitation) says the gate was set without a measurement;
+  the per-key render was never profiled (no record in PROGRESS or the commits). The bundle half is met (largest route
+  364 of 400 KiB, CI `bundle:check`). `held-while-typing.ts` (E-33) defers the filter text.
+- **Missing / wrong:** the profiling and a gate that passes on the machine it runs on.
+- **Fix approach:** profile the 4,000-line sheet per key on a production build (React profiler): the row model rebuild
+  and the filter in `sheet.tsx`/`model.ts`; move the filter behind `useDeferredValue`/a transition, memoise rows; then
+  meet 100 ms on the runner, or record a measured runner budget with a decision (as DEC-316 did for the API) and keep
+  100 ms as the target in `nfr.md`.
+- **Files:** `apps/app/src/features/boq-sheet/sheet.tsx`, `model.ts`, `apps/app/src/lib/held-while-typing.ts`,
+  `apps/app/e2e-java/perf.spec.ts`, `docs/architecture/nfr.md`.
+- **Acceptance criteria:** `perf.spec.ts:125` green in the nightly three nights running (or a recorded runner budget
+  it meets three nights running, with the 100 ms target kept and the gap to it stated in `nfr.md`).
+- **Tests:** the perf spec (left to CI); a unit test on the memoised filter if one is split out.
+
+### G-006 · 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly
+- **Source:** D-55 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** M
+- **Blueprint expected:** D-55 — "a 200k-element model stays interactive (B-07 budget)"; `nfr.md` row: cold ≤ 60 s,
+  pick ≤ 100 ms (median of 3), no task > 250 ms while recolouring or orbiting. FM-34.
+- **What exists (evidence):** nightly 46832066121 on `25840e6c`: cold 9,440 ms ✓; pick runs [902, 760, 533] → median
+  760 ms ✗; then `expect(viewer).not.toHaveAttribute("data-picked", "0")` fails (`perf.spec.ts:376`): three clicks
+  at the canvas' upper-left picked no element, so recolour and orbit never ran. The browser logged "GPU stall due to
+  ReadPixels". Nightly 46724839921 (`487a20c9`) failed the same assertion. Locally (software WebGL, Duplex, 215
+  elements) the id-buffer pick works: 59.6 ms, `data-picked=1`. N-105 was closed "→ known limitation" with "read
+  from the nightly when it next runs" (`known-limitations.md:342`); `nfr.md`'s 200k row still says "not measured in a
+  browser yet".
+- **Missing / wrong:** the pick at 200k is slow and (on the runner) misses, or the spec clicks where nothing is
+  drawn; the budget is unmet and the docs are stale.
+- **Fix approach:** (1) make the spec click the canvas centre (where the fitted grid is) and assert the hit
+  separately from the time; (2) profile the pick: render the id pass only for a 1×1 region (`camera.setViewOffset` /
+  scissor) and read back asynchronously (PBO + fence), or cache the id buffer per camera pose; (3) record the numbers
+  in `nfr.md` and update the N-105 limitation with the measured result.
+- **Files:** `apps/app/src/features/viewer/scene-view.ts`, `batches.ts`, `apps/app/e2e-java/perf.spec.ts`,
+  `docs/architecture/nfr.md`, `docs/product/known-limitations.md`.
+- **Acceptance criteria:** the nightly `@perf-viewer` spec passes: a pick selects an element with median ≤ 100 ms at
+  200k elements; recolour and orbit longest task ≤ 250 ms; figures in `nfr.md`; the limitation updated.
+- **Tests:** `perf.spec.ts @perf-viewer` (centre click + hit assertion; left to CI), `batches.test.ts`.
+
+### G-007 · SSO sign-in skips the second factor, including for platform admins
+- **Source:** D-47 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** M
+- **Blueprint expected:** D-47 — MFA for users and platform admins; "admin sign-in requires a second factor" (D188:
+  platform admins can't use the console without it). FM-10.
+- **What exists (evidence):** password sign-in asks for the code (`mfa_required` / `mfa_invalid`, used codes and
+  recovery codes refused, the org-level requirement works; checked live). But `SsoAuthController.callback` →
+  `NativeCredentials.signInVerified(...)` (`NativeCredentials.java:132-141`) opens the session without any
+  `mfa.enabled`/verify step, and `PlatformAdminGate.java:46` checks only that a factor is enrolled
+  (`mfa.enabled(userId)`), not how the session was opened. A person with TOTP on (a platform admin included) whose
+  address is in a domain an org verified for SSO signs in through that org's IdP — controlled by that org's owner —
+  and reaches the console with no boqlet code. Not written in D188, D192, F01 or known-limitations.
+- **Missing / wrong:** the SSO path is outside the MFA rule; the session doesn't record the factor used.
+- **Fix approach:** after an SSO callback, if `mfa.enabled(user)`, answer `mfa_required` and finish the sign-in with a
+  code (the sign-in state already supports a retry); or record `mfa=true` on sessions opened through the TOTP step and
+  make `PlatformAdminGate` require it (an admin's SSO session must step up). At minimum refuse SSO for platform-admin
+  accounts. Record the choice as the next D row.
+- **Files:** `services/api/.../identity/SsoAuthController.java`, `identity/sso/SsoSignIn.java`,
+  `identity/NativeCredentials.java`, `identity/Sessions.java`, `admin/PlatformAdminGate.java`,
+  `EnterpriseSignInTest.java`; `docs/decisions.md`, `docs/architecture/security.md`.
+- **Acceptance criteria:** an account with TOTP on that completes an SSO sign-in has no usable session (or no console
+  access, for an admin) until a TOTP or recovery code is given; the decision is recorded.
+- **Tests:** `EnterpriseSignInTest`: SSO sign-in of an account with confirmed `user_mfa` (and `platform_role='admin'`)
+  → no session / no console without the code.
+
+### G-008 · Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat)
+- **Source:** C-43, D-20 · **Type:** regressed · **Severity:** medium · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-43 — every enforced limit with its real value and unit; D-20 — seat counting by role as
+  plan data (two booleans, DEC-203).
+- **What exists (evidence):** Free's billing card reads "Viewers use no seat — No limit" and "Approvers use no seat —
+  No limit" (`_scratch/audit/c2/mine2.txt`; d1 saw the same on every plan without the switch). Free's entitlements
+  don't set `viewerSeatsFree`/`approverSeatsFree`, which Java reads as false (`EntitlementService.java:178`
+  `asBoolean(false)`), but `apps/app/src/features/settings/billing-settings.tsx:59` renders any unset value as
+  `t("unlimited")`. The keys were added to `LISTED` by D-20 (ce5a5244) after C-43 was done — C-43's page regressed.
+- **Missing / wrong:** an unset boolean entitlement must read "No".
+- **Fix approach:** in the value formatter treat keys whose catalogue type is boolean (`entitlementKeys[].type`, or a
+  local set of boolean keys) as `false` when unset; "No limit" only for numeric keys.
+- **Files:** `apps/app/src/features/settings/billing-settings.tsx`, its test.
+- **Acceptance criteria:** Free shows "No" for both seat flags; a plan with the flag on shows "Yes"; numeric limits
+  unchanged ("No limit" only for unset numbers).
+- **Tests:** `billing-settings` unit test cases for an unset boolean and a set one.
+
+### G-009 · BoQ and review emails don't name the project, the submitter's message or the open questions
+- **Source:** C-49 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-49 — "subjects carry project · BoQ · version; review emails include the submitter's
+  message and open-question count"; "bell entries name file and project"; the model-ready email is sent. FM-50.
+- **What exists (evidence):** finished-job notices and the model-ready email are right (DEC-175). MailHog subjects:
+  "A BoQ was confirmed: Confirm mx5tix1rahu B | boqlet", "A BoQ is ready for your review: Review mx5tj72gfei A |
+  boqlet"; body = subject + link (`_scratch/audit/c2/mails.json`). `Boqs.notify` (`services/api/.../boq/Boqs.java:403-417`)
+  sends `boq`, `revision`, `by` but no `project`; `submit` passes `Map.of()` to the reviewers' notice
+  (`Boqs.java:170`), so the message goes only to a comment and no open-question count is sent. The `/notifications`
+  page shows no project (only the bell prefixes it, `notification-bell.tsx:65`). D141 scoped C-49's work to
+  finished-job notices; nothing records dropping the BoQ/review part.
+- **Missing / wrong:** project in BoQ/revision notices and subjects; message and open-question count in review
+  requests; project on the notifications page.
+- **Fix approach:** add `project` (and for `revision.review_requested` the message and the revision run's open
+  questions) to the params in `Boqs.notify`/`submit`; `EmailDelivery.notificationText` already appends "· project" and
+  "Message:" — add the count; render the project prefix on `app/(app)/notifications/page.tsx` as the bell does.
+- **Files:** `services/api/.../boq/Boqs.java`, `services/api/.../mail/EmailDelivery.java`,
+  `apps/app/app/(app)/notifications/page.tsx`, `apps/app/messages/en/notifications.json` (+ `sr`).
+- **Acceptance criteria:** a review-request email reads "A BoQ is ready for your review: Tender A · Duplex" with the
+  message and "2 questions open"; confirm/reopen subjects end in "· <project>"; the notifications page names the
+  project.
+- **Tests:** `EmailWordingTest` cases; a notifications/events scenario asserting the params.
+
+### G-010 · The sample project's decision shows its raw question id and "reported"
+- **Source:** C-18, C-34 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-18 — decisions read like the questions (sentence and option labels), either from a
+  stored question snapshot or by re-rendering from the latest run; C-34 — the sample's decisions are honest and teach.
+- **What exists (evidence):** in a fresh org the Decisions page shows Question
+  `contradiction:thickness:IfcWall:Party Wall - CMU Residential Unit Dimising Wall`, Answer `reported`
+  (`_scratch/audit/c1/c18-decisions.png`, `c2/mine2-10.png`); `GET /projects/{id}/decisions` gives
+  `"summary":"contradiction:thickness:…","questionParams":{}` with no `questionCode`/`answerType`.
+  `SampleProjects.java:66-69` inserts the decision without a `question` snapshot, and `Decisions.view`
+  (`Decisions.java:317-327`) takes code, params and answer type only from that snapshot, falling back to the raw key.
+  A decision answered in the app renders correctly. Every new org sees the sample's decision first.
+- **Missing / wrong:** no fallback for decisions without a snapshot (the sample's, API-made or older ones).
+- **Fix approach:** in `Decisions.view`, when `question()` is null or has no `code`, take the question with the same
+  id from the project's latest run (the answered questions are in the run result); and/or have `SampleProjects` write
+  the sample run's question object into the decision after `generateSample`. The first also fixes older data.
+- **Files:** `services/api/src/main/java/com/boqlet/api/project/SampleProjects.java`,
+  `services/api/src/main/java/com/boqlet/api/boq/Decisions.java`; maybe `decisions-table.tsx`.
+- **Acceptance criteria:** in a new org the sample's decision reads as a sentence with its option label, not
+  `reported`; the decisions CSV's `answer_text` is readable.
+- **Tests:** a scenario asserting `questionCode` and `answerType` on the sample decision; extend
+  `SampleProjectsTest`/`NativeWorkerTest`.
+
+### G-011 · Engine messages format numbers in the UI locale, not the firm's number format
+- **Source:** E-15 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** E-15 / D281 — log and trace texts "written in the reader's language and the firm's number
+  format".
+- **What exists (evidence):** org `audit-e1` has number format decimal "." / thousands " ". With the user in `sr`, the
+  Log tab shows `log.measure.volume_conflict` as "zapremina po geometriji 0,057 m³, a navedena 0,055 m³ (+4,7%)" while
+  the structured inputs next to it read "Neto zapremina 0.055 m³ · … geometrija 0.057 m³"
+  (`_scratch/audit/e1/shots/e15-sr-log.png`). Cause: `apps/app/src/i18n/engine-message.ts:268-280` passes next-intl's
+  locale formatter to `renderEngineMessage` for every ICU `{x, number}` (18 placeholders in
+  `messages/{en,sr}/engine.json`: `volume_conflict`, `room_contact`, `embedded`, `alignment`, `line_override`,
+  `log.quantity.line`, …) and uses the firm's `useBoqFormat()` only for `inputs`. With a firm whose thousands
+  separator is ",", a locale-formatted "1,234" reads as 1234.
+- **Missing / wrong:** the message formatter isn't the firm's number format.
+- **Fix approach:** build the `Format` passed to `renderEngineMessage` from `useBoqFormat()` (number with the firm's
+  separators; keep percent/list from next-intl), or pre-format numeric params in `values()` with the firm's format.
+- **Files:** `apps/app/src/i18n/engine-message.ts`, `engine-message.test.ts`.
+- **Acceptance criteria:** in `sr` and `en` every number in the Log tab and in question messages follows the org's
+  number format; a test renders `volume_conflict` with numberFormat {decimal ".", thousands ","} in `sr` and gets
+  "0.057".
+- **Tests:** the `engine-message.test.ts` case above.
+
+### G-012 · Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated"
+- **Source:** E-46 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** M
+- **Blueprint expected:** E-46 — questions the firm's settings answered are listed and a project can change them;
+  "How it is calculated links to it"; tests: engine, a Java ingestion/read test, an app unit test, a scenario on the
+  decision path.
+- **What exists (evidence):** e3d55a57 lists the questions with `settingsAnswer` (one list instead of a
+  `settingsAnswered` field, DEC-338, acceptable) with engine (`test_questions.py:235-246`) and app
+  (`questions/model.test.ts:118`) tests. `git grep "settings_answered\|settingsAnswer" -- services tests` → no Java
+  test and no scenario; Java's one change (`RunJob.java:64`, the open count leaves these out) is untested.
+  `how-calculated.tsx:190-199` prints the decision's source ("settings") but links nowhere. DEC-338 doesn't record
+  dropping the link or the tests.
+- **Missing / wrong:** coverage of the main path (a firm preference → listed → "Change" → the project's decision wins
+  on the next run, trace source = decision) and the link.
+- **Fix approach:** a scenario that publishes a resolution preset with a contradiction preference on a Duplex project,
+  runs, asserts the question is listed with `settingsAnswer` and not counted open (`stats.questions`), posts a decision
+  on its id, regenerates, asserts the trace's source is the decision and the question is gone; a Java test on
+  `RunJob`'s count; in `how-calculated.tsx` a settings-sourced decision links to `?tab=questions&question=<id>`.
+- **Files:** `tests/scenarios/questions*.test.ts` (or a resolution scenario),
+  `services/api/src/test/java/...` (RunJob), `apps/app/src/features/boq-sheet/how-calculated.tsx`, messages.
+- **Acceptance criteria:** the scenario is green under `mvn verify` and `local:suites`; the link opens the question.
+- **Tests:** as above.
+
+### G-013 · S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it
+- **Source:** D-43 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** D-43 — "an IFC4.3 fixture (S04) shows locations; S07 'Pad 2' can be measured as terrain
+  area". FM-89.
+- **What exists (evidence):** facility-part locations and terrain by area work and are tested on a bridge model the
+  engine test builds (`test_infrastructure_terrain.py:67`); S04 has no facility parts (checked: one IfcBuilding, one
+  storey). The terrain item (`presets/rules/as-modelled.json:2170-2216`, switch `measure_terrain`) selects
+  `IfcGeographicElement` only, and S07's Pad 2 is `#43378= IFCSLAB('3Pf5WxDcT7yf4sAHDxknUs',…,'Pad:Pad 2',…,.FLOOR.)`
+  with type `'Pad:Pad 2'`, so with terrain on it stays a slab line (A-07 only warns it is implausible). PROGRESS's
+  WP-D11 row is silent on Pad 2; no DEC/D row records dropping the criterion.
+- **Missing / wrong:** a way to measure a Revit topography pad as terrain, or the recorded decision that it stays a
+  slab.
+- **Fix approach:** either (a) a dictionary term for Revit pads (e.g. `site.pad` matched by name/type in the global
+  seed) that the terrain item also selects while `measure_terrain` is on, with the slab items excluding what it takes;
+  or (b) a decision (next D id) that Revit pads stay slabs with the A-07 warning, plus a known-limitation line.
+- **Files:** `presets/rules/as-modelled.json`, `presets/dictionaries/global-seed.json`,
+  `engine/tests/test_infrastructure_terrain.py` — or `docs/decisions.md`, `docs/product/known-limitations.md`.
+- **Acceptance criteria:** with `measure_terrain` on, S07's Pad 2 is one `terrain` line in m² by plan area and no
+  longer a slab line; off, nothing changes (compare-baseline 0 differences on the default configs); or the decision
+  and the limitation are written.
+- **Tests:** a slow-marked engine test on S07 (skipped without the samples) asserting the terrain line.
+
+### G-014 · Sign-in without the required `deviceLabel` answers 500 instead of 400
+- **Source:** K2 (keep and reinforce); A-37 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** K2 — strict request validation (`400` for a bad body); every failure answers its real status
+  (TF-071, A-37).
+- **What exists (evidence):** `curl -X POST /api/v1/auth/sign-in -H "Origin: http://localhost:3000" -d
+  '{"email":"…","password":"<right>","takeover":true}'` → `500 {"code":"internal"}`; with `deviceLabel` → 201. The
+  contract requires `deviceLabel` (`openapi.yaml` sign-in body `required: [email, password, deviceLabel]`). API log:
+  `TransactionInterceptor: Application exception overridden by commit exception — ApiException: A valid session
+  device is required.` then `UnexpectedRollbackException`. `Sessions.open` (inner `@Transactional`,
+  `identity/Sessions.java:55-56`) throws `invalid_body`, marking the transaction rollback-only;
+  `NativeCredentials.signIn` (outer, `noRollbackFor ApiException`) then commits and fails. The app always sends
+  `deviceLabel`, so only API clients see it. (Found by the main session; confirmed by three verifiers.)
+- **Missing / wrong:** a 400 becomes a 500; the same pattern may hit any `ApiException` thrown in an inner
+  transaction under an outer `noRollbackFor`.
+- **Fix approach:** validate `deviceLabel` before the transaction (in `NativeAuthController.signIn`, or mark the body
+  field `minLength: 1` so the generated validation answers 400), and make `Sessions.open` not mark the outer
+  transaction rollback-only for its own refusals (`noRollbackFor = ApiException.class` on it too); grep for other
+  inner `@Transactional` methods that throw `ApiException` under an outer `noRollbackFor`.
+- **Files:** `services/api/.../identity/NativeAuthController.java`, `identity/Sessions.java`,
+  `identity/NativeCredentials.java`, `packages/api/openapi.yaml` (if `minLength` is added; contract first).
+- **Acceptance criteria:** sign-in without `deviceLabel` (or blank) answers `400 invalid_body`; a correct sign-in is
+  unchanged; no `UnexpectedRollbackException` in the log.
+- **Tests:** a contract/scenario case for the missing field; a `NativeAuthTest` case.
+
+### G-015 · Project-default pickers: no app unit test; a stale known-limitations line still says they are missing
+- **Source:** A-44 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** A-44 — default pickers at project creation and in project settings, with "app unit tests for
+  the pickers"; known-limitations updated when a gap closes.
+- **What exists (evidence):** the pickers work (project settings "Defaults for new BoQs", `_scratch/audit/a2/04-project-settings.png`;
+  `projects.test.ts` scenario green). The only app test added is `features/library/newer-presets.test.ts` (version swap,
+  notices); the settings section (`app/(app)/[org]/projects/[projectId]/settings/page.tsx`) has no test.
+  `docs/product/known-limitations.md:174` still says "No default-preset pickers in project creation or settings (F02)",
+  contradicting line 203.
+- **Missing / wrong:** the planned unit test; a stale limitation line.
+- **Fix approach:** a component test that the settings section sends `PATCH /projects/{id}` `defaults` with the chosen
+  version ids; delete `known-limitations.md:174`.
+- **Files:** the settings page (or an extracted component) + its test; `docs/product/known-limitations.md`.
+- **Acceptance criteria:** a test fails if the picker sends the wrong version id; no doc line claims the pickers are
+  missing.
+- **Tests:** as above.
+
+### G-016 · No UI test that a viewer sees the Changes tab
+- **Source:** C-14 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-14 — the Changes tab for everyone who can view the BoQ; tests: scenario
+  `versions-roles.test.ts` plus an e2e-java viewer check.
+- **What exists (evidence):** the API scenario exists (`tests/scenarios/versions-roles.test.ts:172`); the tab has no
+  permission check (`boqs/[boqId]/page.tsx:77`). No e2e or unit test renders the BoQ page as a viewer
+  (`grep tab-changes apps/app/e2e-java` → only an owner flow in `batch6.spec.ts:92`).
+- **Fix approach:** an e2e-java step that adds a project viewer, opens `?tab=changes`, picks the earlier run and sees
+  `changes-report`.
+- **Files:** `apps/app/e2e-java/` (e.g. `workspace.spec.ts` or a roles spec).
+- **Acceptance criteria:** the test fails if the tab is hidden from viewers again.
+- **Tests:** the e2e above.
+
+### G-017 · Member empty state: untested, and the Projects page points members to a button they don't have
+- **Source:** C-32 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-32 — "an invited estimator sees the member empty state" (who to ask), and an org setting
+  for who may create projects; tests: `projects.test.ts`, `permissions.test.ts`.
+- **What exists (evidence):** the dashboard's member state works ("ask {owner}", checked live) and
+  `projects.test.ts:182` covers `projectCreation` and the 403. Nothing tests `not-added-yet` (`[org]/page.tsx:147`);
+  `permissions.test.ts` has no `projectCreation` row. On the Projects page a member who may not create projects reads
+  "No projects here. Start one with “New project”…" with no such button (`_scratch/audit/c2/c32-member-2.png`).
+- **Fix approach:** a member variant of the Projects page's empty text when `projectCreation` forbids them; extend
+  `live.spec.ts` after the one-screen join to expect `not-added-yet` naming the owner; a `permissions.test.ts` row for
+  `leads_and_admins`.
+- **Files:** `apps/app/app/(app)/[org]/projects/page.tsx` (empty state), messages, `apps/app/e2e-java/live.spec.ts`,
+  `tests/scenarios/permissions.test.ts`.
+- **Acceptance criteria:** a member who may not create projects never sees "New project" copy; the e2e fails if the
+  owner's "Create your first project" state shows to a member.
+- **Tests:** as above.
+
+### G-018 · Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b)
+- **Source:** C-52, C-58b · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** M
+- **Blueprint expected:** C-52 — a Tooltip component and visible reasons for disabled actions; "`title=` count < 20
+  (legitimate long names)". C-58b — glossary tooltips with an app unit test. DEC-177 says the browser suite tests the
+  tooltip itself.
+- **What exists (evidence):** the Tooltip works on focus and hover (Library kind tabs, Settings tab; `_scratch/audit/c2/tipdark.txt`).
+  ≈ 36 native `title=` remain, several hover-only hints on non-focusable elements: `library-list.tsx:72-73` and
+  `preset-page.tsx:121-122` (starred/default), `changes-tab.tsx:343`, `create-boq-dialog.tsx:166`,
+  `preset-page.tsx:181`, `sheet.tsx:484`, `:486`, `source-tag.tsx:29`. No e2e touches a tooltip
+  (`grep -n -i tooltip apps/app/e2e-java/*.ts` → nothing); unit tests mock it; 814d2cef (C-58b) added no tooltip test.
+- **Fix approach:** move hint-type titles to `Tooltip` on focusable triggers; keep `title` only for the full text of
+  truncated values; one browser test (hover, focus, Esc) and a unit test that the kind tabs pass `hint`.
+- **Files:** the files above; `apps/app/e2e-java/a11y-layout.spec.ts` (or a new spec).
+- **Acceptance criteria:** native `title` only on truncated values (< 20 in `apps/app/src`); the tooltip tests exist
+  and pass.
+- **Tests:** as above.
+
+### G-019 · The project's Activity tab names only the entity type, not the subject
+- **Source:** C-51 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-51 — "each activity row names and links its subject".
+- **What exists (evidence):** the project overview's recent activity does ("Generated a BoQ “Duplex quantities”");
+  the Activity tab (`app/(app)/[org]/projects/[projectId]/activity/page.tsx` → `AuditView`) shows ON = "Run", "BoQ",
+  "Model version" with no name or link (`_scratch/audit/c2/mine2-9.png`), although the payload carries
+  `AuditEvent.subject` (DEC-176).
+- **Fix approach:** render `subject` (name + link) in `AuditView`'s ON column as `activity-list.tsx` does.
+- **Files:** `apps/app/src/features/audit/audit-view.tsx` and its test.
+- **Acceptance criteria:** every Activity-tab row with a subject shows its name as a link.
+- **Tests:** a unit test for the audit row.
+
+### G-020 · Two primary buttons on the Models page
+- **Source:** C-53 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-53 — one primary per screen.
+- **What exists (evidence):** 16 of 17 screens checked have one; on the Models page the drop zone's "Choose files…"
+  and an empty model row's "Upload IFC" are both `bg-action` (`_scratch/audit/c2/ax1440.txt`, `ax1440-5.png`).
+- **Fix approach:** the empty model row's "Upload IFC" as `outline`, like "Upload new version".
+- **Files:** `apps/app/app/(app)/[org]/projects/[projectId]/models/page.tsx` (or the upload button component).
+- **Acceptance criteria:** one `bg-action` button on the Models page with an empty model present.
+- **Tests:** a unit or layout assertion counting primaries on the page.
+
+### G-021 · One hard-coded colour left in the viewer
+- **Source:** C-55 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-55 — viewer colours from the design tokens; "no hard-coded colours in `features/viewer`".
+- **What exists (evidence):** dark viewer works; `apps/app/src/features/viewer/scene-view.ts:193` box-select band
+  `border:1px solid #1e4fb8;background:rgba(30,79,184,.12)`. (`palette.ts` hex values are the light-theme fallback.)
+- **Fix approach:** take `--data-blue` (and a translucent mix) from `paletteFrom`/CSS variables.
+- **Files:** `apps/app/src/features/viewer/scene-view.ts`.
+- **Acceptance criteria:** `git grep -nE "#[0-9a-fA-F]{6}|rgba\(" apps/app/src/features/viewer -- ':!palette.ts'` empty.
+- **Tests:** none beyond the grep (optionally a palette unit test).
+
+### G-022 · Imperial output: no scenario test of the project unit system through the worker
+- **Source:** D-09 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** D-09 — imperial output on the unit registry; tests include a scenario.
+- **What exists (evidence):** imperial works in the CLI (`S05-imperial` baseline run), the Excel and a live stack run
+  (d1 set a project to imperial and back). No scenario covers project `unitSystem` → run job → worker → `display`
+  on lines (`git grep -i imperial tests/scenarios` → nothing).
+- **Fix approach:** a scenario: set a Duplex project to imperial, regenerate, assert `display` units (ft², ft³) on area
+  and volume lines and metric `quantity` unchanged.
+- **Files:** `tests/scenarios/` (new or `boqs.test.ts`).
+- **Acceptance criteria:** the scenario green under `mvn verify` and `local:suites`.
+- **Tests:** as above.
+
+### G-023 · Help menu, support contact and checkout-error link: no e2e test
+- **Source:** D-11 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** D-11 — in-product help, a short guide and a support contact; tests include e2e.
+- **What exists (evidence):** Help menu (Guide, How boqlet measures, Contact support) works live (d1 screenshot); no
+  e2e-java spec opens it (`grep -il "help" apps/app/e2e-java/*.ts` finds no menu test), nor the support mailto or the
+  checkout-error link.
+- **Fix approach:** an e2e-java case: open the Help menu, follow Guide, check the support link target.
+- **Files:** `apps/app/e2e-java/` (shell or account spec).
+- **Acceptance criteria:** the test fails if the Help menu or its links disappear.
+- **Tests:** as above.
+
+### G-024 · Shared viewer/sheet filter bar: the planned e2e-java spec is missing
+- **Source:** D-54 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** D-54 — viewer filter bar shared with the sheet (class, type, material, "changed since");
+  tests: app unit tests and e2e-java.
+- **What exists (evidence):** works live ("Show only IfcWall" in 3D → sheet "Filtered: 13 of 44 lines", and back);
+  `shared-filter.test.tsx` 13/13. `git grep -i "material\|changed since\|D-54" apps/app/e2e-java` → nothing.
+- **Fix approach:** a `workspace.spec.ts` case: set IFC class in the sheet's Filters, open the viewer, assert the chip and
+  `data-scope`; "show only" on a picked element, back to the sheet, assert "Filtered: n of m".
+- **Files:** `apps/app/e2e-java/workspace.spec.ts`.
+- **Acceptance criteria:** the e2e passes in the browser smoke.
+- **Tests:** as above.
+
+### G-025 · A second debounce implementation remains
+- **Source:** E-37 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** E-37 — one debounce hook; "no other debounce implementation (grep)".
+- **What exists (evidence):** `apps/app/src/lib/use-debounced.ts:5` ("The one debounce in the app") and
+  `apps/app/src/lib/held-while-typing.ts:20-24` (E-33, written in a parallel worktree) with its own `setTimeout`
+  debounce of the search text.
+- **Fix approach:** build `useHeldWhileTyping` on `useDebounced(text, delay)`, keeping its pass-through for non-typing
+  changes.
+- **Files:** `apps/app/src/lib/held-while-typing.ts`, its test.
+- **Acceptance criteria:** `git grep setTimeout apps/app/src/lib` shows only `use-debounced.ts`;
+  `held-while-typing.test.tsx` green.
+- **Tests:** the existing test, unchanged and green.
+
+### G-026 · Ten consecutive green accessibility sweeps never recorded
+- **Source:** E-34 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** E-34 — "the sweep green ten runs in a row".
+- **What exists (evidence):** the rest of E-34 is in the code (column widths by keyboard, grid roles, read-only
+  Library); PROGRESS WP-E9: "observed once (the full smoke); the rest at the next runs"; DEC-301 leaves it to the
+  integrator; nothing records it since. (axe over 17 screens at 1440 px and 5 at 390 px in this audit: 0 serious or
+  critical.)
+- **Fix approach:** run `sweep.spec.ts` with `--repeat-each=10` against the native harness once (or count ten green
+  CI browser smokes) and record the run ids in PROGRESS.
+- **Files:** `docs/review/PROGRESS.md` (or `docs/testing/README.md`).
+- **Acceptance criteria:** ten consecutive green sweeps recorded with their run ids.
+- **Tests:** none.
+
+### G-027 · Seven nightly API-budget runs not yet observed and recorded
+- **Source:** E-44 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** E-44 — "seven nightlies in a row green, with the spread recorded in nfr.md".
+- **What exists (evidence):** the API job is green in 46724839921 and 46832066121 only (the schedule hasn't fired
+  every day); `docs/architecture/nfr.md:43` still says the spread "is recorded here" after seven. DEC-316 let the
+  package close before.
+- **Fix approach:** after seven nightly API jobs, record their ingestion medians and spread in `nfr.md:43`.
+- **Files:** `docs/architecture/nfr.md`.
+- **Acceptance criteria:** seven run ids with ingestion medians in `nfr.md`, all ≤ 15 s.
+- **Tests:** none. Blocked by time until seven nightlies have run (then mark `fixed`).
+
+### G-028 · TF-159 ×10 acceptance run never done
+- **Source:** E-47 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** E-47 — "TF-159 passes 10 of 10 with `--repeat-each=10` against the native harness".
+- **What exists (evidence):** the fix (d14f26f0, `expect.poll` on `/overrides`) is right by reading; PROGRESS WP-E12:
+  "Not run: … TF-159 ×10 (E-47; it passed in the full smoke)".
+- **Fix approach:** run `resilience.spec.ts -g TF-159 --repeat-each=10` against the native harness
+  (`BOQLET_BROWSER_SMOKE_FILTER`) once and record it.
+- **Files:** `docs/review/PROGRESS.md`.
+- **Acceptance criteria:** 10/10 recorded.
+- **Tests:** none.
+
+### G-029 · Building measures: S07 and S09 floor areas not checked against an independent hand outline
+- **Source:** E-06 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** E-06 — "S07 and S09 floor areas within a stated tolerance of a hand outline; differences
+  recorded".
+- **What exists (evidence):** PROGRESS WP-E3 compares S07's footprint 287.34 m² with its external walls' outer outline
+  "as the envelope measures it" and S09 with its own slab outlines (146.2 m²) — the engine's own outlines; no hand
+  figure or tolerance stated. S05 matches the hand value (156.64 ≈ 157 m²).
+- **Fix approach:** derive S07's and S09's ground-floor outlines by hand from the models' wall coordinates; record value
+  and tolerance (D217 / `engine.md`); optionally add them as `verify_quantities.py` rows.
+- **Files:** `docs/decisions.md` (D217), `docs/architecture/engine.md`, optional
+  `engine/tests/independent/verify_quantities.py`.
+- **Acceptance criteria:** hand values and tolerance written; engine values within it (or the difference explained).
+- **Tests:** optional verify-quantities rows.
+
+### G-030 · Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME
+- **Source:** A-21 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** A-21 / DEC-95 — wall codes follow the dictionary type first, then IsExternal; only walls with
+  neither go to the catch-all.
+- **What exists (evidence):** S04 default log: `type_name 'house - inner wall' -> wall.internal (… rx-internal-wall)`
+  then `'Wall, house - inner wall, 200 mm' -> Z.99 To be classified (map rule 'walls-to-classify')`.
+  `presets/classifications/acme-cost-codes/map.json:182` `internal-walls` lists `wall.partition`, `wall.lining`,
+  `wall.party` (or `is_external = false`) but not `wall.internal` (a term added later by C-16 / D-06); the guard of
+  `external-walls` (`:165`) omits it too, so a `wall.internal` wall with IsExternal TRUE would be coded external.
+  Classification only, no quantity moves.
+- **Fix approach:** add `UNDER(element_type, "wall.internal")` to `internal-walls` and to the exclusion in
+  `external-walls`; check `demo-trades` and `uniclass` the same way; publish the map version.
+- **Files:** `presets/classifications/acme-cost-codes/map.json` (and siblings), `engine/tests/test_classify_walls.py`.
+- **Acceptance criteria:** S04 "house - inner wall" coded D.02; a `wall.internal` wall with IsExternal TRUE gets D.02
+  plus a `code_check` warning; every quantity identical (rule 6: compare-baseline shows code cells only, recaptured).
+- **Tests:** parametrise `test_acme_places_a_wall_by_type_then_is_external` with (`wall.internal`, None → D.02) and
+  (`wall.internal`, True → D.02).
+
+### G-031 · The engine CLI prints a Python traceback for a truncated or non-IFC file
+- **Source:** A-32 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** A-32 — specific parse error codes; A-31 — the CLI runs the same path as the worker.
+- **What exists (evidence):** the product path is right (S13 → `truncated_file` with line and byte; S14 → `not_ifc`;
+  checked live). `npm run boq -- docs/review/_samples/S14-not-an-ifc.ifc` (and S13) print a full traceback ending in
+  `ifc_boq.parse.IfcFileError: …`, exit 1.
+- **Fix approach:** catch `IfcFileError` in `cli.py`; print `error (<code>): <message>`; a distinct documented exit code.
+- **Files:** `engine/ifc_boq/cli.py`, a CLI test, `docs/development/commands.md`.
+- **Acceptance criteria:** no traceback; code and message on stderr; exit code documented.
+- **Tests:** a CLI test on S13-like bytes (generated in the test).
+
+### G-032 · Unit-check message reads "the quantity is a area"
+- **Source:** A-28 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** A-28 — unknown or wrong-dimension units refused with a clear message.
+- **What exists (evidence):** live `/presets/check`: "unit 'cm' measures length, but the quantity is a area (area)";
+  asserted verbatim in `engine/tests/test_units.py:47`.
+- **Fix approach:** "an area" (or drop the article); update the test string and the message key if it is in
+  `messages/*/engine.json`.
+- **Files:** `engine/ifc_boq/units.py` (or wherever `integrity()` words it), `engine/tests/test_units.py`.
+- **Acceptance criteria:** the message reads correctly in `en`; tests green.
+- **Tests:** the updated assertion.
+
+### G-033 · Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined
+- **Source:** B-23 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** B-23 — volume once, vectorised hull, cached property reads per type, parallel
+  post-processing (the CPU is billed).
+- **What exists (evidence):** mass properties once per mesh (643e625); DEC-124 shows the 60 % wall-time target is
+  kernel-bound. But `parse.py:145-160` is still the pure-Python `_hull2d`, `pset_dict` (`parse.py:308`) is not cached,
+  and no decision declines them; CPU time (billed minutes) is not wall time.
+- **Fix approach:** do the two (numpy/scipy hull, a per-type pset cache) and measure CPU seconds on S06 with
+  compare-baseline 0 differences — or add the decline to DEC-124 / a D row.
+- **Files:** `engine/ifc_boq/parse.py` (or `docs/decisions.md`).
+- **Acceptance criteria:** either the change with baseline numbers unchanged (0 differences) and S06 CPU seconds
+  recorded, or a recorded decline.
+- **Tests:** an oriented-box equality test (`test_mesh_repair.py`) if the hull changes.
+
+### G-034 · CI's compare-baseline subset doesn't run the engine invariants strictly
+- **Source:** B-01 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** B-01 — engine result invariants checked on every result; a violation fails tests.
+- **What exists (evidence):** `IFC_BOQ_STRICT_INVARIANTS` is set only by `engine/tests/conftest.py`; the CI step
+  `ci.yml:131` (`compare-baseline --layer engine --only S01-default …`) and `compare_baseline.py` don't set it, so a soft
+  violation on S01–S05/S09 is only a log entry there.
+- **Fix approach:** `env: IFC_BOQ_STRICT_INVARIANTS: "1"` on that CI step (or have `compare_baseline.py` set it for the
+  engine layer).
+- **Files:** `.github/workflows/ci.yml` (or `docs/review/tools/compare_baseline.py`).
+- **Acceptance criteria:** a forced invariant violation fails the CI compare step.
+- **Tests:** none beyond CI.
+
+### G-035 · The stale-edit question says "Its elements feed no line yet"
+- **Source:** D-36 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** D-36 — an edited line whose engine quantity moved is flagged with a non-blocking
+  `stale_override` question.
+- **What exists (evidence):** on Duplex v2 the edited line gets the question (106.4 → 96.38) and the stale mark; the
+  Questions tab prints "Its elements feed no line yet." under it (`_scratch/audit/d2/d24-questions-fail.png`):
+  `engine/ifc_boq/overrides.py:66` builds the question without `affectedLines`, and `questions-tab.tsx:392` prints
+  `affectsNone` for any question without them.
+- **Fix approach:** give `stale_override` an `affectedLines` entry for its line (key, description, unit, quantity), or
+  skip the "feeds no line" text for kinds keyed to a line (`stale_override`, `orphan_override`).
+- **Files:** `engine/ifc_boq/overrides.py` or `apps/app/src/features/questions/questions-tab.tsx`.
+- **Acceptance criteria:** the stale question names its line (or shows no such text), never "feed no line".
+- **Tests:** `test_overrides.py` asserts `affectedLines` on the stale question, or a questions-tab unit test.
+
+### G-036 · The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule)
+- **Source:** D-40 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** D-40 — an export-format adapter (CSV, PDF, dimension sheet; D-41 IFC); CLAUDE.md names the CLI
+  as the way to run the engine without the backend.
+- **What exists (evidence):** every format exports through the API (checked; IfcCostSchedule validates with 0
+  issues). `npm run boq -- --help` shows only `--out OUT write Excel here` and `--json`; `cli.py:24,95` imports
+  `export_xlsx.export` directly instead of `export_formats.FORMATS`.
+- **Fix approach:** `--format` (default from the `--out` extension, else xlsx) rendering through
+  `FORMATS[fmt].render(result, meta)`.
+- **Files:** `engine/ifc_boq/cli.py`, `docs/development/commands.md`.
+- **Acceptance criteria:** `npm run boq -- S05.ifc --out x.pdf` writes the landscape PDF; `--format csv` the CSV.
+- **Tests:** a CLI test per format (bytes start `%PDF`, `ISO-10303-21;`, BOM + header row).
+
+### G-037 · No CI job builds the core without the pricing module or runs the module suite
+- **Source:** D-60, D-61, D-62, D-63 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** M
+- **Blueprint expected:** WP-D15/WP-D16 exit — "the core builds and passes every test with the module removed (P36)";
+  `docs/architecture/modules.md:105` — "a CI job must build and test the core without it on every change".
+- **What exists (evidence):** boundaries hold (ArchUnit `CoreArchitectureTest`, the ESLint rule, `PricingSwitchTest`,
+  entitlement); the module suite passed once in the shared exit check (49 passed). No removal build is recorded;
+  `.github/workflows/ci.yml` has no "core without the module" job and never runs `tests/modules`.
+  `known-limitations.md:319-321` says so, and still says the module suite was "not run in its session" (stale).
+- **Fix approach:** a CI job that deletes `services/api/src/main/java/com/boqlet/pricing`, `db/migration-pricing`, the
+  auto-config line, `apps/app/src/modules/pricing`, its messages and the `src/modules.ts` import, then runs
+  `npm run test`, `build:app`, `mvn verify`; a nightly job with `BOQLET_MODULES_PRICING_ENABLED=true` and
+  `MODULE_PRICING=1` running `node tests/run.mjs modules`; fix the stale sentence.
+- **Files:** `.github/workflows/ci.yml` (or `nightly.yml`), `docs/product/known-limitations.md`.
+- **Acceptance criteria:** both jobs exist and are green; the limitation line is current.
+- **Tests:** the jobs themselves.
+
+### G-038 · Revit placeholder fire ratings ("FireRating") printed in client item texts
+- **Source:** E-16 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** E-16 — richer example item texts (no junk values in what a client reads).
+- **What exists (evidence):** issue PDF of the Duplex (`_scratch/audit/e1/duplex-issue-calc.pdf`, page 4): "Window
+  M_Fixed, 819mm x 759mm, fire resistance FireRating; …"; doors "fire resistance Fire Rating". N-157 routes doors to
+  the roadmap (DEC-323, DEC-340) but the issue is a junk value, not a missing feature.
+- **Fix approach:** in `classify.fill_item_texts` (or the `COALESCE` input) treat a `fire_rating` equal to its property
+  name (case/space-insensitive) as missing.
+- **Files:** `engine/ifc_boq/classify.py`, `engine/tests/test_item_texts.py`.
+- **Acceptance criteria:** Duplex doors and windows have no "fire resistance" clause; a real "30 min" still prints;
+  compare-baseline differences only in item texts (intended, recaptured).
+- **Tests:** a `test_item_texts` case.
+
+### G-039 · A detached doc comment drops `plausibility`'s description from the resolution-settings schema
+- **Source:** E-18 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** types keep their docs (types first; codegen writes them into the JSON Schema).
+- **What exists (evidence):** `packages/types/src/dictionary.ts` ~217–229: the new `contradictionPreferences` comment and
+  property sit between the `plausibility` comment and `plausibility?:`, so `resolution-settings.schema.json` lost the
+  plausibility description.
+- **Fix approach:** move `contradictionPreferences` above the plausibility comment; `npm run codegen`.
+- **Files:** `packages/types/src/dictionary.ts`, the generated schema.
+- **Acceptance criteria:** the schema's `plausibility` carries its description again; `test_result_matches_the_typescript_contract` green.
+- **Tests:** the contract test.
+
+### G-040 · An ASCII "m3" in a preset setting label shown to clients
+- **Source:** C-11 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-11 — line-detail numbers rounded and with units (unit symbols relabelled, DEC-139).
+- **What exists (evidence):** "Settings used" in the line detail and on the share page shows "m3 from wall thickness
+  0.25" — preset data (`presets/rules/as-modelled.json:476`), not a number the app formats.
+- **Fix approach:** "m³ from wall thickness" in the preset (and any copies in `acme-house-rules` etc.); publish the
+  preset version.
+- **Files:** `presets/rules/as-modelled.json` (and siblings).
+- **Acceptance criteria:** no ASCII unit in shipped slot labels (`git grep -nE '"label": "[^"]*\bm[23]\b' presets`);
+  compare-baseline differences only in labels/versions (recaptured).
+- **Tests:** none beyond the compare.
+
+### G-041 · The one-line BoQ header truncates the run figures at 1440 px
+- **Source:** C-01 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-01 — a one-line header (DEC-128).
+- **What exists (evidence):** at 1440×900 the header shows "44 li…" for "44 lines · generated 26 minutes ago"
+  (`_scratch/audit/c1/ws-1440-daytoday.png`, `c08-pending.png`); the status line and actions take the room.
+- **Fix approach:** let the figures shrink last (`shrink-0` on the line count) or move "generated …" to a tooltip.
+- **Files:** the BoQ workspace header component (`apps/app/src/features/boq-sheet/…header`).
+- **Acceptance criteria:** at 1440×900 the line count reads in full.
+- **Tests:** a layout assertion in the workspace e2e.
+
+### G-042 · The Models page overflows at 390 px (423 px wide)
+- **Source:** C-56 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-56 — the 390 px chrome fits.
+- **What exists (evidence):** the four audited screens fit; the Models page is 423 px wide at 390 px ("Upload new
+  version" overflows its row, `_scratch/audit/c2/ax390-5.png`).
+- **Fix approach:** wrap the row's actions below 480 px; add the Models page to the 390 px layout check.
+- **Files:** `apps/app/app/(app)/[org]/projects/[projectId]/models/page.tsx`, `apps/app/e2e-java/a11y-layout.spec.ts`.
+- **Acceptance criteria:** no horizontal scroll on the Models page at 390 px; the check covers it.
+- **Tests:** the layout spec.
+
+### G-043 · Wizard step 2 may show another code's item text until the preview reruns (unconfirmed)
+- **Source:** C-36b · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** C-36b — which item for which line, with the item text the chosen code gives.
+- **What exists (evidence):** the item text under a chosen code is the preview line's current text
+  (`apps/app/src/features/setup/items-step.tsx:99`); with "Walls" → D "Walls" the row showed "Foundations: Wall,
+  Foundation - Concrete…" while the preview was still "Running…" (`_scratch/audit/c2/c36b-3-accepted.png`). Not
+  reproduced after the preview finished — confirm first.
+- **Fix approach:** while the preview reruns after a code change, show the chosen code's own template text (or a
+  pending state) instead of the old line text.
+- **Files:** `apps/app/src/features/setup/items-step.tsx`, its test.
+- **Acceptance criteria:** after choosing a code the row never shows another code's text; reproduce first, and close as
+  `fixed` with "not reproducible" if it doesn't happen.
+- **Tests:** a unit test of the row while the preview is pending.
+
+### G-044 · Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes
+- **Source:** B-16, B-17, E-24, D-31, D-51, D-55, E-01 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** after each item the docs describe the current state (CLAUDE.md working rules).
+- **What exists (evidence):**
+  - `docs/operations/pilot.md:22` says in the present tense that Keycloak owns `boqlet_identity` and the Java API
+    validates tokens through Keycloak (untrue since E-24b; the `boqlet_identity`/`auth.booqlet.com` names in ops files
+    stay deliberately until the operator step N-154).
+  - `docs/operations/pilot.md:101` "(today `identity` is left out: it needs `--profile legacy-identity` and is only for a
+    Keycloak rollback)" — the profile no longer exists (B-16, D209).
+  - `docs/development/design-guidelines.md:169` "Display: the wordmark (until its SVG exists)" — the SVG exists
+    (`docs/brand/boqlet.svg`) (B-17).
+  - `docs/product/roadmap.md:75-77` "Later (out of v1 by decision)" lists "teams" and "SSO / SCIM", built by D-31 and
+    D-51 (only SAML is later).
+  - `docs/product/known-limitations.md:342` (N-105, "read from the nightly when it next runs") — it has run (G-006).
+  - `docs/review/PROGRESS.md` N-150 "fixed (the commit after eee85c03)" and N-156 "fixed (the commit that adds this
+    row)" — no hashes (fixes verified in `dictionaryEditor.json:206`, `parse.py:190`) (E-01).
+- **Fix approach:** correct each line to the current state; put the two hashes in PROGRESS.
+- **Files:** the docs above.
+- **Acceptance criteria:** none of the quoted statements remain; the N rows carry hashes.
+- **Tests:** none.
+
+### G-045 · A `TODO(owner)` left in the marketing page
+- **Source:** Leftovers check (P58) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** no TODO, FIXME, stub or placeholder left by the packages (the payment-provider stub is the one
+  exception).
+- **What exists (evidence):** `apps/app/app/(marketing)/page.tsx:12` `// TODO(owner): an Open Graph image and the
+  canonical URL, once the domain is settled (P58).` (2a07bd59, during the review). The domain is booqlet.com (P51).
+  The only TODO/FIXME added since `8c540653` (`git diff 8c540653..HEAD -U0 | grep -E "^\+.*\b(TODO|FIXME)\b"`).
+- **Fix approach:** add the canonical URL (`https://booqlet.com`, from the app's URL setting) and an Open Graph image
+  to the page's metadata, remove the TODO; or record in P58/a D row why it waits and move it to the roadmap.
+- **Files:** `apps/app/app/(marketing)/page.tsx`, `apps/app/public/` (OG image).
+- **Acceptance criteria:** no `TODO` in `apps/app/app` or `apps/app/src`; the landing page has `<link rel="canonical">`
+  and `og:image`.
+- **Tests:** a unit/e2e assertion on the landing page metadata.
+
+### G-046 · Wall-clock assertions in the unit suites fail on a loaded machine
+- **Source:** B-08 (load tolerance); checks run by this audit · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** B-08 / DEC-07 — suites tolerant of load: a timeout-only failure is a check problem, not a
+  product one; `npm run test` is every package's entry and exit check (§5.0).
+- **What exists (evidence):** in this audit's `npm run test` (Docker building, then ten verifiers on the machine):
+  `apps/app/src/features/library/rule-set/rule-set-editor.test.tsx` "renders every item of a full rule set, and every
+  Advanced tab" took 41–47 s against its 30 s timeout; `engine/tests/test_diff.py::test_large_diff_compares_40000_lines_under_five_seconds`
+  `assert (936345.89 - 936335.531) < 5` (10.4 s; a verifier saw 5.3 s); `engine/tests/test_user_regex.py::test_a_catastrophic_pattern_returns_at_once_in_names_and_selectors`
+  55 ms against 50 ms. All three pass on the quiet machine (2 passed in 0.86 s; 11/11) and in CI. B-08 made only
+  `NativeWorkerTest` load-tolerant (`BOQLET_TEST_TIME_FACTOR`).
+- **Missing / wrong:** these assertions measure the machine, so the standard entry/exit check goes red on a busy
+  developer machine for no product reason.
+- **Fix approach:** scale the three limits by the same `BOQLET_TEST_TIME_FACTOR` (or a pytest/vitest equivalent), or
+  measure CPU time (`time.process_time`) instead of wall time for the engine pair; split the rule-set editor test into
+  smaller renders or give it an explicit, justified timeout.
+- **Files:** `engine/tests/test_diff.py`, `engine/tests/test_user_regex.py`,
+  `apps/app/src/features/library/rule-set/rule-set-editor.test.tsx`, `docs/testing/README.md`.
+- **Acceptance criteria:** the three pass with `BOQLET_TEST_TIME_FACTOR=3` while `npm run test` runs beside a
+  `compare-baseline`; on a quiet machine they still fail if the code gets 10× slower.
+- **Tests:** the tests themselves.
+
+---
+
+## 6. Order of work
+
+Dependencies first, then severity, then the cheaper fix first within a severity.
+
+| # | ID | Title | Severity | Depends on | Effort |
+|---|---|---|---|---|---|
+| 1 | G-001 | Item-text read-back runs a backtracking regex built from user text (shared-engine ReDoS) | high | — | S |
+| 2 | G-002 | Refused calls are never audited: the audit write needs a transaction the error handler doesn't have | high | — | S |
+| 3 | G-003 | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | high | — | S |
+| 4 | G-008 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | medium | — | S |
+| 5 | G-009 | BoQ and review emails don't name the project, the submitter's message or the open questions | medium | — | S |
+| 6 | G-010 | The sample project's decision shows its raw question id and "reported" | medium | — | S |
+| 7 | G-011 | Engine messages format numbers in the UI locale, not the firm's number format | medium | — | S |
+| 8 | G-013 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | medium | — | S |
+| 9 | G-004 | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | medium | G-003 | M |
+| 10 | G-005 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | medium | — | M |
+| 11 | G-006 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | medium | — | M |
+| 12 | G-007 | SSO sign-in skips the second factor, including for platform admins | medium | — | M |
+| 13 | G-012 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | medium | — | M |
+| 14 | G-014 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | low | — | S |
+| 15 | G-015 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | low | — | S |
+| 16 | G-016 | No UI test that a viewer sees the Changes tab | low | — | S |
+| 17 | G-017 | Member empty state: untested, and the Projects page points members to a button they don't have | low | — | S |
+| 18 | G-019 | The project's Activity tab names only the entity type, not the subject | low | — | S |
+| 19 | G-020 | Two primary buttons on the Models page | low | — | S |
+| 20 | G-021 | One hard-coded colour left in the viewer | low | — | S |
+| 21 | G-022 | Imperial output: no scenario test of the project unit system through the worker | low | — | S |
+| 22 | G-023 | Help menu, support contact and checkout-error link: no e2e test | low | — | S |
+| 23 | G-024 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | low | — | S |
+| 24 | G-025 | A second debounce implementation remains | low | — | S |
+| 25 | G-026 | Ten consecutive green accessibility sweeps never recorded | low | — | S |
+| 26 | G-028 | TF-159 ×10 acceptance run never done | low | — | S |
+| 27 | G-029 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | low | — | S |
+| 28 | G-030 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | low | — | S |
+| 29 | G-031 | The engine CLI prints a Python traceback for a truncated or non-IFC file | low | — | S |
+| 30 | G-032 | Unit-check message reads "the quantity is a area" | low | — | S |
+| 31 | G-033 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | low | — | S |
+| 32 | G-034 | CI's compare-baseline subset doesn't run the engine invariants strictly | low | — | S |
+| 33 | G-035 | The stale-edit question says "Its elements feed no line yet" | low | — | S |
+| 34 | G-036 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | low | — | S |
+| 35 | G-038 | Revit placeholder fire ratings ("FireRating") printed in client item texts | low | — | S |
+| 36 | G-039 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | low | — | S |
+| 37 | G-040 | An ASCII "m3" in a preset setting label shown to clients | low | — | S |
+| 38 | G-041 | The one-line BoQ header truncates the run figures at 1440 px | low | — | S |
+| 39 | G-042 | The Models page overflows at 390 px (423 px wide) | low | — | S |
+| 40 | G-043 | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | low | — | S |
+| 41 | G-044 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | low | — | S |
+| 42 | G-045 | A `TODO(owner)` left in the marketing page | low | — | S |
+| 43 | G-046 | Wall-clock assertions in the unit suites fail on a loaded machine | low | — | S |
+| 44 | G-018 | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | low | — | M |
+| 45 | G-037 | No CI job builds the core without the pricing module or runs the module suite | low | — | M |
+| 46 | G-027 | Seven nightly API-budget runs not yet observed and recorded | low | — | S |
+
+G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
