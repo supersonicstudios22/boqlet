@@ -443,6 +443,7 @@ or operator step it names is written down.
 | G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | open |  |
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | fixed | 16bd6f0f |
 | G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | open |  |
+| G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | open |  |
 
 ---
 
@@ -627,13 +628,17 @@ or operator step it names is written down.
   at once; the 50,000-line figures recorded in `nfr.md`.
 - **Tests:** an app unit test that a group tick shows at once; the perf specs (left to CI, nightly).
 - **Resolution:** measured first (production builds of the app run side by side over the local stack, the Duplex run inflated as `/_test/runs/{id}/inflate` does, a machine shared with other agents' builds, so the numbers are indicative), then fixed: (1) **the group tick** — the box was controlled by keys the server had not sent yet (Playwright's `check` failed); `useSectionTicks` (`features/boq-sheet/section-ticks.ts`) shows the tick at once while `/lines/keys` answers, goes back if it can't, keeps the last of two quick ticks, and reads a section's keys once (a run's lines never change), so an untick or a second tick needs no request: box ticked 2.8–3.4 s → 47–82 ms, an untick 22–59 ms. (2) **the paged change report** — 500 rows rendered in one 230–410 ms task while the 3D view loaded beside them: the first page is 100 lines (`DIFF_FIRST_PAGE`, then 500 at a time), the 3D view starts a frame after they are on screen, the hidden-lines count is asked only when the report has changed lines, and Java keeps a ready report's count and groups (`Diffs.aggregates`, at most 64; its lines never change): first lines, run in turns with the old build, medians 2.08 / 1.34 s → 1.18 / 1.71 s, the longest task ≤ 116 ms; in the harness (`BOQLET_BROWSER_PERF=1`, `BOQLET_TEST_TIME_FACTOR=2`, the same loaded machine) 1,223 / 1,275 / 1,376 ms (the nightly had 3,428). (3) **50,000 lines** — measured (nfr.md): the tick, the keys (`/lines/keys` now one read, and a top-level group matched on its first code: 2.9–4.4 s → 0.6–0.7 s) and the change report (0.96 s) hold; the first rows (3.0–3.5 s; 4.6–5.6 s before a grouped `/lines` took its total from the groups' read), a search (2.5–3.7 s) and a group's lines (2.9 s) don't: each grouped read decompresses every line's stored JSON, a change E-30b didn't plan (G-052). D296: the nightly gates 25,000 lines until G-052 (`BOQLET_PERF_LARGE_LINES=50000` runs the same tests at 50,000), the 2 s budget unchanged. The `@perf` budgets now scale with `BOQLET_TEST_TIME_FACTOR` (the nightly leaves it unset). The spec ticks three groups (each reads its keys; `check` fails unless the box answers at once), expects at most 100 first change lines, and counts the group's lines only inside the groups (the E-30 test's pending manual line is listed on top: the assertion had never been reached). Tests: `section-ticks.test.tsx` (4: a tick at once then its keys, back when the keys can't be read, keys read once, the last of two ticks; 2 fail when the box follows the keys only); Java `DiffTotalKeyTest` (3), `LineFilterTest` (a top-level group by its first code, a deeper one by its path, an empty section, filters and section counted in one read), `GroupSubtotalTest` (the groups' read counts every line, excluded ones too). Checks: those Java classes with `DiffLineFilterTest`, `BuiltInGroupingTest`, `RunLineSummaryTest` (29 tests); the sheet, changes and api unit tests (26 files, 192 tests); typecheck; `eslint .`; the harness `@perf` runs (`BOQLET_BROWSER_SMOKE_FILTER`, factor 2, loaded machine): the B-19 describe's first three tests passed (change report 1,275 ms median, first rows 2,588 ms, the tick's `check` at once with the bulk bar at 2,036–2,094 ms) and the E-30b test then failed on the group-lines count it had never reached (fixed above); a rerun of the describe stopped in `beforeAll` (`/_test/runs/{id}/inflate` past Node's 300 s header timeout on the loaded machine), and the E-30b test alone then passed (tick to bulk bar 1,050–1,082 ms, search 1,963–2,105 ms, the description edit). `git diff --stat`: `apps/app` (src and `e2e-java/perf.spec.ts`), `services/api` (`boq/Diffs.java`, `boq/RunReads.java`, their tests) and docs; no engine input, preset, type, contract, baseline, worker or export. Slow checks the batch needs: `mvn verify` with the CI variables (services/api changed), the full `npm run test`, `build:app` and `bundle:check` (apps/app changed), and the stack layer of compare-baseline after `local:up` (the API changed; only reads of `/lines`, `/lines/keys` and `/diffs/{id}/lines` moved). Not affected: the engine layer of compare-baseline and `verify-quantities`. Left to CI: the `@perf` specs on GitHub's runner (nightly; `:155`'s and the tick's budgets are met there only if the runner is within about 1.5x of this machine).
+- **Follow-up:** the first nightly after this fix (47003980125 on `7ede0f09`) still fails the change report (`:167`,
+  median 2,314 ms) and the group-tick test (`:248`: a line's position number stays empty; tick 2,570 ms and search
+  4,789 ms over budget): the acceptance is not met on GitHub's runner. Tracked as G-053.
 
 ### G-005 · Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms
 - **Source:** E-33 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** M
 - **Blueprint expected:** E-33 — "search under 100 ms median in the perf spec"; "profile the render per key … split or
   memoise what re-renders"; bundle room under the budget.
 - **What exists (evidence):** `perf.spec.ts:125` "typing in search never blocks the page > 100 ms (median of 3)" fails
-  in both nightlies: 46724839921 (`487a20c9`) 146 ms (162/145/146); 46832066121 (`25840e6c`) 200 ms (208/200/192).
+  in both nightlies: 46724839921 (`487a20c9`) 146 ms (162/145/146); 46832066121 (`25840e6c`) 200 ms (208/200/192);
+  and in 47003980125 (`7ede0f09`, the spec now at `:137`, failing at `:156`) 203 ms (213/198/203).
   PROGRESS cites 99 ms on the review machine. N-121 (known limitation) says the gate was set without a measurement;
   the per-key render was never profiled (no record in PROGRESS or the commits). The bundle half is met (largest route
   364 of 400 KiB, CI `bundle:check`). `held-while-typing.ts` (E-33) defers the filter text.
@@ -655,7 +660,9 @@ or operator step it names is written down.
 - **What exists (evidence):** nightly 46832066121 on `25840e6c`: cold 9,440 ms ✓; pick runs [902, 760, 533] → median
   760 ms ✗; then `expect(viewer).not.toHaveAttribute("data-picked", "0")` fails (`perf.spec.ts:376`): three clicks
   at the canvas' upper-left picked no element, so recolour and orbit never ran. The browser logged "GPU stall due to
-  ReadPixels". Nightly 46724839921 (`487a20c9`) failed the same assertion. Locally (software WebGL, Duplex, 215
+  ReadPixels". Nightly 46724839921 (`487a20c9`) failed the same assertion. Nightly 47003980125 (`7ede0f09`): cold 14,304 ms ✓; pick runs
+  [422, 422, 491] → median 422 ms ✗; `data-picked` stays "0" (`perf.spec.ts:393`, the spec at `:358`), so recolour
+  and orbit again never ran. Locally (software WebGL, Duplex, 215
   elements) the id-buffer pick works: 59.6 ms, `data-picked=1`. N-105 was closed "→ known limitation" with "read
   from the nightly when it next runs" (`known-limitations.md:342`); `nfr.md`'s 200k row still says "not measured in a
   browser yet".
@@ -2173,6 +2180,45 @@ or operator step it names is written down.
 - **Acceptance criteria:** at 50,000 lines the `@perf` large-sheet tests pass in the nightly (`BOQLET_PERF_LARGE_LINES=50000`, then the default); 50,000-line ingestion stays within its nightly gate; the same lines, groups, subtotals and totals as today (`LineFilterTest`, `GroupSubtotalTest`, the `sheet` scenarios).
 - **Tests:** the Java read tests above; the nightly `@perf` specs (left to CI).
 
+### G-053 · G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty
+- **Source:** nightly 47003980125 on `7ede0f09` (G-004, E-30b) · **Type:** regressed · **Severity:** medium · **Depends on:** — · **Effort:** M
+- **Blueprint expected:** E-30b — "on a 50,000-line run every sheet action works within B-19's budgets" (2 s); G-004's
+  acceptance — "`perf.spec.ts` change report and group-tick specs green in the nightly on GitHub's runner".
+- **What exists (evidence):** the first nightly after G-004 (cd8b24ed, an ancestor of `7ede0f09`), job "UI performance
+  budgets", 25,000 lines (D296), `BOQLET_TEST_TIME_FACTOR` unset; 4 failed (the previous nightly 46832066121 had 5: "opens
+  grouped on the server …" now passes, first rows median 1,649 ms):
+  - `perf.spec.ts:167` (paged change report, first lines ≤ 2 s) fails at `:188`: median 2,314 ms, runs 3,252 / 1,794 /
+    2,314 (46832066121: 3,428). G-004 measured 1,223–1,376 ms in the local harness and noted the budget holds on the
+    runner "only if the runner is within about 1.5x of this machine"; it isn't.
+  - `perf.spec.ts:248` (a group ticked by key, the shared filter, a description edited in its cell) fails at `:285`:
+    `expect(line.getByTestId("position-no")).not.toBeEmpty()` — the first `sheet-line` after opening the first group
+    (`sheet-group-toggle`, `clear-filters` just before) renders `<td data-testid="position-no"></td>` for 20 s
+    (`large-sheet.tsx:781-782`, `l.positionNo ?? ""`). The timings it reported before failing are over budget too, so
+    the spec fails at `:292-293` once `:285` passes: a group tick to the bulk bar median 2,570 ms (2,582 / 2,526 / 2,570),
+    the shared filter by search median 4,789 ms (7,422 / 4,789 / 2,999), against 2,000. In the harness G-004 had
+    1,050–1,082 ms and 1,963–2,105 ms.
+  - The other two failures of the run are open gaps: `:137` search typing 203 ms (G-005), `:358` the 200k pick (G-006).
+- **Missing / wrong:** G-004's acceptance is not met: the change report's first page and the tick/filter budgets on the
+  runner, and a line of an opened group shows no position number (a product bug if the server's grouped page drops
+  `positionNo`; a spec bug if the first `sheet-line` is a line that has none).
+- **Fix approach:** (1) the empty No.: reproduce on the 25,000-line run (`/_test/runs/{id}/inflate`): open the first
+  group after clearing a search and read the `/lines` page it requests; check that the section page carries
+  `positionNo` (`RunReads.java:599`, `RunLineViews.line`, `BoqExports.numbers` per page) for a grouped read with a
+  section filter, and that the client keeps it after the filter is cleared (a stale filtered page cached under the
+  group's key would be a product bug); if every line has its number, make the spec pick a line of the group
+  (`sheet-group` → `sheet-line`), not the first on the page. (2) the times: profile the runner's change report first
+  page and a group's tick (bulk bar) and search on a production build with the trace the nightly uploads
+  (`test-results/java/perf-a-25-000-line-BoQ-*/trace.zip`): split server time (`Diffs`, `/lines/keys`, grouped
+  `/lines`, G-052's decompression) from render; cut what dominates, or record a measured runner budget with a decision
+  as DEC-316 did, keeping 2 s as the target in `nfr.md`.
+- **Files:** `apps/app/src/features/boq-sheet/large-sheet.tsx`, `section-ticks.ts`, `apps/app/src/features/changes/changes-tab.tsx`,
+  `services/api/src/main/java/com/boqlet/api/boq/RunReads.java`, `Diffs.java`, `apps/app/e2e-java/perf.spec.ts`,
+  `docs/architecture/nfr.md`.
+- **Acceptance criteria:** `perf.spec.ts:167` and `:248` green in the nightly on GitHub's runner (or each against a
+  recorded runner budget, with 2 s kept as the target in `nfr.md`); every line of an opened group shows its position number.
+- **Tests:** a unit or Java test that a grouped page with a section filter (after a cleared search) carries
+  `positionNo`; the `@perf` specs (left to CI, nightly).
+
 ## 6. Order of work
 
 Dependencies first, then severity, then the cheaper fix first within a severity.
@@ -2189,52 +2235,53 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 8 | G-013 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | medium | — | S |
 | 9 | G-004 | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | medium | G-003 | M |
 | 10 | G-005 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | medium | — | M |
-| 11 | G-006 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | medium | — | M |
-| 12 | G-007 | SSO sign-in skips the second factor, including for platform admins | medium | — | M |
-| 13 | G-012 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | medium | — | M |
-| 14 | G-014 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | low | — | S |
-| 15 | G-015 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | low | — | S |
-| 16 | G-016 | No UI test that a viewer sees the Changes tab | low | — | S |
-| 17 | G-017 | Member empty state: untested, and the Projects page points members to a button they don't have | low | — | S |
-| 18 | G-019 | The project's Activity tab names only the entity type, not the subject | low | — | S |
-| 19 | G-020 | Two primary buttons on the Models page | low | — | S |
-| 20 | G-021 | One hard-coded colour left in the viewer | low | — | S |
-| 21 | G-022 | Imperial output: no scenario test of the project unit system through the worker | low | — | S |
-| 22 | G-023 | Help menu, support contact and checkout-error link: no e2e test | low | — | S |
-| 23 | G-024 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | low | — | S |
-| 24 | G-025 | A second debounce implementation remains | low | — | S |
-| 25 | G-026 | Ten consecutive green accessibility sweeps never recorded | low | — | S |
-| 26 | G-028 | TF-159 ×10 acceptance run never done | low | — | S |
-| 27 | G-029 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | low | — | S |
-| 28 | G-030 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | low | — | S |
-| 29 | G-031 | The engine CLI prints a Python traceback for a truncated or non-IFC file | low | — | S |
-| 30 | G-032 | Unit-check message reads "the quantity is a area" | low | — | S |
-| 31 | G-033 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | low | — | S |
-| 32 | G-034 | CI's compare-baseline subset doesn't run the engine invariants strictly | low | — | S |
-| 33 | G-035 | The stale-edit question says "Its elements feed no line yet" | low | — | S |
-| 34 | G-036 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | low | — | S |
-| 35 | G-038 | Revit placeholder fire ratings ("FireRating") printed in client item texts | low | — | S |
-| 36 | G-039 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | low | — | S |
-| 37 | G-040 | An ASCII "m3" in a preset setting label shown to clients | low | — | S |
-| 38 | G-041 | The one-line BoQ header truncates the run figures at 1440 px | low | — | S |
-| 39 | G-042 | The Models page overflows at 390 px (423 px wide) | low | — | S |
-| 40 | G-043 | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | low | — | S |
-| 41 | G-044 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | low | — | S |
-| 42 | G-045 | A `TODO(owner)` left in the marketing page | low | — | S |
-| 43 | G-046 | Wall-clock assertions in the unit suites fail on a loaded machine | low | — | S |
-| 44 | G-018 | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | low | — | M |
-| 45 | G-037 | No CI job builds the core without the pricing module or runs the module suite | low | — | M |
-| 46 | G-027 | Seven nightly API-budget runs not yet observed and recorded | low | — | S |
-| 47 | G-047 | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | medium | — | S |
-| 48 | G-048 | An org on a private plan sees its plan id as the plan's name and no card with its own terms | medium | — | S |
-| 49 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
-| 50 | G-101 | F02's status block still says the project's unit system has no effect | low | — | S |
-| 51 | G-102 | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | low | — | S |
-| 52 | G-103 | The dashboard's Projects heading row is 14 px wider than a 320 px screen | low | — | S |
-| 53 | G-104 | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | medium | — | M |
-| 54 | G-050 | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | low | — | S |
-| 55 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
-| 56 | G-052 | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | medium | G-004 | L |
-| 57 | G-105 | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | low | — | S |
+| 11 | G-053 | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | medium | — | M |
+| 12 | G-006 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | medium | — | M |
+| 13 | G-007 | SSO sign-in skips the second factor, including for platform admins | medium | — | M |
+| 14 | G-012 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | medium | — | M |
+| 15 | G-014 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | low | — | S |
+| 16 | G-015 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | low | — | S |
+| 17 | G-016 | No UI test that a viewer sees the Changes tab | low | — | S |
+| 18 | G-017 | Member empty state: untested, and the Projects page points members to a button they don't have | low | — | S |
+| 19 | G-019 | The project's Activity tab names only the entity type, not the subject | low | — | S |
+| 20 | G-020 | Two primary buttons on the Models page | low | — | S |
+| 21 | G-021 | One hard-coded colour left in the viewer | low | — | S |
+| 22 | G-022 | Imperial output: no scenario test of the project unit system through the worker | low | — | S |
+| 23 | G-023 | Help menu, support contact and checkout-error link: no e2e test | low | — | S |
+| 24 | G-024 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | low | — | S |
+| 25 | G-025 | A second debounce implementation remains | low | — | S |
+| 26 | G-026 | Ten consecutive green accessibility sweeps never recorded | low | — | S |
+| 27 | G-028 | TF-159 ×10 acceptance run never done | low | — | S |
+| 28 | G-029 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | low | — | S |
+| 29 | G-030 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | low | — | S |
+| 30 | G-031 | The engine CLI prints a Python traceback for a truncated or non-IFC file | low | — | S |
+| 31 | G-032 | Unit-check message reads "the quantity is a area" | low | — | S |
+| 32 | G-033 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | low | — | S |
+| 33 | G-034 | CI's compare-baseline subset doesn't run the engine invariants strictly | low | — | S |
+| 34 | G-035 | The stale-edit question says "Its elements feed no line yet" | low | — | S |
+| 35 | G-036 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | low | — | S |
+| 36 | G-038 | Revit placeholder fire ratings ("FireRating") printed in client item texts | low | — | S |
+| 37 | G-039 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | low | — | S |
+| 38 | G-040 | An ASCII "m3" in a preset setting label shown to clients | low | — | S |
+| 39 | G-041 | The one-line BoQ header truncates the run figures at 1440 px | low | — | S |
+| 40 | G-042 | The Models page overflows at 390 px (423 px wide) | low | — | S |
+| 41 | G-043 | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | low | — | S |
+| 42 | G-044 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | low | — | S |
+| 43 | G-045 | A `TODO(owner)` left in the marketing page | low | — | S |
+| 44 | G-046 | Wall-clock assertions in the unit suites fail on a loaded machine | low | — | S |
+| 45 | G-018 | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | low | — | M |
+| 46 | G-037 | No CI job builds the core without the pricing module or runs the module suite | low | — | M |
+| 47 | G-027 | Seven nightly API-budget runs not yet observed and recorded | low | — | S |
+| 48 | G-047 | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | medium | — | S |
+| 49 | G-048 | An org on a private plan sees its plan id as the plan's name and no card with its own terms | medium | — | S |
+| 50 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
+| 51 | G-101 | F02's status block still says the project's unit system has no effect | low | — | S |
+| 52 | G-102 | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | low | — | S |
+| 53 | G-103 | The dashboard's Projects heading row is 14 px wider than a 320 px screen | low | — | S |
+| 54 | G-104 | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | medium | — | M |
+| 55 | G-050 | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | low | — | S |
+| 56 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
+| 57 | G-052 | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | medium | G-004 | L |
+| 58 | G-105 | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
