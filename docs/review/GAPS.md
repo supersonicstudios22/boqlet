@@ -2194,7 +2194,7 @@ or operator step it names is written down.
     `expect(line.getByTestId("position-no")).not.toBeEmpty()` — the first `sheet-line` after opening the first group
     (`sheet-group-toggle`, `clear-filters` just before) renders `<td data-testid="position-no"></td>` for 20 s
     (`large-sheet.tsx:781-782`, `l.positionNo ?? ""`). The timings it reported before failing are over budget too, so
-    the spec fails at `:292-293` once `:285` passes: a group tick to the bulk bar median 2,570 ms (2,582 / 2,526 / 2,570),
+    the spec fails at `:291-292` once `:285` passes: a group tick to the bulk bar median 2,570 ms (2,582 / 2,526 / 2,570),
     the shared filter by search median 4,789 ms (7,422 / 4,789 / 2,999), against 2,000. In the harness G-004 had
     1,050–1,082 ms and 1,963–2,105 ms.
   - The other two failures of the run are open gaps: `:137` search typing 203 ms (G-005), `:358` the 200k pick (G-006).
