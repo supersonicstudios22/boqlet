@@ -418,7 +418,7 @@ or operator step it names is written down.
 | G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
 | G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed | d70b72ad |
 | G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | fixed | 908ea33b |
-| G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | open |  |
+| G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | fixed |  |
 | G-034 | B-01 | CI's compare-baseline subset doesn't run the engine invariants strictly | leftover | low | — | fixed | 412304a9 |
 | G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | fixed | f89efaff |
 | G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | fixed | 88087258 |
@@ -444,6 +444,7 @@ or operator step it names is written down.
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | fixed | 16bd6f0f |
 | G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | open |  |
 | G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | open |  |
+| G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | open |  |
 
 ---
 
@@ -1508,6 +1509,22 @@ or operator step it names is written down.
 - **Acceptance criteria:** either the change with baseline numbers unchanged (0 differences) and S06 CPU seconds
   recorded, or a recorded decline.
 - **Tests:** an oriented-box equality test (`test_mesh_repair.py`) if the hull changes.
+- **Resolution:** declined with measurements (DEC-352); no engine code changed. Measured on S06 on the review
+  machine (12 CPUs, 2026-12-03, `time.process_time` over `parse_file`, every thread of the process counted): parse
+  **481 CPU s, 77 s wall** at the default kernel threads (532 CPU s / 87 s on a second run). In it `_hull2d` runs 968
+  times in **1.73 s** (median 48 points, p90 188, max 2,693) and `pset_dict` 9,702 times over 6,438 distinct sets in
+  **2.10 s**: together 0.8 % of the CPU. A per-set cache can save only the 3,264 repeat reads (≈ 0.7 s); a vectorised
+  hull at most its 1.7 s; and both run on the main thread while the kernel's threads work (DEC-124), so wall time
+  would not move. cProfile agrees: `run_geometry`'s own time (the kernel) 37.4 s, `half` 1.97 s, `prop_value` 2.5 s
+  of 76.9 s. The hull can't be made "vectorised" with 0 differences cheaply: scipy isn't in the pinned engine
+  (G-051; a new package changes the locked image, lane 1's), and shapely's GEOS hull decides near-collinear points
+  with exact predicates where the chain uses floats, so on a rectangle footprint a different hull can let another of
+  its equal-area edges win and flip `obbAxes`' sign. Found on the way (**G-106**): the billed CPU is the kernel's
+  threads, not Python: S06 at `BOQLET_KERNEL_THREADS=1` 152 CPU s / 157 s wall, 4 threads 369 / 82, 12 threads
+  481–533 / 77–87. Slow checks for the batch: none (`git diff --stat`: `docs/review/GAPS.md`,
+  `docs/review/BLUEPRINT.md`, `docs/changelog.md`; no `engine/`, `presets/`, `packages/`, `apps/app` or
+  `services/api` file), so not `verify-quantities`, either layer of `compare-baseline`, `npm run test`, the build or
+  `mvn verify`.
 
 ### G-034 · CI's compare-baseline subset doesn't run the engine invariants strictly
 - **Source:** B-01 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
@@ -2218,6 +2235,25 @@ or operator step it names is written down.
   recorded runner budget, with 2 s kept as the target in `nfr.md`); every line of an opened group shows its position number.
 - **Tests:** a unit or Java test that a grouped page with a section filter (after a cleared search) carries
   `positionNo`; the `@perf` specs (left to CI, nightly).
+### G-106 · S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time
+- **Source:** G-033 (found while fixing; B-23 "the CPU is billed", E-20) · **Type:** leftover · **Severity:** low ·
+  **Depends on:** — · **Effort:** S
+- **What exists (evidence):** S06 parsed in a fresh process per setting on the review machine (12 CPUs, 2026-12-03,
+  `time.process_time` over `parse_file`): `BOQLET_KERNEL_THREADS=1` 152 CPU s, 157 s wall; 4 threads 369 CPU s, 82 s;
+  12 (the default, every CPU) 481–533 CPU s, 77–87 s. Past 4 threads the wall time no longer falls while the CPU
+  seconds grow by a third. `nfr.md`'s kernel-threads table (E-20) records time and peak memory only, and its default
+  ("every CPU") was chosen for time; DEC-124 / N-41 treat the kernel as a time bound, not as the billed CPU.
+- **Missing / wrong:** no measurement of CPU seconds per thread count on the pilot's worker, and no decision on the
+  default that weighs billed CPU against the parse's time.
+- **Fix approach:** measure S06 and S07 CPU seconds and wall time at 1, 2, 4 and every CPU on the pilot worker's
+  image (or the stack's worker), add a CPU column to `nfr.md`'s table, and record the default (`BOQLET_KERNEL_THREADS`
+  in the pilot's compose, or the code's default) with a decision.
+- **Files:** `docs/architecture/nfr.md`, `docs/decisions.md`, the pilot compose / `engine/ifc_boq/parse.py`
+  (`kernel_threads`) if the default changes.
+- **Acceptance criteria:** CPU seconds per thread count recorded for S06 and S07 on the worker's image; the default
+  chosen and recorded with its reason.
+- **Tests:** none beyond the measurement; a changed default must leave both layers of compare-baseline at 0
+  differences (unverified that the kernel's results are independent of its thread count).
 
 ## 6. Order of work
 
@@ -2283,5 +2319,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 56 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
 | 57 | G-052 | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | medium | G-004 | L |
 | 58 | G-105 | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | low | — | S |
+| 59 | G-106 | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
