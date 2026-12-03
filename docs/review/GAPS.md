@@ -445,6 +445,7 @@ or operator step it names is written down.
 | G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | open |  |
 | G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | open |  |
 | G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | open |  |
+| G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | open |  |
 
 ---
 
@@ -2255,6 +2256,33 @@ or operator step it names is written down.
 - **Tests:** none beyond the measurement; a changed default must leave both layers of compare-baseline at 0
   differences (unverified that the kernel's results are independent of its thread count).
 
+### G-054 · CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another
+- **Source:** the owner, during `/fix-gaps all` (2026-12-03; every push batch waits for CI) · **Type:** leftover ·
+  **Severity:** medium · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** B-08 (tests that run in the time the runner has); the batch workflow of `/fix-gaps` (a batch
+  is pushed only after the previous run on `main` is green), so CI's wall time paces every batch.
+- **What exists (evidence):** run 46889212330 (`main`, green): "Core API, PostgreSQL workers and HTTP contract"
+  66 min, every other job ≤ 6 min (in parallel), the deploy 10 min; run 46919706978: 55 min. Of the 66, the step
+  "Verify the core and the native workflow" (`mvn verify`, `ci.yml:40-58`) is 64, and of those
+  `NativeWorkerTest` is 61 (3,668 s for 8 tests): `sharedScenariosPassAgainstJava` (`BOQLET_NATIVE_SCENARIOS`, about
+  20 min on the review machine), `browserSmokeAgainstJava` (`BOQLET_BROWSER_SMOKE`, the `e2e-java` specs) and the
+  resilience tests (`BOQLET_NATIVE_RESILIENCE`) run in one JVM, one after another, on a 2-CPU runner with
+  `BOQLET_TEST_TIME_FACTOR=2`. A docs-only push (the batches' commit-hash commits) runs the same 55–66 minutes.
+- **Missing / wrong:** the slow parts are independent but serial; nothing skips them for a change that can't affect them.
+- **Fix approach:** split the job into parallel jobs, each setting only its own switch: (1) `mvn verify` with the
+  queue and resilience tests, (2) the shared scenarios (`BOQLET_NATIVE_SCENARIOS=1`), (3) the browser smoke
+  (`BOQLET_BROWSER_SMOKE=1`); keep each job's setup cached (Maven, npm, pip, Playwright browsers) and make the deploy
+  `needs:` all three. If the longest is still over about 30 min, shard it (Playwright `--shard`, a scenario filter
+  list via `BOQLET_SCENARIO_FILTER`). Optionally, a path filter that skips the three for a push touching only
+  `docs/` (decide with care: every push deploys, P51; record it as a decision). Keep the job names the branch
+  protection and `docs/testing/README.md` name, or update both.
+- **Files:** `.github/workflows/ci.yml`, `docs/testing/README.md` (CI section), possibly
+  `services/api/src/test/java/com/boqlet/api/NativeWorkerTest.java` (only if a switch must be split further).
+- **Acceptance criteria:** a green CI run on `main` whose wall time (push to deploy start) is ≤ 35 min, with the same
+  tests run as before (the scenario and browser-smoke counts in the job summaries equal the last run's); the
+  deploy still waits for every test job.
+- **Tests:** the CI run itself (compare test counts against run 46889212330).
+
 ## 6. Order of work
 
 Dependencies first, then severity, then the cheaper fix first within a severity.
@@ -2270,55 +2298,56 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 7 | G-011 | Engine messages format numbers in the UI locale, not the firm's number format | medium | — | S |
 | 8 | G-013 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | medium | — | S |
 | 9 | G-004 | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | medium | G-003 | M |
-| 10 | G-005 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | medium | — | M |
-| 11 | G-053 | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | medium | — | M |
-| 12 | G-006 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | medium | — | M |
-| 13 | G-007 | SSO sign-in skips the second factor, including for platform admins | medium | — | M |
-| 14 | G-012 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | medium | — | M |
-| 15 | G-014 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | low | — | S |
-| 16 | G-015 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | low | — | S |
-| 17 | G-016 | No UI test that a viewer sees the Changes tab | low | — | S |
-| 18 | G-017 | Member empty state: untested, and the Projects page points members to a button they don't have | low | — | S |
-| 19 | G-019 | The project's Activity tab names only the entity type, not the subject | low | — | S |
-| 20 | G-020 | Two primary buttons on the Models page | low | — | S |
-| 21 | G-021 | One hard-coded colour left in the viewer | low | — | S |
-| 22 | G-022 | Imperial output: no scenario test of the project unit system through the worker | low | — | S |
-| 23 | G-023 | Help menu, support contact and checkout-error link: no e2e test | low | — | S |
-| 24 | G-024 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | low | — | S |
-| 25 | G-025 | A second debounce implementation remains | low | — | S |
-| 26 | G-026 | Ten consecutive green accessibility sweeps never recorded | low | — | S |
-| 27 | G-028 | TF-159 ×10 acceptance run never done | low | — | S |
-| 28 | G-029 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | low | — | S |
-| 29 | G-030 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | low | — | S |
-| 30 | G-031 | The engine CLI prints a Python traceback for a truncated or non-IFC file | low | — | S |
-| 31 | G-032 | Unit-check message reads "the quantity is a area" | low | — | S |
-| 32 | G-033 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | low | — | S |
-| 33 | G-034 | CI's compare-baseline subset doesn't run the engine invariants strictly | low | — | S |
-| 34 | G-035 | The stale-edit question says "Its elements feed no line yet" | low | — | S |
-| 35 | G-036 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | low | — | S |
-| 36 | G-038 | Revit placeholder fire ratings ("FireRating") printed in client item texts | low | — | S |
-| 37 | G-039 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | low | — | S |
-| 38 | G-040 | An ASCII "m3" in a preset setting label shown to clients | low | — | S |
-| 39 | G-041 | The one-line BoQ header truncates the run figures at 1440 px | low | — | S |
-| 40 | G-042 | The Models page overflows at 390 px (423 px wide) | low | — | S |
-| 41 | G-043 | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | low | — | S |
-| 42 | G-044 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | low | — | S |
-| 43 | G-045 | A `TODO(owner)` left in the marketing page | low | — | S |
-| 44 | G-046 | Wall-clock assertions in the unit suites fail on a loaded machine | low | — | S |
-| 45 | G-018 | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | low | — | M |
-| 46 | G-037 | No CI job builds the core without the pricing module or runs the module suite | low | — | M |
-| 47 | G-027 | Seven nightly API-budget runs not yet observed and recorded | low | — | S |
-| 48 | G-047 | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | medium | — | S |
-| 49 | G-048 | An org on a private plan sees its plan id as the plan's name and no card with its own terms | medium | — | S |
-| 50 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
-| 51 | G-101 | F02's status block still says the project's unit system has no effect | low | — | S |
-| 52 | G-102 | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | low | — | S |
-| 53 | G-103 | The dashboard's Projects heading row is 14 px wider than a 320 px screen | low | — | S |
-| 54 | G-104 | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | medium | — | M |
-| 55 | G-050 | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | low | — | S |
-| 56 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
-| 57 | G-052 | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | medium | G-004 | L |
-| 58 | G-105 | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | low | — | S |
-| 59 | G-106 | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | low | — | S |
+| 10 | G-054 | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | medium | — | S |
+| 11 | G-005 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | medium | — | M |
+| 12 | G-053 | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | medium | — | M |
+| 13 | G-006 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | medium | — | M |
+| 14 | G-007 | SSO sign-in skips the second factor, including for platform admins | medium | — | M |
+| 15 | G-012 | Settings-answered questions (E-46): planned Java and scenario tests missing; no link from "How it is calculated" | medium | — | M |
+| 16 | G-014 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | low | — | S |
+| 17 | G-015 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | low | — | S |
+| 18 | G-016 | No UI test that a viewer sees the Changes tab | low | — | S |
+| 19 | G-017 | Member empty state: untested, and the Projects page points members to a button they don't have | low | — | S |
+| 20 | G-019 | The project's Activity tab names only the entity type, not the subject | low | — | S |
+| 21 | G-020 | Two primary buttons on the Models page | low | — | S |
+| 22 | G-021 | One hard-coded colour left in the viewer | low | — | S |
+| 23 | G-022 | Imperial output: no scenario test of the project unit system through the worker | low | — | S |
+| 24 | G-023 | Help menu, support contact and checkout-error link: no e2e test | low | — | S |
+| 25 | G-024 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | low | — | S |
+| 26 | G-025 | A second debounce implementation remains | low | — | S |
+| 27 | G-026 | Ten consecutive green accessibility sweeps never recorded | low | — | S |
+| 28 | G-028 | TF-159 ×10 acceptance run never done | low | — | S |
+| 29 | G-029 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | low | — | S |
+| 30 | G-030 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | low | — | S |
+| 31 | G-031 | The engine CLI prints a Python traceback for a truncated or non-IFC file | low | — | S |
+| 32 | G-032 | Unit-check message reads "the quantity is a area" | low | — | S |
+| 33 | G-033 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | low | — | S |
+| 34 | G-034 | CI's compare-baseline subset doesn't run the engine invariants strictly | low | — | S |
+| 35 | G-035 | The stale-edit question says "Its elements feed no line yet" | low | — | S |
+| 36 | G-036 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | low | — | S |
+| 37 | G-038 | Revit placeholder fire ratings ("FireRating") printed in client item texts | low | — | S |
+| 38 | G-039 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | low | — | S |
+| 39 | G-040 | An ASCII "m3" in a preset setting label shown to clients | low | — | S |
+| 40 | G-041 | The one-line BoQ header truncates the run figures at 1440 px | low | — | S |
+| 41 | G-042 | The Models page overflows at 390 px (423 px wide) | low | — | S |
+| 42 | G-043 | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | low | — | S |
+| 43 | G-044 | Stale docs: Keycloak in pilot.md, wordmark note, roadmap "Later", known-limitations lines, PROGRESS hashes | low | — | S |
+| 44 | G-045 | A `TODO(owner)` left in the marketing page | low | — | S |
+| 45 | G-046 | Wall-clock assertions in the unit suites fail on a loaded machine | low | — | S |
+| 46 | G-018 | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | low | — | M |
+| 47 | G-037 | No CI job builds the core without the pricing module or runs the module suite | low | — | M |
+| 48 | G-027 | Seven nightly API-budget runs not yet observed and recorded | low | — | S |
+| 49 | G-047 | Edits import reads a position Ref with a regex built from the workbook's separator (quadratic per cell) | medium | — | S |
+| 50 | G-048 | An org on a private plan sees its plan id as the plan's name and no card with its own terms | medium | — | S |
+| 51 | G-049 | Decisions table: the header's columns don't line up with the rows', and "Decided" overflows into "Note" | low | — | S |
+| 52 | G-101 | F02's status block still says the project's unit system has no effect | low | — | S |
+| 53 | G-102 | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | low | — | S |
+| 54 | G-103 | The dashboard's Projects heading row is 14 px wider than a 320 px screen | low | — | S |
+| 55 | G-104 | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | medium | — | M |
+| 56 | G-050 | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | low | — | S |
+| 57 | G-051 | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | medium | — | S |
+| 58 | G-052 | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | medium | G-004 | L |
+| 59 | G-105 | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | low | — | S |
+| 60 | G-106 | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
