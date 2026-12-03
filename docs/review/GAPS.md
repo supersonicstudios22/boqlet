@@ -1622,6 +1622,18 @@ or operator step it names is written down.
   and docs: `git diff --stat`: `.github/workflows/ci.yml`, `.github/workflows/nightly.yml`,
   `scripts/remove-modules.mjs`, docs); it can't affect `verify-quantities`, `compare-baseline`, `mvn verify`, the app
   build or `npm run test`.
+- **Follow-up (CI 46919706978):** `core-only`'s first run on `7ede0f09` failed at its first real step:
+  `remove-modules: apps/app/messages/en-XA/pricing.json is missing`. `en-XA` is the pseudo-locale
+  `apps/app/scripts/pseudo-locale.mjs` generates from `messages/en` (git-ignored, absent in a fresh checkout); the run
+  above was in a working tree that had it. The script now requires only tracked paths and removes generated ones
+  (`en-XA/pricing.json`) when present; the pseudo-locale is regenerated from `en` before typecheck and build, so without
+  `en/pricing.json` no pricing namespace comes back (checked: none after `typecheck`), and a stale copy is deleted
+  (checked with one planted). modules.md's checklist says so. The whole job was then run in a fresh detached worktree of
+  `main` (no `en-XA`, as on CI), step by step with the job's env (`IFC_BOQ_SKIP_ENGINE_SETUP=1`): `npm ci` green; the
+  script removed 8 tracked paths and rewrote 7 lines; `npm run typecheck` green; `npm run lint` green; `test:app` 152
+  files, 793 tests green; `build:app` green; `mvn -B -ntp -f services/api/pom.xml verify` BUILD SUCCESS (193 tests, 8
+  skipped: the native suites, off without `BOQLET_NATIVE_*` as in the job), locally on Java 22 (the job uses 21) and
+  Windows. Nothing else in the job was wrong.
 
 ### G-038 · Revit placeholder fire ratings ("FireRating") printed in client item texts
 - **Source:** E-16 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S

@@ -98,7 +98,8 @@ the same transaction commit; the module's handlers never block or fail a core tr
 - **Off for the platform** (`boqlet.modules.pricing.enabled` unset or false; the app built without
   `MODULE_PRICING=1`): the module isn't registered at all; `/pricing/**` is an unknown route.
 - **Removal checklist:** delete `apps/app/src/modules/pricing`, `apps/app/messages/*/pricing.json`
-  and the module's lines in `src/modules.ts`, `src/module-namespaces.ts` and `next.config.ts` (`MODULE_AREAS`); delete
+  (`en` and `sr`; `en-XA` is generated from `en` and git-ignored, so it goes if present and isn't regenerated without
+  `en/pricing.json`) and the module's lines in `src/modules.ts`, `src/module-namespaces.ts` and `next.config.ts` (`MODULE_AREAS`); delete
   `services/api/src/main/java/com/boqlet/pricing`, its tests (`src/test/java/com/boqlet/pricing`),
   `db/migration-pricing` and the line in the auto-configuration list; delete `packages/pricing-api`
   and `tests/modules`; drop the schema `pricing`; remove `pricingModule` from plans and overrides. The core builds, migrates and passes
