@@ -6446,7 +6446,10 @@ components:
       description: >-
         An engine Question (boq-result.schema.json, Question) joined with the project's decision for it.
         Its fields are listed one by one because the generated Question schema allows no other
-        properties, so an allOf with it could never validate (FE-010, like RunLine).
+        properties, so an allOf with it could never validate (FE-010, like RunLine). A question the run
+        no longer asks because a decision answered it is listed as stored with that decision; when the firm's
+        resolution settings had answered it (`settingsAnswer`), it is listed as the project's question instead:
+        no `settingsAnswer`, `code: question.settings_for_project` with the same params (review G-105).
       required: [id, kind, blocking, message, answer, answeredAfterRun]
       properties:
         id: { $ref: "../types/schema/boq-result.schema.json#/definitions/Question/properties/id" }

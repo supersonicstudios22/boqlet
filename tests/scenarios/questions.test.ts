@@ -341,6 +341,11 @@ describe("questions the firm's settings answered (review E-46, G-012)", () => {
     const after = await questionsOf(api, second.id);
     // Listed as answered by the project's decision (TF-137), not asked again.
     expect(after.filter((q) => q.id === id).map((q) => [q.decision?.answer, q.answeredAfterRun])).toEqual([["reported", false]]);
+    // ... as the project's question, no longer the firm's (G-105): no `settingsAnswer`, its own sentence, the same params
+    const projects = after.find((q) => q.id === id)!;
+    expect(projects.settingsAnswer).toBeUndefined();
+    expect(projects).toMatchObject({ kind: "contradiction", blocking: false, code: "question.settings_for_project", params: question.params, suggestion: "geometry" });
+    expect(projects.message).toContain("your firm's resolution settings use the volume measured from the geometry");
     expect(second.stats!.questions).toBe(after.filter((q) => !q.settingsAnswer && !q.decision).length);
     const byProject = decisionsOn(await partyWall(second.id), id);
     expect(byProject.length).toBe(bySettings.length);

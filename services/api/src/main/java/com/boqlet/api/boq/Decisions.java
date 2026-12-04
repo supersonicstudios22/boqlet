@@ -261,8 +261,8 @@ public class Decisions {
         for (JsonNode applied : run.snapshot().path("decisions")) {
             var key = applied.path("questionId").asText();
             original.put(key, applied.get("answer"));
-            if (applied.path("question").isObject() && (used == null || answered.contains(key))) {
-                rows.putIfAbsent(key, json.object(applied.path("question")));
+            if (applied.path("question").isObject() && (used == null || answered.contains(key)) && !rows.containsKey(key)) {
+                rows.put(key, forProject(json.object(applied.path("question"))));
             }
         }
         var ordered = new ArrayList<>(rows.values());
@@ -284,6 +284,30 @@ public class Decisions {
             if (firm.containsKey(key)) question.setFirmAnswer(firm.get(key).view());
             return question;
         }).toList();
+    }
+
+    private static final Map<String, String> SETTINGS_WORDS = Map.of("geometry", "measured from the geometry",
+            "reported", "stated in the file");
+
+    /**
+     * A stored question listed again for a run that applied the project's decision on it (review G-105). One the firm's
+     * resolution settings had answered (`settingsAnswer`, E-46) is now the project's: the run used the project's
+     * answer, so it loses `settingsAnswer` and asks which answer this project uses, the firm's as background
+     * (`question.settings_for_project`, the same params). Its id stays (CLAUDE.md rule 9); any other question is
+     * listed as it was asked.
+     */
+    static ObjectNode forProject(ObjectNode stored) {
+        if (!stored.hasNonNull("settingsAnswer")) return stored;
+        var question = stored.deepCopy();
+        String firm = question.path("settingsAnswer").asText();
+        question.remove("settingsAnswer");
+        question.put("code", "question.settings_for_project");
+        var params = question.path("params");
+        String answer = params.path("answer").asText(firm);
+        question.put("message", "%d x %s '%s': your firm's resolution settings use the %s %s. Which should this project use?"
+                .formatted(params.path("count").asInt(question.path("occurrences").asInt()), params.path("ifcClass").asText(),
+                        params.path("typeName").asText(), params.path("quantity").asText(), SETTINGS_WORDS.getOrDefault(answer, answer)));
+        return question;
     }
 
     /** The project's name answers as dictionary entries (review D-39: the setup wizard's "start from a BoQ"). */

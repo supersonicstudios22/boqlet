@@ -346,7 +346,9 @@ export interface Question {
   candidates?: string[];
   /**
    * The firm's answer when its resolution settings answered this question (`contradictionPreferences`, review E-46):
-   * already used in this run, never blocking, listed so a project can answer otherwise (its decision wins).
+   * already used in this run, never blocking, listed so a project can answer otherwise (its decision wins). The API
+   * lists a run that applied the project's decision on it without `settingsAnswer`, as the project's question
+   * (`question.settings_for_project`, review G-105).
    */
   settingsAnswer?: string;
   /**

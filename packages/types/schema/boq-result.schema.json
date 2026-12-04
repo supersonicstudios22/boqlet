@@ -2745,7 +2745,7 @@
         },
         "settingsAnswer": {
           "type": "string",
-          "description": "The firm's answer when its resolution settings answered this question (`contradictionPreferences`, review E-46): already used in this run, never blocking, listed so a project can answer otherwise (its decision wins)."
+          "description": "The firm's answer when its resolution settings answered this question (`contradictionPreferences`, review E-46): already used in this run, never blocking, listed so a project can answer otherwise (its decision wins). The API lists a run that applied the project's decision on it without `settingsAnswer`, as the project's question (`question.settings_for_project`, review G-105)."
         },
         "modelIds": {
           "type": "array",
@@ -2786,6 +2786,7 @@
       "enum": [
         "question.unknown_name",
         "question.settings_answered",
+        "question.settings_for_project",
         "question.unmatched",
         "question.contradiction",
         "question.contradiction_external",

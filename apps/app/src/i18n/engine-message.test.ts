@@ -25,6 +25,8 @@ const WARNINGS_ON_FALLBACK = ["rule_set"];
 const EXAMPLES: Record<string, Record<string, unknown>> = {
   "question.unknown_name": { field: "space_name", raw: "Roof", count: 1, blocking: false },
   "question.settings_answered": { count: 3, ifcClass: "IfcWall", typeName: "Party Wall", quantity: "thickness", answer: "geometry" },
+  // written by the API (Decisions.forProject, review G-105), with the params of the settings-answered question
+  "question.settings_for_project": { count: 3, ifcClass: "IfcWall", typeName: "Party Wall", quantity: "volume", answer: "geometry" },
   "question.unmatched": { count: 2, ifcClass: "IfcBeam", name: "W310X60" },
   "question.contradiction": { count: 3, ifcClass: "IfcWall", typeName: "Party Wall", quantity: "thickness", minDifference: -0.1554, maxDifference: -0.1036, reported: 0.55, geometry: 0.493, source: "material layer set", unit: "m" },
   "question.contradiction_external": { count: 2, ifcClass: "IfcWall", typeName: "Exterior wall 300", says: "external", isExternal: false },

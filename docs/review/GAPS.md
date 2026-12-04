@@ -442,7 +442,7 @@ or operator step it names is written down.
 | G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | fixed |  |
 | G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | open |  |
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | fixed | 16bd6f0f |
-| G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | open |  |
+| G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | fixed |  |
 | G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | open |  |
 | G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | open |  |
 | G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | fixed | d184310d |
@@ -2364,6 +2364,43 @@ or operator step it names is written down.
 - **Acceptance criteria:** after the project answers, the next run's row has no `settingsAnswer` and is listed with the
   project's answered questions.
 - **Tests:** the scenario's second-run assertion; a Java or app unit test.
+- **Resolution:** fixed in the API, not the app (DEC-355): `GET /runs/{id}/questions` is what every client reads
+  about a run, and `settingsAnswer` says the run used the firm's answer, which is false once a run applied the
+  project's decision; regrouping in the app's `splitByEffect` would leave that statement wrong for every other client
+  (and `stats.questions` reads the same field). Only `Decisions.questions` re-adds a stored question (the engine emits
+  only the ids a decision answered, TF-137), so `Decisions.forProject` does it there: a stored question with
+  `settingsAnswer` is listed without it, with a new message code `question.settings_for_project` ("{count} ×
+  {ifcClass} “{typeName}”: your firm's resolution settings use the {quantity} {answer}. Which should this project
+  use?") and the same id (rule 9), params, choices and suggestion; any other stored question is listed as asked, and
+  the decision's own stored question (Decisions page, CSV) is untouched. The contradiction's own code was not
+  possible (its stated and measured values are not in the stored question; the API computes nothing). Types first:
+  `QuestionCode` gains the code (`npm run codegen`), the contract describes it on `QuestionWithDecision` (C111,
+  `npm run api:gen`), and `messages/{en,sr}/engine.json` translate it. The app needed no code change: without
+  `settingsAnswer` the row is in the main list, answered. Tests: `SettingsQuestionForProjectTest` (Java, 2: the
+  settings row becomes the project's with the same id, params, choices and suggestion and the stored node unchanged;
+  any other question as asked) fails with `forProject` returning the stored question (proved); the scenario
+  `questions.test.ts` "questions the firm's settings answered" now asserts the second run's row has no
+  `settingsAnswer`, `code: question.settings_for_project`, the first run's params and suggestion "geometry": red on
+  the unfixed stack (`expected 'geometry' to be undefined`, 11 of 12 passed), green after `local:up` (12 passed) and
+  on the native harness (`NativeWorkerTest#sharedScenariosPassAgainstJava`, `BOQLET_SCENARIO_FILTER=questions`,
+  BUILD SUCCESS); `engine-message.test.ts` gains the code's example params (every `QuestionCode` must render).
+  Confirmed with Playwright on `next dev` (:3000) against the rebuilt stack, on the scenario's "Settings Firm"
+  BoQ: no "Answered by your firm's resolution settings" group; under "Show: Answered" the row reads "1 × IfcWall
+  “Party Wall - CMU Residential Unit Dimising Wall”: your firm's resolution settings use the volume measured from the
+  geometry. Which should this project use?", "Answer: Use the volume stated in the file", the geometry option marked
+  suggested. Other checks: `RunQuestionCountsTest` (2 passed), app `typecheck` and `lint`, app
+  `src/i18n` and `src/features/questions` (98 passed), `check-locale sr engine`, `tests` and `packages/types`
+  typecheck, `api:lint`. Slow checks for the batch: `mvn verify` with the CI variables (`services/api`, the contract
+  and `tests/scenarios` changed); the full `npm run test` and `npm run build:app` (`apps/app` and `packages/`
+  changed); `verify-quantities` and the engine layer of `compare-baseline` only because `packages/types` changed (an
+  added enum value the engine never writes: no quantity, text or question can move); the stack layer of
+  `compare-baseline` because the API changed (only the questions listing, which the baseline does not hold). Nothing
+  left to CI beyond the batch's usual run. `git diff --stat`: `apps/app/messages/{en,sr}/engine.json`, `apps/app/src/i18n/engine-message.test.ts`, `packages/types/src/{engine,messages}.ts`
+  (+ the generated `boq-result.schema.json`), `packages/api/openapi.yaml` (+ `src/schema.d.ts`),
+  `services/api/.../boq/Decisions.java` (+ `SettingsQuestionForProjectTest.java`), `tests/scenarios/questions.test.ts`,
+  docs (17 files, +141 -15). Test data left on the local stack: one more "Settings Firm" org per scenario run (two
+  today); `settings-answered-mx90zrh8-7fvp@example.com` (org `settings-mx90zsl3s9p`) has the password "a long g105
+  check password" and its setup marked done for the Playwright check.
 
 
 ### G-051 · The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results

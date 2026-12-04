@@ -6318,7 +6318,7 @@ export interface components {
             elementLogMore?: boolean;
             reviewComments?: components["schemas"]["ReviewComment"][];
         };
-        /** @description An engine Question (boq-result.schema.json, Question) joined with the project's decision for it. Its fields are listed one by one because the generated Question schema allows no other properties, so an allOf with it could never validate (FE-010, like RunLine). */
+        /** @description An engine Question (boq-result.schema.json, Question) joined with the project's decision for it. Its fields are listed one by one because the generated Question schema allows no other properties, so an allOf with it could never validate (FE-010, like RunLine). A question the run no longer asks because a decision answered it is listed as stored with that decision; when the firm's resolution settings had answered it (`settingsAnswer`), it is listed as the project's question instead: no `settingsAnswer`, `code: question.settings_for_project` with the same params (review G-105). */
         QuestionWithDecision: {
             id: components["schemas"]["id"];
             kind: components["schemas"]["QuestionKind"];
@@ -7041,7 +7041,7 @@ export interface components {
          * @description Stable IDs for engine messages. The English fallback remains in each result.
          * @enum {string}
          */
-        QuestionCode: "question.unknown_name" | "question.settings_answered" | "question.unmatched" | "question.contradiction" | "question.contradiction_external" | "question.contradiction_material" | "question.unclassified" | "question.classification_conflict" | "question.missing_data" | "question.orphan_override" | "question.stale_override" | "question.overlap" | "question.double_claim" | "question.duplicate_conflict" | "question.alignment";
+        QuestionCode: "question.unknown_name" | "question.settings_answered" | "question.settings_for_project" | "question.unmatched" | "question.contradiction" | "question.contradiction_external" | "question.contradiction_material" | "question.unclassified" | "question.classification_conflict" | "question.missing_data" | "question.orphan_override" | "question.stale_override" | "question.overlap" | "question.double_claim" | "question.duplicate_conflict" | "question.alignment";
         guids: string[];
         /** @description For unknown_name: the field and raw text. */
         field: string;
@@ -7071,7 +7071,7 @@ export interface components {
         candidates: string[];
         /** @description In a federated run: the models (`ModelReport.id`) whose elements the question names, in model order (review C-19), so questions can be filtered and grouped by discipline. Absent in a single-model run. */
         modelIds: string[];
-        /** @description The firm's answer when its resolution settings answered this question (`contradictionPreferences`, review E-46): already used in this run, never blocking, listed so a project can answer otherwise (its decision wins). */
+        /** @description The firm's answer when its resolution settings answered this question (`contradictionPreferences`, review E-46): already used in this run, never blocking, listed so a project can answer otherwise (its decision wins). The API lists a run that applied the project's decision on it without `settingsAnswer`, as the project's question (`question.settings_for_project`, review G-105). */
         settingsAnswer: string;
         /**
          * @description Existing warning codes are also used by consumers to filter warnings.
