@@ -41,6 +41,7 @@ starts. PostgreSQL 16 everywhere (`postgres:16-alpine`).
 | `V55__plan_request_close` | columns `plan_requests.closed_reason` (1–2000 characters), `closed_by` (review E-25) |
 | `V56__model_version_archived` | column `model_versions.archived_at`: an archived version is in no version picker (review E-26) |
 | `V57__provider_session_revocations_stopped` | trigger `sessions_revoke_provider` and function `queue_provider_session_revocation` dropped, `provider_session_revocations` emptied: the OIDC sign-in that read it is removed (D209, review E-24b). The table stays while the previous release, which a rollback starts, still prunes it; a later migration drops it |
+| `V58__run_line_elements_by_run` | `run_line_elements`' foreign key is to `runs(id)` (`ON DELETE CASCADE`) instead of `run_lines(run_id, line_key)`: the per-link check on uncommitted lines took a wrong index (95 s for a 50,000-line run) and a lines delete cascaded once per line; whoever deletes a run's lines deletes its links (review G-107) |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes (its checksum
 covers every shipped preset file): a system preset whose file differs from its latest published version, or whose
@@ -126,7 +127,7 @@ Not built: `billing_events` (no billing provider, D7).
 | `review_comments` | id, revision_id, by, text, line_key null, outcome null | idx(revision_id) |
 | `runs` | id, revision_id, org_id, job_id, status, request jsonb (or request_key), snapshot_versions jsonb, result_key, xlsx_key, stats jsonb, models jsonb, building jsonb, engine_version, error jsonb, created_by, finished_at | idx(revision_id, created_at) |
 | `run_lines` | run_id, line_key, sort_index, rule_id, rule_kind, description, unit, quantity numeric null, source, family, keys jsonb, codes jsonb, location jsonb, tags text[], notes text[], trace jsonb, overridden jsonb null, position_no text, group_paths jsonb (system → path string, for server-side grouping) | pk(run_id, line_key), idx(run_id, sort_index), gin(group_paths) |
-| `run_line_elements` | run_id, line_key, guid, model_version_id, quantity numeric null | idx(run_id, guid), idx(run_id, line_key) |
+| `run_line_elements` | run_id, line_key, guid, model_version_id, quantity numeric null | fk(run_id) → runs (V58: not to run_lines, G-107), idx(run_id, guid), idx(run_id, line_key) |
 | `run_questions` | run_id, question_id, kind, blocking, message, code, params jsonb, answer_type jsonb, guids text[], field, raw, occurrences, suggestion jsonb | pk(run_id, question_id) |
 | `run_warnings` | run_id, seq, code, message, params jsonb, guids text[], rule_id | pk(run_id, seq) |
 | `run_log_entries` | run_id, seq, stage, level, message, code, params jsonb, rule_id, line_key, guid, data jsonb | pk(run_id, seq), idx(run_id, stage), idx(run_id, line_key), idx(run_id, guid) where stage = measure (V26) |

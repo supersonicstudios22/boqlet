@@ -446,7 +446,7 @@ or operator step it names is written down.
 | G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | open |  |
 | G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | open |  |
 | G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | fixed | d184310d |
-| G-107 | Nightly 47257459057 (found by G-027, E-44) | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | partial | medium | — | open |  |
+| G-107 | Nightly 47257459057 (found by G-027, E-44) | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | partial | medium | — | fixed |  |
 | G-055 | G-005 (found while fixing) | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | regressed | medium | — | open |  |
 | G-108 | The owner (2026-12-04, lane 2 may run the harness, DEC-371) | The native harness's app port is fixed at 3100: two harnesses can't run side by side | leftover | low | — | fixed | 2f2a6ac1 |
 | G-056 | Orchestrator's batch check (2026-12-04, batch 5) | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | leftover | low | — | open |  |
@@ -2459,7 +2459,7 @@ or operator step it names is written down.
 - **What exists (evidence):** G-004 measured the 50,000-line sheet (the Duplex run inflated as `/_test/runs/{id}/inflate` does, production build, the local stack; nfr.md "BoQ sheet, 50,000 lines"): first rows 3.0–3.5 s, a search 2.5–3.7 s per request, a group's first lines 2.9 s; the change report's first lines (0.96 s) and a group tick (at once, keys 0.9 s) are within budget. Every grouped read (`RunReads.groups` / `builtInGroups`, the `query` filter, the section filter, the page) reads `run_lines.line`, about 4.8 KB of JSON per line stored compressed: one read of 50,000 lines decompresses about 240 MB (0.5 s of SQL for the cheapest scan here; the search predicate reads it twice, the groups once more). D296 keeps the nightly at 25,000 lines until this holds.
 - **Missing / wrong:** E-30b's acceptance at 50,000 lines is not met for the first rows, the shared filter's search and a group's lines.
 - **Fix approach:** give the grouped reads narrow stored data written once per run: generated stored columns on `run_lines` (the codes, unit, quantity, excluded, display, storey/location, rule, source flags, and a search text with description, codes, titles and item texts, lower-cased) or a per-run summary table filled by `RunIndex` at ingestion; point `RunReads.where`, `section`, `groups` and `builtInGroups` at them (the full JSON only for the page's own lines). Measure the ingestion cost against the 50,000-line budget (nfr.md, E-44) and the migration's time on the pilot's `run_lines`. Then set the nightly's `BOQLET_PERF_LARGE_LINES` default to 50,000 (D296).
-- **Files:** `services/api/src/main/resources/db/migration/V58__*.sql`, `services/api/.../boq/RunReads.java`, `RunIndex.java`, `apps/app/e2e-java/perf.spec.ts`, `docs/architecture/nfr.md`, `docs/architecture/database.md`.
+- **Files:** `services/api/src/main/resources/db/migration/V59__*.sql` (V58 is G-107's), `services/api/.../boq/RunReads.java`, `RunIndex.java`, `apps/app/e2e-java/perf.spec.ts`, `docs/architecture/nfr.md`, `docs/architecture/database.md`.
 - **Acceptance criteria:** at 50,000 lines the `@perf` large-sheet tests pass in the nightly (`BOQLET_PERF_LARGE_LINES=50000`, then the default); 50,000-line ingestion stays within its nightly gate; the same lines, groups, subtotals and totals as today (`LineFilterTest`, `GroupSubtotalTest`, the `sheet` scenarios).
 - **Tests:** the Java read tests above; the nightly `@perf` specs (left to CI).
 
@@ -2614,6 +2614,41 @@ or operator step it names is written down.
 - **Acceptance criteria:** the stall's cause named with evidence from a nightly; fixed, or bounded and recorded; seven
   nightly API jobs in a row with every run (not only the median) ≤ 15 s.
 - **Tests:** the nightly API job with the slowest-run gate.
+- **Resolution (2026-12-04, DEC-356):** cause found and fixed in the schema, not bounded. Reproduced on the native
+  harness (`apiPerformanceAgainstJava`, `BOQLET_INGEST_RUNS=6`, then with `auto_explain` on the test's PostgreSQL):
+  one ingestion took 105,773 ms, of which `run_line_elements` 94,841 ms. The links' foreign key to
+  `run_lines(run_id, line_key)` checks each link with a query on `run_lines`; an autovacuum of `run_lines` landed while
+  the links were written (the run's 50,000 lines written but not committed, so no statistics know the run), and from
+  then on each check was planned on `run_lines_run_id_sort_index_key` with `line_key` as a filter (13,159 logged
+  checks, 3–25 ms each: the whole run read per link). That is the nightly's "one run in several": whether the
+  autovacuum lands in that window. Not GC (a 1,792 MB heap, the runner's default, stayed under 1 GB live), not lock
+  waits (the backend was always active or `ClientRead`), not a checkpoint. A two-session psql replay on the dump
+  (lines inserted, `VACUUM ANALYZE run_lines` from another session, then the links) turns 0.9 s into over 120 s, and
+  0.37 s with V58. The same key also made the harness's delete of 50,000 lines take 451 s (one cascade per line on a
+  stale cached plan; the nightly's 3.5 min between runs), and `Maintenance`'s pruning and org purges cascade the same
+  way. Fix: V58 keys `run_line_elements` to `runs(id)` (`ON DELETE CASCADE`); `Maintenance.pruneIndex` deletes a pruned
+  run's links (they no longer cascade from its lines); `RunIndex` clears a run's links before writing them (links an
+  older image left when pruning during a rollback) and logs each table's time at INFO when an indexing passes 10 s.
+  The test vacuums `run_lines` as soon as the links' COPY starts in every run (the worst case each time, instead of
+  one night in several), reports it per run (`vacuumedDuring`), and gates the slowest run at `BOQLET_INGEST_MAX_MS`
+  (twice the budget unless set; `nightly.yml` 30,000: a stall is about 100 s, the runners' spread 5.5–8.1 s) beside
+  the median. **Red/green:** the new test without V58 (`BOQLET_INGEST_RUNS=1`): 134,279 ms (`run_line_elements`
+  128,512 ms), the slowest-run gate failed; with it: 6,388 / 5,846 / 5,981 ms, each with the vacuum landing, passed
+  (the loaded review machine). `duplexUploadRunsWorkerAndServesModelArtifacts`' index-restoration step now asserts the
+  links go with a pruned run's lines and come back once each: red without the `Maintenance` line (339 links left),
+  green with it. Checks: those two `NativeWorkerTest` methods, `LineFilterTest`, `GroupSubtotalTest`,
+  `RunLineSummaryTest`, `DiffLineFilterTest`, `BackupRestoreTest`, `CoreArchitectureTest` (ErrorProne compile
+  included). `git diff --stat`: `services/api` (`RunIndex`, `Maintenance`, V58, `NativeWorkerTest`),
+  `.github/workflows/nightly.yml`, docs. Slow checks the batch needs: `mvn verify` with the CI variables
+  (services/api changed) and the stack layer of compare-baseline after `local:up` (the API's indexing and a
+  migration; no number or text can move: the same rows are written). Not affected: `verify-quantities`, the engine
+  layer of compare-baseline, `npm run test`, `build:app` (no engine input, type, contract, app or baseline change).
+  **Left to CI:** the nightly API job (GitHub Actions minutes exhausted): green with every run ≤ 30 s and each run's
+  `vacuumedDuring` true; the acceptance's seven nightlies with every run ≤ 15 s are read from their summaries.
+  **For G-052:** V58 is taken (its migration is V59). The links have no key to `run_lines` any more: a new table of
+  per-line data should key to `runs` as well, and whoever deletes a run's lines deletes its rows. Reads that filter
+  `run_lines` by `(run_id, line_key)` right after an ingestion can be planned the same way while the statistics don't
+  know the run (an index on `(run_id, sort_index)` beside the key); a narrower per-run read avoids the question.
 
 ### G-055 · The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate
 - **Source:** found while fixing G-005 (review B-07, B-18; DEC-114) · **Type:** regressed · **Severity:** medium ·

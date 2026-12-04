@@ -400,7 +400,8 @@ class NativeWorkerTest {
     /**
      * TS-002 (nfr.md "API and UI") against this API: the shared perf suite (`tests/perf/api.test.ts`:
      * CRUD p95 ≤ 300 ms, a 500-line page p95 ≤ 500 ms), then run ingestion of 50,000 lines ≤ 10 s (the median
-     * of `BOQLET_INGEST_RUNS`, 3; the gate is `BOQLET_INGEST_BUDGET_MS`, 10,000 unless set; review E-44):
+     * of `BOQLET_INGEST_RUNS`, 3; the gate is `BOQLET_INGEST_BUDGET_MS`, 10,000 unless set; review E-44) and
+     * no run over `BOQLET_INGEST_MAX_MS` (twice the budget unless set; review G-107):
      * the perf suite's run is indexed again from a result made of its own lines repeated to 50,000.
      * Opt-in with `BOQLET_API_PERF=1` and Node; measured on the local native stack (P51), not in CI.
      * `PERF_OUT=<file>` collects the numbers as JSON lines.
@@ -441,6 +442,8 @@ class NativeWorkerTest {
         // otherwise (nightly.yml sets the runner's budget from the measured spread, nfr.md).
         int runs = intFromEnv("BOQLET_INGEST_RUNS", 3);
         long budget = intFromEnv("BOQLET_INGEST_BUDGET_MS", 10_000);
+        // Review G-107: the median of 3 passed a night with one run of 112 s, so the slowest run is gated too.
+        long slowest = intFromEnv("BOQLET_INGEST_MAX_MS", (int) budget * 2);
         var ingestion = meters.timer("boqlet.runs.ingestion");
         var samples = new java.util.ArrayList<Long>();
         var detail = new StringBuilder();
@@ -455,26 +458,57 @@ class NativeWorkerTest {
             }
             long readMs = (System.nanoTime() - read) / 1_000_000;
             double indexedBefore = ingestion.totalTime(java.util.concurrent.TimeUnit.MILLISECONDS);
+            var vacuumed = new java.util.concurrent.atomic.AtomicBoolean();
+            var vacuum = vacuumWhileLinksAreWritten(vacuumed);
             long start = System.nanoTime();
             runIndex.ensure(run);
             long ms = (System.nanoTime() - start) / 1_000_000;
+            vacuum.interrupt();
+            vacuum.join();
             long indexMs = Math.round(ingestion.totalTime(java.util.concurrent.TimeUnit.MILLISECONDS) - indexedBefore);
             samples.add(ms);
             detail.append(detail.isEmpty() ? "" : ",").append("{\"ms\":").append(ms).append(",\"readMs\":").append(readMs)
-                    .append(",\"indexMs\":").append(indexMs).append(",\"lockAndCommitMs\":").append(Math.max(0, ms - indexMs)).append('}');
+                    .append(",\"indexMs\":").append(indexMs).append(",\"lockAndCommitMs\":").append(Math.max(0, ms - indexMs))
+                    .append(",\"vacuumedDuring\":").append(vacuumed.get()).append('}');
             System.out.println("[perf] run ingestion, 50,000 lines, run " + (attempt + 1) + "/" + runs + ": " + ms + " ms (reading the result "
-                    + readMs + " ms; indexing, read included, " + indexMs + " ms; lock and commit " + Math.max(0, ms - indexMs) + " ms)");
+                    + readMs + " ms; indexing, read included, " + indexMs + " ms; lock and commit " + Math.max(0, ms - indexMs) + " ms; "
+                    + (vacuumed.get() ? "" : "not ") + "vacuumed while the links were written)");
             assertThat(database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ?", Integer.class, run)).isEqualTo(50_000);
         }
         long median = samples.stream().sorted().toList().get(samples.size() / 2);
-        System.out.println("[perf] run ingestion, 50,000 lines: median " + median + " ms of " + samples + " (budget " + budget + " ms, target 10000 ms)");
+        long max = java.util.Collections.max(samples);
+        System.out.println("[perf] run ingestion, 50,000 lines: median " + median + " ms of " + samples + " (budget " + budget
+                + " ms, slowest " + max + " ms of at most " + slowest + " ms, target 10000 ms)");
         String out = System.getenv("PERF_OUT");
         if (out != null && !out.isBlank())
             java.nio.file.Files.writeString(Path.of(out), "{\"name\":\"run ingestion (50,000 lines)\",\"ms\":" + median + ",\"runs\":" + samples
-                    + ",\"budget\":" + budget + ",\"target\":10000,\"cpus\":" + Runtime.getRuntime().availableProcessors()
+                    + ",\"budget\":" + budget + ",\"max\":" + max + ",\"maxBudget\":" + slowest + ",\"target\":10000,\"cpus\":" + Runtime.getRuntime().availableProcessors()
                     + ",\"detail\":[" + detail + "],\"against\":\"java\"}\n",
                     java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
         assertThat(median).as("run ingestion of 50,000 lines, median of " + runs + " (ms)").isLessThanOrEqualTo(budget);
+        assertThat(max).as("run ingestion of 50,000 lines, slowest of " + runs + " (ms)").isLessThanOrEqualTo(slowest);
+    }
+
+    /**
+     * Review G-107: what stalled one nightly ingestion in several for about 100 s, made to happen in every run. An
+     * autovacuum of `run_lines` that lands while a run's element links are written (the run's lines are written,
+     * not committed) leaves statistics in which the run doesn't exist; each link's check was then planned on the
+     * smaller (run_id, sort_index) index and read the whole run (33,900 links, 95 s). This runs that vacuum as soon
+     * as the links' COPY starts.
+     */
+    private Thread vacuumWhileLinksAreWritten(java.util.concurrent.atomic.AtomicBoolean vacuumed) {
+        return Thread.ofPlatform().start(() -> {
+            try {
+                while (database.queryForObject("""
+                        SELECT count(*) FROM pg_stat_activity
+                        WHERE state <> 'idle' AND query LIKE 'COPY run_line_elements%' AND pid <> pg_backend_pid()
+                        """, Integer.class) == 0) Thread.sleep(10);
+                database.execute("VACUUM ANALYZE run_lines");
+                vacuumed.set(true);
+            } catch (InterruptedException stopped) {
+                Thread.currentThread().interrupt();
+            }
+        });
     }
 
     /** A positive whole number from the environment, or the default when unset (review E-44). */
@@ -1003,11 +1037,17 @@ class NativeWorkerTest {
         awaitJob(id(regenerated.path("job")), cookie);
         var old = java.util.UUID.fromString(superseded);
         database.update("UPDATE runs SET indexed_at = now() - interval '40 days' WHERE id = ?", old);
+        long links = database.queryForObject("SELECT count(*) FROM run_line_elements WHERE run_id = ?", Long.class, old);
+        assertThat(links).isPositive();
         maintenance.retain();
         assertThat(database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ?", Long.class, old)).isZero();
+        // Review G-107: the element links go with the lines (they no longer cascade from run_lines, V58) ...
+        assertThat(database.queryForObject("SELECT count(*) FROM run_line_elements WHERE run_id = ?", Long.class, old)).isZero();
         var result = perform(get("/api/v1/runs/" + superseded + "/lines/by-key").param("key", lineKey), cookie, 200);
         assertThat(result.path("description").asText()).isEqualTo("Estimator's description");
         assertThat(database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ?", Long.class, old)).isPositive();
+        // ... and come back once each when the run is indexed again.
+        assertThat(database.queryForObject("SELECT count(*) FROM run_line_elements WHERE run_id = ?", Long.class, old)).isEqualTo(links);
     }
 
     private void verifySharing(String org, String bill, String revision, String line, Cookie cookie) throws Exception {

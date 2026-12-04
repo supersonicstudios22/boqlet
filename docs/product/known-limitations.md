@@ -346,8 +346,10 @@ Details and the outcome coverage map: [../testing/README.md](../testing/README.m
   the pick 760 ms median against 100 ms, and it selected nothing: G-006) and the BoQ workspace's search typing
   (146–219 ms against the 100 ms gate on GitHub's runners). G-005 found the latter to be the 3D view's first ghosted
   frame after the typing pause, not a key, removed it and split the measure (DEC-353); whether the runner meets the
-  100 ms and the 250 ms repaint gate is read from the next three nightlies. The one unexplained 98,981 ms nightly
-  ingestion is read from its split when a run is slow again. `docs/architecture/nfr.md` holds the targets.
+  100 ms and the 250 ms repaint gate is read from the next three nightlies. The 99–112 s nightly ingestions (one run
+  in several) were the element links' foreign key checking each link with a plan from statistics that don't know a new
+  run; G-107 removed that key (V58) and gates the slowest run, which the next nightlies confirm.
+  `docs/architecture/nfr.md` holds the targets.
 - **The shared suites on the local Docker stack skip what needs a test clock** (review B-05): `npm run
   local:suites` runs the contract and scenario suites there with native sign-in and SQL in place of the
   harness's test-only routes, but the product image has no `suite_clock`, so the four scenarios that move

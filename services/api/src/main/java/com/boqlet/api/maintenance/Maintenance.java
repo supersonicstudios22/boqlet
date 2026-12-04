@@ -78,6 +78,7 @@ public class Maintenance {
                 """, UUID.class, indexDays);
         for (UUID run : runs) {
             database.update("DELETE FROM run_lines WHERE run_id = ?", run);
+            database.update("DELETE FROM run_line_elements WHERE run_id = ?", run);   // no longer cascades from run_lines (V58, G-107)
             database.update("DELETE FROM run_questions WHERE run_id = ?", run);
             database.update("DELETE FROM run_warnings WHERE run_id = ?", run);
             database.update("DELETE FROM run_log_entries WHERE run_id = ?", run);

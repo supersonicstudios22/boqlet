@@ -10,6 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RunIndex {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(RunIndex.class);
+    /** An indexing slower than this logs its split at INFO: the NFR's 10 s for 50,000 lines (nfr.md). */
+    static final long SLOW_MS = 10_000;
+
     private final JdbcTemplate database;
     private final StoredJson json;
     private final ArtifactReader artifacts;
@@ -115,31 +119,51 @@ public class RunIndex {
         return String.join("/", path);
     }
 
+    /**
+     * Writes the run's rows, each table with one COPY. Each table's time is logged (review G-107: an
+     * ingestion that took 100 s once in a few nightly runs could not be explained by its total): at INFO when the
+     * whole took longer than {@link #SLOW_MS}, at DEBUG otherwise.
+     */
     private void index(UUID run, List<JsonNode> lines, JsonNode doc, Map<String, UUID> versions) {
-        copy.copy("run_lines (run_id, sort_index, line_key, line, view)", rows -> {
+        var split = new StringBuilder();
+        long started = System.nanoTime();
+        // Since V58 deleting a run's lines no longer deletes its element links (G-107); links an older image left
+        // when it pruned the run's lines (a rollback) go here, so a run indexed again has each link once.
+        database.update("DELETE FROM run_line_elements WHERE run_id = ?", run);
+        timed(split, "run_lines", () -> copy.copy("run_lines (run_id, sort_index, line_key, line, view)", rows -> {
             for (int index = 0; index < lines.size(); index++) {
                 var line = lines.get(index);
                 rows.add(run, index, line.path("key").asText(), line, views.render(line));
             }
-        });
-        copy.copy("run_line_elements (run_id, line_key, guid, model_version_id)", rows -> {
+        }));
+        timed(split, "run_line_elements", () -> copy.copy("run_line_elements (run_id, line_key, guid, model_version_id)", rows -> {
             for (JsonNode line : lines) for (JsonNode element : line.path("trace").path("elements")) {
                 UUID version = element.has("model") ? versions.get(element.path("model").asText())
                         : versions.size() == 1 ? versions.values().iterator().next() : null;
                 rows.add(run, line.path("key").asText(), element.path("guid").asText(), version);
             }
-        });
-        copy.copy("run_questions (run_id, question_id, sort_index, question)", rows -> {
+        }));
+        timed(split, "run_questions", () -> copy.copy("run_questions (run_id, question_id, sort_index, question)", rows -> {
             int index = 0;
             for (JsonNode question : doc.path("questions")) rows.add(run, question.path("id").asText(), index++, question);
-        });
-        copy.copy("run_warnings (run_id, seq, warning)", rows -> {
+        }));
+        timed(split, "run_warnings", () -> copy.copy("run_warnings (run_id, seq, warning)", rows -> {
             int index = 0;
             for (JsonNode warning : doc.path("warnings")) rows.add(run, index++, warning);
-        });
-        copy.copy("run_log_entries (run_id, seq, entry)", rows -> {
+        }));
+        timed(split, "run_log_entries", () -> copy.copy("run_log_entries (run_id, seq, entry)", rows -> {
             for (JsonNode log : doc.path("log")) rows.add(run, log.path("seq").asInt(), log);
-        });
+        }));
+        long ms = (System.nanoTime() - started) / 1_000_000;
+        if (ms > SLOW_MS) LOG.info("Indexed run {} ({} lines) in {} ms: {}", run, lines.size(), ms, split);
+        else LOG.debug("Indexed run {} ({} lines) in {} ms: {}", run, lines.size(), ms, split);
+    }
+
+    private static void timed(StringBuilder split, String table, Runnable step) {
+        long started = System.nanoTime();
+        step.run();
+        if (!split.isEmpty()) split.append(", ");
+        split.append(table).append(' ').append((System.nanoTime() - started) / 1_000_000).append(" ms");
     }
 
 }
