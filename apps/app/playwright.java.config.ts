@@ -30,6 +30,10 @@ if (!api) throw new Error("BOQLET_JAVA_API is not set: run the suite through Nat
 const shardSpec = process.env.BOQLET_BROWSER_SMOKE_SHARD || undefined;
 const shardParts = shardSpec?.match(/^([1-9]\d*)\/([1-9]\d*)$/);
 if (shardSpec && !shardParts) throw new Error(`BOQLET_BROWSER_SMOKE_SHARD must look like 1/2, not ${shardSpec}`);
+// An acceptance run of a flaky-prone spec (review G-026, G-028): `BOQLET_BROWSER_SMOKE_REPEAT_EACH=10` with a filter runs
+// each chosen test ten times (Playwright's `repeatEach`), through the harness like every other run.
+const repeatSpec = process.env.BOQLET_BROWSER_SMOKE_REPEAT_EACH || undefined;
+if (repeatSpec && !/^[1-9]\d*$/.test(repeatSpec)) throw new Error(`BOQLET_BROWSER_SMOKE_REPEAT_EACH must be a whole number from 1, not ${repeatSpec}`);
 const node = JSON.stringify(process.env.BOQLET_NODE ?? process.execPath);
 const next = JSON.stringify(require.resolve("next/dist/bin/next"));
 
@@ -39,6 +43,7 @@ export default defineConfig({
   workers: 1,
   forbidOnly: !!process.env.CI,
   grepInvert: perf ? undefined : /@perf/,
+  repeatEach: repeatSpec ? Number(repeatSpec) : undefined,
   shard: shardParts ? { current: Number(shardParts[1]), total: Number(shardParts[2]) } : null,
   // Only a timeout is retried: e2e-java/fixtures.ts fails the retry of any other failure at once.
   retries: 1,

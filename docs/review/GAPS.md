@@ -411,8 +411,8 @@ or operator step it names is written down.
 | G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | fixed |  |
 | G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | fixed |  |
 | G-025 | E-37 | A second debounce implementation remains | partial | low | — | fixed | 48dfaf55 |
-| G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | open |  |
 | G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | blocked | e25f5a9f |
+| G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | fixed |  |
 | G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | open |  |
 | G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | fixed | f8354677 |
 | G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
@@ -1448,6 +1448,22 @@ or operator step it names is written down.
 - **Files:** `docs/review/PROGRESS.md` (or `docs/testing/README.md`).
 - **Acceptance criteria:** ten consecutive green sweeps recorded with their run ids.
 - **Tests:** none.
+- **Resolution:** run once against the native harness, as the fix approach says, with `--repeat-each=10` through a new
+  harness variable: `playwright.java.config.ts` reads `BOQLET_BROWSER_SMOKE_REPEAT_EACH` (a whole number from 1,
+  Playwright's `repeatEach`; anything else stops the config with the variable's name), documented in
+  `docs/testing/README.md`'s `BOQLET_BROWSER_SMOKE` row. The run: lane 2's worktree, 2026-12-04 10:06–10:54 (`mvn test
+  -Dtest=NativeWorkerTest#browserSmokeAgainstJava`, `BOQLET_JAVA_APP=http://localhost:3300` (G-108),
+  `BOQLET_NATIVE_QUEUE_TEST=1`, `BOQLET_TEST_TIME_FACTOR=2`, `BOQLET_BROWSER_SMOKE_FILTER="@sweep|TF-159"`,
+  `BOQLET_BROWSER_SMOKE_REPEAT_EACH=10`; shared with G-028): **40 passed, 0 failed, 0 retried, 0 flaky** in 46.0 min;
+  the sweep's three tests (axe on the app's screens against `axe-known.json`, the `en-XA` and the `sr` screens) green
+  in each of the ten repeats (repeat indices 0–9 of that run; axe 1.7–3.2 min, `en-XA` 21–37 s, `sr` 19–53 s each);
+  no known axe entry reported gone. Recorded in `docs/review/PROGRESS.md` (WP-E9's row). A local run, not ten CI
+  runs: the acceptance asks for ten consecutive green sweeps with their ids, and repeats in one run on a loaded
+  developer machine (the scenarios and other work beside it) are the stricter test of flakiness; the sweep keeps running
+  in every CI browser leg. Checks: app `typecheck` and `eslint` of the config. Slow checks at batch time: `mvn verify`
+  with the CI variables (the browser suite's config changed; CI leaves the variable unset, so `repeatEach` stays
+  Playwright's default) and `npm run test` (`apps/app` changed: the config only). Not affected: `build:app` output,
+  `verify-quantities`, both layers of `compare-baseline` (diff: `playwright.java.config.ts`, docs).
 
 ### G-027 · Seven nightly API-budget runs not yet observed and recorded
 - **Source:** E-44 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
