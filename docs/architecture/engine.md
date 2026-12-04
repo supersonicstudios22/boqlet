@@ -176,7 +176,7 @@ Length is unchecked).
 | steel mass per metre | `data/sections.json` (D-03): the kg/m the designation states (W310X60 -> 60, W12X26 -> 26 lb/ft, 200UB25.4, UB 305x165x40), else the IFC profile's own dimensions (I, channel, tee, angle, C, hollow, solid) x the metal's density, else the dimensions a hollow section's or angle's name states (CHS 88.9x5.0, SHS 100x100x5, L127X127X9.5; corners approximated). No section table is bundled (rule 8): IPE 200 or 200PFC without dimensions fall back to volume x density, and the line's note says why | Geometry was 3.5-4.7% over Revit on Duplex beams; S08's 200UB25.4 members were volume x density (145.4 vs 149.0 kg on one beam) |
 | main material | thickest non-air layer, resolved to a term | |
 | status | Revit phasing (Phase Created / Demolished), else the IFC `Status` of the common property set (NEW, EXISTING, DEMOLISH, TEMPORARY), else new | Rule-set `scope` (renovation), `demolition` items |
-| building (after federation) | `building_measures`: the IFC building's `Qto_BuildingBaseQuantities`, else derived from all elements (a storey's floor area: the external walls' outline where they close it 1 m above the storey's level, else the union of its floor slabs' outlines, external slabs left out, never a sum, E-06; the gross volume: the walls' outline per height band, the storey's slab outline in a band the walls leave open, D-05 and E-06; storey heights, room areas and volumes, element solid extents) | `building.*` in formulas; `BoqResult.building` |
+| building (after federation) | `building_measures`: the IFC building's `Qto_BuildingBaseQuantities`, else derived from all elements (a storey's floor area: the external walls' outline where they close it 1 m above the storey's level, else the union of its floor slabs' outlines, external slabs left out, never a sum, E-06; the gross volume: the walls' outline per height band, the storey's slab outline in a band the walls leave open, D-05 and E-06; only the building, G-104: a slab whose dictionary term, from its type name or else its family name, is `building_pad`, `pile` or `pile_cap` is no floor, nor a slab of an IfcRoof; walls the dictionary names `wall.foundation` or `wall.retaining` enclose nothing; a curtain wall without a body of its own encloses by its parts; a storey whose spaces are all `space.roof_void` has no floor area and the void no net floor area; storey heights, room areas and volumes, element solid extents) | `building.*` in formulas; `BoqResult.building` |
 | family_name | from the Revit "Family:Type:Id" extractor | Lets rules split windows by family |
 
 Every adopted value records its provenance (`reported`, `geometry`, `derived`, `user`), and the
@@ -446,26 +446,28 @@ all (211 collected); how they fit the other suites: [docs/testing/README.md](../
 
 Performance targets for larger models and what was measured: [nfr.md](nfr.md).
 
-## Building floor areas against hand outlines (review E-06, G-029)
+## Building floor areas against hand outlines (review E-06, G-029, G-104)
 
-The derived `building` values (D217) checked against outlines read by hand from the models: floor slab profiles from
-their STEP points (`docs/review/tools/hand_outlines.py <sample> <ids>`, no engine code, no geometry kernel) and wall
-coordinates. **Tolerance: 0.5 % of the hand value per storey** (the outlines are the same polygons; the engine's come
-from the tessellated top faces). The Duplex: 156.64 m2 per storey, the walls' outline, ≈ 157 m2 by hand (E-06).
+The derived `building` values (D217, D302) checked against outlines read by hand from the models: floor slab profiles
+and wall points from their STEP entities (`docs/review/tools/hand_outlines.py [--filled] <sample> <ids>`, no engine
+code, no geometry kernel) and wall coordinates. **Tolerance: 0.5 % of the hand value per storey** (the outlines are
+the same polygons; the engine's come from the tessellated top faces). The Duplex: 156.64 m2 per storey, the walls'
+outline, ≈ 157 m2 by hand (E-06). `verify-quantities` checks the totals (its `building` rows, G-104).
 
 | Sample, storey | Hand outline (m2) | Engine (m2) | Within 0.5 % | Why not |
 |---|---|---|---|---|
-| S09 Ground Floor | 85.60: the outer faces of the three external walls (#1229, #1752, #2327) and the curtain wall's members on the west and south-west (x −7.750 … 6.410, y −1.261 / −1.391 … 4.699). The ground slab #33951 alone: 146.20 (8.6675 × 16.8675) | 146.20 | against the slab, yes; against the enclosure, no (+71 %) | The curtain wall has no body of its own (its members and plates do), so the walls don't close and the storey takes its slab, which reaches about 1.5 m past the walls on every side |
-| S09 Roof (2.5 m) | 80.26 (#78145, the floor at 2.335–2.5 m over the rooms) | 80.26 | yes | It is the floor of the roof void (the model's space "4 - Roof", 2.5–3.5 m, under the flat roof), counted as a storey: the house's three rooms are all on the ground floor, so a QS counts one storey (the void's 76.47 m2 is also in `net_floor_area`, 152.57 for 76.10 of rooms) |
+| S09 Ground Floor | 85.60: the outer faces of the three external walls (#1229, #1752, #2327) and the curtain wall's members on the west and south-west (x −7.750 … 6.410, y −1.261 / −1.391 … 4.699) | 85.18: the walls' and the curtain wall's parts' outline (G-104) | yes (−0.49 %) | — (before G-104 146.20: the curtain wall has no body of its own, so the walls never closed and the storey took its slab, 1.5 m past the walls) |
+| S09 Roof (2.5 m) | none: the floor of the roof void (#78145 under the space "Roof", 2.5–3.5 m) | none | yes | — (before G-104 80.26: the void counted as a storey and in `net_floor_area`, 152.57 for the rooms' 76.10; the seed now names the space `space.roof_void`) |
 | S07 Level 1 Living Rm. (−0.55 m) | 92.22 (#62956 ∪ #63942) | 92.22 | yes | — |
-| S07 Level 1 (0 m) | 144.37 (#3442 ∪ #43794, the house's floors) | 287.34 | no (+99 %) | The storey's union takes Revit's site pad "Pad 2" (#63531, an IfcSlab of exactly 287.34 m2 around the house) |
-| S07 Level 2 (3 m) | 109.49 (#20630 ∪ #63864, the floor slabs; the SIP walls don't close in the model) | 147.10 | no (+34 %) | The "closed" band 3.0–4.1 m is closed by the landscape retaining walls (IsExternal), not the house |
-| S07 Ceiling (2.7 m) | none (a reference level: a stair landing and a roof) | 147.10 | no | The same wall band counted again for a storey with no floor |
-| S07 Foundation (−0.8 m) | none (pile caps and piles) | 3.60 | no | Pile caps and piles exported as IfcSlab count as floor slabs |
+| S07 Level 1 (0 m) | 144.37 (#3442 ∪ #43794, the house's floors) | 214.45 | no (+49 %) | The storey's slabs include #64549, "Floor:Insitu Concrete 225mm" (70.08 m2), a lower terrace 0.6 m below the level, outside the house; it is an ordinary floor slab in the model (not external, no site name) and the walls do not close Level 1, so it counts. A firm names the type (a dictionary entry to `building_pad`) or flags it IsExternal. Before G-104 287.34: Revit's site pad "Pad 2" (#63531) |
+| S07 Level 2 (3 m) | 127.47: the outer outline of the walls #3665, #36662, #36910, #63748, #19028 (their IfcPolygonalFaceSet points, `--filled`; they touch at their corners). Its floor slabs #20630 ∪ #63864 cover 109.49 inside them | 127.47 | yes | — (before G-104 147.10: the landscape retaining walls, IsExternal, closed the band; G-029 took the slabs because it read the walls as open) |
+| S07 Ceiling (2.7 m) | none (a reference level: a stair landing and a roof's slab) | none | yes | — (before G-104 147.10: the roof's slab, part of an IfcRoof, made it a floor and the Level 2 wall band counted twice) |
+| S07 Foundation (−0.8 m) | none (pile caps and piles) | none | yes | — (before G-104 3.60: pile caps and piles exported as IfcSlab; their Revit type names are sizes, their family names say pile) |
 
-So S07's gross floor area is 677.36 m2 by the engine and 346.08 m2 by hand (Level 1, Living Rm., Level 2), its footprint
-287.34 against 236.46 (the two ground-level floors), and S09's 226.46 against 85.60 (one storey). The defects are gap
-G-104 (they move baseline values, so they are fixed with a baseline capture); no shipped preset reads `building.*`.
+So S07's gross floor area is 434.14 m2 by the engine and 364.06 m2 by hand (Level 1, Living Rm., Level 2; the
+difference is the terrace slab), its footprint (the largest storey) 214.45 against 144.37, and S09's gross floor area
+85.18 against 85.60 (one storey). Before G-104: S07 677.36, S09 226.46. Footprint is the largest storey's area: on a
+split-level ground floor (S07's Level 1 and Living Rm.) that is one of the two levels, not their union (236.46).
 
 ## Extending: where things go
 

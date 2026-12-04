@@ -83,7 +83,7 @@ dictionary), and the question then never appears on any project using it.
 
 | File | Layer | Content |
 |---|---|---|
-| `global-seed.json` | global | 80 terms (materials, spaces, element types, products; English labels with some translations), 98 entries (Revit defaults, English vocabulary incl. furniture, appliances, planting and entourage on proxies and furniture, plus the older multilingual synonyms), 6 extractors |
+| `global-seed.json` | global | 85 terms (materials, spaces, element types, products; English labels with translations in each language seed's language), 103 entries (Revit defaults, English vocabulary incl. furniture, appliances, planting and entourage on proxies and furniture, building pads, piles and pile caps of slabs and roof voids, which the building values leave out (G-104), plus the older multilingual synonyms), 6 extractors |
 | `seed-nl.json`, `seed-de.json`, `seed-fr.json`, `seed-sr.json` | global | Language seeds (review D-06, D147): entries only, onto the global seed's terms; the local words for materials, wall types and rooms (Serbian in Latin and Cyrillic). Used beside the global seed, never alone; a new project gets the one of its locale's language |
 | `acme-company.json` | company | An office code (Z-25), "CT" on coverings, a brick brand family, a regional screed name |
 | `project-duplex.json` | project | "Roofing - Barrier" and "CT" on slabs, as if answered by an estimator |

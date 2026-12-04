@@ -61,7 +61,10 @@ S = {
     "S05": "S05-duplex-architecture-ifc2x3.ifc",
     "S08": "S08-revit-str-ifc4.ifc",
     "S09": "S09-samplehouse-ifc4.ifc",
+    "S07": "S07-revit-arc-ifc4.ifc",
 }
+# S07's building values as the app gives them (G-104): Level 1 214.446 (with the terrace slab) + 92.224 + 127.465
+S07_GFA_APP, S07_FOOTPRINT_APP = 434.135, 214.446
 
 # ------------------------------------------------------------------------------------------------
 # The checks. Fields:
@@ -72,6 +75,7 @@ S = {
 #   hand:  number from plain arithmetic (None when the shape is not hand-checkable), derivation in
 #          the comment above the check
 #   known: {"app": value the app gives today, "note": why} - documented difference
+#   building: instead of a line, a field of the result's building block (gross_floor_area, footprint_area; G-104)
 #   tol:   optional (abs, rel)
 # Script methods (all on this file's own mesh arithmetic):
 #   side_mean  mean of the two wall faces (triangles whose normal is within 18 deg of the thin
@@ -220,6 +224,29 @@ CHECKS = [
     # the block is masonry). The x1000 volume itself is checked in engine/tests/test_reported_quantities.py
     dict(id="S09-floor-volume", sample="S09", rule="slab-concrete", line="Simple floor", guids=["3ntFzSulnDNeQ4nJrMgcOt"],
          what="IfcSlab in-situ concrete line", script=None, hand=None, absent=True),
+    # ---- building values (`building` = a field of the result's building block, not a line; review G-104, E-06 / D217:
+    # a storey's floor area is the building's outline on it, docs/architecture/engine.md "Building floor areas against
+    # hand outlines"). S05 Duplex: the external walls' outer faces 8.800 x 17.800 m = 156.64 m2 on Level 1 and Level 2
+    dict(id="S05-building-gfa", sample="S05", building="gross_floor_area", rule="", line="",
+         what="building gross floor area m2", script=None, hand=2 * 8.8 * 17.8),
+    dict(id="S05-building-footprint", sample="S05", building="footprint_area", rule="", line="",
+         what="building footprint m2", script=None, hand=8.8 * 17.8),
+    # S09: one storey of floor area, the ground floor enclosed by the external walls #1229, #1752, #2327 and the curtain
+    # wall's members (outer faces x -7.750 ... 6.410, y -1.261 / -1.391 ... 4.699: 85.60 m2, G-029); the "Roof" storey
+    # holds only the roof void ("Roof"), no floor area
+    dict(id="S09-building-gfa", sample="S09", building="gross_floor_area", rule="", line="",
+         what="building gross floor area m2", script=None, hand=85.60),
+    # S07: Level 1 = the house's floor slabs #3442 u #43794 = 144.366 m2 (their STEP profiles), Level 1 Living Rm. =
+    # #62956 u #63942 = 92.224, Level 2 = the outer outline of the walls #3665, #36662, #36910, #63748, #19028 =
+    # 127.465 (their IfcPolygonalFaceSet points; docs/review/tools/hand_outlines.py --filled); the site pads, piles, the
+    # Ceiling reference level and the retaining walls are not the building
+    dict(id="S07-building-gfa", sample="S07", building="gross_floor_area", rule="", line="",
+         what="building gross floor area m2", script=None, hand=144.366 + 92.224 + 127.465,
+         known={"app": S07_GFA_APP, "note": "Level 1 also takes the lower terrace slab #64549 (Floor:Insitu Concrete "
+                "225mm, 70.08 m2, 0.6 m below Level 1, outside the house): nothing in the model says it is no floor"}),
+    dict(id="S07-building-footprint", sample="S07", building="footprint_area", rule="", line="",
+         what="building footprint m2", script=None, hand=144.366,
+         known={"app": S07_FOOTPRINT_APP, "note": "Level 1, the largest storey, with the terrace slab #64549"}),
 ]
 
 ABS_TOL, REL_TOL = 0.011, 0.005
@@ -390,6 +417,11 @@ def baseline_result(sid: str) -> dict:
 
 
 def app_value(result: dict, chk: dict):
+    if chk.get("building"):                              # a building value (G-104), not a line
+        v = (result.get("building") or {}).get(chk["building"])
+        if v is None:
+            raise RuntimeError(f"no building.{chk['building']}")
+        return v, None, []
     lines = [l for l in result["lines"] if l["ruleId"] == chk["rule"] and chk["line"] in l["description"]]
     if not lines:
         raise RuntimeError(f"no line {chk['rule']} / {chk['line']!r}")

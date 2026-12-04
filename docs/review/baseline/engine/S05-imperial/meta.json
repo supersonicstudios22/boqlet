@@ -21,10 +21,10 @@
  ],
  "timing": {
   "parseSeconds": {
-   "S05": 5.25
+   "S05": 5.48
   },
-  "runSeconds": 0.4,
-  "totalSeconds": 8.21
+  "runSeconds": 0.73,
+  "totalSeconds": 9.42
  },
  "outcome": "result",
  "status": "complete",
@@ -40,7 +40,7 @@
   "lines": 44,
   "flaggedLines": 5,
   "decisionsApplied": 0,
-  "questions": 4,
+  "questions": 3,
   "blockingQuestions": 0,
   "warnings": 1
  },

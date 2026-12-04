@@ -29,8 +29,8 @@
   "parseSeconds": {
    "S05": 0.2
   },
-  "runSeconds": 1.7,
-  "totalSeconds": 12.8
+  "runSeconds": 5.6,
+  "totalSeconds": 18.9
  },
  "runJob": "succeeded",
  "status": "complete",

@@ -375,7 +375,7 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
             for w in found:
                 log.warn("match", w["message"], code="log.match.ids", params=w["params"])
             warnings += found
-    building = building_measures(elements, [m["parsed"] for m in models], log, models=models)
+    building = building_measures(elements, [m["parsed"] for m in models], log, models=models, rv=rv)
     # descriptions and key words name terms by their label in the rule set's language (review E-14); keys stay ids
     text_locale = (flat.get("meta") or {}).get("locale")
     eng = RuleEngine(flat, elements, rv.expr, log, answers, building, words=term_words(rv.terms, text_locale))

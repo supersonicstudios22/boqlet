@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "global-seed",
   "name": "Global seed dictionary",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "layer": "global",
   "locales": [
     "en",
@@ -693,6 +693,24 @@
       }
     },
     {
+      "id": "space.roof_void",
+      "category": "space",
+      "label": "Roof void",
+      "labels": {
+        "de": "Dachraum (nicht ausgebaut)",
+        "fr": "Combles perdus",
+        "nl": "Vliering",
+        "sr": "Tavanski prostor"
+      },
+      "aliases": [
+        "roof void",
+        "roof space",
+        "Dachraum",
+        "combles perdus",
+        "vliering"
+      ]
+    },
+    {
       "id": "masonry.calcium_silicate",
       "category": "material",
       "label": "Calcium silicate (sand-lime) masonry",
@@ -1223,6 +1241,54 @@
         "PV",
         "Solarmodul",
         "zonnepaneel"
+      ]
+    },
+    {
+      "id": "building_pad",
+      "category": "element_type",
+      "label": "Building pad (site)",
+      "labels": {
+        "de": "Gebäudesohle (Gelände)",
+        "fr": "Plateforme de bâtiment (terrain)",
+        "nl": "Bouwplatform (terrein)",
+        "sr": "Plato objekta (teren)"
+      },
+      "aliases": [
+        "building pad",
+        "site pad"
+      ]
+    },
+    {
+      "id": "pile",
+      "category": "element_type",
+      "label": "Pile",
+      "labels": {
+        "de": "Pfahl",
+        "fr": "Pieu",
+        "nl": "Paal",
+        "sr": "Šip"
+      },
+      "aliases": [
+        "pile",
+        "Pfahl",
+        "pieu",
+        "paal"
+      ]
+    },
+    {
+      "id": "pile_cap",
+      "category": "element_type",
+      "label": "Pile cap",
+      "labels": {
+        "de": "Pfahlkopfplatte",
+        "fr": "Semelle sur pieux",
+        "nl": "Poer",
+        "sr": "Naglavnica"
+      },
+      "aliases": [
+        "pile cap",
+        "Pfahlkopf",
+        "poer"
       ]
     },
     {
@@ -2167,6 +2233,16 @@
       "source": "seed"
     },
     {
+      "id": "rx-roof-void",
+      "field": "space_name",
+      "match": {
+        "regex": "^\\W*(roof|roof (void|space)|dachraum|spitzboden|vliering|combles perdus)\\W*$"
+      },
+      "term": "space.roof_void",
+      "source": "seed",
+      "note": "A space under the roof that is not floor area: a storey of roof voids only has no floor area (G-104)"
+    },
+    {
       "id": "rx-damp-proof",
       "field": [
         "material",
@@ -2385,6 +2461,38 @@
       "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
       "term": "wall.retaining",
       "source": "seed"
+    },
+    {
+      "id": "rx-pile-cap",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(pile ?caps?|pfahlkopf\\w*|poer(en)?|encepados?|naglavnic\\w*)\\b"
+      },
+      "when": "ifc_class = \"IfcSlab\"",
+      "term": "pile_cap",
+      "source": "seed"
+    },
+    {
+      "id": "rx-pile",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(piles?|pfahl|pfähle|pieux?|pilotes?|pal[io]|paal|palen)\\b"
+      },
+      "when": "ifc_class = \"IfcSlab\"",
+      "term": "pile",
+      "source": "seed",
+      "note": "Piles exported as slabs: not a floor of the building (G-104); the building values also read the family name where the type is only a size"
+    },
+    {
+      "id": "rx-building-pad",
+      "field": "type_name",
+      "match": {
+        "regex": "^\\s*((building|site) )?pads?(\\s+\\d+)?\\s*$"
+      },
+      "when": "ifc_class = \"IfcSlab\"",
+      "term": "building_pad",
+      "source": "seed",
+      "note": "Revit's building pads (family Pad, types Pad 1, Pad 2...): a site element, not a floor of the building (G-104)"
     },
     {
       "id": "rx-tree",

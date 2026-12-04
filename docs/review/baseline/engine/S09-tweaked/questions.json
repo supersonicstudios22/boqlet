@@ -256,32 +256,6 @@
   "affectedLineCount": 1
  },
  {
-  "id": "name:space_name:Roof",
-  "kind": "unknown_name",
-  "blocking": false,
-  "field": "space_name",
-  "raw": "Roof",
-  "occurrences": 1,
-  "guids": [
-   "09J5N7xMHBfQZeQGAEMota"
-  ],
-  "noEffect": true,
-  "code": "question.unknown_name",
-  "params": {
-   "field": "space_name",
-   "raw": "Roof",
-   "count": 1,
-   "blocking": false
-  },
-  "message": "What is 'Roof' (space name)? Not used by the current rules.",
-  "answer": {
-   "kind": "term",
-   "category": "space"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
   "id": "name:type_name:Plain",
   "kind": "unknown_name",
   "blocking": true,

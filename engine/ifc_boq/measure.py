@@ -84,7 +84,7 @@ import ifcopenshell.ifcopenshell_wrapper as ifc_schema
 from .expr import fmt
 from .geometry import CONTACT_TOL, thin_axis
 from .log import CalcLog
-from .names import Resolver
+from .names import UNSPECIFIED, Resolver
 
 Json = dict[str, Any]
 
@@ -1651,6 +1651,21 @@ def roll_up_parts(out: list[Json], has_body: set[str], log: CalcLog, only: set[s
 # ------------------------------------------------------------------------ building values
 BUILDING_FIELDS = ("gross_floor_area", "net_floor_area", "footprint_area", "gross_volume", "height")
 FLOOR_SLAB_EXCLUDE = ("ROOF", "LANDING")
+# Dictionary terms (data: the seed's entries say which names they are, a firm's dictionary adds its own) of slabs that
+# are not a floor of the building: a site's building pad, piles and pile caps exported as IfcSlab (G-104)
+NOT_FLOOR_TERMS = ("building_pad", "pile", "pile_cap")
+NOT_ENVELOPE_TERMS = ("wall.foundation", "wall.retaining")   # external walls that do not enclose the building (G-104)
+ROOF_VOID_TERMS = ("space.roof_void",)   # a storey whose spaces are all roof voids has no floor area (G-104)
+
+
+def type_term(e: Json, rv: Resolver | None) -> str | None:
+    """The element's type term; where its type name says nothing (Revit's pile type "600mm Diameter", family
+    "M_Pile-Steel Pipe"), its family name's, read through the same dictionary type-name entries (G-104)."""
+    t = e.get("element_type")
+    if (t and t != UNSPECIFIED) or rv is None or not e.get("family_name"):
+        return cast("str | None", t)
+    ctx = {"ifc_class": e["ifc_class"], "predefined_type": e.get("predefined_type"), "discipline": e.get("discipline")}
+    return cast("str | None", rv.resolve("type_name", e["family_name"], ctx).get("term")) or t
 
 
 ENVELOPE_CLASSES = ("IfcWall", "IfcCurtainWall")
@@ -1659,16 +1674,19 @@ STOREY_PROBE = 1.0     # m above a storey's elevation: where its floor area is r
 ENVELOPE_CLOSED = 2.0  # the outline encloses at least this x the walls' own plan area at every height, else it is open
 
 
-def floor_slabs(elements: list[Json]) -> list[Json]:
-    """The slabs that are floors on a storey: not roofs or landings, and not an external slab (a terrace, a patio) on a
-    storey that has an internal floor slab (E-06; a model whose only floor slab is flagged external keeps it)."""
+def floor_slabs(elements: list[Json], rv: Resolver | None = None) -> list[Json]:
+    """The slabs that are floors on a storey: not roofs or landings (nor a part of an IfcRoof), not a building pad, pile
+    or pile cap by its dictionary term (`type_term`, G-104), and not an external slab (a terrace, a patio) on a storey
+    that has an internal floor slab (E-06; a model whose only floor slab is flagged external keeps it)."""
+    roofs = {e["guid"] for e in elements if e["ifc_class"] == "IfcRoof"}
     slabs = [e for e in elements if e["ifc_class"] == "IfcSlab" and e.get("storey") is not None
-             and (e.get("predefined_type") or "").upper() not in FLOOR_SLAB_EXCLUDE]
+             and (e.get("predefined_type") or "").upper() not in FLOOR_SLAB_EXCLUDE
+             and e.get("parent_guid") not in roofs and not under_any(type_term(e, rv), NOT_FLOOR_TERMS)]
     inside = {e["storey"] for e in slabs if e.get("is_external") is not True}
     return [e for e in slabs if e.get("is_external") is not True or e["storey"] not in inside]
 
 
-def slab_outlines(elements: list[Json], models: list[Json]) -> tuple[Json, Json, int]:
+def slab_outlines(elements: list[Json], models: list[Json], rv: Resolver | None = None) -> tuple[Json, Json, int]:
     """Per storey, the plan area its floor slabs cover (review E-06): the union of their outlines (the faces looking
     up, projected), so a screed or a finish slab on a structural slab is not counted twice; a slab without a mesh adds
     its own area. ({storey: area}, {storey: elevation}, how many slabs had an outline)."""
@@ -1681,7 +1699,7 @@ def slab_outlines(elements: list[Json], models: list[Json]) -> tuple[Json, Json,
     elev: dict[str, Any] = {}
     n = 0
     by_model = {m["id"]: (m.get("meshes") or {}) for m in models}
-    for e in floor_slabs(elements):
+    for e in floor_slabs(elements, rv):
         elev.setdefault(e["storey"], e.get("storey_elevation"))
         ms = by_model.get(e.get("model_id")) or {}
         mesh = ms[e["guid"]] if e["guid"] in ms else None
@@ -1712,7 +1730,8 @@ def _storey_outline(outlines: tuple[Json, Json] | None, z: float) -> float | Non
 def envelope_volume(elements: list[Json], models: list[Json], outlines: tuple[Json, Json] | None = None
                     ) -> tuple[float | None, str | None, list[tuple[float, float, float]]]:
     """Gross volume enclosed by the external walls (review D-05): the plan outline of the external walls and
-    curtain walls (IsExternal true or a `wall.external` type; foundation walls left out), holes filled, over
+    curtain walls (IsExternal true or a `wall.external` type; foundation and retaining walls left out, G-104; a curtain
+    wall without a body of its own by its parts' meshes, G-104), holes filled, over
     each height band they cover, from their base up to the top of the roof (a parapet above it is left out; the
     space under a pitched roof above the walls is not counted). Walls that leave a height band open (the outline
     encloses less than ENVELOPE_CLOSED x their own area) take the floor slab outline of the storey that band is in
@@ -1728,16 +1747,23 @@ def envelope_volume(elements: list[Json], models: list[Json], outlines: tuple[Js
     for model in models:
         meshes = model.get("meshes") or {}
         mine = [e for e in elements if e.get("model_id") == model["id"] and e["guid"] in meshes]
-        pieces = []
+        # a curtain wall whose body is only in its parts (mullions, plates: S07's, S09's) is enclosed by their meshes
+        bodiless = {e["guid"]: e for e in elements if e.get("model_id") == model["id"] and e["guid"] not in meshes
+                    and e["ifc_class"] == "IfcCurtainWall"}
+        pieces, hosts = [], set()
         for e in mine:
-            term = e.get("element_type") or ""
-            external = e.get("is_external") is True or term == "wall.external" or term.startswith("wall.external.")
-            if e["ifc_class"] not in ENVELOPE_CLASSES or not external or term.startswith("wall.foundation"):
+            host = e if e["ifc_class"] in ENVELOPE_CLASSES else bodiless.get(e.get("parent_guid") or "")
+            if host is None:
+                continue
+            term = host.get("element_type") or ""
+            external = host.get("is_external") is True or under_any(term, ("wall.external",))
+            if not external or under_any(term, NOT_ENVELOPE_TERMS):
                 continue
             v = meshes[e["guid"]].vertices
             hull = MultiPoint([tuple(p) for p in v[:, :2]]).convex_hull if len(v) >= 3 else None
             if hull is not None and hull.area > 0:
                 pieces.append((hull, float(v[:, 2].min()), float(v[:, 2].max())))
+                hosts.add(host["guid"])
         if not pieces:
             continue
         roof_ids = {e["guid"] for e in mine if e["ifc_class"] == "IfcRoof"}
@@ -1767,7 +1793,7 @@ def envelope_volume(elements: list[Json], models: list[Json], outlines: tuple[Js
                 slab = _storey_outline(outlines, (a + b) / 2)
                 if slab is None:
                     closed = False
-                    why = (f"the {len(pieces)} external wall(s) do not close an outline between {fmt(round(a, 3))} and "
+                    why = (f"the {len(hosts)} external wall(s) do not close an outline between {fmt(round(a, 3))} and "
                            f"{fmt(round(b, 3))} m, so the gross volume is not taken from the envelope")
                     break
                 area, by_slab = slab, by_slab + 1
@@ -1776,7 +1802,7 @@ def envelope_volume(elements: list[Json], models: list[Json], outlines: tuple[Js
             vol += area * (b - a)
             plan = max(plan, area)
         if closed and vol > 0 and (best is None or vol > best[0]):
-            best = (vol, walled, f"gross_volume = the outline of {len(pieces)} external wall(s) over their height bands, "
+            best = (vol, walled, f"gross_volume = the outline of {len(hosts)} external wall(s) over their height bands, "
                          f"{fmt(round(base, 3))} to {fmt(round(top, 3))} m (largest plan {fmt(round(plan, 2))} m2)"
                          + (f", the floor slab outline over {by_slab} band(s) they leave open" if by_slab else "")
                          + (f", model {model['id']}" if len(models) > 1 else ""))
@@ -1784,11 +1810,12 @@ def envelope_volume(elements: list[Json], models: list[Json], outlines: tuple[Js
 
 
 def building_measures(elements: list[Json], parsed_models: list[Json], log: CalcLog,
-                      models: list[Json] | None = None) -> Json:
+                      models: list[Json] | None = None, rv: Resolver | None = None) -> Json:
     """BuildingMeasures for building.<field> in formulas: the IFC building's own quantities
     (Qto_BuildingBaseQuantities) where a model has them, else derived from the measured elements
     of all models. Derived values are approximations and say so in `notes`. `models` (with their
-    `meshes`) lets the gross volume come from the envelope (D-05)."""
+    `meshes`) lets the gross volume come from the envelope (D-05); `rv` (the run's dictionaries) reads a slab's family
+    name where its type name says nothing (`type_term`, G-104)."""
     out: Json = {"provenance": {}, "notes": []}
     for parsed in parsed_models:                          # first model that reports a value wins
         for s in parsed.get("spatial", []):
@@ -1804,13 +1831,22 @@ def building_measures(elements: list[Json], parsed_models: list[Json], log: Calc
                     out["notes"].append(f"{f} {fmt(round(v, 3))} from {src} ({s.get('name') or s['id']})")
 
     rooms = [e for e in elements if e["family"] == "space"]
+    # a roof void (a space the dictionary names so: S09's "Roof") is no floor area, and a storey whose spaces are all
+    # roof voids is no storey of floor area (G-104); its volume stays in the building's
+    void = [under_any(e.get("space_type"), ROOF_VOID_TERMS) for e in rooms]
+    in_storey: defaultdict[Any, list[bool]] = defaultdict(list)
+    for e, v in zip(rooms, void):
+        in_storey[e.get("storey")].append(v)
+    void_storeys = {k for k, vs in in_storey.items() if k is not None and all(vs)}
     if rooms:
         out["space_volume"] = sum(e.get("net_volume") or 0 for e in rooms)
         out["provenance"]["space_volume"] = "derived"
         if "net_floor_area" not in out:
-            out["net_floor_area"] = sum(e.get("floor_area") or 0 for e in rooms)
+            counted = [e for e, v in zip(rooms, void) if not v]
+            out["net_floor_area"] = sum(e.get("floor_area") or 0 for e in counted)
             out["provenance"]["net_floor_area"] = "derived"
-            out["notes"].append(f"net_floor_area = sum of {len(rooms)} room floor areas")
+            out["notes"].append(f"net_floor_area = sum of {len(counted)} room floor areas"
+                                + (f" ({len(rooms) - len(counted)} roof void(s) left out)" if len(counted) < len(rooms) else ""))
     storeys: dict[str, Any] = {}
     for e in elements:
         if e.get("storey") is not None:
@@ -1831,7 +1867,7 @@ def building_measures(elements: list[Json], parsed_models: list[Json], log: Calc
         out["provenance"]["height"] = "derived"
         out["notes"].append("height = highest element top - lowest element base")
 
-    plan, plan_elev, outlined = slab_outlines(elements, models or [])   # floor slab plan per storey, one outline (E-06)
+    plan, plan_elev, outlined = slab_outlines(elements, models or [], rv)   # floor slab plan per storey (E-06)
     env, env_note, walled = envelope_volume(elements, models or [], (plan, plan_elev))
     # a storey's floor area: the external walls' outline where they close it at that storey (to their outer faces),
     # else the union of its floor slabs' outlines (E-06)
@@ -1840,6 +1876,10 @@ def building_measures(elements: list[Json], parsed_models: list[Json], log: Calc
         band = next((area for a, b, area in walled if z is not None and a <= z + STOREY_PROBE < b), None)
         if band is not None:
             plan[k], by_walls = band, by_walls + 1
+    floors = {k: v for k, v in plan.items() if k not in void_storeys}    # the volume keeps a roof void's storey
+    if len(floors) < len(plan):
+        out["notes"].append(f"{len(plan) - len(floors)} storey(s) of roof voids only: no floor area "
+                            f"({', '.join(sorted(k for k in plan if k not in floors))})")
     if "gross_volume" not in out:
         if env is not None:
             out["gross_volume"], out["provenance"]["gross_volume"] = env, "derived"
@@ -1847,15 +1887,16 @@ def building_measures(elements: list[Json], parsed_models: list[Json], log: Calc
             out["notes"].append(env_note)
     how = ("the external walls' outline (else its floor slabs' outline)" if by_walls else
            "the outline of its floor slabs" if outlined else "plan area of floor slabs")
-    if plan:
+    if floors:
         if "gross_floor_area" not in out:
-            out["gross_floor_area"] = sum(plan.values())
+            out["gross_floor_area"] = sum(floors.values())
             out["provenance"]["gross_floor_area"] = "derived"
-            out["notes"].append(f"gross_floor_area = {how} on each of {len(plan)} storey(s) (approximate)")
+            out["notes"].append(f"gross_floor_area = {how} on each of {len(floors)} storey(s) (approximate)")
         if "footprint_area" not in out:
-            out["footprint_area"] = max(plan.values())
+            out["footprint_area"] = max(floors.values())
             out["provenance"]["footprint_area"] = "derived"
             out["notes"].append(f"footprint_area = largest storey's {how} (approximate)")
+    if plan:
         if "gross_volume" not in out:
             levels = sorted((elev, name) for name, elev in storeys.items() if elev is not None)
             top = max(tops) if tops else None

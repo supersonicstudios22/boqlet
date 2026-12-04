@@ -1,31 +1,5 @@
 [
  {
-  "id": "name:space_name:Roof",
-  "kind": "unknown_name",
-  "blocking": false,
-  "field": "space_name",
-  "raw": "Roof",
-  "occurrences": 1,
-  "guids": [
-   "0CRPz_SEr94Ah74P8LhwLP"
-  ],
-  "noEffect": true,
-  "code": "question.unknown_name",
-  "params": {
-   "field": "space_name",
-   "raw": "Roof",
-   "count": 1,
-   "blocking": false
-  },
-  "message": "What is 'Roof' (space name)? Not used by the current rules.",
-  "answer": {
-   "kind": "term",
-   "category": "space"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
   "id": "name:space_name:Roof MEP Space",
   "kind": "unknown_name",
   "blocking": false,
@@ -37,9 +11,9 @@
   ],
   "noEffect": true,
   "candidates": [
+   "space.roof_void",
    "space.bathroom",
-   "space.bedroom",
-   "space.circulation"
+   "space.bedroom"
   ],
   "code": "question.unknown_name",
   "params": {
