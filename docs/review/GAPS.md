@@ -447,13 +447,14 @@ or operator step it names is written down.
 | G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | fixed | 3f49828c |
 | G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | fixed | d184310d |
 | G-107 | Nightly 47257459057 (found by G-027, E-44) | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | partial | medium | — | fixed | b413f72b |
-| G-055 | G-005 (found while fixing) | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | regressed | medium | — | open |  |
+| G-055 | G-005 (found while fixing) | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | regressed | medium | — | blocked |  |
 | G-108 | The owner (2026-12-04, lane 2 may run the harness, DEC-371) | The native harness's app port is fixed at 3100: two harnesses can't run side by side | leftover | low | — | fixed | 2f2a6ac1 |
 | G-056 | Orchestrator's batch check (2026-12-04, batch 5) | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | leftover | low | — | fixed | 6ddcc027 |
 | G-120 | CI 47349513463 (2026-12-04, the first run after the repo went public) | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | regressed | high | — | fixed | 77703272 |
 | G-109 | G-006 (found while fixing, DEC-372) | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | partial | medium | — | fixed | 029ee571 |
 | G-110 | The orchestrator's batch-3 `npm run test` (G-046, G-001) | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | leftover | low | — | fixed | a64a78af |
 | G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | fixed | 42dcc96c |
+| G-058 | Nightly 47415666574 (found by G-055's check) | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | regressed | medium | — | open |  |
 | G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed | 730fab5c |
 
 ---
@@ -2852,6 +2853,13 @@ or operator step it names is written down.
     Actions minutes, exhausted on 2026-12-04), or the summary query's `EXPLAIN (ANALYZE, BUFFERS)` and the Java
     mapping timed apart in a Linux container, for both commits; then fix what moved and record the figures in
     `nfr.md`.
+- **Nightly 47415666574 (2026-12-04, `319cd768`, with G-052's LATERAL page read; started by hand):** the first row
+  2,809 ms [2809, 2766, 3086], green under the 4 s gate and down from 3.6–3.8 s; the 4,000-line `/lines` read in
+  the UI job's access log 1,200–1,441 ms (from 1.8–2.6 s; 0.8–1.2 s before `25840e6c`). Most of the slip is gone;
+  the acceptance (median ≤ 2.8 s three nights running) is not met yet: one night, 9 ms above.
+- **Blocked (2026-12-04):** waits for the scheduled nightlies of 12-05 to 12-07. Three medians ≤ 2.8 s close it
+  as fixed by G-052 (`46ffe836`); otherwise the read's remaining +0.3 s against `487a20c9` is the next lead (the
+  summary query's `EXPLAIN (ANALYZE, BUFFERS)` in a Linux container at both commits).
 ### G-108 · The native harness's app port is fixed at 3100: two harnesses can't run side by side
 - **Source:** the owner, during `/fix-gaps` (2026-12-04): lane 2 may run the native harness on its own ports (DEC-371),
   because the harness was lane 1's bottleneck · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
@@ -3188,6 +3196,33 @@ or operator step it names is written down.
   v1 scope's "out" rows in `scope-and-acceptance.md` (still accurate as the remaining alignment work and as the v1
   record). **Slow checks:** none: only `docs/` changed (no engine input, API, worker, export, app or contract).
 
+### G-058 · Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms
+- **Source:** nightly 47415666574 (2026-12-04, `319cd768`), read while checking G-055 · **Type:** regressed ·
+  **Severity:** medium · **Depends on:** — · **Effort:** M
+- **Blueprint expected:** B-18/E-30: a line's detail opens at once at any size (`nfr.md`: reads under 300 ms at
+  p95); the whole trace "one `/lines/by-key` call away" (`RunReads`).
+- **What exists (evidence):** the UI job's API access log (`com.boqlet.api.access`) for the run inflated to 50,000
+  lines (`01a242b1-a1b1-…`): `GET /runs/{id}/lines/by-key` 200 in 43,259 ms (ended 20:16:44.573Z) and 43,983 ms
+  (ended 20:16:48.981Z), started about 20:16:01 and 20:16:05, while the `@perf` E-30/E-30b tests ticked a group,
+  edited lines and saved overrides (`POST …/overrides/batch` 151 ms at 20:16:06); a third read of the same run at
+  20:16:16 took 49 ms. Every other request around them stayed under 0.6 s. No `@perf` budget covers the detail read,
+  so the job was green.
+- **Likely cause (to confirm):** `RunReads.detail` runs two `run_log_entries` reads (by `lineKey`, and the
+  `measure` entries whose `guid` is `IN (SELECT guid FROM run_line_elements …)`); both have indexes (V7's
+  `run_log_by_line`, V26's `run_log_measure_by_guid`). The slow reads came seconds after the run's 50,000 lines and
+  their elements were written and the fast one after, the pattern of a plan chosen on statistics autovacuum had not
+  refreshed yet (as G-107's per-row FK check). A real ingestion of a large run leaves the same window.
+- **Missing / wrong:** a user opening a line in a large run just after it finished can wait most of a minute.
+- **Fix approach:** reproduce with `/_test/runs/{id}/inflate` and `EXPLAIN (ANALYZE, BUFFERS)` of the detail's
+  queries before and after `ANALYZE`; then make the read plan-proof (for example `ANALYZE` the run tables at the end
+  of indexing, or a query shape whose index use doesn't depend on the statistics) and record the figures in `nfr.md`.
+- **Files:** `services/api/src/main/java/com/boqlet/api/boq/RunReads.java`, the run indexing (`RunIndex` or its
+  equivalent), possibly a migration; `docs/architecture/nfr.md`.
+- **Acceptance criteria:** the line detail of a run inflated to 50,000 lines reads in ≤ 300 ms right after the
+  inflate, with no `ANALYZE` in between; a test that fails without the fix.
+- **Tests:** a `NativeWorkerTest` (or the API perf suite's) timing of `/lines/by-key` straight after an inflate;
+  the nightly's access log (left to CI).
+
 ## 6. Order of work
 
 Dependencies first, then severity, then the cheaper fix first within a severity.
@@ -3263,6 +3298,7 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 67 | G-109 | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | medium | — | M |
 | 68 | G-110 | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | low | — | S |
 | 69 | G-121 | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | low | — | S |
+| 70 | G-058 | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | medium | — | M |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
 
@@ -3285,16 +3321,20 @@ An earlier run of the same batch's `mvn verify` timed out nine browser-smoke tes
 other work loaded every core (CPU burners of G-110's proof, two harnesses, a docker suite); the queue worker kept
 taking jobs throughout and no `WinError 5` recurred. The rerun above, on a quieter machine, was green.
 
+**Nightly 47415666574** (started by hand on `319cd768`, 2026-12-04): green, every job. UI job at 50,000 lines:
+the change report's first lines 1,433 ms (2 s), the server-grouped first rows 1,073 ms, a group's tick 195 ms and a
+search 375 ms (2 s each; G-006, G-052, G-053, G-057); the 4,000-line first row 2,809 ms (4 s; G-055), the Duplex
+change report 556 ms (3 s; G-005), search typing 0 ms long tasks; the 200,000-element viewer ready in 8,237 ms
+(60 s), a pick 36 ms (100 ms), recolour and orbit 0 ms long tasks (250 ms; G-109). API job: every read's p95
+36–213 ms (300/500 ms); 50,000-line ingestion 4,707 ms median, 4,799 ms slowest [4707, 4799, 4603] (15 s / 30 s;
+G-107 with V59). The LibreOffice workbook test (G-038) passed in CI runs 47387646859 and 47412281166.
+
 **Open:**
-- **G-055** (open): G-052's LATERAL page read most likely removed its cause. It needs a Linux timing: the nightly's
-  UI job, started by hand after this push, confirms it (the 4,000-line sheet's first row under its 4 s gate). If
-  green it is closed as fixed by G-052; if red it stays open with the figure.
+- **G-058** (open, found in that nightly's access log): two line-detail reads of the 50,000-line run took 43 s.
 
 **Blocked:**
 - **G-027:** waits for seven nightly API jobs with the ingestion median to exist (about 2026-12-07).
+- **G-055:** the first row is back under its gate (2,809 ms) but its acceptance asks for ≤ 2.8 s three nights
+  running: waits for the nightlies of 12-05 to 12-07.
 
-**Left to CI and the nightly** (named in each gap's section): the `@perf` gates of G-005, G-006, G-109, G-052, G-053
-and G-057 (nightly UI job at 50,000 lines), the ingestion gates of G-107 with V59 (nightly API job), and the
-LibreOffice workbook test of G-038 (CI's `workbooks` job).
-
-**Added during this run:** G-055, G-056, G-057, G-107, G-108, G-109, G-110, G-120, G-121.
+**Added during this run:** G-055, G-056, G-057, G-058, G-107, G-108, G-109, G-110, G-120, G-121.
