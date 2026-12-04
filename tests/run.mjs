@@ -47,7 +47,11 @@ try {
   // An optional file filter after the suite: `node run.mjs scenarios library`; several are comma-separated.
   const only = process.argv.slice(3).find((a) => !a.startsWith("--"));
   const filters = only ? only.split(",").filter(Boolean).map((name) => `${suite}/${name}`) : [`${suite}/`];
-  const vitest = await startVitest("test", filters, { run: true, root: here, config: path.join(here, "vitest.config.ts") });
+  // CI runs the scenarios in parallel jobs (review G-054): `BOQLET_SCENARIO_SHARD=1/2` runs the first of two
+  // shares of the files (Vitest's own split, so a new file is never left out). The scenarios only.
+  const shard = suite === "scenarios" ? process.env.BOQLET_SCENARIO_SHARD || undefined : undefined;
+  if (shard && !/^[1-9]\d*\/[1-9]\d*$/.test(shard)) throw new Error(`BOQLET_SCENARIO_SHARD must look like 1/2, not ${shard}`);
+  const vitest = await startVitest("test", filters, { run: true, root: here, config: path.join(here, "vitest.config.ts"), shard });
   code = process.exitCode ?? (vitest?.state.getCountOfFailedTests() ? 1 : 0);
   await vitest?.close();
 } catch (failed) {

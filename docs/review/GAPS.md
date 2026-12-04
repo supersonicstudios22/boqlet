@@ -445,7 +445,7 @@ or operator step it names is written down.
 | G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | open |  |
 | G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | open |  |
 | G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | open |  |
-| G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | open |  |
+| G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | fixed |  |
 
 ---
 
@@ -2282,6 +2282,50 @@ or operator step it names is written down.
   tests run as before (the scenario and browser-smoke counts in the job summaries equal the last run's); the
   deploy still waits for every test job.
 - **Tests:** the CI run itself (compare test counts against run 46889212330).
+- **Resolution (2026-12-04, DEC-370):** `ci.yml`'s `api` job is a matrix of five legs that run in parallel, each
+  on its own runner with the same harness (`NativeWorkerTest`'s PostgreSQL, object storage, MailHog, HTTP and queue
+  workers), `BOQLET_NATIVE_QUEUE_TEST=1` and `BOQLET_TEST_TIME_FACTOR=2` as before, and only its own switch.
+  Measured in run 47200346639's log (69 min, `NativeWorkerTest` 3,810 s): the browser smoke took about 35 min
+  (20:59:52–21:34:38), the scenarios about 24 (21:35–21:59), the rest of the class about 5 and the other Java classes
+  about 3. Split by switch only, the browser leg alone would still be about 40 min with its setup, so the fix
+  approach's shard step is taken for both long suites, with each tool's own split (a new file or spec is never left
+  out, unlike a `BOQLET_SCENARIO_FILTER` list): `tests/run.mjs` passes `BOQLET_SCENARIO_SHARD` (scenarios only) to
+  Vitest's `shard`, `playwright.java.config.ts` passes `BOQLET_BROWSER_SMOKE_SHARD` to Playwright's `shard`; the
+  variables reach the Node processes through `NativeWorkerTest`'s inherited environment, so no Java changed.
+  **The same tests, none lost, none doubled** (`NativeWorkerTest`'s eight methods and its switches):
+
+  | Test | Switch | Before (one job) | After |
+  |---|---|---|---|
+  | every other Java test class | — | ran | `core` (`mvn verify`); the other legs run `-Dtest=NativeWorkerTest#<one>` |
+  | `workerRefusesCallsWithoutTheToken`, `duplexUploadRunsWorkerAndServesModelArtifacts` (with the shared contract suite), `realtimeReachesClientsOfAnotherApiInstance`, `usageMinutesAreTheTimeOfTheJobsThatRan` | none | ran | `core` |
+  | `jobsSurviveTheWorkerAndTheDatabaseGoingAway` | `BOQLET_NATIVE_RESILIENCE` | ran | `core` only (the only leg that sets it) |
+  | `sharedScenariosPassAgainstJava` | `BOQLET_NATIVE_SCENARIOS` | ran, all 34 files | scenarios 1/2 and 2/2 (Vitest's split of the same 34 files); skipped in `core` |
+  | `browserSmokeAgainstJava` | `BOQLET_BROWSER_SMOKE` | ran, 82 tests in 21 files | browser 1/2 (43 tests, 10 files) and 2/2 (39, 11), `--list` at this commit; skipped in `core` |
+  | `apiPerformanceAgainstJava` | `BOQLET_API_PERF` | skipped (nightly) | skipped in `core` (nightly) |
+
+  Each test is self-contained (its own people and orgs, `suiteUsers()` seeds the suites' people per context), and a
+  suite alone is the documented local run (`BOQLET_SCENARIO_FILTER`, the nightly's `-Dtest=…#browserSmokeAgainstJava`),
+  so a leg on its own database changes no test's state. A one-test leg fails if its surefire report doesn't show
+  `tests="1" skipped="0"` (a switch lost in a later edit can't turn it into a green no-op), and writes its suite's
+  counts (Vitest's `Test Files`/`Tests`, Playwright's `passed`/`flaky`) to the job summary, so runs can be compared from
+  now on (the old job never printed them). Setup cached per leg: Maven and npm as before, pip now
+  (`engine/requirements.lock`), Playwright's Chromium per Playwright version (on a hit only `install-deps`); the `core`
+  leg no longer installs Playwright (no test of it opens a browser). The deploy's `needs: api` waits for every leg.
+  Branch protection can't be read (`gh api …/branches/main/protection`: 403, the plan has none on a private repo), so
+  no required check names exist to keep; the `core` leg keeps the old job's name, and `docs/testing/README.md`'s CI
+  section and its variable table name the legs and the two shard variables. **No docs-only path filter** (DEC-370).
+  Checks here: actionlint 1.7.7 (Docker) and `@action-validator/cli` clean on `ci.yml`; the guard and summary shell run
+  against sample reports (pass on `tests="1" skipped="0"`, fail on skipped or none); the shard proofs: `--list` with
+  `BOQLET_BROWSER_SMOKE_SHARD=1/2` gives 82 tests on the old config and 43 on the new; Vitest 5.1.0's `startVitest`
+  with `shard` splits a five-file sample 3 + 2; `tsc` of `apps/app` and `tests`, eslint of the config. Slow checks
+  at batch time: `npm run test` and `build:app` by the rule (`apps/app` changed, though only in the Java browser
+  suite's Playwright config, which neither reads); `mvn verify` with the CI variables is this push's own CI run (it
+  runs the changed `tests/run.mjs` and config). Not affected: `verify-quantities` and both layers of
+  `compare-baseline` (no engine input, API, worker or export changed; diff: `ci.yml`, `playwright.java.config.ts`,
+  `tests/run.mjs`, docs). **Left to CI:** the next push's run: green, every leg ≤ 35 min after the push with the deploy starting by then (estimate:
+  browser legs about 25 min, scenario legs about 17, `core` about 15), scenario legs' `Tests` summing to one full
+  run's and browser legs' `passed` + `flaky` summing to 82 (43 + 39), and `core` reporting `Tests run: 8 … Skipped: 3`
+  for `NativeWorkerTest` (before: `Skipped: 1`). Cost: four more runners per push, about 5 min of setup each.
 
 ## 6. Order of work
 

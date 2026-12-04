@@ -24,6 +24,11 @@ const perf = process.env.BOQLET_BROWSER_PERF === "1";
 const app = new URL(process.env.BOQLET_JAVA_APP ?? "http://localhost:3100");
 const api = process.env.BOQLET_JAVA_API;
 if (!api) throw new Error("BOQLET_JAVA_API is not set: run the suite through NativeWorkerTest#browserSmokeAgainstJava.");
+// CI runs the suite in parallel jobs (review G-054): `BOQLET_BROWSER_SMOKE_SHARD=1/2` runs the first of two shares
+// of the spec files (Playwright's own split, so a new spec is never left out).
+const shardSpec = process.env.BOQLET_BROWSER_SMOKE_SHARD || undefined;
+const shardParts = shardSpec?.match(/^([1-9]\d*)\/([1-9]\d*)$/);
+if (shardSpec && !shardParts) throw new Error(`BOQLET_BROWSER_SMOKE_SHARD must look like 1/2, not ${shardSpec}`);
 const node = JSON.stringify(process.env.BOQLET_NODE ?? process.execPath);
 const next = JSON.stringify(require.resolve("next/dist/bin/next"));
 
@@ -33,6 +38,7 @@ export default defineConfig({
   workers: 1,
   forbidOnly: !!process.env.CI,
   grepInvert: perf ? undefined : /@perf/,
+  shard: shardParts ? { current: Number(shardParts[1]), total: Number(shardParts[2]) } : null,
   // Only a timeout is retried: e2e-java/fixtures.ts fails the retry of any other failure at once.
   retries: 1,
   reporter: [["list"], ["./e2e-java/flaky-reporter.ts"]],
