@@ -11,6 +11,8 @@ import { apiAs, createOrg, newPerson, useSession, waitFor, type Person } from ".
  * - C-01: at 1440×900 the sheet fills the screen: one scroll container (the grid), ≥ 20 rows in view with the
  *   "not in the models" notice collapsed, the toolbar in its fixed order, no layout shift when a line is ticked, the
  *   header's line count in full (G-041).
+ * - D-54 (G-024, `@d54-filters`): the sheet and the 3D view share one filter bar: an IFC class set in the sheet's
+ *   Filters is a chip in the 3D view and scopes its elements; "show only" on a picked element's class narrows the sheet.
  */
 
 test.describe.configure({ timeout: 360_000 });
@@ -273,5 +275,55 @@ test("@c1-keyboard C-04: no focus jump on load, the sheet three Tab stops away, 
   await expect(page.getByTestId("sheet-grid")).toBeFocused();
   await page.keyboard.press("Shift+?");
   await expect(page.getByTestId("shortcuts-dialog")).toBeVisible();
+  await context.close();
+});
+
+test("@d54-filters D-54: the sheet and the 3D view share one filter bar: an IFC class set in either narrows the other", async ({ browser }) => {
+  const { owner, url } = await sampleBoq("Fay Filters");
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await useSession(context, owner);
+  const page = await context.newPage();
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("sheet-grid")).toBeVisible({ timeout: 60_000 });
+  const line = (await page.locator('[data-testid="sheet-line"][data-source="measured"]').first().getAttribute("data-key"))!;
+
+  // The sheet's Filters: an IFC class (the values come from the models' scene index).
+  await page.getByTestId("sheet-filters").click();
+  const classes = page.getByTestId("filter-class");
+  await expect(classes).toBeVisible({ timeout: 60_000 });
+  const values = await classes.locator("option").evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
+  const ifcClass = values.find((v) => /Wall/.test(v)) ?? values[0]!;
+  await classes.selectOption(ifcClass);
+  await page.keyboard.press("Escape");
+  const sheetBar = page.getByTestId("sheet-filter-bar");
+  await expect(sheetBar.getByTestId("filter-chip-ifcClass")).toContainText(ifcClass);
+  const counts = (await sheetBar.getByTestId("filtered-count").innerText()).match(/Filtered: (\d+) of (\d+) lines/)!;
+  const total = Number(counts[2]);
+  expect(Number(counts[1])).toBeGreaterThan(0);
+  expect(Number(counts[1])).toBeLessThan(total);
+
+  // The 3D view has the same filter: its chip, and only that class's elements in scope.
+  await page.getByTestId("tab-viewer").click();
+  const viewerBar = page.getByTestId("viewer-filter-bar");
+  await expect(viewerBar.getByTestId("filter-chip-ifcClass")).toContainText(ifcClass, { timeout: 60_000 });
+  const viewer = page.getByTestId("viewer");
+  await expect(viewer).toHaveAttribute("data-ready", "true", { timeout: 180_000 });
+  const meshes = Number(await viewer.getAttribute("data-meshes"));
+  await expect.poll(async () => Number((await viewer.getAttribute("data-scope")) || "0"), { timeout: 30_000 }).toBeGreaterThan(0);
+  expect(Number(await viewer.getAttribute("data-scope"))).toBeLessThan(meshes);
+  // Removed in the 3D view, the filter is gone from both.
+  await viewerBar.getByTestId("filter-chip-ifcClass").click();
+  await expect(viewer).toHaveAttribute("data-scope", "");
+
+  // "Show only" a picked element's class in the 3D view; back in the sheet, its lines are filtered by it.
+  await page.goto(`${url}?${new URLSearchParams({ tab: "viewer", line }).toString()}`, { waitUntil: "domcontentloaded" });
+  await page.getByTestId("viewer-line-element").first().click({ timeout: 60_000 });
+  const only = page.getByTestId("viewer-element").getByTestId("viewer-filter-ifcClass");
+  const picked = (await only.getAttribute("data-value"))!;
+  await only.click();
+  await expect(viewerBar.getByTestId("filter-chip-ifcClass")).toContainText(picked);
+  await page.getByTestId("tab-sheet").click();
+  await expect(sheetBar.getByTestId("filter-chip-ifcClass")).toContainText(picked, { timeout: 60_000 });
+  await expect(sheetBar.getByTestId("filtered-count")).toHaveText(new RegExp(`^Filtered: [1-9][0-9]* of ${total} lines`));
   await context.close();
 });

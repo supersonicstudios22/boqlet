@@ -409,7 +409,7 @@ or operator step it names is written down.
 | G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | fixed | f9338a3b |
 | G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | fixed | e0f36221 |
 | G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | fixed |  |
-| G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | open |  |
+| G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | fixed |  |
 | G-025 | E-37 | A second debounce implementation remains | partial | low | — | fixed | 48dfaf55 |
 | G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | open |  |
 | G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | blocked | e25f5a9f |
@@ -1399,6 +1399,19 @@ or operator step it names is written down.
 - **Files:** `apps/app/e2e-java/workspace.spec.ts`.
 - **Acceptance criteria:** the e2e passes in the browser smoke.
 - **Tests:** as above.
+- **Resolution:** a `workspace.spec.ts` case (`@d54-filters`) at 1440×900 on the sample Duplex: the sheet's Filters set
+  an IFC class (a wall class from the scene index) → the sheet's chip and "Filtered: n of m lines" (0 < n < m); the 3D
+  view's filter bar shows the same chip and, once the models are drawn, `data-scope` is above 0 and below
+  `data-meshes`; the chip removed there clears the scope; then, with a measured line focused (`?tab=viewer&line=`), a
+  picked element's "show only" on its class puts the chip in the 3D view's bar, and back on the sheet the chip and
+  "Filtered: n of m lines" (same m) show. Proof (lane 2's harness, `BOQLET_JAVA_APP=http://localhost:3300`, factor 2;
+  runs shared with G-016, G-017, G-023): **red** 09:17–09:39 with the 3D view on filters of its own (`useState` instead
+  of `useSharedFilters` in `viewer-tab.tsx`): failed at the 3D view's `filter-chip-ifcClass` ("IfcWall" expected, not
+  there); **green** 09:50–10:06 on the restored code: passed first time (26.2 s). The acceptance ("passes in the browser
+  smoke") is met there; the full smoke at batch time confirms it with the other specs. Checks: app `typecheck`, `eslint`
+  of the spec. Slow checks at batch time: `mvn verify` with the CI variables and `npm run test` (`apps/app/e2e-java`).
+  Not affected: `build:app` output, `verify-quantities`, both layers of `compare-baseline` (diff: `workspace.spec.ts`,
+  docs).
 
 ### G-025 · A second debounce implementation remains
 - **Source:** E-37 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
