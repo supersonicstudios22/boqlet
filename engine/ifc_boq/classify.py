@@ -35,8 +35,7 @@ def fill_item_texts(lines: list[dict[str, Any]], classifications: list[tuple[dic
             props = part.get("props", {})
             fields = {**part, **line_fields(line), **context, "quantity": line["quantity"], "qty": line["quantity"],
                       "description": line["description"],
-                      "fire_rating": next((value for key, value in props.items()
-                                           if key.endswith(".FireRating") and value is not None), None)}
+                      "fire_rating": fire_rating(props)}
             blanks: set[str] = set()
             code["text"] = render(template, evaluator, fields, blanks.add, words=word_of.get(system))
             for blank in sorted(blanks):
@@ -44,6 +43,22 @@ def fill_item_texts(lines: list[dict[str, Any]], classifications: list[tuple[dic
                                  "message": f"[{system}] '{line['description']}': no value for '{{{blank}}}'.",
                                  "params": {"system": system, "lineKey": line["key"],
                                             "description": line["description"], "blank": blank}})
+
+
+def _bare(text: str) -> str:
+    return re.sub(r"[\s_\-]+", "", text).casefold()
+
+
+def fire_rating(props: dict[str, Any]) -> Any:
+    """The element's `*.FireRating`, or None when the model states none. A value that only repeats the property's
+    name ("FireRating", "Fire Rating": authoring tools' unfilled placeholders) states nothing (review G-038)."""
+    for key, value in props.items():
+        if not key.endswith(".FireRating") or value is None:
+            continue
+        if isinstance(value, str) and (not value.strip() or _bare(value) == _bare(key.rsplit(".", 1)[1])):
+            continue
+        return value
+    return None
 
 
 def line_fields(line: dict[str, Any]) -> dict[str, Any]:

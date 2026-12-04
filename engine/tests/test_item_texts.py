@@ -104,3 +104,24 @@ def test_example_item_texts_say_what_the_model_says_and_nothing_when_it_says_not
     texts = [c["text"] for line in result["lines"] for c in line["codes"].values() if c.get("text")]
     assert texts and not [t for t in texts if "{" in t or "None" in t]
     assert not [w for w in result["warnings"] if w["code"] == "item_text_blank"]
+
+
+def test_a_fire_rating_that_only_repeats_its_property_name_states_nothing():
+    """Review G-038: Revit writes "FireRating" / "Fire Rating" into an unfilled Pset_*Common.FireRating; an item text
+    must not print it as "fire resistance FireRating". A real value still prints."""
+    from ifc_boq.classify import fire_rating
+    assert fire_rating({"Pset_DoorCommon.FireRating": "Fire Rating"}) is None
+    assert fire_rating({"Pset_WindowCommon.FireRating": "FireRating"}) is None
+    assert fire_rating({"Pset_WallCommon.FireRating": "fire_rating "}) is None
+    assert fire_rating({"Pset_WallCommon.FireRating": "  "}) is None
+    assert fire_rating({"Pset_DoorCommon.FireRating": "30 min"}) == "30 min"
+    assert fire_rating({"Pset_DoorCommon.FireRating": "FireRating", "Other.FireRating": "EI60"}) == "EI60"
+
+
+def test_the_duplex_doors_and_windows_print_no_placeholder_fire_rating(duplex_parsed):
+    """Review G-038: the Duplex's doors and windows carry Revit's placeholders ("Fire Rating", "FireRating")."""
+    coded = run(duplex_parsed, classes=("acme-cost-codes",))
+    openings = [l for l in coded["lines"] if l["ruleId"] in ("doors", "windows")]
+    assert openings and all(l["codes"]["acme-cost-codes"].get("text") for l in openings)
+    assert not [l["codes"]["acme-cost-codes"]["text"] for l in openings
+                if "fire resistance" in l["codes"]["acme-cost-codes"]["text"]]

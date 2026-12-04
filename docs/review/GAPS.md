@@ -423,7 +423,7 @@ or operator step it names is written down.
 | G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | fixed | f89efaff |
 | G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | fixed | 88087258 |
 | G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | fixed | 7936169b, 34cd4261 |
-| G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | open |  |
+| G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | fixed |  |
 | G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | fixed | 9ac23b19 |
 | G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | open |  |
 | G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | fixed | 371c0341 |
@@ -1831,6 +1831,30 @@ or operator step it names is written down.
 - **Acceptance criteria:** Duplex doors and windows have no "fire resistance" clause; a real "30 min" still prints;
   compare-baseline differences only in item texts (intended, recaptured).
 - **Tests:** a `test_item_texts` case.
+- **Resolution:** `classify.fire_rating(props)` (new, used by `fill_item_texts`) returns the element's first
+  `*.FireRating` that states something: a value equal to the property's own name, ignoring case, spaces, `_` and `-`
+  ("FireRating", "Fire Rating", Revit's unfilled placeholders), or a blank one, counts as absent, so the code lists'
+  `IF(fire_rating, ", fire resistance " + fire_rating, "")` adds nothing. A real value ("30 min", "R90", "30 minuten
+  brandwerend") prints as before. BR-11 (`docs/domain/business-rules.md`) says so. Tests:
+  `engine/tests/test_item_texts.py` `test_a_fire_rating_that_only_repeats_its_property_name_states_nothing` (the
+  helper: placeholders and blanks → None, "30 min" kept, a placeholder followed by a real value gives the value) and
+  `test_the_duplex_doors_and_windows_print_no_placeholder_fire_rating` (every Duplex door and window line has an ACME
+  text and none says "fire resistance"); both fail without the fix (the first on the missing helper, the second on
+  "Window M_Casement, 819mm x 759mm, fire resistance FireRating"), 7 passed with it. Checks run: pytest
+  `test_item_texts.py`, `ruff check`, `mypy` (45 files) green. Which runs it reaches: the baseline's "fire resistance"
+  texts are placeholders only in the Duplex runs (S05 with a classification, and F02); S10 ("30 minuten brandwerend")
+  and S12 ("R90") carry real values. **Engine compare** `--only S05-default S05-duplexproject S05-house S05-imperial
+  S05-standard S05-tweaked S05-noclass F02-default S12-default`: 300 differences, every one an item text losing ",
+  fire resistance FireRating" (5 window lines) or ", fire resistance Fire Rating" (4 door lines) in the result and the
+  workbook's BoQ / Lines / `_boqlet` sheets: 40 in each run with ACME, 60 in S05-house (ACME and demo-trades);
+  S05-noclass and S12-default 0; lines +0 -0 ~0 everywhere. **Stack compare** `--only S05-default S05-house` after
+  `local:up`: S05-house 90 differences, the same text change (ACME and demo-trades, lines, export); S05-default 0 (no
+  classification). Recaptured both layers (`--capture` on those runs; meta differs only in timing). `HAND_BOQ` has no
+  item text, so it is unchanged. Slow checks this diff needs in the batch: the engine and stack layers of
+  compare-baseline and `verify-quantities` (an engine change); it can't affect the app, Java or the contract
+  (`git diff --stat`: `engine/ifc_boq/classify.py`, `engine/tests/test_item_texts.py`, the baselines named,
+  docs). Left to CI: `test_export_libreoffice.py` (needs `soffice`; the texts are shorter, so the BoQ still fits its
+  three pages).
 
 ### G-039 · A detached doc comment drops `plausibility`'s description from the resolution-settings schema
 - **Source:** E-18 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
