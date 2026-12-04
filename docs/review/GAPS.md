@@ -454,7 +454,8 @@ or operator step it names is written down.
 | G-109 | G-006 (found while fixing, DEC-372) | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | partial | medium | — | fixed | 029ee571 |
 | G-110 | The orchestrator's batch-3 `npm run test` (G-046, G-001) | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | leftover | low | — | fixed | a64a78af |
 | G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | fixed | 42dcc96c |
-| G-058 | Nightly 47415666574 (found by G-055's check) | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | regressed | medium | — | open |  |
+| G-058 | Nightly 47415666574 (found by G-055's check) | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | regressed | medium | — | fixed |  |
+| G-059 | G-058 (found while fixing, nightly 47415666574) | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | partial | medium | — | open |  |
 | G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed | 730fab5c |
 
 ---
@@ -3222,6 +3223,72 @@ or operator step it names is written down.
   inflate, with no `ANALYZE` in between; a test that fails without the fix.
 - **Tests:** a `NativeWorkerTest` (or the API perf suite's) timing of `/lines/by-key` straight after an inflate;
   the nightly's access log (left to CI).
+- **Resolution (2026-12-04, DEC-381):** the cause confirmed, one query: the element log. **Reproduced** on a
+  PostgreSQL 16 copy of the schema (V59) whose statistics knew only four small runs (`run_line_elements` 1,854 rows,
+  `run_log_entries` 4,663), as CI's database right after the inflate: the inflated Duplex run (50,000 lines, 385,164
+  links, 261 measure entries) written in one transaction, then the detail's queries. The old element log
+  (`… entry->>'guid' IN (SELECT guid FROM run_line_elements …) ORDER BY seq LIMIT 201`) took **37,351 ms**: a nested
+  loop semi join walking the run's measure entries on `run_log_entries_pkey` in `seq` order (261 rows) and, for each,
+  `run_line_elements_by_guid` with only `run_id` as its index condition and the line key as a filter (369,503 rows
+  removed per loop, 96 million in all, 59.5 million buffers hit). After `ANALYZE` the planner reads the line's links
+  first (the nightly's third read, 49 ms). The line's own log with `ORDER BY seq` likewise walked the run's whole log on
+  the primary key (0.6 ms there; 17–22 ms on a 120,000-entry run). The local harness never showed it (21–84 ms over
+  four runs at 50,000 lines, also with only the large describe and with autovacuum off): there the planner chose the
+  line-first plan, by statistics or timing this machine doesn't share with CI's runner; the reproduction above and
+  the test set the statistics explicitly instead. Ruled
+  out: lock waits on the overrides the tests saved meanwhile, the proxy (a 1.5 s sleep in
+  `RunReads.detail` showed as 1.5 s in the access log), the index pruning and the position-number cache.
+  **Fix:** `RunReads.ELEMENT_LOG_SQL` reads the line's links on `run_line_elements_by_line` (or `_by_model`), then
+  each element's measure entries on `run_log_measure_by_guid` (`CROSS JOIN LATERAL (… OFFSET 0)`, `DISTINCT ON (seq)`
+  for an element linked twice, same order and limit); `RunReads.LINE_LOG` and the share's line log in `PublicShares`
+  read without `ORDER BY` (only `run_log_by_line` answers) and sort in Java. On the same stale statistics: the element
+  log 0.05–1.1 ms for lines of a few elements and 8.9 ms for an 86-element line (86 index lookups), the line log
+  0.05 ms, custom and generic plans alike. A line detail over 1 s now logs its split (access, position numbers, line,
+  log, element log, comments) at INFO. The inflate re-stores the run through `RunIndex.ensure`, as an ingestion does,
+  and the new shape doesn't use the statistics' view of the run, so it holds for a real ingestion too. Not chosen:
+  `ANALYZE` at the end of indexing (DEC-381). **Test:** `LineDetailReadTest` (Testcontainers PostgreSQL 16, the run
+  tables and their indexes, autovacuum off, five small runs analysed, then a fresh run of 6,000 elements): on the
+  custom and the generic plan, for a 3-, a 3-with-a-duplicate- and a 500-element line, `EXPLAIN (ANALYZE)` of each
+  query reads no more `run_log_entries` rows than the line's own entries or links and no more links than the line
+  has; and the element log equals the old query's result (order, dedup, limit). **Red/green:** with the old two
+  queries put back in `RunReads`: 2 of 3 failed (custom plan, the line log: 12,000 rows read for the line's 3; generic
+  plan, the element log: 6,000 measure entries for 3 links), with only the old element log: failed (custom plan,
+  12,000 entries for 3 links); with the fix 3/3 green. Targeted: `LineDetailReadTest`, `LineFilterTest`,
+  `PublicShareLineTest`, `RunLineSummaryTest`, `GroupSubtotalTest`, `CoreArchitectureTest` green; the app's
+  `eslint` and `tsc --noEmit` clean. **Harness** (`perf.spec.ts`, the `line BoQ (review B-19` describe at 50,000
+  lines, factor 1): green (4 passed); the run indexed in 34,996 ms, its three `/lines/by-key` reads 68 / 47 / 36 ms in the access log (the first right after the inflate, no `ANALYZE` between), the new `line detail` perf line 1,093 ms page to panel (2 s), the other lines within budget (first rows 974 ms, change report 1,258 ms, tick 149 ms, search 142 ms). **Perf gate:** `perf.spec.ts` now times the first line detail after the
+  inflate in the server-grouped test (B-19's 2 s, `BUDGET.largeActionMs`, a perf-report line). **Slow checks at batch
+  time:** `mvn verify` with the CI variables and the stack layer of `compare-baseline` (a `services/api` change).
+  **Can't affect:** `verify-quantities`, the engine layer of `compare-baseline`, the engine and app unit tests and
+  `build:app` (diff: `RunReads.java`, `PublicShares.java`, the new test, `apps/app/e2e-java/perf.spec.ts`, which only
+  the harness runs, and docs; `git diff --stat`: 9 files, 315 insertions, 19 deletions: `RunReads.java` 65, `PublicShares.java` 13, `LineDetailReadTest.java` 166 (new), `perf.spec.ts` 12, docs 79). **Left to CI:** the nightly's UI job: its access log's
+  `GET …/lines/by-key` of the 50,000-line run ≤ 300 ms (the acceptance on CI's fresh database), and the new
+  `line detail` perf line ≤ 2 s; a slower read logs its split. **Found on the way:** G-059 (indexing that run takes
+  33–43 s).
+
+### G-059 · Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets
+- **Source:** found while fixing G-058 (2026-12-04, nightly 47415666574's UI job and the native harness) ·
+  **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** M
+- **Blueprint expected:** `nfr.md` "Run ingestion (50k lines) ≤ 10 s" (E-44, G-107); a new model version takes
+  minutes, not days (overview).
+- **What exists (evidence):** `/_test/runs/{id}/inflate` re-stores the Duplex run grown to 50,000 lines through
+  `RunIndex.ensure`, as an ingestion does, and `RunIndex` logs its split above 10 s. Nightly 47415666574, UI job:
+  `Indexed run 01a242b1-… (50000 lines) in 43091 ms: run_lines 29588 ms, run_line_elements 13458 ms`; the native
+  harness on the review machine (2026-12-04, G-058's five runs): 33,170 / 34,996 / 37,208 / 38,507 / 42,881 ms, of
+  which `run_lines` 23,240–32,411 ms and `run_line_elements` 9,830–10,515 ms. The nightly API job's ingestion of its
+  synthetic 50,000-line result (33,900 links, short traces) took 4,707 ms median the same night. The inflated Duplex run has 385,164 links and each line
+  carries the Duplex line's full trace, so the gate measures a run lighter than a real one of the same size.
+- **Missing / wrong:** a large real run sits in "indexing" for most of a minute after the engine finished; the
+  ingestion gate doesn't measure such a run.
+- **Fix approach:** split `run_lines`' COPY time (the stored JSON, V59's `head`, the indexes it maintains) on the
+  inflated run with `EXPLAIN`-free timing per column or a `pg_stat_statements` read; trim what the index stores per
+  line or build it after the COPY; then gate the API job's ingestion on a Duplex-shaped result (or the inflate's
+  timing in the UI job) and record the figures in `nfr.md`.
+- **Files:** `services/api/src/main/java/com/boqlet/api/boq/RunIndex.java`, the run tables' migrations,
+  `NativeWorkerTest#apiPerformanceAgainstJava`; `docs/architecture/nfr.md`.
+- **Acceptance criteria:** indexing the run inflated to 50,000 lines ≤ 10 s on the review machine and the nightly's
+  runners; a gate that measures a Duplex-shaped run.
+- **Tests:** the nightly API job's ingestion on a Duplex-shaped result.
 
 ## 6. Order of work
 
@@ -3299,6 +3366,7 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 68 | G-110 | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | low | — | S |
 | 69 | G-121 | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | low | — | S |
 | 70 | G-058 | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | medium | — | M |
+| 71 | G-059 | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | medium | — | M |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
 

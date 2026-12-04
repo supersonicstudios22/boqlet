@@ -15,8 +15,40 @@ import org.springframework.stereotype.Service;
 
 @Service
 class RunReads {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(RunReads.class);
     /** At most this many measure-stage log entries of a line's elements in its detail (review C-10). */
     static final int ELEMENT_LOG = 200;
+    /** A line detail slower than this logs where its time went at INFO (review G-058). */
+    static final long SLOW_DETAIL_MS = 1_000;
+
+    /**
+     * A line's own log entries (arguments: the run, the line key), in no order: the caller sorts them by {@code seq}.
+     * Review G-058: with {@code ORDER BY seq} PostgreSQL may walk the run's whole log on its primary key, in order,
+     * whenever its statistics don't know the run yet (every run read right after its indexing); unordered, only the
+     * {@code run_log_by_line} index answers both conditions.
+     */
+    static final String LINE_LOG = """
+            SELECT seq, entry::text AS entry FROM run_log_entries WHERE run_id = ? AND entry->>'lineKey' = ?
+            """;
+
+    /**
+     * How a line's elements were measured (review C-10): the measure-stage entries of its elements, which carry a
+     * GlobalId, not a line key (arguments: the run, the line key, the run, the limit). Review G-058: read element by
+     * element, so the read costs the line's own links and entries at any size and with any statistics: the line's
+     * links on {@code run_line_elements_by_line}, then each element's entries on {@code run_log_measure_by_guid}
+     * ({@code OFFSET 0} keeps the per-element read a lookup). As one {@code IN} join the planner, on statistics
+     * that did not know a fresh run, walked the run's measure entries in {@code seq} order and, for each, scanned all
+     * the run's links on {@code run_line_elements_by_guid} by the run alone (the nightly's 50,000-line run: 261 entries
+     * times 385,164 links, 43 s).
+     * An element linked to the line twice gives its entries once ({@code DISTINCT ON}).
+     */
+    static final String ELEMENT_LOG_SQL = """
+            SELECT DISTINCT ON (e.seq) e.seq, e.entry::text AS entry
+            FROM (SELECT guid FROM run_line_elements WHERE run_id = ? AND line_key = ?) g
+            CROSS JOIN LATERAL (SELECT seq, entry FROM run_log_entries
+                WHERE run_id = ? AND entry->>'stage' = 'measure' AND entry->>'guid' = g.guid OFFSET 0) e
+            ORDER BY e.seq LIMIT ?
+            """;
 
     private final Runs runs;
     private final BoqAccess access;
@@ -473,26 +505,39 @@ class RunReads {
     }
 
     LineDetail detail(UUID id, UUID actor, String key) {
+        var split = new long[6];
+        long started = System.nanoTime();
         var run = ready(id, actor);
+        split[0] = System.nanoTime();
         var numbers = positions.numbers(id, primary(run));
+        split[1] = System.nanoTime();
         var line = database.query("SELECT line::text, sort_index FROM run_lines WHERE run_id = ? AND line_key = ?",
                 (row, index) -> numbered(row.getString("line"), row.getInt("sort_index"), numbers), id, key)
                 .stream().findFirst().orElseThrow(() -> BoqAccess.missing("line"));
-        var log = database.query("""
-                SELECT entry::text FROM run_log_entries WHERE run_id = ? AND entry->>'lineKey' = ? ORDER BY seq
-                """, (row, index) -> json.read(row.getString(1), LineDetailAllOfLog.class), id, key);
+        split[2] = System.nanoTime();
+        var entries = database.query(LINE_LOG, (row, index) -> Map.entry(row.getInt("seq"), row.getString("entry")), id, key);
+        entries.sort(Map.Entry.comparingByKey());
+        var log = entries.stream().map(entry -> json.read(entry.getValue(), LineDetailAllOfLog.class)).toList();
+        split[3] = System.nanoTime();
         var detail = json.read(line.toString(), LineDetail.class);
-        detail.setLog(log);
-        // how its elements were measured (review C-10): their measure-stage entries, which carry a guid, not a line key
-        var measured = database.query("""
-                SELECT entry::text FROM run_log_entries WHERE run_id = ? AND entry->>'stage' = 'measure'
-                    AND entry->>'guid' IN (SELECT guid FROM run_line_elements WHERE run_id = ? AND line_key = ?)
-                ORDER BY seq LIMIT ?
-                """, (row, index) -> json.read(row.getString(1), LineDetailAllOfLog.class), id, id, key, ELEMENT_LOG + 1);
+        detail.setLog(new ArrayList<>(log));
+        var measured = database.query(ELEMENT_LOG_SQL, (row, index) -> json.read(row.getString("entry"), LineDetailAllOfLog.class),
+                id, key, id, ELEMENT_LOG + 1);
+        split[4] = System.nanoTime();
         detail.setElementLog(measured.size() > ELEMENT_LOG ? measured.subList(0, ELEMENT_LOG) : measured);
         detail.setElementLogMore(measured.size() > ELEMENT_LOG);
         detail.setReadableFormula(line.path("trace").path("formula").asText());
         detail.setReviewComments(access.comments(run.run().getRevisionId(), key));
+        split[5] = System.nanoTime();
+        long ms = (split[5] - started) / 1_000_000;
+        // Review G-058: the nightly saw a line detail of a fresh 50,000-line run take 43 s; where a slow one spent
+        // its time is logged, as an indexing's tables are (RunIndex).
+        if (ms > SLOW_DETAIL_MS) {
+            LOG.info("Line detail of run {} took {} ms: access and index {} ms, position numbers {} ms, line {} ms, log {} ms,"
+                            + " element log {} ms, comments {} ms", id, ms, (split[0] - started) / 1_000_000, (split[1] - split[0]) / 1_000_000,
+                    (split[2] - split[1]) / 1_000_000, (split[3] - split[2]) / 1_000_000, (split[4] - split[3]) / 1_000_000,
+                    (split[5] - split[4]) / 1_000_000);
+        }
         return detail;
     }
 

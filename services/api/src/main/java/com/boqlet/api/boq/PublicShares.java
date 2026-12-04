@@ -131,12 +131,15 @@ class PublicShares {
         detail.setLog(null);
         detail.setElementLog(null);
         if (enabled(link.view().getInclude().getLog())) {
-            detail.setLog(database.query("""
-                    SELECT jsonb_build_object('seq',entry->'seq','stage',entry->'stage','level',entry->'level','code',entry->'code',
-                        'message',entry->'message','lineKey',entry->'lineKey')::text
+            // Sorted here, not by the query: as RunReads.LINE_LOG (review G-058), so only run_log_by_line answers it.
+            var entries = database.query("""
+                    SELECT seq, jsonb_build_object('seq',entry->'seq','stage',entry->'stage','level',entry->'level','code',entry->'code',
+                        'message',entry->'message','lineKey',entry->'lineKey')::text AS entry
                     FROM run_log_entries WHERE run_id = ? AND entry->>'lineKey' = ?
-                        AND entry->>'stage' IN ('rule','quantity','deduction') ORDER BY seq
-                    """, (row, index) -> json.read(row.getString(1), LineDetailAllOfLog.class), run, key));
+                        AND entry->>'stage' IN ('rule','quantity','deduction')
+                    """, (row, index) -> Map.entry(row.getInt("seq"), row.getString("entry")), run, key);
+            entries.sort(Map.Entry.comparingByKey());
+            detail.setLog(new ArrayList<>(entries.stream().map(entry -> json.read(entry.getValue(), LineDetailAllOfLog.class)).toList()));
         }
         return detail;
     }

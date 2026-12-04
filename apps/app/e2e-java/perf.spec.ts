@@ -18,8 +18,8 @@ import { API, APP, apiAs, createOrg, inflateRun, newPerson, useSession, waitFor,
  * (DEC-353): the 100 ms counts the key presses, up to the pause; the 3D view's one repaint after the pause is a
  * frame of the viewer, gated at the viewer's 250 ms (D-55): without a GPU (CI's runners) it is software rasterising.
  * - the server-grouped sheet (review B-19, E-30b): its first rows, its change report's first lines, a group ticked, the
- *   shared filter, each <= 2 s, at 50,000 lines (E-30b's size, D303: the grouped reads read each line's narrow stored
- *   head, not its JSON, review G-052); `BOQLET_PERF_LARGE_LINES=25000` runs them at B-19's size (D296's gate until then).
+ *   shared filter, a line's detail (its first read since the inflate, review G-058), each <= 2 s, at 50,000 lines
+ *   (E-30b's size, D303: the grouped reads read each line's narrow stored head, not its JSON, review G-052); `BOQLET_PERF_LARGE_LINES=25000` runs them at B-19's size (D296's gate until then).
  * Every budget is multiplied by `BOQLET_TEST_TIME_FACTOR` (1 unless set; the nightly leaves it unset, so the budgets
  * hold as written there), as the suites' timeouts and the engine's timed tests are (review B-08, G-046): a run beside
  * other work on a developer machine sets it.
@@ -237,10 +237,18 @@ test.describe(`a ${LARGE.toLocaleString("en")}-line BoQ (review B-19, E-30b)`, (
     await page.getByTestId("sheet-group-toggle").first().click();
     await expect(page.getByTestId("sheet-line").first()).toBeVisible({ timeout: 60_000 }).finally(() => clearTimeout(watch));
     // A click anywhere on the line opens its detail, on an editable cell too (review G-003: E-30b's cells took the click).
+    // Its whole trace is one read, timed here: the first line detail of the run since its indexing (review G-058, nightly
+    // 47415666574 took 43 s), so its statistics may not know the run yet.
+    const detailRead = page.waitForResponse((r) => r.url().includes("/lines/by-key"), { timeout: 120_000 });
+    const clicked = Date.now();
     await page.getByTestId("sheet-line").first().getByTestId("large-quantity").click();
     await expect(page.getByTestId("line-detail")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId("large-quantity-input")).toHaveCount(0);
+    expect((await detailRead).ok()).toBe(true);
+    const detailMs = Date.now() - clicked;
+    report(`line detail, ${LARGE} lines (server-grouped, first read since the inflate)`, [detailMs], BUDGET.largeActionMs);
     expect(median(times)).toBeLessThanOrEqual(BUDGET.largeFirstRowsMs);
+    expect(detailMs).toBeLessThanOrEqual(BUDGET.largeActionMs);
   });
 
   test("above the threshold a person edits a quantity, adds a manual line and groups by storey (review E-30) @perf", async ({ page }) => {
