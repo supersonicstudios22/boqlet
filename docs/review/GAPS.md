@@ -450,6 +450,7 @@ or operator step it names is written down.
 | G-055 | G-005 (found while fixing) | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | regressed | medium | — | open |  |
 | G-108 | The owner (2026-12-04, lane 2 may run the harness, DEC-371) | The native harness's app port is fixed at 3100: two harnesses can't run side by side | leftover | low | — | fixed | 2f2a6ac1 |
 | G-056 | Orchestrator's batch check (2026-12-04, batch 5) | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | leftover | low | — | open |  |
+| G-120 | CI 47349513463 (2026-12-04, the first run after the repo went public) | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | regressed | high | — | fixed |  |
 
 ---
 
@@ -2549,6 +2550,51 @@ or operator step it names is written down.
 - **Acceptance criteria:** the shared scenarios pass on the review machine (Windows) three runs running; a child killed at start fails its job and the next job runs.
 - **Tests:** as above.
 
+### G-120 · The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners
+- **Source:** CI 47349513463, re-run 2026-12-04 ~16:37 UTC right after the repository was made public: the engine jobs on
+  Python 3.10, 3.12 and 3.13 each failed one test, `test_worker.py::test_a_cancel_inside_a_long_native_call_frees_the_worker_within_seconds`
+  (`assert 'succeeded' == 'cancelled'`), which blocked the deploy · **Type:** regressed · **Severity:** high (main red) ·
+  **Depends on:** — · **Effort:** S
+- **Blueprint expected:** D-45 (DEC-227): a cancel during a long native call frees the HTTP worker's slot within
+  `CANCEL_GRACE_S`; the test holds the parse 60 s and cancels after 3 s.
+- **What exists (evidence):** the hold was `IFC_BOQ_TEST_PARSE_DELAY_S`, read in `worker._parse` and set by the test with
+  `monkeypatch.setenv`. On Linux each isolated job is a child of the fork server (`worker_queue._job_context`, TF-134),
+  and a fork-server child inherits the fork server's environment, fixed when the first isolated job of the pytest
+  process started it, not the parent's current `os.environ`. In the suite the fork server is always started earlier
+  (`test_signed_storage.py`'s parse and, inside `test_worker.py`, `test_worker_duplex_http`'s `/jobs/parse`), so the
+  child never saw the variable and parsed unheld; the test passed only while the warm Duplex parse took longer than the
+  3 s timer. Proof in Docker (`python:3.12`, the pinned dev lock, the worktree mounted): a probe child forked after the
+  variable was set reads `None` while the parent reads `'20'`, and an isolated parse with the 20 s hold "set" succeeds in
+  5.2-5.6 s (`--cpus 4`, `--cpuset-cpus 0-3`, `--cpus 2`). The review machine parses the Duplex in about 5 s, so the
+  unchanged test stays green there (as it did on CI's 2-vCPU runners: the green run 47294430366 on the same commit and
+  image `ubuntu-26.04` 20261129.15.1 took 215 s against the red run's 117 s); with its timer moved past the parse
+  (10 s) the unchanged test fails exactly as CI did after `test_signed_storage.py` (`assert 'succeeded' == 'cancelled'`)
+  and passes run alone (then the test itself starts the fork server, with the variable set). The public repository's
+  standard runner has 4 vCPUs instead of 2 and parses the Duplex in under 3 s. On Windows (spawn) the child copies
+  the parent's current environment, so the test held there. Production is not affected: nothing in the worker changes
+  its environment after start (only the queue child pops `ENGINE_QUEUE_DSN` in itself), so a fork-server child sees the
+  worker's configuration.
+- **Missing / wrong:** the test didn't test what it claimed and raced the machine's speed; a test hook in product code
+  that only works under some start methods and test orders.
+- **Fix approach:** the child holds itself: the test runs the isolated job with a child-side target of its own (a
+  module function, so the fork server or spawn imports it by name) that replaces `worker.parse_file` in the child with a
+  60 s hold, reports a `test-held` stage first, and cancels when that stage arrives (no timer racing the parse); the
+  product's environment hook is removed (DEC-380).
+- **Files:** `engine/tests/test_worker.py`, `engine/ifc_boq/worker.py`.
+- **Acceptance criteria:** the test fails if the child is not held and passes whatever the machine's speed, start method
+  or test order; the engine suite green on Linux and Windows; no test hook left in the worker.
+- **Tests:** `test_a_cancel_inside_a_long_native_call_frees_the_worker_within_seconds` (rewritten).
+- **Resolution:** as the fix approach (DEC-380). The test asserts the child reached the hold, the result is `cancelled`
+  and the slot is free within `CANCEL_GRACE_S + 2` s of the cancel. **Red/green on Linux in Docker (`--cpus 4`):** the
+  unchanged tree with the timer past the parse, after `test_signed_storage.py`: `1 failed` (`'succeeded' == 'cancelled'`);
+  the fixed test after `test_signed_storage.py` (the fork server already running): `5 passed`, and alone at `--cpus 1`
+  passed in 5.3 s. **Windows** (spawn): `test_signed_storage.py` and `test_worker.py`, `14 passed`. Full engine suite on
+  Linux (`python:3.12`, `--cpus 4`): `964 passed, 12 skipped, 3 deselected` (`-m "not libreoffice"`, no `soffice` in the image) in 419 s; the test after `test_signed_storage.py` on `python:3.10` and
+  `python:3.13`: `test_signed_storage.py` and `test_worker.py` `14 passed` on both, and the unchanged test (timer 10 s) `1 failed` on both as on CI. `ruff check` and `mypy` (strict) clean. Slow checks at batch time: none beyond CI's
+  engine job, which runs `verify-quantities` and the engine layer of `compare-baseline` on every push; they can't move
+  (the removed line ran only with a variable nothing sets). Not affected: the stack layer of `compare-baseline`,
+  `mvn verify`, the app's tests and build (diff: `engine/ifc_boq/worker.py`, `engine/tests/test_worker.py`, docs).
+
 ## 6. Order of work
 
 Dependencies first, then severity, then the cheaper fix first within a severity.
@@ -2619,5 +2665,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 62 | G-055 | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | medium | — | M |
 | 63 | G-108 | The native harness's app port is fixed at 3100: two harnesses can't run side by side | low | — | S |
 | 64 | G-056 | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | low | — | S |
+| 65 | G-120 | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | high | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

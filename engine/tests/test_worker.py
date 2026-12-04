@@ -212,21 +212,52 @@ def test_a_cut_short_file_and_one_without_a_project_get_their_own_codes(tmp_path
 
 def test_a_cancel_inside_a_long_native_call_frees_the_worker_within_seconds(tmp_path, monkeypatch):
     """Review D-45: the HTTP worker parses in a process of its own and terminates it on cancel, so a cancel during
-    native geometry (here a parse held for 60 s before it starts) frees the slot within CANCEL_GRACE_S."""
+    native geometry (here the parse held for 60 s where ifcopenshell starts) frees the slot within CANCEL_GRACE_S.
+
+    G-120: the hold used to come from an environment variable the test set, which a fork-server child never sees
+    (the fork server keeps the environment of the moment an earlier test started it): the parse ran unheld and the
+    test only passed while the Duplex took longer than the 3 s cancel timer. Now the child holds itself, and the
+    cancel comes once it reports the hold, whatever the machine's speed."""
     import threading
     import time
 
     storage = LocalStorage(tmp_path)
     monkeypatch.setattr(worker_http, "storage", lambda: storage)
-    monkeypatch.setenv("IFC_BOQ_TEST_PARSE_DELAY_S", "60")
+    monkeypatch.setattr(worker_http, "_isolated", _isolated_with_a_long_native_call)
     storage.put_file("uploads/source.ifc", DUPLEX)
     job = envelope("parse", {"modelVersionId": "duplex", "sourceKey": "uploads/source.ifc", "fileName": DUPLEX.name}, "parsed/c/")
     cancelled = threading.Event()
-    threading.Timer(3.0, cancelled.set).start()
-    started = time.monotonic()
-    result = worker_http.execute_isolated(job, lambda *a: None, cancelled)
-    assert result["status"] == "cancelled"
-    assert time.monotonic() - started < 3.0 + worker_http.CANCEL_GRACE_S + 2
+    held = []
+
+    def progress(stage, pct, message):
+        if stage == HELD:                    # the child is inside the long call: the caller goes away
+            held.append(time.monotonic())
+            cancelled.set()
+
+    result = worker_http.execute_isolated(job, progress, cancelled)
+    assert held, "the child never reached the held parse"
+    assert result["status"] == "cancelled", result
+    assert time.monotonic() - held[0] < worker_http.CANCEL_GRACE_S + 2
+
+
+HELD = "test-held"
+_ISOLATED = worker_http._isolated    # the real child side, as each process imports it
+
+
+def _isolated_with_a_long_native_call(envelope, send, local):
+    """The isolated child's side with the parse held for 60 s where ifcopenshell would start: a stand-in for a long
+    native call. The child patches itself, so the hold is there under every start method (fork server or spawn)."""
+    import time
+
+    from ifc_boq import worker
+
+    def held_parse(*args, **kwargs):
+        send.send({"stage": HELD, "pct": 0, "message": "a long native call"})
+        time.sleep(60)
+        raise AssertionError("the cancel did not end the held parse")
+
+    worker.parse_file = held_parse
+    _ISOLATED(envelope, send, local)
 
 
 def test_an_isolated_parse_succeeds_and_relays_progress(tmp_path, monkeypatch):
