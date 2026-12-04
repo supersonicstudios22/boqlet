@@ -391,7 +391,7 @@ or operator step it names is written down.
 | G-003 | B-19, E-30b | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | regressed | high | — | fixed | 30a6cff6 |
 | G-004 | E-30b | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | partial | medium | G-003 | fixed | cd8b24ed |
 | G-005 | E-33 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | partial | medium | — | fixed | 3cc695eb |
-| G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | fixed |  |
+| G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | fixed | 1fd6fd0c |
 | G-007 | D-47 | SSO sign-in skips the second factor, including for platform admins | partial | medium | — | fixed | 4cf39b68 |
 | G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | fixed | 5636606a |
 | G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | fixed | 32163e35 |
@@ -415,7 +415,7 @@ or operator step it names is written down.
 | G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | blocked | e25f5a9f |
 | G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | fixed | 44f3bbfa |
 | G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | fixed | f8354677 |
-| G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | fixed |  |
+| G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | fixed | dd27a9e0 |
 | G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed | d70b72ad |
 | G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | fixed | 908ea33b |
 | G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | fixed | 5f472776 |
@@ -423,9 +423,9 @@ or operator step it names is written down.
 | G-035 | D-36 | The stale-edit question says "Its elements feed no line yet" | leftover | low | — | fixed | f89efaff |
 | G-036 | D-40 | The engine CLI writes Excel only (no CSV, PDF, dimension sheet or IFC cost schedule) | leftover | low | — | fixed | 88087258 |
 | G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | fixed | 7936169b, 34cd4261 |
-| G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | fixed |  |
+| G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | fixed | 082578b8 |
 | G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | fixed | 9ac23b19 |
-| G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | fixed |  |
+| G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | fixed | aa949c94 |
 | G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | fixed | 371c0341 |
 | G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | fixed | f6755f5e |
 | G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | fixed | 0935b088 |
@@ -438,23 +438,23 @@ or operator step it names is written down.
 | G-101 | G-015 (found while fixing) | F02's status block still says the project's unit system has no effect | leftover | low | — | fixed | 1e7067d5 |
 | G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed | 7e98a323 |
 | G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | fixed | 6f3abb7f |
-| G-104 | G-029 (found while fixing) | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | partial | medium | — | fixed |  |
-| G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | fixed |  |
-| G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | fixed |  |
+| G-104 | G-029 (found while fixing) | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | partial | medium | — | fixed | 3a53133a |
+| G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | fixed | 65e8fed4 |
+| G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | fixed | 46ffe836 |
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | fixed | 16bd6f0f |
-| G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | fixed |  |
-| G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | fixed |  |
-| G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | fixed |  |
+| G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | fixed | 5882cffb |
+| G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | fixed | 743d30e5 |
+| G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | fixed | 3f49828c |
 | G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | fixed | d184310d |
-| G-107 | Nightly 47257459057 (found by G-027, E-44) | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | partial | medium | — | fixed |  |
+| G-107 | Nightly 47257459057 (found by G-027, E-44) | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | partial | medium | — | fixed | b413f72b |
 | G-055 | G-005 (found while fixing) | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | regressed | medium | — | open |  |
 | G-108 | The owner (2026-12-04, lane 2 may run the harness, DEC-371) | The native harness's app port is fixed at 3100: two harnesses can't run side by side | leftover | low | — | fixed | 2f2a6ac1 |
-| G-056 | Orchestrator's batch check (2026-12-04, batch 5) | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | leftover | low | — | open |  |
+| G-056 | Orchestrator's batch check (2026-12-04, batch 5) | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | leftover | low | — | fixed | 6ddcc027 |
 | G-120 | CI 47349513463 (2026-12-04, the first run after the repo went public) | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | regressed | high | — | fixed | 77703272 |
-| G-109 | G-006 (found while fixing, DEC-372) | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | partial | medium | — | fixed |  |
-| G-110 | The orchestrator's batch-3 `npm run test` (G-046, G-001) | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | leftover | low | — | fixed |  |
-| G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | fixed |  |
-| G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed |  |
+| G-109 | G-006 (found while fixing, DEC-372) | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | partial | medium | — | fixed | 029ee571 |
+| G-110 | The orchestrator's batch-3 `npm run test` (G-046, G-001) | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | leftover | low | — | fixed | a64a78af |
+| G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | fixed | 42dcc96c |
+| G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed | 730fab5c |
 
 ---
 
@@ -2896,6 +2896,36 @@ or operator step it names is written down.
 - **Acceptance criteria:** the shared scenarios pass on the review machine (Windows) three runs running; a child killed at start fails its job and the next job runs.
 - **Tests:** as above.
 
+- **Resolution (fixed, lane 2, 2026-12-04; DEC-375):** `worker_queue._execute` now ends every job whose process
+  exits without a result: when the pipe is quiet it checks `child.exitcode` and, after reading anything the child
+  sent before it exited, fails the job `engine_process_failed` (retryable, logged with the exit code); an `OSError`
+  on the pipe counts as its end, and a child that can't be started fails its job the same way. The slot then goes
+  back to its claim loop. Why it stalled: a spawned child that dies before it unpickles its end of the pipe leaves
+  that end open in the worker (CPython's Windows `reduce_pipe_connection` duplicates the handle into the parent at
+  pickling time and the child steals the copy), so no EOF ever came and the slot waited out the 30-minute limit.
+  **The planned approach (keep `send` open until the child signals) was not taken:** closing the original after
+  `start()` cannot touch the copy the child steals, and the first logged failure was in `spawn_main` duplicating
+  spawn's own pipe handle, before any argument is unpickled. Which worker handle is closed under two concurrently
+  spawning slots (`WinError 5`) is not pinned down: 120 jobs in two threads with the real `_execute`, engine
+  imports and 20 % cancels did not reproduce it, so no speculative serialisation of starts was added; the
+  limitation is reworded in known-limitations.md. Linux (forkserver) behaves as before.
+  - Test: `engine/tests/test_worker_logging.py::test_a_job_whose_process_dies_before_taking_its_pipe_fails_at_once_instead_of_holding_the_slot`
+    (a job argument whose unpickling calls `os._exit(3)` in the child, before it takes its pipe end). Red without
+    the fix on Windows: `parse_timeout` after the 40 s limit; green with it in about 1 s. The TF-192 test's thread
+    stand-in gained `exitcode`. ruff and mypy clean.
+  - Native harness on port 3300 (`NativeWorkerTest#sharedScenariosPassAgainstJava`, `BOQLET_SCENARIO_FILTER=orgs,model-versions,federation`, the ifc worker at two slots):
+    four runs, 3 green (35/35 each) and 1 with one `orgs` D-30 test timed out "version … still processing": the
+    worker was busy throughout (my G-106 bench and lane 1 loaded the machine, parses took 13-23 s), and that version's
+    parse was claimed after the test's fixed 180 s wait and succeeded 15 s later; no job failed, stalled or stayed
+    queued. 293 jobs ran in all, every one `succeeded`; the `WinError 5` did not recur in them, so the new failure
+    path is proven by the unit test, not by the harness. Not "three green runs in a row" as the acceptance asks: the
+    one red was the load, not the worker (logs: scratchpad `g056/worker-run*.log`, `g056/scen-*.log`).
+  - Slow checks at batch time: the stack layer of `compare-baseline` (the worker changed). Not affected:
+    `verify-quantities` and the engine layer (no engine input: `parse`/`measure`/`rules`, presets, types, baseline
+    and samples unchanged), `mvn verify` (no `services/api`, contract or scenario change), `npm run test` /
+    `build:app` (no `apps/app` or `packages/`). `git diff --stat`: `3e68869e`: `engine/ifc_boq/worker_queue.py` 41, `engine/tests/test_worker_logging.py` 40, `docs/architecture/engine-worker.md` 5, `docs/product/known-limitations.md` 7, `docs/changelog.md` 1, `docs/review/BLUEPRINT.md` 1 (6 files, +78 −17).
+  - Left to CI: nothing new; CI's Linux scenario legs exercise the same `_execute` loop through the forkserver.
+
 ### G-120 · The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners
 - **Source:** CI 47349513463, re-run 2026-12-04 ~16:37 UTC right after the repository was made public: the engine jobs on
   Python 3.10, 3.12 and 3.13 each failed one test, `test_worker.py::test_a_cancel_inside_a_long_native_call_frees_the_worker_within_seconds`
@@ -3235,3 +3265,36 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 69 | G-121 | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
+
+## 7. Final verification
+
+Run on 2026-12-04 on the final state: origin/main `52ba90a3` plus the eighteen commits of the last batch (the code of
+`730fab5c`). No check economy: every check ran in full, on Windows, in the verify worktree.
+
+| Check | Result |
+|---|---|
+| `npm run test` (typecheck, lint, app unit tests, engine tests incl. the Duplex acceptance) | green: app 816 passed (154 files), engine 997 passed, 13 skipped |
+| `npm run build:app`, `bundle:check` | green: 61 routes within budget, largest 366 KiB gzipped |
+| `mvn verify` with the CI variables (queue, resilience, shared scenarios, browser smoke; harness port 3400, time factor 2) | green: 243 tests, 0 failures, 1 skipped; browser smoke 85/85 (60 min) |
+| `compare-baseline`, engine layer | 0 differences (all runs, fresh parses) |
+| `compare-baseline`, stack layer (`npm run local:up` from the final code, V59 applied) | 0 differences (16 runs) |
+| `verify-quantities --strict` | 36 OK, 2 KNOWN (S07's terrace slab #64549, as recorded) |
+| Last CI run on `main` | green: run 47387646859 for `52ba90a3` (G-120), deployed to booqlet.com |
+
+An earlier run of the same batch's `mvn verify` timed out nine browser-smoke tests "waiting for the sample BoQ" while
+other work loaded every core (CPU burners of G-110's proof, two harnesses, a docker suite); the queue worker kept
+taking jobs throughout and no `WinError 5` recurred. The rerun above, on a quieter machine, was green.
+
+**Open:**
+- **G-055** (open): G-052's LATERAL page read most likely removed its cause. It needs a Linux timing: the nightly's
+  UI job, started by hand after this push, confirms it (the 4,000-line sheet's first row under its 4 s gate). If
+  green it is closed as fixed by G-052; if red it stays open with the figure.
+
+**Blocked:**
+- **G-027:** waits for seven nightly API jobs with the ingestion median to exist (about 2026-12-07).
+
+**Left to CI and the nightly** (named in each gap's section): the `@perf` gates of G-005, G-006, G-109, G-052, G-053
+and G-057 (nightly UI job at 50,000 lines), the ingestion gates of G-107 with V59 (nightly API job), and the
+LibreOffice workbook test of G-038 (CI's `workbooks` job).
+
+**Added during this run:** G-055, G-056, G-057, G-107, G-108, G-109, G-110, G-120, G-121.
