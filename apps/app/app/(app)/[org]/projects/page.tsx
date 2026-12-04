@@ -50,7 +50,12 @@ export default function ProjectsPage() {
         <InlineError error={projects.error} onRetry={() => projects.refetch()} />
       )}
       {projects.isPending && <LoadingLines />}
-      {projects.data?.length === 0 && <p className="text-muted-foreground">{t("empty")}</p>}
+      {/* Review C-32 (G-017): someone who may not create projects isn't pointed to a "New project" they don't have. */}
+      {projects.data?.length === 0 && (
+        <p className="text-muted-foreground" data-testid="projects-empty" data-variant={canCreate ? "create" : "member"}>
+          {canCreate ? t("empty") : t("emptyMember", { org: org.name })}
+        </p>
+      )}
       {!!projects.data?.length && (
         <Table data-testid="projects-table">
           <TableHeader>

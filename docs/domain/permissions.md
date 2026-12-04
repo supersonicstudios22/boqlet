@@ -201,5 +201,6 @@ expire sessions, and write usage and audit events. System actions are audited wi
 | Session ended by a sign-in elsewhere | `401 session_replaced` |
 | Resource exists but the user may not know it (other org, project without access, module off) | `404 not_found`, the same body as an id that doesn't exist (D99) |
 | Resource visible but the action is not allowed by role | `403 forbidden` with `{"required": "approver"}` |
+| Allowed by role but refused by an org setting (`projectCreation: leads_and_admins`) | `403 forbidden` with `{"setting": "projectCreation"}` (review C-32) |
 | Allowed by role but blocked by state | `409` with a specific code (`revision_locked`, `boq_confirmed`, `invalid_transition`, `deadline_passed`) |
 | Blocked by plan | `402 limit_reached` |

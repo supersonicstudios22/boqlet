@@ -256,6 +256,15 @@ const ROWS: Row[] = [
   { id: "O5", table: "org", action: "Make someone owner", allow: ["owner"], call: (a) => a.patch(`/orgs/${S.org.id}/members/${ids.S1}`, { role: "owner" }), after: () => own.patch(`/orgs/${S.org.id}/members/${ids.S1}`, { role: "member" }) },
   { id: "O4e", table: "org", action: "Remove a member", allow: ["owner", "admin"], call: (a) => a.del(`/orgs/${S.org.id}/members/${ids.S2}`), after: () => reinvite("S2") },
   { id: "O6", table: "org", action: "Create projects", allow: ALL_ORG, call: (a, _, p) => a.post(`/orgs/${S.org.id}/projects`, { name: `Made by ${p} ${stamp()}` }), after: async (r) => r.json?.id && own.post(`/projects/${r.json.id}/archive`) },
+  // review C-32 (G-017): with `projectCreation: leads_and_admins` only owners, admins and project leads (LEAD leads the
+  // matrix project) may; set for this one call and set back whatever it answers.
+  { id: "O6b", table: "org", action: "Create projects when only leads and admins may (projectCreation)", allow: ["owner", "admin"], allowPersonas: ["OWN", "ADM", "LEAD"],
+    call: async (a, _, p) => {
+      must(await own.patch(`/orgs/${S.org.id}`, { settings: { projectCreation: "leads_and_admins" } }), "restrict project creation");
+      try { return await a.post(`/orgs/${S.org.id}/projects`, { name: `Restricted by ${p} ${stamp()}` }); }
+      finally { must(await own.patch(`/orgs/${S.org.id}`, { settings: { projectCreation: "everyone" } }), "open project creation"); }
+    },
+    after: async (r) => r.json?.id && own.post(`/projects/${r.json.id}/archive`) },
   { id: "O7", table: "org", action: "See all projects (the list includes a project they aren't on)", allow: ["owner", "admin"],
     call: async (a) => { const r = await a.get(`/orgs/${S.org.id}/projects`); if (r.status !== 200) return r; const seen = (r.json.items ?? r.json).some((x: any) => x.id === S.hidden); return { ...r, status: seen ? 200 : 403, json: { code: seen ? "listed" : "not_listed", details: { required: "admin" } } }; } }, // a 403 of the test's own, not the API's (TF-013)
   { id: "O8a", table: "org", action: "Library: view org presets (list)", allow: ALL_ORG, call: (a) => a.get(`/orgs/${S.org.id}/presets`) },
@@ -595,9 +604,13 @@ describe("the admin paths (BR-57, TF-011)", () => {
 });
 
 describe("refusal bodies and deleting the org (permissions.md 'Errors')", () => {
-  it("TF-013: every 403 of the matrix carries details.required", () => {
+  it("TF-013: every 403 of the matrix carries details.required (a refusal by an org setting names the setting, G-017)", () => {
     expect(denials.length).toBeGreaterThan(0);
-    expect(denials.filter((d) => (d.details as { required?: unknown } | null)?.required === undefined)).toEqual([]);
+    const named = (d: (typeof denials)[number]) => {
+      const details = d.details as { required?: unknown; setting?: unknown } | null;
+      return details?.required !== undefined || (d.row === "O6b" && details?.setting === "projectCreation");
+    };
+    expect(denials.filter((d) => !named(d))).toEqual([]);
   });
   it.each(PERSONAS.filter((p) => p !== "OWN"))("O3 Delete org as %s is refused", async (p) => {
     const r = await call(p === "ANON" ? null : p, "DELETE", `/orgs/${S.org.id}`, { confirmName: S.org.name });

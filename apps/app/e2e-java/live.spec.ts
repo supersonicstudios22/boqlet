@@ -4,7 +4,8 @@ import { PASSWORD, apiAs, createOrg, hydrated, invitationToken, newEmail, newPer
 /**
  * Smoke against Java: live co-editing (F06 §14, criterion 10) through Java's realtime stream. An
  * invited colleague sets up their account from the invitation (native sign-up), joins, and both
- * open the sample BoQ: each sees the other, and an edit in one browser appears in the other.
+ * open the sample BoQ: each sees the other, and an edit in one browser appears in the other. Before the colleague
+ * is added to the project: the member empty states (review C-32, G-017; tag `@g017-member-empty`).
  */
 
 test.describe.configure({ timeout: 360_000 });
@@ -12,11 +13,13 @@ test.describe.configure({ timeout: 360_000 });
 const lineAt = (page: Page, key: string) => page.locator(`[data-testid="sheet-line"][data-key=${JSON.stringify(key)}]`);
 const cell = (line: Locator, column: string) => line.locator(`[data-column="${column}"]`);
 
-test("F06-AC10: an invited colleague joins; two browsers on one BoQ see each other, and an edit in one shows in the other within seconds", async ({ page, browser }) => {
+test("F06-AC10: an invited colleague joins; two browsers on one BoQ see each other, and an edit in one shows in the other within seconds @g017-member-empty", async ({ page, browser }) => {
   const owner = await newPerson("Olga Owner");
   const org = await createOrg(owner, "Live Firm");
   const project = await apiAs<{ id: string }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
   const email = newEmail("colleague");
+  // Review C-32 (G-017): only owners, admins and project leads create projects here.
+  await apiAs(owner, "PATCH", `/orgs/${org.id}`, { settings: { projectCreation: "leads_and_admins" } });
   await apiAs(owner, "POST", `/orgs/${org.id}/invitations`, { email, role: "member" });
   const token = await invitationToken(email);
 
@@ -35,6 +38,18 @@ test("F06-AC10: an invited colleague joins; two browsers on one BoQ see each oth
   await page2.getByTestId("join-submit").click();
   await expect(page2).toHaveURL(new RegExp(`/${org.slug}$`));
   await skipSplash(page2);
+
+  // Review C-32 (G-017): on no project yet, the colleague is told whom to ask, by name, never shown the owner's
+  // "Create your first project"; and as one who may not create projects, no "New project" on the Projects page either.
+  // Soft, so a failure here still shows the Projects page's.
+  await expect.soft(page2.getByTestId("not-added-yet")).toContainText("Ask Olga Owner to add you");
+  await expect.soft(page2.getByTestId("empty-dashboard")).toHaveCount(0);
+  await expect.soft(page2.getByText(/Create your first project|New project/)).toHaveCount(0);
+  await page2.goto(`/${org.slug}/projects`);
+  const empty = page2.getByTestId("projects-empty");
+  await expect.soft(empty).toHaveAttribute("data-variant", "member");
+  await expect.soft(empty).toContainText("ask an owner or admin of Live Firm");
+  await expect.soft(page2.getByText(/New project/)).toHaveCount(0);
 
   const members = await apiAs<{ user: { id: string; email: string } }[]>(owner, "GET", `/orgs/${org.id}/members`);
   const colleague = members.find((m) => m.user.email === email)!.user;

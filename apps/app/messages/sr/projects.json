@@ -82,6 +82,7 @@
     "archived": "Arhivirani",
     "lockedByPlan": "Samo za čitanje (plan)",
     "empty": "Ovde nema projekata. Započnite jedan dugmetom „Novi projekat“ ili promenite pretragu ili filter.",
+    "emptyMember": "Ovde nema projekata. Projekti se ovde prikazuju kada vas neko doda na projekat: zamolite vlasnika ili administratora organizacije {org} ili promenite pretragu ili filter.",
     "name": "Naziv",
     "code": "Šifra",
     "client": "Naručilac",

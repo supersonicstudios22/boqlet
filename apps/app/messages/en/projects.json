@@ -82,6 +82,7 @@
     "archived": "Archived",
     "lockedByPlan": "Read-only (plan)",
     "empty": "No projects here. Start one with “New project”, or change the search or the filter.",
+    "emptyMember": "No projects here. Projects show here once someone adds you to one: ask an owner or admin of {org}, or change the search or the filter.",
     "name": "Name",
     "code": "Code",
     "client": "Client",

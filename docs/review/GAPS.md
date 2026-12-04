@@ -402,7 +402,7 @@ or operator step it names is written down.
 | G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | fixed | b2f60931 |
 | G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | fixed | 10450bd1 |
 | G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | fixed |  |
-| G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | open |  |
+| G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | fixed |  |
 | G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | fixed | c0063366 |
 | G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | fixed | 98f08d32 |
 | G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | fixed | a08626d9 |
@@ -1179,6 +1179,30 @@ or operator step it names is written down.
 - **Acceptance criteria:** a member who may not create projects never sees "New project" copy; the e2e fails if the
   owner's "Create your first project" state shows to a member.
 - **Tests:** as above.
+- **Resolution:** **Product:** the Projects page's empty text has a member variant (`projects-empty`,
+  `data-variant="member"`): when `useCanCreateProjects()` is false it reads "No projects here. Projects show here once
+  someone adds you to one: ask an owner or admin of {org}, or change the search or the filter." (`list.emptyMember`, en
+  and sr; en-XA is generated) instead of pointing to "New project". **Tests:** `e2e-java/live.spec.ts`
+  (`@g017-member-empty`): the org restricts `projectCreation` to `leads_and_admins`; after the one-screen join the
+  colleague's dashboard shows `not-added-yet` with "Ask Olga Owner to add you", no `empty-dashboard` and no "Create your
+  first project" / "New project", and the Projects page shows the member variant naming the org and no "New project"
+  (soft assertions, so every one reports); the rest of F06-AC10 runs on unchanged. `tests/scenarios/permissions.test.ts`
+  row **O6b**: with `projectCreation: leads_and_admins` (set for the one call, set back to `everyone` whatever it
+  answers) OWN, ADM and LEAD (who leads the matrix project) create, LIB, MEM, EST, APR and VIEW get 403; TF-013 accepts
+  O6b's refusal naming the setting (`{"setting": "projectCreation"}`, the code's answer) instead of `required`, and
+  `docs/domain/permissions.md` "Errors" lists that answer (the doc followed the code). **Proof** (lane 2's harness,
+  `BOQLET_JAVA_APP=http://localhost:3300`, queue transport, factor 2; browser runs shared with G-016, G-023, G-024):
+  **red** 09:17–09:39 with `waiting = false` on the dashboard and the Projects page's old text: all five soft
+  assertions failed (no `not-added-yet`; `empty-dashboard` count 1; no `projects-empty` twice; "New project" count 1);
+  **red** 09:39–09:50 (`BOQLET_NATIVE_SCENARIOS=1`, `BOQLET_SCENARIO_FILTER=permissions`, through the harness's shared-
+  scenarios switch) with `Projects.requireProjectCreation` returning at once: exactly the five O6b 403 cells failed
+  (1,669 passed); **green** 09:50–10:06 on the restored code: `live.spec` passed (35.5 s) and `permissions` 1,674 of
+  1,674. Checks: app `typecheck`, `eslint`, `check-locale sr projects` OK, the `src/__tests__` and `src/features/projects`
+  unit tests (16 files, 77 tests; one run beside the harness had one failure under the load, two reruns green), `tsc` of
+  `tests`. Slow checks at batch time: `npm run test`, `build:app` (`apps/app` changed), `mvn verify` with the CI
+  variables (`tests/scenarios` and an `e2e-java` spec changed). Not affected: `verify-quantities`, both layers of
+  `compare-baseline` (no engine input, API, worker or export changed; diff: the Projects page, two message files,
+  `live.spec.ts`, `permissions.test.ts`, docs).
 
 ### G-018 · Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b)
 - **Source:** C-52, C-58b · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** M
