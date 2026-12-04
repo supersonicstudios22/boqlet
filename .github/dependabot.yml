@@ -12,6 +12,18 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # @types/node follows the oldest Node the app supports (package.json "engines"), not the newest release
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Majors that are planned migrations, not bumps (docs/product/roadmap.md, D-decision of 2026-12-04):
+      # react-table 9 changes the sheet's API; TypeScript 7 and ESLint 10 wait on Next.js and its lint plugins.
+      - dependency-name: "@tanstack/react-table"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: pip
     directory: /engine
@@ -32,6 +44,10 @@ updates:
     groups:
       maven-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Spring Boot 4 (Spring Framework 7, Jackson 3) is a planned migration (docs/product/roadmap.md)
+      - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
