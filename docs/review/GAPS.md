@@ -2763,6 +2763,30 @@ or operator step it names is written down.
   or the line read in `services/api`), `docs/architecture/nfr.md`.
 - **Acceptance criteria:** the nightly's first row back at its earlier spread (median ≤ 2.8 s) three nights running.
 - **Tests:** the perf spec (left to CI).
+- **Diagnosis (lane 2, 2026-12-04; not fixed, left open for lane 1: the cause is in the API's line read):**
+  - **The nightlies:** the UI job's API access log (`com.boqlet.api.access`) times the 4,000-line `GET
+    /runs/{id}/lines?limit=20000` of each navigation: 781–1,215 ms (46411008362, 11-30) and 812–963 ms (46724839921,
+    `487a20c9`), then 1,759–2,590 ms (46832066121, `25840e6c`), 1,773–2,199 ms (47003980125) and 1,898–2,084 ms
+    (47257459057). That read is +1.0–1.1 s of the first row's +1.3–1.5 s; the requests around it (the BoQ, its
+    revisions, questions, overrides, the `limit=1` total) kept their times. So the slip is the server's read, not the
+    sheet's render.
+  - **On the review machine it does not reproduce** (the harness on :3300, `BOQLET_BROWSER_PERF=1`, a temporary
+    probe opening the sheet six times per run; `487a20c9` in a scratch worktree, its harness port patched): the
+    payload 6,346 KB at `487a20c9` against 6,421 KB now (+1.2 %); the read by the access log 1.9–2.5 s at
+    `487a20c9` (its quiet part) against 1.4–2.6 s now; the browser's part after the response 0.25–0.59 s in both.
+    Locally the read is dominated by Windows' Docker network path to PostgreSQL (6 MB of rows), which hides a CPU
+    change of the runner's size, and the load from the other lanes moved single runs by 2–5x; a commit-by-commit
+    bisect here would not separate a 1 s step.
+  - **What changed in the range for that read:** the unfiltered `/lines` query and its Java mapping are the same text
+    (E-30b moved the filters into `RunReads.where`, which builds the same SQL without filters; the summary SQL and
+    `RunLineViews` did not change); the stored lines grew about 5 % (E-15's `noteCode` / `noteValue` per trace
+    element, E-17's `location.elevation`, E-21's code `order`); the classpath changed (E-24b:
+    `spring-boot-starter-oauth2-resource-server` replaced by `nimbus-jose-jwt`). None of these explains a 2x read by
+    itself.
+  - **Next:** time the read on Linux: the nightly UI job at `487a20c9`, `25840e6c` and halfway (it needs GitHub
+    Actions minutes, exhausted on 2026-12-04), or the summary query's `EXPLAIN (ANALYZE, BUFFERS)` and the Java
+    mapping timed apart in a Linux container, for both commits; then fix what moved and record the figures in
+    `nfr.md`.
 ### G-108 · The native harness's app port is fixed at 3100: two harnesses can't run side by side
 - **Source:** the owner, during `/fix-gaps` (2026-12-04): lane 2 may run the native harness on its own ports (DEC-371),
   because the harness was lane 1's bottleneck · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
