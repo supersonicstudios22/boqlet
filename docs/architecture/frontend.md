@@ -161,7 +161,7 @@ tabs, actions, badges, nav items and the `pricing` i18n namespace with the core 
 5. **Mutations** use optimistic updates for decisions, overrides, manual items and
    notification reads (offer draft rates once the pricing module exists). They roll back on error and show the translated error.
 6. **Errors:** one `ApiError` class with `code`, `details`, `status`. Global handling: `401` →
-   `auth.signIn({returnTo})`; `402` → `<LimitDialog>` (F14); `404` → route `notFound()`;
+   `auth.signIn({returnTo})`; `402` → `<LimitDialog>` (F14); `404` → route `notFound()`, except where a panel reads a part of the page (the line detail's `useLine`, the share hooks: `throwOnError: false`, an inline error, review G-057);
    `409 revision_locked` and other state conflicts → a toast and refetch. Everything else →
    inline error with retry.
 7. **Permissions:** `can(resource.permissions, "approve")` for UI gating, from the API's

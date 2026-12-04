@@ -184,8 +184,7 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   and the Edited / Excluded filters are the run's (edits saved since show at the next run); the family and material
   menus are empty (no server listing); a bulk edit of more than 20,000 lines is several requests, not one; the
   paged Changes viewer colours by change only and its element list still loads every changed element; the edits
-  import asks a reason per proposal. Saving a manual line above 20,000 lines opens its detail, which the run doesn't
-  have yet, and the page shows "Not found" (G-057; the line is saved). At 50,000 lines the first rows, a tick, a
+  import asks a reason per proposal. At 50,000 lines the first rows, a tick, a
   search, a group's lines and the change report's first lines are measured within B-19's 2 s on the review machine
   and gated at that size by the nightly (G-052, G-053, D303; the figures in [nfr.md](../architecture/nfr.md)); not yet
   confirmed on GitHub's runner, where the change report's first lines took 1.7-2.3 s at 25,000 (a chain of requests

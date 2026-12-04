@@ -49,7 +49,7 @@ import { BulkBar } from "./bulk-bar";
 import { batchFor, cellEdit, DOUBLE_CLICK_MS, effectiveLines, restoreField, typedQuantity, withChange, type CodeLists, type EditableCell, type SheetLine } from "./edits";
 import { FilterBar } from "./filter-bar";
 import { useSharedFilters } from "./filter-store";
-import { LineEdits, type LineActions } from "./line-edits";
+import { LineEdits, PendingLineDetail, type LineActions } from "./line-edits";
 import { codeSystemOf, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, MANUAL_LINES, SEVERAL_STOREYS, shown, shownDescription, shownGroup, UNCLASSIFIED, type SheetFilters } from "./model";
 import { SourceTag } from "./source-tag";
 import { useSectionTicks } from "./section-ticks";
@@ -321,7 +321,8 @@ export function LargeSheet({
   const showBulk = editable && checkedKeys.length > 0;
   const editing: Editing = { overrides: shownOverrides, lists, editable, codeSystem, editCell, drop, checked, check };
 
-  // The manual lines the run doesn't have yet, on top; the selected line as it shows, edits included.
+  // The manual lines the run doesn't have yet, on top; the selected line as it shows, edits included (a pending one
+  // from the manual lines, which `saveManual` has read again before it selects the line it saved).
   const pending = useMemo(() => effectiveLines([], [], pendingManual(records, run.createdAt), lists), [records, run.createdAt, lists]);
   const selectedLine = useMemo(() => {
     if (!selected) return undefined;
@@ -414,7 +415,11 @@ export function LargeSheet({
           </div>
         )}
       </div>
-      {selected && (
+      {/* A manual line saved since the run (just saved, or picked from the list on top) has no line in the run until the
+          next run places it: its own detail, no `/lines/by-key` read (review G-057). */}
+      {selectedLine?.pending ? (
+        <PendingLineDetail line={selectedLine} editable={editable} systemNames={systemNames} actions={actions} onClose={() => setSelected(null)} />
+      ) : selected && (
         <LineDetailPanel
           run={run}
           lineKey={selected}

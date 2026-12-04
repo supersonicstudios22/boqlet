@@ -451,9 +451,9 @@ or operator step it names is written down.
 | G-108 | The owner (2026-12-04, lane 2 may run the harness, DEC-371) | The native harness's app port is fixed at 3100: two harnesses can't run side by side | leftover | low | — | fixed | 2f2a6ac1 |
 | G-056 | Orchestrator's batch check (2026-12-04, batch 5) | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | leftover | low | — | open |  |
 | G-120 | CI 47349513463 (2026-12-04, the first run after the repo went public) | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | regressed | high | — | fixed | 77703272 |
-| G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | open |  |
 | G-109 | G-006 (found while fixing, DEC-372) | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | partial | medium | — | fixed |  |
 | G-110 | The orchestrator's batch-3 `npm run test` (G-046, G-001) | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | leftover | low | — | fixed |  |
+| G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | fixed |  |
 
 ---
 
@@ -3080,6 +3080,36 @@ or operator step it names is written down.
   engine test files and docs changed: `git diff --stat` `engine/tests/time_factor.py`, `test_editor_rpc.py`,
   `test_boq_import.py`, `docs/testing/README.md`, docs). Not affected: `verify-quantities`, both layers of
   `compare-baseline`, `mvn verify`, the app's tests and build.
+- **Resolution (2026-12-04, DEC-359):** both of the fix approach's options, for different cases. (1) **A pending manual
+  line has its own detail.** The small sheet already showed a pending line without the run's detail; that aside is now
+  `PendingLineDetail` (`line-edits.tsx`: the description, "Saved: this manual line gets its quantity and codes when the
+  BoQ is generated again", the line's actions, and a close button the small sheet's lacked), used by both sheets. The
+  large sheet shows it when the selected line is one of its pending lines (just saved: `useSaveManualItem` reads the
+  manual lines again before the sheet selects the saved one; or picked from the list on top, which hit the same 404),
+  and mounts `LineDetailPanel` only for other lines, so the run is never asked for a line it can't have. No new UI
+  string. (2) **The line detail keeps its 404.** `useLine` sets `throwOnError: false`: a line the run doesn't have (a
+  `?line=` link to a key of another run, a pending line selected before the manual lines load) is the panel's inline
+  error with Try again, never the route's "Not found" (`docs/architecture/frontend.md` rule 6 names the exception).
+  **Test:** `large-sheet-pending.test.tsx` renders `LargeSheet` with the app's real query client (its global 404
+  `throwOnError`), a stub API and a route error boundary: saving a manual line selects it, its pending detail shows,
+  the page stays and no `/lines/by-key` is requested; closed and picked again from the list on top, the same; a
+  `?line=` the run doesn't have shows the panel's inline error, not the boundary. Red without the fix (both tests: the
+  boundary's "Not found"), green with it. `vitest.config.ts` inlines `@tanstack/react-query` (hoisted to the root with
+  the root's React 18, it could not render under the app's React; the whole app suite, 154 files, passes with it).
+  **E-30 in the harness:** `perf.spec.ts:246` now also checks the saved line's detail (`data-pending="true"`, its
+  description), that the large sheet is still on the page and that no `/lines/by-key` was requested. The `@perf`
+  describe at 50,000 lines (`BOQLET_BROWSER_PERF=1`, `BOQLET_BROWSER_SMOKE_FILTER='line BoQ \(review B-19'`, factor 2,
+  the machine shared with another lane's `mvn verify`): 4 passed, E-30 included (8.5 s); before the fix it failed in
+  all three of G-052's harness runs (the 404 page). Timings beside it (noise, not this change): change report's first
+  lines 2,041 ms, first rows 2,209, tick 183, search 293. The harness run was not repeated with the fix reverted (the
+  unit test is the red/green; G-052's runs are the harness's red). **Checks:** the new test, `src/features/boq-sheet` and
+  `src/api` (27 files), the whole app unit suite (154 files), `tsc --noEmit` and `eslint` of the changed files.
+  `git diff --stat`: `apps/app/src` (`large-sheet.tsx`, `line-edits.tsx`, `sheet.tsx`, `api/hooks/sheet.ts`, the new
+  test), `apps/app/vitest.config.ts`, `apps/app/e2e-java/perf.spec.ts`, docs. Slow checks the batch needs: the full
+  `npm run test` and `build:app` (app source); `mvn verify` with the CI variables (a browser-smoke spec changed; only the
+  `@perf` E-30 test, which the CI smoke leaves out). Not affected: both layers of compare-baseline and
+  `verify-quantities` (no engine input, API, worker or export). **Left to CI:** the nightly UI job's E-30 test at
+  50,000 lines green (on the runner the 404 lost the race at 25,000; it now has no 404 to race).
 
 ## 6. Order of work
 

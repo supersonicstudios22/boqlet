@@ -1,8 +1,10 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { EditField, SheetLine } from "./edits";
 import { useUnit } from "@/i18n/units";
 import { shownInOtherUnit } from "./model";
@@ -139,5 +141,40 @@ export function LineEdits({ line, editable, systemNames, actions }: { line: Shee
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * The detail of a manual line the run doesn't have yet (F06 §7): its description, "saved, placed when the BoQ is
+ * generated again" and its actions. The run has no such line until the next run places it, so nothing of the run is
+ * read for it: both sheets show this instead of the line detail, whose `/lines/by-key` read would answer 404 (review
+ * G-057: above 20,000 lines that 404 replaced the BoQ page with "Not found").
+ */
+export function PendingLineDetail({
+  line,
+  editable,
+  systemNames,
+  actions,
+  onClose,
+  className,
+}: {
+  line: SheetLine;
+  editable: boolean;
+  systemNames: Map<string, string>;
+  actions: LineActions;
+  onClose: () => void;
+  className?: string;
+}) {
+  const t = useTranslations("boqs.detail");
+  return (
+    <aside className={cn("flex w-full flex-col gap-4 border-l border-border pl-5 lg:w-[440px] lg:shrink-0", className)} aria-label={line.description} data-testid="line-detail" data-pending="true">
+      <div className="flex items-start gap-2">
+        <h3 className="text-title flex-1">{line.description}</h3>
+        <Button variant="ghost" aria-label={t("close")} onClick={onClose} data-testid="close-detail">
+          <X aria-hidden />
+        </Button>
+      </div>
+      <LineEdits line={line} editable={editable} systemNames={systemNames} actions={actions} />
+    </aside>
   );
 }

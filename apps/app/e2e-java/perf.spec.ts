@@ -262,12 +262,22 @@ test.describe(`a ${LARGE.toLocaleString("en")}-line BoQ (review B-19, E-30b)`, (
     await page.getByTestId("reason-confirm").click();
     await expect(line).toHaveAttribute("data-edited", "true", { timeout: 30_000 });
     await expect(line.getByTestId("large-quantity")).toHaveText("123.5");
-    // A manual line: listed on top until the next run places it.
+    // A manual line: listed on top until the next run places it, and its detail open, without the run asked for it (the
+    // run has no such line until the next run: its 404 turned the page into "Not found", review G-057).
+    const lineReads: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/lines/by-key")) lineReads.push(r.url());
+    });
     await page.getByTestId("add-line").click();
     await page.getByTestId("manual-description").fill("Site fence (E-30)");
     await page.getByTestId("manual-quantity").fill("40");
     await page.getByTestId("manual-save").click();
     await expect(page.getByTestId("large-sheet-pending")).toContainText("Site fence (E-30)", { timeout: 30_000 });
+    const detail = page.getByTestId("line-detail");
+    await expect(detail).toHaveAttribute("data-pending", "true");
+    await expect(detail).toContainText("Site fence (E-30)");
+    await expect(page.getByTestId("large-sheet")).toBeVisible();
+    expect(lineReads).toEqual([]);
   });
 
   test("above the threshold a group is ticked by key, the shared filter narrows the groups and a description is edited in its cell, each <= 2 s (review E-30b) @perf", async ({ page }) => {

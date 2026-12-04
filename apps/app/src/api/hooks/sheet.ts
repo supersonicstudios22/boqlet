@@ -127,11 +127,16 @@ export function useLinesByKeys(runId: string | undefined, lineKeys: readonly str
   });
 }
 
+/**
+ * One line of a run with its trace, for the line detail beside the sheet. A line the run doesn't have (a 404) is the
+ * panel's error, shown in it: it never replaces the BoQ page with "Not found" (review G-057).
+ */
 export function useLine(runId: string | undefined, key: string | null) {
   return useQuery({
     queryKey: keys.line(runId ?? "none", key ?? ""),
     enabled: !!runId && !!key,
     ...FOREVER,
+    throwOnError: false,
     queryFn: async () => (await api.GET("/runs/{runId}/lines/by-key", { params: { path: { runId: runId! }, query: { key: key! } } })).data!,
   });
 }

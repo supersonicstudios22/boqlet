@@ -46,7 +46,7 @@ import { exportChoice } from "./export-choice";
 import { ExportStaleDialog } from "./export-dialog";
 import { batchFor, cellEdit, DOUBLE_CLICK_MS, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
 import { LargeSheet } from "./large-sheet";
-import { LineEdits, type LineActions } from "./line-edits";
+import { LineEdits, PendingLineDetail, type LineActions } from "./line-edits";
 import { SystemRulesHint } from "@/features/setup/system-rules-hint";
 import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, shownDescription, shown, shownInOtherUnit, storeysOf } from "./model";
 import { columnTrack, DENSITIES, fitWidth, readColumnWidths, rowHeight, saveColumnWidths, clampWidth, selectedRowHeight, type ColumnWidths, type Density } from "./sheet-layout";
@@ -810,10 +810,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const renderDetail = (detailClass: string | undefined) =>
     selectedLine &&
           (selectedLine.pending ? (
-            <aside className={cn("flex w-full flex-col gap-4 border-l border-border pl-5 lg:w-[440px] lg:shrink-0", detailClass)} aria-label={selectedLine.description} data-testid="line-detail">
-              <h3 className="text-title">{selectedLine.description}</h3>
-              <LineEdits line={selectedLine} editable={editable} systemNames={systemNames} actions={actions} />
-            </aside>
+            <PendingLineDetail line={selectedLine} editable={editable} systemNames={systemNames} actions={actions} onClose={() => setSelected(null)} className={detailClass} />
           ) : (
             <LineDetailPanel run={run} lineKey={selectedLine.key} groupBy={codeSystem} showIn3dHref={(run.snapshotVersions?.models?.length ?? 0) > 0 ? showIn3dHref(base, { line: selectedLine.key }) : undefined} modelNames={modelNames} systemNames={systemNames} onSelect={setSelected} onClose={() => setSelected(null)} className={detailClass}>
               {(editable || selectedLine.edit || selectedLine.excluded) && <LineEdits line={selectedLine} editable={editable} systemNames={systemNames} actions={actions} />}
