@@ -57,8 +57,22 @@ import org.testcontainers.utility.DockerImageName;
 @EnabledIfEnvironmentVariable(named = "BOQLET_NATIVE_WORKER_PYTHON", matches = ".+")
 class NativeWorkerTest {
     private static final String BUCKET = "boqlet-native-test";
-    /** The app's origin (`BOQLET_APP_URL`): the browser smoke serves the app there; every other request sends it too. */
-    private static final String APP = "http://localhost:3100";
+    /**
+     * The app's origin (`BOQLET_APP_URL`): the browser smoke serves the app there; every other request sends it too.
+     * `BOQLET_JAVA_APP` moves it (default `http://localhost:3100`), so two harnesses in two checkouts run side by side;
+     * every other port of the harness is chosen free at start (review G-108).
+     */
+    static final String APP = appOrigin(System.getenv("BOQLET_JAVA_APP"));
+
+    /** `BOQLET_JAVA_APP` as an origin with an explicit port (the browser suite starts `next dev --port` on it). */
+    static String appOrigin(String raw) {
+        if (raw == null || raw.isBlank()) return "http://localhost:3100";
+        URI uri = URI.create(raw.trim());
+        if (!"http".equals(uri.getScheme()) || uri.getHost() == null || uri.getPort() < 1
+                || !(uri.getPath() == null || uri.getPath().isEmpty() || uri.getPath().equals("/")))
+            throw new IllegalArgumentException("BOQLET_JAVA_APP must look like http://localhost:3300, not " + raw);
+        return "http://" + uri.getHost() + ":" + uri.getPort();
+    }
     private static final String ACCESS = "boqlet-test";
     private static final String SECRET = "boqlet-local-test-only";
     private static final int S3_PORT = 8333;

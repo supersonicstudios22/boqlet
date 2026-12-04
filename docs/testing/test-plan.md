@@ -122,8 +122,8 @@ which findings it added.
 | **Pilot (P)** | https://booqlet.com, deployed from `main` | Synthetic `pilot-smoke-*@example.invalid` accounts through `ops/pilot/verify-live.sh` and `issue-setup-link.sh`; cleaned up afterwards | Stage 3 (acceptance walk), Stage 7 |
 
 Ports: the local stack uses 3000 (app), 8080 (API), 8333 (storage), 8025 (mail), 55432 (DB); the
-harness uses random container ports and 3100 for its app. They can run side by side if memory allows
-(~4 GB for the harness). `LOCAL_*_PORT` variables move the local stack ([../development/environment.md](../development/environment.md)).
+harness uses random container ports and 3100 for its app (`BOQLET_JAVA_APP` moves it, so two harnesses in two
+checkouts can run at once, review G-108). They can run side by side if memory allows (~4 GB for the harness). `LOCAL_*_PORT` variables move the local stack ([../development/environment.md](../development/environment.md)).
 
 ---
 

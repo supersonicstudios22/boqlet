@@ -8,7 +8,8 @@ import { timeFactor } from "../../tests/support/time-factor.mjs";
  * engine workers) and runs this config with:
  *
  * - `BOQLET_JAVA_API`: the Java instance's base URL (its `/api/v1` and `/_test`);
- * - `BOQLET_JAVA_APP`: the app's origin, which Java checks on every state-changing request;
+ * - `BOQLET_JAVA_APP`: the app's origin, which Java checks on every state-changing request (the harness passes
+ *   its own, `http://localhost:3100` unless `BOQLET_JAVA_APP` moves it: a second harness in another checkout, G-108);
  * - `BOQLET_SUITE_MAILHOG`: MailHog's HTTP API.
  *
  * Its own dev build folder (`.next-java`), so it runs beside `npm run dev:app` on port 3000.

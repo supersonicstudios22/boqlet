@@ -448,6 +448,7 @@ or operator step it names is written down.
 | G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | fixed | d184310d |
 | G-107 | Nightly 47257459057 (found by G-027, E-44) | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | partial | medium | — | open |  |
 | G-055 | G-005 (found while fixing) | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | regressed | medium | — | open |  |
+| G-108 | The owner (2026-12-04, lane 2 may run the harness, DEC-371) | The native harness's app port is fixed at 3100: two harnesses can't run side by side | leftover | low | — | fixed |  |
 
 ---
 
@@ -2415,6 +2416,40 @@ or operator step it names is written down.
   or the line read in `services/api`), `docs/architecture/nfr.md`.
 - **Acceptance criteria:** the nightly's first row back at its earlier spread (median ≤ 2.8 s) three nights running.
 - **Tests:** the perf spec (left to CI).
+### G-108 · The native harness's app port is fixed at 3100: two harnesses can't run side by side
+- **Source:** the owner, during `/fix-gaps` (2026-12-04): lane 2 may run the native harness on its own ports (DEC-371),
+  because the harness was lane 1's bottleneck · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** B-08 (tests that run in the time there is); the `/fix-gaps` lanes (`.claude/commands/fix-gaps.md`)
+  kept the harness in lane 1 only because its app port is fixed.
+- **What exists (evidence):** `NativeWorkerTest.java:61` hard-codes `APP = "http://localhost:3100"` (the browser smoke's
+  `next dev --port`, Java's `BOQLET_APP_URL` and the suites' Origin); `playwright.java.config.ts:24` and
+  `e2e-java/helpers.ts:11` already read `BOQLET_JAVA_APP`, but the harness always passes 3100. G-003's `@perf` run was
+  left to CI because "the harness's fixed app port 3100 was in use by the other lane".
+- **Fix approach:** read the app origin from `BOQLET_JAVA_APP` (default `http://localhost:3100`, so CI is unchanged);
+  check every other resource two concurrent harnesses in two checkouts could share.
+- **Files:** `services/api/src/test/java/com/boqlet/api/NativeWorkerTest.java`, `docs/testing/README.md`,
+  `docs/development/environment.md`, `docs/testing/test-plan.md`.
+- **Acceptance criteria:** a harness run with `BOQLET_JAVA_APP=http://localhost:3300` serves the app on 3300 and passes;
+  with the variable unset everything is as before.
+- **Tests:** a browser-smoke subset on the new port.
+- **Resolution:** `NativeWorkerTest.APP` is `appOrigin(BOQLET_JAVA_APP)`: unset, `http://localhost:3100` as before;
+  set, an `http` origin with an explicit port (a path or a missing port is refused with the variable's name, since
+  `playwright.java.config.ts` starts `next dev --port` on its port). The harness passes it on as before
+  (`BOQLET_APP_URL`, `BOQLET_SUITE_ORIGIN`, `BOQLET_JAVA_APP`, the bucket's CORS origin). **Nothing else collides
+  between two checkouts** (checked in `NativeWorkerTest` and the `e2e-java` setup): the containers (PostgreSQL,
+  SeaweedFS, MailHog, Testcontainers' Ryuk) have generated names and random mapped ports; the HTTP worker takes a free
+  port (`ServerSocket(0)`), both Java instances `server.port=0`, the queue workers no port; the Next build folder
+  (`.next-java`, `.next-java-perf`), the pseudo-locale messages, Playwright's `test-results/java` and the logs
+  (`services/api/target`) are inside the checkout; MailHog, the suites' people and orgs are per harness. Two
+  harnesses in **one** checkout would still share those folders: not supported (one checkout, one harness).
+  Documented: `docs/testing/README.md` (a `BOQLET_JAVA_APP` row), `docs/development/environment.md` (test harness),
+  `docs/testing/test-plan.md` (ports); the lane rule in `.claude/commands/fix-gaps.md` (DEC-371). **Proof:** lane 2's worktree, `BOQLET_JAVA_APP=http://localhost:3300`,
+  `BOQLET_BROWSER_SMOKE_FILTER="P58: signed out"`, `mvn test -Dtest=NativeWorkerTest#browserSmokeAgainstJava`:
+  1 passed, `BUILD SUCCESS` (2 min); the browser log names only `localhost:3300`. Later lane-2 runs of this session
+  (G-016…G-028) used the same port. Slow checks at batch time: `mvn verify` with the CI variables (a test class
+  changed; CI leaves the variable unset, so its legs run on 3100 as before). Not affected: the app's build and unit
+  tests (only a comment in `playwright.java.config.ts`), `verify-quantities`, both layers of `compare-baseline` (no
+  engine input, API, worker or export changed; diff: `NativeWorkerTest.java`, the config's comment, docs).
 
 ## 6. Order of work
 
@@ -2484,5 +2519,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 60 | G-106 | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | low | — | S |
 | 61 | G-107 | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | medium | — | M |
 | 62 | G-055 | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | medium | — | M |
+| 63 | G-108 | The native harness's app port is fixed at 3100: two harnesses can't run side by side | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
