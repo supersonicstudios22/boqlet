@@ -390,7 +390,7 @@ or operator step it names is written down.
 | G-002 | D-49 | Refused calls are never audited: the audit write needs a transaction the error handler doesn't have | partial | high | — | fixed | add8726d |
 | G-003 | B-19, E-30b | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | regressed | high | — | fixed | 30a6cff6 |
 | G-004 | E-30b | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | partial | medium | G-003 | fixed | cd8b24ed |
-| G-005 | E-33 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | partial | medium | — | fixed |  |
+| G-005 | E-33 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | partial | medium | — | fixed | 3cc695eb |
 | G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | open |  |
 | G-007 | D-47 | SSO sign-in skips the second factor, including for platform admins | partial | medium | — | fixed | 4cf39b68 |
 | G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | fixed | 5636606a |
@@ -401,19 +401,19 @@ or operator step it names is written down.
 | G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | fixed | 377fd72f |
 | G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | fixed | b2f60931 |
 | G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | fixed | 10450bd1 |
-| G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | fixed |  |
-| G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | fixed |  |
+| G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | fixed | b567776a |
+| G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | fixed | 60e7ad5d |
 | G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | fixed | c0063366 |
 | G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | fixed | 98f08d32 |
 | G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | fixed | a08626d9 |
 | G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | fixed | f9338a3b |
 | G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | fixed | e0f36221 |
-| G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | fixed |  |
-| G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | fixed |  |
+| G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | fixed | fe6be01b |
+| G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | fixed | d4c495f7 |
 | G-025 | E-37 | A second debounce implementation remains | partial | low | — | fixed | 48dfaf55 |
-| G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | fixed |  |
+| G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | fixed | 94c72569 |
 | G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | blocked | e25f5a9f |
-| G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | fixed |  |
+| G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | fixed | 44f3bbfa |
 | G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | fixed | f8354677 |
 | G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
 | G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed | d70b72ad |
@@ -448,7 +448,8 @@ or operator step it names is written down.
 | G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | fixed | d184310d |
 | G-107 | Nightly 47257459057 (found by G-027, E-44) | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | partial | medium | — | open |  |
 | G-055 | G-005 (found while fixing) | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | regressed | medium | — | open |  |
-| G-108 | The owner (2026-12-04, lane 2 may run the harness, DEC-371) | The native harness's app port is fixed at 3100: two harnesses can't run side by side | leftover | low | — | fixed |  |
+| G-108 | The owner (2026-12-04, lane 2 may run the harness, DEC-371) | The native harness's app port is fixed at 3100: two harnesses can't run side by side | leftover | low | — | fixed | 2f2a6ac1 |
+| G-056 | Orchestrator's batch check (2026-12-04, batch 5) | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | leftover | low | — | open |  |
 
 ---
 
@@ -2417,6 +2418,7 @@ or operator step it names is written down.
   tests run as before (the scenario and browser-smoke counts in the job summaries equal the last run's); the
   deploy still waits for every test job.
 - **Tests:** the CI run itself (compare test counts against run 46889212330).
+- **CI result (2026-12-04):** run 47294430366 on `0e3645a3` (the batch that pushed G-054): every test leg green (core 10 min, scenarios 1/2 and 2/2 13 and 12 min, browser smoke 1/2 and 2/2 14 and 26 min); push to the deploy job 26 min, within the 35. The deploy job itself was not started (the account's GitHub Actions minutes are used up), so booqlet.com stays on the last deployed version until the minutes are back.
 - **Resolution (2026-12-04, DEC-370):** `ci.yml`'s `api` job is a matrix of five legs that run in parallel, each
   on its own runner with the same harness (`NativeWorkerTest`'s PostgreSQL, object storage, MailHog, HTTP and queue
   workers), `BOQLET_NATIVE_QUEUE_TEST=1` and `BOQLET_TEST_TIME_FACTOR=2` as before, and only its own switch.
@@ -2538,6 +2540,15 @@ or operator step it names is written down.
   tests (only a comment in `playwright.java.config.ts`), `verify-quantities`, both layers of `compare-baseline` (no
   engine input, API, worker or export changed; diff: `NativeWorkerTest.java`, the config's comment, docs).
 
+### G-056 · On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out
+- **Source:** the orchestrator's local batch check of the fifth push batch (2026-12-04; GitHub Actions minutes used up, so `mvn verify` with the CI variables ran on the review machine, Windows 11, harness port 3400) · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **What exists (evidence):** `NativeWorkerTest#sharedScenariosPassAgainstJava` failed three times in a row on the same step: the full run (3 tests in `boqs`, `admin`, `orgs`, `versions-roles`), a rerun of those four files (`orgs` only: "version … still queued", `orgs.test.ts:255` via `support/models.ts:30`) and `orgs` alone. `services/api/target/queue-worker-ifc.log` ends with a spawned child's `PermissionError: [WinError 5] Access is denied` in `multiprocessing.reduction.DupHandle.detach` (unpickling its pipe end) and another child's `BrokenPipeError: [WinError 232]` in `worker_queue._process` `send.send`; the IFC queue worker logs nothing after that, so every later upload stays `queued`. On Windows `_job_context()` falls back to `spawn` (no `forkserver`); `_execute` closes the parent's `send` right after `child.start()`, but a spawned child duplicates that handle from the parent only while it unpickles its arguments, so closing it first can make the duplication fail. Linux (CI, the pilot) uses `forkserver` and is not affected; CI's scenario legs were green on `0e3645a3` (run 47294430366). The batch under test changed no engine or worker file (`git diff --name-only 0e3645a3 44f3bbfa` outside `apps/app` and `docs`: the harness's `NativeWorkerTest.java` port variable, `tests/scenarios/permissions.test.ts`, `.claude/commands/fix-gaps.md`), and the other 2,041 scenario tests passed.
+- **Missing / wrong:** local Windows runs of the queue worker (the native harness, the shared scenarios) can stall; and after a child fails before reporting, the worker stops taking jobs instead of failing that one job (`engine_process_failed`) and moving on.
+- **Fix approach:** on `spawn`, keep the parent's `send` open until the child has signalled it is running (or until `receive.poll` sees EOF/its first message), then close it; make `_execute` treat a child that exits without a result as `engine_process_failed` in every case (check `child.exitcode` in the poll loop, not only `EOFError`), so the worker always returns to its loop. Reproduce with the shared scenarios on Windows (`BOQLET_SCENARIO_FILTER=orgs`), and add a unit test that a child dying at start fails the job and the worker takes the next.
+- **Files:** `engine/ifc_boq/worker_queue.py`, `engine/tests/test_worker_queue*.py`.
+- **Acceptance criteria:** the shared scenarios pass on the review machine (Windows) three runs running; a child killed at start fails its job and the next job runs.
+- **Tests:** as above.
+
 ## 6. Order of work
 
 Dependencies first, then severity, then the cheaper fix first within a severity.
@@ -2607,5 +2618,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 61 | G-107 | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | medium | — | M |
 | 62 | G-055 | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | medium | — | M |
 | 63 | G-108 | The native harness's app port is fixed at 3100: two harnesses can't run side by side | low | — | S |
+| 64 | G-056 | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
