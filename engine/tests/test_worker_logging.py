@@ -40,6 +40,8 @@ def test_a_new_stage_is_reported_before_the_next_heartbeat(monkeypatch):
             self.thread = threading.Thread(target=target, args=args, daemon=daemon)
         def start(self): self.thread.start()
         def is_alive(self): return self.thread.is_alive()
+        @property
+        def exitcode(self): return None if self.thread.is_alive() else 0
         def join(self, timeout=None): self.thread.join(timeout)
         def terminate(self): pass
         def kill(self): pass
@@ -83,3 +85,41 @@ def test_a_new_stage_is_reported_before_the_next_heartbeat(monkeypatch):
     connection = Connection()
     worker_queue._execute(connection, "w", {"jobId": "j", "type": "parse", "attempt": 1}, Event(), 30)
     assert "geometry" in connection.reports, connection.reports
+
+
+class _ExitOnUnpickle:
+    """Unpickled in the job's process, it ends that process before the process takes its end of the pipe."""
+    def __reduce__(self):
+        import os
+        return os._exit, (3,)
+
+
+def test_a_job_whose_process_dies_before_taking_its_pipe_fails_at_once_instead_of_holding_the_slot():
+    """G-056: a spawned job process (Windows) that died before it unpickled its end of the pipe (DuplicateHandle,
+    WinError 5) left that end open in the worker: no EOF came, the slot waited out the job's time limit and the native
+    scenarios timed out "still queued". The worker now sees the process exit and fails the job with a result."""
+    import time
+    from threading import Event
+
+    from ifc_boq import worker_queue
+
+    class Connection:
+        def __init__(self): self.finished = []
+        def execute(self, sql, params):
+            if "queue_finish" in sql:
+                self.finished.append(params[3].obj)
+                return Result(True)
+            return Result("active")
+
+    class Result:
+        def __init__(self, value): self.value = value
+        def fetchone(self): return [self.value]
+
+    connection = Connection()
+    started = time.monotonic()
+    worker_queue._execute(connection, "w", {"jobId": "j", "type": "parse", "attempt": 1, "dies": _ExitOnUnpickle()},
+                          Event(), 40)
+    took = time.monotonic() - started
+    assert [job["error"]["code"] for job in connection.finished] == ["engine_process_failed"], connection.finished
+    assert connection.finished[0]["error"]["retryable"]
+    assert took < 20, took

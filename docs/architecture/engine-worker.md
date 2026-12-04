@@ -228,7 +228,10 @@ Excel (`boq/PublicShares.java`).
 - Each lease runs the IFC work in a child process of its own, started by a fork server that has
   imported the engine once (Linux; Windows spawns, importing it per job). **Heartbeat** every 3 s
   (`HEARTBEAT_SECONDS`); a new stage goes to `jobs.progress` within 0.5 s (`STAGE_SECONDS`), not at
-  the next heartbeat, so a job shorter than one heartbeat still shows its stages (TF-192). The API treats a `running` job whose heartbeat is older than 30 s as
+  the next heartbeat, so a job shorter than one heartbeat still shows its stages (TF-192). A child that
+  exits without a result, or can't be started, fails its job `engine_process_failed` (retryable) as soon as
+  the worker sees it: the worker watches the child's exit, not only the pipe's end, because a spawned child
+  that dies before taking its end of the pipe leaves it open in the worker (G-056). The API treats a `running` job whose heartbeat is older than 30 s as
   lost and re-queues it, up to `max_attempts` = 3 (`Jobs.java`); a result for a lease the worker
   no longer owns is dropped.
 - **Cancel:** the API sets `cancel_requested=true`; the next renew reports it and the job ends

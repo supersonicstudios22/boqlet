@@ -107,11 +107,16 @@ def _execute(connection: psycopg.Connection[Any], worker: UUID, envelope: dict[s
     stage = None
     progress = None
     result = None
-    child.start()
-    send.close()
+    try:
+        child.start()
+    except Exception:                       # the job fails with a result instead of leaving the slot (G-056)
+        LOG.exception("Could not start the engine process for job %s", job_id, extra=fields)
+        result = _failure(envelope, "engine_process_failed", "The engine process could not be started.")
+    finally:
+        send.close()
     try:
         with receive:
-            while not stopping.is_set():
+            while result is None and not stopping.is_set():
                 now = time.monotonic()
                 if now >= heartbeat:
                     state = connection.execute(  # type: ignore[index]  # a SELECT of a function: always one row
@@ -128,18 +133,26 @@ def _execute(connection: psycopg.Connection[Any], worker: UUID, envelope: dict[s
                 if now >= deadline:
                     result = _timeout(envelope)
                     break
-                if receive.poll(min(0.25, deadline - now)):
-                    try:
-                        update = receive.recv()
-                    except EOFError:
+                try:
+                    update = receive.recv() if receive.poll(min(0.25, deadline - now)) else None
+                except (EOFError, OSError):         # the child closed its end, or the pipe broke
+                    break
+                if update is None:
+                    # A child that exits before it takes its end of the pipe (a spawned child unpickles it from a
+                    # handle this process duplicated for it) leaves that end open here: no EOF ever comes, and the
+                    # slot waited out the job's time limit (G-056). Whatever it sent before exiting is read first.
+                    if child.exitcode is not None and not receive.poll():
+                        LOG.warning("The engine process for job %s exited with code %s before returning a result",
+                                    job_id, child.exitcode, extra=fields)
                         break
-                    if "status" in update:
-                        result = update
-                        break
-                    progress = update
-                    if update.get("stage") != stage:
-                        stage = update.get("stage")
-                        heartbeat = min(heartbeat, renewed + STAGE_SECONDS)
+                    continue
+                if "status" in update:
+                    result = update
+                    break
+                progress = update
+                if update.get("stage") != stage:
+                    stage = update.get("stage")
+                    heartbeat = min(heartbeat, renewed + STAGE_SECONDS)
         if stopping.is_set():
             return
         if result is None:

@@ -296,8 +296,11 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   Alerts are log lines only (no destination); no error tracking (needs an account); no exported
   trace store (needs a collector); `ops/pilot/backup.sh` is written and its restore is tested in
   CI, but it is not installed on the host and has no off-host destination (`BACKUP_REMOTE`).
-- Local Windows runs of the native queue worker occasionally hung one parse for minutes (seen once;
-  CI on Linux hasn't shown it). Investigate if it recurs.
+- Local Windows runs of the native queue worker: with two slots, a spawned job process now and then
+  can't take its handles from the worker (`WinError 5` in `DuplicateHandle`); why is not known. Since
+  G-056 that job fails `engine_process_failed` and is retried, and the worker takes the next job
+  (before, the slot waited out the 30-minute limit and later uploads stayed queued). Linux (CI, the
+  pilot) starts job processes from a fork server and hasn't shown it.
 - **Runs and previews have their own queue worker (`queue-interactive`, TF-180) only once an operator
   rolls out the new `ops/pilot/compose.yaml` on the host** ([../operations/pilot.md](../operations/pilot.md));
   until then a run waits behind a parse on the pilot. Locally the HTTP worker has one process, so a
