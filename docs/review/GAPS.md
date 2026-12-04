@@ -453,6 +453,7 @@ or operator step it names is written down.
 | G-120 | CI 47349513463 (2026-12-04, the first run after the repo went public) | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | regressed | high | — | fixed | 77703272 |
 | G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | open |  |
 | G-109 | G-006 (found while fixing, DEC-372) | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | partial | medium | — | fixed |  |
+| G-110 | The orchestrator's batch-3 `npm run test` (G-046, G-001) | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | leftover | low | — | fixed |  |
 
 ---
 
@@ -2995,6 +2996,55 @@ or operator step it names is written down.
   confirmed when recolour and orbit "longest task" medians are ≤ 250 ms and the pick ≤ 100 ms, three nights running;
   its "frame shown after" line gives the runner's frame delay.
 
+### G-110 · Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks
+- **Source:** the orchestrator's `npm run test` of `/fix-gaps` batch 3 (2026-12-04), on code the batch did not touch;
+  follows G-046 (load tolerance) and G-001 (the read-back) · **Type:** leftover · **Severity:** low · **Depends on:** — ·
+  **Effort:** S
+- **Blueprint expected:** B-08 / DEC-07 — a timing check fails for slow code, not for a busy machine; G-001's acceptance:
+  a read-back that cannot match returns within 50 ms.
+- **What exists (evidence):** `engine/tests/test_editor_rpc.py::test_a_read_back_that_cannot_match_returns_at_once[2401-blanks]`
+  failed with `assert (131.265625 - 131.1875) < 0.05`: 78 ms of `time.process_time()` for a call that takes 3.5–4.6 ms
+  of wall time; 5 of 5 reruns passed. G-046 had moved it to CPU time. On Windows `process_time` (`GetProcessTimes`)
+  counts 15.6 ms timer ticks charged to whichever thread runs when the tick fires, so the 50 ms gate leaves three
+  ticks. Measured here, the 2401-blank case 1,000 times in one process: quiet, the old gate failed once (78.1 ms);
+  with 36 CPU burners on 12 cores, twice (one reading 1.92 s). The reading is wrong both ways: a 60 ms busy loop added
+  to the read-back read 31.25 ms once. `test_boq_import.py::test_a_crafted_position_ref_is_read_at_once` (G-047) has
+  the same 50 ms `process_time` gate.
+- **Missing / wrong:** the engine suite, every package's entry and exit check, goes red now and then for no product
+  reason, and a CPU reading can't be trusted to a tick in either direction.
+- **Fix approach:** measure so that neither the 15.6 ms tick nor a one-off decides it (the quickest of a few runs, or
+  a reading that isn't quantised); keep 50 ms, so the backtracking regression (0.19 s to hours) still fails.
+- **Files:** `engine/tests/time_factor.py`, `engine/tests/test_editor_rpc.py`, `engine/tests/test_boq_import.py`,
+  `docs/testing/README.md`.
+- **Acceptance criteria:** the gate stays green with every core oversubscribed, in pytest and over hundreds of runs in
+  one process; it fails on the backtracking read-back and on a read-back 60 ms slower.
+- **Tests:** the two tests themselves.
+- **Resolution:** new `cpu_per_call(call, limit, tries=3, span=0.2)` in `engine/tests/time_factor.py`: the
+  `thread_time` CPU seconds of one call, averaged over as many calls as use 0.2 s of CPU between them (about 13
+  ticks), the least of up to three such batches, stopping at the first under the limit. Both 50 ms gates use it (the
+  read-back's four cases and the position Ref's five), times `BOQLET_TEST_TIME_FACTOR` like their siblings (G-046;
+  CI's 2 makes it 100 ms, under the 0.19 s of the fastest backtracking case). **Why CPU time averaged over a batch:**
+  a first version took the wall-clock time of the quickest of five runs (wall time is exact and never below a call's
+  cost). In-process it passed 1,000 of 1,000 at every load, but inside pytest with 24 CPU burners on 12 cores one of
+  five rounds failed (quickest 51.2 ms): a probe in the same pytest run measured the 2,401-blank call over 300 runs
+  at a wall median of 14 ms, p90 188 ms, 100 of 300 over 50 ms, while its mean thread CPU time was 11.5 ms (10.6 ms
+  quiet). A loaded machine stretches every call's wall time, so G-046 was right to use CPU time; only its
+  single-reading quantisation was wrong. Averaged over a batch the tick error shrinks to a tick over the batch's calls
+  (about 1.5 ms for a 10 ms call), and a one-off hiccup spoils one batch, not three. A green gate costs 0.2 s of CPU a
+  case. `test_user_regex`'s 50 ms bound is left as it was (wall clock, one run, times the factor): its resolver and
+  pattern caches would let a repeat measure the cache instead of the match. `test_diff`'s 2 s CPU limit is far above
+  a tick. **Proof, green under load:** `test_editor_rpc.py` and `test_boq_import.py` five times in a row with 24 CPU
+  burners on 12 cores: 161 passed each round (155–188 s a round); the wall-clock version failed one of five rounds.
+  In-process, the 2,401-blank case 300 times with 36 burners: 0 failures, the worst per-call mean 13.5 ms. **Red:** with the pre-G-001 backtracking read-back put back
+  temporarily, 4-blanks fails at 0.1875 s; with 60 ms of CPU added to each linear read-back, all four cases fail at
+  0.0625 s (45 ms added passes, as it should under 50 ms); with the pre-G-047 position-Ref regex put back, three of
+  five crafted Refs fail at 1.6–7.5 s (`all-ones` and `unicode-digit` are fast on the old pattern too). Checks:
+  `pytest tests/test_editor_rpc.py tests/test_boq_import.py tests/test_user_regex.py tests/test_diff.py` (190
+  passed), `ruff check .`, `mypy`. Slow checks at batch time: none beyond the engine tests of `npm run test` (only
+  engine test files and docs changed: `git diff --stat` `engine/tests/time_factor.py`, `test_editor_rpc.py`,
+  `test_boq_import.py`, `docs/testing/README.md`, docs). Not affected: `verify-quantities`, both layers of
+  `compare-baseline`, `mvn verify`, the app's tests and build.
+
 ## 6. Order of work
 
 Dependencies first, then severity, then the cheaper fix first within a severity.
@@ -3068,5 +3118,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 65 | G-120 | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | high | — | S |
 | 66 | G-057 | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | medium | — | S |
 | 67 | G-109 | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | medium | — | M |
+| 68 | G-110 | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

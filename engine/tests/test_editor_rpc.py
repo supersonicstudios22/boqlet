@@ -1,11 +1,11 @@
 """The Library editors' engine calls (review B-13, ENG-017, FM-42): "Reads as" and samples are filled by
 the engine, and a slot rename parses the expressions instead of a regex over the document."""
 import re
-import time
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from time_factor import cpu_per_call, time_factor
 
 from ifc_boq import presets, rpc, templates
 
@@ -133,10 +133,11 @@ def test_any_template_reads_back_as_the_lazy_regex_did(parts, filled):
     ("{a}" + "x{b}" * 2_400 + "Z", "x" * 20_000),                    # 2,401 blanks in under 10,000 characters
 ], ids=["4-blanks", "10-blanks", "10-blanks-last-separator-missing", "2401-blanks"])
 def test_a_read_back_that_cannot_match_returns_at_once(template, filled):
-    start = time.process_time()                     # CPU time, so a busy machine doesn't fail it (G-046)
-    got = _sample(template, None, filled)
-    assert time.process_time() - start < 0.05       # the acceptance's 50 ms (G-001); measured 0.03-5 ms
-    assert all("value" not in piece for piece in got["pieces"])
+    # the acceptance's 50 ms (G-001), measured 0.02-12 ms; the backtracking read-back took 0.2 s to hours. CPU time
+    # per call, averaged over a batch, so neither a busy machine nor Windows' 15.6 ms CPU tick fails it (G-046, G-110)
+    limit = 0.05 * time_factor()
+    assert cpu_per_call(lambda: _sample(template, None, filled), limit) < limit
+    assert all("value" not in piece for piece in _sample(template, None, filled)["pieces"])
 
 
 def test_a_page_of_samples_is_capped():

@@ -9,7 +9,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from openpyxl import load_workbook
 from test_duplex import run
-from time_factor import time_factor
+from time_factor import cpu_per_call, time_factor
 
 from ifc_boq import presets
 from ifc_boq.sheets import boq_import
@@ -189,9 +189,9 @@ def test_any_position_ref_is_read_as_the_old_pattern_read_it(ref, separator):
 ], ids=["no-digits-after", "line-break-before-the-digits", "line-break-in-the-middle", "all-ones", "unicode-digit"])
 def test_a_crafted_position_ref_is_read_at_once(ref, code):
     """G-047: with separator "1", "1" * 32,767 + "x" (Excel's cell limit) took 9.9 s per row on the old pattern."""
-    start = time.process_time()                     # CPU time, so a busy machine doesn't fail it (G-046)
     assert boq_import.position_code(ref, "1") == code
-    assert time.process_time() - start < 0.05 * time_factor()      # the acceptance's 50 ms
+    limit = 0.05 * time_factor()                    # the acceptance's 50 ms, CPU time per call (G-046, G-110)
+    assert cpu_per_call(lambda: boq_import.position_code(ref, "1"), limit) < limit
 
 
 def test_a_crafted_ref_in_a_workbook_with_a_crafted_separator_doesnt_hold_the_import(exported):
