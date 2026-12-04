@@ -215,8 +215,9 @@ export interface AuthAdapter {
   of at most 262,144 vertices, one material each, every vertex tagged with its element's index; each
   element's colour and state (solid, ghosted, hidden) is one texel of a state texture the shaders read, so
   a repaint is one pass over typed arrays and one upload (a paint's sets are converted to index arrays once
-  per set); picking draws the element indices into a 1x1 target under the cursor (solid first, then
-  ghosted); edge outlines are merged per batch after the first frame. The glTF parse itself still runs on
+  per set); picking tests the ray under the cursor against every element's box, copies the few elements it
+  crosses out of their batches and draws their indices into a 1x1 target there (solid first, then ghosted;
+  review G-006, DEC-372); edge outlines are merged per batch after the first frame. The glTF parse itself still runs on
   the main thread.
 
 ## Library

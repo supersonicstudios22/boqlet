@@ -9,8 +9,10 @@
  * - **One state texel per element.** What each element looks like (its colour, solid / ghosted / hidden) is one RGBA
  *   texel of a state texture the shaders read by the vertex's element index (`paintStates`): a repaint (colour mode,
  *   selection, filter, isolate, storey) writes this array and uploads it once: batched highlighting.
- * - **Picking by id.** The batches are drawn once more into a 1x1 target under the cursor with each element's index as
- *   its colour (`encodeId` / `decodeId`): picking costs one small draw, whatever the element count.
+ * - **Picking by id.** The elements whose box the ray under the cursor crosses (`rayCandidates`) are copied out of their
+ *   batches (`pickSubset`) and drawn into a 1x1 target under the cursor with each element's index as its colour
+ *   (`encodeId` / `decodeId`): picking costs a box test per element and a draw of the few elements there (review
+ *   G-006: drawing every batch for the pixel was 0.4-0.9 s at 200k elements without a GPU).
  */
 
 /**
@@ -66,7 +68,15 @@ export interface MergedBatch {
   normals: Float32Array;
   ids: Float32Array;
   index: Uint32Array;
+  /**
+   * Where each merged element sits in the batch (review G-006), `PART_FIELDS` numbers per element given: its id, first
+   * vertex, vertex count, first index, index count (`pickSubset` copies the elements under the cursor out by them).
+   */
+  parts: Uint32Array;
 }
+
+/** The numbers per element in `MergedBatch.parts`. */
+export const PART_FIELDS = 5;
 
 /**
  * Merges elements' geometry into one batch: positions transformed to world space, smooth normals per element (as
@@ -85,9 +95,10 @@ export function mergeBatch(items: readonly ElementGeometry[], boxes: Float32Arra
   const normals = new Float32Array(vertices * 3);
   const ids = new Float32Array(vertices);
   const index = new Uint32Array(indices);
+  const parts = new Uint32Array(items.length * PART_FIELDS);
   let v = 0;
   let k = 0;
-  for (const it of items) {
+  for (const [j, it] of items.entries()) {
     const n = it.positions.length / 3;
     const m = it.matrix;
     const p = it.positions;
@@ -121,9 +132,10 @@ export function mergeBatch(items: readonly ElementGeometry[], boxes: Float32Arra
     else for (let i = 0; i < n - (n % 3); i++) index[k++] = v + i;
     accumulateNormals(positions, index, first, k, normals);
     normalize(normals, v, v + n);
+    parts.set([it.id, v, n, first, k - first], j * PART_FIELDS);
     v += n;
   }
-  return { positions, normals, ids, index };
+  return { positions, normals, ids, index, parts };
 }
 
 /** Area-weighted face normals added to their vertices (the triangles `index[from..to)`). */
@@ -344,6 +356,78 @@ export function encodeId(id: number): [number, number, number] {
 export function decodeId(r: number, g: number, b: number): number | null {
   const v = (r << 16) | (g << 8) | b;
   return v === 0 ? null : v - 1;
+}
+
+/**
+ * The shown elements whose box the ray `origin + t * dir` (t >= 0) crosses (review G-006): the only ones the pick pass
+ * needs to draw. Each box is grown by a little of its size, so float rounding never leaves out an element the GPU would
+ * draw under the cursor (the pass decides what is in front, clipped by the section box, solid or ghosted).
+ */
+export function rayCandidates(boxes: Float32Array, shown: Uint8Array, count: number, origin: readonly [number, number, number], dir: readonly [number, number, number]): number[] {
+  const out: number[] = [];
+  const [ox, oy, oz] = origin;
+  // A zero component gives an infinite inverse: the ray stays inside or outside that slab throughout (0 * Infinity,
+  // the origin on a slab's plane, is NaN, which no comparison below lets through as a miss).
+  const [ix, iy, iz] = [1 / dir[0], 1 / dir[1], 1 / dir[2]];
+  const pad = (lo: number, hi: number) => (hi - lo) * 1e-4 + (Math.abs(lo) + Math.abs(hi)) * 1e-6 + 1e-6;
+  for (let i = 0; i < count; i++) {
+    if (!shown[i]) continue;
+    const b = i * 6;
+    const x0 = boxes[b]!, y0 = boxes[b + 1]!, z0 = boxes[b + 2]!, x1 = boxes[b + 3]!, y1 = boxes[b + 4]!, z1 = boxes[b + 5]!;
+    if (!(x0 <= x1)) continue;
+    let p = pad(x0, x1);
+    let a = (x0 - p - ox) * ix;
+    let c = (x1 + p - ox) * ix;
+    let near = Math.max(0, Math.min(a, c));
+    let far = Math.max(a, c);
+    if (!(near <= far)) continue;
+    p = pad(y0, y1);
+    a = (y0 - p - oy) * iy;
+    c = (y1 + p - oy) * iy;
+    near = Math.max(near, Math.min(a, c));
+    far = Math.min(far, Math.max(a, c));
+    if (!(near <= far)) continue;
+    p = pad(z0, z1);
+    a = (z0 - p - oz) * iz;
+    c = (z1 + p - oz) * iz;
+    near = Math.max(near, Math.min(a, c));
+    far = Math.min(far, Math.max(a, c));
+    if (near <= far) out.push(i);
+  }
+  return out;
+}
+
+/**
+ * The geometry of the `wanted` elements (1 by element id), copied out of their merged batches: world-space positions,
+ * each vertex's element id, triangles (review G-006). Null when none of them has geometry.
+ */
+export function pickSubset(batches: readonly Pick<MergedBatch, "positions" | "index" | "parts">[], wanted: Uint8Array): { positions: Float32Array; ids: Float32Array; index: Uint32Array } | null {
+  let vertices = 0;
+  let indices = 0;
+  for (const m of batches)
+    for (let p = 0; p < m.parts.length; p += PART_FIELDS)
+      if (wanted[m.parts[p]!]) {
+        vertices += m.parts[p + 2]!;
+        indices += m.parts[p + 4]!;
+      }
+  if (!indices) return null;
+  const positions = new Float32Array(vertices * 3);
+  const ids = new Float32Array(vertices);
+  const index = new Uint32Array(indices);
+  let v = 0;
+  let k = 0;
+  for (const m of batches)
+    for (let p = 0; p < m.parts.length; p += PART_FIELDS) {
+      const id = m.parts[p]!;
+      if (!wanted[id]) continue;
+      const [first, n, firstIndex, count] = [m.parts[p + 1]!, m.parts[p + 2]!, m.parts[p + 3]!, m.parts[p + 4]!];
+      positions.set(m.positions.subarray(first * 3, (first + n) * 3), v * 3);
+      ids.fill(id, v, v + n);
+      for (let i = 0; i < count; i++) index[k + i] = m.index[firstIndex + i]! - first + v;
+      v += n;
+      k += count;
+    }
+  return { positions, ids, index };
 }
 
 /**

@@ -391,7 +391,7 @@ or operator step it names is written down.
 | G-003 | B-19, E-30b | Large sheet (> 20,000 lines): clicking a line no longer opens its detail | regressed | high | — | fixed | 30a6cff6 |
 | G-004 | E-30b | Large-sheet gate (E-30b): the group tick isn't immediate, the paged change report takes 3.4 s, 50,000 lines never measured | partial | medium | G-003 | fixed | cd8b24ed |
 | G-005 | E-33 | Search typing gate (E-33) fails on GitHub's runners: 146–200 ms against 100 ms | partial | medium | — | fixed | 3cc695eb |
-| G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | open |  |
+| G-006 | D-55 | 200k-element viewer (D-55): the pick takes 760 ms and selects nothing on the nightly | partial | medium | — | fixed |  |
 | G-007 | D-47 | SSO sign-in skips the second factor, including for platform admins | partial | medium | — | fixed | 4cf39b68 |
 | G-008 | C-43, D-20 | Billing page shows "No limit" for seat flags that are off (Free claims viewers and approvers use no seat) | regressed | medium | — | fixed | 5636606a |
 | G-009 | C-49 | BoQ and review emails don't name the project, the submitter's message or the open questions | partial | medium | — | fixed | 32163e35 |
@@ -452,6 +452,7 @@ or operator step it names is written down.
 | G-056 | Orchestrator's batch check (2026-12-04, batch 5) | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | leftover | low | — | open |  |
 | G-120 | CI 47349513463 (2026-12-04, the first run after the repo went public) | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | regressed | high | — | fixed | 77703272 |
 | G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | open |  |
+| G-109 | G-006 (found while fixing, DEC-372) | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | partial | medium | — | open |  |
 
 ---
 
@@ -714,6 +715,41 @@ or operator step it names is written down.
 - **Acceptance criteria:** the nightly `@perf-viewer` spec passes: a pick selects an element with median ≤ 100 ms at
   200k elements; recolour and orbit longest task ≤ 250 ms; figures in `nfr.md`; the limitation updated.
 - **Tests:** `perf.spec.ts @perf-viewer` (centre click + hit assertion; left to CI), `batches.test.ts`.
+- **Resolution:** two causes, both measured in the harness (`BOQLET_BROWSER_PERF=1`, production build, software
+  WebGL as on the runners, app on :3300; a temporary probe clicked the spec's old points and the centre with the old
+  and the new pick, in turns: new / old / new / old, one page load each). (1) **Nothing selected:** the spec clicked
+  at (200, 150)… of a 674×518 canvas, beside the fitted grid; those clicks found nothing with either pick (the old
+  pass drew both passes for them: 297–401 ms), the centre hit every time. (2) **The time:** the pick drew every batch
+  (1.6 million vertices at 200k boxes) into the 1x1 target and read it back, twice on a miss; without a GPU that is a
+  full software vertex pass the main thread waits for (old pick at the centre 183–215 ms here, the nightlies' 422–907
+  ms on the runners). **Fix (DEC-372):** `rayCandidates` (`batches.ts`) tests the ray through the clicked pixel's
+  centre against every shown element's box (grown by a little of its size), `pickSubset` copies only those elements'
+  triangles out of their merged batches (each batch now records where each element sits, `MergedBatch.parts`), and
+  `SceneView.drawPick` draws just them into the 1x1 target as before (id buffer, section box, solid then ghosted);
+  nothing under the ray, no draw at all. `warmUp` also picks at the view's centre and draws an empty triangle once
+  idle, so the pick pass's program and pipeline (built on first use, as G-005 found for the ghost pass) and the box
+  test's JIT are not on the first click; `viewer:pick` carries `detail.hit`. Measured in turns (one harness run,
+  four loads): **new 5–20 ms** (centre 16 / 6 / 5, 20 / 7 / 8), old 183–215 ms on a hit, 297–401 ms on a miss; then
+  the final spec: **pick 16 / 11 / 13 ms, each click a hit**, cold load 8.5 s. The spec (`@perf-viewer`) now waits
+  for `viewer:warm`, clicks around the canvas centre, asserts each click found an element (from the measure's
+  detail), and serves the picked boxes' element reads (`/runs/{id}/elements/perf…`: the run doesn't know the synthetic
+  GlobalIds, and the 404 sent the workspace to the not-found page, a test artefact only: a real pick is always of an
+  element of the run's own scene). Unit tests (`batches.test.ts`): the parts record, the ray's candidates (ahead
+  only, hidden skipped, axis-parallel and edge-on rays), the copy with its own triangles across batches, and at 200k
+  boxes the candidates and copy for a click (200 elements, 1,600 vertices) under 30 ms; red without the fix (4 of 19:
+  `rayCandidates is not a function`), green with it. **Recolour and orbit (split to G-109, DEC-372):** with the pick
+  fixed the spec reached them for the first time: their longest task is one frame of software rasterising 200k boxes
+  (recolour 1.5–1.9 s, orbit 2.3–2.6 s here, budget 250 ms ×2); in turns in one run: 4x MSAA and the edge outlines
+  2.3–2.7 s / 2.4–3.4 s, no outlines 1.0 s / 1.2–1.5 s, no MSAA 0.65 s / 0.69 s, neither 0.25 s / 0.28–0.29 s. That is
+  a rendering budget without a GPU, not the pick: G-109 holds it, so the nightly `@perf-viewer` stays red on those two
+  medians until G-109 is done. Checks: the viewer unit tests (4 files, 36 tests), `tsc --noEmit`, `eslint` on the
+  changed files. `git diff --stat`: `apps/app/src/features/viewer/batches.ts`, `batches.test.ts`, `scene-view.ts`,
+  `apps/app/e2e-java/perf.spec.ts` and docs; no engine input, preset, type, contract, baseline, API, worker or export.
+  Slow checks the batch needs: the full `npm run test`, `build:app` and `bundle:check` (apps/app changed), `mvn
+  verify` with the CI variables (a browser-smoke spec changed; `@perf` is left out of the deploy smoke). Not
+  affected: `verify-quantities` and both layers of `compare-baseline`. **Left to CI:** the nightly's `@perf-viewer`
+  on GitHub's runner (Actions minutes are exhausted, so it may not run soon): confirmed when "viewer pick, 200000
+  elements" has a median ≤ 100 ms and every click a hit; its recolour and orbit medians are G-109's.
 
 ### G-007 · SSO sign-in skips the second factor, including for platform admins
 - **Source:** D-47 · **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** M
@@ -2837,6 +2873,31 @@ or operator step it names is written down.
 - **Acceptance criteria:** after a manual line is saved in the large sheet its detail shows and the page stays;
   `perf.spec.ts:246` green in the harness on a loaded machine.
 - **Tests:** the unit test above; `perf.spec.ts:246` (harness, nightly).
+### G-109 · 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software)
+- **Source:** found while fixing G-006 (review D-55, B-07; DEC-372) · **Type:** partial · **Severity:** medium ·
+  **Depends on:** — · **Effort:** M
+- **Blueprint expected:** D-55 — "a 200k-element model stays interactive (B-07 budget)"; `nfr.md`: no task > 250 ms
+  while recolouring or orbiting (medians of 3). FM-34.
+- **What exists (evidence):** G-006's harness runs (2026-12-04, review machine, software WebGL as on GitHub's runners,
+  production build, the synthetic 200,000-box model of `perf.spec.ts`): the spec's recolour longest task 1,505 /
+  1,611 / 1,891 ms and orbit 2,590 / 2,417 / 2,281 ms (budget 250 ms ×2). In turns in one run, with temporary
+  switches: antialias on and edge outlines on, recolour 2.3–2.7 s, orbit's longest frame 2.4–3.4 s; outlines off
+  1.0 s / 1.2–1.5 s; antialias off 0.65 s / 0.69 s; both off 0.25 s / 0.28–0.29 s. Each is one frame: the main thread
+  waits for the GPU process to rasterise every box (`WebGLRenderer({ antialias: true })`: 4x MSAA; the merged
+  `LineSegments` outlines, as many vertices again). After load each batch's outlines arriving re-renders the scene:
+  1.2–2.5 s long tasks every 2–3 s for 20–35 s with outlines, none without. With a GPU none of this is measured
+  (no such runner); the nightly never reached these steps before G-006 (its clicks missed).
+- **Missing / wrong:** without a GPU (CI's runners; virtual machines and remote desktops without one) a 200k-element
+  model is not interactive; the nightly `@perf-viewer` stays red on recolour and orbit.
+- **Fix approach:** detect a software renderer once (`WEBGL_debug_renderer_info`: SwiftShader, llvmpipe, Microsoft
+  Basic Render) before the context is made, and there draw without MSAA, skip or cap the edge outlines above a size,
+  and draw at a lower pixel ratio while the camera moves; then measure on the runner and either meet 250 ms or record
+  a runner budget with a decision (as DEC-353 did for the search), keeping 250 ms as the target in `nfr.md`.
+- **Files:** `apps/app/src/features/viewer/scene-view.ts`, `webgl.ts`, `apps/app/e2e-java/perf.spec.ts`,
+  `docs/architecture/nfr.md`, `docs/product/known-limitations.md`.
+- **Acceptance criteria:** the nightly `@perf-viewer` recolour and orbit medians ≤ 250 ms (or a recorded runner
+  budget they meet) three nights running; no long task after load from the outlines.
+- **Tests:** `perf.spec.ts @perf-viewer` (left to CI); a unit test of the renderer detection.
 
 ## 6. Order of work
 
@@ -2910,5 +2971,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 64 | G-056 | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | low | — | S |
 | 65 | G-120 | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | high | — | S |
 | 66 | G-057 | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | medium | — | S |
+| 67 | G-109 | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | medium | — | M |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

@@ -390,6 +390,10 @@ test.describe("a 200k-element model in the viewer (review D-55)", () => {
       await page.route(`**/model-versions/${id}/scene`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: model.scene }));
       await page.route(`**/model-versions/${id}/geometry`, (route) => route.fulfill({ status: 200, contentType: "model/gltf-binary", body: model.glb }));
     }
+    // A picked box's lines: the run doesn't know the synthetic GlobalIds (its own read would be a 404, the not-found page).
+    await page.route(/\/runs\/[^/]+\/elements\/perf[^/?]+$/, (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ guid: decodeURIComponent(route.request().url().split("/").pop()!), lines: [] }) }),
+    );
     await useSession(page.context(), owner);
     const started = Date.now();
     await page.goto(`${url}?tab=viewer`, { waitUntil: "commit" });
@@ -397,7 +401,10 @@ test.describe("a 200k-element model in the viewer (review D-55)", () => {
     await expect(viewer).toHaveAttribute("data-meshes", String(MODEL_ELEMENTS * versionIds.length), { timeout: 300_000 });
     const readyMs = Date.now() - started;
     report(`viewer ready, ${MODEL_ELEMENTS} elements (cold)`, [readyMs], VIEWER_BUDGET.readyMs);
-    await page.waitForTimeout(2_000);
+    // The viewer's passes built once the page is idle (`viewer:warm`, scene-view.ts; review G-005, G-006): the first
+    // click is timed as every later one.
+    await page.waitForFunction(() => performance.getEntriesByName("viewer:warm").length > 0, null, { timeout: 120_000 });
+    await page.waitForTimeout(1_000);
 
     const longestWhile = async (act: () => Promise<void>) => {
       await page.evaluate(() => ((window as unknown as { __longTasks: number[] }).__longTasks = []));
@@ -406,16 +413,25 @@ test.describe("a 200k-element model in the viewer (review D-55)", () => {
       return Math.round(await page.evaluate(() => Math.max(0, ...(window as unknown as { __longTasks: number[] }).__longTasks)));
     };
 
-    // Picking: a click on the canvas's centre (the grid fills the view after the fit), timed by the viewer itself.
+    // Picking: clicks around the canvas's centre, where the fitted grid is (review G-006: the clicks at its upper left
+    // fell beside the grid and found nothing), each timed by the viewer itself, with whether it found an element.
     const canvas = page.getByTestId("viewer-canvas").locator("canvas");
+    const size = (await canvas.boundingBox())!;
     const picks: number[] = [];
+    const hits: boolean[] = [];
     for (let i = 0; i < 3; i++) {
       await page.evaluate(() => performance.clearMeasures("viewer:pick"));
-      await canvas.click({ position: { x: 200 + i * 20, y: 150 + i * 10 } });
-      picks.push(Math.round(await page.evaluate(() => performance.getEntriesByName("viewer:pick").at(-1)?.duration ?? Infinity)));
+      await canvas.click({ position: { x: size.width / 2 + (i - 1) * 6, y: size.height / 2 + (i - 1) * 4 } });
+      const pick = await page.evaluate(() => {
+        const m = performance.getEntriesByName("viewer:pick").at(-1) as PerformanceMeasure | undefined;
+        return m ? { ms: m.duration, hit: (m.detail as { hit?: boolean } | null)?.hit === true } : null;
+      });
+      picks.push(Math.round(pick?.ms ?? Infinity));
+      hits.push(pick?.hit ?? false);
     }
     report(`viewer pick, ${MODEL_ELEMENTS} elements`, picks, VIEWER_BUDGET.pickMs);
-    await expect(viewer).not.toHaveAttribute("data-picked", "0");
+    expect(hits, "every click on the grid picks an element").toEqual([true, true, true]);
+    await expect(viewer).toHaveAttribute("data-picked", "1");
 
     const recolour: number[] = [];
     for (const mode of ["type", "code", "type"]) recolour.push(await longestWhile(() => page.getByTestId("viewer-mode").selectOption(mode).then(() => undefined)));

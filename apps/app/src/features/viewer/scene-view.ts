@@ -6,7 +6,8 @@
  * At scale (review D-55, F07 §8): the elements are merged into a few batches (`batches.ts`), each drawn with one
  * material that reads the element's colour and state (solid, ghosted, hidden) from a state texture by the element
  * index every vertex carries. A repaint is one pass over the elements and one texture upload; picking draws the
- * element indices into a 1x1 target under the cursor. Edge outlines are merged per batch the same way.
+ * indices of the elements whose box is under the cursor into a 1x1 target there. Edge outlines are merged per batch
+ * the same way.
  *
  * IFC is Z-up, glTF viewers are Y-up: the models are rotated once on load (into the merged world-space batches).
  */
@@ -15,7 +16,7 @@ import { DEFAULT_PALETTE, type ViewerPalette } from "./palette";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { SceneIndex } from "@/api/hooks/viewer";
-import { decodeId, emptyBoxes, inScreenBox, mergeBatch, PaintIndex, paintStates, planBatches, STATE, STATE_WIDTH, stateRows, unionBox, visibleMask, type ElementGeometry, type PaintSets } from "./batches";
+import { decodeId, emptyBoxes, inScreenBox, mergeBatch, PaintIndex, paintStates, pickSubset, planBatches, rayCandidates, STATE, STATE_WIDTH, stateRows, unionBox, visibleMask, type ElementGeometry, type MergedBatch, type PaintSets } from "./batches";
 
 /** Mesh guid -> colour (hex), focus, picked and scope sets: see `PaintSets` (review D-55: one batched repaint). */
 export type Paint = PaintSets;
@@ -85,9 +86,10 @@ function pickMaterial(uniform: { value: THREE.Texture }) {
 
 interface Batch {
   geometry: THREE.BufferGeometry;
+  /** The merged arrays (the geometry's own): picking copies the elements under the cursor out of them (review G-006). */
+  merged: MergedBatch;
   solid: THREE.Mesh;
   ghost: THREE.Mesh;
-  pick: THREE.Mesh;
   edges?: THREE.LineSegments;
 }
 
@@ -114,6 +116,7 @@ export class SceneView {
   private pickScene = new THREE.Scene();
   private pickTarget = new THREE.WebGLRenderTarget(1, 1);
   private pixel = new Uint8Array(4);
+  private raycaster = new THREE.Raycaster();
   /** Old model versions' removed elements (F08 §4 viewer): drawn, never picked or painted. */
   private ghosts = new Map<string, THREE.Group>();
   private ghostsOn = true;
@@ -317,6 +320,8 @@ export class SceneView {
    * typing pauses), and without a GPU (software WebGL, as on CI's runners) building them held that frame and the page
    * about 90 ms on the review machine and, by the nightlies, about 200 ms on the runners (`renderer.compile` alone left
    * the pipeline to the first draw). No element is ghosted yet, so the pass culls every vertex: the picture doesn't change.
+   * The pick pass the same way (review G-006): a pick at the view's centre (its box test and copy run once, compiled)
+   * and one empty triangle drawn and read back, so the first click builds nothing.
    */
   private warmUp() {
     const idle = typeof requestIdleCallback === "function" ? (run: () => void) => requestIdleCallback(run, { timeout: 2_000 }) : (run: () => void) => setTimeout(run, 200);
@@ -326,6 +331,9 @@ export class SceneView {
       for (const b of off) b.ghost.visible = true;
       this.renderer.render(this.scene, this.camera);
       for (const b of off) b.ghost.visible = false;
+      const r = this.renderer.domElement.getBoundingClientRect();
+      this.pickAt(r.left + r.width / 2, r.top + r.height / 2);
+      this.drawPick({ positions: new Float32Array(9), ids: new Float32Array(3), index: new Uint32Array([0, 1, 2]) }, Math.floor(r.width / 2), Math.floor(r.height / 2), Math.max(1, Math.floor(r.width)), Math.max(1, Math.floor(r.height)));
       performance.mark("viewer:warm");
     });
   }
@@ -341,10 +349,8 @@ export class SceneView {
     const solid = new THREE.Mesh(geometry, this.solidMaterial);
     const ghost = new THREE.Mesh(geometry, this.ghostMaterial);
     ghost.renderOrder = 1;
-    const pick = new THREE.Mesh(geometry, this.pickMat);
     this.world.add(solid, ghost);
-    this.pickScene.add(pick);
-    const batch = { geometry, solid, ghost, pick };
+    const batch = { geometry, merged, solid, ghost };
     this.batches.push(batch);
     return batch;
   }
@@ -563,8 +569,9 @@ export class SceneView {
   }
 
   /**
-   * GPU picking (review D-55): the batches are drawn with each element's index as its colour into a 1x1 target under
-   * the cursor, solid elements first; ghosted ones are still clickable when nothing solid is there.
+   * GPU picking (review D-55): the elements whose box the ray under the cursor crosses (review G-006: a box test per
+   * element, then only those elements, not every batch) are drawn with each element's index as its colour into a 1x1
+   * target under the cursor, solid elements first; ghosted ones are still clickable when nothing solid is there.
    */
   private pickAt(clientX: number, clientY: number): string | null {
     const r = this.renderer.domElement.getBoundingClientRect();
@@ -575,12 +582,34 @@ export class SceneView {
     const x = Math.floor((clientX - r.left) * dpr);
     const y = Math.floor((clientY - r.top) * dpr);
     if (x < 0 || y < 0 || x >= width || y >= height) return null;
+    // The ray through the pixel's centre: the one sample the 1x1 pass takes.
+    this.raycaster.setFromCamera(new THREE.Vector2(((x + 0.5) / width) * 2 - 1, 1 - ((y + 0.5) / height) * 2), this.camera);
+    const { origin, direction } = this.raycaster.ray;
+    const count = this.guids.length;
+    const candidates = rayCandidates(this.boxes, this.shown, count, [origin.x, origin.y, origin.z], [direction.x, direction.y, direction.z]);
+    if (!candidates.length) return null;
+    const wanted = new Uint8Array(count);
+    for (const id of candidates) wanted[id] = 1;
+    const subset = pickSubset(this.batches.map((b) => b.merged), wanted);
+    if (!subset) return null;
+    const found = this.drawPick(subset, x, y, width, height);
+    return found === null || found >= count ? null : this.guids[found]!;
+  }
+
+  /** Draws `geometry` as element ids into the 1x1 target at pixel (x, y) of a `width` x `height` view: the id there, or null. */
+  private drawPick(geometry: { positions: Float32Array; ids: Float32Array; index: Uint32Array }, x: number, y: number, width: number, height: number): number | null {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(geometry.positions, 3));
+    g.setAttribute("elementId", new THREE.BufferAttribute(geometry.ids, 1));
+    g.setIndex(new THREE.BufferAttribute(geometry.index, 1));
+    const mesh = new THREE.Mesh(g, this.pickMat);
+    mesh.frustumCulled = false;
+    this.pickScene.add(mesh);
     const clear = this.renderer.getClearColor(new THREE.Color());
     const alpha = this.renderer.getClearAlpha();
     this.camera.setViewOffset(width, height, x, y, 1, 1);
     this.renderer.setRenderTarget(this.pickTarget);
     this.renderer.setClearColor(0x000000, 0);
-    let found: number | null = null;
     try {
       for (const want of [1, STATE.ghost / 255]) {
         this.pickMat.uniforms.uWant!.value = want;
@@ -588,23 +617,23 @@ export class SceneView {
         this.renderer.render(this.pickScene, this.camera);
         this.renderer.readRenderTargetPixels(this.pickTarget, 0, 0, 1, 1, this.pixel);
         const id = decodeId(this.pixel[0]!, this.pixel[1]!, this.pixel[2]!);
-        if (id !== null && id < this.guids.length) {
-          found = id;
-          break;
-        }
+        if (id !== null) return id;
       }
+      return null;
     } finally {
       this.renderer.setRenderTarget(null);
       this.renderer.setClearColor(clear, alpha);
       this.camera.clearViewOffset();
+      this.pickScene.remove(mesh);
+      g.dispose();
     }
-    return found === null ? null : this.guids[found]!;
   }
 
   private pick(e: PointerEvent) {
     const started = performance.now();
     const guid = this.pickAt(e.clientX, e.clientY);
-    performance.measure("viewer:pick", { start: started, end: performance.now() });
+    // Timed for the performance suite, with whether it found an element (review G-006).
+    performance.measure("viewer:pick", { start: started, end: performance.now(), detail: { hit: guid !== null } });
     this.onPick(guid, e.shiftKey || e.ctrlKey || e.metaKey);
   }
 

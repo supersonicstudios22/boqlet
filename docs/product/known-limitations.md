@@ -345,7 +345,9 @@ Details and the outcome coverage map: [../testing/README.md](../testing/README.m
 
 - **Performance budgets the nightly perf job misses** (N-105, N-121, N-145): the nightlies on `487a20c9` and
   `25840e6c` (runs 46724839921, 46832066121) measured the viewer at 200,000 elements (cold load 9.4 s, within budget;
-  the pick 760 ms median against 100 ms, and it selected nothing: G-006) and the BoQ workspace's search typing
+  the pick 760 ms median against 100 ms, and it selected nothing: G-006 drew only the elements under the cursor's
+  ray, 5–20 ms in the harness without a GPU, and moved the spec's clicks onto the model; recolouring and orbiting
+  without a GPU still take 1.5–3.4 s a frame, G-109) and the BoQ workspace's search typing
   (146–219 ms against the 100 ms gate on GitHub's runners). G-005 found the latter to be the 3D view's first ghosted
   frame after the typing pause, not a key, removed it and split the measure (DEC-353); whether the runner meets the
   100 ms and the 250 ms repaint gate is read from the next three nightlies. The 99–112 s nightly ingestions (one run

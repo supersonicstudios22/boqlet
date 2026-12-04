@@ -9,7 +9,11 @@ import {
   mergeBatch,
   PaintIndex,
   paintStates,
+  PART_FIELDS,
+  pickSubset,
   planBatches,
+  rayCandidates,
+  type MergedBatch,
   type PaintSets,
   STATE,
   STATE_WIDTH,
@@ -119,6 +123,47 @@ describe("batches (review D-55)", () => {
     expect(decodeId(0, 0, 0)).toBeNull();
   });
 
+  it("records where each element sits in its batch", () => {
+    const m = mergeBatch([cube(4), { id: 9, positions: [0, 0, 0, 1, 0, 0, 0, 1, 0] }], emptyBoxes(10));
+    expect([...m.parts]).toEqual([4, 0, 8, 0, 36, 9, 8, 3, 36, 3]);
+    expect(m.parts.length).toBe(2 * PART_FIELDS);
+  });
+
+  it("finds the shown elements whose box the ray crosses, in front of the eye only (review G-006)", () => {
+    const boxes = emptyBoxes(4);
+    mergeBatch([cube(0, 0), cube(1, 10), cube(2, 20), cube(3, -10)], boxes);
+    const all = Uint8Array.from([1, 1, 1, 1]);
+    // Along x through every cube's middle, from x = 5: the ones ahead, not the one behind.
+    expect(rayCandidates(boxes, all, 4, [5, 0.5, 0.5], [1, 0, 0])).toEqual([1, 2]);
+    expect(rayCandidates(boxes, Uint8Array.from([1, 0, 1, 1]), 4, [5, 0.5, 0.5], [1, 0, 0])).toEqual([2]);
+    // Straight down onto one cube; a ray between two cubes crosses none.
+    expect(rayCandidates(boxes, all, 4, [10.5, 5, 0.5], [0, -1, 0])).toEqual([1]);
+    expect(rayCandidates(boxes, all, 4, [5, 5, 0.5], [0, -1, 0])).toEqual([]);
+    // Obliquely, from inside the first cube, through the second, under the third.
+    const d = [20, -1, 0].map((v) => v / Math.hypot(20, 1)) as [number, number, number];
+    expect(rayCandidates(boxes, all, 4, [0.5, 0.9, 0.5], d)).toEqual([0, 1]);
+    // An edge-on ray along a face is kept (the pass decides).
+    expect(rayCandidates(boxes, all, 4, [-20, 1, 1], [1, 0, 0])).toEqual([0, 1, 2, 3]);
+    // An element without geometry never is.
+    expect(rayCandidates(emptyBoxes(1), Uint8Array.from([1]), 1, [0, 0, 0], [1, 0, 0])).toEqual([]);
+  });
+
+  it("copies the wanted elements out of their batches with their own triangles (review G-006)", () => {
+    const boxes = emptyBoxes(3);
+    const first = mergeBatch([cube(0, 0), cube(1, 10)], boxes);
+    const second = mergeBatch([cube(2, 20), { id: 1, positions: [10, 5, 0, 11, 5, 0, 10, 6, 0] }], boxes);
+    expect(pickSubset([first, second], new Uint8Array(3))).toBeNull();
+    const s = pickSubset([first, second], Uint8Array.from([0, 1, 0]))!;
+    // Element 1's cube from the first batch and its triangle from the second.
+    expect(s.positions.length).toBe(11 * 3);
+    expect([...s.ids].every((id) => id === 1)).toBe(true);
+    expect(s.index.length).toBe(39);
+    expect([...s.index.slice(0, 36)]).toEqual(Array.from(cube(1).index!));
+    expect([...s.index.slice(36)]).toEqual([8, 9, 10]);
+    expect([...s.positions.slice(0, 3)]).toEqual([10, 0, 0]);
+    expect([...s.positions.slice(8 * 3, 9 * 3)]).toEqual([10, 5, 0]);
+  });
+
   it("box-selects the shown, pickable elements whose centre falls in the rectangle", () => {
     const boxes = emptyBoxes(3);
     mergeBatch([cube(0, 0), cube(1, 10), cube(2, 20)], boxes);
@@ -152,6 +197,7 @@ describe("a 200k-element model (review D-55, B-07 budget)", () => {
   const N = 200_000;
   const guids = Array.from({ length: N }, (_, i) => `g${i.toString(36).padStart(8, "0")}`);
   const boxes = emptyBoxes(N);
+  const merged: MergedBatch[] = [];
   let batches = 0;
   let mergeMs = 0;
 
@@ -159,7 +205,7 @@ describe("a 200k-element model (review D-55, B-07 budget)", () => {
     const parts = guids.map((_, i) => cube(i, (i % 1000) * 2));
     const t = performance.now();
     const plan = planBatches(parts.map((p) => p.positions.length / 3));
-    for (const b of plan) mergeBatch(b.map((i) => parts[i]!), boxes);
+    for (const b of plan) merged.push(mergeBatch(b.map((i) => parts[i]!), boxes));
     mergeMs = performance.now() - t;
     batches = plan.length;
     console.log(`[perf] ${JSON.stringify({ name: "viewer merge, 200k elements", ms: Math.round(mergeMs), batches, drawCalls: batches * 3 })}`);
@@ -230,6 +276,23 @@ describe("a 200k-element model (review D-55, B-07 budget)", () => {
     console.log(`[perf] ${JSON.stringify({ name: "viewer box select, 200k elements", ms: Math.round(ms), budget: 100 })}`);
     expect(hits.length).toBeGreaterThan(0);
     expect(ms).toBeLessThan(100 * factor);
+  });
+
+  it("finds the elements under the cursor and copies them out under 30 ms, not drawing every batch (review G-006)", () => {
+    const shown = new Uint8Array(N).fill(1);
+    // Down onto the model from above, slightly oblique (its cubes stand 200 deep at each of 1,000 places along x).
+    const d = [0.01, -1, 0.005].map((v) => v / Math.hypot(0.01, 1, 0.005)) as [number, number, number];
+    let picked: ReturnType<typeof pickSubset> = null;
+    const ms = median(() => {
+      const ids = rayCandidates(boxes, shown, N, [500.5, 50, 0.5], d);
+      const wanted = new Uint8Array(N);
+      for (const id of ids) wanted[id] = 1;
+      picked = pickSubset(merged, wanted);
+    });
+    console.log(`[perf] ${JSON.stringify({ name: "viewer pick candidates, 200k elements", ms: Math.round(ms), budget: 30, vertices: picked!.positions.length / 3 })}`);
+    // The 200 cubes at one place to draw, not 1.6 million vertices.
+    expect(picked!.positions.length / 3).toBe(200 * 8);
+    expect(ms).toBeLessThan(30 * factor);
   });
 
   it("frames a 100k-element selection (its box) under 50 ms", () => {
