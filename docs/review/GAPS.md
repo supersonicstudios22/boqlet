@@ -401,7 +401,7 @@ or operator step it names is written down.
 | G-013 | D-43 | S07 "Pad 2" can't be measured as terrain (D-43 acceptance), and no decision drops it | partial | medium | — | fixed | 377fd72f |
 | G-014 | K2 (keep and reinforce); A-37 | Sign-in without the required `deviceLabel` answers 500 instead of 400 | partial | low | — | fixed | b2f60931 |
 | G-015 | A-44 | Project-default pickers: no app unit test; a stale known-limitations line still says they are missing | untested | low | — | fixed | 10450bd1 |
-| G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | open |  |
+| G-016 | C-14 | No UI test that a viewer sees the Changes tab | untested | low | — | fixed |  |
 | G-017 | C-32 | Member empty state: untested, and the Projects page points members to a button they don't have | untested | low | — | open |  |
 | G-018 | C-52, C-58b | Tooltips: hint-type `title=` attributes remain and no test covers the Tooltip (C-52, C-58b) | partial | low | — | fixed | c0063366 |
 | G-019 | C-51 | The project's Activity tab names only the entity type, not the subject | partial | low | — | fixed | 98f08d32 |
@@ -1149,6 +1149,19 @@ or operator step it names is written down.
 - **Files:** `apps/app/e2e-java/` (e.g. `workspace.spec.ts` or a roles spec).
 - **Acceptance criteria:** the test fails if the tab is hidden from viewers again.
 - **Tests:** the e2e above.
+- **Resolution:** new `apps/app/e2e-java/roles.spec.ts` (`@roles @g016-viewer-changes`): the owner's sample Duplex BoQ is
+  generated twice (`POST /revisions/{id}/runs`), a member is added to the project as **viewer**, and in the browser the
+  viewer sees a read-only sheet (`data-editable=false`), opens the Changes tab, picks the earlier run in `changes-from`
+  and gets `changes-report` with its diff id. Proven in lane 2's harness (G-108's port, `BOQLET_JAVA_APP=
+  http://localhost:3300`, `BOQLET_NATIVE_QUEUE_TEST=1`, `BOQLET_TEST_TIME_FACTOR=2`), in two runs shared with G-017,
+  G-023 and G-024 (`BOQLET_BROWSER_SMOKE_FILTER="@roles|@g017-member-empty|@d11-help|@d54-filters"`): **red** 09:17–09:39
+  with the tab hidden from those who can't edit BoQs (`(k !== "changes" || can("editBoqs"))` in the BoQ page's tab
+  filter): failed at `tab-changes` (both attempts); **green** 09:50–10:06 on the restored code: passed first time
+  (26.7 s). The red run spent its test timeout on the click, so the spec now asserts the tab visible first (fails in the
+  expect timeout). Checks: app `typecheck` and `eslint` of the spec. Slow checks at batch time: `mvn verify` with the CI
+  variables (a new browser-smoke spec; it raises the smoke's overall limit by 2 min × factor) and `npm run test`
+  (`apps/app` changed: only `e2e-java`). Not affected: `build:app` output, `verify-quantities`, both layers of
+  `compare-baseline` (diff: `apps/app/e2e-java/roles.spec.ts`, docs).
 
 ### G-017 · Member empty state: untested, and the Projects page points members to a button they don't have
 - **Source:** C-32 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S
