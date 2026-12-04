@@ -39,6 +39,8 @@ This session designs and executes a QA run covering every usage scenario, role a
 
 ## Step 1: design the plan → `docs/review/QA-PLAN.md`
 
+If `docs/review/QA-PLAN.md` already exists, it is a draft: don't start over. Check it against the current docs, routes, `openapi.yaml` and data model, add whatever it misses (every screen, endpoint, state transition and permission must still be reached), correct what changed, remove its "Draft" status line, and commit it before executing.
+
 Build a scenario matrix. Derive it from `docs/product/` (features F01…, flows, screens, plans and limits), `docs/domain/` (permissions, state machines, business rules), `BLUEPRINT.md`, the actual routes, API endpoints (`packages/api/openapi.yaml`) and UI screens in the code, and the data model. Every screen, endpoint, state transition and permission must be reached by at least one scenario.
 
 **Use boqlet's own concepts.** The list below is written for boqlet; where a line names something the app does not have, test the boqlet concept it maps to and never report a missing generic feature as a bug. Anything else in this list that the product docs do not describe is recorded in the plan as "not applicable" with the reason, not tested and not reported. Cover at least:
