@@ -1,8 +1,9 @@
 # Nightly checks that are not deploy gates (docs/testing/README.md "CI").
 # The API performance budgets (TS-002, review B-09, docs/architecture/nfr.md "API and UI"): tests/perf/api.test.ts
-# against Java (CRUD p95 <= 300 ms, a 500-line page p95 <= 500 ms) and 50,000-line run ingestion: target 10 s,
-# gated here on the median of 3 at BOQLET_INGEST_BUDGET_MS, a regression gate above the spread measured on these
-# runners (review E-44, nfr.md "API and UI"; each run's read / index / lock-and-commit split is in its JSON line),
+# against Java (CRUD p95 <= 300 ms, a 500-line page p95 <= 500 ms) and run ingestion of 50,000 Duplex-shaped lines
+# (the perf run's Duplex lines repeated, about 385,000 element links; review G-059, D311): target 25 s, gated here on
+# the median of 3 at BOQLET_INGEST_BUDGET_MS, a regression gate above the spread measured on the review machine
+# (20.9-22.5 s; review E-44, nfr.md "API and UI"; each run's read / index / lock-and-commit split is in its JSON line),
 # and on the slowest run at BOQLET_INGEST_MAX_MS (review G-107: one run of three took 112 s while the median passed).
 # The UI performance budgets (review B-07, apps/app/e2e-java/perf.spec.ts, docs/architecture/nfr.md "API and UI"):
 # the browser suite's `@perf` tests against Java, on a production build of the app. A median over its budget
@@ -92,8 +93,8 @@ jobs:
         env:
           BOQLET_API_PERF: "1"
           BOQLET_INGEST_RUNS: "3"
-          BOQLET_INGEST_BUDGET_MS: "15000"
-          BOQLET_INGEST_MAX_MS: "30000"
+          BOQLET_INGEST_BUDGET_MS: "30000"
+          BOQLET_INGEST_MAX_MS: "60000"
           IFC_BOQ_PYTHON: python
           AWS_ACCESS_KEY_ID: boqlet-test
           AWS_SECRET_ACCESS_KEY: boqlet-local-test-only

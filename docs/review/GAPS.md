@@ -455,7 +455,8 @@ or operator step it names is written down.
 | G-110 | The orchestrator's batch-3 `npm run test` (G-046, G-001) | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | leftover | low | — | fixed | a64a78af |
 | G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | fixed | 42dcc96c |
 | G-058 | Nightly 47415666574 (found by G-055's check) | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | regressed | medium | — | fixed |  |
-| G-059 | G-058 (found while fixing, nightly 47415666574) | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | partial | medium | — | open |  |
+| G-059 | G-058 (found while fixing, nightly 47415666574) | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | partial | medium | — | fixed |  |
+| G-060 | G-059 (found while fixing) | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | leftover | low | — | open |  |
 | G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed | 730fab5c |
 
 ---
@@ -3289,6 +3290,71 @@ or operator step it names is written down.
 - **Acceptance criteria:** indexing the run inflated to 50,000 lines ≤ 10 s on the review machine and the nightly's
   runners; a gate that measures a Duplex-shaped run.
 - **Tests:** the nightly API job's ingestion on a Duplex-shaped result.
+- **Resolution (2026-12-04, DEC-382, D311):** diagnosed, cut by 40 %, and the target and gate set for real lines.
+  **Where the time went** (the local stack's 50,000-line inflated Duplex run: 50,000 lines, 385,164 links; the review
+  machine shared with another agent's Maven/Testcontainers runs, so the database backend's CPU from `/proc/<pid>/stat`
+  per COPY variant, repeated, rather than single wall clocks): server-side COPY of the lines from a file 13.1–13.6 s of
+  CPU (pglz), 10.2 s with lz4; per 10,000 lines the view about 0.85 s, the generated `head`/`find`/`search` about 0.5 s,
+  the jsonb parse about 0.6 s, the two indexes and the lines' key to `runs` under 0.1 s; the links' COPY 9.6–12.1 s of
+  CPU with their foreign key to `runs` (V58) and 3.0–3.7 s without it (indexes and rows 2.1–2.5 s). On the API's side
+  `PostgresCopy` sent one COPY per megabyte and waited for each, so rendering the views (2.6 s) and writing the JSON text
+  and its quoting (about 2 s) ran in series with the database. **Fix:** V60 replaces the links' foreign key with an
+  `AFTER DELETE` trigger on `runs` that deletes the run's links (directly or through a cascade from its revision,
+  project or org), and sets lz4 on `run_lines.line` and `view` (new rows; no rewrite; guarded for a server without
+  lz4); `PostgresCopy` writes each table as one streamed COPY (64 K-character chunks, cancelled cleanly when the caller or
+  the database fails). **Measured:** a Testcontainers harness indexing the run's own lines through `RunIndex` (median of
+  5): 31,905 ms (run_lines 22.0 s, links 9.8 s) → 19,352 ms (15.9 s, 3.4 s); V60 alone 24.6 s; the database backend busy
+  for the whole indexing after the fix (20.1 s of CPU in 20.4 s), and views rendered in parallel beforehand changed
+  nothing (run_lines 15.4 s): the rest is one PostgreSQL backend's work on 480 MB. The gate, now on the Duplex lines:
+  36,475 ms [36,563 / 36,475 / 35,671] without the fix → 22,012 ms [20,893 / 22,012 / 22,469] with it (reading the result
+  1.0–2.4 s included). **The target (D311):** 10 s was set and met on a run 92 % manual lines without elements; for
+  Duplex-shaped lines it is 25 s, the nightly gating the median at 30 s and the slowest run at 60 s. Not chosen: several
+  writers (rows visible before the run is indexed, partial rows after a failure), dropping the view or the generated
+  columns (DEC-382). **Gate:** `apiPerformanceAgainstJava` indexes the perf run's Duplex lines (source not `manual`)
+  repeated to 50,000, asserts more than 250,000 links, and reports the link count; `TARGET_INGEST_MS` 25,000 is the
+  default budget; `nightly.yml` sets 30,000 / 60,000. **Tests (red without the fix, green with it):** `PostgresCopyTest`
+  (one COPY statement for 25 MB of rows, counted by a statement trigger: one per megabyte without; a COPY failing half way leaves no
+  rows and the connection usable, the megabyte COPYs had committed the first rows, and keeps the duplicate key's
+  SQLSTATE for D91's `result_invalid`; a null) and
+  `RunTablesWriteCostTest` (no foreign key or trigger on `run_line_elements`; a run's links go with it deleted directly
+  or through its revision, another run's stay; lz4 for a long line and its view): 4 of 6 fail with the old
+  `PostgresCopy` and an empty V60, 6 of 6 pass with the fix. The gate: red at a median of 36,475 ms against 30,000
+  without the fix, green at 22,012 ms with it. **Checks:** those two, `LineDetailReadTest` (3, G-058's reads),
+  `LineFilterTest` (8, G-052's), `GroupSubtotalTest` (17), `RunLineSummaryTest`, `DiffLineFilterTest`,
+  `PublicShareLineTest`, `BackupRestoreTest` (a dump and restore with V60's trigger), `ApiFoundationTest` (Flyway to
+  V60), `CoreArchitectureTest` and `CoreTestsArchitectureTest` (ErrorProne compile), `JobDispatcherTest`, `NativeWorkerTest#apiPerformanceAgainstJava`
+  (`BOQLET_API_PERF=1`, the CRUD p95s 53–143 ms and the 500-line page 251 ms as well) and
+  `#duplexUploadRunsWorkerAndServesModelArtifacts` (factor 2: pruning a run's index deletes its links, they come back
+  once each). `git diff --stat`: 16 files, about 370 insertions and 42 deletions: `services/api` (V60 28, `PostgresCopy.java` 57, `RunIndex.java` a comment, `NativeWorkerTest.java` 32, the two new tests 99 and 89), `.github/workflows/nightly.yml` 11 and docs. **Slow checks the batch needs:** `mvn verify` with the CI variables (`services/api`
+  changed: a migration, `PostgresCopy`, which `DiffJob` uses too) and the stack layer of `compare-baseline` after
+  `local:up` (V60 on the stack's `run_lines`; the same rows are written, no number or text can move). **Not affected:**
+  `verify-quantities`, the engine layer of `compare-baseline`, `npm run test`, `build:app` (no engine input, type,
+  contract, app or baseline change). **Left to CI:** the nightly API job: the ingestion of the Duplex lines with a median
+  ≤ 30 s, every run ≤ 60 s and about 385,000 links (its summary line); the UI job's inflate (`Indexed run … (50000
+  lines)` in its log) about half its 43 s. **Found on the way:** G-060 (each trace stored twice and sent with every page
+  line).
+
+### G-060 · A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines
+- **Source:** found while fixing G-059 (2026-12-04) · **Type:** leftover · **Severity:** low · **Depends on:** — ·
+  **Effort:** L
+- **Blueprint expected:** D311's ingestion target came from what one database writer can store; B-18's first row of a
+  4,000-line sheet (G-055: that read is most of the first row on the runner).
+- **What exists (evidence):** each Duplex line's `run_lines.line` is 4.8 KB of JSON, its `view` (TF-179, V18) 4.5 KB,
+  and the trace is about 4 KB of each; the 50,000-line Duplex run writes about 480 MB (G-059, DEC-382: after G-059 the
+  database's work on these bytes is the indexing's floor, about 20 s on the review machine). A `/lines` page sends the
+  view, trace included: 6.3–6.4 MB for the 4,000-line sheet (G-055). The app reads a page line's `trace.elements`
+  (the viewer's links, the shared filter, `large-sheet.tsx`); the steps and the elements' inputs are shown from the
+  line's detail (`/lines/by-key`).
+- **Missing / wrong:** the trace is written twice per line and its whole is sent with lines that show only a part of it.
+- **Fix approach:** list what each `/lines` reader needs of a line's trace (the app, the share page, exports read
+  `line`); if it is the elements' guids and quantities, a contract change (`packages/api/openapi.yaml`: a page line's
+  trace without steps and inputs, the detail unchanged), the view stored that way, the detail and exports from `line`;
+  measure the ingestion gate (G-059) and the 4,000-line first row (G-055) before and after.
+- **Files:** `packages/api/openapi.yaml`, `services/api/.../boq/RunLineViews.java`, `RunReads.java`, `RunIndex.java`,
+  `apps/app/src/features/boq-sheet/`, `apps/app/src/features/viewer/`.
+- **Acceptance criteria:** the same sheet, viewer and exports; the ingestion of 50,000 Duplex-shaped lines and the
+  4,000-line `/lines` read measurably smaller (bytes and time), recorded in `nfr.md`.
+- **Tests:** the contract and sheet tests; the nightly gates (left to CI).
 
 ## 6. Order of work
 
@@ -3367,6 +3433,7 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 69 | G-121 | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | low | — | S |
 | 70 | G-058 | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | medium | — | M |
 | 71 | G-059 | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | medium | — | M |
+| 72 | G-060 | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | low | — | L |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
 

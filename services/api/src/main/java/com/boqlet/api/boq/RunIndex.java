@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RunIndex {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(RunIndex.class);
-    /** An indexing slower than this logs its split at INFO: the NFR's 10 s for 50,000 lines (nfr.md). */
+    /** An indexing slower than this logs its split at INFO (nfr.md: 50,000 light lines took 5-8 s; Duplex-shaped ones 20 s, D311). */
     static final long SLOW_MS = 10_000;
 
     private final JdbcTemplate database;

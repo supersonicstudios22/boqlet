@@ -361,8 +361,9 @@ Details and the outcome coverage map: [../testing/README.md](../testing/README.m
   in several) were the element links' foreign key checking each link with a plan from statistics that don't know a new
   run; G-107 removed that key (V58) and gates the slowest run, which the next nightlies confirm. The same kind of plan
   made a line's first detail of a fresh 50,000-line run take 43 s; G-058 reads it in a shape that holds on any
-  statistics (DEC-381). Indexing a 50,000-line run of real, Duplex-shaped lines still takes 33–43 s against the 10 s
-  target (G-059; the nightly's ingestion gate measures a lighter synthetic run).
+  statistics (DEC-381). Indexing a 50,000-line run of real, Duplex-shaped lines took 33–43 s; G-059 brought it to
+  about 20 s (no per-link key check, lz4, a streamed COPY) and the nightly now gates such a run at its new 25 s target
+  (D311). Under 10 s would need lines that store and send each trace once (G-060).
   `docs/architecture/nfr.md` holds the targets.
 - **The shared suites on the local Docker stack skip what needs a test clock** (review B-05): `npm run
   local:suites` runs the contract and scenario suites there with native sign-in and SQL in place of the

@@ -429,12 +429,15 @@ class NativeWorkerTest {
         runSharedSuite("scenarios", System.getenv("BOQLET_SCENARIO_FILTER"), scaled(Duration.ofMinutes(40)));
     }
 
+    /** nfr.md "Run ingestion": 50,000 Duplex-shaped lines indexed within 25 s (D311, review G-059; 10 s on a lighter run before). */
+    static final int TARGET_INGEST_MS = 25_000;
+
     /**
      * TS-002 (nfr.md "API and UI") against this API: the shared perf suite (`tests/perf/api.test.ts`:
-     * CRUD p95 ≤ 300 ms, a 500-line page p95 ≤ 500 ms), then run ingestion of 50,000 lines ≤ 10 s (the median
-     * of `BOQLET_INGEST_RUNS`, 3; the gate is `BOQLET_INGEST_BUDGET_MS`, 10,000 unless set; review E-44) and
-     * no run over `BOQLET_INGEST_MAX_MS` (twice the budget unless set; review G-107):
-     * the perf suite's run is indexed again from a result made of its own lines repeated to 50,000.
+     * CRUD p95 ≤ 300 ms, a 500-line page p95 ≤ 500 ms), then run ingestion of 50,000 Duplex-shaped lines ≤ 25 s
+     * (D311; the median of `BOQLET_INGEST_RUNS`, 3; the gate is `BOQLET_INGEST_BUDGET_MS`, 25,000 unless set;
+     * review E-44) and no run over `BOQLET_INGEST_MAX_MS` (twice the budget unless set; review G-107): the perf
+     * suite's run is indexed again from a result made of its Duplex lines repeated to 50,000 (review G-059).
      * Opt-in with `BOQLET_API_PERF=1` and Node; measured on the local native stack (P51), not in CI.
      * `PERF_OUT=<file>` collects the numbers as JSON lines.
      */
@@ -451,7 +454,12 @@ class NativeWorkerTest {
         try (var raw = storage.open((String) latest.get("result_key")); var decoded = new java.util.zip.GZIPInputStream(raw)) {
             result = json.readTree(decoded);
         }
-        var source = result.path("lines");
+        // Review G-059: the Duplex's own lines (each with its elements and its whole trace), not the suite's 460
+        // manual lines, which made up 92 % of the result and carry no elements: a run of 50,000 such lines took
+        // 4.7 s while the inflated Duplex run of the same size took 33-43 s (385,164 links against 33,900).
+        var source = new java.util.ArrayList<JsonNode>();
+        for (JsonNode line : result.path("lines")) if (!"manual".equals(line.path("source").asText())) source.add(line);
+        assertThat(source).as("the Duplex's lines in the perf run").hasSizeGreaterThan(20);
         var lines = json.createArrayNode();
         for (int i = 0; lines.size() < 50_000; i++) {
             var line = ((com.fasterxml.jackson.databind.node.ObjectNode) source.get(i % source.size()).deepCopy());
@@ -470,15 +478,16 @@ class NativeWorkerTest {
         // numbers that night were the fastest of the week. So it is measured INGEST_RUNS times and gated on the
         // median, and each run is split into where its time went: reading the stored result (storage, gunzip,
         // JSON), indexing it (`boqlet.runs.ingestion`, which includes the read), and the rest of `ensure` (the
-        // row lock on the run and the commit). The budget is the NFR's 10 s unless BOQLET_INGEST_BUDGET_MS says
-        // otherwise (nightly.yml sets the runner's budget from the measured spread, nfr.md).
+        // row lock on the run and the commit). The budget is the NFR's 25 s (D311) unless BOQLET_INGEST_BUDGET_MS
+        // says otherwise (nightly.yml sets the runner's budget from the measured spread, nfr.md).
         int runs = intFromEnv("BOQLET_INGEST_RUNS", 3);
-        long budget = intFromEnv("BOQLET_INGEST_BUDGET_MS", 10_000);
+        long budget = intFromEnv("BOQLET_INGEST_BUDGET_MS", TARGET_INGEST_MS);
         // Review G-107: the median of 3 passed a night with one run of 112 s, so the slowest run is gated too.
         long slowest = intFromEnv("BOQLET_INGEST_MAX_MS", (int) budget * 2);
         var ingestion = meters.timer("boqlet.runs.ingestion");
         var samples = new java.util.ArrayList<Long>();
         var detail = new StringBuilder();
+        long links = 0;
         for (int attempt = 0; attempt < runs; attempt++) {
             for (String table : java.util.List.of("run_lines", "run_line_elements", "run_questions", "run_warnings", "run_log_entries"))
                 database.update("DELETE FROM " + table + " WHERE run_id = ?", run);
@@ -506,15 +515,18 @@ class NativeWorkerTest {
                     + readMs + " ms; indexing, read included, " + indexMs + " ms; lock and commit " + Math.max(0, ms - indexMs) + " ms; "
                     + (vacuumed.get() ? "" : "not ") + "vacuumed while the links were written)");
             assertThat(database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ?", Integer.class, run)).isEqualTo(50_000);
+            links = database.queryForObject("SELECT count(*) FROM run_line_elements WHERE run_id = ?", Long.class, run);
         }
+        // A Duplex-shaped run links its lines to about 7.7 elements each (the UI job's inflated run: 385,164).
+        assertThat(links).as("element links of the 50,000 lines").isGreaterThan(250_000L);
         long median = samples.stream().sorted().toList().get(samples.size() / 2);
         long max = java.util.Collections.max(samples);
         System.out.println("[perf] run ingestion, 50,000 lines: median " + median + " ms of " + samples + " (budget " + budget
-                + " ms, slowest " + max + " ms of at most " + slowest + " ms, target 10000 ms)");
+                + " ms, slowest " + max + " ms of at most " + slowest + " ms, target " + TARGET_INGEST_MS + " ms; " + links + " element links)");
         String out = System.getenv("PERF_OUT");
         if (out != null && !out.isBlank())
             java.nio.file.Files.writeString(Path.of(out), "{\"name\":\"run ingestion (50,000 lines)\",\"ms\":" + median + ",\"runs\":" + samples
-                    + ",\"budget\":" + budget + ",\"max\":" + max + ",\"maxBudget\":" + slowest + ",\"target\":10000,\"cpus\":" + Runtime.getRuntime().availableProcessors()
+                    + ",\"budget\":" + budget + ",\"max\":" + max + ",\"maxBudget\":" + slowest + ",\"target\":" + TARGET_INGEST_MS + ",\"links\":" + links + ",\"cpus\":" + Runtime.getRuntime().availableProcessors()
                     + ",\"detail\":[" + detail + "],\"against\":\"java\"}\n",
                     java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
         assertThat(median).as("run ingestion of 50,000 lines, median of " + runs + " (ms)").isLessThanOrEqualTo(budget);

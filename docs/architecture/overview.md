@@ -88,7 +88,8 @@ Engine module boundaries: [engine.md](engine.md).
 **BoQ run.** `RunController` → `Runs.generate` (inputs from `BoqInputs`: model versions, resolved
 preset JSON, decisions, line overrides) → `run` job → `worker._run` → `pipeline.get_boq` → result
 (`result.json.gz`) and workbook to storage → `RunJob.finished` → `RunIndex` bulk-loads `run_lines`,
-element links, questions, warnings and log entries (`PostgresCopy`). A run with blocking questions
+element links, questions, warnings and log entries (`PostgresCopy`: one streamed COPY per table, so the
+database stores the rows already sent while the API writes the next ones, G-059). A run with blocking questions
 ends in `needs_input` (a run state, not a job state, P13).
 
 **Export.** `ExportController` / `BoqExports` → `export_xlsx` job → `exports` row →
