@@ -34,6 +34,8 @@ def codes(system: str, lines: list[dict]) -> tuple[dict, list[dict]]:
     (None, True, "D.01"),             # S01, S07, S09: no external type, IsExternal TRUE
     ("wall.partition", None, "D.02"),
     ("wall.party", True, "D.02"),     # the Duplex party wall: the dictionary type wins over IsExternal
+    ("wall.internal", None, "D.02"),  # S04 "house - inner wall" (review G-030)
+    ("wall.internal", True, "D.02"),  # the type wins over IsExternal; the contradiction is a code_check warning
     (None, False, "D.02"),
     (None, None, "Z.99"),             # neither the type nor the flag places it: to be classified
     ("wall", None, "Z.99"),
@@ -50,6 +52,14 @@ def test_a_code_that_contradicts_is_external_warns():
     checks = {w["params"]["description"]: w["params"] for w in warnings if w["code"] == "code_check"}
     assert set(checks) == {"party", "ext"}
     assert checks["party"]["mapRuleId"] == "internal-walls" and checks["party"]["code"] == "D.02"
+
+
+def test_an_internal_wall_flagged_external_warns():
+    # review G-030: a `wall.internal` wall with IsExternal TRUE is coded internal by its type, and the code is checked
+    got, warnings = codes("acme-cost-codes", [wall_line("inner", "wall.internal", True)])
+    assert got == {"inner": "D.02"}
+    checks = [w["params"] for w in warnings if w["code"] == "code_check"]
+    assert [(c["description"], c["mapRuleId"], c["code"]) for c in checks] == [("inner", "internal-walls", "D.02")]
 
 
 def test_demo_trades_masonry_only_for_masonry_walls():

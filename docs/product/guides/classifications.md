@@ -97,7 +97,7 @@ calculated from other items, entered by hand). Every line an item makes gets the
 
 > When element type is a kind of wall.foundation: **B.01 Foundations** (rule "foundation-walls").
 > When element type is a kind of wall.external, or the IFC marks the wall external and its type is not an internal one: **D.01 External walls** (rule "external-walls").
-> When element type is a partition, lining or party wall, or the IFC marks the wall not external: **D.02 Internal walls and partitions** (rule "internal-walls").
+> When element type is an internal wall, a partition, lining or party wall, or the IFC marks the wall not external: **D.02 Internal walls and partitions** (rule "internal-walls").
 > Otherwise: **Z.99 To be classified** (rule "walls-to-classify").
 
 The example classification never gives a real code to a line it cannot place: a wall that neither its

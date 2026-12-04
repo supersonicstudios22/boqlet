@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "acme-map",
   "name": "ACME lines to cost codes",
-  "version": "2026.1",
+  "version": "2026.2",
   "codeList": "acme-cost-codes",
   "sources": [
     "decision",
@@ -162,7 +162,7 @@
             "tag": "wall"
           },
           {
-            "where": "UNDER(element_type, \"wall.external\") OR (is_external = true AND NOT (UNDER(element_type, \"wall.partition\") OR UNDER(element_type, \"wall.lining\") OR UNDER(element_type, \"wall.party\")))"
+            "where": "UNDER(element_type, \"wall.external\") OR (is_external = true AND NOT (UNDER(element_type, \"wall.internal\") OR UNDER(element_type, \"wall.partition\") OR UNDER(element_type, \"wall.lining\") OR UNDER(element_type, \"wall.party\")))"
           }
         ]
       },
@@ -179,14 +179,14 @@
             "tag": "wall"
           },
           {
-            "where": "UNDER(element_type, \"wall.partition\") OR UNDER(element_type, \"wall.lining\") OR UNDER(element_type, \"wall.party\") OR (is_external = false AND NOT UNDER(element_type, \"wall.external\"))"
+            "where": "UNDER(element_type, \"wall.internal\") OR UNDER(element_type, \"wall.partition\") OR UNDER(element_type, \"wall.lining\") OR UNDER(element_type, \"wall.party\") OR (is_external = false AND NOT UNDER(element_type, \"wall.external\"))"
           }
         ]
       },
       "code": "D.02",
       "priority": 1,
       "expect": "NOT (is_external = true)",
-      "note": "Partitions, linings and party walls by their dictionary type; IsExternal = false decides a wall whose type says neither."
+      "note": "Internal walls, partitions, linings and party walls by their dictionary type; IsExternal = false decides a wall whose type says neither."
     },
     {
       "id": "walls-to-classify",

@@ -415,7 +415,7 @@ or operator step it names is written down.
 | G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | blocked | e25f5a9f |
 | G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | fixed | 44f3bbfa |
 | G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | fixed | f8354677 |
-| G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
+| G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | fixed |  |
 | G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed | d70b72ad |
 | G-032 | A-28 | Unit-check message reads "the quantity is a area" | leftover | low | — | fixed | 908ea33b |
 | G-033 | B-23 | Parse CPU (B-23): vectorised hull and cached property reads neither done nor declined | leftover | low | — | fixed | 5f472776 |
@@ -1589,6 +1589,28 @@ or operator step it names is written down.
   plus a `code_check` warning; every quantity identical (rule 6: compare-baseline shows code cells only, recaptured).
 - **Tests:** parametrise `test_acme_places_a_wall_by_type_then_is_external` with (`wall.internal`, None → D.02) and
   (`wall.internal`, True → D.02).
+- **Resolution:** ACME's map (`presets/classifications/acme-cost-codes/map.json`, version 2026.1 → 2026.2) lists
+  `UNDER(element_type, "wall.internal")` first in `internal-walls` and in `external-walls`' exclusion, so a wall the
+  dictionary calls internal is D.02 whatever IsExternal says, and IsExternal TRUE on it keeps the D.02 with a
+  `code_check` warning (`internal-walls`' `expect`). `demo-trades` needs no change (its `drywall` rule is for
+  partitions and linings by kind of build; an internal wall goes by material, as before) and `uniclass2015-ef` has one
+  code for every wall. The user guide's ACME wall wording (`docs/product/guides/classifications.md`) names internal
+  walls. Tests: `engine/tests/test_classify_walls.py`: the two parametrised cases (`wall.internal`, None → D.02;
+  `wall.internal`, True → D.02) and `test_an_internal_wall_flagged_external_warns` (D.02 plus one `code_check` from
+  `internal-walls`); all three fail without the map change (Z.99, D.01, no warning) and pass with it (15 passed).
+  Which runs it reaches: only S04 has a wall the dictionary resolves to `wall.internal` (S07/F01 list the term only as
+  a name question's candidate), and the map's version is in no baseline file. **Engine compare** `--only S04-default
+  S07-default`: S07 0 differences; S04 167 differences, all from the one line "Wall, house - inner wall, 200 mm"
+  (15.23 m2) moving from Z.99 to D.02 "Internal walls and partitions": its code, title, path and map rule, its new
+  D.02 item text ("Internal wall or partition: Wall, house - inner wall, 200 mm; built complete with fixings at head
+  and base."), the classify log line, and the workbook's rows re-ordered by code (BoQ, Lines, Calculation, Log
+  sheets); lines +0 -0 ~0, no quantity moved (rule 6). Recaptured (`--capture --only S04-default`; meta differs only
+  in timing). **Stack compare** `--only S04-default` after `local:up` (the map synced as a new system version): 0
+  differences, as expected: the stack's default org has no classification, and its one classified run (S05-house)
+  has no `wall.internal` wall. Slow checks this diff needs in the batch: the engine layer of compare-baseline and
+  `verify-quantities` (a preset changed); the stack layer (presets are synced into the API). It can't affect the app,
+  Java or the contract (`git diff --stat`: `presets/classifications/acme-cost-codes/map.json`,
+  `engine/tests/test_classify_walls.py`, `docs/review/baseline/engine/S04-default/*`, docs).
 
 ### G-031 · The engine CLI prints a Python traceback for a truncated or non-IFC file
 - **Source:** A-32 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
