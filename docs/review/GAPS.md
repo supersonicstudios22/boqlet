@@ -440,7 +440,7 @@ or operator step it names is written down.
 | G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | fixed | 6f3abb7f |
 | G-104 | G-029 (found while fixing) | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | partial | medium | — | fixed |  |
 | G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | fixed |  |
-| G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | open |  |
+| G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | fixed |  |
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | fixed | 16bd6f0f |
 | G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | fixed |  |
 | G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | open |  |
@@ -451,6 +451,7 @@ or operator step it names is written down.
 | G-108 | The owner (2026-12-04, lane 2 may run the harness, DEC-371) | The native harness's app port is fixed at 3100: two harnesses can't run side by side | leftover | low | — | fixed | 2f2a6ac1 |
 | G-056 | Orchestrator's batch check (2026-12-04, batch 5) | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | leftover | low | — | open |  |
 | G-120 | CI 47349513463 (2026-12-04, the first run after the repo went public) | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | regressed | high | — | fixed | 77703272 |
+| G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | open |  |
 
 ---
 
@@ -2462,6 +2463,52 @@ or operator step it names is written down.
 - **Files:** `services/api/src/main/resources/db/migration/V59__*.sql` (V58 is G-107's), `services/api/.../boq/RunReads.java`, `RunIndex.java`, `apps/app/e2e-java/perf.spec.ts`, `docs/architecture/nfr.md`, `docs/architecture/database.md`.
 - **Acceptance criteria:** at 50,000 lines the `@perf` large-sheet tests pass in the nightly (`BOQLET_PERF_LARGE_LINES=50000`, then the default); 50,000-line ingestion stays within its nightly gate; the same lines, groups, subtotals and totals as today (`LineFilterTest`, `GroupSubtotalTest`, the `sheet` scenarios).
 - **Tests:** the Java read tests above; the nightly `@perf` specs (left to CI).
+- **Resolution (2026-12-04, DEC-357, D303):** fixed in the schema and two reads. (1) **V59** adds two stored, generated
+  columns to `run_lines`: `head` (`line - 'trace'`, `STORAGE MAIN`: 0.8 KB kept in the row uncompressed, against the
+  line's 4.6 KB, 1.5 KB compressed out of line) and `find` (the description and each code's code, title and item text,
+  lowercased). Every read over a whole run reads them instead of the line: `RunReads.where` (each filter), `section`
+  (a built-in section, a top code, a path), `groups`, `builtInGroups`, `/lines/keys`, the position numbers
+  (`BoqExports.NUMBERING`), and also the share page's search and `BoqReadService.resolve`. A search tests `find` first
+  and then each field of the head as before (`RunReads.findable`: only for a query without `"`, `\` or control
+  characters, which `find`'s JSON text escapes), so the same lines match. Generated columns rather than a per-run
+  table filled by `RunIndex` (DEC-357): one definition, rows indexed before the migration get them, an older image's
+  COPY still fills them, nothing new to delete or key to `run_lines` (G-107's note). (2) **The page of `/lines`**
+  (`RunReads.page`) reads its rows one position at a time (`CROSS JOIN LATERAL (… LIMIT 1)`): found in the harness's
+  trace, a group's first 500 lines still took 2.7 s with the heads; with statistics that don't know a fresh run (every
+  run read right after its indexing, G-107's note) the planner joined the whole run once per page line
+  (1,503,000 rows read for a 501-line page of a 3,000-line run in the test; 3.2 s for 500 of 50,000 in SQL).
+  **Measured** (nfr.md, native harness, production build, `BOQLET_PERF_LARGE_LINES=50000`, a machine about 2.3x slower
+  than G-004's figures by the untouched change report, 2,220–2,303 ms against 964): first rows 4,126 → 2,153 ms, then
+  1,661 ms with the page fix; tick to bulk bar 3,081 → 227 ms; search 7,766 → 435 ms; a group's first 500 lines'
+  request 4,953 → 687 ms. SQL on the local stack's 50,000-line run: groups 4.1–6.0 → 0.22–0.55 s, position numbers
+  3.9–8.1 → 0.09–0.11 s. **Costs:** the migration rewrites `run_lines` once (8–32 s per 50,000 lines on the loaded
+  machine; the pilot keeps only recently read runs' lines, `Maintenance.pruneIndex`); ingestion: the generated
+  expressions measured within noise in SQL (parsing 50,000 lines 17.2 s without, 17.3 s with, medians of 5); COPY of
+  the 50,000 lines into `run_lines` with and without V59, alternating, 7 pairs on the loaded machine: +2.4 s median on
+  21–44 s (about 8 %, at most 21 %). The harness's own 50,000-line ingestions took 40–80 s in every run on this machine
+  today (V59 in all of them; G-107 had 5.8–6.4 s here this morning), and `apiPerformanceAgainstJava` stopped at its
+  CRUD latencies (p95 440 ms on `GET /me`) before the ingestion, so the gate is left to CI.
+  **D303:** the nightly's `@perf` large sheet now runs at 50,000 lines (`perf.spec.ts` default; `docs/testing`),
+  superseding D296. **Found on the way:** G-057 (saving a manual line above 20,000 lines turns the page into "Not
+  found": `perf.spec.ts:246` failed in all three harness runs, with and without this change); notes for G-053 (the
+  inflate endpoint leaves `runs.stats.lines` at 76, so after the E-30 test's edits the BoQ header reads every line in
+  the background of the tick and search measurements; the page plan above). **Red/green:** `LineFilterTest`
+  `theWholeRunReadsNeverReadALinesWholeJson` runs every whole-run read as a role that may not read `line` or `view`:
+  red with the reads on `line` (permission denied), green with the fix; `aPageOfARunTheStatisticsDontKnowYetReadsEachOfItsLinesOnce`
+  red with the join (1,503,000 rows read), green with LATERAL (≤ 501); `aSearchFindsWhatAFieldHoldsAndNothingAcrossTwo`
+  guards the quick test's equivalence (quotes, backslash, non-ASCII, numeric code, line break, text across two
+  fields). `LineFilterTest` and `GroupSubtotalTest` now build `run_lines` with V59 itself (`RunLinesTable`).
+  **Checks:** `LineFilterTest` (8), `GroupSubtotalTest` (17), `RunLineSummaryTest`, `DiffLineFilterTest`, `BuiltInGroupingTest`, `BackupRestoreTest` (a dump and restore with V59's generated columns), `ApiFoundationTest` (Flyway to V59), `CoreArchitectureTest` (ErrorProne compile), `NativeWorkerTest#duplexUploadRunsWorkerAndServesModelArtifacts` (the Duplex's pages, groups, numbers and index restoration on Java; factor 2); `local:up` applied V59 to the local stack's populated `run_lines` (46 s for its 135,622 lines, each given its head and find; the API started healthy); the harness `@perf`
+  describe at 50,000 three times (before, after, after with the page fix; the tick-and-filter test passed with its
+  position-number assertion). `git diff --stat`: `services/api` (V59, `RunReads`, `BoqExports`, `PublicShares`,
+  `BoqReadService`, three test files), `apps/app/e2e-java/perf.spec.ts` (the default size only), docs. Slow checks
+  the batch needs: `mvn verify` with the CI variables (services/api changed; the sheet scenarios hold the same lines,
+  groups and totals); the stack layer of compare-baseline after `local:up` (a migration and the API's reads; no number
+  or text can move); the full `npm run test` and `build:app` only for the spec file's default (no app source changed).
+  Not affected: `verify-quantities` and the engine layer of compare-baseline (no engine input). **Left to CI:** the
+  nightly UI job at 50,000 lines: the first rows, tick and search tests within 2 s (the change report's first lines
+  stay G-053's, the E-30 test G-057's); the nightly API job: 50,000-line ingestion median ≤ 15 s and slowest ≤ 30 s
+  with V59's generated columns.
 
 ### G-053 · G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty
 - **Source:** nightly 47003980125 on `7ede0f09` (G-004, E-30b) · **Type:** regressed · **Severity:** medium · **Depends on:** — · **Effort:** M
@@ -2501,6 +2548,17 @@ or operator step it names is written down.
   recorded runner budget, with 2 s kept as the target in `nfr.md`); every line of an opened group shows its position number.
 - **Tests:** a unit or Java test that a grouped page with a section filter (after a cleared search) carries
   `positionNo`; the `@perf` specs (left to CI, nightly).
+- **Note from G-052 (2026-12-04):** (1) the tick-and-filter test (`perf.spec.ts:273`) runs after the E-30 test
+  (`:246`), which leaves a quantity edit and a manual line pending; the BoQ header then counts the pending edits from
+  every line of the run (`boq-header.tsx:94-95`, `useLines`) because `/_test/runs/{id}/inflate` (`SuiteSupport.java`)
+  leaves `runs.stats.lines` at the Duplex's 76, so `countable` is true: in G-052's harness trace the app read
+  `/lines?limit=20000` (20.9 s for the first page at 50,000 lines) in the background of the test that follows. A
+  real 25,000-line run has `stats.lines` 25,000 and never does this. The nightly's tick (2,570 ms) and search
+  (4,789 ms) were measured beside that read; have the inflate endpoint set `stats.lines` to the inflated count before
+  profiling them. (2) G-052 made every page of `/lines` read its rows one position at a time (`RunReads.page`): as a
+  join, a page of a run the statistics did not know yet read the whole run per line of the page (2.7–4.9 s for a
+  group's first 500 lines at 50,000), which also hit the first page after a group was opened. In G-052's harness run
+  (50,000 lines, loaded machine) the E-30b test's own position-number assertion (`:285` then) passed.
 ### G-106 · S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time
 - **Source:** G-033 (found while fixing; B-23 "the CPU is billed", E-20) · **Type:** leftover · **Severity:** low ·
   **Depends on:** — · **Effort:** S
@@ -2757,6 +2815,28 @@ or operator step it names is written down.
   engine job, which runs `verify-quantities` and the engine layer of `compare-baseline` on every push; they can't move
   (the removed line ran only with a variable nothing sets). Not affected: the stack layer of `compare-baseline`,
   `mvn verify`, the app's tests and build (diff: `engine/ifc_boq/worker.py`, `engine/tests/test_worker.py`, docs).
+### G-057 · Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404)
+- **Source:** found by G-052 in the native harness (2026-12-04, `BOQLET_BROWSER_PERF=1`, `BOQLET_PERF_LARGE_LINES=50000`) ·
+  **Type:** partial · **Severity:** medium · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** E-30 — above the threshold a person adds a manual line, listed on top until the next run
+  places it (`perf.spec.ts:246`, "adds a manual line").
+- **What exists (evidence):** `perf.spec.ts:246` failed at `:270` (`large-sheet-pending` never shown) in three harness
+  runs, with and without G-052's change; the page's snapshot is the app's "404 / Not found". The trace: `POST
+  /boqs/{id}/manual-items` 201, then `GET /runs/{run}/lines/by-key?key=manual-…` 404. `large-sheet.tsx:464` selects
+  the saved line (`setSelected(rec.item.id)`), `LineDetailPanel` reads it with `useLine` (`/lines/by-key`), the run has
+  no such line until the next run, and `query-client.ts:51` throws a 404 to the route's error boundary
+  (`throwOnError`), which replaces the BoQ page with "Not found". The nightly passed this test at 25,000 lines
+  (47003980125): a race, the pending list was on screen before the 404 came back; on the loaded review machine the 404
+  wins every time.
+- **Missing / wrong:** after saving a manual line in a large BoQ the person lands on "Not found" (the line is saved).
+- **Fix approach:** give the detail panel the pending line the sheet already has (`selectedLine` from `pending`) and
+  read `/lines/by-key` only for lines of the run, or let `useLine` handle its 404 in the panel ("not in this run
+  yet") instead of the route; check the small sheet's manual-line flow (`sheet.tsx`) for the same path. An app unit
+  test: saving a manual line in the large sheet selects it and shows its detail without a `/lines/by-key` read.
+- **Files:** `apps/app/src/features/boq-sheet/large-sheet.tsx`, `line-detail.tsx`, `apps/app/src/api/hooks/sheet.ts`.
+- **Acceptance criteria:** after a manual line is saved in the large sheet its detail shows and the page stays;
+  `perf.spec.ts:246` green in the harness on a loaded machine.
+- **Tests:** the unit test above; `perf.spec.ts:246` (harness, nightly).
 
 ## 6. Order of work
 
@@ -2829,5 +2909,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 63 | G-108 | The native harness's app port is fixed at 3100: two harnesses can't run side by side | low | — | S |
 | 64 | G-056 | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | low | — | S |
 | 65 | G-120 | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | high | — | S |
+| 66 | G-057 | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | medium | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

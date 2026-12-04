@@ -24,7 +24,11 @@ class LineFilterTest {
 
     private static final UUID RUN = UUID.randomUUID();
     private static final UUID DIFF = UUID.randomUUID();
+    /** Lines whose text a search's quick test on {@code run_lines.find} could get wrong (G-052). */
+    private static final UUID SEARCHED = UUID.randomUUID();
     private static NamedParameterJdbcTemplate named;
+    /** A session that may read every column of {@code run_lines} but the line and its view (G-052). */
+    private static NamedParameterJdbcTemplate headsOnly;
 
     private static String line(String source, String extra) {
         return "{\"source\": \"" + source + "\", \"description\": \"Line\"" + (extra.isEmpty() ? "" : ", " + extra) + "}";
@@ -35,7 +39,7 @@ class LineFilterTest {
         var source = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
         named = new NamedParameterJdbcTemplate(source);
         var sql = named.getJdbcTemplate();
-        sql.execute("CREATE TABLE run_lines (run_id uuid, sort_index int, line_key text, line jsonb)");
+        RunLinesTable.create(sql);
         sql.execute("CREATE TABLE diff_lines (diff_id uuid, seq int, row_data jsonb)");
         String uni = "\"codes\": {\"uni\": {\"code\": \"2.5\", \"title\": \"Walls\", \"text\": \"Cavity wall, brick\", \"path\": [{\"code\": \"2\"}, {\"code\": \"2.5\"}]}}";
         var lines = List.of(
@@ -45,10 +49,24 @@ class LineFilterTest {
                 List.of("d", line("flagged", "\"excluded\": true, \"keys\": {\"IF(p.x = 1, layer_material, \\\"\\\")\": \"Brick\"}")),
                 List.of("e", line("manual", "\"location\": {\"storeys\": [\"Level 1\", \"Level 2\"]}, \"keys\": {\"my_material\": \"Brick\"}")));
         for (int i = 0; i < lines.size(); i++) {
-            sql.update("INSERT INTO run_lines VALUES (?, ?, ?, ?::jsonb)", RUN, i, lines.get(i).get(0), lines.get(i).get(1));
+            sql.update("INSERT INTO run_lines (run_id, sort_index, line_key, line) VALUES (?, ?, ?, ?::jsonb)", RUN, i, lines.get(i).get(0), lines.get(i).get(1));
         }
         sql.update("INSERT INTO diff_lines VALUES (?, 1, '{\"lineKey\": \"a\", \"change\": \"changed\"}'), (?, 2, '{\"lineKey\": \"c\", \"change\": \"added\"}'),"
                 + " (?, 3, '{\"lineKey\": \"e\", \"change\": \"removed\"}')", DIFF, DIFF, DIFF);
+        var searched = List.of(
+                List.of("quoted", "{\"description\": \"Door \\\"D1\\\" in C:\\\\Doors\"}"),
+                List.of("upper", "{\"description\": \"ÉTAGE Wall\", \"codes\": {\"uni\": {\"code\": \"Q\\\"1\", \"title\": \"Ä title\", \"text\": \"First line\\nsecond line\"}}}"),
+                List.of("numeric", "{\"description\": \"Slab\", \"codes\": {\"uni\": {\"code\": 205, \"title\": null}, \"other\": {\"code\": \"X.9\", \"title\": \"Floors\"}}}"),
+                List.of("plain", "{\"description\": \"Brick\", \"codes\": {\"uni\": {\"code\": \"2\", \"title\": \"Walls\"}}}"));
+        for (int i = 0; i < searched.size(); i++) {
+            sql.update("INSERT INTO run_lines (run_id, sort_index, line_key, line) VALUES (?, ?, ?, ?::jsonb)", SEARCHED, i, searched.get(i).get(0), searched.get(i).get(1));
+        }
+        sql.execute("CREATE ROLE sheet_reader");
+        sql.execute("GRANT SELECT (run_id, sort_index, line_key, head, find) ON run_lines TO sheet_reader");
+        sql.execute("GRANT SELECT ON diff_lines TO sheet_reader");
+        var session = new org.springframework.jdbc.datasource.SingleConnectionDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword(), true);
+        headsOnly = new NamedParameterJdbcTemplate(session);
+        headsOnly.getJdbcTemplate().execute("SET ROLE sheet_reader");
     }
 
     private static List<String> keys(RunReads.LineFilter filter) {
@@ -56,10 +74,19 @@ class LineFilterTest {
     }
 
     private static com.boqlet.contract.model.ListLineKeys200Response keys(RunReads.LineFilter filter, String system, Integer level, String path, int count) {
-        var args = new MapSqlParameterSource().addValue("run", RUN).addValue("count", count);
+        return keys(named, RUN, filter, system, level, path, count);
+    }
+
+    private static com.boqlet.contract.model.ListLineKeys200Response keys(NamedParameterJdbcTemplate session, UUID run, RunReads.LineFilter filter,
+                                                                         String system, Integer level, String path, int count) {
+        var args = new MapSqlParameterSource().addValue("run", run).addValue("count", count);
         var where = RunReads.where(args, filter);
         RunReads.section(where, args, system, level, path);
-        return RunReads.keys(named, where.toString(), args);
+        return RunReads.keys(session, where.toString(), args);
+    }
+
+    private static List<String> found(String query) {
+        return keys(named, SEARCHED, new RunReads.LineFilter(null, null, null, null, query), null, null, null, 100).getKeys();
     }
 
     private static RunReads.LineFilter source(String source) {
@@ -123,5 +150,105 @@ class LineFilterTest {
         var measured = keys(source("measured"), "uni", 1, "", 1);
         assertThat(measured.getKeys()).isEmpty();
         assertThat(keys(source("flagged"), "uni", 1, "", 1).getTotal()).isEqualTo(2);
+    }
+
+    /**
+     * Review G-052: the reads over every line of a run (each filter, a section, the groups, the position numbers) read
+     * each line's head and search text (V59), never its whole JSON: here they run in a session that may not read the
+     * line or its view, and give what they give with it.
+     */
+    @Test
+    void theWholeRunReadsNeverReadALinesWholeJson() {
+        var filters = List.of(source("flagged"), source("measured"), source("overridden"), source("excluded"), source("manual"),
+                new RunReads.LineFilter(null, "Level 1", null, null, null), new RunReads.LineFilter(null, null, "volumetric", null, null),
+                new RunReads.LineFilter(null, null, null, null, "brick"), new RunReads.LineFilter(null, null, null, null, "say \"hi\""),
+                new RunReads.LineFilter(null, null, null, null, null, "uni", "2", null, null),
+                new RunReads.LineFilter(null, null, null, null, null, null, null, "Brick", null),
+                new RunReads.LineFilter(null, null, null, null, null, null, null, null, DIFF));
+        for (var filter : filters) {
+            assertThat(keys(headsOnly, RUN, filter, null, null, null, 100)).as("%s", filter).isEqualTo(keys(named, RUN, filter, null, null, null, 100));
+        }
+        String[][] sections = {{"uni", "1", "2"}, {"uni", "1", ""}, {"uni", "2", "2/2.5"}, {"~storey", "1", "Level 1"}, {"~storey", "1", "~several"}, {"~rule", "1", ""}};
+        for (var s : sections) {
+            int level = Integer.parseInt(s[1]);
+            assertThat(keys(headsOnly, RUN, source(null), s[0], level, s[2], 100)).as("section %s", String.join(" ", s))
+                    .isEqualTo(keys(named, RUN, source(null), s[0], level, s[2], 100));
+        }
+        for (var session : List.of(headsOnly, named)) {
+            var args = new MapSqlParameterSource().addValue("run", RUN).addValue("system", "uni").addValue("depth", 2);
+            var where = RunReads.where(args, new RunReads.LineFilter(null, null, null, null, "line")).toString();
+            assertThat(RunReads.groups(session, where, args)).extracting(com.boqlet.contract.model.LineGroup::getPath).containsExactly("", "2/2.5");
+            for (var b : RunReads.BuiltIn.values()) {
+                assertThat(RunReads.builtInGroups(session, where, args, b)).as("%s", b).isNotEmpty();
+            }
+            assertThat(session.getJdbcTemplate().queryForList(BoqExports.NUMBERING, "uni", RUN)).hasSize(4);   // the excluded line has no number
+        }
+    }
+
+    /**
+     * Review G-052: a search first looks in the stored {@code find} text, then tests each field on its own; it finds what
+     * a field holds (quotes, a backslash, a letter outside ASCII, a number for a code, a line break in an item text) and
+     * nothing that only spans two fields.
+     */
+    @Test
+    void aSearchFindsWhatAFieldHoldsAndNothingAcrossTwo() {
+        assertThat(found("\"d1\"")).containsExactly("quoted");
+        assertThat(found("c:\\doors")).containsExactly("quoted");
+        assertThat(found("étage")).containsExactly("upper");
+        assertThat(found("ä TITLE")).containsExactly("upper");
+        assertThat(found("q\"1")).containsExactly("upper");
+        assertThat(found("line\nsecond")).containsExactly("upper");
+        assertThat(found("second line")).containsExactly("upper");
+        assertThat(found("205")).containsExactly("numeric");
+        assertThat(found("x.9")).containsExactly("numeric");
+        assertThat(found("null")).isEmpty();
+        assertThat(found("wall")).containsExactly("upper", "plain");
+        // across two fields, in the stored text's order: description, codes, titles, item texts
+        assertThat(found("brick [")).isEmpty();
+        assertThat(found("brick 2")).isEmpty();
+        assertThat(found("\"2\"] [\"walls")).isEmpty();
+        assertThat(RunReads.findable("door d1")).isTrue();
+        assertThat(RunReads.findable("q\"1")).isFalse();
+        assertThat(RunReads.findable("c:\\doors")).isFalse();
+        assertThat(RunReads.findable("line\nsecond")).isFalse();
+    }
+
+    /**
+     * Review G-052: a page of a run read just after its indexing, before the statistics know it, reads each of its lines
+     * once. As a join PostgreSQL planned it as a scan of the whole run per line of the page (3.2 s for 500 lines of a
+     * 50,000-line run); each position now reads its own row.
+     */
+    @Test
+    void aPageOfARunTheStatisticsDontKnowYetReadsEachOfItsLinesOnce() throws Exception {
+        var sql = named.getJdbcTemplate();
+        sql.execute("ALTER TABLE run_lines SET (autovacuum_enabled = false)");
+        sql.execute("ANALYZE run_lines");
+        UUID fresh = UUID.randomUUID();
+        int lines = 3_000;
+        sql.update("""
+                INSERT INTO run_lines (run_id, sort_index, line_key, line)
+                SELECT ?, i, 'k' || i, jsonb_build_object('description', 'Line ' || i, 'codes',
+                    jsonb_build_object('uni', jsonb_build_object('code', CASE WHEN i % 3 = 0 THEN 'A' ELSE 'B' END,
+                        'path', jsonb_build_array(jsonb_build_object('code', CASE WHEN i % 3 = 0 THEN 'A' ELSE 'B' END)))))
+                FROM generate_series(0, ? - 1) i
+                """, fresh, lines);
+        int count = 500;
+        var args = new MapSqlParameterSource().addValue("run", fresh).addValue("count", count + 1).addValue("offset", 0);
+        var where = RunReads.where(args, source(null));
+        RunReads.section(where, args, "uni", 1, "A");
+        String page = RunReads.page(where.toString(), "p.line::text AS line, NULL AS view");
+        assertThat(named.queryForList(page, args)).extracting(row -> row.get("sort_index"))
+                .containsExactlyElementsOf(java.util.stream.IntStream.range(0, count + 1).map(i -> i * 3).boxed().toList());
+        String plan = named.queryForObject("EXPLAIN (ANALYZE, FORMAT JSON) " + page, args, String.class);
+        long read = rowsRead(new com.fasterxml.jackson.databind.ObjectMapper().readTree(plan).get(0).get("Plan"), "p");
+        assertThat(read).as("rows of run_lines read for the page's lines: %s", plan).isLessThanOrEqualTo(count + 1);
+    }
+
+    /** The rows the plan's scans of {@code alias} returned, over all their loops. */
+    private static long rowsRead(com.fasterxml.jackson.databind.JsonNode node, String alias) {
+        long rows = alias.equals(node.path("Alias").asText()) && node.has("Relation Name")
+                ? node.path("Actual Rows").asLong() * node.path("Actual Loops").asLong() : 0;
+        for (var child : node.path("Plans")) rows += rowsRead(child, alias);
+        return rows;
     }
 }

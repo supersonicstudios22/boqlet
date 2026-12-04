@@ -312,12 +312,18 @@ public class BoqExports {
         return byIndex;
     }
 
+    /**
+     * The lines a grouping numbers (arguments: the classification, the run): every line of the run, read from its head
+     * (V59), not its whole JSON (G-052: the first page of a 50,000-line sheet waits for it).
+     */
+    static final String NUMBERING = """
+            SELECT line_key, sort_index, head->'codes'->CAST(? AS text)->>'code' AS code FROM run_lines
+            WHERE run_id = ? AND NOT coalesce((head->>'excluded')::boolean, false) ORDER BY sort_index
+            """;
+
     private List<Numbered> numbering(UUID run, String group) {
         index.ensure(run);
-        var rows = database.query("""
-                SELECT line_key, sort_index, line->'codes'->CAST(? AS text)->>'code' AS code FROM run_lines
-                WHERE run_id = ? AND NOT coalesce((line->>'excluded')::boolean, false) ORDER BY sort_index
-                """, (row, index) -> new Numbered(row.getString("line_key"), row.getInt("sort_index"), row.getString("code")),
+        var rows = database.query(NUMBERING, (row, index) -> new Numbered(row.getString("line_key"), row.getInt("sort_index"), row.getString("code")),
                 group, run);
         var counts = new HashMap<String, Integer>();
         String separator = separator(run, group);

@@ -108,8 +108,7 @@ class GroupSubtotalTest {
     void builtInGroupingsMakeTheSheetsSections() throws Exception {
         var source = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
         var named = new NamedParameterJdbcTemplate(source);
-        named.getJdbcTemplate().execute("CREATE TABLE IF NOT EXISTS run_lines (run_id uuid NOT NULL, line jsonb NOT NULL)");
-        named.getJdbcTemplate().execute("ALTER TABLE run_lines ADD COLUMN IF NOT EXISTS sort_index integer");
+        RunLinesTable.create(named.getJdbcTemplate());
         UUID run = UUID.randomUUID();
         String[] lines = {
                 "{\"ruleId\": \"walls\", \"ruleKind\": \"item\", \"unit\": \"m2\", \"quantity\": 2, \"location\": {\"storey\": \"Level 2\"}}",
@@ -170,7 +169,7 @@ class GroupSubtotalTest {
     void aListKeptInItsOwnOrderGroupsInThatOrder() throws Exception {
         var source = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
         var named = new NamedParameterJdbcTemplate(source);
-        named.getJdbcTemplate().execute("CREATE TABLE IF NOT EXISTS run_lines (run_id uuid NOT NULL, line jsonb NOT NULL)");
+        RunLinesTable.create(named.getJdbcTemplate());
         UUID listed = UUID.randomUUID();
         UUID coded = UUID.randomUUID();
         // the client's list: "B" first, then "A10", then "A9"
@@ -196,7 +195,7 @@ class GroupSubtotalTest {
     private static com.boqlet.contract.model.LineGroup group(JsonNode lines) throws Exception {
         var source = new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
         var named = new NamedParameterJdbcTemplate(source);
-        named.getJdbcTemplate().execute("CREATE TABLE IF NOT EXISTS run_lines (run_id uuid NOT NULL, line jsonb NOT NULL)");
+        RunLinesTable.create(named.getJdbcTemplate());
         UUID run = UUID.randomUUID();
         for (var line : lines) {
             var stored = ((ObjectNode) line.deepCopy());

@@ -18,8 +18,8 @@ import { API, APP, apiAs, createOrg, inflateRun, newPerson, useSession, waitFor,
  * (DEC-353): the 100 ms counts the key presses, up to the pause; the 3D view's one repaint after the pause is a
  * frame of the viewer, gated at the viewer's 250 ms (D-55): without a GPU (CI's runners) it is software rasterising.
  * - the server-grouped sheet (review B-19, E-30b): its first rows, its change report's first lines, a group ticked, the
- *   shared filter, each <= 2 s, at 25,000 lines (B-19's size). E-30b names 50,000: `BOQLET_PERF_LARGE_LINES=50000`
- *   runs the same tests at that size; its figures are in nfr.md, and the nightly gates 25,000 until they hold (D296).
+ *   shared filter, each <= 2 s, at 50,000 lines (E-30b's size, D303: the grouped reads read each line's narrow stored
+ *   head, not its JSON, review G-052); `BOQLET_PERF_LARGE_LINES=25000` runs them at B-19's size (D296's gate until then).
  * Every budget is multiplied by `BOQLET_TEST_TIME_FACTOR` (1 unless set; the nightly leaves it unset, so the budgets
  * hold as written there), as the suites' timeouts and the engine's timed tests are (review B-08, G-046): a run beside
  * other work on a developer machine sets it.
@@ -31,7 +31,7 @@ const factor = timeFactor();
 const BUDGET = Object.fromEntries(
   Object.entries({ changeReportMs: 3_000, firstRowMs: 4_000, searchLongestTaskMs: 100, largeFirstRowsMs: 2_000, largeActionMs: 2_000 }).map(([k, ms]) => [k, ms * factor]),
 ) as Record<"changeReportMs" | "firstRowMs" | "searchLongestTaskMs" | "largeFirstRowsMs" | "largeActionMs", number>;
-const LARGE = Number(process.env.BOQLET_PERF_LARGE_LINES || 25_000);
+const LARGE = Number(process.env.BOQLET_PERF_LARGE_LINES || 50_000);
 /** The lines a large change report shows first (`DIFF_FIRST_PAGE`, review G-004). */
 const FIRST_CHANGE_LINES = 100;
 const LINES = 4_000;

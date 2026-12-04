@@ -88,8 +88,8 @@ class PublicShares {
         String search = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
         String filter = """
                 FROM run_lines WHERE run_id = ?
-                AND (? = '' OR strpos(lower(line->>'description'), ?) > 0 OR EXISTS (
-                    SELECT 1 FROM jsonb_each(line->'codes') code
+                AND (? = '' OR strpos(lower(head->>'description'), ?) > 0 OR EXISTS (
+                    SELECT 1 FROM jsonb_each(head->'codes') code
                     WHERE strpos(lower(concat_ws(' ', code.value->>'code', code.value->>'title', code.value->>'text')), ?) > 0))
                 """;
         UUID run = shown.run().run().getId();

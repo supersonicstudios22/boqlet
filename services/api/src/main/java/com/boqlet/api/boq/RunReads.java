@@ -78,25 +78,26 @@ class RunReads {
     /**
      * The filter part of a line query, {@code FROM run_lines l WHERE l.run_id = :run AND ...}: the run is {@code :run}
      * in {@code args}. Sources as the sheet shows them ({@code model.ts} {@code shownSource}): a measured or derived line
-     * to confirm is {@code flagged}.
+     * to confirm is {@code flagged}. Each line is read from its {@code head} (V59, the line without its trace), never
+     * from its whole JSON: these filters run over every line of the run (G-052).
      */
     static StringBuilder where(MapSqlParameterSource args, LineFilter f) {
         var filter = new StringBuilder(" FROM run_lines l WHERE l.run_id = :run");
-        String toConfirm = "jsonb_typeof(l.line->'toConfirm') = 'object'";
+        String toConfirm = "jsonb_typeof(l.head->'toConfirm') = 'object'";
         if (f.source() != null && !f.source().isBlank()) {
             filter.append(" AND ").append(switch (f.source()) {
-                case "flagged" -> "(l.line->>'source' = 'flagged' OR (l.line->>'source' IN ('measured', 'derived') AND " + toConfirm + "))";
-                case "measured", "derived" -> "(l.line->>'source' = :source AND NOT coalesce(" + toConfirm + ", false))";
-                case "overridden" -> "jsonb_typeof(l.line->'overridden') = 'object'";
-                case "excluded" -> "coalesce(l.line->>'excluded', 'false') = 'true'";
-                default -> "l.line->>'source' = :source";
+                case "flagged" -> "(l.head->>'source' = 'flagged' OR (l.head->>'source' IN ('measured', 'derived') AND " + toConfirm + "))";
+                case "measured", "derived" -> "(l.head->>'source' = :source AND NOT coalesce(" + toConfirm + ", false))";
+                case "overridden" -> "jsonb_typeof(l.head->'overridden') = 'object'";
+                case "excluded" -> "coalesce(l.head->>'excluded', 'false') = 'true'";
+                default -> "l.head->>'source' = :source";
             });
             args.addValue("source", f.source());
         }
-        filter(filter, args, f.family(), "family", "l.line->>'family' = :family");
+        filter(filter, args, f.family(), "family", "l.head->>'family' = :family");
         filter(filter, args, f.storey(), "storey", """
-                (l.line->'location'->>'storey' = :storey OR
-                    EXISTS (SELECT 1 FROM jsonb_array_elements_text(l.line->'location'->'storeys') s(value) WHERE s.value = :storey))
+                (l.head->'location'->>'storey' = :storey OR
+                    EXISTS (SELECT 1 FROM jsonb_array_elements_text(l.head->'location'->'storeys') s(value) WHERE s.value = :storey))
                 """);
         filter(filter, args, f.model(), "model", """
                 EXISTS (SELECT 1 FROM run_line_elements e JOIN model_versions v ON v.id = e.model_version_id
@@ -105,20 +106,23 @@ class RunReads {
                         AND (e.model_version_id::text = :model OR m.id::text = :model OR m.name = :model))
                 """);
         if (f.query() != null && !f.query().isBlank()) {
-            filter(filter, args, f.query().strip().toLowerCase(Locale.ROOT), "query", """
-                    (strpos(lower(l.line->>'description'), :query) > 0 OR EXISTS (
-                        SELECT 1 FROM jsonb_each(l.line->'codes') code
+            String query = f.query().strip().toLowerCase(Locale.ROOT);
+            // The stored `find` text first (V59): a line it doesn't hold can't match, and most lines are ruled out
+            // there without reading their head; the exact test (each field on its own) decides the rest (G-052).
+            filter(filter, args, query, "query", (findable(query) ? "strpos(l.find, :query) > 0 AND " : "") + """
+                    (strpos(lower(l.head->>'description'), :query) > 0 OR EXISTS (
+                        SELECT 1 FROM jsonb_each(l.head->'codes') code
                         WHERE strpos(lower(code.value->>'code'), :query) > 0 OR strpos(lower(code.value->>'title'), :query) > 0
                             OR strpos(lower(coalesce(code.value->>'text', '')), :query) > 0))
                     """);
         }
         if (f.codeSystem() != null && !f.codeSystem().isBlank() && f.code() != null) {
-            filter.append(" AND coalesce(l.line->'codes'->CAST(:codeSystem AS text)->'path'->0->>'code', '') = :code");
+            filter.append(" AND coalesce(l.head->'codes'->CAST(:codeSystem AS text)->'path'->0->>'code', '') = :code");
             args.addValue("codeSystem", f.codeSystem()).addValue("code", f.code());
         }
         if (f.material() != null && !f.material().isBlank()) {
             filter.append("""
-                     AND EXISTS (SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(l.line->'keys') = 'object' THEN l.line->'keys' ELSE '{}'::jsonb END) k
+                     AND EXISTS (SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(l.head->'keys') = 'object' THEN l.head->'keys' ELSE '{}'::jsonb END) k
                         WHERE jsonb_typeof(k.value) = 'string' AND k.value #>> '{}' = :material AND k.key ~ :materialKey)
                     """);
             args.addValue("material", f.material()).addValue("materialKey", MATERIAL_KEY);
@@ -132,6 +136,15 @@ class RunReads {
             args.addValue("changedIn", f.changedIn());
         }
         return filter;
+    }
+
+    /**
+     * Whether {@code run_lines.find} holds every line whose description or code fields contain {@code query}: it holds
+     * the codes in their JSON text, which writes {@code "}, {@code \} and control characters as escapes, so a query
+     * with none of them is found there wherever a field contains it (G-052). Any other query reads each line's head.
+     */
+    static boolean findable(String query) {
+        return query.chars().noneMatch(c -> c == '"' || c == '\\' || c < 0x20);
     }
 
     /** Most keys {@code /lines/keys} answers: one edit batch ({@code applyLineEdits} takes 20,000 overrides). */
@@ -207,13 +220,13 @@ class RunReads {
      * path that is no array, or whose first step has no code, is the empty path.
      */
     private static final String IN_TOP_CODE = """
-            AND coalesce(l.line->'codes'->CAST(:system AS text)->'path'->0->>'code', '') = :path
+            AND coalesce(l.head->'codes'->CAST(:system AS text)->'path'->0->>'code', '') = :path
             """;
 
     /** A line under the code path {@code :path} of {@code :system} (its first {@code :pathDepth} codes). */
     private static final String IN_PATH = """
             AND coalesce((SELECT string_agg(part.value->>'code', '/' ORDER BY part.ordinality)
-                 FROM jsonb_array_elements(l.line->'codes'->CAST(:system AS text)->'path') WITH ORDINALITY part
+                 FROM jsonb_array_elements(l.head->'codes'->CAST(:system AS text)->'path') WITH ORDINALITY part
                  WHERE part.ordinality <= :pathDepth), '') = :path
             """;
 
@@ -274,21 +287,30 @@ class RunReads {
         // A stored view needs no parsing; without one (or for callers in Java) the line is read as before.
         String columns = !fullTrace ? SUMMARY + " AS line, NULL AS view"
                 : written ? "CASE WHEN p.view IS NULL THEN p.line::text END AS line, p.view" : "p.line::text AS line, NULL AS view";
-        // The page's positions are chosen once (MATERIALIZED), then joined: written as `sort_index IN (subquery ... LIMIT)`,
-        // PostgreSQL could run the subquery again for every line of the run, over a minute for a group of a
-        // 25,000-line run (review B-19).
-        var items = named.query("WITH page AS MATERIALIZED (SELECT l.sort_index" + filter + " ORDER BY l.sort_index LIMIT :count OFFSET :offset)"
-                        + " SELECT " + columns + ", p.sort_index FROM page JOIN run_lines p ON p.run_id = :run AND p.sort_index = page.sort_index"
-                        + " ORDER BY p.sort_index",
-                args, (row, index) -> {
-                    int sortIndex = row.getInt("sort_index");
-                    return views.line(row.getString("view"), row.getString("line"), sortIndex,
-                            sortIndex < numbers.length ? numbers[sortIndex] : null);
-                });
+        var items = named.query(page(filter.toString(), columns), args, (row, index) -> {
+            int sortIndex = row.getInt("sort_index");
+            return views.line(row.getString("view"), row.getString("line"), sortIndex,
+                    sortIndex < numbers.length ? numbers[sortIndex] : null);
+        });
         var page = new LinesPage(items.size() > count ? items.subList(0, count) : items).total(total[0])
                 .nextCursor(items.size() > count ? Long.toString((long) offset + count) : null);
         if (groups != null) page.setGroups(groups);
         return page;
+    }
+
+    /**
+     * A page of the lines under {@code filter} ({@code :count} from {@code :offset}, in the sheet's order), each with
+     * {@code columns} of its row {@code p}. The page's positions are chosen once (MATERIALIZED): written as
+     * {@code sort_index IN (subquery ... LIMIT)}, PostgreSQL could run the subquery again for every line of the run, over
+     * a minute for a group of a 25,000-line run (review B-19). Each position then reads its own row (LATERAL ... LIMIT 1,
+     * which the planner keeps as it is written): as a join, while the statistics don't know a new run yet (every run
+     * read just after its indexing) it read every line of the run once per line of the page, 2.7-3.2 s for 500 lines
+     * of a 50,000-line run (G-052).
+     */
+    static String page(String filter, String columns) {
+        return "WITH page AS MATERIALIZED (SELECT l.sort_index" + filter + " ORDER BY l.sort_index LIMIT :count OFFSET :offset)"
+                + " SELECT p.* FROM page CROSS JOIN LATERAL (SELECT " + columns + ", p.sort_index FROM run_lines p"
+                + " WHERE p.run_id = :run AND p.sort_index = page.sort_index LIMIT 1) p ORDER BY p.sort_index";
     }
 
     /**
@@ -309,9 +331,10 @@ class RunReads {
     /** {@link #groups(NamedParameterJdbcTemplate, String, MapSqlParameterSource)}, adding every line it read to {@code total[0]}. */
     static List<LineGroup> groups(NamedParameterJdbcTemplate named, String filter, MapSqlParameterSource args, int[] total) {
         // Each line is read from its stored JSON once (jsonb_to_record): reading `l.line->...` five times per line
-        // decompressed the whole line five times, 3.7 s for 25,000 lines (review B-19).
+        // decompressed the whole line five times, 3.7 s for 25,000 lines (review B-19). It is the line's head (V59), which
+        // stays in the row uncompressed: the whole line was still 2-3 s over 50,000 lines (G-052).
         String from = filter.replaceFirst(" FROM run_lines l WHERE ",
-                " FROM run_lines l CROSS JOIN LATERAL jsonb_to_record(l.line) AS r(codes jsonb, unit text, quantity numeric, excluded boolean, display jsonb) WHERE ");
+                " FROM run_lines l CROSS JOIN LATERAL jsonb_to_record(l.head) AS r(codes jsonb, unit text, quantity numeric, excluded boolean, display jsonb) WHERE ");
         if (from.equals(filter)) throw new IllegalArgumentException("Unexpected line filter: " + filter);
         String sql = "SELECT grp.path, max(grp.code) AS code, max(grp.title) AS title, " + AGGREGATES + """
                 FROM (
@@ -402,8 +425,8 @@ class RunReads {
 
         /** The section of the line {@code l}, reading its JSON once. */
         String lineKey() {
-            return this == STOREY ? "(SELECT " + storeyOf("s.loc") + " FROM (SELECT l.line->'location' AS loc) s)"
-                    : "(SELECT " + ruleOf("s.\"ruleKind\"", "s.\"ruleId\"") + " FROM jsonb_to_record(l.line) AS s(\"ruleKind\" text, \"ruleId\" text))";
+            return this == STOREY ? "(SELECT " + storeyOf("s.loc") + " FROM (SELECT l.head->'location' AS loc) s)"
+                    : "(SELECT " + ruleOf("s.\"ruleKind\"", "s.\"ruleId\"") + " FROM jsonb_to_record(l.head) AS s(\"ruleKind\" text, \"ruleId\" text))";
         }
 
         /** The section over the columns {@link #builtInGroups} reads ({@code x.location}, {@code x.rule_kind}, {@code x.rule_id}). */
@@ -426,7 +449,7 @@ class RunReads {
     /** {@link #builtInGroups(NamedParameterJdbcTemplate, String, MapSqlParameterSource, BuiltIn)}, adding every line it read to {@code total[0]}. */
     static List<LineGroup> builtInGroups(NamedParameterJdbcTemplate named, String filter, MapSqlParameterSource args, BuiltIn builtIn, int[] total) {
         String from = filter.replaceFirst(" FROM run_lines l WHERE ",
-                " FROM run_lines l CROSS JOIN LATERAL jsonb_to_record(l.line) AS r(location jsonb, \"ruleId\" text, \"ruleKind\" text,"
+                " FROM run_lines l CROSS JOIN LATERAL jsonb_to_record(l.head) AS r(location jsonb, \"ruleId\" text, \"ruleKind\" text,"
                         + " unit text, quantity numeric, excluded boolean, display jsonb) WHERE ");
         if (from.equals(filter)) throw new IllegalArgumentException("Unexpected line filter: " + filter);
         String sql = "SELECT grp.path, grp.path AS code, grp.path AS title, " + AGGREGATES + """
