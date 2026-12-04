@@ -143,8 +143,10 @@ restored, manual lines) and saved versions; the month per member downloads as CS
   at renewal or by the admin).
 - **Plans** were seeded by `services/api/src/main/resources/db/migration/V3__plans_and_invitation_outbox.sql`
   (and V23: Free has 1 seat and `ownedOrgsPerUser` 1, P57) with the placeholder limits above: `free` (default), `professional`, `team`, `enterprise` (no
-  limits, so unlimited). There is no `pricingModule`, `vendorsPerRequest` or `openOfferRequests`
-  key (the pricing module isn't built, P48). Professional and Team have no `libraryOrgPresets`
+  limits, so unlimited). No seeded plan has `pricingModule`, so the pricing module is off for every org until the
+  platform admin sets it on a plan or an org override (the module registers the key while it is on for the platform,
+  [modules](../architecture/modules.md)); `vendorsPerRequest` and `openOfferRequests` are not registered (F11's
+  status). Professional and Team have no `libraryOrgPresets`
   row, so unlimited.
 - **Billing is manual** (D7) behind a payment-provider seam (review D-15, D158): `PaymentProvider`
   with one implementation, the stub (`BOQLET_BILLING_PROVIDER=stub`). Checkout of a public plan answers

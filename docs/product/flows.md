@@ -87,11 +87,12 @@ Steps in words:
 
 ## FL-4 (Pricing module) Pricebooks and the firm's estimate
 
-**Not built** (pricing module deferred, P48).
+Built in the optional pricing module (WP-D15); where it differs (the pricebook download is CSV, no bulk edits) is in
+F20's status.
 
 | # | Actor | Step | Screen | API |
 |---|---|---|---|---|
-| 1 | Library editor | Pricing › Pricebooks → New → download the empty template, fill it in Excel, upload, review, save | `/{org}/pricing/pricebooks` | `POST /pricing/orgs/{o}/pricebooks`, `/import` |
+| 1 | Library editor | Pricing › Pricebooks → New → download the empty template, fill it in Excel, upload, review, save | `/{org}/settings/pricing` | `POST /pricing/orgs/{o}/pricebooks`, `/import` |
 | 2 | Estimator | BoQ › Pricing tab → "Fill remembered prices" (nothing yet on a first BoQ) | Pricing tab | `POST /pricing/boqs/{b}/estimate/fill-remembered` |
 | 3 | Estimator | For each line: "Pick a price" from our pricebook or a vendor's shared list; matches are remembered | Pricing tab | `GET /pricing/orgs/{o}/price-search`, `POST /pricing/boqs/{b}/estimate/lines/batch` |
 | 4 | Estimator | Exports the priced BoQ | Pricing tab | `POST /pricing/boqs/{b}/estimate/export` |
@@ -99,16 +100,17 @@ Steps in words:
 
 ## FL-5 (Pricing module) Offer requests
 
-**Not built** (pricing module deferred, P48).
+Built in the optional pricing module (WP-D16); where it differs (vendors chosen from the directory, no attachments,
+elements picked in 3D not wired) is in the status blocks of F17 and F11.
 
 | # | Actor | Step | Screen | API |
 |---|---|---|---|---|
-| 1 | Member | Vendors → Invite vendor (email, company, trades) | `/{org}/pricing/vendors` | `POST /pricing/orgs/{o}/vendors` |
-| 2 | Vendor | Opens the email, signs up (name, company); keeps a pricebook; chooses which list this firm sees | `/vendor-invite/[token]`, `/vendor/firms` | `POST /pricing/vendor-invitations/{t}/accept`, `PATCH /pricing/vendor/firms/{l}` |
+| 1 | Member | Vendors → Invite vendor (email, company, trades) | `/{org}/settings/pricing` | `POST /pricing/orgs/{o}/vendors` |
+| 2 | Vendor | Opens the email, signs up (name, company); keeps a pricebook; chooses which list this firm sees | `/vendor/invite/[token]`, `/vendor/firms` | `POST /pricing/vendor-invitations/{t}/accept`, `PATCH /pricing/vendor/firms/{l}` |
 | 3 | Estimator | Selects sections in the sheet (or elements in the model) → Request offers → vendors, optional deadline → Send | S12a | `POST /pricing/boqs/{b}/offer-requests` |
 | 4 | Vendor | Opens the request: "Fill from my pricebook", picks prices for the rest (remembered for this firm), submits; or uses Excel | `/vendor/requests/[id]` | `/pricing/vendor/requests/*` |
-| 5 | Estimator | Compares offers side by side with the estimate; copies one vendor's rates into the estimate | S15 | comparison, estimate |
-| 6 | Estimator | The BoQ changes → "Send update" → vendors confirm their prices | S15 | `POST /pricing/offer-requests/{r}/updates` |
+| 5 | Estimator | Compares offers side by side with the estimate; copies one vendor's rates into the estimate | Offers tab (S15) | comparison, estimate |
+| 6 | Estimator | The BoQ changes → "Send update" → vendors confirm their prices | Offers tab (S15) | `POST /pricing/offer-requests/{r}/updates` |
 
 ## FL-6 Library: encode the office standard
 

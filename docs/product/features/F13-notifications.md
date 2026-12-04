@@ -4,7 +4,11 @@
 > **Not built / differs:**
 > - Emails are plain text (`EmailDelivery`).
 > - The `model_version.ready` email after more than 2 minutes of parsing: not verified.
-> - Pricing-module kinds don't exist (P48).
+> - The pricing module's kinds (with the module on, F11's status) are named `pricing.*`, not as in the table below:
+>   the vendor is told `pricing.offer_requested`, `…_updated`, `…_reminder` and `…_closed` (in the app and by email)
+>   and gets `pricing.vendor_invited` / `pricing.vendor_linked` by email; the request's sender gets
+>   `pricing.offer_submitted` and `pricing.offer_declined` (category `offers`). No `deadline_soon` kinds, and
+>   submitted offers are not batched (`VendorMail`, `apps/app/src/modules/pricing/register.tsx`).
 
 ## Channels
 

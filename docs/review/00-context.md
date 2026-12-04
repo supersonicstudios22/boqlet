@@ -299,7 +299,7 @@ Schependomlaan archive states none). They are never committed.
 
 | ID | File | Source | Schema | Size | SHA-256 | Contents / why |
 |---|---|---|---|---|---|---|
-| S01 | wall-with-opening-and-window | buildingSMART/Sample-Test-Files `5030f65`, IFC4 ISO Reference View | IFC4 | 12 KB | `db648954…cf27` | tiny: one wall, one opening, one window (hand-written) |
+| S01 | wall-with-opening-and-window | buildingSMART/Sample-Test-Files `5030f65`, IFC4 ISO Reference View | IFC4 | 12 KB | `73b0e45d…7832` | tiny: one wall, one opening, one window (hand-written) |
 | S02 | column-straight-rectangle-tessellation | same | IFC4 | 4.6 KB | see script | tiny: one tessellated column (Constructivity) |
 | S03 | Simple-Scene Building-Architecture | same, IFC 2x3 TC1 | IFC2X3 | 92 KB | see script | SketchUp 2026 house (architecture) |
 | S04 | Simple-Scene Building-Structural | same, IFC 4.3 ADD2 | IFC4X3_ADD2 | 185 KB | see script | SketchUp 2026 house (structure), IFC4.3 |

@@ -29,7 +29,7 @@ rule has an id. Tests and code comments cite it (`// BR-07`).
 | BR-20 | **Saved means locked**, for every role including owner. Changes continue in the working version (P29). |
 | BR-21 | A BoQ has at most one working (non-saved) version; saving a version opens the next one in the same transaction, unless the BoQ is being confirmed. |
 | BR-22 | Saving a version (or submitting it, with approval on) needs a finished run that reflects current inputs, decisions and line edits. Open blocking questions are allowed and recorded on the version. |
-| BR-23 | Any change that would alter the current run's result (inputs, decisions used by it, adjustments) moves an `in_review` or `approved` revision back to `draft`. The user is warned, with the affected revisions listed, before the change is saved. |
+| BR-23 | Any change that would alter the current run's result (inputs, decisions used by it, adjustments) moves an `in_review` or `approved` revision back to `draft`. The user is warned, with the affected revisions listed, before the change is saved. Generate and the Excel edits import are refused instead (`409 revision_in_review`; [state machine](state-machines.md#boqrevision-working-and-saved-versions-p29)). |
 | BR-24 | With approval and four-eyes on, the submitter cannot approve or save the same version. |
 | BR-25 | Saving writes an Excel export and the position numbers frozen with the version. Later exports of a saved version return that same file. |
 | BR-26 | Version labels are sequential per BoQ (A, B, C... then AA, AB). They are never reused. |

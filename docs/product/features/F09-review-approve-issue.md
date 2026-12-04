@@ -2,8 +2,7 @@
 
 > **Status (2026-11-22):** Built. Working version, Save version, Confirm/Reopen, optional review and approval with four-eyes, project and org audit are built (`services/api/src/main/java/com/boqlet/api/boq/Boqs.java`, `apps/app/src/features/versions`). A confirmed BoQ may be archived and restored (P54 Q54, TF-096). Cancelled jobs, failed parses, failed or cancelled runs and review comments are audited (TF-034, TF-091); every `403` names the required role (TF-013); events past the plan's `auditLogRetentionDays` are deleted (BR-51, Q45). The review screen names who made each line edit and when (review WP-C3, C-13). A firm may leave the approval to the chosen reviewers and ask for strict four-eyes (approver ≠ saver); the other chosen reviewers are told who approved (review D-28, D171). Audit events say what changed (before and after of answers, line edits, manual lines; a published version and its note), §6 lists the names the code writes, an Excel import is `edits.imported`, and a question's earlier answers are on the Decisions page and in its CSV (review D-25, D168).
 > **Not built / differs** (also in [known limitations](../known-limitations.md)):
-> - With approval on, the working version is read-only while in review (the warning before an edit is the Withdraw button).
-> - The Changes tab is hidden from viewers without `seeAudit`/`editBoqs` (`boqs/[boqId]/page.tsx`).
+> - With approval on, the app shows a version in review or approved read-only (its edit permissions are off; Withdraw is the way back to `draft`); the API still takes edits and answers then, and withdraws the review, while Generate and the edits import answer `409 revision_in_review` ([state machine](../../domain/state-machines.md#boqrevision-working-and-saved-versions-p29)).
 
 ## Purpose
 
@@ -63,7 +62,8 @@ active.
      `revision.changes_requested`); `revision.submitted` names the reviewers (`reviewerIds`, `reviewerNames`) and
      `revision.approved` / `revision.changes_requested` say whether the reviewer was one of them (`chosenReviewer`).
    - Any edit while `in_review` or `approved` warns, then returns the revision to `draft` and
-     tells the reviewers the review was withdrawn (BR-23).
+     tells the reviewers the review was withdrawn (BR-23); Generate and the edits import are refused
+     until then (`409 revision_in_review`).
    - **Share links follow the check** (review A-46, DEC-42, D105): while approval is on, a link to
      a version that is not saved is made only by the project's lead or an approver; others share
      a saved version or "always the latest saved version" (`403 approval_required_for_share`).

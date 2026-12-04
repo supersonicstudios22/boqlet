@@ -454,6 +454,7 @@ or operator step it names is written down.
 | G-109 | G-006 (found while fixing, DEC-372) | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | partial | medium | — | fixed |  |
 | G-110 | The orchestrator's batch-3 `npm run test` (G-046, G-001) | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | leftover | low | — | fixed |  |
 | G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | fixed |  |
+| G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed |  |
 
 ---
 
@@ -3111,6 +3112,52 @@ or operator step it names is written down.
   `verify-quantities` (no engine input, API, worker or export). **Left to CI:** the nightly UI job's E-30 test at
   50,000 lines green (on the runner the 404 lost the race at 25,000; it now has no 404 to race).
 
+### G-121 · Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum
+- **Source:** the QA plan's draft (`1cb23688`, `docs/review/QA-PLAN.md` "Doc and code disagreements found") ·
+  **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **What exists (evidence):** eight places where the docs say otherwise than the code: (1) the pricing module is built
+  (`services/api/src/main/java/com/boqlet/pricing`, `apps/app/src/modules/pricing`, `packages/pricing-api/openapi-pricing.yaml`,
+  WP-D15, WP-D16) but `overview.md`, `screens.md`, `flows.md`, `plans-and-limits.md` and F13's status say it isn't;
+  (2) `screens.md` gives S39 as `/`, the code has it at `/app` (`apps/app/app/app/page.tsx`; `/` is the marketing page);
+  (3) F09's status hides the Changes tab from viewers, the workspace shows it to every project role (review C-14, G-016);
+  (4) editing in review: `state-machines.md` says any edit withdraws, F09's status that the version is read-only, while the
+  API withdraws on edits and answers (`Boqs.withdrawIfReview`) and refuses Generate and the edits import
+  (`BoqAccess.checkOpen(scope, false)` in `Runs.java`, `ImportEdits.java`: `409 revision_in_review`); (5) F10's and F19's
+  status blocks contradict themselves (rename and rebase both built and "not built"; a suspended org's write actions
+  both hidden and "visible"); (6) `overview.md` lists coordinate alignment (O1) and MFA (O9) as not built (D194, D-47);
+  (7) `00-context.md` gives S01's SHA-256 as S04's.
+- **Missing / wrong:** the docs (the code wins, CLAUDE.md).
+- **Fix approach:** verify each claim against the code, then correct the docs minimally, linking to the doc that owns
+  the topic.
+- **Files:** `docs/product/*`, `docs/domain/*`, `docs/architecture/{backend,database,frontend}.md`, `docs/review/00-context.md`.
+- **Acceptance criteria:** none of the eight left; no code changed.
+- **Tests:** none (docs only).
+- **Resolution (2026-12-04):** every claim held against the code; none was wrong. (1) **Pricing:** `overview.md`
+  (problem 5, the vendor row of the access table, O10 now built and optional, the "Intended vs built" row replaced by
+  the module's remaining gaps), `screens.md` (the intro says built and points at F11/F17/F20's status; S14/S15 are the
+  workspace's Offers tab, S32 and S37 `/{org}/settings/pricing`, S33 `/vendor/invite/[token]`; the module's nav
+  entries), `flows.md` (FL-4, FL-5 built, with their routes), `plans-and-limits.md` (no seeded plan has
+  `pricingModule`, so it is off until the admin sets it; the two limits are not registered), F13's status (the module's
+  `pricing.*` kinds from `VendorMail` and `register.tsx`, unlike the spec's table; no `deadline_soon`, no batching).
+  The same "deferred, P48" was in `architecture/backend.md` (the package row, and the `extension` row's "no module
+  registered"), `database.md` and `frontend.md` (the module's folder and registrations, `modules.ts`, the areas
+  route): corrected there too, each linking `modules.md`. (2) S39 `/app`. (3) F09's Changes-tab bullet removed (F08,
+  C-14 and `screens.md` S12d already said so). (4) `state-machines.md` owns it now: edits and answers withdraw the review
+  (reviewers told), the app shows the version read-only in review with Withdraw as the way back, Generate and the edits
+  import are refused with `409 revision_in_review`; BR-23 and F09 (status and §4) say the same in one clause and link
+  there. (5) F10's stale "Not built" bullet becomes the remaining limit ("Rename everywhere" doesn't rewrite edits,
+  answers or decisions keyed by the old id, as known-limitations says); F19's "the buttons stay visible" removed (C-46,
+  D140: hidden). (6) O1 states the alignment as built (asked from shared GlobalIds or map conversions, D194; grids not
+  read), O9 drops "no MFA" (D-47); the "Intended vs built" rows on alignment and admin MFA say the same. Found in the
+  same table and corrected with it, each against the code or its own status block: the "server-side grouping above
+  20,000 lines" row (built, B-19/E-30; now the filters still open there), the "earlier run read-only; searching
+  elements and line texts" row (built, D-33/E-31; now element names, earlier runs and saved versions), and O4's
+  "no AI name suggestions" (the opt-in and the operator's suggester seam are built, D-07; none ships). (7) S01
+  `73b0e45d…7832`, as `fetch-samples.sh`. `known-limitations.md` needed no change (it already said built for the
+  pricing module, MFA and alignment). `QA-PLAN.md`'s list notes the fix. Left unchanged: `roadmap.md` item 8 and the
+  v1 scope's "out" rows in `scope-and-acceptance.md` (still accurate as the remaining alignment work and as the v1
+  record). **Slow checks:** none: only `docs/` changed (no engine input, API, worker, export, app or contract).
+
 ## 6. Order of work
 
 Dependencies first, then severity, then the cheaper fix first within a severity.
@@ -3185,5 +3232,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 66 | G-057 | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | medium | — | S |
 | 67 | G-109 | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | medium | — | M |
 | 68 | G-110 | Engine read-back timing gate (50 ms of `process_time`) flakes on Windows: the clock ticks 15.6 ms and a loaded machine adds ticks | low | — | S |
+| 69 | G-121 | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.

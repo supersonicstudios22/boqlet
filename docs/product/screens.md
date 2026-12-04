@@ -8,7 +8,9 @@ All data screens must handle **loading** (skeletons, not spinners for whole page
 (explains the next action), **error** (message + retry; `404` page for not found/no access),
 and **read-only** (archived project, saved version, confirmed BoQ, insufficient role) states.
 
-Screens marked "(pricing module)" are **not built** (P48). Every other screen in the inventory
+Screens marked "(pricing module)" belong to the optional pricing module, built (WP-D15, WP-D16) and on only
+with the platform flag and the org's plan ([modules](../architecture/modules.md)); where it differs from the
+rows below is in the status blocks of F11, F17 and F20. Every other screen in the inventory
 exists at its route under `apps/app/app/` (2026-11-21); `/sign-up` is the set-password page for
 a setup, reset or invitation link, and without a link the public sign-up form while it is open
 (P57, F01); `/onboarding`'s invite step shows only when the plan has seats for colleagues
@@ -19,7 +21,7 @@ a setup, reset or invitation link, and without a link the public sign-up form wh
 | ID | Route | Who | Data (API) | Main actions |
 |---|---|---|---|---|
 | S01 | `/sign-in`, `/sign-up`, `/reset-password` | public | auth adapter (`/auth/*`) | sign in; sign up by email while open (P57); set a password from a link; ask for a reset link |
-| S39 | `/` | signed-in user | `GET /me` | land in the only or last org, pick one of several, or go to onboarding (F01 §3) |
+| S39 | `/app` | signed-in user | `GET /me` | land in the only or last org, pick one of several, or go to onboarding (F01 §3) |
 | S02 | `/onboarding` | user without org | `POST /orgs` | create org, invite |
 | S03 | `/invite/[token]` | public → user | `GET /invitations/{token}` | accept |
 | S04 | `/account` | user | `GET/PATCH /me`, notification prefs | edit profile, prefs, leave org |
@@ -43,8 +45,8 @@ a setup, reset or invitation link, and without a link the public sign-up form wh
 | S12g | … `?tab=exports` | project roles | exports | export, download, import edits from Excel |
 | S12h | … `?tab=versions` | project roles | saved versions, runs, review comments | open a saved version, compare, download its Excel, share |
 | S13 | `/{org}/projects/[p]/decisions` | lead, estimator, approver; viewer read-only | decisions | edit, clear, export CSV |
-| S14 | (pricing module) `/{org}/projects/[p]/pricing/offers` | lead, estimator, approver | offer requests | open |
-| S15 | (pricing module) `/{org}/projects/[p]/pricing/offers/[r]` | same | request, lines, vendors' status, offers, comparison | remind, send update, extend, close, use rates |
+| S14 | (pricing module) BoQ workspace `?tab=offers` | lead, estimator, approver | the BoQ's offer requests | open |
+| S15 | (pricing module) a request opened in the Offers tab | same | request, lines, vendors' status, offers, comparison | remind, send update, extend, close, use rates |
 | S16 | `/{org}/projects/[p]/library` | lead, estimator; approver, viewer read-only | project-layer presets | edit project dictionary / patches |
 | S17 | `/{org}/projects/[p]/settings` | lead; other project roles read-only | project, members | edit, members, archive |
 | S18 | `/{org}/projects/[p]/activity` | lead, approver | project audit | filter |
@@ -65,11 +67,11 @@ a setup, reset or invitation link, and without a link the public sign-up form wh
 | S29 | (pricing module) `/vendor/requests/[invitationId]` | vendor | request, lines, offer, own pricebooks | fill from pricebook, pick, price, import, submit, withdraw, decline |
 | S30 | `/{org}/setup` | owner, admin, library editor | org setup, presets, preview, names | setup wizard steps (F16), publish all; required before the dashboard on first start |
 | S31 | `/session-conflict` | signed-in user with another active session | `POST /sessions` 409 details | continue here (takeover) / cancel |
-| S32 | (pricing module) `/{org}/pricing/vendors` | org members (edit per setting) | vendor links, shared lists | invite, edit trades, resend, remove, open a vendor's list |
-| S33 | (pricing module) `/vendor-invite/[token]` | public → vendor | `GET /pricing/vendor-invitations/{token}` | accept (sign in / up) |
+| S32 | (pricing module) `/{org}/settings/pricing` (the vendor directory) | org members (edit per setting) | vendor links, shared lists | invite, edit trades, resend, remove, open a vendor's list |
+| S33 | (pricing module) `/vendor/invite/[token]` | public → vendor | `GET /pricing/vendor-invitations/{token}` | accept (sign in / up) |
 | S34 | (pricing module) `/vendor/firms`, `/vendor/profile` | vendor | linked firms, shared list per firm, profile | choose list per firm, leave, edit profile |
 | S35 | `/s/[token]` | anyone with the link | `/public/shares/{token}/*` | read sheet, line explanation, 3D, download if included |
-| S37 | (pricing module) `/{org}/pricing/pricebooks`, `/vendor/pricebooks` | org (edit per role) / vendor | pricebooks, items, history | edit, bulk edit, Excel template, import, copy |
+| S37 | (pricing module) `/{org}/settings/pricing` (with the rate list), `/vendor/pricebooks` | org (edit per role) / vendor | pricebooks, items, history | edit, bulk edit, Excel template, import, copy |
 | S38 | (pricing module) BoQ workspace `?tab=pricing` | lead, estimator, approver | estimate lines, sources, totals | fill remembered, pick a price, type, export |
 | S46 | `/help`, `/help/measuring`, `/help/contact` | signed-in user | `GET /support`, `POST /support/messages` | the in-app guide and "How boqlet measures", sections linked from Questions and Billing; the support address (review D-11); the support form, to the admin's inbox (review D-57) |
 | S45 | `/terms`, `/privacy` | public | `GET /legal/{kind}` | read the terms of use and the privacy notice the platform admin published (a placeholder until then; review D-10) |
@@ -83,8 +85,8 @@ settings pages; review C-09, D118), notifications bell, theme switch, user menu.
 name is not built. Left nav: Dashboard, Projects, Library, Settings. Over the page, the
 platform's running announcements, each dismissible per person (review D-57).
 Inside a project: a project sub-nav: Overview, Models, BoQs, Decisions, Library, Activity,
-Settings. Modules add entries through the extension points (pricing: "Offers" in the project,
-"Vendors" and "Pricebooks" in the org nav). The vendor area (`/vendor`, pricing module) has its
+Settings. Modules add entries through the extension points (pricing: the Pricing and Offers tabs of
+the BoQ workspace, "Request offers" on the sheet's ticked lines, "Pricing" in the org nav and org settings). The vendor area (`/vendor`, pricing module) has its
 own minimal chrome, with no org navigation.
 
 ## Wireframes

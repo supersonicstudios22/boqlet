@@ -28,7 +28,7 @@ getBoq(models, rules, classifications, dictionaries, decisions) -> BoqResult
 4. **Every firm, client and country measures differently** (deductions, units, what counts as an
    item, codes and grouping). Model-based take-off tools (CostX, RIB iTWO, Revit schedules) are
    rigid, expensive, tied to one vendor, or not built for BoQs.
-5. **Pricing runs on email and Excel.** (Addressed only by the optional pricing module, not built.)
+5. **Pricing runs on email and Excel.** (Addressed only by the optional pricing module, O10.)
 
 ## Who it is for
 
@@ -42,7 +42,7 @@ Personas, markets and jobs to be done: [personas.md](personas.md).
 | Firm staff | Org user (uses a seat) | Org: `owner`, `admin`, `library_editor`, `member`. Project: `lead`, `estimator`, `approver`, `viewer` | Owners and admins run the org (members, settings, billing, usage, audit). Library editors encode the office standard. Leads, estimators and approvers produce, check and confirm BoQs. Viewers read. |
 | Client / investor | Public share link, no account (P28) | — | Read one BoQ version: sheet, explanation, 3D |
 | The operator | Platform admin | `users.platform_role = 'admin'` | Admin console: orgs, users, seats, usage, funnel, health. Metadata only, never project content (BR-57) |
-| Contractor / supplier | Vendor user (pricing module) | **not built** (P48) | Pricebooks, offer requests |
+| Contractor / supplier | Vendor user (pricing module, P28) | a boqlet account with a vendor profile, linked to firms by invitation (F17) | Pricebooks, offer requests |
 
 Who may do what: [../domain/permissions.md](../domain/permissions.md) (enforced in
 `services/api/.../project/ProjectAccess.java` and `OrgAccess`).
@@ -54,16 +54,16 @@ These outcomes are the yardstick for every feature and test. The test plans map 
 
 | Id | Outcome | Features | State |
 |---|---|---|---|
-| **O1** | **From IFC models to a measured, coded BoQ in minutes**: several discipline models per project, federated into one BoQ, nothing counted twice | F03, F04 | Capability built; accuracy not yet validated against a professional BoQ (review B-17, PRD-007; validation is D-01). Not built: coordinate alignment |
+| **O1** | **From IFC models to a measured, coded BoQ in minutes**: several discipline models per project, federated into one BoQ, nothing counted twice | F03, F04 | Capability built; accuracy not yet validated against a professional BoQ (review B-17, PRD-007; validation is D-01). Coordinate alignment is asked from shared objects or georeferencing, never applied silently (D194); grids are not read ([known-limitations.md](known-limitations.md)) |
 | **O2** | **Measure the firm's own way**: rule sets, classifications with item numbers and item texts, and dictionaries as versioned presets; a setup wizard for the first ones | F10, F16 | Built. Gaps: wizard simplified, scope rules not editable |
 | **O3** | **Trust every number**: each line explains itself ("How it is calculated", formula, parameters, element shares), and line ↔ elements link both ways in the 3D viewer | F06, F07 | Capability built; accuracy not yet validated against a professional BoQ (review B-17, PRD-007) |
-| **O4** | **Nothing silently dropped**: everything the engine can't decide becomes a question; answers are kept and carried across versions and BoQs; work not in the models is flagged as the user's to add | F05, F06 | Built. Gap: no AI name suggestions; unknown local-language names are the main source of questions |
+| **O4** | **Nothing silently dropped**: everything the engine can't decide becomes a question; answers are kept and carried across versions and BoQs; work not in the models is flagged as the user's to add | F05, F06 | Built. Gap: no AI name suggester ships (an operator's can be plugged in, review D-07); unknown local-language names are the main source of questions |
 | **O5** | **Keep up with design changes**: a new model version re-runs with earlier answers and edits, and a change report shows what changed, line by line | F08 | Built |
 | **O6** | **Edit, version and confirm**: full line editing with live co-editing, locked saved versions, optional review and approval, confirm and reopen, audit log | F06, F09 | Built |
 | **O7** | **Hand it over**: Excel export (run, frozen version, change report) with edits imported back, and public read-only share links | F12, F18 | Built. Workbooks recalculated in LibreOffice in CI (review B-11); not yet opened in Excel |
 | **O8** | **Run the firm's account**: org, invitations, roles, one active session per account, notifications, plans and limits | F01, F02, F13, F14, F15 | Built: public sign-up (a platform setting, off by default) and self-service password reset by email, plans the platform admin configures (P57). Not built: a payment provider (prices are shown, not charged), stronger bot protection than a hidden field and throttling, trial and downgrade handling |
-| **O9** | **Operate the platform**: admin console with usage, funnel and health, metadata only | F19 | Built. Gaps: no MFA, revenue is the configured prices (nothing is charged), email bounces only as refused at send time |
-| O10 | (Pricing module) pricebooks, estimates, offer requests to vendors | F11, F17, F20 | **Not built** (P48): contract only |
+| **O9** | **Operate the platform**: admin console with usage, funnel and health, metadata only | F19 | Built (platform admins need a second factor, review D-47). Gaps: revenue is the configured prices (nothing is charged), email bounces only as refused at send time |
+| O10 | (Pricing module) pricebooks, estimates, offer requests to vendors | F11, F17, F20 | Built as an optional module, off unless the platform and the org's plan switch it on (WP-D15, WP-D16; gaps in [known-limitations.md](known-limitations.md)) |
 
 ### Main journeys (as built)
 
@@ -141,13 +141,13 @@ Planned in the specs but **not built**:
 | Default presets chosen per project | F02 | Defaults come from the org's starred presets or the wizard's "Publish all" |
 | Scope rules editable per model / BoQ | F03, D44 | Stored and used by the engine; the UI only shows them |
 | Large uploads (> 100 MB) | F03 | Multipart in 16 MiB parts with retries; resume in the same tab only (A-40). A model can be removed (archived, P54 Q50); a version can't be deleted from the UI |
-| Server-side grouping above 20,000 lines; three-line item-text clamp | F06 | The client loads every line of the run, 20,000 per request, and groups them in the browser |
+| Every sheet filter above 20,000 lines | F06 | Above 20,000 lines the sheet groups on the server (review B-19, E-30); there the IFC class, type and "only these lines" filters and the family and material menus don't apply ([known-limitations.md](known-limitations.md)) |
 | Setup wizard as specified | F16 | Simplified: steps 2 and 3 are the full editors; no "Suggest codes", no "setup in progress by…" |
-| Pricing module (vendors, pricebooks, estimates, offer requests) | P32–P36, F11, F17, F20 | Deferred (P48). Only `openapi-pricing.yaml` and the core's extension points exist; `packages/pricing-ui` does not exist |
-| AI name suggestions; coordinate alignment between models | v1 scope "out" | Settings type exists for AI; federation assumes shared coordinates and warns |
+| Parts of the pricing module | F11, F17, F20 | Built as an optional module (WP-D15, WP-D16); not built: exchange rates in the estimate, offer request attachments, the comparison's Excel export, "sent to N vendors" badges, deadline reminders ([known-limitations.md](known-limitations.md)) |
+| An AI name suggester; coordinate alignment from grids, applied in the viewer | v1 scope "out" | The org opt-in and the operator's suggester seam are built, no suggester ships (review D-07); alignment is asked from shared GlobalIds or map conversions (D194), not from grids, and the viewer shows models as modelled ([known-limitations.md](known-limitations.md)) |
 | Languages other than English | P07, F15 | Infrastructure only; engine log texts are still English strings. The org's number and date formats apply everywhere (TF-021); imperial projects show and export converted quantities (review D-09, D156), with no imperial presets or descriptions |
-| Opening an earlier run read-only; searching elements and line texts (the ⌘K palette searches names, review C-09) | F04 §5 (FE-048), FE-034 | Deferred ([known-limitations.md](known-limitations.md)) |
-| Admin MFA, revenue received, email health | F19 | Revenue is shown at the configured prices (review D-21); health counts refused webhooks (D-15) and the emails the SMTP server refused at send time, not bounces reported later by email (D-57); every admin read is audited (P54 Q59) |
+| Searching element names, earlier runs and saved versions | F04 §5 (FE-048), FE-034 | The ⌘K palette searches names, the current runs' lines by text or code and elements by GlobalId (review C-09, E-31); an earlier run of the working version opens read-only (review D-33) ([known-limitations.md](known-limitations.md)) |
+| Revenue received, email health | F19 | Revenue is shown at the configured prices (review D-21); health counts refused webhooks (D-15) and the emails the SMTP server refused at send time, not bounces reported later by email (D-57); every admin read is audited (P54 Q59) |
 | Separate staging environment | P51 | A future todo |
 | Success measures "instrumented from day one" | below | Partly: usage events per job, and the admin funnel (setup → model → BoQ → saved → shared, with median hours) |
 

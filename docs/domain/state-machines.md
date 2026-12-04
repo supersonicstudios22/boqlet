@@ -78,9 +78,9 @@ stateDiagram-v2
   [*] --> draft: BoQ created, a version saved (the next working version), or BoQ reopened
   draft --> issued: save version (approvalRequired off)
   draft --> in_review: submit (approvalRequired on)
-  in_review --> draft: request changes (comment required), or any edit (review withdrawn)
+  in_review --> draft: request changes (comment required), withdraw, or an edit or answer (review withdrawn)
   in_review --> approved: approve (four-eyes: approver != submitter)
-  approved --> draft: any edit to inputs, decisions or line edits
+  approved --> draft: withdraw, or an edit to inputs, decisions or line edits (review withdrawn)
   approved --> issued: save the approved version
   issued --> [*]
 ```
@@ -88,10 +88,13 @@ stateDiagram-v2
 Rules:
 - `draft` is the **working version**, shown as "Working"; `issued` is a **saved version**,
   shown as "Saved". Review states exist only when the org has `approvalRequired` on.
-- **Edits allowed only in `draft`.** Changing inputs, line edits, manual lines or project
+- **Edits happen in `draft`.** Changing inputs, line edits, manual lines or project
   decisions that the current run uses, while `in_review` or `approved`, sends it back to `draft`
-  (the UI warns first). Decisions are project-wide, so one answer can reopen several revisions;
-  the UI lists which.
+  and tells the reviewers (`revision.review_withdrawn`, BR-23). Decisions are project-wide, so one
+  answer can reopen several revisions; the UI warns first and lists which. The app shows the
+  version itself read-only while in review or approved (Withdraw returns it to `draft`). **Generate**
+  and the **Excel edits import** don't withdraw: they are refused with `409 revision_in_review`
+  until the revision is `draft` again.
 - **Save / submit preconditions:** `currentRunId` set, that run finished, and it uses the
   current inputs, decisions and line edits (no pending changes). Blocking questions don't
   prevent saving; their count is stored on the version (P29).

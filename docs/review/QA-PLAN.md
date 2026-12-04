@@ -143,6 +143,8 @@ Items of the prompt's coverage list that boqlet does not have (or has decided ag
 
 ## Doc and code disagreements found (the plan follows the code)
 
+All eight are fixed in the docs by G-121 (2026-12-04, `docs/review/GAPS.md`).
+
 1. **The pricing module is built, several docs say it isn't.** `docs/product/overview.md` (problem 5, the access table,
    O10, "Intended vs built"), `screens.md` (line 11 and the "(pricing module)" rows), `flows.md` (FL-4, FL-5 "Not
    built"), `plans-and-limits.md` ("the pricing module isn't built, P48") and F13's status say not built; the code has

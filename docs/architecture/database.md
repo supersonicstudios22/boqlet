@@ -51,7 +51,8 @@ preset new in the files is created. Published versions are never changed, so BoQ
 keep their numbers; BoQs on the system default and new projects take the new version. On a fresh database V5 has
 just seeded the same files and nothing is published.
 
-No pricing tables exist (the module is deferred, P48).
+The pricing module's tables are in the schema `pricing`, migrated from its own Flyway location
+`db/migration-pricing` only while the module is on ([modules.md](modules.md)).
 
 ## Logical columns
 

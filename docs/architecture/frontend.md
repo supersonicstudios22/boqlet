@@ -117,7 +117,7 @@ apps/app/
     (app)/[org]/library/…
     (app)/[org]/settings/{general,members,billing,usage,audit,shares}/page.tsx, [section]/page.tsx (module sections)
     (app)/[org]/setup/page.tsx         # setup wizard (F16)
-    (app)/areas/[area]/[[...segments]]/page.tsx   # module areas (area.routes); none registered
+    (app)/areas/[area]/[[...segments]]/page.tsx   # module areas (area.routes): the pricing module's /vendor
     (admin)/admin/{,orgs,orgs/[orgId],users,plans,plans/new,plans/[planId],settings,funnel,health}/page.tsx   # platform admin console (F19)
   src/
     api/            client.ts, keys.ts (query keys), hooks/<resource>.ts, errors.ts, global-errors.ts, query-client.ts
@@ -129,18 +129,20 @@ apps/app/
                     library, models, notifications, orgs, projects, questions, settings, setup, shares,
                     versions, viewer (three.js)
     extensions/     the extension registries (nav, workspace tabs, selection actions, line badges,
-                    settings sections, areas, notification kinds); empty by default
+                    settings sections, areas, notification kinds); empty without a module
+    modules/pricing/ the pricing module's screens and its registration (register.tsx)
     components/     ui/ (shadcn), shell/, errors/ (incl. the limit dialog), shared components
     i18n/           config.ts, request.ts, engine-message.ts, units.ts, use-relative-time.ts
     lib/            permissions.ts, utils.ts
-    modules.ts      the only place a module would be registered (MODULES = [])
+    modules.ts      the only place a module is registered (pricing, behind MODULE_PRICING=1)
   messages/en/*.json, messages/en-XA/ (generated pseudo-locale)
   e2e-java/         Playwright browser tests against Java (playwright.java.config.ts)
 ```
 
-There is no `packages/pricing-ui` (the pricing module is deferred, P48). Its planned shape:
-`src/register.ts` registering routes (`[org]/pricing/*`, `/vendor/*`, `/vendor-invite/[token]`),
-tabs, actions, badges, nav items and the `pricing` i18n namespace with the core registries.
+The pricing module lives in `src/modules/pricing` (not a `packages/pricing-ui` package): `register.tsx` registers
+the BoQ workspace's Pricing and Offers tabs, "Request offers" on the sheet's ticked lines, the org settings section
+and nav item, the vendor area `/vendor`, the vendor account kind, its notification kinds and the admin console's
+Vendors section, with its `pricing` i18n namespace ([modules.md](modules.md)).
 
 ## Data layer rules
 

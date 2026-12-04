@@ -5,7 +5,6 @@
 > - The Vendors section (counts only) comes with the pricing module (review D-62); platform admins need a second factor for the console (review D-47).
 > - Email bounces are the emails the SMTP server refused for good while boqlet sent them (a 5xx reply, an address that can't be one); a bounce the receiving server reports later, by email to the sender address, is not read (review D-57). Support messages are answered by email, not threaded in the console; announcements go to everyone, in one language, not to the orgs on a plan.
 > - Revenue is the configured prices of the orgs on a priced plan, per month (review D-21): what the plans would bring, not money received (nothing is charged, P57, D7); there is no "comped" flag, so an org given a priced plan for free counts like one billed by hand.
-> - A suspended org's writes return `409 org_suspended` but the buttons stay visible.
 
 ## Purpose
 
