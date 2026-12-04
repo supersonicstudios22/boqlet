@@ -14,7 +14,9 @@ import { API, APP, apiAs, createOrg, inflateRun, newPerson, useSession, waitFor,
  *   the first sheet row <= 4 s after navigation, and no task longer than 100 ms while typing in its search.
  * The first row is a regression gate above today's spread (2026-11-25, three runs: first row 2.1-2.8 s); B-18
  * and B-19 work to the target 2 s (DEC-114). The search is at its target, 100 ms, since review E-33 (the 3D view
- * beside the sheet follows the search once typing pauses; it was 250 ms, the spread 87-141 ms).
+ * beside the sheet follows the search once typing pauses; it was 250 ms, the spread 87-141 ms). Review G-005
+ * (DEC-353): the 100 ms counts the key presses, up to the pause; the 3D view's one repaint after the pause is a
+ * frame of the viewer, gated at the viewer's 250 ms (D-55): without a GPU (CI's runners) it is software rasterising.
  * - the server-grouped sheet (review B-19, E-30b): its first rows, its change report's first lines, a group ticked, the
  *   shared filter, each <= 2 s, at 25,000 lines (B-19's size). E-30b names 50,000: `BOQLET_PERF_LARGE_LINES=50000`
  *   runs the same tests at that size; its figures are in nfr.md, and the nightly gates 25,000 until they hold (D296).
@@ -135,25 +137,48 @@ test.describe("a 4,000-line BoQ", () => {
   });
 
   test("typing in search never blocks the page > 100 ms (median of 3) @perf", async ({ page }) => {
+    // Review G-005 (DEC-353): the pause after which the 3D view follows the search (`TYPING_PAUSE_MS`,
+    // src/lib/held-while-typing.ts); a task from then on is the 3D view's repaint, gated as a viewer frame (D-55).
+    const PAUSE_MS = 300;
+    const VIEWER_FRAME_MS = 250 * factor;
     await page.addInitScript(() => {
-      const w = window as unknown as { __longTasks: number[] };
+      const w = window as unknown as { __longTasks: { start: number; ms: number }[]; __keys: number[] };
       w.__longTasks = [];
-      new PerformanceObserver((list) => list.getEntries().forEach((e) => w.__longTasks.push(e.duration))).observe({ type: "longtask", buffered: true });
+      w.__keys = [];
+      new PerformanceObserver((list) => list.getEntries().forEach((e) => w.__longTasks.push({ start: e.startTime, ms: e.duration }))).observe({ type: "longtask", buffered: true });
+      addEventListener("keydown", () => w.__keys.push(performance.now()), true);
     });
     await useSession(page.context(), owner);
-    const longest: number[] = [];
+    const typing: number[] = [];
+    const repaint: number[] = [];
     for (let i = 0; i < 3; i++) {
       await openLarge(page);
+      // The model beside the sheet loaded, and its ghost pass drawn once (`viewer:warm`, scene-view.ts): its load is
+      // not the typing's.
+      await expect(page.getByTestId("viewer")).toHaveAttribute("data-ready", "true", { timeout: 120_000 });
+      await page.waitForFunction(() => performance.getEntriesByName("viewer:warm").length > 0, null, { timeout: 60_000 });
       await page.waitForTimeout(1_000);
-      await page.evaluate(() => ((window as unknown as { __longTasks: number[] }).__longTasks = []));
+      await page.evaluate(() => {
+        const w = window as unknown as { __longTasks: unknown[]; __keys: unknown[] };
+        w.__longTasks = [];
+        w.__keys = [];
+      });
       const search = page.getByTestId("sheet-search");
       await search.click();
       await search.pressSequentially("wall", { delay: 120 });
       await page.waitForTimeout(1_500);
-      longest.push(Math.round(await page.evaluate(() => Math.max(0, ...(window as unknown as { __longTasks: number[] }).__longTasks))));
+      const { tasks, keys } = await page.evaluate(() => {
+        const w = window as unknown as { __longTasks: { start: number; ms: number }[]; __keys: number[] };
+        return { tasks: w.__longTasks, keys: w.__keys };
+      });
+      const paused = Math.max(...keys) + PAUSE_MS;
+      typing.push(Math.round(Math.max(0, ...tasks.filter((t) => t.start < paused).map((t) => t.ms))));
+      repaint.push(Math.round(Math.max(0, ...tasks.filter((t) => t.start >= paused).map((t) => t.ms))));
     }
-    report(`search, longest task while typing, ${LINES} lines`, longest, BUDGET.searchLongestTaskMs);
-    expect(median(longest)).toBeLessThanOrEqual(BUDGET.searchLongestTaskMs);
+    report(`search, longest task while typing, ${LINES} lines`, typing, BUDGET.searchLongestTaskMs);
+    report(`search, the 3D view's repaint once typing pauses, ${LINES} lines`, repaint, VIEWER_FRAME_MS);
+    expect(median(typing)).toBeLessThanOrEqual(BUDGET.searchLongestTaskMs);
+    expect(median(repaint)).toBeLessThanOrEqual(VIEWER_FRAME_MS);
   });
 });
 

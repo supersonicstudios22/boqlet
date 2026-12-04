@@ -246,11 +246,15 @@ and writes drafts, so the dialog saves pending edits first and loads the draft a
 - Sheet payload (review B-18): the line list carries each line's trace as a summary (its formula, its
   source line, and per element the guid, quantity and model the filters and the viewer need); the line
   detail reads the full trace from `/lines/by-key`. The API gzips JSON. The viewer repaints once per
-  frame, in one batched texture write (review D-55). Typing in the search re-renders the grid per key; the 3D view beside it
-  keeps the last settled search until typing pauses for 300 ms (`lib/held-while-typing.ts`, a memoised viewer, review
-  E-33), so its repaint over every element is once per pause, not per key. The shared filters are an external
-  store (`useSyncExternalStore`), whose updates React renders synchronously: a `useDeferredValue` on top made it
-  worse (256 ms, N-37). Budget: no task over 100 ms while typing at 4,000 lines (nightly perf spec).
+  frame, in one batched texture write (review D-55). The shared filters are an external store
+  (`useSyncExternalStore`), whose updates React renders synchronously; the grid filters on a `useDeferredValue` of
+  them (review G-005), so a key press renders the box and the chips, and the filter, the rows and their commit follow
+  in a render the next key interrupts. The 3D view beside the grid keeps the last settled search until typing pauses
+  for 300 ms (`lib/held-while-typing.ts`, a memoised viewer, review E-33), so its repaint over every element is once
+  per pause, not per key; the viewer draws its ghost pass once, empty, when idle after a model is in (`SceneView.warmUp`),
+  so the first ghosted frame doesn't build its program and pipeline (90-200 ms without a GPU, G-005). Budgets: no task
+  over 100 ms while typing at 4,000 lines, the 3D view's repaint after the pause at most 250 ms (nightly perf spec,
+  DEC-353).
 - The BoQ workspace route loads the sheet only; every other tab (Review, Questions, Viewer, Changes, Log, Setup,
   Exports, Versions), the line detail and the header's and sheet's dialogs (save, submit, request changes, reopen,
   share, a reason) are `next/dynamic` chunks loaded when first shown (review E-33): 368 of its 400 KiB budget

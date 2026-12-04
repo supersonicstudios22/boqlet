@@ -1,7 +1,7 @@
 "use client";
 
 import { Tooltip } from "@/components/ui/tooltip";
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { getCoreRowModel, useReactTable, type ColumnDef, type VisibilityState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp, Box, ChevronDown, ChevronRight, Columns3, Download, Ellipsis, FileUp, GripVertical, Plus, Undo2 } from "lucide-react";
@@ -378,7 +378,10 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const filterData = useFilterContext(run, all, filters, wantFacts);
   const options = useMemo(() => facets(all), [all]);
   const factValues = useMemo(() => factOptions(all, filterData.context.facts ?? null), [all, filterData.context.facts]);
-  const filtered = useMemo(() => filterLines(all, filters, codeSystem, filterData.context), [all, filters, codeSystem, filterData.context]);
+  // Review G-005: the lines follow the filters in a deferred render, so a key press in the search answers at once (the
+  // box and the chips) and the grid's filter, rows and commit come after it, interruptible by the next key.
+  const listFilters = useDeferredValue(filters);
+  const filtered = useMemo(() => filterLines(all, listFilters, codeSystem, filterData.context), [all, listFilters, codeSystem, filterData.context]);
   const groups = useMemo(() => topGroups(all, codeSystem), [all, codeSystem]);
   const models3d = useMemo(() => viewerModels(run), [run]);
   // The viewer colours "edited" from the sheet's current edits (F07 §5).

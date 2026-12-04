@@ -308,6 +308,26 @@ export class SceneView {
     this.fit();
     performance.mark(`viewer:drawn:${model}`);
     this.outline(added, 0, 0, [], []);
+    this.warmUp();
+  }
+
+  /**
+   * The ghost pass drawn once, with nothing in it, while the page is idle after a model is in (review G-005). Its
+   * program and pipeline are otherwise built on the frame that first ghosts something (a filter, or the search once
+   * typing pauses), and without a GPU (software WebGL, as on CI's runners) building them held that frame and the page
+   * about 90 ms on the review machine and, by the nightlies, about 200 ms on the runners (`renderer.compile` alone left
+   * the pipeline to the first draw). No element is ghosted yet, so the pass culls every vertex: the picture doesn't change.
+   */
+  private warmUp() {
+    const idle = typeof requestIdleCallback === "function" ? (run: () => void) => requestIdleCallback(run, { timeout: 2_000 }) : (run: () => void) => setTimeout(run, 200);
+    idle(() => {
+      if (this.disposed) return;
+      const off = this.batches.filter((b) => !b.ghost.visible);
+      for (const b of off) b.ghost.visible = true;
+      this.renderer.render(this.scene, this.camera);
+      for (const b of off) b.ghost.visible = false;
+      performance.mark("viewer:warm");
+    });
   }
 
   private addBatch(items: ElementGeometry[]): Batch {
