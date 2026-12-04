@@ -331,6 +331,7 @@ class RuleEngine:
         self.lines: dict[tuple[Any, ...], dict[str, Any]] = {}
         self.lines_by_rule: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.matched: set[str] = set()
+        self.taken_by: dict[str, set[str]] = defaultdict(set)   # guid -> ids of the item rules that take it
         self.excluded: set[str] = set()
         self.forced: dict[str, str] = {}               # guid -> rule id an `unmatched` answer assigned (E-10)
         self.out_of_scope: set[str] = set()           # left out by the rule set's scope
@@ -865,6 +866,7 @@ class RuleEngine:
                 code="log.match.rule_selected", params=dict(ruleId=i['id'], label=i.get('label', ''), count=len(take)))
             for e in take:
                 self.matched.add(e["guid"])
+                self.taken_by[e["guid"]].add(i["id"])
                 parts = self.parts_of(i, e)
                 self.check_part_volumes(i, e, parts)
                 for part in parts:
@@ -886,6 +888,16 @@ class RuleEngine:
         if decided_out:
             self.log.info("decision", f"{len(decided_out)} element(s) excluded by user answers",
                 code="log.decision.excluded", params=dict(count=len(decided_out)))
+
+    def measured_as(self, family: str) -> set[str]:
+        """Elements an item rule of that family takes, by the rule's declared `family` (a rule that declares none
+        counts as any family). A-07's slab checks ask for "planar": a slab a terrain or count rule takes is not priced
+        as a floor (review G-050)."""
+        def of(rule: dict[str, Any]) -> bool:
+            declared = rule.get("family")
+            return declared is None or family in (declared if isinstance(declared, list) else [declared])
+        rules = {i["id"] for i in self.rules["items"] if of(i)}
+        return {g for g, ids in self.taken_by.items() if ids & rules}
 
     def double_claims(self) -> set[tuple[str, str]]:
         """Elements two or more rules claim for the same purpose ("body", "finish"...): one

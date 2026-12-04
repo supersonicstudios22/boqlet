@@ -401,7 +401,7 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
     # plausibility (A-07, A-08): what an element is and how big it is; warnings only, never a number
     geometry = {e["id"]: e["quantities"]["geometry"] for m in models for e in m["parsed"]["elements"]}
     boxes = {g: b for m in models for g, b in m["boxes"].items()}
-    plausible = (element_warnings(elements, geometry, eng.matched, resolution)
+    plausible = (element_warnings(elements, geometry, eng.measured_as("planar"), resolution)
                  + line_warnings(item_lines, elements, building, resolution)
                  + unhosted_warnings(elements, boxes, {m["id"]: m["fileName"] for m in models
                                                        if not m["parsed"]["stats"].get("openingCount")}))

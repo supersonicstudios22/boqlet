@@ -115,3 +115,21 @@ def test_s07_pad_2_is_one_terrain_line_by_plan_area_with_the_switch():
     assert {t["guid"] for t in on[0]["trace"]["elements"]} == pads
     assert on[0]["quantity"] == pytest.approx(149.42 + 287.34, abs=0.02)
     assert on[0]["quantity"] == pytest.approx(off[0]["quantity"], abs=0.01)
+    # G-050: once the terrain item takes the pads, A-07 no longer asks whether "Pad 2" is a slab; the piles' stays
+    warned = {w["params"].get("typeName") for w in run(doc, terrain=True)["warnings"]
+              if w["code"] == "implausible" and w["params"].get("check", "").startswith("slab")}
+    assert "Pad 2" not in warned and "600mm Diameter" in warned
+
+
+def slab_name_warnings(result, name_word="pad"):
+    return [w for w in result["warnings"] if w["code"] == "implausible" and w["params"].get("check") == "slab_name"
+            and w["params"].get("word") == name_word]
+
+
+def test_a_pad_the_terrain_item_measures_raises_no_slab_warning(bridge_doc):
+    """G-050 (A-07, D-43): with the switch off the pad is on the slab line and A-07 asks whether it is a slab; on, the
+    terrain item (a countable rule, by plan area) takes it and no slab rule prices it, so the question is noise."""
+    pad = next(e["id"] for e in bridge_doc["elements"] if e.get("name") == "Pad:Pad 1:4711")
+    off = slab_name_warnings(run(bridge_doc))
+    assert [w["guids"] for w in off] == [[pad]]
+    assert slab_name_warnings(run(bridge_doc, terrain=True)) == []

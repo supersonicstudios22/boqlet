@@ -61,7 +61,8 @@ def _words(*texts: Any) -> set[str]:
 def element_warnings(elements: list[dict[str, Any]], geometry: dict[str, dict[str, Any]], measured: set[str],
                      resolution: dict[str, Any] | None) -> list[dict[str, Any]]:
     """Per element type: slabs thicker than wide or than the limit, slabs named like piles, pads or caps.
-    `geometry`: GlobalId -> the parser's geometry block (oriented box); `measured`: elements a rule measures."""
+    `geometry`: GlobalId -> the parser's geometry block (oriented box); `measured`: elements a planar rule measures
+    (`Engine.measured_as("planar")`): a slab only a terrain or count rule takes is not priced as a slab (G-050)."""
     max_t, _, words = settings_of(resolution)
     groups: dict[tuple[str, str, Any], dict[str, Any]] = {}
 

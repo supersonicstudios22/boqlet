@@ -439,7 +439,7 @@ or operator step it names is written down.
 | G-102 | C-56 (found while fixing G-042) | The shell's top bar is 4 px wider than a 360 px screen (the account menu) | leftover | low | — | fixed | 7e98a323 |
 | G-103 | G-102 (found while fixing) | The dashboard's Projects heading row is 14 px wider than a 320 px screen | leftover | low | — | fixed | 6f3abb7f |
 | G-104 | G-029 (found while fixing) | Building floor areas count site pads, piles, reference levels and landscape walls (S07 677 m2 for 346, S09 226 for 86) | partial | medium | — | open |  |
-| G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | open |  |
+| G-050 | Found by G-013 (D-43, A-07) | With terrain measured by area, A-07 still asks whether a Revit pad the terrain item measures is a slab | leftover | low | — | fixed |  |
 | G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | open |  |
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | fixed | 16bd6f0f |
 | G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | open |  |
@@ -2321,6 +2321,27 @@ or operator step it names is written down.
 - **Acceptance criteria:** S07 with `measure_terrain` on has no `slab_name` warning for "Pad 2"; off, the warning stays
   (`test_s07_warns_on_pad_2_and_the_600mm_piles`); compare-baseline 0 differences on the default configs.
 - **Tests:** a case in `test_infrastructure_terrain.py` (the built pad) and the slow S07 case.
+- **Resolution:** A-07's slab checks (`slab_name` and `slab_thickness`) now look only at slabs a **planar** item rule
+  measures. The rule engine records which item rules take each element (`Engine.taken_by`) and
+  `Engine.measured_as(family)` returns the elements an item rule of that declared `family` takes (a rule that
+  declares no family counts as any, so a user rule set without families keeps every warning); the pipeline passes
+  `measured_as("planar")` to `plausibility.element_warnings` instead of every matched element. Rule-agnostic, as
+  planned: no rule id in Python, it reads the rule's own `family` (as-modelled's `terrain` is `countable`,
+  `slabs` and `slab-concrete` are `planar`). Chosen over "leave out elements measured by a formula over
+  `footprint_area`", which would key the check on a quantity expression. Every warned slab in the baseline (S07's
+  "Pad 2", "600mm Diameter", "600 x 600 x 900mm"; S08's piles and pile caps) is taken by `slabs`, so the default
+  configurations keep all their warnings. `docs/architecture/engine.md` (plausibility) says so. Tests:
+  `engine/tests/test_infrastructure_terrain.py` `test_a_pad_the_terrain_item_measures_raises_no_slab_warning` (the
+  built pad: one `slab_name` warning with the switch off, none on) and the slow
+  `test_s07_pad_2_is_one_terrain_line_by_plan_area_with_the_switch`, extended: with the switch on "Pad 2" is no longer
+  warned and "600mm Diameter" still is; both fail without the fix and pass with it. `test_plausibility.py` (incl. the
+  slow `test_s07_warns_on_pad_2_and_the_600mm_piles`, switch off) green; `test_duplex.py` 60 passed; `ruff`, `mypy`
+  green. **Engine compare** `--only S07-default S07-house S07-standard S07-tweaked S08-default F01-default F01-house`
+  (every run with a slab warning): 0 differences. **Stack compare** `--only S07-default S08-default F01-default`
+  after `local:up`: 0 differences. Nothing to recapture. Slow checks this diff needs in the batch: the engine and
+  stack layers of compare-baseline and `verify-quantities` (an engine change); it can't affect the app, Java or the
+  contract (`git diff --stat`: `engine/ifc_boq/rules.py`, `engine/ifc_boq/pipeline.py`,
+  `engine/ifc_boq/plausibility.py`, `engine/tests/test_infrastructure_terrain.py`, docs).
 
 
 ### G-105 · Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence
