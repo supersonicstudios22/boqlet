@@ -323,7 +323,11 @@ test.describe(`a ${LARGE.toLocaleString("en")}-line BoQ (review B-19, E-30b)`, (
  * corpus, so the Viewer tab of the Duplex BoQ is served a synthetic one in place of its model version's scene and
  * geometry (`page.route`): 200,000 one-metre boxes on a grid, one glTF node per GlobalId sharing one mesh, as the
  * engine writes them. Measured: the cold load to every element drawn, picking (the `viewer:pick` measure, median of
- * 3 clicks), and the longest main-thread task while changing the colour mode and while orbiting (medians of 3).
+ * 3 clicks), and the longest main-thread task while changing the colour mode (until its frame is on the canvas,
+ * `viewer:shown`, and a second on) and while orbiting (medians of 3). Review G-109 (DEC-373): without a GPU (CI's
+ * runners) the viewer draws each frame off screen and shows it once drawn, so the page is not held while it is
+ * rasterised, and a click made meanwhile is picked once that frame is shown; how long the frame takes to show and how
+ * long a click waited are printed too (no budget: a frame of 200k boxes rasterised in software).
  */
 const MODEL_ELEMENTS = 200_000;
 const VIEWER_BUDGET = { readyMs: 60_000 * factor, pickMs: 100 * factor, longestTaskMs: 250 * factor };
@@ -406,6 +410,18 @@ test.describe("a 200k-element model in the viewer (review D-55)", () => {
     await page.waitForFunction(() => performance.getEntriesByName("viewer:warm").length > 0, null, { timeout: 120_000 });
     await page.waitForTimeout(1_000);
 
+    /** How long after `since` (the page's clock) a frame was shown, waiting for it (review G-109). */
+    const shownAfter = async (since: number) =>
+      Math.round(
+        await page
+          .waitForFunction((t) => {
+            const m = performance.getEntriesByName("viewer:shown").at(-1);
+            return m && m.startTime > t ? m.startTime - t : false;
+          }, since, { timeout: 60_000 })
+          .then((h) => h.jsonValue() as Promise<number>),
+      );
+    const now = () => page.evaluate(() => performance.now());
+    const printInfo = (name: string, values: number[]) => console.log(`[perf] ${JSON.stringify({ name, ms: median(values), runs: values, against: "java", ...(factor > 1 ? { timeFactor: factor } : {}) })}`);
     const longestWhile = async (act: () => Promise<void>) => {
       await page.evaluate(() => ((window as unknown as { __longTasks: number[] }).__longTasks = []));
       await act();
@@ -419,23 +435,40 @@ test.describe("a 200k-element model in the viewer (review D-55)", () => {
     const size = (await canvas.boundingBox())!;
     const picks: number[] = [];
     const hits: boolean[] = [];
+    const waited: number[] = [];
     for (let i = 0; i < 3; i++) {
       await page.evaluate(() => performance.clearMeasures("viewer:pick"));
       await canvas.click({ position: { x: size.width / 2 + (i - 1) * 6, y: size.height / 2 + (i - 1) * 4 } });
-      const pick = await page.evaluate(() => {
-        const m = performance.getEntriesByName("viewer:pick").at(-1) as PerformanceMeasure | undefined;
-        return m ? { ms: m.duration, hit: (m.detail as { hit?: boolean } | null)?.hit === true } : null;
-      });
+      // Without a GPU a click while a frame is being drawn is picked once it is shown (review G-109): waited for.
+      const pick = await page
+        .waitForFunction(() => {
+          const m = performance.getEntriesByName("viewer:pick").at(-1) as PerformanceMeasure | undefined;
+          const detail = (m?.detail ?? {}) as { hit?: boolean; waited?: number };
+          return m ? { ms: m.duration, hit: detail.hit === true, waited: detail.waited ?? 0 } : false;
+        }, null, { timeout: 30_000 })
+        .then((h) => h.jsonValue() as Promise<{ ms: number; hit: boolean; waited: number }>)
+        .catch(() => null);
       picks.push(Math.round(pick?.ms ?? Infinity));
       hits.push(pick?.hit ?? false);
+      waited.push(Math.round(pick?.waited ?? 0));
     }
     report(`viewer pick, ${MODEL_ELEMENTS} elements`, picks, VIEWER_BUDGET.pickMs);
+    printInfo(`viewer pick, waited for a frame being drawn, ${MODEL_ELEMENTS} elements`, waited);
     expect(hits, "every click on the grid picks an element").toEqual([true, true, true]);
     await expect(viewer).toHaveAttribute("data-picked", "1");
 
     const recolour: number[] = [];
-    for (const mode of ["type", "code", "type"]) recolour.push(await longestWhile(() => page.getByTestId("viewer-mode").selectOption(mode).then(() => undefined)));
+    const recolourShown: number[] = [];
+    for (const mode of ["type", "code", "type"])
+      recolour.push(
+        await longestWhile(async () => {
+          const since = await now();
+          await page.getByTestId("viewer-mode").selectOption(mode);
+          recolourShown.push(await shownAfter(since));
+        }),
+      );
     report(`viewer recolour, longest task, ${MODEL_ELEMENTS} elements`, recolour, VIEWER_BUDGET.longestTaskMs);
+    printInfo(`viewer recolour, frame shown after, ${MODEL_ELEMENTS} elements`, recolourShown);
 
     const box = (await canvas.boundingBox())!;
     const orbit: number[] = [];

@@ -190,7 +190,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   nightly (G-052, D303; the figures in [nfr.md](../architecture/nfr.md)); not yet confirmed on GitHub's runner, where
   the change report's first lines are still over 2 s (G-053).
   The viewer parses a model's glTF on the main thread (one long task while a large model loads); its 200k-element
-  budget is checked only by the nightly `@perf-viewer` spec (a synthetic model; review D-55). The shared filter's
+  budget is checked only by the nightly `@perf-viewer` spec (a synthetic model; review D-55). Without a GPU (software
+  WebGL: virtual machines, remote desktops, CI's runners) the page stays responsive, but a large model's frames show
+  late (about 0.2–0.7 s at 200k elements on the review machine), without anti-aliasing, and without outlines while the
+  camera moves (review G-109, DEC-373). The shared filter's
   material is the term a line is keyed by: a line whose rule does not key by material has none, because the scene
   index carries no material per element (review D-54); "changed since" compares with saved versions only (the
   Changes tab compares with earlier runs and other BoQs too).
@@ -347,7 +350,8 @@ Details and the outcome coverage map: [../testing/README.md](../testing/README.m
   `25840e6c` (runs 46724839921, 46832066121) measured the viewer at 200,000 elements (cold load 9.4 s, within budget;
   the pick 760 ms median against 100 ms, and it selected nothing: G-006 drew only the elements under the cursor's
   ray, 5–20 ms in the harness without a GPU, and moved the spec's clicks onto the model; recolouring and orbiting
-  without a GPU still take 1.5–3.4 s a frame, G-109) and the BoQ workspace's search typing
+  without a GPU held the page 1.5–3.4 s a frame: G-109 draws such frames off screen and shows them once drawn, no task
+  over 169 ms in the harness, DEC-373; the nightly confirms on the runner) and the BoQ workspace's search typing
   (146–219 ms against the 100 ms gate on GitHub's runners). G-005 found the latter to be the 3D view's first ghosted
   frame after the typing pause, not a key, removed it and split the measure (DEC-353); whether the runner meets the
   100 ms and the 250 ms repaint gate is read from the next three nightlies. The 99–112 s nightly ingestions (one run

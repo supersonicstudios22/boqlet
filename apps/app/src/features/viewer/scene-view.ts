@@ -16,6 +16,7 @@ import { DEFAULT_PALETTE, type ViewerPalette } from "./palette";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { SceneIndex } from "@/api/hooks/viewer";
+import { softwareWebGL } from "./webgl";
 import { decodeId, emptyBoxes, inScreenBox, mergeBatch, PaintIndex, paintStates, pickSubset, planBatches, rayCandidates, STATE, STATE_WIDTH, stateRows, unionBox, visibleMask, type ElementGeometry, type MergedBatch, type PaintSets } from "./batches";
 
 /** Mesh guid -> colour (hex), focus, picked and scope sets: see `PaintSets` (review D-55: one batched repaint). */
@@ -154,6 +155,20 @@ export class SceneView {
   private pickMat: THREE.ShaderMaterial;
   private batches: Batch[] = [];
 
+  /**
+   * Without a GPU (review G-109) each frame is drawn here first and shown once the browser has drawn it: drawn straight
+   * into the page's canvas, the page waits for the software rasteriser at the frame's end (on CI's runners and on a
+   * machine without a GPU, 0.25 s to 3 s at 200k elements). Null with a GPU: frames go straight to the canvas.
+   */
+  private offscreen: THREE.WebGLRenderTarget | null = null;
+  private screen: { scene: THREE.Scene; camera: THREE.OrthographicCamera; quad: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> } | null = null;
+  /** The frame being drawn into `offscreen`, and whether the view changed meanwhile (one more frame when it lands). */
+  private inFlight = false;
+  private again = false;
+  /** Clicks made while a frame was being drawn, picked once it is shown. */
+  private clicks: { x: number; y: number; additive: boolean; at: number }[] = [];
+  private resized = false;
+
   private observer: ResizeObserver;
   private down: { x: number; y: number } | null = null;
   private frame = 0;
@@ -162,8 +177,11 @@ export class SceneView {
   /** Shift-drag selects every visible element whose centre is inside the box (F07 §9). */
   onBoxPick: (guids: string[]) => void = () => undefined;
 
-  constructor(private host: HTMLElement) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+  /** `software`: drawn without a GPU (`softwareWebGL`, asked once when not given). */
+  constructor(private host: HTMLElement, options: { software?: boolean } = {}) {
+    const software = options.software ?? softwareWebGL();
+    // Review G-109: no multisampling without a GPU (4x the rasterising of every frame, done on the CPU there).
+    this.renderer = new THREE.WebGLRenderer({ antialias: !software });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setClearColor(this.palette.clear);
     this.renderer.localClippingEnabled = true;
@@ -171,6 +189,10 @@ export class SceneView {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = false;
     this.controls.addEventListener("change", () => this.render());
+    // Without a GPU (review G-109) the outlines are left out while the camera moves (each frame about half as long to
+    // draw there), and drawn again once it stops.
+    this.controls.addEventListener("start", () => this.moving(true));
+    this.controls.addEventListener("end", () => this.moving(false));
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f94, 2.2));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(30, 50, 20);
@@ -184,6 +206,15 @@ export class SceneView {
     this.ghostMaterial = statePass(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, transparent: true, opacity: 0.12, depthWrite: false }), this.uState, GHOST, true, "ghost");
     this.edgeMaterial = statePass(new THREE.LineBasicMaterial({ color: this.palette.edges, transparent: true, opacity: 0.35 }), this.uState, SOLID, false, "edges");
     this.pickMat = pickMaterial(this.uState);
+    if (software) {
+      // sRGB, as the canvas: the shaders write linear light, stored as sRGB, read back as linear, shown as sRGB.
+      this.offscreen = new THREE.WebGLRenderTarget(1, 1, { colorSpace: THREE.SRGBColorSpace, depthBuffer: true });
+      const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: this.offscreen.texture, depthTest: false, depthWrite: false, toneMapped: false }));
+      quad.frustumCulled = false;
+      const scene = new THREE.Scene();
+      scene.add(quad);
+      this.screen = { scene, camera: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad };
+    }
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(host);
     const el = this.renderer.domElement;
@@ -322,20 +353,54 @@ export class SceneView {
    * the pipeline to the first draw). No element is ghosted yet, so the pass culls every vertex: the picture doesn't change.
    * The pick pass the same way (review G-006): a pick at the view's centre (its box test and copy run once, compiled)
    * and one empty triangle drawn and read back, so the first click builds nothing.
+   * Without a GPU (review G-109) the ghost pass alone is drawn, into a render target as every frame there is (the
+   * programs are those of a render target), never while a frame is being drawn, and the pick read back only once the
+   * browser has drawn it: a read-back waits for everything asked before it.
    */
   private warmUp() {
     const idle = typeof requestIdleCallback === "function" ? (run: () => void) => requestIdleCallback(run, { timeout: 2_000 }) : (run: () => void) => setTimeout(run, 200);
     idle(() => {
       if (this.disposed) return;
-      const off = this.batches.filter((b) => !b.ghost.visible);
-      for (const b of off) b.ghost.visible = true;
-      this.renderer.render(this.scene, this.camera);
-      for (const b of off) b.ghost.visible = false;
-      const r = this.renderer.domElement.getBoundingClientRect();
-      this.pickAt(r.left + r.width / 2, r.top + r.height / 2);
-      this.drawPick({ positions: new Float32Array(9), ids: new Float32Array(3), index: new Uint32Array([0, 1, 2]) }, Math.floor(r.width / 2), Math.floor(r.height / 2), Math.max(1, Math.floor(r.width)), Math.max(1, Math.floor(r.height)));
-      performance.mark("viewer:warm");
+      if (!this.offscreen) {
+        const off = this.batches.filter((b) => !b.ghost.visible);
+        for (const b of off) b.ghost.visible = true;
+        this.renderer.render(this.scene, this.camera);
+        for (const b of off) b.ghost.visible = false;
+        this.warmPick();
+        return;
+      }
+      const ghostOnly = () => {
+        if (this.disposed) return;
+        if (this.inFlight) return void requestAnimationFrame(ghostOnly);
+        const was = this.batches.map((b) => [b.solid.visible, b.ghost.visible, b.edges?.visible ?? false] as const);
+        for (const b of this.batches) {
+          b.solid.visible = false;
+          b.ghost.visible = true;
+          if (b.edges) b.edges.visible = false;
+        }
+        this.renderer.setRenderTarget(this.pickTarget);
+        this.renderer.render(this.scene, this.camera);
+        this.renderer.setRenderTarget(null);
+        this.batches.forEach((b, i) => {
+          [b.solid.visible, b.ghost.visible] = was[i]!;
+          if (b.edges) b.edges.visible = was[i]![2];
+        });
+        this.whenDrawn(pick);
+      };
+      const pick = () => {
+        if (this.disposed) return;
+        if (this.inFlight) return void requestAnimationFrame(pick);
+        this.warmPick();
+      };
+      ghostOnly();
     });
+  }
+
+  private warmPick() {
+    const r = this.renderer.domElement.getBoundingClientRect();
+    this.pickAt(r.left + r.width / 2, r.top + r.height / 2);
+    this.drawPick({ positions: new Float32Array(9), ids: new Float32Array(3), index: new Uint32Array([0, 1, 2]) }, Math.floor(r.width / 2), Math.floor(r.height / 2), Math.max(1, Math.floor(r.width)), Math.max(1, Math.floor(r.height)));
+    performance.mark("viewer:warm");
   }
 
   private addBatch(items: ElementGeometry[]): Batch {
@@ -630,11 +695,20 @@ export class SceneView {
   }
 
   private pick(e: PointerEvent) {
+    const click = { x: e.clientX, y: e.clientY, additive: e.shiftKey || e.ctrlKey || e.metaKey, at: performance.now() };
+    // Without a GPU (review G-109) a click while a frame is being drawn is picked once that frame is shown: the pick's
+    // read-back would otherwise hold the page until the software rasteriser has finished the frame.
+    if (this.inFlight) this.clicks.push(click);
+    else this.pickClick(click);
+  }
+
+  private pickClick(click: { x: number; y: number; additive: boolean; at: number }) {
     const started = performance.now();
-    const guid = this.pickAt(e.clientX, e.clientY);
-    // Timed for the performance suite, with whether it found an element (review G-006).
-    performance.measure("viewer:pick", { start: started, end: performance.now(), detail: { hit: guid !== null } });
-    this.onPick(guid, e.shiftKey || e.ctrlKey || e.metaKey);
+    const guid = this.pickAt(click.x, click.y);
+    // Timed for the performance suite, with whether it found an element (review G-006) and how long it waited for a
+    // frame being drawn (review G-109; always 0 with a GPU).
+    performance.measure("viewer:pick", { start: started, end: performance.now(), detail: { hit: guid !== null, waited: started - click.at } });
+    this.onPick(guid, click.additive);
   }
 
   private moveBand(e: PointerEvent) {
@@ -663,18 +737,88 @@ export class SceneView {
     const h = this.host.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
+    if (this.offscreen) {
+      const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+      this.offscreen.setSize(size.x, size.y);
+      // A frame being drawn was drawn at the old size, into the old target: not shown, drawn again.
+      this.resized = this.inFlight;
+    }
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.render();
   }
 
+  private moving(on: boolean) {
+    if (!this.offscreen) return;
+    this.edgeMaterial.visible = !on;
+    if (!on) this.render();
+  }
+
   private render() {
     cancelAnimationFrame(this.frame);
-    this.frame = requestAnimationFrame(() => {
+    this.frame = requestAnimationFrame(() => this.draw());
+  }
+
+  private draw() {
+    if (this.disposed) return;
+    if (!this.offscreen) {
       this.renderer.render(this.scene, this.camera);
-      if (this.frameMark) performance.mark(this.frameMark);
-      this.frameMark = null;
+      this.drawn();
+      return;
+    }
+    // Without a GPU (review G-109): one frame at a time, drawn off screen; the page carries on while it is rasterised.
+    if (this.inFlight) {
+      this.again = true;
+      return;
+    }
+    this.renderer.setRenderTarget(this.offscreen);
+    this.renderer.render(this.scene, this.camera);
+    this.renderer.setRenderTarget(null);
+    this.inFlight = true;
+    this.whenDrawn(() => {
+      this.inFlight = false;
+      if (this.resized) {
+        this.resized = false;
+        this.again = true;
+      } else {
+        // Copied to the canvas: a quad textured with the frame, outside any section box.
+        const planes = this.renderer.clippingPlanes;
+        this.renderer.clippingPlanes = [];
+        this.renderer.render(this.screen!.scene, this.screen!.camera);
+        this.renderer.clippingPlanes = planes;
+        this.drawn();
+      }
+      for (const click of this.clicks.splice(0)) this.pickClick(click);
+      // The next frame on the next animation frame, after the browser has shown this one.
+      if (this.again) {
+        this.again = false;
+        this.render();
+      }
     });
+  }
+
+  /** Runs `then` (in an animation frame) once the browser has drawn everything asked of WebGL so far: asked once a frame, never waited for. */
+  private whenDrawn(then: () => void) {
+    const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    const poll = () =>
+      requestAnimationFrame(() => {
+        if (this.disposed) return;
+        if (!sync) return void then();
+        if (gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED && !gl.isContextLost()) return void poll();
+        gl.deleteSync(sync);
+        then();
+      });
+    poll();
+  }
+
+  /** A frame is on the canvas: `viewer:shown` (the latest only) times it for the performance suite (review G-109). */
+  private drawn() {
+    if (this.frameMark) performance.mark(this.frameMark);
+    this.frameMark = null;
+    performance.clearMarks("viewer:shown");
+    performance.mark("viewer:shown");
   }
 
   /** New colours (a theme change, review C-55): the background and edges now, the elements' class colours too. */
@@ -690,6 +834,9 @@ export class SceneView {
     this.disposed = true;
     this.observer.disconnect();
     cancelAnimationFrame(this.frame);
+    this.offscreen?.dispose();
+    this.screen?.quad.geometry.dispose();
+    this.screen?.quad.material.dispose();
     this.controls.dispose();
     for (const b of this.batches) {
       b.geometry.dispose();

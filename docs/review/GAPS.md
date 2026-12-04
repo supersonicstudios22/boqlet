@@ -452,7 +452,7 @@ or operator step it names is written down.
 | G-056 | Orchestrator's batch check (2026-12-04, batch 5) | On Windows the queue worker stalls after a job's child fails to start (WinError 5): later jobs stay queued and the local shared scenarios time out | leftover | low | — | open |  |
 | G-120 | CI 47349513463 (2026-12-04, the first run after the repo went public) | The D-45 cancel test never held its parse: a fork-server child doesn't see the variable the test set, and the Duplex parse beat the 3 s cancel on 4-vCPU runners | regressed | high | — | fixed | 77703272 |
 | G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | open |  |
-| G-109 | G-006 (found while fixing, DEC-372) | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | partial | medium | — | open |  |
+| G-109 | G-006 (found while fixing, DEC-372) | 200k-element viewer without a GPU: recolouring and orbiting hold the page 1.5–3.4 s a frame (4x MSAA and the edge outlines rasterised in software) | partial | medium | — | fixed |  |
 
 ---
 
@@ -2922,6 +2922,51 @@ or operator step it names is written down.
 - **Acceptance criteria:** the nightly `@perf-viewer` recolour and orbit medians ≤ 250 ms (or a recorded runner
   budget they meet) three nights running; no long task after load from the outlines.
 - **Tests:** `perf.spec.ts @perf-viewer` (left to CI); a unit test of the renderer detection.
+- **Resolution:** the planned approach (no MSAA, fewer outlines, a lower pixel ratio while moving) is not enough, by
+  measurement, so the frames are moved off the page's thread instead (DEC-373). A bench of `SceneView` with the spec's
+  200k boxes in headless Chromium (software WebGL, as on the runners): `renderer.render` returns in 1–49 ms while the
+  task lasts 1.2–3.1 s, i.e. the page waits at the frame's end while the browser reads the canvas back for its software
+  compositor ("GPU stall due to ReadPixels"). Cheaper frames: MSAA and outlines off 0.25–0.39 s, half the pixel ratio
+  0.20–0.24 s (vertex-bound), back-face culling no gain: still over 250 ms on runners 2–4x slower than this machine.
+  **Fix:** `webgl.ts` `softwareWebGL` tells a software renderer once (unmasked renderer name: SwiftShader, llvmpipe,
+  Basic Render Driver; or a context refused for a major performance caveat); there `SceneView` (1) makes its context
+  without MSAA, (2) draws each frame into a render target, fences it, asks the fence once an animation frame and copies
+  the frame to the canvas (a textured quad, outside any section box) only once it is drawn, one frame in flight at a
+  time (a change meanwhile draws one more; a resize meanwhile drops the stale frame), (3) leaves the outlines out while
+  the camera moves (`start` / `end` of the controls) and draws them again when it stops, (4) picks a click made while a
+  frame is in flight once that frame is shown (its read-back would wait for the rasteriser), and warms the ghost and
+  pick passes into the pick target, not while a frame is in flight. With a GPU the path is the old one, unchanged.
+  `viewer:shown` marks the latest frame on the canvas; `viewer:pick` carries `detail.waited`. **Measured in the
+  harness** (`BOQLET_BROWSER_PERF=1`, app on :3300, production build, time factor 2, the machine loaded by the other
+  lanes), the `@perf-viewer` spec run four times in one session, off screen / straight to the canvas / off screen /
+  straight, the mode forced by a temporary switch: recolour longest task 0 / 76 / 0 and 0 / 65 / 0 ms against
+  1,560 / 1,700 / 1,910 and 1,639 / 1,761 / 1,833 ms; orbit 0 / 0 / 0 and 0 / 55 / 0 ms against 2,654 / 2,714 / 2,483
+  and 2,842 / 2,666 / 2,471 ms; the recoloured frame shown 196–596 ms after the change (1,414–1,877 ms straight, the
+  page held meanwhile). Those turns showed the pick waiting for the previous click's selection frame (20 / 412 / 189
+  ms), hence (4). The final spec (switch removed): cold 7.8 s, pick 22 / 20 / 20 ms each a hit (waited 331 / 313 /
+  151 ms for a frame, page free), recolour 0 / 84 / 0 ms (shown after 220 / 676 / 601 ms), orbit 169 / 0 / 0 ms:
+  every median within 250 ms at factor 1. No long task from the outlines' arrival after load (bench: none in 40 s
+  off screen, 7 up to 2.2 s straight). **Picture:** with a GPU (the review machine's Iris Xe, `--use-angle=d3d11`)
+  `softwareWebGL` is false and the frames are drawn as before: before and after an orbit out and back 0 pixels
+  differ. Without a GPU, at 2,000 boxes from the same camera, off screen against straight to the canvas without MSAA:
+  faces within 1/255 (189 pixels), the translucent outlines blended in linear light in the sRGB target, up to 25/255
+  on 24,513 outline pixels (not visible side by side); before and after an orbit out and back 0 pixels differ; during
+  the orbit the outlines are off, after it they are back (screenshots of the app's Viewer tab during and after, all
+  four turns). The spec now waits for the recolour's frame (`viewer:shown`) inside the measured window and waits for
+  each click's `viewer:pick`, printing the frame delay and the clicks' waits as `[perf]` lines without a budget.
+  **Tests:** `webgl.test.ts` (3 new: the software names, GPU names with and without the debug extension, the caveat
+  refusal and no WebGL), red without the fix (3 of 5: `softwareWebGL is not a function`), green with it; the
+  `@perf-viewer` spec red straight to the canvas (turns 2 and 4 failed on recolour and orbit) and green off screen
+  (turns 1, 3 and the final run). Checks: the viewer unit tests (6 files, 52 tests), `tsc --noEmit`, `eslint` on
+  the changed files, and in the same harness the browser-smoke specs that draw the viewer (F07 areas, TF-106, C-03
+  drawer, D-54 shared filters): 5 passed. `git diff --stat`: `apps/app/src/features/viewer/scene-view.ts`,
+  `webgl.ts`, `webgl.test.ts`, `apps/app/e2e-java/perf.spec.ts` and docs; no engine input, preset, type, contract,
+  baseline, API, worker or export. Slow checks the batch needs: the full `npm run test`, `build:app` and
+  `bundle:check` (apps/app changed), `mvn verify` with the CI variables (a browser-smoke spec changed, and every
+  viewer spec on CI now takes the off-screen path). Not affected: `verify-quantities` and both layers of
+  `compare-baseline`. **Left to CI:** the nightly `@perf-viewer` on GitHub's runners (Actions minutes exhausted):
+  confirmed when recolour and orbit "longest task" medians are ≤ 250 ms and the pick ≤ 100 ms, three nights running;
+  its "frame shown after" line gives the runner's frame delay.
 
 ## 6. Order of work
 
