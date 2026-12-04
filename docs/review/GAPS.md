@@ -411,9 +411,9 @@ or operator step it names is written down.
 | G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | fixed |  |
 | G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | fixed |  |
 | G-025 | E-37 | A second debounce implementation remains | partial | low | — | fixed | 48dfaf55 |
-| G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | blocked | e25f5a9f |
 | G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | fixed |  |
-| G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | open |  |
+| G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | blocked | e25f5a9f |
+| G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | fixed |  |
 | G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | fixed | f8354677 |
 | G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
 | G-031 | A-32 | The engine CLI prints a Python traceback for a truncated or non-IFC file | leftover | low | — | fixed | d70b72ad |
@@ -1502,6 +1502,15 @@ or operator step it names is written down.
 - **Files:** `docs/review/PROGRESS.md`.
 - **Acceptance criteria:** 10/10 recorded.
 - **Tests:** none.
+- **Resolution:** run once against the native harness with `--repeat-each=10` (G-026's `BOQLET_BROWSER_SMOKE_REPEAT_EACH`,
+  the same run): lane 2's worktree, 2026-12-04 10:06–10:54, `mvn test -Dtest=NativeWorkerTest#browserSmokeAgainstJava`
+  with `BOQLET_JAVA_APP=http://localhost:3300` (G-108), `BOQLET_NATIVE_QUEUE_TEST=1`, `BOQLET_TEST_TIME_FACTOR=2`,
+  `BOQLET_BROWSER_SMOKE_FILTER="@sweep|TF-159"`, `BOQLET_BROWSER_SMOKE_REPEAT_EACH=10`: **TF-159 passed 10 of 10**
+  (`resilience.spec.ts:105`, repeat indices 0–9; 32.5, 23.3, 16.7, 37.8, 29.4, 24.2, 50.2, 30.0, 37.9, 28.5 s), none
+  retried or flaky; the run's 40 tests all passed. Recorded in `docs/review/PROGRESS.md` (WP-E12's row). No code
+  changed for this gap (the variable is G-026's). Slow checks at batch time: none of its own (docs only); it can't
+  affect `npm run test`, `build:app`, `mvn verify`, `verify-quantities` or `compare-baseline` (diff: `PROGRESS.md`,
+  `GAPS.md`, `changelog.md`).
 
 ### G-029 · Building measures: S07 and S09 floor areas not checked against an independent hand outline
 - **Source:** E-06 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S

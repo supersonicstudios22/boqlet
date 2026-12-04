@@ -10,6 +10,7 @@ as they were then (for example `apps/app/e2e/*`, deleted by P53, and `plan/`, no
 
 | Date | Commit | What |
 |---|---|---|
+| 2026-12-04 | (this commit) | G-028 (review E-47): **TF-159 passed 10 of 10** with `--repeat-each=10` against the native harness (the run shared with G-026), none retried or flaky (PROGRESS WP-E12). |
 | 2026-12-04 | (this commit) | G-026 (review E-34): **ten consecutive green accessibility sweeps recorded**: one native-harness run with the new `BOQLET_BROWSER_SMOKE_REPEAT_EACH=10` (Playwright's `repeatEach`, `playwright.java.config.ts`) ran the axe, `en-XA` and `sr` sweep ten times, 30 of 30 green, none retried or flaky (PROGRESS WP-E9). |
 | 2026-12-04 | (this commit) | G-024 (review D-54): **a browser test of the filter bar the sheet and the 3D view share**: `workspace.spec.ts` `@d54-filters` sets an IFC class in the sheet and sees its chip and scope in the 3D view, then "show only" on a picked element's class and sees the sheet filtered; proven red with the 3D view on its own filters, green restored. |
 | 2026-12-04 | (this commit) | G-023 (review D-11): **a browser test of in-product help**: `e2e-java/help.spec.ts` opens the Help menu (Guide, How boqlet measures, Contact support with the page it came from), checks the guide's and a failed plan change's support `mailto:` link; proven red without the menu, green restored. |
