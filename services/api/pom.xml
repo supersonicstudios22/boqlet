@@ -14,8 +14,8 @@
     <version>0.1.0-SNAPSHOT</version>
     <properties>
         <java.version>21</java.version>
-        <openapi-generator.version>7.19.0</openapi-generator.version>
-        <aws-sdk.version>2.58.0</aws-sdk.version>
+        <openapi-generator.version>7.28.0</openapi-generator.version>
+        <aws-sdk.version>2.59.15</aws-sdk.version>
         <errorprone.version>2.53.0</errorprone.version>
     </properties>
     <dependencies>
@@ -43,7 +43,7 @@
         <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcprov-jdk18on</artifactId>
-            <version>1.83</version>
+            <version>1.87</version>
         </dependency>
         <!-- Enterprise sign-in (review D-51, identity/sso/OidcClient) checks the identity provider's ID token. The
              version Spring Security 6.5 uses (it came through spring-boot-starter-oauth2-resource-server until D209). -->
@@ -85,7 +85,7 @@
         <dependency>
             <groupId>org.openapitools</groupId>
             <artifactId>jackson-databind-nullable</artifactId>
-            <version>0.2.6</version>
+            <version>0.2.13</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -219,6 +219,12 @@
                                                    value="approvalRequired: { type: boolean,"/>
                                     <replacefilter token="defaultLanguage: { type: string, default: en }"
                                                    value="defaultLanguage: { type: string }"/>
+                                    <!-- DecisionInput.answer's maxLength applies to a text answer only, and Decisions checks
+                                         it (TF-174). Generator 7.28.0 puts @Size on the untyped answer, which Bean
+                                         Validation can't apply to Object (HV000030, a 500 on every decisions save).
+                                         Must come before the general answer filter below. -->
+                                    <replacefilter token="type: [string, number, boolean, &quot;null&quot;], maxLength: 4000"
+                                                   value="description: Scalar decision answer"/>
                                     <replacefilter token="type: [string, number, boolean, &quot;null&quot;]"
                                                    value="description: Scalar decision answer"/>
                                     <replacefilter token="$ref: &quot;../types/schema/boq-result.schema.json#/definitions/BoqLine/properties/keys&quot;"

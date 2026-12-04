@@ -2396,7 +2396,7 @@ deferred · owner · won't fix. Full definitions in `test-plan.md` §10.
 - **Expected:** `quantity: null` in the body, as `GET /runs/{id}/lines` sends it.
 - **Actual:** the field is missing: `default-property-inclusion: non_null` drops it on the line-detail path. The suites list it as the known mismatch `getLine 200` (`tests/support/contract.ts`).
 - **Route:** fix now · B2 (Java correctness)
-- **Fix:** `8745980`: a Jackson mix-in keeps `LineDetail.quantity: null` (getLine, getPublicShareLine); the KNOWN_MISMATCHES entry removed.
+- **Fix:** `8745980`: a Jackson mix-in keeps `LineDetail.quantity: null` (getLine, getPublicShareLine); the KNOWN_MISMATCHES entry removed. Since OpenAPI generator 7.28.0 (DEC-390) `LineDetail.quantity` is generated as `JsonNullable`, like `RunLine`'s, and keeps `null` without the mix-in, which was removed.
 - **Retest:**
 
 ### TF-190 · S2 · bug · app · verified
