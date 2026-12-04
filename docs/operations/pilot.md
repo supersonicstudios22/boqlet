@@ -115,6 +115,7 @@ sh check-private.sh
 | --- | --- |
 | `ENGINE_QUEUE_CONCURRENCY` | 1 job slot |
 | `ENGINE_QUEUE_CPUS`, `ENGINE_QUEUE_MEMORY` | 2 CPUs, 4 GiB |
+| `ENGINE_QUEUE_KERNEL_THREADS` | 1 (`BOQLET_KERNEL_THREADS` of `queue` and `queue-interactive`: under a 2-CPU quota more threads parse no faster and use twice the CPU, D310, [nfr.md](../architecture/nfr.md)) |
 | `ENGINE_QUEUE_POOL`, `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS` | `default`, 1,800 seconds |
 | `ENGINE_INTERACTIVE_CONCURRENCY`, `ENGINE_INTERACTIVE_CPUS`, `ENGINE_INTERACTIVE_MEMORY` | 1 slot, 1 CPU, 2 GiB (`queue-interactive`: runs and previews only) |
 | `ENGINE_HTTP_CONCURRENCY`, `ENGINE_HTTP_CPUS`, `ENGINE_HTTP_MEMORY` | 1, 1 CPU, 1.5 GiB |

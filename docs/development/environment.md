@@ -46,7 +46,7 @@ Full reference with what each does: [services/api/README.md](../../services/api/
 | `ENGINE_HTTP_CONCURRENCY`, `ENGINE_MAX_MODEL_MB` | HTTP worker concurrency and model size cap |
 | `ENGINE_QUEUE_DSN`, `ENGINE_QUEUE_POOL`, `ENGINE_QUEUE_TYPES`, `ENGINE_QUEUE_CONCURRENCY`, `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS`, `ENGINE_QUEUE_POLL_SECONDS` | The Postgres queue worker (`boqlet-worker`, used on the pilot) |
 | `BOQLET_PARSE_MEMORY_MB` | The engine: a parse whose resident memory passes this many MB while building geometry fails as `too_complex` (review B-22); unset, no limit |
-| `BOQLET_KERNEL_THREADS` | The engine: the geometry kernel's threads in a parse (review E-20); unset, 0, negative or not a number: every CPU (as before); more than the CPUs: the CPUs. Fewer threads lower a parse's peak memory at the cost of time (`docs/architecture/nfr.md`) |
+| `BOQLET_KERNEL_THREADS` | The engine: the geometry kernel's threads in a parse (review E-20); unset, 0, negative or not a number: the CPUs the process may use, which in a container is its CPU quota rounded up (`cpus: 2` gives 2; G-106, D310), else every CPU; more than that: that. Fewer threads lower a parse's peak memory at the cost of time (`docs/architecture/nfr.md`) |
 | `ENGINE_LOG_FORMAT` | `json` for structured logs |
 | `IFC_BOQ_CACHE`, `IFC_BOQ_PRESETS`, `IFC_BOQ_SCHEMAS`, `IFC_BOQ_USER_PRESETS` | Cache folder, presets, schemas, the user preset folder (read only when set: `presets/user/` is no longer read by default, review A-31) |
 

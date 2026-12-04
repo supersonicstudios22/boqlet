@@ -75,12 +75,44 @@ def test_parse_pairs_the_duplex_elements_as_the_sweep_did(duplex_parse):
 
 
 def test_the_kernel_threads_are_a_setting(monkeypatch):
-    import multiprocessing
-
-    from ifc_boq.parse import kernel_threads
-    cpus = multiprocessing.cpu_count()
+    from ifc_boq.parse import kernel_threads, usable_cpus
+    cpus = usable_cpus()
     monkeypatch.delenv("BOQLET_KERNEL_THREADS", raising=False)
     assert kernel_threads() == cpus
     for raw, want in (("1", 1), ("0", cpus), ("-2", cpus), ("many", cpus), (str(cpus + 8), cpus)):
         monkeypatch.setenv("BOQLET_KERNEL_THREADS", raw)
         assert kernel_threads() == want, raw
+
+
+def test_the_default_kernel_threads_are_the_container_cpu_quota_not_the_hosts_cpus(monkeypatch, tmp_path):
+    """G-106: in a container `cpu_count()` is the host's CPUs; the pilot's parse worker may use 2 of its 8 (Compose
+    `cpus: 2`). Threads past the quota parse no faster and hold more memory, so unset means the quota, rounded up."""
+    import multiprocessing
+
+    from ifc_boq import parse
+    monkeypatch.delenv("BOQLET_KERNEL_THREADS", raising=False)
+    monkeypatch.setattr(multiprocessing, "cpu_count", lambda: 8)
+    if hasattr(parse.os, "sched_getaffinity"):
+        monkeypatch.setattr(parse.os, "sched_getaffinity", lambda pid: set(range(8)))
+    monkeypatch.setattr(parse, "CGROUP_ROOT", str(tmp_path), raising=False)
+
+    def cgroup(files: dict[str, str]) -> int:
+        for f in tmp_path.rglob("*"):
+            if f.is_file():
+                f.unlink()
+        for name, text in files.items():
+            (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / name).write_text(text + "\n", encoding="ascii")
+        return parse.kernel_threads()
+
+    assert cgroup({"cpu.max": "200000 100000"}) == 2                      # cgroup v2, `cpus: 2`
+    assert cgroup({"cpu.max": "150000 100000"}) == 2                      # 1.5 CPUs: rounded up
+    assert cgroup({"cpu.max": "50000 100000"}) == 1
+    assert cgroup({"cpu.max": "max 100000"}) == 8                         # no quota: every CPU
+    assert cgroup({"cpu/cpu.cfs_quota_us": "400000", "cpu/cpu.cfs_period_us": "100000"}) == 4   # cgroup v1
+    assert cgroup({"cpu/cpu.cfs_quota_us": "-1", "cpu/cpu.cfs_period_us": "100000"}) == 8
+    assert cgroup({}) == 8                                                # no cgroup (Windows, macOS)
+    assert cgroup({"cpu.max": "garbage"}) == 8
+    monkeypatch.setenv("BOQLET_KERNEL_THREADS", "6")                      # the setting still wins, up to the quota
+    assert cgroup({"cpu.max": "800000 100000"}) == 6
+    assert cgroup({"cpu.max": "200000 100000"}) == 2

@@ -444,7 +444,7 @@ or operator step it names is written down.
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | fixed | 16bd6f0f |
 | G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | fixed |  |
 | G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | open |  |
-| G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | open |  |
+| G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | fixed |  |
 | G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | fixed | d184310d |
 | G-107 | Nightly 47257459057 (found by G-027, E-44) | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | partial | medium | — | fixed |  |
 | G-055 | G-005 (found while fixing) | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | regressed | medium | — | open |  |
@@ -2614,6 +2614,33 @@ or operator step it names is written down.
   chosen and recorded with its reason.
 - **Tests:** none beyond the measurement; a changed default must leave both layers of compare-baseline at 0
   differences (unverified that the kernel's results are independent of its thread count).
+- **Resolution (2026-12-04, D310, DEC-374):** two changes. (1) Unset `BOQLET_KERNEL_THREADS` is now
+  `parse.usable_cpus()`: the affinity mask and a container's CPU quota (cgroup v2 `cpu.max`, v1
+  `cpu.cfs_quota_us`/`cpu.cfs_period_us`, rounded up) cap `cpu_count()`, which inside a container counts the host's
+  CPUs (8 on the pilot, for a worker allowed 2). (2) `ops/pilot/compose.yaml` sets `BOQLET_KERNEL_THREADS:
+  ${ENGINE_QUEUE_KERNEL_THREADS:-1}` on `queue` and `queue-interactive` (`pilot.md` "Worker capacity"; the operator
+  applies it with the next Compose update). Measured on the engine image under the queue worker's `--cpus 2
+  --memory 4g`, a fresh container per parse, S06 and S07 at 1, 2, 4 and 8 threads, four interleaved rounds (1–2 by the
+  previous agent, 6–7 here, in a 45-minute box): 1 thread used the fewest CPU seconds in all 8 sample-and-round pairs
+  (35–85 % of 2 threads'), the least memory (S07 1.0 GB; 1.7 at 2, 2.4 at 8, against the 3.4 GB parse limit), and its
+  wall time was the same or better in 3 of 4 rounds (round 1, the most loaded, 40 % slower). Above 1 thread the
+  cgroup was throttled 130–1,060 s a parse with both CPUs busy and no gain in time. **Noise:** lane 1's harness and
+  builds and this lane's own scenario runs loaded the machine throughout, so wall times range 2–4x; the decision rests
+  on CPU seconds and memory, which favoured 1 thread in every pair. The code's default stays the quota rather than 1,
+  because without a quota threads buy time (S06 84 s at 1 thread, 23 s at 4). `nfr.md` has the table with a CPU
+  column; `environment.md`'s row says what unset means.
+  - Tests: `test_federation_index.py::test_the_default_kernel_threads_are_the_container_cpu_quota_not_the_hosts_cpus`
+    (cgroup v1 and v2 files in a temp root) and `test_pilot_capacity.py::test_the_queue_workers_parse_with_one_kernel_thread`
+    (the resolved pilot Compose file); both red without their change (the first with `parse.py` reverted, the second
+    with the compose file reverted), green with it. ruff and mypy clean.
+  - Results do not depend on the thread count: the engine layer of `compare-baseline` at `BOQLET_KERNEL_THREADS=2`
+    (34 runs) and at `=1` (S01–S14 `-default`, 14 runs, the samples' every parse): 0 differences each.
+  - Slow checks at batch time: `verify-quantities` and the engine layer of `compare-baseline` (`engine/ifc_boq/parse.py`
+    changed; on CI's unlimited runners the default is still every CPU, so nothing moves) and its stack layer. Not
+    affected: `mvn verify` (no `services/api`, contract or scenario change), `npm run test` / `build:app` (no `apps/app`
+    or `packages/`).
+  - Left to the operator, not CI: a timing on the pilot's Linux host (or a quiet Linux machine with `--cpus 2`) would
+    firm the numbers up; no job measures it, and the setting is an operator variable, so it is noted, not a new gap.
 
 ### G-054 · CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another
 - **Source:** the owner, during `/fix-gaps all` (2026-12-03; every push batch waits for CI) · **Type:** leftover ·

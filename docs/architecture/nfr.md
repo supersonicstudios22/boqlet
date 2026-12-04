@@ -30,9 +30,31 @@ are ported to the Java browser suite. How to repeat the rest: `docs/testing/READ
   | S07 (Revit, 1.2–1.6 GB parse) | 54–62 s, 1,589 MB | 100–104 s, 1,222 MB (−23 %) |
   | S06 (the largest by time) | 60–61 s, 554 MB | 113–151 s, 418 MB (−25 %) |
 
-  Fewer threads cut the peak by about a quarter and nearly double the time; the default stays every CPU (the
-  pilot's worker parses one model at a time, and `BOQLET_PARSE_MEMORY_MB` fails a parse cleanly before the
-  container's limit). Lower it on a worker that runs beside others.
+  Fewer threads cut the peak by about a quarter and nearly double the time on a machine with CPUs to spare.
+
+  Under the pilot queue worker's limits (G-106, 2026-12-04: the engine image in Docker, `--cpus 2 --memory 4g`, a
+  fresh container per parse, four rounds interleaved on a 12-CPU Windows machine that other work was loading; CPU
+  is the process's user + system seconds, every thread; median and range):
+
+  | Sample | Threads | CPU | Wall | Peak RSS |
+  |---|---|---|---|---|
+  | S06 | 1 | 94 s (54–213) | 95 s (54–213) | 404 MB |
+  | S06 | 2 | 231 s (137–289) | 120 s (71–149) | 467 MB |
+  | S06 | 4 | 184 s (105–281) | 95 s (55–145) | 557 MB |
+  | S06 | 8 | 229 s (118–317) | 119 s (61–165) | 655 MB |
+  | S07 | 1 | 119 s (43–191) | 118 s (43–191) | 1,000 MB |
+  | S07 | 2 | 232 s (123–249) | 120 s (63–127) | 1,687 MB |
+  | S07 | 4 | 242 s (161–279) | 124 s (82–143) | 1,909 MB |
+  | S07 | 8 | 179 s (111–248) | 93 s (57–128) | 2,430 MB |
+
+  Under a 2-CPU quota every setting above 1 thread uses both CPUs throughout (CPU ≈ 1.93 × wall, the cgroup
+  throttled for 130–1,060 s a parse) and the wall time does not fall: 1 thread used the fewest CPU seconds in each
+  of the 8 sample-and-round pairs (35–85 % of 2 threads') and the least memory, and was as fast or faster in 3 of
+  4 rounds (round 1, the most loaded, was 40 % slower). The ranges are wide because the machine was never quiet.
+  Without a quota (two rounds) threads still pay for time: S06 84 s at 1, 23 s at 4, 22 s at 12 (CPU 84, 113,
+  183 s). Hence the defaults (D310): unset means the CPUs the process may use (a container's quota, rounded up,
+  not the host's CPUs), and the pilot's queue workers set 1 (`ENGINE_QUEUE_KERNEL_THREADS`,
+  `ops/pilot/compose.yaml`). `BOQLET_PARSE_MEMORY_MB` still fails a parse cleanly before the container's limit.
 
 ## API and UI
 

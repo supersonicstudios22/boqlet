@@ -47,3 +47,12 @@ def test_the_default_services_fit_the_memory_budget(services):
     started = [s for s in services.values() if not s.get("profiles")]
     assert all(int(s["mem_limit"]) > 0 for s in started)
     assert sum(int(s["mem_limit"]) for s in started) <= BUDGET
+
+
+def test_the_queue_workers_parse_with_one_kernel_thread(services):
+    """G-106 (D310): under the queue worker's 2-CPU quota, 2-8 kernel threads parsed no faster than 1 and used about
+    twice the CPU seconds and more memory (docs/architecture/nfr.md)."""
+    workers = {name: s for name, s in services.items() if s.get("command") == ["boqlet-worker"]}
+    assert workers
+    for name, service in workers.items():
+        assert service["environment"].get("BOQLET_KERNEL_THREADS") == "1", name

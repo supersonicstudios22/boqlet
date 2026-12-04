@@ -195,13 +195,49 @@ def resident_mb() -> float | None:
 
 
 KERNEL_THREADS_ENV = "BOQLET_KERNEL_THREADS"
+CGROUP_ROOT = "/sys/fs/cgroup"
+
+
+def cgroup_cpu_quota(root: str | None = None) -> float | None:
+    """The CPUs a container may use (`docker run --cpus`, Compose `cpus:`): cgroup v2 `cpu.max` ("200000 100000" is
+    2), else cgroup v1 `cpu.cfs_quota_us` / `cpu.cfs_period_us`; None without a quota or a cgroup (Windows, macOS)."""
+    root = root or CGROUP_ROOT
+    v2 = _read_text(f"{root}/cpu.max")
+    pair = v2.split()[:2] if v2 is not None else [_read_text(f"{root}/cpu/cpu.cfs_quota_us"),
+                                                   _read_text(f"{root}/cpu/cpu.cfs_period_us")]
+    try:
+        quota, period = float(pair[0] or ""), float(pair[1] or "")
+    except (ValueError, IndexError):                # "max", a missing or unreadable file
+        return None
+    return quota / period if quota > 0 and period > 0 else None    # v1's -1: no quota
+
+
+def _read_text(path: str) -> str | None:
+    try:
+        with open(path, encoding="ascii") as fh:
+            return fh.read().strip()
+    except OSError:
+        return None
+
+
+def usable_cpus() -> int:
+    """The CPUs this process can run on: every CPU, fewer when its affinity mask or its container's CPU quota (rounded
+    up) says so. `cpu_count()` alone counts the host's CPUs inside a container (G-106)."""
+    n = multiprocessing.cpu_count()
+    if hasattr(os, "sched_getaffinity"):
+        n = min(n, len(os.sched_getaffinity(0)))
+    quota = cgroup_cpu_quota()
+    if quota is not None:
+        n = min(n, math.ceil(quota))
+    return max(n, 1)
 
 
 def kernel_threads() -> int:
     """The geometry kernel's threads (`BOQLET_KERNEL_THREADS`, review E-20): unset or not a positive whole number,
-    every CPU (as before). Fewer threads bound a parse's peak memory on a worker that runs beside others."""
+    the CPUs the process can use (`usable_cpus`, G-106: a container's CPU quota, not the host's CPUs; more threads
+    than the quota parse no faster and hold more memory). Fewer threads bound a parse's peak memory and CPU seconds."""
     raw = os.environ.get(KERNEL_THREADS_ENV, "").strip()
-    cpus = multiprocessing.cpu_count()
+    cpus = usable_cpus()
     try:
         n = int(raw) if raw else cpus
     except ValueError:

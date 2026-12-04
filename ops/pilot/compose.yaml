@@ -159,6 +159,8 @@ services:
       ENGINE_QUEUE_POLL_SECONDS: ${ENGINE_QUEUE_POLL_SECONDS:-1}
       ENGINE_LOG_FORMAT: json
       BOQLET_PARSE_MEMORY_MB: ${ENGINE_QUEUE_PARSE_MEMORY_MB:-3400}
+      # D310 (G-106): under the 2-CPU quota, 1 kernel thread parses as fast as 2-8 for half the CPU and less memory.
+      BOQLET_KERNEL_THREADS: ${ENGINE_QUEUE_KERNEL_THREADS:-1}
     networks: [backend, database]
     mem_limit: ${ENGINE_QUEUE_MEMORY:-4g}
     cpus: ${ENGINE_QUEUE_CPUS:-2.0}
