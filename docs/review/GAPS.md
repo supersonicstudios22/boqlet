@@ -412,7 +412,7 @@ or operator step it names is written down.
 | G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | open |  |
 | G-025 | E-37 | A second debounce implementation remains | partial | low | — | fixed | 48dfaf55 |
 | G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | open |  |
-| G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | open |  |
+| G-027 | E-44 | Seven nightly API-budget runs not yet observed and recorded | partial | low | — | blocked |  |
 | G-028 | E-47 | TF-159 ×10 acceptance run never done | partial | low | — | open |  |
 | G-029 | E-06 | Building measures: S07 and S09 floor areas not checked against an independent hand outline | partial | low | — | fixed | f8354677 |
 | G-030 | A-21 | Walls the dictionary resolves to `wall.internal` are coded "Z.99 To be classified" in ACME | leftover | low | — | open |  |
@@ -446,6 +446,7 @@ or operator step it names is written down.
 | G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | open |  |
 | G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | open |  |
 | G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | fixed |  |
+| G-107 | Nightly 47257459057 (found by G-027, E-44) | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | partial | medium | — | open |  |
 
 ---
 
@@ -1365,6 +1366,22 @@ or operator step it names is written down.
 - **Files:** `docs/architecture/nfr.md`.
 - **Acceptance criteria:** seven run ids with ingestion medians in `nfr.md`, all ≤ 15 s.
 - **Tests:** none. Blocked by time until seven nightlies have run (then mark `fixed`).
+- **Blocked (2026-12-04):** four of the seven nightly API jobs with E-44's measurement (the median of 3, gated at
+  15 s) have run, all green (`gh run list --workflow=nightly.yml`, the `"run ingestion` line of each API job's log):
+
+  | Run | Date | Ingestion median (runs) |
+  |---|---|---|
+  | 46724839921 | 2026-12-01 | 7,057 ms (8,132 / 7,043 / 7,057) |
+  | 46832066121 | 2026-12-02 (on demand) | 5,918 ms (7,083 / 5,918 / 5,456) |
+  | 47003980125 | 2026-12-03 | 6,988 ms (8,098 / 6,988 / 6,555) |
+  | 47257459057 | 2026-12-04 | 7,761 ms (7,761 / **111,625** / 6,802) |
+
+  The four green API jobs before them (45805779183, 46135330460, 46252274900, 46411008362; 11-26 to 11-30) measured
+  one ingestion each, not a median, and 45985755149 (11-27) failed at 98,981 ms, so they don't count toward the
+  acceptance's "seven run ids with ingestion medians". The schedule (02:17 UTC) fires once a day, hours late: the
+  seventh median is expected with the nightly of about 2026-12-07 if the next three API jobs are green. Then add the
+  seven to `nfr.md:43` and mark this `fixed`. 47257459057's second run stalled 111.6 s in indexing (as 11-27's 99 s
+  did) while its median passed: G-107.
 
 ### G-028 · TF-159 ×10 acceptance run never done
 - **Source:** E-47 · **Type:** partial · **Severity:** low · **Depends on:** — · **Effort:** S
@@ -2327,6 +2344,28 @@ or operator step it names is written down.
   run's and browser legs' `passed` + `flaky` summing to 82 (43 + 39), and `core` reporting `Tests run: 8 … Skipped: 3`
   for `NativeWorkerTest` (before: `Skipped: 1`). Cost: four more runners per push, about 5 min of setup each.
 
+### G-107 · 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it
+- **Source:** nightly 47257459057, found while recording G-027 (E-44, N-39) · **Type:** partial · **Severity:** medium ·
+  **Depends on:** — · **Effort:** M
+- **Blueprint expected:** `nfr.md` "API and UI": run ingestion of 50,000 lines ≤ 10 s; E-44 split each run into reading
+  the result, indexing and lock-and-commit so a slow night can be explained.
+- **What exists (evidence):** the API job of 47257459057 (2026-12-04, `c73cd4af`): run 1/3 7,761 ms, run 2/3
+  111,625 ms (reading the result 637 ms, indexing 111,624 ms, lock and commit 1 ms), run 3/3 6,802 ms; median 7,761 ms,
+  green. 45985755149 (2026-11-27) took 98,981 ms in its one run (before the split; N-39 called it a stall). Two stalls in
+  the 17 ingestions the nightly measured since 11-26, the rest 5.5–8.1 s. The 15 s gate is on the median, so a stall in
+  one run of three passes.
+- **Missing / wrong:** the cause of a 14x slower indexing phase is unknown (garbage collection, a database checkpoint
+  or autovacuum, lock waits, the runner); a person whose run hits it waits about two minutes for the BoQ.
+- **Fix approach:** make the nightly say what the stall is: log GC (`-Xlog:gc`) and a thread dump when an ingestion
+  passes 30 s, and the database's `pg_stat_activity` / `pg_stat_bgwriter` around it; then fix the cause in the indexing
+  (`RunIndex`) or bound it, and gate the slowest run as well as the median (for example ≤ 30 s).
+- **Files:** `services/api/src/test/java/com/boqlet/api/NativeWorkerTest.java` (`apiPerformanceAgainstJava`),
+  `services/api/src/main/java/com/boqlet/api/boq/RunIndex.java`, `.github/workflows/nightly.yml`,
+  `docs/architecture/nfr.md`.
+- **Acceptance criteria:** the stall's cause named with evidence from a nightly; fixed, or bounded and recorded; seven
+  nightly API jobs in a row with every run (not only the median) ≤ 15 s.
+- **Tests:** the nightly API job with the slowest-run gate.
+
 ## 6. Order of work
 
 Dependencies first, then severity, then the cheaper fix first within a severity.
@@ -2393,5 +2432,6 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 58 | G-052 | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | medium | G-004 | L |
 | 59 | G-105 | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | low | — | S |
 | 60 | G-106 | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | low | — | S |
+| 61 | G-107 | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | medium | — | M |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
