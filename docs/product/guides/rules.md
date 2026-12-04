@@ -190,12 +190,12 @@ it; if classifications refer to the old id, a banner offers to update them (as d
 | You want to… | Do this |
 |---|---|
 | Keep small openings in walls (e.g. up to 0.5 m2) | Settings › Openings and deductions: "Which openings … are deducted from walls?" → *Deduct openings larger than a size, in full*; size limit 0.5 |
-| Measure thick walls in m3 | Settings › Walls: "In what unit are walls measured?" → *m3 from a thickness, m2 below it*; then the thickness |
+| Measure thick walls in m3 | Settings › Walls: "In what unit are walls measured?" → *m³ from a thickness, m² below it*; then the thickness |
 | Measure windows by area | Settings › Openings and deductions: "How are windows measured?" → *Area (width x height)* |
 | Formwork on one face only | Settings › Concrete…: "How do you calculate formwork to concrete walls?" → *One face only, openings not deducted* |
 | Separate lines per storey | Settings › General: "Do you want separate BoQ lines for each storey?" → Yes |
 | Renovation: new work only | Settings › What is included: "Does this BoQ cover everything …?" → *New work only*; optionally "Are elements marked for demolition measured…?" → Yes |
-| Deduct niches from walls in m3 | Settings › Openings and deductions: "Are recesses … deducted from walls measured in m3?" (only openings the model marks as recesses) |
+| Deduct niches from walls in m3 | Settings › Openings and deductions: "Are recesses … deducted from walls measured in m³?" (only openings the model marks as recesses) |
 | Room finishes without the columns | Settings › Finishes: room-by-room finishes → Yes; "…columns standing in a room deducted…?" → *All columns deducted* |
 | An item per 100 m3 of building | BoQ items › **+ By hand**; description and unit; "Or a formula": `[Building › Gross volume] / 100` |
 | A value of your own that items use | Advanced › Questions setup › **+ New question**; then on an item's field press **slot** and pick it |

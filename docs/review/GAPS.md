@@ -425,7 +425,7 @@ or operator step it names is written down.
 | G-037 | D-60, D-61, D-62, D-63 | No CI job builds the core without the pricing module or runs the module suite | leftover | low | — | fixed | 7936169b, 34cd4261 |
 | G-038 | E-16 | Revit placeholder fire ratings ("FireRating") printed in client item texts | leftover | low | — | fixed |  |
 | G-039 | E-18 | A detached doc comment drops `plausibility`'s description from the resolution-settings schema | leftover | low | — | fixed | 9ac23b19 |
-| G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | open |  |
+| G-040 | C-11 | An ASCII "m3" in a preset setting label shown to clients | leftover | low | — | fixed |  |
 | G-041 | C-01 | The one-line BoQ header truncates the run figures at 1440 px | leftover | low | — | fixed | 371c0341 |
 | G-042 | C-56 | The Models page overflows at 390 px (423 px wide) | leftover | low | — | fixed | f6755f5e |
 | G-043 | C-36b | Wizard step 2 may show another code's item text until the preview reruns (unconfirmed) | leftover | low | — | fixed | 0935b088 |
@@ -1894,6 +1894,29 @@ or operator step it names is written down.
   engine baseline's `xlsx-cells.json.gz` of 46 runs (the workbook's settings rows), and publishing the preset version
   changes `meta.ruleSet.version` ("1.6.0", a `STABLE_META` field compared on every run); so the fix must recapture the
   baseline in a batch of its own (DEC-74). Nothing changed here.
+- **Resolution:** every text people read in the shipped rule sets writes m² / m³ (DEC-139), not only the one label:
+  in `as-modelled` the slot label "m³ from wall thickness", the wall-unit option labels ("m² (area)", "m³ (volume)",
+  "m³ from a thickness, m² below it"), "Volume (m³)", and the questions, help and example texts that said m2/m3
+  (rebar rates, recesses, slab concrete, opening thresholds, demolition); `demo-custom`'s label "Walls at least this
+  thick are measured in m³" and its description; `demo-tweaked`'s description. The `unit` values (`m2`, `kg/m3`)
+  are ids and stay. Why wider than the label: the same slot's question and option labels sit beside it in the
+  wizard and the Library, and none of them reaches the baseline apart from the label. Versions published as patch
+  releases (texts only, no measuring change): `as-modelled` 1.7.0 → 1.7.1, `demo-custom` and `demo-tweaked` 0.1.0 →
+  0.1.1; `docs/product/guides/rules.md` quotes the new option and question texts. Test (beyond the gap's plan, cheap
+  and it keeps the rule): `engine/tests/test_presets.py` `test_shipped_rule_sets_write_unit_symbols_in_their_texts`
+  walks every shipped rule set's label, option labels, question, help, example and description for `m[23]`;
+  it fails without the change (20 texts) and passes with it; the gap's `git grep` finds nothing. **Engine compare**
+  (all 34 runs, since every run but S13/S14 uses `as-modelled` or a rule set on it): 140 differences, all labels and
+  versions: the Inputs sheet's "m3 from wall thickness" → "m³ from wall thickness" (32 runs), `meta.ruleSet.version`
+  1.7.0 → 1.7.1 (as-modelled runs) and 0.1.0 → 0.1.1 (the 4 tweaked runs), and the rule chain's versions in the BoQ
+  sheet's header and the Inputs sheet; lines +0 -0 ~0 in every run. **Stack compare** (all 16 runs, after
+  `local:up`): 56 differences, the same label in the export's Inputs sheet and the system versions the sync published
+  (As modelled v3 → v4 on this database, and in S05-house its children ACME house rules and Standard-style example v3
+  → v4, re-published because their parent has a new version); lines +0 everywhere. Both layers recaptured in full.
+  Slow checks this diff needs in the batch: the engine and stack layers of compare-baseline and `verify-quantities`
+  (presets changed); it can't affect the app, Java or the contract (`git diff --stat`: `presets/rules/as-modelled.json`,
+  `presets/rules/demo-custom.json`, `presets/rules/demo-tweaked.json`, `engine/tests/test_presets.py`,
+  `docs/review/baseline/**`, docs).
 
 ### G-041 · The one-line BoQ header truncates the run figures at 1440 px
 - **Source:** C-01 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S

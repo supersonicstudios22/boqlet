@@ -207,3 +207,30 @@ def test_the_federation_check_accepts_and_refuses_drafts(change, problem):
         assert result == {"ok": True, "problems": []}
     else:
         assert not result["ok"] and any(problem in p for p in result["problems"]), result["problems"]
+
+
+def test_shipped_rule_sets_write_unit_symbols_in_their_texts():
+    """Review G-040 (C-11, DEC-139): a slot's label, option labels, question, help and example, and a rule set's
+    description, are read by people ("Settings used" on a line and the share page, the Library, the wizard): they
+    write m² and m³, never the ASCII ids "m2" / "m3" (which stay the `unit` values)."""
+    import json
+    import re
+
+    from ifc_boq.paths import PRESETS
+    prose = {"label", "question", "help", "example", "description"}
+    found = []
+
+    def walk(value, path):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                walk(child, [*path, key])
+        elif isinstance(value, list):
+            for i, child in enumerate(value):
+                walk(child, [*path, str(i)])
+        elif (isinstance(value, str) and (path[-1] in prose or path[-2:-1] == ["optionLabels"])
+              and re.search(r"\bm[23]\b", value)):
+            found.append(f"{'/'.join(path)}: {value}")
+
+    for file in sorted((PRESETS / "rules").glob("*.json")):
+        walk(json.loads(file.read_text(encoding="utf-8")), [file.name])
+    assert found == []

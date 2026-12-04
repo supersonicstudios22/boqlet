@@ -22,10 +22,10 @@
  ],
  "timing": {
   "parseSeconds": {
-   "S03": 0.19
+   "S03": 0.18
   },
-  "runSeconds": 0.1,
-  "totalSeconds": 0.93
+  "runSeconds": 0.07,
+  "totalSeconds": 0.92
  },
  "outcome": "result",
  "status": "complete",
@@ -45,7 +45,7 @@
   "blockingQuestions": 0,
   "warnings": 0
  },
- "peakMemoryMB": 101.1,
+ "peakMemoryMB": 101.4,
  "versions": {
   "python": "3.10.7",
   "ifcopenshell": "0.9.0"

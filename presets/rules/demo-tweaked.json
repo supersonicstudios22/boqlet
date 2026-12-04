@@ -2,10 +2,10 @@
   "schemaVersion": "1.0",
   "id": "demo-tweaked",
   "name": "Demo: as modelled, two slots changed",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "extends": "as-modelled",
   "meta": {
-    "description": "Shows the simplest kind of custom rules: same rules as 'as-modelled', only two slot values changed. Openings up to 1.0 m2 are no longer deducted from walls, and windows are measured in m2 instead of counted. Compare its BoQ with 'as-modelled'."
+    "description": "Shows the simplest kind of custom rules: same rules as 'as-modelled', only two slot values changed. Openings up to 1.0 m² are no longer deducted from walls, and windows are measured in m² instead of counted. Compare its BoQ with 'as-modelled'."
   },
   "params": {
     "wall_opening_mode": { "value": "over_threshold" },

@@ -2,11 +2,11 @@
   "schemaVersion": "1.0",
   "id": "demo-custom",
   "name": "Demo: small custom rule set",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "meta": {
     "unitSystem": "metric",
     "locale": "en",
-    "description": "A complete, deliberately small rule set written from scratch (no 'extends'), to show what custom rules look like. Thick walls are measured in m3 and thin ones in m2 by element type; small openings are not deducted; all concrete is collected in one line per material; windows by area; doors counted; one derived item (formwork to footings) and one manual item. Everything else in the model is left unmeasured on purpose: see the 'unmatched' questions."
+    "description": "A complete, deliberately small rule set written from scratch (no 'extends'), to show what custom rules look like. Thick walls are measured in m³ and thin ones in m² by element type; small openings are not deducted; all concrete is collected in one line per material; windows by area; doors counted; one derived item (formwork to footings) and one manual item. Everything else in the model is left unmeasured on purpose: see the 'unmatched' questions."
   },
   "defaults": {
     "rounding": {
@@ -21,7 +21,7 @@
       "type": "number",
       "value": 0.25,
       "unit": "m",
-      "label": "Walls at least this thick are measured in m3"
+      "label": "Walls at least this thick are measured in m³"
     },
     "small_opening": {
       "type": "number",

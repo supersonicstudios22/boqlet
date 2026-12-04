@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "as-modelled",
   "name": "As modelled",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "meta": {
     "unitSystem": "metric",
     "locale": "en",
@@ -384,7 +384,7 @@
       "value": true,
       "label": "Concrete columns and beams by volume",
       "section": "concrete",
-      "question": "Are concrete columns and beams measured as concrete (m3), with their formwork and reinforcement, rather than by length with the other members?",
+      "question": "Are concrete columns and beams measured as concrete (m³), with their formwork and reinforcement, rather than by length with the other members?",
       "help": "On: columns and beams of a concrete material get their own lines, the concrete volume, formwork to their sides (and a beam's soffit) and, with reinforcement estimates, the reinforcement. Off: they are measured with the other members."
     },
     "rebar_estimates": {
@@ -400,7 +400,7 @@
       "unit": "kg/m3",
       "label": "Reinforcement in slabs",
       "section": "concrete",
-      "question": "How many kg of reinforcement per m3 of slab concrete?",
+      "question": "How many kg of reinforcement per m³ of slab concrete?",
       "dependsOn": {
         "param": "rebar_estimates",
         "values": [
@@ -414,7 +414,7 @@
       "unit": "kg/m3",
       "label": "Reinforcement in walls",
       "section": "concrete",
-      "question": "How many kg of reinforcement per m3 of wall concrete?",
+      "question": "How many kg of reinforcement per m³ of wall concrete?",
       "dependsOn": {
         "param": "rebar_estimates",
         "values": [
@@ -428,7 +428,7 @@
       "unit": "kg/m3",
       "label": "Reinforcement in footings",
       "section": "concrete",
-      "question": "How many kg of reinforcement per m3 of footing concrete?",
+      "question": "How many kg of reinforcement per m³ of footing concrete?",
       "dependsOn": {
         "param": "rebar_estimates",
         "values": [
@@ -442,7 +442,7 @@
       "unit": "kg/m3",
       "label": "Reinforcement in columns and beams",
       "section": "concrete",
-      "question": "How many kg of reinforcement per m3 of column and beam concrete?",
+      "question": "How many kg of reinforcement per m³ of column and beam concrete?",
       "dependsOn": {
         "param": "rebar_estimates",
         "values": [
@@ -460,9 +460,9 @@
         "volume_from_thickness"
       ],
       "optionLabels": {
-        "area": "m2 (area)",
-        "volume": "m3 (volume)",
-        "volume_from_thickness": "m3 from a thickness, m2 below it"
+        "area": "m² (area)",
+        "volume": "m³ (volume)",
+        "volume_from_thickness": "m³ from a thickness, m² below it"
       },
       "label": "Wall unit",
       "section": "walls",
@@ -473,9 +473,9 @@
       "type": "number",
       "value": 0.25,
       "unit": "m",
-      "label": "m3 from wall thickness",
+      "label": "m³ from wall thickness",
       "section": "walls",
-      "question": "From which thickness are walls measured in m3?",
+      "question": "From which thickness are walls measured in m³?",
       "help": "Walls at least this thick are measured by volume, thinner ones by area.",
       "dependsOn": {
         "param": "wall_unit",
@@ -532,7 +532,7 @@
         "excess_only": "Deduct only the part of each opening above a size",
         "per_element_sum": "Deduct all openings if together they exceed a size"
       },
-      "example": "A 3 x 10 m wall with one 0.6 m2 window: deduct every opening gives 29.4 m2; deduct only openings over 1 m2 gives 30 m2."
+      "example": "A 3 x 10 m wall with one 0.6 m² window: deduct every opening gives 29.4 m²; deduct only openings over 1 m² gives 30 m²."
     },
     "wall_opening_threshold": {
       "type": "number",
@@ -541,7 +541,7 @@
       "label": "Wall opening size limit",
       "section": "openings",
       "question": "What is the size limit for deducting openings from walls?",
-      "help": "In m2 when compared by area, in m when compared by width.",
+      "help": "In m² when compared by area, in m when compared by width.",
       "dependsOn": {
         "param": "wall_opening_mode",
         "values": [
@@ -658,7 +658,7 @@
       },
       "label": "Wall recess deduction",
       "section": "openings",
-      "question": "Are recesses (niches, chases that do not go through the wall) deducted from walls measured in m3?",
+      "question": "Are recesses (niches, chases that do not go through the wall) deducted from walls measured in m³?",
       "help": "Only walls measured by volume lose recesses; wall areas never do. A recess is an opening the model marks as one (IFC RECESS)."
     },
     "wall_recess_threshold": {
@@ -732,7 +732,7 @@
       "value": true,
       "label": "Slab concrete as own item",
       "section": "floors",
-      "question": "Is the concrete in floor slabs measured as its own item (m3), besides the slab area (m2)?",
+      "question": "Is the concrete in floor slabs measured as its own item (m³), besides the slab area (m²)?",
       "help": "Reinforcement estimates for slabs are taken from this item."
     },
     "slab_concrete_layers": {
@@ -902,7 +902,7 @@
       "label": "Finish opening size limit",
       "section": "finishes",
       "question": "What is the size limit for deducting openings from wall finishes?",
-      "help": "In m2 when compared by area, in m when compared by width.",
+      "help": "In m² when compared by area, in m when compared by width.",
       "dependsOn": {
         "param": "finish_opening_mode",
         "values": [
@@ -1051,7 +1051,7 @@
       "optionLabels": {
         "length": "Length",
         "count": "Number of members",
-        "volume": "Volume (m3)"
+        "volume": "Volume (m³)"
       },
       "label": "Other members measured by",
       "section": "steel",
@@ -1162,7 +1162,7 @@
       "label": "Measure demolition",
       "section": "scope",
       "question": "Are elements marked for demolition measured as demolition items?",
-      "help": "One line per element type: m3 where the element has a volume, otherwise a count.",
+      "help": "One line per element type: m³ where the element has a volume, otherwise a count.",
       "dependsOn": {
         "param": "renovation_scope",
         "values": [
