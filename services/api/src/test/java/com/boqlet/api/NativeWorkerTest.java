@@ -354,6 +354,7 @@ class NativeWorkerTest {
             assertThat(tail.get(i).path("positionNo").asText()).isEqualTo(expected.path("positionNo").asText()).isNotBlank();
         }
         assertThat(all.path("items").get(0).path("positionNo").asText()).isNotBlank();
+        verifyGroupPagesNumbered(big, cookie, all.path("items"), end);
         // What a page costs beyond its own lines must not grow with the run: numbering every line and reading
         // the lines skipped by the offset made a one-line page at line 20,000 take about 0.7 s.
         var small = new java.util.ArrayList<Long>();
@@ -374,6 +375,37 @@ class NativeWorkerTest {
         assertThat(small.get(3)).as("median ms of a 1-line page at line 20,000 of a 20,500-line run").isLessThanOrEqualTo(150);
         // A 500-line page is sent from the stored views (above: none is missing, and a page is byte for byte the
         // page written from the lines). Its time is printed, not asserted: in this harness it is mostly MockMvc's.
+    }
+
+    /**
+     * Review G-053: the server-grouped sheet (over 20,000 lines) opens a group as a page of its section, with the shared
+     * filter's search and after it is cleared; each of its lines carries the position number the whole run gives it
+     * (the sheet's No. column), and every line not excluded has one.
+     */
+    private void verifyGroupPagesNumbered(java.util.UUID run, Cookie cookie, JsonNode... wholeRun) throws Exception {
+        var numbers = new java.util.HashMap<String, String>();
+        for (var part : wholeRun) for (var line : part) numbers.put(line.path("key").asText(), line.path("positionNo").asText());
+        // By the run's classification when its lines are coded (the sheet's default), else by storey (`~storey`).
+        var classifications = perform(get("/api/v1/runs/" + run), cookie, 200).path("classifications");
+        String system = classifications.isEmpty() ? "~storey" : classifications.get(0).path("id").asText();
+        String path = "/api/v1/runs/" + run + "/lines";
+        var groups = perform(get(path).param("groupBy", system).param("level", "1"), cookie, 200).path("groups");
+        assertThat(groups.size()).isPositive();
+        String group = groups.get(0).path("path").asText();
+        var section = perform(get(path).param("groupBy", system).param("level", "1").param("groupPath", group).param("limit", "500"), cookie, 200).path("items");
+        assertThat(section.size()).isPositive();
+        // A word of the group's first line: the search keeps it and maybe others of the group.
+        String description = section.get(0).path("description").asText().strip();
+        String word = (description.contains(" ") ? description.substring(0, description.indexOf(' ')) : description).toLowerCase(java.util.Locale.ROOT);
+        var searched = perform(get(path).param("groupBy", system).param("level", "1").param("groupPath", group).param("q", word).param("limit", "500"), cookie, 200).path("items");
+        assertThat(searched.size()).isPositive();
+        for (var page : java.util.List.of(searched, section)) {
+            for (var line : page) {
+                String key = line.path("key").asText();
+                assertThat(line.path("positionNo").asText()).as("No. of %s in group %s", key, group).isEqualTo(numbers.get(key));
+                if (!line.path("excluded").asBoolean()) assertThat(line.path("positionNo").asText()).as("No. of %s", key).isNotBlank();
+            }
+        }
     }
 
     /** The shared contract suite (`tests/contract`) against this API. */

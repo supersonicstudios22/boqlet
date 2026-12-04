@@ -186,9 +186,10 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   paged Changes viewer colours by change only and its element list still loads every changed element; the edits
   import asks a reason per proposal. Saving a manual line above 20,000 lines opens its detail, which the run doesn't
   have yet, and the page shows "Not found" (G-057; the line is saved). At 50,000 lines the first rows, a tick, a
-  search and a group's lines are measured within B-19's 2 s on the review machine and gated at that size by the
-  nightly (G-052, D303; the figures in [nfr.md](../architecture/nfr.md)); not yet confirmed on GitHub's runner, where
-  the change report's first lines are still over 2 s (G-053).
+  search, a group's lines and the change report's first lines are measured within B-19's 2 s on the review machine
+  and gated at that size by the nightly (G-052, G-053, D303; the figures in [nfr.md](../architecture/nfr.md)); not yet
+  confirmed on GitHub's runner, where the change report's first lines took 1.7-2.3 s at 25,000 (a chain of requests
+  that does not grow with the run, DEC-358).
   The viewer parses a model's glTF on the main thread (one long task while a large model loads); its 200k-element
   budget is checked only by the nightly `@perf-viewer` spec (a synthetic model; review D-55). Without a GPU (software
   WebGL: virtual machines, remote desktops, CI's runners) the page stays responsive, but a large model's frames show

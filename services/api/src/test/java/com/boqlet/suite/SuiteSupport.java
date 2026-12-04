@@ -78,8 +78,8 @@ public class SuiteSupport {
         /**
          * A large BoQ for the browser performance spec (review B-07, `e2e-java/perf.spec.ts`): the run's
          * result is stored again with its lines repeated to `{lines}` (each copy's key gets `#n`, so keys
-         * stay unique) and indexed again, as `apiPerformanceAgainstJava` does for 50,000 lines. `{lines}`
-         * from 1 to 100,000.
+         * stay unique) and indexed again, as `apiPerformanceAgainstJava` does for 50,000 lines; its
+         * `stats.lines` says `{lines}` too. `{lines}` from 1 to 100,000.
          */
         @PostMapping("/runs/{runId}/inflate")
         org.springframework.http.ResponseEntity<Map<String, Object>> inflate(
@@ -101,6 +101,7 @@ public class SuiteSupport {
                 lines.add(line);
             }
             ((com.fasterxml.jackson.databind.node.ObjectNode) result).set("lines", lines);
+            if (result.path("stats").isObject()) ((com.fasterxml.jackson.databind.node.ObjectNode) result.path("stats")).put("lines", lines.size());
             var bytes = new java.io.ByteArrayOutputStream();
             try (var gzip = new java.util.zip.GZIPOutputStream(bytes)) {
                 json.writeValue(gzip, result);
@@ -110,7 +111,13 @@ public class SuiteSupport {
             for (String table : java.util.List.of("run_lines", "run_line_elements", "run_questions", "run_warnings", "run_log_entries")) {
                 database.update("DELETE FROM " + table + " WHERE run_id = ?", runId);
             }
-            database.update("UPDATE runs SET result_key = ?, indexed_at = NULL WHERE id = ?", key, runId);
+            // The run's line count as a run of that size has it (review G-053): the app chooses by `stats.lines`
+            // whether it may read every line (the BoQ header's pending-edits count, the Changes tab's paging).
+            database.update("""
+                    UPDATE runs SET result_key = ?, indexed_at = NULL,
+                        stats = jsonb_set(coalesce(stats, '{}'::jsonb), '{lines}', to_jsonb(?::int))
+                    WHERE id = ?
+                    """, key, lines.size(), runId);
             runIndex.ensure(runId);
             return org.springframework.http.ResponseEntity.ok(Map.of("lines", lines.size()));
         }

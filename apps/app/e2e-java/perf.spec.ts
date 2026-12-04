@@ -272,6 +272,9 @@ test.describe(`a ${LARGE.toLocaleString("en")}-line BoQ (review B-19, E-30b)`, (
 
   test("above the threshold a group is ticked by key, the shared filter narrows the groups and a description is edited in its cell, each <= 2 s (review E-30b) @perf", async ({ page }) => {
     await useSession(page.context(), owner);
+    // A manual line the run doesn't have yet, listed on top without a position number, whether or not the E-30 test
+    // before ran in this worker and added its own (review G-053: the nightly's "empty No." was that line).
+    await apiAs(owner, "POST", `/boqs/${boq.id}/manual-items`, { item: { id: "e30b-pending", kind: "preliminary", description: "Hoarding (E-30b)", unit: "m", quantity: 12 } });
     await page.goto(url, { waitUntil: "commit" });
     await expect(page.getByTestId("large-sheet")).toHaveAttribute("data-editable", "true", { timeout: 120_000 });
     await expect(page.getByTestId("sheet-group").first()).toBeVisible({ timeout: 60_000 });
@@ -303,9 +306,12 @@ test.describe(`a ${LARGE.toLocaleString("en")}-line BoQ (review B-19, E-30b)`, (
     }
     report(`filter by search, ${LARGE} lines (server-grouped)`, filters, BUDGET.largeActionMs);
     await page.getByTestId("clear-filters").click();
-    // A description edited in its cell shows at once (the edit over the loaded page).
+    // A description edited in its cell shows at once (the edit over the loaded page). The line is one of the opened
+    // group's, numbered by the run; the pending manual line on top has no number until the next run places it.
+    await expect(page.getByTestId("large-sheet-pending")).toContainText("Hoarding (E-30b)");
+    await expect(page.getByTestId("large-sheet-pending").getByTestId("position-no").first()).toBeEmpty();
     await page.getByTestId("sheet-group-toggle").first().click();
-    const line = page.getByTestId("sheet-line").first();
+    const line = page.getByTestId("sheet-group").first().getByTestId("sheet-line").first();
     await expect(line).toBeVisible({ timeout: 60_000 });
     await expect(line.getByTestId("position-no")).not.toBeEmpty();
     await line.getByTestId("large-description").dblclick();

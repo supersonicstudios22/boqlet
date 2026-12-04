@@ -443,8 +443,8 @@ or operator step it names is written down.
 | G-052 | Found by G-004 (E-30b, B-19) | Server-grouped sheet at 50,000 lines: the groups, a search and a group's lines take 2-3 s (each read decompresses every line's JSON) | partial | medium | G-004 | fixed |  |
 | G-051 | Found by the orchestrator's batch check (B-01) | The engine's dependencies aren't pinned: a rebuild picks up new geometry-library releases and moves results | leftover | medium | — | fixed | 16bd6f0f |
 | G-105 | G-012 (found while fixing) | Once a project answers a question the firm's settings answered, the next run still lists it under "Answered by your firm's resolution settings" with the firm's sentence | leftover | low | — | fixed |  |
-| G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | open |  |
 | G-106 | G-033 (found while fixing) | S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time | leftover | low | — | fixed |  |
+| G-053 | Nightly 47003980125 (G-004, E-30b) | G-004's large-sheet gate still red on the nightly: the change report takes 2.3 s and a ticked line's position number stays empty | regressed | medium | — | fixed |  |
 | G-054 | The owner (2026-12-03, CI wall time) | CI takes 55–66 minutes: one job runs the shared scenarios, the browser smoke and the resilience tests one after another | leftover | medium | — | fixed | d184310d |
 | G-107 | Nightly 47257459057 (found by G-027, E-44) | 50,000-line run ingestion stalls for about 100 s in one of several nightly runs (98,981 ms on 11-27, 111,625 ms on 12-04, all in indexing); the median gate hides it | partial | medium | — | fixed |  |
 | G-055 | G-005 (found while fixing) | The 4,000-line sheet's first row went from 2.2–2.7 s to 3.6–3.8 s on the nightly between `487a20c9` and `25840e6c`, against its 4 s gate | regressed | medium | — | open |  |
@@ -2596,6 +2596,42 @@ or operator step it names is written down.
   join, a page of a run the statistics did not know yet read the whole run per line of the page (2.7–4.9 s for a
   group's first 500 lines at 50,000), which also hit the first page after a group was opened. In G-052's harness run
   (50,000 lines, loaded machine) the E-30b test's own position-number assertion (`:285` then) passed.
+- **Resolution (2026-12-04, DEC-358):** (1) **The empty No. was the spec's line, not the product's.** The E-30 test
+  before saves a manual line; in the same worker the E-30b test then opens a BoQ whose pending manual lines are listed
+  on top (`large-sheet-pending`, a `LineTable` of `sheet-line`s), and a pending line has no position number until the
+  next run places it (E-30, by design). `page.getByTestId("sheet-line").first()` was that line. The nightly passed the
+  E-30 test, so its line was there; G-052's harness runs failed the E-30 test (G-057), the worker restarted with a new
+  BoQ, and the assertion passed. Every line of an opened group carries its number: the server numbers by sort index
+  over the whole run (`BoqExports.numbers`), whatever the page's filter. The spec now adds its own pending manual line
+  through the API (so the case holds whether or not E-30 ran in its worker), checks it is listed without a number, and
+  takes the line it edits from the opened group (`sheet-group` → `sheet-line`). (2) **`/_test/runs/{id}/inflate`
+  writes `stats.lines`** (the run row and the stored result) as a run of that size has it: with the Duplex's 76 the
+  BoQ header counted the pending edits from every line, in the red run below `/lines?limit=20000` three times (9.7 +
+  7.7 + 4.3 s at 50,000) beside the tick and search being measured; with the fix no such read. (3) **The change
+  report keeps its code and its 2 s budget.** Profiled at 50,000 lines (harness, production build, the Changes tab
+  opened 3 times after the report was computed, resource timings): the page's boot about 0.55 s, then session → project
+  → BoQ and revisions → compare → the report's first 100 lines (and the changed-lines count) → render, each request
+  0.02–0.21 s: a chain that does not grow with the run. The runner had 1,660 ms at 25,000 on 47257459057 (2,314 ms the
+  night before, same code), and the tick (1,543 ms) passed there too; the search (2,542 ms) failed there before G-052
+  and beside the header's full read. Neither of the gap's two options (a cut, a runner budget) is warranted by that:
+  the nightly at 50,000 decides, and a red change report there becomes a gap for the BoQ page's request chain (the
+  compare starts only after the BoQ and its revisions are read, about 0.2 s). **Measured** (native harness,
+  `BOQLET_PERF_LARGE_LINES=50000`, factor 2, the machine shared with another lane's `mvn verify`), the unfixed run →
+  the fixed run: change report's first lines 2,276 → 1,739 ms, first rows 1,560 → 2,113 ms (spread 1,519–2,395 over
+  both: noise), tick 223 → 222 ms, search 280 → 295 ms; nfr.md. **Red/green:** the E-30b test (`perf.spec.ts`, its
+  own pending line, the harness at 50,000) failed at the position-number assertion with the old locator (81 times
+  `<td data-testid="position-no"></td>`, as the nightly's 44) and passed with the group's line (the three tests run of the
+  describe passed: change report, first rows, tick-and-filter; E-30 left out, G-057). **Test:** `NativeWorkerTest#duplexUploadRunsWorkerAndServesModelArtifacts`
+  (`verifyGroupPagesNumbered`): on the 20,500-line run a group's page, with a search and without, gives each line the
+  number the whole run gives it, every line not excluded one; green on the unfixed product (the product was right),
+  a guard for the server half. **Checks:** that test (factor 2), the harness `@perf` describe twice (above), `eslint`
+  and `tsc` of the app (the spec). `git diff --stat`: `apps/app/e2e-java/perf.spec.ts`, `services/api/src/test`
+  (`SuiteSupport.java`, `NativeWorkerTest.java`), docs; no `services/api/src/main`, contract, app source, engine
+  input or baseline. Slow checks the batch needs: `mvn verify` with the CI variables (test sources and a browser-smoke
+  spec changed). Not affected: both layers of compare-baseline and `verify-quantities` (no engine input, API, worker
+  or export), `build:app` (no app source; the spec is only run by the harness). **Left to CI:** the nightly UI job at
+  50,000 lines: `perf.spec.ts` "its change report pages" (first lines ≤ 2 s) and "a group is ticked by key …" (tick
+  and search ≤ 2 s, the group's line numbered, the description edited) green on GitHub's runner.
 ### G-106 · S06's parse bills 3.2x the CPU seconds at the default kernel threads (every CPU) for 2x the speed; no decision weighs CPU against time
 - **Source:** G-033 (found while fixing; B-23 "the CPU is billed", E-20) · **Type:** leftover · **Severity:** low ·
   **Depends on:** — · **Effort:** S
