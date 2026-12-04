@@ -408,7 +408,7 @@ or operator step it names is written down.
 | G-020 | C-53 | Two primary buttons on the Models page | partial | low | — | fixed | a08626d9 |
 | G-021 | C-55 | One hard-coded colour left in the viewer | partial | low | — | fixed | f9338a3b |
 | G-022 | D-09 | Imperial output: no scenario test of the project unit system through the worker | untested | low | — | fixed | e0f36221 |
-| G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | open |  |
+| G-023 | D-11 | Help menu, support contact and checkout-error link: no e2e test | untested | low | — | fixed |  |
 | G-024 | D-54 | Shared viewer/sheet filter bar: the planned e2e-java spec is missing | untested | low | — | open |  |
 | G-025 | E-37 | A second debounce implementation remains | partial | low | — | fixed | 48dfaf55 |
 | G-026 | E-34 | Ten consecutive green accessibility sweeps never recorded | partial | low | — | open |  |
@@ -1375,6 +1375,18 @@ or operator step it names is written down.
 - **Files:** `apps/app/e2e-java/` (shell or account spec).
 - **Acceptance criteria:** the test fails if the Help menu or its links disappear.
 - **Tests:** as above.
+- **Resolution:** new `apps/app/e2e-java/help.spec.ts` (`@d11-help`): a platform admin sets a support address
+  (`PUT /admin/settings`, put back in `finally`: other tests read it); in an owner's org the top bar's Help menu shows
+  its three items, Contact support's `href` names the page it was opened on (`/help/contact?from=%2F<org>`), Guide opens
+  `/help` with its Support section and the support line's `mailto:` link to that address, How boqlet measures opens
+  `/help/measuring`, Contact support opens the form with `from=/help/measuring`; then a plan change whose checkout
+  answers 503 (routed in the browser) shows the error and, under it, the support line with the `mailto:` link (D-11's
+  checkout-error link). Proof (lane 2's harness, `BOQLET_JAVA_APP=http://localhost:3300`, factor 2; runs shared with
+  G-016, G-017, G-024): **red** 09:17–09:39 with `<HelpMenu />` taken out of `shell-frame.tsx`: failed at `help-menu`
+  (not visible; not retried, not a timeout); **green** 09:50–10:06 on the restored code: passed first time (16.0 s).
+  Checks: app `typecheck`, `eslint` of the spec. Slow checks at batch time: `mvn verify` with the CI variables (a new
+  browser-smoke spec, +2 min × factor on the smoke's limit) and `npm run test` (`apps/app/e2e-java`). Not affected:
+  `build:app` output, `verify-quantities`, both layers of `compare-baseline` (diff: `help.spec.ts`, docs).
 
 ### G-024 · Shared viewer/sheet filter bar: the planned e2e-java spec is missing
 - **Source:** D-54 · **Type:** untested · **Severity:** low · **Depends on:** — · **Effort:** S
