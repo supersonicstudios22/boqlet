@@ -64,7 +64,7 @@ a gap in [known-limitations.md](known-limitations.md).
 16. **Major dependency upgrades (D312)**, each a planned migration with its own checks: Spring Boot 4
     (Spring Framework 7, Jackson 3; first: Boot 3.5's free support ends around mid-2026, so check its date), `@tanstack/react-table` 9
     (the sheet's table API; the `@perf` sheet gates guard it), TypeScript 7 and ESLint 10 (once Next.js and
-    typescript-eslint support them). Also: CI runs Node 22 while the pilot's image runs Node 24; align them.
+    typescript-eslint support them), reportlab 5 (the PDF export, `export_formats.py`). Also: CI runs Node 22 while the pilot's image runs Node 24; align them.
 
 ## Product and business (non-engineering)
 

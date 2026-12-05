@@ -34,6 +34,11 @@ updates:
     groups:
       pip-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # reportlab 5 is a planned upgrade (docs/product/roadmap.md, D312): a range widened past the locked
+      # version (requirements.lock) would claim a major CI never ran
+      - dependency-name: "reportlab"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: maven
     directory: /services/api
