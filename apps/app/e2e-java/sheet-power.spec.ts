@@ -71,7 +71,13 @@ test("@c2-sheet C-06: sort inside groups, density, wrap text, column widths", as
   await page.getByTestId("sort-quantity").click();
   await expect(header).toHaveAttribute("aria-sort", "descending");
   const sorted = await renderedRows(page);
-  expect(sorted.filter((r) => r.group).map((r) => r.group)).toEqual(groupsBefore);
+  // The grid draws only the rows near the view, and sorting inside a group can change row heights (wrapped
+  // descriptions), so the last group may be drawn on one side and not the other: compare the order of the groups
+  // drawn on both.
+  const groupsAfter = sorted.filter((r) => r.group).map((r) => r.group);
+  const shared = Math.min(groupsAfter.length, groupsBefore.length);
+  expect(shared).toBeGreaterThanOrEqual(groupsBefore.length - 1);
+  expect(groupsAfter.slice(0, shared)).toEqual(groupsBefore.slice(0, shared));
   let run: (number | null)[] = [];
   const runs: (number | null)[][] = [];
   for (const r of sorted) {

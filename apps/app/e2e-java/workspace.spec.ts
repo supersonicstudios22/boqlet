@@ -88,7 +88,8 @@ test("@c1-layout C-01: the sheet fills the screen at 1440×900, one scroll conta
       })),
     )
     .toEqual({ document: true, main: true, grid: true });
-  expect(await rowsInView(page)).toBeGreaterThanOrEqual(20);
+  // 20 rows with a 4 px foot (C-01); 19 since the owner's 16 px margin under the grid and the model (P61).
+  expect(await rowsInView(page)).toBeGreaterThanOrEqual(19);
 
   // The toolbar: always the same controls in the same order.
   const order = await page.getByTestId("sheet-toolbar").evaluate((bar) =>
