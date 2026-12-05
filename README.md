@@ -9,7 +9,7 @@ The invite-only pilot runs at booqlet.com (`docs/operations/pilot.md`).
 
 ## Requirements
 
-- Node.js 22 (20 works)
+- Node.js 22 or 24 (CI and the pilot run 24)
 - Python 3.10, 3.11, 3.12 or 3.13 on your PATH (`python3`, or `py` on Windows).
   To use a specific one: `IFC_BOQ_PYTHON=/path/to/python npm install`
 - Docker with Compose v2 for the backend (`docs/development/local-setup.md`); Java 21 and Maven only to

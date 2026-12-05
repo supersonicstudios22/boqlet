@@ -7,7 +7,7 @@ other backend: the mock API was removed (P53).
 
 ## Requirements
 
-- **Node.js 22** (20 works) for the app and the scripts.
+- **Node.js 24** (22 works) for the app and the scripts: CI, the nightlies and the pilot's image run 24 (D313).
 - **Python 3.10–3.13** on your PATH (`python3`, or `py` on Windows) for the engine's own tests and
   CLI: `npm install` creates `engine/.venv` (use `IFC_BOQ_PYTHON=/path/to/python npm install` to pick
   one; if Python is missing, npm still installs and prints what to do; `npm run setup:engine` later).

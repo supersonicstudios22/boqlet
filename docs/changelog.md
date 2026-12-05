@@ -10,6 +10,7 @@ as they were then (for example `apps/app/e2e/*`, deleted by P53, and `plan/`, no
 
 | Date | Commit | What |
 |---|---|---|
+| 2026-12-05 | (this commit) | **CI and the nightlies run Node 24** (D313), as the pilot's image does; `engines` asks for Node 22 or later (20 is past its end of life). `SPRING_BOOT_4_PROMPT.md`: a runnable plan for the Spring Boot 4 migration (roadmap item 16). |
 | 2026-12-05 | (this commit) | G-062: **Maven retries Maven Central's `429 Too Many Requests` longer** (`services/api/.mvn/maven.config`: 8 retries, 10 s growing, at most 120 s) in CI, the deploy's image build and local builds; three runs on 2026-12-05 had failed on it, each green on a rerun. |
 | 2026-12-05 | (this commit) | G-061: **the browser smoke no longer switches sessions under an open app page**: C-30 cleared the cookies while the previous step's page was live, whose next request's 401 navigated to sign-in and aborted the test's `goto` (`net::ERR_ABORTED`, CI run 47468605346). `switchSession` in `e2e-java/helpers.ts` leaves the app first; C-30, P57 and E-35 use it. C-30 repeated 50 times in the harness: 50 passed (6.0 min), none retried. |
 | 2026-12-05 | (this commit) | **G-061 recorded** (open, low): the browser smoke's C-30 failed on its first navigation (`net::ERR_ABORTED` on `/onboarding`) in main's CI run 47468605346 after Dependabot #15 (nimbus-jose-jwt 9.48, merged on green PR CI per D312); the rerun passed and deployed. |

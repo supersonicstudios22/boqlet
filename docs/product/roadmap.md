@@ -61,10 +61,10 @@ a gap in [known-limitations.md](known-limitations.md).
     and xlsx-guard edge cases (N-142, N-143); two unreachable measure edge cases guarded (N-148); native sign-in made
     unconditional (N-151), the `POST /sessions` contract text (N-152), the emptied revocation table dropped (N-153)
     and the app's inert bearer plumbing removed (N-155); a property value that only repeats its name (Revit's "Fire Rating") read as missing in item texts (N-157).
-16. **Major dependency upgrades (D312)**, each a planned migration with its own checks: Spring Boot 4
+16. **Major dependency upgrades (D312)**, each a planned migration with its own checks: Spring Boot 4 (a runnable plan: `SPRING_BOOT_4_PROMPT.md`)
     (Spring Framework 7, Spring Security 7 with nimbus-jose-jwt 10, Jackson 3; first: Boot 3.5's free support ends around mid-2026, so check its date), `@tanstack/react-table` 9
     (the sheet's table API; the `@perf` sheet gates guard it), TypeScript 7 and ESLint 10 (once Next.js and
-    typescript-eslint support them), reportlab 5 (the PDF export, `export_formats.py`). Also: CI runs Node 22 while the pilot's image runs Node 24; align them.
+    typescript-eslint support them), reportlab 5 (the PDF export, `export_formats.py`).
 
 ## Product and business (non-engineering)
 
