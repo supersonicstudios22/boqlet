@@ -3,7 +3,11 @@ import { getTranslations } from "next-intl/server";
 import { APP_NAME } from "@/config";
 import { LOGO_B, LOGO_LET, LOGO_O, LOGO_Q, LOGO_VIEW_BOX } from "@/components/shell/logo";
 
-/** The landing page's shared image (P58, G-045): the wordmark, the page's title and description, on the paper. */
+/**
+ * The landing page's shared image (P58, G-045), the card a link to booqlet.com shows in chats and on social sites:
+ * the wordmark, the hero's headline and the page's description on the paper, and a purple dimension line under the
+ * headline (the brand's "you are here"). No glyph outside the bundled font (an arrow would be fetched at run time).
+ */
 export const alt = APP_NAME;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -16,11 +20,23 @@ const BRAND = "#6d3ce0";
 const MUTED = "#625e59";
 
 export default async function Image() {
-  const t = await getTranslations("landing.meta");
+  const t = await getTranslations("landing");
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", gap: 40, padding: 96, background: PAPER, color: INK }}>
-        <svg viewBox={LOGO_VIEW_BOX} width={480} height={127}>
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "72px 88px",
+          background: PAPER,
+          color: INK,
+          borderLeft: `16px solid ${BRAND}`,
+        }}
+      >
+        <svg viewBox={LOGO_VIEW_BOX} width={340} height={90}>
           <g fill={BRAND}>
             <path d={LOGO_B} />
             <path d={LOGO_O} />
@@ -32,8 +48,15 @@ export default async function Image() {
             ))}
           </g>
         </svg>
-        <div style={{ display: "flex", fontSize: 52, fontWeight: 700, lineHeight: 1.15 }}>{t("title", { appName: APP_NAME })}</div>
-        <div style={{ display: "flex", fontSize: 30, lineHeight: 1.4, color: MUTED }}>{t("description")}</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div style={{ display: "flex", fontSize: 76, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>{t("hero.title")}</div>
+          <div style={{ display: "flex", alignItems: "center", width: 520 }}>
+            <div style={{ display: "flex", width: 2, height: 20, background: BRAND }} />
+            <div style={{ display: "flex", flex: 1, height: 3, background: BRAND }} />
+            <div style={{ display: "flex", width: 2, height: 20, background: BRAND }} />
+          </div>
+          <div style={{ display: "flex", fontSize: 30, lineHeight: 1.4, color: MUTED, maxWidth: 960 }}>{t("meta.description")}</div>
+        </div>
       </div>
     ),
     size,

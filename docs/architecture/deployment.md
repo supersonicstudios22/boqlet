@@ -36,7 +36,7 @@ sets. The main ones per service:
 |---|---|
 | web | `API_PROXY_TARGET` (where the app forwards `/api/v1` in development), `NEXT_PUBLIC_API_BASE_URL` (default `/api/v1`) |
 | api | `BOQLET_JDBC_URL`, `BOQLET_DB_USER`, `BOQLET_DB_PASSWORD`; `BOQLET_NATIVE_AUTH`, `BOQLET_APP_URL`, `BOQLET_SECURE_COOKIE`; `BOQLET_S3_*` and `AWS_*` (only the API holds the storage key); `BOQLET_ENGINE_TRANSPORT`, `BOQLET_ENGINE_HTTP_URL`, `BOQLET_ENGINE_MODEL_POOL`, `BOQLET_ENGINE_GENERAL_POOL`, `BOQLET_ENGINE_JOB_TIMEOUT`, `BOQLET_WORKER_TOKEN`; `BOQLET_SMTP_*`; `BOQLET_INVITATION_SECRET`; `BOQLET_LOG_FORMAT`, `BOQLET_MANAGEMENT_*` |
-| boqlet-web | `BOQLET_CSP`, `BOQLET_STORAGE_ORIGIN` (the Content-Security-Policy, D101); `BOQLET_APP_URL` (the landing page's canonical URL and Open Graph image, review G-045) |
+| boqlet-web | `BOQLET_CSP`, `BOQLET_STORAGE_ORIGIN` (the Content-Security-Policy, D101); `BOQLET_APP_URL` (the landing page's canonical URL, Open Graph image, robots.txt and sitemap, review G-045) |
 | engine / queue | `ENGINE_STORAGE` (`presigned`: no storage credentials, review D-50), `ENGINE_HTTP_CONCURRENCY`, `ENGINE_MAX_MODEL_MB`, `BOQLET_WORKER_TOKEN` (engine); queue: `ENGINE_QUEUE_DSN`, `ENGINE_QUEUE_POOL`, `ENGINE_QUEUE_TYPES`, `ENGINE_QUEUE_CONCURRENCY`, `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS`, `ENGINE_LOG_FORMAT` |
 
 ## Environments

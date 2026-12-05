@@ -1,7 +1,9 @@
 {
   "meta": {
-    "title": "{appName}: predmeri iz IFC modela",
-    "description": "Otpremite model zgrade, izaberite način merenja i dobijte predmer u Excelu. Svaki broj pokazuje svoju formulu i elemente iz kojih potiče."
+    "title": "{appName}: predmeri i obračun količina iz IFC modela",
+    "description": "Pretvorite IFC modele zgrada u izmeren, šifriran predmer. BIM obračun količina u kome svaki broj pokazuje svoju formulu i elemente modela iz kojih potiče.",
+    "keywords": "IFC, BIM, predmer, predmer radova, obračun količina, BIM obračun količina, IFC obračun količina, predmer i predračun, procena troškova",
+    "appCategory": "Obračun količina i predmeri"
   },
   "nav": {
     "label": "Glavni meni",
@@ -21,7 +23,7 @@
   "hero": {
     "label": "IFC → predmer · predmeri iz modela",
     "title": "Količine koje možete da proverite.",
-    "lead": "Otpremite model zgrade, izaberite način merenja i dobijte predmer u Excelu. Svaki broj pokazuje svoju formulu i elemente iz kojih potiče.",
+    "lead": "Otpremite model zgrade, izaberite način merenja i dobijte predmer spreman za izvoz i deljenje. Svaki broj pokazuje svoju formulu i elemente iz kojih potiče.",
     "seeHow": "Pogledajte kako radi",
     "toAccess": "Kako do pristupa",
     "area": "267,16 m²",
@@ -67,16 +69,16 @@
         "title": "Odgovorite na ono što ne može da zna",
         "body": "Nejasni nazivi i vrednosti postaju kratka pitanja, svako sa predloženim odgovorom."
       },
-      "excel": {
-        "title": "Prenesite u Excel",
-        "body": "Odeljci, međuzbirovi i obračun svake stavke. Izmenite predmer tamo i vratite izmene nazad."
+      "export": {
+        "title": "Izvezite i podelite",
+        "body": "Odeljci, međuzbirovi i obračun svake stavke, kao tabela ili link. Izmenite tabelu i vratite izmene nazad."
       }
     }
   },
   "calc": {
     "label": "03 — Kako je izračunato",
     "title": "Izaberite bilo koju stavku. Vidite odakle potiče.",
-    "caption": "Primeri stavki predmera iz modela Duplex",
+    "caption": "Primeri stavki predmera",
     "columns": {
       "code": "Šifra",
       "description": "Opis",
@@ -105,7 +107,7 @@
     "result": "267,16 m²",
     "amount": "{value} m²",
     "formula": "Formula: area (main, gross) − openings[all]",
-    "footnote": "Iz primera Duplex, stvarnog modela zgrade. Na njemu se obračun poklapa sa ručno urađenim predmerom, stavku po stavku."
+    "footnote": "Stavke iz stvarnog modela zgrade. Na njemu se obračun poklapa sa ručno urađenim predmerom, stavku po stavku."
   },
   "notes": {
     "label": "04 — Opšte napomene",
@@ -114,7 +116,7 @@
     "items": {
       "modelled": "Meri ono što je u modelu. Radovi koji nisu modelovani, kao što su zemljani radovi, malterisanje ili skele, ulaze u predmer samo ako ih vaša pravila izvode ili ih vi dodate.",
       "standards": "Ne isporučuje pravila ni tekstove nijednog standarda i nikada ne tvrdi da je predmer u skladu sa nekim od njih. Svoja pravila donosite sami.",
-      "formats": "Čita IFC2x3 i IFC4. Testirano na 309 datoteka iz 30 programa za modelovanje.",
+      "formats": "Čita IFC2x3 i IFC4. Testirano na modelima iz 30 programa za modelovanje.",
       "draft": "Rezultat je nacrt koji proverava i odobrava stručno lice."
     }
   },
@@ -125,7 +127,7 @@
     "openAction": "Napravi nalog",
     "closedBody": "{appName} je u zatvorenom pilot-programu i nalozi se za sada otvaraju na poziv. Ako ste pozvani, otvorite link iz e-pošte ili se prijavite.",
     "closedAction": "Prijavi se",
-    "lines": "Primer Duplex · 41 stavka, svaka sa poreklom"
+    "lines": "Svaka stavka sa poreklom iz modela"
   },
   "footer": {
     "drawing": "Crtež",

@@ -171,7 +171,7 @@ function WhatItIs() {
   );
 }
 
-const STEPS = ["upload", "measure", "answer", "excel"] as const;
+const STEPS = ["upload", "measure", "answer", "export"] as const;
 
 function StepShape({ index }: { index: number }) {
   if (index === 3)

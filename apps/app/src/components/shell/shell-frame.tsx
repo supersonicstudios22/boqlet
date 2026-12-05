@@ -58,7 +58,7 @@ export function ShellFrame({ org, children }: { org: string; children: ReactNode
       */}
       <main
         id="main"
-        className="min-w-0 px-4 py-6 lg:px-8 has-[[data-workspace-fill]]:flex has-[[data-workspace-fill]]:h-[calc(100dvh-48px)] has-[[data-workspace-fill]]:flex-col has-[[data-workspace-fill]]:overflow-y-auto has-[[data-workspace-fill]]:pt-2 has-[[data-workspace-fill]]:pb-1 lg:has-[[data-workspace-fill]]:px-6"
+        className="min-w-0 px-4 py-6 lg:px-8 has-[[data-workspace-fill]]:flex has-[[data-workspace-fill]]:h-[calc(100dvh-48px)] has-[[data-workspace-fill]]:flex-col has-[[data-workspace-fill]]:overflow-y-auto has-[[data-workspace-fill]]:pt-2 has-[[data-workspace-fill]]:pb-4 lg:has-[[data-workspace-fill]]:px-6"
       >
         {/* Review D-57: the platform's announcements, on every page in the chrome. */}
         <Announcements />

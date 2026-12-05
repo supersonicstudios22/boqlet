@@ -117,13 +117,13 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   state is read in the browser (`GET /auth/sign-up`), so a server render and a visit without
   JavaScript always show the closed wording, and an open sign-up shows its wording a moment after
   load.
-- English only, like the rest of the UI. There is no Open Graph image or canonical URL
-  (`TODO(owner)` in `app/(marketing)/page.tsx`), pending the move from booqlet.com to the product's
-  own domain. (The app has a favicon since review E-39: the logo's "b".)
+- Search engines see the English page (the language is a cookie, not a URL), so there are no
+  `hreflang` alternates. robots.txt lets them crawl only `/`, the legal pages and the shared image;
+  the sitemap lists `/` alone. Both name an origin only where `BOQLET_APP_URL` is set.
 - A browser whose session ended while it was closed still carries the signed-in hint, so its next
   visit to `/` opens the sign-in page instead of the landing page. That visit clears the hint.
-- The page's facts are copied by hand from the repo: the Duplex line (267.16 m² from 340.575 m²
-  less 73.413 m²), its 41 lines and "309 files from 30 authoring tools"
+- The page's facts are copied by hand from the repo: the sample wall line (267.16 m² from 340.575 m²
+  less 73.413 m², from the sample model, which the page doesn't name) and "30 authoring tools"
   (`apps/app/messages/en/landing.json`). Change them when the engine or the corpus changes.
 
 - **Email bounces are those refused at send time** (review D-57): the health page counts the emails the SMTP

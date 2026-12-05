@@ -1,7 +1,9 @@
 {
   "meta": {
-    "title": "{appName}: bills of quantities from IFC models",
-    "description": "Drop in a building model, choose how you measure, and get a bill of quantities in Excel. Every number shows its formula and the elements behind it."
+    "title": "{appName}: bills of quantities and quantity takeoff from IFC models",
+    "description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+    "keywords": "IFC, BIM, bill of quantities, BoQ, quantity takeoff, BIM quantity takeoff, IFC quantity takeoff, quantity surveying, cost estimating, construction estimating",
+    "appCategory": "Quantity takeoff and bills of quantities"
   },
   "nav": {
     "label": "Main",
@@ -21,7 +23,7 @@
   "hero": {
     "label": "IFC → BoQ · bills of quantities from the model",
     "title": "Quantities you can check.",
-    "lead": "Drop in a building model, choose how you measure, and get a bill of quantities in Excel. Every number shows its formula and the elements behind it.",
+    "lead": "Drop in a building model, choose how you measure, and get a bill of quantities ready to export and share. Every number shows its formula and the elements behind it.",
     "seeHow": "See how it works",
     "toAccess": "How to get access",
     "area": "267.16 m²",
@@ -67,16 +69,16 @@
         "title": "Answer what it can't tell",
         "body": "Unclear names and values become short questions, each with a suggested answer."
       },
-      "excel": {
-        "title": "Take it to Excel",
-        "body": "Sections, subtotals and a trace of every line. Edit it there and bring the changes back."
+      "export": {
+        "title": "Export and share",
+        "body": "Sections, subtotals and a trace of every line, as a spreadsheet or a link. Edit the spreadsheet and bring the changes back."
       }
     }
   },
   "calc": {
     "label": "03 — How it is calculated",
     "title": "Pick any line. See where it came from.",
-    "caption": "Sample bill of quantities lines from the Duplex model",
+    "caption": "Sample bill of quantities lines",
     "columns": {
       "code": "Code",
       "description": "Description",
@@ -105,7 +107,7 @@
     "result": "267.16 m²",
     "amount": "{value} m²",
     "formula": "Formula: area (main, gross) − openings[all]",
-    "footnote": "From the Duplex sample, a real building model. On it the engine matches a hand-measured BoQ line for line."
+    "footnote": "Lines from a real building model. On it the engine matches a hand-measured bill of quantities line for line."
   },
   "notes": {
     "label": "04 — General notes",
@@ -114,7 +116,7 @@
     "items": {
       "modelled": "It measures what is in the model. Work that isn't modelled, such as earthworks, plaster or scaffolding, is in the BoQ only if your rules derive it or you add it.",
       "standards": "It ships no standard's rules or texts and never claims a BoQ complies with one. You bring your own.",
-      "formats": "Reads IFC2x3 and IFC4. Tested on 309 files from 30 authoring tools.",
+      "formats": "Reads IFC2x3 and IFC4. Tested on models from 30 authoring tools.",
       "draft": "The result is a draft that a qualified person checks and approves."
     }
   },
@@ -125,7 +127,7 @@
     "openAction": "Create an account",
     "closedBody": "{appName} is in a private pilot, and accounts are made by invitation for now. If you were invited, open the link in your email or sign in.",
     "closedAction": "Sign in",
-    "lines": "Duplex sample · 41 lines, each one traceable"
+    "lines": "Every line traceable to the model"
   },
   "footer": {
     "drawing": "Drawing",

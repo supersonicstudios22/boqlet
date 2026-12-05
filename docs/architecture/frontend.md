@@ -75,6 +75,11 @@ use the full-strength `ring-ring` focus ring (not `ring-ring/30`), and the destr
   `boqlet-signed-in` (`src/auth/signed-in-hint.ts`), set when a session is found and cleared when
   none is. With the hint, `/` redirects to `/app` on the server; without it, the page checks the
   session itself. The hint is not a credential: `/app` checks the real session as every page does.
+  Its search metadata (`src/features/landing/landing-metadata.ts`): title, description, keywords,
+  index/follow, canonical URL, Open Graph and Twitter cards (the image is
+  `app/(marketing)/opengraph-image.tsx`), schema.org JSON-LD (WebSite, Organization,
+  WebApplication), and `app/robots.ts` and `app/sitemap.ts`, which open only the public pages to
+  crawlers. Every URL in them is on `BOQLET_APP_URL`, read at run time.
 - **No Next.js route handlers with business logic.** Next serves the UI. The API is a separate
   service on the same domain: the client calls `NEXT_PUBLIC_API_BASE_URL` (default `/api/v1`);
   in development the route handler `app/api/v1/[...path]/route.ts` (`src/api/proxy.ts`) passes

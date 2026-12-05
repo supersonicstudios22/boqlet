@@ -13,12 +13,12 @@ test("P58: signed out, / is the landing page with Sign in, and its links lead on
   await hydrated(page);
   await expect(page).toHaveURL(new RegExp(`^${APP}/?$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");
-  await expect(page.getByRole("table", { name: "Sample bill of quantities lines from the Duplex model" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Sample bill of quantities lines" })).toBeVisible();
   // One primary action per screen (P55): the header offers only "Sign in" (review L-07).
   await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect(page.getByRole("banner").getByRole("link", { name: "Request access" })).toHaveCount(0);
   // The sample sheet scrolls sideways on a phone, so the keyboard can reach it (review L-08).
-  await expect(page.getByRole("region", { name: "Sample bill of quantities lines from the Duplex model" })).toHaveAttribute("tabindex", "0");
+  await expect(page.getByRole("region", { name: "Sample bill of quantities lines" })).toHaveAttribute("tabindex", "0");
   // G-045: the canonical URL and a shared image that loads (the origin is BOQLET_APP_URL; in development the local app).
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/);
   const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
