@@ -16,7 +16,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * Review G-059: what the database does per row when a run is indexed (V60). A 50,000-line run of Duplex-shaped lines
  * has 385,164 element links; their foreign key checked each one with a query on {@code runs} (9 of the links' 12 s of
  * CPU), and each line's JSON and view (4.5-4.8 KB each) were compressed with pglz. The run tables as V7, V18, V53, V58,
- * V59 and V60 make them, under a run table with the parent a run is deleted through.
+ * V59, V60 and V61 (G-060: the summary, lz4 too) make them, under a run table with the parent a run is deleted through.
  */
 @Testcontainers
 class RunTablesWriteCostTest {
@@ -40,7 +40,7 @@ class RunTablesWriteCostTest {
                 CREATE INDEX run_line_elements_by_line ON run_line_elements(run_id, line_key);
                 """);
         for (String migration : List.of("V18__run_line_views.sql", "V53__run_line_search.sql", "V58__run_line_elements_by_run.sql",
-                "V59__run_line_heads.sql", "V60__run_index_write_cost.sql")) {
+                "V59__run_line_heads.sql", "V60__run_index_write_cost.sql", "V61__run_line_summaries.sql")) {
             sql.execute(RunLinesTable.migration(migration));
         }
     }
@@ -74,11 +74,12 @@ class RunTablesWriteCostTest {
     }
 
     @Test
-    void aLinesJsonAndViewAreCompressedWithLz4() {
+    void aLinesJsonViewAndSummaryAreCompressedWithLz4() {
         UUID run = run(UUID.randomUUID());
         assertThat(sql.queryForList("""
-                SELECT pg_column_compression(line) || ' ' || pg_column_compression(view) FROM run_lines WHERE run_id = ?
-                """, String.class, run)).containsExactly("lz4 lz4");
+                SELECT pg_column_compression(line) || ' ' || pg_column_compression(view) || ' ' || pg_column_compression(summary)
+                FROM run_lines WHERE run_id = ?
+                """, String.class, run)).containsExactly("lz4 lz4 lz4");
     }
 
     /** A run with one long line (stored compressed, as a Duplex line's 4.8 KB is) and three links. */
@@ -88,7 +89,8 @@ class RunTablesWriteCostTest {
         sql.update("INSERT INTO runs VALUES (?, ?)", run, revision);
         String steps = "{\"kind\":\"add\",\"code\":\"trace.add\",\"value\":1.5,\"unit\":\"m2\"},".repeat(120);
         String line = "{\"key\":\"walls\",\"description\":\"Walls\",\"codes\":{},\"trace\":{\"steps\":[" + steps + "{}]}}";
-        sql.update("INSERT INTO run_lines (run_id, sort_index, line_key, line, view) VALUES (?, 0, 'walls', ?::jsonb, ?)", run, line, line);
+        sql.update("INSERT INTO run_lines (run_id, sort_index, line_key, line, view, summary) VALUES (?, 0, 'walls', ?::jsonb, ?, ?)",
+                run, line, line, line);
         for (String guid : List.of("g1", "g2", "g3")) sql.update("INSERT INTO run_line_elements VALUES (?, 'walls', ?, NULL)", run, guid);
         return run;
     }

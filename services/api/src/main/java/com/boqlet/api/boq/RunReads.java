@@ -219,11 +219,11 @@ class RunReads {
         if (keys == null || keys.isEmpty()) return new LinesPage(List.of()).total(0).nextCursor(null);
         var numbers = positions.numbers(id, primary(run));
         var args = new MapSqlParameterSource().addValue("run", id).addValue("keys", new ArrayList<>(new LinkedHashSet<>(keys)));
-        var items = named.query("SELECT " + SUMMARY + " AS line, p.sort_index FROM run_lines p"
+        var items = named.query("SELECT " + SUMMARY_COLUMNS + ", p.sort_index FROM run_lines p"
                         + " WHERE p.run_id = :run AND p.line_key IN (:keys) ORDER BY p.sort_index",
                 args, (row, index) -> {
                     int sortIndex = row.getInt("sort_index");
-                    return views.line(null, row.getString("line"), sortIndex, sortIndex < numbers.length ? numbers[sortIndex] : null);
+                    return views.line(row.getString("view"), row.getString("line"), sortIndex, sortIndex < numbers.length ? numbers[sortIndex] : null);
                 });
         return new LinesPage(items).total(items.size()).nextCursor(null);
     }
@@ -284,6 +284,13 @@ class RunReads {
                 || CASE WHEN jsonb_exists(p.line->'trace', 'sourceLine') THEN jsonb_build_object('sourceLine', p.line->'trace'->'sourceLine')
                         ELSE '{}'::jsonb END)::text""";
 
+    /**
+     * A page line's columns ({@code line} and {@code view} for {@link RunLineViews#line}): the summary stored when the run
+     * was indexed, sent as it is (review G-060: the page reads neither the line's JSON nor its trace); a line indexed by
+     * an earlier image has none and is summarised from its JSON by {@link #SUMMARY}, as before. Byte for byte the same.
+     */
+    static final String SUMMARY_COLUMNS = "CASE WHEN p.summary IS NULL THEN " + SUMMARY + " END AS line, p.summary AS view";
+
     private LinesPage lines(UUID id, UUID actor, String cursor, int limit, String system, Integer level, String path,
                             LineFilter lineFilter, boolean written, boolean fullTrace) {
         var run = ready(id, actor);
@@ -316,8 +323,9 @@ class RunReads {
         }
         var numbers = positions.numbers(id, system != null && builtIn == null ? system : primary(run));
         // The page is chosen on sort_index alone, so the lines skipped by the offset are never read (TF-179).
-        // A stored view needs no parsing; without one (or for callers in Java) the line is read as before.
-        String columns = !fullTrace ? SUMMARY + " AS line, NULL AS view"
+        // A stored summary needs no parsing (G-060). With the whole trace: a view an earlier image stored (TF-179), else
+        // the line read and written again (since G-060 no view is stored); for callers in Java the line is read as before.
+        String columns = !fullTrace ? SUMMARY_COLUMNS
                 : written ? "CASE WHEN p.view IS NULL THEN p.line::text END AS line, p.view" : "p.line::text AS line, NULL AS view";
         var items = named.query(page(filter.toString(), columns), args, (row, index) -> {
             int sortIndex = row.getInt("sort_index");

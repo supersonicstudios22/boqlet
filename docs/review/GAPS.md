@@ -456,7 +456,7 @@ or operator step it names is written down.
 | G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | fixed | 42dcc96c |
 | G-058 | Nightly 47415666574 (found by G-055's check) | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | regressed | medium | — | fixed | f19665c4 |
 | G-059 | G-058 (found while fixing, nightly 47415666574) | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | partial | medium | — | fixed | fbf03624 |
-| G-060 | G-059 (found while fixing) | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | leftover | low | — | open |  |
+| G-060 | G-059 (found while fixing) | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | leftover | low | — | fixed |  |
 | G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed | 730fab5c |
 
 ---
@@ -2862,6 +2862,10 @@ or operator step it names is written down.
 - **Blocked (2026-12-04):** waits for the scheduled nightlies of 12-05 to 12-07. Three medians ≤ 2.8 s close it
   as fixed by G-052 (`46ffe836`); otherwise the read's remaining +0.3 s against `487a20c9` is the next lead (the
   summary query's `EXPLAIN (ANALYZE, BUFFERS)` in a Linux container at both commits).
+- **Note from G-060 (2026-12-05):** the page no longer summarises each line's JSON on every read: it sends the summary
+  stored at indexing (V61). On the local stack the 4,000-line `/lines?limit=20000` read went from 794–849 ms to
+  158–176 ms (the same bytes). Runs indexed before keep the old read; the nightly inflates its run afresh, so its next
+  first-row figures include the change.
 ### G-108 · The native harness's app port is fixed at 3100: two harnesses can't run side by side
 - **Source:** the owner, during `/fix-gaps` (2026-12-04): lane 2 may run the native harness on its own ports (DEC-371),
   because the harness was lane 1's bottleneck · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
@@ -3355,6 +3359,54 @@ or operator step it names is written down.
 - **Acceptance criteria:** the same sheet, viewer and exports; the ingestion of 50,000 Duplex-shaped lines and the
   4,000-line `/lines` read measurably smaller (bytes and time), recorded in `nfr.md`.
 - **Tests:** the contract and sheet tests; the nightly gates (left to CI).
+- **Resolution (2026-12-05, DEC-391):** each trace is now stored once, and a page sends stored text. **The premise, corrected:**
+  a `/lines` page did not send the view: since B-18 it sends each trace summarised (formula, source line, each element's
+  guid, quantity and model), built in SQL from the line's whole JSON on every read and parsed, converted and written
+  again in Java; only `include=trace` (no reader in the app; `compare_baseline`, API clients) sent the view. So the view
+  was about half of what an indexing writes for nothing the app reads, and the 6.6 MB of a 4,000-line page are the
+  summaries themselves: the payload the contract promises, unchanged here. **Fix:** V61 adds `run_lines.summary` (lz4):
+  the line as a page sends it, rendered when the run is indexed by `RunLineViews.summary` (the trace summarised as
+  `RunReads.SUMMARY` does, then the same mapper and placeholder as TF-179's view); `RunIndex` writes `line` and `summary`,
+  no view. `/lines` and `/lines/by-keys` send the stored summary (`RunReads.SUMMARY_COLUMNS`) with the line's place
+  spliced in; `include=trace` writes the line read from its JSON (as it did for a line without a view); the detail,
+  exports, diffs, public shares, the pricing module and the edits import read `line`, unchanged. **Old runs** (a view, no
+  summary) read as before through the same columns: the page summarises them in SQL, `include=trace` sends their view; no
+  rewrite on deploy (filling summaries would write every stored row again, for runs that read correctly and are written
+  anew when indexed again). A new column, not the view's: a rollback image reads `view` for `include=trace`. No contract,
+  app or type change: every page is byte for byte the page before (checked below). **Measured** (2026-12-05, review
+  machine, the Duplex run inflated, medians): on the local stack (`npm run local:up` with V61; a sample Duplex run copied
+  to 4,000 and 50,000 lines once as the previous image stored it, line and view, and once as this one does, line and
+  summary; the same lines): `GET /lines?limit=20,000` of the 4,000 lines 794 / 805 / 836 / 849 ms → 158 / 167 / 176 ms
+  (in turns, three rounds of 7; 729 ms on the previous image before `local:up`), the body identical both ways (6,580,820
+  bytes of JSON, 611,667 gzipped); a 500-line page of the 50,000 134 → 53 ms, identical (823,204 bytes). Stored for 50,000
+  lines: text 238.5 MB line + 227.4 MB view = 465.9 MB → 238.5 MB line + 81.4 MB summary = 319.8 MB (-31 %); compressed
+  on disk 152.8 MB → 124.5 MB (-19 %). The ingestion gate (`apiPerformanceAgainstJava`, `BOQLET_API_PERF=1`, the perf
+  run's Duplex lines repeated to 50,000, 385,186 links, in turns): text written 427.5 → 285.4 MB, median 22,745 ms
+  [24,215 / 21,567 / 22,745] → 20,345 ms [20,345 / 21,095 / 19,850], `run_lines` 16.2–18.0 s → 13.3–14.2 s.
+  `RunLineStorageTest#measure` (`BOQLET_RUN_LINE_MEASURE=1`, Testcontainers, the review baseline's S05 engine lines):
+  the `run_lines` COPY of 50,000 lines 17.8–19.3 s → 13.7–13.9 s, of 4,000 1.4–2.6 s → 1.0–1.2 s; the 4,000-line page
+  read and written (SQL and Java, no HTTP) 902 → 107 ms, 6,566,698 bytes both. The 10 s ingestion target stays out of
+  reach with one writer (D311): the line's JSON is most of what is left. **Tests** (red without the fix, green with it):
+  `RunLineStorageTest` (Testcontainers; a run indexed through `RunIndex` from the Duplex's engine lines): no view
+  stored, a summary for every line with only what a page sends and under half the line's bytes; the page from the
+  summaries byte for byte the page summarised from the lines, and still the indexed one after the line's JSON changed
+  (read from the summary, not the line); `include=trace` byte for byte what the stored view sent; a run stored as an
+  earlier image stored it reads the same pages. With the old `RunIndex` and page columns put back: 2 of 3 fail (a view
+  stored; the page read from the line), 3 of 3 pass with the fix. `RunTablesWriteCostTest` (V61's lz4 on `summary`).
+  The harness: `verifyLargeRunPages` compares pages of the 20,500-line run with and without summaries byte for byte
+  (Spring's own mapper) and the ingestion gate reports the bytes written and fails if a view is written (it failed on
+  the old indexing, after its timing, and passed with the fix). **Checks:** `RunLineStorageTest`,
+  `RunTablesWriteCostTest`, `LineFilterTest`, `GroupSubtotalTest`, `RunLineSummaryTest`, `LineDetailReadTest`,
+  `PublicShareLineTest`, `DiffLineFilterTest`, `BuiltInGroupingTest`, `PostgresCopyTest`, `CoreArchitectureTest`,
+  `ApiFoundationTest` (Flyway to V61), `BackupRestoreTest`; the harness's `duplexUploadRunsWorkerAndServesModelArtifacts`
+  and `apiPerformanceAgainstJava` (factor 2): 2 passed. **Slow checks the batch needs:** `mvn verify` with the CI
+  variables (`services/api` changed: a migration, `RunIndex`, `RunReads`, `RunLineViews`) and the stack layer of
+  `compare-baseline` after `local:up` (it reads `/lines?include=trace`, now written from each line's JSON: the same
+  bytes). **Not affected:** `verify-quantities`, the engine layer of `compare-baseline`, `npm run test`, `build:app` (no
+  engine input, type, contract, app or baseline change; `git diff --stat`: `services/api` main 4 files and V61, tests 5
+  files, docs). **Left to CI:** the nightly API job's ingestion (median under its 30 s gate, about 2 s less than the
+  night before), its summary line's bytes (`view=0`), and the UI job's 4,000-line `/lines` read in the access log
+  (1.2–1.4 s on 12-04's nightly; expect a fraction of it) with the first row (G-055).
 
 ## 6. Order of work
 

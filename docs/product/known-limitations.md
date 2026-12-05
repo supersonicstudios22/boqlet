@@ -363,7 +363,8 @@ Details and the outcome coverage map: [../testing/README.md](../testing/README.m
   made a line's first detail of a fresh 50,000-line run take 43 s; G-058 reads it in a shape that holds on any
   statistics (DEC-381). Indexing a 50,000-line run of real, Duplex-shaped lines took 33–43 s; G-059 brought it to
   about 20 s (no per-link key check, lz4, a streamed COPY) and the nightly now gates such a run at its new 25 s target
-  (D311). Under 10 s would need lines that store and send each trace once (G-060).
+  (D311). G-060 stores each trace once (no second copy in a view; a page sends a stored summary) and brought it to
+  about 20 s with 33 % fewer bytes written; under 10 s would need more than one writer, which D311 declined.
   `docs/architecture/nfr.md` holds the targets.
 - **The shared suites on the local Docker stack skip what needs a test clock** (review B-05): `npm run
   local:suites` runs the contract and scenario suites there with native sign-in and SQL in place of the

@@ -334,19 +334,36 @@ class NativeWorkerTest {
                 """, big.toString(), source);
         int lines = database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ?::uuid", Integer.class, source);
         database.update("""
-                INSERT INTO run_lines (run_id, sort_index, line_key, line, view)
+                INSERT INTO run_lines (run_id, sort_index, line_key, line, summary)
                 SELECT ?, k * ? + l.sort_index, l.line_key || '~c' || k, jsonb_set(l.line, '{key}', to_jsonb(l.line_key || '~c' || k)),
-                    '{"key":' || to_jsonb(l.line_key || '~c' || k)::text || substr(l.view, length('{"key":' || to_jsonb(l.line_key)::text) + 1)
+                    '{"key":' || to_jsonb(l.line_key || '~c' || k)::text || substr(l.summary, length('{"key":' || to_jsonb(l.line_key)::text) + 1)
                 FROM run_lines l CROSS JOIN generate_series(0, 499) k WHERE l.run_id = ?::uuid
                 """, big, lines, source);
-        // The views were written when the run was indexed (TF-179), each starting with its key.
-        assertThat(database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ? AND view IS NULL", Integer.class, big)).isZero();
+        // The summaries were written when the run was indexed (TF-179, review G-060), each starting with its key; no
+        // view (each trace is stored once, in the line's JSON).
+        assertThat(database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ? AND (summary IS NULL OR view IS NOT NULL)",
+                Integer.class, big)).isZero();
         String path = "/api/v1/runs/" + big + "/lines";
         var all = perform(get(path + "?limit=20000"), cookie, 200);
         assertThat(all.path("total").asInt()).isEqualTo(lines * 500);
         var tail = perform(get(path + "?limit=500&cursor=" + (lines * 500 - 500)), cookie, 200).path("items");
         var end = perform(get(path + "?limit=20000&cursor=20000"), cookie, 200).path("items");
         assertThat(tail.size()).isEqualTo(500);
+        // Review G-060: the same lines as an earlier image indexed them (no summary): a page summarises them from their
+        // JSON (RunReads.SUMMARY), byte for byte the page sent from the stored summaries.
+        var older = java.util.UUID.randomUUID();
+        database.update("""
+                INSERT INTO runs SELECT (jsonb_populate_record(NULL::runs, to_jsonb(r) || jsonb_build_object('id', ?::text))).*
+                FROM runs r WHERE r.id = ?::uuid
+                """, older.toString(), source);
+        database.update("INSERT INTO run_lines (run_id, sort_index, line_key, line) SELECT ?, sort_index, line_key, line FROM run_lines WHERE run_id = ?",
+                older, big);
+        for (String page : java.util.List.of("?limit=500&cursor=" + (lines * 500 - 500), "?limit=300")) {
+            String stored = http.perform(auth(get(path + page), cookie)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            String summarised = http.perform(auth(get("/api/v1/runs/" + older + "/lines" + page), cookie)).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(stored).isEqualTo(summarised).doesNotContain("\"inputs\"").doesNotContain("\"noteCode\"");
+        }
         // The same lines, numbers and order as reading the whole run.
         for (int i = 0; i < 500; i++) {
             var expected = end.get(end.size() - 500 + i);
@@ -373,8 +390,8 @@ class NativeWorkerTest {
         java.util.Collections.sort(page);
         System.out.println("[perf] 20,500-line run, ms sorted: 1-line page at 20,000 " + small + "; 500-line pages " + page);
         assertThat(small.get(3)).as("median ms of a 1-line page at line 20,000 of a 20,500-line run").isLessThanOrEqualTo(150);
-        // A 500-line page is sent from the stored views (above: none is missing, and a page is byte for byte the
-        // page written from the lines). Its time is printed, not asserted: in this harness it is mostly MockMvc's.
+        // A 500-line page is sent from the stored summaries (above: none is missing, and a page is byte for byte the
+        // page summarised from the lines). Its time is printed, not asserted: in this harness it is mostly MockMvc's.
     }
 
     /**
@@ -519,6 +536,12 @@ class NativeWorkerTest {
         }
         // A Duplex-shaped run links its lines to about 7.7 elements each (the UI job's inflated run: 385,164).
         assertThat(links).as("element links of the 50,000 lines").isGreaterThan(250_000L);
+        // Review G-060: each trace stored once (the line's JSON); beside it the page's summary, no view.
+        var stored = database.queryForMap("""
+                SELECT sum(octet_length(line::text)) AS line, sum(coalesce(octet_length(view), 0)) AS view,
+                    sum(coalesce(octet_length(summary), 0)) AS summary FROM run_lines WHERE run_id = ?""", run);
+        System.out.println("[perf] run ingestion, 50,000 lines, bytes written (text): " + stored);
+        assertThat(((Number) stored.get("view")).longValue()).as("bytes of views written (G-060: none)").isZero();
         long median = samples.stream().sorted().toList().get(samples.size() / 2);
         long max = java.util.Collections.max(samples);
         System.out.println("[perf] run ingestion, 50,000 lines: median " + median + " ms of " + samples + " (budget " + budget
@@ -912,7 +935,8 @@ class NativeWorkerTest {
         String runPath = "/api/v1/runs/" + run;
         var lines = perform(get(runPath + "/lines?limit=3"), cookie, 200);
         assertThat(lines.path("total").asInt()).isGreaterThan(30);
-        // TF-179: a page sent from the stored views is byte for byte the page written from the lines.
+        // TF-179: a page with the whole trace is byte for byte the page written from the lines (since review G-060 no
+        // view is stored: it is written from the line's JSON; a page's summaries: verifyLargeRunPages).
         var owner = database.queryForObject("SELECT id FROM users WHERE email = ?", java.util.UUID.class, OWNER);
         // With include=trace (the list's default trace is a summary since review B-18).
         String sent = http.perform(auth(get(runPath + "/lines?limit=40&include=trace&groupBy=" + perform(get(runPath), cookie, 200)

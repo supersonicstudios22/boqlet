@@ -130,10 +130,12 @@ public class RunIndex {
         // Since V58 deleting a run's lines no longer deletes its element links (G-107); links an older image left
         // when it pruned the run's lines (a rollback) go here, so a run indexed again has each link once.
         database.update("DELETE FROM run_line_elements WHERE run_id = ?", run);
-        timed(split, "run_lines", () -> copy.copy("run_lines (run_id, sort_index, line_key, line, view)", rows -> {
+        // Each trace is stored once, in the line's JSON; the summary beside it is the line as a page sends it, its trace
+        // summarised (review G-060; the view, the whole line again, is no longer written).
+        timed(split, "run_lines", () -> copy.copy("run_lines (run_id, sort_index, line_key, line, summary)", rows -> {
             for (int index = 0; index < lines.size(); index++) {
                 var line = lines.get(index);
-                rows.add(run, index, line.path("key").asText(), line, views.render(line));
+                rows.add(run, index, line.path("key").asText(), line, views.summary(line));
             }
         }));
         timed(split, "run_line_elements", () -> copy.copy("run_line_elements (run_id, line_key, guid, model_version_id)", rows -> {

@@ -19,6 +19,9 @@ import org.springframework.stereotype.Component;
  * index and position number in place of the placeholder and sends the text as it is. The result is
  * byte for byte what writing the `RunLine` gives (same mapper, same fields, same order): `positionNo`
  * directly follows `sortIndex` in `RunLine` and is left out when it is null.
+ *
+ * <p>Since review G-060 what is stored is the line's {@link #summary} (`run_lines.summary`, V61): the line as a
+ * `/lines` page sends it, its trace summarised (review B-18). The whole trace is stored once, in the line's JSON.
  */
 @Component
 class RunLineViews {
@@ -32,7 +35,47 @@ class RunLineViews {
         this.json = json;
     }
 
-    /** The stored view of an engine line, or null when the contract can't hold it (it is then read the old way). */
+    /**
+     * The stored summary of an engine line (review G-060): the line as a `/lines` page sends it, byte for byte what
+     * {@link RunReads#SUMMARY} gives for it, or null when the contract can't hold it (it is then read the old way).
+     */
+    String summary(JsonNode line) {
+        if (!(line instanceof ObjectNode whole)) return null;
+        var copy = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        copy.setAll(whole);
+        copy.set("trace", summarised(whole.path("trace")));
+        return render(copy);
+    }
+
+    /**
+     * A trace as {@link RunReads#SUMMARY} summarises it (review B-18): the formula ({@code ""} without one), no params,
+     * each element's guid, quantity (null without one) and model (only when it has one), the source line when it has
+     * one; no steps, element names, inputs, notes or decisions.
+     */
+    static ObjectNode summarised(JsonNode trace) {
+        var factory = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance;
+        var out = factory.objectNode();
+        JsonNode formula = trace.get("formula");
+        out.set("formula", formula == null ? factory.textNode("") : formula);
+        out.putObject("params");
+        var elements = out.putArray("elements");
+        JsonNode source = trace.get("elements");
+        if (source != null && source.isArray()) {
+            for (JsonNode element : source) {
+                var item = elements.addObject();
+                item.set("guid", element.get("guid") == null ? factory.nullNode() : element.get("guid"));
+                item.set("quantity", element.get("quantity") == null ? factory.nullNode() : element.get("quantity"));
+                if (element.has("model")) item.set("model", element.get("model"));
+            }
+        }
+        if (trace.has("sourceLine")) out.set("sourceLine", trace.get("sourceLine"));
+        return out;
+    }
+
+    /**
+     * An engine line as the API writes it, with the placeholder for its place in the run (the view V18 stored until
+     * review G-060), or null when the contract can't hold it.
+     */
     String render(JsonNode line) {
         try {
             // Written from the line as PostgreSQL gives it back (jsonb's key order), as the old read did, so free
@@ -72,7 +115,10 @@ class RunLineViews {
         return java.util.Arrays.compareUnsigned(x, y);
     }
 
-    /** The page's line: the stored view with its place in the run, else the line read and written again. */
+    /**
+     * The page's line: a stored summary or view ({@code view}) with its place in the run, else the line ({@code stored},
+     * whole or as {@link RunReads#SUMMARY} gives it) read and written again.
+     */
     RunLine line(String view, String stored, int sortIndex, String positionNo) {
         if (view == null) {
             var line = json.read(stored, ObjectNode.class).put("sortIndex", sortIndex);

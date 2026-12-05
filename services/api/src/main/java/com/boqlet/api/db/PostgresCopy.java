@@ -16,7 +16,8 @@ public class PostgresCopy {
 
     private final JdbcTemplate database;
 
-    PostgresCopy(JdbcTemplate database) {
+    /** Public for the run tables' tests in other packages (review G-060's {@code RunLineStorageTest} indexes through RunIndex). */
+    public PostgresCopy(JdbcTemplate database) {
         this.database = database;
     }
 

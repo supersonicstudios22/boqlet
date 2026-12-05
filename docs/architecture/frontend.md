@@ -248,7 +248,8 @@ and writes drafts, so the dialog saves pending edits first and loads the draft a
   (`apps/app/bundle-budgets.json`).
 - Sheet payload (review B-18): the line list carries each line's trace as a summary (its formula, its
   source line, and per element the guid, quantity and model the filters and the viewer need); the line
-  detail reads the full trace from `/lines/by-key`. The API gzips JSON. The viewer repaints once per
+  detail reads the full trace from `/lines/by-key`. The API stores each line's summary when the run is indexed and
+  sends it as stored (review G-060: the page reads neither the line's JSON nor its trace). The API gzips JSON. The viewer repaints once per
   frame, in one batched texture write (review D-55). The shared filters are an external store
   (`useSyncExternalStore`), whose updates React renders synchronously; the grid filters on a `useDeferredValue` of
   them (review G-005), so a key press renders the box and the chips, and the filter, the rows and their commit follow
