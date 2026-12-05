@@ -458,6 +458,7 @@ or operator step it names is written down.
 | G-059 | G-058 (found while fixing, nightly 47415666574) | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | partial | medium | — | fixed | fbf03624 |
 | G-060 | G-059 (found while fixing) | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | leftover | low | — | fixed | 9409dc47 |
 | G-061 | CI run 47468605346 (after the final verification) | The browser smoke's C-30 test failed on its first navigation (`page.goto /onboarding`: `net::ERR_ABORTED`) in main's CI run 47468605346, and a rerun passed: an unexplained flake, not retried because it is not a timeout | leftover | low | — | fixed | |
+| G-062 | CI runs 47451542691, 47468605346, 47496655538 | CI and the deploy fetch Maven dependencies from Maven Central with too little retry: three red runs on 2026-12-05 were its `429 Too Many Requests`, each green on a rerun | leftover | low | — | fixed | |
 | G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed | 730fab5c |
 
 ---
@@ -3441,6 +3442,29 @@ or operator step it names is written down.
   **Slow checks:** none beyond the browser smoke the CI runs (`git diff --stat`: `apps/app/e2e-java` 4 files and
   docs; no app, API, engine or baseline change).
 
+### G-062 · CI and the deploy fetch Maven dependencies from Maven Central with too little retry: three red runs on 2026-12-05 were its `429 Too Many Requests`, each green on a rerun
+- **Source:** CI runs 47451542691 (batch 7, "Shared scenarios against Java (1 of 2)"), 47468605346 (Dependabot #15,
+  "Core without the pricing module") and 47496655538 (G-061's docs, the deploy's "Package the verified revision"), all
+  on 2026-12-05 · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **What exists (evidence):** each failed on `Non-resolvable parent POM … spring-boot-starter-parent:pom:3.5.16 …
+  status code: 429, reason phrase: Too Many Requests`. The CI jobs cache `~/.m2` by the `pom.xml` hash (`setup-java
+  cache: maven`), so a pom change misses the cache and every Java job downloads at once; the pilot's image build
+  (`services/api/Dockerfile`, `maven:3.9`) downloads everything on every deploy. Maven 3.9's HTTP transport retries a
+  429 only three times, 5 s apart (Maven Resolver 1.9's defaults). A rerun of the failed job was green each time and
+  the pilot kept serving the previous version, but main showed red until rerun, and a deploy was delayed.
+- **Fix approach:** make Maven retry 429 and 503 longer, in one place that CI, the image build and developers share.
+- **Files:** `services/api/.mvn/maven.config` (new).
+- **Acceptance criteria:** every Maven run of the API reads the longer retry; CI and the image build stay green.
+- **Tests:** the settings read back in the Maven versions that run them; the image build; the CI run.
+- **Resolution (2026-12-05):** `services/api/.mvn/maven.config` sets `aether.connector.http.retryHandler.*`: 8 retries
+  of a 429 or 503, 10 s apart and growing with each attempt (a `Retry-After` header wins), at most 120 s. The `mvn`
+  launcher finds the file from `-f services/api/pom.xml`, so it applies to CI's jobs, the deploy's image build (the
+  `COPY services/api` carries it; `.dockerignore` keeps it) and local builds. Read back with `help:evaluate` as 8 in
+  Maven 3.9.16 (the `maven:3.9` image) and 3.10.1 (local). The image build from the repo root: BUILD SUCCESS in 3 min (local Docker). A BuildKit
+  cache mount for the image build's `~/.m2` was considered and left out: GitHub's runners are fresh on every run, so
+  the mount would not persist between deploys. A 429 lasting past the retries still fails the job; a rerun remains
+  the remedy.
+
 ## 6. Order of work
 
 Dependencies first, then severity, then the cheaper fix first within a severity.
@@ -3520,6 +3544,7 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 71 | G-059 | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | medium | — | M |
 | 72 | G-060 | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | low | — | L |
 | 73 | G-061 | The browser smoke's C-30 test failed on its first navigation (`page.goto /onboarding`: `net::ERR_ABORTED`) in main's CI run 47468605346, and a rerun passed: an unexplained flake, not retried because it is not a timeout | low | — | S |
+| 74 | G-062 | CI and the deploy fetch Maven dependencies from Maven Central with too little retry: three red runs on 2026-12-05 were its `429 Too Many Requests`, each green on a rerun | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
 
@@ -3558,7 +3583,8 @@ log showed the 43 s line reads that became G-058, and the Duplex-shaped ingestio
 Duplex-shaped ingestion gate (median 30 s, slowest 60 s; D311) with no view written, and G-055's first row.
 
 **Open:** none. G-061 (low, found after this section was written: the browser smoke's C-30 aborted on its
-first navigation in main's CI run 47468605346) is fixed: the test now leaves the app before it switches sessions.
+first navigation in main's CI run 47468605346) is fixed: the test now leaves the app before it switches sessions. G-062 (low, found then: Maven Central's
+`429 Too Many Requests` failed three runs on 2026-12-05, each green on a rerun) is fixed: Maven retries a 429 longer.
 
 **Blocked:**
 - **G-027:** waits for seven nightly API jobs with the ingestion median to exist (about 2026-12-07).
