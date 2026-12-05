@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { apiAs, createOrg, invitationToken, mailLinks, makePlatformAdmin, newEmail, newPerson, rawAs, setDefaultPlan, unique, useSession, waitFor } from "./helpers";
+import { apiAs, createOrg, invitationToken, mailLinks, makePlatformAdmin, newEmail, newPerson, rawAs, setDefaultPlan, switchSession, unique, useSession, waitFor } from "./helpers";
 
 /** Smoke against Java: invitations, plan limits, owners and several orgs (F01, F14). */
 
@@ -106,8 +106,7 @@ test("C-30: on a plan with seats, onboarding offers to invite colleagues; on Fre
 
   // Free has one seat: no invite step, straight to the wizard.
   const solo = await newPerson("Solo Founder");
-  await page.context().clearCookies();
-  await useSession(page.context(), solo);
+  await switchSession(page, solo);
   await page.goto("/onboarding");
   await page.getByTestId("org-name").fill(`Solo Firm ${unique("s")}`);
   await page.getByTestId("create-org").click();

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { PASSWORD, hydrated, mailLinks, newEmail, resetAuthLimits, setPasswordWithForm, setPublicSignUp, unique, waitFor } from "./helpers";
+import { PASSWORD, hydrated, mailLinks, newEmail, resetAuthLimits, setPasswordWithForm, setPublicSignUp, switchSession, unique, waitFor } from "./helpers";
 
 /**
  * Smoke against Java (P57): public sign-up from the sign-in page through the emailed link to the
@@ -70,7 +70,7 @@ test("P57: a forgotten password is reset from the sign-in page by email", async 
   await page.goto(await emailedLink(email, false));
   await setPasswordWithForm(page, "Forgetful Person", email);
 
-  await page.context().clearCookies();
+  await switchSession(page);
   await page.goto(`/sign-in?email=${encodeURIComponent(email)}`);
   await hydrated(page);
   await page.getByTestId("forgot-password").click();

@@ -91,7 +91,21 @@ export async function newPerson(name: string, email = newEmail("person")): Promi
 
 /** The browser context carries `person`'s session cookie (signed in without the form). */
 export async function useSession(context: BrowserContext, person: Person) {
-  await context.addCookies([{ name: COOKIE, value: person.session, domain: new URL(APP).hostname, path: "/api/v1", httpOnly: true, sameSite: "Lax" }]);
+  await addSessionCookie(context, person);
+}
+
+const addSessionCookie = (context: BrowserContext, person: Pick<Person, "session">) =>
+  context.addCookies([{ name: COOKIE, value: person.session, domain: new URL(APP).hostname, path: "/api/v1", httpOnly: true, sameSite: "Lax" }]);
+
+/**
+ * Signs the browser out, and in as `person` when given, with no app page open (review G-061). A signed-in page
+ * left open answers its next request's 401 with a full navigation to sign-in (`auth/index.tsx`), which aborts
+ * a `page.goto` that starts at the same moment (`net::ERR_ABORTED`).
+ */
+export async function switchSession(page: Page, person?: Person) {
+  await page.goto("about:blank");
+  await page.context().clearCookies();
+  if (person) await addSessionCookie(page.context(), person);
 }
 
 /**

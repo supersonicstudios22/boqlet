@@ -457,7 +457,7 @@ or operator step it names is written down.
 | G-058 | Nightly 47415666574 (found by G-055's check) | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | regressed | medium | — | fixed | f19665c4 |
 | G-059 | G-058 (found while fixing, nightly 47415666574) | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | partial | medium | — | fixed | fbf03624 |
 | G-060 | G-059 (found while fixing) | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | leftover | low | — | fixed | 9409dc47 |
-| G-061 | CI run 47468605346 (after the final verification) | The browser smoke's C-30 test failed on its first navigation (`page.goto /onboarding`: `net::ERR_ABORTED`) in main's CI run 47468605346, and a rerun passed: an unexplained flake, not retried because it is not a timeout | leftover | low | — | open | |
+| G-061 | CI run 47468605346 (after the final verification) | The browser smoke's C-30 test failed on its first navigation (`page.goto /onboarding`: `net::ERR_ABORTED`) in main's CI run 47468605346, and a rerun passed: an unexplained flake, not retried because it is not a timeout | leftover | low | — | fixed | |
 | G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed | 730fab5c |
 
 ---
@@ -3427,6 +3427,19 @@ or operator step it names is written down.
 - **Files:** `apps/app/e2e-java/orgs.spec.ts`, `apps/app/e2e-java/support/*`, the onboarding route.
 - **Acceptance criteria:** the cause is named; C-30 passes 50 repeats in the harness; B-08's rule still fails a real error.
 - **Tests:** the harness's repeat run, recorded in the Resolution.
+- **Resolution (2026-12-05):** the race is in the test, not the app. C-30's second part cleared the cookies and
+  set the next person's session while the first part's page (the Team org's setup wizard) was still open and live;
+  any request that page made in between got a 401, and the app's 401 handler (`auth/index.tsx`) does a full
+  navigation to `/sign-in`, which aborts a `page.goto` started at the same moment. A probe in the harness (not
+  committed) showed it: cookies cleared under an open setup page, then a refetch, gave `GET /api/v1/me 401` and a
+  document load of `/sign-in?returnTo=…`; with the fix the page stayed on `about:blank`. The app's behaviour is right
+  (a lost session goes to sign-in), so nothing changed in the app or in B-08's retry rule. **Fix:**
+  `switchSession(page, person?)` in `e2e-java/helpers.ts` leaves the app (`about:blank`) before it clears the cookies
+  and sets the next session; C-30 uses it, and so do the two other tests that cleared cookies mid-test (P57's
+  forgotten password, whose page was signed in, and E-35's forms, whose page was public). **Tests:** C-30 with
+  `BOQLET_BROWSER_SMOKE_REPEAT_EACH=50` in the native harness: 50 passed (6.0 min), none retried; the three changed tests once: C-30, P57 and E-35 repeated 50 times each, 150 passed (27 min), none retried.
+  **Slow checks:** none beyond the browser smoke the CI runs (`git diff --stat`: `apps/app/e2e-java` 4 files and
+  docs; no app, API, engine or baseline change).
 
 ## 6. Order of work
 
@@ -3544,8 +3557,8 @@ log showed the 43 s line reads that became G-058, and the Duplex-shaped ingestio
 **Left to CI** (read on the next nightlies): G-058's line reads in the access log (under 1 s), G-059's and G-060's
 Duplex-shaped ingestion gate (median 30 s, slowest 60 s; D311) with no view written, and G-055's first row.
 
-**Open:** G-061 (low, found after this section was written): the browser smoke's C-30 failed on its first
-navigation (`ERR_ABORTED`) in main's CI run 47468605346 for Dependabot #15; the rerun passed and deployed.
+**Open:** none. G-061 (low, found after this section was written: the browser smoke's C-30 aborted on its
+first navigation in main's CI run 47468605346) is fixed: the test now leaves the app before it switches sessions.
 
 **Blocked:**
 - **G-027:** waits for seven nightly API jobs with the ingestion median to exist (about 2026-12-07).

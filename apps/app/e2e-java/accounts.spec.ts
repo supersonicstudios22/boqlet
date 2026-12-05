@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { API, APP, apiAs, createOrg, hydrated, newAccount, newEmail, newPerson, rawAs, setPasswordWithForm, setupLink, signInApi, signInWithForm, unique, useSession } from "./helpers";
+import { API, APP, apiAs, createOrg, hydrated, newAccount, newEmail, newPerson, rawAs, setPasswordWithForm, setupLink, signInApi, signInWithForm, switchSession, unique, useSession } from "./helpers";
 
 /**
  * Smoke against Java (FE-041/FE-043): native sign-up from a setup link, the session cookie,
@@ -115,7 +115,7 @@ test("E-35: an empty sign-in, reset or onboarding form says what is missing on t
   await hydrated(page);
   await page.getByTestId("link-submit").click();
   await expect(page.getByTestId("link-email-error")).toHaveText("Unesite adresu e-pošte.");
-  await page.context().clearCookies();
+  await switchSession(page);
 
   // Onboarding: the organisation's name.
   const person = await newPerson("Empty Form");
