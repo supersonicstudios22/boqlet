@@ -53,6 +53,9 @@ updates:
       # Spring Boot 4 (Spring Framework 7, Jackson 3) is a planned migration (docs/product/roadmap.md)
       - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
         update-types: ["version-update:semver-major"]
+      # nimbus-jose-jwt is pinned to the version Spring Security 6.5 uses (pom.xml); 10 comes with Spring Security 7
+      - dependency-name: "com.nimbusds:nimbus-jose-jwt"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
