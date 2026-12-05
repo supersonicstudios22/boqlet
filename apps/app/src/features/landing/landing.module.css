@@ -287,15 +287,13 @@
 
 /* Section 03: an ink panel in both themes. Light: the panel is scoped `.dark`, so ink with paper text.
    Dark: the page is ink already, so the panel is a card with a hairline. */
-.inkPanel {
-  background: var(--background);
-  color: var(--foreground);
-  border-radius: var(--radius);
-}
-
-:global(.dark) .inkPanel {
+/* The sample sheet's panel: the theme's card, as the BoQ sheet is in the app (it was an ink panel in the light theme
+   too, which read as a dark slab on the paper). */
+.sheetPanel {
   background: var(--card);
+  color: var(--card-foreground);
   border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .sheet {

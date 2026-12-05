@@ -242,8 +242,8 @@ function HowItIsCalculated() {
     <section className={cn(styles.section, styles.calcSection, "flex flex-col gap-8")} data-draw>
       <RailMarks label={tr("s3")} />
       <SectionHead label={t("label")} title={t("title")} titleClass={styles.h2} />
-      {/* `.dark` scopes the dark tokens inside: an ink panel in the light theme too. */}
-      <div className={cn("dark", styles.inkPanel, "flex flex-wrap gap-9 p-[clamp(20px,3vw,36px)]")}>
+      {/* A card on the page in either theme: a sheet of the app, not a dark slab on the paper. */}
+      <div className={cn(styles.sheetPanel, "flex flex-wrap gap-9 p-[clamp(20px,3vw,36px)]")}>
         {/* Scrolls sideways on narrow screens: a named, focusable region, so the keyboard can scroll it too. */}
         <div
           className="min-w-0 flex-[7_1_520px] overflow-x-auto rounded-[var(--radius)] outline-none focus-visible:ring-2 focus-visible:ring-ring"

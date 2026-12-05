@@ -1,6 +1,13 @@
 /*
  * The sign-in splash (splash.tsx): the logo animation (AnimatedWordmark, its timeline in
- * animated-wordmark.module.css) over the app while it loads, then a 300 ms fade into it.
+ * animated-wordmark.module.css) over the app while it loads, on a faint drawing grid, with the brand's
+ * shapes laid out around it (splash-composition.ts, a new layout each time), then a 300 ms fade into it.
+ *
+ *   0.00–0.40 s  the grid fades in
+ *   0.30–1.20 s  the shapes arrive one by one (one entrance for all: rise, pop, slide or wipe), 0.7 s each
+ *   1.70–2.54 s  as the word slides left, each shape drifts a few pixels left with it
+ *   2.45–3.25 s  a purple dimension line draws over one shape
+ *   3.80 s       the fade into the app
  */
 
 .screen {
@@ -10,10 +17,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   background: var(--background);
   color: var(--foreground);
   cursor: pointer;
   transition: opacity 300ms ease;
+}
+
+/* The grid the shapes snap to (SPLASH_CELL), as on the sign-in poster: barely there. */
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  animation: fade-in 0.4s ease both;
 }
 
 .leaving {
@@ -21,12 +41,134 @@
 }
 
 .logo {
+  position: relative;
   width: min(70vw, 640px);
+}
+
+.shapes {
+  position: absolute;
+  inset: 0;
+}
+
+.piece {
+  position: absolute;
+  animation: drift 0.84s cubic-bezier(0.65, 0, 0.35, 1) 1.7s both;
+}
+
+.enter {
+  width: 100%;
+  height: 100%;
+}
+
+/* The entrances (one per splash). Each ends in the shape's own place, so with no animation it is just there. */
+.rise {
+  animation: rise 0.7s ease var(--delay, 0s) both;
+}
+
+.pop {
+  animation: pop 0.6s var(--delay, 0s) both;
+}
+
+.slide {
+  animation: slide 0.85s cubic-bezier(0.3, 0.7, 0.4, 1) var(--delay, 0s) both;
+}
+
+.wipe {
+  animation: wipe 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) both;
+}
+
+/* The dimension line over the measured shape: its top edge, 12 px above it, once "boqlet" has settled. */
+.measure {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  animation: fade-in 0.3s ease 2.45s both;
+}
+
+.measureLine {
+  transform-origin: left;
+  animation: draw-x 0.8s cubic-bezier(0.65, 0, 0.35, 1) 2.45s both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* As the "o" pops in (animated-wordmark.module.css): a small overshoot, then its size. */
+@keyframes pop {
+  0% {
+    transform: scale(0);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  }
+  55% {
+    transform: scale(1.06);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Out from the logo, as "b" and "q" come out of the "o". */
+@keyframes slide {
+  0% {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y));
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Drawn in from one side. */
+@keyframes wipe {
+  from {
+    clip-path: var(--clip);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(var(--drift));
+  }
+}
+
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .screen,
-  .screen * {
+  .screen *,
+  .screen::before {
     animation: none !important;
     transition: none !important;
   }

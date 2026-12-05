@@ -5,7 +5,6 @@ import { DimensionRule } from "@/components/dimension-rule";
 import { APP_NAME } from "@/config";
 import { cn } from "@/lib/utils";
 import { PublicFooterLinks } from "@/features/help/support";
-import { AnimatedWordmark } from "./animated-wordmark";
 import { Wordmark } from "./wordmark";
 import styles from "./auth-split.module.css";
 
@@ -13,8 +12,8 @@ const delay = (seconds: number) => ({ "--delay": `${seconds}s` }) as CSSProperti
 
 /**
  * The sign-in pages (sign-in, sign-up, password reset, invitations, the takeover question): the form on
- * paper on one half, and on the other an ink poster with the logo animation (design-guidelines.md "The
- * poster language"). Below `lg` only the form shows. The pages render their own `<main>` inside.
+ * paper on one half, and on the other an ink poster with the still logo (design-guidelines.md "The
+ * poster language"; the logo plays on the landing page and on the splash after sign-in, not here too). Below `lg` only the form shows. The pages render their own `<main>` inside.
  */
 export function AuthSplit({ children }: { children: ReactNode }) {
   const t = useTranslations("auth.split");
@@ -52,14 +51,14 @@ function AuthPoster({ label, title, measure }: { label: string; title: string; m
     <div className={cn("dark", styles.panel, "hidden lg:flex lg:flex-col")} aria-hidden>
       <div className="relative z-10 flex flex-col gap-8 p-16 xl:p-20">
         <p className="label-caps text-muted-foreground">{label}</p>
-        <AnimatedWordmark className="w-full max-w-[480px]" />
+        <Wordmark className="block h-auto w-full max-w-[480px]" />
         <p className="display max-w-[16ch] text-[clamp(32px,3.2vw,48px)] leading-none">{title}</p>
-        {/* Drawn once "boqlet" has settled (the animation's 2.54 s, animated-wordmark.module.css). */}
-        <div className={cn("max-w-[320px]", styles.rise)} style={delay(2.5)}>
+        {/* Drawn as the last shape arrives. */}
+        <div className={cn("max-w-[320px]", styles.rise)} style={delay(0.8)}>
           <DimensionRule label={measure} labelClassName="font-semibold" lineClassName={styles.drawX} />
         </div>
       </div>
-      {/* The shapes arrive while the logo plays, so the panel is never empty. */}
+      {/* The shapes rise in one by one as the page opens. */}
       <div className={styles.shapes}>
         <div className={cn(styles.shape, "rounded-[var(--radius-shape)]", styles.rise, "top-0 left-0 h-[58%] w-[58%] bg-[var(--data-blue)]")} style={delay(0.2)} />
         <div className={cn(styles.shape, "rounded-[var(--radius-shape)]", styles.rise, "top-0 right-[10%] h-[28%] w-[28%] rounded-tl-full bg-[var(--data-yellow)]")} style={delay(0.4)} />

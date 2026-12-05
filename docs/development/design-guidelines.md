@@ -197,8 +197,8 @@ on a grid.
 | Place | What appears |
 |---|---|
 | Setup wizard and onboarding | Each step has its own composition (a shape and colour per step); large display titles ("NO. 02 — HOW YOU MEASURE" label and an Inter Tight title); the progress is a dimension line |
-| Sign-in and sign-up (and password reset, invitations, the takeover question) | The form on paper; beside it, from `lg`, an ink panel with the logo animation, the tagline, a dimension line and the shapes; below `lg`, four small shapes beside the wordmark (`AuthSplit`, P58) |
-| The public landing page (`/`, P58) | "The running dimension": a dimension line down the page with a tick per section, the hero poster, the step shapes, an ink panel with a sample sheet; its draws may run longer than 400 ms, like the splash |
+| Sign-in and sign-up (and password reset, invitations, the takeover question) | The form on paper; beside it, from `lg`, an ink panel with the still logo, the tagline, a dimension line and the shapes; below `lg`, four small shapes beside the wordmark (`AuthSplit`, P58) |
+| The public landing page (`/`, P58) | "The running dimension": a dimension line down the page with a tick per section, the hero poster, the step shapes, a sample sheet on a card (the theme's card colour, P60); its draws may run longer than 400 ms, like the splash |
 | Public share page (F18) | Header with the wordmark and a colour block, the project and BoQ name in display type; below it the calm sheet |
 | Dashboard and project cards | Each project card has a small generated composition: shapes and colours derived from the project id (deterministic), so projects are recognisable at a glance |
 
@@ -242,15 +242,21 @@ what is under them, or it isn't drawn. The brand identity behind these rules: [d
   purple on ink when the system is dark (`prefers-color-scheme` inside the SVG);
   `apps/app/app/apple-icon.png` (180 × 180) is the same mark on paper, full-bleed, as iOS rounds it.
   Next.js links both from their file names. A change to the logo redraws both.
-- **The logo animation** (`AnimatedWordmark`, one component for the splash, the landing hero and the
-  sign-in poster): 3.8 s with its hold. One "o" pops in; "b" and "q" slide out from behind it in one
+- **The logo animation** (`AnimatedWordmark`, one component for the splash and the landing hero; the
+  sign-in poster shows the still logo, P60): 3.8 s with its hold. One "o" pops in; "b" and "q" slide out from behind it in one
   movement, their stems growing as they go; the word slides left as "boq" turns purple and "let"
   fades in; "boqlet" holds. This replaced the "o", "ooo", "boq" steps of `boqlet.mp4` on the owner's
   request (2026-11-28), so the video and `boqlet.gif` no longer match the app. At most one
   display-size logo per screen, its letters no bigger than the screen's headline, so the headline
   leads; the small wordmark in a header is navigation and doesn't count.
 - **Sign-in splash**: after each sign-in the app opens with the logo animation over the app while it
-  loads, then fades into it. Once per sign-in, never on a reload; a click or any key skips it. Under
+  loads, then fades into it. Around the logo, on a faint 24 px grid, the poster shapes are laid out
+  afresh each time (`splash-composition.ts`, P60): 4–6 of square, circle, quarter circle, triangle and
+  an ink bar, each kind and data colour once before any repeats, snapped to the grid, one per quarter
+  of the screen, clear of the logo and of each other. One entrance for all of them per sign-in (rise,
+  pop, slide out from the logo, or wipe in as if drawn) while "b" and "q" split, a few pixels' drift
+  as the word slides, and a purple dimension line drawn over the largest whole shape once "boqlet"
+  has settled. Once per sign-in, never on a reload; a click or any key skips it. Under
   `prefers-reduced-motion: reduce` it is the finished logo for 300 ms and then the app, with no fade
   (review C-33).
 - Poster-style section labels ("NO. 03 — MEASURE", "IFC → BOQ") may be used in the expressive
@@ -282,7 +288,7 @@ truncated value's full text (review C-52, G-018; `title-count.test.ts` keeps the
 - Wizard and onboarding: the shapes move between steps and the dimension line draws as you
   progress, both short (≤ 400 ms).
 - The logo animation (Brand, 3.8 s) is the one longer animation: on the sign-in splash once per
-  sign-in and skippable, and once on load in the landing hero and the sign-in poster.
+  sign-in and skippable, and once on load in the landing hero.
 - `prefers-reduced-motion` turns every movement off (the splash shows the finished logo for 300 ms, no fade).
 
 ## Accessibility

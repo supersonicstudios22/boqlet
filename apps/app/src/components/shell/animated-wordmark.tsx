@@ -11,8 +11,8 @@ export const ANIMATED_WORDMARK_MS = 3800;
 
 /**
  * The logo animation ("o", then "b" and "q" out of it, then "boqlet"), played once when it mounts. The
- * sign-in splash, the landing page and the sign-in pages all draw this one component, from the same
- * letter shapes as the static `Wordmark`. With `prefers-reduced-motion` it is the finished logo. Width
+ * sign-in splash and the landing page draw this one component, from the same letter shapes as the static
+ * `Wordmark` (the sign-in pages show the static one). With `prefers-reduced-motion` it is the finished logo. Width
  * comes from `className`.
  */
 export function AnimatedWordmark({ className }: { className?: string }) {
