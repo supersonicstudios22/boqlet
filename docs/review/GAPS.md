@@ -457,6 +457,7 @@ or operator step it names is written down.
 | G-058 | Nightly 47415666574 (found by G-055's check) | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | regressed | medium | — | fixed | f19665c4 |
 | G-059 | G-058 (found while fixing, nightly 47415666574) | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | partial | medium | — | fixed | fbf03624 |
 | G-060 | G-059 (found while fixing) | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | leftover | low | — | fixed | 9409dc47 |
+| G-061 | CI run 47468605346 (after the final verification) | The browser smoke's C-30 test failed on its first navigation (`page.goto /onboarding`: `net::ERR_ABORTED`) in main's CI run 47468605346, and a rerun passed: an unexplained flake, not retried because it is not a timeout | leftover | low | — | open | |
 | G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed | 730fab5c |
 
 ---
@@ -3408,6 +3409,25 @@ or operator step it names is written down.
   night before), its summary line's bytes (`view=0`), and the UI job's 4,000-line `/lines` read in the access log
   (1.2–1.4 s on 12-04's nightly; expect a fraction of it) with the first row (G-055).
 
+### G-061 · The browser smoke's C-30 test failed on its first navigation (`page.goto /onboarding`: `net::ERR_ABORTED`) in main's CI run 47468605346, and a rerun passed: an unexplained flake, not retried because it is not a timeout
+- **Source:** main's CI run 47468605346 (2026-12-05, `f0d31a69`, Dependabot #15's nimbus-jose-jwt 9.48), after this run's
+  final verification · **Type:** leftover · **Severity:** low · **Depends on:** — · **Effort:** S
+- **Blueprint expected:** B-08: the browser smoke retries only a test that ended by its timeout, so a red smoke is a real
+  failure, not noise.
+- **What exists (evidence):** "Browser smoke against Java (2 of 2)": `e2e-java/orgs.spec.ts:84` (C-30) failed at its first
+  step, `page.goto("/onboarding")`, with `net::ERR_ABORTED at http://localhost:3100/onboarding`, before any assertion;
+  40 other tests passed. The same commit's PR run (47466932937) and the rerun of the failed job passed; the change
+  (one library used only by enterprise sign-in's ID-token check) cannot reach the onboarding page. Not seen before in the
+  docs or the earlier batches' runs.
+- **Missing / wrong:** an aborted first navigation is either a race in the app (a client redirect or a `next dev` reload
+  while the page loads) or in the test (a navigation started before the session cookie settles); which one is unknown.
+- **Fix approach:** reproduce with the harness (`--repeat-each` on C-30, and on other tests whose first step is a
+  `goto` right after `useSession`); find what aborts the navigation (the trace's network log); fix the cause, and only if
+  it is the dev server's first compile of a route, treat that abort like a timeout in the retry rule (B-08) and say so.
+- **Files:** `apps/app/e2e-java/orgs.spec.ts`, `apps/app/e2e-java/support/*`, the onboarding route.
+- **Acceptance criteria:** the cause is named; C-30 passes 50 repeats in the harness; B-08's rule still fails a real error.
+- **Tests:** the harness's repeat run, recorded in the Resolution.
+
 ## 6. Order of work
 
 Dependencies first, then severity, then the cheaper fix first within a severity.
@@ -3486,6 +3506,7 @@ Dependencies first, then severity, then the cheaper fix first within a severity.
 | 70 | G-058 | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | medium | — | M |
 | 71 | G-059 | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | medium | — | M |
 | 72 | G-060 | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | low | — | L |
+| 73 | G-061 | The browser smoke's C-30 test failed on its first navigation (`page.goto /onboarding`: `net::ERR_ABORTED`) in main's CI run 47468605346, and a rerun passed: an unexplained flake, not retried because it is not a timeout | low | — | S |
 
 G-027 is last because it waits for seven nightly runs to exist; mark it `blocked` with that reason if they have not run yet.
 
@@ -3523,7 +3544,8 @@ log showed the 43 s line reads that became G-058, and the Duplex-shaped ingestio
 **Left to CI** (read on the next nightlies): G-058's line reads in the access log (under 1 s), G-059's and G-060's
 Duplex-shaped ingestion gate (median 30 s, slowest 60 s; D311) with no view written, and G-055's first row.
 
-**Open:** none.
+**Open:** G-061 (low, found after this section was written): the browser smoke's C-30 failed on its first
+navigation (`ERR_ABORTED`) in main's CI run 47468605346 for Dependabot #15; the rerun passed and deployed.
 
 **Blocked:**
 - **G-027:** waits for seven nightly API jobs with the ingestion median to exist (about 2026-12-07).
