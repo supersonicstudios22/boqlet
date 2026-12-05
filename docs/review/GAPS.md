@@ -456,7 +456,7 @@ or operator step it names is written down.
 | G-057 | G-052 (found while fixing, E-30) | Saving a manual line in the server-grouped sheet (above 20,000 lines) turns the page into "Not found": the sheet opens the new line's detail, which the run doesn't have yet (404) | partial | medium | — | fixed | 42dcc96c |
 | G-058 | Nightly 47415666574 (found by G-055's check) | Opening a line of a fresh 50,000-line run takes 43 s: two `GET /lines/by-key` reads of the nightly's 50,000-line run took 43,259 and 43,983 ms, a third 49 ms | regressed | medium | — | fixed | f19665c4 |
 | G-059 | G-058 (found while fixing, nightly 47415666574) | Indexing a 50,000-line run of real (Duplex-shaped) lines takes 33–43 s, four to nine times the 10 s target the synthetic ingestion meets | partial | medium | — | fixed | fbf03624 |
-| G-060 | G-059 (found while fixing) | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | leftover | low | — | fixed |  |
+| G-060 | G-059 (found while fixing) | A run line's trace is stored twice (its JSON and its view) and sent whole with every line of a `/lines` page: 480 MB written for a 50,000-line Duplex run, 6 MB read for 4,000 lines | leftover | low | — | fixed | 9409dc47 |
 | G-121 | QA plan draft (1cb23688, QA-PLAN.md) | Product docs contradict the code: the pricing module "not built", S39's route, F09's Changes tab and in-review editing, F10's and F19's status, outcomes O1 and O9, S01's checksum | leftover | low | — | fixed | 730fab5c |
 
 ---
@@ -3491,22 +3491,25 @@ G-027 is last because it waits for seven nightly runs to exist; mark it `blocked
 
 ## 7. Final verification
 
-Run on 2026-12-04 on the final state: origin/main `52ba90a3` plus the eighteen commits of the last batch (the code of
-`730fab5c`). No check economy: every check ran in full, on Windows, in the verify worktree.
+Run on 2026-12-05 on the final state: origin/main `3bc4df3f` (batch 7: G-058, G-059, the dependency PRs) plus the
+last batch (the unused `concurrently` removed, G-060 with V61), checked as `0c947b03`; then rebased onto
+`5abe5484` (Dependabot #11, `tailwind-merge` 3.7.3, merged after green CI) and the app checks rerun. No check
+economy: every check ran in full, on Windows, in the batch worktree.
 
 | Check | Result |
 |---|---|
-| `npm run test` (typecheck, lint, app unit tests, engine tests incl. the Duplex acceptance) | green: app 816 passed (154 files), engine 997 passed, 13 skipped |
-| `npm run build:app`, `bundle:check` | green: 61 routes within budget, largest 366 KiB gzipped |
-| `mvn verify` with the CI variables (queue, resilience, shared scenarios, browser smoke; harness port 3400, time factor 2) | green: 243 tests, 0 failures, 1 skipped; browser smoke 85/85 (60 min) |
-| `compare-baseline`, engine layer | 0 differences (all runs, fresh parses) |
-| `compare-baseline`, stack layer (`npm run local:up` from the final code, V59 applied) | 0 differences (16 runs) |
+| `npm run test` (typecheck, lint, app unit tests, engine tests incl. the Duplex acceptance) | green: app 816 passed (154 files), engine 1,006 passed, 4 skipped; again green after the rebase onto #11 |
+| `npm run build:app`, `bundle:check` | green: 61 routes within budget, largest 372 KiB gzipped; again green after the rebase |
+| `mvn verify` with the CI variables (queue, resilience, shared scenarios, browser smoke; harness port 3400, time factor 2) | green: 256 tests, 0 failures, 2 skipped (55 min); browser smoke 85/85 (22 min) |
+| `compare-baseline`, engine layer | 0 differences (34 runs, fresh parses) |
+| `compare-baseline`, stack layer (`npm run local:up` from the final code, V60 and V61 applied) | 0 differences (16 runs) |
 | `verify-quantities --strict` | 36 OK, 2 KNOWN (S07's terrace slab #64549, as recorded) |
-| Last CI run on `main` | green: run 47387646859 for `52ba90a3` (G-120), deployed to booqlet.com |
+| Last CI run on `main` | green: run 47455288329 for `5abe5484` (#11), deployed to booqlet.com; batch 7's run 47451542691 green and deployed |
 
-An earlier run of the same batch's `mvn verify` timed out nine browser-smoke tests "waiting for the sample BoQ" while
-other work loaded every core (CPU burners of G-110's proof, two harnesses, a docker suite); the queue worker kept
-taking jobs throughout and no `WinError 5` recurred. The rerun above, on a quieter machine, was green.
+Batch 7's first `mvn verify` failed 78 browser tests because Playwright 1.65.2 (Dependabot #9) wanted a Chromium
+build the machine did not have; `npx playwright install chromium` and a rerun of the browser smoke were green
+(85/85). Its CI run's "Shared scenarios against Java (1 of 2)" failed on a Maven Central 429 for Spring Boot's
+parent POM (the `pom.xml` change missed the Maven cache); a rerun of the failed job was green and deployed.
 
 **Nightly 47415666574** (started by hand on `319cd768`, 2026-12-04): green, every job. UI job at 50,000 lines:
 the change report's first lines 1,433 ms (2 s), the server-grouped first rows 1,073 ms, a group's tick 195 ms and a
@@ -3514,14 +3517,21 @@ search 375 ms (2 s each; G-006, G-052, G-053, G-057); the 4,000-line first row 2
 change report 556 ms (3 s; G-005), search typing 0 ms long tasks; the 200,000-element viewer ready in 8,237 ms
 (60 s), a pick 36 ms (100 ms), recolour and orbit 0 ms long tasks (250 ms; G-109). API job: every read's p95
 36–213 ms (300/500 ms); 50,000-line ingestion 4,707 ms median, 4,799 ms slowest [4707, 4799, 4603] (15 s / 30 s;
-G-107 with V59). The LibreOffice workbook test (G-038) passed in CI runs 47387646859 and 47412281166.
+G-107 with V59). The LibreOffice workbook test (G-038) passed in CI runs 47387646859 and 47412281166. Its access
+log showed the 43 s line reads that became G-058, and the Duplex-shaped ingestion behind them G-059 and G-060.
 
-**Open:**
-- **G-058** (open, found in that nightly's access log): two line-detail reads of the 50,000-line run took 43 s.
+**Left to CI** (read on the next nightlies): G-058's line reads in the access log (under 1 s), G-059's and G-060's
+Duplex-shaped ingestion gate (median 30 s, slowest 60 s; D311) with no view written, and G-055's first row.
+
+**Open:** none.
 
 **Blocked:**
 - **G-027:** waits for seven nightly API jobs with the ingestion median to exist (about 2026-12-07).
 - **G-055:** the first row is back under its gate (2,809 ms) but its acceptance asks for ≤ 2.8 s three nights
   running: waits for the nightlies of 12-05 to 12-07.
 
-**Added during this run:** G-055, G-056, G-057, G-058, G-107, G-108, G-109, G-110, G-120, G-121.
+**Added during this run:** G-055, G-056, G-057, G-058, G-059, G-060, G-107, G-108, G-109, G-110, G-120, G-121.
+
+**Dependency PRs** (owner's request, D312): #10 and #9 merged on green CI; #2 replaced by a commit carrying its fix
+(DEC-390); #12 and #13 replaced by removing the unused `concurrently` and ignoring `reportlab` majors; #11 merged; the
+majors #3, #5, #6, #7 and #8 closed, ignored in `.github/dependabot.yml`, and planned as roadmap item 16. No PR is open.
