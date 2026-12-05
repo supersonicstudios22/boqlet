@@ -21,7 +21,7 @@ dependencies = [
   "psycopg[binary]>=3.2,<4",
   "google-re2>=1.1,<2",
   "shapely>=2.0",
-  "reportlab>=4.2,<5",
+  "reportlab>=4.2,<6",
 ]
 
 [project.optional-dependencies]
