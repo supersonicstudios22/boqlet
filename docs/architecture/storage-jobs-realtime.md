@@ -117,7 +117,10 @@ Events (`event:` name, `data:` JSON):
 ## Scheduled work (system actor)
 
 Spring `@Scheduled` tasks; tasks that must run once across instances take a Postgres advisory
-lock (`maintenance/Maintenance.java` `leader(...)`). There is no separate scheduler service.
+lock (`maintenance/Maintenance.java` `leader(...)`). There is no separate scheduler service. They run on a
+pool of four scheduler threads (`SchedulingConfiguration`), so a slow run of one task (retention, an org export, a
+module's task) never holds up the others: Spring Boot's own scheduler, with virtual threads on, runs every
+fixed-delay task on one shared thread, and a 40-second run once kept the email outbox from sending.
 
 | Task | Every (default) | Action | Where |
 |---|---|---|---|
