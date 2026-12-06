@@ -41,17 +41,21 @@ public class EntitlementCatalogue {
     /** Every key in a stable order: core first, then the modules'. */
     public Map<String, EntitlementType> keys() { return keys; }
 
+    /** The largest number entitlement: what the contract's `integer` holds. */
+    public static final long MAX_NUMBER = Integer.MAX_VALUE;
+
     /**
-     * Whether `value` is a valid value for `key`: a number is a non-negative whole number, a feature a
-     * boolean. Unknown keys are invalid.
+     * Whether `value` is a valid value for `key`: a number is a whole number from 0 to {@link #MAX_NUMBER}, a
+     * feature a boolean. Unknown keys are invalid.
      */
     public boolean valid(String key, JsonNode value) {
         EntitlementType type = keys.get(key);
         if (type == null || value == null) return false;
         if (type == EntitlementType.BOOLEAN) return value.isBoolean();
         if (!value.isNumber() || value.decimalValue().signum() < 0) return false;
-        // 1e15 keeps every limit inside a long and a JSON number every client reads exactly.
+        // QA BUG-045: the contract's number entitlements are 32-bit integers (`Entitlements`), so a larger value was
+        // stored and then broke every read of the org's entitlements (and a plan with one could not be saved).
         var number = value.decimalValue();
-        return number.stripTrailingZeros().scale() <= 0 && number.compareTo(java.math.BigDecimal.valueOf(1_000_000_000_000_000L)) <= 0;
+        return number.stripTrailingZeros().scale() <= 0 && number.compareTo(java.math.BigDecimal.valueOf(MAX_NUMBER)) <= 0;
     }
 }

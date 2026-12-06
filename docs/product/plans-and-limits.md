@@ -128,7 +128,9 @@ restored, manual lines) and saved versions; the month per member downloads as CS
   currency, `platform_settings.currency`; shown on the billing page, not charged), order
   (`position`), whether customers see it (`public`), whether new orgs start on it (`default_plan`,
   exactly one), and entitlements: only the keys of `EntitlementCatalogue` (Java), a number a
-  whole number of zero or more, left out for unlimited, a feature true or false. A change of the
+  whole number from 0 to 2,147,483,647 (what the contract's integer holds; a larger one is
+  `400 invalid_body`, for a plan and for an org's override, QA BUG-045), left out for unlimited, a
+  feature true or false. A change of the
   terms (entitlements or price) is a new **version** of the plan (review D-18, D166): new orgs get
   it, and the orgs already on the plan get it as the platform admin chooses, **now** (the default,
   as P57), **at renewal** (each org at the end of its current billing period, `currentPeriodEnd`,
