@@ -112,6 +112,11 @@ Only the public set of `docs/review/tools/fetch-samples.sh` (S01–S14, pinned U
 | S12 | walls with failing opening subtractions | IFC2X3 | geometry edge case |
 | S13 | Duplex cut at 1,000,000 bytes | — | the malformed file (`truncated_file`) |
 | S14 | plain text named .ifc | — | wrong file type (`not_ifc`) |
+| S15 | Renga 4.5 architecture, names in Russian Cyrillic (PilotTeam, MIT) | IFC4 | Cyrillic data from a real exporter; decimal comma and no-break space inside names |
+| S16 | Allplan 2017 element surfaces (IfcOpenShell/files) | IFC2X3 | exporter unit-scale error: project unit mm, quantities tagged metre, an elevation of 83,400 "m" |
+| S17 | S07 re-exported with fire ratings added (youshengCode) | IFC4 | the second version of S07: a realistic FL-3 revision (642 of 826 rooted GlobalIds kept) |
+| S18 / S19 | ArchiCAD revision pair `compare_by_guid_rev_1/2` (opensourceBIM TestFiles, GPL-3.0) | IFC2X3 | a small FL-3 pair: rev 2 keeps every GlobalId and adds a door |
+| S20 | `bSDD_references_example.ifc`, 394,697,402 bytes (buildingsmart-community, CC BY 4.0; optional, `--with-optional`) | IFC2X3 | over 100 MiB: multipart upload and resume, the size limit |
 | E01–E05 | S01 as .ifczip; empty .ifc; S01 as .txt; text as .ifczip; two IFC files in one .ifczip | — | upload edge cases |
 | E06 | S01 under a Serbian file name (`E06-Čačak-Đurđevdan-šđžćč-Ђурђевдан.ifc`) | IFC4 | QA-S-067 |
 | E07 | S01 under a 200-character file name (Windows' path limit rules out 255 on disk; 255 and 256 go as the upload's `fileName` over the API) | IFC4 | QA-S-067 |
@@ -124,12 +129,12 @@ Only the public set of `docs/review/tools/fetch-samples.sh` (S01–S14, pinned U
 | Needed for | What to add | Where |
 |---|---|---|
 | QA-S-067 | S01 under a long name and a Serbian name | added: E06, E07 in `make-edge-cases.py`; 255 and 256 characters as the API's `fileName` |
-| QA-S-067 | a public IFC whose data holds Serbian (or other Cyrillic) names | `fetch-samples.sh`, with URL and checksum |
-| QA-S-068 | a public IFC with an exporter unit-scale error (A-02) | `fetch-samples.sh` |
-| QA-S-179 | a public IFC over 100 MiB (multipart upload and resume, A-40, E-27) | `fetch-samples.sh` |
-| QA-S-132 | a public pair of two versions of one model (a realistic FL-3 revision) | `fetch-samples.sh` |
+| QA-S-067 | a public IFC whose data holds Serbian (or other Cyrillic) names | added: S15 (Russian; no public Serbian, Ukrainian or Bulgarian IFC was found by GitHub code search for their words in `\X2\` form, nor in ~46 Zenodo records and ~314 sample-repository files), and E10 (S01's names in Serbian, derived) |
+| QA-S-068 | a public IFC with an exporter unit-scale error (A-02) | added: S16 |
+| QA-S-179 | a public IFC over 100 MiB (multipart upload and resume, A-40, E-27) | added: S20 (optional download) |
+| QA-S-132 | a public pair of two versions of one model (a realistic FL-3 revision) | added: S07 → S17, and S18 → S19 |
 
-Until each is added the dependent step is run with the stand-in the scenario names, or recorded blocked with the reason.
+All five are added (`fetch-samples.sh` S15–S20, `make-edge-cases.py` E06–E10).
 
 ## Not applicable
 
@@ -694,9 +699,9 @@ Own org: `qa-prj` (Team plan: 300 MB files, 12 models per BoQ). People `qa+prj-o
 
 ### QA-S-068 · Missing quantity sets, elements without materials, odd units
 - **Role:** estimator · **Priority:** P2 · **Method:** UI Playwright
-- **Pre:** S02, S03, S04, S05-imperial project (unit system imperial). **Gap in the set:** no public file with an exporter unit-scale error (A-02) is included; the QA session must add one to `fetch-samples.sh` or record the unit-scale part blocked.
-- **Steps:** 1. Open lines of S03 / S04 and read "How it is calculated" for an area line. 2. Open S02's column line. 3. In an imperial project on S05 read units in sheet, detail, Changes, questions and viewer.
-- **Expected:** where the file has no quantity set the detail names geometry as the source (review C-10); S02's column without a material stays an "other member" by length (known-limitations "Concrete frames"); the imperial project shows ft, ft², yd³, lb converted after measuring with exact factors (review D-09, E-07) and says "output is metric for now" where it applies (C-45); quantities equal baseline `S05-imperial`.
+- **Pre:** S02, S03, S04, S05-imperial project (unit system imperial); S16 (exporter unit-scale error, A-02).
+- **Steps:** 1. Open lines of S03 / S04 and read "How it is calculated" for an area line. 2. Open S02's column line. 3. In an imperial project on S05 read units in sheet, detail, Changes, questions and viewer. 4. Upload S16 and generate a BoQ; read its storey elevations and length quantities.
+- **Expected:** where the file has no quantity set the detail names geometry as the source (review C-10); S02's column without a material stays an "other member" by length (known-limitations "Concrete frames"); the imperial project shows ft, ft², yd³, lb converted after measuring with exact factors (review D-09, E-07) and says "output is metric for now" where it applies (C-45); quantities equal baseline `S05-imperial`; S16's mm/metre mismatch is detected and flagged (an implausible-value warning or question, A-02), never silently a 1000x quantity.
 - **Reaches:** ops: getLine, listLines · screens: S12a
 
 ## Area 4 · BoQs, runs, questions and decisions (RUN)
@@ -1171,7 +1176,7 @@ Own orgs: `qa-ver-off` (Team plan, approval off) and `qa-ver-on` (Team plan, `ap
 
 ### QA-S-132 · New model version under a working BoQ (FL-3)
 - **Role:** estimator · **Priority:** P1 · **Method:** UI Playwright + MailHog
-- **Pre:** "Ver A" uses model "Architecture" v1 = S03; version A saved. **Set gap:** the sample set has no public pair of two versions of one model; this uses S09 as v2 (a different building: it exercises the mechanics, not a realistic revision). The QA session should add a public revision pair (e.g. from the IfcOpenShell or buildingSMART repositories) to `fetch-samples.sh`.
+- **Pre:** "Ver A" uses model "Architecture" v1 = S07; version A saved. v2 = S17 (S07 re-exported with fire ratings, a realistic revision). S18 → S19 (ArchiCAD, a door added) is the small pair for a quick second pass; S03 → S09 the old stand-in, no longer needed.
 - **Steps:** 1. Upload v2 with a note. 2. Read the BoQ badge and the notification. 3. "Use v2"; Generate. 4. Changes tab against A. 5. Save B.
 - **Expected:** BoQs using v1 are marked "new version available" and the people notified (`boq.new_version_available`); nothing changes until "Use v2" (BR-07, BR-08); only new questions appear; the report lists the changes; B saved.
 - **Reaches:** ops: createModelVersion, updateRevisionInputs, generateRun, compareRuns, issueRevision, listNotifications
@@ -1532,7 +1537,7 @@ restarts disturb every other area's jobs.
 
 ### QA-S-179 · Refresh, back and close during an upload
 - **Role:** estimator · **Priority:** P1 · **Method:** UI Playwright
-- **Pre:** S07 (13.6 MB) and a throttled network so the upload takes a while. **Set gap:** multipart upload and resume inside a file need a file over 100 MiB (A-40, E-27); none is in the set. The QA session must add a public IFC over 100 MiB to `fetch-samples.sh` or record the multipart part blocked.
+- **Pre:** S07 (13.6 MB) and a throttled network so the upload takes a while; S20 (376 MiB, `fetch-samples.sh --only=S20`) on Team for multipart upload and resume inside a file (A-40, E-27; Team's 300 MB file limit refuses it first: then on an org with a raised `maxModelVersionMb` override).
 - **Steps:** 1. Start the upload; reload mid-way. 2. Start again; press Back. 3. Start again; close the tab; reopen the version page and choose the same file. 4. Choose a different file there.
 - **Expected:** the version stays `awaiting_upload` and the version page offers to resume by choosing the same file (name and size checked, review E-27); a file under 100 MiB is sent whole again (known); a different file is refused; nothing is left half-parsed.
 - **Reaches:** ops: renewModelUpload, completeModelUpload, getModelVersion

@@ -49,6 +49,12 @@ export const SAMPLE = {
   S12: "S12-ios-478-walls-missing-subtractions.ifc",
   S13: "S13-truncated-duplex.ifc",
   S14: "S14-not-an-ifc.ifc",
+  S15: "S15-renga-arch-cyrillic-ifc4.ifc",
+  S16: "S16-allplan-2017-unit-scale-error-ifc2x3.ifc",
+  S17: "S17-revit-arc-ifc4-fireratingadded.ifc",
+  S18: "S18-compare-by-guid-rev1-ifc2x3.ifc",
+  S19: "S19-compare-by-guid-rev2-ifc2x3.ifc",
+  S20: "S20-bsdd-references-example-ifc2x3-376mib.ifc",
 };
 /** The path of a sample by id (S01…S14) or of an edge file by its file name (E01-S01.ifczip…). */
 export const samplePath = (id) => (SAMPLE[id] ? path.join(SAMPLES, SAMPLE[id]) : path.join(EDGE, id));
