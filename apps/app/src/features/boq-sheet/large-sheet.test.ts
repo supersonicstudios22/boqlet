@@ -24,12 +24,13 @@ describe("the server-grouped sheet (review E-30)", () => {
     expect(pendingManual(records, "2026-12-01T10:00:00Z").map((r) => r.id)).toEqual(["after"]);
   });
 
-  it("reads a typed quantity like the sheet: empty is to confirm, a comma is a decimal point, a negative is no edit", () => {
-    expect(typedQuantity("")).toBeNull();
-    expect(typedQuantity(" 12,5 ")).toBe(12.5);
-    expect(typedQuantity("1 250.75")).toBe(1250.75);
-    expect(typedQuantity("-3")).toBeUndefined();
-    expect(typedQuantity("abc")).toBeUndefined();
+  it("reads a typed quantity like the sheet: empty is to confirm, the firm's marks, a negative or unreadable value is refused", () => {
+    const marks = { decimal: ",", thousands: " " } as const;
+    expect(typedQuantity("", marks)).toBeNull();
+    expect(typedQuantity(" 12,5 ", marks)).toBe(12.5);
+    expect(typedQuantity("1 250,75", marks)).toBe(1250.75);
+    expect(typedQuantity("-3", marks)).toBe("negative");
+    expect(typedQuantity("abc", marks)).toBe("format");
   });
 });
 

@@ -11,6 +11,8 @@ import * as qa from "./lib/qa.mjs";
 const FIXTURE_DIR = path.join(os.tmpdir(), "qa-sheet-fixtures");
 const save = async (key, f) => { await mkdir(FIXTURE_DIR, { recursive: true }); await writeFile(path.join(FIXTURE_DIR, `${key}.json`), JSON.stringify(f)); };
 
+let made = 0;
+
 /** Signs a fixture's person in again (their cookie from an earlier process is stale after another sign-in). */
 export async function resign(p) { return { ...p, ...(await qa.signIn(p.email)) }; }
 
@@ -39,16 +41,18 @@ export async function sheetFixture(opts = {}) {
       return f;
     } catch (e) { console.log(`(fixture reuse failed: ${e.message}; making a new one)`); }
   }
-  const owner = await qa.person("qa-sheet-lead", "Sheet Lead");
-  const org = await qa.createOrg(owner, opts.orgName ?? "QA Sheet Firm", "qa-sheet");
+  // A second fixture made by the same process needs its own addresses and org slug (qa.person and qa.createOrg build them from the prefix and the run).
+  const n = made++ ? `-${made}` : "";
+  const owner = await qa.person(`qa-sheet-lead${n}`, "Sheet Lead");
+  const org = await qa.createOrg(owner, opts.orgName ?? "QA Sheet Firm", `qa-sheet${n}`);
   await qa.finishSetup(owner, org.id);
   await qa.setPlan(org.id, "team");
   // The plan's `qa-sheet` writes numbers as 1,234.56 (a new org's default thousands mark is U+202F).
   await qa.must(owner, "PATCH", `/orgs/${org.id}`, { settings: opts.settings ?? { numberFormat: { decimal: ".", thousands: "," } } });
   const project = await qa.createProject(owner, org.id, `P-sheet ${qa.RUN}`);
-  const est = await addMember(owner, org, project, "qa-sheet-est", "Estimator One", "estimator");
-  const est2 = await addMember(owner, org, project, "qa-sheet-est2", "Estimator Two", "estimator");
-  const viewer = await addMember(owner, org, project, "qa-sheet-viewer", "Sheet Viewer", "viewer");
+  const est = await addMember(owner, org, project, `qa-sheet-est${n}`, "Estimator One", "estimator");
+  const est2 = await addMember(owner, org, project, `qa-sheet-est2${n}`, "Estimator Two", "estimator");
+  const viewer = await addMember(owner, org, project, `qa-sheet-viewer${n}`, "Sheet Viewer", "viewer");
   const { model, version } = await qa.modelWith(owner, project.id, opts.sample ?? "S05", "Duplex A");
   if (version.status !== "ready") throw new Error(`S05 version ended ${version.status}`);
   const cls = opts.classification === null ? null : await qa.presetVersion(owner, org.id, "classification", opts.classification ?? "acme-cost-codes");

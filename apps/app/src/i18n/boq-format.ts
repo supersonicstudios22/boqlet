@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { useOrgScope } from "@/features/orgs/org-context";
 import { useOptionalProjectScope } from "@/features/projects/project-context";
+import { parseNumber, plainNumber, type NumberMarks } from "./parse-number";
 
 /**
  * BoQ values (quantities, deltas, their dates) in the firm's format (F15 §6, §11, P35, TF-021): the
@@ -27,6 +28,12 @@ export interface BoqFormatter {
    */
   quantity: (value: number) => string;
   dateTime: (value: Date, options?: Intl.DateTimeFormatOptions) => string;
+  /** The marks `number` writes with: the firm's, else the locale's decimal mark and the default thousands mark. */
+  marks: NumberMarks;
+  /** A typed number read in the same format (BUG-002); `undefined` when it is not a number in that format. Never a guess. */
+  parse: (text: string) => number | undefined;
+  /** A number as it is typed in this format (no thousands marks, every digit): what a number input starts with. */
+  plain: (value: number) => string;
 }
 
 /** The default for new orgs (F15 §11, design-guidelines.md): a narrow no-break space. */
@@ -91,7 +98,9 @@ export function boqFormatter(uiLocale: string, settings: BoqFormatSettings): Boq
     if (value !== 0 && Math.abs(value) < smallest / 2) return value > 0 ? `< ${number(smallest, { maximumFractionDigits: QUANTITY_DIGITS })}` : `> ${number(-smallest, { maximumFractionDigits: QUANTITY_DIGITS })}`;
     return number(value, { maximumFractionDigits: QUANTITY_DIGITS });
   };
-  return { number, quantity, dateTime };
+  const localeDecimal = new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === "decimal")?.value;
+  const marks: NumberMarks = { decimal: decimal ?? (localeDecimal === "," ? "," : "."), thousands };
+  return { number, quantity, dateTime, marks, parse: (text) => parseNumber(text, marks), plain: (value) => plainNumber(value, marks) };
 }
 
 const BoqFormatContext = createContext<BoqFormatSettings | null>(null);

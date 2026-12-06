@@ -61,6 +61,7 @@ import { WarningsList, WarningsToggle } from "./warnings-bar";
 import { extensions } from "@/extensions";
 import { useUnit } from "@/i18n/units";
 import { useBoqFormat } from "@/i18n/boq-format";
+import { useNumberProblem } from "@/i18n/use-number-problem";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -137,7 +138,8 @@ interface RowApi {
   click: (key: string) => void;
   check: (key: string, range: boolean) => void;
   startEdit: (key: string, column: EditableColumn) => void;
-  commitEdit: (key: string, column: EditableColumn, value: string) => void;
+  /** Answers why the value is refused (the editor then stays open and says so, BUG-002); nothing when it is taken. */
+  commitEdit: (key: string, column: EditableColumn, value: string) => string | undefined;
   cancelEdit: () => void;
   drop: (from: string, target: { line?: string; group?: GroupRow }) => void;
   addToGroup: (group: GroupRow) => void;
@@ -438,6 +440,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   // firm's number format and the project's locale (F15 §6, §11, TF-021).
   const boqFormat = useBoqFormat();
   const num = useMemo(() => (v: number) => boqFormat.quantity(v), [boqFormat]);
+  const numberProblem = useNumberProblem();
   // Review D-36: the stale mark's title, with the engine's quantity at the edit and now.
   const staleTitle = useCallback(
     (stale: NonNullable<SheetLine["stale"]>) => te("staleTitle", { atEdit: stale.atEdit === null ? "—" : num(stale.atEdit), now: stale.now === null ? "—" : num(stale.now) }),
@@ -653,12 +656,14 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
 
   const askReason = (title: string, summary: string, initial: string | undefined, apply: (reason: string) => void) => setPrompt({ title, summary, initial, apply });
 
-  const commitCell = (key: string, column: EditableColumn, value: string) => {
-    setEditing(null);
+  const commitCell = (key: string, column: EditableColumn, value: string): string | undefined => {
     const line = byKey.get(key);
-    if (!line) return;
     const o = current.get(key);
-    const edit = cellEdit(line, column, value, o, codeSystem);
+    const edit = line ? cellEdit(line, column, value, o, codeSystem, boqFormat.marks) : null;
+    // A quantity that can't be read in the firm's number format is never guessed or dropped: the editor stays open.
+    if (edit?.kind === "invalid") return numberProblem(edit.problem, value);
+    setEditing(null);
+    if (!line || !edit) return;
     if (edit.kind === "change") change(key, edit.patch);
     else if (edit.kind === "send") {
       const { apply, undo } = batchFor(new Map([[key, edit.override]]), current);
@@ -1747,6 +1752,7 @@ const LineRowView = memo(function LineRowView({
   const canEdit = editable && !line.pending;
   const te = useTranslations("boqs.edits");
   const unitLabel = useUnit();
+  const boqFormat = useBoqFormat();
   const codeEditorLabel = te("codeCell");
   // Shown in the project's imperial units (D-09), the line is still edited in its own unit: the editor says so.
   const editUnit = shownInOtherUnit(line) ? te("editUnit", { unit: unitLabel(line.unit) }) : undefined;
@@ -1847,7 +1853,7 @@ const LineRowView = memo(function LineRowView({
               {c.editable === "item" ? (
                 <SearchPicker items={codeItems} value={undefined} onPick={(v) => api.commitEdit(line.key, "item", v)} onDismiss={api.cancelEdit} autoFocus portal label={codeEditorLabel} empty="—" className="min-w-0 flex-1" data-testid="cell-editor" />
               ) : (
-                <CellInput initial={c.editable === "quantity" ? (line.quantity === null ? "" : String(line.quantity)) : c.editable === "unit" ? line.unit : line.description} align={c.align} maxLength={c.editable === "description" ? LIMITS.lineText : undefined} note={c.editable === "quantity" || c.editable === "unit" ? editUnit : undefined} suffix={c.editable === "quantity" && editUnit ? unitLabel(line.unit) : undefined} onCommit={(v) => api.commitEdit(line.key, c.editable!, v)} onCancel={api.cancelEdit} />
+                <CellInput initial={c.editable === "quantity" ? (line.quantity === null ? "" : boqFormat.plain(line.quantity)) : c.editable === "unit" ? line.unit : line.description} align={c.align} maxLength={c.editable === "description" ? LIMITS.lineText : undefined} note={c.editable === "quantity" || c.editable === "unit" ? editUnit : undefined} suffix={c.editable === "quantity" && editUnit ? unitLabel(line.unit) : undefined} onCommit={(v) => api.commitEdit(line.key, c.editable!, v)} onCancel={api.cancelEdit} />
               )}
             </div>
           );
@@ -1879,24 +1885,44 @@ const LineRowView = memo(function LineRowView({
   );
 });
 
-/** An in-place cell editor: Enter or leaving the cell saves, Escape cancels. */
+/**
+ * An in-place cell editor: Enter or leaving the cell saves, Escape cancels. A value that is refused (`onCommit` answers
+ * why: a quantity that is not a number in the firm's format, BUG-002) keeps the editor open with what was typed, marked
+ * invalid, and the reason is shown.
+ */
 /** `note` (review D-09): why the value is in another unit than the cell showed, as the input's description; `suffix`: that unit, after the input. */
-function CellInput({ initial, align, maxLength, note, suffix, onCommit, onCancel }: { initial: string; align?: "right"; maxLength?: number; note?: string; suffix?: string; onCommit: (value: string) => void; onCancel: () => void }) {
+function CellInput({ initial, align, maxLength, note, suffix, onCommit, onCancel }: { initial: string; align?: "right"; maxLength?: number; note?: string; suffix?: string; onCommit: (value: string) => string | undefined; onCancel: () => void }) {
   const [value, setValue] = useState(initial);
+  const [problem, setProblem] = useState<string>();
+  // One toast per editor: refusing again replaces the message instead of stacking another.
+  const problemToast = useId();
   const done = useRef(false);
   const finish = (save: boolean) => {
     if (done.current) return;
-    done.current = true;
-    if (save) onCommit(value);
-    else onCancel();
+    if (!save) {
+      done.current = true;
+      toast.dismiss(problemToast);
+      return onCancel();
+    }
+    const refused = onCommit(value);
+    setProblem(refused);
+    if (refused) toast.error(refused, { id: problemToast });
+    else {
+      done.current = true;
+      toast.dismiss(problemToast);
+    }
   };
   const noteId = useId();
+  const problemId = useId();
   const input = (
     <input
       autoFocus
       maxLength={maxLength}
       value={value}
-      onChange={(e) => setValue(e.target.value)}
+      onChange={(e) => {
+        setValue(e.target.value);
+        setProblem(undefined);
+      }}
       onFocus={(e) => e.target.select()}
       onBlur={() => finish(true)}
       onKeyDown={(e) => {
@@ -1908,17 +1934,19 @@ function CellInput({ initial, align, maxLength, note, suffix, onCommit, onCancel
         e.stopPropagation();
       }}
       title={note}
-      aria-describedby={note ? noteId : undefined}
-      className={cn("h-7 w-full min-w-0 rounded-[var(--radius)] border border-[var(--link)] bg-background px-1.5 outline-none", align === "right" && "text-right tabular-nums")}
+      aria-invalid={problem ? true : undefined}
+      aria-describedby={[problem ? problemId : "", note ? noteId : ""].join(" ").trim() || undefined}
+      className={cn("h-7 w-full min-w-0 rounded-[var(--radius)] border border-[var(--link)] bg-background px-1.5 outline-none", align === "right" && "text-right tabular-nums", problem && "border-error")}
       data-testid="cell-editor"
     />
   );
-  if (!note) return input;
+  // Always the same tree: the input must not be made anew (and lose its focus) when a problem shows.
   return (
     <span className="flex w-full min-w-0 items-center gap-1">
       {input}
-      {suffix && <span className="shrink-0 text-xs text-muted-foreground" data-testid="cell-editor-unit">{suffix}</span>}
-      <span id={noteId} className="sr-only" data-testid="cell-editor-note">{note}</span>
+      {note && suffix && <span className="shrink-0 text-xs text-muted-foreground" data-testid="cell-editor-unit">{suffix}</span>}
+      {note && <span id={noteId} className="sr-only" data-testid="cell-editor-note">{note}</span>}
+      {problem && <span id={problemId} className="sr-only" data-testid="cell-editor-problem">{problem}</span>}
     </span>
   );
 }

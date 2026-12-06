@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LineOverride, ManualItemRecord } from "@/api/hooks/edits";
 import type { RunLine } from "@/api/hooks/sheet";
-import { batchFor, cellEdit, effectiveLines, engineValues, orderSection, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists } from "./edits";
+import { batchFor, cellEdit, effectiveLines, engineValues, orderSection, overridesOfRun, restoreField, takeLinesFromUndo, typedQuantity, withChange, type CodeLists } from "./edits";
 
 const S = "acme";
 const lists: CodeLists = new Map([
@@ -17,6 +17,9 @@ const lists: CodeLists = new Map([
 const code = (c: string) => ({ system: S, code: c, title: c, path: [{ code: c, title: c }], source: "map" as const });
 const line = (key: string, extra: Partial<RunLine> = {}): RunLine =>
   ({ key, ruleId: key, ruleKind: "item", description: `Line ${key}`, unit: "m2", quantity: 10, source: "measured", keys: {}, trace: { formula: "", params: {}, elements: [] }, codes: { [S]: code("C.01") }, tags: [], notes: [], sortIndex: 0, ...extra }) as RunLine;
+/** Two firms' number formats: 1,234.56 and 1.234,56. */
+const EN = { decimal: ".", thousands: "," } as const;
+const SR = { decimal: ",", thousands: "." } as const;
 const ov = (lineKey: string, extra: Partial<LineOverride> = {}): LineOverride => ({ id: `o-${lineKey}`, boqId: "b", lineKey, createdAt: "2026-11-13T10:00:00Z", ...extra });
 
 describe("effective lines (F06 §6)", () => {
@@ -158,26 +161,53 @@ describe("a value typed in a cell (F06 §6; the full and the server-grouped shee
   const [edited] = effectiveLines([line("b")], [ov("b", { description: "Mine", quantity: 12, reason: "site" })], [], lists);
 
   it("asks nothing for an empty or unchanged value", () => {
-    expect(cellEdit(plain!, "description", "  ", undefined, S)).toEqual({ kind: "none" });
-    expect(cellEdit(plain!, "description", "Line a", undefined, S)).toEqual({ kind: "none" });
-    expect(cellEdit(plain!, "item", "C.01", undefined, S)).toEqual({ kind: "none" });
-    expect(cellEdit(plain!, "quantity", "10", undefined, S)).toEqual({ kind: "none" });
-    expect(cellEdit(plain!, "quantity", "-1", undefined, S)).toEqual({ kind: "none" });
+    expect(cellEdit(plain!, "description", "  ", undefined, S, EN)).toEqual({ kind: "none" });
+    expect(cellEdit(plain!, "description", "Line a", undefined, S, EN)).toEqual({ kind: "none" });
+    expect(cellEdit(plain!, "item", "C.01", undefined, S, EN)).toEqual({ kind: "none" });
+    expect(cellEdit(plain!, "quantity", "10", undefined, S, EN)).toEqual({ kind: "none" });
+    expect(cellEdit(plain!, "quantity", "10,0", undefined, S, SR)).toEqual({ kind: "none" });
   });
 
   it("a description, and the engine's text again restores it", () => {
-    expect(cellEdit(plain!, "description", " New ", undefined, S)).toEqual({ kind: "change", patch: { description: "New" } });
-    expect(cellEdit(edited!, "description", "Line b", ov("b"), S)).toEqual({ kind: "change", patch: { description: undefined } });
+    expect(cellEdit(plain!, "description", " New ", undefined, S, EN)).toEqual({ kind: "change", patch: { description: "New" } });
+    expect(cellEdit(edited!, "description", "Line b", ov("b"), S, EN)).toEqual({ kind: "change", patch: { description: undefined } });
   });
 
   it("a code moves the line in the Group-by system and keeps its other moves", () => {
-    expect(cellEdit(plain!, "item", "B.01", ov("a", { codes: { other: "X" } }), S)).toEqual({ kind: "change", patch: { codes: { other: "X", [S]: "B.01" } } });
-    expect(cellEdit(plain!, "item", "B.01", undefined, null)).toEqual({ kind: "none" });
+    expect(cellEdit(plain!, "item", "B.01", ov("a", { codes: { other: "X" } }), S, EN)).toEqual({ kind: "change", patch: { codes: { other: "X", [S]: "B.01" } } });
+    expect(cellEdit(plain!, "item", "B.01", undefined, null, EN)).toEqual({ kind: "none" });
   });
 
   it("a unit goes with the line's edit as it is (the API asks for a quantity), a quantity asks for its reason", () => {
-    expect(cellEdit(edited!, "unit", "m3", ov("b", { quantity: 12, reason: "site" }), S)).toEqual({ kind: "send", override: { lineKey: "b", quantity: 12, reason: "site", unit: "m3" } });
-    expect(cellEdit(plain!, "quantity", "12,5", undefined, S)).toEqual({ kind: "quantity", quantity: 12.5 });
-    expect(cellEdit(plain!, "quantity", "", undefined, S)).toEqual({ kind: "quantity", quantity: null });
+    expect(cellEdit(edited!, "unit", "m3", ov("b", { quantity: 12, reason: "site" }), S, EN)).toEqual({ kind: "send", override: { lineKey: "b", quantity: 12, reason: "site", unit: "m3" } });
+    expect(cellEdit(plain!, "quantity", "12,5", undefined, S, SR)).toEqual({ kind: "quantity", quantity: 12.5 });
+    expect(cellEdit(plain!, "quantity", "", undefined, S, EN)).toEqual({ kind: "quantity", quantity: null });
+  });
+
+  // BUG-002 (QA-S-111): the first comma was the decimal point whatever the firm's format, so "1,234" was saved as 1.234.
+  it("reads a quantity in the firm's number format, never a thousands mark as a decimal mark", () => {
+    expect(typedQuantity("1,234", EN)).toBe(1234);
+    expect(typedQuantity("1.234", SR)).toBe(1234);
+    expect(typedQuantity("1,234.56", EN)).toBe(1234.56);
+    expect(typedQuantity("1.234,56", SR)).toBe(1234.56);
+    expect(typedQuantity("1.234", EN)).toBe(1.234);
+    expect(typedQuantity("1,234", SR)).toBe(1.234);
+    expect(typedQuantity(" 12,5 ", SR)).toBe(12.5);
+    expect(typedQuantity("", EN)).toBeNull();
+    expect(cellEdit(plain!, "quantity", "1,234", undefined, S, EN)).toEqual({ kind: "quantity", quantity: 1234 });
+    expect(cellEdit(plain!, "quantity", "1.234,56", undefined, S, SR)).toEqual({ kind: "quantity", quantity: 1234.56 });
+  });
+
+  it("refuses a value that is not in the firm's format, or below zero, and says which (never a guess, never a silent drop)", () => {
+    // The thousands mark where it doesn't group three digits, and the other firm's decimal mark.
+    expect(typedQuantity("12,5", EN)).toBe("format");
+    expect(typedQuantity("12.5", SR)).toBe("format");
+    expect(typedQuantity("1.234,56", EN)).toBe("format");
+    expect(typedQuantity("1,234.56", SR)).toBe("format");
+    expect(typedQuantity("abc", EN)).toBe("format");
+    expect(typedQuantity("1e309", EN)).toBe("format");
+    expect(typedQuantity("-3", EN)).toBe("negative");
+    expect(cellEdit(plain!, "quantity", "12,5", undefined, S, EN)).toEqual({ kind: "invalid", problem: "format" });
+    expect(cellEdit(plain!, "quantity", "-1", undefined, S, EN)).toEqual({ kind: "invalid", problem: "negative" });
   });
 });

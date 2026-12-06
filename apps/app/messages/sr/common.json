@@ -9,6 +9,10 @@
   "close": "Zatvori",
   "cancel": "Otkaži",
   "ok": "U redu",
+  "number": {
+    "format": "„{typed}“ nije broj u formatu firme. Unesite ga kao {example}.",
+    "negative": "Unesite broj koji je nula ili veći."
+  },
   "fileSize": {
     "B": "{n} B",
     "KB": "{n} KB",

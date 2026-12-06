@@ -21,7 +21,7 @@
  * class, type and "only these lines" need every line's elements against the models' scene index; they are named as
  * not applied here (the Viewer tab applies them).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -42,6 +42,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { extensions } from "@/extensions";
 import { SearchPicker } from "@/features/questions/search-picker";
 import { useBoqFormat } from "@/i18n/boq-format";
+import { useNumberProblem } from "@/i18n/use-number-problem";
 import { useUnit } from "@/i18n/units";
 import { LIMITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
@@ -134,7 +135,8 @@ interface Editing {
   editable: boolean;
   /** The classification a line is moved in (Item, a drop): the grouping or, under a built-in one, the first. */
   codeSystem: string | null;
-  editCell: (line: SheetLine, column: EditableCell, value: string) => void;
+  /** Answers why the value is refused (the editor then stays open and says so, BUG-002); nothing when it is taken. */
+  editCell: (line: SheetLine, column: EditableCell, value: string) => string | undefined;
   /** A line dropped onto another line (placed after it) or onto a group of the Group-by classification. */
   drop: (from: string, target: { line?: SheetLine; group?: LineGroup }) => void;
   checked: ReadonlySet<string>;
@@ -164,6 +166,7 @@ export function LargeSheet({
   const message = useErrorMessage();
   const unitLabel = useUnit();
   const boqFormat = useBoqFormat();
+  const numberProblem = useNumberProblem();
   const systems = useMemo(() => run.classifications ?? [], [run.classifications]);
   const systemNames = useMemo(() => new Map(systems.map((s) => [s.id, s.name])), [systems]);
   const modelNames = useMemo(() => new Map((run.models ?? []).map((m) => [m.id, m.fileName])), [run.models]);
@@ -243,8 +246,10 @@ export function LargeSheet({
   const change = (key: string, patch: Partial<LineOverrideInput>) => commit(new Map([[key, withChange(current.get(key), key, patch)]]));
   const changeMany = (keys: readonly string[], patch: (key: string) => Partial<LineOverrideInput>) => commit(new Map(keys.map((k) => [k, withChange(current.get(k), k, patch(k))])));
   const askReason = (title: string, summary: string, initial: string | undefined, apply: (reason: string) => void) => setPrompt({ title, summary, initial, apply });
-  const editCell = (line: SheetLine, column: EditableCell, value: string) => {
-    const edit = cellEdit(line, column, value, current.get(line.key), codeSystem);
+  const editCell = (line: SheetLine, column: EditableCell, value: string): string | undefined => {
+    const edit = cellEdit(line, column, value, current.get(line.key), codeSystem, boqFormat.marks);
+    // A quantity that can't be read in the firm's number format is never guessed or dropped: the editor stays open.
+    if (edit.kind === "invalid") return numberProblem(edit.problem, value);
     if (edit.kind === "change") change(line.key, edit.patch);
     else if (edit.kind === "send") commit(new Map([[line.key, edit.override]]));
     else if (edit.kind === "quantity") {
@@ -659,9 +664,10 @@ export function LineTable({
     onClick: (e: React.MouseEvent) => isEdited(l, column) && e.stopPropagation(),
     onDoubleClick: (e: React.MouseEvent) => isEdited(l, column) && e.stopPropagation(),
   });
-  const commitCell = (line: SheetLine, column: EditableCell, value: string) => {
-    setCell(null);
-    editing.editCell(line, column, value);
+  const commitCell = (line: SheetLine, column: EditableCell, value: string): string | undefined => {
+    const refused = editing.editCell(line, column, value);
+    if (!refused) setCell(null);
+    return refused;
   };
   /**
    * A cell: its editor while edited, else (on a line that can be edited) a button that the keyboard edits it with (Enter
@@ -673,7 +679,7 @@ export function LineTable({
         return <SearchPicker items={codeItems} value={undefined} onPick={(v) => commitCell(l, "item", v)} onDismiss={() => setCell(null)} autoFocus portal label={label} empty="—" className="min-w-40" data-testid="large-cell-input" />;
       return (
         <CellInput
-          initial={column === "quantity" ? (l.quantity === null ? "" : String(l.quantity)) : column === "unit" ? l.unit : l.description}
+          initial={column === "quantity" ? (l.quantity === null ? "" : boqFormat.plain(l.quantity)) : column === "unit" ? l.unit : l.description}
           label={label}
           align={column === "quantity" ? "right" : undefined}
           maxLength={column === "description" ? LIMITS.lineText : undefined}
@@ -813,35 +819,59 @@ export function LineTable({
   );
 }
 
-/** A cell while it is edited: Enter or leaving it commits, Escape cancels. */
-function CellInput({ initial, label, align, maxLength, onCommit, onCancel, testId }: { initial: string; label: string; align?: "right"; maxLength?: number; onCommit: (value: string) => void; onCancel: () => void; testId: string }) {
+/**
+ * A cell while it is edited: Enter or leaving it commits, Escape cancels. A value that is refused (`onCommit` answers
+ * why, BUG-002) keeps the editor open with what was typed, marked invalid, and the reason is shown.
+ */
+function CellInput({ initial, label, align, maxLength, onCommit, onCancel, testId }: { initial: string; label: string; align?: "right"; maxLength?: number; onCommit: (value: string) => string | undefined; onCancel: () => void; testId: string }) {
   const [value, setValue] = useState(initial);
+  const [problem, setProblem] = useState<string>();
+  // One toast per editor: refusing again replaces the message instead of stacking another.
+  const problemToast = useId();
+  const problemId = useId();
   // Once: Enter commits and the input goes, which blurs it.
   const done = useRef(false);
   const finish = (commit: boolean) => {
     if (done.current) return;
-    done.current = true;
-    if (commit) onCommit(value);
-    else onCancel();
+    if (!commit) {
+      done.current = true;
+      toast.dismiss(problemToast);
+      return onCancel();
+    }
+    const refused = onCommit(value);
+    setProblem(refused);
+    if (refused) toast.error(refused, { id: problemToast });
+    else {
+      done.current = true;
+      toast.dismiss(problemToast);
+    }
   };
   return (
-    <input
-      autoFocus
-      inputMode={align === "right" ? "decimal" : undefined}
-      aria-label={label}
-      maxLength={maxLength}
-      value={value}
-      onChange={(e) => setValue(e.target.value)}
-      onKeyDown={(e) => {
-        // preventDefault: the same Enter must not submit the reason dialog that opens.
-        if (e.key === "Enter") {
-          e.preventDefault();
-          finish(true);
-        } else if (e.key === "Escape") finish(false);
-      }}
-      onBlur={() => finish(true)}
-      className={cn("h-7 w-full min-w-24 rounded-[var(--radius)] border border-border bg-background px-1.5", align === "right" && "w-28 text-right tabular-nums")}
-      data-testid={testId}
-    />
+    <>
+      <input
+        autoFocus
+        inputMode={align === "right" ? "decimal" : undefined}
+        aria-label={label}
+        aria-invalid={problem ? true : undefined}
+        aria-describedby={problem ? problemId : undefined}
+        maxLength={maxLength}
+        value={value}
+        onChange={(e) => {
+          setValue(e.target.value);
+          setProblem(undefined);
+        }}
+        onKeyDown={(e) => {
+          // preventDefault: the same Enter must not submit the reason dialog that opens.
+          if (e.key === "Enter") {
+            e.preventDefault();
+            finish(true);
+          } else if (e.key === "Escape") finish(false);
+        }}
+        onBlur={() => finish(true)}
+        className={cn("h-7 w-full min-w-24 rounded-[var(--radius)] border border-border bg-background px-1.5", align === "right" && "w-28 text-right tabular-nums", problem && "border-error")}
+        data-testid={testId}
+      />
+      {problem && <span id={problemId} className="sr-only" data-testid="large-cell-problem">{problem}</span>}
+    </>
   );
 }

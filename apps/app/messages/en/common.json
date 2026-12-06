@@ -9,6 +9,10 @@
   "close": "Close",
   "cancel": "Cancel",
   "ok": "OK",
+  "number": {
+    "format": "“{typed}” is not a number in the firm's format. Write it like {example}.",
+    "negative": "Enter a number of zero or more."
+  },
   "fileSize": {
     "B": "{n} B",
     "KB": "{n} KB",

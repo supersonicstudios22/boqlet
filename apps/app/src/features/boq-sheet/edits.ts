@@ -6,6 +6,7 @@
  */
 import type { EditBatch, LineOverride, LineOverrideInput, ManualItemRecord } from "@/api/hooks/edits";
 import type { RunLine } from "@/api/hooks/sheet";
+import { parseNumber, type NumberMarks, type NumberProblem } from "@/i18n/parse-number";
 
 export type EditField = "quantity" | "description" | "unit" | "codes" | "excluded" | "order";
 type LineCode = RunLine["codes"][string];
@@ -205,12 +206,16 @@ export function restoreField(current: LineOverride, field: EditField): LineOverr
   return withChange(current, current.lineKey, change);
 }
 
-/** A quantity typed in a cell: empty is "to confirm" (null); a negative or unreadable number is no edit (undefined). */
-export function typedQuantity(text: string): number | null | undefined {
-  const trimmed = text.trim();
-  if (trimmed === "") return null;
-  const value = Number(trimmed.replace(/\s/g, "").replace(",", "."));
-  return Number.isFinite(value) && value >= 0 ? value : undefined;
+/**
+ * A quantity typed in a cell or a dialog, read in the firm's number format (BUG-002: never a thousands mark as a
+ * decimal mark): empty is "to confirm" (null); what can't be read, or is negative, is refused with the problem to show.
+ */
+export function typedQuantity(text: string, marks: NumberMarks): number | null | NumberProblem {
+  if (text.trim() === "") return null;
+  const value = parseNumber(text, marks);
+  if (value === undefined) return "format";
+  // "-0" is zero.
+  return value < 0 ? "negative" : value + 0;
 }
 
 /** The cells the sheet edits in place (F06 §6). */
@@ -225,16 +230,18 @@ export const DOUBLE_CLICK_MS = 250;
 /**
  * What a value typed in a cell asks for (F06 §6), the same in the full and the server-grouped sheet (review E-30b):
  * nothing (empty or unchanged), a change laid over the line's edit, a unit sent as it is (without a quantity edit the
- * API refuses it with the reason, 409 `unit_needs_quantity`), or a quantity that needs its reason first.
- * `item` moves the line to the code in `codeSystem`.
+ * API refuses it with the reason, 409 `unit_needs_quantity`), a quantity that needs its reason first, or a quantity
+ * that is refused (`invalid`: the editor stays open and says why, BUG-002). `item` moves the line to the code in
+ * `codeSystem`; `marks` is the firm's number format, which a quantity is typed in.
  */
 export type CellEdit =
   | { kind: "none" }
   | { kind: "change"; patch: Partial<LineOverrideInput> }
   | { kind: "send"; override: LineOverrideInput }
-  | { kind: "quantity"; quantity: number | null };
+  | { kind: "quantity"; quantity: number | null }
+  | { kind: "invalid"; problem: NumberProblem };
 
-export function cellEdit(line: SheetLine, column: EditableCell, value: string, current: LineOverride | undefined, codeSystem: string | null): CellEdit {
+export function cellEdit(line: SheetLine, column: EditableCell, value: string, current: LineOverride | undefined, codeSystem: string | null, marks: NumberMarks): CellEdit {
   if (column === "description") {
     const text = value.trim();
     if (!text || text === line.description) return { kind: "none" };
@@ -249,8 +256,9 @@ export function cellEdit(line: SheetLine, column: EditableCell, value: string, c
     if (!unit || unit === line.unit) return { kind: "none" };
     return { kind: "send", override: { ...(withChange(current, line.key, {}) ?? { lineKey: line.key }), unit } };
   }
-  const quantity = typedQuantity(value);
-  return quantity === undefined || quantity === line.quantity ? { kind: "none" } : { kind: "quantity", quantity };
+  const quantity = typedQuantity(value, marks);
+  if (typeof quantity === "string") return { kind: "invalid", problem: quantity };
+  return quantity === line.quantity ? { kind: "none" } : { kind: "quantity", quantity };
 }
 
 /** An edit as a batch, and the batch that undoes it (F06 §6: the last 20 edits can be undone). */

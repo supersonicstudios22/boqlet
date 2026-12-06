@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { checkRuleSetPatch, type ManualItemInput, type ManualItemRecord } from "@/api/hooks/edits";
 import type { Run } from "@/api/hooks/boqs";
@@ -10,10 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SearchPicker } from "@/features/questions/search-picker";
-import type { CodeLists } from "./edits";
+import { typedQuantity, type CodeLists } from "./edits";
 import { lineRef, templateFrom } from "./manual-line";
 import { NotInModelsText } from "./not-in-models";
 import { UNIT_CHOICES } from "@/i18n/unit-choices";
+import { useBoqFormat } from "@/i18n/boq-format";
+import { useNumberProblem } from "@/i18n/use-number-problem";
 import { useUnit } from "@/i18n/units";
 import { LIMITS } from "@/lib/limits";
 
@@ -103,20 +105,26 @@ export function ManualLineDialog({
   const unitLabel = useUnit();
   const t = useTranslations("boqs.manual");
   const message = useErrorMessage();
+  const boqFormat = useBoqFormat();
+  const numberProblem = useNumberProblem();
   const item = record?.item;
   const [description, setDescription] = useState(typeof item?.description === "string" ? item.description : "");
   const [unit, setUnit] = useState(item?.unit ?? "item");
   const [kind, setKind] = useState<(typeof KINDS)[number]>((item?.kind as (typeof KINDS)[number]) ?? "other");
   const [mode, setMode] = useState<"quantity" | "formula">(typeof item?.formula === "string" ? "formula" : "quantity");
-  const [quantity, setQuantity] = useState(typeof item?.quantity === "number" ? String(item.quantity) : "");
+  const [quantity, setQuantity] = useState(typeof item?.quantity === "number" ? boqFormat.plain(item.quantity) : "");
   const [formula, setFormula] = useState(typeof item?.formula === "string" ? item.formula : "");
   const [codes, setCodes] = useState<Record<string, string>>(record?.codes ?? defaults?.codes ?? {});
   const [problems, setProblems] = useState<string[]>([]);
   const [checking, setChecking] = useState(false);
   const [checkError, setCheckError] = useState<unknown>(null);
+  const quantityProblemId = useId();
 
-  const parsed = quantity.trim() === "" ? null : Number(quantity.replace(",", "."));
-  const quantityOk = parsed === null || (Number.isFinite(parsed) && parsed >= 0);
+  // Read in the firm's number format (BUG-002); what it can't mean is refused with the reason under the field.
+  const typed = typedQuantity(quantity, boqFormat.marks);
+  const parsed = typeof typed === "string" ? null : typed;
+  const quantityProblem = mode === "quantity" && typeof typed === "string" ? numberProblem(typed, quantity) : undefined;
+  const quantityOk = typeof typed !== "string";
   const valid = description.trim() !== "" && (mode === "formula" ? formula.trim() !== "" : quantityOk);
 
   async function save() {
@@ -197,10 +205,15 @@ export function ManualLineDialog({
               ))}
             </div>
             {mode === "quantity" ? (
-              <div className="flex items-center gap-2">
-                <Input inputMode="decimal" className="w-36 text-right tabular-nums" value={quantity} onChange={(e) => setQuantity(e.target.value)} aria-label={t("quantity")} data-testid="manual-quantity" />
+              <div className="flex flex-wrap items-center gap-2">
+                <Input inputMode="decimal" className="w-36 text-right tabular-nums" value={quantity} onChange={(e) => setQuantity(e.target.value)} aria-label={t("quantity")} aria-invalid={quantityProblem ? true : undefined} aria-describedby={quantityProblem ? quantityProblemId : undefined} data-testid="manual-quantity" />
                 <span className="text-muted-foreground">{unitLabel(unit)}</span>
                 <span className="text-muted-foreground">{t("emptyIsFlagged")}</span>
+                {quantityProblem && (
+                  <p id={quantityProblemId} role="alert" className="basis-full text-error" data-testid="manual-quantity-problem">
+                    {quantityProblem}
+                  </p>
+                )}
               </div>
             ) : (
               <>

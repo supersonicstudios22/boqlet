@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { boqFormatter } from "./boq-format";
+import { parseNumber } from "./parse-number";
 
 /** TF-021 (F15 §6, §11, P35): BoQ values in the org's number and date format and the project's locale. */
 
@@ -52,5 +53,50 @@ describe("TF-147: one way to show a BoQ quantity", () => {
   it("marks a quantity below the shown precision instead of writing 0", () => {
     expect(f.quantity(0.0000004)).toBe("< 0.000001");
     expect(f.quantity(-0.0000004)).toBe("> -0.000001");
+  });
+});
+
+describe("BUG-002: a typed number is read in the firm's format", () => {
+  const en = { decimal: ".", thousands: "," } as const;
+  const sr = { decimal: ",", thousands: "." } as const;
+  const spaced = { decimal: ",", thousands: NNBSP } as const;
+
+  it("takes the thousands mark only where it groups three digits, and the firm's decimal mark", () => {
+    expect(parseNumber("1,234", en)).toBe(1234);
+    expect(parseNumber("1,234,567.891", en)).toBe(1234567.891);
+    expect(parseNumber("1.234", sr)).toBe(1234);
+    expect(parseNumber("1.234,56", sr)).toBe(1234.56);
+    expect(parseNumber("1.234", en)).toBe(1.234);
+    expect(parseNumber("0,5", sr)).toBe(0.5);
+    expect(parseNumber("-3,5", sr)).toBe(-3.5);
+    expect(parseNumber("1'234.5", { decimal: ".", thousands: "'" })).toBe(1234.5);
+    expect(parseNumber("1234567.5", { decimal: ".", thousands: "" })).toBe(1234567.5);
+    expect(parseNumber("1234,5", sr)).toBe(1234.5);
+  });
+
+  it("takes spaces of any kind as a thousands mark, in every format", () => {
+    expect(parseNumber(`12${NNBSP}450,75`, spaced)).toBe(12450.75);
+    expect(parseNumber("12 450,75", spaced)).toBe(12450.75);
+    expect(parseNumber("12\u00a0450.75", en)).toBe(12450.75);
+  });
+
+  it("refuses what the format can't mean, instead of guessing a thousand times more or less", () => {
+    for (const text of ["12,5", "1,23,456", "0,123", "1.234,56", "1,234.5,6", "1.2.3", "12 5", "1,234 567", "abc", "1e5", "", ".", "+5", "1'234"]) expect(parseNumber(text, en), text).toBeUndefined();
+    for (const text of ["12.5", "1,234.56", "1.23", "0.123", "1,2,3"]) expect(parseNumber(text, sr), text).toBeUndefined();
+    for (const text of ["12.5", "1.234", "1 23,5"]) expect(parseNumber(text, spaced), text).toBeUndefined();
+    expect(parseNumber("9".repeat(400), en)).toBeUndefined();
+  });
+
+  it("the formatter reads what it writes, with the firm's marks or the locale's", () => {
+    const f = boqFormatter("en", { numberFormat: sr });
+    expect(f.parse(f.quantity(12450.75))).toBe(12450.75);
+    expect(f.parse("1.234")).toBe(1234);
+    expect(f.plain(12450.75)).toBe("12450,75");
+    expect(f.parse(f.plain(0.000123))).toBe(0.000123);
+    const de = boqFormatter("en", { locale: "de" });
+    expect(de.parse(de.quantity(12450.75))).toBe(12450.75);
+    expect(de.parse("12,5")).toBe(12.5);
+    expect(de.parse("12.5")).toBeUndefined();
+    expect(boqFormatter("en", {}).parse("12.5")).toBe(12.5);
   });
 });

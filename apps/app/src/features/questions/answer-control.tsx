@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { searchTerms, termLabel, termPath } from "./model";
 import { SearchPicker, type PickItem } from "./search-picker";
+import { useBoqFormat } from "@/i18n/boq-format";
+import { useNumberProblem } from "@/i18n/use-number-problem";
 import { LIMITS } from "@/lib/limits";
 
 /** What the pickers choose from; a list that isn't known falls back to typing the id. */
@@ -99,9 +101,15 @@ function TermPicker({ category, terms, value, onPick, disabled, label, testId }:
 function NumberAnswer({ unit, value, onChange, disabled, label, testId }: { unit?: string; value: Answer | undefined; onChange: (v: Answer, commit: boolean) => void; disabled?: boolean; label: string; testId?: string }) {
   const t = useTranslations("questions.answer");
   const units = useTranslations("units");
-  const [text, setText] = useState(typeof value === "number" ? String(value) : "");
-  const parsed = text.trim() === "" ? NaN : Number(text.replace(",", "."));
-  const valid = Number.isFinite(parsed) && parsed >= 0;
+  // Typed and read in the firm's number format, as a quantity is (BUG-002): never a thousands mark as a decimal mark.
+  const boqFormat = useBoqFormat();
+  const numberProblem = useNumberProblem();
+  const problemId = useId();
+  const [text, setText] = useState(typeof value === "number" ? boqFormat.plain(value) : "");
+  const read = text.trim() === "" ? undefined : boqFormat.parse(text);
+  const parsed = read ?? NaN;
+  const valid = read !== undefined && read >= 0;
+  const problem = text.trim() === "" || valid ? undefined : numberProblem(read === undefined ? "format" : "negative", text);
   const unitLabel = unit ? (units.has(unit) ? units(unit) : unit) : "";
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -109,6 +117,8 @@ function NumberAnswer({ unit, value, onChange, disabled, label, testId }: { unit
         <Input
           inputMode="decimal"
           aria-label={label}
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problem ? problemId : undefined}
           className="w-28 text-right tabular-nums"
           value={text}
           disabled={disabled}
@@ -126,6 +136,11 @@ function NumberAnswer({ unit, value, onChange, disabled, label, testId }: { unit
       <Button variant="ghost" disabled={disabled} onClick={() => onChange("flag", true)} aria-pressed={value === "flag"}>
         {t("flag")}
       </Button>
+      {problem && (
+        <p id={problemId} role="alert" className="basis-full text-error" data-testid="number-answer-problem">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }
