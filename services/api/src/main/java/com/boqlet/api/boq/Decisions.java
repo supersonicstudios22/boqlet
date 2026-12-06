@@ -183,6 +183,7 @@ public class Decisions {
         var affected = affected(project, updated);
         if (!dryRun) {
             var dictionary = new ArrayList<ObjectNode>();
+            var stale = new ArrayList<String>();
             for (Saved addition : additions) {
                 database.update("""
                         UPDATE decisions SET superseded_at = ?, superseded_by = ? WHERE project_id = ? AND question_id = ? AND superseded_at IS NULL
@@ -195,10 +196,14 @@ public class Decisions {
                 event(scope, actor, "decision.set", addition, change(prior.get(addition.key()), addition));
                 if (!Boolean.FALSE.equals(request.getAddToProjectDictionary()) && promotable(addition)) {
                     dictionary.add(entry(json, addition.key(), addition.answer(), addition.note(), access.user(actor).getName(), at));
+                } else if (nameKey(addition.kind(), addition.key()) && updated.contains(addition.key())) {
+                    // QA BUG-008: a new answer that isn't written to the project dictionary ("leave it", or the request
+                    // keeps it out) doesn't leave the earlier answer's entry there to be applied instead.
+                    stale.add(entryId(addition.key()));
                 }
             }
-            if (!dictionary.isEmpty() && scope.getProjectDictionaryId() != null) {
-                library.publishDictionaryEntries(scope.getProjectDictionaryId(), actor, dictionary, "Project decisions");
+            if ((!dictionary.isEmpty() || !stale.isEmpty()) && scope.getProjectDictionaryId() != null) {
+                library.publishDictionaryEntries(scope.getProjectDictionaryId(), actor, dictionary, stale, "Project decisions");
             }
             withdraw(affected, actor);
             notifyReplaced(scope, actor, replaced, rows);
@@ -217,6 +222,12 @@ public class Decisions {
                 UPDATE decisions SET superseded_at = now(), superseded_by = ?, cleared = true WHERE id = ? AND superseded_at IS NULL
                 """, actor, id) != 1) {
             throw BoqAccess.missing("decision");
+        }
+        // QA BUG-008: the entry the answer wrote to the project dictionary (`answer:<field>:<raw>`) goes with it, or the
+        // next run still reads the name from the dictionary and doesn't ask again. A company dictionary the answer was
+        // promoted to keeps its entry: that was a change to the library, made on purpose.
+        if (nameKey(row.kind(), row.key()) && project.getProjectDictionaryId() != null) {
+            library.publishDictionaryEntries(project.getProjectDictionaryId(), actor, List.of(), List.of(entryId(row.key())), "Answer cleared");
         }
         withdraw(affected(row.project(), Set.of(row.key())), actor);
         event(project, actor, "decision.cleared", row, change(row, null));
@@ -496,7 +507,17 @@ public class Decisions {
 
     /** A name answer that can be a dictionary entry: a term for `name:<field>:<raw>`. */
     static boolean promotable(String kind, JsonNode answer, String key) {
-        return kind.equals("unknown_name") && answer.isTextual() && key.startsWith("name:") && key.indexOf(':', 5) > 5;
+        return answer.isTextual() && nameKey(kind, key);
+    }
+
+    /** A name question's key, `name:<field>:<raw>`. */
+    private static boolean nameKey(String kind, String key) {
+        return kind.equals("unknown_name") && key.startsWith("name:") && key.indexOf(':', 5) > 5;
+    }
+
+    /** The id of the dictionary entry an answer to the name question `key` writes: `answer:<field>:<raw>`. */
+    private static String entryId(String key) {
+        return "answer:" + key.substring(5);
     }
 
     static ObjectNode entry(StoredJson json, String key, JsonNode answer, String note, String actor, OffsetDateTime at) {

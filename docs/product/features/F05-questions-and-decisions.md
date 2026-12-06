@@ -55,7 +55,11 @@ project: …"), and the colleague is told (`decision.replaced`).
    "suggested"; a click on the preselected answer accepts it (writes the decision; Q60, P54).
 5. **Name answers** (`unknown_name`): the picked term becomes a decision. "Also add to the
    project dictionary" (default on) writes an entry to the project dictionary preset (new
-   draft auto-published, project layer). The decision stays as the record.
+   draft auto-published, project layer). The decision stays as the record. The entry follows the
+   answer (QA BUG-008): clearing the answer, or replacing it by one that isn't written to the
+   dictionary ("leave it", or the option off), publishes a project-dictionary version without
+   the entry (`answer:<field>:<raw>`), so the next run asks again instead of applying it. An
+   entry promoted to a company dictionary stays: that is a library change.
 6. **Promote** (library editor): `POST /decisions/{decisionId}/promote {dictionaryPresetId}`
    publishes a new version of the chosen org dictionary with the entry added. It is audited.
    Projects pick it up when they use the latest version.

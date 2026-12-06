@@ -797,6 +797,17 @@ public class Library {
 
     @Transactional
     public PresetVersion publishDictionaryEntries(UUID preset, UUID actor, List<ObjectNode> entries, String note) {
+        return publishDictionaryEntries(preset, actor, entries, List.of(), note);
+    }
+
+    /**
+     * A new published version of a dictionary with `entries` added (an entry with the same id is replaced) and the
+     * entries whose ids are in `removed` left out (QA BUG-008: an answer that was cleared takes its entry with it).
+     * An open draft gets the same change. Null, and nothing published, when there is nothing to add and none of
+     * `removed` is in the dictionary.
+     */
+    @Transactional
+    public PresetVersion publishDictionaryEntries(UUID preset, UUID actor, List<ObjectNode> entries, Collection<String> removed, String note) {
         var head = editable(preset, actor);
         if (head.kind() != PresetKind.DICTIONARY || head.published() == null) {
             throw invalid("Choose a published dictionary.");
@@ -805,13 +816,16 @@ public class Library {
         var doc = current.doc().deepCopy();
         var replacement = new LinkedHashMap<String, JsonNode>();
         for (JsonNode entry : doc.path("entries")) replacement.put(entry.path("id").asText(), entry);
+        boolean left = replacement.keySet().removeAll(removed);
+        if (entries.isEmpty() && !left) return null;
         entries.forEach(entry -> replacement.put(entry.path("id").asText(), entry));
         var values = doc.putArray("entries");
         replacement.values().forEach(values::add);
         int number = current.number() + 1;
         doc.put("version", Integer.toString(number));
-        var checked = check(head.kind(), doc, null);
-        if (!checked.getOk()) throw new ApiException(HttpStatus.CONFLICT, "draft_has_problems",
+        // Entries are checked by the engine; leaving some out of a published (checked) dictionary needs no check.
+        var checked = entries.isEmpty() ? null : check(head.kind(), doc, null);
+        if (checked != null && !checked.getOk()) throw new ApiException(HttpStatus.CONFLICT, "draft_has_problems",
                 "The decision would make the dictionary invalid.", Map.of("problems", checked.getProblems()));
         UUID version = Ids.newId();
         database.update("""
@@ -827,15 +841,20 @@ public class Library {
             var draftDoc = open.doc().deepCopy();
             var draftEntries = new LinkedHashMap<String, JsonNode>();
             for (JsonNode entry : draftDoc.path("entries")) draftEntries.put(entry.path("id").asText(), entry);
+            draftEntries.keySet().removeAll(removed);
             entries.forEach(entry -> draftEntries.put(entry.path("id").asText(), entry));
             var list = draftDoc.putArray("entries");
             draftEntries.values().forEach(list::add);
+            // A draft's problems are the engine's; a removal alone keeps the ones it had (its next save checks it again).
+            String problems = entries.isEmpty() ? null : encodeProblems(check(head.kind(), draftDoc, null).getProblems());
             database.update("""
-                    UPDATE preset_versions SET doc = CAST(? AS jsonb), problems = CAST(? AS jsonb), etag = etag + 1,
+                    UPDATE preset_versions SET doc = CAST(? AS jsonb), problems = coalesce(CAST(? AS jsonb), problems), etag = etag + 1,
                         updated_at = now(), submitted_by = NULL, submitted_at = NULL WHERE id = ?
-                    """, draftDoc.toString(), encodeProblems(check(head.kind(), draftDoc, null).getProblems()), open.id());
+                    """, draftDoc.toString(), problems, open.id());
         }
-        event(head, actor, "preset.published", Map.of("version", number, "note", note, "entries", entries.size()));
+        var data = new LinkedHashMap<String, Object>(Map.of("version", number, "note", note, "entries", entries.size()));
+        if (left) data.put("removed", removed.size());
+        event(head, actor, "preset.published", data);
         return catalog.version(version).response(null);
     }
 
