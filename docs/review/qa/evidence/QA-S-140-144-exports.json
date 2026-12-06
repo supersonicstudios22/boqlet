@@ -1,6 +1,6 @@
 {
   "140": {
-    "uiName": "P-exp_mxbju29ca606_Exp_A_RevB_2026-12-06_run20261206-080605.xlsx",
+    "uiName": "P-exp_mxbz3gdte284_Exp_A_RevB_2026-12-06_run20261206-150524.xlsx",
     "sheets": [
       "Cover",
       "BoQ",
@@ -14,13 +14,13 @@
     ],
     "cover": {
       "Bill of Quantities": null,
-      "Project": "P-exp mxbju29ca606",
+      "Project": "P-exp mxbz3gdte284",
       "Bill": "Exp A",
       "Version": "B",
       "Status": "WORKING",
       "Model": "S05-duplex-architecture-ifc2x3.ifc",
       "Grouping": "ACME cost codes",
-      "Generated": "2026-12-06T08:06:05.517518Z",
+      "Generated": "2026-12-06T15:05:24.752622Z",
       "Locale": "en",
       "Number format": "1,234,567.89 (decimal point, thousands comma)"
     },
@@ -81,13 +81,13 @@
     ]
   },
   "141": {
-    "issue": "P-exp_mxbju29ca606_Exp_A_RevB_2026-12-06_run20261206-080605_issue.xlsx",
-    "issueCalc": "P-exp_mxbju29ca606_Exp_A_RevB_2026-12-06_run20261206-080605_issue-calculation.xlsx"
+    "issue": "P-exp_mxbz3gdte284_Exp_A_RevB_2026-12-06_run20261206-150524_issue.xlsx",
+    "issueCalc": "P-exp_mxbz3gdte284_Exp_A_RevB_2026-12-06_run20261206-150524_issue-calculation.xlsx"
   },
   "fixture": {
-    "org": "qa-exp-mxbju29ca606",
-    "boqId": "01a24a63-560c-7d59-9359-ac01ced6b454",
-    "runId": "01a24a63-7d7c-7e14-8916-c76d3a16d554",
+    "org": "qa-exp-mxbz3gdte284",
+    "boqId": "01a24be3-4ad3-73d4-a484-902597dc29de",
+    "runId": "01a24be3-62a3-71ab-b245-1a886e25d12e",
     "lines": 45,
     "inTotals": 44,
     "groups": 18
@@ -140,11 +140,11 @@
   "aExports": [
     {
       "kind": "issued_boq_xlsx",
-      "fileName": "P-exp_mxbju29ca606_Exp_A_RevA_2026-12-06_run20261206-080603_working.xlsx"
+      "fileName": "P-exp_mxbz3gdte284_Exp_A_RevA_2026-12-06_run20261206-150521_working.xlsx"
     },
     {
       "kind": "issued_boq_xlsx",
-      "fileName": "P-exp_mxbju29ca606_Exp_A_RevA_2026-12-06_run20261206-080603.xlsx"
+      "fileName": "P-exp_mxbz3gdte284_Exp_A_RevA_2026-12-06_run20261206-150521.xlsx"
     }
   ],
   "lastRunCover": [
@@ -154,7 +154,7 @@
     ],
     [
       "Project",
-      "P-exp mxbju29ca606"
+      "P-exp mxbz3gdte284"
     ],
     [
       "Bill",
@@ -178,11 +178,11 @@
     ],
     [
       "Generated",
-      "2026-12-06T08:06:05.517518Z"
+      "2026-12-06T15:05:24.752622Z"
     ],
     [
       "Not included",
-      "Changes made after this run (2026-12-06T08:06:05.517518Z): answers, line edits. Generate the BoQ again to include them."
+      "Changes made after this run (2026-12-06T15:05:24.752622Z): answers, line edits. Generate the BoQ again to include them."
     ],
     [
       "Locale",

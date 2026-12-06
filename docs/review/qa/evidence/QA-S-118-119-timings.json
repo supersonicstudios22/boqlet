@@ -1,16 +1,52 @@
 {
-  "firstGroups25k": [
-    949,
-    927,
-    900
+  "manualBatch": {
+    "250": {
+      "status": 200,
+      "ms": 51
+    },
+    "500": {
+      "status": 200,
+      "ms": 178
+    },
+    "1000": {
+      "status": 200,
+      "ms": 190
+    }
+  },
+  "import300ReadBuildMs": 1788,
+  "import300ApplyMs": 256,
+  "firstRow5k": [
+    1801,
+    1690,
+    1124
   ],
-  "openGroup25kMs": 379,
-  "detail25kMs": 864,
-  "edit25kMs": 346,
-  "tickGroup25kMs": 235,
-  "filter25kMs": 110,
-  "moveFiltered25kMs": 2964,
-  "excludeFiltered25kMs": 2794,
-  "groupBy~storey25kMs": 426,
-  "groupBy~rule25kMs": 419
+  "scroll5k": {
+    "steps": 299,
+    "worstFrameMs": 108,
+    "meanFrameMs": 21,
+    "rendered": 27,
+    "totalMs": 6371
+  },
+  "searchLongestTask5k": [
+    0,
+    0,
+    0
+  ],
+  "filter5kMs": 52,
+  "sort5kMs": 159,
+  "edit5kMs": 159,
+  "firstGroups25k": [
+    1703,
+    959,
+    992
+  ],
+  "openGroup25kMs": 495,
+  "detail25kMs": 905,
+  "edit25kMs": 348,
+  "tickGroup25kMs": 501,
+  "filter25kMs": 278,
+  "moveFiltered25kMs": 1186,
+  "excludeFiltered25kMs": 378,
+  "groupBy~storey25kMs": 537,
+  "groupBy~rule25kMs": 525
 }

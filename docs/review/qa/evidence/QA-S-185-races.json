@@ -68,11 +68,11 @@
       "overrides": 1
     },
     {
-      "confirm": 200,
-      "edit": 409,
-      "editCode": "boq_confirmed",
-      "boqStatus": "confirmed",
-      "overrides": 0
+      "confirm": 409,
+      "confirmCode": "not_ready",
+      "edit": 200,
+      "boqStatus": "working",
+      "overrides": 1
     }
   ],
   "generates": [
@@ -172,7 +172,7 @@
     ],
     "sameRun": true,
     "runs": 1,
-    "currentRunId": "01a24b70-e6fb-72d6-961e-a6c88bcd01de"
+    "currentRunId": "01a24bde-7bd8-78dd-ad82-0ca28710cd80"
   },
   "apiErrors": []
 }

@@ -7,10 +7,66 @@
           "statuses": {
             "200": 8
           },
-          "slowestMs": 34,
+          "slowestMs": 107,
           "bystanderMe": {
             "status": 200,
-            "ms": 29
+            "ms": 34
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 12
+          }
+        },
+        {
+          "statuses": {
+            "200": 8
+          },
+          "slowestMs": 64,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 27
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 9
+          }
+        },
+        {
+          "statuses": {
+            "200": 8
+          },
+          "slowestMs": 63,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 38
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 16
+          }
+        },
+        {
+          "statuses": {
+            "200": 8
+          },
+          "slowestMs": 51,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 44
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 15
+          }
+        },
+        {
+          "statuses": {
+            "200": 8
+          },
+          "slowestMs": 61,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 28
           },
           "readiness": {
             "status": 200,
@@ -21,66 +77,10 @@
           "statuses": {
             "200": 8
           },
-          "slowestMs": 37,
+          "slowestMs": 82,
           "bystanderMe": {
             "status": 200,
-            "ms": 21
-          },
-          "readiness": {
-            "status": 200,
-            "ms": 8
-          }
-        },
-        {
-          "statuses": {
-            "200": 8
-          },
-          "slowestMs": 36,
-          "bystanderMe": {
-            "status": 200,
-            "ms": 18
-          },
-          "readiness": {
-            "status": 200,
-            "ms": 9
-          }
-        },
-        {
-          "statuses": {
-            "200": 8
-          },
-          "slowestMs": 39,
-          "bystanderMe": {
-            "status": 200,
-            "ms": 19
-          },
-          "readiness": {
-            "status": 200,
-            "ms": 7
-          }
-        },
-        {
-          "statuses": {
-            "200": 8
-          },
-          "slowestMs": 44,
-          "bystanderMe": {
-            "status": 200,
-            "ms": 21
-          },
-          "readiness": {
-            "status": 200,
-            "ms": 9
-          }
-        },
-        {
-          "statuses": {
-            "200": 8
-          },
-          "slowestMs": 32,
-          "bystanderMe": {
-            "status": 200,
-            "ms": 24
+            "ms": 28
           },
           "readiness": {
             "status": 200,
@@ -96,10 +96,38 @@
           "statuses": {
             "200": 12
           },
+          "slowestMs": 90,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 38
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 19
+          }
+        },
+        {
+          "statuses": {
+            "200": 12
+          },
+          "slowestMs": 97,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 29
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 14
+          }
+        },
+        {
+          "statuses": {
+            "200": 12
+          },
           "slowestMs": 72,
           "bystanderMe": {
             "status": 200,
-            "ms": 28
+            "ms": 27
           },
           "readiness": {
             "status": 200,
@@ -108,81 +136,44 @@
         },
         {
           "statuses": {
-            "200": 5,
-            "500": 7
-          },
-          "slowestMs": 30043,
-          "bystanderMe": {
-            "status": 200,
-            "ms": 28324
-          },
-          "readiness": {
-            "status": 503,
-            "ms": 2009
-          },
-          "connectionsWhileStalled": [
-            [
-              "idle",
-              "Client",
-              "10",
-              "SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revisi"
-            ]
-          ]
-        },
-        {
-          "statuses": {
             "200": 12
           },
-          "slowestMs": 52,
+          "slowestMs": 64,
           "bystanderMe": {
             "status": 200,
-            "ms": 45
+            "ms": 26
           },
           "readiness": {
             "status": 200,
-            "ms": 9
+            "ms": 12
           }
         },
         {
           "statuses": {
             "200": 12
           },
-          "slowestMs": 58,
-          "bystanderMe": {
-            "status": 200,
-            "ms": 21
-          },
-          "readiness": {
-            "status": 200,
-            "ms": 8
-          }
-        },
-        {
-          "statuses": {
-            "200": 12
-          },
-          "slowestMs": 56,
+          "slowestMs": 63,
           "bystanderMe": {
             "status": 200,
             "ms": 27
           },
           "readiness": {
             "status": 200,
-            "ms": 9
+            "ms": 13
           }
         },
         {
           "statuses": {
             "200": 12
           },
-          "slowestMs": 60,
+          "slowestMs": 64,
           "bystanderMe": {
             "status": 200,
-            "ms": 24
+            "ms": 43
           },
           "readiness": {
             "status": 200,
-            "ms": 9
+            "ms": 23
           }
         }
       ]
@@ -192,129 +183,93 @@
       "rounds": [
         {
           "statuses": {
-            "200": 12,
-            "500": 8
-          },
-          "slowestMs": 30072,
-          "bystanderMe": {
-            "status": 200,
-            "ms": 28314
-          },
-          "readiness": {
-            "status": 503,
-            "ms": 2008
-          },
-          "connectionsWhileStalled": [
-            [
-              "idle",
-              "Client",
-              "10",
-              "SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revisi"
-            ]
-          ]
-        },
-        {
-          "statuses": {
-            "200": 7,
-            "500": 13
-          },
-          "slowestMs": 30051,
-          "bystanderMe": {
-            "status": 200,
-            "ms": 28310
-          },
-          "readiness": {
-            "status": 503,
-            "ms": 2008
-          },
-          "connectionsWhileStalled": [
-            [
-              "idle",
-              "Client",
-              "10",
-              "SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revisi"
-            ]
-          ]
-        },
-        {
-          "statuses": {
             "200": 20
           },
-          "slowestMs": 67,
+          "slowestMs": 104,
           "bystanderMe": {
             "status": 200,
-            "ms": 21
+            "ms": 29
           },
           "readiness": {
             "status": 200,
-            "ms": 8
+            "ms": 14
           }
         },
         {
           "statuses": {
-            "200": 5,
-            "500": 15
+            "200": 20
           },
-          "slowestMs": 30053,
+          "slowestMs": 85,
           "bystanderMe": {
             "status": 200,
-            "ms": 28339
+            "ms": 30
           },
           "readiness": {
-            "status": 503,
-            "ms": 2008
-          },
-          "connectionsWhileStalled": [
-            [
-              "idle",
-              "Client",
-              "10",
-              "SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revisi"
-            ]
-          ]
-        },
-        {
-          "statuses": {
-            "200": 12,
-            "500": 8
-          },
-          "slowestMs": 30047,
-          "bystanderMe": {
             "status": 200,
-            "ms": 28304
-          },
-          "readiness": {
-            "status": 503,
-            "ms": 2007
-          },
-          "connectionsWhileStalled": [
-            [
-              "idle",
-              "Client",
-              "10",
-              "SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revisi"
-            ]
-          ]
+            "ms": 13
+          }
         },
         {
           "statuses": {
             "200": 20
           },
-          "slowestMs": 67,
+          "slowestMs": 98,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 27
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 12
+          }
+        },
+        {
+          "statuses": {
+            "200": 20
+          },
+          "slowestMs": 83,
           "bystanderMe": {
             "status": 200,
             "ms": 26
           },
           "readiness": {
             "status": 200,
-            "ms": 9
+            "ms": 12
+          }
+        },
+        {
+          "statuses": {
+            "200": 20
+          },
+          "slowestMs": 104,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 38
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 21
+          }
+        },
+        {
+          "statuses": {
+            "200": 20
+          },
+          "slowestMs": 88,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 23
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 11
           }
         }
       ]
     }
   ],
   "poolTimeouts": {
-    "count": 51,
-    "sample": "java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms (total=10, active=10, idle=0, waiting=14)"
+    "count": 0,
+    "sample": null
   }
 }

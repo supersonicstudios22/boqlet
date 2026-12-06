@@ -22,6 +22,16 @@ What held, with nothing found:
 - **Immutability.** A confirmed BoQ refuses every write operation of the API (160 of 160), with approval on and off.
 - **Accessibility.** axe finds no serious or critical violation on any screen, in three browsers.
 
+### Status after fixes
+
+Sections 1 to 5 are the record of the QA run of 2026-12-06 and keep its numbers. **From 2026-12-06 this file is maintained by hand** (`/fix-qa` edits the tracker and the bug sections); `qa/merge-report.py` is not run again.
+
+| Date | Fixed | Added | Open after |
+|---|---|---|---|
+| 2026-12-06 | the four criticals BUG-001 to BUG-004, and BUG-029 with BUG-002 | BUG-110, BUG-111 (pricing, found outside the run's scenarios), BUG-112 | 107 of 112: 0 critical, 8 high, 42 medium, 57 low |
+
+Checks on the fixes (one exit check for the batch): `mvn verify` with the CI variables: 268 Java tests, 0 failures, 2 skipped; contract 288/288; shared scenarios 2,060 passed; browser smoke 85/85. `compare-baseline --layer stack`: 0 differences. `verify-quantities`: 36 OK, 2 KNOWN. App typecheck, 833 unit tests and the production build pass. The engine suites were skipped: no file under `engine/`, `presets/` or `packages/types/` changed. The full QA re-run of every script was not done (the owner asked for the criticals only, then a stop); the scripts of the four bugs and their areas' edit, import and share scripts were re-run, and their remaining failures each belong to an open bug.
+
 ### Checks before the run (Phase 0)
 
 | Check | Result | Where |
@@ -35,7 +45,7 @@ What held, with nothing found:
 | `compare-baseline`, engine layer | no differences | local |
 | `compare-baseline`, stack layer | no differences (rerun on the quiet stack in wave 3; the first run, during the stall of 07:53–07:57 UTC, had 77 differences, all 500s of BUG-001) | local |
 | LibreOffice workbook test, shared scenarios, browser smoke against Java, contract, core without the pricing module, previous release on the current schema | pass | CI run 47539791849 on `0be8ff1b` |
-| Nightly: UI and API performance budgets, the pricing module suite | pass (run 47539809491, a manual dispatch after `0be8ff1b`); the scheduled nightly 47510763555 failed in the pricing suite ("no vendor invitation mail"), before `0be8ff1b` moved the scheduled tasks to a pool | CI |
+| Nightly: UI and API performance budgets, the pricing module suite | pass (run 47539809491, a manual dispatch after `0be8ff1b`); the scheduled nightlies 47510763555 (before `0be8ff1b`) and 47638281703 (2026-12-06, on `0be8ff1b`) failed in the pricing suite ("no vendor invitation mail"): BUG-111 | CI |
 | Playwright headless | Chromium 158, Firefox 159, WebKit 27.2 launch | local |
 
 ### How the run went, and what that means for the numbers
@@ -111,10 +121,10 @@ An estimate from each bug's suspected cause and suggested fix, not a measurement
 
 | ID | Title | Severity | Area | Role | Scenario | Related gap | Status | Commit |
 |---|---|---|---|---|---|---|---|---|
-| BUG-001 | One firm's long line import holds a platform-wide lock for minutes: every org's Generate, uploads, new BoQs and sign-ins answer 500 | critical | ROB | everyone, every org | QA-S-058, QA-S-061, QA-S-067, QA-S-068, QA-S-073, QA-S-079, QA-S-110, QA-S-118 | — | open |  |
-| BUG-002 | A quantity typed with the firm's thousands separator is read as a decimal (÷1000), and the firm's own format is refused | critical | SHEET | estimator, lead, owner (anyone who edits lines) | QA-S-111 | — | open |  |
-| BUG-003 | Applying an imported edit replaces the line's whole stored edit (the quantity edit and its reason are lost, an excluded line comes back) | critical | EXP | lead or estimator, any plan. | QA-S-147 | none known. | open |  |
-| BUG-004 | Twelve parallel anonymous reads of one share link stall the whole API for 30 seconds: every org's requests wait, then 500 | critical | ROB | anyone with a share link (not signed in); everyone on the platform is affected | QA-S-186 | — | open |  |
+| BUG-001 | One firm's long line import holds a platform-wide lock for minutes: every org's Generate, uploads, new BoQs and sign-ins answer 500 | critical | ROB | everyone, every org | QA-S-058, QA-S-061, QA-S-067, QA-S-068, QA-S-073, QA-S-079, QA-S-110, QA-S-118 | — | fixed | `4251a352` |
+| BUG-002 | A quantity typed with the firm's thousands separator is read as a decimal (÷1000), and the firm's own format is refused | critical | SHEET | estimator, lead, owner (anyone who edits lines) | QA-S-111 | — | fixed | `c1892e5b` |
+| BUG-003 | Applying an imported edit replaces the line's whole stored edit (the quantity edit and its reason are lost, an excluded line comes back) | critical | EXP | lead or estimator, any plan. | QA-S-147 | none known. | fixed | `73b619c0` |
+| BUG-004 | Twelve parallel anonymous reads of one share link stall the whole API for 30 seconds: every org's requests wait, then 500 | critical | ROB | anyone with a share link (not signed in); everyone on the platform is affected | QA-S-186 | — | fixed | `7ca14820` |
 | BUG-005 | An edit refused because the session expired is lost: TF-146's "kept and offered again" doesn't happen | high | AUTH | lead, estimator (anyone editing lines) | QA-S-006, QA-S-009 | — | open |  |
 | BUG-006 | `projectCreation = leads_and_admins` is bypassed by making a sample project first: its creator becomes its lead and may then create real projects | high | ORG | member, library editor (in an org restricted to leads and admins) | QA-S-038 | — | open |  |
 | BUG-007 | An archived BoQ vanishes from the BoQ list: "Show archived" never appears, so it can't be found or restored in the app | high | RUN | lead (restore), everyone on the project | QA-S-069 | — | open |  |
@@ -139,7 +149,7 @@ An estimate from each bug's suspected cause and suggested fix, not a measurement
 | BUG-026 | Library and setup-wizard previews on the sample project are billed processing minutes | medium | LIB | owner, admin, library_editor (whoever previews) | QA-S-087, QA-S-092 | — | open |  |
 | BUG-027 | "Publish all" in the setup wizard stalls silently when the publisher can't edit the preview project | medium | LIB | library_editor (anyone without lead rights on the preview model's project) | QA-S-087 | — | open |  |
 | BUG-028 | A promoted name answer has no effect when the company dictionary already has an entry for that name | medium | LIB | library_editor, owner, admin (promote); every project using the dictionary | QA-S-094, QA-S-097 | — | open |  |
-| BUG-029 | A refused quantity (negative, letters, overflow) vanishes without a message | medium | SHEET | estimator | QA-S-111 | — | open |  |
+| BUG-029 | A refused quantity (negative, letters, overflow) vanishes without a message | medium | SHEET | estimator | QA-S-111 | — | fixed | `c1892e5b` |
 | BUG-030 | A manual line with a bad formula saved through the API makes every Generate fail | medium | SHEET | estimator (API clients; any path that adds manual lines without the dialog's check) | QA-S-109 | — | open |  |
 | BUG-031 | A line's unit can be edited to any text ("pcs", "furlong"): the unit registry isn't checked | medium | SHEET | estimator, lead | QA-S-107 | — | open |  |
 | BUG-032 | Importing a changed file of lines is refused whole (`409 duplicate_id`) instead of adding the changed rows | medium | SHEET | estimator | QA-S-110 | — | open |  |
@@ -220,6 +230,9 @@ An estimate from each bug's suspected cause and suggested fix, not a measurement
 | BUG-107 | MEP lines are described by the raw IFC class with "-" placeholders ("IfcBoiler - -", "IfcPipeSegment -, system -") | low | PER | estimator, QS (and the client who reads the BoQ) | QA-S-212 | — | open |  |
 | BUG-108 | "Working workbook of this version" under saved version B writes a file named and titled C while C has no run of its own | low | PER | estimator, lead | QA-S-212 | — (related to EXP-2, which is about the kind of such a file) | open |  |
 | BUG-109 | Between about 640 and 800 px wide (a 1440 px window at 200 % zoom) the top bar is 79 px too wide: every page scrolls sideways | low | PER | every role (low-vision users who zoom; small laptop windows) | QA-S-214 | — | open |  |
+| BUG-110 | Pricing: an estimate rate or exchange rate typed with the firm's thousands separator is read as a decimal on the server | high | PRC | estimator, lead | — (found while fixing BUG-002; the pricing module was not executed) | — | open |  |
+| BUG-111 | The nightly's pricing module suite fails with "no vendor invitation mail" (2026-12-05 and 2026-12-06, the second after the scheduler fix `0be8ff1b`) | medium | PRC | — (CI) | — (Phase 0 check) | — | open |  |
+| BUG-112 | A denied-access audit row written inside a transaction takes a second pooled connection (`REQUIRES_NEW`): the same pool hazard as BUG-004 | medium | ROB | everyone | — (found while fixing BUG-004) | — | open |  |
 
 ## 3. Bug details
 
@@ -227,7 +240,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-001 · One firm's long line import holds a platform-wide lock for minutes: every org's Generate, uploads, new BoQs and sign-ins answer 500
 
-- **Severity:** critical · **Area:** ROB · **Effort:** large · **Status:** open
+- **Severity:** critical · **Area:** ROB · **Effort:** large · **Status:** fixed
+- **Resolution (2026-12-06, `4251a352`):** two causes, both fixed. (a) `Adjustments.batch` re-read every item per line; it now reads ids, codes, engine quantities and its answer once each and inserts in JDBC batches, so the statement count no longer grows with the lines (1,000 lines: 0.55 s, was 6.7 s). (b) `boq_event()` held the global ordering lock to the end of the caller's transaction; migration `V62__event_order_lock_at_commit.sql` writes events to `realtime_outbox` and a deferred constraint trigger publishes them at commit under the lock, so `seq` still follows commit order and no client changes (decision D314). Tests: `LineEditsBatchTest` (statement count for 5 and 400 lines; an open transaction's event doesn't block another's), both failing before. `QA-S-187-batch-lock.mjs` 8/8 (lock held 0 s). Not done: a statement timeout for request transactions.
 - **Found as:** `RUN-9` in `docs/review/qa/results/RUN.md`; the same defect was also written up as `SHEET-10` (`results/SHEET.md`: One "Import lines" of 5,000 rows holds the API for about 4 minutes: other requests, sign-in included, answer 500), `PRJ-6` (`results/PRJ.md`: Under the QA run's load the API stalled for ~3 minutes: every request waited 30 s and answered 500 (connection pool exhausted behind an advisory lock))
 - **Role:** everyone, every org
 - **Scenario:** QA-S-058, QA-S-061, QA-S-067, QA-S-068, QA-S-073, QA-S-079, QA-S-110, QA-S-118
@@ -247,7 +261,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-002 · A quantity typed with the firm's thousands separator is read as a decimal (÷1000), and the firm's own format is refused
 
-- **Severity:** critical · **Area:** SHEET · **Effort:** medium · **Status:** open
+- **Severity:** critical · **Area:** SHEET · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-06, `c1892e5b`):** `typedQuantity` (`apps/app/src/features/boq-sheet/edits.ts`) turned the first comma into a decimal point whatever the org's number format; the same code was in the manual-line dialog and a question's number answer. One strict parser, `apps/app/src/i18n/parse-number.ts`, on `boqFormatter`: only the firm's decimal mark, a thousands mark only where it groups three digits, anything else refused with a message and the editor kept open (so `12,5` in a `1,234.56` firm is now refused, not read as 12.5). Used in both sheets, the manual-line dialog and the number answer. Tests: `edits.test.ts`, `large-sheet.test.ts`, `boq-format.test.ts`, failing before. `QA-S-111` 25/27 (was 13/27; the two left are the open bug about a 20-digit quantity). The large sheet's refusal message was checked by unit test, not in the browser. This also fixes BUG-029.
 - **Found as:** `SHEET-1` in `docs/review/qa/results/SHEET.md`
 - **Role:** estimator, lead, owner (anyone who edits lines)
 - **Scenario:** QA-S-111
@@ -263,7 +278,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-003 · Applying an imported edit replaces the line's whole stored edit (the quantity edit and its reason are lost, an excluded line comes back)
 
-- **Severity:** critical · **Area:** EXP · **Effort:** medium · **Status:** open
+- **Severity:** critical · **Area:** EXP · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-06, `73b619c0`):** `Adjustments.batch` built the edit from the request alone and `storeOverride` replaced the stored one. A batch that carries `importJobId` is now laid over the stored edit (codes per classification); a batch without it still replaces, because the sheet restores a field by leaving it out. No change to the wire shape (the description in `openapi.yaml` only). Test: `LineEditsBatchTest` (two of its four merge tests failed before). `QA-S-147` 33/33.
 - **Found as:** `EXP-1` in `docs/review/qa/results/EXP.md`
 - **Role:** lead or estimator, any plan.
 - **Scenario:** QA-S-147
@@ -287,7 +303,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-004 · Twelve parallel anonymous reads of one share link stall the whole API for 30 seconds: every org's requests wait, then 500
 
-- **Severity:** critical · **Area:** ROB · **Effort:** small · **Status:** open
+- **Severity:** critical · **Area:** ROB · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-06, `7ca14820`):** `ShareLinks.shown()` called `runCatalog.require` inside its row mapper, taking a second pooled connection while holding one; the run is now read after the row. The same pattern was found and fixed in `EntitlementService.subscription`, `AnswerPolicy.firm` and the proposals' mapper, `BoqExports.row`, `Decisions.history`/`readable`, `ParseJob.newerModel`, and in the pricing module `Offers.list`, `Vendors.accountInvitation`, `Vendors.firms`. Test: `ConnectionPoolTest` (3 tests, each a 500 after the pool timeout before). `QA-S-186-public-share-concurrency.mjs` 10/10 (was 3/10), `QA-S-185-parallel-reads.mjs` 19/19. Not done: an automated rule against repository calls inside row mappers (the instances were found by a scan and reading); see BUG-112 for one more place that holds two connections.
 - **Found as:** `ROB-2` in `docs/review/qa/results/ROB.md`
 - **Role:** anyone with a share link (not signed in); everyone on the platform is affected
 - **Scenario:** QA-S-186
@@ -689,7 +706,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-029 · A refused quantity (negative, letters, overflow) vanishes without a message
 
-- **Severity:** medium · **Area:** SHEET · **Effort:** small · **Status:** open
+- **Severity:** medium · **Area:** SHEET · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-06, `c1892e5b`):** fixed with BUG-002: a refused value keeps the editor open, marked invalid, with a message (a toast for cells, inline in dialogs), in both sheets.
 - **Found as:** `SHEET-2` in `docs/review/qa/results/SHEET.md`
 - **Role:** estimator
 - **Scenario:** QA-S-111
@@ -2013,6 +2031,54 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 - **Suspected cause:** `apps/app/src/components/shell/user-menu.tsx:44`: the name is shown from `sm` (640 px) up (`sr-only sm:not-sr-only`), but the top bar only has room for it from about 800 px; the bar doesn't shrink or wrap its items.
 - **Suggested fix:** show the name from `lg` (or let it truncate with `min-w-0`/`max-w-*`), and give the search box a minimum width.
 - **Regression test:** an e2e-java layout spec (`a11y-layout.spec.ts`): at 720×450 the dashboard and the sheet have `scrollWidth <= innerWidth`.
+
+### BUG-110 · Pricing: an estimate rate or exchange rate typed with the firm's thousands separator is read as a decimal on the server
+
+- **Severity:** high · **Area:** PRC · **Effort:** small · **Status:** open
+- **Found as:** a side finding of the BUG-002 fix (2026-12-06). **From reading the code, not from a run**: the pricing module was not executed in this QA run (the owner's decision), so reproduce it first.
+- **Role:** estimator, lead (pricing module on)
+- **Scenario:** —
+- **Related gap:** —
+- **Steps to reproduce:** 1. An org whose number format is `1,234.56`, the pricing module on. 2. Type `1,250` as an estimate rate (or an offer's exchange rate).
+- **Script:** none yet.
+- **Expected:** 1250, or a refusal: the firm's format, as the sheet reads quantities since BUG-002.
+- **Actual (expected from the code):** 1.25 is stored.
+- **Evidence:** the code below.
+- **Suspected cause:** `services/api/src/main/java/com/boqlet/pricing/EstimateMath.java:52-56` (`parseRate`) and `Offers.java:372` (`exchangeRate`) read `,` as the decimal mark whatever the org's `numberFormat`.
+- **Suggested fix:** parse in the org's number format with the same strict rule as `apps/app/src/i18n/parse-number.ts` (or parse in the app and send a number).
+- **Regression test:** a Java test of `parseRate` per number format; a pricing scenario typing a grouped rate.
+
+### BUG-111 · The nightly's pricing module suite fails with "no vendor invitation mail"
+
+- **Severity:** medium · **Area:** PRC · **Effort:** medium · **Status:** open
+- **Found as:** a Phase 0 check of this run.
+- **Role:** — (CI)
+- **Scenario:** —
+- **Related gap:** —
+- **Steps to reproduce:** read the scheduled nightly runs 47510763555 (2026-12-05) and 47638281703 (2026-12-06 10:24 UTC, on `0be8ff1b`): job "Pricing module suite (module on)".
+- **Script:** `modules/pricing-offers.test.ts` (`vendorInvitationToken`, `modules/pricing-support.ts:141`).
+- **Expected:** the vendor's invitation mail arrives within the test's deadline.
+- **Actual:** `Error: no vendor invitation mail to vendor-…@example.com`; 1 of 4 files fails (36 tests pass, 13 skipped). A manual dispatch on the same commit (47539809491) passed, so it is intermittent, and `0be8ff1b` (the scheduled tasks on a pool) did not settle it.
+- **Evidence:** `gh run view 47638281703 --log-failed`.
+- **Suspected cause:** not looked into: the email outbox's delay under the nightly's load against the helper's deadline, or the invitation not being queued on that path.
+- **Suggested fix:** find which it is from the job's API log (is the mail queued, and when is it sent); then fix the send path or the deadline.
+- **Regression test:** the suite itself, green on three scheduled nightlies in a row.
+
+### BUG-112 · A denied-access audit row written inside a transaction takes a second pooled connection
+
+- **Severity:** medium · **Area:** ROB · **Effort:** small · **Status:** open
+- **Found as:** a side finding of the BUG-004 fix (2026-12-06). **Not reproduced.**
+- **Role:** everyone
+- **Scenario:** —
+- **Related gap:** —
+- **Steps to reproduce:** not reproduced. In principle: ten or more parallel requests that are each denied inside an open transaction.
+- **Script:** none yet (`ConnectionPoolTest` is where a case belongs).
+- **Expected:** a request never holds two of the pool's ten connections.
+- **Actual (from the code):** the audit of a denial runs in its own transaction while the caller's is open.
+- **Evidence:** the code below.
+- **Suspected cause:** `services/api/src/main/java/com/boqlet/api/audit/DeniedAccessAudit.java:57` uses `REQUIRES_NEW`.
+- **Suggested fix:** write the denial after the caller's transaction ends (an after-completion hook), or outside any transaction.
+- **Regression test:** a `ConnectionPoolTest` case: N parallel denied requests with a pool of N.
 
 ## 4. Scenario results
 

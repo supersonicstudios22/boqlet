@@ -107,6 +107,10 @@ def scenario_ids(text):
 
 
 def main():
+    report = QA.parent / "QA-REPORT.md"
+    if "--check" not in sys.argv and "--force" not in sys.argv and report.exists()             and "maintained by hand" in report.read_text(encoding="utf-8"):
+        sys.exit("QA-REPORT.md is maintained by hand since the first fixes (statuses, resolutions, new bugs): "
+                 "not overwriting it. --force regenerates it from the results files and loses those edits.")
     plan = plan_scenarios()
     plan_ids = [p[0] for p in plan]
     title_of = {p[0]: p[1] for p in plan}

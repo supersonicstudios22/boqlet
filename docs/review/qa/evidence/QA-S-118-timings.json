@@ -2,37 +2,37 @@
   "manualBatch": {
     "250": {
       "status": 200,
-      "ms": 847
+      "ms": 51
     },
     "500": {
       "status": 200,
-      "ms": 2433
+      "ms": 178
     },
     "1000": {
       "status": 200,
-      "ms": 8559
+      "ms": 190
     }
   },
-  "import300ReadBuildMs": 1278,
-  "import300ApplyMs": 1068,
+  "import300ReadBuildMs": 1788,
+  "import300ApplyMs": 256,
   "firstRow5k": [
-    948,
-    910,
-    940
+    1801,
+    1690,
+    1124
   ],
   "scroll5k": {
-    "steps": 377,
-    "worstFrameMs": 31,
-    "meanFrameMs": 17,
-    "rendered": 24,
-    "totalMs": 6441
+    "steps": 299,
+    "worstFrameMs": 108,
+    "meanFrameMs": 21,
+    "rendered": 27,
+    "totalMs": 6371
   },
   "searchLongestTask5k": [
     0,
     0,
     0
   ],
-  "filter5kMs": 29,
-  "sort5kMs": 146,
-  "edit5kMs": 117
+  "filter5kMs": 52,
+  "sort5kMs": 159,
+  "edit5kMs": 159
 }

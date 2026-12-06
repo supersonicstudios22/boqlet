@@ -103,7 +103,9 @@
       "reason": "Excel review 1"
     },
     "after": {
-      "description": "Temeljni zid, opis iz Excela"
+      "quantity": 12.75,
+      "description": "Temeljni zid, opis iz Excela",
+      "reason": "Excel review 1"
     }
   },
   "wrongFiles": {

@@ -10,7 +10,7 @@
     "problems": "Row 22: \"furlong\" is not a unit boqlet knows",
     "canApply": true,
     "status": 200,
-    "answer": "{\"overrides\":[],\"manualItems\":[{\"item\":{\"id\":\"import-16d18a0a13af\",\"kind\":\"other\",\"unit\":\"m2\",\"quantity\":2.5,\"description\":\"QA imported line 01 – Čačak šđž\"},\"codes\":{\"acme-cost-codes\":\"A.01\"},\"id\":\"01a24a51-c8d2-731e-8dee-b6d66fd65b76\",\"boqId\":\"01a24a51-93cf-7768-8e1a-b9072ca4049d\",\"createdBy\":{\"id",
+    "answer": "{\"overrides\":[],\"manualItems\":[{\"item\":{\"id\":\"import-16d18a0a13af\",\"kind\":\"other\",\"unit\":\"m2\",\"quantity\":2.5,\"description\":\"QA imported line 01 – Čačak šđž\"},\"codes\":{\"acme-cost-codes\":\"A.01\"},\"id\":\"01a24bd6-7e7e-7de5-b259-c1b0b18c5565\",\"boqId\":\"01a24bd6-6343-7ca7-b3b5-aa87a4cbff43\",\"createdBy\":{\"id",
     "err": "",
     "added": 20
   },
@@ -55,7 +55,7 @@
     "problems": "Row 22: \"furlong\" is not a unit boqlet knows",
     "canApply": true,
     "status": 200,
-    "answer": "{\"overrides\":[],\"manualItems\":[{\"item\":{\"id\":\"import-68532389f2de\",\"kind\":\"other\",\"unit\":\"m2\",\"quantity\":2.5,\"description\":\"QA xlsx line 01 – Čačak šđž\"},\"codes\":{\"acme-cost-codes\":\"A.01\"},\"id\":\"01a24a52-78a2-7cb5-818d-d188830d6c1b\",\"boqId\":\"01a24a51-93cf-7768-8e1a-b9072ca4049d\",\"createdBy\":{\"id\":\"0",
+    "answer": "{\"overrides\":[],\"manualItems\":[{\"item\":{\"id\":\"import-68532389f2de\",\"kind\":\"other\",\"unit\":\"m2\",\"quantity\":2.5,\"description\":\"QA xlsx line 01 – Čačak šđž\"},\"codes\":{\"acme-cost-codes\":\"A.01\"},\"id\":\"01a24bd7-24e1-7ef0-96af-9cd107459c6e\",\"boqId\":\"01a24bd6-6343-7ca7-b3b5-aa87a4cbff43\",\"createdBy\":{\"id\":\"0",
     "err": "",
     "added": 20
   }

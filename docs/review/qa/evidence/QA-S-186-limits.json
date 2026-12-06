@@ -4,14 +4,14 @@
       "200": 300,
       "429": 20
     },
-    "ms": 1449
+    "ms": 4842
   },
   "unknownTokens": {
     "tally": {
       "404": 50,
       "429": 250
     },
-    "ms": 349
+    "ms": 1569
   },
   "realLinkDuring": 429,
   "realLinkAfter": 200,
