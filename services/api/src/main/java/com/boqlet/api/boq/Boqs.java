@@ -220,6 +220,11 @@ public class Boqs {
             var state = scope.revision().status();
             // A role that may not withdraw is a 403 (TF-030); a version that isn't in review is the transition's 409.
             if (state == RevisionStatus.IN_REVIEW || state == RevisionStatus.APPROVED) {
+                // QA BUG-009: an approver the version was not sent to is told so, as on approve and request changes.
+                if (BoqAccess.allowed(scope.project().getPermissions(), "approve") && access.notChosen(scope, actor)) {
+                    throw new ApiException(HttpStatus.FORBIDDEN, "not_chosen_reviewer", "Only the reviewers this version was sent to may end its review.",
+                            Map.of("required", "approver", "reviewerIds", scope.revision().reviewers()));
+                }
                 throw new ApiException(HttpStatus.FORBIDDEN, "forbidden", "Your role cannot withdraw this review.", Map.of("required", "estimator"));
             }
             throw transition("The review cannot be withdrawn.", state.getValue());

@@ -56,7 +56,8 @@ active.
    - **Approval policy** (review D-28, DEC-61, LEAD-009), two more org options under the approval, both off by
      default: **Only the chosen reviewers may approve** (`onlyChosenReviewers`): Approve and Request changes are left
      to the reviewers the version was sent to (`403 not_chosen_reviewer` for an owner, admin, lead or approver who
-     wasn't asked; they see "Waiting for the reviewers"); **strict four-eyes** (`approverNotSaver`): the approved
+     wasn't asked; they see "Waiting for the reviewers"; an approver who wasn't asked can't withdraw the review
+     either, QA BUG-009); **strict four-eyes** (`approverNotSaver`): the approved
      version is saved by another approver or lead, not by its approver (`403 approver_not_saver`). Whoever approves
      or requests changes, the submitter and the other chosen reviewers are told (`revision.approved`,
      `revision.changes_requested`); `revision.submitted` names the reviewers (`reviewerIds`, `reviewerNames`) and

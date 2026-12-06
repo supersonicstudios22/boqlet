@@ -138,7 +138,8 @@ public class BoqAccess {
 
     /**
      * Review D-28 (DEC-61, LEAD-009): with the org option "Only the chosen reviewers may approve", a reviewer who was not
-     * asked can't approve or request changes (the default lets any approver or lead, F09 §4).
+     * asked can't approve or request changes (the default lets any approver or lead, F09 §4), and a reviewer who is
+     * not on the submitter's side (no `saveVersion`, not the submitter) can't withdraw the review either (QA BUG-009).
      */
     boolean notChosen(Scope scope, UUID actor) {
         return notChosen(scope, new Loads(actor));
@@ -453,7 +454,10 @@ public class BoqAccess {
         out.put("submit", live && draft && estimator && requiresApproval);
         out.put("approve", live && inReview && approver && requiresApproval && !four && !notChosen(scope, loads));
         out.put("saveApproved", live && approved && approver && requiresApproval && !four && !approverSaves(scope, loads));
-        out.put("withdraw", live && (inReview || approved) && (estimator || approver || actor.equals(rev.submitter())));
+        // Withdraw is the submitter's side's (the submitter, estimators, leads) and the reviewers'; with "only the chosen
+        // reviewers" a reviewer who was not asked doesn't end the review this way either (QA BUG-009).
+        out.put("withdraw", live && (inReview || approved)
+                && (estimator || actor.equals(rev.submitter()) || (approver && !notChosen(scope, loads))));
         out.put("comment", live && inReview && (estimator || approver || rev.reviewers().contains(actor)));
         out.put("confirm", live && !inReview && allowed(base, "confirm")
                 && (scope.project().getMyRole() == ProjectRole.LEAD || requiresApproval));
