@@ -241,6 +241,19 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   it staffed (D177); the project's members list says which team added someone ("Added via", review E-38). No
   custom roles.
 
+**Browser console**
+- **Safari logs "Fetch API cannot load …?_rsc=… due to access control checks" when a page is left** (QA BUG-105):
+  the framework's link prefetches (Next.js fetches each visible navigation link's `?_rsc=` payload) are cancelled
+  by a reload or a typed URL, and WebKit reports a cancelled fetch as a page error; Chromium and Firefox stay
+  silent. The requests are the framework's, not the app's, so the app can't catch them; turning the prefetch off
+  would slow every navigation. Nothing is lost: the next page loads its own data. To drop when a Next.js release
+  catches it.
+- **A signed-out visit to an app URL logs one 401** (QA BUG-053, P62): `GET /sessions/current` answers "nobody"
+  with 401, which browsers log as a failed request, before the visitor is sent to sign-in; the same once for a
+  browser whose signed-in hint outlived its session, and a 409 on sign-in when the account is open elsewhere (the
+  takeover question). The public pages no longer ask without a hint. Removing the rest needs the API to answer
+  those questions with a 2xx.
+
 **i18n**
 - The Log tab renders every engine log code from the catalogue (review D-08, E-15): measured values come as
   structured inputs, written in the reader's language and the firm's number format, and an element's note in
