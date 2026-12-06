@@ -337,8 +337,11 @@ describe("frozen exports and the audit CSV (F12, FE-032)", () => {
     const working = await exportOf(saved.frozen!.runId!, "working");
     expect(working).not.toBe(frozen);
     const { data: meta } = await as(lead).GET("/exports/{exportId}", { params: { path: { exportId: working } } });
-    expect(meta!.kind).toBe("issued_boq_xlsx");
+    // QA BUG-040: written on demand, so an ordinary export; the issued file is only the one frozen with the version.
+    expect(meta!.kind).toBe("boq_xlsx");
     expect(meta!.fileName).toMatch(/_RevA_.*_working\.xlsx$/);
+    const { data: files } = await as(lead).GET("/revisions/{revisionId}/exports", { params: { path: { revisionId: saved.id } } });
+    expect(files!.filter((e) => e.kind === "issued_boq_xlsx").map((e) => e.id)).toEqual([frozen]);
     expect(await sheetsOf(working)).toMatchObject({ log: true });
     expect((await as(lead).GET("/revisions/{revisionId}", { params: { path: { revisionId: saved.id } } })).data!.frozen!.exportIds).toEqual([frozen]);
   });

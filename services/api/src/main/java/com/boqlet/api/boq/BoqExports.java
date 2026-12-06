@@ -255,8 +255,19 @@ public class BoqExports {
             modules.workbookRates(actor, scope.bill().id(), currentId).forEach((line, rate) -> rates.put(line, rate.toPlainString()));
             if (!rates.isEmpty()) metadata.put("rates", rates);
         }
-        return enqueue(project, actor, revision.id(), frozen ? "issued_boq_xlsx" : "boq_xlsx", "run", currentId,
+        return enqueue(project, actor, revision.id(), workbookKind(frozen, profile, calculation), "run", currentId,
                 file, Map.of("resultKey", run.resultKey(), "meta", metadata));
+    }
+
+    /**
+     * The kind of a run's workbook. `issued_boq_xlsx` is only the file frozen with a saved version (BR-25): the issue
+     * workbook written when it is saved, or written again after that job failed. A workbook written on demand from a
+     * saved version's run (its working workbook, the issue workbook with the Calculation) is an ordinary `boq_xlsx`
+     * (QA BUG-040): it is not the issued file, so it is purged like any export, stays out of the org's data export
+     * and its download is not audited as an issued download.
+     */
+    static String workbookKind(boolean saved, String profile, boolean calculation) {
+        return saved && ISSUE.equals(profile) && !calculation ? "issued_boq_xlsx" : "boq_xlsx";
     }
 
     public Scheduled enqueue(Project project, UUID actor, UUID revision, String kind, String subjectType,

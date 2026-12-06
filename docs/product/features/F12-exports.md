@@ -28,9 +28,9 @@
   - Both keep the hidden line-key column and the `_boqlet` sheet, so either imports back.
   - Defaults: the working version's run exports `working` (the sheet's Excel button always does);
     a saved version's run answers its frozen file, which is `issue`. Any other choice for a saved
-    version (`working`, or `issue` with the Calculation) is a new file of kind `issued_boq_xlsx` from the
-    same stored run, its name ending `_working` or `_issue-calculation`; the frozen file stays the
-    one in `frozen.exportIds`. Saved versions from before this change keep the file they were saved with.
+    version (`working`, or `issue` with the Calculation) is a new file of kind `boq_xlsx` from the
+    same stored run (an ordinary export, P63: only the frozen file is `issued_boq_xlsx`), its name ending
+    `_working` or `_issue-calculation`; the frozen file stays the one in `frozen.exportIds`. Saved versions from before this change keep the file they were saved with.
   - The Exports tab offers "Working workbook (all sheets)", "To send: cover and bill" and "To send,
     with the calculation" for the working version, and "Working workbook of this version" for each saved
     one. The share dialog offers which Excel the share page gives (F18).
