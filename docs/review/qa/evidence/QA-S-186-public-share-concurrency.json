@@ -1,0 +1,320 @@
+{
+  "levels": [
+    {
+      "parallel": 8,
+      "rounds": [
+        {
+          "statuses": {
+            "200": 8
+          },
+          "slowestMs": 34,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 29
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 10
+          }
+        },
+        {
+          "statuses": {
+            "200": 8
+          },
+          "slowestMs": 37,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 21
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 8
+          }
+        },
+        {
+          "statuses": {
+            "200": 8
+          },
+          "slowestMs": 36,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 18
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 9
+          }
+        },
+        {
+          "statuses": {
+            "200": 8
+          },
+          "slowestMs": 39,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 19
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 7
+          }
+        },
+        {
+          "statuses": {
+            "200": 8
+          },
+          "slowestMs": 44,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 21
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 9
+          }
+        },
+        {
+          "statuses": {
+            "200": 8
+          },
+          "slowestMs": 32,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 24
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 10
+          }
+        }
+      ]
+    },
+    {
+      "parallel": 12,
+      "rounds": [
+        {
+          "statuses": {
+            "200": 12
+          },
+          "slowestMs": 72,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 28
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 10
+          }
+        },
+        {
+          "statuses": {
+            "200": 5,
+            "500": 7
+          },
+          "slowestMs": 30043,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 28324
+          },
+          "readiness": {
+            "status": 503,
+            "ms": 2009
+          },
+          "connectionsWhileStalled": [
+            [
+              "idle",
+              "Client",
+              "10",
+              "SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revisi"
+            ]
+          ]
+        },
+        {
+          "statuses": {
+            "200": 12
+          },
+          "slowestMs": 52,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 45
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 9
+          }
+        },
+        {
+          "statuses": {
+            "200": 12
+          },
+          "slowestMs": 58,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 21
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 8
+          }
+        },
+        {
+          "statuses": {
+            "200": 12
+          },
+          "slowestMs": 56,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 27
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 9
+          }
+        },
+        {
+          "statuses": {
+            "200": 12
+          },
+          "slowestMs": 60,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 24
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 9
+          }
+        }
+      ]
+    },
+    {
+      "parallel": 20,
+      "rounds": [
+        {
+          "statuses": {
+            "200": 12,
+            "500": 8
+          },
+          "slowestMs": 30072,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 28314
+          },
+          "readiness": {
+            "status": 503,
+            "ms": 2008
+          },
+          "connectionsWhileStalled": [
+            [
+              "idle",
+              "Client",
+              "10",
+              "SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revisi"
+            ]
+          ]
+        },
+        {
+          "statuses": {
+            "200": 7,
+            "500": 13
+          },
+          "slowestMs": 30051,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 28310
+          },
+          "readiness": {
+            "status": 503,
+            "ms": 2008
+          },
+          "connectionsWhileStalled": [
+            [
+              "idle",
+              "Client",
+              "10",
+              "SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revisi"
+            ]
+          ]
+        },
+        {
+          "statuses": {
+            "200": 20
+          },
+          "slowestMs": 67,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 21
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 8
+          }
+        },
+        {
+          "statuses": {
+            "200": 5,
+            "500": 15
+          },
+          "slowestMs": 30053,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 28339
+          },
+          "readiness": {
+            "status": 503,
+            "ms": 2008
+          },
+          "connectionsWhileStalled": [
+            [
+              "idle",
+              "Client",
+              "10",
+              "SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revisi"
+            ]
+          ]
+        },
+        {
+          "statuses": {
+            "200": 12,
+            "500": 8
+          },
+          "slowestMs": 30047,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 28304
+          },
+          "readiness": {
+            "status": 503,
+            "ms": 2007
+          },
+          "connectionsWhileStalled": [
+            [
+              "idle",
+              "Client",
+              "10",
+              "SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revisi"
+            ]
+          ]
+        },
+        {
+          "statuses": {
+            "200": 20
+          },
+          "slowestMs": 67,
+          "bystanderMe": {
+            "status": 200,
+            "ms": 26
+          },
+          "readiness": {
+            "status": 200,
+            "ms": 9
+          }
+        }
+      ]
+    }
+  ],
+  "poolTimeouts": {
+    "count": 51,
+    "sample": "java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms (total=10, active=10, idle=0, waiting=14)"
+  }
+}

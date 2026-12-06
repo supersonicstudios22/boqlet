@@ -1,0 +1,77 @@
+{
+  "large": {
+    "runs": 3,
+    "runLines": 150044,
+    "links": 1155897
+  },
+  "purgeSeen": [
+    [
+      "27275",
+      "active",
+      "0",
+      "DELETE FROM orgs WHERE id = $1"
+    ]
+  ],
+  "purge": {
+    "detectedAfterS": 1116,
+    "tookS": 6,
+    "gone": true
+  },
+  "mails": [
+    {
+      "i": 0,
+      "status": 201,
+      "inviteAnsweredMs": 28,
+      "duringPurge": true,
+      "sentAt": "2026-12-06T13:44:55.354Z",
+      "mailAfterMs": 1251,
+      "purgeStillRunningAtArrival": true
+    },
+    {
+      "i": 1,
+      "status": 201,
+      "inviteAnsweredMs": 33,
+      "duringPurge": true,
+      "sentAt": "2026-12-06T13:44:57.797Z",
+      "mailAfterMs": 1265,
+      "purgeStillRunningAtArrival": true
+    }
+  ],
+  "control": [
+    {
+      "status": 201,
+      "mailAfterMs": 1044
+    },
+    {
+      "status": 201,
+      "mailAfterMs": 3064
+    },
+    {
+      "status": 201,
+      "mailAfterMs": 3068
+    }
+  ],
+  "schedulingThreads": [
+    "scheduling-1",
+    "scheduling-2",
+    "scheduling-4"
+  ],
+  "schedulingLines": [
+    "api-1  | 2026-12-06T13:28:57.776Z  INFO 1 --- [boqlet-api] [   scheduling-1] [86fad67612d06c0a993d8405d2c86c00,d3fb2aa705b61b40] [requestId= userId= orgId=01a24b65-0691-7a14-8d07-28693d856f8c jobId=] c.boqlet.api.maintenance.Alert",
+    "api-1  | 2026-12-06T13:29:57.952Z ERROR 1 --- [boqlet-api] [   scheduling-2] [ea2638bde4d22ecc74fd9b016d2c8382,f6aa3c9c25f70995] [requestId= userId= orgId=01a24b65-0126-7ceb-a32e-35e15dc1d8c5 jobId=] com.boqlet.api.maintenance.Mai",
+    "api-1  | 2026-12-06T13:29:57.997Z  WARN 1 --- [boqlet-api] [   scheduling-2] [4c9d963dd2fee0c5b25db1f5c634aa45,c7188e7536ed1204] [requestId= userId= orgId=01a24b65-0126-7ceb-a32e-35e15dc1d8c5 jobId=] c.boqlet.api.maintenance.Alert",
+    "api-1  | 2026-12-06T13:30:58.223Z  WARN 1 --- [boqlet-api] [   scheduling-2] [5cc308a95f7b1838f21b0318c648a98b,7d171fa629d64853] [requestId= userId= orgId=01a24b65-0126-7ceb-a32e-35e15dc1d8c5 jobId=] c.boqlet.api.maintenance.Alert",
+    "api-1  | 2026-12-06T13:30:58.223Z  INFO 1 --- [boqlet-api] [   scheduling-2] [5cc308a95f7b1838f21b0318c648a98b,7d171fa629d64853] [requestId= userId= orgId=01a24b65-0126-7ceb-a32e-35e15dc1d8c5 jobId=] c.boqlet.api.maintenance.Alert",
+    "api-1  | 2026-12-06T13:32:00.788Z  INFO 1 --- [boqlet-api] [   scheduling-1] [e7bd3d264fce36e9b31395cb83da57dd,e3f606b9aeb2a92c] [requestId= userId= orgId=01a24b65-0691-7a14-8d07-28693d856f8c jobId=] c.boqlet.api.maintenance.Alert"
+  ],
+  "apiErrors": [
+    "api-1  | 2026-12-06T13:26:49.420Z ERROR 1 --- [boqlet-api] [-handler-196336] [312234321bb1fdb80fabed1fa1acfb52,4cfda8edf69a37d0] [requestId=5b3ba55e-c5f0-492d-95a5-1e19ad69fa10 userId=01a24b64-b764-7623-b58b-cab539ccd3cd",
+    "api-1  | 2026-12-06T13:26:49.424Z ERROR 1 --- [boqlet-api] [-handler-196350] [,] [requestId= userId= orgId= jobId=] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context ",
+    "api-1  | 2026-12-06T13:26:49.425Z ERROR 1 --- [boqlet-api] [-handler-196331] [0cd2b025abf96e3ecf7c67cc93f39a63,d0a915189fafddb9] [requestId=24fb6ef1-d6ff-4e43-9b28-fbea6ea94e94 userId=01a24b64-b764-7623-b58b-cab539ccd3cd",
+    "api-1  | 2026-12-06T13:26:49.426Z ERROR 1 --- [boqlet-api] [-handler-196335] [ed3b4782db04fb9cf86b9804fe867f7b,6f363ad80ac9c99c] [requestId=e8ec8dd4-8a2f-4f43-87aa-09e225f9a4c7 userId=01a24b64-b764-7623-b58b-cab539ccd3cd",
+    "api-1  | 2026-12-06T13:26:49.427Z ERROR 1 --- [boqlet-api] [-handler-196349] [fe7491795c14bd73530679e3aa348106,a88e62c8e7ac2706] [requestId=478f745d-e57f-4345-a6f9-55e06d602fc9 userId=01a24b64-b764-7623-b58b-cab539ccd3cd",
+    "api-1  | 2026-12-06T13:26:49.427Z ERROR 1 --- [boqlet-api] [-handler-196342] [10ccedcb8b45ccb6520581567d399076,7755ea95ded91189] [requestId=de862e85-7ed8-4cbf-8754-7120a181b51e userId=01a24b64-b764-7623-b58b-cab539ccd3cd",
+    "api-1  | 2026-12-06T13:26:49.428Z ERROR 1 --- [boqlet-api] [-handler-196346] [1191b35a349cc94e9411a5376ba36021,95883cfaed4412d1] [requestId=60227e20-f189-4f4c-9f64-fb5efd049529 userId=01a24b64-b764-7623-b58b-cab539ccd3cd",
+    "api-1  | 2026-12-06T13:26:49.428Z ERROR 1 --- [boqlet-api] [-handler-196348] [8deb2d3647c7e10d074494c45b454357,e21ed13bbb3a41e6] [requestId=86dd2a92-8e71-4a63-8859-269e953c320c userId=01a24b64-b764-7623-b58b-cab539ccd3cd"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "_": "Fixing effort per bug, by the area agents' id: S small (one place, under an hour with its test), M medium (several files or a contract change, a few hours), L large (a design change, a day or more). Estimated by the orchestrating session from each bug's suspected cause and suggested fix; not measured.",
+  "ADM-1": "S", "ADM-2": "S", "ADM-3": "S", "ADM-5": "S", "ADM-6": "S", "ADM-7": "S",
+  "AUTH-1": "S", "AUTH-2": "M", "AUTH-3": "S", "AUTH-4": "S", "AUTH-5": "S", "AUTH-6": "M", "AUTH-7": "M", "AUTH-8": "S",
+  "EXP-1": "M", "EXP-2": "S", "EXP-3": "M", "EXP-4": "S", "EXP-5": "S",
+  "FED-1": "M", "FED-2": "M", "FED-3": "S",
+  "LIB-1": "M", "LIB-2": "S", "LIB-3": "S", "LIB-4": "S", "LIB-5": "S", "LIB-6": "S", "LIB-7": "M", "LIB-8": "S", "LIB-9": "S",
+  "ORG-2": "S", "ORG-3": "S", "ORG-4": "S", "ORG-5": "S", "ORG-6": "S", "ORG-7": "S",
+  "PER-1": "S", "PER-2": "S", "PER-3": "S", "PER-4": "M", "PER-5": "S", "PER-6": "S", "PER-7": "S",
+  "PLAN-1": "S", "PLAN-2": "S", "PLAN-3": "S", "PLAN-4": "S", "PLAN-5": "S", "PLAN-6": "S", "PLAN-7": "S",
+  "PRJ-1": "S", "PRJ-2": "S", "PRJ-3": "M", "PRJ-4": "S", "PRJ-5": "S", "PRJ-7": "M", "PRJ-8": "S", "PRJ-9": "M", "PRJ-10": "S", "PRJ-11": "M", "PRJ-12": "M",
+  "ROB-1": "M", "ROB-2": "S", "ROB-3": "S", "ROB-4": "L", "ROB-5": "S", "ROB-6": "S", "ROB-7": "S",
+  "RUN-1": "M", "RUN-2": "M", "RUN-3": "S", "RUN-4": "S", "RUN-5": "M", "RUN-6": "S", "RUN-7": "M", "RUN-9": "L",
+  "SHEET-1": "M", "SHEET-2": "S", "SHEET-3": "S", "SHEET-4": "M", "SHEET-6": "S", "SHEET-7": "S", "SHEET-8": "S", "SHEET-9": "M", "SHEET-11": "S", "SHEET-12": "S", "SHEET-13": "S", "SHEET-14": "M",
+  "UI-1": "M", "UI-2": "S", "UI-3": "S", "UI-4": "S", "UI-5": "S", "UI-6": "S", "UI-7": "M", "UI-8": "S", "UI-9": "S", "UI-10": "S", "UI-11": "S", "UI-12": "S", "UI-13": "S", "UI-14": "S", "UI-15": "S",
+  "VER-1": "S", "VER-2": "M", "VER-3": "S", "VER-4": "S", "VER-5": "S"
+}

@@ -1,0 +1,51 @@
+{
+  "oneToken": {
+    "tally": {
+      "200": 300,
+      "429": 20
+    },
+    "ms": 1449
+  },
+  "unknownTokens": {
+    "tally": {
+      "404": 50,
+      "429": 250
+    },
+    "ms": 349
+  },
+  "realLinkDuring": 429,
+  "realLinkAfter": 200,
+  "viaApp": {
+    "404": 49,
+    "429": 11
+  },
+  "support": [
+    201,
+    201,
+    201,
+    201,
+    201,
+    429,
+    429,
+    429
+  ],
+  "sizes": {
+    "PATCH /me (20 MB)": {
+      "status": 413,
+      "code": "too_large"
+    },
+    "POST /auth/sign-in anonymous (20 MB)": {
+      "status": 413,
+      "code": "too_large"
+    },
+    "POST /boqs/{id}/overrides/batch (20 MB)": {
+      "status": 400,
+      "code": "unknown_field"
+    },
+    "PATCH /me through the app's proxy (20 MB)": {
+      "status": 413,
+      "code": "too_large"
+    }
+  },
+  "apiErrors": []
+}

@@ -1,0 +1,246 @@
+{
+  "timeline": [
+    {
+      "at": "2026-12-06T13:59:38.245Z",
+      "what": "run job running",
+      "progress": "{\"pct\": 35, \"stage\": \"measure\", \"message\": \"Measuring elements\"}"
+    },
+    {
+      "at": "2026-12-06T13:59:38.861Z",
+      "what": "api killed",
+      "exportStart": 202
+    },
+    {
+      "at": "2026-12-06T14:00:44.683Z",
+      "what": "api ready",
+      "ms": 8426,
+      "start": 0
+    },
+    {
+      "at": "2026-12-06T14:01:30.263Z",
+      "what": "run ended",
+      "final": [
+        "needs_input",
+        "succeeded",
+        "2",
+        "export"
+      ]
+    },
+    {
+      "at": "2026-12-06T14:01:48.829Z",
+      "what": "export ended",
+      "final": [
+        "01a24ba7-3224-702c-a7d3-ce61768547c7",
+        "succeeded",
+        "2",
+        "",
+        ""
+      ]
+    }
+  ],
+  "reference": {
+    "status": "needs_input",
+    "lines": 14,
+    "digest": "169ff8e18246cf4b"
+  },
+  "exportAtKill": [
+    "01a24ba7-3224-702c-a7d3-ce61768547c7",
+    "running",
+    "1",
+    "",
+    "13:59:38"
+  ],
+  "jobAtKill": [
+    "running",
+    "1",
+    "{\"pct\": 35, \"stage\": \"measure\", \"message\": \"Measuring elements\"}"
+  ],
+  "whileDown": {
+    "unsavedNotice": "An edit was not saved: the server did not answer. It is kept here and sent again when the server is back.\nSave again\nDiscard",
+    "retryOffered": 1,
+    "saysUnreachable": true,
+    "cellShows": "Wall, CL_W1, 280 mm",
+    "afterRetryDown": {
+      "notice": 1,
+      "retry": 1
+    }
+  },
+  "apiReadyMs": 8426,
+  "afterUp": {
+    "overrides": [
+      [
+        "t",
+        "QA edit while the API is down"
+      ]
+    ],
+    "notice": 0,
+    "cellShows": "QA edit while the API is down"
+  },
+  "run": {
+    "statesSeen": [
+      "running/running/1/measure",
+      "running/queued/1/",
+      "running/running/2/load",
+      "running/running/2/rules",
+      "running/running/2/classify",
+      "running/running/2/export",
+      "needs_input/succeeded/2/export"
+    ],
+    "final": [
+      "needs_input",
+      "succeeded",
+      "2",
+      "export"
+    ],
+    "runs": 1,
+    "lines": 14,
+    "digest": "169ff8e18246cf4b"
+  },
+  "watcher": {
+    "shown": true,
+    "header": "needs_input",
+    "sseRequests": 7
+  },
+  "export": {
+    "atKill": [
+      "01a24ba7-3224-702c-a7d3-ce61768547c7",
+      "running",
+      "1",
+      "",
+      "13:59:38"
+    ],
+    "statesSeen": [
+      "running/1",
+      "running/2",
+      "succeeded/2"
+    ],
+    "final": [
+      "01a24ba7-3224-702c-a7d3-ce61768547c7",
+      "succeeded",
+      "2",
+      "",
+      ""
+    ],
+    "interruptedMidWay": true
+  },
+  "problems": [
+    {
+      "kind": "requestfailed",
+      "url": "http://localhost:3000/api/v1/events",
+      "text": "net::ERR_INCOMPLETE_CHUNKED_ENCODING"
+    },
+    {
+      "kind": "console",
+      "url": "http://localhost:3000/qa-rob-mxbwpb5i2690/projects/01a24ba5-c6da-7c86-940d-c6738668b67d/boqs/01a24ba7-20d5-7628-b05d-2b608f982153",
+      "text": "Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING"
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://localhost:3000/api/v1/events",
+      "text": "net::ERR_INCOMPLETE_CHUNKED_ENCODING"
+    },
+    {
+      "kind": "console",
+      "url": "http://localhost:3000/qa-rob-mxbwpb5i2690/projects/01a24ba5-c6da-7c86-940d-c6738668b67d/boqs/01a24ba7-0c3f-7e8d-8f8c-d21ef4ab2cd4",
+      "text": "Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING"
+    },
+    {
+      "kind": "http 503",
+      "url": "http://localhost:3000/api/v1/boqs/01a24ba7-0c3f-7e8d-8f8c-d21ef4ab2cd4/presence",
+      "text": "Service Unavailable"
+    },
+    {
+      "kind": "console",
+      "url": "http://localhost:3000/qa-rob-mxbwpb5i2690/projects/01a24ba5-c6da-7c86-940d-c6738668b67d/boqs/01a24ba7-0c3f-7e8d-8f8c-d21ef4ab2cd4",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "kind": "http 503",
+      "url": "http://localhost:3000/api/v1/runs/01a24ba7-0c6b-7986-8c48-784198dc976a/lines/by-key?key=walls%20%7C%20CL_W1%20%7C%20True%20%7C%20%20%7C%20m2",
+      "text": "Service Unavailable"
+    },
+    {
+      "kind": "console",
+      "url": "http://localhost:3000/qa-rob-mxbwpb5i2690/projects/01a24ba5-c6da-7c86-940d-c6738668b67d/boqs/01a24ba7-0c3f-7e8d-8f8c-d21ef4ab2cd4",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "kind": "http 503",
+      "url": "http://localhost:3000/api/v1/boqs/01a24ba7-0c3f-7e8d-8f8c-d21ef4ab2cd4/overrides/batch",
+      "text": "Service Unavailable"
+    },
+    {
+      "kind": "console",
+      "url": "http://localhost:3000/qa-rob-mxbwpb5i2690/projects/01a24ba5-c6da-7c86-940d-c6738668b67d/boqs/01a24ba7-0c3f-7e8d-8f8c-d21ef4ab2cd4",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    },
+    {
+      "kind": "http 503",
+      "url": "http://localhost:3000/api/v1/boqs/01a24ba7-0c3f-7e8d-8f8c-d21ef4ab2cd4/presence",
+      "text": "Service Unavailable"
+    },
+    {
+      "kind": "console",
+      "url": "http://localhost:3000/qa-rob-mxbwpb5i2690/projects/01a24ba5-c6da-7c86-940d-c6738668b67d/boqs/01a24ba7-0c3f-7e8d-8f8c-d21ef4ab2cd4",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    }
+  ],
+  "sse": [
+    {
+      "at": "2026-12-06T13:59:40.603Z",
+      "page": "watcher"
+    },
+    {
+      "at": "2026-12-06T13:59:40.682Z",
+      "page": "sheet"
+    },
+    {
+      "at": "2026-12-06T13:59:44.662Z",
+      "page": "watcher"
+    },
+    {
+      "at": "2026-12-06T13:59:44.751Z",
+      "page": "sheet"
+    },
+    {
+      "at": "2026-12-06T13:59:52.679Z",
+      "page": "watcher"
+    },
+    {
+      "at": "2026-12-06T13:59:52.792Z",
+      "page": "sheet"
+    },
+    {
+      "at": "2026-12-06T14:00:07.690Z",
+      "page": "watcher"
+    },
+    {
+      "at": "2026-12-06T14:00:07.808Z",
+      "page": "sheet"
+    },
+    {
+      "at": "2026-12-06T14:00:22.698Z",
+      "page": "watcher"
+    },
+    {
+      "at": "2026-12-06T14:00:22.824Z",
+      "page": "sheet"
+    },
+    {
+      "at": "2026-12-06T14:00:37.713Z",
+      "page": "watcher"
+    },
+    {
+      "at": "2026-12-06T14:00:37.842Z",
+      "page": "sheet"
+    },
+    {
+      "at": "2026-12-06T14:00:52.726Z",
+      "page": "watcher"
+    },
+    {
+      "at": "2026-12-06T14:00:52.854Z",
+      "page": "sheet"
+    }
+  ]
+}

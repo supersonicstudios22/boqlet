@@ -1,0 +1,42 @@
+{
+  "reports": [
+    {
+      "page": "http://localhost:3000/qa-rob-mxbu5y7c3293/projects/{id}/boqs/{id}",
+      "body": "{\"csp-report\":{\"document-uri\":\"http://localhost:3000/qa-rob-mxbu5y7c3293/projects/01a24b64-bb7e-7f3f-9e7d-14a05c5a3c79/boqs/01a24b64-e672-703a-835a-5e7028990bcf\",\"referrer\":\"\",\"violated-directive\":\"connect-src\",\"effective-directive\":\"connect-src\",\"original-policy\":\"default-src 'self'; script-src 'self' 'nonce-U253Hy7mqw59Sm4VHTTT5Q==' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report\",\"disposition\":\"report\",\"blocked-uri\":\"http://localhost:3000/api/v1/model-versions/01a24b64-d9bc-7171-9b2c-a60dcb52518b/geometry\",\"status-code\":200,\"script-sample\":\"\"}}"
+    },
+    {
+      "page": "http://localhost:3000/qa-rob-mxbu5y7c3293/projects/{id}/boqs/{id}?tab=viewer",
+      "body": "{\"csp-report\":{\"document-uri\":\"http://localhost:3000/qa-rob-mxbu5y7c3293/projects/01a24b64-bb7e-7f3f-9e7d-14a05c5a3c79/boqs/01a24b64-e672-703a-835a-5e7028990bcf?tab=viewer\",\"referrer\":\"\",\"violated-directive\":\"connect-src\",\"effective-directive\":\"connect-src\",\"original-policy\":\"default-src 'self'; script-src 'self' 'nonce-XQ+9XBBLMGSvaSLcGyC0WQ==' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report\",\"disposition\":\"report\",\"blocked-uri\":\"http://localhost:3000/api/v1/model-versions/01a24b64-d9bc-7171-9b2c-a60dcb52518b/geometry\",\"status-code\":200,\"script-sample\":\"\"}}"
+    },
+    {
+      "page": "http://localhost:3000/qa-rob-mxbu5y7c3293/projects/{id}/models/{id}",
+      "body": "{\"csp-report\":{\"document-uri\":\"http://localhost:3000/qa-rob-mxbu5y7c3293/projects/01a24b64-bb7e-7f3f-9e7d-14a05c5a3c79/models/01a24bb2-d6ed-7d9e-8c49-6417df6268b7\",\"referrer\":\"\",\"violated-directive\":\"connect-src\",\"effective-directive\":\"connect-src\",\"original-policy\":\"default-src 'self'; script-src 'self' 'nonce-eF6QgDXSY7IjmCu13SnVow==' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report\",\"disposition\":\"report\",\"blocked-uri\":\"http://localhost:8333/boqlet-local/orgs/01a24b64-b862-7394-90e9-3f60029b5ca8/uploads/01a24bb2-e35b-73d6-977c-50fe7bd064b6/incoming?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261206T141224Z&X-Amz-SignedHeaders=content-length%3Bhost&X-Amz-Credential=boqlet"
+    }
+  ],
+  "violations": [
+    {
+      "where": "sheet",
+      "directive": "connect-src",
+      "blocked": "http://localhost:3000/api/v1/model-versions/01a24b64-d9bc-7171-9b2c-a60dcb52518b/geometry",
+      "disposition": "report",
+      "source": "",
+      "line": 0
+    },
+    {
+      "where": "viewer",
+      "directive": "connect-src",
+      "blocked": "http://localhost:3000/api/v1/model-versions/01a24b64-d9bc-7171-9b2c-a60dcb52518b/geometry",
+      "disposition": "report",
+      "source": "",
+      "line": 0
+    },
+    {
+      "where": "model page, upload",
+      "directive": "connect-src",
+      "blocked": "http://localhost:8333/boqlet-local/orgs/01a24b64-b862-7394-90e9-3f60029b5ca8/uploads/01a24bb2-e35b-73d6-977c-50fe7bd064b6/incoming?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261206T141224Z&X-Amz-SignedHeaders=content-length%3Bhost&X-Amz-Credential=boqlet-local%2F20261206%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Expires=3600&X-Amz-Signature=421bd072623d0e8995079fa5906cf694f859b4de2b210b01bd031c657e43c258",
+      "disposition": "report",
+      "source": "http://localhost:3000/_next/static/chunks/2qtqi47fzry0r.js",
+      "line": 1
+    }
+  ]
+}

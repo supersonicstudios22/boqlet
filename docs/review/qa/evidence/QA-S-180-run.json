@@ -1,0 +1,45 @@
+{
+  "reload": {
+    "stateAfterReload": {
+      "header": "active",
+      "cancel": 1,
+      "runState": "Combining models",
+      "db": [
+        [
+          "01a24b72-3efa-7d4a-932a-61bf748bb62c",
+          "running"
+        ]
+      ]
+    },
+    "progressTexts": [
+      "Combining models",
+      "Applying rules",
+      "Classifying",
+      "Writing the result",
+      "76 lines · generated now 10 questions need an answer before this BoQ is complete"
+    ],
+    "run": {
+      "status": "needs_input",
+      "lines": 76,
+      "ms": 6181
+    },
+    "notifications": [
+      "run.needs_input"
+    ]
+  },
+  "close": {
+    "afterAMinute": [
+      [
+        "01a24b72-5abb-75a7-a6ff-0e65c779241b",
+        "needs_input"
+      ]
+    ],
+    "header": "needs_input",
+    "runState": "76 lines · generated 56 seconds ago 10 questions need an answer before this BoQ is complete 28 lines to confirm 69 optional questions, 13 about the models",
+    "notifications": [
+      "run.needs_input"
+    ],
+    "bell": "2"
+  },
+  "problems": []
+}

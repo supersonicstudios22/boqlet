@@ -1,0 +1,80 @@
+{
+  "orgs": 10,
+  "control": {
+    "version": "ready",
+    "job": "01a24b64-ec69-7653-98c3-9f4951663b10",
+    "priority": 5,
+    "pool": "default",
+    "waitS": 0.1,
+    "workS": 0.2,
+    "status": "succeeded",
+    "totalMs": 1298
+  },
+  "orgsMadeMs": 6092,
+  "sampleJobsWhenUploading": [
+    [
+      "queued",
+      "5",
+      "7"
+    ],
+    [
+      "running",
+      "5",
+      "1"
+    ],
+    [
+      "succeeded",
+      "5",
+      "2"
+    ]
+  ],
+  "real": {
+    "version": "ready",
+    "job": "01a24b65-143c-75a2-9701-f952681ca7ee",
+    "priority": 5,
+    "pool": "default",
+    "waitS": 24.6,
+    "workS": 0.2,
+    "status": "succeeded",
+    "totalMs": 25905
+  },
+  "samples": {
+    "count": 10,
+    "priorities": [
+      "5"
+    ],
+    "startedBeforeTheRealUpload": 10,
+    "workS": [
+      2.6,
+      2.6,
+      2.3,
+      2.2,
+      2.3,
+      2.2,
+      2.2,
+      2.2,
+      2.2,
+      2.3
+    ],
+    "waitS": [
+      0.4,
+      2.9,
+      6.1,
+      8.5,
+      11,
+      14,
+      17.4,
+      19.1,
+      22.6,
+      25
+    ]
+  },
+  "sampleShas": [
+    [
+      "b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed",
+      "10",
+      "10"
+    ]
+  ],
+  "avgSampleWorkS": 2.3099999999999996
+}

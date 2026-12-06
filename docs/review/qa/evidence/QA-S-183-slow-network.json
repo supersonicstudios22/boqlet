@@ -1,0 +1,84 @@
+{
+  "timings": {
+    "dashboard": {
+      "skeleton": true,
+      "busy": false,
+      "firstTextMs": 10606,
+      "readyMs": 10606,
+      "skeletonIds": [
+        "aria-busy",
+        "loading",
+        "skeleton"
+      ]
+    },
+    "sheet": {
+      "skeleton": true,
+      "busy": false,
+      "firstTextMs": 5578,
+      "readyMs": 8152,
+      "skeletonIds": [
+        "aria-busy",
+        "loading",
+        "skeleton",
+        "viewer-loading"
+      ]
+    },
+    "editStoredMs": 293,
+    "viewer": {
+      "skeleton": true,
+      "busy": false,
+      "firstTextMs": 3699,
+      "readyMs": 13717,
+      "skeletonIds": [
+        "aria-busy",
+        "loading",
+        "skeleton"
+      ]
+    },
+    "saveVersionMs": 571,
+    "uploadMs": 1746
+  },
+  "edit": {
+    "writes": [
+      {
+        "m": "POST",
+        "url": "/boqs/01a24b9c-dfb6-7ed6-956d-439fe9db9dac/overrides/batch",
+        "status": 200
+      }
+    ],
+    "rows": 1,
+    "shown": "QA slow edit",
+    "unsaved": 0
+  },
+  "generate": {
+    "requests": 1,
+    "runs": 2
+  },
+  "save": {
+    "issued": 1,
+    "writes": [
+      {
+        "m": "POST",
+        "url": "/revisions/01a24b9c-dfb6-7d3b-a285-7873dbd45213/issue",
+        "status": 200
+      }
+    ],
+    "dialogStillOpen": 0,
+    "error": null
+  },
+  "upload": {
+    "versions": [
+      [
+        "01a24b9e-4f4f-7ead-b6cb-c88ccfaefbf1",
+        "queued"
+      ]
+    ],
+    "writes": [
+      "POST /models/{id}/versions 201",
+      "POST http://localhost:3000/csp-report 204",
+      "PUT http://localhost:8333/boqlet-local/orgs/{id}/uploads/{id}/in 200"
+    ],
+    "error": null
+  },
+  "problems": []
+}

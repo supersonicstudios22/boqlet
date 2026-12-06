@@ -1,0 +1,172 @@
+{
+  "Create project x2": {
+    "made": 1,
+    "requests": [
+      "POST /orgs/{id}/projects 201"
+    ]
+  },
+  "Add model x2": {
+    "made": 1,
+    "requests": [
+      "POST /projects/{id}/models 201"
+    ]
+  },
+  "New BoQ (known: RUN-3) x2": {
+    "made": 1,
+    "requests": [
+      "POST /projects/{id}/boqs 201",
+      "PUT /boqs/{id}/presence 200"
+    ]
+  },
+  "Generate x2": {
+    "made": 1,
+    "requests": [
+      "POST /revisions/{id}/runs 202 (key)"
+    ]
+  },
+  "Add manual line x2": {
+    "made": 1,
+    "requests": [
+      "POST /boqs/{id}/manual-items 201"
+    ]
+  },
+  "Export x2": {
+    "made": 1,
+    "requests": [
+      "/runs/{id}/exports 202 (key)"
+    ]
+  },
+  "Create share link x2": {
+    "made": 1,
+    "requests": [
+      "POST /boqs/{id}/share-links 201 (key)"
+    ]
+  },
+  "Save version x2": {
+    "made": 1,
+    "requests": [
+      "POST /revisions/{id}/issue 200 (key)"
+    ]
+  },
+  "Confirm x2": {
+    "made": 1,
+    "requests": [
+      "POST /boqs/{id}/confirm 200 (key)"
+    ]
+  },
+  "Invite x2": {
+    "made": 1,
+    "requests": [
+      "POST /orgs/{id}/invitations 201 (key)"
+    ]
+  },
+  "Create project x3": {
+    "made": 1,
+    "requests": [
+      "POST /orgs/{id}/projects 201"
+    ]
+  },
+  "Add model x3": {
+    "made": 1,
+    "requests": [
+      "POST /projects/{id}/models 201"
+    ]
+  },
+  "New BoQ (known: RUN-3) x3": {
+    "made": 1,
+    "requests": [
+      "POST /projects/{id}/boqs 201",
+      "PUT /boqs/{id}/presence 200"
+    ]
+  },
+  "Generate x3": {
+    "made": 1,
+    "requests": [
+      "POST /revisions/{id}/runs 202 (key)",
+      "POST /jobs/{id}/cancel 200"
+    ]
+  },
+  "Add manual line x3": {
+    "made": 1,
+    "requests": [
+      "POST /boqs/{id}/manual-items 201"
+    ]
+  },
+  "Export x3": {
+    "made": 1,
+    "requests": [
+      "/runs/{id}/exports 202 (key)"
+    ]
+  },
+  "Create share link x3": {
+    "made": 1,
+    "requests": [
+      "POST /boqs/{id}/share-links 201 (key)"
+    ]
+  },
+  "Save version x3": {
+    "made": 1,
+    "requests": [
+      "POST /revisions/{id}/issue 200 (key)"
+    ]
+  },
+  "Confirm x3": {
+    "made": 1,
+    "requests": [
+      "POST /boqs/{id}/confirm 200 (key)"
+    ]
+  },
+  "Invite x3": {
+    "made": 1,
+    "requests": [
+      "POST /orgs/{id}/invitations 201 (key)"
+    ]
+  },
+  "Request this plan x2": {
+    "made": 1,
+    "requests": [
+      "/orgs/{id}/billing/checkout 200",
+      "/orgs/{id}/billing/checkout 200"
+    ]
+  },
+  "Request this plan x3": {
+    "made": 1,
+    "requests": [
+      "/orgs/{id}/billing/checkout 200",
+      "/orgs/{id}/billing/checkout 200"
+    ]
+  },
+  "Submit for review x2": {
+    "enabled": true,
+    "status": "in_review",
+    "audits": 1,
+    "notifications": 0,
+    "requests": [
+      "/revisions/{id}/submit 200",
+      "/revisions/{id}/submit 409"
+    ]
+  },
+  "Submit for review x3": {
+    "enabled": true,
+    "status": "in_review",
+    "audits": 1,
+    "notifications": 0,
+    "requests": [
+      "/revisions/{id}/submit 200",
+      "/revisions/{id}/submit 409"
+    ]
+  },
+  "problemsOwnOrg": [
+    {
+      "kind": "console",
+      "url": "http://localhost:3000/qa-rob-dbl-mxbvvm7w7652/projects/01a24b9b-ae7b-7887-b180-6da98da3dad5/boqs/01a24b9b-bb56-7946-a6ff-4343ee5cd957",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "kind": "console",
+      "url": "http://localhost:3000/qa-rob-dbl-mxbvvm7w7652/projects/01a24b9b-ae7b-7887-b180-6da98da3dad5/boqs/01a24b9b-d526-7a5b-af97-a1de5b39f5f0",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    }
+  ],
+  "problems": []
+}

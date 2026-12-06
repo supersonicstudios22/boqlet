@@ -1,0 +1,181 @@
+{
+  "s10": {
+    "uploadMs": 946,
+    "parseWallMs": 27665,
+    "parse": {
+      "waitS": 0.4,
+      "workS": 26.8,
+      "status": "succeeded"
+    },
+    "status": "ready",
+    "elements": 3505,
+    "sizeMb": 65,
+    "runs": [
+      {
+        "wallMs": 5160,
+        "waitS": 0.1,
+        "workS": 4.2,
+        "status": "needs_input",
+        "lines": 14
+      },
+      {
+        "wallMs": 5153,
+        "waitS": 0.1,
+        "workS": 4.2,
+        "status": "needs_input",
+        "lines": 14
+      },
+      {
+        "wallMs": 6192,
+        "waitS": 0.5,
+        "workS": 4.2,
+        "status": "needs_input",
+        "lines": 14
+      }
+    ],
+    "runMedianS": 4.2,
+    "sheetFirstRowMs": {
+      "firstOpen": 932,
+      "next": [
+        469,
+        1023,
+        429
+      ],
+      "median": 469
+    },
+    "linesRead": {
+      "median": 28,
+      "all": [
+        25,
+        28,
+        31
+      ],
+      "status": 200,
+      "bytes": 346048
+    }
+  },
+  "big": {
+    "firstOpenWithIndexingMs": 11046,
+    "firstRowsMs": [
+      934,
+      883,
+      899
+    ],
+    "tickMs": [
+      125,
+      124,
+      133
+    ],
+    "groupLinesMs": [
+      214,
+      195,
+      191
+    ],
+    "searchMs": [
+      {
+        "word": "Bearing Footing",
+        "ms": 60027,
+        "total": "25000",
+        "done": false
+      },
+      {
+        "word": "Basic Wall",
+        "ms": 60025,
+        "total": "25000",
+        "done": false
+      },
+      {
+        "word": "Floor",
+        "ms": 60039,
+        "total": "25000",
+        "done": false
+      }
+    ],
+    "api": {
+      "groups": {
+        "median": 17,
+        "all": [
+          31,
+          19,
+          17,
+          17,
+          16
+        ],
+        "status": 200,
+        "bytes": 1843
+      },
+      "page500": {
+        "median": 32,
+        "all": [
+          32,
+          40,
+          31,
+          31,
+          32
+        ],
+        "status": 200,
+        "bytes": 667838
+      },
+      "keys": {
+        "median": 43,
+        "all": [
+          43,
+          43,
+          56,
+          42,
+          43
+        ],
+        "status": 200,
+        "bytes": 1067497
+      },
+      "search": {
+        "median": 39,
+        "all": [
+          50,
+          36,
+          37,
+          40,
+          39
+        ],
+        "status": 200,
+        "bytes": 641795
+      }
+    },
+    "diff": {
+      "compareMs": 7117,
+      "status": 200,
+      "summary": {
+        "linesAdded": 0,
+        "linesRemoved": 24956,
+        "linesChanged": 0,
+        "linesUnchanged": 44,
+        "elementsAdded": 0,
+        "elementsRemoved": 0,
+        "elementsChanged": 0,
+        "questionsNew": 0,
+        "questionsResolved": 0,
+        "guidChurnWarning": false,
+        "inputsChanged": [],
+        "byModel": []
+      },
+      "firstLines": {
+        "median": 20,
+        "all": [
+          23,
+          22,
+          15,
+          20,
+          15
+        ],
+        "status": 200,
+        "bytes": 23005
+      },
+      "pageToFirstLinesMs": [
+        977,
+        1001,
+        956
+      ]
+    }
+  },
+  "problems": []
+}

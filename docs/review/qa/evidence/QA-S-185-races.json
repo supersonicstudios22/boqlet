@@ -1,0 +1,178 @@
+{
+  "saves": [
+    {
+      "statuses": [
+        200,
+        409
+      ],
+      "codes": [
+        "revision_locked"
+      ],
+      "issued": 1,
+      "drafts": 1
+    },
+    {
+      "statuses": [
+        200,
+        409
+      ],
+      "codes": [
+        "revision_locked"
+      ],
+      "issued": 1,
+      "drafts": 1
+    },
+    {
+      "statuses": [
+        200,
+        409
+      ],
+      "codes": [
+        "revision_locked"
+      ],
+      "issued": 1,
+      "drafts": 1
+    },
+    {
+      "statuses": [
+        200,
+        409
+      ],
+      "codes": [
+        "revision_locked"
+      ],
+      "issued": 1,
+      "drafts": 1
+    }
+  ],
+  "confirms": [
+    {
+      "confirm": 200,
+      "edit": 409,
+      "editCode": "boq_confirmed",
+      "boqStatus": "confirmed",
+      "overrides": 0
+    },
+    {
+      "confirm": 409,
+      "confirmCode": "not_ready",
+      "edit": 200,
+      "boqStatus": "working",
+      "overrides": 1
+    },
+    {
+      "confirm": 409,
+      "confirmCode": "not_ready",
+      "edit": 200,
+      "boqStatus": "working",
+      "overrides": 1
+    },
+    {
+      "confirm": 200,
+      "edit": 409,
+      "editCode": "boq_confirmed",
+      "boqStatus": "confirmed",
+      "overrides": 0
+    }
+  ],
+  "generates": [
+    {
+      "runs": [
+        "complete",
+        "complete"
+      ],
+      "lines": [
+        44,
+        44
+      ],
+      "reference": 44
+    },
+    {
+      "runs": [
+        "complete",
+        "complete"
+      ],
+      "lines": [
+        44,
+        44
+      ],
+      "reference": 44
+    }
+  ],
+  "publishes": [
+    {
+      "statuses": [
+        200,
+        409
+      ],
+      "codes": [
+        "no_draft"
+      ],
+      "versions": [
+        [
+          "1",
+          "published"
+        ]
+      ]
+    },
+    {
+      "statuses": [
+        200,
+        409
+      ],
+      "codes": [
+        "no_draft"
+      ],
+      "versions": [
+        [
+          "1",
+          "published"
+        ]
+      ]
+    },
+    {
+      "statuses": [
+        200,
+        409
+      ],
+      "codes": [
+        "no_draft"
+      ],
+      "versions": [
+        [
+          "1",
+          "published"
+        ]
+      ]
+    },
+    {
+      "statuses": [
+        200,
+        409
+      ],
+      "codes": [
+        "no_draft"
+      ],
+      "versions": [
+        [
+          "1",
+          "published"
+        ]
+      ]
+    }
+  ],
+  "generateSameBoq": {
+    "statuses": [
+      202,
+      202
+    ],
+    "codes": [
+      null,
+      null
+    ],
+    "sameRun": true,
+    "runs": 1,
+    "currentRunId": "01a24b70-e6fb-72d6-961e-a6c88bcd01de"
+  },
+  "apiErrors": []
+}

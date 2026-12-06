@@ -1,0 +1,381 @@
+{
+  "GET /me": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      252,
+      275,
+      166,
+      312,
+      263,
+      192
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /orgs/{id}": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      164,
+      158,
+      115,
+      119,
+      125,
+      108
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /orgs/{id}/projects": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      133,
+      118,
+      130,
+      113,
+      127,
+      143
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /orgs/{id}/members": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      114,
+      110,
+      131,
+      124,
+      165,
+      133
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /orgs/{id}/presets": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      361,
+      386,
+      446,
+      398,
+      421,
+      415
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /orgs/{id}/share-links": {
+    "stalledRounds": 6,
+    "slowestMs": [
+      30177,
+      30275,
+      30149,
+      30128,
+      30177,
+      30195
+    ],
+    "statuses": {
+      "200": 7,
+      "500": 13
+    },
+    "stalled": [
+      {
+        "slowestMs": 30177,
+        "statuses": {
+          "200": 7,
+          "500": 13
+        }
+      },
+      {
+        "slowestMs": 30275,
+        "statuses": {
+          "200": 8,
+          "500": 12
+        }
+      },
+      {
+        "slowestMs": 30149,
+        "statuses": {
+          "200": 7,
+          "500": 13
+        }
+      },
+      {
+        "slowestMs": 30128,
+        "statuses": {
+          "200": 6,
+          "500": 14
+        }
+      },
+      {
+        "slowestMs": 30177,
+        "statuses": {
+          "200": 8,
+          "500": 12
+        }
+      },
+      {
+        "slowestMs": 30195,
+        "statuses": {
+          "200": 7,
+          "500": 13
+        }
+      }
+    ]
+  },
+  "GET /projects/{id}": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      71,
+      74,
+      81,
+      85,
+      102,
+      83
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /projects/{id}/models": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      429,
+      307,
+      283,
+      541,
+      394,
+      339
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /projects/{id}/boqs": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      516,
+      808,
+      461,
+      536,
+      624,
+      453
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /boqs/{id}": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      140,
+      130,
+      115,
+      126,
+      111,
+      111
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /boqs/{id}/revisions": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      133,
+      119,
+      103,
+      104,
+      118,
+      122
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /boqs/{id}/share-links": {
+    "stalledRounds": 6,
+    "slowestMs": [
+      60248,
+      30101,
+      30129,
+      30115,
+      30101,
+      30098
+    ],
+    "statuses": {
+      "200": 7,
+      "500": 13
+    },
+    "stalled": [
+      {
+        "slowestMs": 60248,
+        "statuses": {
+          "200": 7,
+          "500": 13
+        }
+      },
+      {
+        "slowestMs": 30101,
+        "statuses": {
+          "200": 8,
+          "500": 12
+        }
+      },
+      {
+        "slowestMs": 30129,
+        "statuses": {
+          "200": 6,
+          "500": 14
+        }
+      },
+      {
+        "slowestMs": 30115,
+        "statuses": {
+          "200": 7,
+          "500": 13
+        }
+      },
+      {
+        "slowestMs": 30101,
+        "statuses": {
+          "200": 5,
+          "500": 15
+        }
+      },
+      {
+        "slowestMs": 30098,
+        "statuses": {
+          "200": 4,
+          "500": 16
+        }
+      }
+    ]
+  },
+  "GET /runs/{id}": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      63,
+      56,
+      58,
+      51,
+      52,
+      53
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /runs/{id}/lines?limit=50": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      70,
+      75,
+      62,
+      62,
+      61,
+      60
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /runs/{id}/questions": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      71,
+      68,
+      70,
+      77,
+      90,
+      90
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /model-versions/{id}": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      104,
+      105,
+      94,
+      98,
+      91,
+      90
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /notifications": {
+    "stalledRounds": 0,
+    "slowestMs": [
+      88,
+      141,
+      95,
+      93,
+      93,
+      90
+    ],
+    "statuses": {
+      "200": 20
+    }
+  },
+  "GET /public/shares/{token}/lines": {
+    "stalledRounds": 4,
+    "slowestMs": [
+      30083,
+      30061,
+      86,
+      30042,
+      68,
+      30038
+    ],
+    "statuses": {
+      "200": 4,
+      "500": 16
+    },
+    "stalled": [
+      {
+        "slowestMs": 30083,
+        "statuses": {
+          "200": 4,
+          "500": 16
+        }
+      },
+      {
+        "slowestMs": 30061,
+        "statuses": {
+          "200": 11,
+          "500": 9
+        }
+      },
+      {
+        "slowestMs": 30042,
+        "statuses": {
+          "200": 9,
+          "500": 11
+        }
+      },
+      {
+        "slowestMs": 30038,
+        "statuses": {
+          "200": 6,
+          "500": 14
+        }
+      }
+    ]
+  },
+  "poolTimeouts": 225,
+  "stalledRoutes": [
+    "GET /orgs/{id}/share-links",
+    "GET /boqs/{id}/share-links",
+    "GET /public/shares/{token}/lines"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "progressText": "Uploading 23 %",
+  "reloadWarning": null,
+  "modelPageAfterReload": "P-rob mxbu5y7c3293 OVERVIEW MODELS BOQS DECISIONS LIBRARY SETTINGS P-rob mxbu5y7c3293 › Models › Up179 reload mxbuqgr7be89 Up179 reload mxbuqgr7be89 ARCHITECTURE Remove model Upload new version Compare VERSION FILE UPLOADED BY STATUS USED BY ELEMENTS v1 S07-revit-arc-ifc4.ifc Dec 6, 2026, 2:02 PM Rob Est One WAITING FOR THE FILE Remove this version Archive Not used MODEL NAME DISCIPLINE Architectu",
+  "resumeHint": "This version is still waiting for its file. Choose S07-revit-arc-ifc4.ifc again: only the parts not sent yet go up.\n\nResume upload…",
+  "mismatchOtherName": "That is not this version's file: choose S07-revit-arc-ifc4.ifc (13,646,137 bytes).",
+  "mismatchSameNameOtherSize": "That is not this version's file: choose S07-revit-arc-ifc4.ifc (13,646,137 bytes).",
+  "afterBackUrl": "http://localhost:3000/qa-rob-mxbu5y7c3293/projects/01a24b64-bb7e-7f3f-9e7d-14a05c5a3c79/models",
+  "afterBack": {
+    "status": "awaiting_upload",
+    "putsDone": 0
+  },
+  "resumedSmall": {
+    "status": "processing",
+    "puts": 1
+  },
+  "large": {
+    "sizeBytes": 394697402,
+    "multipart": true,
+    "partsStartedBeforeClose": 6,
+    "partsDoneBeforeClose": 3,
+    "msToClose": 3337,
+    "partsTotal": 24,
+    "partSizeBytes": 16777216,
+    "heldByStorage": 3,
+    "resumeMs": 6449,
+    "partsSentOnResume": 21,
+    "afterResume": "processing",
+    "uploadError": null,
+    "stored": [
+      "394697402",
+      "processing",
+      ""
+    ],
+    "parseJob": "01a24b75-9bec-7378-9a8a-74ececfb67a1",
+    "cancel": 200
+  },
+  "finalVersions": [
+    [
+      "awaiting_upload",
+      "2"
+    ],
+    [
+      "ready",
+      "1"
+    ]
+  ],
+  "problems": []
+}
