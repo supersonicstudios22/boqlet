@@ -87,6 +87,7 @@ vi.mock("@/api/client", () => ({
     },
     POST: async (path: string, init: { body: { item: ManualItemRecord["item"] } }) => {
       requests.push(`POST ${path}`);
+      if (path === "/boqs/{boqId}/overrides/batch") return { data: { overrides: [], manualItems: [] } };
       if (path !== "/boqs/{boqId}/manual-items") throw notFound();
       const record = { id: "rec-1", boqId: "boq", item: init.body.item, createdAt: "2026-12-04T09:00:00Z" } as unknown as ManualItemRecord;
       saved.push(record);
@@ -118,6 +119,7 @@ afterEach(() => {
   saved.length = 0;
   requests.length = 0;
   search = "";
+  sessionStorage.clear();
 });
 
 const run = { id: "run", createdAt: RUN_AT, classifications: [], models: [] } as unknown as Run;
@@ -183,5 +185,30 @@ describe("a manual line saved in the server-grouped sheet (review G-057)", () =>
     expect(q("route-not-found")).toBeNull();
     expect(q("large-sheet")).not.toBeNull();
     expect(q("line-detail")?.querySelector("[data-testid=inline-error]")?.textContent).toContain(errors.codes.not_found);
+  });
+});
+
+describe("an edit refused because the session ended, in the server-grouped sheet (BUG-005, TF-146)", () => {
+  const kept = [{ apply: { overrides: [{ lineKey: "wall", description: "Wall after idle" }] }, undo: null }];
+
+  it("is offered again after signing in, and saved by \"Save again\"", async () => {
+    sessionStorage.setItem("boqlet-kept-edits:boq", JSON.stringify(kept));
+    const { q, click } = await mount();
+    expect(q("edit-unsaved")?.textContent).toContain("Your last change was not saved: you were signed out.");
+    expect(sessionStorage.getItem("boqlet-kept-edits:boq")).toBeNull();
+    await click("edit-unsaved-retry");
+    expect(requests).toContain("POST /boqs/{boqId}/overrides/batch");
+    expect(q("edit-unsaved")).toBeNull();
+  });
+
+  it("is dropped by Discard, and nothing is offered when nothing was kept", async () => {
+    sessionStorage.setItem("boqlet-kept-edits:boq", JSON.stringify(kept));
+    const first = await mount();
+    await first.click("edit-unsaved-discard");
+    expect(first.q("edit-unsaved")).toBeNull();
+    expect(requests).not.toContain("POST /boqs/{boqId}/overrides/batch");
+    act(() => root?.unmount());
+    const second = await mount();
+    expect(second.q("edit-unsaved")).toBeNull();
   });
 });

@@ -31,7 +31,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { fetchLineKeys, useLineGroups, useLinePages, usePresetVersion, type LineFilterQuery, type LineGroup, type RunLine } from "@/api/hooks/sheet";
 import type { Boq, Run } from "@/api/hooks/boqs";
 import { useDiff } from "@/api/hooks/diffs";
-import { useEditLines, useManualItems, useOverrides, useRemoveManualItem, useSaveManualItem, type LineOverride, type LineOverrideInput, type ManualItemRecord } from "@/api/hooks/edits";
+import { useManualItems, useOverrides, useRemoveManualItem, useSaveManualItem, type LineOverride, type LineOverrideInput, type ManualItemRecord } from "@/api/hooks/edits";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { InlineError } from "@/components/errors/inline-error";
 import { NativeSelect } from "@/components/native-select";
@@ -51,6 +51,7 @@ import { batchFor, cellEdit, DOUBLE_CLICK_MS, effectiveLines, restoreField, type
 import { FilterBar } from "./filter-bar";
 import { useSharedFilters } from "./filter-store";
 import { LineEdits, PendingLineDetail, type LineActions } from "./line-edits";
+import { takeKeptEdits, useKeptEditLines, type KeptEdit } from "./kept-edits";
 import { codeSystemOf, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, MANUAL_LINES, SEVERAL_STOREYS, shown, shownDescription, shownGroup, UNCLASSIFIED, type SheetFilters } from "./model";
 import { SourceTag } from "./source-tag";
 import { useSectionTicks } from "./section-ticks";
@@ -227,7 +228,8 @@ export function LargeSheet({
   const overrides = useOverrides(boq.id, rowsShown);
   const manual = useManualItems(boq.id, rowsShown);
   const lists = useCodeLists(run, rowsShown);
-  const editLines = useEditLines(boq.id);
+  // An edit refused because the session ended is kept in the tab the moment the 401 arrives (BUG-005).
+  const editLines = useKeptEditLines(boq.id);
   const saveManual = useSaveManualItem(boq.id);
   const removeManual = useRemoveManualItem(boq.id);
   const shownOverrides = showEdits ? (overrides.data ?? NO_OVERRIDES) : NO_OVERRIDES;
@@ -242,6 +244,13 @@ export function LargeSheet({
     for (const part of chunks([...changes])) {
       editLines.mutateAsync(batchFor(new Map(part), current).apply).catch((error: unknown) => toast.error(message(error)));
     }
+  };
+  // The edits kept when the person was signed out, offered again after signing in (TF-146): saved in order, or discarded.
+  const [kept, setKept] = useState<KeptEdit[]>(() => (typeof window === "undefined" || !editable ? [] : takeKeptEdits(boq.id)));
+  const sendKept = async () => {
+    const batches = kept;
+    setKept([]);
+    for (const b of batches) await editLines.mutateAsync(b.apply).catch((error: unknown) => toast.error(message(error)));
   };
   const change = (key: string, patch: Partial<LineOverrideInput>) => commit(new Map([[key, withChange(current.get(key), key, patch)]]));
   const changeMany = (keys: readonly string[], patch: (key: string) => Partial<LineOverrideInput>) => commit(new Map(keys.map((k) => [k, withChange(current.get(k), k, patch(k))])));
@@ -345,6 +354,17 @@ export function LargeSheet({
         <p className="max-w-[72ch] text-muted-foreground" role="note" data-testid="large-sheet-note">
           {t("large.note", { count: total })} {t("large.positionsNote")}
         </p>
+        {kept.length > 0 && (
+          <div role="alert" className="flex flex-wrap items-center gap-3 border-l-2 border-[var(--status-error)] pl-3" data-testid="edit-unsaved" data-count={kept.length}>
+            <span>{te("notSavedSignedOut", { count: kept.length })}</span>
+            <Button variant="outline" onClick={() => void sendKept()} disabled={editLines.isPending} data-testid="edit-unsaved-retry">
+              {te("retry")}
+            </Button>
+            <Button variant="ghost" onClick={() => setKept([])} data-testid="edit-unsaved-discard">
+              {te("discard")}
+            </Button>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <RovingToolbar label={t("filterBar")} className="flex flex-wrap items-center gap-2" data-testid="sheet-filter-bar">
             <label className="flex items-center gap-2">

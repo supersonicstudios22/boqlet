@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
-import { isUnavailable } from "@/api/errors";
+import { isApiError, isUnavailable } from "@/api/errors";
 import { keys } from "@/api/keys";
 
 export type LineOverride = Schemas["LineOverride"];
@@ -48,11 +48,23 @@ export const editRetry = {
  * Writes line edits. The overrides list updates optimistically, so an edit shows at once (F06 §6);
  * a refused one rolls back. The BoQ refreshes after (pending changes). One the API never answered
  * also rolls back, after `editRetry`; the sheet keeps it as not saved, with "Save again".
+ *
+ * `onSignedOut` gets a batch the API refused with a 401 (the session expired or was taken over), at once: before
+ * the global 401 handler starts the way to sign-in, and before the refetches below, after which the page is
+ * usually gone (BUG-005). Whoever wants to offer the edit again after signing in keeps it there (TF-146).
  */
-export function useEditLines(boqId: string) {
+export function useEditLines(boqId: string, options?: { onSignedOut?: (batch: EditBatch) => void }) {
   const client = useQueryClient();
+  const onSignedOut = options?.onSignedOut;
   return useMutation({
-    mutationFn: async (batch: EditBatch) => (await api.POST("/boqs/{boqId}/overrides/batch", { params: { path: { boqId } }, body: batch })).data!,
+    mutationFn: async (batch: EditBatch) => {
+      try {
+        return (await api.POST("/boqs/{boqId}/overrides/batch", { params: { path: { boqId } }, body: batch })).data!;
+      } catch (error) {
+        if (isApiError(error) && error.status === 401) onSignedOut?.(batch);
+        throw error;
+      }
+    },
     ...editRetry,
     onMutate: async (batch) => {
       await client.cancelQueries({ queryKey: keys.overrides(boqId) });

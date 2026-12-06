@@ -1,8 +1,11 @@
-import type { EditBatch } from "@/api/hooks/edits";
+"use client";
+
+import { useEditLines, type EditBatch } from "@/api/hooks/edits";
 
 /**
  * Edits the API refused because the session ended (a 401 while saving, TF-146), kept in this tab's
  * sessionStorage until the sheet of that BoQ opens again after signing in, which offers them again.
+ * `useKeptEditLines` keeps them the moment the 401 arrives, before the app can leave for sign-in (BUG-005).
  */
 export interface KeptEdit {
   apply: EditBatch;
@@ -38,4 +41,19 @@ export function takeKeptEdits(boqId: string): KeptEdit[] {
     /* blocked */
   }
   return list;
+}
+
+/** The inverse of a batch that is being sent, so a batch kept at a 401 can still be undone once it is saved. */
+const inverses = new WeakMap<EditBatch, EditBatch | null>();
+
+export function rememberUndo(apply: EditBatch, undo: EditBatch | null) {
+  inverses.set(apply, undo);
+}
+
+/**
+ * `useEditLines` for a sheet: a batch refused with a 401 is kept in the tab at once (with the inverse given to
+ * `rememberUndo`), so the sheet that opens after signing in offers it again (`takeKeptEdits`).
+ */
+export function useKeptEditLines(boqId: string) {
+  return useEditLines(boqId, { onSignedOut: (batch) => keepEdit(boqId, { apply: batch, undo: inverses.get(batch) ?? null }) });
 }

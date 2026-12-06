@@ -10,8 +10,8 @@ import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import type { Boq, Run } from "@/api/hooks/boqs";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEditLines, useManualItems, useOverrides, useRemoveManualItem, useSaveManualItem, type EditBatch, type LineOverride, type LineOverrideInput, type ManualItemRecord } from "@/api/hooks/edits";
-import { isApiError, isUnavailable } from "@/api/errors";
+import { useManualItems, useOverrides, useRemoveManualItem, useSaveManualItem, type EditBatch, type LineOverride, type LineOverrideInput, type ManualItemRecord } from "@/api/hooks/edits";
+import { isUnavailable } from "@/api/errors";
 import { keys as queryKeys } from "@/api/keys";
 import { useBoqPresence } from "@/features/boqs/presence";
 import { onApiResumed, onLineEdited } from "@/realtime/boq-events";
@@ -65,7 +65,7 @@ import { useNumberProblem } from "@/i18n/use-number-problem";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
-import { keepEdit, takeKeptEdits } from "./kept-edits";
+import { rememberUndo, takeKeptEdits, useKeptEditLines } from "./kept-edits";
 import { useRefocusWhenLost } from "@/lib/focus";
 import { useRegisterCommands } from "@/features/command-palette/commands";
 import { ColumnWidthsDialog } from "./column-widths-dialog";
@@ -258,7 +258,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const overrides = useOverrides(boq.id);
   const manual = useManualItems(boq.id);
   const lists = useCodeLists(run);
-  const editLines = useEditLines(boq.id);
+  const editLines = useKeptEditLines(boq.id);
   const saveManual = useSaveManualItem(boq.id);
   const removeManual = useRemoveManualItem(boq.id);
   // Edits are for the working version's current run, by leads and estimators (F06 §6, §11).
@@ -593,19 +593,21 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   /**
    * Sends one edit batch; once saved, its inverse (if any) goes on the undo stack. A batch the API
    * never answered, after the hook's retries, is kept as not saved (TF-183). mutateAsync, so every
-   * batch gets its outcome, not only the latest.
+   * batch gets its outcome, not only the latest. One refused because the session ended (expired or taken
+   * over) is kept in the tab by `useKeptEditLines` the moment the 401 arrives, before the app goes to sign-in
+   * (BUG-005): by the time this promise rejects the page is usually gone.
    */
-  const send = (apply: EditBatch, undo: EditBatch | null) =>
-    editLines.mutateAsync(apply).then(
+  const send = (apply: EditBatch, undo: EditBatch | null) => {
+    rememberUndo(apply, undo);
+    return editLines.mutateAsync(apply).then(
       () => {
         if (undo) pushUndo({ kind: "batch", apply, undo });
       },
       (error: unknown) => {
         if (isUnavailable(error)) setUnsaved((u) => [...u, { apply, undo }]);
-        // Signed out (expired or taken over): the app goes to sign-in; the edit waits in this tab.
-        else if (isApiError(error) && error.status === 401) keepEdit(boq.id, { apply, undo });
       },
     );
+  };
   const sendUnsaved = async () => {
     const batches = unsaved;
     setUnsaved([]);
