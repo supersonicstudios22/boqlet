@@ -6137,7 +6137,7 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
-        /** @description A line edit (F06 §6, P20). Omitted fields are not edited. `unit` needs `quantity` (409 unit_needs_quantity); `quantity` and `excluded` need a reason. */
+        /** @description A line edit (F06 §6, P20): the line's whole edit, which replaces the stored one, so a field left out goes back to the engine's value (how the sheet restores a field). In a batch with `importJobId` it is laid over the stored edit instead: an Excel import's proposals carry only the fields changed in the workbook, and the fields left out keep their stored values (QA BUG-003). `unit` needs `quantity` (409 unit_needs_quantity); `quantity` and `excluded` need a reason. */
         LineOverrideInput: {
             lineKey: string;
             /** @description null = force flagged */
@@ -12982,7 +12982,7 @@ export interface operations {
                     manualItems?: components["schemas"]["ManualItemInput"][];
                     /**
                      * Format: uuid
-                     * @description The `import_boq_edits` job of this BoQ whose proposals these are (F12): the change is audited as `edits.imported`, not `line.edited` (review D-25)
+                     * @description The `import_boq_edits` job of this BoQ whose proposals these are (F12): the change is audited as `edits.imported`, not `line.edited` (review D-25), and each override is laid over the line's stored edit instead of replacing it (QA BUG-003)
                      */
                     importJobId?: string;
                 };

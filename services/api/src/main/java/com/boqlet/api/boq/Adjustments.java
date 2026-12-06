@@ -98,6 +98,9 @@ class Adjustments {
                 """, Boolean.class, job, boq))) {
             throw bad("invalid_body", "The import job is not one of this BoQ's.");
         }
+        // QA BUG-003: an import's proposal carries only the fields changed in the workbook, so it is laid over the
+        // line's stored edit. Any other batch sends each line's whole edit (the sheet restores a field by leaving it out).
+        if (job != null) overrides.replaceAll((line, edit) -> over(before.get(line), edit));
         for (String line : safe(input.getRemoveOverrideLineKeys())) {
             database.update("DELETE FROM line_overrides WHERE boq_id = ? AND line_key = ?", boq, line);
         }
@@ -243,6 +246,24 @@ class Adjustments {
         if (input.getReason() != null && !input.getReason().isBlank()) output.put("reason", input.getReason().strip());
         if (suppliedQuantity) engineQuantityAtEdit(scope, key, output);
         return output;
+    }
+
+    /**
+     * An edit laid over the line's stored one (QA BUG-003): the fields it carries replace the stored ones, a code per
+     * classification, and everything else stays: the quantity edit with its reason and the engine quantity it was made
+     * on, the exclusion, the text, the place.
+     */
+    private static ObjectNode over(ObjectNode stored, ObjectNode edit) {
+        if (stored == null) return edit;
+        ObjectNode merged = stored.deepCopy();
+        edit.properties().forEach(field -> {
+            if (field.getKey().equals("codes") && merged.path("codes").isObject()) {
+                ((ObjectNode) merged.get("codes")).setAll((ObjectNode) field.getValue());
+            } else {
+                merged.set(field.getKey(), field.getValue());
+            }
+        });
+        return merged;
     }
 
     /**
