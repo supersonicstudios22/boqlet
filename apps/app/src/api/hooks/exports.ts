@@ -48,9 +48,11 @@ export type ExportChoice = "working" | "issue" | "issueCalculation";
 export const EXPORT_FORMATS = ["xlsx", "pdf", "csv", "dimsheet", "ifc"] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
 
-function exportBody(groupBy: string | null | undefined, choice: ExportChoice | undefined, format: ExportFormat = "xlsx") {
+export function exportBody(groupBy: string | null | undefined, choice: ExportChoice | undefined, format: ExportFormat = "xlsx", revision?: string) {
   return {
     format,
+    // QA BUG-108: the version the file is for; a saved version and the working one after it can share a run.
+    ...(revision ? { revisionId: revision } : {}),
     ...(groupBy ? { groupBy } : {}),
     ...(choice ? { profile: choice === "working" ? ("working" as const) : ("issue" as const) } : {}),
     ...(choice === "issueCalculation" ? { includeCalculation: true } : {}),
@@ -60,9 +62,9 @@ function exportBody(groupBy: string | null | undefined, choice: ExportChoice | u
 /** F12: a run's BoQ Excel (the `export_xlsx` job), downloaded when it is written. No choice: the run's default. */
 export function useExportRun(runId: string) {
   return useMutation({
-    mutationFn: async ({ groupBy, choice, run, format }: { groupBy?: string | null; choice?: ExportChoice; run?: string; format?: ExportFormat }) => {
+    mutationFn: async ({ groupBy, choice, run, format, revision }: { groupBy?: string | null; choice?: ExportChoice; run?: string; format?: ExportFormat; revision?: string }) => {
       const id = run ?? runId;
-      return downloadWhenDone((await api.POST("/runs/{runId}/exports", { params: { path: { runId: id } }, body: exportBody(groupBy, choice, format), headers: idempotencyHeaders(`exportRun:${id}`, { groupBy: groupBy ?? null, choice: choice ?? null, format: format ?? "xlsx" }) })).data!);
+      return downloadWhenDone((await api.POST("/runs/{runId}/exports", { params: { path: { runId: id } }, body: exportBody(groupBy, choice, format, revision), headers: idempotencyHeaders(`exportRun:${id}`, { groupBy: groupBy ?? null, choice: choice ?? null, format: format ?? "xlsx", ...(revision ? { revision } : {}) }) })).data!);
     },
   });
 }

@@ -93,7 +93,17 @@ public class BoqExports {
      */
     @Transactional
     public Job startRun(UUID runId, UUID actor, String groupBy, String profile, boolean calculation, String format) {
-        if (format == null || format.equals("xlsx")) return startRun(runId, actor, groupBy, profile, calculation);
+        return startRun(runId, actor, groupBy, profile, calculation, format, null);
+    }
+
+    /**
+     * `revisionId`: the version the file is for (QA BUG-108). Right after a version is saved the working version has
+     * no run of its own and shares the saved one's, so the run alone does not say whose file is wanted: without it
+     * the working version's, with it the named version's (its label, note and time; listed with it).
+     */
+    @Transactional
+    public Job startRun(UUID runId, UUID actor, String groupBy, String profile, boolean calculation, String format, UUID revisionId) {
+        if (format == null || format.equals("xlsx")) return startRun(runId, actor, groupBy, profile, calculation, revisionId);
         if (!FORMATS.containsKey(format)) {
             throw new com.boqlet.api.http.ApiException(HttpStatus.BAD_REQUEST, "invalid_body", "Unknown export format.", Map.of("format", format));
         }
@@ -103,8 +113,11 @@ public class BoqExports {
             throw new com.boqlet.api.http.ApiException(HttpStatus.BAD_REQUEST, "invalid_body",
                     "groupBy is not a classification of this run, ~storey or ~rule.", Map.of("groupBy", groupBy));
         }
-        var scope = boqs.bill(run.boq(), actor);
-        if (!runId.equals(scope.revision().run())) scope = boqs.revision(run.run().getRevisionId(), actor);
+        var scope = named(run, actor, revisionId);
+        if (scope == null) {
+            scope = boqs.bill(run.boq(), actor);
+            if (!runId.equals(scope.revision().run())) scope = boqs.revision(run.run().getRevisionId(), actor);
+        }
         var version = scope.revision();
         boolean saved = version.status() == RevisionStatus.ISSUED;
         var entry = schedule(scope, run, actor, groupBy, saved, version.label(), saved ? version.issueNote() : null,
@@ -120,7 +133,29 @@ public class BoqExports {
      */
     @Transactional
     public Job startRun(UUID runId, UUID actor, String groupBy, String profile, boolean calculation) {
+        return startRun(runId, actor, groupBy, profile, calculation, (UUID) null);
+    }
+
+    /** The version an export names, checked to be one this run is of; null when the request names none. */
+    private BoqAccess.Scope named(RunCatalog.Entry run, UUID actor, UUID revisionId) {
+        if (revisionId == null) return null;
+        UUID runId = run.run().getId();
+        var scope = boqs.revision(revisionId, actor);
+        var version = scope.revision();
+        boolean saved = version.status() == RevisionStatus.ISSUED;
+        UUID of = !saved ? version.run() : version.frozen() == null || version.frozen().getRunId() == null ? version.run()
+                : version.frozen().getRunId();
+        if (!scope.bill().id().equals(run.boq()) || !runId.equals(of)) {
+            throw new com.boqlet.api.http.ApiException(HttpStatus.BAD_REQUEST, "invalid_body",
+                    "revisionId is not a version this run belongs to.", Map.of("field", "revisionId"));
+        }
+        return scope;
+    }
+
+    @Transactional
+    public Job startRun(UUID runId, UUID actor, String groupBy, String profile, boolean calculation, UUID revisionId) {
         var run = runs.visible(runId, actor);
+        var named = named(run, actor, revisionId);
         var systems = run.run().getClassifications() == null ? List.<PublicShareSystemsInner>of() : run.run().getClassifications();
         if (groupBy != null && !builtIn(groupBy) && systems.stream().noneMatch(system -> groupBy.equals(system.getId()))) {
             throw new com.boqlet.api.http.ApiException(HttpStatus.BAD_REQUEST, "invalid_body",
@@ -137,6 +172,15 @@ public class BoqExports {
                 ORDER BY r.number LIMIT 1
                 """, (row, index) -> new Frozen(row.getObject("job_id", UUID.class), row.getString("status"),
                         row.getObject("revision_id", UUID.class)), runId.toString(), runId).stream().findFirst().orElse(null);
+        if (named != null) {
+            // The request says whose file it wants: the named saved version's frozen file, or none for the working version.
+            frozen = named.revision().status() != RevisionStatus.ISSUED ? null : database.query("""
+                    SELECT e.job_id, j.status, r.id AS revision_id FROM boq_revisions r
+                    JOIN exports e ON e.id = (r.frozen->'exportIds'->>0)::uuid LEFT JOIN jobs j ON j.id = e.job_id
+                    WHERE r.id = ? AND e.job_id IS NOT NULL
+                    """, (row, index) -> new Frozen(row.getObject("job_id", UUID.class), row.getString("status"),
+                            row.getObject("revision_id", UUID.class)), revisionId).stream().findFirst().orElse(null);
+        }
         if (frozen != null && (WORKING.equals(profile) || calculation)) {
             var saved = boqs.revision(frozen.revision(), actor);
             var version = saved.revision();
@@ -156,8 +200,8 @@ public class BoqExports {
             return jobs.get(rebuilt.job(), actor);
         }
         if (frozen != null) return jobs.get(frozen.job(), actor);
-        var scope = boqs.bill(run.boq(), actor);
-        if (!runId.equals(scope.revision().run()) || scope.revision().status() == RevisionStatus.ISSUED) {
+        var scope = named != null ? named : boqs.bill(run.boq(), actor);
+        if (named == null && (!runId.equals(scope.revision().run()) || scope.revision().status() == RevisionStatus.ISSUED)) {
             scope = boqs.revision(run.run().getRevisionId(), actor);
         }
         var entry = schedule(scope, run, actor, groupBy, false, scope.revision().label(), null, null, actor,

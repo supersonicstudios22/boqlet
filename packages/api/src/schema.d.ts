@@ -11957,6 +11957,11 @@ export interface operations {
                      */
                     profile?: "issue" | "working";
                     /**
+                     * Format: uuid
+                     * @description The version the file is for (QA BUG-108): a saved version frozen with this run, or the working version whose current run it is; the file takes that version's label, note and time and is listed with it. A saved version's default (`profile` left out) is its frozen file. Another revision: `400 invalid_body` (`details.field`). Left out: the working version when the run is its current run (also when the last saved version shares it), else the saved version frozen with the run
+                     */
+                    revisionId?: string;
+                    /**
                      * @description With `issue`: add the Calculation sheet (every line's formula and elements), or a PDF's Calculation pages (review E-22)
                      * @default false
                      */

@@ -60,7 +60,8 @@ class ExportController implements ExportsApi {
                 () -> runs.visible(run, actor), () -> exports.startRun(run, actor, request == null ? null : request.getGroupBy(),
                         request == null || request.getProfile() == null ? null : request.getProfile().getValue(),
                         request != null && Boolean.TRUE.equals(request.getIncludeCalculation()),
-                        request == null || request.getFormat() == null ? "xlsx" : request.getFormat().getValue())));
+                        request == null || request.getFormat() == null ? "xlsx" : request.getFormat().getValue(),
+                        request == null ? null : request.getRevisionId())));
     }
 
     @Override

@@ -61,10 +61,11 @@ export function ExportsTab({ boq }: { boq: Boq }) {
     const id = toast.loading(t("exporting"));
     exporting.mutate({ groupBy, choice, format }, { onSuccess: (e) => toast.success(t("exported", { file: e.fileName }), { id }), onError: (err) => toast.error(message(err), { id }) });
   };
-  const exportSaved = (saved: { id: string; classifications?: { id: string }[] | null }) => {
+  // The saved version is named: the working version after it shares its run until it is generated (QA BUG-108).
+  const exportSaved = (revision: string, saved: { id: string; classifications?: { id: string }[] | null }) => {
     const id = toast.loading(t("exporting"));
     exporting.mutate(
-      { run: saved.id, groupBy: saved.classifications?.[0]?.id ?? GROUP_STOREY, choice: "working" },
+      { run: saved.id, revision, groupBy: saved.classifications?.[0]?.id ?? GROUP_STOREY, choice: "working" },
       { onSuccess: (e) => toast.success(t("exported", { file: e.fileName }), { id }), onError: (err) => toast.error(message(err), { id }) },
     );
   };
@@ -134,7 +135,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="label-caps">{r.status === "issued" ? t("saved", { label: r.label }) : t("workingFiles", { label: r.label })}</h3>
               {r.status === "issued" && r.currentRun && (
-                <Button variant="ghost" size="sm" onClick={() => exportSaved(r.currentRun!)} disabled={exporting.isPending} data-testid="exports-saved-working">
+                <Button variant="ghost" size="sm" onClick={() => exportSaved(r.id, r.currentRun!)} disabled={exporting.isPending} data-testid="exports-saved-working">
                   <Download aria-hidden />
                   {t("savedWorking")}
                 </Button>

@@ -82,6 +82,16 @@ describe("the Exports tab's grouping", () => {
     data.revisions = [{ id: "r1", label: "A", status: "issued", currentRun: { id: "run1", classifications: [] } }];
     const host = await tab([]);
     await click(host.querySelector("[data-testid=exports-saved-working]")!);
-    expect(data.sent).toEqual([{ run: "run1", groupBy: "~storey", choice: "working" }]);
+    expect(data.sent).toEqual([{ run: "run1", revision: "r1", groupBy: "~storey", choice: "working" }]);
+  });
+
+  it("names the saved version whose working workbook it asks for, also when the working version shares its run (QA BUG-108)", async () => {
+    data.revisions = [
+      { id: "r2", label: "B", status: "draft", currentRun: { id: "run2", classifications: [] } },
+      { id: "r1", label: "A", status: "issued", currentRun: { id: "run2", classifications: [] } },
+    ];
+    const host = await tab([]);
+    await click(host.querySelector("[data-label=A] [data-testid=exports-saved-working]")!);
+    expect(data.sent).toEqual([{ run: "run2", revision: "r1", groupBy: "~storey", choice: "working" }]);
   });
 });

@@ -33,7 +33,8 @@
     `_working` or `_issue-calculation`; the frozen file stays the one in `frozen.exportIds`. Saved versions from before this change keep the file they were saved with.
   - The Exports tab offers "Working workbook (all sheets)", "To send: cover and bill" and "To send,
     with the calculation" for the working version, and "Working workbook of this version" for each saved
-    one. The share dialog offers which Excel the share page gives (F18).
+    one (the request names the saved version, `revisionId`: the working version after it shares its run
+    until it is generated, QA BUG-108). The share dialog offers which Excel the share page gives (F18).
 
 - **Ref column** (review C-23, D125): each line's position number as the sheet shows it (the section's code, the
   code list's separator and a running number: "B.02.3"; 1, 2, 3 without a classification, written as numbers);
