@@ -36,7 +36,6 @@ describe("request limits (C08)", () => {
   // Each form field the API limits, found by its id or test id, carries the limit.
   const fields: [file: string, anchor: string, limit: keyof typeof LIMITS][] = [
     ["src/auth/adapters/native.tsx", 'name="name"', "personName"],
-    ["app/(app)/account/page.tsx", 'id="account-name"', "personName"],
     ["app/(app)/onboarding/page.tsx", 'id="org-name"', "name"],
     ["src/features/settings/general-settings.tsx", 'id="org-name"', "name"],
     ["app/(app)/[org]/projects/new/page.tsx", 'id="project-name"', "name"],
@@ -67,5 +66,19 @@ describe("request limits (C08)", () => {
     }
     expect(tags.size, anchor).toBe(1);
     expect([...tags.values()][0]).toContain(`maxLength={LIMITS.${limit}}`);
+  });
+
+  // The name on /account carries the limit as a message instead: a `maxLength` would cut a paste without a word
+  // (QA BUG-057), so the form compares the name with the limit, marks the input and saves nothing over it
+  // (`profile-form.test.tsx` shows the behaviour).
+  it("src/features/account/profile-form.tsx id=\"account-name\"", () => {
+    const text = source("src/features/account/profile-form.tsx");
+    const at = text.search(/<Input\s+id="account-name"/);
+    expect(at).toBeGreaterThan(0);
+    const tag = text.slice(at, text.indexOf("/>", at));
+    expect(tag).not.toContain("maxLength");
+    expect(tag).toContain("aria-invalid={tooLong || undefined}");
+    expect(text).toContain("const tooLong = name.trim().length > LIMITS.personName;");
+    expect(text).toContain("if (!tooLong) save.mutate();");
   });
 });

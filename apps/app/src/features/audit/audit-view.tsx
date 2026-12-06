@@ -10,6 +10,7 @@ import { saveFile } from "@/api/hooks/exports";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { VirtualRows } from "@/components/virtual-rows";
 import { InlineError } from "@/components/errors/inline-error";
@@ -179,9 +180,12 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
                   ) : null}
                 </span>
               )}
-              <span role="cell" className="truncate text-muted-foreground" title={e.action === "org.updated" ? changeText(e.data) : undefined} data-testid="audit-details">
-                {e.action === "org.updated" ? changeText(e.data) : details(e.data)}
-              </span>
+              {/* The truncated change's full text on hover; the cell's own text is the same for a screen reader. */}
+              <Tooltip content={e.action === "org.updated" ? changeText(e.data) : undefined}>
+                <span role="cell" className="truncate text-muted-foreground" data-testid="audit-details">
+                  {e.action === "org.updated" ? changeText(e.data) : details(e.data)}
+                </span>
+              </Tooltip>
             </div>
           )}
         />
