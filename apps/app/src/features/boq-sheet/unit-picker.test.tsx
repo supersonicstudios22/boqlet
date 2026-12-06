@@ -71,8 +71,13 @@ describe("QA BUG-031 the Unit cell's picker", () => {
     type("pcs");
     enter();
     expect(commit).toHaveBeenCalledWith("pcs");
-    expect(toasts.error).toHaveBeenCalledWith("“pcs” is not a unit", expect.anything());
+    // The reason stays while the editor is open, and goes with it.
+    expect(toasts.error).toHaveBeenCalledWith("“pcs” is not a unit", expect.objectContaining({ duration: Infinity }));
     expect(onCancel).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(input);
+    toasts.dismiss.mockClear();
+    act(() => root!.unmount());
+    root = null;
+    expect(toasts.dismiss).toHaveBeenCalledTimes(1);
   });
 });

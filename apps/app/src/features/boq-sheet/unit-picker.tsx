@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo } from "react";
 import { toast } from "sonner";
 import { SearchPicker, type PickItem } from "@/features/questions/search-picker";
 import { UNIT_CHOICES } from "@/i18n/unit-choices";
@@ -53,8 +53,10 @@ export function UnitCellPicker({
   "data-testid": string;
 }) {
   const items = useMemo(() => unitItems(unitLabel), [unitLabel]);
-  // One toast per editor: refusing again replaces the message instead of stacking another.
+  // One toast per editor: refusing again replaces the message instead of stacking another. It stays while the editor
+  // is open with the refused text (the editor has no room for the reason in its cell), and goes with the editor.
   const problemToast = useId();
+  useEffect(() => () => void toast.dismiss(problemToast), [problemToast]);
   return (
     <SearchPicker
       items={items}
@@ -66,7 +68,7 @@ export function UnitCellPicker({
       }}
       onUnmatched={(typed) => {
         const refused = onCommit(typed);
-        if (refused) toast.error(refused, { id: problemToast });
+        if (refused) toast.error(refused, { id: problemToast, duration: Infinity });
       }}
       onDismiss={onCancel}
       autoFocus

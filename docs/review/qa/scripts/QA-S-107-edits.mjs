@@ -77,6 +77,9 @@ const pcsAlert = await page.locator('[role="alert"]:not(#__next-route-announcer_
 t.ok(unitNow !== "pcs", "the unknown unit pcs is not stored (A-28)", { unitNow, batch: pcsBatch?.status, answer: pcsBatch?.answer?.slice(0, 160) });
 t.ok(pcsAlert.join(" ").trim().length > 0, "the unknown unit is refused with a message", pcsAlert.join(" | ").slice(0, 200));
 await qa.shot(page, "QA-S-107-unit-pcs");
+// The refused unit keeps its editor open (BUG-031's fix): the first Escape leaves the editor, the second closes the
+// line's detail, as the one Escape did while "pcs" was still accepted and the editor closed by itself.
+if (await page.getByTestId("cell-editor").count()) await page.keyboard.press("Escape").catch(() => {});
 await page.keyboard.press("Escape").catch(() => {});
 posLog.afterEdits = await positions();
 
