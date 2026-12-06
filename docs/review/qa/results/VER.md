@@ -126,3 +126,7 @@ Agent: wave 1, 2026-12-06. Stack: main at 0be8ff1b, production app build, local 
   tasks failed. It recovered by itself. Load from all wave-1 agents at once; not filed in VER, but the orchestrator
   may want a load scenario on the 10-connection pool.
 - **Platform settings:** none changed. Org settings changed only on the area's own orgs.
+
+## Rerun
+
+- **QA-S-131/132, 2026-12-06 ~12:30 UTC (PRJ rerun agent):** `node docs/review/qa/scripts/QA-S-131-132-model-version-and-changes.mjs` with the VER agent's last fixes, queue nearly idle: **QA-S-132 PASS (17/17), QA-S-131 PASS (37/37)** in 82 s. The edited wall line reports `changed`, 18.69 → 20.56 m² (`engineQuantity` 18.69, delta 1.87, +10.0 %, cause `override_changed`); the uploader got one `boq.new_version_available` notice; no email to the lead (in-app only, as built). No app failure: VER's table is unchanged, no VER-6.

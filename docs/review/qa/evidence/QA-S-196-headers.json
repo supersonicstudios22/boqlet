@@ -1,0 +1,32 @@
+{
+  "/": {
+    "status": 200,
+    "reportOnly": "default-src 'self'; script-src 'self' 'nonce-FXTCo/uU0CcOxHrMfVX1mw==' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report",
+    "enforced": "frame-ancestors 'none'"
+  },
+  "/sign-in": {
+    "status": 200,
+    "reportOnly": "default-src 'self'; script-src 'self' 'nonce-+cabaidJl6aFcIaL78IPdw==' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report",
+    "enforced": "frame-ancestors 'none'"
+  },
+  "/qa-ui-mxbl5w6220b9": {
+    "status": 200,
+    "reportOnly": "default-src 'self'; script-src 'self' 'nonce-ww97E87nZ9KO2vKJRsOFGw==' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report",
+    "enforced": "frame-ancestors 'none'"
+  },
+  "/qa-ui-mxbl5w6220b9/projects/01a24a7e-11": {
+    "status": 200,
+    "reportOnly": "default-src 'self'; script-src 'self' 'nonce-jHcqUw8Egj6URhtHvuJmEg==' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report",
+    "enforced": "frame-ancestors 'none'"
+  },
+  "/s/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsL": {
+    "status": 200,
+    "reportOnly": "default-src 'self'; script-src 'self' 'nonce-WYLlxvGSFRm1+6pEMCSqMg==' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report",
+    "enforced": "frame-ancestors 'none'"
+  },
+  "/terms": {
+    "status": 200,
+    "reportOnly": "default-src 'self'; script-src 'self' 'nonce-cx+s4doXbLuEotT+bFbYqg==' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report",
+    "enforced": "frame-ancestors 'none'"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "runSeconds1": 9.485,
+  "run1": "needs_input",
+  "run2": "needs_input",
+  "run3": "complete",
+  "questions1": {
+    "alignment*": 1,
+    "contradiction*": 4,
+    "duplicate_conflict*": 2,
+    "unknown_name*": 3,
+    "contradiction": 5,
+    "duplicate_conflict": 13,
+    "unknown_name": 22,
+    "unmatched": 29
+  },
+  "overlaps": [
+    {
+      "id": "overlap:architecture|structure:IfcSlab",
+      "occurrences": 1,
+      "blocking": true
+    }
+  ],
+  "otherAnswers": {
+    "contradiction:area:IfcSlab:Pad 2": "geometry",
+    "contradiction:area:IfcSlab:Warm Roof - Timber": "geometry",
+    "contradiction:thickness:IfcSlab:3800 x 3800 x 600mm": "geometry",
+    "contradiction:thickness:IfcSlab:Monolithic Landing:220mm Thickness": "geometry",
+    "name:type_name:Wall - Timber Clad": "wall.external",
+    "name:type_name:SIP 202mm Wall - conc clad": "wall.external",
+    "name:layer_material:Rubble": "unspecified"
+  },
+  "vsBaseline": {
+    "added": [],
+    "removed": [],
+    "changed": []
+  },
+  "run1to2": {
+    "added": [
+      "paint-walls | wall.external | m2"
+    ],
+    "removed": [
+      "columns-concrete | M_1000 |  | m3",
+      "paint-walls | None | m2",
+      "formwork-columns | columns-concrete | M_1000 |  | m3 | m2"
+    ],
+    "changed": [
+      {
+        "key": "walls | CL_W1 | True |  | m2",
+        "from": 455.49,
+        "to": 325.91,
+        "elements": [
+          11,
+          9
+        ]
+      },
+      {
+        "key": "formwork-walls | m2",
+        "from": 1296.48,
+        "to": 1037.31,
+        "elements": [
+          21,
+          19
+        ]
+      }
+    ]
+  },
+  "run2to3": {
+    "added": [],
+    "removed": [],
+    "changed": [
+      {
+        "key": "slabs | Pad 2 |  | m2",
+        "from": 436.76,
+        "to": 149.42,
+        "elements": [
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "ids": {
+    "project": "01a24a86-063d-7387-9a27-cc7339e9974f",
+    "boq": "01a24a86-0b6e-7990-b4f6-7276c4cf1e01",
+    "runs": [
+      "01a24a86-12ed-7b66-b923-a52040b2b4c8",
+      "01a24a86-5963-7c19-bebb-8f5631737574",
+      "01a24a86-d4ab-7195-a004-681d7a04b573"
+    ]
+  }
+}

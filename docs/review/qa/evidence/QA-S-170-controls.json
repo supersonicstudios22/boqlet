@@ -1,0 +1,383 @@
+{
+  "hiddenWhenSuspended": {
+    "owner · dashboard": [
+      "New project"
+    ],
+    "owner · projects": [
+      "New project"
+    ],
+    "owner · models": [
+      "Choose files…",
+      "INPUT",
+      "Add an empty model…",
+      "Upload new version"
+    ],
+    "owner · model": [
+      "Remove model",
+      "INPUT",
+      "Upload new version",
+      "Architecture Building services Structure",
+      "Save",
+      "Edit scope"
+    ],
+    "owner · boq": [
+      "Generate again",
+      "Save version",
+      "Share",
+      "More actions",
+      "Add line",
+      "Import lines",
+      "Select all shown lines",
+      "Add a line to Default Building Storey",
+      "Select line “Wall, -, 300 mm”",
+      "Select line “Window -, Window for Test Example”",
+      "Add a line to No storey",
+      "Select line “Site setup and welfare”",
+      "Select line “Scaffolding”",
+      "Select line “Landscaping (provisional)”"
+    ],
+    "owner · project settings": [
+      "Save changes",
+      "Rule set",
+      "Version",
+      "Add to Classifications…",
+      "Remove",
+      "Add to Dictionaries…",
+      "Lead Estimator Approver Viewer",
+      "Add",
+      "Choose a team QA ADM team mxbsjsly0e99 · 0 people ",
+      "Select QA ADM 2 est",
+      "Role of QA ADM 2 est",
+      "Select QA ADM 2 owner",
+      "Role of QA ADM 2 owner",
+      "Archive project"
+    ],
+    "owner · library": [
+      "Answers across projects",
+      "Guided setup",
+      "New rule set",
+      "Make a copy",
+      "A"
+    ],
+    "owner · org general": [
+      "Save changes",
+      "Delete organisation…"
+    ],
+    "owner · members": [
+      "INPUT",
+      "Owner Admin Library editor Member",
+      "Invite",
+      "Role of QA ADM 2 est",
+      "Remove QA ADM 2 est",
+      "New team",
+      "Edit",
+      "Delete"
+    ],
+    "est · dashboard": [
+      "New project"
+    ],
+    "est · projects": [
+      "New project"
+    ],
+    "est · models": [
+      "Choose files…",
+      "INPUT",
+      "Add an empty model…",
+      "Upload new version"
+    ],
+    "est · model": [
+      "Remove model",
+      "INPUT",
+      "Upload new version",
+      "Architecture Building services Structure",
+      "Save",
+      "Edit scope"
+    ],
+    "est · boq": [
+      "Generate again",
+      "Save version",
+      "Share",
+      "Add line",
+      "Import lines",
+      "Select all shown lines",
+      "Add a line to Default Building Storey",
+      "Select line “Wall, -, 300 mm”",
+      "Select line “Window -, Window for Test Example”",
+      "Add a line to No storey",
+      "Select line “Site setup and welfare”",
+      "Select line “Scaffolding”",
+      "Select line “Landscaping (provisional)”"
+    ]
+  },
+  "writeLookingStillVisible": {},
+  "refused": [
+    {
+      "label": "rename the org",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "invite a member",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "create a team",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "rename a team",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "create a project",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "edit the project",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "add a model",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "upload a model version",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "create a BoQ",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "edit a line",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "add a manual line",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "comment",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "generate a run",
+      "status": 409,
+      "code": "org_suspended"
+    },
+    {
+      "label": "create a share link",
+      "status": 409,
+      "code": "org_suspended"
+    }
+  ],
+  "before": {
+    "dashboard": [
+      "INPUT",
+      "Explore the sample",
+      "New project"
+    ],
+    "projects": [
+      "Explore the sample",
+      "New project",
+      "Search projects",
+      "Status"
+    ],
+    "project": [],
+    "models": [
+      "Choose files…",
+      "INPUT",
+      "Add an empty model…",
+      "Upload new version"
+    ],
+    "model": [
+      "Remove model",
+      "INPUT",
+      "Upload new version",
+      "Compare v1",
+      "Architecture Building services Structure",
+      "Save",
+      "Edit scope"
+    ],
+    "boq": [
+      "Generate again",
+      "Save version",
+      "Share",
+      "More actions",
+      "Show less",
+      "Dismiss",
+      "Storey Measured as No grouping",
+      "Filters",
+      "Search description or code",
+      "Add line",
+      "Import lines",
+      "Excel",
+      "Model",
+      "Columns",
+      "Select all shown lines",
+      "DESCRIPTION",
+      "UNIT",
+      "QUANTITY",
+      "Default Building Storey 2 lines",
+      "Add a line to Default Building Storey",
+      "Select line “Wall, -, 300 mm”",
+      "Select line “Window -, Window for Test Example”",
+      "No storey 3 lines",
+      "Add a line to No storey",
+      "Select line “Site setup and welfare”",
+      "Select line “Scaffolding”",
+      "Select line “Landscaping (provisional)”",
+      "Fit",
+      "Section box",
+      "Show all",
+      "INPUT",
+      "By element type Coverage Code group Source Edited",
+      "All storeys Default Building Storey",
+      "Measured 2"
+    ],
+    "decisions": [],
+    "project settings": [
+      "INPUT",
+      "Country",
+      "Currency",
+      "Metric Imperial",
+      "Save changes",
+      "Rule set",
+      "Version",
+      "Add to Classifications…",
+      "Remove",
+      "Add to Dictionaries…",
+      "Lead Estimator Approver Viewer",
+      "Add",
+      "Choose a team QA ADM team mxbsjsly0e99 · 0 people ",
+      "Select QA ADM 2 est",
+      "Role of QA ADM 2 est",
+      "Select QA ADM 2 owner",
+      "Role of QA ADM 2 owner",
+      "Archive project"
+    ],
+    "library": [
+      "Answers across projects",
+      "Guided setup",
+      "RULE SETS",
+      "CLASSIFICATIONS",
+      "DICTIONARIES",
+      "FEDERATION",
+      "RESOLUTION",
+      "Layer",
+      "INPUT",
+      "New rule set",
+      "Make a copy",
+      "A"
+    ],
+    "org general": [
+      "INPUT",
+      "Currency",
+      "Country",
+      "Metric Imperial",
+      "Point (12.5) Comma (12,5)",
+      "Narrow space (3 800) Space (3 800) Comma (3,800) P",
+      "Every member Owners, admins and project leads",
+      "Any preset The firm's own presets only Only the pr",
+      "boqlet's setting 15 minutes 30 minutes 1 hour 2 ho",
+      "Save changes",
+      "Export all data",
+      "Delete organisation…"
+    ],
+    "members": [
+      "INPUT",
+      "Owner Admin Library editor Member",
+      "Invite",
+      "Role of QA ADM 2 est",
+      "Remove QA ADM 2 est",
+      "New team",
+      "Edit",
+      "Delete"
+    ],
+    "billing": [
+      "Request this plan"
+    ]
+  },
+  "during": {
+    "dashboard": [
+      "INPUT",
+      "Explore the sample"
+    ],
+    "projects": [
+      "Explore the sample",
+      "Search projects",
+      "Status"
+    ],
+    "project": [],
+    "models": [],
+    "model": [
+      "Compare v1"
+    ],
+    "boq": [
+      "Show less",
+      "Dismiss",
+      "Storey Measured as No grouping",
+      "Filters",
+      "Search description or code",
+      "Excel",
+      "Model",
+      "Columns",
+      "DESCRIPTION",
+      "UNIT",
+      "QUANTITY",
+      "Default Building Storey 2 lines",
+      "No storey 3 lines",
+      "Fit",
+      "Section box",
+      "Show all",
+      "INPUT",
+      "By element type Coverage Code group Source Edited",
+      "All storeys Default Building Storey",
+      "Measured 2"
+    ],
+    "decisions": [],
+    "project settings": [
+      "INPUT",
+      "Country",
+      "Currency",
+      "Metric Imperial"
+    ],
+    "library": [
+      "RULE SETS",
+      "CLASSIFICATIONS",
+      "DICTIONARIES",
+      "FEDERATION",
+      "RESOLUTION",
+      "Layer",
+      "INPUT"
+    ],
+    "org general": [
+      "INPUT",
+      "Currency",
+      "Country",
+      "Metric Imperial",
+      "Point (12.5) Comma (12,5)",
+      "Narrow space (3 800) Space (3 800) Comma (3,800) P",
+      "Every member Owners, admins and project leads",
+      "Any preset The firm's own presets only Only the pr",
+      "boqlet's setting 15 minutes 30 minutes 1 hour 2 ho",
+      "Export all data",
+      "Download"
+    ],
+    "members": [],
+    "billing": [
+      "Request this plan"
+    ]
+  }
+}

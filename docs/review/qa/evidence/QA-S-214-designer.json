@@ -1,0 +1,426 @@
+{
+  "org": {
+    "id": "01a24b50-8c67-7f0f-9450-d7488d6a63d1",
+    "slug": "qa-per-des-mxbtdm2q0744"
+  },
+  "project": "01a24b50-9541-79a9-9f0c-006f33be9e19",
+  "dense": "01a24b50-af96-7550-8f4c-ad5892f96b03",
+  "lines": 600,
+  "densities": {
+    "compact": {
+      "heights": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "visibleRows": 18
+    },
+    "default": {
+      "heights": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "visibleRows": 15
+    },
+    "comfortable": {
+      "heights": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+      ],
+      "visibleRows": 13
+    }
+  },
+  "tags": [
+    {
+      "where": "sheet",
+      "text": "A · WORKING",
+      "kind": "working"
+    },
+    {
+      "where": "questions",
+      "text": "A · WORKING",
+      "kind": "working"
+    },
+    {
+      "where": "questions",
+      "text": "INFO",
+      "kind": "quiet"
+    },
+    {
+      "where": "questions",
+      "text": "INFO",
+      "kind": "quiet"
+    },
+    {
+      "where": "questions",
+      "text": "",
+      "kind": "quiet"
+    },
+    {
+      "where": "versions",
+      "text": "A · WORKING",
+      "kind": "working"
+    },
+    {
+      "where": "issued-versions",
+      "text": "B · WORKING · LAST SAVED A",
+      "kind": "working"
+    },
+    {
+      "where": "questions-all",
+      "text": "A · WORKING",
+      "kind": "working"
+    },
+    {
+      "where": "questions-all",
+      "text": "INFO",
+      "kind": "quiet"
+    },
+    {
+      "where": "questions-all",
+      "text": "INFO",
+      "kind": "quiet"
+    },
+    {
+      "where": "questions-all",
+      "text": "",
+      "kind": "quiet"
+    }
+  ],
+  "empty": {
+    "project-without-models": {
+      "text": "Nothing here yet OVERVIEW MODELS BOQS DECISIONS LIBRARY SETTINGS Drop IFC files here Each file becomes a model named after it, with the file as its first version; drop several for a federated set (.ifc or .ifczip). To add a new version of a model, drop its file on the model's row. Choose files… Add an empty model… No models yet. Drop the project's IFC files above: each becomes a model.",
+      "actions": [
+        "OVERVIEW",
+        "MODELS",
+        "BOQS",
+        "DECISIONS",
+        "LIBRARY",
+        "SETTINGS",
+        "Choose files…",
+        "Add an empty model…"
+      ],
+      "errored": false
+    },
+    "project-without-boqs": {
+      "text": "Nothing here yet OVERVIEW MODELS BOQS DECISIONS LIBRARY SETTINGS Bills of quantities New BoQ Add a model and upload a version first: a BoQ is built from ready model versions.",
+      "actions": [
+        "OVERVIEW",
+        "MODELS",
+        "BOQS",
+        "DECISIONS",
+        "LIBRARY",
+        "SETTINGS",
+        "New BoQ"
+      ],
+      "errored": false
+    },
+    "boq-never-generated-sheet": {
+      "text": "Designer checks OVERVIEW MODELS BOQS DECISIONS LIBRARY SETTINGS Never generated A · WORKING Not generated yet Generate Save version Share SHEET QUESTIONS VIEWER CHANGES LOG SETUP EXPORTS VERSIONS Generate the BoQ to see its lines.",
+      "actions": [
+        "OVERVIEW",
+        "MODELS",
+        "BOQS",
+        "DECISIONS",
+        "LIBRARY",
+        "SETTINGS",
+        "Generate",
+        "Save version",
+        "Share",
+        "SHEET",
+        "QUESTIONS",
+        "VIEWER",
+        "CHANGES",
+        "LOG",
+        "SETUP"
+      ],
+      "errored": false
+    },
+    "boq-never-generated-questions": {
+      "text": "Designer checks OVERVIEW MODELS BOQS DECISIONS LIBRARY SETTINGS Never generated A · WORKING Not generated yet Generate Save version Share SHEET QUESTIONS VIEWER CHANGES LOG SETUP EXPORTS VERSIONS Generate the BoQ to see its questions.",
+      "actions": [
+        "OVERVIEW",
+        "MODELS",
+        "BOQS",
+        "DECISIONS",
+        "LIBRARY",
+        "SETTINGS",
+        "Generate",
+        "Save version",
+        "Share",
+        "SHEET",
+        "QUESTIONS",
+        "VIEWER",
+        "CHANGES",
+        "LOG",
+        "SETUP"
+      ],
+      "errored": false
+    },
+    "boq-never-generated-exports": {
+      "text": "Designer checks OVERVIEW MODELS BOQS DECISIONS LIBRARY SETTINGS Never generated A · WORKING Not generated yet Generate Save version Share SHEET QUESTIONS VIEWER CHANGES LOG SETUP EXPORTS VERSIONS WORKING VERSION A The working workbook has every sheet (calculation, log, questions, inputs) and says WORKING in its title; the workbook to send has a cover and the bill. Saved versions keep the file writ",
+      "actions": [
+        "OVERVIEW",
+        "MODELS",
+        "BOQS",
+        "DECISIONS",
+        "LIBRARY",
+        "SETTINGS",
+        "Generate",
+        "Save version",
+        "Share",
+        "SHEET",
+        "QUESTIONS",
+        "VIEWER",
+        "CHANGES",
+        "LOG",
+        "SETUP"
+      ],
+      "errored": false
+    },
+    "project-without-decisions": {
+      "text": "Nothing here yet OVERVIEW MODELS BOQS DECISIONS LIBRARY SETTINGS Decisions Export CSV Answers given in this project. They apply to every run of every BoQ here, and to new model versions with the same names. No decisions yet. Answer questions in a BoQ's Questions tab.",
+      "actions": [
+        "OVERVIEW",
+        "MODELS",
+        "BOQS",
+        "DECISIONS",
+        "LIBRARY",
+        "SETTINGS",
+        "Export CSV"
+      ],
+      "errored": false
+    }
+  },
+  "readOnly": {
+    "generate": 0,
+    "addLine": 0,
+    "save": 0,
+    "cellEditor": 0,
+    "excel": 1
+  },
+  "keyboard": {
+    "order": [
+      "wordmark",
+      "org-switcher",
+      "palette-open",
+      "notification-bell",
+      "help-menu",
+      "theme-switch",
+      "user-menu",
+      "nav-dashboard",
+      "nav-projects",
+      "nav-library",
+      "nav-settings",
+      "A:OVERVIEW",
+      "A:MODELS",
+      "A:BOQS",
+      "A:DECISIONS",
+      "A:LIBRARY",
+      "A:SETTINGS",
+      "models-to-check",
+      "save-version",
+      "generate",
+      "share-boq",
+      "tab-sheet",
+      "tab-questions",
+      "tab-viewer",
+      "tab-changes",
+      "tab-log",
+      "tab-setup",
+      "tab-exports",
+      "tab-versions",
+      "not-in-models-toggle",
+      "not-in-models-hide",
+      "BUTTON:Dismiss",
+      "group-by",
+      "→sheet-filters",
+      "→group-by",
+      "sheet-search",
+      "add-line",
+      "→import-lines",
+      "→export-xlsx",
+      "→toggle-model",
+      "→columns-menu",
+      "→add-line",
+      "sheet-grid",
+      "split-handle",
+      "viewer",
+      "viewer-fit",
+      "viewer-section",
+      "viewer-reset",
+      "viewer-model-toggle",
+      "viewer-mode",
+      "viewer-storey",
+      "viewer-legend-entry",
+      "viewer-legend-entry",
+      "viewer-legend-entry",
+      "A:Skip to content",
+      "skip-to-sheet",
+      "wordmark",
+      "org-switcher",
+      "palette-open",
+      "notification-bell",
+      "help-menu",
+      "theme-switch",
+      "user-menu",
+      "nav-dashboard",
+      "nav-projects",
+      "nav-library",
+      "nav-settings",
+      "A:OVERVIEW",
+      "A:MODELS",
+      "A:BOQS",
+      "A:DECISIONS",
+      "A:LIBRARY",
+      "A:SETTINGS",
+      "models-to-check",
+      "save-version",
+      "generate",
+      "share-boq",
+      "tab-sheet",
+      "tab-questions",
+      "tab-viewer",
+      "tab-changes",
+      "tab-log",
+      "tab-setup",
+      "tab-exports",
+      "tab-versions",
+      "not-in-models-toggle",
+      "not-in-models-hide",
+      "BUTTON:Dismiss",
+      "sheet-filters",
+      "sheet-search",
+      "import-lines",
+      "sheet-grid",
+      "split-handle",
+      "viewer",
+      "viewer-fit",
+      "viewer-section"
+    ],
+    "withoutRing": [],
+    "radioWorkaround": {
+      "suggested": "reported",
+      "afterArrowRight": [
+        "geometry"
+      ],
+      "history": [
+        [
+          "\"geometry\"",
+          "t"
+        ]
+      ]
+    },
+    "afterDescriptionTab": "manual-unit",
+    "focusAfterDialog": null
+  },
+  "zoom": {
+    "sheet": {
+      "scrollWidth": 799,
+      "width": 720,
+      "offPage": [],
+      "wider": [
+        "user-menu",
+        "user-name"
+      ]
+    },
+    "questions": {
+      "scrollWidth": 799,
+      "width": 720,
+      "offPage": [],
+      "wider": [
+        "user-menu",
+        "user-name"
+      ]
+    },
+    "dashboard": {
+      "scrollWidth": 799,
+      "width": 720,
+      "offPage": [],
+      "wider": [
+        "user-menu",
+        "user-name"
+      ]
+    },
+    "boqs": {
+      "scrollWidth": 799,
+      "width": 720,
+      "offPage": [],
+      "wider": [
+        "user-menu",
+        "user-name"
+      ]
+    }
+  },
+  "axe": {
+    "dashboard": [
+      {
+        "id": "page-has-heading-one",
+        "impact": "moderate",
+        "nodes": 1,
+        "help": "Page should contain a level-one heading",
+        "target": "htm",
+        "html": "<h"
+      }
+    ],
+    "boqs": [],
+    "sheet": [
+      {
+        "id": "heading-order",
+        "impact": "moderate",
+        "nodes": 1,
+        "help": "Heading levels should only increase by one",
+        "target": "h4",
+        "html": "<h"
+      },
+      {
+        "id": "landmark-unique",
+        "impact": "moderate",
+        "nodes": 1,
+        "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+        "target": ".bo",
+        "html": "<a"
+      }
+    ],
+    "questions": [],
+    "versions": [
+      {
+        "id": "empty-table-header",
+        "impact": "minor",
+        "nodes": 2,
+        "help": "Table header text should not be empty",
+        "target": ".w-",
+        "html": "<t"
+      }
+    ],
+    "exports": [],
+    "decisions": [],
+    "empty-models": []
+  },
+  "openMs": 3154,
+  "tagVocabulary": {
+    "a · working": [
+      "working"
+    ],
+    "info": [
+      "quiet"
+    ],
+    "": [
+      "quiet"
+    ],
+    "b · working · last saved a": [
+      "working"
+    ]
+  }
+}

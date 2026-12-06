@@ -58,14 +58,18 @@ t.ok(failed.every(([, r]) => auditIds.has(r.versionId)), "every failed version a
 const att = await qa.must(est, "GET", `/orgs/${org.id}/attention`);
 const attJobs = new Set(att.map((a) => a.jobId ?? a.job?.id ?? a.subjectId ?? a.id));
 const attText = JSON.stringify(att);
-t.ok(failed.every(([, r]) => attText.includes(r.jobId) || attText.includes(r.versionId)), "every failed parse shows in Needs you", { failed: failed.map(([k]) => k), items: att.length });
-const first = failed[0]?.[1];
+const shown = ([, r]) => (r.jobId && attText.includes(r.jobId)) || attText.includes(r.versionId);
+const withJob = failed.filter(([, r]) => r.jobId), noJob = failed.filter(([, r]) => !r.jobId);
+t.ok(withJob.every(shown), "every failed parse (with a parse job) shows in Needs you", { failed: withJob.map(([k]) => k), items: att.length });
+// S14, E04, E08 fail at `complete` (the header sniff), before any parse job: the plan says every failure shows there
+t.ok(noJob.every(shown), "a version that failed at complete (no parse job) shows in Needs you too", { failed: noJob.map(([k]) => k), shown: noJob.filter(shown).map(([k]) => k) });
+const first = withJob[0]?.[1];
 if (first) {
   const d = await qa.call(est, "POST", `/jobs/${first.jobId}/dismiss`);
   t.ok(d.status === 204, "dismissing a failed parse: 204", d.status);
   const att2 = JSON.stringify(await qa.must(est, "GET", `/orgs/${org.id}/attention`));
   t.ok(!att2.includes(first.jobId), "the dismissed one leaves Needs you");
-  const d2 = await qa.call(owner, "POST", `/jobs/${failed[1][1].jobId}/dismiss`);
+  const d2 = await qa.call(owner, "POST", `/jobs/${withJob[1][1].jobId}/dismiss`);   // fixed: failed[1] was S14, which has no job
   t.ok(d2.status === 404, "someone else dismissing it: 404", d2.status);
 }
 
@@ -73,7 +77,7 @@ if (first) {
 const browser = await chromium.launch();
 const ctx = await qa.signedInContext(browser, est);
 const page = await ctx.newPage();
-for (const id of ["S13", "E09", "S14"]) {
+for (const id of ["S13", "E09", "S14", "E05"]) {
   const r = out[id];
   if (r.status !== "failed") continue;
   const text = await prj.open(page, `${qa.APP}/${org.slug}/projects/${project.id}/models/${r.modelId}/versions/${r.versionId}`, /\S/);
@@ -81,6 +85,8 @@ for (const id of ["S13", "E09", "S14"]) {
   const hint = (await page.locator('[data-testid="version-error-hint"]').innerText().catch(() => "")).trim();
   t.ok(err.length > 10, `${id} page: says why`, err);
   if (id === "S13") t.ok(/line [\d,.]+/.test(text) && /byte [\d,.]+/.test(text), "S13 page: names the line and byte where the file stops (A-32)", err);
+  if (id === "E09") t.ok(/line [\d,.]+|#\d+/i.test(err), "E09 page: the reason names the damaged line (the plan: \"fails with a reason naming the line\")", err);
+  if (id === "E05") t.ok(/one|two|several|more than|archive|zip/i.test(err), "E05 page: says the archive must hold one IFC file (not \"not an IFC file\")", err);
   t.ok(hint.length > 10 || /export|upload|again/i.test(text), `${id} page: says what to do`, hint || text.slice(0, 160));
   const actions = (await page.locator('[data-testid="failed-actions"]').innerText().catch(() => "")).replace(/\s+/g, " ");
   t.ok(/upload|another|new version/i.test(actions) && /remove|delete/i.test(actions), `${id} page: offers another file and removal`, actions);

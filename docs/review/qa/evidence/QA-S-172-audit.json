@@ -1,0 +1,10 @@
+{
+  "admin": [
+    [
+      "admin.session_ended",
+      "platform_admin",
+      ""
+    ]
+  ],
+  "orgLogSessionRows": []
+}

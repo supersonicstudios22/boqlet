@@ -1,0 +1,63 @@
+{
+  "S06": {
+    "parseSeconds": 89.8,
+    "uploadSeconds": 0.9,
+    "versionStatus": "ready",
+    "schema": "IFC2X3",
+    "authoringApp": "Autodesk Revit MEP 2011",
+    "elements": 926,
+    "checks": {
+      "not_watertight": 5,
+      "placeholder_value": 3,
+      "inconsistent_winding": 6
+    },
+    "runStatus": "complete",
+    "runSeconds": 8.4,
+    "lines": 19,
+    "lineDiffs": [],
+    "lineDiffCount": 0
+  },
+  "S07": {
+    "parseSeconds": 71.1,
+    "uploadSeconds": 0.6,
+    "versionStatus": "ready",
+    "schema": "IFC4",
+    "authoringApp": "Autodesk Revit 2021 (ENU)",
+    "elements": 454,
+    "checks": {
+      "overlap": 34,
+      "no_material": 2,
+      "pset_renamed": 1,
+      "flag_conflict": 1,
+      "proxy_element": 1,
+      "not_watertight": 8,
+      "volume_mismatch": 12,
+      "duplicate_material_name": 19
+    },
+    "runStatus": "needs_input",
+    "runSeconds": 24.9,
+    "lines": 48,
+    "lineDiffs": [],
+    "lineDiffCount": 0
+  },
+  "S08": {
+    "parseSeconds": 41.5,
+    "uploadSeconds": 1.2,
+    "versionStatus": "ready",
+    "schema": "IFC4",
+    "authoringApp": "Autodesk Revit 2021 (ENU)",
+    "elements": 4150,
+    "checks": {
+      "overlap": 90,
+      "no_material": 2,
+      "not_watertight": 2,
+      "volume_mismatch": 80,
+      "duplicate_material_name": 1
+    },
+    "runStatus": "needs_input",
+    "runSeconds": 13.4,
+    "lines": 40,
+    "lineDiffs": [],
+    "lineDiffCount": 0
+  }
+}

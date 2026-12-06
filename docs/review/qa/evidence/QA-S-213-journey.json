@@ -1,0 +1,236 @@
+{
+  "org": {
+    "id": "01a24b54-37da-7609-9f69-c55fa6e03d33",
+    "slug": "qa-per-lead-mxbtir0f8514"
+  },
+  "presets": [
+    {
+      "id": "01a24b54-45d3-7d45-901a-e07da4e26913",
+      "kind": "classification",
+      "name": "Lead & Partners mxbtir0f8514 items"
+    },
+    {
+      "id": "01a24b54-4603-7850-97b3-aa4b9bd44d2c",
+      "kind": "dictionary",
+      "name": "Lead & Partners mxbtir0f8514 names"
+    },
+    {
+      "id": "01a24b54-4591-73a7-b790-144720554d06",
+      "kind": "rule_set",
+      "name": "Lead & Partners mxbtir0f8514 rules",
+      "v": "01a24b54-4591-7ccb-b374-e360bc04ded7"
+    }
+  ],
+  "projects": {
+    "North block": {
+      "id": "01a24b55-0377-7c87-aa5f-f1c60a0dfeb3",
+      "ruleSet": "01a24b54-4591-7ccb-b374-e360bc04ded7"
+    },
+    "South block": {
+      "id": "01a24b55-117d-7cff-b00e-aec75e0b84bd",
+      "ruleSet": "01a24b54-4591-7ccb-b374-e360bc04ded7"
+    }
+  },
+  "people": {
+    "est1": {
+      "email": "qa+per-lead-est1-mxbtir0f8514@example.test",
+      "landed": "/qa-per-lead-mxbtir0f8514"
+    },
+    "est2": {
+      "email": "qa+per-lead-est2-mxbtir0f8514@example.test",
+      "landed": "/qa-per-lead-mxbtir0f8514"
+    },
+    "appr": {
+      "email": "qa+per-lead-appr-mxbtir0f8514@example.test",
+      "landed": "/qa-per-lead-mxbtir0f8514"
+    },
+    "view": {
+      "email": "qa+per-lead-view-mxbtir0f8514@example.test",
+      "landed": "/qa-per-lead-mxbtir0f8514"
+    },
+    "libed": {
+      "email": "qa+per-lead-libed-mxbtir0f8514@example.test",
+      "landed": "/qa-per-lead-mxbtir0f8514"
+    }
+  },
+  "seats": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "seatsAfter": 6,
+  "quotaText": "1 of 25 seats in use; pending invitations count.",
+  "question": {
+    "id": "contradiction:thickness:IfcWall:Party Wall - CMU Residential Unit Dimising Wall",
+    "message": "3 x IfcWall 'Party Wall - CMU Residential Unit Dimising Wall': the file says 0.55 m thick; the geometry measures 0.493 m (-10%; -16% to -10% across the 3). Until you answer, the stated value is used. Which should we use?",
+    "options": [
+      {
+        "value": "reported",
+        "recommended": true,
+        "label": "Use the thickness stated in the file"
+      },
+      {
+        "value": "geometry",
+        "recommended": false,
+        "label": "Use the thickness measured from the geometry"
+      }
+    ]
+  },
+  "answers": {
+    "north": "reported",
+    "south": "geometry"
+  },
+  "answerEffect": [],
+  "otherSeen": "Answered in other projects: Use the thickness stated in the file in North block",
+  "audit": [
+    "revision.submitted",
+    "version.saved",
+    "export.created",
+    "revision.approved",
+    "run.completed",
+    "run.created",
+    "decision.set",
+    "decision.proposal_accepted",
+    "decision.proposed",
+    "boq.created",
+    "session.replaced"
+  ],
+  "usageCsv": {
+    "name": "usage-2026-12.csv",
+    "lines": 7,
+    "head": "month,member,email,current_member,processing_minutes,runs,edits,saved_versions"
+  },
+  "timings": [
+    {
+      "step": "onboarding: name the firm (Team)",
+      "seconds": 1.9
+    },
+    {
+      "step": "setup wizard: Make it ours → publish all",
+      "seconds": 49.3
+    },
+    {
+      "step": "new project \"North block\" and S05 in it",
+      "seconds": 3.7
+    },
+    {
+      "step": "new project \"South block\" and S05 in it",
+      "seconds": 3.5
+    },
+    {
+      "step": "invite est1",
+      "seconds": 0.3
+    },
+    {
+      "step": "invite est2",
+      "seconds": 0.2
+    },
+    {
+      "step": "invite appr",
+      "seconds": 0.3
+    },
+    {
+      "step": "invite view",
+      "seconds": 0.2
+    },
+    {
+      "step": "invite libed",
+      "seconds": 0.1
+    },
+    {
+      "step": "est1 accepts the invitation from the email",
+      "seconds": 0.9
+    },
+    {
+      "step": "est2 accepts the invitation from the email",
+      "seconds": 1.1
+    },
+    {
+      "step": "appr accepts the invitation from the email",
+      "seconds": 2.1
+    },
+    {
+      "step": "view accepts the invitation from the email",
+      "seconds": 0.9
+    },
+    {
+      "step": "libed accepts the invitation from the email",
+      "seconds": 0.9
+    },
+    {
+      "step": "a team of the two estimators staffs both projects",
+      "seconds": 6
+    },
+    {
+      "step": "Settings › General: approval required and four-eyes on",
+      "seconds": 2.3
+    },
+    {
+      "step": "est1: a BoQ in North block, Generate",
+      "seconds": 32.4
+    },
+    {
+      "step": "est2: a BoQ in South block, Generate",
+      "seconds": 32.2
+    },
+    {
+      "step": "est1 answers in North with the suggested option",
+      "seconds": 2.7
+    },
+    {
+      "step": "est2 sees est1's answer in South, answers differently",
+      "seconds": 2.8
+    },
+    {
+      "step": "est2 applies her answer: Generate in South",
+      "seconds": 2.8
+    },
+    {
+      "step": "est1 sees that South answered differently",
+      "seconds": 3.4
+    },
+    {
+      "step": "est2 proposes the South answer as the firm's",
+      "seconds": 1.1
+    },
+    {
+      "step": "the lead accepts the proposal in Library › Answers",
+      "seconds": 1.4
+    },
+    {
+      "step": "est1 is offered the firm's answer in North and uses it; Generate",
+      "seconds": 6.5
+    },
+    {
+      "step": "est1 submits North for review to Ari",
+      "seconds": 2.3
+    },
+    {
+      "step": "Ari approves North on the Review tab",
+      "seconds": 1.4
+    },
+    {
+      "step": "Ari saves the approved version",
+      "seconds": 2.6
+    },
+    {
+      "step": "the lead submits South to herself and Ari; four eyes stops her approving",
+      "seconds": 3.2
+    },
+    {
+      "step": "Team view: reviews and open questions across projects",
+      "seconds": 3.1
+    },
+    {
+      "step": "Audit log: who did what",
+      "seconds": 0.4
+    },
+    {
+      "step": "Usage: CSV of the month",
+      "seconds": 0.5
+    }
+  ]
+}

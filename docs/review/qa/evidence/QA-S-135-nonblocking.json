@@ -1,0 +1,13 @@
+{
+  "runA2": "needs_input",
+  "runB": "complete",
+  "overlaps": [
+    {
+      "id": "overlap:architecture|structure:IfcSlab",
+      "blocking": false
+    }
+  ],
+  "header": "Fed F01 non-blocking A · WORKING 74 lines · generated 2 seconds ago COMPLETE 11 lines to confirm 57 optional questions, 1 about the models Save version Generate again Share",
+  "toCheckText": "57 optional questions, 1 about the models",
+  "warnText": "2 IfcColumn taken from S07-revit-arc-ifc4.ifc (architecture): structure owns them, but its model has nothing in their place. | 8 IfcSlab taken from S07-revit-arc-ifc4.ifc (architecture): structure owns them, but its model has nothing in their place. | 5 IfcWall taken from S07-revit-arc-ifc4.ifc (architecture): structure owns them, but its model has nothing in their place. | 16 IfcElementAssembly taken from S08-revit-str-ifc4.ifc (structure): architecture owns them, but its model has nothing in t"
+}

@@ -1,0 +1,651 @@
+{
+  "chromium": {
+    "runs": [
+      {
+        "entrance": "wipe",
+        "pieces": [
+          {
+            "kind": "quarter",
+            "x": 432,
+            "y": 672,
+            "w": 96,
+            "h": 96,
+            "measured": true
+          },
+          {
+            "kind": "circle",
+            "x": 1272,
+            "y": 0,
+            "w": 120,
+            "h": 120,
+            "measured": false
+          },
+          {
+            "kind": "triangle",
+            "x": 480,
+            "y": 96,
+            "w": 72,
+            "h": 72,
+            "measured": false
+          },
+          {
+            "kind": "bar",
+            "x": 1008,
+            "y": 600,
+            "w": 96,
+            "h": 12,
+            "measured": false
+          }
+        ],
+        "logo": {
+          "x": 400,
+          "y": 365,
+          "w": 640,
+          "h": 169
+        },
+        "running": 20,
+        "vw": 1440,
+        "vh": 900,
+        "goneAfter": 3996,
+        "url": "http://localhost:3000/qa-ui-splash-mxblhhft9314"
+      },
+      {
+        "entrance": "slide",
+        "pieces": [
+          {
+            "kind": "bar",
+            "x": 1056,
+            "y": 672,
+            "w": 144,
+            "h": 12,
+            "measured": false
+          },
+          {
+            "kind": "square",
+            "x": 816,
+            "y": 120,
+            "w": 144,
+            "h": 144,
+            "measured": true
+          },
+          {
+            "kind": "triangle",
+            "x": 168,
+            "y": 312,
+            "w": 72,
+            "h": 72,
+            "measured": false
+          },
+          {
+            "kind": "circle",
+            "x": 408,
+            "y": 816,
+            "w": 48,
+            "h": 48,
+            "measured": false
+          },
+          {
+            "kind": "quarter",
+            "x": 216,
+            "y": 744,
+            "w": 120,
+            "h": 120,
+            "measured": false
+          }
+        ],
+        "logo": {
+          "x": 400,
+          "y": 365,
+          "w": 640,
+          "h": 169
+        },
+        "running": 22,
+        "vw": 1440,
+        "vh": 900,
+        "goneAfter": 4084,
+        "url": "http://localhost:3000/qa-ui-splash-mxblhhft9314"
+      },
+      {
+        "entrance": "rise",
+        "pieces": [
+          {
+            "kind": "circle",
+            "x": 168,
+            "y": 576,
+            "w": 96,
+            "h": 96,
+            "measured": true
+          },
+          {
+            "kind": "bar",
+            "x": 936,
+            "y": 240,
+            "w": 168,
+            "h": 12,
+            "measured": false
+          },
+          {
+            "kind": "quarter",
+            "x": 336,
+            "y": 48,
+            "w": 72,
+            "h": 72,
+            "measured": false
+          },
+          {
+            "kind": "triangle",
+            "x": 1080,
+            "y": 840,
+            "w": 48,
+            "h": 48,
+            "measured": false
+          }
+        ],
+        "logo": {
+          "x": 400,
+          "y": 365,
+          "w": 640,
+          "h": 169
+        },
+        "running": 20,
+        "vw": 1440,
+        "vh": 900,
+        "goneAfter": 3988,
+        "url": "http://localhost:3000/qa-ui-splash-mxblhhft9314"
+      }
+    ],
+    "reduced": {
+      "entrance": "slide",
+      "pieces": [
+        {
+          "kind": "bar",
+          "x": 96,
+          "y": 672,
+          "w": 120,
+          "h": 12,
+          "measured": false
+        },
+        {
+          "kind": "square",
+          "x": 1296,
+          "y": 600,
+          "w": 144,
+          "h": 144,
+          "measured": false
+        },
+        {
+          "kind": "triangle",
+          "x": 72,
+          "y": 72,
+          "w": 120,
+          "h": 120,
+          "measured": false
+        },
+        {
+          "kind": "quarter",
+          "x": 1296,
+          "y": 72,
+          "w": 144,
+          "h": 144,
+          "measured": false
+        },
+        {
+          "kind": "circle",
+          "x": 960,
+          "y": 816,
+          "w": 120,
+          "h": 120,
+          "measured": false
+        }
+      ],
+      "logo": {
+        "x": 400,
+        "y": 365,
+        "w": 640,
+        "h": 169
+      },
+      "running": 0,
+      "vw": 1440,
+      "vh": 900,
+      "goneAfter": 284
+    }
+  },
+  "firefox": {
+    "runs": [
+      {
+        "entrance": "slide",
+        "pieces": [
+          {
+            "kind": "triangle",
+            "x": 432,
+            "y": 120,
+            "w": 48,
+            "h": 48,
+            "measured": false
+          },
+          {
+            "kind": "bar",
+            "x": 1152,
+            "y": 792,
+            "w": 120,
+            "h": 12,
+            "measured": false
+          },
+          {
+            "kind": "quarter",
+            "x": 1248,
+            "y": 288,
+            "w": 96,
+            "h": 96,
+            "measured": false
+          },
+          {
+            "kind": "square",
+            "x": 48,
+            "y": 720,
+            "w": 72,
+            "h": 72,
+            "measured": false
+          },
+          {
+            "kind": "circle",
+            "x": 216,
+            "y": 624,
+            "w": 120,
+            "h": 120,
+            "measured": true
+          }
+        ],
+        "logo": {
+          "x": 400,
+          "y": 365,
+          "w": 640,
+          "h": 169
+        },
+        "running": 22,
+        "vw": 1440,
+        "vh": 900,
+        "goneAfter": 4349,
+        "url": "http://localhost:3000/qa-ui-splash-mxblhhft9314"
+      },
+      {
+        "entrance": "pop",
+        "pieces": [
+          {
+            "kind": "square",
+            "x": 1272,
+            "y": 672,
+            "w": 96,
+            "h": 96,
+            "measured": false
+          },
+          {
+            "kind": "triangle",
+            "x": 1224,
+            "y": 0,
+            "w": 144,
+            "h": 144,
+            "measured": false
+          },
+          {
+            "kind": "bar",
+            "x": 168,
+            "y": 552,
+            "w": 96,
+            "h": 12,
+            "measured": false
+          },
+          {
+            "kind": "quarter",
+            "x": 528,
+            "y": 72,
+            "w": 96,
+            "h": 96,
+            "measured": true
+          }
+        ],
+        "logo": {
+          "x": 400,
+          "y": 365,
+          "w": 640,
+          "h": 169
+        },
+        "running": 23,
+        "vw": 1440,
+        "vh": 900,
+        "goneAfter": 3621,
+        "url": "http://localhost:3000/qa-ui-splash-mxblhhft9314"
+      },
+      {
+        "entrance": "pop",
+        "pieces": [
+          {
+            "kind": "quarter",
+            "x": 840,
+            "y": 768,
+            "w": 144,
+            "h": 144,
+            "measured": false
+          },
+          {
+            "kind": "bar",
+            "x": 288,
+            "y": 696,
+            "w": 72,
+            "h": 12,
+            "measured": false
+          },
+          {
+            "kind": "circle",
+            "x": 456,
+            "y": 72,
+            "w": 96,
+            "h": 96,
+            "measured": true
+          },
+          {
+            "kind": "triangle",
+            "x": 1080,
+            "y": 48,
+            "w": 48,
+            "h": 48,
+            "measured": false
+          }
+        ],
+        "logo": {
+          "x": 400,
+          "y": 365,
+          "w": 640,
+          "h": 169
+        },
+        "running": 20,
+        "vw": 1440,
+        "vh": 900,
+        "goneAfter": 4195,
+        "url": "http://localhost:3000/qa-ui-splash-mxblhhft9314"
+      }
+    ],
+    "reduced": {
+      "entrance": "slide",
+      "pieces": [
+        {
+          "kind": "bar",
+          "x": 1080,
+          "y": 48,
+          "w": 96,
+          "h": 12,
+          "measured": false
+        },
+        {
+          "kind": "quarter",
+          "x": 864,
+          "y": 744,
+          "w": 144,
+          "h": 144,
+          "measured": false
+        },
+        {
+          "kind": "triangle",
+          "x": 384,
+          "y": 696,
+          "w": 144,
+          "h": 144,
+          "measured": false
+        },
+        {
+          "kind": "square",
+          "x": 552,
+          "y": 144,
+          "w": 120,
+          "h": 120,
+          "measured": false
+        },
+        {
+          "kind": "circle",
+          "x": 168,
+          "y": 504,
+          "w": 144,
+          "h": 144,
+          "measured": true
+        }
+      ],
+      "logo": {
+        "x": 400,
+        "y": 365,
+        "w": 640,
+        "h": 169
+      },
+      "running": 0,
+      "vw": 1440,
+      "vh": 900,
+      "goneAfter": 130
+    }
+  },
+  "webkit": {
+    "runs": [
+      {
+        "entrance": "rise",
+        "pieces": [
+          {
+            "kind": "bar",
+            "x": 48,
+            "y": 432,
+            "w": 72,
+            "h": 12,
+            "measured": false
+          },
+          {
+            "kind": "triangle",
+            "x": 720,
+            "y": 24,
+            "w": 144,
+            "h": 144,
+            "measured": false
+          },
+          {
+            "kind": "square",
+            "x": 480,
+            "y": 720,
+            "w": 48,
+            "h": 48,
+            "measured": true
+          },
+          {
+            "kind": "quarter",
+            "x": 888,
+            "y": 816,
+            "w": 120,
+            "h": 120,
+            "measured": false
+          }
+        ],
+        "logo": {
+          "x": 400,
+          "y": 365,
+          "w": 640,
+          "h": 169
+        },
+        "running": 20,
+        "vw": 1440,
+        "vh": 900,
+        "goneAfter": 4232,
+        "url": "http://localhost:3000/qa-ui-splash-mxblhhft9314"
+      },
+      {
+        "entrance": "wipe",
+        "pieces": [
+          {
+            "kind": "square",
+            "x": 576,
+            "y": 696,
+            "w": 48,
+            "h": 48,
+            "measured": false
+          },
+          {
+            "kind": "triangle",
+            "x": 1128,
+            "y": 120,
+            "w": 120,
+            "h": 120,
+            "measured": false
+          },
+          {
+            "kind": "circle",
+            "x": 312,
+            "y": 24,
+            "w": 48,
+            "h": 48,
+            "measured": false
+          },
+          {
+            "kind": "quarter",
+            "x": 1152,
+            "y": 792,
+            "w": 72,
+            "h": 72,
+            "measured": true
+          },
+          {
+            "kind": "bar",
+            "x": 120,
+            "y": 552,
+            "w": 168,
+            "h": 12,
+            "measured": false
+          }
+        ],
+        "logo": {
+          "x": 400,
+          "y": 365,
+          "w": 640,
+          "h": 169
+        },
+        "running": 22,
+        "vw": 1440,
+        "vh": 900,
+        "goneAfter": 4395,
+        "url": "http://localhost:3000/qa-ui-splash-mxblhhft9314"
+      },
+      {
+        "entrance": "slide",
+        "pieces": [
+          {
+            "kind": "triangle",
+            "x": 24,
+            "y": 24,
+            "w": 48,
+            "h": 48,
+            "measured": false
+          },
+          {
+            "kind": "bar",
+            "x": 1032,
+            "y": 72,
+            "w": 144,
+            "h": 12,
+            "measured": false
+          },
+          {
+            "kind": "circle",
+            "x": 840,
+            "y": 600,
+            "w": 144,
+            "h": 144,
+            "measured": false
+          },
+          {
+            "kind": "square",
+            "x": 0,
+            "y": 744,
+            "w": 72,
+            "h": 72,
+            "measured": false
+          },
+          {
+            "kind": "quarter",
+            "x": 1224,
+            "y": 600,
+            "w": 144,
+            "h": 144,
+            "measured": true
+          }
+        ],
+        "logo": {
+          "x": 400,
+          "y": 365,
+          "w": 640,
+          "h": 169
+        },
+        "running": 22,
+        "vw": 1440,
+        "vh": 900,
+        "goneAfter": 4614,
+        "url": "http://localhost:3000/qa-ui-splash-mxblhhft9314"
+      }
+    ],
+    "reduced": {
+      "entrance": "slide",
+      "pieces": [
+        {
+          "kind": "triangle",
+          "x": 1128,
+          "y": 552,
+          "w": 144,
+          "h": 144,
+          "measured": false
+        },
+        {
+          "kind": "bar",
+          "x": 1248,
+          "y": 360,
+          "w": 168,
+          "h": 12,
+          "measured": false
+        },
+        {
+          "kind": "circle",
+          "x": 360,
+          "y": 648,
+          "w": 120,
+          "h": 120,
+          "measured": true
+        },
+        {
+          "kind": "quarter",
+          "x": 144,
+          "y": 168,
+          "w": 48,
+          "h": 48,
+          "measured": false
+        },
+        {
+          "kind": "square",
+          "x": 72,
+          "y": 456,
+          "w": 72,
+          "h": 72,
+          "measured": false
+        },
+        {
+          "kind": "triangle",
+          "x": 1224,
+          "y": 768,
+          "w": 72,
+          "h": 72,
+          "measured": false
+        }
+      ],
+      "logo": {
+        "x": 400,
+        "y": 365,
+        "w": 640,
+        "h": 169
+      },
+      "running": 0,
+      "vw": 1440,
+      "vh": 900,
+      "goneAfter": 354
+    }
+  }
+}

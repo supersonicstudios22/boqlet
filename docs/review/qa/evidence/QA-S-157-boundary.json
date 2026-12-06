@@ -1,0 +1,14 @@
+{
+  "at": {
+    "status": 201
+  },
+  "over": {
+    "code": "limit_reached",
+    "message": "The plan limit has been reached.",
+    "details": {
+      "current": 50.1,
+      "limit": "maxModelVersionMb",
+      "max": 50
+    }
+  }
+}

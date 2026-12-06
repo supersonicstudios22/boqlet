@@ -1,0 +1,10 @@
+{
+  "audit": [
+    "plan.created",
+    "plan.updated",
+    "plan.deleted"
+  ],
+  "hugePlan": {
+    "create": 500
+  }
+}

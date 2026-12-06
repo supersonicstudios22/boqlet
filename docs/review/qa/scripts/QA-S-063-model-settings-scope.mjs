@@ -64,7 +64,16 @@ t.ok(!!prev.body.exclude?.[2]?.problem, "preview: an invalid selector (an expres
 t.ok(prev.body.exclude?.[3]?.count === 0, "preview: a property no element has selects 0 (a property path is a valid field)", prev.body?.exclude?.[3]);
 // 3. invalid scope saved
 const inv = await qa.call(est, "PATCH", `/models/${model.id}`, { scope: { exclude: [{ expr: "length >" }] } });
-t.ok(inv.status === 400 && inv.body?.code === "invalid_scope", "invalid scope: 400 invalid_scope", inv.body);
+t.ok(inv.status === 400 && inv.body?.code === "invalid_scope", "invalid scope: 400 invalid_scope", { status: inv.status, code: inv.body?.code, scope: inv.body?.scope, problems: inv.body?.details?.problems });
+let invRun;
+if (inv.status === 200) {
+  // The broken expression was saved: what does a run on the model do with it? (never silently drop or ignore it)
+  const r = await prj.boqRun(est, project.id, "Run on the saved broken scope");
+  const warns = await qa.call(est, "GET", `/runs/${r.run.id}/warnings`);
+  invRun = { status: r.run.status, error: r.run.error, lines: r.lines.length, inputsScope: (await qa.must(est, "GET", `/revisions/${r.revId}`)).inputs.models.map((x) => x.scope), warnings: JSON.stringify(warns.body).slice(0, 600) };
+  t.ok(r.run.status === "failed" ? /scope|model/i.test(r.run.error?.message ?? "") : /scope|expr/i.test(invRun.warnings), "a run on the saved broken scope fails naming the scope, or warns about it (not silently ignored)", invRun);
+  await qa.must(est, "PATCH", `/models/${model.id}`, { scope: { exclude: [{ ifcClass: "IfcFurnishingElement" }] } });
+}
 const inv2 = await qa.call(est, "PATCH", `/models/${model.id}`, { scope: { exclude: [{ bogus: 1 }] } });
 t.ok(inv2.status === 400, "a scope that breaks the schema: 400", `${inv2.status} ${inv2.body?.code}`);
 const problems = ctx.qa.problems();
@@ -84,5 +93,5 @@ t.ok(vprev.status === 200, "viewer may preview a scope (anyone who can see the m
 const vproblems = vctx.qa.problems();
 t.ok(vproblems.length === 0, "viewer: no console errors, failed requests or 5xx", vproblems.slice(0, 5));
 await browser.close();
-await qa.evidence("QA-S-063-scope", { bad: bad.body, preview: prev.body, invalid: inv.body, invalid2: inv2.body });
+await qa.evidence("QA-S-063-scope", { bad: bad.body, preview: prev.body, invalid: { status: inv.status, code: inv.body?.code, scope: inv.body?.scope }, invalid2: inv2.body, invRun });
 process.exit(t.done() === "pass" ? 0 : 1);

@@ -1,0 +1,109 @@
+{
+  "r256": {
+    "code": "invalid_body",
+    "message": "Invalid request body."
+  },
+  "r256u": {
+    "code": "invalid_body",
+    "message": "Invalid request body."
+  },
+  "rEmpty": {
+    "code": "invalid_body",
+    "message": "Provide a non-empty value."
+  },
+  "rSlash": [
+    400,
+    "invalid_body"
+  ],
+  "e06Export": "Projekat_Čačak_Ђурђевдан_šđžćč_Predmer_Ђурђевдан_RevA_2026-12-06_run20261206-114702.xlsx",
+  "activityCsv": "Projekat-a-ak-_audit.csv",
+  "e10Diffs": [],
+  "e10Questions": [],
+  "S11names": [
+    {
+      "field": "material",
+      "raw": "AR | DÄM | EPS",
+      "term": null,
+      "method": "none",
+      "count": 1,
+      "classes": [
+        "IfcBuildingElementPart"
+      ],
+      "worthAsking": true,
+      "extracted": {}
+    },
+    {
+      "field": "material",
+      "raw": "AR | DÄM | EPS | Perimeter",
+      "term": null,
+      "method": "none",
+      "count": 1,
+      "classes": [
+        "IfcBuildingElementPart"
+      ],
+      "worthAsking": true,
+      "extracted": {}
+    },
+    {
+      "field": "material",
+      "raw": "AR | MW | KS 2,0-20",
+      "term": null,
+      "method": "none",
+      "count": 1,
+      "classes": [
+        "IfcBuildingElementPart"
+      ],
+      "worthAsking": true,
+      "extracted": {}
+    },
+    {
+      "field": "type_name",
+      "raw": "1-Flügelfenster 24",
+      "term": null,
+      "method": "none",
+      "count": 1,
+      "classes": [
+        "IfcWindow"
+      ],
+      "worthAsking": false,
+      "extracted": {}
+    },
+    {
+      "field": "type_name",
+      "raw": "2-Flügelfenster 1+1 24",
+      "term": null,
+      "method": "none",
+      "count": 1,
+      "classes": [
+        "IfcWindow"
+      ],
+      "worthAsking": false,
+      "extracted": {}
+    },
+    {
+      "field": "type_name",
+      "raw": "2-Flügelfenster 24",
+      "term": null,
+      "method": "none",
+      "count": 1,
+      "classes": [
+        "IfcWindow"
+      ],
+      "worthAsking": false,
+      "extracted": {}
+    },
+    {
+      "field": "type_name",
+      "raw": "AR | Wand | KS 2,0 20 | EPS+PERI 420 x 3040",
+      "term": null,
+      "method": "none",
+      "count": 1,
+      "classes": [
+        "IfcWall"
+      ],
+      "worthAsking": true,
+      "extracted": {}
+    }
+  ],
+  "S15names": []
+}

@@ -1,0 +1,52 @@
+{
+  "timing": {
+    "uploadSeconds": 4.1,
+    "uploadToReadySeconds": 60,
+    "queueSeconds": 1,
+    "processingSeconds": 55,
+    "versionPageSeconds": 1.9,
+    "runDefaultSeconds": 8,
+    "runNlSeconds": 6
+  },
+  "uploadProgress": [
+    0,
+    4,
+    5,
+    13,
+    19,
+    21,
+    26,
+    29,
+    39,
+    43,
+    47,
+    55,
+    67,
+    74,
+    82,
+    90,
+    92,
+    100
+  ],
+  "names": {
+    "before": "126 names, 126 not resolved",
+    "after": "126 names, 126 not resolved",
+    "apiGlobal": 111,
+    "apiNl": 14,
+    "total": 126,
+    "dutch": [
+      "01 Hout - dak → timber",
+      "01 Hout - stelkozijn → timber",
+      "01 Hout C → timber",
+      "01 plaatmateriaal - multiplex → timber.plywood",
+      "01 plaatmateriaal - platsica 10mm → board",
+      "01 plaatmateriaal - promatect brandwerend → board"
+    ]
+  },
+  "diffsDefault": [],
+  "diffsNl": [],
+  "questions": {
+    "default": 114,
+    "nl": 18
+  }
+}

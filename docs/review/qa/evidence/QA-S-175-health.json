@@ -1,0 +1,141 @@
+{
+  "before": {
+    "opsLinks": [],
+    "failedJobsPerDay": [
+      {
+        "date": "2026-12-01",
+        "count": 12
+      },
+      {
+        "date": "2026-12-02",
+        "count": 8
+      },
+      {
+        "date": "2026-12-04",
+        "count": 7
+      },
+      {
+        "date": "2026-12-05",
+        "count": 1
+      },
+      {
+        "date": "2026-12-06",
+        "count": 29
+      }
+    ],
+    "jobDurationsMs": {
+      "preview": {
+        "p50": 882.2885,
+        "p95": 2710.157549999999
+      },
+      "import_boq_edits": {
+        "p50": 80.0625,
+        "p95": 219.40179999999998
+      },
+      "export_xlsx": {
+        "p50": 485.2425,
+        "p95": 3847.421749999998
+      },
+      "diff": {
+        "p50": 81.52600000000001,
+        "p95": 30824.073549999976
+      },
+      "run": {
+        "p50": 955.572,
+        "p95": 5195.407999999998
+      },
+      "parse": {
+        "p50": 5237.626,
+        "p95": 41387.202800000014
+      }
+    },
+    "billingWebhookFailures": 22,
+    "emailBounces": 0,
+    "deniedAccess24h": 1254
+  },
+  "after": {
+    "failedJobsPerDay": [
+      {
+        "date": "2026-12-01",
+        "count": 12
+      },
+      {
+        "date": "2026-12-02",
+        "count": 8
+      },
+      {
+        "date": "2026-12-04",
+        "count": 7
+      },
+      {
+        "date": "2026-12-05",
+        "count": 1
+      },
+      {
+        "date": "2026-12-06",
+        "count": 29
+      }
+    ],
+    "jobDurationsMs": {
+      "preview": {
+        "p50": 882.2885,
+        "p95": 2710.157549999999
+      },
+      "import_boq_edits": {
+        "p50": 80.0625,
+        "p95": 219.40179999999998
+      },
+      "export_xlsx": {
+        "p50": 485.2425,
+        "p95": 3847.421749999998
+      },
+      "diff": {
+        "p50": 81.52600000000001,
+        "p95": 30824.073549999976
+      },
+      "run": {
+        "p50": 955.321,
+        "p95": 5186.701999999996
+      },
+      "parse": {
+        "p50": 5239.4220000000005,
+        "p95": 41330.87869999998
+      }
+    },
+    "billingWebhookFailures": 24,
+    "emailBounces": 0,
+    "deniedAccess24h": 1255
+  },
+  "invitations": [
+    {
+      "addr": "qa,adm-mxbsbg8te248@example.test",
+      "status": 400,
+      "code": "invalid_body"
+    },
+    {
+      "addr": "qa..adm-mxbsbg8te248@example.test",
+      "status": 400,
+      "code": "invalid_body"
+    },
+    {
+      "addr": "\"qa adm\"-mxbsbg8te248@example.test",
+      "status": 400,
+      "code": "invalid_body"
+    },
+    {
+      "addr": "qa-adm-mxbsbg8te248@exa_mple..test",
+      "status": 400,
+      "code": "invalid_body"
+    }
+  ],
+  "webhooks": [
+    {
+      "code": "invalid_signature",
+      "message": "The signature header is missing or malformed."
+    },
+    {
+      "code": "unsupported_provider",
+      "message": "The billing provider does not accept webhooks."
+    }
+  ]
+}

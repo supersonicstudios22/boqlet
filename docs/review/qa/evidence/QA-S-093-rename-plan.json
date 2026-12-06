@@ -1,0 +1,34 @@
+{
+  "what": "rule",
+  "from": "walls",
+  "to": "qa_walls",
+  "applied": false,
+  "documents": [
+    {
+      "presetId": "01a24b2f-6652-734a-af8b-2370a4dedafe",
+      "name": "QA 093 base",
+      "kind": "rule_set",
+      "layer": "org",
+      "relation": "self",
+      "status": "planned",
+      "changes": [
+        "items/qa_walls/id",
+        "derived/formwork-walls/from",
+        "derived/rebar-estimate-walls/from"
+      ]
+    },
+    {
+      "presetId": "01a24b2f-6914-75bb-a08c-9a5392f64587",
+      "name": "QA 093 clone",
+      "kind": "rule_set",
+      "layer": "org",
+      "relation": "based_on",
+      "status": "planned",
+      "changes": [
+        "derived/qa_from_walls/from",
+        "derived/qa_from_walls/quantity"
+      ]
+    }
+  ],
+  "problems": []
+}

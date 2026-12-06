@@ -1,0 +1,191 @@
+{
+  "S03-areas": [
+    {
+      "key": "walls | house - outer wall - house left | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | house - outer wall - house right back | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | house - outer wall - house right front | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | plumbing wall | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "slabs | house - groundfloor |  | m2",
+      "area": [
+        "net_area:reported"
+      ]
+    },
+    {
+      "key": "roofs | gable_roof |  |  | m2",
+      "area": [
+        "net_area:derived"
+      ]
+    },
+    {
+      "key": "paint-walls | wall.partition | m2",
+      "area": [
+        "gross_area:derived"
+      ]
+    },
+    {
+      "key": "formwork-slab-edges | slab-concrete | house - groundfloor |  | m3 | m2",
+      "area": []
+    }
+  ],
+  "S03": {
+    "line": "walls | house - outer wall - house left | None |  | m2",
+    "provs": [
+      "geometry"
+    ],
+    "schema": "IFC2X3"
+  },
+  "S04-areas": [
+    {
+      "key": "walls | house - inner wall | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | house - outer wall - house back | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | house - outer wall - house front right | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | house - outer wall - house front | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "formwork-footings | footings | house - foundation |  | m3 | m2",
+      "area": [
+        "vertical_face_area:geometry"
+      ]
+    }
+  ],
+  "S04": {
+    "line": "walls | house - inner wall | None |  | m2",
+    "provs": [
+      "geometry"
+    ],
+    "schema": "IFC4X3"
+  },
+  "S02": {
+    "key": "linear-other | IfcColumn | None |  | m",
+    "quantity": 3.05,
+    "detail": "IfcColumn, - Show in 3D Exclude… Mark as to confirm… Add line below 3.05 m Measured HOW IT IS CALCULATED Length along the axis of 1 element 3.048 m 1 element Rounded as the rule set says +0.002 m Result 3.05 m FORMULA [Length]: length (axis) AS WRITTENlength: length (axis) SETTINGS USED Length basis"
+  },
+  "imperial": {
+    "diffs": [],
+    "wall": {
+      "m2": 267.16,
+      "ft2": 2875.6863069281694
+    },
+    "exportName": "QA-S-068_S05_mxbsc64y6902_Imperial_Duplex_RevA_2026-12-06_run20261206-115618.xlsx"
+  },
+  "S16": {
+    "checks": {
+      "overlap": 8,
+      "proxy_element": 1,
+      "not_watertight": 3,
+      "volume_mismatch": 1,
+      "inconsistent_winding": 1
+    },
+    "storeys": [
+      {
+        "name": "40KG",
+        "elevation": 83.4
+      }
+    ],
+    "lines": [
+      "walls | None | None |  | m2: 355.05 m2",
+      "slabs | None |  | m2: 148.39 m2",
+      "linear-other | IfcBeam | None |  | m: 9.74 m",
+      "windows | None | FE01-K-1-RO |  | nr: 1 nr",
+      "doors | None | TOR01-K-K-250X212 | None |  | nr: 1 nr",
+      "doors | None | TU01-W-HOLZ-WC | None |  | nr: 1 nr",
+      "doors | None | TU03-U-BIM | None |  | nr: 1 nr",
+      "doors | None | TU033-RS | None |  | nr: 1 nr",
+      "doors | None | TUHT-A | None |  | nr: 1 nr",
+      "prelims-site-setup: null item",
+      "prelims-scaffolding: null item",
+      "ps-landscaping: null sum"
+    ],
+    "warnings": [
+      {
+        "code": "implausible",
+        "message": "'Slab, -': 148.39 m2, more than the building's footprint x storeys (94.65 m2).",
+        "params": {
+          "area": 148.39,
+          "check": "line_area",
+          "limit": 94.652,
+          "lineKey": "slabs | None |  | m2",
+          "description": "Slab, -"
+        },
+        "guids": [
+          "1aWCmUzv18oO$U9Ee2Ro$1",
+          "3ogSMD20fCVBUkwz6eYuDX",
+          "1RSzYU$6bE3hA27nbL$y_l",
+          "0hIuBa5856k9zkq4KCo9M3",
+          "0zu5Nu$qHEpQRbzLiwOt7O"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "kind": "contradiction"
+      },
+      {
+        "kind": "unknown_name"
+      },
+      {
+        "kind": "unknown_name"
+      },
+      {
+        "kind": "unknown_name"
+      },
+      {
+        "kind": "unknown_name"
+      },
+      {
+        "kind": "unknown_name"
+      },
+      {
+        "kind": "unknown_name"
+      },
+      {
+        "kind": "unknown_name"
+      },
+      {
+        "kind": "unknown_name"
+      },
+      {
+        "kind": "unknown_name"
+      }
+    ],
+    "runStatus": "needs_input"
+  }
+}

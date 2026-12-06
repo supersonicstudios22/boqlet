@@ -7,7 +7,7 @@ import * as qa from "./lib/qa.mjs";
 import * as prj from "./QA-S-PRJ-lib.mjs";
 
 const t = qa.checks("QA-S-051");
-const { owner, org } = await prj.teamOrg("qa-prj-051", "free");   // Free: 1 active project, so the quota is visible
+const { owner, org } = await prj.teamOrg("qa-prj-051", "free", undefined, true);   // Free: 1 active project, so the quota is visible
 
 const first = (await qa.must(owner, "GET", `/orgs/${org.id}/projects`)).filter((p) => p.sample);
 t.ok(first.length === 1, "the org was made with a sample project", first.length);

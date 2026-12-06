@@ -1,0 +1,55 @@
+{
+  "billing": {
+    "planId": "free",
+    "status": "active",
+    "trialEndsAt": null,
+    "currentPeriodEnd": null,
+    "endsAt": null,
+    "fallbackPlanId": null,
+    "planVersion": 1,
+    "nextPlanVersion": null,
+    "provider": "manual",
+    "portal": false,
+    "checkout": false,
+    "plans": [
+      {
+        "id": "free",
+        "description": ""
+      },
+      {
+        "id": "professional",
+        "description": ""
+      },
+      {
+        "id": "team",
+        "description": ""
+      },
+      {
+        "id": "enterprise",
+        "description": ""
+      }
+    ]
+  },
+  "entitlements": {
+    "planId": "free",
+    "limits": {
+      "seats": 1,
+      "activeProjects": 1,
+      "maxModelVersionMb": 50,
+      "maxModelsPerBoq": 2,
+      "processingMinutesPerMonth": 60,
+      "libraryOrgPresets": 1,
+      "auditLogRetentionDays": 30,
+      "ownedOrgsPerUser": 1,
+      "approvalWorkflow": false,
+      "shareLinks": true,
+      "exportWatermark": true
+    },
+    "usage": {
+      "seats": 1,
+      "activeProjects": 0,
+      "lockedProjects": 0,
+      "processingMinutesThisMonth": 0
+    }
+  }
+}

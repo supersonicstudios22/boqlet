@@ -1,0 +1,73 @@
+{
+  "report1": [
+    {
+      "id": "01a24b33-f418-786e-9d88-a736df9bf2a0",
+      "fileName": "S07-revit-arc-ifc4.ifc",
+      "discipline": "architecture",
+      "elements": 454,
+      "taken": 431,
+      "leftToOthers": 0,
+      "excludedByScope": 0,
+      "duplicates": 23,
+      "takenWithoutOwner": 18
+    },
+    {
+      "id": "01a24b33-f71c-7c2b-9ca1-a8d3f4ad1932",
+      "fileName": "S08-revit-str-ifc4.ifc",
+      "discipline": "structure",
+      "elements": 4151,
+      "taken": 4150,
+      "leftToOthers": 0,
+      "excludedByScope": 0,
+      "duplicates": 1,
+      "takenWithoutOwner": 20
+    }
+  ],
+  "report2": [
+    {
+      "id": "01a24b33-f418-786e-9d88-a736df9bf2a0",
+      "fileName": "S07-revit-arc-ifc4.ifc",
+      "discipline": "architecture",
+      "elements": 454,
+      "taken": 395,
+      "leftToOthers": 0,
+      "excludedByScope": 35,
+      "duplicates": 24,
+      "takenWithoutOwner": 19
+    },
+    {
+      "id": "01a24b33-f71c-7c2b-9ca1-a8d3f4ad1932",
+      "fileName": "S08-revit-str-ifc4.ifc",
+      "discipline": "mep",
+      "elements": 4151,
+      "taken": 4151,
+      "leftToOthers": 0,
+      "excludedByScope": 0,
+      "duplicates": 0,
+      "takenWithoutOwner": 0
+    }
+  ],
+  "preview": {
+    "elements": 454,
+    "exclude": [
+      {
+        "count": 0,
+        "classes": []
+      }
+    ],
+    "include": []
+  },
+  "dialogPreview": {
+    "state": "nothing",
+    "count": "0",
+    "text": "Selects nothing in this model: check the class, field and value."
+  },
+  "diff": {
+    "added": [],
+    "removed": [
+      "linear-other | IfcMember | Stringer:Stringer - 50 mm Width |  | m",
+      "stairs | Non-Monolithic Run:50 mm Tread 13 mm Riser |  | nr"
+    ],
+    "changed": []
+  }
+}

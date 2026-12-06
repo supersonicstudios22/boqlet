@@ -1,0 +1,47 @@
+{
+  "sameContent": {
+    "status": "complete",
+    "answers": 24,
+    "lost": [],
+    "summary": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "linesChanged": 0,
+      "linesUnchanged": 74,
+      "elementsAdded": 0,
+      "elementsRemoved": 0,
+      "elementsChanged": 0,
+      "questionsNew": 0,
+      "questionsResolved": 0,
+      "guidChurnWarning": false,
+      "inputsChanged": [
+        "inputs.models"
+      ],
+      "byModel": []
+    }
+  },
+  "s17": {
+    "status": "complete",
+    "kept": 24,
+    "keptAnswered": 24,
+    "gone": 0,
+    "fresh": [],
+    "summary": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "linesChanged": 0,
+      "linesUnchanged": 74,
+      "elementsAdded": 0,
+      "elementsRemoved": 0,
+      "elementsChanged": 0,
+      "questionsNew": 0,
+      "questionsResolved": 0,
+      "guidChurnWarning": false,
+      "inputsChanged": [
+        "inputs.models"
+      ],
+      "byModel": []
+    },
+    "changed": []
+  }
+}

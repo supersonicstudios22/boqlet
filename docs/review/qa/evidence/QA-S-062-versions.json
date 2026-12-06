@@ -6,8 +6,8 @@
       "usedBy": [
         {
           "boqName": "Uses v1",
-          "boqId": "01a24a49-fd60-7213-bcb4-6546a7fab028",
-          "revisionId": "01a24a49-fd60-7f29-a4e0-03b713d6f9b6",
+          "boqId": "01a24a84-7cdb-7e93-a23c-1c033721facd",
+          "revisionId": "01a24a84-7cdc-7007-bb11-90664e7a94c0",
           "label": "A"
         }
       ]
@@ -17,5 +17,93 @@
     "code": "version_latest",
     "message": "The model's latest version can't be archived; upload a newer one first."
   },
-  "modelPage": "QA-S-062 mxbiqqdk9c74 OVERVIEW MODELS BOQS DECISIONS LIBRARY SETTINGS QA-S-062 mxbiqqdk9c74 › Models › Wall Wall ARCHITECTURE (DETECTED) Remove model Upload new version Compare VERSION FILE UPLOADED BY STATUS USED BY ELEMENTS v4 v4.ifcidentical to v3 Dec 6, 2026, 8:51 AM qa-prj-062-est READY Remove this version Not used 2 v3 v3.ifcidentical to v1 Dec 6, 2026, 8:51 AM qa-prj-062-est READY Remove this version Archive Not used 2 v1archived S01-wall-with-opening-and-window.ifc Dec 6, 2026, 8:27 AM qa-prj-062-est READY Unarchive Uses v1 · A 2 MODEL NAME DISCIPLINE Architecture Building services Str"
+  "modelPage": "QA-S-062 mxbleo391f53 OVERVIEW MODELS BOQS DECISIONS LIBRARY SETTINGS QA-S-062 mxbleo391f53 › Models › Wall Wall ARCHITECTURE (DETECTED) Remove model Upload new version Compare VERSION FILE UPLOADED BY STATUS USED BY ELEMENTS v4 v4.ifcidentical to v3 Dec 6, 2026, 9:42 AM qa-prj-062-est READY Remove this version Not used 2 v3 v3.ifcidentical to v1 Dec 6, 2026, 9:42 AM qa-prj-062-est READY Remove this version Archive Not used 2 v1archived S01-wall-with-opening-and-window.ifc Dec 6, 2026, 9:42 AM qa-prj-062-est READY Unarchive Uses v1 · A 2 MODEL NAME DISCIPLINE Architecture Building services Str",
+  "selects": [
+    {
+      "testid": "model-version-Wall",
+      "label": "Version",
+      "options": [
+        "v4 · v4.ifc",
+        "v3 · v3.ifc"
+      ]
+    },
+    {
+      "testid": null,
+      "label": "Discipline",
+      "options": [
+        "Architecture",
+        "Structure",
+        "Building services"
+      ]
+    },
+    {
+      "testid": "rule-set-select",
+      "label": "Rule set",
+      "options": [
+        "As modelled · System"
+      ]
+    },
+    {
+      "testid": "rule-set-version",
+      "label": "Version",
+      "options": [
+        "v4 (latest)",
+        "v3",
+        "v2",
+        "v1"
+      ]
+    },
+    {
+      "testid": "add-classification",
+      "label": "Add to Classifications…",
+      "options": [
+        "Add…",
+        "Uniclass 2015 - Elements/functions · System"
+      ]
+    },
+    {
+      "testid": "add-dictionary",
+      "label": "Add to Dictionaries…",
+      "options": [
+        "Add…",
+        "Dutch names · System",
+        "French names · System",
+        "German names · System",
+        "Serbian names (Latin and Cyrillic) · System"
+      ]
+    },
+    {
+      "testid": null,
+      "label": null,
+      "options": [
+        "Default",
+        "Default discipline ownership · System"
+      ]
+    },
+    {
+      "testid": null,
+      "label": null,
+      "options": [
+        "Default",
+        "Default resolution settings · System"
+      ]
+    }
+  ],
+  "v1Problems": [],
+  "problems": [],
+  "v2DeletedWhileOpen": {
+    "text": "404 Not found This page doesn't exist, or you don't have access to it. Go to the start page",
+    "console": [
+      {
+        "kind": "console",
+        "url": "http://localhost:3000/qa-prj-062-mxbleo391f53/projects/01a24a84-6b96-798e-94e2-b9dee4cf853c/models/01a24a84-6bed-7e4b-8d41-6f2f4c11678d/versions/01a24a84-7d26-7379-8290-150fba151bcd",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "kind": "console",
+        "url": "http://localhost:3000/qa-prj-062-mxbleo391f53/projects/01a24a84-6b96-798e-94e2-b9dee4cf853c/models/01a24a84-6bed-7e4b-8d41-6f2f4c11678d/versions/01a24a84-7d26-7379-8290-150fba151bcd",
+        "text": "ApiError: The resource was not found.\n    at t.fromResponse (http://localhost:3000/_next/static/chunks/0lgef5erjxqtu.js:1:7298)\n    at async Object.onResponse (http://localhost:3000/_next/static/chunks/0lgef5erjxqtu.js:1:7822)\n    at async b (http://localhost:3000/_next/static/chunks/0lgef5erjxqtu.js:1:2313)\n    at async queryFn (http://localhost:3000/_next/static/chunks/0qy2i7ygw_eer.js:1:16829)"
+      }
+    ]
+  }
 }

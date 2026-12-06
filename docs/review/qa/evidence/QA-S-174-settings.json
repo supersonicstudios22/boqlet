@@ -1,0 +1,19 @@
+{
+  "original": {
+    "currency": "EUR",
+    "publicSignUp": false,
+    "supportEmail": null,
+    "legalPlaceholders": true,
+    "sessionIdleMinutes": 720,
+    "opsLinks": [],
+    "bsddLookupAllowed": false,
+    "nameSuggestionsAllowed": false
+  },
+  "audited": [
+    "{\"to\": {\"currency\": \"EUR\", \"publicSignUp\": true, \"supportEmail\": \"qa-adm-support-mxbsj27j1a6e@example.test\", \"bsddLookupAllowed\": true, \"sessionIdleMinutes\": 750, \"nameSuggestionsAllowed\": true}, \"from\": {\"currency\": \"EUR\", \"publicSignUp\": false, \"supportEmail\": \"null\", \"bsddLookupAllowed\": false, \"",
+    "{\"to\": {\"currency\": \"EUR\", \"publicSignUp\": false, \"supportEmail\": \"null\", \"bsddLookupAllowed\": false, \"sessionIdleMinutes\": 720, \"nameSuggestionsAllowed\": false}, \"from\": {\"currency\": \"EUR\", \"publicSignUp\": true, \"supportEmail\": \"qa-adm-support-mxbsj27j1a6e@example.test\", \"bsddLookupAllowed\": true, ",
+    "{\"to\": {\"currency\": \"EUR\", \"publicSignUp\": false, \"supportEmail\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "{\"to\": {\"currency\": \"EUR\", \"publicSignUp\": false, \"supportEmail\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "{\"to\": {\"currency\": \"EUR\", \"publicSignUp\": false, \"supportEmail\": \"null\", \"bsddLookupAllowed\": false, \"sessionIdleMinutes\": 720, \"nameSuggestionsAllowed\": false}, \"from\": {\"currency\": \"EUR\", \"publicSignUp\": false, \"supportEmail\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbb"
+  ]
+}

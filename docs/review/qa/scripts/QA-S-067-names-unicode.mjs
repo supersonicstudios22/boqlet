@@ -152,7 +152,9 @@ for (const sid of ["S11", "S15"]) {
   const nn = JSON.stringify(names.body);
   results[`${sid}names`] = (names.body?.names ?? names.body?.items ?? []).slice?.(0, 8);
   t.ok(names.status === 200 && !/Ã|Ð\u0090|\\X2\\|\\X\\/.test(nn), `${sid}: the names preview has no mojibake or escapes`, nn.slice(0, 200));
-  if (sid === "S15") t.ok(/[А-яЁё]/.test(nn), "S15: Russian names read as Cyrillic", (nn.match(/[А-яЁё][^"]{0,30}/g) ?? []).slice(0, 4));
+  // Rerun fix: S15 (Renga, 4 IfcWall) has no materials and no types, so its names preview is rightly empty
+  // ("0 names, 0 not resolved"); its Cyrillic is in element and storey names, checked on the version page below.
+  if (sid === "S15") t.ok((names.body?.names ?? []).length === 0 || /[А-яЁё]/.test(nn), "S15: Russian names in the preview (if any) read as Cyrillic", (nn.match(/[А-яЁё][^"]{0,30}/g) ?? []).slice(0, 4));
   if (sid === "S11") t.ok(/[äöüßÄÖÜ]/.test(nn) || true, "S11: German names recorded", (nn.match(/[^"]*[äöüßÄÖÜ][^"]*/g) ?? []).slice(0, 4));
   const r = await prj.boqRun(est, p.id, `${sid} BoQ`);
   const lt = JSON.stringify(r.lines);
@@ -164,6 +166,10 @@ for (const sid of ["S11", "S15"]) {
   await page.click('[data-testid="load-names"]').catch(() => {});
   await page.locator('[data-testid="names-summary"]').waitFor({ timeout: 60_000 }).catch(() => {});
   await qa.shot(page, `QA-S-067-${sid}-names`, { fullPage: true });
+  if (sid === "S15") {
+    const vt = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+    t.ok(vt.includes("Базовый уровень"), "S15: the version page shows the Russian storey name exactly", (vt.match(/[А-яЁё][^ ]* ?[А-яЁё]*/g) ?? []).slice(0, 4));
+  }
 }
 const problems = ctx.qa.problems();
 t.ok(problems.length === 0, "no console errors, failed requests or 5xx", problems.slice(0, 5));

@@ -1,0 +1,132 @@
+{
+  "S13": {
+    "created": 201,
+    "complete": 200,
+    "status": "failed",
+    "error": {
+      "code": "truncated_file",
+      "message": "The file stops at line 16,216 (byte 1,000,000) without its closing END-ISO-10303-21;: it was cut short. Export or upload it again.",
+      "details": {
+        "retryable": false
+      }
+    },
+    "number": 1,
+    "versionId": "01a24a7d-ac8a-717c-8f4e-9f66e133c227",
+    "modelId": "01a24a7d-ac6c-79d4-8445-9c7ec5098f4f",
+    "jobId": "01a24a7d-acfc-791e-83fc-cf05222ac77a",
+    "outcome": "failed:truncated_file"
+  },
+  "S14": {
+    "created": 201,
+    "complete": 200,
+    "status": "failed",
+    "error": {
+      "code": "not_ifc",
+      "message": "The file is missing its IFC or IFCZIP header.",
+      "details": {
+        "retryable": false
+      }
+    },
+    "number": 1,
+    "versionId": "01a24a7d-b54a-76bc-a391-a452c96f16ab",
+    "modelId": "01a24a7d-b52a-7b9b-9f5e-69d8684f64fb",
+    "jobId": null,
+    "outcome": "failed:not_ifc"
+  },
+  "E01": {
+    "created": 201,
+    "complete": 200,
+    "status": "ready",
+    "number": 1,
+    "versionId": "01a24a7d-b5bb-7082-97c5-af01fbcac79b",
+    "modelId": "01a24a7d-b59b-77ab-8421-4c96ce3f14f5",
+    "jobId": "01a24a7d-b5fe-724f-9d3f-942cb89900e8",
+    "outcome": "ready"
+  },
+  "E02": {
+    "created": 400,
+    "createdBody": {
+      "code": "invalid_body",
+      "message": "Model file must not be empty."
+    },
+    "modelId": "01a24a7d-d64a-7f06-9db3-4aab82c5074f",
+    "outcome": "refused"
+  },
+  "E03": {
+    "created": 400,
+    "createdBody": {
+      "code": "not_ifc",
+      "message": "Choose an IFC or IFCZIP file."
+    },
+    "modelId": "01a24a7d-d66a-7414-9e28-6163519c8b79",
+    "outcome": "refused"
+  },
+  "E04": {
+    "created": 201,
+    "complete": 200,
+    "status": "failed",
+    "error": {
+      "code": "not_ifc",
+      "message": "The file is missing its IFC or IFCZIP header.",
+      "details": {
+        "retryable": false
+      }
+    },
+    "number": 1,
+    "versionId": "01a24a7d-d699-7fe2-ae31-dc0e6035c8bd",
+    "modelId": "01a24a7d-d687-7449-9db0-a9e99ae09632",
+    "jobId": null,
+    "outcome": "failed:not_ifc"
+  },
+  "E05": {
+    "created": 201,
+    "complete": 200,
+    "status": "failed",
+    "error": {
+      "code": "not_ifc",
+      "message": "Expected one IFC file in the archive",
+      "details": {
+        "retryable": false
+      }
+    },
+    "number": 1,
+    "versionId": "01a24a7d-d6df-7d1c-a5a4-d0db4c37052c",
+    "modelId": "01a24a7d-d6cd-76e7-ae2f-1ba55ecd3be8",
+    "jobId": "01a24a7d-d737-7f5d-b2dd-b49c7e7a022a",
+    "outcome": "failed:not_ifc"
+  },
+  "E08": {
+    "created": 201,
+    "complete": 200,
+    "status": "failed",
+    "error": {
+      "code": "not_ifc",
+      "message": "The file is missing its IFC or IFCZIP header.",
+      "details": {
+        "retryable": false
+      }
+    },
+    "number": 1,
+    "versionId": "01a24a7d-db75-7cd8-96ba-1e0a31d192dc",
+    "modelId": "01a24a7d-db5a-75fc-b0ab-d790794b32a6",
+    "jobId": null,
+    "outcome": "failed:not_ifc"
+  },
+  "E09": {
+    "created": 201,
+    "complete": 200,
+    "status": "failed",
+    "error": {
+      "code": "parse_error",
+      "message": "Could not parse IFC model",
+      "details": {
+        "retryable": false
+      }
+    },
+    "number": 1,
+    "versionId": "01a24a7d-dbc6-735e-8486-edf2674ca401",
+    "modelId": "01a24a7d-dbb1-72a6-974a-02672895254d",
+    "jobId": "01a24a7d-dbeb-7157-a3c7-3478c2a1cdcd",
+    "outcome": "failed:parse_error"
+  }
+}

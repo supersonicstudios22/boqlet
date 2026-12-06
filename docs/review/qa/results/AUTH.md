@@ -100,7 +100,7 @@ Agent: wave 1, 2026-12-06. Stack: main at 0be8ff1b, production app build, local 
 - **Steps to reproduce:** 1. As an admin open `/{org}/settings/members`. 2. Click "Remove" on a member's row.
 - **Script:** `docs/review/qa/scripts/QA-S-017-removed-from-org.mjs` (fails: "removing a member asks for confirmation first")
 - **Expected:** a destructive action that ends someone's access and deletes all their project roles in the org asks first (as deleting an org or one's account does), naming the person and what they lose.
-- **Actual:** the row's "Remove" button calls `DELETE /orgs/{id}/members/{userId}` immediately; no dialog (neither a browser confirm nor an alert dialog). A mis-click removes the person and their project roles; inviting them again does not bring the project roles back.
+- **Actual:** the row's "Remove" button calls `DELETE /orgs/{id}/members/{userId}` immediately; no dialog (neither a browser confirm nor an alert dialog). A mis-click removes the person and their project roles; inviting them again does not bring the project roles back. The project's Settings › Members has the same one-click "Remove" (`apps/app/app/(app)/[org]/projects/[projectId]/settings/page.tsx:330`, `remove.mutate(m.user.id)`) and "Remove selected" (`:274`), seen in QA-S-016.
 - **Evidence:** `screenshots/QA-S-017-members-after.png`; `project_members` rows of the person: 1 before, 0 after.
 - **Suspected cause:** `apps/app/src/features/settings/members-settings.tsx:232` (`onClick={() => removeMember.mutate(m.user.id)}`).
 - **Suggested fix:** an `AlertDialog` "Remove <name> from <org>? They lose access to its N projects." with Cancel as the default.

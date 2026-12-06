@@ -1,0 +1,10 @@
+{
+  "registered": 201,
+  "put": 403,
+  "complete": {
+    "status": 400,
+    "code": "upload_missing"
+  },
+  "jobs": [],
+  "version": "awaiting_upload 1000000"
+}

@@ -1,0 +1,8 @@
+{
+  "header": "month,member,email,current_member,processing_minutes,runs,edits,saved_versions",
+  "rows": 4,
+  "sample": [
+    "2026-12,qa-plan-use-est,<email>,true,0.01,1,2,0",
+    "2026-12,qa-plan-use-lead,<email>,true,0.01,1,1,1"
+  ]
+}

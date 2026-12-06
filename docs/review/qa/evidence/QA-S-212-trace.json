@@ -1,0 +1,81 @@
+{
+  "line": "walls | Exterior - Brick on Block | True |  | m2",
+  "quantity": 270,
+  "guids": [
+    "2O2Fr$t4X7Zf8NOew3FNtn",
+    "2O2Fr$t4X7Zf8NOew3FNqI",
+    "2O2Fr$t4X7Zf8NOew3FNr2",
+    "2O2Fr$t4X7Zf8NOew3FNhv",
+    "2O2Fr$t4X7Zf8NOew3FLQD",
+    "2O2Fr$t4X7Zf8NOew3FLR9",
+    "2O2Fr$t4X7Zf8NOew3FLOH",
+    "2O2Fr$t4X7Zf8NOew3FLPP",
+    "0jf0rYHfX3RAB3bSIRjmmy",
+    "0jf0rYHfX3RAB3bSIRjmpw",
+    "0jf0rYHfX3RAB3bSIRjmoa",
+    "0jf0rYHfX3RAB3bSIRjmr1"
+  ],
+  "ifc": [
+    {
+      "guid": "2O2Fr$t4X7Zf8NOew3FNtn",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:138062"
+    },
+    {
+      "guid": "2O2Fr$t4X7Zf8NOew3FNqI",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:138157"
+    },
+    {
+      "guid": "2O2Fr$t4X7Zf8NOew3FNr2",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:138237"
+    },
+    {
+      "guid": "2O2Fr$t4X7Zf8NOew3FNhv",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:138310"
+    },
+    {
+      "guid": "2O2Fr$t4X7Zf8NOew3FLQD",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:143410"
+    },
+    {
+      "guid": "2O2Fr$t4X7Zf8NOew3FLR9",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:143478"
+    },
+    {
+      "guid": "2O2Fr$t4X7Zf8NOew3FLOH",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:143534"
+    },
+    {
+      "guid": "2O2Fr$t4X7Zf8NOew3FLPP",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:143590"
+    },
+    {
+      "guid": "0jf0rYHfX3RAB3bSIRjmmy",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:184944"
+    },
+    {
+      "guid": "0jf0rYHfX3RAB3bSIRjmpw",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:185014"
+    },
+    {
+      "guid": "0jf0rYHfX3RAB3bSIRjmoa",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:185064"
+    },
+    {
+      "guid": "0jf0rYHfX3RAB3bSIRjmr1",
+      "cls": "IfcWallStandardCase",
+      "name": "Basic Wall:Exterior - Brick on Block:185101"
+    }
+  ],
+  "detailShowsGuidAsText": false
+}

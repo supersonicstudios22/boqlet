@@ -1,0 +1,20 @@
+{
+  "seen": {
+    "chromium": {
+      "share": [
+        "connect-src http://localhost:3107/api/v1/public/shares/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48/geometry/1"
+      ]
+    },
+    "firefox": {
+      "share": [
+        "connect-src http://localhost:3107/api/v1/public/shares/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48/geometry/1"
+      ]
+    },
+    "webkit": {
+      "share": [
+        "connect-src http://localhost:3107/api/v1/public/shares/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48/geometry/1"
+      ]
+    }
+  },
+  "logged": 0
+}

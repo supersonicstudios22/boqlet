@@ -1,0 +1,56 @@
+[
+  {
+    "p": "/api/v2/me",
+    "status": 404,
+    "ct": "text/html; charset=utf-8",
+    "size": 296046
+  },
+  {
+    "p": "/api/me",
+    "status": 404,
+    "ct": "text/html; charset=utf-8",
+    "size": 296039
+  },
+  {
+    "p": "/api/v1",
+    "status": 404,
+    "ct": "text/html; charset=utf-8",
+    "size": 296039
+  },
+  {
+    "p": "/api/v1/",
+    "status": 308,
+    "ct": "",
+    "size": 7
+  },
+  {
+    "p": "/api/v1/no-such-endpoint",
+    "status": 404,
+    "ct": "application/json",
+    "size": 60
+  },
+  {
+    "p": "/api/v1/../v1/me",
+    "status": 200,
+    "ct": "application/json",
+    "size": 963
+  },
+  {
+    "p": "/api/v1/%2e%2e/%2e%2e/actuator/health",
+    "status": 404,
+    "ct": "text/html; charset=utf-8",
+    "size": 297046
+  },
+  {
+    "p": "/api/v1/actuator/health",
+    "status": 404,
+    "ct": "application/json",
+    "size": 60
+  },
+  {
+    "p": "/actuator/health",
+    "status": 404,
+    "ct": "text/html; charset=utf-8",
+    "size": 297046
+  }
+]

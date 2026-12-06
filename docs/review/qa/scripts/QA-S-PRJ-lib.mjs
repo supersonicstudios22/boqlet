@@ -4,10 +4,12 @@ import { gunzipSync } from "node:zlib";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 
-/** An owner with a fresh org on `plan` (default team), setup finished. Answers { owner, org }. */
-export async function teamOrg(prefix = "qa-prj", plan = "team", orgName = "QA PRJ Firm") {
+/** An owner with a fresh org on `plan` (default team), setup finished; its sample-project parse is cancelled
+ *  (the shared engine queue) unless `keepSample`. Answers { owner, org }. */
+export async function teamOrg(prefix = "qa-prj", plan = "team", orgName = "QA PRJ Firm", keepSample = false) {
   const owner = await qa.person(`${prefix}-owner`, "PRJ Owner");
   const org = await qa.createOrg(owner, `${orgName} ${qa.RUN}`, prefix);
+  if (!keepSample) await qa.cancelSampleParse(owner, org.id);
   await qa.finishSetup(owner, org.id);
   if (plan && plan !== "free") await qa.setPlan(org.id, plan);
   return { owner, org };

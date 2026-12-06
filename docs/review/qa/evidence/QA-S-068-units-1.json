@@ -1,0 +1,96 @@
+{
+  "S03-areas": [
+    {
+      "key": "walls | house - outer wall - house left | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | house - outer wall - house right back | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | house - outer wall - house right front | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | plumbing wall | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "slabs | house - groundfloor |  | m2",
+      "area": [
+        "net_area:reported"
+      ]
+    },
+    {
+      "key": "roofs | gable_roof |  |  | m2",
+      "area": [
+        "net_area:derived"
+      ]
+    },
+    {
+      "key": "paint-walls | wall.partition | m2",
+      "area": [
+        "gross_area:derived"
+      ]
+    },
+    {
+      "key": "formwork-slab-edges | slab-concrete | house - groundfloor |  | m3 | m2",
+      "area": []
+    }
+  ],
+  "S03": {
+    "line": "walls | house - outer wall - house left | None |  | m2",
+    "provs": [
+      "geometry"
+    ],
+    "schema": "IFC2X3"
+  },
+  "S04-areas": [
+    {
+      "key": "walls | house - inner wall | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | house - outer wall - house back | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | house - outer wall - house front right | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "walls | house - outer wall - house front | None |  | m2",
+      "area": [
+        "net_area:geometry"
+      ]
+    },
+    {
+      "key": "formwork-footings | footings | house - foundation |  | m3 | m2",
+      "area": [
+        "vertical_face_area:geometry"
+      ]
+    }
+  ],
+  "S04": {
+    "line": "walls | house - inner wall | None |  | m2",
+    "provs": [
+      "geometry"
+    ],
+    "schema": "IFC4X3"
+  }
+}

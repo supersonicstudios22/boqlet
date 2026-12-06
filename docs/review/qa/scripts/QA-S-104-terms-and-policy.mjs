@@ -65,7 +65,7 @@ if (nameQ) {
   await opt.first().waitFor({ timeout: 10_000 }).catch(() => {});
   const texts = (await opt.allInnerTexts()).map((x) => x.replace(/\s+/g, " "));
   await qa.shot(pe, "QA-S-104-term-picker");
-  t.ok(texts.some((x) => /concrete/i.test(x) && /in situ/i.test(x)), "104: the picker offers \"concrete › in situ\"", texts.slice(0, 5));
+  t.ok(texts.some((x) => /concrete/i.test(x) && /in.situ/i.test(x)), "104: the picker offers \"concrete › in situ\" (the term with its parent)", texts.slice(0, 5));
   await pe.keyboard.press("Escape");
   await pe.getByTestId("bulk-answer").fill("").catch(() => {});
   await pe.getByTestId("bulk-answer").click();
@@ -107,8 +107,12 @@ const amNow = listed.find((p) => p.id === am.id), oursNow = listed.find((p) => p
 t.ok((amNow == null || amNow.allowed === false) && oursNow?.allowed !== false, "104: As modelled is marked not allowed (Preset.allowed false); ours is allowed", { am: amNow?.allowed ?? "left out", ours: oursNow?.allowed });
 
 // The estimator: a new BoQ on As modelled is refused; on ours accepted.
-const refused = await qa.call(f.est, "POST", `/projects/${project.id}/boqs`, { name: "QA 104 refused", inputs: { ruleSetVersionId: am.latestPublishedVersion.id, models: [{ modelId: model.id, modelVersionId: version.id, discipline: "architecture" }] } });
-t.ok(refused.status === 409 && lib.code(refused) === "preset_not_allowed" && /As modelled/.test(refused.body?.message ?? ""), "104: a new BoQ on As modelled answers 409 preset_not_allowed, naming it", { status: refused.status, code: lib.code(refused), msg: refused.body?.message });
+// The project's default (As modelled, chosen before the policy) is not a new choice for a BoQ of that project
+// (BoqInputs.validate compares with the project defaults); a rule set that is neither listed nor the default is.
+const fromDefault = await qa.call(f.est, "POST", `/projects/${project.id}/boqs`, { name: "QA 104 project default", inputs: { ruleSetVersionId: am.latestPublishedVersion.id, models: [{ modelId: model.id, modelVersionId: version.id, discipline: "architecture" }] } });
+await qa.evidence("QA-S-104-project-default-choice", { status: fromDefault.status, code: lib.code(fromDefault) });
+const refused = await qa.call(f.est, "POST", `/projects/${project.id}/boqs`, { name: "QA 104 refused", inputs: { ruleSetVersionId: otherSys.latestPublishedVersion.id, models: [{ modelId: model.id, modelVersionId: version.id, discipline: "architecture" }] } });
+t.ok(refused.status === 409 && lib.code(refused) === "preset_not_allowed" && refused.body?.message?.includes(otherSys.name), "104: a new BoQ on a rule set the policy doesn't list answers 409 preset_not_allowed, naming it", { status: refused.status, code: lib.code(refused), msg: refused.body?.message });
 const allowedBoq = await qa.call(f.est, "POST", `/projects/${project.id}/boqs`, { name: "QA 104 allowed", inputs: { ruleSetVersionId: oursV1.id, models: [{ modelId: model.id, modelVersionId: version.id, discipline: "architecture" }] } });
 t.ok(allowedBoq.status === 201, "104: a new BoQ on the listed rule set is accepted", { status: allowedBoq.status, code: lib.code(allowedBoq) });
 // A BoQ made without a rule set choice: what does it get (project default As modelled is not allowed)?

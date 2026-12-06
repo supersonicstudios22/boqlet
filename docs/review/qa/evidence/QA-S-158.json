@@ -1,0 +1,52 @@
+{
+  "upload": {
+    "code": "limit_reached",
+    "message": "The plan limit has been reached.",
+    "details": {
+      "current": 1,
+      "limit": "processingMinutesPerMonth",
+      "max": 0
+    }
+  },
+  "complete": {
+    "status": 402,
+    "body": {
+      "code": "limit_reached",
+      "message": "The plan limit has been reached.",
+      "details": {
+        "current": 1,
+        "limit": "processingMinutesPerMonth",
+        "max": 0
+      }
+    },
+    "version": "awaiting_upload"
+  },
+  "generate": {
+    "code": "limit_reached",
+    "message": "The plan limit has been reached.",
+    "details": {
+      "current": 1,
+      "limit": "processingMinutesPerMonth",
+      "max": 0
+    }
+  },
+  "preview": {
+    "code": "limit_reached",
+    "message": "The plan limit has been reached.",
+    "details": {
+      "current": 1,
+      "limit": "processingMinutesPerMonth",
+      "max": 0
+    }
+  },
+  "retry": {
+    "status": 409,
+    "body": {
+      "code": "invalid_transition",
+      "message": "Only a failed version with a retryable error can be retried.",
+      "details": {
+        "state": "ready"
+      }
+    }
+  }
+}

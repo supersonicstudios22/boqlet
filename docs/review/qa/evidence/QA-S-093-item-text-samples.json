@@ -1,0 +1,60 @@
+{
+  "status": 200,
+  "results": [
+    {
+      "pieces": [
+        {
+          "text": "Wall "
+        },
+        {
+          "blank": "{type_name}",
+          "name": "type_name"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "blank": "{thickness*1000}"
+        },
+        {
+          "text": " mm"
+        }
+      ],
+      "text": "Wall {type_name}, {thickness*1000} mm"
+    },
+    {
+      "pieces": [
+        {
+          "text": "Wall "
+        },
+        {
+          "blank": "{type_name}",
+          "name": "type_name",
+          "value": "Basic Wall:Brick"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "blank": "{thickness*1000}",
+          "value": "290"
+        },
+        {
+          "text": " mm"
+        }
+      ],
+      "text": "Wall Basic Wall:Brick, 290 mm"
+    },
+    {
+      "pieces": [
+        {
+          "text": "Bad "
+        },
+        {
+          "blank": "{unknown_function(1)}"
+        }
+      ],
+      "text": "Bad {unknown_function(1)}"
+    }
+  ]
+}

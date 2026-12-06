@@ -1,0 +1,83 @@
+{
+  "subA": {
+    "planId": "team",
+    "status": "trialing",
+    "endsAt": "2026-12-20T08:35:07.878701Z",
+    "trialEndsAt": "2026-12-20T08:35:07.878701Z",
+    "fallbackPlanId": "free"
+  },
+  "waitedSeconds": 577,
+  "noticesA": [
+    {
+      "kind": "plan.ending",
+      "params": {
+        "days": 6,
+        "kind": "trial",
+        "plan": "Team",
+        "endsAt": "2026-12-12T08:35:12.965457Z",
+        "fallback": "Free"
+      }
+    }
+  ],
+  "noticesB": [
+    {
+      "kind": "plan.ending",
+      "params": {
+        "days": 1,
+        "kind": "trial",
+        "plan": "Team",
+        "endsAt": "2026-12-06T20:35:12.977237Z",
+        "fallback": "Free"
+      }
+    }
+  ],
+  "mailA": {
+    "subject": "Your plan ends soon | boqlet",
+    "body": "Your Team trial ends in 6 days (2026-12-12, UTC); then you are on Free. To keep it, ask for the plan on the billing page. Open in boqlet: http://localhost:3000/qa-plan-tr-a-mxbl5wm4eee8/settings/billing Email preferences: http://localhost:3000/account"
+  },
+  "subC": {
+    "planId": "free",
+    "status": "active",
+    "endsAt": null,
+    "fallbackPlanId": null,
+    "provider": "manual"
+  },
+  "auditC": [
+    {
+      "id": "01a24a86-c999-7e27-a208-16054daa4d26",
+      "actorKind": "system",
+      "action": "org.plan_ended",
+      "entityType": "org",
+      "entityId": "01a24a7e-1af3-7b23-a384-b099eca45d66",
+      "projectId": null,
+      "data": {
+        "to": "free",
+        "from": "team",
+        "kind": "trial",
+        "endsAt": "2026-12-06T08:34:12.981126Z"
+      },
+      "at": "2026-12-06T08:44:37.141245Z"
+    }
+  ],
+  "projectsC": [
+    [
+      "Trial project new",
+      "active",
+      "f"
+    ],
+    [
+      "Trial project old",
+      "archived",
+      "t"
+    ]
+  ],
+  "passInPast": {
+    "status": 200,
+    "sub": {
+      "planId": "professional",
+      "endsAt": null,
+      "fallback": null
+    }
+  },
+  "maintenanceInvite": "Error: POST /orgs/01a24a7e-2a31-7a31-9823-dcd2efc29323/invitations answered 402: {\"code\":\"limit_reached\",\"message\":\"The plan limit has been reached.\",\"details\":{\"current\":1,\"limit\":\"seats\",\"max\":1}}"
+}

@@ -150,6 +150,9 @@ await page.getByTestId("preview-project").selectOption(project.id).catch(() => {
 await page.waitForTimeout(800);
 await page.getByTestId("preview-model").selectOption(model.id).catch(() => {});
 await page.waitForTimeout(800);
+// Project → model → ready version (model-version-picker.tsx); choosing the version starts the preview.
+await page.getByTestId("preview-version").locator(`option[value="${version.id}"]`).waitFor({ state: "attached", timeout: 30_000 }).catch(() => {});
+await page.getByTestId("preview-version").selectOption(version.id).catch(() => {});
 const sse = [];
 page.on("request", (req) => { if (/events|stream|sse/i.test(req.url())) sse.push(req.url()); });
 let t0 = Date.now();
@@ -164,7 +167,9 @@ const ev = qa.rows(`SELECT kind, duration_ms FROM usage_events WHERE org_id = ${
 t.ok(ev.length >= 1, "092: the preview wrote a usage event of kind preview", ev);
 // The member (viewer on P-lib): draft preview 403, published preview allowed.
 const memberDraft = await qa.call(f.member, "POST", `/presets/${rs.id}/preview`, { draft: true, modelVersionIds: [version.id] });
-t.ok(memberDraft.status === 403, "092: a member can't preview a draft (A-35)", { status: memberDraft.status, code: lib.code(memberDraft) });
+// The plan expects 403 (A-35), but D97 keeps P54 Q43: a saved draft may be previewed by any project role
+// (permissions.md "Library: preview a preset … any project role"); only unsaved dictionaries need edit rights.
+t.ok(memberDraft.status === 202, "092: a member (viewer of the project) previews the saved draft (P54 Q43, D97; the plan's 403 predates it)", { status: memberDraft.status, code: lib.code(memberDraft) });
 const memberPub = await qa.call(f.member, "POST", `/presets/${rs.id}/preview`, { draft: false, presetVersionId: p.latestPublishedVersion.id, modelVersionIds: [version.id] });
 t.ok(memberPub.status === 202, "092: a member previews a published version on a project they can see (O16)", { status: memberPub.status, code: lib.code(memberPub) });
 if (memberPub.status === 202) {
@@ -192,15 +197,16 @@ t.ok(typeof litDesc === "string" && /"wall_unit"/.test(litDesc) && /p\.qa_wall_u
 const badRen = await qa.call(f.libed, "POST", "/presets/rename-param", { doc: full, from: "wall_unit", to: "1bad-name" });
 t.ok(badRen.status === 400, "093: an invalid slot name is refused (400)", badRen.status);
 const clashRen = await qa.call(f.libed, "POST", "/presets/rename-param", { doc: full, from: "wall_unit", to: "wall_surface" });
-t.ok(clashRen.status === 400 || clashRen.status === 409 || (clashRen.status === 200 && (clashRen.body?.problems ?? []).length > 0), "093: renaming a slot onto an existing slot is refused or flagged", { status: clashRen.status, body: JSON.stringify(clashRen.body).slice(0, 200) });
+t.ok(clashRen.status === 400 || clashRen.status === 409 || (clashRen.status === 200 && (clashRen.body?.problems ?? []).length > 0), "093: renaming a slot onto an existing slot is refused or flagged", { status: clashRen.status, wallUnitLeft: !!(clashRen.body?.doc ?? {}).params?.wall_unit, wallSurface: JSON.stringify((clashRen.body?.doc ?? {}).params?.wall_surface ?? null).slice(0, 120), problems: clashRen.body?.problems });
 // Item texts "Reads as" without a preview, and with a line's values.
 const sample = await qa.call(f.libed, "POST", "/presets/item-texts/sample", { items: [
   { template: "Wall {type_name}, {thickness*1000} mm" },
   { template: "Wall {type_name}, {thickness*1000} mm", line: { keys: { type_name: "Basic Wall:Brick", thickness: 0.29 }, unit: "m2", quantity: 12.5 } },
   { template: "Bad {unknown_function(1)}" },
 ] });
-const s0 = JSON.stringify(sample.body?.items?.[0] ?? sample.body?.[0]);
-const s1 = JSON.stringify(sample.body?.items?.[1] ?? sample.body?.[1]);
+const s0 = JSON.stringify(sample.body?.results?.[0]);
+const s1 = JSON.stringify(sample.body?.results?.[1]);
+await qa.evidence("QA-S-093-item-text-samples", { status: sample.status, results: sample.body?.results });
 t.ok(sample.status === 200 && /type_name/.test(s0), "093: \"Reads as\" splits a template into text and blanks without a preview run", s0?.slice(0, 200));
 t.ok(/Brick/.test(s1) && /290/.test(s1), "093: the sample fills blanks from a line's values", s1?.slice(0, 200));
 // Rename an item id everywhere: a full company rule set and a "Based on it" clone.
@@ -223,7 +229,7 @@ const cloneStr = JSON.stringify(cloneDraft?.doc ?? {});
 t.ok(cloneDraft && /qa_walls/.test(cloneStr) && !/"walls"/.test(cloneStr), "093: the clone's references (from, LINES) are rewritten in its draft", cloneStr.match(/"from":\[[^\]]*\]|LINES\([^)]*\)/g));
 t.ok((await qa.must(f.libed, "GET", `/presets/${base.id}`)).latestPublishedVersion.number === 1, "093: nothing is published by a rename");
 const taken = await qa.call(f.libed, "POST", `/presets/${base.id}/rename-id`, { what: "rule", from: "qa_walls", to: "slabs", apply: false });
-t.ok(taken.status === 409 && lib.code(taken) === "id_taken", "093: renaming to an id in use answers 409 id_taken", { status: taken.status, code: lib.code(taken) });
+t.ok(taken.status === 409 && lib.code(taken) === "id_taken", "093: renaming to an id in use answers 409 id_taken", { status: taken.status, code: lib.code(taken), message: taken.body?.message });
 const inherited = await qa.call(f.libed, "POST", `/presets/${clone.id}/rename-id`, { what: "rule", from: "slabs", to: "qa_slabs", apply: false });
 t.ok(inherited.status === 409 && lib.code(inherited) === "id_inherited", "093: renaming an inherited id answers 409 id_inherited", { status: inherited.status, code: lib.code(inherited) });
 const missing = await qa.call(f.libed, "POST", `/presets/${base.id}/rename-id`, { what: "rule", from: "no_such_item", to: "x_item", apply: false });

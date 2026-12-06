@@ -1,0 +1,442 @@
+{
+  "rawEnglishInXA": {
+    "dashboard": [
+      "UI Duplex mxbl5w6220b9",
+      "UI Needs input mxbl5w6220b9"
+    ],
+    "projects": [
+      "UI Needs input mxbl5w6220b9",
+      "4 hours ago",
+      "UI Duplex mxbl5w6220b9"
+    ],
+    "project-overview": [
+      "UI Duplex mxbl5w6220b9",
+      "Duplex architecture",
+      "4 hours ago"
+    ],
+    "models": [
+      "UI Duplex mxbl5w6220b9",
+      "Duplex architecture"
+    ],
+    "model-version": [
+      "UI Duplex mxbl5w6220b9",
+      "Duplex architecture",
+      "Roof"
+    ],
+    "boqs": [
+      "UI Duplex mxbl5w6220b9",
+      "4 hours ago",
+      "Final"
+    ],
+    "boq-sheet": [
+      "UI Duplex mxbl5w6220b9"
+    ],
+    "boq-questions": [
+      "UI Duplex mxbl5w6220b9",
+      "Use the thickness stated in the file",
+      "Use the thickness measured from the geometry",
+      "Use the volume stated in the file",
+      "Use the volume measured from the geometry",
+      "Living room"
+    ],
+    "boq-setup": [
+      "UI Duplex mxbl5w6220b9",
+      "Duplex architecture",
+      "The starting point: the questions a measurement standard answers, with neutral 'as modelled' answers as defaults. Build your own standard by extending it and changing only the answers that differ."
+    ],
+    "boq-exports": [
+      "UI Duplex mxbl5w6220b9"
+    ],
+    "boq-versions": [
+      "UI Duplex mxbl5w6220b9",
+      "First issue"
+    ],
+    "boq-review": [
+      "UI Duplex mxbl5w6220b9",
+      "4 hours ago",
+      "Please check"
+    ],
+    "decisions": [
+      "UI Duplex mxbl5w6220b9"
+    ],
+    "library": [
+      "ACME Ltd house rules",
+      "Demo: as modelled, two slots changed",
+      "Demo: small custom rule set",
+      "Standard-style example"
+    ],
+    "library-preset": [
+      "UI terms mxbl5w6220b9",
+      "Name of the material used for the wall",
+      "ACME Z-25: 25 cm clay block wall",
+      "Glass",
+      "Global seed dictionary"
+    ],
+    "settings-members": [
+      "UI Needs input mxbl5w6220b9",
+      "UI Duplex mxbl5w6220b9"
+    ],
+    "settings-usage": [
+      "UI Duplex mxbl5w6220b9",
+      "UI Needs input mxbl5w6220b9"
+    ],
+    "settings-audit": [
+      "UI Archived mxbl5w6220b9",
+      "UI Needs input mxbl5w6220b9",
+      "Final"
+    ],
+    "notifications": [
+      "UI Duplex mxbl5w6220b9 ·"
+    ]
+  },
+  "englishInSr": {
+    "models": [
+      "v1 · S05-duplex-architecture-ifc2x3.ifc"
+    ],
+    "model-version": [
+      "Duplex architecture · v1",
+      "UI Confirmed · Final",
+      "UI Review · A",
+      "UI Sheet · A",
+      "UI Sheet · B",
+      "1 element"
+    ],
+    "boq-sheet": [
+      "Excel",
+      "Model"
+    ],
+    "boq-questions": [
+      "1 element"
+    ],
+    "boq-setup": [
+      "Model"
+    ],
+    "boq-exports": [
+      "Format"
+    ],
+    "boq-versions": [
+      "Excel"
+    ],
+    "library-preset": [
+      "Model"
+    ],
+    "settings-members": [
+      "Status"
+    ],
+    "settings-usage": [
+      "0 min"
+    ],
+    "settings-audit": [
+      "Model"
+    ],
+    "help": [
+      "model"
+    ]
+  },
+  "clipped": {
+    "xa dashboard@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa dashboard@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa projects@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa projects@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa project-overview@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa project-overview@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa models@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa models@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa model-version@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa model-version@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boqs@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boqs@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boq-sheet@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]",
+      "[Šķíþ ţó ţĥé šĥééţ ~~~~]"
+    ],
+    "xa boq-sheet@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]",
+      "[Šķíþ ţó ţĥé šĥééţ ~~~~]"
+    ],
+    "xa boq-questions@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boq-questions@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boq-setup@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boq-setup@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boq-exports@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boq-exports@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boq-versions@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boq-versions@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boq-review@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa boq-review@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa decisions@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa decisions@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa library@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa library@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa library-preset@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa library-preset@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa library-answers@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa library-answers@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa settings-general@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa settings-general@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa settings-members@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa settings-members@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa settings-billing@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa settings-billing@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa settings-usage@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa settings-usage@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa settings-audit@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa settings-audit@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa account@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa account@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa notifications@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa notifications@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa help@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa help@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa not-found@1440": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "xa not-found@390": [
+      "[Šķíþ ţó çóñţéñţ ~~~~]"
+    ],
+    "sr dashboard@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr dashboard@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr projects@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr projects@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr project-overview@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr project-overview@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr models@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr models@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr model-version@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr model-version@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boqs@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boqs@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boq-sheet@1440": [
+      "Preskoči na sadržaj",
+      "Pređi na tabelu"
+    ],
+    "sr boq-sheet@390": [
+      "Preskoči na sadržaj",
+      "Pređi na tabelu"
+    ],
+    "sr boq-questions@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boq-questions@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boq-setup@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boq-setup@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boq-exports@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boq-exports@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boq-versions@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boq-versions@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boq-review@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr boq-review@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr decisions@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr decisions@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr library@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr library@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr library-preset@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr library-preset@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr library-answers@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr library-answers@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr settings-general@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr settings-general@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr settings-members@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr settings-members@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr settings-billing@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr settings-billing@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr settings-usage@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr settings-usage@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr settings-audit@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr settings-audit@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr account@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr account@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr notifications@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr notifications@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr help@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr help@390": [
+      "Preskoči na sadržaj"
+    ],
+    "sr not-found@1440": [
+      "Preskoči na sadržaj"
+    ],
+    "sr not-found@390": [
+      "Preskoči na sadržaj"
+    ]
+  }
+}

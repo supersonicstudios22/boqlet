@@ -1,0 +1,123 @@
+{
+  "period": {
+    "from": "2026-11-07",
+    "to": "2026-12-06"
+  },
+  "revenue": 10,
+  "expected": 10,
+  "pricedOrgs": {
+    "value": 1,
+    "previous": null,
+    "series": []
+  },
+  "funnel": [
+    {
+      "step": "signed_up",
+      "orgs": 1684,
+      "medianHoursFromPrevious": null,
+      "medianMinutesFromPrevious": null
+    },
+    {
+      "step": "org_created",
+      "orgs": 657,
+      "conversionPct": 39.01,
+      "medianHoursFromPrevious": 0,
+      "medianMinutesFromPrevious": 0.02
+    },
+    {
+      "step": "setup_done",
+      "orgs": 348,
+      "conversionPct": 52.97,
+      "medianHoursFromPrevious": 0,
+      "medianMinutesFromPrevious": 0.02
+    },
+    {
+      "step": "first_model_ready",
+      "orgs": 310,
+      "conversionPct": 89.08,
+      "medianHoursFromPrevious": 0.17,
+      "medianMinutesFromPrevious": 10.11
+    },
+    {
+      "step": "first_boq",
+      "orgs": 277,
+      "conversionPct": 89.35,
+      "medianHoursFromPrevious": 0,
+      "medianMinutesFromPrevious": 0.09
+    },
+    {
+      "step": "first_saved_version",
+      "orgs": 42,
+      "conversionPct": 15.16,
+      "medianHoursFromPrevious": 0.01,
+      "medianMinutesFromPrevious": 0.33
+    },
+    {
+      "step": "first_export_or_share",
+      "orgs": 42,
+      "conversionPct": 100,
+      "medianHoursFromPrevious": 0,
+      "medianMinutesFromPrevious": 0
+    }
+  ],
+  "measures": {
+    "period": {
+      "from": "2026-11-07",
+      "to": "2026-12-06"
+    },
+    "uploadToFirstSaved": {
+      "projects": 58,
+      "medianMinutes": 3.74
+    },
+    "modelVersionToSaved": {
+      "versions": 13,
+      "saved": 2,
+      "medianMinutes": 13.7
+    },
+    "measuredShare": {
+      "runs": 1095,
+      "lines": 119227,
+      "flaggedLines": 6077,
+      "measuredPct": 94.9
+    },
+    "questionsByVersion": [
+      {
+        "version": 1,
+        "runs": 726,
+        "averageQuestions": 17.01
+      },
+      {
+        "version": 2,
+        "runs": 13,
+        "averageQuestions": 9.15
+      },
+      {
+        "version": 3,
+        "runs": 1,
+        "averageQuestions": 45
+      }
+    ],
+    "confirmedBoqs": {
+      "confirmed": 10,
+      "activeProjects": 1048,
+      "perActiveProject": 0.01
+    }
+  },
+  "request": {
+    "id": "01a24a81-024c-7323-9b8e-d95771a84ea6",
+    "orgId": "01a24a80-33ea-7222-8395-21517ec5028e",
+    "orgName": "QA ADM 1",
+    "currentPlanId": "free",
+    "planId": "professional",
+    "planName": "Professional",
+    "requestedBy": {
+      "id": "01a24a80-31d5-7efe-8704-34fcb7ace337",
+      "name": "QA ADM 1 owner",
+      "email": "qa+adm-1-owner-mxbl8x5g2928@example.test"
+    },
+    "message": "QA ADM 168 asks for Professional",
+    "createdAt": "2026-12-06T08:38:18.441386Z",
+    "handledAt": null,
+    "closedReason": null
+  }
+}

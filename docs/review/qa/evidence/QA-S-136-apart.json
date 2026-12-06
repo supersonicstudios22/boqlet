@@ -1,0 +1,19 @@
+{
+  "s09s12": {
+    "status": "complete",
+    "warnings": [
+      {
+        "code": "federation_coordinates",
+        "message": "S09-samplehouse-ifc4.ifc and S12-ios-478-walls-missing-subtractions.ifc do not overlap in space: different coordinate systems? Duplicates and overlaps between them cannot be found."
+      }
+    ]
+  },
+  "status": "complete",
+  "warnings": [],
+  "questions": 15,
+  "vsSingles": {
+    "added": [],
+    "removed": [],
+    "changed": []
+  }
+}

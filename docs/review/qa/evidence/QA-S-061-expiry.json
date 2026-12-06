@@ -1,0 +1,52 @@
+{
+  "renew": 200,
+  "renew2": {
+    "code": "upload_expired",
+    "message": "The upload was not completed within 24 hours."
+  },
+  "complete": {
+    "id": "01a24a7f-83b8-7b4d-8d42-6fecec5c6a27",
+    "modelId": "01a24a7f-8370-7e7f-b2d1-bd5a30b5930e",
+    "number": 1,
+    "fileName": "never.ifc",
+    "sizeBytes": 12492,
+    "status": "failed",
+    "parseJobId": null,
+    "identicalToVersion": null,
+    "error": {
+      "code": "upload_expired",
+      "message": "The upload was not completed within 24 hours.",
+      "details": {
+        "retryable": false
+      }
+    },
+    "uploadedBy": {
+      "id": "01a24a7f-72af-7a22-a92b-7edb6990ed6a",
+      "name": "qa-prj-061-est"
+    },
+    "uploadedAt": "2026-12-06T08:36:40.482308Z",
+    "archived": false,
+    "usedBy": []
+  },
+  "version": {
+    "status": "failed",
+    "error": {
+      "code": "upload_expired",
+      "message": "The upload was not completed within 24 hours.",
+      "details": {
+        "retryable": false
+      }
+    }
+  },
+  "retry": {
+    "code": "invalid_transition",
+    "message": "Only a failed version with a retryable error can be retried.",
+    "details": {
+      "state": "failed"
+    }
+  },
+  "renewReady": {
+    "code": "upload_not_awaited",
+    "message": "This version is not waiting for its file."
+  }
+}

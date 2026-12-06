@@ -25,11 +25,11 @@ const removeBtn = page.getByRole("button", { name: /Remove model|Remove/i }).fir
 t.ok(await removeBtn.isVisible(), "the model page offers Remove");
 await removeBtn.click();
 await page.waitForTimeout(800);
-const dialog = page.getByRole("dialog");
+const dialog = page.getByRole("alertdialog");   // rerun fix: the confirmation is an alertdialog (ConfirmDialog), not a dialog
 const dtext = (await dialog.innerText().catch(() => "")).replace(/\s+/g, " ");
 t.ok(/BoQ|used|keep/i.test(dtext), "the confirmation says the BoQs keep its versions", dtext.slice(0, 300));
 await qa.shot(page, "QA-S-064-confirm");
-await dialog.getByRole("button", { name: /Remove/i }).last().click();
+await page.locator('[data-testid="remove-model-confirm"]').click();
 await page.waitForTimeout(2500);
 const list = await qa.must(lead, "GET", `/projects/${project.id}/models`);
 t.ok(!list.some((x) => x.id === model.id) && list.some((x) => x.id === other.model.id), "the model leaves the models list (the other stays)", list.map((x) => x.name));

@@ -1,0 +1,14 @@
+{
+  "override": 200,
+  "entitlements": 500,
+  "dashboardStart": "Skip to content\nQA ADM 1\nSearch or jump to…\nCTRL+K\n3\nHelp\nQA\nQA ADM 1 owner\naccount menu\nDashboard\nProjects\nLibrary\nTeam\nSettings\nNEEDS YOU\nAlso my projects' reviews and questions\nTeam view\n\nNothing n",
+  "billingStart": "Skip to content\nQA ADM 1\nSearch or jump to…\nCTRL+K\n3\nHelp\nQA\nQA ADM 1 owner\naccount menu\nDashboard\nProjects\nLibrary\nTeam\nSettings\nSettings\nGENERAL\nMEMBERS\nBILLING\nUSAGE\nSHARE LINKS\nSIGN-IN\nAUDIT",
+  "serverErrors": [
+    "http://localhost:3000/api/v1/orgs/{id}/entitlements",
+    "http://localhost:3000/api/v1/orgs/{id}/entitlements",
+    "http://localhost:3000/api/v1/orgs/{id}/entitlements",
+    "http://localhost:3000/api/v1/orgs/{id}/entitlements",
+    "http://localhost:3000/api/v1/orgs/{id}/entitlements",
+    "http://localhost:3000/api/v1/orgs/{id}/entitlements"
+  ]
+}

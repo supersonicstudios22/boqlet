@@ -1,0 +1,69 @@
+{
+  "counts": {
+    "projectsActive": 2,
+    "projectsArchived": 0,
+    "models": 2,
+    "versions": 2,
+    "boqs": 1,
+    "confirmedBoqs": 0,
+    "savedVersions": 0,
+    "runs": 1,
+    "exports": 0,
+    "shareLinks": 0
+  },
+  "limitEvents": [
+    {
+      "limit": "activeProjects",
+      "current": 1,
+      "max": 1,
+      "action": "createProject",
+      "at": "2026-12-06T08:42:34.243024Z"
+    }
+  ],
+  "usageByMonth": [
+    {
+      "month": "2026-12",
+      "kind": "parse",
+      "minutes": 0
+    },
+    {
+      "month": "2026-12",
+      "kind": "run",
+      "minutes": 0.01
+    }
+  ],
+  "members": 1,
+  "keys": [
+    "id",
+    "name",
+    "country",
+    "planId",
+    "status",
+    "subscriptionStatus",
+    "trialEndsAt",
+    "seats",
+    "activeProjects",
+    "processingMinutes",
+    "limitHits30d",
+    "lastActivityAt",
+    "ownerEmail",
+    "tags",
+    "createdAt",
+    "settings",
+    "provider",
+    "currentPeriodEnd",
+    "endsAt",
+    "fallbackPlanId",
+    "planVersion",
+    "nextPlanVersion",
+    "entitlements",
+    "overrides",
+    "planHistory",
+    "members",
+    "counts",
+    "usageByMonth",
+    "limitEvents",
+    "setup",
+    "planRequests"
+  ]
+}

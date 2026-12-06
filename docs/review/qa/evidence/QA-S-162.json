@@ -1,0 +1,42 @@
+{
+  "refusals": {
+    "unsigned": {
+      "status": 400,
+      "code": "invalid_signature"
+    },
+    "badSignature": {
+      "status": 400,
+      "code": "invalid_signature"
+    },
+    "tooOld": {
+      "status": 400,
+      "code": "invalid_signature"
+    },
+    "otherProvider": {
+      "status": 400,
+      "code": "unsupported_provider"
+    },
+    "unknownType": {
+      "status": 400,
+      "code": "invalid_event"
+    },
+    "unknownOrg": {
+      "status": 400,
+      "code": "invalid_event"
+    },
+    "unknownPlan": {
+      "status": 400,
+      "code": "invalid_event"
+    }
+  },
+  "health": {
+    "before": 15,
+    "after": 22
+  },
+  "paidDuringPass": [
+    "professional",
+    "stub",
+    "t",
+    "free"
+  ]
+}

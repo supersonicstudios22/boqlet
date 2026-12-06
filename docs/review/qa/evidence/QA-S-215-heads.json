@@ -1,0 +1,126 @@
+{
+  "chromium": {
+    "title": "boqlet: bills of quantities and quantity takeoff from IFC models",
+    "description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+    "robots": "index, follow",
+    "canonical": null,
+    "og": {
+      "og:title": "boqlet: bills of quantities and quantity takeoff from IFC models",
+      "og:description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+      "og:site_name": "boqlet",
+      "og:image": "http://localhost:3000/opengraph-image-pwu6ef?4b9b2aff9248123a",
+      "og:image:type": "image/png",
+      "og:image:width": "1200",
+      "og:image:height": "630",
+      "og:image:alt": "boqlet",
+      "og:type": "website"
+    },
+    "twitter": {
+      "twitter:card": "summary_large_image",
+      "twitter:title": "boqlet: bills of quantities and quantity takeoff from IFC models",
+      "twitter:description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+      "twitter:image": "http://localhost:3000/opengraph-image-pwu6ef?4b9b2aff9248123a",
+      "twitter:image:alt": "boqlet",
+      "twitter:image:type": "image/png",
+      "twitter:image:width": "1200",
+      "twitter:image:height": "630"
+    },
+    "ldJson": 1,
+    "lang": "en",
+    "xRobots": null
+  },
+  "chromium/sign-in": {
+    "title": "boqlet",
+    "robots": null,
+    "xRobots": null
+  },
+  "chromium/sign-up": {
+    "title": "boqlet",
+    "robots": null,
+    "xRobots": null
+  },
+  "chromium-signed-in": {
+    "title": "Dashboard · QA UI Meta · boqlet",
+    "robots": null,
+    "xRobots": null,
+    "canonical": null,
+    "og": {},
+    "noindex": false
+  },
+  "firefox": {
+    "title": "boqlet: bills of quantities and quantity takeoff from IFC models",
+    "description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+    "robots": "index, follow",
+    "canonical": null,
+    "og": {
+      "og:title": "boqlet: bills of quantities and quantity takeoff from IFC models",
+      "og:description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+      "og:site_name": "boqlet",
+      "og:image": "http://localhost:3000/opengraph-image-pwu6ef?4b9b2aff9248123a",
+      "og:image:type": "image/png",
+      "og:image:width": "1200",
+      "og:image:height": "630",
+      "og:image:alt": "boqlet",
+      "og:type": "website"
+    },
+    "twitter": {
+      "twitter:card": "summary_large_image",
+      "twitter:title": "boqlet: bills of quantities and quantity takeoff from IFC models",
+      "twitter:description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+      "twitter:image": "http://localhost:3000/opengraph-image-pwu6ef?4b9b2aff9248123a",
+      "twitter:image:alt": "boqlet",
+      "twitter:image:type": "image/png",
+      "twitter:image:width": "1200",
+      "twitter:image:height": "630"
+    },
+    "ldJson": 1,
+    "lang": "en",
+    "xRobots": null
+  },
+  "firefox-signed-in": {
+    "title": "Dashboard · QA UI Meta · boqlet",
+    "robots": null,
+    "xRobots": null,
+    "canonical": null,
+    "og": {},
+    "noindex": false
+  },
+  "webkit": {
+    "title": "boqlet: bills of quantities and quantity takeoff from IFC models",
+    "description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+    "robots": "index, follow",
+    "canonical": null,
+    "og": {
+      "og:title": "boqlet: bills of quantities and quantity takeoff from IFC models",
+      "og:description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+      "og:site_name": "boqlet",
+      "og:image": "http://localhost:3000/opengraph-image-pwu6ef?4b9b2aff9248123a",
+      "og:image:type": "image/png",
+      "og:image:width": "1200",
+      "og:image:height": "630",
+      "og:image:alt": "boqlet",
+      "og:type": "website"
+    },
+    "twitter": {
+      "twitter:card": "summary_large_image",
+      "twitter:title": "boqlet: bills of quantities and quantity takeoff from IFC models",
+      "twitter:description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+      "twitter:image": "http://localhost:3000/opengraph-image-pwu6ef?4b9b2aff9248123a",
+      "twitter:image:alt": "boqlet",
+      "twitter:image:type": "image/png",
+      "twitter:image:width": "1200",
+      "twitter:image:height": "630"
+    },
+    "ldJson": 1,
+    "lang": "en",
+    "xRobots": null
+  },
+  "webkit-signed-in": {
+    "title": "Dashboard · QA UI Meta · boqlet",
+    "robots": null,
+    "xRobots": null,
+    "canonical": null,
+    "og": {},
+    "noindex": false
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "adminRows": [
+    "user.password_set",
+    "user.terms_accepted",
+    "session.opened",
+    "admin.orgs_listed",
+    "admin.orgs_exported",
+    "admin.orgs_listed",
+    "admin.org_viewed",
+    "access.denied",
+    "admin.orgs_listed",
+    "admin.orgs_listed",
+    "admin.orgs_listed",
+    "admin.orgs_exported",
+    "admin.org_viewed",
+    "admin.notes_viewed",
+    "admin.plans_viewed",
+    "admin.note_added",
+    "admin.notes_viewed",
+    "admin.org_tagged",
+    "admin.orgs_listed"
+  ],
+  "orgLogAdminRows": []
+}

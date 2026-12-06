@@ -1,0 +1,4 @@
+{
+  "status": 200,
+  "text": "User-Agent: *\nAllow: /$\nAllow: /opengraph-image\nAllow: /icon.svg\nAllow: /apple-icon.png\nAllow: /privacy\nAllow: /terms\nAllow: /_next/static/\nDisallow: /\n\n"
+}

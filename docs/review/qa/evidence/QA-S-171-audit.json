@@ -1,0 +1,21 @@
+{
+  "actions": [
+    "org.pass_changed",
+    "org.pass_changed",
+    "org.plan_changed",
+    "org.entitlements_overridden",
+    "org.entitlements_overridden",
+    "model_version.created",
+    "project.created",
+    "project.created",
+    "org.entitlements_overridden",
+    "org.entitlements_overridden",
+    "boq.created",
+    "model_version.ready"
+  ],
+  "subscription": [
+    "team",
+    "2027-01-05 23:59:59+00",
+    "free"
+  ]
+}

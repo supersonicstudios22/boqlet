@@ -1,0 +1,792 @@
+{
+  "titles": {
+    "landing": {
+      "title": "boqlet: bills of quantities and quantity takeoff from IFC models",
+      "h1": "Quantities you can check.",
+      "crumbs": []
+    },
+    "sign-in": {
+      "title": "boqlet",
+      "h1": "Sign in",
+      "crumbs": []
+    },
+    "sign-up": {
+      "title": "Create your account · boqlet",
+      "h1": "Sign-up isn't open yet",
+      "crumbs": []
+    },
+    "reset-password": {
+      "title": "boqlet",
+      "h1": "Reset your password",
+      "crumbs": []
+    },
+    "terms": {
+      "title": "boqlet",
+      "h1": "Terms of use",
+      "crumbs": []
+    },
+    "privacy": {
+      "title": "boqlet",
+      "h1": "Privacy notice",
+      "crumbs": []
+    },
+    "share": {
+      "title": "UI Sheet · QA UI Firm · boqlet",
+      "h1": "UI Sheet",
+      "crumbs": []
+    },
+    "invite-bad": {
+      "title": "boqlet",
+      "h1": null,
+      "crumbs": []
+    },
+    "session-conflict": {
+      "title": "boqlet",
+      "h1": "Sign in",
+      "crumbs": []
+    },
+    "app": {
+      "title": "Dashboard · QA UI Firm · boqlet",
+      "h1": null,
+      "crumbs": []
+    },
+    "onboarding": {
+      "title": "boqlet",
+      "h1": "Create your organisation",
+      "crumbs": []
+    },
+    "dashboard": {
+      "title": "Dashboard · QA UI Firm · boqlet",
+      "h1": null,
+      "crumbs": []
+    },
+    "team": {
+      "title": "Team · QA UI Firm · boqlet",
+      "h1": "Team",
+      "crumbs": []
+    },
+    "projects": {
+      "title": "Projects · QA UI Firm · boqlet",
+      "h1": "Projects",
+      "crumbs": []
+    },
+    "project-new": {
+      "title": "New project · QA UI Firm · boqlet",
+      "h1": "New project",
+      "crumbs": []
+    },
+    "project-overview": {
+      "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "project-activity": {
+      "title": "Activity · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "models": {
+      "title": "Models · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "model": {
+      "title": "Duplex architecture · Models · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": [
+        "UI Duplex mxbl5w6220b9",
+        "›",
+        "Models",
+        "›",
+        "Duplex architecture"
+      ]
+    },
+    "model-version": {
+      "title": "v1 · Duplex architecture · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": [
+        "UI Duplex mxbl5w6220b9",
+        "›",
+        "Models",
+        "›",
+        "Duplex architecture",
+        "›",
+        "v1"
+      ]
+    },
+    "boqs": {
+      "title": "BoQs · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-sheet": {
+      "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-questions": {
+      "title": "UI Sheet · Questions · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-viewer": {
+      "title": "UI Sheet · Viewer · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-changes": {
+      "title": "UI Sheet · Changes · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-log": {
+      "title": "UI Sheet · Log · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-setup": {
+      "title": "UI Sheet · Setup · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-exports": {
+      "title": "UI Sheet · Exports · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-versions": {
+      "title": "UI Sheet · Versions · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-saved-version": {
+      "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-review": {
+      "title": "UI Review · Review · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-confirmed": {
+      "title": "UI Confirmed · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-needs-input": {
+      "title": "UI Needs input · Sheet · UI Needs input mxbl5w6220b9 · boqlet",
+      "h1": "UI Needs input mxbl5w6220b9",
+      "crumbs": []
+    },
+    "boq-needs-input-questions": {
+      "title": "UI Needs input · Questions · UI Needs input mxbl5w6220b9 · boqlet",
+      "h1": "UI Needs input mxbl5w6220b9",
+      "crumbs": []
+    },
+    "decisions": {
+      "title": "Decisions · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "project-library": {
+      "title": "Library · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "project-settings": {
+      "title": "Settings · UI Duplex mxbl5w6220b9 · boqlet",
+      "h1": "UI Duplex mxbl5w6220b9",
+      "crumbs": []
+    },
+    "archived-project": {
+      "title": "Overview · UI Archived mxbl5w6220b9 · boqlet",
+      "h1": "UI Archived mxbl5w6220b9",
+      "crumbs": []
+    },
+    "library": {
+      "title": "Library · QA UI Firm · boqlet",
+      "h1": "Library",
+      "crumbs": []
+    },
+    "library-preset": {
+      "title": "UI terms mxbl5w6220b9 · Library · QA UI Firm · boqlet",
+      "h1": "UI terms mxbl5w6220b9",
+      "crumbs": [
+        "Library",
+        "›",
+        "Dictionaries",
+        "›",
+        "UI terms mxbl5w6220b9"
+      ]
+    },
+    "library-new": {
+      "title": "New Rule set · Library · QA UI Firm · boqlet",
+      "h1": "New rule set",
+      "crumbs": []
+    },
+    "library-answers": {
+      "title": "Answers across projects · QA UI Firm · boqlet",
+      "h1": "Answers across projects",
+      "crumbs": []
+    },
+    "settings": {
+      "title": "boqlet",
+      "h1": "Settings",
+      "crumbs": []
+    },
+    "settings-general": {
+      "title": "General · Settings · QA UI Firm · boqlet",
+      "h1": "Settings",
+      "crumbs": []
+    },
+    "settings-members": {
+      "title": "Members · Settings · QA UI Firm · boqlet",
+      "h1": "Settings",
+      "crumbs": []
+    },
+    "settings-billing": {
+      "title": "Billing · Settings · QA UI Firm · boqlet",
+      "h1": "Settings",
+      "crumbs": []
+    },
+    "settings-usage": {
+      "title": "Usage · Settings · QA UI Firm · boqlet",
+      "h1": "Settings",
+      "crumbs": []
+    },
+    "settings-audit": {
+      "title": "Audit · Settings · QA UI Firm · boqlet",
+      "h1": "Settings",
+      "crumbs": []
+    },
+    "settings-shares": {
+      "title": "Share links · Settings · QA UI Firm · boqlet",
+      "h1": "Settings",
+      "crumbs": []
+    },
+    "settings-sso": {
+      "title": "Sign-in · Settings · QA UI Firm · boqlet",
+      "h1": "Settings",
+      "crumbs": []
+    },
+    "setup": {
+      "title": "Set up your firm's BoQs · QA UI Firm · boqlet",
+      "h1": "Set up your firm's BoQs",
+      "crumbs": []
+    },
+    "account": {
+      "title": "Account · boqlet",
+      "h1": "Account",
+      "crumbs": []
+    },
+    "notifications": {
+      "title": "Notifications · boqlet",
+      "h1": "Notifications",
+      "crumbs": []
+    },
+    "help": {
+      "title": "Guide · boqlet",
+      "h1": "Guide",
+      "crumbs": []
+    },
+    "help-contact": {
+      "title": "Contact support · boqlet",
+      "h1": "Contact support",
+      "crumbs": []
+    },
+    "help-measuring": {
+      "title": "How boqlet measures · boqlet",
+      "h1": "How boqlet measures",
+      "crumbs": []
+    },
+    "not-found": {
+      "title": "QA UI Firm · boqlet",
+      "h1": "Not found",
+      "crumbs": []
+    },
+    "unknown-route": {
+      "title": "boqlet",
+      "h1": "Not found",
+      "crumbs": []
+    },
+    "admin": {
+      "title": "Platform admin · boqlet",
+      "h1": "Overview",
+      "crumbs": []
+    },
+    "admin-orgs": {
+      "title": "Platform admin · boqlet",
+      "h1": "Organisations",
+      "crumbs": []
+    },
+    "admin-users": {
+      "title": "Platform admin · boqlet",
+      "h1": "Users",
+      "crumbs": []
+    },
+    "admin-plans": {
+      "title": "Platform admin · boqlet",
+      "h1": "Plans",
+      "crumbs": []
+    },
+    "admin-plans-new": {
+      "title": "Platform admin · boqlet",
+      "h1": "New plan",
+      "crumbs": []
+    },
+    "admin-settings": {
+      "title": "Platform admin · boqlet",
+      "h1": "Platform settings",
+      "crumbs": []
+    },
+    "admin-announcements": {
+      "title": "Platform admin · boqlet",
+      "h1": "Announcements",
+      "crumbs": []
+    },
+    "admin-support": {
+      "title": "Platform admin · boqlet",
+      "h1": "Support inbox",
+      "crumbs": []
+    },
+    "admin-health": {
+      "title": "Platform admin · boqlet",
+      "h1": "Health",
+      "crumbs": []
+    },
+    "admin-funnel": {
+      "title": "Platform admin · boqlet",
+      "h1": "Activation funnel",
+      "crumbs": []
+    },
+    "admin-org": {
+      "title": "Platform admin · boqlet",
+      "h1": "QA UI Firm",
+      "crumbs": []
+    },
+    "admin-plan": {
+      "title": "Platform admin · boqlet",
+      "h1": "Team",
+      "crumbs": []
+    }
+  },
+  "primaries": {
+    "landing": [],
+    "sign-in": [
+      "Sign in"
+    ],
+    "sign-up": [],
+    "reset-password": [
+      "Send the link"
+    ],
+    "terms": [],
+    "privacy": [],
+    "share": [],
+    "invite-bad": [],
+    "session-conflict": [
+      "Sign in"
+    ],
+    "app": [
+      "New project"
+    ],
+    "onboarding": [
+      "Create organisation"
+    ],
+    "dashboard": [
+      "New project"
+    ],
+    "team": [],
+    "projects": [
+      "New project"
+    ],
+    "project-new": [
+      "Create project"
+    ],
+    "project-overview": [],
+    "project-activity": [],
+    "models": [
+      "Choose files…"
+    ],
+    "model": [
+      "Upload new version"
+    ],
+    "model-version": [
+      "Generate a BoQ"
+    ],
+    "boqs": [
+      "New BoQ"
+    ],
+    "boq-sheet": [
+      "Confirm BoQ"
+    ],
+    "boq-questions": [
+      "Confirm BoQ"
+    ],
+    "boq-viewer": [
+      "Confirm BoQ"
+    ],
+    "boq-changes": [
+      "Confirm BoQ"
+    ],
+    "boq-log": [
+      "Confirm BoQ"
+    ],
+    "boq-setup": [
+      "Confirm BoQ"
+    ],
+    "boq-exports": [
+      "Confirm BoQ"
+    ],
+    "boq-versions": [
+      "Confirm BoQ"
+    ],
+    "boq-saved-version": [
+      "Confirm BoQ"
+    ],
+    "boq-review": [
+      "Approve",
+      "Comment"
+    ],
+    "boq-confirmed": [
+      "Share"
+    ],
+    "boq-needs-input": [],
+    "boq-needs-input-questions": [],
+    "decisions": [],
+    "project-library": [
+      "New rule set"
+    ],
+    "project-settings": [
+      "Save changes",
+      "Add"
+    ],
+    "archived-project": [],
+    "library": [
+      "New rule set"
+    ],
+    "library-preset": [
+      "Publish version 1"
+    ],
+    "library-new": [
+      "Create"
+    ],
+    "library-answers": [],
+    "settings": [
+      "Save changes"
+    ],
+    "settings-general": [
+      "Save changes"
+    ],
+    "settings-members": [
+      "Invite"
+    ],
+    "settings-billing": [],
+    "settings-usage": [],
+    "settings-audit": [],
+    "settings-shares": [],
+    "settings-sso": [
+      "Save"
+    ],
+    "setup": [
+      "Run it again"
+    ],
+    "account": [
+      "Save"
+    ],
+    "notifications": [],
+    "help": [],
+    "help-contact": [
+      "Send"
+    ],
+    "help-measuring": [],
+    "not-found": [],
+    "unknown-route": [],
+    "admin": [],
+    "admin-orgs": [],
+    "admin-users": [],
+    "admin-plans": [
+      "New plan"
+    ],
+    "admin-plans-new": [],
+    "admin-settings": [],
+    "admin-announcements": [
+      "New announcement"
+    ],
+    "admin-support": [],
+    "admin-health": [],
+    "admin-funnel": [],
+    "admin-org": [],
+    "admin-plan": []
+  },
+  "disabled": {
+    "share": [
+      {
+        "text": "Isolate",
+        "reason": ""
+      },
+      {
+        "text": "Hide",
+        "reason": ""
+      }
+    ],
+    "project-new": [
+      {
+        "text": "Move up",
+        "reason": ""
+      },
+      {
+        "text": "Move down",
+        "reason": ""
+      },
+      {
+        "text": "Create project",
+        "reason": ""
+      }
+    ],
+    "model-version": [
+      {
+        "text": "Save note",
+        "reason": ""
+      }
+    ],
+    "boq-sheet": [
+      {
+        "text": "Undo",
+        "reason": ""
+      },
+      {
+        "text": "Isolate",
+        "reason": ""
+      },
+      {
+        "text": "Hide",
+        "reason": ""
+      }
+    ],
+    "boq-viewer": [
+      {
+        "text": "Isolate",
+        "reason": ""
+      },
+      {
+        "text": "Hide",
+        "reason": ""
+      }
+    ],
+    "boq-setup": [
+      {
+        "text": "Move up",
+        "reason": ""
+      },
+      {
+        "text": "Move down",
+        "reason": ""
+      }
+    ],
+    "boq-saved-version": [
+      {
+        "text": "Isolate",
+        "reason": ""
+      },
+      {
+        "text": "Hide",
+        "reason": ""
+      }
+    ],
+    "boq-review": [
+      {
+        "text": "Comment",
+        "reason": ""
+      }
+    ],
+    "boq-confirmed": [
+      {
+        "text": "Isolate",
+        "reason": ""
+      },
+      {
+        "text": "Hide",
+        "reason": ""
+      }
+    ],
+    "boq-needs-input": [
+      {
+        "text": "Undo",
+        "reason": ""
+      },
+      {
+        "text": "Isolate",
+        "reason": ""
+      },
+      {
+        "text": "Hide",
+        "reason": ""
+      }
+    ],
+    "decisions": [
+      {
+        "text": "Export CSV",
+        "reason": ""
+      }
+    ],
+    "project-settings": [
+      {
+        "text": "Move up",
+        "reason": ""
+      },
+      {
+        "text": "Move down",
+        "reason": ""
+      },
+      {
+        "text": "Add",
+        "reason": ""
+      },
+      {
+        "text": "Copy",
+        "reason": ""
+      }
+    ],
+    "library-preset": [
+      {
+        "text": "Apply",
+        "reason": ""
+      },
+      {
+        "text": "Apply",
+        "reason": ""
+      },
+      {
+        "text": "Preview",
+        "reason": ""
+      }
+    ],
+    "library-new": [
+      {
+        "text": "Create",
+        "reason": ""
+      }
+    ],
+    "settings-billing": [
+      {
+        "text": "Current plan",
+        "reason": ""
+      }
+    ],
+    "settings-sso": [
+      {
+        "text": "Add",
+        "reason": ""
+      },
+      {
+        "text": "Save",
+        "reason": ""
+      }
+    ],
+    "help-contact": [
+      {
+        "text": "Send",
+        "reason": ""
+      }
+    ],
+    "admin-plans-new": [
+      {
+        "text": "Create plan",
+        "reason": ""
+      }
+    ],
+    "admin-settings": [
+      {
+        "text": "Save settings",
+        "reason": ""
+      },
+      {
+        "text": "Save the links",
+        "reason": ""
+      },
+      {
+        "text": "Publish a new version",
+        "reason": ""
+      },
+      {
+        "text": "Publish a new version",
+        "reason": ""
+      }
+    ],
+    "admin-org": [
+      {
+        "text": "Add note",
+        "reason": ""
+      }
+    ]
+  },
+  "theme": {
+    "chromium-viewer": {
+      "vDark": 30,
+      "vLight": 30,
+      "vReload": 244,
+      "vLive": 244
+    },
+    "chromium": {
+      "dark": {
+        "dark": true,
+        "bg": "rgb(21, 21, 21)"
+      },
+      "kept": {
+        "dark": true,
+        "bg": "rgb(21, 21, 21)"
+      },
+      "vDark": 30,
+      "vLight": 30,
+      "sys": {
+        "dark": true,
+        "bg": "rgb(21, 21, 21)"
+      }
+    },
+    "firefox-viewer": {
+      "vDark": 30,
+      "vLight": 30,
+      "vReload": 244,
+      "vLive": 244
+    },
+    "firefox": {
+      "dark": {
+        "dark": true,
+        "bg": "rgb(21, 21, 21)"
+      },
+      "kept": {
+        "dark": true,
+        "bg": "rgb(21, 21, 21)"
+      },
+      "vDark": 30,
+      "vLight": 30,
+      "sys": {
+        "dark": true,
+        "bg": "rgb(21, 21, 21)"
+      }
+    },
+    "webkit-viewer": {
+      "vDark": 30,
+      "vLight": 30,
+      "vReload": 244,
+      "vLive": 244
+    },
+    "webkit": {
+      "dark": {
+        "dark": true,
+        "bg": "rgb(21, 21, 21)"
+      },
+      "kept": {
+        "dark": true,
+        "bg": "rgb(21, 21, 21)"
+      },
+      "vDark": 30,
+      "vLight": 30,
+      "sys": {
+        "dark": true,
+        "bg": "rgb(21, 21, 21)"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "getModel": 200,
+  "upload": {
+    "code": "model_archived",
+    "message": "The model is archived."
+  },
+  "rename": {
+    "code": "model_archived",
+    "message": "The model is archived."
+  },
+  "lines": 6
+}

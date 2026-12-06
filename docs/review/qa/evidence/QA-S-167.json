@@ -1,0 +1,65 @@
+{
+  "month": "2026-12",
+  "sumMs": 1514,
+  "kinds": [
+    [
+      "parse",
+      "2",
+      "182"
+    ],
+    [
+      "preview",
+      "1",
+      "147"
+    ],
+    [
+      "run",
+      "3",
+      "1185"
+    ]
+  ],
+  "sample": [
+    [
+      "parse",
+      "0"
+    ],
+    [
+      "run",
+      "0"
+    ]
+  ],
+  "minutesText": "PROCESSING IN DECEMBER 2026 under 0.1 min",
+  "usage": {
+    "processingMinutes": 0.02,
+    "byKind": {
+      "parse": 0,
+      "run": 0.02
+    },
+    "members": [
+      {
+        "minutes": 0.01,
+        "runs": 1,
+        "edits": 2,
+        "savedVersions": 0
+      },
+      {
+        "minutes": 0.01,
+        "runs": 1,
+        "edits": 1,
+        "savedVersions": 1
+      },
+      {
+        "minutes": 0,
+        "runs": 1,
+        "edits": 0,
+        "savedVersions": 0
+      },
+      {
+        "minutes": 0,
+        "runs": 0,
+        "edits": 0,
+        "savedVersions": 0
+      }
+    ]
+  }
+}

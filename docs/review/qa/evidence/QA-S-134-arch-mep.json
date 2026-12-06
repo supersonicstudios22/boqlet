@@ -1,0 +1,36 @@
+{
+  "runSeconds": 5.291,
+  "status": "complete",
+  "lines": 60,
+  "vsEngineBaseline": {
+    "added": [],
+    "removed": [],
+    "changed": []
+  },
+  "vsSingleModels": {
+    "added": [],
+    "removed": [],
+    "changed": [
+      {
+        "key": "paint-walls | wall.party | m2",
+        "singles": 157.67,
+        "federated": 157.67,
+        "elements": [
+          24,
+          50
+        ]
+      }
+    ]
+  },
+  "byModel": {
+    "01a24a88-ea4b-7413-83bb-bd19e2c0cae1": 41,
+    "01a24a88-ec0b-7e8c-9f26-081d6c0782a7": 16,
+    "01a24a88-ea92-7139-bbdb-fe8a7b7a5a06": 41,
+    "01a24a88-ec6a-7083-88e1-b3565b9a55a8": 16
+  },
+  "warnings": [],
+  "presets": [
+    "rule_set:As modelled",
+    "dictionary:Global seed dictionary"
+  ]
+}
