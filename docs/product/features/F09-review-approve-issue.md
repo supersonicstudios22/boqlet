@@ -96,7 +96,8 @@ Action names, as the code writes them (review D-25; each has a label in `apps/ap
   `org.trial_changed`, `org.pass_changed`, `org.plan_ended`, `org.entitlements_overridden`, `plan.created`,
   `plan.updated` and the `admin.*` views; `billing.webhook_applied`, `billing.webhook_rejected`;
 - **account:** `user.password_set`, `user.password_reset_requested`, `user.password_reset`, `user.terms_accepted`,
-  `user.deleted`, `session.opened`, `session.ended`, `session.replaced`, `auth.sign_in_failed`;
+  `user.deleted`, `user.mfa_enabled`, `user.mfa_recovery_codes_regenerated`, `user.mfa_disabled`, `session.opened`,
+  `session.ended`, `session.replaced`, `auth.sign_in_failed`;
 - **projects and models:** `project.created`, `project.updated`, `project.archived`, `project.restored`,
   `project.locked`, `project.unlocked`, `project.member_added`, `project.member_role_changed`,
   `project.member_removed`, `model.created`, `model.updated`, `model.archived`, `model_version.created`,

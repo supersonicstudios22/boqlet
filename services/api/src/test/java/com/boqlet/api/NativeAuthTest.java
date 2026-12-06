@@ -401,6 +401,65 @@ class NativeAuthTest {
     }
 
     /**
+     * QA BUG-013: a change to an account's second factor is audited: turning it on, new recovery codes, turning it off.
+     * An account event while the person is in no org; in each of their orgs once they are (as a takeover is), so an
+     * owner sees who turned it off.
+     */
+    @Test
+    void changesToTheSecondFactorAreAudited() throws Exception {
+        String email = "two-step-audit@example.test";
+        String token = "q".repeat(43);
+        issue(email, token, "setup");
+        Cookie session = http.perform(post("/api/v1/auth/set-password").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("token", token, "password", PASSWORD, "name", "Two Step Audit",
+                        "acceptTerms", true, "termsVersion", 0, "signIn", true, "deviceLabel", "Test browser"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
+        String user = db.queryForObject("SELECT id::text FROM users WHERE email = ?", String.class, email);
+        String mfaRows = "SELECT action || ' ' || coalesce(org_id::text, 'account') || ' ' || actor_kind || ' ' || entity_type || ' ' || entity_id"
+                + " FROM audit_events WHERE actor_id = ?::uuid AND action LIKE 'user.mfa%' ORDER BY created_at, id";
+
+        var codes = turnOnTwoStep(session);
+        assertThat(db.queryForList(mfaRows, String.class, user)).as("an unconfirmed key is not a change")
+                .containsExactly("user.mfa_enabled account user user " + user);
+        http.perform(post("/api/v1/me/mfa/recovery-codes").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"000000\"}")).andExpect(status().isBadRequest());
+        codes = json.readTree(http.perform(post("/api/v1/me/mfa/recovery-codes").header("Origin", ORIGIN).cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"" + codes.get(0).asText() + "\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("recoveryCodes");
+        http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"000000\"}")).andExpect(status().isBadRequest());
+        http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"" + codes.get(0).asText() + "\"}")).andExpect(status().isNoContent());
+        // Off already: nothing changes, nothing is recorded.
+        http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"000000\"}")).andExpect(status().isNoContent());
+        assertThat(db.queryForList(mfaRows, String.class, user)).as("refused attempts leave no row").containsExactly(
+                "user.mfa_enabled account user user " + user, "user.mfa_recovery_codes_regenerated account user user " + user,
+                "user.mfa_disabled account user user " + user);
+
+        String org = json.readTree(http.perform(post("/api/v1/orgs").header("Origin", ORIGIN).cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Two Step Audit\",\"slug\":\"two-step-audit\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).path("id").asText();
+        codes = turnOnTwoStep(session);
+        http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"" + codes.get(0).asText() + "\"}")).andExpect(status().isNoContent());
+        assertThat(db.queryForList(mfaRows, String.class, user)).as("in the person's org").endsWith(
+                "user.mfa_enabled " + org + " user user " + user, "user.mfa_disabled " + org + " user user " + user).hasSize(5);
+        http.perform(get("/api/v1/orgs/" + org + "/audit").param("action", "user.mfa_disabled").cookie(session))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
+    }
+
+    /** Adds an authenticator to the session's account and proves it; the recovery codes. */
+    private com.fasterxml.jackson.databind.JsonNode turnOnTwoStep(Cookie session) throws Exception {
+        String secret = json.readTree(http.perform(post("/api/v1/me/mfa").header("Origin", ORIGIN).cookie(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("secret").asText();
+        long step = com.boqlet.api.identity.Totp.step(java.time.Instant.now().getEpochSecond());
+        return json.readTree(http.perform(post("/api/v1/me/mfa/confirm").header("Origin", ORIGIN).cookie(session)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"" + com.boqlet.api.identity.Totp.code(secret, step) + "\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("recoveryCodes");
+    }
+
+    /**
      * Review D-47: two-step sign-in. Adding an authenticator needs a right code; then a right password alone answers
      * {@code 401 mfa_required}, a wrong code {@code 401 mfa_invalid}, the app's code or a recovery code (once) signs in;
      * a reset link sets the password without signing in; an org that requires it refuses a member without it; turning

@@ -300,6 +300,8 @@ kept for the plan's `auditLogRetentionDays`. The action names are the ones the J
 from the list in F09. Account events have no org: `user.password_set`, `user.password_reset`,
 `session.opened`, `session.ended`, `auth.sign_in_failed` (no actor; the account as the entity
 when the address has one); a takeover (`session.replaced`, both device labels) is written into each
-of the user's orgs so an owner sees it (TF-044, TF-114). **Planned:** audit of failed permission
+of the user's orgs so an owner sees it (TF-044, TF-114), and so is a change to the second factor
+(`user.mfa_enabled`, `user.mfa_recovery_codes_regenerated`, `user.mfa_disabled`; an account event when the person
+is in no org; QA BUG-013). **Planned:** audit of failed permission
 checks on sensitive actions, of webhook signature failures (no provider yet) and of sign-in from
 new places (`sessions.place` exists but is never written).

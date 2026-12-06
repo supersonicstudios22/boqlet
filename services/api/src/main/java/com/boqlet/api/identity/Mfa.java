@@ -1,5 +1,7 @@
 package com.boqlet.api.identity;
 
+import com.boqlet.api.audit.AuditWriter;
+import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.http.ApiException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -32,14 +34,16 @@ public class Mfa {
     private final JdbcTemplate database;
     private final Clock clock;
     private final boolean adminRequired;
+    private final AuditWriter audit;
 
     @Autowired
-    Mfa(JdbcTemplate database, @Value("${boqlet.auth.platform-admin-mfa:true}") boolean adminRequired) {
-        this(database, Clock.systemUTC(), adminRequired);
+    Mfa(JdbcTemplate database, AuditWriter audit, @Value("${boqlet.auth.platform-admin-mfa:true}") boolean adminRequired) {
+        this(database, audit, Clock.systemUTC(), adminRequired);
     }
 
-    Mfa(JdbcTemplate database, Clock clock, boolean adminRequired) {
+    Mfa(JdbcTemplate database, AuditWriter audit, Clock clock, boolean adminRequired) {
         this.database = database;
+        this.audit = audit;
         this.clock = clock;
         this.adminRequired = adminRequired;
     }
@@ -88,6 +92,7 @@ public class Mfa {
         var codes = recoveryCodes();
         database.update("UPDATE user_mfa SET confirmed_at = now(), last_step = ?, recovery_hashes = ?, updated_at = now() WHERE user_id = ?",
                 step, codes.stream().map(Mfa::hash).toArray(String[]::new), user);
+        audited(user, "user.mfa_enabled");
         return codes;
     }
 
@@ -97,6 +102,7 @@ public class Mfa {
         if (!enabled(user)) return;
         if (!verify(user, code)) throw failure(HttpStatus.BAD_REQUEST, "mfa_invalid", "That code is not right.");
         database.update("DELETE FROM user_mfa WHERE user_id = ?", user);
+        audited(user, "user.mfa_disabled");
     }
 
     /** New recovery codes for a person with the factor on (the old ones stop working); needs a current code. */
@@ -107,7 +113,21 @@ public class Mfa {
         var codes = recoveryCodes();
         database.update("UPDATE user_mfa SET recovery_hashes = ?, updated_at = now() WHERE user_id = ?",
                 codes.stream().map(Mfa::hash).toArray(String[]::new), user);
+        audited(user, "user.mfa_recovery_codes_regenerated");
         return codes;
+    }
+
+    /**
+     * QA BUG-013: a change to the second factor is an account security event. Like a takeover (F01 §10) it is written
+     * into each of the person's orgs, so an owner (whose org may require the factor) sees who turned it off; a person
+     * in no org gets an account event.
+     */
+    private void audited(UUID user, String action) {
+        var orgs = database.queryForList("SELECT org_id FROM memberships WHERE user_id = ? ORDER BY org_id", UUID.class, user);
+        if (orgs.isEmpty()) orgs = java.util.Collections.singletonList(null);
+        for (UUID org : orgs) {
+            audit.record(new RequestContext(user, null, org, null), AuditWriter.ActorKind.USER, null, action, "user", user, null);
+        }
     }
 
     /** A sign-in's second factor: a TOTP code not used before, or an unused recovery code (used up). */
