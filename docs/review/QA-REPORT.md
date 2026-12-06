@@ -29,8 +29,9 @@ Sections 1 to 5 are the record of the QA run of 2026-12-06 and keep its numbers.
 | Date | Fixed | Added | Open after |
 |---|---|---|---|
 | 2026-12-06 | the four criticals BUG-001 to BUG-004, and BUG-029 with BUG-002 | BUG-110, BUG-111 (pricing, found outside the run's scenarios), BUG-112 | 107 of 112: 0 critical, 8 high, 42 medium, 57 low |
+| 2026-12-06 | batch 1, the seven highs BUG-005 to BUG-011 | BUG-113, BUG-114 (side findings of the fixes) | 102 of 114: 0 critical, 1 high (BUG-110, pricing, held), 43 medium, 58 low |
 
-Checks on the fixes (one exit check for the batch): `mvn verify` with the CI variables: 268 Java tests, 0 failures, 2 skipped; contract 288/288; shared scenarios 2,060 passed; browser smoke 85/85. `compare-baseline --layer stack`: 0 differences. `verify-quantities`: 36 OK, 2 KNOWN. App typecheck, 833 unit tests and the production build pass. The engine suites were skipped: no file under `engine/`, `presets/` or `packages/types/` changed. The full QA re-run of every script was not done (the owner asked for the criticals only, then a stop); the scripts of the four bugs and their areas' edit, import and share scripts were re-run, and their remaining failures each belong to an open bug.
+Checks on the fixes (one exit check for the batch): `mvn verify` with the CI variables: 268 Java tests, 0 failures, 2 skipped; contract 288/288; shared scenarios 2,060 passed; browser smoke 85/85. `compare-baseline --layer stack`: 0 differences. `verify-quantities`: 36 OK, 2 KNOWN. App typecheck, 833 unit tests and the production build pass. The engine suites were skipped: no file under `engine/`, `presets/` or `packages/types/` changed. Batch 1's exit check: `mvn verify` with the CI variables: 286 Java tests, 0 failures, 3 skipped; contract 288; shared scenarios 2,060 passed; browser smoke 86 passed. `compare-baseline --layer stack`: 0 differences. `verify-quantities`: 36 OK, 2 KNOWN. App typecheck, 847 unit tests, lint and the production build pass. The engine suites were skipped (no file under `engine/`, `presets/` or `packages/types/` changed). The full QA re-run of every script was not done (the owner asked for the criticals only, then a stop); the scripts of the four bugs and their areas' edit, import and share scripts were re-run, and their remaining failures each belong to an open bug.
 
 ### Fix batches
 
@@ -44,10 +45,10 @@ How the open bugs are fixed from here (agreed with the owner on 2026-12-06). `/f
 
 | Batch | What | Bugs | Layer | Why together | Open bugs |
 |---|---|---|---|---|---|
-| 1 | The highs | 7 | mixed | Permission holes, lost work and plan errors. | BUG-005, BUG-006, BUG-007, BUG-008, BUG-009, BUG-010, BUG-011 |
+| 1 | The highs | done | mixed | Fixed on 2026-12-06 (BUG-005 to BUG-011). | — |
 | 2 | API rules and validation | 21 | Java only | Refusals, audit rows and limits; one `mvn verify` covers the batch. | BUG-013, BUG-017, BUG-018, BUG-026, BUG-031, BUG-036, BUG-039, BUG-040, BUG-043, BUG-044, BUG-045, BUG-055, BUG-072, BUG-073, BUG-077, BUG-079, BUG-083, BUG-086, BUG-087, BUG-091, BUG-112 |
-| 3 | App behaviour | 28 | app only | Double-click guards, loading and error states, confirmations, console noise, stale counters, not-found pages. | BUG-014, BUG-016, BUG-023, BUG-042, BUG-049, BUG-050, BUG-053, BUG-054, BUG-056, BUG-057, BUG-058, BUG-061, BUG-066, BUG-067, BUG-070, BUG-074, BUG-075, BUG-081, BUG-085, BUG-089, BUG-090, BUG-092, BUG-093, BUG-100, BUG-101, BUG-102, BUG-105, BUG-108 |
-| 4 | App layout, copy and keyboard | 17 | app only | The header at 1440 px, phone widths, truncation, titles, wording, focus; one screenshot pass covers the batch. | BUG-034, BUG-048, BUG-052, BUG-060, BUG-078, BUG-082, BUG-084, BUG-088, BUG-094, BUG-095, BUG-096, BUG-097, BUG-098, BUG-099, BUG-103, BUG-104, BUG-109 |
+| 3 | App behaviour | 29 | app only | Double-click guards, loading and error states, confirmations, console noise, stale counters, not-found pages. | BUG-014, BUG-016, BUG-023, BUG-042, BUG-049, BUG-050, BUG-053, BUG-054, BUG-056, BUG-057, BUG-058, BUG-061, BUG-066, BUG-067, BUG-070, BUG-074, BUG-075, BUG-081, BUG-085, BUG-089, BUG-090, BUG-092, BUG-093, BUG-100, BUG-101, BUG-102, BUG-105, BUG-108, BUG-113 |
+| 4 | App layout, copy and keyboard | 18 | app only | The header at 1440 px, phone widths, truncation, titles, wording, focus; one screenshot pass covers the batch. | BUG-034, BUG-048, BUG-052, BUG-060, BUG-078, BUG-082, BUG-084, BUG-088, BUG-094, BUG-095, BUG-096, BUG-097, BUG-098, BUG-099, BUG-103, BUG-104, BUG-109, BUG-114 |
 | 5 | Engine, imports and exports | 15 | engine (and the app where it shows units) | Parse messages, import columns, the dictionary upload, export marks and number format, scope by supertype, imperial display; one baseline comparison (both layers) covers the batch. | BUG-020, BUG-037, BUG-038, BUG-041, BUG-051, BUG-059, BUG-062, BUG-064, BUG-065, BUG-068, BUG-069, BUG-071, BUG-080, BUG-106, BUG-107 |
 | 6 | Themed mediums | 16 | mixed | Four clusters that each touch one piece of code: formula errors (BUG-030, BUG-024, BUG-021); the sample project (BUG-025, BUG-027, BUG-046); sheet correctness (BUG-032, BUG-033, BUG-076, BUG-035); sign-in flows (BUG-012, BUG-015); and four features of their own (BUG-022, BUG-019, BUG-063, BUG-028). | BUG-012, BUG-015, BUG-019, BUG-021, BUG-022, BUG-024, BUG-025, BUG-027, BUG-028, BUG-030, BUG-032, BUG-033, BUG-035, BUG-046, BUG-063, BUG-076 |
 | 7 | The large one | 1 | engine and worker | The 25,000-line Excel on the one engine slot: profile first. | BUG-047 |
@@ -146,13 +147,13 @@ An estimate from each bug's suspected cause and suggested fix, not a measurement
 | BUG-002 | A quantity typed with the firm's thousands separator is read as a decimal (÷1000), and the firm's own format is refused | critical | SHEET | estimator, lead, owner (anyone who edits lines) | QA-S-111 | — | fixed | `c1892e5b` |
 | BUG-003 | Applying an imported edit replaces the line's whole stored edit (the quantity edit and its reason are lost, an excluded line comes back) | critical | EXP | lead or estimator, any plan. | QA-S-147 | none known. | fixed | `73b619c0` |
 | BUG-004 | Twelve parallel anonymous reads of one share link stall the whole API for 30 seconds: every org's requests wait, then 500 | critical | ROB | anyone with a share link (not signed in); everyone on the platform is affected | QA-S-186 | — | fixed | `7ca14820` |
-| BUG-005 | An edit refused because the session expired is lost: TF-146's "kept and offered again" doesn't happen | high | AUTH | lead, estimator (anyone editing lines) | QA-S-006, QA-S-009 | — | open |  |
-| BUG-006 | `projectCreation = leads_and_admins` is bypassed by making a sample project first: its creator becomes its lead and may then create real projects | high | ORG | member, library editor (in an org restricted to leads and admins) | QA-S-038 | — | open |  |
-| BUG-007 | An archived BoQ vanishes from the BoQ list: "Show archived" never appears, so it can't be found or restored in the app | high | RUN | lead (restore), everyone on the project | QA-S-069 | — | open |  |
-| BUG-008 | Clearing a name answer doesn't clear it: its project-dictionary entry stays, so the next run still applies the old answer and doesn't ask again | high | RUN | estimator, lead | QA-S-078 | — | open |  |
-| BUG-009 | With "only the chosen reviewers", an approver who was not chosen can still end the review by Withdraw | high | VER | approver (and lead) not chosen as reviewer | QA-S-128 | — | open |  |
-| BUG-010 | The browser checks a model file against the public plan's size, not the org's own limit: an org given a larger limit can't upload | high | PLAN | everyone who uploads (lead, estimator) in an org with an entitlement override, on a hidden plan, or on an earlier version of its plan | QA-S-157 | — | open |  |
-| BUG-011 | A plan paid through the provider keeps a running trial's or pass's end: the hourly job later drops the paying org to the fallback plan | high | PLAN | owner of an org on a trial or pass that starts paying (the payment provider's webhook) | QA-S-162 | — | open |  |
+| BUG-005 | An edit refused because the session expired is lost: TF-146's "kept and offered again" doesn't happen | high | AUTH | lead, estimator (anyone editing lines) | QA-S-006, QA-S-009 | — | fixed | `4c36ff46` |
+| BUG-006 | `projectCreation = leads_and_admins` is bypassed by making a sample project first: its creator becomes its lead and may then create real projects | high | ORG | member, library editor (in an org restricted to leads and admins) | QA-S-038 | — | fixed | `00aac3f9` |
+| BUG-007 | An archived BoQ vanishes from the BoQ list: "Show archived" never appears, so it can't be found or restored in the app | high | RUN | lead (restore), everyone on the project | QA-S-069 | — | fixed | `d4cb53f6` |
+| BUG-008 | Clearing a name answer doesn't clear it: its project-dictionary entry stays, so the next run still applies the old answer and doesn't ask again | high | RUN | estimator, lead | QA-S-078 | — | fixed | `6a085a5a` |
+| BUG-009 | With "only the chosen reviewers", an approver who was not chosen can still end the review by Withdraw | high | VER | approver (and lead) not chosen as reviewer | QA-S-128 | — | fixed | `bfad60db` |
+| BUG-010 | The browser checks a model file against the public plan's size, not the org's own limit: an org given a larger limit can't upload | high | PLAN | everyone who uploads (lead, estimator) in an org with an entitlement override, on a hidden plan, or on an earlier version of its plan | QA-S-157 | — | fixed | `b5395a1d` |
+| BUG-011 | A plan paid through the provider keeps a running trial's or pass's end: the hourly job later drops the paying org to the fallback plan | high | PLAN | owner of an org on a trial or pass that starts paying (the payment provider's webhook) | QA-S-162 | — | fixed | `9f182081` |
 | BUG-012 | A stale setup link shows the normal form, then an ambiguous error and no way to ask for a new link | medium | AUTH | new user from an operator setup link (also reset links) | QA-S-003 | — | open |  |
 | BUG-013 | Turning two-step sign-in on or off and regenerating recovery codes leave no audit row | medium | AUTH | any signed-in person (security trail for org owners and the operator) | QA-S-010 | — | open |  |
 | BUG-014 | Removing an org member takes effect on one click, without a confirmation | medium | AUTH | owner, admin | QA-S-017 | — | open |  |
@@ -254,6 +255,8 @@ An estimate from each bug's suspected cause and suggested fix, not a measurement
 | BUG-110 | Pricing: an estimate rate or exchange rate typed with the firm's thousands separator is read as a decimal on the server | high | PRC | estimator, lead | — (found while fixing BUG-002; the pricing module was not executed) | — | open |  |
 | BUG-111 | The nightly's pricing module suite fails with "no vendor invitation mail" (2026-12-05 and 2026-12-06, the second after the scheduler fix `0be8ff1b`) | medium | PRC | — (CI) | — (Phase 0 check) | — | open |  |
 | BUG-112 | A denied-access audit row written inside a transaction takes a second pooled connection (`REQUIRES_NEW`): the same pool hazard as BUG-004 | medium | ROB | everyone | — (found while fixing BUG-004) | — | open |  |
+| BUG-113 | A manual line saved, or a line import started, when the session has expired is lost (not kept and offered again as a cell edit is since BUG-005) | medium | SHEET | estimator, lead | — (found while fixing BUG-005) | — | open |  |
+| BUG-114 | The confirmation for clearing a name answer doesn't say that its project-dictionary entry is removed too | low | RUN | estimator, lead | — (found while fixing BUG-008) | — | open |  |
 
 ## 3. Bug details
 
@@ -341,7 +344,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-005 · An edit refused because the session expired is lost: TF-146's "kept and offered again" doesn't happen
 
-- **Severity:** high · **Area:** AUTH · **Effort:** medium · **Status:** open
+- **Severity:** high · **Area:** AUTH · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-06, `4c36ff46`):** the sheet kept the edit in `mutateAsync`'s rejection handler (`sheet.tsx:603`), which runs after the global 401 navigation and the `onSettled` refetches; the large sheet (`large-sheet.tsx:243`, BoQs above 20,000 lines) never kept it at all. `useEditLines(boqId, { onSignedOut })` now hands the batch over inside the mutation function, before any handler runs; `kept-edits.ts` stores it with its undo; both sheets offer it again after sign-in. Tests: `kept-edits-signed-out.test.tsx`, two in `large-sheet-pending.test.tsx`. `QA-S-009` 16/16 (was 13/15). A manual line or a line import refused at session expiry is still not kept: BUG-113.
 - **Found as:** `AUTH-7` in `docs/review/qa/results/AUTH.md`
 - **Role:** lead, estimator (anyone editing lines)
 - **Scenario:** QA-S-006, QA-S-009
@@ -357,7 +361,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-006 · `projectCreation = leads_and_admins` is bypassed by making a sample project first: its creator becomes its lead and may then create real projects
 
-- **Severity:** high · **Area:** ORG · **Effort:** small · **Status:** open
+- **Severity:** high · **Area:** ORG · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-06, `00aac3f9`):** `Projects.java:87-90` and `project-creation.ts:17` counted the lead of a sample project; both now leave sample projects out. Tests: `ProjectCreationTest.java`, `project-creation.test.ts` (a lint rename of its helper in `c6e067f1`), a line in `tests/scenarios/projects.test.ts`. `QA-S-038` 15/16 (the one left belongs to another open bug).
 - **Found as:** `ORG-3` in `docs/review/qa/results/ORG.md`
 - **Role:** member, library editor (in an org restricted to leads and admins)
 - **Scenario:** QA-S-038
@@ -373,7 +378,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-007 · An archived BoQ vanishes from the BoQ list: "Show archived" never appears, so it can't be found or restored in the app
 
-- **Severity:** high · **Area:** RUN · **Effort:** medium · **Status:** open
+- **Severity:** high · **Area:** RUN · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-06, `d4cb53f6`):** `BoqAccess.java:165` always filtered `NOT archived`, so the page's toggle had nothing to show. Contract change C112 adds `listBoqs?includeArchived`; only the BoQs list page asks with it. Tests: `ArchivedBoqListTest.java`, `boqs-list-archived.test.tsx`, a scenario line in `boqs.test.ts`, an e2e step in `e2e-java/states.spec.ts`. `QA-S-069` 36/38 (the two left belong to other open bugs; its plain-list check now asks with `includeArchived=true` and a new check says the default list leaves archived BoQs out).
 - **Found as:** `RUN-1` in `docs/review/qa/results/RUN.md`
 - **Role:** lead (restore), everyone on the project
 - **Scenario:** QA-S-069
@@ -389,7 +395,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-008 · Clearing a name answer doesn't clear it: its project-dictionary entry stays, so the next run still applies the old answer and doesn't ask again
 
-- **Severity:** high · **Area:** RUN · **Effort:** medium · **Status:** open
+- **Severity:** high · **Area:** RUN · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-06, `6a085a5a`):** `Decisions.clear` (`Decisions.java:209`) only superseded the decision row. Clearing now publishes a project-dictionary version without `answer:<field>:<raw>` and removes it from an open draft; the same for an answer replaced by "leave it" or with `addToProjectDictionary: false`. An entry already promoted to a company dictionary stays, on purpose. Test: `ClearedNameAnswerTest.java`. `QA-S-078` 18/18. The clear confirmation doesn't yet say the entry goes too: BUG-114.
 - **Found as:** `RUN-5` in `docs/review/qa/results/RUN.md`
 - **Role:** estimator, lead
 - **Scenario:** QA-S-078
@@ -405,7 +412,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-009 · With "only the chosen reviewers", an approver who was not chosen can still end the review by Withdraw
 
-- **Severity:** high · **Area:** VER · **Effort:** small · **Status:** open
+- **Severity:** high · **Area:** VER · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-06, `bfad60db`):** `BoqAccess.java:456` granted `withdraw` to any approver without the `notChosen` check. An approver-only actor who was not chosen now gets `withdraw: false` and `403 not_chosen_reviewer`; the submitter, estimators, leads and chosen reviewers still withdraw. Test: `ReviewWithdrawTest.java`. `QA-S-128` 32/32.
 - **Found as:** `VER-4` in `docs/review/qa/results/VER.md`
 - **Role:** approver (and lead) not chosen as reviewer
 - **Scenario:** QA-S-128
@@ -421,7 +429,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-010 · The browser checks a model file against the public plan's size, not the org's own limit: an org given a larger limit can't upload
 
-- **Severity:** high · **Area:** PLAN · **Effort:** small · **Status:** open
+- **Severity:** high · **Area:** PLAN · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-06, `b5395a1d`):** `upload-button.tsx:28` read `maxModelVersionMb` from the public plan list by `org.planId`. `useFileCheck` now reads the org's entitlements (overrides included); until they load, the size check is left to the API's 402. Test: `upload-button.test.tsx` (4 tests). `QA-S-157` 9/9 (was 8/9).
 - **Found as:** `PLAN-3` in `docs/review/qa/results/PLAN.md`
 - **Role:** everyone who uploads (lead, estimator) in an org with an entitlement override, on a hidden plan, or on an earlier version of its plan
 - **Scenario:** QA-S-157
@@ -437,7 +446,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-011 · A plan paid through the provider keeps a running trial's or pass's end: the hourly job later drops the paying org to the fallback plan
 
-- **Severity:** high · **Area:** PLAN · **Effort:** small · **Status:** open
+- **Severity:** high · **Area:** PLAN · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-06, `9f182081`):** `BillingWebhooks.java:58-62` left `ends_at`, `trial_ends_at` and `fallback_plan_id` set. The activated, changed and cancelled events now clear them; past_due is untouched. Test: `PaidPlanDuringTrialTest.java`. `QA-S-162` 15/15.
 - **Found as:** `PLAN-7` in `docs/review/qa/results/PLAN.md`
 - **Role:** owner of an org on a trial or pass that starts paying (the payment provider's webhook)
 - **Scenario:** QA-S-162
@@ -2100,6 +2110,38 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 - **Suspected cause:** `services/api/src/main/java/com/boqlet/api/audit/DeniedAccessAudit.java:57` uses `REQUIRES_NEW`.
 - **Suggested fix:** write the denial after the caller's transaction ends (an after-completion hook), or outside any transaction.
 - **Regression test:** a `ConnectionPoolTest` case: N parallel denied requests with a pool of N.
+
+### BUG-113 · A manual line saved, or a line import started, when the session has expired is lost
+
+- **Severity:** medium · **Area:** SHEET · **Effort:** medium · **Status:** open
+- **Found as:** a side finding of the BUG-005 fix (2026-12-06). **From reading the code, not from a run.**
+- **Role:** estimator, lead
+- **Scenario:** —
+- **Related gap:** —
+- **Steps to reproduce:** 1. Open a BoQ's sheet. 2. Let the session expire (or end it from another device). 3. "Add a line", fill it, Save; or import a file of lines.
+- **Script:** none yet (`QA-S-009` is where a case belongs).
+- **Expected:** as TF-146 says for edits: kept and offered again after sign-in.
+- **Actual (from the code):** `useSaveManualItem` / `useRemoveManualItem` and `line-import-dialog.tsx` get the 401 and nothing is kept; the line is typed again, the file imported again.
+- **Evidence:** the code named above.
+- **Suspected cause:** only `useEditLines` hands its batch to `kept-edits.ts`.
+- **Suggested fix:** the same hand-over (`onSignedOut`) for the manual-item mutations; for the import, keep the parsed rows and reopen the dialog on them.
+- **Regression test:** app unit tests beside `kept-edits-signed-out.test.tsx`.
+
+### BUG-114 · The confirmation for clearing a name answer doesn't say that its project-dictionary entry is removed too
+
+- **Severity:** low · **Area:** RUN · **Effort:** small · **Status:** open
+- **Found as:** left open by the BUG-008 fix (2026-12-06).
+- **Role:** estimator, lead
+- **Scenario:** QA-S-078
+- **Related gap:** —
+- **Steps to reproduce:** 1. Answer a name question (the answer adds a project-dictionary entry). 2. On the Decisions page, clear the answer.
+- **Script:** `docs/review/qa/scripts/QA-S-078-*.mjs` (no check for the wording yet).
+- **Expected:** the confirmation says the name's entry in the project dictionary is removed and the next run asks again.
+- **Actual:** the confirmation's text is as before BUG-008.
+- **Evidence:** —
+- **Suspected cause:** the Decisions page's clear dialog and its messages were not part of the BUG-008 change.
+- **Suggested fix:** one sentence in the dialog, in every locale.
+- **Regression test:** an app unit test of the dialog's text for a name decision.
 
 ## 4. Scenario results
 
