@@ -20,7 +20,8 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
   const roles = useTranslations("common.roles");
   const message = useErrorMessage();
   const auth = useAuth();
-  const session = useSession();
+  // A visitor without a sign of a session is not asked about (QA BUG-053); a sign-in or the join form sets it.
+  const session = useSession("hinted");
   const router = useRouter();
   const client = useQueryClient();
   const returnTo = `/invite/${token}`;

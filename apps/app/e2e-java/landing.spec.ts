@@ -50,13 +50,20 @@ test("review L-01: the closing action follows public sign-up: invitation and Sig
   await setPublicSignUp(false);
 });
 
-test("P58: signed in, / opens the app: the server sends a browser with the hint, the page one without it", async ({ page }) => {
+test("P58, P62: signed in, / opens the app: the server sends a browser with the hint; without it the app finds the session", async ({ page }) => {
   const person = await newPerson("Landing Visitor");
   const org = await createOrg(person, "Landing Firm");
 
-  // A session but no hint yet (signed in elsewhere): the landing page finds the session and moves on.
-  await useSession(page.context(), person);
+  // A session but no hint (not opened by a sign-in in this browser): the landing page asks nobody (P62) and
+  // stays; the app asks, finds the session and sets the hint.
+  const asked: string[] = [];
+  page.on("request", (r) => void (r.url().includes("/api/v1/sessions/current") && asked.push(r.url())));
+  await useSession(page.context(), person, { hint: false });
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");
+  await hydrated(page);
+  expect(asked).toEqual([]);
+  await page.goto("/app");
   await expect(page).toHaveURL(new RegExp(`/${org.slug}$`));
   expect((await page.context().cookies()).some((c) => c.name === "boqlet-signed-in")).toBe(true);
 

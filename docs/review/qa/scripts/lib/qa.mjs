@@ -344,6 +344,9 @@ export async function signedInContext(browser, who, options = {}) {
   if (who?.cookie) {
     const [name, value] = who.cookie.split("=");
     await ctx.addCookies([{ name, value: who.cookie.slice(name.length + 1), domain: "localhost", path: "/", httpOnly: true, sameSite: "Lax" }]);
+    // The hint a sign-in in the browser leaves: without it the pages for signed-out visitors (/, sign-in, an
+    // invitation) don't ask for the session (QA BUG-053, P62).
+    await ctx.addCookies([{ name: "boqlet-signed-in", value: "1", domain: "localhost", path: "/", sameSite: "Lax" }]);
   }
   const problems = [];
   ctx.on("page", (page) => watch(page, problems));

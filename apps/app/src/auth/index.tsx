@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { setAccessTokenSource } from "@/api/client";
 import { registerGlobalErrorHandler } from "@/api/global-errors";
-import type { AuthAdapter } from "./AuthAdapter";
+import type { AuthAdapter, SessionNeed } from "./AuthAdapter";
 import { nativeAuthAdapter } from "./adapters/native";
 import { isLeaving, startLeaving } from "./leaving";
 
@@ -49,4 +49,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export const useAuth = () => useContext(AuthContext);
-export const useSession = () => authAdapter.useSession();
+export const useSession = (need?: SessionNeed) => authAdapter.useSession(need);

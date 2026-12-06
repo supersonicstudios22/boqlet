@@ -89,9 +89,13 @@ export async function newPerson(name: string, email = newEmail("person")): Promi
   return { id: me.user.id, name, email, session };
 }
 
-/** The browser context carries `person`'s session cookie (signed in without the form). */
-export async function useSession(context: BrowserContext, person: Person) {
+/**
+ * The browser context carries `person`'s session cookie (signed in without the form), and the signed-in hint
+ * a sign-in in the browser leaves (P62: without it the pages for signed-out visitors don't ask for the session).
+ */
+export async function useSession(context: BrowserContext, person: Person, { hint = true }: { hint?: boolean } = {}) {
   await addSessionCookie(context, person);
+  if (hint) await context.addCookies([{ name: "boqlet-signed-in", value: "1", domain: new URL(APP).hostname, path: "/", sameSite: "Lax" }]);
 }
 
 const addSessionCookie = (context: BrowserContext, person: Pick<Person, "session">) =>
@@ -105,7 +109,7 @@ const addSessionCookie = (context: BrowserContext, person: Pick<Person, "session
 export async function switchSession(page: Page, person?: Person) {
   await page.goto("about:blank");
   await page.context().clearCookies();
-  if (person) await addSessionCookie(page.context(), person);
+  if (person) await useSession(page.context(), person);
 }
 
 /**

@@ -8,8 +8,8 @@ import { requestSplash } from "@/components/shell/splash";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { API_BASE_URL } from "@/config";
-import { safeReturnTo, type AuthAdapter, type Session } from "../AuthAdapter";
-import { setSignedInHint } from "../signed-in-hint";
+import { safeReturnTo, type AuthAdapter, type Session, type SessionNeed } from "../AuthAdapter";
+import { hasSignedInHint, setSignedInHint } from "../signed-in-hint";
 import { LIMITS } from "@/lib/limits";
 import { useHydrated } from "@/components/hydration";
 import { useRelativeTime } from "@/i18n/use-relative-time";
@@ -21,6 +21,11 @@ import { TermsCheckbox, useTermsVersion } from "@/features/legal/terms-checkbox"
 
 const LOADING: Session = { status: "loading" };
 const ANONYMOUS: Session = { status: "anonymous" };
+/**
+ * Signed out by the look of it: this browser has no signed-in hint, and a page that expects signed-out
+ * visitors didn't ask the API (QA BUG-053). A page that must know still sees "loading" and asks.
+ */
+const PRESUMED_ANONYMOUS: Session = { status: "anonymous" };
 const UNAVAILABLE: Session = { status: "unavailable" };
 /** Asked again this long after the API couldn't be reached. */
 const RETRY_MS = 5000;
@@ -87,10 +92,23 @@ function retrySession() {
   void restore();
 }
 
-function useNativeSession() {
+function useNativeSession(need: SessionNeed = "known") {
   const current = useSyncExternalStore(subscribe, () => state, () => LOADING);
-  useEffect(() => { void restore(); }, []);
-  return current;
+  useEffect(() => {
+    // No hint of a session in this browser, on a page for signed-out visitors: nobody is asked, so no 401 is
+    // logged. Every sign-in here sets the hint (`signedIn`), so a session is not missed.
+    if (need === "hinted" && !restoring && !hasSignedInHint()) {
+      if (state === LOADING) publish(PRESUMED_ANONYMOUS);
+      return;
+    }
+    void restore();
+  }, [need]);
+  return need === "known" && current === PRESUMED_ANONYMOUS ? LOADING : current;
+}
+
+/** A sign-in just succeeded in this browser: the next page finds the hint and asks for the session. */
+export function signedIn() {
+  setSignedInHint(true);
 }
 
 type SignInOptions = { returnTo?: string; email?: string; reason?: string };
@@ -139,6 +157,7 @@ export const nativeAuthAdapter: AuthAdapter = {
       .catch(() => null);
     if (!response) return { ok: false };
     if (response.ok) {
+      signedIn();
       requestSplash();
       return { ok: true };
     }
@@ -194,7 +213,7 @@ function NativeForm({ setup }: { setup: boolean }) {
   const newAccount = setup && !reset;
   const terms = useTermsVersion(newAccount);
   const linkEmail = useLinkEmail(setup ? token : null);
-  const session = useNativeSession();
+  const session = useNativeSession("hinted");
   // Until React runs the form, its submit would be a native GET with the password in the URL (TF-188).
   const hydrated = useHydrated();
   useEffect(() => {
@@ -289,6 +308,7 @@ function NativeForm({ setup }: { setup: boolean }) {
       }
       if (response.ok) {
         // A sign-in opens the app with the logo animation; setting a password signs in too (review C-28).
+        signedIn();
         requestSplash();
         window.location.replace(returnTo);
         return;

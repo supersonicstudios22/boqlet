@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { requestSplash } from "@/components/shell/splash";
+import { setSignedInHint } from "./signed-in-hint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { API_BASE_URL } from "@/config";
@@ -65,6 +66,7 @@ export function SsoCallback() {
       });
       if (response.ok) {
         const { returnTo } = (await response.json()) as { returnTo?: string };
+        setSignedInHint(true);
         requestSplash();
         window.location.replace(safeReturnTo(returnTo));
         return;

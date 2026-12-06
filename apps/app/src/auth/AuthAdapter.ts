@@ -15,9 +15,16 @@ export interface Session {
   name?: string;
 }
 
+/**
+ * How sure a page must be of the session. `known` (the default): the provider is asked. `hinted`: a page a
+ * signed-out visitor is expected on takes "no sign of a session in this browser" as signed out without asking
+ * (QA BUG-053: the question's "nobody" is logged by the browser as a failed request).
+ */
+export type SessionNeed = "known" | "hinted";
+
 export interface AuthAdapter {
   readonly id: string;
-  useSession(): Session;
+  useSession(need?: SessionNeed): Session;
   /** Bearer token for API calls, or null when the provider uses cookies. */
   getAccessToken(): Promise<string | null>;
   signIn(opts?: { returnTo?: string; email?: string }): Promise<void>;

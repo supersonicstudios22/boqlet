@@ -16,12 +16,12 @@ const DRAWN = styles.drawn ?? "drawn";
  * motion) and draws each section once, the first time it enters the viewport (`.drawn`). Until it runs the
  * page is fully drawn, so a server render or a visit without JavaScript never misses a line.
  *
- * It also sends a signed-in visitor to the app when the server had no hint of it (signed-in-hint.ts):
- * the session is checked here as on every page.
+ * It also sends a signed-in visitor to the app when the server didn't (a hint the server's redirect missed).
+ * Without the hint nobody is asked: the visitor is signed out as far as this page goes (QA BUG-053).
  */
 export function LandingMotion() {
   const router = useRouter();
-  const session = useSession();
+  const session = useSession("hinted");
 
   useEffect(() => {
     if (session.status === "authenticated") router.replace(APP_HOME);

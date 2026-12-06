@@ -73,8 +73,11 @@ use the full-strength `ring-ring` focus ring (not `ring-ring/30`), and the destr
   draws the sections in once and sends a signed-in visitor on. The session cookie is scoped to
   `/api/v1`, so the server can't see it on `/`: the native adapter keeps a readable hint cookie,
   `boqlet-signed-in` (`src/auth/signed-in-hint.ts`), set when a session is found and cleared when
-  none is. With the hint, `/` redirects to `/app` on the server; without it, the page checks the
-  session itself. The hint is not a credential: `/app` checks the real session as every page does.
+  none is, and set by every sign-in before it opens the next page. With the hint, `/` redirects to
+  `/app` on the server. Without it, the pages for signed-out visitors (`/`, sign-in, sign-up, reset, an
+  invitation) take the visitor as signed out and don't ask the API (`useSession("hinted")`, P62: the
+  question's 401 is an error in the browser's console); the app's own pages always ask. The hint is not
+  a credential: `/app` checks the real session as every page does.
   Its search metadata (`src/features/landing/landing-metadata.ts`): title, description, keywords,
   index/follow, canonical URL, Open Graph and Twitter cards (the image is
   `app/(marketing)/opengraph-image.tsx`), schema.org JSON-LD (WebSite, Organization,
