@@ -98,13 +98,16 @@ t.ok(demote.status === 409, "demoting the only lead: 409", `${demote.status} ${d
 await page.reload();
 await prj.open(page, url, /Person C/);
 await page.locator(`[data-testid="project-member-${lead.email}"]`).getByRole("button", { name: /Remove/ }).click();
+await page.click('[data-testid="project-member-remove-confirm"]'); // BUG-014: removing asks first
 await page.waitForTimeout(1500);
 const toastText = (await page.locator("[data-sonner-toast]").allInnerTexts().catch(() => [])).join(" ");
 t.ok(/lead/i.test(toastText), "UI: removing the last lead says why", toastText.slice(0, 200));
 await qa.shot(page, "QA-S-053-last-lead");
+await page.keyboard.press("Escape"); // the refused removal leaves its dialog open
 
 // 5. remove one person
 await page.locator(`[data-testid="project-member-${ppl.d.email}"]`).getByRole("button", { name: /Remove/ }).click();
+await page.click('[data-testid="project-member-remove-confirm"]'); // BUG-014: removing asks first
 await page.waitForTimeout(1500);
 m = await qa.must(lead, "GET", `/projects/${project.id}/members`);
 t.ok(!role(ppl.d), "UI: D removed alone");
