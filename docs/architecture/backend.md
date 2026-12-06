@@ -53,7 +53,8 @@ the ArchUnit test `CoreArchitectureTest` keeps the core free of module dependenc
   `RowCallbackHandler` or `ResultSetExtractor` only reads its row: never a query (or a call that makes one) from inside
   it, which would take a second connection while the first is held; enough such requests at once empty the pool (10)
   for everyone (QA BUG-004). Read the rows, then enrich them. `ConnectionPoolTest` reads the share endpoints and the
-  subscription with one free connection.
+  subscription with one free connection, and has refused calls audited (`access.denied`, written in its own
+  transaction by the error handler, after the request's has ended) with one free connection (QA BUG-112).
 - **Audit:** `AuditWriter.record(ctx, action, entity, data)` inside the same transaction.
 - **Idempotency:** `idempotency_keys(key, user_id, endpoint, response, created_at)` for
   POSTs that start jobs or send emails.

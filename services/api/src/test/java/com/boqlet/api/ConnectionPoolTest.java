@@ -136,6 +136,50 @@ class ConnectionPoolTest {
         }
     }
 
+    /**
+     * QA BUG-112: a refused call is audited ({@code access.denied}) without a second connection, also when the refusal
+     * was thrown inside the request's transaction: every one answers, and leaves its row, with one free connection.
+     */
+    @Test
+    void refusedCallsAreAuditedWithOneFreeConnection() throws Exception {
+        String missing = UUID.randomUUID().toString();
+        try (var taken = allButFree(1)) {
+            assertThat(status(signIn.as(get("/api/v1/boqs/" + missing), session))).as("a read").isEqualTo(404);
+            assertThat(status(signIn.as(post("/api/v1/projects/" + missing + "/boqs"), session).content("{\"name\":\"x\"}")))
+                    .as("a write refused inside its transaction").isEqualTo(404);
+            assertThat(status(signIn.as(post("/api/v1/orgs/" + missing + "/projects"), session).content("{\"name\":\"x\"}")))
+                    .as("another write").isIn(403, 404);
+        }
+        UUID user = db.queryForObject("SELECT created_by FROM boqs WHERE id = ?::uuid", UUID.class, boq);
+        assertThat(db.queryForObject("SELECT count(*) FROM audit_events WHERE action = 'access.denied' AND actor_id = ?",
+                Integer.class, user)).as("the refusals' audit rows").isEqualTo(3);
+    }
+
+    /** As many refused calls at once as the pool has connections: none waits for a connection another one holds. */
+    @Test
+    void parallelRefusedCallsAllAnswer() throws Exception {
+        int size = pool.unwrap(HikariDataSource.class).getMaximumPoolSize();
+        List<Cookie> people = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            people.add(signIn.browser("pool-denied-" + i + "-" + UUID.randomUUID().toString().substring(0, 8) + "@example.test", "Denied " + i));
+        }
+        try (var callers = Executors.newFixedThreadPool(size)) {
+            for (int each = 0; each < 3; each++) {
+                int round = each;
+                String path = round == 0 ? "/api/v1/projects/" + UUID.randomUUID() + "/boqs"
+                        : round == 1 ? "/api/v1/orgs/" + org + "/projects" : "/api/v1/boqs/" + boq;
+                List<Future<Integer>> answers = new ArrayList<>();
+                long started = System.nanoTime();
+                for (Cookie person : people) {
+                    var call = round == 2 ? get(path) : post(path).content("{\"name\":\"x\"}");
+                    answers.add(callers.submit(() -> status(signIn.as(call, person))));
+                }
+                for (var answer : answers) assertThat(answer.get(20, TimeUnit.SECONDS)).as(path).isIn(403, 404);
+                assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)).as("round %d", round).isLessThan(2500);
+            }
+        }
+    }
+
     private int status(org.springframework.test.web.servlet.RequestBuilder request) throws Exception {
         return http.perform(request).andReturn().getResponse().getStatus();
     }
