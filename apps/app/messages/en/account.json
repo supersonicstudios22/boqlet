@@ -3,6 +3,7 @@
   "title": "Account",
   "profile": "Profile",
   "name": "Name",
+  "nameTooLong": "A name is at most {max} characters. Shorten it to save.",
   "email": "Email",
   "emailHint": "Change it with your sign-in provider.",
   "language": "Language",

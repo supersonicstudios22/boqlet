@@ -3,6 +3,7 @@
   "title": "Nalog",
   "profile": "Profil",
   "name": "Ime",
+  "nameTooLong": "Ime ima najviše {max} znakova. Skratite ga da biste sačuvali.",
   "email": "E-pošta",
   "emailHint": "Promenite je kod servisa preko kog se prijavljujete.",
   "language": "Jezik",
