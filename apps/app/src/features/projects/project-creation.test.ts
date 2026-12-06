@@ -16,22 +16,22 @@ vi.mock("@/api/hooks/projects", () => ({ useProjects: () => ({ data: state.proje
 
 const { useCanCreateProjects } = await import("./project-creation");
 
-function can(over: Partial<typeof state>) {
+function useCan(over: Partial<typeof state>) {
   Object.assign(state, { projectCreation: "leads_and_admins", permissions: ["createProjects"], projects: [] }, over);
   return useCanCreateProjects();
 }
 
 describe("useCanCreateProjects", () => {
   it("in a restricted org, leading only the sample project does not count", () => {
-    expect(can({ projects: [{ myRole: "lead", sample: true }] })).toBe(false);
+    expect(useCan({ projects: [{ myRole: "lead", sample: true }] })).toBe(false);
   });
   it("in a restricted org, a lead of a project of the org may", () => {
-    expect(can({ projects: [{ myRole: "lead", sample: true }, { myRole: "lead", sample: false }] })).toBe(true);
-    expect(can({ projects: [{ myRole: "estimator", sample: false }] })).toBe(false);
+    expect(useCan({ projects: [{ myRole: "lead", sample: true }, { myRole: "lead", sample: false }] })).toBe(true);
+    expect(useCan({ projects: [{ myRole: "estimator", sample: false }] })).toBe(false);
   });
   it("owners and admins may whatever they lead; an unrestricted org lets every member", () => {
-    expect(can({ permissions: ["createProjects", "createProjectsWhenRestricted"] })).toBe(true);
-    expect(can({ projectCreation: undefined })).toBe(true);
-    expect(can({ permissions: [] })).toBe(false);
+    expect(useCan({ permissions: ["createProjects", "createProjectsWhenRestricted"] })).toBe(true);
+    expect(useCan({ projectCreation: undefined })).toBe(true);
+    expect(useCan({ permissions: [] })).toBe(false);
   });
 });
