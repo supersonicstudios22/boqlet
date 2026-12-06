@@ -16,6 +16,7 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { GROUP_RULE, GROUP_STOREY } from "@/features/boq-sheet/model";
 import { EditsImport } from "./edits-import";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -31,6 +32,7 @@ type Export = Schemas["Export"];
  */
 export function ExportsTab({ boq }: { boq: Boq }) {
   const t = useTranslations("boqs.exports");
+  const ts = useTranslations("boqs.sheet");
   const boqFormat = useBoqFormat();
   const message = useErrorMessage();
   const revisions = useRevisions(boq.id);
@@ -43,7 +45,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
   });
   const run = boq.currentRevision.currentRun;
   const systems = run?.classifications ?? [];
-  const [groupBy, setGroupBy] = useState<string | null>(systems[0]?.id ?? null);
+  const [groupBy, setGroupBy] = useState<string | null>(systems[0]?.id ?? GROUP_STOREY);
   const [choice, setChoice] = useState<ExportChoice>("working");
   const [format, setFormat] = useState<ExportFormat>("xlsx");
   const exporting = useExportRun(run?.id ?? "");
@@ -59,10 +61,10 @@ export function ExportsTab({ boq }: { boq: Boq }) {
     const id = toast.loading(t("exporting"));
     exporting.mutate({ groupBy, choice, format }, { onSuccess: (e) => toast.success(t("exported", { file: e.fileName }), { id }), onError: (err) => toast.error(message(err), { id }) });
   };
-  const exportSaved = (runId: string) => {
+  const exportSaved = (saved: { id: string; classifications?: { id: string }[] | null }) => {
     const id = toast.loading(t("exporting"));
     exporting.mutate(
-      { run: runId, choice: "working" },
+      { run: saved.id, groupBy: saved.classifications?.[0]?.id ?? GROUP_STOREY, choice: "working" },
       { onSuccess: (e) => toast.success(t("exported", { file: e.fileName }), { id }), onError: (err) => toast.error(message(err), { id }) },
     );
   };
@@ -74,18 +76,20 @@ export function ExportsTab({ boq }: { boq: Boq }) {
           <h3 className="label-caps">{t("working", { label: working.label })}</h3>
           <p className="text-muted-foreground">{t("workingHint")}</p>
           <div className="flex flex-wrap items-end gap-3">
-            {systems.length > 1 && (
-              <label className="flex flex-col gap-1">
-                <span className="label-caps text-muted-foreground">{t("groupBy")}</span>
-                <NativeSelect value={groupBy ?? ""} onChange={(e) => setGroupBy(e.target.value || null)} data-testid="exports-group-by">
-                  {systems.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </label>
-            )}
+            {/* As the sheet: a BoQ without a classification reads by storey, and the built-in groupings are always a choice (QA BUG-050). */}
+            <label className="flex flex-col gap-1">
+              <span className="label-caps text-muted-foreground">{t("groupBy")}</span>
+              <NativeSelect value={groupBy ?? ""} onChange={(e) => setGroupBy(e.target.value || null)} data-testid="exports-group-by">
+                {systems.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+                <option value={GROUP_STOREY}>{ts("groupStorey")}</option>
+                <option value={GROUP_RULE}>{ts("groupRule")}</option>
+                <option value="">{ts("noGrouping")}</option>
+              </NativeSelect>
+            </label>
             <label className="flex flex-col gap-1">
               <span className="label-caps text-muted-foreground">{t("format")}</span>
               <NativeSelect value={format} onChange={(e) => setFormat(e.target.value as ExportFormat)} data-testid="exports-format">
@@ -130,7 +134,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="label-caps">{r.status === "issued" ? t("saved", { label: r.label }) : t("workingFiles", { label: r.label })}</h3>
               {r.status === "issued" && r.currentRun && (
-                <Button variant="ghost" size="sm" onClick={() => exportSaved(r.currentRun!.id)} disabled={exporting.isPending} data-testid="exports-saved-working">
+                <Button variant="ghost" size="sm" onClick={() => exportSaved(r.currentRun!)} disabled={exporting.isPending} data-testid="exports-saved-working">
                   <Download aria-hidden />
                   {t("savedWorking")}
                 </Button>
