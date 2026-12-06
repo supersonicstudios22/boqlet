@@ -54,7 +54,7 @@ export function BillingSettings() {
   const format = useFormatter();
   const message = useErrorMessage();
   const { org, can } = useOrg();
-  const billing = useBilling(org.id);
+  const billing = useBilling(org.id, { enabled: can("manageBilling") });
   const entitlements = useEntitlements(org.id);
   const checkout = useCheckout(org.id);
   const portal = usePortal(org.id);

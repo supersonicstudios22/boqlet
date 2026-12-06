@@ -31,10 +31,14 @@ export async function usageCsv(orgId: string, month: string): Promise<Blob> {
   return data as unknown as Blob;
 }
 
-/** The subscription and the plans to choose from (S23). */
-export function useBilling(orgId: string) {
+/**
+ * The subscription and the plans to choose from (S23). Owner only (`manageBilling`): pass `enabled: false` for anyone
+ * else, so the page doesn't ask for what the API answers 403 (QA BUG-081).
+ */
+export function useBilling(orgId: string, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: keys.billing(orgId),
+    enabled,
     queryFn: async () => (await api.GET("/orgs/{orgId}/billing", { params: { path: { orgId } } })).data!,
   });
 }
