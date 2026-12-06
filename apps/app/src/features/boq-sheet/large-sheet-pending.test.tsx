@@ -93,6 +93,10 @@ vi.mock("@/api/client", () => ({
       saved.push(record);
       return { data: record };
     },
+    PATCH: async (path: string, init: { params: { path: { itemId: string } }; body: { item: ManualItemRecord["item"] } }) => {
+      requests.push(`PATCH ${path} ${init.params.path.itemId} ${String(init.body.item.description)}`);
+      return { data: { id: init.params.path.itemId, boqId: "boq", item: init.body.item, createdAt: "2026-12-04T09:00:00Z" } };
+    },
   },
 }));
 
@@ -210,5 +214,19 @@ describe("an edit refused because the session ended, in the server-grouped sheet
     act(() => root?.unmount());
     const second = await mount();
     expect(second.q("edit-unsaved")).toBeNull();
+  });
+});
+
+describe("a manual line refused because the session ended, in the server-grouped sheet (BUG-113)", () => {
+  const item = { id: "manual-fence", kind: "preliminary", description: "Site fence 2", unit: "m", quantity: 40 };
+
+  it("a kept change to a manual line that exists is offered again and saved as that change", async () => {
+    sessionStorage.setItem("boqlet-kept-edits:boq", JSON.stringify([{ apply: {}, undo: null, manual: { id: "rec-1", input: { item } } }]));
+    const { q, click } = await mount();
+    expect(q("edit-unsaved")).not.toBeNull();
+    await click("edit-unsaved-retry");
+    expect(requests).toContain("PATCH /manual-items/{itemId} rec-1 Site fence 2");
+    expect(requests).not.toContain("POST /boqs/{boqId}/overrides/batch");
+    expect(q("edit-unsaved")).toBeNull();
   });
 });

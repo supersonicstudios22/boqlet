@@ -10,7 +10,7 @@ import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import type { Boq, Run } from "@/api/hooks/boqs";
 import { useQueryClient } from "@tanstack/react-query";
-import { useManualItems, useOverrides, useRemoveManualItem, useSaveManualItem, type EditBatch, type LineOverride, type LineOverrideInput, type ManualItemRecord } from "@/api/hooks/edits";
+import { useManualItems, useOverrides, useRemoveManualItem, type EditBatch, type LineOverride, type LineOverrideInput, type ManualItemRecord } from "@/api/hooks/edits";
 import { isUnavailable } from "@/api/errors";
 import { keys as queryKeys } from "@/api/keys";
 import { useBoqPresence } from "@/features/boqs/presence";
@@ -66,7 +66,7 @@ import { useNumberProblem } from "@/i18n/use-number-problem";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
-import { rememberUndo, takeKeptEdits, useKeptEditLines } from "./kept-edits";
+import { rememberUndo, takeKeptEdits, useKeptEditLines, useKeptSaveManualItem, type KeptEdit } from "./kept-edits";
 import { useRefocusWhenLost } from "@/lib/focus";
 import { useCutPaste } from "@/lib/cut-paste";
 import { useRegisterCommands } from "@/features/command-palette/commands";
@@ -262,7 +262,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const manual = useManualItems(boq.id);
   const lists = useCodeLists(run);
   const editLines = useKeptEditLines(boq.id);
-  const saveManual = useSaveManualItem(boq.id);
+  const saveManual = useKeptSaveManualItem(boq.id);
   const removeManual = useRemoveManualItem(boq.id);
   // Edits are for the working version's current run, by leads and estimators (F06 §6, §11).
   // A saved version opened read-only (F09 §3) shares its run with the next working version: `readOnly` wins.
@@ -322,7 +322,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
   // Edits the API never answered (a restart or deploy, TF-183): kept here and sent again, never dropped.
   // An edit refused because the session ended is kept in the tab and offered again here after signing in (TF-146).
-  const [unsaved, setUnsaved] = useState<{ apply: EditBatch; undo: EditBatch | null }[]>(() => (typeof window === "undefined" || readOnly ? [] : takeKeptEdits(boq.id)));
+  const [unsaved, setUnsaved] = useState<KeptEdit[]>(() => (typeof window === "undefined" || readOnly ? [] : takeKeptEdits(boq.id)));
   const [unsavedSignedOut, setUnsavedSignedOut] = useState(() => unsaved.length > 0);
   const undoRef = useRef(undoStack);
   useLayoutEffect(() => {
@@ -616,7 +616,8 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
     setUnsaved([]);
     setUnsavedSignedOut(false);
     // In order: a later edit of the same line must win.
-    for (const b of batches) await send(b.apply, b.undo);
+    // A kept change to a manual line that exists goes as that change (BUG-113); the sheet shows it if it is refused.
+    for (const b of batches) await (b.manual ? saveManual.mutateAsync(b.manual).catch((error: unknown) => void (isUnavailable(error) && setUnsaved((u) => [...u, b]))) : send(b.apply, b.undo));
   };
   const sendUnsavedRef = useRef(sendUnsaved);
   useLayoutEffect(() => {

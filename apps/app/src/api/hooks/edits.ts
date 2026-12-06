@@ -93,13 +93,27 @@ export function useEditLines(boqId: string, options?: { onSignedOut?: (batch: Ed
   });
 }
 
-export function useSaveManualItem(boqId: string) {
+/** A manual line to save: a new one, or with `id` (its record's) a change to one that exists. */
+export interface ManualItemSave {
+  id?: string;
+  input: ManualItemInput;
+}
+
+/** `onSignedOut` as `useEditLines`': the line the API refused with a 401, at once (BUG-113). */
+export function useSaveManualItem(boqId: string, options?: { onSignedOut?: (save: ManualItemSave) => void }) {
   const client = useQueryClient();
+  const onSignedOut = options?.onSignedOut;
   return useMutation({
-    mutationFn: async ({ id, input }: { id?: string; input: ManualItemInput }) =>
-      id
-        ? (await api.PATCH("/manual-items/{itemId}", { params: { path: { itemId: id } }, body: input })).data!
-        : (await api.POST("/boqs/{boqId}/manual-items", { params: { path: { boqId } }, body: input })).data!,
+    mutationFn: async ({ id, input }: ManualItemSave) => {
+      try {
+        return id
+          ? (await api.PATCH("/manual-items/{itemId}", { params: { path: { itemId: id } }, body: input })).data!
+          : (await api.POST("/boqs/{boqId}/manual-items", { params: { path: { boqId } }, body: input })).data!;
+      } catch (error) {
+        if (isApiError(error) && error.status === 401) onSignedOut?.({ id, input });
+        throw error;
+      }
+    },
     onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: keys.manualItems(boqId) }), client.invalidateQueries({ queryKey: keys.boq(boqId) })]),
     onError: () => {},
   });

@@ -11,7 +11,6 @@ import { useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { isApiError } from "@/api/errors";
-import { useEditLines } from "@/api/hooks/edits";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
@@ -19,6 +18,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { UNIT_CHOICES } from "@/i18n/unit-choices";
 import { useUnit } from "@/i18n/units";
 import { letter } from "@/features/library/classification/code-import";
+import { useKeptEditLines } from "./kept-edits";
 
 type Sheet = Schemas["TableReadResponse"]["sheets"][number];
 type Built = Schemas["LineImportBuildResponse"];
@@ -52,7 +52,8 @@ export function LineImportDialog({ boqId, system, onClose, onAdded }: { boqId: s
   const tm = useTranslations("boqs.manual");
   const unitLabel = useUnit();
   const errorMessage = useErrorMessage();
-  const add = useEditLines(boqId);
+  // Lines refused because the session ended are kept in the tab and offered again after signing in (BUG-113).
+  const add = useKeptEditLines(boqId);
   const file = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [sheets, setSheets] = useState<Sheet[]>([]);
