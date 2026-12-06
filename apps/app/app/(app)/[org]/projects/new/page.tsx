@@ -21,15 +21,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
 import { useOrg } from "@/features/orgs/org-context";
+import { NewProjectGate } from "@/features/projects/new-project-gate";
 import { LIMITS } from "@/lib/limits";
 
 // Review E-36: the preset pickers load apart from the form (they bring the BoQ setup's controls).
 const NewProjectPresets = dynamic(() => import("@/features/projects/new-project-presets").then((m) => m.NewProjectPresets), { ssr: false });
 
-/** S06: a new project; currency, units and language default to the org's (F02 §1). */
+/** S06: a new project, for those who may create one (QA BUG-056: opened by URL too). */
 export default function NewProjectPage() {
   const t = useTranslations("projects.new");
   usePageTitle(2, t("title"), useOrg().org.name);      // review C-47: "New project · Firm · boqlet"
+  return (
+    <NewProjectGate>
+      <NewProjectForm />
+    </NewProjectGate>
+  );
+}
+
+/** The form; currency, units and language default to the org's (F02 §1). */
+function NewProjectForm() {
+  const t = useTranslations("projects.new");
   // Reviews C-45, D-09: the unit-system choice says what imperial does (shown and exported in imperial units).
   const metricOnly = useTranslations("common")("metricOnly");
   const message = useErrorMessage();

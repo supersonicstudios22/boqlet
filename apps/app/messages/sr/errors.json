@@ -166,5 +166,8 @@
     "request_not_open": "Ovaj zahtev za plan je već obrađen ili zatvoren.",
     "version_latest": "Najnovija verzija modela ne može da se arhivira; prvo otpremite noviju.",
     "upload_resume_mismatch": "Izabrana datoteka nije datoteka ove verzije."
+  },
+  "forbiddenBySetting": {
+    "projectCreation": "U ovoj organizaciji projekte prave vlasnici, administratori i rukovodioci projekata. Zamolite vlasnika ili administratora."
   }
 }

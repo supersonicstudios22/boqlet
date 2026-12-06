@@ -166,5 +166,8 @@
     "request_not_open": "This plan request was already handled or closed.",
     "version_latest": "The model's latest version can't be archived; upload a newer one first.",
     "upload_resume_mismatch": "The chosen file is not this version's file."
+  },
+  "forbiddenBySetting": {
+    "projectCreation": "In this organisation, owners, admins and project leads create projects. Ask an owner or admin."
   }
 }

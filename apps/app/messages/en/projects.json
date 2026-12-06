@@ -97,6 +97,9 @@
   },
   "new": {
     "title": "New project",
+    "notAllowed": "In {org}, owners, admins and project leads create projects. Ask an owner or admin of {org} to create it, or to make you lead of a project.",
+    "notAllowedRole": "Your role in {org} does not create projects. Ask an owner or admin of {org}.",
+    "backToProjects": "Back to projects",
     "name": "Project name",
     "code": "Code",
     "client": "Client",

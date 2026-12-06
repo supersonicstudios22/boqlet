@@ -97,6 +97,9 @@
   },
   "new": {
     "title": "Novi projekat",
+    "notAllowed": "U organizaciji {org} projekte prave vlasnici, administratori i rukovodioci projekata. Zamolite vlasnika ili administratora organizacije {org} da napravi projekat ili da vas postavi za rukovodioca nekog projekta.",
+    "notAllowedRole": "Vaša uloga u organizaciji {org} ne pravi projekte. Zamolite vlasnika ili administratora organizacije {org}.",
+    "backToProjects": "Nazad na projekte",
     "name": "Naziv projekta",
     "code": "Šifra",
     "client": "Naručilac",

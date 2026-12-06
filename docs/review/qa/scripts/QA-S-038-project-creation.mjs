@@ -40,7 +40,8 @@ const direct = await org.open(ctx, `/${o.slug}/projects/new`);
 await direct.waitForTimeout(1500);
 const dText = await direct.locator("main").innerText().catch(() => "");
 const createBtn = direct.getByRole("button", { name: /create/i });
-let directOutcome = "no form";
+// BUG-056: the page shows no form to someone who may not create projects; it says who does and whom to ask.
+let directOutcome = (await direct.getByTestId("new-project-not-allowed").count()) ? dText.replace(/\s+/g, " ") : "no form";
 if (await createBtn.count()) {
   await direct.locator("input").first().fill("Typed by member").catch(() => {});
   await createBtn.first().click().catch(() => {});
@@ -49,7 +50,7 @@ if (await createBtn.count()) {
 }
 t.ok(!/Typed by member/.test(JSON.stringify(await qa.must(owner, "GET", `/orgs/${o.id}/projects`))), "the member can't create one through /projects/new either", directOutcome || dText.slice(0, 200));
 await qa.shot(direct, "QA-S-038-member-new");
-t.ok(/owner|admin|lead/i.test(directOutcome), "/projects/new tells the member why after Create (owners, admins and leads)", directOutcome);
+t.ok(/owner|admin|lead/i.test(directOutcome), "/projects/new tells the member why (owners, admins and leads): instead of the form, or after Create", directOutcome);
 
 // 2. Make the member lead of one project; create again.
 await qa.must(owner, "POST", `/projects/${byAdmin.body.id}/members`, { userId: member.id, role: "lead" });

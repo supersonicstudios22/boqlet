@@ -13,6 +13,9 @@ export function useErrorMessage() {
       if (error.status === 0) return t("network");
       // A gateway's 502/503/504 while the API restarts (TF-183).
       if (isUnavailable(error)) return t("codes.api_unavailable");
+      // A refusal that an org setting explains says so (`details.setting`, e.g. `projectCreation`; QA BUG-056).
+      const setting = error.code === "forbidden" ? error.details?.setting : undefined;
+      if (typeof setting === "string" && t.has(`forbiddenBySetting.${setting}`)) return t(`forbiddenBySetting.${setting}`);
       const key = `codes.${error.code}`;
       return t.has(key) ? t(key) : t("generic");
     },
