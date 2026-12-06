@@ -65,6 +65,29 @@ def test_new_rows_keep_their_group_and_incomplete_ones_are_reported(exported):
     assert not report["overrides"]
 
 
+def test_a_typed_unit_is_one_of_the_registry_or_a_problem_on_its_row(exported):
+    """QA BUG-031: a unit typed in the workbook is read as the registry's ("m²" is m2) or reported, never stored as typed."""
+    result, codes, data = exported
+    info = {"boqId": "b1", "primary": codes["id"], "lines": result["lines"]}
+    line = next(l for l in result["lines"] if l["description"] == "Slab, 127mm Slab on Grade")
+
+    def change(unit):
+        def apply(sheet):
+            sheet.cell(row_of(sheet, line["description"]), 3, unit)
+            new_rows([[None, "Extra wall", unit, 5]])(sheet)
+        return apply
+    unknown = boq_import.read(edited(data, change("furlong")), info)
+    assert [p["column"] for p in unknown["problems"]] == ["C", "C"] and all("furlong" in p["message"] for p in unknown["problems"])
+    assert not unknown["manualItems"] and not any("unit" in o["edit"] for o in unknown["overrides"])
+    spelled = boq_import.read(edited(data, change("M³" if line["unit"] != "m3" else "M²")), info)
+    assert not spelled["problems"], spelled["problems"]
+    registry = "m3" if line["unit"] != "m3" else "m2"
+    assert [entry["item"]["item"]["unit"] for entry in spelled["manualItems"]] == [registry]
+    assert [o["edit"]["unit"] for o in spelled["overrides"] if o["edit"]["lineKey"] == line["key"]] == [registry]
+    same = boq_import.read(edited(data, lambda sheet: sheet.cell(row_of(sheet, line["description"]), 3, line["unit"].upper())), info)
+    assert not same["problems"] and not any(o["edit"]["lineKey"] == line["key"] for o in same["overrides"])
+
+
 def test_new_row_ids_come_from_their_content_not_their_row(exported):
     result, codes, data = exported
     info = {"boqId": "b1", "primary": codes["id"], "lines": result["lines"]}

@@ -254,7 +254,7 @@ class Adjustments {
         }
         if (input.getUnit() != null) {
             if (!suppliedQuantity) throw BoqAccess.failure(HttpStatus.CONFLICT, "unit_needs_quantity", "A unit change needs a quantity.");
-            output.put("unit", required(input.getUnit(), "The unit can't be empty."));
+            output.put("unit", Units.require(required(input.getUnit(), "The unit can't be empty.")));
         }
         if (input.getDescription() != null) output.put("description", required(input.getDescription(), "The description can't be empty."));
         if (input.getCodes() != null && !input.getCodes().isEmpty()) {
@@ -328,6 +328,7 @@ class Adjustments {
         required(item.path("id").asText(), "A manual line needs an ID.");
         required(item.path("description").asText(), "A manual line needs a description.");
         required(item.path("unit").asText(), "A manual line needs a unit.");
+        Units.require(item.path("unit").asText());
         required(item.path("kind").asText(), "A manual line needs a kind.");
         if (item.hasNonNull("quantity") && (!item.get("quantity").isNumber() || item.get("quantity").decimalValue().signum() < 0)) {
             throw bad("invalid_quantity", "Enter a quantity of zero or more.");

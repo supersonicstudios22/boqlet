@@ -14,7 +14,7 @@ from zipfile import BadZipFile
 from openpyxl.styles import Protection
 from openpyxl.utils.exceptions import InvalidFileException
 
-from ..units import DIMENSION, PER_SI
+from ..units import DIMENSION, PER_SI, unit_of
 from .xlsx_guard import JOB_LIMIT, UNCACHED, WorkbookRefused, open_workbook, uncached_formulas
 
 KEY_COL = 9  # I, after Ref, Description, Unit, Quantity, Rate, Amount, Source, Notes
@@ -162,6 +162,15 @@ def _problem(report: Report, row: int, column: str, message: str) -> None:
     report["problems"].append({"sheet": "BoQ", "row": row, "column": column, "message": message})
 
 
+def _unit(report: Report, row: int, text: str) -> str | None:
+    """The registry unit a typed unit cell means ("m²" -> "m2"), or None with a problem on its row: a line's unit is
+    one of the unit registry's (review A-28), as the sheet and the API take it (QA BUG-031)."""
+    unit = unit_of(text)
+    if unit is None:
+        _problem(report, row, COLS["unit"], f"\"{text}\" is not a unit boqlet knows." if text else "The row needs a unit.")
+    return unit
+
+
 def _read(wb: Any, info: dict[str, Any], report: Report) -> Report:
     if "BoQ" not in wb.sheetnames or "_boqlet" not in wb.sheetnames:
         report["problems"].append({"row": 0, "message": "This workbook wasn't exported from boqlet (its BoQ sheet or line keys are missing)."})
@@ -260,7 +269,9 @@ def _read(wb: Any, info: dict[str, Any], report: Report) -> Report:
             if primary and ref_s and known is not None and code not in known:
                 _problem(report, r, COLS["ref"], f"\"{ref_s}\" is not a code of the grouping classification.")
                 continue
-            unit_s = str(unit or "item").strip()
+            unit_s = _unit(report, r, str(unit or "item").strip())
+            if unit_s is None:
+                continue
             # The id comes from the row's content, so another workbook's new row on the same row number can't
             # collide with it (TF-051); a repeat of the same row in one file gets a suffix.
             base = "xlsx-" + sha256(json.dumps([desc_s, unit_s, q, code], ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
@@ -292,6 +303,10 @@ def _read(wb: Any, info: dict[str, Any], report: Report) -> Report:
             edit["description"] = desc_s
             changes.append("description")
         unit_s = str(unit or "").strip()
+        if unit_s != str(was["unit"]).strip():
+            unit_s = _unit(report, r, unit_s)
+            if unit_s is None:
+                continue
         if unit_s != str(was["unit"]).strip():
             edit["unit"] = unit_s
             if "quantity" not in edit:

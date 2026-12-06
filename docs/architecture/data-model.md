@@ -255,7 +255,7 @@ current rows only.
 | lineKey | string | unique per BoQ; all edits of one line live in one row |
 | quantity | number \| null? | absent = not edited; null = force flagged |
 | description | string? | replaces the shown text (item text or line text) |
-| unit | string? | only together with `quantity` (`409 unit_needs_quantity`) |
+| unit | string? | only together with `quantity` (`409 unit_needs_quantity`); a unit of the unit registry (`packages/types/src/units.ts`), another text is `400 invalid_unit` with the registry's units in `details.allowed` (QA BUG-031; a manual line's unit the same) |
 | codes | `Record<system, code>`? | moves the line to another section in that classification |
 | sortAfter | string \| null? | line key it follows inside its section; null = first; presentation only |
 | excluded | boolean? | out of totals and the exports' BoQ sheet, still listed (BR-03) |

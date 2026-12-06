@@ -118,6 +118,13 @@
                 <targetPath>system-presets</targetPath>
                 <includes><include>**/*.json</include></includes>
             </resource>
+            <!-- The unit registry (packages/types/src/units.ts), as `npm run codegen` writes it into the schema: read by
+                 boq/Units, so Java keeps no list of its own (QA BUG-031). -->
+            <resource>
+                <directory>../../packages/types/schema</directory>
+                <targetPath>contract-types</targetPath>
+                <includes><include>manual-item.schema.json</include></includes>
+            </resource>
             <resource>
                 <directory>../../fixtures/ifc</directory>
                 <targetPath>samples</targetPath>

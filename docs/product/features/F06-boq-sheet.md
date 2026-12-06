@@ -99,7 +99,10 @@ regenerations and new model versions, and are always visible as edits (BR-09).
 6. **Line edits** (draft revisions, estimator+, P20). The sheet is edited like a spreadsheet:
    - **Overwrite** a cell: quantity (or "mark as flagged"), description (the item text or line
      text), unit. Changing the unit needs a new quantity too (`409 unit_needs_quantity`): a
-     number in m² doesn't become m³ by relabelling.
+     number in m² doesn't become m³ by relabelling. The unit is one of the unit registry's
+     (nr, item, m, m2, m3, kg, …): any other text is refused (`400 invalid_unit`), in the sheet,
+     for a manual line and on an Excel import, where a known spelling ("m²") is read as its unit
+     and an unknown one is a problem on its row (QA BUG-031).
    - **Move** a line to another section: drag it onto a group row, or change its Ref to another
      code of the "Group by" system. The move is the line's code in that system; other
      systems keep theirs.
