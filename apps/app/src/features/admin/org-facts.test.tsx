@@ -66,7 +66,7 @@ describe("BUG-085 the org page's settings", () => {
   it("uses the settings page's labels and words for values", () => {
     const host = render(
       <SettingsList
-        settings={{ fourEyes: false, shareOnlySavedVersions: true, projectCreation: "leads_and_admins", numberFormat: { decimal: ".", thousands: " " }, defaultCurrency: "EUR", presetPolicy: { ruleSet: { allow: "firm" } } }}
+        settings={{ fourEyes: false, shareOnlySavedVersions: true, projectCreation: "leads_and_admins", numberFormat: { decimal: ".", thousands: " " }, defaultCurrency: "EUR", defaultLanguage: "en", presetPolicy: { ruleSet: { allow: "firm" } } }}
       />,
     );
     expect(cells(host, "admin-setting-fourEyes")).toEqual([settings.general.fourEyes, "Off"]);
@@ -75,7 +75,8 @@ describe("BUG-085 the org page's settings", () => {
     expect(cells(host, "admin-setting-numberFormat.decimal")).toEqual(["Decimal mark", '"."']);
     expect(cells(host, "admin-setting-numberFormat.thousands")).toEqual(["Thousands separator", '" "']);
     expect(cells(host, "admin-setting-defaultCurrency")).toEqual(["Currency", "EUR"]);
+    expect(cells(host, "admin-setting-defaultLanguage")).toEqual(["Default language", "en"]);
     expect(cells(host, "admin-setting-presetPolicy")).toEqual(["Presets BoQs may use", "Rule set: The firm's own presets only"]);
-    expect(host.textContent).not.toMatch(/fourEyes|numberFormat|\{/);
+    expect(host.textContent).not.toMatch(/fourEyes|numberFormat|defaultLanguage|\{/);
   });
 });

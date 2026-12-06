@@ -177,6 +177,10 @@
     "on": "On",
     "off": "Off",
     "noLimit": "No limit",
+    "settingNames": {
+      "defaultLocale": "Default locale",
+      "defaultLanguage": "Default language"
+    },
     "fromPlan": "Plan",
     "members": "Members",
     "member": "Name",

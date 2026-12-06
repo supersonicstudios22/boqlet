@@ -177,6 +177,10 @@
     "on": "Uključeno",
     "off": "Isključeno",
     "noLimit": "Bez ograničenja",
+    "settingNames": {
+      "defaultLocale": "Podrazumevani lokalitet",
+      "defaultLanguage": "Podrazumevani jezik"
+    },
     "fromPlan": "Plan",
     "members": "Članovi",
     "member": "Ime",

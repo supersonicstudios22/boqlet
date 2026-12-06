@@ -58,7 +58,10 @@ export function EntitlementsTable({ catalogue, entitlements, overrides }: { cata
 const isRecord = (v: unknown): v is Values => !!v && typeof v === "object" && !Array.isArray(v);
 const POLICY_KINDS: Record<string, string> = { ruleSet: "rule_set" };
 
-/** An org's settings with the settings page's labels and values in words (QA BUG-085); a setting without a label keeps its key. */
+/**
+ * An org's settings with the settings page's labels and values in words (QA BUG-085). A setting that page doesn't
+ * show is named here (`admin.org.settingNames`); one without a name keeps its key.
+ */
 export function SettingsList({ settings }: { settings: Values | undefined }) {
   const t = useTranslations("admin.org");
   const ts = useTranslations("settings.general");
@@ -86,7 +89,7 @@ export function SettingsList({ settings }: { settings: Values | undefined }) {
     <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1" data-testid="admin-org-settings">
       {rows.map(([k, v]) => (
         <div key={k} className="contents" data-testid={`admin-setting-${k}`}>
-          <dt className="text-muted-foreground">{FIELD_LABELS[k] ? ts(FIELD_LABELS[k]) : k}</dt>
+          <dt className="text-muted-foreground">{FIELD_LABELS[k] ? ts(FIELD_LABELS[k]) : t.has(`settingNames.${k}`) ? t(`settingNames.${k}`) : k}</dt>
           <dd>{text(k, v)}</dd>
         </div>
       ))}
