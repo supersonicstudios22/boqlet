@@ -63,7 +63,8 @@ class Adjustments {
     @Transactional
     public LineOverride write(UUID boq, UUID actor, LineOverrideInput input) {
         var scope = edit(boq, actor);
-        var normalized = override(scope, input);
+        var normalized = override(new Codes(scope), input);
+        engineQuantitiesAtEdit(scope, List.of(normalized));
         var before = priorEdits(boq, List.of(input.getLineKey()));
         UUID id = storeOverride(boq, actor, normalized);
         var data = json.object(Map.of("lineKey", input.getLineKey(), "lineKeys", List.of(input.getLineKey())));
@@ -74,20 +75,29 @@ class Adjustments {
 
     @Transactional
     public ApplyLineEdits200Response batch(UUID boq, UUID actor, ApplyLineEditsRequest input) {
+        // QA BUG-001: whatever the batch's size it costs the same statements. The codes on offer, the engine's
+        // quantities, the IDs already taken and the answer are each one read, and the lines are stored as one batch
+        // each: per line they made a 5,000-row import hold its transaction (and what it locks) for minutes.
         var scope = edit(boq, actor);
+        var codes = new Codes(scope);
         var overrides = new LinkedHashMap<String, ObjectNode>();
         for (var row : safe(input.getOverrides())) {
-            if (overrides.putIfAbsent(row.getLineKey(), override(scope, row)) != null) {
+            var edit = override(codes, row);
+            if (overrides.putIfAbsent(edit.path("lineKey").asText(), edit) != null) {
                 throw bad("invalid_body", "A line is edited twice in the same request.");
             }
         }
+        engineQuantitiesAtEdit(scope, overrides.values());
         var manual = new LinkedHashMap<String, ObjectNode>();
         for (var row : safe(input.getManualItems())) {
-            var edit = manual(scope, null, row);
+            var edit = manual(codes, row);
             if (manual.putIfAbsent(edit.path("item").path("id").asText(), edit) != null) {
                 throw duplicateManual();
             }
         }
+        if (!manual.isEmpty() && Boolean.TRUE.equals(database.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM manual_items WHERE boq_id = ? AND item->'item'->>'id' = ANY (?))
+                """, Boolean.class, boq, manual.keySet().toArray(String[]::new)))) throw duplicateManual();
         var edited = new LinkedHashSet<>(overrides.keySet());
         edited.addAll(safe(input.getRemoveOverrideLineKeys()));
         var before = priorEdits(boq, edited);
@@ -101,16 +111,23 @@ class Adjustments {
         // QA BUG-003: an import's proposal carries only the fields changed in the workbook, so it is laid over the
         // line's stored edit. Any other batch sends each line's whole edit (the sheet restores a field by leaving it out).
         if (job != null) overrides.replaceAll((line, edit) -> over(before.get(line), edit));
-        for (String line : safe(input.getRemoveOverrideLineKeys())) {
-            database.update("DELETE FROM line_overrides WHERE boq_id = ? AND line_key = ?", boq, line);
+        if (!safe(input.getRemoveOverrideLineKeys()).isEmpty()) {
+            database.update("DELETE FROM line_overrides WHERE boq_id = ? AND line_key = ANY (?)", boq,
+                    input.getRemoveOverrideLineKeys().toArray(String[]::new));
         }
-        var written = overrides.values().stream().map(value -> storeOverride(boq, actor, value)).toList();
-        var added = manual.values().stream().map(value -> storeManual(boq, null, actor, value)).toList();
+        database.batchUpdate(STORE_OVERRIDE, overrides.values().stream()
+                .map(edit -> new Object[]{Ids.newId(), boq, edit.path("lineKey").asText(), edit.toString(), actor}).toList());
+        var added = new ArrayList<UUID>();
+        database.batchUpdate("INSERT INTO manual_items (id, boq_id, item, created_by) VALUES (?, ?, CAST(? AS jsonb), ?)",
+                manual.values().stream().map(item -> {
+                    added.add(Ids.newId());
+                    return new Object[]{added.getLast(), boq, item.toString(), actor};
+                }).toList());
         var keys = new LinkedHashSet<>(edited);
         keys.addAll(manual.keySet());
         var after = new LinkedHashMap<String, ObjectNode>(overrides);
         safe(input.getRemoveOverrideLineKeys()).forEach(line -> after.putIfAbsent(line, null));
-        var data = json.object(Map.of("lines", written.size(), "manualLines", added.size(), "lineKeys", keys));
+        var data = json.object(Map.of("lines", overrides.size(), "manualLines", added.size(), "lineKeys", keys));
         data.set("changes", changes(scope, before, after));
         if (!manual.isEmpty()) {
             var items = data.putArray("manualItems");
@@ -119,8 +136,18 @@ class Adjustments {
         // review D-25: an Excel import's edits say so (F12), with the job they came from
         if (job != null) data.put("importJobId", job.toString());
         change(scope, actor, job != null ? "edits.imported" : "line.edited", data);
-        return new ApplyLineEdits200Response().overrides(written.stream().map(id -> findOverride(boq, id)).toList())
-                .manualItems(added.stream().map(id -> findManual(boq, id)).toList());
+        // The answer from one read of each list (it was one read per line: N lines, N² documents).
+        var storedEdits = overrides.isEmpty() ? Map.<String, ObjectNode>of() : by(inputs.overrides(boq, true), "lineKey");
+        var storedItems = added.isEmpty() ? Map.<String, ObjectNode>of() : by(inputs.manualItems(boq, true), "id");
+        return new ApplyLineEdits200Response()
+                .overrides(overrides.keySet().stream().map(line -> json.read(storedEdits.get(line).toString(), LineOverride.class)).toList())
+                .manualItems(added.stream().map(id -> json.read(storedItems.get(id.toString()).toString(), ManualItemRecord.class)).toList());
+    }
+
+    private static Map<String, ObjectNode> by(List<ObjectNode> documents, String field) {
+        var out = new HashMap<String, ObjectNode>();
+        for (ObjectNode document : documents) out.put(document.path(field).asText(), document);
+        return out;
     }
 
     @Transactional
@@ -142,7 +169,8 @@ class Adjustments {
     @Transactional
     public ManualItemRecord add(UUID boq, UUID actor, ManualItemInput input) {
         var scope = edit(boq, actor);
-        var item = manual(scope, null, input);
+        var item = manual(new Codes(scope), input);
+        free(boq, item, null);
         UUID id = storeManual(boq, null, actor, item);
         var data = json.object(Map.of("manualItemId", id, "lineKeys", List.of(input.getItem().get("id"))));
         data.set("after", item.get("item"));
@@ -155,7 +183,8 @@ class Adjustments {
         UUID boq = target(id, "manual_items");
         var scope = edit(boq, actor);
         var before = manualItem(id);
-        var item = manual(scope, id, input);
+        var item = manual(new Codes(scope), input);
+        free(boq, item, id);
         storeManual(boq, id, actor, item);
         var data = json.object(Map.of("manualItemId", id, "lineKeys", List.of(input.getItem().get("id"))));
         if (before != null) data.set("before", before);
@@ -213,7 +242,7 @@ class Adjustments {
         return scope;
     }
 
-    private ObjectNode override(BoqAccess.Scope scope, LineOverrideInput input) {
+    private ObjectNode override(Codes codes, LineOverrideInput input) {
         String key = required(input.getLineKey(), "A line edit needs a line key.");
         var output = json.object(Map.of("lineKey", key));
         boolean suppliedQuantity = input.getQuantity().isPresent();
@@ -229,7 +258,7 @@ class Adjustments {
         }
         if (input.getDescription() != null) output.put("description", required(input.getDescription(), "The description can't be empty."));
         if (input.getCodes() != null && !input.getCodes().isEmpty()) {
-            codes(scope, input.getCodes());
+            codes.check(input.getCodes());
             output.set("codes", json.object(input.getCodes()));
         }
         if (input.getSortAfter().isPresent()) {
@@ -244,7 +273,6 @@ class Adjustments {
             throw bad("reason_required", "A quantity edit or exclusion needs a reason.");
         }
         if (input.getReason() != null && !input.getReason().isBlank()) output.put("reason", input.getReason().strip());
-        if (suppliedQuantity) engineQuantityAtEdit(scope, key, output);
         return output;
     }
 
@@ -269,23 +297,27 @@ class Adjustments {
     /**
      * Review D-36 (BR-09): a quantity edit keeps the engine's quantity of the line in the run it was made on (the
      * engine's own value, under any earlier edit), so a later run can say when the model moved it. Unknown (no run,
-     * or a line the run doesn't have) leaves it out: such an edit is never called stale.
+     * or a line the run doesn't have) leaves it out: such an edit is never called stale. One read for all the edits.
      */
-    private void engineQuantityAtEdit(BoqAccess.Scope scope, String key, ObjectNode output) {
+    private void engineQuantitiesAtEdit(BoqAccess.Scope scope, Collection<ObjectNode> edits) {
         UUID run = scope.revision().run();
-        if (run == null) return;
+        var quantities = new HashMap<String, ObjectNode>();
+        for (ObjectNode edit : edits) if (edit.has("quantity")) quantities.put(edit.path("lineKey").asText(), edit);
+        if (run == null || quantities.isEmpty()) return;
         database.query("""
-                SELECT CASE WHEN jsonb_exists(line->'overridden'->'fields', 'quantity') THEN line->'overridden'->'engineQuantity'
+                SELECT line_key, CASE WHEN jsonb_exists(line->'overridden'->'fields', 'quantity') THEN line->'overridden'->'engineQuantity'
                             ELSE line->'quantity' END
-                FROM run_lines WHERE run_id = ? AND line_key = ?
+                FROM run_lines WHERE run_id = ? AND line_key = ANY (?)
                 """, row -> {
-            JsonNode value = json.read(row.getString(1), JsonNode.class);
+            ObjectNode output = quantities.get(row.getString(1));
+            JsonNode value = json.read(row.getString(2), JsonNode.class);
             if (value == null || value.isNull()) output.putNull("engineQuantityAtEdit");
             else if (value.isNumber()) output.set("engineQuantityAtEdit", value);
-        }, run, key);
+        }, run, quantities.keySet().toArray(String[]::new));
     }
 
-    private ObjectNode manual(BoqAccess.Scope scope, UUID id, ManualItemInput input) {
+    /** A manual line as it is stored, checked; whether its ID is free is the caller's check ({@link #free}, or the batch's). */
+    private ObjectNode manual(Codes codes, ManualItemInput input) {
         var item = json.object(input.getItem());
         // The item is an engine document (Map in the generated DTO), so the contract's limits can't reach it (TF-174).
         if (item.path("id").asText().length() > MAX_MANUAL_ID || item.toString().length() > MAX_MANUAL_ITEM) {
@@ -293,24 +325,28 @@ class Adjustments {
                     + MAX_MANUAL_ITEM + " characters in all.");
         }
         shape(item);
-        String code = required(item.path("id").asText(), "A manual line needs an ID.");
+        required(item.path("id").asText(), "A manual line needs an ID.");
         required(item.path("description").asText(), "A manual line needs a description.");
         required(item.path("unit").asText(), "A manual line needs a unit.");
         required(item.path("kind").asText(), "A manual line needs a kind.");
         if (item.hasNonNull("quantity") && (!item.get("quantity").isNumber() || item.get("quantity").decimalValue().signum() < 0)) {
             throw bad("invalid_quantity", "Enter a quantity of zero or more.");
         }
-        if (Boolean.TRUE.equals(database.queryForObject("""
-                SELECT EXISTS(SELECT 1 FROM manual_items WHERE boq_id = ? AND item->'item'->>'id' = ?
-                    AND id IS DISTINCT FROM CAST(? AS uuid))
-                """, Boolean.class, scope.bill().id(), code, id))) throw duplicateManual();
         var output = json.object(Map.of("item", item));
         if (input.getCodes() != null && !input.getCodes().isEmpty()) {
-            codes(scope, input.getCodes());
+            codes.check(input.getCodes());
             output.set("codes", json.object(input.getCodes()));
         }
         if (input.getSortHint() != null) output.put("sortHint", input.getSortHint());
         return output;
+    }
+
+    /** No other manual line of the BoQ (than `id`, when it is being changed) has this one's ID. */
+    private void free(UUID boq, ObjectNode manual, UUID id) {
+        if (Boolean.TRUE.equals(database.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM manual_items WHERE boq_id = ? AND item->'item'->>'id' = ?
+                    AND id IS DISTINCT FROM CAST(? AS uuid))
+                """, Boolean.class, boq, manual.path("item").path("id").asText(), id))) throw duplicateManual();
     }
 
     private static final Set<String> MANUAL_FIELDS = Set.of("id", "codes", "kind", "description", "unit", "quantity",
@@ -351,29 +387,42 @@ class Adjustments {
         return value.isObject() && value.size() == 1 && value.path("param").isTextual();
     }
 
-    private void codes(BoqAccess.Scope scope, Map<String, String> values) {
-        var available = new HashMap<String, Set<String>>();
-        for (UUID version : scope.revision().inputs().getClassificationVersionIds()) {
-            JsonNode list = catalog.version(version).doc().path("codeList");
-            var codes = new HashSet<String>();
-            for (JsonNode code : list.path("codes")) codes.add(code.path("code").asText());
-            available.put(list.path("id").asText(), codes);
-        }
-        values.forEach((system, code) -> {
-            if (!available.getOrDefault(system, Set.of()).contains(code)) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "unknown_code", "The code is unavailable in this BoQ.",
-                        Map.of("system", system, "code", code));
+    /** The codes the BoQ's classifications offer, read when a line first names one and once for a whole request. */
+    private final class Codes {
+        private final BoqAccess.Scope scope;
+        private Map<String, Set<String>> available;
+
+        Codes(BoqAccess.Scope scope) { this.scope = scope; }
+
+        void check(Map<String, String> values) {
+            if (available == null) {
+                available = new HashMap<>();
+                for (UUID version : scope.revision().inputs().getClassificationVersionIds()) {
+                    JsonNode list = catalog.version(version).doc().path("codeList");
+                    var codes = new HashSet<String>();
+                    for (JsonNode code : list.path("codes")) codes.add(code.path("code").asText());
+                    available.put(list.path("id").asText(), codes);
+                }
             }
-        });
+            values.forEach((system, code) -> {
+                if (!available.getOrDefault(system, Set.of()).contains(code)) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "unknown_code", "The code is unavailable in this BoQ.",
+                            Map.of("system", system, "code", code));
+                }
+            });
+        }
     }
 
+    private static final String STORE_OVERRIDE = """
+            INSERT INTO line_overrides (id, boq_id, line_key, edit, created_by)
+            VALUES (?, ?, ?, CAST(? AS jsonb), ?)
+            ON CONFLICT (boq_id, line_key) DO UPDATE SET edit = excluded.edit, created_by = excluded.created_by,
+                updated_at = now()
+            """;
+
     private UUID storeOverride(UUID boq, UUID actor, ObjectNode edit) {
-        return database.queryForObject("""
-                INSERT INTO line_overrides (id, boq_id, line_key, edit, created_by)
-                VALUES (?, ?, ?, CAST(? AS jsonb), ?)
-                ON CONFLICT (boq_id, line_key) DO UPDATE SET edit = excluded.edit, created_by = excluded.created_by,
-                    updated_at = now() RETURNING id
-                """, UUID.class, Ids.newId(), boq, edit.path("lineKey").asText(), edit.toString(), actor);
+        return database.queryForObject(STORE_OVERRIDE + " RETURNING id", UUID.class, Ids.newId(), boq,
+                edit.path("lineKey").asText(), edit.toString(), actor);
     }
 
     private UUID storeManual(UUID boq, UUID prior, UUID actor, ObjectNode item) {

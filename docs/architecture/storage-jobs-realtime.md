@@ -103,12 +103,16 @@ Events (`event:` name, `data:` JSON):
 | `session.revoked` | `{sessionId}` | the replaced session only (BR-54) |
 | `module.*` | defined by modules (none built; pricing planned) | per module |
 
-- Database triggers (`V8__realtime_and_notifications.sql`) and the API write events to the
-  `realtime_events` table and `pg_notify('boqlet_events')`; `EventWakeup` on every instance
+- Database triggers (`V8__realtime_and_notifications.sql`) and the API emit events with `boq_event()`
+  and `pg_notify('boqlet_events')`; `EventWakeup` on every instance
   listens and wakes the streams, which check the receiver's current access before sending.
 - Each event has an `id:` (the journal sequence). On reconnect the client sends
   `Last-Event-ID` and the instance replays the last five minutes from `realtime_events`
   (rows are deleted after 10 minutes).
+- The sequence follows commit order, because a stream resumes from the highest id it has sent. `boq_event()`
+  notes the event in `realtime_outbox`; a deferred trigger publishes it into `realtime_events` when the
+  transaction commits, under one advisory lock held for the rest of that commit only (D314,
+  `V62__event_order_lock_at_commit.sql`), so a long transaction that emits events holds up nobody else's.
 - Heartbeat comment every 25 s.
 - The frontend maps `entity.changed` and `job.finished` to TanStack Query invalidations (see
   `docs/architecture/frontend.md`). SSE is a hint to refetch. Correctness never depends on

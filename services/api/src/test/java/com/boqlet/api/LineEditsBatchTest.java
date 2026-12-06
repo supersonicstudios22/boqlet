@@ -50,6 +50,7 @@ class LineEditsBatchTest {
     @Autowired JdbcTemplate db;
     @Autowired MockMvc http;
     @Autowired ObjectMapper json;
+    @Autowired javax.sql.DataSource pool;
 
     private NativeSignIn signIn;
     private Cookie session;
@@ -125,6 +126,123 @@ class LineEditsBatchTest {
         batch("{\"overrides\":[{\"lineKey\":\"wall-2\",\"description\":\"Wall, edited\"}]}");
 
         assertThat(stored("wall-2")).isEqualTo(json.readTree("{\"lineKey\":\"wall-2\",\"description\":\"Wall, edited\"}"));
+    }
+
+    /**
+     * QA BUG-001 (a): the batch re-read every manual line of the BoQ once per line it added (and every edit once per
+     * line it edited), ran a duplicate check and a quantity read per line, and stored the lines one statement each,
+     * all inside the transaction. A batch now costs the same statements whatever its size.
+     */
+    @Test
+    void aBatchCostsTheSameStatementsWhateverItsSize() throws Exception {
+        int few = statements(manualLines("a", 5));
+        int many = statements(manualLines("b", 400));
+        assertThat(many).as("statements for 400 manual lines (5 took %d)", few).isEqualTo(few).isLessThan(60);
+
+        int fewEdits = statements(quantityEdits("p", 5));
+        int manyEdits = statements(quantityEdits("q", 400));
+        assertThat(manyEdits).as("statements for 400 line edits (5 took %d)", fewEdits).isEqualTo(fewEdits).isLessThan(60);
+    }
+
+    @Test
+    void aBatchAnswersWithWhatItStoredInTheOrderSent() throws Exception {
+        var applied = batch("""
+                {"overrides":[{"lineKey":"z-9","description":"Last by key, sent first"},{"lineKey":"a-1","quantity":2,"reason":"Checked"}],
+                 "manualItems":[{"item":{"id":"m-2","kind":"other","description":"Second by id, sent first","unit":"m","quantity":1}},
+                                {"item":{"id":"m-1","kind":"other","description":"Hoarding","unit":"m","quantity":2.5}}]}
+                """);
+
+        assertThat(applied.path("overrides").findValuesAsText("lineKey")).containsExactly("z-9", "a-1");
+        assertThat(applied.path("overrides").get(1).path("reason").asText()).isEqualTo("Checked");
+        assertThat(applied.path("overrides").get(0).path("id").asText()).isNotEmpty();
+        assertThat(applied.path("manualItems").get(0).path("item").path("id").asText()).isEqualTo("m-2");
+        assertThat(applied.path("manualItems").get(1).path("item").path("quantity").decimalValue()).isEqualByComparingTo("2.5");
+        assertThat(applied.path("manualItems").get(1).path("createdBy").path("name").asText()).isEqualTo("Edits Lead");
+        assertThat(db.queryForObject("SELECT count(*) FROM manual_items WHERE boq_id = ?::uuid", Integer.class, boq)).isEqualTo(2);
+    }
+
+    @Test
+    void aManualLineWhoseIdIsTakenRefusesTheWholeBatch() throws Exception {
+        batch(manualLines("taken", 1));
+
+        var refused = http.perform(signIn.as(post("/api/v1/boqs/" + boq + "/overrides/batch"), session).content("""
+                {"manualItems":[{"item":{"id":"new-1","kind":"other","description":"New","unit":"m"}},
+                                {"item":{"id":"taken-0","kind":"other","description":"Again","unit":"m"}}]}
+                """)).andReturn().getResponse();
+
+        assertThat(refused.getStatus()).as(refused.getContentAsString()).isEqualTo(409);
+        assertThat(json.readTree(refused.getContentAsString()).path("code").asText()).isEqualTo("duplicate_id");
+        assertThat(db.queryForObject("SELECT count(*) FROM manual_items WHERE boq_id = ?::uuid", Integer.class, boq)).isEqualTo(1);
+    }
+
+    /**
+     * QA BUG-001 (b): `boq_event()` took one platform-wide lock and kept it to the end of the caller's transaction,
+     * so one org's long transaction held up every org's audited write, job progress and sign-in. The lock is now
+     * taken when the transaction commits (D314): an open transaction that has emitted an event holds nobody up.
+     */
+    @Test
+    void anOpenTransactionThatEmittedAnEventDoesNotHoldUpAnothersEvent() throws Exception {
+        UUID slow = UUID.randomUUID();
+        UUID quick = UUID.randomUUID();
+        try (var long1 = pool.getConnection(); var other = pool.getConnection()) {
+            long1.setAutoCommit(false);
+            emit(long1, slow, "test.first");
+            try (var limit = other.createStatement()) {
+                limit.execute("SET lock_timeout = '3s'");
+            }
+            emit(other, quick, "test.second");      // autocommit: published at once; it waited for the lock before
+            assertThat(seqs(quick)).as("the other org's event is published while the first transaction is open").hasSize(1);
+            assertThat(seqs(slow)).as("an uncommitted event is not published").isEmpty();
+            emit(long1, slow, "test.third");
+            long1.commit();
+            try (var reset = other.createStatement()) {
+                reset.execute("RESET lock_timeout");
+            }
+        }
+        // The stream resumes from the highest sequence it has sent: events are numbered in the order they commit.
+        assertThat(seqs(slow)).hasSize(2).isSorted().allMatch(seq -> seq > seqs(quick).getFirst());
+        assertThat(db.queryForList("SELECT event_type FROM realtime_events WHERE org_id = ? ORDER BY seq", String.class, slow))
+                .containsExactly("test.first", "test.third");
+    }
+
+    private static void emit(java.sql.Connection connection, UUID org, String name) throws Exception {
+        try (var call = connection.prepareStatement("SELECT boq_event(?, NULL, NULL, NULL, ?, '{}'::jsonb)")) {
+            call.setObject(1, org);
+            call.setString(2, name);
+            call.execute();
+        }
+    }
+
+    private java.util.List<Long> seqs(UUID org) {
+        return db.queryForList("SELECT seq FROM realtime_events WHERE org_id = ? ORDER BY seq", Long.class, org);
+    }
+
+    private int statements(String body) {
+        return QueryCounter.count(() -> {
+            try {
+                return batch(body);
+            } catch (Exception failure) {
+                throw new IllegalStateException(failure);
+            }
+        }).statements();
+    }
+
+    private static String manualLines(String prefix, int count) {
+        var items = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            items.append(i == 0 ? "" : ",").append("{\"item\":{\"id\":\"").append(prefix).append('-').append(i)
+                    .append("\",\"kind\":\"other\",\"description\":\"Line ").append(i).append("\",\"unit\":\"m2\",\"quantity\":").append(i + 0.5).append("}}");
+        }
+        return "{\"manualItems\":[" + items + "]}";
+    }
+
+    private static String quantityEdits(String prefix, int count) {
+        var edits = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            edits.append(i == 0 ? "" : ",").append("{\"lineKey\":\"").append(prefix).append('-').append(i)
+                    .append("\",\"quantity\":").append(i + 1).append(",\"reason\":\"Checked\"}");
+        }
+        return "{\"overrides\":[" + edits + "]}";
     }
 
     private JsonNode batch(String body) throws Exception {
