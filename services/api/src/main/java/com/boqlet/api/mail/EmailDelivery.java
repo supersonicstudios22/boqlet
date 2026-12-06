@@ -401,7 +401,7 @@ class EmailDelivery {
                       + " je istekao: sada koristite " + params.path("fallback").asText() + ". Ništa nije obrisano."
                     : "Your " + params.path("plan").asText() + (params.path("kind").asText().equals("trial") ? " trial" : " plan")
                       + " has ended: you are now on " + params.path("fallback").asText() + ". Nothing was deleted.";
-            default -> fullSubject + ".";
+            default -> reviewed(kind, params.path("by").asText(""), sr, subject) + fullSubject.substring(subject.length()) + ".";
         };
         // G-009: a review request says how many questions are open (an older notice has no count and says nothing).
         JsonNode open = params.path("openQuestions");
@@ -412,7 +412,30 @@ class EmailDelivery {
         }
         String message = params.path("message").asText("");
         if (!message.isBlank()) body += "\n\n" + (sr ? "Poruka: " : "Message: ") + message;
+        // QA BUG-079: what the reviewer wrote when asking for changes (or approving), so the email says what to change.
+        String comment = params.path("comment").asText("");
+        if (!comment.isBlank()) body += "\n\n" + (sr ? "Komentar: " : "Comment: ") + comment;
         return new Text(fullSubject, body);
+    }
+
+    /**
+     * The first sentence of a body that is the subject unless the notice says who did it (QA BUG-079): a review
+     * email names who asks and who decided, as the bell does; any other notice keeps its subject.
+     * Serbian keeps to forms that don't depend on the person's gender.
+     */
+    private static String reviewed(String kind, String by, boolean sr, String subject) {
+        if (by.isBlank()) return subject;
+        return sr ? switch (kind) {
+            case "revision.review_requested" -> by + " traži vaš pregled predmera";
+            case "revision.changes_requested" -> by + " traži izmene predmera";
+            case "revision.approved" -> "Predmer je odobren (" + by + ")";
+            default -> subject;
+        } : switch (kind) {
+            case "revision.review_requested" -> by + " asks you to review a BoQ";
+            case "revision.changes_requested" -> by + " requested changes on a BoQ";
+            case "revision.approved" -> by + " approved a BoQ";
+            default -> subject;
+        };
     }
 
     /** What a notification is about, in words: "Garage v2 (garage.ifc)", or the BoQ (review C-49). */

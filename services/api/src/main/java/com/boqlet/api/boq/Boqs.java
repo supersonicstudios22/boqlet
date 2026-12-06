@@ -202,7 +202,9 @@ public class Boqs {
         boolean chosen = scope.revision().reviewers().contains(actor);
         event(scope, actor, kind, "revision", id, Map.of("chosenReviewer", chosen));
         if (scope.revision().submitter() != null && !scope.revision().submitter().equals(actor)) {
-            notify(scope, scope.revision().submitter(), kind, "reviews", "review", actor, Map.of());
+            // QA BUG-079: the submitter's notice carries what the reviewer wrote, so the email says what to change.
+            notify(scope, scope.revision().submitter(), kind, "reviews", "review", actor,
+                    comment == null || comment.isBlank() ? Map.of() : Map.of("comment", comment.strip()));
         }
         // Review D-28 (LEAD-009): the other chosen reviewers learn that someone handled the review.
         for (UUID reviewer : scope.revision().reviewers()) {
