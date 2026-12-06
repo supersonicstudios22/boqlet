@@ -95,7 +95,18 @@ class BoqInputs {
      * new choice, which the org's preset policy must allow (review D-29); the sample project is exempt.
      */
     void validate(Project project, UUID actor, RevisionInputs input, RevisionInputs before) {
-        limits.checkSize(project.getOrgId(), actor, "maxModelsPerBoq", BigDecimal.valueOf(input.getModels().size()));
+        validate(project, actor, input, before, 0);
+    }
+
+    /**
+     * `had`: the models the revision being changed already has. The plan's `maxModelsPerBoq` is checked only when the
+     * change leaves it with more than that: a BoQ over the limit after a downgrade can still lose a model, swap one
+     * or change a preset (QA BUG-039, as seats in plans-and-limits.md). A new BoQ and Generate pass 0: always checked.
+     */
+    void validate(Project project, UUID actor, RevisionInputs input, RevisionInputs before, int had) {
+        if (input.getModels().size() > had) {
+            limits.checkSize(project.getOrgId(), actor, "maxModelsPerBoq", BigDecimal.valueOf(input.getModels().size()));
+        }
         var modelIds = new HashSet<UUID>();
         for (RevisionModelInput model : input.getModels()) {
             if (!modelIds.add(model.getModelId())) throw invalid("A model can be selected only once.");

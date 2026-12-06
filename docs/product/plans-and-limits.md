@@ -163,7 +163,7 @@ restored, manual lines) and saved versions; the month per member downloads as CS
   org's plan (`PUT /admin/orgs/{id}/subscription`, F19); `subscriptions.provider` is then `manual`.
 - **Enforced** (`402 limit_reached`, `services/api/src/main/java/com/boqlet/api/billing/EntitlementService.java`
   and callers): `ownedOrgsPerUser` at org create (P57) and when someone becomes owner (role change, owner invitation; D-14); `seats` at invite and acceptance, and, on a plan with free viewer or approver seats, at every org or project role that adds a seat (D-20); `activeProjects` at create and unarchive (sample projects
-  excluded); `maxModelVersionMb` at upload (decimal MB, as in the table: 50 MB = 50,000,000 bytes; a refusal states the file's size rounded up to one decimal, "This file is 65.1 MB; your plan allows files up to 50 MB", review C-40); `maxModelsPerBoq` at BoQ inputs; `libraryOrgPresets`
+  excluded); `maxModelVersionMb` at upload (decimal MB, as in the table: 50 MB = 50,000,000 bytes; a refusal states the file's size rounded up to one decimal, "This file is 65.1 MB; your plan allows files up to 50 MB", review C-40); `maxModelsPerBoq` at a new BoQ, at a change of a BoQ's inputs that adds a model, and at Generate (a BoQ over it after a downgrade can still lose or swap a model or change a preset, QA BUG-039); `libraryOrgPresets`
   at preset create and at a company preset's unarchive (QA BUG-044); `processingMinutesPerMonth` at job enqueue (`worker/Jobs.java`); the features
   `shareLinks` and `approvalWorkflow`. `exportWatermark` and `auditLogRetentionDays` are applied
   (exports and share pages; maintenance purge). The watermark (review C-21): "Made with boqlet (Free

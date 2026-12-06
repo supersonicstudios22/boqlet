@@ -101,7 +101,7 @@ public class Boqs {
         var scope = access.lockRevision(revision, actor, "editBoqs");
         live(scope);
         var input = inputs.merge(scope.revision().inputs(), patch);
-        inputs.validate(scope.project(), actor, input, scope.revision().inputs());
+        inputs.validate(scope.project(), actor, input, scope.revision().inputs(), scope.revision().inputs().getModels().size());
         // A scope given here is checked like a model's own (TF-074); the models' stored scopes were checked already.
         if (patch != null && patch.getModels() != null) inputs.scopes(input);
         if (!input.equals(scope.revision().inputs())) {
