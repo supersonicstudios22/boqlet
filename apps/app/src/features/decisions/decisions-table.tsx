@@ -24,6 +24,7 @@ import { LIMITS } from "@/lib/limits";
 import { firmActions } from "./decision-actions";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { safeFileName } from "@/lib/file-name";
 
 /**
  * S13 Decisions (F05 §7): every answer of the project, who gave it and when, whether the latest
@@ -76,7 +77,7 @@ export function DecisionsTable() {
       const url = URL.createObjectURL(data as Blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `decisions-${(project.code ?? project.name).replace(/[^\w.-]+/g, "-")}.csv`;
+      a.download = `decisions-${safeFileName(project.code ?? project.name)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {

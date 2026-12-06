@@ -25,6 +25,7 @@ import { codeSystemOf, GROUP_STOREY, groupPath, isBuiltInGrouping, MANUAL_LINES,
 import { ShareTable, type ShareGroup } from "./share-table";
 import { isApiError } from "@/api/errors";
 import { usePageTitle } from "@/lib/page-title";
+import { safeFileName } from "@/lib/file-name";
 
 /** The line's text in the grouping system (P14 item text), else the rule set's. */
 const textOf = (l: RunLine, system: string | undefined) => (system ? l.codes[system]?.text : undefined) ?? l.description;
@@ -86,7 +87,7 @@ export function PublicSharePage({ token }: { token: string }) {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [detailShown, selected]);
-  const excel = useMutation({ mutationFn: async () => saveFile(await publicExport(token), `${share.data?.boqName ?? "boq"}_${share.data?.revisionLabel ?? ""}.xlsx`.replace(/[^\w.-]+/g, "-")), onError: () => {} });
+  const excel = useMutation({ mutationFn: async () => saveFile(await publicExport(token), safeFileName(`${share.data?.boqName ?? "boq"}_${share.data?.revisionLabel ?? ""}.xlsx`)), onError: () => {} });
   // The grouping: the link's (a classification, or review E-28's `~storey` / `~rule`), else the run's first
   // classification, else by storey when the lines have storeys, as the app's sheet (review C-07).
   const hasStoreys = useMemo(() => (lines.data ?? []).some((l) => storeysOf(l.location).length > 0), [lines.data]);
