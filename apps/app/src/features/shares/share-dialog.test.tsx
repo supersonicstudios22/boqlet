@@ -91,8 +91,9 @@ describe("a share link's row", () => {
     const before = Date.now();
     await act(async () => host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
     expect(updates).toHaveLength(1);
-    expect(Object.keys(updates[0]).sort()).toEqual(["expiresAt", "id"]);
-    expect(new Date(updates[0].expiresAt as string).getTime()).toBeGreaterThan(before);
+    const sent = updates[0]!;
+    expect(Object.keys(sent).sort()).toEqual(["expiresAt", "id"]);
+    expect(new Date(sent.expiresAt as string).getTime()).toBeGreaterThan(before);
   });
 
   it("offers no Edit on an expired link to someone who may not edit it", async () => {
