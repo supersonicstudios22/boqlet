@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { useOrgScope } from "@/features/orgs/org-context";
@@ -127,10 +127,22 @@ export function useUpdateInputs(revisionId: string, boqId: string) {
   });
 }
 
+const generateKey = (revisionId: string) => ["generate", revisionId] as const;
+
+/**
+ * Whether Generate was pressed for this version and its request is still out, wherever it was pressed (the header,
+ * the questions tab). The API has the run queued before it answers, and the runs are read again only after: until
+ * then the workspace shows the run as starting, not "Not generated yet" (QA BUG-067).
+ */
+export function useGenerating(revisionId: string): boolean {
+  return useIsMutating({ mutationKey: generateKey(revisionId) }) > 0;
+}
+
 /** POST /revisions/{id}/runs: a new run; its progress arrives over SSE. */
 export function useGenerate(revisionId: string, boqId: string) {
   const client = useQueryClient();
   return useMutation({
+    mutationKey: generateKey(revisionId),
     mutationFn: async () => (await api.POST("/revisions/{revisionId}/runs", { params: { path: { revisionId } }, headers: idempotencyHeaders(`generateRun:${revisionId}`) })).data!,
     onSuccess: async () => {
       await Promise.all([client.invalidateQueries({ queryKey: keys.runs(revisionId) }), client.invalidateQueries({ queryKey: keys.boq(boqId) })]);

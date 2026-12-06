@@ -13,8 +13,7 @@ import { WorkspaceSlotsProvider } from "@/features/boqs/workspace-slots";
 import { WorkspaceShortcuts } from "@/features/boqs/workspace-shortcuts";
 import { useRevisions } from "@/api/hooks/diffs";
 import { Sheet } from "@/features/boq-sheet/sheet";
-import { SheetPlaceholder } from "@/features/boq-sheet/first-run";
-import { headerState } from "@/features/boqs/run-state";
+import { FirstRunPlaceholder } from "@/features/boq-sheet/first-run";
 import { useOrg } from "@/features/orgs/org-context";
 import { useOpenQuestions } from "@/features/questions/use-open-questions";
 import { useProjectScope } from "@/features/projects/project-context";
@@ -167,7 +166,7 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
           <Sheet key={`${current.id}|${viewing?.id ?? ""}`} run={current} boq={boq.data} readOnly={readOnlyView} asRun={!!pastRun} {...(viewing ? { frozen: { overrides: viewing.frozen?.adjustments?.overrides ?? [], manualItems: viewing.frozen?.adjustments?.manualItems ?? [] } } : {})} />
         ) : (
           // No finished run yet: the first run's skeleton while it works, else what to do (review C-05).
-          <SheetPlaceholder generating={headerState(boq.data, runs.data).kind === "active"} />
+          <FirstRunPlaceholder boq={boq.data} runs={runs.data} />
         ))}
       {tab === "viewer" && <ViewerTab run={current} boq={boq.data} base={base} />}
       {tab === "changes" && <ChangesTab boq={boq.data} runs={runs.data} base={base} />}

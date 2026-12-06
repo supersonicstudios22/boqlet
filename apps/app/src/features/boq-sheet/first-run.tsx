@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useGenerating, type Boq, type Run } from "@/api/hooks/boqs";
+import { headerState } from "@/features/boqs/run-state";
 import { DimensionRule } from "@/components/dimension-rule";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -39,4 +41,13 @@ export function SheetPlaceholder({ generating }: { generating: boolean }) {
       </div>
     </div>
   );
+}
+
+/**
+ * The Sheet tab of a BoQ with no finished run: the skeleton while a run is queued or running, and from the click on
+ * Generate while its request is still out (QA BUG-067: the sheet offered "Generate the BoQ" with the run queued).
+ */
+export function FirstRunPlaceholder({ boq, runs }: { boq: Boq; runs: Run[] | undefined }) {
+  const starting = useGenerating(boq.currentRevision.id);
+  return <SheetPlaceholder generating={starting || headerState(boq, runs).kind === "active"} />;
 }

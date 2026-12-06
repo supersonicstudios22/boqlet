@@ -9,7 +9,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
-import { useGenerate, type Boq, type Run } from "@/api/hooks/boqs";
+import { useGenerate, useGenerating, type Boq, type Run } from "@/api/hooks/boqs";
 import { useQuestions } from "@/api/hooks/decisions";
 import { useJobProgress } from "@/api/hooks/models";
 import { DimensionRule } from "@/components/dimension-rule";
@@ -59,6 +59,8 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
   const runButton = useRef<HTMLButtonElement>(null);
   useRefocusWhenLost(runButton, [state.kind]);
   const generate = useGenerate(revision.id, boq.id);
+  // Generate was pressed (here or on the questions tab) and its request is still out: the run is starting (QA BUG-067).
+  const starting = useGenerating(revision.id) && state.kind !== "active";
   const activeJobId = state.kind === "active" ? state.run.jobId : undefined;
   const progress = useJobProgress(activeJobId);
   const refresh = () => Promise.all([client.invalidateQueries({ queryKey: keys.boq(boq.id) }), client.invalidateQueries({ queryKey: keys.runs(revision.id) })]);
@@ -244,7 +246,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
   );
 
   return (
-    <div className="flex flex-col gap-2" data-testid="boq-header" data-state={state.kind}>
+    <div className="flex flex-col gap-2" data-testid="boq-header" data-state={starting ? "active" : state.kind}>
       {/* One line (review C-01): name · state · the run's figures · actions. Notices follow only when there are any. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 xl:flex-nowrap">
         <h2 className="text-title shrink-0" data-testid="boq-title">
@@ -257,8 +259,8 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
         {boq.status === "confirmed" && <StatusTag kind="confirmed">{t("status.confirmed")}</StatusTag>}
         {boq.archived && <StatusTag kind="quiet">{t("status.archived")}</StatusTag>}
         <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 xl:flex-1 xl:flex-nowrap" data-testid="run-state">
-          {state.kind === "none" && <p className="text-muted-foreground">{t("run.notGenerated")}</p>}
-          {state.kind === "active" && (
+          {state.kind === "none" && !starting && <p className="text-muted-foreground">{t("run.notGenerated")}</p>}
+          {(state.kind === "active" || starting) && (
             <DimensionRule progress={(progress.data?.pct ?? 0) / 100} label={stage && t.has(`run.stages.${stage}`) ? t(`run.stages.${stage}`) : t("run.waiting")} className="w-72 max-w-full" />
           )}
           {(state.kind === "complete" || state.kind === "needs_input" || ((state.kind === "active" || state.kind === "failed") && state.current)) && (
