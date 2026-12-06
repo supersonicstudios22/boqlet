@@ -68,6 +68,7 @@ import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { rememberUndo, takeKeptEdits, useKeptEditLines } from "./kept-edits";
 import { useRefocusWhenLost } from "@/lib/focus";
+import { useCutPaste } from "@/lib/cut-paste";
 import { useRegisterCommands } from "@/features/command-palette/commands";
 import { ColumnWidthsDialog } from "./column-widths-dialog";
 import { BulkBar } from "./bulk-bar";
@@ -1896,8 +1897,12 @@ const LineRowView = memo(function LineRowView({
  */
 /** `note` (review D-09): why the value is in another unit than the cell showed, as the input's description; `suffix`: that unit, after the input. */
 function CellInput({ initial, align, maxLength, note, suffix, onCommit, onCancel }: { initial: string; align?: "right"; maxLength?: number; note?: string; suffix?: string; onCommit: (value: string) => string | undefined; onCancel: () => void }) {
+  const te = useTranslations("boqs.edits");
   const [value, setValue] = useState(initial);
   const [problem, setProblem] = useState<string>();
+  // A paste longer than the limit is cut by the input: said here and in a toast that outlives the editor (QA BUG-075).
+  const paste = useCutPaste(maxLength);
+  const cutId = useId();
   // One toast per editor: refusing again replaces the message instead of stacking another.
   const problemToast = useId();
   const done = useRef(false);
@@ -1923,9 +1928,11 @@ function CellInput({ initial, align, maxLength, note, suffix, onCommit, onCancel
       autoFocus
       maxLength={maxLength}
       value={value}
+      onPaste={paste.onPaste}
       onChange={(e) => {
         setValue(e.target.value);
         setProblem(undefined);
+        if (paste.changed(e.target.value)) toast.warning(te("pasteCut", { max: maxLength ?? 0 }), { id: cutId });
       }}
       onFocus={(e) => e.target.select()}
       onBlur={() => finish(true)}
@@ -1939,7 +1946,7 @@ function CellInput({ initial, align, maxLength, note, suffix, onCommit, onCancel
       }}
       title={note}
       aria-invalid={problem ? true : undefined}
-      aria-describedby={[problem ? problemId : "", note ? noteId : ""].join(" ").trim() || undefined}
+      aria-describedby={[problem ? problemId : "", note ? noteId : "", paste.cut ? cutId : ""].join(" ").trim() || undefined}
       className={cn("h-7 w-full min-w-0 rounded-[var(--radius)] border border-[var(--link)] bg-background px-1.5 outline-none", align === "right" && "text-right tabular-nums", problem && "border-error")}
       data-testid="cell-editor"
     />
@@ -1951,6 +1958,7 @@ function CellInput({ initial, align, maxLength, note, suffix, onCommit, onCancel
       {note && suffix && <span className="shrink-0 text-xs text-muted-foreground" data-testid="cell-editor-unit">{suffix}</span>}
       {note && <span id={noteId} className="sr-only" data-testid="cell-editor-note">{note}</span>}
       {problem && <span id={problemId} className="sr-only" data-testid="cell-editor-problem">{problem}</span>}
+      {paste.cut && <span id={cutId} role="alert" className="sr-only" data-testid="cell-editor-cut">{te("pasteCut", { max: maxLength ?? 0 })}</span>}
     </span>
   );
 }

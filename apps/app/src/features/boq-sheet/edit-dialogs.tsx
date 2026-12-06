@@ -18,6 +18,7 @@ import { useBoqFormat } from "@/i18n/boq-format";
 import { useNumberProblem } from "@/i18n/use-number-problem";
 import { useUnit } from "@/i18n/units";
 import { LIMITS } from "@/lib/limits";
+import { useCutPaste } from "@/lib/cut-paste";
 
 /** A reason for a quantity change or an exclusion (F06 §6: required for both). */
 export function ReasonDialog({ title, summary, initial, onConfirm, onClose }: { title: string; summary: string; initial?: string; onConfirm: (reason: string) => void; onClose: () => void }) {
@@ -104,6 +105,10 @@ export function ManualLineDialog({
 }) {
   const unitLabel = useUnit();
   const t = useTranslations("boqs.manual");
+  const te = useTranslations("boqs.edits");
+  // A description pasted longer than the limit is cut by the input: said under the field (QA BUG-075).
+  const paste = useCutPaste(LIMITS.lineText);
+  const cutId = useId();
   const message = useErrorMessage();
   const boqFormat = useBoqFormat();
   const numberProblem = useNumberProblem();
@@ -170,7 +175,23 @@ export function ManualLineDialog({
         >
           <label className="flex flex-col gap-1">
             <span className="label-caps text-muted-foreground">{t("description")}</span>
-            <Input autoFocus value={description} maxLength={LIMITS.lineText} onChange={(e) => setDescription(e.target.value)} data-testid="manual-description" />
+            <Input
+              autoFocus
+              value={description}
+              maxLength={LIMITS.lineText}
+              onPaste={paste.onPaste}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                paste.changed(e.target.value);
+              }}
+              aria-describedby={paste.cut ? cutId : undefined}
+              data-testid="manual-description"
+            />
+            {paste.cut && (
+              <span id={cutId} role="alert" className="text-muted-foreground" data-testid="manual-description-cut">
+                {te("pasteCut", { max: LIMITS.lineText })}
+              </span>
+            )}
           </label>
           <div className="flex flex-wrap gap-4">
             <label className="flex flex-col gap-1">

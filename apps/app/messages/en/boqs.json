@@ -621,6 +621,7 @@
     "pending": "Next run",
     "engineHover": "The engine's value: {value}",
     "editUnit": "Edits are in {unit}, the unit the rule measures in",
+    "pasteCut": "The pasted text was longer than {max, number} characters: the end of it was left out.",
     "noCode": "no code",
     "quantityTitle": "Why this quantity?",
     "quantitySummary": "{line}: {value}. A changed quantity needs a reason; it shows on the line and in the exports.",

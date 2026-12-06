@@ -621,6 +621,7 @@
     "pending": "Sledeći obračun",
     "engineHover": "Vrednost iz obračuna: {value}",
     "editUnit": "Izmene se unose u jedinici {unit}, u kojoj pravilo meri",
+    "pasteCut": "Nalepljeni tekst je duži od {max, number} znakova: njegov kraj je izostavljen.",
     "noCode": "bez šifre",
     "quantityTitle": "Zašto ova količina?",
     "quantitySummary": "{line}: {value}. Promenjena količina zahteva razlog; prikazuje se na stavci i u izvozima.",

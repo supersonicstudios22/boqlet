@@ -45,6 +45,7 @@ import { useBoqFormat } from "@/i18n/boq-format";
 import { useNumberProblem } from "@/i18n/use-number-problem";
 import { useUnit } from "@/i18n/units";
 import { LIMITS } from "@/lib/limits";
+import { useCutPaste } from "@/lib/cut-paste";
 import { cn } from "@/lib/utils";
 import { BulkBar } from "./bulk-bar";
 import { batchFor, cellEdit, DOUBLE_CLICK_MS, effectiveLines, restoreField, typedQuantity, withChange, type CodeLists, type EditableCell, type SheetLine } from "./edits";
@@ -849,6 +850,10 @@ function CellInput({ initial, label, align, maxLength, onCommit, onCancel, testI
   // One toast per editor: refusing again replaces the message instead of stacking another.
   const problemToast = useId();
   const problemId = useId();
+  // A paste longer than the limit is cut by the input: said here and in a toast that outlives the editor (QA BUG-075).
+  const te = useTranslations("boqs.edits");
+  const paste = useCutPaste(maxLength);
+  const cutId = useId();
   // Once: Enter commits and the input goes, which blurs it.
   const done = useRef(false);
   const finish = (commit: boolean) => {
@@ -873,12 +878,14 @@ function CellInput({ initial, label, align, maxLength, onCommit, onCancel, testI
         inputMode={align === "right" ? "decimal" : undefined}
         aria-label={label}
         aria-invalid={problem ? true : undefined}
-        aria-describedby={problem ? problemId : undefined}
+        aria-describedby={[problem ? problemId : "", paste.cut ? cutId : ""].join(" ").trim() || undefined}
         maxLength={maxLength}
         value={value}
+        onPaste={paste.onPaste}
         onChange={(e) => {
           setValue(e.target.value);
           setProblem(undefined);
+          if (paste.changed(e.target.value)) toast.warning(te("pasteCut", { max: maxLength ?? 0 }), { id: cutId });
         }}
         onKeyDown={(e) => {
           // preventDefault: the same Enter must not submit the reason dialog that opens.
@@ -892,6 +899,7 @@ function CellInput({ initial, label, align, maxLength, onCommit, onCancel, testI
         data-testid={testId}
       />
       {problem && <span id={problemId} className="sr-only" data-testid="large-cell-problem">{problem}</span>}
+      {paste.cut && <span id={cutId} role="alert" className="sr-only" data-testid="large-cell-cut">{te("pasteCut", { max: maxLength ?? 0 })}</span>}
     </>
   );
 }
