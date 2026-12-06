@@ -613,6 +613,8 @@ public class Library {
                     "'" + from + "' comes from the rule set this one is based on: rename it there.", Map.of());
             if (inherited.contains(to)) throw idTaken(to);
         }
+        // QA BUG-072: an id of the rule set's own document is taken too (the engine refuses it, as `engine_input`).
+        if (rule && !to.equals(from) && ruleIds(own.doc()).contains(to)) throw idTaken(to);
         if (!rule && termsFor(catalog.visibleHeads(head.org(), head.project()), null, null).stream()
                 .anyMatch(term -> term.getId().equals(to))) throw idTaken(to);
         var targets = new ArrayList<RenameTarget>();

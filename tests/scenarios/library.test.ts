@@ -468,13 +468,13 @@ describe("D-35b library depth II: rebase a \"Based on it\" clone, rename ids acr
     expect(v3.response.status, JSON.stringify(v3.error)).toBe(200);
     expect(await current(clone.id)).toMatchObject({ extendsVersionId: v3.data!.id, problems: [] });
 
-    // The clone inherits the id: it is renamed where it is defined. A new id already in use is refused by the engine.
+    // The clone inherits the id: it is renamed where it is defined. A new id already in use is `id_taken` (QA BUG-072).
     const inherited = await api().POST("/presets/{presetId}/rename-id", { params: { path: { presetId: clone.id } }, body: { what: "rule", from: to, to: "other", apply: false } });
     expect(inherited.response.status).toBe(409);
     expect(inherited.error).toMatchObject({ code: "id_inherited" });
     const taken = await api().POST("/presets/{presetId}/rename-id", { params: { path: { presetId: original.id } }, body: { what: "rule", from: to, to: doc.items[1]!.id, apply: false } });
-    expect(taken.response.status).toBe(400);
-    expect(taken.error).toMatchObject({ code: "engine_input" });
+    expect(taken.response.status).toBe(409);
+    expect(taken.error).toMatchObject({ code: "id_taken" });
     // Terms are renamed in a dictionary, items in a rule set; members can't rename.
     expect((await api().POST("/presets/{presetId}/rename-id", { params: { path: { presetId: original.id } }, body: { what: "term", from: "x", to: "y" } })).response.status).toBe(400);
     expect((await client(marko.token).POST("/presets/{presetId}/rename-id", { params: { path: { presetId: original.id } }, body: body(false) })).response.status).toBe(403);
