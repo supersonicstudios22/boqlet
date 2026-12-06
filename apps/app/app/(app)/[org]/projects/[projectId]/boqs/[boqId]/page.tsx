@@ -7,7 +7,9 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { useBoq, useRuns } from "@/api/hooks/boqs";
+import { NotFoundView } from "@/components/errors/not-found-view";
 import { BoqHeader } from "@/features/boqs/boq-header";
+import { isUnknownVersion } from "@/features/versions/requested-version";
 import { BoqPresenceProvider, PresenceAvatars } from "@/features/boqs/presence";
 import { WorkspaceSlotsProvider } from "@/features/boqs/workspace-slots";
 import { WorkspaceShortcuts } from "@/features/boqs/workspace-shortcuts";
@@ -94,6 +96,8 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
       </div>
     );
   if (!boq.data) return <LoadingLines />;
+  // A version the BoQ doesn't have: not found, never the working version in its place (QA BUG-102).
+  if (isUnknownVersion(versionId, revisions.data)) return <NotFoundView />;
   const current = viewing ? viewing.currentRun : (pastRun ?? boq.data.currentRevision.currentRun);
   const href = (key: string) => `${base}?${new URLSearchParams({ tab: key, ...(viewing ? { version: viewing.id } : {}), ...(pastRun ? { run: pastRun.id } : {}) }).toString()}`;
   return (
