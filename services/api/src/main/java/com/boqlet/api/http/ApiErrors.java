@@ -5,7 +5,10 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -117,7 +120,13 @@ class ApiErrors {
     }
 
     @ExceptionHandler(Exception.class)
-    ResponseEntity<ApiError> internal(Exception failure) {
+    ResponseEntity<ApiError> internal(Exception failure, HttpServletRequest request, HttpServletResponse response) {
+        // QA BUG-091: a stream (the event stream) whose reader has gone. The container reports the failed write on an
+        // async dispatch; the answer is already on its way out, so there is nothing to answer and nothing went wrong.
+        if (failure instanceof IOException && request.getDispatcherType() == DispatcherType.ASYNC && response.isCommitted()) {
+            log.debug("A stream's reader has gone: {}", failure.toString());
+            return null;
+        }
         // Spring's own request failures (ErrorResponse: 406, 415, a ResponseStatusException...) keep their status.
         if (failure instanceof ErrorResponse known && !known.getStatusCode().is5xxServerError()) {
             return ResponseEntity.status(known.getStatusCode()).body(ErrorPages.body(known.getStatusCode().value()));

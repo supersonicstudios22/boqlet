@@ -23,6 +23,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @Service
 public class Realtime {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(Realtime.class);
     private final JdbcTemplate database;
     private final StoredJson json;
     private final EventWakeup wakeup;
@@ -81,7 +82,7 @@ public class Realtime {
                     emitter.send(SseEmitter.event().id(Long.toString(item.id())).name(item.name()).data(item.data()));
                     cursor = item.id();
                     if (item.name().equals("session.revoked")) {
-                        emitter.complete();
+                        end(emitter, alive, null);
                         return;
                     }
                 }
@@ -101,12 +102,28 @@ public class Realtime {
                 }
                 wakeup.await(observed);
             }
-            emitter.complete();
-        } catch (IOException | InterruptedException stopped) {
-            if (stopped instanceof InterruptedException) Thread.currentThread().interrupt();
-            emitter.complete();
+            end(emitter, alive, null);
+        } catch (InterruptedException stopped) {
+            Thread.currentThread().interrupt();
+            end(emitter, alive, null);
+        } catch (IOException gone) {
+            // The reader has gone. The container reports the broken connection to the emitter itself and ends the
+            // request; completing it from this thread too races with that report (QA BUG-091: this thread died with
+            // an IllegalStateException and the container sent the committed stream to the error page).
+            log.debug("An event stream's reader has gone: {}", gone.toString());
         } catch (RuntimeException stopped) {
-            emitter.completeWithError(stopped);
+            end(emitter, alive, stopped);
+        }
+    }
+
+    /** Ends a stream from its own thread, unless the container has already ended it (its reader gone, a timeout). */
+    private static void end(SseEmitter emitter, AtomicBoolean alive, RuntimeException failure) {
+        if (!alive.get()) return;
+        try {
+            if (failure == null) emitter.complete();
+            else emitter.completeWithError(failure);
+        } catch (RuntimeException ended) {
+            log.debug("An event stream had already ended: {}", ended.toString());
         }
     }
 
