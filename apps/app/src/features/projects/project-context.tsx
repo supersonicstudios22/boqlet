@@ -34,11 +34,11 @@ export interface ProjectScope {
 
 const ProjectContext = createContext<ProjectScope | null>(null);
 
-/** Loads the project once for every page under it; 404 goes to the error boundary (not found). */
+/** Loads the project once for every page under it; a 404 shows the not-found page (the route's NotFoundGate). */
 export function ProjectProvider({ projectId, children }: { projectId: string; children: ReactNode }) {
   const project = useProject(projectId);
   const org = useOrgScope()?.org;
-  // A 404 goes to the not-found page (the query client throws it); any other failure offers a retry (TF-019).
+  // A 404 goes to the not-found page (the query client reports it to the NotFoundGate); any other failure offers a retry (TF-019).
   if (project.isError && !project.data) return <InlineError error={project.error} onRetry={() => project.refetch()} />;
   if (!project.data) return <LoadingLines />;
   // A project of another org, opened under this org's URL: not found here, never inside the wrong org's

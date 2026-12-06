@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { act, Component, Suspense, type ReactNode } from "react";
+import { act, Suspense, useSyncExternalStore, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { currentNotFound, forgetNotFound, subscribeNotFound } from "@/api/not-found";
 import boqs from "../../../messages/en/boqs.json";
 import units from "../../../messages/en/units.json";
 import errors from "../../../messages/en/errors.json";
@@ -15,7 +16,7 @@ import type { ManualItemRecord } from "@/api/hooks/edits";
 /**
  * Review G-057: above 20,000 lines, saving a manual line selected it and opened the line detail, whose
  * `/lines/by-key` read answered 404 (the run has no such line until the next run places it); the global 404
- * `throwOnError` handed that to the route's error boundary, and the BoQ page became "Not found".
+ * 404 handling took that for the page's, and the BoQ page became "Not found".
  */
 
 vi.mock("next-intl", async () => {
@@ -104,21 +105,17 @@ const { LargeSheet } = await import("./large-sheet");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-/** The route's error boundary (`not-found` for a thrown 404). */
-class RouteBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? <p data-testid="route-not-found" /> : this.props.children;
-  }
+/** The route's not-found gate: the not-found page for a 404 the query client reports as the page's (QA BUG-054). */
+function RouteBoundary({ children }: { children: ReactNode }) {
+  const report = useSyncExternalStore(subscribeNotFound, currentNotFound, () => null);
+  return report ? <p data-testid="route-not-found" /> : children;
 }
 
 let root: Root | null = null;
 afterEach(() => {
   act(() => root?.unmount());
   root = null;
+  forgetNotFound();
   document.body.innerHTML = "";
   saved.length = 0;
   requests.length = 0;

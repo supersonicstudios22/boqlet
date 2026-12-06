@@ -3,8 +3,8 @@ import type { ApiError } from "./errors";
 /**
  * What the app does with errors no screen handles itself (architecture.md, data layer rule 6):
  * 401 → sign in again; 402 → the limit dialog (F14); 409 → a toast and a refetch; anything else
- * on a mutation → a toast with the translated error. 404 on a query is thrown to the route's
- * error boundary, which shows the not-found page.
+ * on a mutation → a toast with the translated error. 404 on a query is reported to the route's
+ * `NotFoundGate` (`not-found.ts`), which shows the not-found page.
  *
  * The handlers are registered by the components that own them (the auth adapter, the limit
  * dialog, the toaster), so this module has no UI dependencies.
