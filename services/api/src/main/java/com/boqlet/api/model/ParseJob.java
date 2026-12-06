@@ -142,7 +142,8 @@ class ParseJob implements JobHandler {
 
     private void newerModel(UUID org, UUID projectId, UUID version, UUID model) {
         String project = notifications.projectUrl(org, projectId);
-        database.query("""
+        record Stale(UUID boq, UUID user, String name, String model, int number) {}
+        var stale = database.query("""
                 SELECT DISTINCT b.id, b.name AS boq, m.name AS model, latest.number, members.user_id
                 FROM boqs b JOIN boq_revisions r ON r.id = b.current_revision_id
                 JOIN models m ON m.id = ? AND m.project_id = b.project_id
@@ -155,12 +156,13 @@ class ParseJob implements JobHandler {
                   AND (members.role IN ('owner','admin') OR pm.role IN ('lead','estimator'))
                   AND EXISTS (SELECT 1 FROM model_versions older WHERE older.model_id = m.id AND older.number < latest.number
                               AND r.inputs->'models' @> jsonb_build_array(jsonb_build_object('modelVersionId', older.id)))
-                """, row -> {
-            UUID boq = row.getObject("id", UUID.class);
-            notifications.send(row.getObject("user_id", UUID.class), org, projectId,
-                    "boq.new_version_available", null, Map.of("boq", row.getString("boq"),
-                    "model", row.getString("model"), "version", row.getInt("number")), project + "/boqs/" + boq, "boq", boq);
-        }, model, version, projectId);
+                """, (row, index) -> new Stale(row.getObject("id", UUID.class), row.getObject("user_id", UUID.class),
+                    row.getString("boq"), row.getString("model"), row.getInt("number")), model, version, projectId);
+        // Sent after the rows are read, not from inside the row callback (QA BUG-004).
+        for (var row : stale) {
+            notifications.send(row.user(), org, projectId, "boq.new_version_available", null,
+                    Map.of("boq", row.name(), "model", row.model(), "version", row.number()), project + "/boqs/" + row.boq(), "boq", row.boq());
+        }
     }
 
     private static void validate(Jobs.Attempt attempt, String sha, JsonNode summary, JsonNode artifacts) {

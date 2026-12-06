@@ -95,6 +95,9 @@ class Offers {
 
     public List<VendorRequestSummary> list(UUID actor) {
         access.vendor(actor);
+        record Row(UUID invitation, String firm, String name, OffsetDateTime deadline, String timezone, String requestStatus,
+                   String status, UUID org, boolean resubmit) {}
+        // Whether the firm's module is on is read after the rows, not inside the row mapper (QA BUG-004).
         return database.query("""
                 SELECT i.id, o.name AS firm, r.name, r.deadline, r.timezone, r.status AS request_status, i.status, r.org_id,
                        (EXISTS (SELECT 1 FROM pricing.offers f WHERE f.invitation_id = i.id AND f.update_no < r.current_update
@@ -105,9 +108,12 @@ class Offers {
                 JOIN pricing.offer_requests r ON r.id = i.request_id JOIN public.orgs o ON o.id = r.org_id
                 WHERE l.vendor_user_id = ? AND i.revoked_at IS NULL
                 ORDER BY (r.status = 'open') DESC, r.deadline NULLS LAST, r.created_at DESC, i.id
-                """, (row, n) -> new VendorRequestSummary(row.getObject(1, UUID.class), row.getString(2), row.getString(3),
+                """, (row, n) -> new Row(row.getObject(1, UUID.class), row.getString(2), row.getString(3),
                         row.getObject(4, OffsetDateTime.class), row.getString(5), row.getString(6), row.getString(7),
-                        row.getBoolean(9) ? Boolean.TRUE : null, access.on(row.getObject(8, UUID.class)) ? null : Boolean.TRUE), actor);
+                        row.getObject(8, UUID.class), row.getBoolean(9)), actor)
+                .stream().map(row -> new VendorRequestSummary(row.invitation(), row.firm(), row.name(), row.deadline(), row.timezone(),
+                        row.requestStatus(), row.status(), row.resubmit() ? Boolean.TRUE : null, access.on(row.org()) ? null : Boolean.TRUE))
+                .toList();
     }
 
     /** The request (F11 vendor §3); opening it marks the invitation viewed. */

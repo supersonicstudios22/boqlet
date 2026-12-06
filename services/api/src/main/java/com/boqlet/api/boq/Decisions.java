@@ -85,7 +85,7 @@ public class Decisions {
         projects.require(project, actor);
         return database.query("""
                 SELECT * FROM decisions WHERE project_id = ? AND question_id = ? ORDER BY decided_at DESC, id DESC
-                """, (row, index) -> past(row), project, question);
+                """, this::pastRow, project, question).stream().map(this::past).toList();
     }
 
     /** A decision with its answer in words (review C-18): what the decisions CSV writes next to the stored value. */
@@ -99,21 +99,25 @@ public class Decisions {
         active(project).forEach(row -> out.add(new ReadableDecision(view(row), answerText(row, terms))));
         database.query("""
                 SELECT * FROM decisions WHERE project_id = ? AND superseded_at IS NOT NULL ORDER BY superseded_at DESC, id DESC
-                """, row -> {
-            var saved = row(row, 0);
-            out.add(new ReadableDecision(past(row), answerText(saved, terms)));
-        }, project);
+                """, this::pastRow, project).forEach(row -> out.add(new ReadableDecision(past(row), answerText(row.saved(), terms))));
         return out;
     }
 
+    /** A decision's row with who replaced or cleared it; people are read after the query (QA BUG-004), in {@link #past}. */
+    private record Past(Saved saved, OffsetDateTime at, boolean cleared, UUID by) {}
+
+    private Past pastRow(ResultSet row, int index) throws SQLException {
+        return new Past(row(row, index), row.getObject("superseded_at", OffsetDateTime.class), row.getBoolean("cleared"),
+                row.getObject("superseded_by", UUID.class));
+    }
+
     /** A replaced or cleared answer (or the current one) as the history shows it. */
-    private Decision past(ResultSet row) throws SQLException {
-        var view = view(row(row, 0));
-        var at = row.getObject("superseded_at", OffsetDateTime.class);
-        if (at != null) {
-            view.setSupersededAt(at);
-            view.setCleared(row.getBoolean("cleared"));
-            view.setSupersededBy(access.user(row.getObject("superseded_by", UUID.class)));
+    private Decision past(Past row) {
+        var view = view(row.saved());
+        if (row.at() != null) {
+            view.setSupersededAt(row.at());
+            view.setCleared(row.cleared());
+            view.setSupersededBy(access.user(row.by()));
         }
         return view;
     }

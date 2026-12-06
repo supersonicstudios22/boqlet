@@ -275,7 +275,7 @@ public class BoqExports {
     public List<Export> list(UUID revision, UUID actor) {
         boqs.revision(revision, actor);
         return database.query("SELECT * FROM exports WHERE revision_id = ? AND storage_key IS NOT NULL ORDER BY created_at DESC",
-                this::row, revision).stream().map(Entry::view).toList();
+                this::row, revision).stream().map(this::named).map(Entry::view).toList();
     }
 
     public Export get(UUID id, UUID actor) {
@@ -355,7 +355,7 @@ public class BoqExports {
 
     private Entry visible(UUID id, UUID actor) {
         var row = database.query("SELECT * FROM exports WHERE id = ?", this::row, id)
-                .stream().findFirst().orElseThrow(() -> BoqAccess.missing("export"));
+                .stream().findFirst().map(this::named).orElseThrow(() -> BoqAccess.missing("export"));
         projects.require(row.project(), actor);
         return row;
     }
@@ -364,9 +364,15 @@ public class BoqExports {
         var view = new Export(row.getObject("id", UUID.class), row.getString("kind"), row.getString("file_name"),
                 row.getObject("created_at", OffsetDateTime.class)).subjectType(row.getString("subject_type"))
                 .subjectId(row.getString("subject_id")).sizeBytes(row.getObject("size_bytes") == null ? null
-                        : Math.toIntExact(row.getLong("size_bytes"))).jobId(row.getObject("job_id", UUID.class))
-                .createdBy(boqs.user(row.getObject("created_by", UUID.class)));
-        return new Entry(view, row.getObject("org_id", UUID.class), row.getObject("project_id", UUID.class), row.getString("storage_key"));
+                        : Math.toIntExact(row.getLong("size_bytes"))).jobId(row.getObject("job_id", UUID.class));
+        return new Entry(view, row.getObject("org_id", UUID.class), row.getObject("project_id", UUID.class), row.getString("storage_key"),
+                row.getObject("created_by", UUID.class));
+    }
+
+    /** Who made the export, read after its row and not inside the row mapper (QA BUG-004: a second connection). */
+    private Entry named(Entry entry) {
+        entry.view().createdBy(boqs.user(entry.creator()));
+        return entry;
     }
 
     private void record(UUID org, UUID project, UUID actor, String action, UUID id) {
@@ -430,7 +436,7 @@ public class BoqExports {
     }
 
     public record Scheduled(UUID export, UUID job) {}
-    private record Entry(Export view, UUID org, UUID project, String key) {}
+    private record Entry(Export view, UUID org, UUID project, String key, UUID creator) {}
     private record Numbered(String key, int index, String code, String position) {
         Numbered(String key, int index, String code) {
             this(key, index, code, null);

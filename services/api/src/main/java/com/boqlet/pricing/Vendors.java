@@ -271,12 +271,14 @@ class Vendors {
 
     /** `CoreModule.accountInvitation`: the address of an open invitation by its token's hash, for the core's set-password. */
     String accountInvitation(String tokenHash) {
+        record Invited(String email, UUID org) {}
+        // Whether the firm's module is on is read after the row, not inside the row mapper (QA BUG-004).
         return database.query("""
                 SELECT l.email, l.org_id FROM pricing.vendor_links l JOIN public.orgs o ON o.id = l.org_id AND o.status = 'active'
                 WHERE l.token_hash = ? AND l.status = 'invited' AND l.expires_at > now()
                 FOR SHARE OF l
-                """, (row, n) -> access.on(row.getObject(2, UUID.class)) ? row.getString(1) : null, tokenHash)
-                .stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
+                """, (row, n) -> new Invited(row.getString(1), row.getObject(2, UUID.class)), tokenHash)
+                .stream().filter(invited -> access.on(invited.org())).map(Invited::email).findFirst().orElse(null);
     }
 
     private Link byToken(String token) {
@@ -314,16 +316,16 @@ class Vendors {
     /** The vendor's firms: active links (a firm with the module off shows as paused, F17 §3). */
     public List<VendorFirm> firms(UUID actor) {
         access.vendor(actor);
+        record Firm(Link link, String name, int received) {}
+        // Whether each firm's module is on is read after the rows, not inside the row mapper (QA BUG-004).
         return database.query("""
                 SELECT l.*, o.name AS org_name,
                        (SELECT count(*) FROM pricing.offer_invitations i WHERE i.vendor_link_id = l.id AND i.revoked_at IS NULL) AS received
                 FROM pricing.vendor_links l JOIN public.orgs o ON o.id = l.org_id
                 WHERE l.vendor_user_id = ? AND l.status = 'active' ORDER BY lower(o.name), l.id
-                """, (row, n) -> {
-                    var link = link(row, n);
-                    return new VendorFirm(link.id(), row.getString("org_name"), access.on(link.org()) ? "active" : "paused",
-                            link.shared(), link.acceptedAt(), row.getInt("received"));
-                }, actor);
+                """, (row, n) -> new Firm(link(row, n), row.getString("org_name"), row.getInt("received")), actor)
+                .stream().map(firm -> new VendorFirm(firm.link().id(), firm.name(), access.on(firm.link().org()) ? "active" : "paused",
+                        firm.link().shared(), firm.link().acceptedAt(), firm.received())).toList();
     }
 
     /** Which of the vendor's pricebooks this firm sees, or none (F17 §2); one per firm. */

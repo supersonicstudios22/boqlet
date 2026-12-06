@@ -106,8 +106,9 @@ public class EntitlementService {
                         .currentPeriodEnd(row.getObject("current_period_end", OffsetDateTime.class))
                         .endsAt(row.getObject("ends_at", OffsetDateTime.class)).fallbackPlanId(row.getString("fallback_plan_id"))
                         .planVersion(row.getInt("plan_version")).nextPlanVersion((Integer) row.getObject("next_plan_version"))
-                        .portal(providers.current().hasPortal()).checkout(providers.current().hasCheckout())
-                        .request(requests.open(org)).closedRequest(requests.closed(org)).plans(plansFor(org)), org);
+                        .portal(providers.current().hasPortal()).checkout(providers.current().hasCheckout()), org);
+        // Read after the row, not inside its mapper: a query there holds a second connection (QA BUG-004).
+        subscription.request(requests.open(org)).closedRequest(requests.closed(org)).plans(plansFor(org));
         // Review D-18: the org's own plan shows the terms of the version it is on, which may be an earlier one.
         database.query("""
                 SELECT v.entitlements::text, v.price_amount, v.price_period, c.currency FROM subscriptions s

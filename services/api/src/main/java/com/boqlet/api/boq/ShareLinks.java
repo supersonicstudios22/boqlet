@@ -205,16 +205,23 @@ class ShareLinks {
                 link.view().getId());
     }
 
+    /**
+     * The run a link shows, with the version it belongs to. The run is read after the version's row, never from inside
+     * its row mapper: a query there takes a second connection while the first is held, and enough such reads at once
+     * empty the pool for everyone (QA BUG-004).
+     */
     Shown shown(UUID run) {
         if (run == null) return null;
-        return database.query("""
+        record Version(String label, String status) {}
+        var version = database.query("""
                 SELECT v.label, v.status FROM runs n JOIN boq_revisions original ON original.id = n.revision_id
                 JOIN boq_revisions v ON v.boq_id = original.boq_id
                 WHERE n.id = ? AND n.result_key IS NOT NULL AND
                       (v.id = original.id OR (v.status = 'issued' AND v.current_run_id = n.id))
                 ORDER BY (v.status = 'issued' AND v.current_run_id = n.id) DESC NULLS LAST, v.number DESC LIMIT 1
-                """, (row, index) -> new Shown(runCatalog.require(run), row.getString("label"), row.getString("status")), run)
+                """, (row, index) -> new Version(row.getString("label"), row.getString("status")), run)
                 .stream().findFirst().orElse(null);
+        return version == null ? null : new Shown(runCatalog.require(run), version.label(), version.status());
     }
 
     private Link visible(UUID id, UUID actor) {

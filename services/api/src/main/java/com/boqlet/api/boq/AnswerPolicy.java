@@ -108,6 +108,8 @@ public class AnswerPolicy {
     Map<String, Firm> firm(UUID org, Collection<String> keys) {
         var out = new HashMap<String, Firm>();
         if (keys.isEmpty()) return out;
+        record Accepted(String question, ObjectNode value, JsonNode answer, UUID by) {}
+        var accepted = new ArrayList<Accepted>();
         database.query("""
                 SELECT DISTINCT ON (question_id) id, question_id, answer::text AS answer, decided_by, decided_at
                 FROM decision_proposals WHERE org_id = ? AND status = 'accepted' AND kind <> 'unknown_name' AND question_id = ANY (?)
@@ -116,10 +118,14 @@ public class AnswerPolicy {
             var value = json.object(Map.of("proposalId", row.getObject("id", UUID.class), "acceptedAt", row.getObject("decided_at", OffsetDateTime.class)));
             JsonNode answer = json.read(row.getString("answer"), JsonNode.class);
             value.set("answer", answer);
-            var by = access.user(row.getObject("decided_by", UUID.class));
-            if (by != null) value.set("acceptedBy", json.object(by));
-            out.put(row.getString("question_id"), new Firm(json.convert(value, FirmAnswer.class), answer));
+            accepted.add(new Accepted(row.getString("question_id"), value, answer, row.getObject("decided_by", UUID.class)));
         }, org, keys.toArray(String[]::new));
+        // People are read after the rows, never from inside the row callback (QA BUG-004: a second connection).
+        for (var row : accepted) {
+            var by = access.user(row.by());
+            if (by != null) row.value().set("acceptedBy", json.object(by));
+            out.put(row.question(), new Firm(json.convert(row.value(), FirmAnswer.class), row.answer()));
+        }
         return out;
     }
 
@@ -273,7 +279,7 @@ public class AnswerPolicy {
         return database.query("""
                 SELECT p.*, pr.name AS project_name FROM decision_proposals p LEFT JOIN projects pr ON pr.id = p.project_id
                 WHERE p.org_id = ? AND (CAST(? AS text) IS NULL OR p.status = ?) ORDER BY p.proposed_at DESC, p.id DESC LIMIT ?
-                """, this::view, org, status, status, MAX_PROPOSALS);
+                """, this::proposalRow, org, status, status, MAX_PROPOSALS).stream().map(this::view).toList();
     }
 
     @Transactional
@@ -365,10 +371,21 @@ public class AnswerPolicy {
     private DecisionProposal proposal(UUID id) {
         return database.query("""
                 SELECT p.*, pr.name AS project_name FROM decision_proposals p LEFT JOIN projects pr ON pr.id = p.project_id WHERE p.id = ?
-                """, this::view, id).getFirst();
+                """, this::proposalRow, id).stream().map(this::view).toList().getFirst();
     }
 
-    private DecisionProposal view(ResultSet row, int index) throws SQLException {
+    /** A proposal's row; the people on it are read afterwards ({@link #view}), not while the row is open (QA BUG-004). */
+    private record ProposalRow(ObjectNode value, UUID proposedBy, UUID decidedBy) {}
+
+    private DecisionProposal view(ProposalRow row) {
+        var by = access.user(row.proposedBy());
+        if (by != null) row.value().set("proposedBy", json.object(by));
+        var decider = access.user(row.decidedBy());
+        if (decider != null) row.value().set("decidedBy", json.object(decider));
+        return json.convert(row.value(), DecisionProposal.class);
+    }
+
+    private ProposalRow proposalRow(ResultSet row, int index) throws SQLException {
         JsonNode question = json.read(row.getString("question"), JsonNode.class);
         String key = row.getString("question_id");
         var value = json.object(Map.of("id", row.getObject("id", UUID.class), "questionId", key, "kind", row.getString("kind"),
@@ -383,11 +400,7 @@ public class AnswerPolicy {
         if (row.getString("reason") != null) value.put("reason", row.getString("reason"));
         if (row.getObject("preset_version_id") != null) value.put("presetVersionId", row.getObject("preset_version_id", UUID.class).toString());
         if (row.getObject("decided_at") != null) value.set("decidedAt", json.tree(row.getObject("decided_at", OffsetDateTime.class)));
-        var by = access.user(row.getObject("proposed_by", UUID.class));
-        if (by != null) value.set("proposedBy", json.object(by));
-        var decider = access.user(row.getObject("decided_by", UUID.class));
-        if (decider != null) value.set("decidedBy", json.object(decider));
-        return json.convert(value, DecisionProposal.class);
+        return new ProposalRow(value, row.getObject("proposed_by", UUID.class), row.getObject("decided_by", UUID.class));
     }
 
     private Decisions.Saved current(UUID decision) {

@@ -49,6 +49,11 @@ the ArchUnit test `CoreArchitectureTest` keeps the core free of module dependenc
   transitions → `409 invalid_transition`.
 - **Transactions:** one per request. Jobs are enqueued in the same transaction as the subject
   change (outbox-style), so a failed request never leaves an orphan job.
+- **One connection per request:** a read outside a transaction takes a pooled connection per query, so a row mapper,
+  `RowCallbackHandler` or `ResultSetExtractor` only reads its row: never a query (or a call that makes one) from inside
+  it, which would take a second connection while the first is held; enough such requests at once empty the pool (10)
+  for everyone (QA BUG-004). Read the rows, then enrich them. `ConnectionPoolTest` reads the share endpoints and the
+  subscription with one free connection.
 - **Audit:** `AuditWriter.record(ctx, action, entity, data)` inside the same transaction.
 - **Idempotency:** `idempotency_keys(key, user_id, endpoint, response, created_at)` for
   POSTs that start jobs or send emails.
