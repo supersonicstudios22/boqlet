@@ -107,7 +107,8 @@ then drops to (default: the default plan). The hourly job (`SubscriptionTerms`,
 `BOQLET_BILLING_POLL_MS`) ends a trial or pass once its end has passed (UTC, the database's clock):
 the org drops to the fallback plan, `org.plan_ended` is audited, and the owners and admins get
 `plan.ending` notices 7 days and 1 day before (one if the trial is shorter) and `plan.ended` after
-(F13, in the app and by email). An org on a trial or pass counts against `ownedOrgsPerUser` as an
+(F13, in the app and by email). A plan paid through the provider during a trial or pass replaces it: the billing
+webhook that sets the plan (or cancels it) clears the end and the fallback plan, so nothing ends later (QA BUG-011). An org on a trial or pass counts against `ownedOrgsPerUser` as an
 org of its fallback plan, so a trial of Team is still the person's one Free org.
 
 ## Usage events

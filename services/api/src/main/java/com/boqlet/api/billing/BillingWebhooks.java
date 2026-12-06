@@ -56,14 +56,18 @@ class BillingWebhooks {
                 INSERT INTO billing_webhook_events (provider, event_id, org_id, type) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING
                 """, provider, event.id(), event.org(), event.type()) == 0) return true;
         switch (event.type()) {
+            // QA BUG-011: a paid plan replaces a running trial or pass (review D-16). Its end and fallback go with it,
+            // or the hourly job (`SubscriptionTerms`) drops the paying org to the fallback plan at that date.
             case "subscription.activated", "subscription.changed" -> database.update("""
-                    UPDATE subscriptions SET plan_id = ?, status = 'active', provider = ?, current_period_end = ?, updated_at = now()
+                    UPDATE subscriptions SET plan_id = ?, status = 'active', provider = ?, current_period_end = ?,
+                        trial_ends_at = NULL, ends_at = NULL, fallback_plan_id = NULL, updated_at = now()
                     WHERE org_id = ?
                     """, event.planId(), provider, event.currentPeriodEnd(), event.org());
             case "subscription.past_due" -> database.update(
                     "UPDATE subscriptions SET status = 'past_due', provider = ?, updated_at = now() WHERE org_id = ?", provider, event.org());
             case "subscription.cancelled" -> database.update("""
-                    UPDATE subscriptions SET plan_id = ?, status = 'active', provider = 'manual', current_period_end = NULL, updated_at = now()
+                    UPDATE subscriptions SET plan_id = ?, status = 'active', provider = 'manual', current_period_end = NULL,
+                        trial_ends_at = NULL, ends_at = NULL, fallback_plan_id = NULL, updated_at = now()
                     WHERE org_id = ?
                     """, entitlements.defaultPlan(), event.org());
             default -> throw new IllegalStateException(event.type());
