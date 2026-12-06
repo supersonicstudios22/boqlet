@@ -93,7 +93,10 @@ export async function newPerson(name: string, email = newEmail("person")): Promi
  * The browser context carries `person`'s session cookie (signed in without the form), and the signed-in hint
  * a sign-in in the browser leaves (P62: without it the pages for signed-out visitors don't ask for the session).
  */
-export async function useSession(context: BrowserContext, person: Person, { hint = true }: { hint?: boolean } = {}) {
+export const useSession = signedIn;
+
+// Named without "use" for the calls inside this file's own functions: the hooks lint rule takes `use…` for a React Hook.
+async function signedIn(context: BrowserContext, person: Person, { hint = true }: { hint?: boolean } = {}) {
   await addSessionCookie(context, person);
   if (hint) await context.addCookies([{ name: "boqlet-signed-in", value: "1", domain: new URL(APP).hostname, path: "/", sameSite: "Lax" }]);
 }
@@ -109,7 +112,7 @@ const addSessionCookie = (context: BrowserContext, person: Pick<Person, "session
 export async function switchSession(page: Page, person?: Person) {
   await page.goto("about:blank");
   await page.context().clearCookies();
-  if (person) await useSession(page.context(), person);
+  if (person) await signedIn(page.context(), person);
 }
 
 /**
