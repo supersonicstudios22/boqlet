@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { isApiError } from "@/api/errors";
-import { usePlans } from "@/api/hooks/models";
+import { useEntitlements } from "@/api/hooks/billing";
 import { DimensionRule } from "@/components/dimension-rule";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
@@ -17,15 +17,16 @@ import { checkFile, looksLikeIfc, refusedMb, resumeModelUpload, sameUpload, send
 export const IFC_ACCEPT = ".ifc,.ifczip";
 
 /**
- * The checks before anything is sent, in words (F03-AC6): the extension, the plan's size (C-40) and the file's
- * first bytes (C-39). `null` when the file may be sent.
+ * The checks before anything is sent, in words (F03-AC6): the extension, the size the org may upload (C-40) and
+ * the file's first bytes (C-39). `null` when the file may be sent. The size is the org's own limit, as the API
+ * checks it (BUG-010): its entitlements, with overrides and the plan version it is on, not the public plan list's.
+ * Until they are loaded the size is left to the API (402, the limit dialog).
  */
 export function useFileCheck(): (file: File) => Promise<string | null> {
   const t = useTranslations("models.upload");
   const format = useFormatter();
   const { org } = useOrg();
-  const plans = usePlans();
-  const maxMb = plans.data?.find((p) => p.id === org.planId)?.entitlements.maxModelVersionMb;
+  const maxMb = useEntitlements(org.id).data?.limits.maxModelVersionMb;
   return useCallback(
     async (file: File) => {
       const problem = checkFile(file, maxMb);
