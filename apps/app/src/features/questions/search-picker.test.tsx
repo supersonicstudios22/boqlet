@@ -49,6 +49,36 @@ describe("TF-103 SearchPicker portal", () => {
   });
 });
 
+describe("QA BUG-074: a picker inside a <label> (the manual line dialog's code fields)", () => {
+  it("a click on an option picks and closes: it is not also a click on the label, which would focus the input and open the list again", () => {
+    const box = document.createElement("div");
+    document.body.append(box);
+    root = createRoot(box);
+    const onPick = vi.fn();
+    act(() =>
+      root!.render(
+        <label>
+          <span>Cost codes</span>
+          <SearchPicker items={items} value={undefined} onPick={onPick} label="Cost codes" empty="—" data-testid="p" />
+        </label>,
+      ),
+    );
+    const input = box.querySelector("input")!;
+    // A browser's label activation focuses the labelled input; jsdom clicks it. Either way the list would open again.
+    const activated = vi.fn();
+    input.addEventListener("click", () => {
+      activated();
+      input.focus();
+    });
+    act(() => input.focus());
+    act(() => box.querySelectorAll<HTMLLIElement>("[role=option]")[1]!.click());
+    expect(onPick).toHaveBeenCalledWith("01.02");
+    expect(activated).not.toHaveBeenCalled();
+    expect(box.querySelector("[role=listbox]")).toBeNull();
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+  });
+});
+
 describe("E-35 (N-62): a short list is shown in full", () => {
   const many = (n: number) => Array.from({ length: n }, (_, i) => ({ value: `c${i}`, label: `Country ${String(i).padStart(3, "0")}` }));
   const open = (list: { value: string; label: string }[]) => {

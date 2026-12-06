@@ -176,7 +176,12 @@ export function SearchPicker({
               aria-selected={item.value === value}
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setActive(i)}
-              onClick={() => pick(item)}
+              onClick={(e) => {
+                // Inside a <label> (a form field) the click would also activate the label: focus the input, and the
+                // list would open again, empty, over what is below it (QA BUG-074).
+                e.preventDefault();
+                pick(item);
+              }}
               className={cn("flex cursor-pointer items-baseline gap-2 px-2 py-1", i === active && "bg-muted", item.value === value && "font-medium")}
             >
               <span className="whitespace-nowrap">{item.label}</span>
