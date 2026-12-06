@@ -164,7 +164,7 @@ restored, manual lines) and saved versions; the month per member downloads as CS
 - **Enforced** (`402 limit_reached`, `services/api/src/main/java/com/boqlet/api/billing/EntitlementService.java`
   and callers): `ownedOrgsPerUser` at org create (P57) and when someone becomes owner (role change, owner invitation; D-14); `seats` at invite and acceptance, and, on a plan with free viewer or approver seats, at every org or project role that adds a seat (D-20); `activeProjects` at create and unarchive (sample projects
   excluded); `maxModelVersionMb` at upload (decimal MB, as in the table: 50 MB = 50,000,000 bytes; a refusal states the file's size rounded up to one decimal, "This file is 65.1 MB; your plan allows files up to 50 MB", review C-40); `maxModelsPerBoq` at BoQ inputs; `libraryOrgPresets`
-  at preset create; `processingMinutesPerMonth` at job enqueue (`worker/Jobs.java`); the features
+  at preset create and at a company preset's unarchive (QA BUG-044); `processingMinutesPerMonth` at job enqueue (`worker/Jobs.java`); the features
   `shareLinks` and `approvalWorkflow`. `exportWatermark` and `auditLogRetentionDays` are applied
   (exports and share pages; maintenance purge). The watermark (review C-21): "Made with boqlet (Free
   plan)" in the header of every sheet of an exported workbook, so on every printed page, and a small

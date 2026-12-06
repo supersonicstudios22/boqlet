@@ -1283,7 +1283,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Bring an archived preset back (review D-35): it is listed and offered in the pickers again. Archiving cleared its favourite mark and "default for new projects"; they stay cleared. The rights to archive it (an archived preset's `permissions.unarchive`); audited `preset.unarchived`. A preset that isn't archived is returned unchanged. */
+        /** @description Bring an archived preset back (review D-35): it is listed and offered in the pickers again. Archiving cleared its favourite mark and "default for new projects"; they stay cleared. The rights to archive it (an archived preset's `permissions.unarchive`); audited `preset.unarchived`. A preset that isn't archived is returned unchanged. A company preset needs room in the plan's `libraryOrgPresets` for its kind, as creating one does: `402 limit_reached` (QA BUG-044). */
         post: operations["unarchivePreset"];
         delete?: never;
         options?: never;
@@ -9823,6 +9823,7 @@ export interface operations {
                     "application/json": components["schemas"]["Preset"];
                 };
             };
+            402: components["responses"]["LimitReached"];
         };
     };
     listPresetVersions: {

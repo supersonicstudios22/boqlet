@@ -897,11 +897,21 @@ public class Library {
         return view(catalog.head(id), false, actor);
     }
 
-    /** Review D-35: an archived preset back in the Library; its favourite mark and default stay cleared. */
+    /**
+     * Review D-35: an archived preset back in the Library; its favourite mark and default stay cleared. A company
+     * preset needs room in the plan's `libraryOrgPresets` (`402 limit_reached`), as creating one does.
+     */
     @Transactional
     public Preset unarchive(UUID id, UUID actor) {
         var head = lock(id, actor);
         if (head.archived()) {
+            // QA BUG-044: back in the Library it counts against the plan again, as a new one does (archived ones don't).
+            if (head.project() == null) {
+                long count = database.queryForObject("""
+                        SELECT count(*) FROM presets WHERE org_id = ? AND kind = ? AND layer = 'org' AND NOT archived
+                        """, Long.class, head.org(), head.kind().getValue());
+                limits.checkCapacity(head.org(), actor, "libraryOrgPresets", count);
+            }
             database.update("UPDATE presets SET archived = false, updated_by = ?, updated_at = now() WHERE id = ?", actor, id);
             event(head, actor, "preset.unarchived");
         }
