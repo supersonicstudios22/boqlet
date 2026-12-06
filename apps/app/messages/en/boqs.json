@@ -621,6 +621,8 @@
     "pending": "Next run",
     "engineHover": "The engine's value: {value}",
     "editUnit": "Edits are in {unit}, the unit the rule measures in",
+    "unknownUnit": "“{unit}” isn't one of the units a line can have. Choose a unit from the list.",
+    "unitCell": "Unit",
     "pasteCut": "The pasted text was longer than {max, number} characters: the end of it was left out.",
     "noCode": "no code",
     "quantityTitle": "Why this quantity?",

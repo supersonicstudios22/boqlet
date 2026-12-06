@@ -211,6 +211,14 @@ describe("a value typed in a cell (F06 §6; the full and the server-grouped shee
     expect(cellEdit(plain!, "quantity", "-1", undefined, S, EN)).toEqual({ kind: "invalid", problem: "negative" });
   });
 
+  // QA BUG-031 (QA-S-107): "pcs" typed in the Unit cell was sent, stored and kept by Generate.
+  it("refuses a unit outside the unit registry, and sends one inside it", () => {
+    const current = ov("b", { quantity: 12, reason: "site" });
+    expect(cellEdit(edited!, "unit", "pcs", current, S, EN)).toEqual({ kind: "invalid", problem: "unit" });
+    expect(cellEdit(edited!, "unit", "furlong", current, S, EN)).toEqual({ kind: "invalid", problem: "unit" });
+    expect(cellEdit(edited!, "unit", " m3 ", current, S, EN)).toMatchObject({ kind: "send", override: { lineKey: "b", unit: "m3" } });
+  });
+
   // QA BUG-073 (QA-S-111): 12345678901234567890 was sent, and stored as 12345678901234567000.
   it("refuses a quantity of 10^12 or more, in a cell and in the manual line's field", () => {
     expect(typedQuantity("12345678901234567890", EN)).toBe("tooLarge");

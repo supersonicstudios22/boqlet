@@ -100,7 +100,7 @@ regenerations and new model versions, and are always visible as edits (BR-09).
    - **Overwrite** a cell: quantity (or "mark as flagged"), description (the item text or line
      text), unit. Changing the unit needs a new quantity too (`409 unit_needs_quantity`): a
      number in m² doesn't become m³ by relabelling. The unit is one of the unit registry's
-     (nr, item, m, m2, m3, kg, …): any other text is refused (`400 invalid_unit`), in the sheet,
+     (nr, item, m, m2, m3, kg, …), which the Unit cell offers as a list to pick from: any other text is refused (`400 invalid_unit`), in the sheet,
      for a manual line and on an Excel import, where a known spelling ("m²") is read as its unit
      and an unknown one is a problem on its row (QA BUG-031).
    - **Move** a line to another section: drag it onto a group row, or change its Ref to another

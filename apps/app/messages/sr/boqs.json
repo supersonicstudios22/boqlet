@@ -621,6 +621,8 @@
     "pending": "Sledeći obračun",
     "engineHover": "Vrednost iz obračuna: {value}",
     "editUnit": "Izmene se unose u jedinici {unit}, u kojoj pravilo meri",
+    "unknownUnit": "„{unit}“ nije jedna od jedinica koje stavka može imati. Izaberite jedinicu sa liste.",
+    "unitCell": "Jedinica",
     "pasteCut": "Nalepljeni tekst je duži od {max, number} znakova: njegov kraj je izostavljen.",
     "noCode": "bez šifre",
     "quantityTitle": "Zašto ova količina?",

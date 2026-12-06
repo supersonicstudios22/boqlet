@@ -43,6 +43,7 @@ import { extensions } from "@/extensions";
 import { SearchPicker } from "@/features/questions/search-picker";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { useNumberProblem } from "@/i18n/use-number-problem";
+import { UnitCellPicker } from "./unit-picker";
 import { useUnit } from "@/i18n/units";
 import { LIMITS } from "@/lib/limits";
 import { useCutPaste } from "@/lib/cut-paste";
@@ -259,7 +260,8 @@ export function LargeSheet({
   const editCell = (line: SheetLine, column: EditableCell, value: string): string | undefined => {
     const edit = cellEdit(line, column, value, current.get(line.key), codeSystem, boqFormat.marks);
     // A quantity that can't be read in the firm's number format is never guessed or dropped: the editor stays open.
-    if (edit.kind === "invalid") return numberProblem(edit.problem, value);
+    // The same for a unit outside the unit registry (QA BUG-031).
+    if (edit.kind === "invalid") return edit.problem === "unit" ? te("unknownUnit", { unit: value.trim().slice(0, 40) }) : numberProblem(edit.problem, value);
     if (edit.kind === "change") change(line.key, edit.patch);
     else if (edit.kind === "send") commit(new Map([[line.key, edit.override]]));
     else if (edit.kind === "quantity") {
@@ -698,9 +700,12 @@ export function LineTable({
     if (isEdited(l, column)) {
       if (column === "item")
         return <SearchPicker items={codeItems} value={undefined} onPick={(v) => commitCell(l, "item", v)} onDismiss={() => setCell(null)} autoFocus portal label={label} empty="—" className="min-w-40" data-testid="large-cell-input" />;
+      // The registry's units, not free text (QA BUG-031).
+      if (column === "unit")
+        return <UnitCellPicker unitLabel={unitLabel} label={label} onCommit={(v) => commitCell(l, "unit", v)} onCancel={() => setCell(null)} className="min-w-24" data-testid="large-cell-input" />;
       return (
         <CellInput
-          initial={column === "quantity" ? (l.quantity === null ? "" : boqFormat.plain(l.quantity)) : column === "unit" ? l.unit : l.description}
+          initial={column === "quantity" ? (l.quantity === null ? "" : boqFormat.plain(l.quantity)) : l.description}
           label={label}
           align={column === "quantity" ? "right" : undefined}
           maxLength={column === "description" ? LIMITS.lineText : undefined}

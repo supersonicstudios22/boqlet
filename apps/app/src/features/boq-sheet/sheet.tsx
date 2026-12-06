@@ -61,6 +61,7 @@ import { NotInModelsBar, NotInModelsPanel } from "./not-in-models";
 import { WarningsList, WarningsToggle } from "./warnings-bar";
 import { extensions } from "@/extensions";
 import { useUnit } from "@/i18n/units";
+import { UnitCellPicker } from "./unit-picker";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { useNumberProblem } from "@/i18n/use-number-problem";
 import { LIMITS } from "@/lib/limits";
@@ -667,7 +668,8 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
     const o = current.get(key);
     const edit = line ? cellEdit(line, column, value, o, codeSystem, boqFormat.marks) : null;
     // A quantity that can't be read in the firm's number format is never guessed or dropped: the editor stays open.
-    if (edit?.kind === "invalid") return numberProblem(edit.problem, value);
+    // The same for a unit outside the unit registry (QA BUG-031).
+    if (edit?.kind === "invalid") return edit.problem === "unit" ? te("unknownUnit", { unit: value.trim().slice(0, 40) }) : numberProblem(edit.problem, value);
     setEditing(null);
     if (!line || !edit) return;
     if (edit.kind === "change") change(key, edit.patch);
@@ -1858,8 +1860,11 @@ const LineRowView = memo(function LineRowView({
             <div key={c.id} role="gridcell" className="flex items-center px-0.5" onClick={(e) => e.stopPropagation()}>
               {c.editable === "item" ? (
                 <SearchPicker items={codeItems} value={undefined} onPick={(v) => api.commitEdit(line.key, "item", v)} onDismiss={api.cancelEdit} autoFocus portal label={codeEditorLabel} empty="—" className="min-w-0 flex-1" data-testid="cell-editor" />
+              ) : c.editable === "unit" ? (
+                // The registry's units, not free text (QA BUG-031).
+                <UnitCellPicker unitLabel={unitLabel} label={editUnit ?? te("unitCell")} onCommit={(v) => api.commitEdit(line.key, "unit", v)} onCancel={api.cancelEdit} className="min-w-0 flex-1" data-testid="cell-editor" />
               ) : (
-                <CellInput initial={c.editable === "quantity" ? (line.quantity === null ? "" : boqFormat.plain(line.quantity)) : c.editable === "unit" ? line.unit : line.description} align={c.align} maxLength={c.editable === "description" ? LIMITS.lineText : undefined} note={c.editable === "quantity" || c.editable === "unit" ? editUnit : undefined} suffix={c.editable === "quantity" && editUnit ? unitLabel(line.unit) : undefined} onCommit={(v) => api.commitEdit(line.key, c.editable!, v)} onCancel={api.cancelEdit} />
+                <CellInput initial={c.editable === "quantity" ? (line.quantity === null ? "" : boqFormat.plain(line.quantity)) : line.description} align={c.align} maxLength={c.editable === "description" ? LIMITS.lineText : undefined} note={c.editable === "quantity" ? editUnit : undefined} suffix={c.editable === "quantity" && editUnit ? unitLabel(line.unit) : undefined} onCommit={(v) => api.commitEdit(line.key, c.editable!, v)} onCancel={api.cancelEdit} />
               )}
             </div>
           );

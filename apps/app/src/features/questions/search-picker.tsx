@@ -34,6 +34,7 @@ export function SearchPicker({
   className,
   autoFocus,
   onDismiss,
+  onUnmatched,
   portal = false,
   inputId,
   "data-testid": testId,
@@ -51,6 +52,8 @@ export function SearchPicker({
   autoFocus?: boolean;
   /** Called when the person leaves without picking (Escape or moving away). */
   onDismiss?: () => void;
+  /** Called with what was typed when Enter is pressed and nothing matches it: for a picker that says why (QA BUG-031). */
+  onUnmatched?: (query: string) => void;
   /**
    * Draw the list over the page (a portal at the input's place) instead of inside its parent: for a
    * picker inside a virtualised row, whose own stacking would put the list under the next rows (TF-103).
@@ -144,6 +147,9 @@ export function SearchPicker({
           } else if (e.key === "Enter" && open && shown[active]) {
             e.preventDefault();
             pick(shown[active]!);
+          } else if (e.key === "Enter" && open && shown.length === 0 && query.trim() !== "" && onUnmatched) {
+            e.preventDefault();
+            onUnmatched(query.trim());
           } else if (e.key === "Escape") {
             setOpen(false);
             setQuery("");

@@ -6,6 +6,7 @@
  */
 import type { EditBatch, LineOverride, LineOverrideInput, ManualItemRecord } from "@/api/hooks/edits";
 import type { RunLine } from "@/api/hooks/sheet";
+import { UNIT_CHOICES } from "@/i18n/unit-choices";
 import { parseNumber, QUANTITY_LIMIT, type NumberMarks, type NumberProblem } from "@/i18n/parse-number";
 
 export type EditField = "quantity" | "description" | "unit" | "codes" | "excluded" | "order";
@@ -232,9 +233,10 @@ export const DOUBLE_CLICK_MS = 250;
 
 /**
  * What a value typed in a cell asks for (F06 §6), the same in the full and the server-grouped sheet (review E-30b):
- * nothing (empty or unchanged), a change laid over the line's edit, a unit sent as it is (without a quantity edit the
- * API refuses it with the reason, 409 `unit_needs_quantity`), a quantity that needs its reason first, or a quantity
- * that is refused (`invalid`: the editor stays open and says why, BUG-002). `item` moves the line to the code in
+ * nothing (empty or unchanged), a change laid over the line's edit, a unit of the unit registry sent as it is (without
+ * a quantity edit the API refuses it with the reason, 409 `unit_needs_quantity`), a quantity that needs its reason
+ * first, or a value that is refused (`invalid`: the editor stays open and says why): a quantity that can't be read
+ * (BUG-002) or is too large, a unit outside the registry (`unit`, QA BUG-031: "pcs" was sent and stored). `item` moves the line to the code in
  * `codeSystem`; `marks` is the firm's number format, which a quantity is typed in.
  */
 export type CellEdit =
@@ -242,7 +244,7 @@ export type CellEdit =
   | { kind: "change"; patch: Partial<LineOverrideInput> }
   | { kind: "send"; override: LineOverrideInput }
   | { kind: "quantity"; quantity: number | null }
-  | { kind: "invalid"; problem: NumberProblem };
+  | { kind: "invalid"; problem: NumberProblem | "unit" };
 
 export function cellEdit(line: SheetLine, column: EditableCell, value: string, current: LineOverride | undefined, codeSystem: string | null, marks: NumberMarks): CellEdit {
   if (column === "description") {
@@ -257,6 +259,7 @@ export function cellEdit(line: SheetLine, column: EditableCell, value: string, c
   if (column === "unit") {
     const unit = value.trim();
     if (!unit || unit === line.unit) return { kind: "none" };
+    if (!(UNIT_CHOICES as readonly string[]).includes(unit)) return { kind: "invalid", problem: "unit" };
     return { kind: "send", override: { ...(withChange(current, line.key, {}) ?? { lineKey: line.key }), unit } };
   }
   const quantity = typedQuantity(value, marks);
