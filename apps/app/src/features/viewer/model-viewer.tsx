@@ -17,7 +17,7 @@ import { listSignature } from "./batches";
 /** The most elements a list in the panel shows (review D-55: a 200k-element selection is not 200k buttons). */
 const LIST_LIMIT = 200;
 import { viewerPalette } from "./palette";
-import { useTheme } from "next-themes";
+import { useViewerPalette } from "./use-viewer-palette";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { materialsOf, type ElementFilter } from "@/features/boq-sheet/shared-filter";
 
@@ -204,8 +204,7 @@ export function ModelViewer({
   useEffect(() => view.current?.setGhostsVisible(mode === "changes"), [mode, ghosts]);
 
   // Review C-55: the colours come from the design tokens and follow the theme.
-  const { resolvedTheme } = useTheme();
-  const palette = useMemo(() => viewerPalette(), [resolvedTheme]); // eslint-disable-line react-hooks/exhaustive-deps
+  const palette = useViewerPalette();
   useEffect(() => view.current?.setPalette(palette), [palette]);
   const legendInput = { mode, elements, links, coverage: coverage.data, system, modelOf: (g: string) => modelOf.get(g), models: models.map((m) => ({ id: m.versionId, label: m.label })), changes, palette };
   const { colors, legend } = useMemo(() => colorsFor(legendInput), [mode, elements, links, coverage.data, system, modelOf, models, changes?.added, changes?.changed, changes?.removed, palette]); // eslint-disable-line react-hooks/exhaustive-deps
