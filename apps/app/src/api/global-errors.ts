@@ -2,7 +2,7 @@ import type { ApiError } from "./errors";
 
 /**
  * What the app does with errors no screen handles itself (architecture.md, data layer rule 6):
- * 401 → sign in again; 402 → the limit dialog (F14); 409 → a toast and a refetch; anything else
+ * 401 → sign in again; 402 → the limit dialog (F14; called by the API client for every call, `errors.ts`); 409 → a toast and a refetch; anything else
  * on a mutation → a toast with the translated error. 404 on a query is reported to the route's
  * `NotFoundGate` (`not-found.ts`), which shows the not-found page.
  *

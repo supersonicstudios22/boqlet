@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
+import { isApiError } from "@/api/errors";
 import { useLibraryPresets, usePreset, type Preset } from "@/api/hooks/library";
 import { useOrgSetup, useSaveOrgSetup, type OrgSetup } from "@/api/hooks/setup";
 import { useMe } from "@/api/hooks/me";
@@ -147,7 +148,8 @@ function InProgressBy({ setup, onOpen, onSeparate }: {
       const dictionaryPresetId = await copy(names.data);
       await onSeparate({ ruleSetPresetId, classificationPresetId, dictionaryPresetId });
     } catch (e) {
-      setError(e);
+      // A plan limit (one company preset per kind): the limit dialog says which and what to do (QA BUG-070).
+      if (!(isApiError(e) && e.status === 402)) setError(e);
     } finally {
       setBusy(false);
     }

@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { registerGlobalErrorHandler } from "./global-errors";
 import { ApiError, errorReference, isUnavailable, throwOnApiError } from "./errors";
 
 const json = (status: number, body: unknown) =>
@@ -40,6 +41,24 @@ describe("ApiError", () => {
       status: 402,
       code: "limit_reached",
     });
+  });
+
+  it("QA BUG-070: a plan limit (402) from any call of the API client opens the limit dialog, a call outside a query or mutation too", async () => {
+    const limitReached = vi.fn();
+    const off = registerGlobalErrorHandler("limitReached", limitReached);
+    try {
+      const onResponse = throwOnApiError.onResponse!;
+      const params = { request: new Request("http://x"), options: {} as never, id: "1", schemaPath: "/orgs/{orgId}/presets", params: {} };
+      const details = { limit: "companyPresetsPerKind", current: 1, max: 1 };
+      await expect(onResponse({ ...params, response: json(402, { code: "limit_reached", message: "", details }) } as never)).rejects.toMatchObject({ status: 402 });
+      expect(limitReached).toHaveBeenCalledTimes(1);
+      expect(limitReached.mock.calls[0]![0]).toMatchObject({ status: 402, code: "limit_reached", details });
+      // Any other refusal is the caller's to show.
+      await expect(onResponse({ ...params, response: json(403, { code: "forbidden", message: "" }) } as never)).rejects.toMatchObject({ status: 403 });
+      expect(limitReached).toHaveBeenCalledTimes(1);
+    } finally {
+      off();
+    }
   });
 
   it("turns network failures into status 0", () => {

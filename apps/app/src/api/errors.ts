@@ -1,5 +1,6 @@
 import type { Middleware } from "openapi-fetch";
 import type { ApiErrorBody } from "@ifc-boq/api";
+import { globalErrorHandlers } from "./global-errors";
 
 /**
  * Every failed API call becomes one `ApiError` (docs/architecture/frontend.md, data layer rule 6).
@@ -67,7 +68,13 @@ export function isUnavailable(error: unknown): boolean {
 /** openapi-fetch middleware: throw an `ApiError` for every non-2xx answer (redirects pass). */
 export const throwOnApiError: Middleware = {
   async onResponse({ response }) {
-    if (response.status >= 400) throw await ApiError.fromResponse(response);
+    if (response.status >= 400) {
+      const error = await ApiError.fromResponse(response);
+      // A plan limit opens the limit dialog (F14) for every call of the API client, also one made outside a
+      // query or mutation (an upload, the setup wizard's "Start separately": QA BUG-070).
+      if (error.status === 402) globalErrorHandlers().limitReached(error);
+      throw error;
+    }
     return response;
   },
   onError({ error }) {
