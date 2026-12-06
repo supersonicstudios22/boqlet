@@ -116,7 +116,8 @@ of delay, the org detail is live.
   `admin.users_listed`, `admin.support_listed`, `admin.announcements_listed`). Support and announcement changes are audited without their
   text (`admin.support_handled`, `admin.support_reopened`, `admin.announcement_created`,
   `admin.announcement_updated`, `admin.announcement_deleted`; review D-57). Actions (not reads) also appear in
-  that org's own audit log.
+  that org's own audit log; ending a person's session (`admin.session_ended`) is in the log of each org they
+  belong to (an account event for a person in no org; QA BUG-086).
 - The admin role grants no access to org endpoints: an admin who wants to use the product
   signs up an org like anyone else.
 
