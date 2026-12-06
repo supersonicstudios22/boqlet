@@ -58,7 +58,7 @@ describe("QA BUG-074: a picker inside a <label> (the manual line dialog's code f
     act(() =>
       root!.render(
         <label>
-          <span>Cost codes</span>
+          <span>{items[0]!.hint}</span>
           <SearchPicker items={items} value={undefined} onPick={onPick} label="Cost codes" empty="—" data-testid="p" />
         </label>,
       ),
