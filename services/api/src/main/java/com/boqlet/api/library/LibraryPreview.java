@@ -99,8 +99,10 @@ class LibraryPreview {
             report.put("compare", compare);
         }
         payload.put("previewReport", report);
+        // A sample project's jobs are not metered (BR-62; QA BUG-026): zero minutes, no refusal at the month's limit.
         UUID job = jobs.enqueue("preview", org, project.getId(), actor, "preset", presetId,
-                ObjectStorage.orgPrefix(org) + "previews/" + Ids.newId() + "/", payload, 1);
+                ObjectStorage.orgPrefix(org) + "previews/" + Ids.newId() + "/", payload, 1,
+                !Boolean.TRUE.equals(project.getSample()));
         return jobs.get(job, actor);
     }
 
