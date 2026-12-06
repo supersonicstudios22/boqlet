@@ -17,6 +17,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "@/components/ui/input";
 import type { Schemas } from "@ifc-boq/api";
 import { LIMITS } from "@/lib/limits";
+import { useSubmitOnce } from "@/lib/submit-once";
 import { idempotencyHeaders } from "@/api/idempotency";
 import { hasExamples, pickable, ShowExamples } from "@/features/library/shared/examples";
 
@@ -87,6 +88,8 @@ export function CreateBoqDialog({
   const ruleSets = visible.filter((p) => p.kind === "rule_set" && p.latestPublishedVersion);
   const classifications = visible.filter((p) => p.kind === "classification" && p.latestPublishedVersion);
 
+  // A double click is one submit: the button's `disabled` comes a render later (QA BUG-066).
+  const once = useSubmitOnce();
   const create = useMutation({
     mutationFn: async () => {
       const inputs = {
@@ -115,7 +118,7 @@ export function CreateBoqDialog({
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (name.trim()) create.mutate();
+            if (name.trim() && once.begin()) create.mutate(undefined, { onSettled: once.end });
           }}
         >
           <DialogHeader>
