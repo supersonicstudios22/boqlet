@@ -2,6 +2,7 @@
   "generic": "Došlo je do greške. Pokušajte ponovo.",
   "network": "Server nije dostupan. Proverite vezu i pokušajte ponovo.",
   "reference": "Referenca za podršku: {id}",
+  "twoStepLink": "Otvorite prijavu u dva koraka na svom nalogu",
   "conflict": "Neko drugi je ovo u međuvremenu izmenio. Sada je prikazana najnovija verzija.",
   "limit": {
     "title": "Dostignuto je ograničenje vašeg plana",

@@ -62,7 +62,7 @@ export function TwoStepSignIn() {
   const failure = start.error ?? confirm.error ?? act.error;
   const on = status.data?.enabled === true;
   return (
-    <section className="flex flex-col gap-3" data-testid="two-step">
+    <section id="two-step" className="flex scroll-mt-16 flex-col gap-3" data-testid="two-step">
       <h2 className="label-caps">{t("title")}</h2>
       {/* On or off is said once the answer is here: "Off" while loading is wrong for a person who has it on (QA BUG-101). */}
       {status.isPending && <LoadingLines lines={2} />}

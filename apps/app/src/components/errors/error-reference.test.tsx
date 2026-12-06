@@ -16,6 +16,7 @@ vi.mock("next-intl", () => ({
 
 vi.mock("./not-found-view", () => ({ NotFoundView: () => null }));
 vi.mock("@/components/ui/button", () => ({ Button: () => null }));
+vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 
 const { ApiError } = await import("@/api/errors");
 const { InlineError } = await import("./inline-error");
@@ -45,5 +46,23 @@ describe("error reference", () => {
   });
   it("a refusal shows none", () => {
     expect(render(<InlineError error={new ApiError(409, "conflict", "", undefined, undefined, "rid")} />)).toBeNull();
+  });
+});
+
+/** QA BUG-092: "Turn on two-step sign-in on your account" leads to where it is turned on. */
+describe("an error that asks for two-step sign-in", () => {
+  const link = (code: string) => {
+    const host = document.createElement("div");
+    root = createRoot(host);
+    act(() => root!.render(<InlineError error={new ApiError(403, code, "")} onRetry={() => {}} />));
+    return host.querySelector<HTMLAnchorElement>("a");
+  };
+  it("the admin console's mfa_enrollment_required links to the account's two-step sign-in section", () => {
+    const a = link("mfa_enrollment_required");
+    expect(a?.getAttribute("href")).toBe("/account#two-step");
+    expect(a?.textContent).toBe(errors.twoStepLink);
+  });
+  it("any other refusal has no such link", () => {
+    expect(link("forbidden")).toBeNull();
   });
 });

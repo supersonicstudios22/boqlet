@@ -2,6 +2,7 @@
   "generic": "Something went wrong. Try again.",
   "network": "The server could not be reached. Check your connection and try again.",
   "reference": "Reference for support: {id}",
+  "twoStepLink": "Open two-step sign-in on your account",
   "conflict": "Someone else changed this in the meantime. The latest version is shown now.",
   "limit": {
     "title": "Your plan's limit is reached",
