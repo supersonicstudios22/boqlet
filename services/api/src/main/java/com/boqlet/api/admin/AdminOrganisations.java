@@ -139,6 +139,9 @@ class AdminOrganisations {
         if (request.getTrialEndsAt().isPresent() && request.getEndsAt().isPresent()) {
             throw invalid("invalid_body", "Set either a trial end or a pass end.");
         }
+        // QA BUG-043: an end that is already past was stored as "no end" (the plan, for good); it is refused instead.
+        if (request.getTrialEndsAt().isPresent()) future(request.getTrialEndsAt().orElse(null), "trialEndsAt");
+        if (request.getEndsAt().isPresent()) future(request.getEndsAt().orElse(null), "endsAt");
         String fallback = request.getFallbackPlanId() != null ? request.getFallbackPlanId()
                 : database.queryForObject("SELECT id FROM plans WHERE default_plan", String.class);
         if (database.queryForObject("SELECT count(*) FROM plans WHERE id = ?", Long.class, fallback) == 0) throw missing("plan");
@@ -167,7 +170,7 @@ class AdminOrganisations {
             }
         }
         // Review D-16: a future end (a trial's or a pass's) ends the plan then and drops the org to the fallback;
-        // a past or null one clears it (the org stays on its plan).
+        // null clears it (the org stays on its plan). A past one was refused above.
         if (request.getTrialEndsAt().isPresent()) {
             var end = request.getTrialEndsAt().orElse(null);
             database.update("""
@@ -373,6 +376,13 @@ class AdminOrganisations {
 
     static ApiException missing(String entity) {
         return new ApiException(HttpStatus.NOT_FOUND, "not_found", "The " + entity + " was not found.", Map.of());
+    }
+
+    /** `end` is null (no end) or later than now, by the database's clock, which also ends plans. */
+    private void future(java.time.OffsetDateTime end, String field) {
+        if (end != null && !Boolean.TRUE.equals(database.queryForObject("SELECT CAST(? AS timestamptz) > now()", Boolean.class, end))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_body", "The end must be in the future.", Map.of("field", field));
+        }
     }
 
     static ApiException invalid(String code, String text) { return new ApiException(HttpStatus.BAD_REQUEST, code, text, Map.of()); }

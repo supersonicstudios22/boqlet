@@ -103,7 +103,8 @@ plan's `trialPlanId` and `trialDays`, 1 to 365, in the admin plan editor); none 
 seed, so the platform admin switches it on. A new org then starts on the trial plan, `trialing`,
 with `endsAt` = creation + `trialDays` and `fallbackPlanId` = the default plan. A **pass** is the
 same without the trial label: the platform admin gives an org a plan until a date and the plan it
-then drops to (default: the default plan). The hourly job (`SubscriptionTerms`,
+then drops to (default: the default plan); the date is in the future (an end already past is
+`400 invalid_body`, for a pass and a trial: it used to leave the plan with no end, QA BUG-043). The hourly job (`SubscriptionTerms`,
 `BOQLET_BILLING_POLL_MS`) ends a trial or pass once its end has passed (UTC, the database's clock):
 the org drops to the fallback plan, `org.plan_ended` is audited, and the owners and admins get
 `plan.ending` notices 7 days and 1 day before (one if the trial is shorter) and `plan.ended` after

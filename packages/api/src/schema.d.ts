@@ -3464,7 +3464,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Change plan, trial or pass through the `manual` billing provider (F14). Audited, visible in the org's audit log. Review D-16: a future `trialEndsAt` or `endsAt` ends the plan then, and the org drops to `fallbackPlanId` (default: the default plan); `trialEndsAt` also marks it a trial. `null` clears the end (the org stays on the plan). Review D-18: `planId` of the org's own plan while the org keeps an earlier version of it moves the org to the plan's current version. */
+        /** @description Change plan, trial or pass through the `manual` billing provider (F14). Audited, visible in the org's audit log. Review D-16: a future `trialEndsAt` or `endsAt` ends the plan then, and the org drops to `fallbackPlanId` (default: the default plan); `trialEndsAt` also marks it a trial. `null` clears the end (the org stays on the plan); an end that is not in the future is `400 invalid_body` with `details.field` (QA BUG-043). Review D-18: `planId` of the org's own plan while the org keeps an earlier version of it moves the org to the plan's current version. */
         put: operations["adminSetSubscription"];
         post?: never;
         delete?: never;
