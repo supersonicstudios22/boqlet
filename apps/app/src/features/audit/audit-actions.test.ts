@@ -42,6 +42,17 @@ describe("audit actions", () => {
   it("the filter offers only actions Java writes", () => {
     expect(AUDIT_ACTIONS.filter((a) => !written.includes(a))).toEqual([]);
   });
+  it("two-step sign-in changes and what the system expires (BUG-013, BUG-083) are named and can be filtered, in every locale", () => {
+    const actions = ["user.mfa_enabled", "user.mfa_recovery_codes_regenerated", "user.mfa_disabled", "member.invitation_expired", "session.expired"] as const;
+    expect(written).toEqual(expect.arrayContaining([...actions]));
+    expect(actions.filter((a) => !(AUDIT_ACTIONS as readonly string[]).includes(a))).toEqual([]);
+    const messages = path.resolve(__dirname, "../../../messages");
+    // The pseudo-locale is generated from English.
+    for (const locale of readdirSync(messages).filter((l) => l !== "en-XA")) {
+      const named = (JSON.parse(readFileSync(path.join(messages, locale, "projects.json"), "utf8")) as typeof projects).activity.actions as Record<string, string>;
+      expect(actions.filter((a) => !named[a.replaceAll(".", "_")]), locale).toEqual([]);
+    }
+  });
 });
 
 describe("TF-145: element families have labels (the sheet's Family filter)", () => {

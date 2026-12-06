@@ -22,7 +22,8 @@ import { FIELD_LABELS, VALUE_LABELS, fieldChanges } from "./audit-changes";
  * against Java's sources, TF-127). Platform-admin actions are left out of the filter.
  */
 export const AUDIT_ACTIONS = [
-  "org.created", "org.updated", "org.setup_done", "org.data_export_started", "org.data_export_downloaded", "user.deleted", "member.invited", "member.invitation_resent", "member.invitation_revoked", "member.joined", "member.role_changed", "member.removed", "session.replaced",
+  "org.created", "org.updated", "org.setup_done", "org.data_export_started", "org.data_export_downloaded", "user.deleted", "user.mfa_enabled", "user.mfa_recovery_codes_regenerated", "user.mfa_disabled",
+  "member.invited", "member.invitation_resent", "member.invitation_revoked", "member.invitation_expired", "member.joined", "member.role_changed", "member.removed", "session.replaced", "session.expired",
   "project.created", "project.updated", "project.archived", "project.restored", "project.member_added", "project.member_role_changed", "project.member_removed",
   "model.created", "model.updated", "model.archived", "model_version.created", "model_version.queued", "model_version.ready", "model_version.failed", "model_version.deleted", "model_version.updated", "model_version.archived", "model_version.unarchived",
   "boq.created", "boq.updated", "boq.archived", "boq.restored", "boq.confirmed", "boq.reopened",
