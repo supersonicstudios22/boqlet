@@ -145,7 +145,7 @@ u.ok((after.reviewComments ?? []).some((c) => c.outcome === "changes_requested" 
 u.ok(v.audit(project.id, "revision.changes_requested").length === 1, "revision.changes_requested audited");
 const told = (await v.notifications(P.est)).find((x) => x.kind === "revision.changes_requested");
 u.ok(told, "the submitter is told in the app", told?.params);
-const mail = await qa.waitMail(P.est.email, /changes were requested/i, 240_000).catch(() => null);
+const mail = await qa.waitMail(P.est.email, /requested changes on a BoQ/i, 240_000).catch(() => null);
 u.ok(mail, "the submitter gets an email", mail?.subject);
 if (mail) u.ok(mail.body.includes("opening deduction"), "the email carries the reviewer's comment", mail.body.replace(/\s+/g, " ").slice(0, 300));
 const other = (await v.notifications(P.appr2)).find((x) => x.kind === "revision.changes_requested");
