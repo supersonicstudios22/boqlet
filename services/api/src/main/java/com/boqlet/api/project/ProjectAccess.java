@@ -156,6 +156,9 @@ public class ProjectAccess {
 
     public void role(Project project, String action) {
         var allowed = ACTIONS.get(action);
+        // With approval off only the lead confirms (permissions.md, footnote 2), so a refusal names the lead, not the
+        // approver, who is refused too (QA BUG-055): the same rule as the `confirm` key of `withApproval`.
+        if (action.equals("confirm") && !approvalOn(project.getOrgId())) allowed = Set.of(LEAD);
         if (!allowed.contains(project.getMyRole())) {
             // permissions.md "Errors": `{"required": "<role>"}`, the least project role that may (TF-013).
             String required = java.util.stream.Stream.of(VIEWER, ESTIMATOR, APPROVER, LEAD).filter(allowed::contains)
