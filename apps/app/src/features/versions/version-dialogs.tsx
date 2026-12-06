@@ -14,6 +14,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "@/components/ui/input";
 import { NotInModelsText } from "@/features/boq-sheet/not-in-models";
 import { LIMITS } from "@/lib/limits";
+import { useSubmitOnce } from "@/lib/submit-once";
 
 const TEXTAREA = "rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -68,9 +69,13 @@ export function SaveVersionDialog({ boq, mode, open, onOpenChange, base, approva
   // With approval on, confirming needs the approved version saved already: nothing to fill in.
   const fields = !(mode === "confirm" && approval);
   const needsTick = mode === "save" || (mode === "confirm" && !approval);
+  // A double click is one submit: the button's `disabled` comes a render later (QA BUG-090).
+  const once = useSubmitOnce();
   const run = () =>
+    once.begin() &&
     action.mutate(fields ? { ...(label.trim() && label.trim() !== revision.label ? { label: label.trim() } : {}), ...(note.trim() ? { note: note.trim() } : {}), ...(needsTick ? { notModelledConfirmed: ticked } : {}) } : {}, {
       onSuccess: () => onOpenChange(false),
+      onSettled: once.end,
     });
 
   return (
@@ -126,6 +131,8 @@ export function SubmitDialog({ boq, open, onOpenChange, base }: { boq: Boq; open
   const [text, setText] = useState("");
   const [ticked, setTicked] = useState(false);
   const submit = useSubmitForReview(boq.currentRevision.id, boq.id, boq.projectId);
+  // A double click is one submit: the button's `disabled` comes a render later, and the second request was a 409 (QA BUG-090).
+  const once = useSubmitOnce();
   return (
     <Dialog open={open} onOpenChange={(v) => !submit.isPending && onOpenChange(v)}>
       <DialogContent data-testid="submit-dialog" className="sm:max-w-xl">
@@ -133,7 +140,8 @@ export function SubmitDialog({ boq, open, onOpenChange, base }: { boq: Boq; open
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            submit.mutate({ reviewerIds: reviewers, ...(text.trim() ? { message: text.trim() } : {}), notModelledConfirmed: true }, { onSuccess: () => onOpenChange(false) });
+            if (!once.begin()) return;
+            submit.mutate({ reviewerIds: reviewers, ...(text.trim() ? { message: text.trim() } : {}), notModelledConfirmed: true }, { onSuccess: () => onOpenChange(false), onSettled: once.end });
           }}
         >
           <DialogHeader>
@@ -188,6 +196,7 @@ export function RequestChangesDialog({ boq, open, onOpenChange }: { boq: Boq; op
   const message = useErrorMessage();
   const [comment, setComment] = useState("");
   const send = useRequestChanges(boq.currentRevision.id, boq.id, boq.projectId);
+  const once = useSubmitOnce();
   return (
     <Dialog open={open} onOpenChange={(v) => !send.isPending && onOpenChange(v)}>
       <DialogContent data-testid="request-changes-dialog">
@@ -195,7 +204,7 @@ export function RequestChangesDialog({ boq, open, onOpenChange }: { boq: Boq; op
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (comment.trim()) send.mutate(comment.trim(), { onSuccess: () => onOpenChange(false) });
+            if (comment.trim() && once.begin()) send.mutate(comment.trim(), { onSuccess: () => onOpenChange(false), onSettled: once.end });
           }}
         >
           <DialogHeader>

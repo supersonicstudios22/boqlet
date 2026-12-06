@@ -11,6 +11,7 @@ import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LIMITS } from "@/lib/limits";
+import { useSubmitOnce } from "@/lib/submit-once";
 
 /**
  * Reopen a confirmed BoQ (F09 §6, lead): a reason is required and audited; a new working version is
@@ -21,6 +22,8 @@ export function ReopenBoqDialog({ boq, open, onOpenChange, forUpdate }: { boq: B
   const message = useErrorMessage();
   const client = useQueryClient();
   const [reason, setReason] = useState("");
+  // A double click is one submit: the button's `disabled` comes a render later (QA BUG-090).
+  const once = useSubmitOnce();
   const reopen = useMutation({
     mutationFn: async () => (await api.POST("/boqs/{boqId}/reopen", { params: { path: { boqId: boq.id } }, body: { reason: reason.trim() } })).data!,
     onSuccess: async (next) => {
@@ -39,7 +42,7 @@ export function ReopenBoqDialog({ boq, open, onOpenChange, forUpdate }: { boq: B
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (reason.trim()) reopen.mutate();
+            if (reason.trim() && once.begin()) reopen.mutate(undefined, { onSettled: once.end });
           }}
         >
           <DialogHeader>

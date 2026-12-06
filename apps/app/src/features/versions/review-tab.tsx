@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { ChangesTab } from "@/features/changes/changes-tab";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { LIMITS } from "@/lib/limits";
+import { useSubmitOnce } from "@/lib/submit-once";
 
 /**
  * The review screen (F09 §4), under the header's review strip (the actions): the comments (overall or on a line), what the version
@@ -30,6 +31,8 @@ export function ReviewTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefin
   const overrides = useOverrides(boq.id);
   const manual = useManualItems(boq.id);
   const comment = useReviewComment(revision.id, boq.id, boq.projectId);
+  // A double click is one comment: the button's `disabled` comes a render later (QA BUG-090).
+  const once = useSubmitOnce();
   const [text, setText] = useState("");
   const [lineKey, setLineKey] = useState("");
   const describe = useMemo(() => new Map((lines.data ?? []).map((l) => [l.key, l.description])), [lines.data]);
@@ -62,8 +65,8 @@ export function ReviewTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefin
             className="flex max-w-2xl flex-col gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!text.trim()) return;
-              comment.mutate({ text: text.trim(), ...(lineKey ? { lineKey } : {}) }, { onSuccess: () => setText("") });
+              if (!text.trim() || !once.begin()) return;
+              comment.mutate({ text: text.trim(), ...(lineKey ? { lineKey } : {}) }, { onSuccess: () => setText(""), onSettled: once.end });
             }}
           >
             <label className="flex flex-col gap-1">
