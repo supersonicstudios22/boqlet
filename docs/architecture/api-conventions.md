@@ -53,6 +53,8 @@ checks part of them (`tests/contract`, docs/testing/README.md).
   are JSON numbers as the engine emits them (already rounded by the rule set).
 - `PATCH` is a JSON merge patch (only the fields sent change). `PUT` replaces.
 - Unknown fields in requests are rejected with `400 unknown_field` (catches client typos).
+- An integer field of a request body takes a whole number: a fraction (`720.5`) is `400 invalid_body`, never cut off
+  (`720.0` is still an integer; `http/WholeNumbers`, QA BUG-087).
 - Responses carry a `permissions` object on projects, BoQs, revisions and presets, and on module resources (UI hints
   only; the server enforces anyway).
 
