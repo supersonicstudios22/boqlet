@@ -29,6 +29,7 @@ import { PromoteDialog } from "./promote-dialog";
 import { useAnswerContext } from "./use-answer-context";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { promotesDirectly } from "@/features/decisions/decision-actions";
 
 /**
  * S12b Questions (F05 §1–6): the current run's questions joined with the project's decisions,
@@ -51,7 +52,8 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
   const projectLocale = useProject(boq.projectId).data?.locale;
   const updateInputs = useUpdateInputs(revision.id, boq.id);
   const canAnswer = revision.permissions.answerQuestions === true;
-  const canPromote = orgCan("promoteDecisions");
+  // Not while library changes need a second person: the answer is proposed, from the Decisions page (QA BUG-023).
+  const canPromote = promotesDirectly(orgCan("promoteDecisions"), org);
 
   const [kind, setKind] = useState("");
   // review C-19: a federated run's questions by model

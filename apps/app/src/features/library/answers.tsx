@@ -17,6 +17,7 @@ import { PromoteDialog } from "@/features/questions/promote-dialog";
 import { decisionMessage, describeAnswer } from "@/features/questions/model";
 import { useEngineMessage } from "@/i18n/engine-message";
 import { LIMITS } from "@/lib/limits";
+import { promotesDirectly } from "@/features/decisions/decision-actions";
 
 /**
  * Review D-24/D-26 (LEAD-003, LEAD-005): the Library's "Answers across projects". The open proposals from the projects,
@@ -85,7 +86,7 @@ export function AnswersAcrossProjects() {
           <>
             <ul className="flex flex-col" data-testid="answer-groups">
               {answers.data.items.map((g) => (
-                <GroupRow key={g.questionId} group={g} orgSlug={org.slug} text={(a) => text(a, g.answerType)} onPromote={setPromoting} />
+                <GroupRow key={g.questionId} group={g} orgSlug={org.slug} text={(a) => text(a, g.answerType)} onPromote={promotesDirectly(allowed, org) ? setPromoting : undefined} />
               ))}
             </ul>
             {answers.data.truncated && <p className="text-muted-foreground">{t("truncated")}</p>}
@@ -128,7 +129,7 @@ function ProposalRow({ proposal: p, answer, onDecide }: { proposal: DecisionProp
   );
 }
 
-function GroupRow({ group: g, orgSlug, text, onPromote }: { group: OrgAnswerGroup; orgSlug: string; text: (answer: Answer) => string; onPromote: (decisionId: string) => void }) {
+function GroupRow({ group: g, orgSlug, text, onPromote }: { group: OrgAnswerGroup; orgSlug: string; text: (answer: Answer) => string; onPromote?: (decisionId: string) => void }) {
   const t = useTranslations("library.answers");
   const tq = useTranslations("questions");
   const sentence = useEngineMessage();
@@ -153,7 +154,8 @@ function GroupRow({ group: g, orgSlug, text, onPromote }: { group: OrgAnswerGrou
                   {d.projectName}
                 </Link>
                 {d.decidedBy && <span className="text-muted-foreground">({d.decidedBy.name})</span>}
-                {name && typeof a.answer === "string" && !d.promoted && (
+                {/* Not while library changes need a second person: proposed from the project's Decisions (QA BUG-023). */}
+                {onPromote && name && typeof a.answer === "string" && !d.promoted && (
                   <Button variant="ghost" size="sm" onClick={() => onPromote(d.decisionId)} data-testid="group-promote">
                     {t("promote")}
                   </Button>

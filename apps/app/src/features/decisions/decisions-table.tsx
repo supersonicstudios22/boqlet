@@ -21,6 +21,7 @@ import { useEngineMessage } from "@/i18n/engine-message";
 import { PromoteDialog } from "@/features/questions/promote-dialog";
 import { ProposeDialog } from "@/features/questions/propose-dialog";
 import { LIMITS } from "@/lib/limits";
+import { firmActions } from "./decision-actions";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 
@@ -139,9 +140,9 @@ export function DecisionsTable() {
           renderRow={(d) => {
               const shownAnswer = describeAnswer(d.answer, d.answerType, { terms: byId, locale });
               const termGone = d.kind === "unknown_name" && typeof d.answer === "string" && terms.isSuccess && !byId.has(d.answer);
-              const promotable = orgCan("promoteDecisions") && d.kind === "unknown_name" && typeof d.answer === "string";
-              // review D-24: anyone who answers here may propose an answer for the firm; a library editor promotes a name directly
-              const proposable = (canAnswer || orgCan("promoteDecisions")) && !promotable && d.proposal?.status !== "open";
+              // review D-24: anyone who answers here may propose an answer for the firm; a library editor promotes a name
+              // directly, unless the org asks for a second person on library changes: then it is proposed too (QA BUG-023)
+              const { promote: promotable, propose: proposable } = firmActions(d, { canAnswer, canPromote: orgCan("promoteDecisions"), libraryApproval: org.settings?.libraryApproval === true });
               const others = d.otherAnswers ?? [];
               return (
                 <div className={cn(DECISION_GRID, "border-b border-border py-1.5")} data-testid="decision-row" data-question-id={d.questionId}>
