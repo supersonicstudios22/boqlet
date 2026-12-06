@@ -27,7 +27,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
  * What a line edit and a manual line may hold. QA BUG-031: a unit outside the unit registry (`packages/types`
- * `UNITS`, read from the generated schema) is refused, {@code 400 invalid_unit}.
+ * `UNITS`, read from the generated schema) is refused, {@code 400 invalid_unit}. QA BUG-073: a quantity (or a manual
+ * line's amount) of 10^12 or more is refused, {@code 400 invalid_quantity}.
  */
 @SpringBootTest(properties = {"BOQLET_NATIVE_AUTH=true", "BOQLET_APP_URL=" + LineEditLimitsTest.ORIGIN,
         "boqlet.auth.invitation-secret=line-edit-limits-test-signing-secret-2026", "boqlet.auth.platform-admin-mfa=false"})
@@ -89,6 +90,30 @@ class LineEditLimitsTest {
                     .append("\",\"kind\":\"other\",\"description\":\"Extra\",\"unit\":\"").append(unit.asText()).append("\",\"quantity\":1}}");
         }
         ok(batch("{\"overrides\":[" + edits + "],\"manualItems\":[" + manual + "]}"), 200);
+    }
+
+    /** QA BUG-073: 20 digits were stored, rounded to what a double holds. */
+    @Test
+    void aQuantityOfATrillionOrMoreIsRefused() throws Exception {
+        for (String huge : new String[]{"12345678901234567890", "1e20", "1000000000000", "1000000000000.5"}) {
+            var error = refused(batch("{\"overrides\":[{\"lineKey\":\"wall-1\",\"quantity\":" + huge + ",\"reason\":\"Checked\"}]}"), 400, "invalid_quantity");
+            assertThat(error.path("details").path("below").decimalValue()).isEqualByComparingTo("1000000000000");
+            refused(send(post("/api/v1/boqs/" + boq + "/overrides"), "{\"lineKey\":\"wall-1\",\"quantity\":" + huge + ",\"reason\":\"Checked\"}"),
+                    400, "invalid_quantity");
+            for (String field : new String[]{"quantity", "amount"}) {
+                refused(batch("{\"manualItems\":[{\"item\":{\"id\":\"extra-1\",\"kind\":\"other\",\"description\":\"Extra\",\"unit\":\"m\",\"" + field + "\":" + huge + "}}]}"),
+                        400, "invalid_quantity");
+            }
+        }
+        assertThat(db.queryForObject("SELECT (SELECT count(*) FROM line_overrides WHERE boq_id = ?::uuid) + (SELECT count(*) FROM manual_items WHERE boq_id = ?::uuid)",
+                Integer.class, boq, boq)).as("nothing stored").isZero();
+
+        // The largest quantity taken is stored as sent.
+        ok(batch("""
+                {"overrides":[{"lineKey":"wall-1","quantity":999999999999.999,"reason":"Checked"}],
+                 "manualItems":[{"item":{"id":"extra-1","kind":"other","description":"Extra","unit":"m","quantity":999999999999.999,"amount":0.5}}]}
+                """), 200);
+        assertThat(db.queryForObject("SELECT edit->>'quantity' FROM line_overrides WHERE boq_id = ?::uuid", String.class, boq)).isEqualTo("999999999999.999");
     }
 
     private MockHttpServletResponse batch(String body) throws Exception {

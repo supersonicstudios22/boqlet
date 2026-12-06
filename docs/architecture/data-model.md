@@ -253,7 +253,7 @@ current rows only.
 | id | uuid | |
 | boqId | uuid | |
 | lineKey | string | unique per BoQ; all edits of one line live in one row |
-| quantity | number \| null? | absent = not edited; null = force flagged |
+| quantity | number \| null? | absent = not edited; null = force flagged; zero or more and below 10^12 (`400 invalid_quantity`, `details.below`; a manual line's quantity and amount the same, QA BUG-073) |
 | description | string? | replaces the shown text (item text or line text) |
 | unit | string? | only together with `quantity` (`409 unit_needs_quantity`); a unit of the unit registry (`packages/types/src/units.ts`), another text is `400 invalid_unit` with the registry's units in `details.allowed` (QA BUG-031; a manual line's unit the same) |
 | codes | `Record<system, code>`? | moves the line to another section in that classification |

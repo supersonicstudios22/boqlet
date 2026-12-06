@@ -10,6 +10,7 @@ import com.boqlet.api.realtime.Realtime;
 import com.boqlet.contract.model.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.math.BigDecimal;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -250,7 +251,7 @@ class Adjustments {
             var quantity = input.getQuantity().get();
             if (quantity == null) output.putNull("quantity");
             else if (quantity.signum() < 0) throw bad("invalid_quantity", "Enter a quantity of zero or more.");
-            else output.put("quantity", quantity);
+            else output.put("quantity", inRange(quantity));
         }
         if (input.getUnit() != null) {
             if (!suppliedQuantity) throw BoqAccess.failure(HttpStatus.CONFLICT, "unit_needs_quantity", "A unit change needs a quantity.");
@@ -333,6 +334,7 @@ class Adjustments {
         if (item.hasNonNull("quantity") && (!item.get("quantity").isNumber() || item.get("quantity").decimalValue().signum() < 0)) {
             throw bad("invalid_quantity", "Enter a quantity of zero or more.");
         }
+        for (String number : List.of("quantity", "amount")) if (item.path(number).isNumber()) inRange(item.get(number).decimalValue());
         var output = json.object(Map.of("item", item));
         if (input.getCodes() != null && !input.getCodes().isEmpty()) {
             codes.check(input.getCodes());
@@ -501,6 +503,20 @@ class Adjustments {
         }
         if (after.size() > keys.size()) out.addObject().put("more", after.size() - keys.size());
         return out;
+    }
+
+    /**
+     * QA BUG-073: a quantity (and a manual line's amount) is below 10^12, where a JSON number still keeps three
+     * decimals exactly in every client; a larger one (20 typed digits) was stored with its last digits rounded away.
+     */
+    static final BigDecimal QUANTITY_LIMIT = BigDecimal.valueOf(1_000_000_000_000L);
+
+    private static BigDecimal inRange(BigDecimal number) {
+        if (number.abs().compareTo(QUANTITY_LIMIT) >= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_quantity", "Enter a number below 1,000,000,000,000.",
+                    Map.of("below", QUANTITY_LIMIT));
+        }
+        return number;
     }
 
     private static String required(String text, String message) {
