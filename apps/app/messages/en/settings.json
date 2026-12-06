@@ -123,6 +123,8 @@
     "roleOf": "Role of {name}",
     "remove": "Remove",
     "removeOf": "Remove {name}",
+    "removeTitle": "Remove {name} from {org}?",
+    "removeBody": "They lose access to this organisation and all their project roles in it. Inviting them again does not bring the project roles back.",
     "invitations": "Invitations",
     "noInvitations": "No open invitations.",
     "status": "Status",

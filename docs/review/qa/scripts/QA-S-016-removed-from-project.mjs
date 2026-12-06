@@ -59,6 +59,7 @@ try {
   const row = lp.getByTestId(`project-member-${est.email}`);
   await row.waitFor({ timeout: 20000 });
   await row.getByRole("button", { name: /remove/i }).click();
+  await lp.getByTestId("project-member-remove-confirm").click(); // BUG-014: removing asks first
   await row.waitFor({ state: "detached", timeout: 15000 }).catch(() => {});
   t.ok(await lp.getByTestId(`project-member-${est.email}`).count() === 0, "the lead removes the estimator on project settings");
   await lctx.close();

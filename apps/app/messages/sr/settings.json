@@ -123,6 +123,8 @@
     "roleOf": "Uloga: {name}",
     "remove": "Ukloni",
     "removeOf": "Ukloni: {name}",
+    "removeTitle": "Ukloniti korisnika {name} iz organizacije {org}?",
+    "removeBody": "Gubi pristup ovoj organizaciji i sve svoje uloge na njenim projektima. Novi poziv ne vraća uloge na projektima.",
     "invitations": "Pozivnice",
     "noInvitations": "Nema otvorenih pozivnica.",
     "status": "Status",

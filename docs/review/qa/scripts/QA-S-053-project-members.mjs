@@ -78,6 +78,7 @@ t.ok(bogus.status >= 400 && bogus.status < 500, "single add of an unknown id: 4x
 await page.locator(`[data-testid="project-member-pick-${ppl.e.email}"]`).check();
 await page.locator(`[data-testid="project-member-pick-${ppl.f.email}"]`).check();
 await page.click('[data-testid="project-remove-selected"]');
+await page.click('[data-testid="project-remove-selected-confirm"]'); // BUG-014: removing asks first
 await page.waitForTimeout(2000);
 m = await qa.must(lead, "GET", `/projects/${project.id}/members`);
 t.ok(!role(ppl.e) && !role(ppl.f), "UI: E and F removed together", m.map((x) => x.user.name));

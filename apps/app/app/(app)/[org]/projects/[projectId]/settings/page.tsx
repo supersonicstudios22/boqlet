@@ -10,6 +10,7 @@ import { keys } from "@/api/keys";
 import { useProjectMembers, useProjects } from "@/api/hooks/projects";
 import { useTeams } from "@/features/settings/teams-settings";
 import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
@@ -271,9 +272,19 @@ function Members() {
             </div>
           </Field>
           {picked.length > 0 && (
-            <Button variant="outline" className="ml-auto" disabled={removeMany.isPending} onClick={() => removeMany.mutate(picked)} data-testid="project-remove-selected">
-              {t("removeSelected", { n: picked.length })}
-            </Button>
+            <ConfirmDialog
+              trigger={
+                <Button variant="outline" className="ml-auto" disabled={removeMany.isPending} data-testid="project-remove-selected">
+                  {t("removeSelected", { n: picked.length })}
+                </Button>
+              }
+              title={t("removeSelectedTitle", { n: picked.length, project: project.name })}
+              body={t("removeSelectedBody")}
+              confirm={t("removeSelected", { n: picked.length })}
+              destructive
+              testId="project-remove-selected-confirm"
+              onConfirm={() => removeMany.mutateAsync(picked)}
+            />
           )}
         </div>
       )}
@@ -327,9 +338,15 @@ function Members() {
               </TableCell>
               <TableCell className="text-right">
                 {manage && (
-                  <Button variant="ghost" onClick={() => remove.mutate(m.user.id)}>
-                    {t("remove")}
-                  </Button>
+                  <ConfirmDialog
+                    trigger={<Button variant="ghost">{t("remove")}</Button>}
+                    title={t("removeTitle", { name: m.user.name, project: project.name })}
+                    body={t("removeBody")}
+                    confirm={t("remove")}
+                    destructive
+                    testId="project-member-remove-confirm"
+                    onConfirm={() => remove.mutateAsync(m.user.id)}
+                  />
                 )}
               </TableCell>
             </TableRow>

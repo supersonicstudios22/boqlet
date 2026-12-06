@@ -10,6 +10,7 @@ import { freeSeatRoles, useEntitlements, useQuota } from "@/api/hooks/billing";
 import { isApiError } from "@/api/errors";
 import { keys } from "@/api/keys";
 import { useMe } from "@/api/hooks/me";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
@@ -229,9 +230,19 @@ export function MembersSettings() {
                   <TableCell className="tabular-nums">{m.lastActiveAt ? relativeTime(m.lastActiveAt) : t("never")}</TableCell>
                   <TableCell className="text-right">
                     {canEdit && (
-                      <Button variant="ghost" onClick={() => removeMember.mutate(m.user.id)} aria-label={t("removeOf", { name: m.user.name })}>
-                        {t("remove")}
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button variant="ghost" aria-label={t("removeOf", { name: m.user.name })}>
+                            {t("remove")}
+                          </Button>
+                        }
+                        title={t("removeTitle", { name: m.user.name, org: org.name })}
+                        body={t("removeBody")}
+                        confirm={t("remove")}
+                        destructive
+                        testId="member-remove-confirm"
+                        onConfirm={() => removeMember.mutateAsync(m.user.id)}
+                      />
                     )}
                   </TableCell>
                 </TableRow>
