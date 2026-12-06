@@ -8,7 +8,9 @@ import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { InlineError } from "@/components/errors/inline-error";
 import { useErrorMessage } from "@/components/errors/use-error-message";
+import { LoadingLines } from "@/components/loading";
 import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
@@ -54,6 +56,8 @@ export function TeamsSettings() {
         {manage && <TeamDialog />}
       </div>
       <p className="max-w-2xl text-muted-foreground">{t("hint")}</p>
+      {teams.isPending && <LoadingLines lines={2} />}
+      {teams.isError && <InlineError error={teams.error} onRetry={() => teams.refetch()} />}
       {teams.data?.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
       {!!teams.data?.length && (
         <Table data-testid="teams-table">

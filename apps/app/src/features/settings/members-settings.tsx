@@ -20,6 +20,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useOrg } from "@/features/orgs/org-context";
 import { orgCan, type OrgRole } from "@/lib/permissions";
 import { InlineError } from "@/components/errors/inline-error";
+import { LoadingLines } from "@/components/loading";
 import { idempotencyHeaders } from "@/api/idempotency";
 import type { Schemas } from "@ifc-boq/api";
 import { useProjects } from "@/api/hooks/projects";
@@ -195,66 +196,69 @@ export function MembersSettings() {
         {members.isError && (
           <InlineError error={members.error} onRetry={() => members.refetch()} />
         )}
-        <Table data-testid="members-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="label-caps">{t("name")}</TableHead>
-              <TableHead className="label-caps">{t("email")}</TableHead>
-              <TableHead className="label-caps">{t("role")}</TableHead>
-              <TableHead className="label-caps">{t("joined")}</TableHead>
-              <TableHead className="label-caps">{t("lastActive")}</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {(members.data ?? []).map((m) => {
-              const self = m.user.id === me.data?.user.id;
-              const canEdit = manage && !self && (m.role !== "owner" || orgCan(myRole, "makeOwner"));
-              return (
-                <TableRow key={m.user.id} data-testid={`member-${m.user.email}`}>
-                  <TableCell>{m.user.name}</TableCell>
-                  <TableCell className="text-muted-foreground">{m.user.email}</TableCell>
-                  <TableCell>
-                    {canEdit ? (
-                      <NativeSelect
-                        aria-label={t("roleOf", { name: m.user.name })}
-                        value={m.role}
-                        onChange={(e) => changeRole.mutate({ userId: m.user.id, role: e.target.value as OrgRole })}
-                      >
-                        {assignable.concat(assignable.includes(m.role) ? [] : [m.role]).map((r) => (
-                          <option key={r} value={r}>
-                            {roles(r)}
-                          </option>
-                        ))}
-                      </NativeSelect>
-                    ) : (
-                      roles(m.role)
-                    )}
-                  </TableCell>
-                  <TableCell className="tabular-nums">{format.dateTime(new Date(m.createdAt), { dateStyle: "medium" })}</TableCell>
-                  <TableCell className="tabular-nums">{m.lastActiveAt ? relativeTime(m.lastActiveAt) : t("never")}</TableCell>
-                  <TableCell className="text-right">
-                    {canEdit && (
-                      <ConfirmDialog
-                        trigger={
-                          <Button variant="ghost" aria-label={t("removeOf", { name: m.user.name })}>
-                            {t("remove")}
-                          </Button>
-                        }
-                        title={t("removeTitle", { name: m.user.name, org: org.name })}
-                        body={t("removeBody")}
-                        confirm={t("remove")}
-                        destructive
-                        testId="member-remove-confirm"
-                        onConfirm={() => removeMember.mutateAsync(m.user.id)}
-                      />
-                    )}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+        {members.isPending && <LoadingLines />}
+        {members.data && (
+          <Table data-testid="members-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="label-caps">{t("name")}</TableHead>
+                <TableHead className="label-caps">{t("email")}</TableHead>
+                <TableHead className="label-caps">{t("role")}</TableHead>
+                <TableHead className="label-caps">{t("joined")}</TableHead>
+                <TableHead className="label-caps">{t("lastActive")}</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {members.data.map((m) => {
+                const self = m.user.id === me.data?.user.id;
+                const canEdit = manage && !self && (m.role !== "owner" || orgCan(myRole, "makeOwner"));
+                return (
+                  <TableRow key={m.user.id} data-testid={`member-${m.user.email}`}>
+                    <TableCell>{m.user.name}</TableCell>
+                    <TableCell className="text-muted-foreground">{m.user.email}</TableCell>
+                    <TableCell>
+                      {canEdit ? (
+                        <NativeSelect
+                          aria-label={t("roleOf", { name: m.user.name })}
+                          value={m.role}
+                          onChange={(e) => changeRole.mutate({ userId: m.user.id, role: e.target.value as OrgRole })}
+                        >
+                          {assignable.concat(assignable.includes(m.role) ? [] : [m.role]).map((r) => (
+                            <option key={r} value={r}>
+                              {roles(r)}
+                            </option>
+                          ))}
+                        </NativeSelect>
+                      ) : (
+                        roles(m.role)
+                      )}
+                    </TableCell>
+                    <TableCell className="tabular-nums">{format.dateTime(new Date(m.createdAt), { dateStyle: "medium" })}</TableCell>
+                    <TableCell className="tabular-nums">{m.lastActiveAt ? relativeTime(m.lastActiveAt) : t("never")}</TableCell>
+                    <TableCell className="text-right">
+                      {canEdit && (
+                        <ConfirmDialog
+                          trigger={
+                            <Button variant="ghost" aria-label={t("removeOf", { name: m.user.name })}>
+                              {t("remove")}
+                            </Button>
+                          }
+                          title={t("removeTitle", { name: m.user.name, org: org.name })}
+                          body={t("removeBody")}
+                          confirm={t("remove")}
+                          destructive
+                          testId="member-remove-confirm"
+                          onConfirm={() => removeMember.mutateAsync(m.user.id)}
+                        />
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        )}
       </section>
 
       <TeamsSettings />
@@ -262,6 +266,8 @@ export function MembersSettings() {
       {manage && (
         <section className="flex flex-col gap-3">
           <h2 className="label-caps">{t("invitations")}</h2>
+          {invitations.isPending && <LoadingLines lines={2} />}
+          {invitations.isError && <InlineError error={invitations.error} onRetry={() => invitations.refetch()} />}
           {invitations.data?.length === 0 && <p className="text-muted-foreground">{t("noInvitations")}</p>}
           {!!invitations.data?.length && (
             <Table data-testid="invitations-table">

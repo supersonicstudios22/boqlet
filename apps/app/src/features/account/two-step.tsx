@@ -9,7 +9,9 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { api } from "@/api/client";
+import { InlineError } from "@/components/errors/inline-error";
 import { useErrorMessage } from "@/components/errors/use-error-message";
+import { LoadingLines } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -62,7 +64,10 @@ export function TwoStepSignIn() {
   return (
     <section className="flex flex-col gap-3" data-testid="two-step">
       <h2 className="label-caps">{t("title")}</h2>
-      <p className="text-muted-foreground">{on ? t("on", { left: status.data?.recoveryCodesLeft ?? 0 }) : t("off")}</p>
+      {/* On or off is said once the answer is here: "Off" while loading is wrong for a person who has it on (QA BUG-101). */}
+      {status.isPending && <LoadingLines lines={2} />}
+      {status.isError && <InlineError error={status.error} onRetry={() => status.refetch()} />}
+      {status.data && <p className="text-muted-foreground">{on ? t("on", { left: status.data.recoveryCodesLeft ?? 0 }) : t("off")}</p>}
       {codes && (
         <div className="flex flex-col gap-2 border-l-2 border-[var(--status-attention)] pl-3" data-testid="two-step-codes">
           <p>{t("codesIntro")}</p>
@@ -73,8 +78,8 @@ export function TwoStepSignIn() {
           </ul>
         </div>
       )}
-      {!on && !setup && (
-        <Button className="self-start" variant="outline" onClick={() => start.mutate()} disabled={start.isPending || status.isPending} data-testid="two-step-start">
+      {status.data && !on && !setup && (
+        <Button className="self-start" variant="outline" onClick={() => start.mutate()} disabled={start.isPending} data-testid="two-step-start">
           {t("start")}
         </Button>
       )}

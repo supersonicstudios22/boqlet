@@ -6,7 +6,7 @@ import settings from "../../../messages/en/settings.json";
 import common from "../../../messages/en/common.json";
 import projects from "../../../messages/en/projects.json";
 
-/** Settings › Members (S22): what the page does around its requests (QA BUG-014, BUG-016). */
+/** Settings › Members (S22): what the page does around its requests (QA BUG-014, BUG-016, BUG-101). */
 
 vi.mock("next-intl", async () => {
   const { createTranslator } = await import("use-intl/core");
@@ -133,5 +133,25 @@ describe("BUG-016 the seat quota follows a change at once", () => {
     render();
     await click(host.querySelector('[data-testid="member-u2@example.com"] [data-testid="member-remove-confirm"]'));
     expect(entitlementsRefetched()).toBe(true);
+  });
+});
+
+describe("BUG-101 the lists while they load", () => {
+  it("members, teams and invitations each show a busy region, not an empty table or an empty-list text", () => {
+    state.queries = { members: { isPending: true }, invitations: { isPending: true }, teams: { isPending: true } };
+    render();
+    expect(host.querySelectorAll('[aria-busy="true"]').length).toBe(3);
+    expect(host.querySelector('[data-testid="members-table"]')).toBeNull();
+    expect(host.textContent).not.toContain(settings.members.noInvitations);
+  });
+  it("a failed teams or invitations list shows its error", () => {
+    state.queries = { members: { data: [] }, invitations: { isError: true }, teams: { isError: true } };
+    render();
+    expect(host.querySelectorAll('[data-testid="inline-error"]').length).toBe(2);
+  });
+  it("loaded lists show no busy region", () => {
+    render();
+    expect(host.querySelector('[aria-busy="true"]')).toBeNull();
+    expect(host.querySelector('[data-testid="members-table"]')).not.toBeNull();
   });
 });
