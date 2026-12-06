@@ -161,10 +161,14 @@ public class BoqAccess {
                 && Boolean.TRUE.equals(loads.org(scope.project().getOrgId()).org().getSettings().getApproverNotSaver());
     }
 
-    List<Boq> list(UUID project, UUID actor) {
+    /**
+     * The project's BoQs; the archived ones only when asked for (QA BUG-007: the list never had them, so the app's
+     * "Show archived" had nothing to show and an archived BoQ could be reached only by its address).
+     */
+    List<Boq> list(UUID project, UUID actor, boolean includeArchived) {
         Project visible = projects.require(project, actor);
-        var bills = database.query("SELECT * FROM boqs WHERE project_id = ? AND NOT archived ORDER BY created_at, id",
-                this::billRow, project);
+        var bills = database.query("SELECT * FROM boqs WHERE project_id = ?" + (includeArchived ? "" : " AND NOT archived")
+                + " ORDER BY created_at, id", this::billRow, project);
         // Review B-20: everything the views read, for every BoQ at once, so the list costs a fixed number of queries.
         var loads = new Loads(actor);
         loads.versions(bills.stream().map(Bill::current).toList());

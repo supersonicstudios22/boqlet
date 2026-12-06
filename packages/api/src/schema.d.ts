@@ -1894,6 +1894,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description The project's BoQs that are not archived; with `includeArchived` the archived ones too (`archived: true`), so the list can offer them for opening and restoring (F04 §6). */
         get: operations["listBoqs"];
         put?: never;
         post: operations["createBoq"];
@@ -10790,7 +10791,9 @@ export interface operations {
     };
     listBoqs: {
         parameters: {
-            query?: never;
+            query?: {
+                includeArchived?: boolean;
+            };
             header?: never;
             path: {
                 projectId: components["parameters"]["ProjectId"];

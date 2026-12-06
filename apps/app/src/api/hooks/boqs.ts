@@ -16,10 +16,17 @@ export type Run = Schemas["Run"];
 export type Preset = Schemas["Preset"];
 export type PresetKind = Schemas["PresetKind"];
 
-export function useBoqs(projectId: string) {
+/**
+ * The project's BoQs. The API leaves archived ones out unless asked: the BoQs list asks for them
+ * (`includeArchived`) to offer "Show archived" (QA BUG-007); every other reader wants only the live ones.
+ * Both keys start with `keys.boqs(projectId)`, so one invalidation refreshes both.
+ */
+export function useBoqs(projectId: string, options?: { includeArchived?: boolean }) {
+  const includeArchived = options?.includeArchived === true;
   return useQuery({
-    queryKey: keys.boqs(projectId),
-    queryFn: async () => (await api.GET("/projects/{projectId}/boqs", { params: { path: { projectId } } })).data!,
+    queryKey: includeArchived ? [...keys.boqs(projectId), "with-archived"] : keys.boqs(projectId),
+    queryFn: async () =>
+      (await api.GET("/projects/{projectId}/boqs", { params: { path: { projectId }, query: includeArchived ? { includeArchived: true } : {} } })).data!,
   });
 }
 

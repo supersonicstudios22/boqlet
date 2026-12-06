@@ -85,6 +85,34 @@ test("TF-106: without WebGL the viewer says so and lists the elements; picking o
   }
 });
 
+test("QA BUG-007: an archived BoQ leaves the list, is found under Show archived and restored from its menu", async ({ page }) => {
+  const owner = await newPerson("Ana Archive");
+  const org = await createOrg(owner, "Archive Firm");
+  const project = await apiAs<{ id: string }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Variants" });
+  const boq = await apiAs<{ id: string }>(owner, "POST", `/projects/${project.id}/boqs`, { name: "Abandoned variant" });
+  await useSession(page.context(), owner);
+  const list = `/${org.slug}/projects/${project.id}/boqs`;
+  await page.goto(`${list}/${boq.id}`);
+  await page.getByTestId("boq-menu").click();
+  await page.getByTestId("archive-boq").click();
+  await expect(page.getByTestId("boq-menu")).toBeVisible();
+  await expect.poll(async () => (await apiAs<{ archived: boolean }>(owner, "GET", `/boqs/${boq.id}`)).archived).toBe(true);
+
+  await page.goto(list);
+  await expect(page.getByTestId("show-archived")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-testid^="boq-row-"]')).toHaveCount(0);
+  await page.getByTestId("show-archived").check();
+  const row = page.getByTestId("boq-row-Abandoned variant");
+  await expect(row).toBeVisible();
+  await row.getByRole("link").first().click();
+  await page.getByTestId("boq-menu").click();
+  await page.getByTestId("restore-boq").click();
+  await expect.poll(async () => (await apiAs<{ archived: boolean }>(owner, "GET", `/boqs/${boq.id}`)).archived).toBe(false);
+  await page.goto(list);
+  await expect(page.getByTestId("boq-row-Abandoned variant")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("show-archived")).toHaveCount(0);
+});
+
 test("TF-017 / TF-019: a project the API can't load says so with Try again, and recovers", async ({ page }) => {
   const { owner, projectUrl } = await sampleBoq("Rory Retry");
   await useSession(page.context(), owner);

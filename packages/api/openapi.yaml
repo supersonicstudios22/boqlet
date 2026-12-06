@@ -2002,6 +2002,11 @@ paths:
     get:
       tags: [boqs]
       operationId: listBoqs
+      description: >-
+        The project's BoQs that are not archived; with `includeArchived` the archived ones too (`archived: true`), so
+        the list can offer them for opening and restoring (F04 §6).
+      parameters:
+        - { name: includeArchived, in: query, schema: { type: boolean } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Boq" } } } } }
     post:

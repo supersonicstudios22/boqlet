@@ -303,8 +303,14 @@ describe("Archive and permissions (F04 §6, permissions.md)", () => {
     const write = await client(owner.token).POST("/revisions/{revisionId}/runs", { params: { path: { revisionId: boq.currentRevision.id } } });
     expect(write.response.status).toBe(409);
     expect(write.error).toMatchObject({ code: "boq_archived" });
+    // QA BUG-007: the list leaves it out, and has it (flagged) when asked, so the app can offer "Show archived".
+    const listed = async (includeArchived?: boolean) =>
+      (await client(owner.token).GET("/projects/{projectId}/boqs", { params: { path: { projectId: boq.projectId }, query: { includeArchived } } })).data!;
+    expect((await listed()).some((b) => b.id === boq.id)).toBe(false);
+    expect((await listed(true)).find((b) => b.id === boq.id)).toMatchObject({ archived: true });
     const restored = await client(owner.token).PATCH("/boqs/{boqId}", { params: { path: { boqId: boq.id } }, body: { archived: false } });
     expect(restored.data!.archived).toBe(false);
+    expect((await listed()).some((b) => b.id === boq.id)).toBe(true);
   });
 
   it("on the seeded Duplex: an estimator creates BoQs; an approver and a viewer can't (403)", async () => {

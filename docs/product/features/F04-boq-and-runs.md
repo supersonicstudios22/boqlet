@@ -67,7 +67,10 @@ run. The result is either complete or needs input.
 5. **Run history:** list of runs per revision (time, who, status, line count, flagged count,
    duration), open any old run read-only, compare two (F08).
 6. **Archive a BoQ** (lead): hides it from the BoQ list (e.g. an abandoned variant) and makes it
-   read-only; restore with `PATCH /boqs/{boqId}` `{archived: false}`. Different from confirming
+   read-only; restore with `PATCH /boqs/{boqId}` `{archived: false}`. The list offers "Show archived"
+   when the project has one (`GET /projects/{projectId}/boqs?includeArchived=true`; without the
+   parameter archived BoQs are left out, QA BUG-007); the lead opens it from there and restores it
+   from its menu. Different from confirming
    (F09 §5, "done") and from archiving the whole project (F02 §7).
 7. **Several BoQs per project:** e.g. "Cost check" under one rule set and "Tender BoQ" under
    another, both from the same models and the same project decisions.

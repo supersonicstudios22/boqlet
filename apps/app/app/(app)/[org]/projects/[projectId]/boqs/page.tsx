@@ -21,7 +21,8 @@ export default function BoqsPage() {
   const relative = useRelativeTime();
   const { org } = useOrg();
   const { project, can } = useProjectScope();
-  const boqs = useBoqs(project.id);
+  // The archived ones too (QA BUG-007): hidden until "Show archived", which is offered when there is one.
+  const boqs = useBoqs(project.id, { includeArchived: true });
   const models = useModels(project.id);
   const [creating, setCreating] = useState(false);
   const newBoq = useRef<HTMLButtonElement>(null);

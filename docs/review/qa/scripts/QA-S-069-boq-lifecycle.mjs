@@ -85,7 +85,11 @@ try {
   await lpage.getByTestId("new-boq").waitFor({ timeout: 15_000 });
   await qa.sleep(2500);
   t.ok(await lpage.locator('[data-testid^="boq-row-"]').count() === 0, "the list hides the archived BoQ by default");
-  const apiList = await qa.must(lead, "GET", `/projects/${project.id}/boqs`);
+  // Corrected with the fix of BUG-007: the list leaves archived BoQs out unless asked (`includeArchived`, C112),
+  // which is what the app's list does; the check used to expect them in the plain list.
+  const plainList = await qa.must(lead, "GET", `/projects/${project.id}/boqs`);
+  t.ok(!plainList.some((b) => b.id === boqId), "listBoqs without includeArchived leaves the archived BoQ out", plainList.map((b) => `${b.name}:${b.archived}`));
+  const apiList = await qa.must(lead, "GET", `/projects/${project.id}/boqs?includeArchived=true`);
   t.ok(apiList.some((b) => b.id === boqId && b.archived), "listBoqs still returns the archived BoQ (flagged), so the list can offer it", apiList.map((b) => `${b.name}:${b.archived}`));
   const toggle = await lpage.getByTestId("show-archived").count();
   t.ok(toggle === 1, "the list offers \"Show archived\"", { toggle });

@@ -30,7 +30,9 @@ class BoqController implements BoqsApi {
     }
 
     @Override
-    public ResponseEntity<List<Boq>> listBoqs(UUID project) { return ResponseEntity.ok(access.list(project, actor())); }
+    public ResponseEntity<List<Boq>> listBoqs(UUID project, Boolean includeArchived) {
+        return ResponseEntity.ok(access.list(project, actor(), Boolean.TRUE.equals(includeArchived)));
+    }
 
     @Override
     public ResponseEntity<Boq> createBoq(UUID project, CreateBoqRequest request) {
