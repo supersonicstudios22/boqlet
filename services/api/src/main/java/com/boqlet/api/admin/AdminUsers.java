@@ -43,7 +43,16 @@ class AdminUsers {
                     AND last_seen_at > now() - session_idle(user_id) RETURNING id
                 """, UUID.class, user);
         if (sessions.isEmpty()) throw AdminOrganisations.missing("session");
-        orgs.record(actor, null, "admin.session_ended", "session", sessions.getFirst(), Map.of("userId", user));
+        // F19: an action on one of an org's people is in that org's log too, so an owner sees why they were signed
+        // out (QA BUG-086); in each org they belong to, as a takeover is. An account event for a person in no org.
+        var memberOf = database.queryForList("""
+                SELECT m.org_id FROM memberships m JOIN orgs o ON o.id = m.org_id
+                WHERE m.user_id = ? AND o.status <> 'deleting' ORDER BY m.org_id
+                """, UUID.class, user);
+        if (memberOf.isEmpty()) memberOf = java.util.Collections.singletonList(null);
+        for (UUID org : memberOf) {
+            orgs.record(actor, org, "admin.session_ended", "session", sessions.getFirst(), Map.of("userId", user));
+        }
     }
 
     private List<AdminUserRowOrgsInner> memberships(UUID user) {
