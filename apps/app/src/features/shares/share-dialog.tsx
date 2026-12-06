@@ -204,7 +204,9 @@ export function LinkRow({ link, systems = [], showBoq }: { link: ShareLink; syst
   const revoke = useRevokeShareLink();
   const [editing, setEditing] = useState(false);
   const [include, setInclude] = useState<ShareInclude>(link.include);
-  const [expiry, setExpiry] = useState<Expiry | "keep">("keep");
+  // An expired link is revived by a later expiry (P54 Q46); there is nothing of its expiry to keep (QA BUG-042).
+  const expired = link.status === "expired";
+  const [expiry, setExpiry] = useState<Expiry | "keep">(expired ? "30" : "keep");
   const live = link.status === "active" || link.status === "suspended" || link.status === "expired";
   const included = [
     ...(["lineDetail", "viewer", "log", "excel"] as const).filter((k) => link.include[k]).map((k) => t(`include.${k}`)),
@@ -234,7 +236,7 @@ export function LinkRow({ link, systems = [], showBoq }: { link: ShareLink; syst
       </p>
       {live && (
         <div className="flex flex-wrap gap-2">
-          {link.permissions?.edit && link.status !== "expired" && (
+          {link.permissions?.edit && (
             <Button variant="ghost" size="sm" onClick={() => setEditing((e) => !e)} data-testid="share-edit">
               {t("edit")}
             </Button>
@@ -261,13 +263,14 @@ export function LinkRow({ link, systems = [], showBoq }: { link: ShareLink; syst
           className="grid gap-3 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
-            update.mutate({ id: link.id, include, ...(expiry !== "keep" ? { expiresAt: expiresAt(expiry) } : {}) }, { onSuccess: () => setEditing(false) });
+            const until = expiry === "keep" ? (expired ? "30" : null) : expiry;
+            update.mutate({ id: link.id, ...(expired ? {} : { include }), ...(until ? { expiresAt: expiresAt(until) } : {}) }, { onSuccess: () => setEditing(false) });
           }}
         >
-          <Includes value={include} onChange={setInclude} systems={systems} />
+          {!expired && <Includes value={include} onChange={setInclude} systems={systems} />}
           <Field id={`share-expiry-${link.id}`} label={t("expires")}>
             <NativeSelect id={`share-expiry-${link.id}`} value={expiry} onChange={(e) => setExpiry(e.target.value as Expiry | "keep")}>
-              <option value="keep">{t("keepExpiry")}</option>
+              {!expired && <option value="keep">{t("keepExpiry")}</option>}
               {EXPIRY.map((e) => (
                 <option key={e} value={e}>
                   {t(`expiry.${e}`)}
