@@ -1,0 +1,38 @@
+{
+  "v2": {
+    "number": 2,
+    "identical": 1,
+    "job": null
+  },
+  "other": {
+    "number": 1
+  },
+  "audit": [
+    [
+      "model_version.created",
+      "01a24a52-4954-7b24-9c10-0f3b2743520e"
+    ],
+    [
+      "model_version.ready",
+      "01a24a52-4954-7b24-9c10-0f3b2743520e"
+    ],
+    [
+      "model_version.created",
+      "01a24a52-5701-7661-b30e-b1aef2a61339"
+    ],
+    [
+      "model_version.ready",
+      "01a24a52-5701-7661-b30e-b1aef2a61339"
+    ]
+  ],
+  "usage": [
+    [
+      "parse",
+      "565"
+    ]
+  ],
+  "v3": {
+    "number": 3,
+    "identical": 2
+  }
+}

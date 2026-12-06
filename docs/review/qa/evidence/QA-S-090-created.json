@@ -1,0 +1,45 @@
+[
+  {
+    "kind": "rule_set",
+    "name": "QA 090 empty rule set",
+    "slug": "qa-090-empty-rule-set",
+    "draft": true
+  },
+  {
+    "kind": "rule_set",
+    "name": "QA 090 copy of As modelled",
+    "slug": "qa-090-copy-of-as-modelled",
+    "draft": true
+  },
+  {
+    "kind": "rule_set",
+    "name": "QA 090 patch on As modelled",
+    "slug": "qa-090-patch-on-as-modelled",
+    "basedOn": "Our house rules, based on As modelled",
+    "draft": true
+  },
+  {
+    "kind": "classification",
+    "name": "QA 090 empty classification",
+    "slug": "qa-090-empty-classification",
+    "draft": true
+  },
+  {
+    "kind": "classification",
+    "name": "QA 090 copy classification",
+    "slug": "qa-090-copy-classification",
+    "draft": true
+  },
+  {
+    "kind": "dictionary",
+    "name": "QA 090 empty dictionary",
+    "slug": "qa-090-empty-dictionary",
+    "draft": true
+  },
+  {
+    "kind": "dictionary",
+    "name": "QA 090 copy of the global seed",
+    "slug": "qa-090-copy-of-the-global-seed",
+    "draft": true
+  }
+]

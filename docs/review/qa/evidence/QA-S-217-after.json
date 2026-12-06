@@ -1,0 +1,42 @@
+{
+  "org": "01a24a28-f446-7a61-b2fc-0092b01fba1f",
+  "runIds": [
+    "01a24a2a-8aae-7e93-9e5b-8865375c5486",
+    "01a24a2a-9b38-791d-931e-5d4769dbba82"
+  ],
+  "before": {
+    "run_lines": 88,
+    "run_line_elements": 678,
+    "run_questions": 6,
+    "run_warnings": 0,
+    "run_log_entries": 1546
+  },
+  "control": [
+    "01a22fb3-8633-7837-9cd3-478401133d02",
+    "01a22fb3-89d0-7eab-b43e-2129c6682e29",
+    "01a22fb3-b9c3-7dfb-b6ce-3b0fde515ab9"
+  ],
+  "controlBefore": {
+    "run_lines": 50,
+    "run_line_elements": 342,
+    "run_questions": 5,
+    "run_warnings": 1,
+    "run_log_entries": 932
+  },
+  "movedAt": "2026-12-06T07:04:05.852Z",
+  "after": {
+    "run_lines": 0,
+    "run_line_elements": 0,
+    "run_questions": 0,
+    "run_warnings": 0,
+    "run_log_entries": 0
+  },
+  "controlAfter": {
+    "run_lines": 50,
+    "run_line_elements": 342,
+    "run_questions": 5,
+    "run_warnings": 1,
+    "run_log_entries": 932
+  },
+  "purgedSeenAt": "2026-12-06T07:45:21.033Z"
+}

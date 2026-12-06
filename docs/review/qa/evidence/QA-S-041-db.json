@@ -1,0 +1,6 @@
+{
+  "status": "deleting",
+  "deletingAt": "2026-12-06 07:25:11.813291+00",
+  "purgeAfterHours": 24,
+  "retentionTick": "hourly (BOQLET_RETENTION_POLL_MS 3,600,000)"
+}

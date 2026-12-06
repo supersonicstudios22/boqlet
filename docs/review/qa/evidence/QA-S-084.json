@@ -1,0 +1,29 @@
+{
+  "original": {
+    "bsdd": false,
+    "ai": false
+  },
+  "off": {
+    "proposals": [],
+    "sources": {
+      "bsdd": "not_allowed",
+      "ai": "not_allowed"
+    }
+  },
+  "refused": {
+    "code": "not_allowed_by_platform",
+    "message": "The platform administrator has not allowed this setting yet.",
+    "details": {
+      "setting": "bsddLookup"
+    }
+  },
+  "on": {
+    "proposals": [],
+    "sources": {
+      "bsdd": "used",
+      "ai": "not_allowed"
+    }
+  },
+  "chips": 0,
+  "none": ""
+}

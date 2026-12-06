@@ -1,0 +1,196 @@
+{
+  "140": {
+    "uiName": "P-exp_mxbju29ca606_Exp_A_RevB_2026-12-06_run20261206-080605.xlsx",
+    "sheets": [
+      "Cover",
+      "BoQ",
+      "_boqlet",
+      "Excluded lines",
+      "Calculation",
+      "Lines",
+      "Log",
+      "Questions",
+      "Inputs"
+    ],
+    "cover": {
+      "Bill of Quantities": null,
+      "Project": "P-exp mxbju29ca606",
+      "Bill": "Exp A",
+      "Version": "B",
+      "Status": "WORKING",
+      "Model": "S05-duplex-architecture-ifc2x3.ifc",
+      "Grouping": "ACME cost codes",
+      "Generated": "2026-12-06T08:06:05.517518Z",
+      "Locale": "en",
+      "Number format": "1,234,567.89 (decimal point, thousands comma)"
+    },
+    "subtotals": [
+      {
+        "row": 8,
+        "title": "Subtotal Site setup and welfare",
+        "unit": null,
+        "formula": null,
+        "sum": null,
+        "count": "1 line"
+      },
+      {
+        "row": 12,
+        "title": "Subtotal Access and scaffolding",
+        "unit": null,
+        "formula": null,
+        "sum": null,
+        "count": "1 line"
+      },
+      {
+        "row": 18,
+        "title": "Subtotal Foundations",
+        "unit": null,
+        "formula": null,
+        "sum": null,
+        "count": "3 lines"
+      },
+      {
+        "row": 25,
+        "title": "Subtotal Ground slabs",
+        "unit": null,
+        "formula": null,
+        "sum": null,
+        "count": "4 lines"
+      },
+      {
+        "row": 32,
+        "title": "Subtotal Formwork to substructure",
+        "unit": "m2",
+        "formula": "=SUBTOTAL(9,D28:D31)",
+        "sum": 244.57,
+        "count": "4 lines"
+      },
+      {
+        "row": 37,
+        "title": "Subtotal Structural steel",
+        "unit": "t",
+        "formula": "=SUBTOTAL(9,D35:D36)",
+        "sum": 2.62,
+        "count": "2 lines"
+      }
+    ],
+    "unitMissing": [
+      "Site setup and welfare",
+      "Access and scaffolding",
+      "Provisional sums"
+    ]
+  },
+  "141": {
+    "issue": "P-exp_mxbju29ca606_Exp_A_RevB_2026-12-06_run20261206-080605_issue.xlsx",
+    "issueCalc": "P-exp_mxbju29ca606_Exp_A_RevB_2026-12-06_run20261206-080605_issue-calculation.xlsx"
+  },
+  "fixture": {
+    "org": "qa-exp-mxbju29ca606",
+    "boqId": "01a24a63-560c-7d59-9359-ac01ced6b454",
+    "runId": "01a24a63-7d7c-7e14-8916-c76d3a16d554",
+    "lines": 45,
+    "inTotals": 44,
+    "groups": 18
+  },
+  "csvHead": [
+    "Ref",
+    "Section",
+    "Description",
+    "Unit",
+    "Quantity",
+    "Source",
+    "Notes",
+    "Line key"
+  ],
+  "pdf": {
+    "pages": 28,
+    "fonts": [
+      "AAAAAA+NotoSans-Bold",
+      "AAAAAA+NotoSans-Regular"
+    ]
+  },
+  "dim": {
+    "blocks": 44,
+    "sample": [
+      [
+        null,
+        "  Basic Wall:Foundation - Concrete (417mm):140479 [2O2Fr$t4X7Zf8NOew3FK80]",
+        1,
+        "area 11 (geometry); volume 4.587 (reported); thickness 0.417 (reported)",
+        11,
+        "m2",
+        "[area] area (main) = 11 (no openings to deduct)"
+      ],
+      [
+        null,
+        "  Basic Wall:Foundation - Concrete (417mm):140520 [2O2Fr$t4X7Zf8NOew3FK9N]",
+        1,
+        "area 21.7288 (geometry); volume 9.06089 (reported); thickness 0.417 (reported)",
+        21.72875,
+        "m2",
+        "[area] area (main) = 21.7288 (no openings to deduct)"
+      ]
+    ]
+  },
+  "ifc": {
+    "items": 62,
+    "sections": 18,
+    "lineItems": 44
+  },
+  "aExports": [
+    {
+      "kind": "issued_boq_xlsx",
+      "fileName": "P-exp_mxbju29ca606_Exp_A_RevA_2026-12-06_run20261206-080603_working.xlsx"
+    },
+    {
+      "kind": "issued_boq_xlsx",
+      "fileName": "P-exp_mxbju29ca606_Exp_A_RevA_2026-12-06_run20261206-080603.xlsx"
+    }
+  ],
+  "lastRunCover": [
+    [
+      "Bill of Quantities",
+      null
+    ],
+    [
+      "Project",
+      "P-exp mxbju29ca606"
+    ],
+    [
+      "Bill",
+      "Exp A"
+    ],
+    [
+      "Version",
+      "B"
+    ],
+    [
+      "Status",
+      "WORKING"
+    ],
+    [
+      "Model",
+      "S05-duplex-architecture-ifc2x3.ifc"
+    ],
+    [
+      "Grouping",
+      "ACME cost codes"
+    ],
+    [
+      "Generated",
+      "2026-12-06T08:06:05.517518Z"
+    ],
+    [
+      "Not included",
+      "Changes made after this run (2026-12-06T08:06:05.517518Z): answers, line edits. Generate the BoQ again to include them."
+    ],
+    [
+      "Locale",
+      "en"
+    ],
+    [
+      "Number format",
+      "1,234,567.89 (decimal point, thousands comma)"
+    ]
+  ]
+}

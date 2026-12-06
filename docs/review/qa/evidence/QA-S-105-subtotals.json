@@ -1,0 +1,208 @@
+{
+  "excluded": {
+    "section": "B.03",
+    "key": "formwork-walls | m2"
+  },
+  "groups": [
+    {
+      "group": "A.01",
+      "units": [
+        "item"
+      ],
+      "sub": null,
+      "sum": 0,
+      "count": "1",
+      "counted": 1,
+      "members": 1
+    },
+    {
+      "group": "A.02",
+      "units": [
+        "item"
+      ],
+      "sub": null,
+      "sum": 0,
+      "count": "1",
+      "counted": 1,
+      "members": 1
+    },
+    {
+      "group": "B.01",
+      "units": [
+        "m²",
+        "m³"
+      ],
+      "sub": null,
+      "sum": 93.43,
+      "count": "3",
+      "counted": 3,
+      "members": 3
+    },
+    {
+      "group": "B.02",
+      "units": [
+        "m²",
+        "m³"
+      ],
+      "sub": null,
+      "sum": 204.63,
+      "count": "4",
+      "counted": 4,
+      "members": 4
+    },
+    {
+      "group": "B.03",
+      "units": [
+        "m²"
+      ],
+      "sub": 51.08,
+      "sum": 51.08,
+      "count": "3",
+      "counted": 3,
+      "members": 4
+    },
+    {
+      "group": "C.01",
+      "units": [
+        "t"
+      ],
+      "sub": 2.62,
+      "sum": 2.62,
+      "count": "2",
+      "counted": 2,
+      "members": 2
+    },
+    {
+      "group": "D.01",
+      "units": [
+        "m²"
+      ],
+      "sub": 267.16,
+      "sum": 267.16,
+      "count": "1",
+      "counted": 1,
+      "members": 1
+    },
+    {
+      "group": "D.02",
+      "units": [
+        "m²"
+      ],
+      "sub": 255.74,
+      "sum": 255.74,
+      "count": "5",
+      "counted": 5,
+      "members": 5
+    },
+    {
+      "group": "E.01",
+      "units": [
+        "nr"
+      ],
+      "sub": 24,
+      "sum": 24,
+      "count": "6",
+      "counted": 6,
+      "members": 6
+    },
+    {
+      "group": "E.02",
+      "units": [
+        "nr"
+      ],
+      "sub": 14,
+      "sum": 14,
+      "count": "4",
+      "counted": 4,
+      "members": 4
+    },
+    {
+      "group": "F.01",
+      "units": [
+        "m²"
+      ],
+      "sub": 132.93,
+      "sum": 132.93,
+      "count": "1",
+      "counted": 1,
+      "members": 1
+    },
+    {
+      "group": "G.01",
+      "units": [
+        "m²"
+      ],
+      "sub": 118.56,
+      "sum": 118.56,
+      "count": "1",
+      "counted": 1,
+      "members": 1
+    },
+    {
+      "group": "G.02",
+      "units": [
+        "nr"
+      ],
+      "sub": 2,
+      "sum": 2,
+      "count": "1",
+      "counted": 1,
+      "members": 1
+    },
+    {
+      "group": "G.03",
+      "units": [
+        "m"
+      ],
+      "sub": 26.16,
+      "sum": 26.16,
+      "count": "2",
+      "counted": 2,
+      "members": 2
+    },
+    {
+      "group": "H.01",
+      "units": [
+        "m²"
+      ],
+      "sub": 241.83,
+      "sum": 241.83,
+      "count": "2",
+      "counted": 2,
+      "members": 2
+    },
+    {
+      "group": "H.02",
+      "units": [
+        "m²"
+      ],
+      "sub": 243.46,
+      "sum": 243.46,
+      "count": "1",
+      "counted": 1,
+      "members": 1
+    },
+    {
+      "group": "H.03",
+      "units": [
+        "m²"
+      ],
+      "sub": 712.66,
+      "sum": 712.66,
+      "count": "4",
+      "counted": 4,
+      "members": 4
+    },
+    {
+      "group": "X.01",
+      "units": [
+        "sum"
+      ],
+      "sub": null,
+      "sum": 0,
+      "count": "1",
+      "counted": 1,
+      "members": 1
+    }
+  ]
+}

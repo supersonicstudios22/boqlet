@@ -1,0 +1,75 @@
+{
+  "units": [
+    "item",
+    "ft2",
+    "yd3",
+    "ft",
+    "tn",
+    "nr",
+    "sum"
+  ],
+  "sample": [
+    {
+      "unit": "item",
+      "q": null
+    },
+    {
+      "unit": "item",
+      "q": null
+    },
+    {
+      "unit": "m2",
+      "q": 96.755,
+      "display": {
+        "unit": "ft2",
+        "quantity": 1041.462152
+      }
+    },
+    {
+      "unit": "m3",
+      "q": 16.53,
+      "display": {
+        "unit": "yd3",
+        "quantity": 21.620424
+      }
+    },
+    {
+      "unit": "m",
+      "q": 42.5,
+      "display": {
+        "unit": "ft",
+        "quantity": 139.435696
+      }
+    },
+    {
+      "unit": "m2",
+      "q": 129.69,
+      "display": {
+        "unit": "ft2",
+        "quantity": 1395.971542
+      }
+    }
+  ],
+  "ifcUnits": [
+    [
+      "LENGTHUNIT",
+      "METRE"
+    ],
+    [
+      "AREAUNIT",
+      "SQUARE_METRE"
+    ],
+    [
+      "VOLUMEUNIT",
+      "CUBIC_METRE"
+    ],
+    [
+      "MASSUNIT",
+      "KILOGRAM"
+    ],
+    [
+      "TIMEUNIT",
+      "SECOND"
+    ]
+  ]
+}

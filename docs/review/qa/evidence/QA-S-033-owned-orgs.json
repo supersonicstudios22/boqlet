@@ -1,0 +1,10 @@
+{
+  "code": "limit_reached",
+  "message": "The plan limit has been reached.",
+  "details": {
+    "current": 1,
+    "userId": "01a24a34-d214-7030-adaf-90608260c14d",
+    "max": 1,
+    "limit": "ownedOrgsPerUser"
+  }
+}

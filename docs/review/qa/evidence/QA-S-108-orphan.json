@@ -1,0 +1,27 @@
+{
+  "question": {
+    "id": "orphan:walls | QA ghost type that does not exist | True |  | m2",
+    "kind": "orphan_override",
+    "blocking": false,
+    "message": "The edit for 'walls | QA ghost type that does not exist | True |  | m2' has no matching line in this run.",
+    "code": "question.orphan_override",
+    "params": {
+      "lineKey": "walls | QA ghost type that does not exist | True |  | m2"
+    },
+    "answer": {
+      "kind": "choice",
+      "options": [
+        {
+          "label": "Dismiss",
+          "value": "dismiss"
+        }
+      ]
+    },
+    "guids": [],
+    "affectedLines": [],
+    "candidates": [],
+    "modelIds": [],
+    "otherAnswers": [],
+    "answeredAfterRun": false
+  }
+}

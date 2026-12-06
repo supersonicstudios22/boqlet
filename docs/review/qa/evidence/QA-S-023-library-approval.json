@@ -1,0 +1,93 @@
+[
+  {
+    "role": "owner",
+    "action": "approve",
+    "of": "libed",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "action": "approve",
+    "of": "own",
+    "status": 403,
+    "code": "four_eyes"
+  },
+  {
+    "role": "owner",
+    "action": "return",
+    "of": "libed",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "action": "return",
+    "of": "own",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "action": "approve",
+    "of": "libed",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "action": "approve",
+    "of": "own",
+    "status": 403,
+    "code": "four_eyes"
+  },
+  {
+    "role": "admin",
+    "action": "return",
+    "of": "libed",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "action": "return",
+    "of": "own",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "action": "approve",
+    "of": "admin",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "action": "approve",
+    "of": "own",
+    "status": 403,
+    "code": "four_eyes"
+  },
+  {
+    "role": "libed",
+    "action": "return",
+    "of": "admin",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "action": "return",
+    "of": "own",
+    "status": 200
+  },
+  {
+    "role": "member",
+    "action": "approve",
+    "of": "libed",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member",
+    "action": "return",
+    "of": "libed",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  }
+]

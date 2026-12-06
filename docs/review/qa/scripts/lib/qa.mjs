@@ -187,7 +187,17 @@ export async function adminCall(method, route, body) {
 // ---------------------------------------------------------------------------------------- orgs and plans
 
 export async function createOrg(owner, name, slugPrefix = "qa") {
-  return must(owner, "POST", "/orgs", { name, slug: tag(slugPrefix).toLowerCase().slice(0, 48) });
+  return must(owner, "POST", "/orgs", { name, slug: tag(slugPrefix).toLowerCase().slice(0, 40).replace(/-+$/, "") });
+}
+
+/**
+ * Cancels the queued parse of the sample Duplex project every new org gets (OrgController.createOrg). The engine
+ * runs one job at a time for every agent: call this right after `createOrg` unless the scenario uses the sample.
+ */
+export async function cancelSampleParse(owner, orgId) {
+  const jobs = rows(`SELECT id FROM jobs WHERE org_id = ${quote(orgId)} AND type = 'parse' AND status = 'queued'`);
+  for (const [id] of jobs) await call(owner, "POST", `/jobs/${id}/cancel`);
+  return jobs.length;
 }
 
 /** Marks the org's setup wizard finished (as `npm run local:demo`), so its pages don't redirect to /{org}/setup. */

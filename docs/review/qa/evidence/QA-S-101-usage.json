@@ -1,0 +1,35 @@
+[
+  {
+    "projectId": "01a24a46-2ee7-7372-bccb-ad29a70b1f7e",
+    "projectName": "P101 with the library editor",
+    "boqId": "01a24a52-cfa2-740c-a26e-575e2308b1c4",
+    "boqName": "B2",
+    "revisionId": "01a24a52-cfa2-77e0-b4a1-ebf4bd610beb",
+    "revisionLabel": "A",
+    "revisionStatus": "draft",
+    "presetVersionNumber": 1,
+    "member": true
+  },
+  {
+    "projectId": "01a24a46-2ee7-7372-bccb-ad29a70b1f7e",
+    "projectName": "P101 with the library editor",
+    "boqId": "01a24a52-cfd2-7c35-a49e-25bfe3d3143a",
+    "boqName": "B3",
+    "revisionId": "01a24a52-cfd2-7979-91b8-b8ea0bf25efe",
+    "revisionLabel": "A",
+    "revisionStatus": "in_review",
+    "presetVersionNumber": 1,
+    "member": true
+  },
+  {
+    "projectId": "01a24a46-2e42-7f98-8383-2d45d4f7ce27",
+    "projectName": "P101 without the library editor",
+    "boqId": "01a24a52-cf64-7e1e-9c6e-dc1056ab7210",
+    "boqName": "B1",
+    "revisionId": "01a24a52-cf64-7bbc-9b66-c8ad30536190",
+    "revisionLabel": "A",
+    "revisionStatus": "draft",
+    "presetVersionNumber": 1,
+    "member": false
+  }
+]

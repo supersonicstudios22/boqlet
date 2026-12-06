@@ -1,0 +1,25 @@
+{
+  "decision": "contradiction:volume:IfcWall:Party Wall - CMU Residential Unit Dimising Wall",
+  "decidedLine": "walls | Party Wall - CMU Residential Unit Dimising Wall | True |  | m2",
+  "decisionText": "Per Estimator One’s decision of Dec 6, 2026: the value measured from the geometry (1 element).",
+  "flagged": [
+    {
+      "key": "prelims-site-setup",
+      "note": [
+        "no model behind this line: quantity to be entered"
+      ]
+    },
+    {
+      "key": "prelims-scaffolding",
+      "note": [
+        "no model behind this line: quantity to be entered"
+      ]
+    },
+    {
+      "key": "ps-landscaping",
+      "note": [
+        "no model behind this line: quantity to be entered"
+      ]
+    }
+  ]
+}

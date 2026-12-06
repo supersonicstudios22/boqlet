@@ -1,0 +1,29 @@
+{
+  "defaults": {
+    "ruleSetVersionId": "01a24a29-d3da-7e1e-a883-9dfb57d67d07",
+    "classificationVersionIds": [],
+    "dictionaryVersionIds": [
+      "0fa6dcce-71c4-31d8-a3ca-1862bfda3f02"
+    ],
+    "federationVersionId": null
+  },
+  "project": {
+    "name": "Stambeni objekat Novi Sad – Ćirilica Ђурђевдан",
+    "defaults": {
+      "ruleSetVersionId": "01a24a29-d3da-7e1e-a883-9dfb57d67d07",
+      "classificationVersionIds": [],
+      "dictionaryVersionIds": [
+        "0fa6dcce-71c4-31d8-a3ca-1862bfda3f02"
+      ],
+      "federationVersionId": null
+    }
+  },
+  "long": {
+    "code": "invalid_body",
+    "message": "Invalid request body."
+  },
+  "blank": {
+    "code": "invalid_body",
+    "message": "The name can't be empty."
+  }
+}

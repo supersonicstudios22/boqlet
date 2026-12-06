@@ -1,0 +1,13 @@
+{
+  "versions": [
+    1,
+    2
+  ],
+  "notPromotable": {
+    "code": "not_promotable",
+    "message": "Only a name answer can be promoted."
+  },
+  "estimator": 403,
+  "audit": "decision.promoted",
+  "systemDictionary": "400 invalid_preset"
+}

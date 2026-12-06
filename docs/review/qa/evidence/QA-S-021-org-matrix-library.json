@@ -1,0 +1,671 @@
+[
+  {
+    "role": "owner",
+    "op": "GET team",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "GET projects",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST project",
+    "status": 201
+  },
+  {
+    "role": "owner",
+    "op": "GET presets",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "GET preset usage",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST preset",
+    "status": 201
+  },
+  {
+    "role": "owner",
+    "op": "PUT draft",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST publish",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST archive",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST unarchive",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST preview on P-auth's model",
+    "status": 202
+  },
+  {
+    "role": "owner",
+    "op": "POST names with draftDictionaries",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST promote",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "GET answers",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "GET proposals",
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST propose",
+    "status": 201
+  },
+  {
+    "role": "owner",
+    "op": "PUT setup",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "GET team",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "GET projects",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST project",
+    "status": 201
+  },
+  {
+    "role": "admin",
+    "op": "GET presets",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "GET preset usage",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST preset",
+    "status": 201
+  },
+  {
+    "role": "admin",
+    "op": "PUT draft",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST publish",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST archive",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST unarchive",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST preview on P-auth's model",
+    "status": 202
+  },
+  {
+    "role": "admin",
+    "op": "POST names with draftDictionaries",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST promote",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "GET answers",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "GET proposals",
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST propose",
+    "status": 201
+  },
+  {
+    "role": "admin",
+    "op": "PUT setup",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "GET team",
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "libed",
+    "op": "GET projects",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "GET project they are not on",
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "role": "libed",
+    "op": "POST project",
+    "status": 201
+  },
+  {
+    "role": "libed",
+    "op": "GET team after leading a project",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "GET presets",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "GET preset usage",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "POST preset",
+    "status": 201
+  },
+  {
+    "role": "libed",
+    "op": "PUT draft",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "POST publish",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "POST archive",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "POST unarchive",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "POST preview on P-auth's model",
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "role": "libed",
+    "op": "POST names with draftDictionaries",
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "role": "libed",
+    "op": "POST promote",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "GET answers",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "GET proposals",
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "POST propose",
+    "status": 201
+  },
+  {
+    "role": "libed",
+    "op": "PUT setup",
+    "status": 200
+  },
+  {
+    "role": "member",
+    "op": "GET team",
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "member",
+    "op": "GET projects",
+    "status": 200
+  },
+  {
+    "role": "member",
+    "op": "GET project they are not on",
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "role": "member",
+    "op": "POST project",
+    "status": 201
+  },
+  {
+    "role": "member",
+    "op": "GET team after leading a project",
+    "status": 200
+  },
+  {
+    "role": "member",
+    "op": "GET presets",
+    "status": 200
+  },
+  {
+    "role": "member",
+    "op": "GET preset usage",
+    "status": 200
+  },
+  {
+    "role": "member",
+    "op": "POST preset",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member",
+    "op": "PUT draft",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member",
+    "op": "POST publish",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member",
+    "op": "POST archive",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member",
+    "op": "POST unarchive",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member",
+    "op": "POST preview on P-auth's model",
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "role": "member",
+    "op": "POST names with draftDictionaries",
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "role": "member",
+    "op": "POST promote",
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "role": "member",
+    "op": "GET answers",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member",
+    "op": "GET proposals",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member",
+    "op": "POST propose",
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "role": "member",
+    "op": "PUT setup",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "GET team",
+    "status": 200
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "GET projects",
+    "status": 200
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "GET presets",
+    "status": 200
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "GET preset usage",
+    "status": 200
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "POST preset",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "PUT draft",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "POST publish",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "POST archive",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "POST unarchive",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "POST preview on P-auth's model",
+    "status": 202
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "POST names with draftDictionaries",
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "POST promote",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "GET answers",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "GET proposals",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "POST propose",
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "member (P-auth viewer)",
+    "op": "PUT setup",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "GET team",
+    "status": 200
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "GET projects",
+    "status": 200
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "GET presets",
+    "status": 200
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "GET preset usage",
+    "status": 200
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "POST preset",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "PUT draft",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "POST publish",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "POST archive",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "POST unarchive",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "POST preview on P-auth's model",
+    "status": 202
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "POST names with draftDictionaries",
+    "status": 200
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "POST promote",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "GET answers",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "GET proposals",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "POST propose",
+    "status": 409,
+    "code": "already_proposed"
+  },
+  {
+    "role": "member (P-auth estimator)",
+    "op": "PUT setup",
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "GET team",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "GET projects",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "GET presets",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "GET preset usage",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "POST preset",
+    "status": 201
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "PUT draft",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "POST publish",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "POST archive",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "POST unarchive",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "POST preview on P-auth's model",
+    "status": 202
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "POST names with draftDictionaries",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "POST promote",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "GET answers",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "GET proposals",
+    "status": 200
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "POST propose",
+    "status": 201
+  },
+  {
+    "role": "libed (P-auth viewer)",
+    "op": "PUT setup",
+    "status": 200
+  }
+]

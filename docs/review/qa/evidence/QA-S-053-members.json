@@ -1,0 +1,121 @@
+{
+  "bulk": {
+    "added": [
+      {
+        "user": {
+          "id": "01a24a34-5280-773a-9794-d95e607659d3",
+          "email": "qa+qa-prj-053-owner-mxbiad525f39@example.test",
+          "name": "PRJ Owner",
+          "locale": "en"
+        },
+        "role": "lead",
+        "addedBy": {
+          "id": "01a24a34-66c9-709a-b08a-b9244bc56050",
+          "name": "qa-prj-053-lead",
+          "email": "qa+qa-prj-053-lead-mxbiad525f39@example.test"
+        }
+      },
+      {
+        "user": {
+          "id": "01a24a34-8b98-7ea1-b384-ab906940e92e",
+          "email": "qa+qa-prj-053-c-mxbiad525f39@example.test",
+          "name": "Person C",
+          "locale": "en"
+        },
+        "role": "estimator",
+        "addedBy": {
+          "id": "01a24a34-66c9-709a-b08a-b9244bc56050",
+          "name": "qa-prj-053-lead",
+          "email": "qa+qa-prj-053-lead-mxbiad525f39@example.test"
+        },
+        "viaTeam": {
+          "id": "01a24a34-bbe4-7cf9-beac-0dbe9350f167",
+          "name": "QA053 team mxbiad525f39"
+        }
+      },
+      {
+        "user": {
+          "id": "01a24a34-9756-7995-963e-03f4eafe2001",
+          "email": "qa+qa-prj-053-d-mxbiad525f39@example.test",
+          "name": "Person D",
+          "locale": "en"
+        },
+        "role": "estimator",
+        "addedBy": {
+          "id": "01a24a34-66c9-709a-b08a-b9244bc56050",
+          "name": "qa-prj-053-lead",
+          "email": "qa+qa-prj-053-lead-mxbiad525f39@example.test"
+        },
+        "viaTeam": {
+          "id": "01a24a34-bbe4-7cf9-beac-0dbe9350f167",
+          "name": "QA053 team mxbiad525f39"
+        }
+      },
+      {
+        "user": {
+          "id": "01a24a34-a15a-7c58-89b3-c32cbbce1219",
+          "email": "qa+qa-prj-053-e-mxbiad525f39@example.test",
+          "name": "Person E",
+          "locale": "en"
+        },
+        "role": "approver",
+        "addedBy": {
+          "id": "01a24a34-66c9-709a-b08a-b9244bc56050",
+          "name": "qa-prj-053-lead",
+          "email": "qa+qa-prj-053-lead-mxbiad525f39@example.test"
+        }
+      },
+      {
+        "user": {
+          "id": "01a24a34-b039-796d-8bc4-33794e04d792",
+          "email": "qa+qa-prj-053-f-mxbiad525f39@example.test",
+          "name": "Person F",
+          "locale": "en"
+        },
+        "role": "viewer",
+        "addedBy": {
+          "id": "01a24a34-66c9-709a-b08a-b9244bc56050",
+          "name": "qa-prj-053-lead",
+          "email": "qa+qa-prj-053-lead-mxbiad525f39@example.test"
+        }
+      }
+    ],
+    "skipped": [
+      {
+        "userId": "01a24a34-71a9-7687-8005-f8944deb1e74",
+        "reason": "already_member"
+      },
+      {
+        "userId": "01a24a34-66c9-709a-b08a-b9244bc56050",
+        "reason": "already_member"
+      }
+    ]
+  },
+  "bulkNoRole": {
+    "status": 400,
+    "body": {
+      "code": "invalid_body",
+      "message": "Choose the role for the people you add."
+    }
+  },
+  "again": {
+    "code": "already_member",
+    "message": "Already a project member."
+  },
+  "nonMember": {
+    "code": "not_org_member",
+    "message": "Only organisation members can join a project."
+  },
+  "allLeads": {
+    "code": "last_lead",
+    "message": "A project needs at least one lead."
+  },
+  "lastSingle": {
+    "code": "last_lead",
+    "message": "A project needs at least one lead."
+  },
+  "demote": {
+    "code": "last_lead",
+    "message": "A project needs at least one lead."
+  }
+}

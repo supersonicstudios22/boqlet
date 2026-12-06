@@ -1,0 +1,73 @@
+{
+  "others2": [
+    {
+      "answer": "geometry",
+      "decidedAt": "2026-12-06T08:10:30.851905Z"
+    },
+    {
+      "answer": "reported",
+      "decidedAt": "2026-12-06T08:10:30.930581Z"
+    }
+  ],
+  "lead": [
+    {
+      "answer": "geometry",
+      "projectId": "01a24a5c-df85-7115-99d9-45cb07892d70",
+      "projectName": "P-run",
+      "decidedBy": {
+        "id": "01a24a5d-0820-72ed-9f5d-dc1726263ff9",
+        "name": "Run est",
+        "email": "qa+qa-run-est-s080-mxbjv1zxaa93@example.test"
+      },
+      "decidedAt": "2026-12-06T08:10:30.851905Z"
+    },
+    {
+      "answer": "reported",
+      "projectId": "01a24a5d-35dc-7c88-8d55-04175cbf5bdd",
+      "projectName": "P-run3",
+      "decidedBy": {
+        "id": "01a24a5c-ea4c-70f5-aee0-c386153e1b4a",
+        "name": "Run lead",
+        "email": "qa+qa-run-lead-s080-mxbjv1zxaa93@example.test"
+      },
+      "decidedAt": "2026-12-06T08:10:30.930581Z"
+    }
+  ],
+  "firm": {
+    "proposalId": "01a24a67-9e5e-744e-8423-bbbb1a28fa98",
+    "answer": "geometry",
+    "acceptedBy": {
+      "id": "01a24a5d-2263-7475-9746-d272fc50cb6a",
+      "name": "Run libed",
+      "email": "qa+qa-run-libed-s080-mxbjv1zxaa93@example.test"
+    },
+    "acceptedAt": "2026-12-06T08:10:37.285329Z"
+  },
+  "proposals": [
+    {
+      "status": "declined",
+      "reason": "We measure party walls from the geometry — see note 1,5"
+    },
+    {
+      "status": "accepted"
+    }
+  ],
+  "fourEyes": {
+    "code": "four_eyes",
+    "message": "Someone other than the person who proposed it accepts it.",
+    "details": {
+      "required": "library_editor"
+    }
+  },
+  "promoteWithApproval": {
+    "status": 409,
+    "body": {
+      "code": "library_approval_required",
+      "message": "Library changes need approval: propose the answer, and another person accepts it."
+    },
+    "versions": [
+      1,
+      1
+    ]
+  }
+}

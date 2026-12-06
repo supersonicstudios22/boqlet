@@ -1,0 +1,37 @@
+{
+  "behind": true,
+  "baseNumber": 5,
+  "latestNumber": 6,
+  "conflicts": [
+    {
+      "key": "entries:e2",
+      "mine": {
+        "id": "e2",
+        "term": "timber",
+        "field": "type_name",
+        "match": {
+          "exact": "QA Wall 2"
+        },
+        "source": "user"
+      },
+      "base": {
+        "id": "e2",
+        "term": "masonry.brick",
+        "field": "type_name",
+        "match": {
+          "exact": "QA Wall 2"
+        },
+        "source": "user"
+      },
+      "theirs": {
+        "id": "e2",
+        "term": "concrete",
+        "field": "type_name",
+        "match": {
+          "exact": "QA Wall 2"
+        },
+        "source": "user"
+      }
+    }
+  ]
+}

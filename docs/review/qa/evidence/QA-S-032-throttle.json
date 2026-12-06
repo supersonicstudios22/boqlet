@@ -1,0 +1,10 @@
+{
+  "ok": 20,
+  "refused": {
+    "at": 21,
+    "status": 429,
+    "code": "rate_limited",
+    "retryAfter": "1113"
+  },
+  "resend": 429
+}

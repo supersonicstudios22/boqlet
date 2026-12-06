@@ -1,0 +1,13 @@
+{
+  "decisions": 5,
+  "sentences": [
+    "What is “Room” (space name)?",
+    "1 × IfcWall “Party Wall - CMU Residential Unit Dimising Wall”: the file gives the volume as 2.011 m³; the geometry measures 2.856 m³ (+42%). Until you answer, the stated value is used (a stated volume usually allows for joins). Which should we use?",
+    "3 × IfcWall “Party Wall - CMU Residential Unit Dimising Wall”: the file says 0.55 m thick; the geometry measures 0.493 m (-10%; -16% to -10% across the 3). Until you answer, the stated value is used. Which should we use?",
+    "What is “Name of the material used for the wall” (material)?",
+    "What is “Name of the material used for the wall” (layer material)?"
+  ],
+  "csvHeader": "kind,question,question_id,answer,answer_text,note,decided_by,decided_at,used_by_latest_runs,promoted,status,replaced_at,replaced_by",
+  "csvLines": 7,
+  "history": 2
+}

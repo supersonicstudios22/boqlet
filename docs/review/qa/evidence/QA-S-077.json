@@ -1,0 +1,16 @@
+{
+  "question": "name:material:Name of the material used for the wall",
+  "dialog": "Replace a colleague’s answer? Run lead answered “Concrete” on Dec 6. This answer applies to 2 BoQs in this project: Cost check and Tender A. Cancel Replace",
+  "history": [
+    {
+      "answer": "masonry",
+      "by": "Run est"
+    },
+    {
+      "answer": "concrete",
+      "by": "Run lead",
+      "supersededBy": "Run est"
+    }
+  ],
+  "notifications": 1
+}

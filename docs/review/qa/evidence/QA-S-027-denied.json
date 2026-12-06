@@ -1,0 +1,44 @@
+[
+  {
+    "actor": "viewer",
+    "code": "forbidden",
+    "route": "/api/v1/boqs/{boqId}/overrides/batch",
+    "method": "POST",
+    "status": 403
+  },
+  {
+    "actor": "viewer",
+    "code": "forbidden",
+    "route": "/api/v1/revisions/{revisionId}/runs",
+    "method": "POST",
+    "status": 403
+  },
+  {
+    "actor": "viewer",
+    "code": "forbidden",
+    "route": "/api/v1/projects/{projectId}",
+    "method": "PATCH",
+    "status": 403
+  },
+  {
+    "actor": "viewer",
+    "code": "forbidden",
+    "route": "/api/v1/projects/{projectId}/decisions",
+    "method": "POST",
+    "status": 403
+  },
+  {
+    "actor": "viewer",
+    "code": "forbidden",
+    "route": "/api/v1/projects/{projectId}/boqs",
+    "method": "POST",
+    "status": 403
+  },
+  {
+    "actor": "viewer",
+    "code": "forbidden",
+    "route": "/api/v1/projects/{projectId}/models",
+    "method": "POST",
+    "status": 403
+  }
+]

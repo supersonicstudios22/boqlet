@@ -1,0 +1,10 @@
+{
+  "stale": {
+    "id": "stale_override:walls | Exterior - Brick on Block | True |  | m2:278.86",
+    "message": "The model changed under the edit of 'Wall, Exterior - Brick on Block, 417 mm': the engine gave 267.16 m2 when it was edited and gives 278.86 m2 now. The edit (270 m2) still applies."
+  },
+  "orphan": {
+    "id": "orphan:walls | Foundation - Concrete (435mm) | True |  | m2",
+    "message": "The edit for 'walls | Foundation - Concrete (435mm) | True |  | m2' has no matching line in this run."
+  }
+}

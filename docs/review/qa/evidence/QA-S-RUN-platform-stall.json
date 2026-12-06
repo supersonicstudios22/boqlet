@@ -1,0 +1,30 @@
+{
+  "when": "2026-12-06T07:53Z to about 07:58Z",
+  "pool": "HikariPool-1 total=10 active=10 idle=0 waiting=12..17; 'Connection is not available, request timed out after 30000ms' logged per minute: 07:54 57, 07:55 51, 07:56 30, 07:57 13",
+  "holder": {
+    "pid": 27266,
+    "transactionAge": "3 min 47 s and still open at the last sample",
+    "state": "alternating active / idle in transaction",
+    "query": "SELECT e.*, u.name AS author FROM manual_items e LEFT JOIN users u ON u.id = e.created_by WHERE e.boq_id = $1 ORDER BY ... (repeated every sample)",
+    "rowsLocked": "org 'QA Sheet Firm' (qa-sheet-mxbhvcfjd46d) and one BoQ of project 'P-sheet mxbhvcfjd46d'"
+  },
+  "blocked": [
+    "SELECT id FROM orgs WHERE id = $1 ... FOR NO KEY UPDATE (transactionid, blocked by 27266)",
+    "UPDATE jobs SET progress = ... (advisory, blocked by 27266): the worker's progress on another org's job",
+    "UPDATE jobs SET heartbeat_at = now() ... (blocked behind it)",
+    "INSERT INTO audit_events ... (advisory)",
+    "SELECT boq_event(...) x3 (advisory 384214905)",
+    "UPDATE sessions SET status = 'replaced' ... (advisory): a sign-in"
+  ],
+  "failedRequestsInThisArea": [
+    "QA-S-073: POST /revisions/{id}/runs -> 500 internal",
+    "QA-S-079: PATCH /revisions/{id} -> 500 internal",
+    "QA-S-078: POST /projects/{id}/models -> 500 internal",
+    "QA-S-080-082, QA-S-084: POST /projects/{id}/boqs -> 500 internal",
+    "QA-S-071-failed, QA-S-072, QA-S-076, QA-S-081: died in the same minutes (500 or timeout)"
+  ],
+  "code": {
+    "globalLock": "services/api/src/main/resources/db/migration/V8__realtime_and_notifications.sql:18 boq_event(): PERFORM pg_advisory_xact_lock(384214905), held to the end of the calling transaction",
+    "quadraticResponse": "services/api/src/main/java/com/boqlet/api/boq/Adjustments.java:120 applyLineEdits builds its answer with findManual(boq, id) per added item, and findManual (line 375) reads every manual item of the BoQ (BoqInputs.manualItems): N added lines = N full reads, after change(...) has already taken the event lock"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "148": {
+    "headers": {
+      "referrer": "no-referrer",
+      "robots": "noindex, nofollow"
+    },
+    "lines": 45,
+    "sum": {
+      "m2": 2494.195,
+      "m3": 40.63,
+      "m": 68.66,
+      "t": 2.62,
+      "nr": 40
+    }
+  },
+  "149": {
+    "before": "A",
+    "after": "B"
+  },
+  "150": {
+    "gone": "This link is no longer available\n\nIt was revoked, it expired, or it never existe",
+    "bodies": [
+      "{\"s\":404,\"c\":\"not_found\",\"m\":\"The resource was not found.\"}"
+    ]
+  },
+  "isolation": [
+    "ok another BoQ's line key on this token: 404",
+    "ok search for another BoQ's text: 200",
+    "ok foreign runId/boqId/revisionId params ignored: 200",
+    "ok cursor eyJydW5JZCI6IjAxYT: 400",
+    "ok cursor 01a24a72-67a1-7016: 400",
+    "ok cursor 0: 200",
+    "ok cursor -1: 400",
+    "ok cursor 999999: 200",
+    "ok cursor ' OR 1=1 --: 400",
+    "ok scene?model=2: 404",
+    "ok geometry/2: 404",
+    "ok scene?model=0: 400",
+    "ok geometry/0: 400",
+    "ok scene?model=-1: 400",
+    "ok geometry/-1: 400",
+    "ok scene?model=abc: 400",
+    "ok geometry/abc: 400",
+    "ok scene?model=1.5: 400",
+    "ok geometry/1.5: 400",
+    "ok scene?model=99999999999: 400",
+    "ok geometry/99999999999: 400",
+    "ok by-key qa-secret-mxbk: 404",
+    "ok by-key walls | Founda: 404",
+    "ok by-key %: 404",
+    "ok by-key ../../runs: 404",
+    "ok by-key aaaaaaaaaaaaaa: 404",
+    "ok geometry/1 redirects to a signed URL of this share's model only: 302",
+    "ok signed geometry URL with another object's path: 403"
+  ],
+  "rateLimited": 0
+}

@@ -1,0 +1,19 @@
+{
+  "items": 5,
+  "summary": {
+    "P-exp mxbko56dbe21 / Exp A": null,
+    "A": "B",
+    "Lines added": 1,
+    "Lines removed": 1,
+    "Lines changed": 3,
+    "Lines unchanged": 40,
+    "Elements added": 0,
+    "Elements removed": 0,
+    "Elements changed": 0,
+    "New questions": 1,
+    "Resolved questions": 0,
+    "GlobalId churn warning": false,
+    "Inputs changed": "adjustments"
+  },
+  "bad": []
+}

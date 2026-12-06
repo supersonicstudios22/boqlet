@@ -1,0 +1,17 @@
+[
+  [
+    "job_failed",
+    "/qa-org-tv-mxbkmaizc1d2/projects/01a24a70-232d-71e1-89ab-09299d70b282/models/01a24a70-cc9d-7755-9f0a-5c452743d0d4/versions/01a24a70-ccde-7b85-b96a-183378e8c634",
+    "Broken v1 could not be processed"
+  ],
+  [
+    "new_model_version",
+    "/qa-org-tv-mxbkmaizc1d2/projects/01a24a70-232d-71e1-89ab-09299d70b282/boqs/01a24a70-c69f-7c19-b3da-a0a06f4d7d29?tab=setup",
+    "Arch A v2 is ready for A1 needs answers"
+  ],
+  [
+    "needs_input",
+    "/qa-org-tv-mxbkmaizc1d2/projects/01a24a70-232d-71e1-89ab-09299d70b282/boqs/01a24a70-c69f-7c19-b3da-a0a06f4d7d29?tab=questions",
+    "A1 needs answers needs answers"
+  ]
+]

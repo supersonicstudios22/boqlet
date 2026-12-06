@@ -1,0 +1,148 @@
+{
+  "S01": {
+    "parseSeconds": 109.9,
+    "uploadSeconds": 0.4,
+    "versionStatus": "ready",
+    "schema": "IFC4",
+    "authoringApp": "Test Application",
+    "elements": 2,
+    "checks": {
+      "no_quantities": 1
+    },
+    "runStatus": "needs_input",
+    "runSeconds": 7.9,
+    "lines": 5,
+    "lineDiffs": [],
+    "lineDiffCount": 0
+  },
+  "S02": {
+    "parseSeconds": 105.7,
+    "uploadSeconds": 0.1,
+    "versionStatus": "ready",
+    "schema": "IFC4",
+    "elements": 1,
+    "checks": {
+      "no_material": 1,
+      "no_quantities": 1
+    },
+    "runStatus": "complete",
+    "runSeconds": 23.6,
+    "lines": 4,
+    "lineDiffs": [],
+    "lineDiffCount": 0
+  },
+  "S03": {
+    "parseSeconds": 24.2,
+    "uploadSeconds": 0.3,
+    "versionStatus": "ready",
+    "schema": "IFC2X3",
+    "authoringApp": "IFC manager for sketchup",
+    "elements": 14,
+    "checks": {
+      "no_geometry": 1,
+      "proxy_element": 1
+    },
+    "runStatus": "complete",
+    "runSeconds": 10.3,
+    "lines": 12,
+    "lineDiffs": [],
+    "lineDiffCount": 0
+  },
+  "S04": {
+    "parseSeconds": 48,
+    "uploadSeconds": 0.5,
+    "versionStatus": "ready",
+    "schema": "IFC4X3",
+    "authoringApp": "IFC manager for sketchup",
+    "elements": 17,
+    "checks": {
+      "proxy_element": 1
+    },
+    "runStatus": "complete",
+    "runSeconds": 5.3,
+    "lines": 12,
+    "lineDiffs": [],
+    "lineDiffCount": 0
+  },
+  "S05": {
+    "parseSeconds": 0,
+    "uploadSeconds": 0.5,
+    "versionStatus": "ready",
+    "schema": "IFC2X3",
+    "authoringApp": "Autodesk Revit Architecture 2011",
+    "elements": 218,
+    "checks": {
+      "overlap": 38,
+      "no_material": 11,
+      "not_watertight": 5,
+      "volume_mismatch": 9,
+      "placeholder_value": 6,
+      "inconsistent_winding": 5,
+      "duplicate_material_name": 1
+    },
+    "runStatus": "complete",
+    "runSeconds": 5.3,
+    "lines": 44,
+    "lineDiffs": [],
+    "lineDiffCount": 0
+  },
+  "S09": {
+    "parseSeconds": 85.5,
+    "uploadSeconds": 0.2,
+    "versionStatus": "ready",
+    "schema": "IFC4",
+    "authoringApp": "Autodesk Revit 2015 (ENU)",
+    "elements": 60,
+    "checks": {
+      "overlap": 15,
+      "pset_renamed": 1,
+      "not_watertight": 3,
+      "volume_mismatch": 8
+    },
+    "runStatus": "complete",
+    "runSeconds": 2.2,
+    "lines": 13,
+    "lineDiffs": [],
+    "lineDiffCount": 0
+  },
+  "S11": {
+    "parseSeconds": 205.7,
+    "uploadSeconds": 0.2,
+    "versionStatus": "ready",
+    "schema": "IFC2X3",
+    "authoringApp": "ARCHICAD",
+    "elements": 7,
+    "checks": {
+      "no_geometry": 1,
+      "no_material": 1,
+      "not_watertight": 2,
+      "volume_mismatch": 2
+    },
+    "runStatus": "complete",
+    "runSeconds": 12.1,
+    "lines": 7,
+    "lineDiffs": [],
+    "lineDiffCount": 0
+  },
+  "S12": {
+    "parseSeconds": 434.6,
+    "uploadSeconds": 0.7,
+    "versionStatus": "ready",
+    "schema": "IFC2X3",
+    "authoringApp": "Not Defined",
+    "elements": 7,
+    "checks": {
+      "pset_renamed": 1,
+      "not_watertight": 1
+    },
+    "runStatus": "complete",
+    "runSeconds": 2.2,
+    "lines": 5,
+    "lineDiffs": [],
+    "lineDiffCount": 0,
+    "pageChecks": [
+      "check may affect quantities",
+      "CHECKS STOREYS U1 54"
+    ]
+  }
+}

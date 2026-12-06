@@ -1,0 +1,142 @@
+[
+  {
+    "role": "appr",
+    "op": "POST submit",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "viewer",
+    "op": "POST submit",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "est",
+    "op": "POST submit",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST approve",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "est",
+    "op": "POST request-changes",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "viewer",
+    "op": "POST approve",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "viewer",
+    "op": "POST request-changes",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "appr",
+    "op": "POST request-changes",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "lead",
+    "op": "POST submit",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "lead",
+    "op": "POST request-changes",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "appr",
+    "op": "POST approve",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST issue (save the approved version)",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "viewer",
+    "op": "POST issue (save the approved version)",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "lead",
+    "op": "POST issue (save the approved version)",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "lead",
+    "op": "POST approve",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "appr",
+    "op": "POST issue (save the approved version)",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "viewer",
+    "op": "POST confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "appr",
+    "op": "POST confirm",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "lead",
+    "op": "POST confirm",
+    "may": true,
+    "status": 200
+  }
+]

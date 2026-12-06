@@ -1,0 +1,15 @@
+{
+  "question": "contradiction:thickness:IfcWall:Party Wall - CMU Residential Unit Dimising Wall",
+  "settingsAnswer": "reported",
+  "how": "Per the firm’s resolution settings: the value stated in the file (3 elements). Change it for this project",
+  "after": {
+    "code": "question.settings_for_project",
+    "decision": "geometry"
+  },
+  "line": "walls | Party Wall - CMU Residential Unit Dimising Wall | True |  | m2",
+  "quantities": [
+    78.83,
+    78.83,
+    78.83
+  ]
+}

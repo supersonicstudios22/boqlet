@@ -1,0 +1,65 @@
+{
+  "statuses": [
+    "awaiting_upload",
+    "queued",
+    "processing",
+    "ready"
+  ],
+  "ui": [
+    "Uploading 0 %",
+    "Uploading 100 %",
+    "Uploaded",
+    "processing starts",
+    "QUEUED Waiting to start… Upload IFC"
+  ],
+  "totalSeconds": 873.1,
+  "job": [
+    "succeeded",
+    "parse",
+    "0"
+  ],
+  "usage": [
+    [
+      "parse",
+      "6419",
+      "2380763"
+    ]
+  ],
+  "summary": "Usable: 4 checks may affect quantities. Show",
+  "names": "79 names, 79 not resolved",
+  "notifications": [
+    {
+      "id": "01a24a52-c4a1-7b0e-b4e7-79442093eae7",
+      "kind": "model_version.ready",
+      "params": {
+        "type": "parse",
+        "jobId": "01a24a45-74d4-79c8-a077-b50f45cc79d8",
+        "model": "S05-duplex-architecture-ifc2x3",
+        "project": "QA-S-055 mxbiy7s906b3",
+        "version": 1,
+        "fileName": "S05-duplex-architecture-ifc2x3.ifc"
+      },
+      "orgId": "01a24a45-5414-7e42-b963-9999b557f9c3",
+      "entityType": "parse",
+      "entityId": "01a24a45-7373-7056-b9e6-8e372fcd40a1",
+      "url": "/qa-prj-055-mxbiy7s906b3/projects/01a24a45-677c-76fe-a820-0881704f3ee9/models/01a24a45-7337-7e7d-bc4c-6fbf5983936f/versions/01a24a45-7373-7056-b9e6-8e372fcd40a1",
+      "readAt": null,
+      "createdAt": "2026-12-06T07:47:47.993435Z"
+    },
+    {
+      "id": "01a24a45-67c5-770f-bf7e-41b6b1f90383",
+      "kind": "project_member.added",
+      "params": {
+        "by": "PRJ Owner",
+        "role": "estimator",
+        "project": "QA-S-055 mxbiy7s906b3"
+      },
+      "orgId": "01a24a45-5414-7e42-b963-9999b557f9c3",
+      "entityType": "project",
+      "entityId": "01a24a45-677c-76fe-a820-0881704f3ee9",
+      "url": "/qa-prj-055-mxbiy7s906b3/projects/01a24a45-677c-76fe-a820-0881704f3ee9",
+      "readAt": null,
+      "createdAt": "2026-12-06T07:33:12.246931Z"
+    }
+  ]
+}

@@ -71,7 +71,9 @@ pricing screens), 263 of 263 core API operations, 69 of 69 pricing operations, 1
 ## How to execute
 
 - **Waves.** Wave 1: AUTH, ORG, PRJ, RUN, LIB, SHEET, VER, EXP in parallel. Wave 2: FED, PLAN, ADM, UI, PER in
-  parallel. Wave 3: ROB alone (restarts and timing), then PRC on the restarted stack. The shared helpers are
+  parallel. Wave 3: ROB alone (restarts and timing). **PRC is not executed in this run** (the owner's decision during
+  the run, 2026-12-06, to finish sooner; the module is optional and off in the pilot): QA-S-199–QA-S-210 and the
+  with-module half of QA-S-198 are reported `blocked` with that reason. The shared helpers are
   `docs/review/qa/scripts/lib/qa.mjs`; how to run a script is in `docs/review/qa/README.md`.
 - **One subagent per area**, in parallel, except **ROB** (container restarts) which runs alone after the others, and
   **PRC**, which needs its own stack (`BOQLET_MODULES_PRICING_ENABLED=true npm run local:up`, the app with
@@ -198,6 +200,7 @@ All eight are fixed in the docs by G-121 (2026-12-04, `docs/review/GAPS.md`).
 | QA-S-219 added (ROB): the email outbox keeps sending while another scheduled task is slow | 0be8ff1b: scheduled tasks on a pool of four threads |
 | QA-S-058 and QA-S-067 use the new derived files E06–E10 | `make-edge-cases.py` extended by this session (see "IFC inputs") |
 | Execution in waves, not all areas at once | 15 areas on one machine; see "How to execute" |
+| PRC (QA-S-199–QA-S-210) not executed | The owner's decision during the run (2026-12-06): the pricing module is optional and off in the pilot |
 
 ## Scenarios
 
@@ -562,7 +565,7 @@ Own orgs: `qa-org-a` (Team plan, made through onboarding in the first scenario),
 ### QA-S-217 · An org's purge leaves no run lines or line index behind
 - **Role:** owner · **Priority:** P2 · **Method:** API HTTP + DB check
 - **Pre:** `qa-org-purge` on Team with a project, S05 ready and a BoQ with two complete runs.
-- **Steps:** 1. Count `run_lines`, `run_line_elements` and `run_line_heads` rows of the org's runs. 2. Delete the org (QA-S-041). 3. Move `orgs.deleting_at` past the grace period and let the maintenance task purge it (or wait for its next tick). 4. Count again, by the run ids from step 1.
+- **Steps:** 1. Count `run_lines` (whose line heads are columns since V59) and `run_line_elements` rows of the org's runs. 2. Delete the org (QA-S-041). 3. Move `orgs.deleting_at` past the grace period and let the maintenance task purge it (or wait for its next tick). 4. Count again, by the run ids from step 1.
 - **Expected:** after the purge the org, its projects, BoQs and runs are gone and so is every `run_line_elements` row of those runs (V60's trigger replaced the foreign key, G-059); no other org's rows change.
 - **Reaches:** ops: deleteOrg · T: ORG3
 

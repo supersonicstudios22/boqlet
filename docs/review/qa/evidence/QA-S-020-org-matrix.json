@@ -1,0 +1,343 @@
+[
+  {
+    "role": "owner",
+    "op": "rename",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "approval",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "billing",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "checkout",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "dataExport",
+    "may": true,
+    "status": 202
+  },
+  {
+    "role": "owner",
+    "op": "invite",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "owner",
+    "op": "changeRole",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "makeOwner",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "remove",
+    "may": true,
+    "status": 204
+  },
+  {
+    "role": "owner",
+    "op": "createTeam",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "owner",
+    "op": "listTeams",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "deleteOrg",
+    "may": true,
+    "status": 400,
+    "code": "confirm_mismatch"
+  },
+  {
+    "role": "admin",
+    "op": "rename",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "approval",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "billing",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "admin",
+    "op": "checkout",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "admin",
+    "op": "dataExport",
+    "may": true,
+    "status": 202
+  },
+  {
+    "role": "admin",
+    "op": "invite",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "admin",
+    "op": "changeRole",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "makeOwner",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "admin",
+    "op": "remove",
+    "may": true,
+    "status": 204
+  },
+  {
+    "role": "admin",
+    "op": "createTeam",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "admin",
+    "op": "listTeams",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "deleteOrg",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "libed",
+    "op": "rename",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "approval",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "billing",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "libed",
+    "op": "checkout",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "libed",
+    "op": "dataExport",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "invite",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "changeRole",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "makeOwner",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "remove",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "createTeam",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "listTeams",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "deleteOrg",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "member",
+    "op": "rename",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "approval",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "billing",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "member",
+    "op": "checkout",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "member",
+    "op": "dataExport",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "invite",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "changeRole",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "makeOwner",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "remove",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "createTeam",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "listTeams",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "member",
+    "op": "deleteOrg",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  }
+]

@@ -1,0 +1,94 @@
+{
+  "before": {
+    "models": [
+      {
+        "modelId": "01a24a6b-4dda-7570-9a7c-4c0069323457",
+        "modelVersionId": "01a24a6b-4e31-716c-bbbf-da9fb8f1ccb0",
+        "discipline": "architecture",
+        "scope": {},
+        "newerVersionAvailable": null
+      }
+    ],
+    "ruleSetVersionId": "00940e4a-425d-3f40-b243-6100a61400af",
+    "classificationVersionIds": [],
+    "dictionaryVersionIds": [
+      "0fa6dcce-71c4-31d8-a3ca-1862bfda3f02"
+    ],
+    "federationVersionId": null,
+    "resolutionVersionId": null
+  },
+  "ruleSets": {
+    "versions": [
+      {
+        "value": "00940e4a-425d-3f40-b243-6100a61400af",
+        "text": "v4 (latest)"
+      },
+      {
+        "value": "2ac66430-fbbe-314a-955b-71baef9afea9",
+        "text": "v3"
+      },
+      {
+        "value": "878aa675-59a2-3b95-af92-f76058ec2b56",
+        "text": "v2"
+      },
+      {
+        "value": "9d493c18-59b5-3526-8341-2b9f9797b59b",
+        "text": "v1"
+      }
+    ],
+    "presets": [
+      "As modelled · System"
+    ]
+  },
+  "classificationsOffered": [
+    "Uniclass 2015 - Elements/functions · System"
+  ],
+  "dictionariesOffered": [
+    "Add…",
+    "Dutch names · System",
+    "French names · System",
+    "German names · System",
+    "Serbian names (Latin and Cyrillic) · System"
+  ],
+  "after": {
+    "models": [
+      {
+        "modelId": "01a24a6b-4dda-7570-9a7c-4c0069323457",
+        "modelVersionId": "01a24a6b-4e31-716c-bbbf-da9fb8f1ccb0",
+        "discipline": "architecture",
+        "scope": {},
+        "newerVersionAvailable": null
+      },
+      {
+        "modelId": "01a24a6c-a99a-735a-b0f6-7fd4da1315aa",
+        "modelVersionId": "01a24a6c-a9cc-71fa-89d2-6682ab885600",
+        "discipline": "architecture",
+        "scope": {},
+        "newerVersionAvailable": null
+      }
+    ],
+    "ruleSetVersionId": "2ac66430-fbbe-314a-955b-71baef9afea9",
+    "classificationVersionIds": [
+      "b3689643-9589-35d2-be9d-033c37cf54f4"
+    ],
+    "dictionaryVersionIds": [
+      "0fa6dcce-71c4-31d8-a3ca-1862bfda3f02",
+      "0bf55306-c417-315f-86a2-aac444c171e0"
+    ],
+    "federationVersionId": null,
+    "resolutionVersionId": null
+  },
+  "projectDefaults": {
+    "ruleSetVersionId": "00940e4a-425d-3f40-b243-6100a61400af",
+    "classificationVersionIds": [],
+    "dictionaryVersionIds": [
+      "0fa6dcce-71c4-31d8-a3ca-1862bfda3f02"
+    ],
+    "federationVersionId": null
+  },
+  "policy": {
+    "notChosen": "ACME cost codes",
+    "allowedFlag": false,
+    "sys": "Uniclass 2015 - Elements/functions · System"
+  }
+}

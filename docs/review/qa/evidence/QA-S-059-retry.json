@@ -1,0 +1,37 @@
+{
+  "s13": {
+    "error": {
+      "code": "truncated_file",
+      "message": "The file stops at line 16,216 (byte 1,000,000) without its closing END-ISO-10303-21;: it was cut short. Export or upload it again.",
+      "details": {
+        "retryable": false
+      }
+    },
+    "retry": {
+      "code": "invalid_transition",
+      "message": "Only a failed version with a retryable error can be retried.",
+      "details": {
+        "state": "failed"
+      }
+    }
+  },
+  "cancelled": {
+    "code": "cancelled",
+    "message": "The parse was cancelled.",
+    "details": {
+      "retryable": true
+    }
+  },
+  "seen": [
+    "failed",
+    "queued",
+    "ready"
+  ],
+  "readyRetry": {
+    "code": "invalid_transition",
+    "message": "Only a failed version with a retryable error can be retried.",
+    "details": {
+      "state": "ready"
+    }
+  }
+}

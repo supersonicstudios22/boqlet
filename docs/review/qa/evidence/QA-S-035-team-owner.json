@@ -1,0 +1,87 @@
+{
+  "scope": "org",
+  "projects": [
+    {
+      "id": "01a24a70-232d-71e1-89ab-09299d70b282",
+      "name": "Projekt A – Čačak"
+    },
+    {
+      "id": "01a24a70-2397-72f1-91bf-96170f725d24",
+      "name": "Projekt B"
+    }
+  ],
+  "reviews": [
+    {
+      "projectId": "01a24a70-2397-72f1-91bf-96170f725d24",
+      "projectName": "Projekt B",
+      "boqId": "01a24a70-dc5c-7bcc-8979-29faed95aad2",
+      "boqName": "B1 in review",
+      "revisionId": "01a24a70-dc5c-7f05-b85c-782a309f7222",
+      "label": "A",
+      "status": "in_review",
+      "submittedBy": {
+        "id": "01a24a70-10d3-7a00-b8b6-897b84dd04a2",
+        "name": "qa-org-tv owner",
+        "email": "qa+qa-org-tv-owner-mxbkmaizc1d2@example.test"
+      },
+      "submittedAt": "2026-12-06T08:20:58.187955Z",
+      "reviewers": [
+        {
+          "id": "01a24a70-1fa9-7846-b8ea-b64caf9de7af",
+          "name": "qa-org-tv-admin",
+          "email": "qa+qa-org-tv-admin-mxbkmaizc1d2@example.test"
+        }
+      ],
+      "url": "/qa-org-tv-mxbkmaizc1d2/projects/01a24a70-2397-72f1-91bf-96170f725d24/boqs/01a24a70-dc5c-7bcc-8979-29faed95aad2?tab=review"
+    }
+  ],
+  "questions": [
+    {
+      "projectId": "01a24a70-232d-71e1-89ab-09299d70b282",
+      "projectName": "Projekt A – Čačak",
+      "boqId": "01a24a70-c69f-7c19-b3da-a0a06f4d7d29",
+      "boqName": "A1 needs answers",
+      "blocking": 2,
+      "runBy": {
+        "id": "01a24a70-25ca-7686-96be-a9649bb183e1",
+        "name": "qa-org-tv-lead",
+        "email": "qa+qa-org-tv-lead-mxbkmaizc1d2@example.test"
+      },
+      "since": "2026-12-06T08:20:35.559694Z",
+      "url": "/qa-org-tv-mxbkmaizc1d2/projects/01a24a70-232d-71e1-89ab-09299d70b282/boqs/01a24a70-c69f-7c19-b3da-a0a06f4d7d29?tab=questions"
+    }
+  ],
+  "outdated": [
+    {
+      "projectId": "01a24a70-232d-71e1-89ab-09299d70b282",
+      "projectName": "Projekt A – Čačak",
+      "boqId": "01a24a70-c69f-7c19-b3da-a0a06f4d7d29",
+      "boqName": "A1 needs answers",
+      "model": "Arch A",
+      "usedVersion": 1,
+      "latestVersion": 2,
+      "latestAt": "2026-12-06T08:20:35.910427Z",
+      "owner": {
+        "id": "01a24a70-25ca-7686-96be-a9649bb183e1",
+        "name": "qa-org-tv-lead",
+        "email": "qa+qa-org-tv-lead-mxbkmaizc1d2@example.test"
+      },
+      "url": "/qa-org-tv-mxbkmaizc1d2/projects/01a24a70-232d-71e1-89ab-09299d70b282/boqs/01a24a70-c69f-7c19-b3da-a0a06f4d7d29?tab=setup"
+    }
+  ],
+  "confirmations": [
+    {
+      "projectId": "01a24a70-2397-72f1-91bf-96170f725d24",
+      "projectName": "Projekt B",
+      "boqId": "01a24a71-1514-725a-b496-0af661093ed8",
+      "boqName": "B2 confirmed",
+      "confirmedBy": {
+        "id": "01a24a70-10d3-7a00-b8b6-897b84dd04a2",
+        "name": "qa-org-tv owner",
+        "email": "qa+qa-org-tv-owner-mxbkmaizc1d2@example.test"
+      },
+      "confirmedAt": "2026-12-06T08:20:58.019897Z",
+      "url": "/qa-org-tv-mxbkmaizc1d2/projects/01a24a70-2397-72f1-91bf-96170f725d24/boqs/01a24a71-1514-725a-b496-0af661093ed8"
+    }
+  ]
+}

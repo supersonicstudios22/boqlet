@@ -1,0 +1,6 @@
+[
+  "at,actor,action,entityType,entityId,project,data,entityName",
+  "2026-12-06T07:38:25.698525Z,qa-org-aud-admin,team.created,team,01a24a4a-3025-701f-a308-a29d24cae0f6,,\"{\"\"name\"\":\"\"Audit team\"\",\"\"members\"\":0,\"\"defaultRole\"\":\"\"viewer\"\"}\",",
+  "2026-12-06T07:38:25.643305Z,qa-org-aud-admin,org.updated,org,01a24a4a-0ed2-7b8f-8282-e1e1cf21c4ed,,\"{\"\"after\"\":{\"\"name\"\":\"\"QA qa-org-aud mxbj4tl48cf1 – Novi Sad\"\",\"\"slug\"\":\"\"qa-org-aud-mxbj4tl48cf1\"\",\"\"settings\"\":{\"\"shareOnlySavedVersions\"\":true}},\"\"before\"\":{\"\"name\"\":\"\"QA qa-org-aud mxbj4tl48cf1 – Novi Sad\"\",\"\"slug\"\":\"\"qa-org-aud-mxbj4tl48cf1\"\",\"\"settings\"\":{}}}\",",
+  "2026-12-06T07:38:22.865628Z,qa-org-aud-admin,member.joined,user,01a24a4a-1c9b-7a8f-a51b-f33c569156e4,,\"{\"\"role\"\":\"\"admin\"\",\"\"invitationId\"\":\"\"01a24a4a-20cb-7dec-8acd-3546b80d704d\"\"}\","
+]

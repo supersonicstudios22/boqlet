@@ -1,0 +1,23 @@
+{
+  "inputs": {
+    "models": [
+      {
+        "modelId": "01a24a68-ea21-7d83-8a6f-eefd626342ab",
+        "modelVersionId": "01a24a68-ea93-76df-aa8c-ea77c9313e1f",
+        "discipline": "architecture",
+        "scope": {},
+        "newerVersionAvailable": null
+      }
+    ],
+    "ruleSetVersionId": "01a24a69-233c-7522-88b7-cc58702e9a8a",
+    "classificationVersionIds": [],
+    "dictionaryVersionIds": [
+      "0fa6dcce-71c4-31d8-a3ca-1862bfda3f02"
+    ],
+    "federationVersionId": null,
+    "resolutionVersionId": null
+  },
+  "latestDict": "01a24a6b-e3be-70f0-96c9-a73a78d42e51",
+  "patch": "01a24a69-233c-7522-88b7-cc58702e9a8a",
+  "run": "needs_input"
+}

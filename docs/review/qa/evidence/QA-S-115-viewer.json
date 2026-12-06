@@ -1,0 +1,250 @@
+{
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "timings": {
+    "firstReadyMs": 1930,
+    "openToReadyMs": 2238,
+    "pickMs": 752
+  },
+  "lightModes": {
+    "coverage": {
+      "ms": 1244,
+      "legend": [
+        [
+          "measured",
+          150,
+          "rgb(107, 105, 102)"
+        ],
+        [
+          "coveredByParent",
+          7,
+          "rgb(185, 181, 174)"
+        ],
+        [
+          "excluded",
+          61,
+          "rgb(191, 205, 238)"
+        ]
+      ]
+    },
+    "code": {
+      "ms": 1226,
+      "legend": [
+        [
+          "B.01",
+          14,
+          "rgb(198, 36, 35)"
+        ],
+        [
+          "B.02",
+          4,
+          "rgb(240, 154, 99)"
+        ],
+        [
+          "C.01",
+          8,
+          "rgb(30, 79, 184)"
+        ],
+        [
+          "D.01",
+          12,
+          "rgb(248, 210, 184)"
+        ],
+        [
+          "D.02",
+          38,
+          "rgb(191, 205, 238)"
+        ],
+        [
+          "E.01",
+          24,
+          "rgb(250, 231, 174)"
+        ],
+        [
+          "E.02",
+          14,
+          "rgb(242, 183, 5)"
+        ],
+        [
+          "F.01",
+          1,
+          "rgb(111, 143, 216)"
+        ],
+        [
+          "G.01",
+          2,
+          "rgb(246, 208, 92)"
+        ],
+        [
+          "G.02",
+          2,
+          "rgb(107, 105, 102)"
+        ],
+        [
+          "G.03",
+          4,
+          "rgb(21, 21, 21)"
+        ],
+        [
+          "H.01",
+          14,
+          "rgb(218, 111, 110)"
+        ],
+        [
+          "H.02",
+          13,
+          "rgb(232, 89, 12)"
+        ]
+      ]
+    },
+    "source": {
+      "ms": 1227,
+      "legend": [
+        [
+          "measured",
+          150,
+          "rgb(107, 105, 102)"
+        ]
+      ]
+    },
+    "edited": {
+      "ms": 1216,
+      "legend": [
+        [
+          "unedited",
+          150,
+          "rgb(185, 181, 174)"
+        ]
+      ]
+    }
+  },
+  "darkModes": {
+    "coverage": [
+      [
+        "measured",
+        "rgb(107, 105, 102)"
+      ],
+      [
+        "coveredByParent",
+        "rgb(185, 181, 174)"
+      ],
+      [
+        "excluded",
+        "rgb(191, 205, 238)"
+      ]
+    ],
+    "code": [
+      [
+        "B.01",
+        "rgb(198, 36, 35)"
+      ],
+      [
+        "B.02",
+        "rgb(240, 154, 99)"
+      ],
+      [
+        "C.01",
+        "rgb(30, 79, 184)"
+      ],
+      [
+        "D.01",
+        "rgb(248, 210, 184)"
+      ],
+      [
+        "D.02",
+        "rgb(191, 205, 238)"
+      ],
+      [
+        "E.01",
+        "rgb(250, 231, 174)"
+      ],
+      [
+        "E.02",
+        "rgb(242, 183, 5)"
+      ],
+      [
+        "F.01",
+        "rgb(111, 143, 216)"
+      ],
+      [
+        "G.01",
+        "rgb(246, 208, 92)"
+      ],
+      [
+        "G.02",
+        "rgb(107, 105, 102)"
+      ],
+      [
+        "G.03",
+        "rgb(21, 21, 21)"
+      ],
+      [
+        "H.01",
+        "rgb(218, 111, 110)"
+      ],
+      [
+        "H.02",
+        "rgb(232, 89, 12)"
+      ]
+    ],
+    "source": [
+      [
+        "measured",
+        "rgb(107, 105, 102)"
+      ]
+    ],
+    "edited": [
+      [
+        "unedited",
+        "rgb(185, 181, 174)"
+      ]
+    ]
+  },
+  "shared": {
+    "filter-class": {
+      "value": "IfcWall",
+      "options": 10,
+      "viewer": {
+        "meshes": "215",
+        "visible": "215",
+        "focus": "0",
+        "scope": "57",
+        "picked": "0",
+        "mode": "coverage",
+        "count": "Filtered: 13 of 44 lines\nClear filters"
+      },
+      "sheetCount": "Filtered: 13 of 44 lines\nClear filters",
+      "sheetRows": "13"
+    },
+    "filter-type": {
+      "value": "Basic Wall:Exterior - Brick on Block:130892",
+      "options": 30,
+      "viewer": {
+        "meshes": "215",
+        "visible": "215",
+        "focus": "0",
+        "scope": "12",
+        "picked": "0",
+        "mode": "coverage",
+        "count": "Filtered: 2 of 44 lines\nClear filters"
+      },
+      "sheetCount": "Filtered: 2 of 44 lines\nClear filters",
+      "sheetRows": "2"
+    },
+    "filter-material": {
+      "options": 0,
+      "viewer": {
+        "meshes": "215",
+        "visible": "215",
+        "focus": "0",
+        "scope": "",
+        "picked": "0",
+        "mode": "coverage",
+        "count": ""
+      },
+      "sheetCount": "",
+      "sheetRows": "44"
+    }
+  },
+  "canvasBgDark": true,
+  "after2": "01a24a78-86e2-7acd-9c44-f871262cd5a0"
+}

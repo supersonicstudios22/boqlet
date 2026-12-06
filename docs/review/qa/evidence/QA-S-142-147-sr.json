@@ -1,0 +1,144 @@
+{
+  "142": {
+    "csvHead": "Ref;Section;Description;Unit;Quantity;Source;Notes;Line key",
+    "pdfPages": 28,
+    "fonts": [
+      "AAAAAA+NotoSans-Bold",
+      "AAAAAA+NotoSans-Regular"
+    ]
+  },
+  "edits": {
+    "quantity": {
+      "key": "walls | Foundation - Concrete (417mm) | True |  | m2",
+      "from": 96.755,
+      "to": "12,75"
+    },
+    "description": {
+      "key": "footings | Bearing Footing - 900 x 300 |  | m3",
+      "to": "Зид, измењен опис (Excel) Čačak"
+    },
+    "unit": {
+      "key": "slabs | 127mm Slab on Grade |  | m2",
+      "from": "m2",
+      "to": "m3"
+    },
+    "moved": {
+      "key": "slabs | 150mm Exterior Slab on Grade |  | m2",
+      "from": "B.02",
+      "to": "B.01"
+    },
+    "excluded": {
+      "key": "slab-concrete | 127mm Slab on Grade |  | m3"
+    },
+    "added": {
+      "description": "Нова ставка у групи",
+      "unit": "m",
+      "quantity": "3,5",
+      "section": "B.01"
+    }
+  },
+  "report": {
+    "overrides": [
+      {
+        "change": "quantity",
+        "edit": {
+          "lineKey": "walls | Foundation - Concrete (417mm) | True |  | m2",
+          "quantity": 12.75
+        }
+      },
+      {
+        "change": "description",
+        "edit": {
+          "lineKey": "footings | Bearing Footing - 900 x 300 |  | m3",
+          "description": "Зид, измењен опис (Excel) Čačak"
+        }
+      },
+      {
+        "change": "unit",
+        "edit": {
+          "lineKey": "slabs | 127mm Slab on Grade |  | m2",
+          "quantity": 129.69,
+          "unit": "m3"
+        }
+      },
+      {
+        "change": "moved",
+        "edit": {
+          "lineKey": "slabs | 150mm Exterior Slab on Grade |  | m2",
+          "codes": {
+            "acme-cost-codes": "B.01"
+          }
+        }
+      },
+      {
+        "change": "excluded",
+        "edit": {
+          "lineKey": "slab-concrete | 127mm Slab on Grade |  | m3",
+          "excluded": true
+        }
+      }
+    ],
+    "manualItems": [
+      {
+        "item": {
+          "item": {
+            "id": "xlsx-8c41652c9ce8",
+            "kind": "other",
+            "description": "Нова ставка у групи",
+            "unit": "m",
+            "quantity": 3.5
+          },
+          "codes": {
+            "acme-cost-codes": "B.01"
+          }
+        },
+        "row": 16
+      }
+    ],
+    "problems": []
+  },
+  "keepsEdit": {
+    "before": {
+      "quantity": 12.75,
+      "reason": "Excel review 1"
+    },
+    "after": {
+      "description": "Temeljni zid, opis iz Excela"
+    }
+  },
+  "wrongFiles": {
+    "xlsm": [
+      202,
+      "This workbook contains macros (.xlsm). Save it as an Excel workbook without macros (.xlsx) and try again."
+    ],
+    "xlsmRenamed": [
+      202,
+      "This workbook contains macros (.xlsm). Save it as an Excel workbook without macros (.xlsx) and try again."
+    ],
+    "csv": [
+      202,
+      "This file is not an Excel workbook."
+    ],
+    "empty": [
+      400,
+      null
+    ],
+    "corrupt": [
+      202,
+      "This file is not an Excel workbook."
+    ],
+    "pdf": [
+      202,
+      "This file is not an Excel workbook."
+    ],
+    "other": [
+      202,
+      "This workbook was exported from another BoQ."
+    ],
+    "forged": [
+      202,
+      0,
+      null
+    ]
+  }
+}

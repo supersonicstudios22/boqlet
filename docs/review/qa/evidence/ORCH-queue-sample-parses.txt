@@ -1,0 +1,4 @@
+sample_project|priority|parses|avg_wait_s|max_wait_s
+f|5|179|575|1996
+t|5|257|621|2038
+(2 rows)

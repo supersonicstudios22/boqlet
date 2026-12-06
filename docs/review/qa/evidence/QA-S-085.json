@@ -1,0 +1,19 @@
+{
+  "runs": [
+    "01a24a55-8194-732c-b482-cde83e0b466a",
+    "01a24a55-9fe1-7160-be20-45dbcdf158a0"
+  ],
+  "line": "walls | None | True |  | m2",
+  "formula": "[Area]: area (main, gross) - [Openings][all]",
+  "how": [
+    "Per Run est’s decision of Dec 6, 2026: concrete (1 element).",
+    "Per Run est’s decision of Dec 6, 2026: concrete (1 element).",
+    "Per Run est’s decision of Dec 6, 2026: concrete (1 element).",
+    "Per Run est’s decision of Dec 6, 2026: concrete (1 element)."
+  ],
+  "tabs": [
+    "sheet",
+    "viewer",
+    "log"
+  ]
+}

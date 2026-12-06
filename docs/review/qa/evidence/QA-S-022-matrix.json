@@ -1,0 +1,308 @@
+[
+  {
+    "role": "owner",
+    "op": "usage",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "usageCsv",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "audit",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "auditCsv",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "shareLinks",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "revoke",
+    "allowed": true,
+    "status": 204
+  },
+  {
+    "role": "owner",
+    "op": "domains",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "sso",
+    "allowed": true,
+    "status": 204
+  },
+  {
+    "role": "owner",
+    "op": "scimToken",
+    "allowed": true,
+    "status": 204
+  },
+  {
+    "role": "owner",
+    "op": "addDomain",
+    "allowed": true,
+    "status": 201
+  },
+  {
+    "role": "owner",
+    "op": "createScim",
+    "allowed": true,
+    "status": 201
+  },
+  {
+    "role": "admin",
+    "op": "usage",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "usageCsv",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "audit",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "auditCsv",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "shareLinks",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "revoke",
+    "allowed": true,
+    "status": 204
+  },
+  {
+    "role": "admin",
+    "op": "domains",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "sso",
+    "allowed": true,
+    "status": 204
+  },
+  {
+    "role": "admin",
+    "op": "scimToken",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "addDomain",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "admin",
+    "op": "createScim",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "libed",
+    "op": "usage",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "usageCsv",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "audit",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "auditCsv",
+    "allowed": true,
+    "status": 200
+  },
+  {
+    "role": "libed",
+    "op": "shareLinks",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "revoke",
+    "allowed": false,
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "role": "libed",
+    "op": "domains",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "sso",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "scimToken",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "libed",
+    "op": "addDomain",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "libed",
+    "op": "createScim",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "member",
+    "op": "usage",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "usageCsv",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "audit",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member",
+    "op": "auditCsv",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "library_editor"
+  },
+  {
+    "role": "member",
+    "op": "shareLinks",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "revoke",
+    "allowed": false,
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "role": "member",
+    "op": "domains",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "sso",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "scimToken",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "admin"
+  },
+  {
+    "role": "member",
+    "op": "addDomain",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  },
+  {
+    "role": "member",
+    "op": "createScim",
+    "allowed": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "owner"
+  }
+]

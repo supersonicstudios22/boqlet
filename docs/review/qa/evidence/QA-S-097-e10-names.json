@@ -1,0 +1,26 @@
+[
+  {
+    "field": "layer_material",
+    "raw": "Опека (opeka) — ćerpič",
+    "term": "masonry.brick",
+    "method": "regex"
+  },
+  {
+    "field": "material",
+    "raw": "Glass",
+    "term": "glass",
+    "method": "regex"
+  },
+  {
+    "field": "material",
+    "raw": "Опека (opeka) — ćerpič",
+    "term": "masonry.brick",
+    "method": "regex"
+  },
+  {
+    "field": "type_name",
+    "raw": "Window for Test Example",
+    "term": null,
+    "method": "none"
+  }
+]

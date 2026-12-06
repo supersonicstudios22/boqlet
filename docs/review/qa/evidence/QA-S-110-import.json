@@ -1,0 +1,62 @@
+{
+  "csv": {
+    "mapping": {
+      "description": "1",
+      "unit": "2",
+      "quantity": "3",
+      "code": "0"
+    },
+    "result": "20 lines to add (0 to confirm later); 0 headings or blank rows skipped. Row 22: \"furlong\" is not a unit boqlet knows QA imported line 01 – Čačak šđž 2.5 m² QA imported line 02 – Čačak šđž 5 m QA imported line 03 – Čačak šđž 7.5 m³ QA imported line 04 – Čačak šđž 1234.5 nr QA imported line 05 – Čačak šđž 12.5 item QA imported line 06 – Čačak šđž 15 kg QA imported line 07 – Čačak šđž 17.5 h QA imported line 08 – Čačak šđž 20 m² QA imported line 09 – Čačak šđž 22.5 m QA imported line 10 – Čačak šđž 25 m³ QA imported line 11 – Čačak šđž 27.5 nr QA imported line 12 – Čačak šđž 30 item QA imported line 13 – Čačak šđž 32.5 kg QA imported line 14 – Čačak šđž 35 h QA imported line 15 – Čačak šđž 37.5 m² QA imported line 16 – Čačak šđž 40 m QA imported line 17 – Čačak šđž 42.5 m³ QA imported line 18 – Čačak šđž 45 nr QA imported line 19 – Čačak šđž 47.5 item QA imported line 20 – Čačak šđž 50 kg",
+    "problems": "Row 22: \"furlong\" is not a unit boqlet knows",
+    "canApply": true,
+    "status": 200,
+    "answer": "{\"overrides\":[],\"manualItems\":[{\"item\":{\"id\":\"import-16d18a0a13af\",\"kind\":\"other\",\"unit\":\"m2\",\"quantity\":2.5,\"description\":\"QA imported line 01 – Čačak šđž\"},\"codes\":{\"acme-cost-codes\":\"A.01\"},\"id\":\"01a24a51-c8d2-731e-8dee-b6d66fd65b76\",\"boqId\":\"01a24a51-93cf-7768-8e1a-b9072ca4049d\",\"createdBy\":{\"id",
+    "err": "",
+    "added": 20
+  },
+  "again": {
+    "mapping": {
+      "description": "1",
+      "unit": "2",
+      "quantity": "3",
+      "code": "0"
+    },
+    "result": "20 lines to add (0 to confirm later); 0 headings or blank rows skipped. Row 22: \"furlong\" is not a unit boqlet knows QA imported line 01 – Čačak šđž 2.5 m² QA imported line 02 – Čačak šđž 5 m QA imported line 03 – Čačak šđž 7.5 m³ QA imported line 04 – Čačak šđž 1234.5 nr QA imported line 05 – Čačak šđž 12.5 item QA imported line 06 – Čačak šđž 15 kg QA imported line 07 – Čačak šđž 17.5 h QA imported line 08 – Čačak šđž 20 m² QA imported line 09 – Čačak šđž 22.5 m QA imported line 10 – Čačak šđž 25 m³ QA imported line 11 – Čačak šđž 27.5 nr QA imported line 12 – Čačak šđž 30 item QA imported line 13 – Čačak šđž 32.5 kg QA imported line 14 – Čačak šđž 35 h QA imported line 15 – Čačak šđž 37.5 m² QA imported line 16 – Čačak šđž 40 m QA imported line 17 – Čačak šđž 42.5 m³ QA imported line 18 – Čačak šđž 45 nr QA imported line 19 – Čačak šđž 47.5 item QA imported line 20 – Čačak šđž 50 kg",
+    "problems": "Row 22: \"furlong\" is not a unit boqlet knows",
+    "canApply": true,
+    "status": 409,
+    "answer": "{\"code\":\"duplicate_id\",\"message\":\"Another manual item uses that ID.\"}",
+    "err": "Another manual line already has this id.",
+    "added": 0
+  },
+  "changed": {
+    "mapping": {
+      "description": "1",
+      "unit": "2",
+      "quantity": "3",
+      "code": "0"
+    },
+    "result": "20 lines to add (0 to confirm later); 0 headings or blank rows skipped. Row 22: \"furlong\" is not a unit boqlet knows QA imported line 01 – Čačak šđž (changed) 2.5 m² QA imported line 02 – Čačak šđž (changed) 5 m QA imported line 03 – Čačak šđž 7.5 m³ QA imported line 04 – Čačak šđž 1234.5 nr QA imported line 05 – Čačak šđž 12.5 item QA imported line 06 – Čačak šđž 15 kg QA imported line 07 – Čačak šđž 17.5 h QA imported line 08 – Čačak šđž 20 m² QA imported line 09 – Čačak šđž 22.5 m QA imported line 10 – Čačak šđž 25 m³ QA imported line 11 – Čačak šđž 27.5 nr QA imported line 12 – Čačak šđž 30 item QA imported line 13 – Čačak šđž 32.5 kg QA imported line 14 – Čačak šđž 35 h QA imported line 15 – Čačak šđž 37.5 m² QA imported line 16 – Čačak šđž 40 m QA imported line 17 – Čačak šđž 42.5 m³ QA imported line 18 – Čačak šđž 45 nr QA imported line 19 – Čačak šđž 47.5 item QA imported line 20 – Čačak šđž 50 kg",
+    "problems": "Row 22: \"furlong\" is not a unit boqlet knows",
+    "canApply": true,
+    "status": 409,
+    "answer": "{\"code\":\"duplicate_id\",\"message\":\"Another manual item uses that ID.\"}",
+    "err": "Another manual line already has this id.",
+    "added": 0
+  },
+  "xlsx": {
+    "mapping": {
+      "description": "1",
+      "unit": "2",
+      "quantity": "3",
+      "code": "0"
+    },
+    "result": "20 lines to add (0 to confirm later); 0 headings or blank rows skipped. Row 22: \"furlong\" is not a unit boqlet knows QA xlsx line 01 – Čačak šđž 2.5 m² QA xlsx line 02 – Čačak šđž 5 m QA xlsx line 03 – Čačak šđž 7.5 m³ QA xlsx line 04 – Čačak šđž 1234.5 nr QA xlsx line 05 – Čačak šđž 12.5 item QA xlsx line 06 – Čačak šđž 15 kg QA xlsx line 07 – Čačak šđž 17.5 h QA xlsx line 08 – Čačak šđž 20 m² QA xlsx line 09 – Čačak šđž 22.5 m QA xlsx line 10 – Čačak šđž 25 m³ QA xlsx line 11 – Čačak šđž 27.5 nr QA xlsx line 12 – Čačak šđž 30 item QA xlsx line 13 – Čačak šđž 32.5 kg QA xlsx line 14 – Čačak šđž 35 h QA xlsx line 15 – Čačak šđž 37.5 m² QA xlsx line 16 – Čačak šđž 40 m QA xlsx line 17 – Čačak šđž 42.5 m³ QA xlsx line 18 – Čačak šđž 45 nr QA xlsx line 19 – Čačak šđž 47.5 item QA xlsx line 20 – Čačak šđž 50 kg",
+    "problems": "Row 22: \"furlong\" is not a unit boqlet knows",
+    "canApply": true,
+    "status": 200,
+    "answer": "{\"overrides\":[],\"manualItems\":[{\"item\":{\"id\":\"import-68532389f2de\",\"kind\":\"other\",\"unit\":\"m2\",\"quantity\":2.5,\"description\":\"QA xlsx line 01 – Čačak šđž\"},\"codes\":{\"acme-cost-codes\":\"A.01\"},\"id\":\"01a24a52-78a2-7cb5-818d-d188830d6c1b\",\"boqId\":\"01a24a51-93cf-7768-8e1a-b9072ca4049d\",\"createdBy\":{\"id\":\"0",
+    "err": "",
+    "added": 20
+  }
+}

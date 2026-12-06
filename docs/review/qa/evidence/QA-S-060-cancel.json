@@ -1,0 +1,55 @@
+{
+  "queued": {
+    "version": {
+      "code": "cancelled",
+      "message": "The parse was cancelled.",
+      "details": {
+        "retryable": true
+      }
+    },
+    "job": "cancelled",
+    "usageQ": [
+      [
+        "parse",
+        "0"
+      ]
+    ],
+    "metQ": [
+      "t",
+      "0"
+    ]
+  },
+  "big": {
+    "sample": "S06",
+    "version": {
+      "code": "cancelled",
+      "message": "The parse was cancelled.",
+      "details": {
+        "retryable": true
+      }
+    },
+    "job": "cancelled",
+    "stopSeconds": 1.1,
+    "log": []
+  },
+  "audit": [
+    [
+      "01a24a3f-48d8-78ec-a56b-10edc13a2fbe",
+      "job.cancelled"
+    ],
+    [
+      "01a24a3f-481b-7a32-a723-73b159c937c6",
+      "job.cancelled"
+    ]
+  ],
+  "again": [
+    409,
+    {
+      "code": "invalid_transition",
+      "message": "This job has already finished.",
+      "details": {
+        "state": "cancelled"
+      }
+    }
+  ]
+}

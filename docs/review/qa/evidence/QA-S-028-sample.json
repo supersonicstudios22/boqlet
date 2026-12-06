@@ -1,0 +1,17 @@
+{
+  "run": "complete",
+  "open": [
+    {
+      "id": "contradiction:volume:IfcWall:Party Wall - CMU Residential Unit Dimising Wall",
+      "kind": "contradiction",
+      "code": "question.contradiction",
+      "message": "1 x IfcWall 'Party Wall - CMU Residential Unit Dimising Wall': the file gives the volume as 2.011 m3; the geometry measures 2.856 m3 (+42%). Until you answer, the stated value is used (a stated volume usually allows for joins). Which should we use?"
+    },
+    {
+      "id": "name:space_name:Room",
+      "kind": "unknown_name",
+      "code": "question.unknown_name",
+      "message": "What is 'Room' (space name)? Not used by the current rules."
+    }
+  ]
+}

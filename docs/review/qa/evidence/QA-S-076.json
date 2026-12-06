@@ -1,0 +1,25 @@
+{
+  "questions": 59,
+  "kinds": [
+    "contradiction",
+    "unknown_name",
+    "unmatched"
+  ],
+  "bulk": [
+    [
+      "name:material:Juice",
+      "concrete.in_situ"
+    ],
+    [
+      "name:material:Metal - Paint Finish - Dark Gray, Matte",
+      "concrete.in_situ"
+    ]
+  ],
+  "dictionary": [
+    1,
+    2
+  ],
+  "contradiction": "2 × IfcSlab “Pad 2”: the file gives the area as 320.539 m²; the geometry measures 149.422 m² (-53%; -53% to -52% across the 2). Until you answer, the measured value is used. Which should we use? — 2 elementsShow in 3D",
+  "href": "/qa-run-mxbjva1yb0ee/projects/01a24a5d-07f2-7b8b-ae7d-d05d57a93fbf/boqs/01a24a66-f961-7b6e-b80f-eaca3c3c9ef7?tab=viewer&guids=0LKJKCHUL1kBtnlFXddz6a",
+  "picked": "In-situ concrete\nConcrete"
+}

@@ -1,0 +1,21 @@
+{
+  "lines": 44,
+  "bytes": 72433,
+  "bytesPerLine": 1646,
+  "bytesFull": 197498,
+  "bytesPerLineFull": 4489,
+  "summaryElementKeys": [
+    "guid",
+    "quantity",
+    "model"
+  ],
+  "detailElementKeys": [
+    "guid",
+    "name",
+    "quantity",
+    "note",
+    "model",
+    "noteCode",
+    "inputs"
+  ]
+}

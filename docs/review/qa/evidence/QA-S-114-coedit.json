@@ -1,0 +1,22 @@
+{
+  "seenByA": [
+    {
+      "name": "Estimator Two",
+      "initials": "ET",
+      "colour": "var(--data-blue)"
+    },
+    {
+      "name": "Sheet Lead",
+      "initials": "SL",
+      "colour": "var(--data-ink-mid)"
+    }
+  ],
+  "aria": [
+    "Estimator Two has this BoQ open",
+    "Sheet Lead has this BoQ open"
+  ],
+  "bSeesMs": 1473,
+  "toast": "Estimator Two changed this line just now Now: QA from B, line 3 Keep mine",
+  "deleteSent": false,
+  "goneAfterMs": 110
+}

@@ -1,0 +1,36 @@
+{
+  "states": [
+    "queued",
+    "running",
+    "complete"
+  ],
+  "emptySeen": [
+    {
+      "ms": 1382,
+      "header": "none",
+      "api": "queued"
+    }
+  ],
+  "stats": {
+    "elements": 239,
+    "measuredElements": 150,
+    "excludedElements": 82,
+    "unmatchedElements": 0,
+    "lines": 44,
+    "flaggedLines": 5,
+    "decisionsApplied": 0,
+    "durationMs": 714,
+    "questions": 3,
+    "blockingQuestions": 0,
+    "warnings": 1
+  },
+  "durationS": 13.137,
+  "diffs": [],
+  "handDiffs": [],
+  "usage": "run:succeeded",
+  "eventKinds": [
+    "job.progress",
+    "job.finished",
+    "notification.created"
+  ]
+}

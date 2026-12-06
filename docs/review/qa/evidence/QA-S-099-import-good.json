@@ -1,0 +1,51 @@
+{
+  "status": 200,
+  "changes": [
+    {
+      "what": "item_text",
+      "summary": "Item text of QA.1 changed",
+      "before": "Wall {type_name}, {thickness*1000} mm thick",
+      "after": "Wall {type_name}: changed by the QA template run"
+    },
+    {
+      "what": "code",
+      "summary": "Code QA.4 changed: Roofs and canopies",
+      "before": {
+        "code": "QA.4",
+        "unit": "m2",
+        "extra": {},
+        "level": 1,
+        "title": "Roofs",
+        "parent": "QA",
+        "titles": {},
+        "description": "Roof covering {type_name}"
+      },
+      "after": {
+        "code": "QA.4",
+        "unit": "m2",
+        "extra": {},
+        "level": 1,
+        "title": "Roofs and canopies",
+        "parent": "QA",
+        "titles": {},
+        "description": "Roof covering {type_name}"
+      }
+    },
+    {
+      "what": "code",
+      "summary": "Code QA.8 added: Landscaping",
+      "after": {
+        "code": "QA.8",
+        "title": "Landscaping",
+        "description": "Landscaping item"
+      }
+    },
+    {
+      "what": "code_mapping",
+      "summary": "walls: no code → QA.1",
+      "before": null,
+      "after": "QA.1"
+    }
+  ],
+  "problems": []
+}

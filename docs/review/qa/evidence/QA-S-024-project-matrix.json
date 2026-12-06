@@ -1,0 +1,966 @@
+[
+  {
+    "role": "lead",
+    "op": "permissions",
+    "value": {
+      "view": true,
+      "archive": true,
+      "confirm": true,
+      "share": true,
+      "reopen": true,
+      "saveVersion": true,
+      "revokeShares": true,
+      "editBoqs": true,
+      "editLines": true,
+      "editModels": true,
+      "manageMembers": true,
+      "answerQuestions": true,
+      "approve": false,
+      "editPresets": true,
+      "edit": true,
+      "seeAudit": true
+    }
+  },
+  {
+    "role": "est",
+    "op": "permissions",
+    "value": {
+      "view": true,
+      "archive": false,
+      "confirm": false,
+      "share": true,
+      "reopen": false,
+      "saveVersion": true,
+      "revokeShares": false,
+      "editBoqs": true,
+      "editLines": true,
+      "editModels": true,
+      "manageMembers": false,
+      "answerQuestions": true,
+      "approve": false,
+      "editPresets": true,
+      "edit": false,
+      "seeAudit": false
+    }
+  },
+  {
+    "role": "appr",
+    "op": "permissions",
+    "value": {
+      "view": true,
+      "archive": false,
+      "confirm": false,
+      "share": true,
+      "reopen": false,
+      "saveVersion": false,
+      "revokeShares": true,
+      "editBoqs": false,
+      "editLines": false,
+      "editModels": false,
+      "manageMembers": false,
+      "answerQuestions": false,
+      "approve": false,
+      "editPresets": false,
+      "edit": false,
+      "seeAudit": true
+    }
+  },
+  {
+    "role": "viewer",
+    "op": "permissions",
+    "value": {
+      "view": true,
+      "archive": false,
+      "confirm": false,
+      "share": false,
+      "reopen": false,
+      "saveVersion": false,
+      "revokeShares": false,
+      "editBoqs": false,
+      "editLines": false,
+      "editModels": false,
+      "manageMembers": false,
+      "answerQuestions": false,
+      "approve": false,
+      "editPresets": false,
+      "edit": false,
+      "seeAudit": false
+    }
+  },
+  {
+    "role": "owner",
+    "op": "permissions",
+    "value": {
+      "view": true,
+      "archive": true,
+      "confirm": true,
+      "share": true,
+      "reopen": true,
+      "saveVersion": true,
+      "revokeShares": true,
+      "editBoqs": true,
+      "editLines": true,
+      "editModels": true,
+      "manageMembers": true,
+      "answerQuestions": true,
+      "approve": false,
+      "editPresets": true,
+      "edit": true,
+      "seeAudit": true
+    }
+  },
+  {
+    "role": "admin",
+    "op": "permissions",
+    "value": {
+      "view": true,
+      "archive": true,
+      "confirm": true,
+      "share": true,
+      "reopen": true,
+      "saveVersion": true,
+      "revokeShares": true,
+      "editBoqs": true,
+      "editLines": true,
+      "editModels": true,
+      "manageMembers": true,
+      "answerQuestions": true,
+      "approve": false,
+      "editPresets": true,
+      "edit": true,
+      "seeAudit": true
+    }
+  },
+  {
+    "role": "lead",
+    "op": "GET project",
+    "key": "view",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "lead",
+    "op": "PATCH project",
+    "key": "edit",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "lead",
+    "op": "POST members",
+    "key": "manageMembers",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "lead",
+    "op": "POST models",
+    "key": "editModels",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "lead",
+    "op": "POST boqs",
+    "key": "editBoqs",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "lead",
+    "op": "PATCH revision inputs",
+    "key": "editBoqs",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "lead",
+    "op": "POST runs (generate)",
+    "key": "editBoqs",
+    "may": true,
+    "status": 202
+  },
+  {
+    "role": "lead",
+    "op": "POST decisions",
+    "key": "answerQuestions",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "lead",
+    "op": "POST overrides/batch",
+    "key": "editLines",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "lead",
+    "op": "PUT project preset draft",
+    "key": "editPresets",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "lead",
+    "op": "POST share-links",
+    "key": "share",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "lead",
+    "op": "DELETE another's share link",
+    "key": "revokeShares",
+    "may": true,
+    "status": 204
+  },
+  {
+    "role": "lead",
+    "op": "GET project audit",
+    "key": "seeAudit",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "GET project",
+    "key": "view",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "PATCH project",
+    "key": "edit",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "est",
+    "op": "POST members",
+    "key": "manageMembers",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "est",
+    "op": "POST models",
+    "key": "editModels",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "est",
+    "op": "POST boqs",
+    "key": "editBoqs",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "est",
+    "op": "PATCH revision inputs",
+    "key": "editBoqs",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST runs (generate)",
+    "key": "editBoqs",
+    "may": true,
+    "status": 202
+  },
+  {
+    "role": "est",
+    "op": "POST decisions",
+    "key": "answerQuestions",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST overrides/batch",
+    "key": "editLines",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "PUT project preset draft",
+    "key": "editPresets",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST share-links",
+    "key": "share",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "est",
+    "op": "DELETE another's share link",
+    "key": "revokeShares",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "est",
+    "op": "GET project audit",
+    "key": "seeAudit",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "appr",
+    "op": "GET project",
+    "key": "view",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "appr",
+    "op": "PATCH project",
+    "key": "edit",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "appr",
+    "op": "POST members",
+    "key": "manageMembers",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "appr",
+    "op": "POST models",
+    "key": "editModels",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "appr",
+    "op": "POST boqs",
+    "key": "editBoqs",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "appr",
+    "op": "PATCH revision inputs",
+    "key": "editBoqs",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "appr",
+    "op": "POST runs (generate)",
+    "key": "editBoqs",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "appr",
+    "op": "POST decisions",
+    "key": "answerQuestions",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "appr",
+    "op": "POST overrides/batch",
+    "key": "editLines",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "appr",
+    "op": "PUT project preset draft",
+    "key": "editPresets",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "appr",
+    "op": "POST share-links",
+    "key": "share",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "appr",
+    "op": "DELETE another's share link",
+    "key": "revokeShares",
+    "may": true,
+    "status": 204
+  },
+  {
+    "role": "appr",
+    "op": "GET project audit",
+    "key": "seeAudit",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "viewer",
+    "op": "GET project",
+    "key": "view",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "viewer",
+    "op": "PATCH project",
+    "key": "edit",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "viewer",
+    "op": "POST members",
+    "key": "manageMembers",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "viewer",
+    "op": "POST models",
+    "key": "editModels",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "viewer",
+    "op": "POST boqs",
+    "key": "editBoqs",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "viewer",
+    "op": "PATCH revision inputs",
+    "key": "editBoqs",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "viewer",
+    "op": "POST runs (generate)",
+    "key": "editBoqs",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "viewer",
+    "op": "POST decisions",
+    "key": "answerQuestions",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "viewer",
+    "op": "POST overrides/batch",
+    "key": "editLines",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "viewer",
+    "op": "PUT project preset draft",
+    "key": "editPresets",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "viewer",
+    "op": "POST share-links",
+    "key": "share",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "viewer",
+    "op": "DELETE another's share link",
+    "key": "revokeShares",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "viewer",
+    "op": "GET project audit",
+    "key": "seeAudit",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "owner",
+    "op": "GET project",
+    "key": "view",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "PATCH project",
+    "key": "edit",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST members",
+    "key": "manageMembers",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "owner",
+    "op": "POST models",
+    "key": "editModels",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "owner",
+    "op": "POST boqs",
+    "key": "editBoqs",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "owner",
+    "op": "PATCH revision inputs",
+    "key": "editBoqs",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST runs (generate)",
+    "key": "editBoqs",
+    "may": true,
+    "status": 202
+  },
+  {
+    "role": "owner",
+    "op": "POST decisions",
+    "key": "answerQuestions",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST overrides/batch",
+    "key": "editLines",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "PUT project preset draft",
+    "key": "editPresets",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "owner",
+    "op": "POST share-links",
+    "key": "share",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "owner",
+    "op": "DELETE another's share link",
+    "key": "revokeShares",
+    "may": true,
+    "status": 204
+  },
+  {
+    "role": "owner",
+    "op": "GET project audit",
+    "key": "seeAudit",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "GET project",
+    "key": "view",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "PATCH project",
+    "key": "edit",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST members",
+    "key": "manageMembers",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "admin",
+    "op": "POST models",
+    "key": "editModels",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "admin",
+    "op": "POST boqs",
+    "key": "editBoqs",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "admin",
+    "op": "PATCH revision inputs",
+    "key": "editBoqs",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST runs (generate)",
+    "key": "editBoqs",
+    "may": true,
+    "status": 202
+  },
+  {
+    "role": "admin",
+    "op": "POST decisions",
+    "key": "answerQuestions",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST overrides/batch",
+    "key": "editLines",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "PUT project preset draft",
+    "key": "editPresets",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "admin",
+    "op": "POST share-links",
+    "key": "share",
+    "may": true,
+    "status": 201
+  },
+  {
+    "role": "admin",
+    "op": "DELETE another's share link",
+    "key": "revokeShares",
+    "may": true,
+    "status": 204
+  },
+  {
+    "role": "admin",
+    "op": "GET project audit",
+    "key": "seeAudit",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "appr",
+    "op": "POST issue",
+    "key": "saveVersion",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "viewer",
+    "op": "POST issue",
+    "key": "saveVersion",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "estimator"
+  },
+  {
+    "role": "lead",
+    "op": "POST issue (save version)",
+    "key": "saveVersion",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST issue (save version)",
+    "key": "saveVersion",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "appr",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "viewer",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "lead",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "appr",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "viewer",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "lead",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "appr",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "viewer",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "owner",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "appr",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "viewer",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "owner",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "appr",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "viewer",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "approver"
+  },
+  {
+    "role": "admin",
+    "op": "POST confirm",
+    "key": "confirm",
+    "may": true,
+    "status": 200
+  },
+  {
+    "role": "est",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "appr",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "viewer",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": false,
+    "status": 403,
+    "code": "forbidden",
+    "required": "lead"
+  },
+  {
+    "role": "admin",
+    "op": "POST reopen",
+    "key": "reopen",
+    "may": true,
+    "status": 200
+  }
+]

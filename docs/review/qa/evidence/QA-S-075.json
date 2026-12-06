@@ -1,0 +1,33 @@
+{
+  "runs": [
+    "01a24a37-9b93-7d5d-b52c-87fa4efdc820",
+    "01a24a37-a509-7360-8d8b-2cbf3c0fbd11",
+    "01a24a37-b362-786f-86c6-d4ff542b18a4",
+    "01a24a37-c55b-73ac-be8d-004ec3d39c87"
+  ],
+  "answered": 17,
+  "lines": 48,
+  "questions": 59,
+  "decisionsApplied": [
+    17,
+    17
+  ],
+  "lineDiffs": [],
+  "compare": {
+    "status": 200,
+    "summary": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "linesChanged": 0,
+      "linesUnchanged": 48,
+      "elementsAdded": 0,
+      "elementsRemoved": 0,
+      "elementsChanged": 0,
+      "questionsNew": 0,
+      "questionsResolved": 0,
+      "guidChurnWarning": false,
+      "inputsChanged": [],
+      "byModel": []
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "defaultPresets": [
+    {
+      "versionId": "01a24a2f-cf3e-7564-aaf3-2fb4520ed825",
+      "presetId": "01a24a2f-cf3e-7263-ab7e-9603de3e5bfd",
+      "kind": "rule_set",
+      "layer": "org",
+      "name": "QA052 rules mxbi3u07eeed",
+      "number": 1,
+      "archived": false,
+      "newerVersionAvailable": 2,
+      "latestVersionId": "01a24a2f-d91f-776b-8425-fd2082e96b3e"
+    },
+    {
+      "versionId": "01a24a2f-d438-70a7-b4cd-53477935edb4",
+      "presetId": "01a24a2f-d438-756e-8e22-5e922b2127c2",
+      "kind": "classification",
+      "layer": "org",
+      "name": "QA052 codes mxbi3u07eeed",
+      "number": 1,
+      "archived": true
+    }
+  ],
+  "after": {
+    "ruleSetVersionId": "01a24a2f-d91f-776b-8425-fd2082e96b3e",
+    "classificationVersionIds": [
+      "01a24a2f-d438-70a7-b4cd-53477935edb4"
+    ],
+    "dictionaryVersionIds": [],
+    "federationVersionId": null
+  },
+  "actions": [
+    "project.updated",
+    "project.updated",
+    "project.member_added",
+    "project.created"
+  ],
+  "denied": {
+    "code": "forbidden",
+    "message": "Your project role does not allow this.",
+    "details": {
+      "required": "lead"
+    }
+  }
+}

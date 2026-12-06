@@ -1,0 +1,1817 @@
+{
+  "swept": 174,
+  "holes": [],
+  "leaks": [],
+  "odd": [
+    "deleteOrg 400 invalid_body",
+    "setupFromBoq 400 invalid_body",
+    "updateMember 400 invalid_body",
+    "inviteMember 400 invalid_body",
+    "createTeam 400 invalid_body",
+    "addOrgDomain 400 invalid_body",
+    "putSsoConnection 400 invalid_body",
+    "searchOrg 400 invalid_parameter",
+    "createCheckout 400 invalid_body",
+    "createBillingPortal 400 invalid_body",
+    "createProject 400 invalid_body",
+    "addProjectMember 400 invalid_body",
+    "removeProjectMembers 400 invalid_body",
+    "updateProjectMember 400 invalid_body",
+    "createModel 400 invalid_body",
+    "createModelVersion 400 invalid_body",
+    "createPreset 400 invalid_body",
+    "publishDraft 400 invalid_body",
+    "submitPreset 400 invalid_body",
+    "rebaseDraft 400 invalid_body",
+    "rebaseOnParent 400 invalid_body",
+    "renamePresetId 400 invalid_body",
+    "proposeNameTerms 400 invalid_body",
+    "listDecisionHistory 400 invalid_parameter",
+    "promoteDecision 400 invalid_body",
+    "createBoq 400 invalid_body",
+    "reopenBoq 400 invalid_body",
+    "updateRevisionInputs 400 invalid_body",
+    "submitRevision 400 invalid_body",
+    "requestRevisionChanges 400 invalid_body",
+    "addReviewComment 400 invalid_body",
+    "setOverride 400 invalid_body",
+    "readLineImportFile 400 invalid_body",
+    "buildLineImport 400 invalid_body",
+    "getLine 400 invalid_parameter",
+    "compareRuns 400 invalid_body",
+    "importBoqEdits 400 invalid_body",
+    "importPresetTemplate 400 invalid_body",
+    "createShareLink 400 invalid_body"
+  ],
+  "bodyHoles": [],
+  "second": [
+    {
+      "op": "deleteOrg",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"confirmName\":\"QA Auth a\"}"
+    },
+    {
+      "op": "setupFromBoq",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"boqId\":\"01a24a4f-2c9e-7196-93e5-6045a538db7b\"}"
+    },
+    {
+      "op": "updateMember",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"role\":\"owner\"}"
+    },
+    {
+      "op": "inviteMember",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"email\":\"qa+auth-b-x-mxbkux3k031e@example.test\",\"role\":\"owner\"}"
+    },
+    {
+      "op": "createTeam",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"name\":\"QA\",\"defaultRole\":\"lead\"}"
+    },
+    {
+      "op": "addOrgDomain",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"domain\":\"a-mxbkux3k031e.example.test\"}"
+    },
+    {
+      "op": "putSsoConnection",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"issuer\":\"QA\",\"clientId\":\"QA\",\"defaultRole\":\"admin\"}"
+    },
+    {
+      "op": "createCheckout",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"planId\":\"QA\",\"returnUrl\":\"http://localhost:3000/\"}"
+    },
+    {
+      "op": "createBillingPortal",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"returnUrl\":\"http://localhost:3000/\"}"
+    },
+    {
+      "op": "createProject",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"name\":\"QA\"}"
+    },
+    {
+      "op": "addProjectMember",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"userId\":\"01a24a41-66b4-7ed0-9b0c-a03d25dd43db\",\"role\":\"lead\"}"
+    },
+    {
+      "op": "removeProjectMembers",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"userIds\":[\"01a24a41-66b4-7ed0-9b0c-a03d25dd43db\"]}"
+    },
+    {
+      "op": "updateProjectMember",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"role\":\"lead\"}"
+    },
+    {
+      "op": "createModel",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"name\":\"QA\"}"
+    },
+    {
+      "op": "createModelVersion",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"fileName\":\"QA\",\"sizeBytes\":1}"
+    },
+    {
+      "op": "createPreset",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"kind\":\"rule_set\",\"name\":\"QA\",\"start\":{\"mode\":\"empty\"}}"
+    },
+    {
+      "op": "publishDraft",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"changeNote\":\"QA\"}"
+    },
+    {
+      "op": "submitPreset",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"changeNote\":\"QA\"}"
+    },
+    {
+      "op": "rebaseDraft",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"keep\":\"mine\"}"
+    },
+    {
+      "op": "rebaseOnParent",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"keep\":\"mine\"}"
+    },
+    {
+      "op": "renamePresetId",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"what\":\"rule\",\"from\":\"QA\",\"to\":\"QA\"}"
+    },
+    {
+      "op": "proposeNameTerms",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"field\":\"type_name\",\"raw\":\"QA\"}"
+    },
+    {
+      "op": "promoteDecision",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"dictionaryPresetId\":\"01a24a76-35e2-7674-9bc2-2d92d4a95285\"}"
+    },
+    {
+      "op": "createBoq",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"name\":\"QA\"}"
+    },
+    {
+      "op": "reopenBoq",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"reason\":\"QA\"}"
+    },
+    {
+      "op": "updateRevisionInputs",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"inputs\":{}}"
+    },
+    {
+      "op": "submitRevision",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"reviewerIds\":[\"3f54a03d-55fa-44eb-8d35-63e1642017e3\"],\"notModelledConfirmed\":true}"
+    },
+    {
+      "op": "requestRevisionChanges",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"comment\":\"QA\"}"
+    },
+    {
+      "op": "addReviewComment",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"text\":\"QA\"}"
+    },
+    {
+      "op": "setOverride",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"lineKey\":\"QA\"}"
+    },
+    {
+      "op": "buildLineImport",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"rows\":[[\"QA\"]],\"headerRow\":1,\"description\":1}"
+    },
+    {
+      "op": "compareRuns",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"againstRunId\":\"01a24a4f-2e6d-7ad2-8cdf-29dd06c52078\"}"
+    },
+    {
+      "op": "createShareLink",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"mode\":\"pinned\"}"
+    }
+  ],
+  "third": [
+    {
+      "op": "searchOrg",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listDecisionHistory",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getLine",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "readLineImportFile",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "importBoqEdits",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "importPresetTemplate",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    }
+  ],
+  "results": [
+    {
+      "op": "getOrg",
+      "method": "GET",
+      "path": "/orgs/{orgId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "updateOrg",
+      "method": "PATCH",
+      "path": "/orgs/{orgId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "deleteOrg",
+      "method": "DELETE",
+      "path": "/orgs/{orgId}",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "getOrgSetup",
+      "method": "GET",
+      "path": "/orgs/{orgId}/setup",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "putOrgSetup",
+      "method": "PUT",
+      "path": "/orgs/{orgId}/setup",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "setupFromBoq",
+      "method": "POST",
+      "path": "/orgs/{orgId}/setup/from-boq",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "listMembers",
+      "method": "GET",
+      "path": "/orgs/{orgId}/members",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "updateMember",
+      "method": "PATCH",
+      "path": "/orgs/{orgId}/members/{userId}",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "removeMember",
+      "method": "DELETE",
+      "path": "/orgs/{orgId}/members/{userId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listOrgInvitations",
+      "method": "GET",
+      "path": "/orgs/{orgId}/invitations",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "inviteMember",
+      "method": "POST",
+      "path": "/orgs/{orgId}/invitations",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "revokeOrgInvitation",
+      "method": "DELETE",
+      "path": "/orgs/{orgId}/invitations/{invitationId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "resendOrgInvitation",
+      "method": "POST",
+      "path": "/orgs/{orgId}/invitations/{invitationId}/resend",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getAttention",
+      "method": "GET",
+      "path": "/orgs/{orgId}/attention",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listTeams",
+      "method": "GET",
+      "path": "/orgs/{orgId}/teams",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "createTeam",
+      "method": "POST",
+      "path": "/orgs/{orgId}/teams",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "updateTeam",
+      "method": "PATCH",
+      "path": "/teams/{teamId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "deleteTeam",
+      "method": "DELETE",
+      "path": "/teams/{teamId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getTeamOverview",
+      "method": "GET",
+      "path": "/orgs/{orgId}/team",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listOrgDomains",
+      "method": "GET",
+      "path": "/orgs/{orgId}/domains",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "addOrgDomain",
+      "method": "POST",
+      "path": "/orgs/{orgId}/domains",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "removeOrgDomain",
+      "method": "DELETE",
+      "path": "/orgs/{orgId}/domains/{domain}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "verifyOrgDomain",
+      "method": "POST",
+      "path": "/orgs/{orgId}/domains/{domain}/verify",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getSsoConnection",
+      "method": "GET",
+      "path": "/orgs/{orgId}/sso",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "putSsoConnection",
+      "method": "PUT",
+      "path": "/orgs/{orgId}/sso",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "deleteSsoConnection",
+      "method": "DELETE",
+      "path": "/orgs/{orgId}/sso",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getScimToken",
+      "method": "GET",
+      "path": "/orgs/{orgId}/scim/token",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "createScimToken",
+      "method": "POST",
+      "path": "/orgs/{orgId}/scim/token",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "revokeScimToken",
+      "method": "DELETE",
+      "path": "/orgs/{orgId}/scim/token",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "searchOrg",
+      "method": "GET",
+      "path": "/orgs/{orgId}/search",
+      "victim": "400 invalid_parameter",
+      "unknown": "400 invalid_parameter"
+    },
+    {
+      "op": "listOrgAudit",
+      "method": "GET",
+      "path": "/orgs/{orgId}/audit",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "exportOrgAuditCsv",
+      "method": "GET",
+      "path": "/orgs/{orgId}/audit.csv",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listOrgDataExports",
+      "method": "GET",
+      "path": "/orgs/{orgId}/data-exports",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "startOrgDataExport",
+      "method": "POST",
+      "path": "/orgs/{orgId}/data-exports",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getOrgDataExport",
+      "method": "GET",
+      "path": "/orgs/{orgId}/data-exports/{exportId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "downloadOrgDataExport",
+      "method": "GET",
+      "path": "/orgs/{orgId}/data-exports/{exportId}/download",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listTerms",
+      "method": "GET",
+      "path": "/orgs/{orgId}/terms",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getEntitlements",
+      "method": "GET",
+      "path": "/orgs/{orgId}/entitlements",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getUsage",
+      "method": "GET",
+      "path": "/orgs/{orgId}/usage",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "exportUsageCsv",
+      "method": "GET",
+      "path": "/orgs/{orgId}/usage.csv",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getBilling",
+      "method": "GET",
+      "path": "/orgs/{orgId}/billing",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "createCheckout",
+      "method": "POST",
+      "path": "/orgs/{orgId}/billing/checkout",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "createBillingPortal",
+      "method": "POST",
+      "path": "/orgs/{orgId}/billing/portal",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "listProjects",
+      "method": "GET",
+      "path": "/orgs/{orgId}/projects",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "createProject",
+      "method": "POST",
+      "path": "/orgs/{orgId}/projects",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "getNewProjectDefaults",
+      "method": "GET",
+      "path": "/orgs/{orgId}/project-defaults",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getProject",
+      "method": "GET",
+      "path": "/projects/{projectId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "updateProject",
+      "method": "PATCH",
+      "path": "/projects/{projectId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "archiveProject",
+      "method": "POST",
+      "path": "/projects/{projectId}/archive",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "unarchiveProject",
+      "method": "POST",
+      "path": "/projects/{projectId}/unarchive",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listProjectMembers",
+      "method": "GET",
+      "path": "/projects/{projectId}/members",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "addProjectMember",
+      "method": "POST",
+      "path": "/projects/{projectId}/members",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "addProjectMembers",
+      "method": "POST",
+      "path": "/projects/{projectId}/members/bulk",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "removeProjectMembers",
+      "method": "POST",
+      "path": "/projects/{projectId}/members/remove",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "updateProjectMember",
+      "method": "PATCH",
+      "path": "/projects/{projectId}/members/{userId}",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "removeProjectMember",
+      "method": "DELETE",
+      "path": "/projects/{projectId}/members/{userId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listProjectAudit",
+      "method": "GET",
+      "path": "/projects/{projectId}/audit",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "exportProjectAuditCsv",
+      "method": "GET",
+      "path": "/projects/{projectId}/audit.csv",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listModels",
+      "method": "GET",
+      "path": "/projects/{projectId}/models",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "createModel",
+      "method": "POST",
+      "path": "/projects/{projectId}/models",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "getModel",
+      "method": "GET",
+      "path": "/models/{modelId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "updateModel",
+      "method": "PATCH",
+      "path": "/models/{modelId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "archiveModel",
+      "method": "DELETE",
+      "path": "/models/{modelId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listModelVersions",
+      "method": "GET",
+      "path": "/models/{modelId}/versions",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "createModelVersion",
+      "method": "POST",
+      "path": "/models/{modelId}/versions",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "getModelVersion",
+      "method": "GET",
+      "path": "/model-versions/{versionId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "updateModelVersion",
+      "method": "PATCH",
+      "path": "/model-versions/{versionId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "deleteModelVersion",
+      "method": "DELETE",
+      "path": "/model-versions/{versionId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "completeModelUpload",
+      "method": "POST",
+      "path": "/model-versions/{versionId}/complete",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "renewModelUpload",
+      "method": "POST",
+      "path": "/model-versions/{versionId}/upload",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "retryModelVersion",
+      "method": "POST",
+      "path": "/model-versions/{versionId}/retry",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getModelGeometry",
+      "method": "GET",
+      "path": "/model-versions/{versionId}/geometry",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getModelScene",
+      "method": "GET",
+      "path": "/model-versions/{versionId}/scene",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "namesInModel",
+      "method": "POST",
+      "path": "/model-versions/{versionId}/names",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "previewModelScope",
+      "method": "POST",
+      "path": "/model-versions/{versionId}/scope-preview",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listPresets",
+      "method": "GET",
+      "path": "/orgs/{orgId}/presets",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "createPreset",
+      "method": "POST",
+      "path": "/orgs/{orgId}/presets",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "getPreset",
+      "method": "GET",
+      "path": "/presets/{presetId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "updatePreset",
+      "method": "PATCH",
+      "path": "/presets/{presetId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "archivePreset",
+      "method": "POST",
+      "path": "/presets/{presetId}/archive",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "unarchivePreset",
+      "method": "POST",
+      "path": "/presets/{presetId}/unarchive",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listPresetVersions",
+      "method": "GET",
+      "path": "/presets/{presetId}/versions",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getPresetVersion",
+      "method": "GET",
+      "path": "/preset-versions/{presetVersionId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "saveDraft",
+      "method": "PUT",
+      "path": "/presets/{presetId}/draft",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "discardDraft",
+      "method": "DELETE",
+      "path": "/presets/{presetId}/draft",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "publishDraft",
+      "method": "POST",
+      "path": "/presets/{presetId}/publish",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "submitPreset",
+      "method": "POST",
+      "path": "/presets/{presetId}/submit",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "approvePreset",
+      "method": "POST",
+      "path": "/presets/{presetId}/approve",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "returnPreset",
+      "method": "POST",
+      "path": "/presets/{presetId}/return",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getDraftRebase",
+      "method": "GET",
+      "path": "/presets/{presetId}/draft/rebase",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "rebaseDraft",
+      "method": "POST",
+      "path": "/presets/{presetId}/draft/rebase",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "getParentRebase",
+      "method": "GET",
+      "path": "/presets/{presetId}/parent-rebase",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "rebaseOnParent",
+      "method": "POST",
+      "path": "/presets/{presetId}/parent-rebase",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "renamePresetId",
+      "method": "POST",
+      "path": "/presets/{presetId}/rename-id",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "previewPreset",
+      "method": "POST",
+      "path": "/presets/{presetId}/preview",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getPresetUsage",
+      "method": "GET",
+      "path": "/presets/{presetId}/usage",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "movePresetToLatest",
+      "method": "POST",
+      "path": "/presets/{presetId}/move-to-latest",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "proposeNameTerms",
+      "method": "POST",
+      "path": "/projects/{projectId}/name-proposals",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "listDecisions",
+      "method": "GET",
+      "path": "/projects/{projectId}/decisions",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "upsertDecisions",
+      "method": "POST",
+      "path": "/projects/{projectId}/decisions",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listDecisionHistory",
+      "method": "GET",
+      "path": "/projects/{projectId}/decisions/history",
+      "victim": "400 invalid_parameter",
+      "unknown": "400 invalid_parameter"
+    },
+    {
+      "op": "clearDecision",
+      "method": "DELETE",
+      "path": "/decisions/{decisionId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "promoteDecision",
+      "method": "POST",
+      "path": "/decisions/{decisionId}/promote",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "proposeDecision",
+      "method": "POST",
+      "path": "/decisions/{decisionId}/propose",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listOrgAnswers",
+      "method": "GET",
+      "path": "/orgs/{orgId}/answers",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listDecisionProposals",
+      "method": "GET",
+      "path": "/orgs/{orgId}/decision-proposals",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "acceptDecisionProposal",
+      "method": "POST",
+      "path": "/decision-proposals/{proposalId}/accept",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "declineDecisionProposal",
+      "method": "POST",
+      "path": "/decision-proposals/{proposalId}/decline",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "exportDecisionsCsv",
+      "method": "GET",
+      "path": "/projects/{projectId}/decisions.csv",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listBoqs",
+      "method": "GET",
+      "path": "/projects/{projectId}/boqs",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "createBoq",
+      "method": "POST",
+      "path": "/projects/{projectId}/boqs",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "getBoq",
+      "method": "GET",
+      "path": "/boqs/{boqId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "updateBoq",
+      "method": "PATCH",
+      "path": "/boqs/{boqId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "archiveBoq",
+      "method": "POST",
+      "path": "/boqs/{boqId}/archive",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listRevisions",
+      "method": "GET",
+      "path": "/boqs/{boqId}/revisions",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "confirmBoq",
+      "method": "POST",
+      "path": "/boqs/{boqId}/confirm",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "reopenBoq",
+      "method": "POST",
+      "path": "/boqs/{boqId}/reopen",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "getRevision",
+      "method": "GET",
+      "path": "/revisions/{revisionId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "updateRevisionInputs",
+      "method": "PATCH",
+      "path": "/revisions/{revisionId}",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "listRuns",
+      "method": "GET",
+      "path": "/revisions/{revisionId}/runs",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "generateRun",
+      "method": "POST",
+      "path": "/revisions/{revisionId}/runs",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listReviewerCandidates",
+      "method": "GET",
+      "path": "/revisions/{revisionId}/reviewer-candidates",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "submitRevision",
+      "method": "POST",
+      "path": "/revisions/{revisionId}/submit",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "requestRevisionChanges",
+      "method": "POST",
+      "path": "/revisions/{revisionId}/request-changes",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "approveRevision",
+      "method": "POST",
+      "path": "/revisions/{revisionId}/approve",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "issueRevision",
+      "method": "POST",
+      "path": "/revisions/{revisionId}/issue",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "reopenRevision",
+      "method": "POST",
+      "path": "/revisions/{revisionId}/reopen",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "addReviewComment",
+      "method": "POST",
+      "path": "/revisions/{revisionId}/comments",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "listRevisionExports",
+      "method": "GET",
+      "path": "/revisions/{revisionId}/exports",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listOverrides",
+      "method": "GET",
+      "path": "/boqs/{boqId}/overrides",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "setOverride",
+      "method": "POST",
+      "path": "/boqs/{boqId}/overrides",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "removeOverride",
+      "method": "DELETE",
+      "path": "/overrides/{overrideId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "readLineImportFile",
+      "method": "POST",
+      "path": "/boqs/{boqId}/line-import/read",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "buildLineImport",
+      "method": "POST",
+      "path": "/boqs/{boqId}/line-import/build",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "listManualItems",
+      "method": "GET",
+      "path": "/boqs/{boqId}/manual-items",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "addManualItem",
+      "method": "POST",
+      "path": "/boqs/{boqId}/manual-items",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "updateManualItem",
+      "method": "PATCH",
+      "path": "/manual-items/{itemId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "removeManualItem",
+      "method": "DELETE",
+      "path": "/manual-items/{itemId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getRun",
+      "method": "GET",
+      "path": "/runs/{runId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getRunResult",
+      "method": "GET",
+      "path": "/runs/{runId}/result",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listLines",
+      "method": "GET",
+      "path": "/runs/{runId}/lines",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listLinesByKeys",
+      "method": "POST",
+      "path": "/runs/{runId}/lines/by-keys",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listLineKeys",
+      "method": "GET",
+      "path": "/runs/{runId}/lines/keys",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getLine",
+      "method": "GET",
+      "path": "/runs/{runId}/lines/by-key",
+      "victim": "400 invalid_parameter",
+      "unknown": "400 invalid_parameter"
+    },
+    {
+      "op": "listQuestions",
+      "method": "GET",
+      "path": "/runs/{runId}/questions",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listWarnings",
+      "method": "GET",
+      "path": "/runs/{runId}/warnings",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listLog",
+      "method": "GET",
+      "path": "/runs/{runId}/log",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getElementLines",
+      "method": "GET",
+      "path": "/runs/{runId}/elements/{guid}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getCoverage",
+      "method": "GET",
+      "path": "/runs/{runId}/coverage",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "compareRuns",
+      "method": "POST",
+      "path": "/runs/{runId}/compare",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "exportRun",
+      "method": "POST",
+      "path": "/runs/{runId}/exports",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getDiff",
+      "method": "GET",
+      "path": "/diffs/{diffId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listDiffLines",
+      "method": "GET",
+      "path": "/diffs/{diffId}/lines",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listDiffElements",
+      "method": "GET",
+      "path": "/diffs/{diffId}/elements",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "exportDiff",
+      "method": "POST",
+      "path": "/diffs/{diffId}/export",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getExport",
+      "method": "GET",
+      "path": "/exports/{exportId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "downloadExport",
+      "method": "GET",
+      "path": "/exports/{exportId}/download",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "getJob",
+      "method": "GET",
+      "path": "/jobs/{jobId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "cancelJob",
+      "method": "POST",
+      "path": "/jobs/{jobId}/cancel",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "dismissJob",
+      "method": "POST",
+      "path": "/jobs/{jobId}/dismiss",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "markNotificationRead",
+      "method": "POST",
+      "path": "/notifications/{notificationId}/read",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "dismissAnnouncement",
+      "method": "POST",
+      "path": "/announcements/{announcementId}/dismiss",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "putBoqPresence",
+      "method": "PUT",
+      "path": "/boqs/{boqId}/presence",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "leaveBoqPresence",
+      "method": "DELETE",
+      "path": "/boqs/{boqId}/presence",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "applyLineEdits",
+      "method": "POST",
+      "path": "/boqs/{boqId}/overrides/batch",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "importBoqEdits",
+      "method": "POST",
+      "path": "/revisions/{revisionId}/edits-import",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "getEditsImportReport",
+      "method": "GET",
+      "path": "/jobs/{jobId}/edits-import-report",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "downloadPresetTemplate",
+      "method": "GET",
+      "path": "/presets/{presetId}/template.xlsx",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "importPresetTemplate",
+      "method": "POST",
+      "path": "/presets/{presetId}/template-import",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "listShareLinks",
+      "method": "GET",
+      "path": "/boqs/{boqId}/share-links",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "createShareLink",
+      "method": "POST",
+      "path": "/boqs/{boqId}/share-links",
+      "victim": "400 invalid_body",
+      "unknown": "400 invalid_body"
+    },
+    {
+      "op": "updateShareLink",
+      "method": "PATCH",
+      "path": "/share-links/{shareLinkId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "revokeShareLink",
+      "method": "DELETE",
+      "path": "/share-links/{shareLinkId}",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "listOrgShareLinks",
+      "method": "GET",
+      "path": "/orgs/{orgId}/share-links",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "valid-body deleteOrg",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"confirmName\":\"QA Auth a\"}"
+    },
+    {
+      "op": "valid-body setupFromBoq",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"boqId\":\"01a24a4f-2c9e-7196-93e5-6045a538db7b\"}"
+    },
+    {
+      "op": "valid-body updateMember",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"role\":\"owner\"}"
+    },
+    {
+      "op": "valid-body inviteMember",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"email\":\"qa+auth-b-x-mxbkux3k031e@example.test\",\"role\":\"owner\"}"
+    },
+    {
+      "op": "valid-body createTeam",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"name\":\"QA\",\"defaultRole\":\"lead\"}"
+    },
+    {
+      "op": "valid-body addOrgDomain",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"domain\":\"a-mxbkux3k031e.example.test\"}"
+    },
+    {
+      "op": "valid-body putSsoConnection",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"issuer\":\"QA\",\"clientId\":\"QA\",\"defaultRole\":\"admin\"}"
+    },
+    {
+      "op": "valid-body createCheckout",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"planId\":\"QA\",\"returnUrl\":\"http://localhost:3000/\"}"
+    },
+    {
+      "op": "valid-body createBillingPortal",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"returnUrl\":\"http://localhost:3000/\"}"
+    },
+    {
+      "op": "valid-body createProject",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"name\":\"QA\"}"
+    },
+    {
+      "op": "valid-body addProjectMember",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"userId\":\"01a24a41-66b4-7ed0-9b0c-a03d25dd43db\",\"role\":\"lead\"}"
+    },
+    {
+      "op": "valid-body removeProjectMembers",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"userIds\":[\"01a24a41-66b4-7ed0-9b0c-a03d25dd43db\"]}"
+    },
+    {
+      "op": "valid-body updateProjectMember",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"role\":\"lead\"}"
+    },
+    {
+      "op": "valid-body createModel",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"name\":\"QA\"}"
+    },
+    {
+      "op": "valid-body createModelVersion",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"fileName\":\"QA\",\"sizeBytes\":1}"
+    },
+    {
+      "op": "valid-body createPreset",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"kind\":\"rule_set\",\"name\":\"QA\",\"start\":{\"mode\":\"empty\"}}"
+    },
+    {
+      "op": "valid-body publishDraft",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"changeNote\":\"QA\"}"
+    },
+    {
+      "op": "valid-body submitPreset",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"changeNote\":\"QA\"}"
+    },
+    {
+      "op": "valid-body rebaseDraft",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"keep\":\"mine\"}"
+    },
+    {
+      "op": "valid-body rebaseOnParent",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"keep\":\"mine\"}"
+    },
+    {
+      "op": "valid-body renamePresetId",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"what\":\"rule\",\"from\":\"QA\",\"to\":\"QA\"}"
+    },
+    {
+      "op": "valid-body proposeNameTerms",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"field\":\"type_name\",\"raw\":\"QA\"}"
+    },
+    {
+      "op": "valid-body promoteDecision",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"dictionaryPresetId\":\"01a24a76-35e2-7674-9bc2-2d92d4a95285\"}"
+    },
+    {
+      "op": "valid-body createBoq",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"name\":\"QA\"}"
+    },
+    {
+      "op": "valid-body reopenBoq",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"reason\":\"QA\"}"
+    },
+    {
+      "op": "valid-body updateRevisionInputs",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"inputs\":{}}"
+    },
+    {
+      "op": "valid-body submitRevision",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"reviewerIds\":[\"3f54a03d-55fa-44eb-8d35-63e1642017e3\"],\"notModelledConfirmed\":true}"
+    },
+    {
+      "op": "valid-body requestRevisionChanges",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"comment\":\"QA\"}"
+    },
+    {
+      "op": "valid-body addReviewComment",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"text\":\"QA\"}"
+    },
+    {
+      "op": "valid-body setOverride",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"lineKey\":\"QA\"}"
+    },
+    {
+      "op": "valid-body buildLineImport",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"rows\":[[\"QA\"]],\"headerRow\":1,\"description\":1}"
+    },
+    {
+      "op": "valid-body compareRuns",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"againstRunId\":\"01a24a4f-2e6d-7ad2-8cdf-29dd06c52078\"}"
+    },
+    {
+      "op": "valid-body createShareLink",
+      "victim": "404 not_found",
+      "unknown": "404 not_found",
+      "body": "{\"mode\":\"pinned\"}"
+    },
+    {
+      "op": "query/multipart searchOrg",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "query/multipart listDecisionHistory",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "query/multipart getLine",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "query/multipart readLineImportFile",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "query/multipart importBoqEdits",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "query/multipart importPresetTemplate",
+      "victim": "404 not_found",
+      "unknown": "404 not_found"
+    },
+    {
+      "op": "body POST /projects/{id}/boqs",
+      "victim": "400 invalid_inputs A selected model version is unavailable in this project.",
+      "unknown": "400 invalid_inputs A selected model version is unavailable in this project."
+    },
+    {
+      "op": "body PATCH /revisions/{id}",
+      "victim": "400 invalid_inputs A selected model version is unavailable in this project.",
+      "unknown": "400 invalid_inputs A selected model version is unavailable in this project."
+    },
+    {
+      "op": "body PATCH /revisions/{id}",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body PATCH /revisions/{id}",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body POST /orgs/{id}/presets",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body POST /projects/{id}/boqs",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body POST /orgs/{id}/presets",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body POST /presets/check",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body POST /presets/check",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body POST /runs/{id}/compare",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body POST /boqs/{id}/share-links",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body POST /projects/{id}/members",
+      "victim": "409 not_org_member Only organisation members can join a project.",
+      "unknown": "409 not_org_member Only organisation members can join a project."
+    },
+    {
+      "op": "body POST /projects/{id}/members/bulk",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body POST /projects/{id}/members/bulk",
+      "victim": "404 not_found The resource was not found.",
+      "unknown": "404 not_found The resource was not found."
+    },
+    {
+      "op": "body POST /orgs/{id}/teams",
+      "victim": "400 not_org_member Only organisation members can be in a team.",
+      "unknown": "400 not_org_member Only organisation members can be in a team."
+    },
+    {
+      "op": "body POST /orgs/{id}/invitations",
+      "victim": "400 invalid_body Choose active projects of this organisation.",
+      "unknown": "400 invalid_body Choose active projects of this organisation."
+    },
+    {
+      "op": "body POST /support/messages",
+      "victim": "429 rate_limited Too many requests. Try again later.",
+      "unknown": "429 rate_limited Too many requests. Try again later."
+    },
+    {
+      "op": "body POST /model-versions/{id}/names",
+      "victim": "400 invalid_preset The dictionary is unavailable for this project.",
+      "unknown": "400 invalid_preset The dictionary is unavailable for this project."
+    }
+  ]
+}

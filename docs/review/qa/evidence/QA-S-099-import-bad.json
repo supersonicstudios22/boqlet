@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "problems": [
+    {
+      "sheet": "Codes",
+      "row": 14,
+      "column": "A",
+      "message": "Code QA.1 is listed twice."
+    },
+    {
+      "sheet": "Codes per line",
+      "row": 2,
+      "column": "C",
+      "message": "Code ZZ.99 is not in the Codes sheet."
+    }
+  ]
+}

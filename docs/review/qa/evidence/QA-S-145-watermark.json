@@ -1,0 +1,38 @@
+{
+  "free-working.xlsx": {
+    "oddHeader": " | Made with boqlet (Free plan) | ",
+    "oddFooter": "P-exp mxbkieas5af1 · Exp A · B · WORKING |  | Page &P of &N",
+    "evenHeader": " |  | ",
+    "firstHeader": " |  | "
+  },
+  "free-issue.xlsx": {
+    "oddHeader": " | Made with boqlet (Free plan) | ",
+    "oddFooter": "P-exp mxbkieas5af1 · Exp A · B · WORKING |  | Page &P of &N",
+    "evenHeader": " |  | ",
+    "firstHeader": " |  | "
+  },
+  "free-dims.xlsx": {
+    "oddHeader": " |  | ",
+    "oddFooter": " |  | ",
+    "evenHeader": " |  | ",
+    "firstHeader": " |  | "
+  },
+  "professional-working.xlsx": {
+    "oddHeader": " |  | ",
+    "oddFooter": "P-exp mxbkieas5af1 · Exp A · B · WORKING |  | Page &P of &N",
+    "evenHeader": " |  | ",
+    "firstHeader": " |  | "
+  },
+  "professional-issue.xlsx": {
+    "oddHeader": " |  | ",
+    "oddFooter": "P-exp mxbkieas5af1 · Exp A · B · WORKING |  | Page &P of &N",
+    "evenHeader": " |  | ",
+    "firstHeader": " |  | "
+  },
+  "professional-dims.xlsx": {
+    "oddHeader": " |  | ",
+    "oddFooter": " |  | ",
+    "evenHeader": " |  | ",
+    "firstHeader": " |  | "
+  }
+}

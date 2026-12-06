@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": {
+    "sso": true,
+    "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=qa-client-id&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fsso%2Fcallback&scope=openid+email+profile&state=OGf91UmyqIDkDNcf0cjhL74pNu1nPOhZWGzrkw3uRQw&nonce=dyvsqczzJWhQ-6ZPy9rClf-qypVA9nv2cGZNsBjRRRw&code_challenge=8ddpLqfkS8LQZ_Hc5cbdZRjbVcfVODHvxdnDQN7-bq4&code_challenge_method=S256&login_hint=someone%40qa-sso-mxbj1opmc6e8.example.test"
+  }
+}

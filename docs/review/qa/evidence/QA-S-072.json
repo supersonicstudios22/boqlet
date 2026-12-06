@@ -1,0 +1,43 @@
+{
+  "questions": [
+    "name:layer_material:Name of the material used for the wall",
+    "name:material:Name of the material used for the wall"
+  ],
+  "decisions": [
+    {
+      "q": "name:material:Name of the material used for the wall",
+      "a": "concrete"
+    },
+    {
+      "q": "name:layer_material:Name of the material used for the wall",
+      "a": "non_physical"
+    }
+  ],
+  "picked": "Concrete",
+  "first": {
+    "elements": 2,
+    "measuredElements": 2,
+    "excludedElements": 0,
+    "unmatchedElements": 0,
+    "lines": 5,
+    "flaggedLines": 3,
+    "decisionsApplied": 0,
+    "durationMs": 83,
+    "questions": 2,
+    "blockingQuestions": 2,
+    "warnings": 0
+  },
+  "second": {
+    "elements": 2,
+    "measuredElements": 2,
+    "excludedElements": 0,
+    "unmatchedElements": 0,
+    "lines": 6,
+    "flaggedLines": 3,
+    "decisionsApplied": 2,
+    "durationMs": 77,
+    "questions": 0,
+    "blockingQuestions": 0,
+    "warnings": 0
+  }
+}

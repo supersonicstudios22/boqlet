@@ -1,0 +1,137 @@
+{
+  "events": [
+    [
+      "parse",
+      "0",
+      "t"
+    ],
+    [
+      "run",
+      "0",
+      "t"
+    ],
+    [
+      "preview",
+      "1674",
+      "t"
+    ],
+    [
+      "preview",
+      "979",
+      "t"
+    ],
+    [
+      "preview",
+      "1913",
+      "t"
+    ],
+    [
+      "preview",
+      "1335",
+      "t"
+    ],
+    [
+      "preview",
+      "1304",
+      "t"
+    ],
+    [
+      "preview",
+      "550",
+      "t"
+    ],
+    [
+      "preview",
+      "1026",
+      "t"
+    ]
+  ],
+  "usage": {
+    "month": "2026-12",
+    "processingMinutes": 0.15,
+    "byProject": [
+      {
+        "projectId": "01a24a5e-427d-7c5e-8d05-cfcc4b0ec53f",
+        "projectName": "Duplex (sample)",
+        "minutes": 0.15
+      }
+    ],
+    "byKind": {
+      "parse": 0,
+      "preview": 0.15,
+      "run": 0
+    },
+    "history": [
+      {
+        "month": "2026-01",
+        "minutes": 0
+      },
+      {
+        "month": "2026-02",
+        "minutes": 0
+      },
+      {
+        "month": "2026-03",
+        "minutes": 0
+      },
+      {
+        "month": "2026-04",
+        "minutes": 0
+      },
+      {
+        "month": "2026-05",
+        "minutes": 0
+      },
+      {
+        "month": "2026-06",
+        "minutes": 0
+      },
+      {
+        "month": "2026-07",
+        "minutes": 0
+      },
+      {
+        "month": "2026-08",
+        "minutes": 0
+      },
+      {
+        "month": "2026-09",
+        "minutes": 0
+      },
+      {
+        "month": "2026-10",
+        "minutes": 0
+      },
+      {
+        "month": "2026-11",
+        "minutes": 0
+      },
+      {
+        "month": "2026-12",
+        "minutes": 0.15
+      }
+    ],
+    "byMember": [
+      {
+        "userId": "01a24a5e-55e2-7962-997d-33d671b86c1d",
+        "name": "QA lib-087a libed",
+        "email": "qa+lib-087a-libed-mxbjx1we9918@example.test",
+        "member": true,
+        "minutes": 0.15,
+        "runs": 0,
+        "edits": 0,
+        "savedVersions": 0
+      },
+      {
+        "userId": "01a24a5e-3b75-7837-b24b-b6563169e6f1",
+        "name": "QA lib-087a owner",
+        "email": "qa+lib-087a-owner-mxbjx1we9918@example.test",
+        "member": true,
+        "minutes": 0,
+        "runs": 1,
+        "edits": 0,
+        "savedVersions": 0
+      }
+    ]
+  }
+}

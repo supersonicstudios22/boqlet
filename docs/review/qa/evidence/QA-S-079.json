@@ -1,0 +1,56 @@
+{
+  "answered": 14,
+  "a1": {
+    "elements": 454,
+    "measuredElements": 156,
+    "excludedElements": 32,
+    "unmatchedElements": 69,
+    "lines": 48,
+    "flaggedLines": 3,
+    "decisionsApplied": 14,
+    "durationMs": 946,
+    "questions": 45,
+    "blockingQuestions": 0,
+    "warnings": 8
+  },
+  "b0": {
+    "elements": 454,
+    "measuredElements": 156,
+    "excludedElements": 32,
+    "unmatchedElements": 69,
+    "lines": 48,
+    "flaggedLines": 3,
+    "decisionsApplied": 14,
+    "durationMs": 1146,
+    "questions": 45,
+    "blockingQuestions": 0,
+    "warnings": 8
+  },
+  "a2": {
+    "elements": 454,
+    "measuredElements": 156,
+    "excludedElements": 32,
+    "unmatchedElements": 69,
+    "lines": 48,
+    "flaggedLines": 3,
+    "decisionsApplied": 14,
+    "durationMs": 934,
+    "questions": 45,
+    "blockingQuestions": 0,
+    "warnings": 8
+  },
+  "a3": {
+    "elements": 454,
+    "measuredElements": 156,
+    "excludedElements": 32,
+    "unmatchedElements": 69,
+    "lines": 48,
+    "flaggedLines": 3,
+    "decisionsApplied": 14,
+    "durationMs": 2198,
+    "questions": 45,
+    "blockingQuestions": 0,
+    "warnings": 8
+  },
+  "fresh": []
+}

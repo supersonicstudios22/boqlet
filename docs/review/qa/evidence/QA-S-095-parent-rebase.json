@@ -1,0 +1,77 @@
+{
+  "behind": true,
+  "originalPresetId": "01a24a39-f796-7ee5-896b-f0e78675a903",
+  "originalName": "QA 095 original",
+  "pinnedVersionId": "01a24a39-f796-7f7f-b184-a818da8955b9",
+  "pinnedNumber": 1,
+  "latestVersionId": "01a24a39-ffeb-7642-95e9-40d834c5d2f0",
+  "latestNumber": 2,
+  "conflicts": [
+    {
+      "key": "params:wall_unit",
+      "mine": {
+        "value": "volume"
+      },
+      "base": {
+        "help": "Many standards measure thin walls and linings by area, and thick masonry or concrete walls by volume.",
+        "type": "choice",
+        "label": "Wall unit",
+        "setup": "walls",
+        "value": "area",
+        "options": [
+          "area",
+          "volume",
+          "volume_from_thickness"
+        ],
+        "section": "walls",
+        "question": "In what unit are walls measured?",
+        "optionLabels": {
+          "area": "m² (area)",
+          "volume": "m³ (volume)",
+          "volume_from_thickness": "m³ from a thickness, m² below it"
+        }
+      },
+      "theirs": {
+        "help": "Many standards measure thin walls and linings by area, and thick masonry or concrete walls by volume.",
+        "type": "choice",
+        "label": "Wall unit",
+        "setup": "walls",
+        "value": "volume_from_thickness",
+        "options": [
+          "area",
+          "volume",
+          "volume_from_thickness"
+        ],
+        "section": "walls",
+        "question": "In what unit are walls measured?",
+        "optionLabels": {
+          "area": "m² (area)",
+          "volume": "m³ (volume)",
+          "volume_from_thickness": "m³ from a thickness, m² below it"
+        }
+      }
+    },
+    {
+      "key": "params:steel_density",
+      "mine": {
+        "value": 1234
+      },
+      "base": {
+        "type": "number",
+        "unit": "kg/m3",
+        "label": "Steel density",
+        "value": 7850,
+        "section": "steel",
+        "question": "What steel density do you use?"
+      },
+      "theirs": {
+        "type": "number",
+        "unit": "kg/m3",
+        "label": "Steel density",
+        "value": 4321,
+        "section": "steel",
+        "question": "What steel density do you use?"
+      }
+    }
+  ]
+}

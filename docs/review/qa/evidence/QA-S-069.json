@@ -1,0 +1,15 @@
+{
+  "org": "qa-run-mxbi5oeabf5f",
+  "boqId": "01a24a35-f608-762d-8fc8-3dedb32cce44",
+  "audit": "boq.created,boq.updated,boq.archived,boq.restored,boq.updated",
+  "writes": {
+    "rename": "409 boq_archived",
+    "inputs": "409 boq_archived",
+    "generate": "409 boq_archived"
+  },
+  "c201": {
+    "code": "invalid_body",
+    "message": "Invalid request body."
+  },
+  "menuItems": []
+}

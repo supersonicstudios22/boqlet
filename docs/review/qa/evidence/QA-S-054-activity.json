@@ -1,0 +1,8 @@
+{
+  "confirm": 200,
+  "estimator": {
+    "audit": 403,
+    "csv": 403,
+    "activityTab": true
+  }
+}

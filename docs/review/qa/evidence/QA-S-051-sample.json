@@ -1,0 +1,74 @@
+{
+  "meteredRows": [
+    [
+      "run",
+      "f",
+      "0"
+    ],
+    [
+      "parse",
+      "f",
+      "0"
+    ]
+  ],
+  "events": [
+    [
+      "parse",
+      "0"
+    ],
+    [
+      "run",
+      "0"
+    ]
+  ],
+  "usage": "{\"month\":\"2026-12\",\"processingMinutes\":0,\"byProject\":[{\"projectId\":\"01a24a2a-e41d-7143-84f0-c927a89bc855\",\"projectName\":\"Duplex (sample)\",\"minutes\":0},{\"projectId\":\"01a24a2a-ed0c-7552-b0a5-0548e8de383e\",\"projectName\":\"Duplex (sample)\",\"minutes\":0}],\"byKind\":{\"parse\":0,\"run\":0},\"history\":[{\"month\":\"2026-01\",\"minutes\":0},{\"month\":\"2026-02\",\"minutes\":0},{\"month\":\"2026-03\",\"minutes\":0},{\"month\":\"2026-04\",\"minutes\":0},{\"month\":\"2026-05\",\"minutes\":0},{\"month\":\"2026-06\",\"minutes\":0},{\"month\":\"2026-07\",\"minutes\":0},{\"month\":\"2026-08\",\"minutes\":0},{\"month\":\"2026-09\",\"minutes\":0},{\"month\":\"2026-10\",\"minutes\":0},{\"month\":\"2026-11\",\"minutes\":0},{\"month\":\"2026-12\",\"minutes\":0}],\"byMember\":[{\"userId\":\"01a24a2a-e1cf-7354-8cb7-eca1b20acd42\",\"name\":\"PRJ Owner\",\"email\":\"qa+qa-prj-051-owner-mxbhx42qf767@example.test\",\"member\":true,\"minutes\":0,\"runs\":1,\"edits\":0,\"savedVersions\":0}]}",
+  "decisions": [
+    {
+      "id": "01a24a2c-8fe8-7075-bd68-99689c0f2440",
+      "projectId": "01a24a2a-ed0c-7552-b0a5-0548e8de383e",
+      "questionId": "contradiction:thickness:IfcWall:Party Wall - CMU Residential Unit Dimising Wall",
+      "kind": "contradiction",
+      "answer": "reported",
+      "note": "An example answer from the sample, not from a person: the thickness the model reports is taken. Change it and generate again to see what it moves.",
+      "summary": "3 x IfcWall 'Party Wall - CMU Residential Unit Dimising Wall': the file says 0.55 m thick; the geometry measures 0.493 m (-10%; -16% to -10% across the 3). Until you answer, the stated value is used. Which should we use?",
+      "questionCode": "question.contradiction",
+      "questionParams": {
+        "unit": "m",
+        "used": "reported",
+        "count": 3,
+        "source": "material layer set",
+        "geometry": 0.49300000553578055,
+        "ifcClass": "IfcWall",
+        "quantity": "thickness",
+        "reported": 0.55,
+        "typeName": "Party Wall - CMU Residential Unit Dimising Wall",
+        "unitError": false,
+        "maxDifference": -0.10363635357130817,
+        "minDifference": -0.15545439761084587
+      },
+      "decidedBy": {
+        "id": "00000000-0000-4000-8000-00000000b001",
+        "name": "boqlet sample",
+        "email": "sample@boqlet.invalid"
+      },
+      "decidedAt": "2026-12-06T07:06:04.057993Z",
+      "usedByLatestRuns": true,
+      "answerType": {
+        "kind": "choice",
+        "options": [
+          {
+            "label": "Use the thickness stated in the file",
+            "value": "reported",
+            "recommended": true
+          },
+          {
+            "label": "Use the thickness measured from the geometry",
+            "value": "geometry",
+            "recommended": false
+          }
+        ]
+      },
+      "otherAnswers": []
+    }
+  ]
+}

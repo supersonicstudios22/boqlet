@@ -1,0 +1,20 @@
+{
+  "aDraftBefore": {
+    "term": "masonry.brick",
+    "note": "A's own choice"
+  },
+  "promotedTerm": "timber",
+  "draftAfter": {
+    "id": "answer:type_name:QA Promoted Block",
+    "term": "timber",
+    "field": "type_name",
+    "match": {
+      "exact": "QA Promoted Block"
+    },
+    "source": "user",
+    "createdAt": "2026-12-06",
+    "createdBy": "QA lib-094 libed2",
+    "caseSensitive": true
+  },
+  "draftEtagMoved": true
+}

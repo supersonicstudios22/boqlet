@@ -1,0 +1,18 @@
+{
+  "queued": {
+    "status": "cancelled",
+    "job": "cancelled",
+    "audit": "run.created,run.cancelled,job.cancelled"
+  },
+  "running": {
+    "caught": "running",
+    "final": "cancelled",
+    "job": "cancelled",
+    "audit": "run.created,run.cancelled"
+  },
+  "runs": [
+    "cancelled",
+    "cancelled",
+    "needs_input"
+  ]
+}

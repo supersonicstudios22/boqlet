@@ -1,0 +1,16 @@
+{
+  "firstGroups25k": [
+    949,
+    927,
+    900
+  ],
+  "openGroup25kMs": 379,
+  "detail25kMs": 864,
+  "edit25kMs": 346,
+  "tickGroup25kMs": 235,
+  "filter25kMs": 110,
+  "moveFiltered25kMs": 2964,
+  "excludeFiltered25kMs": 2794,
+  "groupBy~storey25kMs": 426,
+  "groupBy~rule25kMs": 419
+}

@@ -1,0 +1,21 @@
+{
+  "d1": {
+    "code": "version_in_use",
+    "message": "A BoQ uses this model version.",
+    "details": {
+      "usedBy": [
+        {
+          "boqName": "Uses v1",
+          "boqId": "01a24a49-fd60-7213-bcb4-6546a7fab028",
+          "revisionId": "01a24a49-fd60-7f29-a4e0-03b713d6f9b6",
+          "label": "A"
+        }
+      ]
+    }
+  },
+  "a4": {
+    "code": "version_latest",
+    "message": "The model's latest version can't be archived; upload a newer one first."
+  },
+  "modelPage": "QA-S-062 mxbiqqdk9c74 OVERVIEW MODELS BOQS DECISIONS LIBRARY SETTINGS QA-S-062 mxbiqqdk9c74 › Models › Wall Wall ARCHITECTURE (DETECTED) Remove model Upload new version Compare VERSION FILE UPLOADED BY STATUS USED BY ELEMENTS v4 v4.ifcidentical to v3 Dec 6, 2026, 8:51 AM qa-prj-062-est READY Remove this version Not used 2 v3 v3.ifcidentical to v1 Dec 6, 2026, 8:51 AM qa-prj-062-est READY Remove this version Archive Not used 2 v1archived S01-wall-with-opening-and-window.ifc Dec 6, 2026, 8:27 AM qa-prj-062-est READY Unarchive Uses v1 · A 2 MODEL NAME DISCIPLINE Architecture Building services Str"
+}
