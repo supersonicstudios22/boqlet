@@ -80,14 +80,15 @@ public class Projects {
 
     /**
      * The org setting `projectCreation` (review C-32): `leads_and_admins` lets owners, admins and people who lead
-     * a project of the org create projects; everyone else is refused. A sample project (training) stays open.
+     * a project of the org create projects; everyone else is refused. A sample project (training) stays open,
+     * and leading one doesn't count: everyone may make a sample, so it would lift the restriction (QA BUG-006).
      */
     private void requireProjectCreation(UUID org, UUID actor, OrgRole role, OrgSettings settings) {
         if (settings.getProjectCreation() != OrgSettings.ProjectCreationEnum.LEADS_AND_ADMINS) return;
         if (role == OrgRole.OWNER || role == OrgRole.ADMIN) return;
         boolean leads = Boolean.TRUE.equals(database.queryForObject("""
                 SELECT EXISTS (SELECT 1 FROM project_members pm JOIN projects p ON p.id = pm.project_id
-                WHERE pm.org_id = ? AND pm.user_id = ? AND pm.role = 'lead' AND p.status = 'active')
+                WHERE pm.org_id = ? AND pm.user_id = ? AND pm.role = 'lead' AND p.status = 'active' AND NOT p.sample)
                 """, Boolean.class, org, actor));
         if (!leads) {
             throw new com.boqlet.api.http.ApiException(HttpStatus.FORBIDDEN, "forbidden",

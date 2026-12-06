@@ -217,6 +217,8 @@ describe("C-32 who may create projects", () => {
     expect(refused.response.status).toBe(403);
     expect(refused.error).toMatchObject({ code: "forbidden", details: { setting: "projectCreation" } });
     expect((await createProject(lead, org.id, "Training", { sample: "duplex" })).response.status).toBe(201);
+    // Leading that sample doesn't make him a lead who may create (QA BUG-006).
+    expect((await createProject(lead, org.id, "After the sample")).error).toMatchObject({ code: "forbidden", details: { setting: "projectCreation" } });
     // Mira leads "Before": a lead of a project of the org may create.
     expect((await createProject(member, org.id, "Led by Mira")).response.status).toBe(201);
     expect((await createProject(admin, org.id, "By the admin")).response.status).toBe(201);

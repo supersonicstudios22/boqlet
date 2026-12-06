@@ -33,7 +33,7 @@ everyone (BR-54), checked by the module's own `PricingAccess.vendor` on every ve
 | Teams: create, edit (name, default project role, people), delete (`/orgs/{orgId}/teams`, `/teams/{teamId}`; review D-31) | ✓ | ✓ | | |
 | Teams: see them (to add one to a project) | ✓ | ✓ | ✓ | ✓ |
 | Make someone owner | ✓ | | | |
-| Create projects (org setting `projectCreation`; with `leads_and_admins`, a library editor or member only while they lead an active project of the org; a sample project always, review C-32) | ✓ | ✓ | ✓ | ✓ |
+| Create projects (org setting `projectCreation`; with `leads_and_admins`, a library editor or member only while they lead an active project of the org, the sample project not counted (QA BUG-006); a sample project always, review C-32) | ✓ | ✓ | ✓ | ✓ |
 | See all projects | ✓ | ✓ | | |
 | Team view (`GET /orgs/{orgId}/team`, review D-30): owners and admins every active project; a library editor or member the projects they lead, else `403` | ✓ | ✓ | lead | lead |
 | Library: view org presets | ✓ | ✓ | ✓ | ✓ |

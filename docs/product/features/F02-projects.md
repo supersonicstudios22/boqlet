@@ -26,7 +26,8 @@ who works on it.
    becomes `lead`. Who may create is an org setting, `projectCreation` (review C-32, DEC-72):
    `everyone` (the default, every org role) or `leads_and_admins` (owners, admins and people who
    lead an active project of the org; anyone else gets `403 forbidden` with
-   `details.setting: "projectCreation"`). A sample project stays open to everyone.
+   `details.setting: "projectCreation"`). A sample project stays open to everyone, and leading
+   one doesn't make its creator a lead for this setting (QA BUG-006).
 2. **Default presets:** rule set version, classification versions (zero or more, ordered:
    the first is the default grouping), dictionary versions (ordered, most general first).
    Defaults prefill new BoQs. Initial defaults: the org presets a library editor chose as
