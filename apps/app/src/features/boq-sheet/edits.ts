@@ -6,7 +6,7 @@
  */
 import type { EditBatch, LineOverride, LineOverrideInput, ManualItemRecord } from "@/api/hooks/edits";
 import type { RunLine } from "@/api/hooks/sheet";
-import { parseNumber, type NumberMarks, type NumberProblem } from "@/i18n/parse-number";
+import { parseNumber, QUANTITY_LIMIT, type NumberMarks, type NumberProblem } from "@/i18n/parse-number";
 
 export type EditField = "quantity" | "description" | "unit" | "codes" | "excluded" | "order";
 type LineCode = RunLine["codes"][string];
@@ -208,14 +208,17 @@ export function restoreField(current: LineOverride, field: EditField): LineOverr
 
 /**
  * A quantity typed in a cell or a dialog, read in the firm's number format (BUG-002: never a thousands mark as a
- * decimal mark): empty is "to confirm" (null); what can't be read, or is negative, is refused with the problem to show.
+ * decimal mark): empty is "to confirm" (null); what can't be read, is negative, or is 10^12 or more (QA BUG-073: it
+ * would be stored rounded) is refused with the problem to show.
  */
 export function typedQuantity(text: string, marks: NumberMarks): number | null | NumberProblem {
   if (text.trim() === "") return null;
   const value = parseNumber(text, marks);
   if (value === undefined) return "format";
+  if (value < 0) return "negative";
+  if (value >= QUANTITY_LIMIT) return "tooLarge";
   // "-0" is zero.
-  return value < 0 ? "negative" : value + 0;
+  return value + 0;
 }
 
 /** The cells the sheet edits in place (F06 §6). */

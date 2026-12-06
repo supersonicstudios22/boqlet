@@ -22,4 +22,9 @@ describe("useErrorMessage", () => {
     expect(useErrorMessage()(new ApiError(403, "forbidden", "x"))).toBe(errors.codes.forbidden);
     expect(useErrorMessage()(new ApiError(403, "forbidden", "x", { setting: "somethingElse" }))).toBe(errors.codes.forbidden);
   });
+  // QA BUG-073: the API's bound on a quantity (`details.below`) is named; without it the code's own text stays.
+  it("a quantity over the bound says the bound", () => {
+    expect(useErrorMessage()(new ApiError(400, "invalid_quantity", "x", { below: 1_000_000_000_000 }))).toBe("Enter a number below 1,000,000,000,000.");
+    expect(useErrorMessage()(new ApiError(400, "invalid_quantity", "x"))).toBe(errors.codes.invalid_quantity);
+  });
 });

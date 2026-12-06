@@ -11,7 +11,8 @@
   "ok": "OK",
   "number": {
     "format": "“{typed}” is not a number in the firm's format. Write it like {example}.",
-    "negative": "Enter a number of zero or more."
+    "negative": "Enter a number of zero or more.",
+    "tooLarge": "Enter a number below {below}."
   },
   "fileSize": {
     "B": "{n} B",

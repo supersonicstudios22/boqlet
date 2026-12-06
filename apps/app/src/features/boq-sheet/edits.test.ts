@@ -210,4 +210,13 @@ describe("a value typed in a cell (F06 §6; the full and the server-grouped shee
     expect(cellEdit(plain!, "quantity", "12,5", undefined, S, EN)).toEqual({ kind: "invalid", problem: "format" });
     expect(cellEdit(plain!, "quantity", "-1", undefined, S, EN)).toEqual({ kind: "invalid", problem: "negative" });
   });
+
+  // QA BUG-073 (QA-S-111): 12345678901234567890 was sent, and stored as 12345678901234567000.
+  it("refuses a quantity of 10^12 or more, in a cell and in the manual line's field", () => {
+    expect(typedQuantity("12345678901234567890", EN)).toBe("tooLarge");
+    expect(typedQuantity("1000000000000", EN)).toBe("tooLarge");
+    expect(typedQuantity("1.000.000.000.000", SR)).toBe("tooLarge");
+    expect(typedQuantity("999999999999.999", EN)).toBe(999999999999.999);
+    expect(cellEdit(plain!, "quantity", "12345678901234567890", undefined, S, EN)).toEqual({ kind: "invalid", problem: "tooLarge" });
+  });
 });

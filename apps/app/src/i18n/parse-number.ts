@@ -9,8 +9,17 @@ export interface NumberMarks {
   thousands: string;
 }
 
-/** Why a typed number is refused: not a number in the firm's format, or below zero where only zero or more is allowed. */
-export type NumberProblem = "format" | "negative";
+/**
+ * Why a typed number is refused: not a number in the firm's format, below zero where only zero or more is allowed, or
+ * at or over the largest quantity a line holds ({@link QUANTITY_LIMIT}).
+ */
+export type NumberProblem = "format" | "negative" | "tooLarge";
+
+/**
+ * A quantity is below this (QA BUG-073; the API's bound, `400 invalid_quantity` with `details.below`): up to it a
+ * number keeps three decimals exactly, beyond it 20 typed digits were stored with the last ones rounded away.
+ */
+export const QUANTITY_LIMIT = 1e12;
 
 const DIGITS = /^\d*$/;
 const escaped = (mark: string) => mark.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

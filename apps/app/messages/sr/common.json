@@ -11,7 +11,8 @@
   "ok": "U redu",
   "number": {
     "format": "„{typed}“ nije broj u formatu firme. Unesite ga kao {example}.",
-    "negative": "Unesite broj koji je nula ili veći."
+    "negative": "Unesite broj koji je nula ili veći.",
+    "tooLarge": "Unesite broj manji od {below}."
   },
   "fileSize": {
     "B": "{n} B",

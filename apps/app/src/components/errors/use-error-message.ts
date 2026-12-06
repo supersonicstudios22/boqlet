@@ -16,6 +16,9 @@ export function useErrorMessage() {
       // A refusal that an org setting explains says so (`details.setting`, e.g. `projectCreation`; QA BUG-056).
       const setting = error.code === "forbidden" ? error.details?.setting : undefined;
       if (typeof setting === "string" && t.has(`forbiddenBySetting.${setting}`)) return t(`forbiddenBySetting.${setting}`);
+      // A quantity over the largest a line holds names the bound (`details.below`; QA BUG-073).
+      const below = error.code === "invalid_quantity" ? error.details?.below : undefined;
+      if (typeof below === "number") return t("quantityBelow", { below });
       const key = `codes.${error.code}`;
       return t.has(key) ? t(key) : t("generic");
     },

@@ -169,6 +169,7 @@
     "version_latest": "Najnovija verzija modela ne može da se arhivira; prvo otpremite noviju.",
     "upload_resume_mismatch": "Izabrana datoteka nije datoteka ove verzije."
   },
+  "quantityBelow": "Unesite broj manji od {below, number}.",
   "forbiddenBySetting": {
     "projectCreation": "U ovoj organizaciji projekte prave vlasnici, administratori i rukovodioci projekata. Zamolite vlasnika ili administratora."
   }
