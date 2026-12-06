@@ -1,6 +1,6 @@
 # boqlet QA plan
 
-**Status:** Draft, written 2026-12-04 before the gap run's final push; the QA session reviews it against the current code in Step 1 before committing it as final.
+**Status:** final for the QA run of 2026-12-06, reviewed against `main` at `0be8ff1b` (drafted 2026-12-04 at `902fa689`; the changes of the review are listed under "Changes in the final review").
 
 The scenario matrix of `QA_PROMPT.md` Step 1, executed in Step 2 (one subagent per area) and reported in
 `docs/review/QA-REPORT.md` (Step 3). Derived from `docs/product/` (overview, features F01–F20 with their status blocks,
@@ -12,11 +12,14 @@ disagreements are listed below.
 
 ## Assumptions
 
-- The plan was drafted from `main` at `902fa689` plus the lane-1 fixes. Lane-2 commits (viewer performance, the queue
-  worker on Windows, the engine's thread count, a test timing helper) were not in that checkout; none changes screens,
-  endpoints, roles or states. When the QA session starts, `GAPS.md` must have no `open` or `in progress` gap (the
-  prompt's precondition); at drafting time G-006, G-055, G-056 and G-106 were `open` and G-027 `blocked`. A failure
-  caused by a gap still `blocked` is linked (`See G-xxx`), not reported again.
+- The plan was drafted from `main` at `902fa689` and reviewed against `0be8ff1b` (42 commits later: the gap run's last
+  batches, the landing page's search and sharing metadata, the sign-in splash of P60, P61's workspace margin, the
+  scheduler's thread pool, migrations V60 and V61). The precondition holds: `GAPS.md` has 74 gaps `fixed` and two
+  `blocked` (G-027, seven nightly API-budget runs; G-055, the 4,000-line sheet's first row on the nightly), none
+  `open` or `in progress`. A failure caused by a blocked gap is linked (`See G-xxx`), not reported again.
+- The app runs as a production build (`next build` into `.next-qa` with `API_PROXY_TARGET=http://localhost:8080`,
+  then `next start --port 3000`), not `next dev`, so console, network and timing results are the pilot's. The local
+  database already holds earlier sessions' data (about 690 accounts, 320 orgs); every QA script makes its own.
 - Everything runs on the local stack (`npm run local:up` + the app on :3000; API :8080; PostgreSQL `localhost:55432`,
   user and database `boqlet`, password `boqlet-local`; MailHog http://localhost:8025), never on booqlet.com.
 - Accounts come from `npm run local:user -- <email>` (setup links) or, where a scenario needs it, public sign-up opened by
@@ -39,34 +42,37 @@ disagreements are listed below.
 
 ## Summary
 
-214 scenarios in 15 areas: 132 P1, 68 P2, 14 P3. P1 is a main flow, a permission, money-adjacent limits or a quantity;
+219 scenarios in 15 areas: 132 P1, 70 P2, 17 P3. P1 is a main flow, a permission, money-adjacent limits or a quantity;
 P2 a secondary flow or a boundary; P3 a rare path or one that needs outside help (an OIDC provider, a webhook secret).
 
 | Area | Code | P1 | P2 | P3 | Total |
 |---|---|---|---|---|---|
 | Auth, sessions and access (QA-S-001–QA-S-027) | AUTH | 20 | 7 | 0 | 27 |
-| Org, team, account and help (QA-S-028–QA-S-049) | ORG | 8 | 11 | 3 | 22 |
+| Org, team, account and help (QA-S-028–QA-S-049, QA-S-217) | ORG | 8 | 12 | 3 | 23 |
 | Projects, models and IFC inputs (QA-S-050–QA-S-068) | PRJ | 9 | 10 | 0 | 19 |
 | BoQs, runs, questions and decisions (QA-S-069–QA-S-085) | RUN | 12 | 4 | 1 | 17 |
 | Rules, libraries and the setup wizard (QA-S-086–QA-S-104) | LIB | 12 | 7 | 0 | 19 |
-| BoQ sheet, editing, grouping, viewer (QA-S-105–QA-S-119) | SHEET | 10 | 4 | 1 | 15 |
+| BoQ sheet, editing, grouping, viewer (QA-S-105–QA-S-119, QA-S-218) | SHEET | 10 | 5 | 1 | 16 |
 | Versions, review, approval and the change report (QA-S-120–QA-S-132) | VER | 11 | 1 | 1 | 13 |
 | Federation (QA-S-133–QA-S-139) | FED | 1 | 6 | 0 | 7 |
 | Exports, edits import and share links (QA-S-140–QA-S-153) | EXP | 11 | 3 | 0 | 14 |
 | Plans, limits and billing with the stub provider (QA-S-154–QA-S-167) | PLAN | 7 | 6 | 1 | 14 |
 | Platform admin console (QA-S-168–QA-S-178) | ADM | 7 | 3 | 1 | 11 |
-| Robustness and performance (QA-S-179–QA-S-188) | ROB | 8 | 2 | 0 | 10 |
-| UI, accessibility and cross-cutting (QA-S-189–QA-S-198) | UI | 4 | 2 | 4 | 10 |
+| Robustness and performance (QA-S-179–QA-S-188, QA-S-219) | ROB | 8 | 2 | 1 | 11 |
+| UI, accessibility and cross-cutting (QA-S-189–QA-S-198, QA-S-215, QA-S-216) | UI | 4 | 2 | 6 | 12 |
 | Pricing module, optional (QA-S-199–QA-S-210) | PRC | 9 | 1 | 2 | 12 |
 | Personas end to end (QA-S-211–QA-S-214) | PER | 3 | 1 | 0 | 4 |
-| **Total** | | **132** | **68** | **14** | **214** |
+| **Total** | | **132** | **70** | **17** | **219** |
 
-Coverage (Appendix A, checked mechanically): 61 of 61 routes, 56 of 56 screens (incl. the BoQ tabs S12a–S12i and the
+Coverage (Appendix A, checked mechanically): 64 of 64 routes, 56 of 56 screens (incl. the BoQ tabs S12a–S12i and the
 pricing screens), 263 of 263 core API operations, 69 of 69 pricing operations, 106 of 106 state transitions (74 from
 `state-machines.md`, with its rules' same-hash, archive and soft-delete paths; 32 from the lifecycles the schema adds) and every role × permission cell of `permissions.md`.
 
 ## How to execute
 
+- **Waves.** Wave 1: AUTH, ORG, PRJ, RUN, LIB, SHEET, VER, EXP in parallel. Wave 2: FED, PLAN, ADM, UI, PER in
+  parallel. Wave 3: ROB alone (restarts and timing), then PRC on the restarted stack. The shared helpers are
+  `docs/review/qa/scripts/lib/qa.mjs`; how to run a script is in `docs/review/qa/README.md`.
 - **One subagent per area**, in parallel, except **ROB** (container restarts) which runs alone after the others, and
   **PRC**, which needs its own stack (`BOQLET_MODULES_PRICING_ENABLED=true npm run local:up`, the app with
   `MODULE_PRICING=1`, the org given `pricingModule` by an admin override) and so runs after or apart from the rest.
@@ -107,12 +113,17 @@ Only the public set of `docs/review/tools/fetch-samples.sh` (S01–S14, pinned U
 | S13 | Duplex cut at 1,000,000 bytes | — | the malformed file (`truncated_file`) |
 | S14 | plain text named .ifc | — | wrong file type (`not_ifc`) |
 | E01–E05 | S01 as .ifczip; empty .ifc; S01 as .txt; text as .ifczip; two IFC files in one .ifczip | — | upload edge cases |
+| E06 | S01 under a Serbian file name (`E06-Čačak-Đurđevdan-šđžćč-Ђурђевдан.ifc`) | IFC4 | QA-S-067 |
+| E07 | S01 under a 200-character file name (Windows' path limit rules out 255 on disk; 255 and 256 go as the upload's `fileName` over the API) | IFC4 | QA-S-067 |
+| E08 | E01's zip bytes named `.ifc` (a binary of another type) | — | QA-S-058 |
+| E09 | S01 with 64 bytes of `0xFF` over the wall's entity line (corrupted, header intact) | IFC4 | QA-S-058 |
+| E10 | S01 with its building, storey, wall and material names in Serbian, Latin and Cyrillic (`\X2\` escapes); geometry and GlobalIds unchanged | IFC4 | QA-S-067 |
 
-**Cases the set doesn't cover (the QA session adds them, per the prompt's ground rules; this draft adds none):**
+**Cases the set didn't cover, and what this session added:**
 
 | Needed for | What to add | Where |
 |---|---|---|
-| QA-S-067 | S01 under a 255-character name, a 256-character name and a Serbian name (`Čačak-Đurđevdan-šđžćč-Ђурђевдан.ifc`) | `make-edge-cases.py` (derived files) |
+| QA-S-067 | S01 under a long name and a Serbian name | added: E06, E07 in `make-edge-cases.py`; 255 and 256 characters as the API's `fileName` |
 | QA-S-067 | a public IFC whose data holds Serbian (or other Cyrillic) names | `fetch-samples.sh`, with URL and checksum |
 | QA-S-068 | a public IFC with an exporter unit-scale error (A-02) | `fetch-samples.sh` |
 | QA-S-179 | a public IFC over 100 MiB (multipart upload and resume, A-40, E-27) | `fetch-samples.sh` |
@@ -170,6 +181,18 @@ All eight are fixed in the docs by G-121 (2026-12-04, `docs/review/GAPS.md`).
    QA-S-170 records which.
 8. `docs/review/00-context.md` gives S01's SHA-256 as `db648954…cf27`, which is S04's; `fetch-samples.sh` has the right
    one (`73b0e45d…`).
+
+## Changes in the final review (2026-12-06)
+
+| Change | Why |
+|---|---|
+| QA-S-215 added (UI): `robots.txt`, `sitemap.xml`, the shared image and the landing page's metadata | New routes `app/robots.ts`, `app/sitemap.ts`, `app/(marketing)/opengraph-image.tsx` (31d75d2c, P58) |
+| QA-S-216 added (UI): the sign-in splash and the still logo on the sign-in poster | P60 (df43a0e2) |
+| QA-S-217 added (ORG): an org's purge leaves no run lines or line index behind | V60 replaced `run_line_elements`' foreign key with a delete trigger on `runs` (G-059) |
+| QA-S-218 added (SHEET): a lines page carries summaries, a line's detail its full trace | V61 and G-060: the trace is stored once and no longer sent with every line of `/lines` |
+| QA-S-219 added (ROB): the email outbox keeps sending while another scheduled task is slow | 0be8ff1b: scheduled tasks on a pool of four threads |
+| QA-S-058 and QA-S-067 use the new derived files E06–E10 | `make-edge-cases.py` extended by this session (see "IFC inputs") |
+| Execution in waves, not all areas at once | 15 areas on one machine; see "How to execute" |
 
 ## Scenarios
 
@@ -531,6 +554,13 @@ Own orgs: `qa-org-a` (Team plan, made through onboarding in the first scenario),
 - **Expected:** the banner shows over every page until dismissed, per person on every device; an edited one does not come back to those who dismissed it; counts of dismissals in the admin list (review D-57).
 - **Reaches:** ops: adminCreateAnnouncement, adminListAnnouncements, adminUpdateAnnouncement, adminDeleteAnnouncement, listAnnouncements, dismissAnnouncement · routes: /admin/announcements
 
+### QA-S-217 · An org's purge leaves no run lines or line index behind
+- **Role:** owner · **Priority:** P2 · **Method:** API HTTP + DB check
+- **Pre:** `qa-org-purge` on Team with a project, S05 ready and a BoQ with two complete runs.
+- **Steps:** 1. Count `run_lines`, `run_line_elements` and `run_line_heads` rows of the org's runs. 2. Delete the org (QA-S-041). 3. Move `orgs.deleting_at` past the grace period and let the maintenance task purge it (or wait for its next tick). 4. Count again, by the run ids from step 1.
+- **Expected:** after the purge the org, its projects, BoQs and runs are gone and so is every `run_line_elements` row of those runs (V60's trigger replaced the foreign key, G-059); no other org's rows change.
+- **Reaches:** ops: deleteOrg · T: ORG3
+
 ## Area 3 · Projects, models and IFC inputs (PRJ)
 
 Own org: `qa-prj` (Team plan: 300 MB files, 12 models per BoQ). People `qa+prj-owner`, `-lead`, `-est`, `-appr`,
@@ -592,11 +622,11 @@ Own org: `qa-prj` (Team plan: 300 MB files, 12 models per BoQ). People `qa+prj-o
 - **Expected:** each is a new version (BR-08) that goes straight to `ready` reusing the parse artifacts (same sha256 in the org); the event is still recorded; numbers are not reused.
 - **Reaches:** ops: createModelVersion, completeModelUpload · T: MV9
 
-### QA-S-058 · Malformed and wrong inputs: S13, S14, E01–E05
+### QA-S-058 · Malformed and wrong inputs: S13, S14, E01–E05, E08, E09
 - **Role:** estimator · **Priority:** P1 · **Method:** UI Playwright + API HTTP
 - **Pre:** a project.
-- **Steps:** Upload each: S13 (truncated Duplex), S14 (text named .ifc), E01 (S01 as .ifczip), E02 (empty .ifc), E03 (S01 named .txt), E04 (text named .ifczip), E05 (zip with two IFC files).
-- **Expected:** E01 is accepted and parses like S01 (review C-38); S13 fails `truncated_file` with its line and byte in the message (A-32); S14 `not_ifc`; E02 refused with a reason before or at `complete`; E03 refused or sniffed, never a crash; E04 refused; E05 refused, one model per .ifczip. Every failure keeps its version number, says why and what to do, offers another file or removal (review C-39), is audited `model_version.failed` and shows in "Needs you"; dismissing it removes it there.
+- **Steps:** Upload each: S13 (truncated Duplex), S14 (text named .ifc), E01 (S01 as .ifczip), E02 (empty .ifc), E03 (S01 named .txt), E04 (text named .ifczip), E05 (zip with two IFC files), E08 (a zip named .ifc), E09 (S01 with a corrupted entity line).
+- **Expected:** E01 is accepted and parses like S01 (review C-38); S13 fails `truncated_file` with its line and byte in the message (A-32); S14 `not_ifc`; E02 refused with a reason before or at `complete`; E03 refused or sniffed, never a crash; E04 refused; E05 refused, one model per .ifczip; E08 refused with a reason or read as the zip it is, never a crash; E09 fails with a reason naming the line, or parses with the wall flagged, never a 500. Every failure keeps its version number, says why and what to do, offers another file or removal (review C-39), is audited `model_version.failed` and shows in "Needs you"; dismissing it removes it there.
 - **Reaches:** ops: createModelVersion, completeModelUpload, getModelVersion, dismissJob, getAttention · T: MV7 · screens: S10
 
 ### QA-S-059 · Retry a failed version
@@ -657,9 +687,9 @@ Own org: `qa-prj` (Team plan: 300 MB files, 12 models per BoQ). People `qa+prj-o
 
 ### QA-S-067 · File and data names: long, Unicode, Serbian
 - **Role:** estimator · **Priority:** P2 · **Method:** UI Playwright
-- **Pre:** **needs new derived files**: the QA session must add to `make-edge-cases.py` (a) S01 copied under a 255-character name, (b) S01 under a 256-character name, (c) S01 under `Čačak-Đurđevdan-šđžćč-Ђурђевдан.ifc`. Serbian text *inside* IFC data is not in the set: the QA session must find a public IFC with Serbian (or other Cyrillic) names and add it to `fetch-samples.sh` with URL and checksum; until then use S11 (German umlauts) and S10 (Dutch) for non-ASCII data.
-- **Steps:** Upload (a), (b), (c); open S11's and S10's version pages, sheet and Excel.
-- **Expected:** (a) accepted and shown truncated with the full name on hover; (b) refused inline (`fileName maxLength 255`) or truncated with a stated rule, never a 500; (c) kept exactly in lists, notifications, emails and export names; non-ASCII names in data shown exactly in sheet, line detail, viewer panel and the workbook.
+- **Pre:** E06, E07, E10 from `make-edge-cases.py`; S11 (German umlauts) and S10 (Dutch) for non-ASCII data from exporters.
+- **Steps:** Upload (a) E07 and S01's bytes with `fileName` of 255 characters over the API, (b) S01's bytes with a 256-character `fileName`, (c) E06; (d) E10, then generate a BoQ on it; open E10's, S11's and S10's version pages, sheet, line detail and Excel.
+- **Expected:** (a) accepted and shown truncated with the full name on hover; (b) refused inline (`fileName maxLength 255`) or truncated with a stated rule, never a 500; (c) kept exactly in lists, notifications, emails and export names; non-ASCII names in data shown exactly in sheet, line detail, viewer panel and the workbook; (d) E10's BoQ equals S01's in quantities, with the Serbian names decoded (no `\X2\` left).
 - **Reaches:** ops: createModelVersion · screens: S08
 
 ### QA-S-068 · Missing quantity sets, elements without materials, odd units
@@ -1041,6 +1071,13 @@ a finished run. People `qa+sheet-lead`, `-est`, `-est2`, `-viewer`.
 - **Steps:** 1. Open it: groups collapsed with subtotals. 2. Open a group (500 at a time); click a line (detail); double-click a quantity cell and edit it with a reason. 3. Tick a whole group, then every line the filters leave; move them; exclude them. 4. Drag a line onto another. 5. Add a manual line. 6. Group by storey / measured as.
 - **Expected:** behaviour of F06 status "Above 20,000 lines" (review B-19, E-30, E-30b): detail opens on click (G-003 fixed); a tick shows at once and reads keys without loading lines (`/lines/keys`, at most 20,000); a saved manual line doesn't turn the page into "Not found" (G-057 fixed); the IFC class, type and "only these lines" filters are named as not applied (known-limitations).
 - **Reaches:** ops: listLines, listLineKeys, listLinesByKeys, getLine, applyLineEdits, addManualItem · screens: S12a
+
+### QA-S-218 · A lines page carries summaries; a line's detail carries its trace
+- **Role:** estimator · **Priority:** P2 · **Method:** API HTTP + UI Playwright
+- **Pre:** a BoQ on S05 with a complete run.
+- **Steps:** 1. `GET /runs/{id}/lines` (a page) and measure the bytes per line. 2. `GET /runs/{id}/lines/{key}` (`getLine`) for one line. 3. In the sheet, open three lines' "How it is calculated" one after another.
+- **Expected:** the page's lines carry what the sheet shows (no full trace per line, G-060); the detail has the formula, values and elements; the sheet's detail shows the same numbers as the line; no request fails.
+- **Reaches:** ops: listLines, getLine · screens: S12a, S12h
 
 ## Area 7 · Versions, review, approval and the change report (VER)
 
@@ -1563,6 +1600,13 @@ restarts disturb every other area's jobs.
 - **Expected:** none except those an area expected (each such line named by its scenario); no `csp.violation` from the app's own pages.
 - **Reaches:** ops: *
 
+### QA-S-219 · The email outbox keeps sending while another scheduled task is slow
+- **Role:** owner · **Priority:** P3 · **Method:** API HTTP + MailHog + log check
+- **Pre:** an org on Team.
+- **Steps:** 1. Start a long scheduled task (the maintenance purge of a large org, or the API-budget sweep) and, while it runs, send three invitations. 2. Read the time each mail reaches MailHog. 3. Read the API log's thread names of the scheduled tasks.
+- **Expected:** each invitation arrives within the outbox's interval (about a minute) while the other task runs; the scheduled tasks run on a pool (0be8ff1b), not one thread.
+- **Reaches:** ops: createInvitation
+
 ## Area 13 · UI, accessibility and cross-cutting (UI)
 
 Own org: `qa-ui` (Team plan) with the screens' data made by a seed script in `docs/review/qa/scripts/` (a project
@@ -1638,6 +1682,20 @@ People `qa+ui-owner`, `-viewer`; platform admin `qa+admin`. Every scenario here 
 - **Steps:** Open `/areas/vendor`, `/areas/unknown`, `/{org}/settings/pricing`, `/{org}/settings/unknown`.
 - **Expected:** without the module every one is the not-found page; with it `/areas/vendor` hosts the vendor area for a vendor account and `/settings/pricing` the Pricing section when the org has `pricingModule` (`register.tsx`).
 - **Reaches:** routes: /areas/[area]/[[...segments]], /[org]/settings/[section] · screens: S43, S44
+
+### QA-S-215 · Search and sharing metadata: robots.txt, sitemap.xml, the shared image
+- **Role:** visitor · **Priority:** P3 · **Method:** HTTP + UI Playwright
+- **Pre:** none.
+- **Steps:** 1. `GET /robots.txt`, `/sitemap.xml`, `/opengraph-image`. 2. Read the landing page's `<head>`: title, description, robots, canonical, Open Graph and Twitter tags. 3. Read the `<head>` of `/sign-in` and a signed-in page.
+- **Expected:** robots allows only the public pages (`CRAWLABLE` in `landing-metadata.ts`) and disallows the rest, naming the sitemap when the origin is known; the sitemap lists the landing page on the app's public origin; the image is a PNG; the landing page has an absolute title, description, index/follow and the cards; app pages are not indexable; the landing copy names no Duplex sample, Excel or file counts (31d75d2c).
+- **Reaches:** routes: /robots.txt, /sitemap.xml, /opengraph-image, / · screens: (landing, as QA-S-195)
+
+### QA-S-216 · The sign-in splash
+- **Role:** member · **Priority:** P3 · **Method:** UI Playwright
+- **Pre:** an account with one org.
+- **Steps:** 1. Sign in three times through the form, screenshotting the splash each time. 2. Sign in with `prefers-reduced-motion: reduce`. 3. Look at the sign-in poster before signing in.
+- **Expected:** the splash plays the logo and lays out the poster shapes differently each time, within its rules (one per quarter, clear of the logo, a dimension line over the largest; design-guidelines "Sign-in splash", P60); it ends by itself and lands on the org; reduced motion shows no animation; the sign-in poster shows the still logo; no console errors.
+- **Reaches:** routes: /sign-in/[[...rest]], /app · screens: S01, S39
 
 ## Area 14 · Pricing module, optional (PRC)
 
@@ -1769,11 +1827,14 @@ checkpoint is reported against the area that owns the step. Personas: `docs/prod
 
 Generated from each scenario's **Reaches** line and checked mechanically against `packages/api/openapi.yaml`, `packages/pricing-api/openapi-pricing.yaml`, the `page.tsx` / `route.ts` files under `apps/app/app/`, the screen inventory of `docs/product/screens.md`, the transitions of `docs/domain/state-machines.md` (plus the lifecycles the schema adds) and the tables of `docs/domain/permissions.md`. Sweep scenarios that touch every operation (unauthenticated, cross-tenant, logs, axe) are not counted here; every operation below is reached by a scenario that exercises it.
 
-### A.1 Routes (61)
+### A.1 Routes (64)
 
 | Route (`apps/app/app/`, route groups removed) | Scenarios |
 |---|---|
-| `/` | QA-S-013, QA-S-195 |
+| `/` | QA-S-013, QA-S-195, QA-S-215 |
+| `/robots.txt` (`app/robots.ts`) | QA-S-215 |
+| `/sitemap.xml` (`app/sitemap.ts`) | QA-S-215 |
+| `/opengraph-image` (`app/(marketing)/opengraph-image.tsx`) | QA-S-215 |
 | `/[org]` | QA-S-015, QA-S-018, QA-S-036, QA-S-051, QA-S-189, QA-S-190 |
 | `/[org]/library` | QA-S-089, QA-S-189 |
 | `/[org]/library/[kind]/[presetId]` | QA-S-089 |
