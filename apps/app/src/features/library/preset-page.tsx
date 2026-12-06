@@ -160,10 +160,9 @@ function PresetHeader({ preset: p, canCopy, orgId, orgSlug }: { preset: Preset; 
             <Button
               variant="outline"
               disabled={unarchive.isPending}
-              onClick={async () => {
-                await unarchive.mutateAsync();
-                toast(t("preset.unarchivedToast", { name: p.name }));
-              }}
+              // `mutate`, not an awaited `mutateAsync`: a refusal (402 at the plan's company-preset limit, QA BUG-044,
+              // which opens the limit dialog) must not leave a rejected promise nothing catches.
+              onClick={() => unarchive.mutate(undefined, { onSuccess: () => toast(t("preset.unarchivedToast", { name: p.name })) })}
               data-testid="preset-unarchive"
             >
               {t("preset.unarchive")}
