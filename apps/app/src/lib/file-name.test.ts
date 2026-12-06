@@ -15,7 +15,7 @@ describe("safeFileName", () => {
   });
 
   it("replaces what a file name can't hold, and leaves a code as it is", () => {
-    expect(safeFileName('a/b\c:d*e?"f<g>h|i')).toBe("a-b-c-d-e-f-g-h-i");
+    expect(safeFileName('a/b\\c:d*e?"f<g>h|i')).toBe("a-b-c-d-e-f-g-h-i");
     expect(safeFileName("P-2026_014.rev")).toBe("P-2026_014.rev");
   });
 });
