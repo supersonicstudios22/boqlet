@@ -13,6 +13,13 @@
   "project": "Projekat",
   "open": "Otvori",
   "details": "Detalji",
+  "change": "{field}: {before} → {after}",
+  "changedField": "{field}: promenjeno",
+  "values": {
+    "on": "Uključeno",
+    "off": "Isključeno",
+    "notSet": "nije podešeno"
+  },
   "noneFiltered": "Ništa ne odgovara ovim filterima.",
   "more": "Prikaži još",
   "orgTitle": "Dnevnik promena",

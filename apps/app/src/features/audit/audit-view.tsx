@@ -15,6 +15,7 @@ import { VirtualRows } from "@/components/virtual-rows";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { ActivitySubject } from "@/features/projects/activity-list";
+import { FIELD_LABELS, VALUE_LABELS, fieldChanges } from "./audit-changes";
 
 /**
  * Actions the filter offers: the ones Java writes (F09 "Audit log"; `audit-actions.test.ts` checks them
@@ -44,6 +45,7 @@ const dayBound = (day: string, end: boolean) => (day ? new Date(`${day}T${end ? 
 export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope; fileName: string; projectHref?: (projectId: string) => string }) {
   const t = useTranslations("audit");
   const ta = useTranslations("projects.activity");
+  const changeText = useChangeText();
   const format = useFormatter();
   const [actorId, setActorId] = useState("");
   const [action, setAction] = useState("");
@@ -176,7 +178,9 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
                   ) : null}
                 </span>
               )}
-              <span role="cell" className="truncate text-muted-foreground">{details(e.data)}</span>
+              <span role="cell" className="truncate text-muted-foreground" title={e.action === "org.updated" ? changeText(e.data) : undefined} data-testid="audit-details">
+                {e.action === "org.updated" ? changeText(e.data) : details(e.data)}
+              </span>
             </div>
           )}
         />
@@ -196,6 +200,32 @@ function details(data: Record<string, unknown> | undefined) {
     // Ids say nothing to a person (TF-127).
     .filter((v) => typeof v === "number" || (typeof v === "string" && v !== "" && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)))
     .join(" · ");
+}
+
+/**
+ * What an org update changed, in words (review D-25, QA BUG-058): "Share only saved versions: Off → On", with the
+ * settings page's labels; a setting that is a record of its own (the preset policy) is only named.
+ */
+function useChangeText() {
+  const t = useTranslations("audit");
+  const ts = useTranslations("settings.general");
+  return (data: Record<string, unknown> | undefined) => {
+    const value = (field: string, v: unknown) => {
+      if (v === null || v === undefined || v === "") return t("values.notSet");
+      if (typeof v === "boolean") return t(v ? "values.on" : "values.off");
+      const label = VALUE_LABELS[field]?.[String(v)];
+      if (label) return ts(label);
+      // A separator is a character that may not show (a space): quoted.
+      return field.startsWith("numberFormat.") ? JSON.stringify(v) : String(v);
+    };
+    return fieldChanges(data)
+      .map(({ field, before, after }) => {
+        const label = FIELD_LABELS[field] ? ts(FIELD_LABELS[field]) : field;
+        const record = [before, after].some((v) => !!v && typeof v === "object");
+        return record ? t("changedField", { field: label }) : t("change", { field: label, before: value(field, before), after: value(field, after) });
+      })
+      .join(" · ");
+  };
 }
 
 /** Review D-25: a line edit's quantity before and after (the computed one where no edit was or is). */

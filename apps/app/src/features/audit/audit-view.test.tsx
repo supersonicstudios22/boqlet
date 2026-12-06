@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AuditEvent } from "@/api/hooks/audit";
 import audit from "../../../messages/en/audit.json";
 import projects from "../../../messages/en/projects.json";
+import settings from "../../../messages/en/settings.json";
 import { AuditView } from "./audit-view";
 
 // As in rule-set-editor.test.tsx: the app's React with use-intl's core translator; dates in a fixed form.
@@ -33,9 +34,20 @@ const events: AuditEvent[] = [
     subject: { name: "name:material:Beton MB30" }, at: "2026-12-02T08:00:00Z" },
   { id: "e4", actorKind: "system", action: "project.updated", entityType: "project", entityId: "p1", at: "2026-12-02T07:00:00Z" },
 ];
+// QA BUG-058: what Orgs.changes records for a rename and for settings (only the settings that changed).
+const orgEvents: AuditEvent[] = [
+  { id: "o1", actorKind: "user", actor: { id: "u1", name: "Ana" } as AuditEvent["actor"], action: "org.updated", entityType: "org", entityId: "org1", at: "2026-12-06T08:38:00Z",
+    data: { before: { name: "Studio", slug: "studio" }, after: { name: "Studio Novi Sad", slug: "studio" } } },
+  { id: "o2", actorKind: "user", actor: { id: "u1", name: "Ana" } as AuditEvent["actor"], action: "org.updated", entityType: "org", entityId: "org1", at: "2026-12-06T08:39:00Z",
+    data: {
+      before: { name: "Studio", slug: "studio", settings: { shareOnlySavedVersions: null, projectCreation: "everyone", numberFormat: { decimal: ".", thousands: " " }, presetPolicy: {} } },
+      after: { name: "Studio", slug: "studio", settings: { shareOnlySavedVersions: true, projectCreation: "leads_and_admins", numberFormat: { decimal: ",", thousands: " " }, presetPolicy: { ruleSet: { allow: "firm" } } } },
+    } },
+];
+const shown = vi.hoisted(() => ({ org: false }));
 
 vi.mock("@/api/hooks/audit", () => ({
-  useAuditPages: () => ({ data: { pages: [{ items: events }] }, isPending: false, hasNextPage: false }),
+  useAuditPages: () => ({ data: { pages: [{ items: shown.org ? orgEvents : events }] }, isPending: false, hasNextPage: false }),
   useAuditActors: () => ({ data: [] }),
   auditCsv: vi.fn(),
 }));
@@ -72,7 +84,7 @@ function mount() {
   root = createRoot(el);
   act(() =>
     root!.render(
-      <NextIntlClientProvider locale="en" messages={{ audit, projects, common: {} }} onError={(e) => { throw e; }}>
+      <NextIntlClientProvider locale="en" messages={{ audit, projects, settings, common: {} }} onError={(e) => { throw e; }}>
         <AuditView scope={{ kind: "project", projectId: "p1" }} fileName="audit.csv" />
       </NextIntlClientProvider>,
     ),
@@ -90,5 +102,20 @@ describe("the project's Activity tab (review C-51, G-019)", () => {
     // A subject without a page (a decision) is named, not linked; a row without a subject shows its kind alone.
     expect(on[2]!.querySelector('[data-testid="activity-subject"]')?.tagName).toBe("SPAN");
     expect(on[3]!.querySelector('[data-testid="activity-subject"]')).toBeNull();
+  });
+});
+
+describe("the org audit page's details of org.updated (QA BUG-058)", () => {
+  it("says which field changed, from what to what, with the settings page's labels", () => {
+    shown.org = true;
+    try {
+      const details = [...mount().querySelectorAll<HTMLElement>('[data-testid="audit-details"]')].map((cell) => cell.textContent);
+      expect(details).toEqual([
+        "Name: Studio → Studio Novi Sad",
+        'Share only saved versions: not set → On · Who may create projects: Every member → Owners, admins and project leads · Decimal mark: "." → "," · Presets BoQs may use: changed',
+      ]);
+    } finally {
+      shown.org = false;
+    }
   });
 });

@@ -13,6 +13,13 @@
   "project": "Project",
   "open": "Open",
   "details": "Details",
+  "change": "{field}: {before} → {after}",
+  "changedField": "{field}: changed",
+  "values": {
+    "on": "On",
+    "off": "Off",
+    "notSet": "not set"
+  },
   "noneFiltered": "Nothing matches these filters.",
   "more": "Show more",
   "orgTitle": "Audit log",
