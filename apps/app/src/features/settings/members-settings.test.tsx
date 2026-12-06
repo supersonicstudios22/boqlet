@@ -6,7 +6,7 @@ import settings from "../../../messages/en/settings.json";
 import common from "../../../messages/en/common.json";
 import projects from "../../../messages/en/projects.json";
 
-/** Settings › Members (S22): what the page does around its requests (QA BUG-014). */
+/** Settings › Members (S22): what the page does around its requests (QA BUG-014, BUG-016). */
 
 vi.mock("next-intl", async () => {
   const { createTranslator } = await import("use-intl/core");
@@ -118,5 +118,20 @@ describe("BUG-014 removing a member asks first", () => {
     expect(row.querySelector('[role="alertdialog"]')!.textContent).toContain("Remove Vera from Acme?");
     await click(row.querySelector('[data-testid="member-remove-confirm"]'));
     expect(state.calls).toEqual(["DELETE /orgs/{orgId}/members/{userId}"]);
+  });
+});
+
+describe("BUG-016 the seat quota follows a change at once", () => {
+  const entitlementsRefetched = () => state.invalidated.some((k) => k[0] === "entitlements" && k[1] === "o1");
+  it("withdrawing an invitation refetches the entitlements", async () => {
+    render();
+    await click([...host.querySelectorAll('[data-testid="invitation-new@example.com"] button')].find((b) => b.textContent === "Withdraw"));
+    expect(state.calls).toEqual(["DELETE /orgs/{orgId}/invitations/{invitationId}"]);
+    expect(entitlementsRefetched()).toBe(true);
+  });
+  it("so does removing a member", async () => {
+    render();
+    await click(host.querySelector('[data-testid="member-u2@example.com"] [data-testid="member-remove-confirm"]'));
+    expect(entitlementsRefetched()).toBe(true);
   });
 });

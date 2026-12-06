@@ -52,8 +52,13 @@ export function MembersSettings() {
     enabled: manage,
     queryFn: async () => (await api.GET("/orgs/{orgId}/invitations", { params: { path: { orgId: org.id } } })).data!,
   });
+  // The seat quota beside the invite comes from the entitlements: every change here can move it (QA BUG-016).
   const refresh = () =>
-    Promise.all([client.invalidateQueries({ queryKey: keys.members(org.id) }), client.invalidateQueries({ queryKey: ["invitations", org.id] })]);
+    Promise.all([
+      client.invalidateQueries({ queryKey: keys.members(org.id) }),
+      client.invalidateQueries({ queryKey: ["invitations", org.id] }),
+      client.invalidateQueries({ queryKey: keys.entitlements(org.id) }),
+    ]);
 
   const [email, setEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<OrgRole>("member");

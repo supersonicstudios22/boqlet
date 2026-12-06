@@ -76,7 +76,8 @@ export default function NewProjectPage() {
       return (await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } }, body })).data!;
     },
     onSuccess: async (project) => {
-      await client.invalidateQueries({ queryKey: keys.projects(org.id) });
+      // The new project uses one of the plan's active projects (the quota below; QA BUG-016).
+      await Promise.all([client.invalidateQueries({ queryKey: keys.projects(org.id) }), client.invalidateQueries({ queryKey: keys.entitlements(org.id) })]);
       router.push(`/${org.slug}/projects/${project.id}`);
     },
     onError: () => {},
