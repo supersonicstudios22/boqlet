@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.openapitools.jackson.nullable.JsonNullable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -403,10 +404,14 @@ public class Models {
         return worker.rpc("scope-preview", Map.of("parsedKey", parsed, "dictionaries", docs, "scope", scope), ScopePreview.class);
     }
 
-    /** Published dictionaries the project can use, by version id; none given: the project's defaults and its project dictionary. */
-    private List<JsonNode> dictionaries(Project project, List<UUID> requested) {
+    /**
+     * Published dictionaries the project can use, by version id; left out or null: the project's defaults and its
+     * project dictionary. An empty list is none (QA BUG-018: the field is nullable in the contract so that "left out"
+     * does not arrive as an empty list).
+     */
+    private List<JsonNode> dictionaries(Project project, JsonNullable<List<UUID>> requested) {
         var docs = new ArrayList<JsonNode>();
-        List<UUID> ids = requested;
+        List<UUID> ids = requested == null ? null : requested.orElse(null);
         if (ids == null) {
             ids = new ArrayList<>(project.getDefaults().getDictionaryVersionIds() == null
                     ? List.of() : project.getDefaults().getDictionaryVersionIds());

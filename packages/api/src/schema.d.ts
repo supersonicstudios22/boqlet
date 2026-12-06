@@ -5499,8 +5499,8 @@ export interface components {
         /** @description A draft model scope to preview (review E-32); its selectors need not be valid yet. */
         ScopePreviewRequest: {
             scope: components["schemas"]["ModelScope"];
-            /** @description published dictionaries the project can use; left out: the project's defaults and its project dictionary */
-            dictionaryVersionIds?: string[];
+            /** @description published dictionaries the project can use; left out or null: the project's defaults and its project dictionary; an empty list: none */
+            dictionaryVersionIds?: string[] | null;
         };
         /** @description What each rule of a model scope selects in one model version (review E-32). */
         ScopePreview: {
@@ -9623,7 +9623,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    dictionaryVersionIds?: string[];
+                    /** @description published dictionaries the project can use; left out or null: the project's defaults and its project dictionary; an empty list: none */
+                    dictionaryVersionIds?: string[] | null;
                     /** @description Unsaved dictionary docs (Library editor), most specific last */
                     draftDictionaries?: components["schemas"]["Dictionary"][];
                 };

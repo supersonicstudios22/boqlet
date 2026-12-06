@@ -1253,7 +1253,7 @@ paths:
             schema:
               type: object
               properties:
-                dictionaryVersionIds: { type: array, maxItems: 50, items: { type: string, format: uuid } }
+                dictionaryVersionIds: { type: [array, "null"], maxItems: 50, items: { type: string, format: uuid }, description: "published dictionaries the project can use; left out or null: the project's defaults and its project dictionary; an empty list: none" }
                 draftDictionaries:
                   type: array
                   maxItems: 50
@@ -5624,7 +5624,7 @@ components:
       required: [scope]
       properties:
         scope: { $ref: "../types/schema/run-request.schema.json#/definitions/ModelScope" }
-        dictionaryVersionIds: { type: array, maxItems: 50, items: { type: string, format: uuid }, description: "published dictionaries the project can use; left out: the project's defaults and its project dictionary" }
+        dictionaryVersionIds: { type: [array, "null"], maxItems: 50, items: { type: string, format: uuid }, description: "published dictionaries the project can use; left out or null: the project's defaults and its project dictionary; an empty list: none" }
     ScopePreview:
       type: object
       description: What each rule of a model scope selects in one model version (review E-32).
