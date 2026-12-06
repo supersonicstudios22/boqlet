@@ -108,6 +108,7 @@
     "artifact_unavailable": "This part can't be loaded right now. Try again in a moment.",
     "unknown_field": "The request holds something the server doesn't know. Reload the page and try again.",
     "invalid_parameter": "The request wasn't valid. Reload the page and try again.",
+    "invalid_unit": "That unit isn't one of the units a line can have. Choose a unit from the list.",
     "invalid_cursor": "The list changed while you were paging. Reload it.",
     "invalid_file": "The file can't be read. Check that it is the right kind of file and try again.",
     "no_template": "This kind of preset has no workbook template.",

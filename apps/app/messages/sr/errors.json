@@ -108,6 +108,7 @@
     "artifact_unavailable": "Ovaj deo trenutno ne može da se učita. Pokušajte ponovo za trenutak.",
     "unknown_field": "Zahtev sadrži nešto što server ne prepoznaje. Ponovo učitajte stranicu i pokušajte ponovo.",
     "invalid_parameter": "Zahtev nije ispravan. Ponovo učitajte stranicu i pokušajte ponovo.",
+    "invalid_unit": "Ta jedinica mere nije među jedinicama koje stavka može da ima. Izaberite jedinicu sa liste.",
     "invalid_cursor": "Lista se promenila dok ste je prelistavali. Učitajte je ponovo.",
     "invalid_file": "Datoteka ne može da se pročita. Proverite da li je odgovarajuće vrste i pokušajte ponovo.",
     "no_template": "Za ovu vrstu šablona ne postoji predložak radne sveske.",
