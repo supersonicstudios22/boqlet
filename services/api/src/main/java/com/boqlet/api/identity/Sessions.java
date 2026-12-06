@@ -37,10 +37,13 @@ public class Sessions {
     @Transactional(noRollbackFor = com.boqlet.api.http.ApiException.class)
     public Session open(Login login, String device, UserAgents.Client client, boolean takeover) {
         database.queryForObject("SELECT id FROM users WHERE id = ? FOR NO KEY UPDATE", UUID.class, login.userId());
-        database.update("""
+        // An idle session the maintenance task hasn't reached yet: expired here, audited the same way (QA BUG-083).
+        database.queryForList("""
                 UPDATE sessions SET status = 'expired', ended_at = now()
                 WHERE user_id = ? AND status = 'active' AND last_seen_at <= now() - session_idle(user_id)
-                """, login.userId());
+                RETURNING id
+                """, UUID.class, login.userId()).forEach(expired -> audit.record(null, AuditWriter.ActorKind.SYSTEM, null,
+                "session.expired", "session", expired, json.createObjectNode().put("userId", login.userId().toString())));
         var active = database.query("SELECT provider_session, " + VIEW + """
                  FROM sessions WHERE user_id = ? AND status = 'active' FOR UPDATE
                 """, (row, index) -> new Active(row.getString("provider_session"), map(row, index)), login.userId());

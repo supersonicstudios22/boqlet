@@ -193,7 +193,8 @@ closing offer requests are lead, estimator and approver.
 
 The system actor can: close offer requests at their deadline, expire invitations, retry jobs,
 expire sessions, and write usage and audit events. System actions are audited with
-`actorKind: "system"`.
+`actorKind: "system"`: an expired invitation as `member.invitation_expired` in its org's log, an expired idle
+session as the account event `session.expired`.
 
 ## Errors
 

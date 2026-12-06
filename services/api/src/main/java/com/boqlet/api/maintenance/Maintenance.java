@@ -2,8 +2,10 @@ package com.boqlet.api.maintenance;
 
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.db.StoredJson;
+import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.model.Models;
 import com.boqlet.api.storage.ObjectStorage;
+import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,18 +40,27 @@ public class Maintenance {
 
     @Scheduled(fixedDelayString = "${BOQLET_MAINTENANCE_POLL_MS:900000}", initialDelay = 30000)
     public void expire() {
-        leader(1, () -> database.update("""
+        // permissions.md "System actions": what the system expires is audited with the system as the actor (QA BUG-083).
+        leader(1, () -> database.query("""
                 WITH stale AS MATERIALIZED (
                     SELECT id FROM sessions WHERE status = 'active' AND last_seen_at <= now() - session_idle(user_id)
                     LIMIT 1000 FOR NO KEY UPDATE SKIP LOCKED
                 )
                 UPDATE sessions SET status = 'expired', ended_at = now() FROM stale WHERE sessions.id = stale.id
-                """));
+                RETURNING sessions.id, sessions.user_id
+                """, (row, index) -> new Expired(row.getObject("id", UUID.class), row.getObject("user_id", UUID.class)))
+                .forEach(session -> audit.record(null, AuditWriter.ActorKind.SYSTEM, null, "session.expired", "session",
+                        session.id(), json.object(Map.of("userId", session.user().toString())))));
         leader(2, () -> {
-            database.update("""
+            database.query("""
                     UPDATE org_invitations SET status = 'expired', updated_at = now()
                     WHERE status = 'pending' AND expires_at <= now()
-                    """);
+                    RETURNING id, org_id, email
+                    """, (row, index) -> new Invitation(row.getObject("id", UUID.class), row.getObject("org_id", UUID.class),
+                    row.getString("email")))
+                    .forEach(invitation -> audit.record(new RequestContext(null, null, invitation.org(), null),
+                            AuditWriter.ActorKind.SYSTEM, null, "member.invitation_expired", "invitation", invitation.id(),
+                            json.object(Map.of("email", invitation.email()))));
             database.update("DELETE FROM realtime_events WHERE created_at < now() - interval '10 minutes'");
             database.update("DELETE FROM boq_presence WHERE expires_at <= now()");
             database.update("DELETE FROM idempotency_keys WHERE created_at <= now() - interval '24 hours'");
@@ -190,6 +201,8 @@ public class Maintenance {
     }
 
     private record Owned(UUID id, UUID org) {}
+    private record Expired(UUID id, UUID user) {}
+    private record Invitation(UUID id, UUID org, String email) {}
     private record Abandoned(UUID id, UUID org, UUID project, String key, String multipart) {}
     private record Ephemeral(UUID id, UUID org, String output, String upload) {}
 }

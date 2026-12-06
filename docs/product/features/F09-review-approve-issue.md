@@ -91,13 +91,13 @@ Append-only `AuditEvent` for every change of data (BR-51). Visible:
 Action names, as the code writes them (review D-25; each has a label in `apps/app/messages/*/projects.json`
 `activity.actions`, and `apps/app/src/features/audit/audit-actions.test.ts` fails on one without):
 - **org and people:** `org.created`, `org.updated`, `org.setup_done`, `org.deleted`, `member.invited`,
-  `member.invitation_resent`, `member.invitation_revoked`, `member.joined`, `member.role_changed`, `member.removed`;
+  `member.invitation_resent`, `member.invitation_revoked`, `member.invitation_expired` (the system), `member.joined`, `member.role_changed`, `member.removed`;
   the platform admin's `org.suspended`, `org.reactivated`, `org.plan_changed`, `org.plan_version_changed`,
   `org.trial_changed`, `org.pass_changed`, `org.plan_ended`, `org.entitlements_overridden`, `plan.created`,
   `plan.updated` and the `admin.*` views; `billing.webhook_applied`, `billing.webhook_rejected`;
 - **account:** `user.password_set`, `user.password_reset_requested`, `user.password_reset`, `user.terms_accepted`,
   `user.deleted`, `user.mfa_enabled`, `user.mfa_recovery_codes_regenerated`, `user.mfa_disabled`, `session.opened`,
-  `session.ended`, `session.replaced`, `auth.sign_in_failed`;
+  `session.ended`, `session.expired` (the system; `data.userId`), `session.replaced`, `auth.sign_in_failed`;
 - **projects and models:** `project.created`, `project.updated`, `project.archived`, `project.restored`,
   `project.locked`, `project.unlocked`, `project.member_added`, `project.member_role_changed`,
   `project.member_removed`, `model.created`, `model.updated`, `model.archived`, `model_version.created`,
