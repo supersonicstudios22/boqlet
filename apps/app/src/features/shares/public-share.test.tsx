@@ -111,6 +111,30 @@ describe("TF-158 share page: lines by keyboard", () => {
   });
 });
 
+describe("QA BUG-093 share page: Escape closes the line's explanation", () => {
+  const escape = (target: EventTarget) => act(() => void target.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+
+  it("Escape closes the detail and returns focus to the line that opened it, as on the app's sheet", () => {
+    data.lines = [line("a", "Wall, exterior"), line("b", "Slab")];
+    const page = mount();
+    const open = page.querySelectorAll<HTMLTableRowElement>("[data-testid=share-line]")[1]!.querySelector<HTMLButtonElement>("button")!;
+    act(() => open.click());
+    expect(page.querySelector("[data-testid=share-detail]")).not.toBeNull();
+
+    escape(document.activeElement!);
+    expect(page.querySelector("[data-testid=share-detail]")).toBeNull();
+    expect(document.activeElement).toBe(page.querySelectorAll("[data-testid=share-line]")[1]!.querySelector("button"));
+  });
+
+  it("Escape typed in a field (the search) leaves the detail open", () => {
+    data.lines = [line("a", "Wall")];
+    const page = mount();
+    act(() => page.querySelector<HTMLButtonElement>("[data-testid=share-line] button")!.click());
+    escape(page.querySelector("input")!);
+    expect(page.querySelector("[data-testid=share-detail]")).not.toBeNull();
+  });
+});
+
 describe("review C-25 share page: settings and models by name, never an id", () => {
   it("the line detail gets the run's setting labels and model names, and no formula as written; the viewer names models", () => {
     data.lines = [line("a", "Wall")];

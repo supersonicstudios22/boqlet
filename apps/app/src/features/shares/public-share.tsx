@@ -75,6 +75,17 @@ export function PublicSharePage({ token }: { token: string }) {
     setSelected(null);
     if (key) lineButtons.current.get(key)?.focus();
   };
+  // Escape closes the detail, as on the app's sheet (QA BUG-093); not while typing in a field (the search).
+  useEffect(() => {
+    if (!detailShown || !selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || (e.target instanceof HTMLElement && e.target.closest("input, select, textarea"))) return;
+      setSelected(null);
+      lineButtons.current.get(selected)?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [detailShown, selected]);
   const excel = useMutation({ mutationFn: async () => saveFile(await publicExport(token), `${share.data?.boqName ?? "boq"}_${share.data?.revisionLabel ?? ""}.xlsx`.replace(/[^\w.-]+/g, "-")), onError: () => {} });
   // The grouping: the link's (a classification, or review E-28's `~storey` / `~rule`), else the run's first
   // classification, else by storey when the lines have storeys, as the app's sheet (review C-07).
