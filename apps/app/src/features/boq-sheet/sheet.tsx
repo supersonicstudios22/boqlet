@@ -17,7 +17,7 @@ import { useBoqPresence } from "@/features/boqs/presence";
 import { onApiResumed, onLineEdited } from "@/realtime/boq-events";
 import { generateAndExport, useExportRun } from "@/api/hooks/exports";
 import { useMe, useUpdatePreferences } from "@/api/hooks/me";
-import { SERVER_GROUPED_ABOVE, useLines, useLineTotal, usePresetVersion, useWarnings } from "@/api/hooks/sheet";
+import { SERVER_GROUPED_ABOVE, useLines, usePresetVersion, useWarnings } from "@/api/hooks/sheet";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,7 @@ import { exportChoice } from "./export-choice";
 import { ExportStaleDialog } from "./export-dialog";
 import { batchFor, cellEdit, DOUBLE_CLICK_MS, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
 import { LargeSheet } from "./large-sheet";
+import { LineTotalGate } from "./line-total-gate";
 import { LineEdits, PendingLineDetail, type LineActions } from "./line-edits";
 import { SystemRulesHint } from "@/features/setup/system-rules-hint";
 import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, shownDescription, shown, shownInOtherUnit, storeysOf } from "./model";
@@ -182,12 +183,13 @@ type SheetProps = {
  * server and loaded a group at a time (`LargeSheet`, review B-19), so a very large BoQ never downloads at once.
  */
 export function Sheet(props: SheetProps) {
-  const t = useTranslations("boqs.sheet");
   const { org } = useOrg();
-  const total = useLineTotal(props.run.id);
-  if (total.data === undefined) return <p className="text-muted-foreground" aria-busy="true">{t("loading")}</p>;
-  if (total.data > SERVER_GROUPED_ABOVE) {
-    const base = `/${org.slug}/projects/${props.boq.projectId}/boqs/${props.boq.id}`;
+  return <LineTotalGate runId={props.run.id}>{(total) => <SheetOf {...props} total={total} org={org.slug} />}</LineTotalGate>;
+}
+
+function SheetOf({ total, org, ...props }: SheetProps & { total: number; org: string }) {
+  if (total > SERVER_GROUPED_ABOVE) {
+    const base = `/${org}/projects/${props.boq.projectId}/boqs/${props.boq.id}`;
     const hasModels = (props.run.snapshotVersions?.models?.length ?? 0) > 0;
     // The working version's current run shows its edits and, for leads and estimators, takes new ones (review E-30).
     const working = !props.readOnly && !props.frozen && !props.asRun && props.boq.currentRevision.currentRun?.id === props.run.id;
@@ -195,7 +197,7 @@ export function Sheet(props: SheetProps) {
       <LargeSheet
         run={props.run}
         boq={props.boq}
-        total={total.data}
+        total={total}
         showIn3d={hasModels ? (key) => showIn3dHref(base, { line: key }) : undefined}
         showEdits={working}
         editable={working && props.boq.currentRevision.permissions.editLines === true}
