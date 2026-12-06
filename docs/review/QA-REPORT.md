@@ -32,6 +32,27 @@ Sections 1 to 5 are the record of the QA run of 2026-12-06 and keep its numbers.
 
 Checks on the fixes (one exit check for the batch): `mvn verify` with the CI variables: 268 Java tests, 0 failures, 2 skipped; contract 288/288; shared scenarios 2,060 passed; browser smoke 85/85. `compare-baseline --layer stack`: 0 differences. `verify-quantities`: 36 OK, 2 KNOWN. App typecheck, 833 unit tests and the production build pass. The engine suites were skipped: no file under `engine/`, `presets/` or `packages/types/` changed. The full QA re-run of every script was not done (the owner asked for the criticals only, then a stop); the scripts of the four bugs and their areas' edit, import and share scripts were re-run, and their remaining failures each belong to an open bug.
 
+### Fix batches
+
+How the open bugs are fixed from here (agreed with the owner on 2026-12-06). `/fix-qa batch <n>` takes one batch.
+
+- **Order:** batch 1 first, then 2 to 7. Batches 3 and 4 touch only the app and may run beside batch 2 or 5 (separate files, separate lanes).
+- **One commit per bug, one push per batch.** The tracker's Commit column stays per bug.
+- **Checks once per batch, only what its diff can affect** (DEC-196, DEC-325, DEC-341): per bug its regression test and its QA script; at the batch's end one exit check; CI after the push is the full run. No full QA re-run per batch: it runs once, when the last batch is done.
+- **A short progress note about every 30 minutes** while fixing: what is done, what is left, a rough time.
+- A bug added later joins the batch of its layer; a batch's bug that turns out larger than its batch moves to batch 6.
+
+| Batch | What | Bugs | Layer | Why together | Open bugs |
+|---|---|---|---|---|---|
+| 1 | The highs | 7 | mixed | Permission holes, lost work and plan errors. | BUG-005, BUG-006, BUG-007, BUG-008, BUG-009, BUG-010, BUG-011 |
+| 2 | API rules and validation | 21 | Java only | Refusals, audit rows and limits; one `mvn verify` covers the batch. | BUG-013, BUG-017, BUG-018, BUG-026, BUG-031, BUG-036, BUG-039, BUG-040, BUG-043, BUG-044, BUG-045, BUG-055, BUG-072, BUG-073, BUG-077, BUG-079, BUG-083, BUG-086, BUG-087, BUG-091, BUG-112 |
+| 3 | App behaviour | 28 | app only | Double-click guards, loading and error states, confirmations, console noise, stale counters, not-found pages. | BUG-014, BUG-016, BUG-023, BUG-042, BUG-049, BUG-050, BUG-053, BUG-054, BUG-056, BUG-057, BUG-058, BUG-061, BUG-066, BUG-067, BUG-070, BUG-074, BUG-075, BUG-081, BUG-085, BUG-089, BUG-090, BUG-092, BUG-093, BUG-100, BUG-101, BUG-102, BUG-105, BUG-108 |
+| 4 | App layout, copy and keyboard | 17 | app only | The header at 1440 px, phone widths, truncation, titles, wording, focus; one screenshot pass covers the batch. | BUG-034, BUG-048, BUG-052, BUG-060, BUG-078, BUG-082, BUG-084, BUG-088, BUG-094, BUG-095, BUG-096, BUG-097, BUG-098, BUG-099, BUG-103, BUG-104, BUG-109 |
+| 5 | Engine, imports and exports | 15 | engine (and the app where it shows units) | Parse messages, import columns, the dictionary upload, export marks and number format, scope by supertype, imperial display; one baseline comparison (both layers) covers the batch. | BUG-020, BUG-037, BUG-038, BUG-041, BUG-051, BUG-059, BUG-062, BUG-064, BUG-065, BUG-068, BUG-069, BUG-071, BUG-080, BUG-106, BUG-107 |
+| 6 | Themed mediums | 16 | mixed | Four clusters that each touch one piece of code: formula errors (BUG-030, BUG-024, BUG-021); the sample project (BUG-025, BUG-027, BUG-046); sheet correctness (BUG-032, BUG-033, BUG-076, BUG-035); sign-in flows (BUG-012, BUG-015); and four features of their own (BUG-022, BUG-019, BUG-063, BUG-028). | BUG-012, BUG-015, BUG-019, BUG-021, BUG-022, BUG-024, BUG-025, BUG-027, BUG-028, BUG-030, BUG-032, BUG-033, BUG-035, BUG-046, BUG-063, BUG-076 |
+| 7 | The large one | 1 | engine and worker | The 25,000-line Excel on the one engine slot: profile first. | BUG-047 |
+| 8 | Pricing module (held) | 2 | pricing | Not started until the owner decides whether the pricing module is tested; reproduce first. | BUG-110, BUG-111 |
+
 ### Checks before the run (Phase 0)
 
 | Check | Result | Where |

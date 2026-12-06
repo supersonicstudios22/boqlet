@@ -11,6 +11,7 @@ Work through the bug tracker in `docs/review/QA-REPORT.md`. Arguments: `$ARGUMEN
 - **`all`:** every open bug in severity order (critical → high → medium → low) until none are left.
 - **`critical` or `high`:** every open bug at that severity.
 - **One or more IDs (e.g. `BUG-003 BUG-012`):** only those.
+- **`batch <n>`:** the open bugs of that batch in `QA-REPORT.md` §1 "Fix batches", by the rules written there, which take precedence over steps 7 and 9 below for a batch: one commit per bug, **one push for the whole batch** after one exit check with the checks the batch's diff can affect, a short progress note about every 30 minutes, and no full QA re-run at the batch's end (it runs once, after the last batch).
 
 Skip bugs marked `fixed` or `cannot reproduce`. For a bug with a `Related gap` that is still open in `docs/review/GAPS.md`, fix the gap first, following `/fix-gaps`.
 
