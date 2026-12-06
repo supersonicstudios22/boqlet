@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftEntitlements, parseOverrideValue, parsePrice, parseTags, savedEntitlements } from "./values";
+import { draftEntitlements, MAX_ENTITLEMENT, overMaxEntitlement, parseOverrideValue, parsePrice, parseTags, savedEntitlements } from "./values";
 
 describe("override values", () => {
   it("reads numbers and booleans; empty removes the override", () => {
@@ -13,6 +13,22 @@ describe("override values", () => {
 
   it("refuses anything else", () => {
     for (const v of ["ten", "1e3", "0x10", "40 seats", "TRUE"]) expect(parseOverrideValue(v)).toBeUndefined();
+  });
+});
+
+/** QA BUG-045: a number entitlement over 2,147,483,647 was accepted, and then the org's entitlements answered 500. */
+describe("QA BUG-045 the largest number entitlement", () => {
+  it("an override is at most 2,147,483,647; a larger one is not a value and is named as too large", () => {
+    expect(MAX_ENTITLEMENT).toBe(2147483647);
+    expect(parseOverrideValue("2147483647")).toBe(2147483647);
+    expect(parseOverrideValue("2147483648")).toBeUndefined();
+    expect(parseOverrideValue("1000000000000")).toBeUndefined();
+    expect([overMaxEntitlement("2147483647"), overMaxEntitlement(" 2147483648 "), overMaxEntitlement("1000000000000"), overMaxEntitlement("ten"), overMaxEntitlement("")]).toEqual([false, true, true, false, false]);
+  });
+  it("a plan's limit is at most 2,147,483,647", () => {
+    const draft = { seats: { unlimited: false, value: "2147483647" } };
+    expect(savedEntitlements(draft)).toEqual({ seats: 2147483647 });
+    for (const value of ["2147483648", "1000000000000", "999999999999999"]) expect(savedEntitlements({ seats: { unlimited: false, value } })).toBeUndefined();
   });
 });
 

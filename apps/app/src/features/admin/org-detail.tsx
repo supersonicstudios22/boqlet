@@ -22,7 +22,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EntitlementsTable, SettingsList } from "./org-facts";
 import { ReasonDialog } from "./reason-dialog";
 import { PlanRequestsTable } from "./plan-requests";
-import { parseOverrideValue, parseTags, trialDay, trialEnd } from "./values";
+import { MAX_ENTITLEMENT, overMaxEntitlement, parseOverrideValue, parseTags, trialDay, trialEnd } from "./values";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -392,8 +392,16 @@ function Actions({ org }: { org: AdminOrgDetail }) {
               ))}
             </NativeSelect>
           </Field>
-          <Field id="admin-override-value" label={t("overrideValue")} hint={t("overrideValueHint")}>
-            <Input id="admin-override-value" value={value} onChange={(e) => setValue(e.target.value)} data-testid="admin-override-value" />
+          {/* QA BUG-045: a number the API can't hold is refused here, with the maximum. */}
+          <Field id="admin-override-value" label={t("overrideValue")} hint={t("overrideValueHint")} error={overMaxEntitlement(value) ? t("overrideTooLarge", { max: MAX_ENTITLEMENT }) : undefined}>
+            <Input
+              id="admin-override-value"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              aria-invalid={overMaxEntitlement(value) || undefined}
+              aria-describedby={overMaxEntitlement(value) ? "admin-override-value-error" : undefined}
+              data-testid="admin-override-value"
+            />
           </Field>
         </ReasonDialog>
 

@@ -26,7 +26,7 @@ import { switchLabel, useLimitName } from "@/i18n/limits";
 import { LIMITS } from "@/lib/limits";
 import { useDebounced } from "@/lib/use-debounced";
 import { ReasonDialog } from "./reason-dialog";
-import { draftEntitlements, parsePrice, savedEntitlements, type EntitlementDraft } from "./values";
+import { draftEntitlements, MAX_ENTITLEMENT, overMaxEntitlement, parsePrice, savedEntitlements, validEntitlement, type EntitlementDraft } from "./values";
 
 type Apply = "now" | "renewal" | "never";
 
@@ -290,7 +290,8 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
                       inputMode="numeric"
                       value={entry.unlimited ? "" : entry.value}
                       disabled={entry.unlimited}
-                      aria-invalid={!entry.unlimited && !/^\d{1,15}$/.test(entry.value.trim())}
+                      aria-invalid={!entry.unlimited && !validEntitlement(entry.value)}
+                      aria-describedby={!entry.unlimited && overMaxEntitlement(entry.value) ? `plan-limit-${key}-error` : undefined}
                       onChange={(e) => setEntitlement(key, { unlimited: false, value: e.target.value })}
                       data-testid={`plan-limit-${key}`}
                     />
@@ -304,6 +305,12 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
                       />
                       {t("unlimited")}
                     </label>
+                    {/* QA BUG-045: a number the API can't hold is said, not only marked. */}
+                    {!entry.unlimited && overMaxEntitlement(entry.value) && (
+                      <p id={`plan-limit-${key}-error`} role="alert" className="col-span-3 text-error" data-testid={`plan-limit-${key}-error`}>
+                        {t("limitTooLarge", { max: MAX_ENTITLEMENT })}
+                      </p>
+                    )}
                   </>
                 )}
               </div>
