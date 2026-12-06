@@ -19,6 +19,7 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { EntitlementsTable, SettingsList } from "./org-facts";
 import { ReasonDialog } from "./reason-dialog";
 import { PlanRequestsTable } from "./plan-requests";
 import { parseOverrideValue, parseTags, trialDay, trialEnd } from "./values";
@@ -49,6 +50,8 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
   const tr = useTranslations("admin.planRequests");
   const format = useFormatter();
   const org = useAdminOrg(orgId);
+  // Every key a plan or override may set (P57), so the entitlements list the unlimited ones too (QA BUG-085).
+  const plans = useAdminPlans();
   if (org.isError)
     return (
       <InlineError error={org.error} onRetry={() => org.refetch()} />
@@ -120,28 +123,7 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
         </Section>
 
         <Section title={t("entitlements")} testId="admin-org-entitlements">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("entitlement")}</TableHead>
-                <TableHead className="text-right">{t("value")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {Object.entries(o.entitlements ?? {}).map(([k, v]) => {
-                const overridden = Object.prototype.hasOwnProperty.call(o.overrides ?? {}, k);
-                return (
-                  <TableRow key={k} data-testid={`admin-ent-${k}`}>
-                    <TableCell>{k}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {String(v)}
-                      {overridden && <span className="label-caps ml-2 rounded-[var(--radius)] bg-[var(--status-attention)] px-1 text-on-fill">{t("overridden")}</span>}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+          <EntitlementsTable catalogue={plans.data?.entitlementKeys} entitlements={o.entitlements} overrides={o.overrides} />
         </Section>
       </div>
 
@@ -254,14 +236,7 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
       </div>
 
       <Section title={t("settings")}>
-        <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1" data-testid="admin-org-settings">
-          {Object.entries(o.settings ?? {}).map(([k, v]) => (
-            <div key={k} className="contents">
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd>{typeof v === "object" ? JSON.stringify(v) : String(v)}</dd>
-            </div>
-          ))}
-        </dl>
+        <SettingsList settings={o.settings} />
       </Section>
     </div>
   );
