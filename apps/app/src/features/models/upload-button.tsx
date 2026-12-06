@@ -10,6 +10,7 @@ import { DimensionRule } from "@/components/dimension-rule";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useLeaveWarning } from "@/lib/leave-warning";
 import { useOrg } from "@/features/orgs/org-context";
 import { checkFile, looksLikeIfc, refusedMb, resumeModelUpload, sameUpload, sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
 
@@ -69,6 +70,8 @@ export function useVersionUpload(modelId: string, onUploaded?: (version: Schemas
   const [error, setError] = useState<string | null>(null);
   /** The upload that stopped part way, with the share it reached: "Resume upload" continues it. */
   const [stopped, setStopped] = useState<{ session: UploadSession; share: number } | null>(null);
+  // Leaving the page stops the upload: the browser asks first while bytes are on their way (QA BUG-089).
+  useLeaveWarning(share !== null);
 
   async function send(session: UploadSession) {
     setError(null);

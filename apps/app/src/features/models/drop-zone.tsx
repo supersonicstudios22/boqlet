@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { LIMITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 import { sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
+import { useLeaveWarning } from "@/lib/leave-warning";
 import { IFC_ACCEPT, useAfterUpload, useFileCheck } from "./upload-button";
 
 /** A model's name from its file: the name without `.ifc` / `.ifczip` (review C-38). */
@@ -49,6 +50,8 @@ export function ModelDropZone({ projectId, onOne }: { projectId: string; onOne?:
   const [over, setOver] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
   const busy = entries.some((e) => e.share !== null);
+  // Leaving the page stops the uploads: the browser asks first while one runs (QA BUG-089).
+  useLeaveWarning(busy);
   const set = (key: string, change: Partial<Entry>) => setEntries((all) => all.map((e) => (e.key === key ? { ...e, ...change } : e)));
 
   async function send(key: string, modelId: string, session: UploadSession) {
