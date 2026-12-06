@@ -2657,6 +2657,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description `409 export_not_ready` (with `details.status`, the export job's status: `queued`, `running`, `failed`, `cancelled`) while the job has not written the file, as right after a version is saved. */
         get: operations["downloadExport"];
         put?: never;
         post?: never;
@@ -12119,6 +12120,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            409: components["responses"]["Conflict"];
         };
     };
     getJob: {

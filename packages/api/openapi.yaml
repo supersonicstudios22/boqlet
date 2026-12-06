@@ -2680,8 +2680,12 @@ paths:
     get:
       tags: [exports]
       operationId: downloadExport
+      description: >-
+        `409 export_not_ready` (with `details.status`, the export job's status: `queued`, `running`, `failed`,
+        `cancelled`) while the job has not written the file, as right after a version is saved.
       responses:
         "302": { description: Redirect to a signed URL }
+        "409": { $ref: "#/components/responses/Conflict" }
 
   # ───────────────────────────── jobs, events, notifications ─────────────────────────────
   /jobs/{jobId}:

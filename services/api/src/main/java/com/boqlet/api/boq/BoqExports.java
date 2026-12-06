@@ -285,7 +285,13 @@ public class BoqExports {
     @Transactional
     public URI download(UUID id, UUID actor) {
         var row = visible(id, actor);
-        if (row.key() == null) throw BoqAccess.missing("export");
+        if (row.key() == null) {
+            // QA BUG-036: the export exists and the caller may see it; its job has not written the file (yet).
+            String status = database.query("SELECT status FROM jobs WHERE id = ?", (job, index) -> job.getString("status"),
+                    row.view().getJobId()).stream().findFirst().orElse("failed");
+            throw new com.boqlet.api.http.ApiException(HttpStatus.CONFLICT, "export_not_ready",
+                    "The export's file isn't written yet.", Map.of("status", status));
+        }
         if (row.view().getKind().equals("issued_boq_xlsx")) record(row.org(), row.project(), actor, "export.downloaded", id);
         return storage.downloadAttachment(row.key(), mediaType(row.view().getFileName()), row.view().getFileName());
     }
