@@ -32,7 +32,7 @@ rule has an id. Tests and code comments cite it (`// BR-07`).
 | BR-23 | Any change that would alter the current run's result (inputs, decisions used by it, adjustments) moves an `in_review` or `approved` revision back to `draft`. The user is warned, with the affected revisions listed, before the change is saved. Generate and the Excel edits import are refused instead (`409 revision_in_review`; [state machine](state-machines.md#boqrevision-working-and-saved-versions-p29)). |
 | BR-24 | With approval and four-eyes on, the submitter cannot approve or save the same version. |
 | BR-25 | Saving writes an Excel export and the position numbers frozen with the version. Later exports of a saved version return that same file. |
-| BR-26 | Version labels are sequential per BoQ (A, B, C... then AA, AB). They are never reused. |
+| BR-26 | Version labels are sequential per BoQ (A, B, C... then AA, AB). They are never reused: a label that differs from a used one only by letter case ("c" beside "C") is the same label (`409 label_taken`). |
 | BR-27 | **A confirmed BoQ is read-only** (`409 boq_confirmed`) until a lead reopens it with a reason. Confirming and reopening are audited. The lead may still archive and restore it (P54 Q54); archived, it answers `409 boq_archived`. |
 | BR-28 | **Position numbers are unique within a BoQ version**: section code + running number in line order (P30). They renumber in the working version as lines are added, moved, reordered or excluded, and never change in a saved version. |
 | BR-29 | **Concurrent edits are per line** (P31): the later edit of the same line wins, the earlier editor is told, and nothing is merged silently across fields of different lines. |

@@ -343,9 +343,7 @@ public class Boqs {
         var run = ready(scope);
         String label = proposed == null || proposed.isBlank() ? label(rev.number()) : proposed.strip();
         UUID id = scope.bill().id();
-        if (Boolean.TRUE.equals(database.queryForObject("""
-                SELECT EXISTS(SELECT 1 FROM boq_revisions WHERE boq_id = ? AND id <> ? AND label = ?)
-                """, Boolean.class, id, rev.id(), label))) {
+        if (labelTaken(id, rev.id(), label)) {
             throw new ApiException(HttpStatus.CONFLICT, "label_taken", "That version label is already used.", Map.of("label", label));
         }
         OffsetDateTime at = OffsetDateTime.now(ZoneOffset.UTC);
@@ -353,7 +351,7 @@ public class Boqs {
         var frozen = json.object(Map.of("runId", run.run().getId(), "exportIds", List.of(export),
                 "adjustments", Map.of("overrides", inputs.overrides(id, true), "manualItems", inputs.manualItems(id, true))));
         database.update("""
-                UPDATE boq_revisions SET status = 'issued', label = ?, issued_by = ?, issued_at = ?, issue_note = ?,
+                UPDATE boq_revisions SET status = 'issued', label = ?, label_case_duplicate = false, issued_by = ?, issued_at = ?, issue_note = ?,
                     open_questions_at_save = ?, frozen = CAST(? AS jsonb), updated_at = now() WHERE id = ?
                 """, label, actor, at, note, Optional.ofNullable(run.run().getStats().getBlockingQuestions()).orElse(0), frozen.toString(), rev.id());
         UUID current = rev.id();
@@ -368,10 +366,18 @@ public class Boqs {
         notifyMembers(scope, actor, "version.saved", null, "versions", Map.of());
     }
 
+    /**
+     * BR-26: whether another version of the BoQ (than `except`) has this label. Letter case doesn't make a label new
+     * ("c" beside "C" reads as one version on paper and in Excel, QA BUG-077); `boq_revision_label_once` (V63) backs it.
+     */
+    boolean labelTaken(UUID boq, UUID except, String label) {
+        return Boolean.TRUE.equals(database.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM boq_revisions WHERE boq_id = ? AND id IS DISTINCT FROM CAST(? AS uuid) AND lower(label) = lower(?))
+                """, Boolean.class, boq, except, label));
+    }
+
     private void insertRevision(UUID boq, UUID id, int number, RevisionInputs input, UUID run, UUID parent) {
-        while (Boolean.TRUE.equals(database.queryForObject("""
-                SELECT EXISTS(SELECT 1 FROM boq_revisions WHERE boq_id = ? AND label = ?)
-                """, Boolean.class, boq, label(number)))) number++;
+        while (labelTaken(boq, null, label(number))) number++;
         database.update("""
                 INSERT INTO boq_revisions (id, boq_id, number, label, inputs, current_run_id, based_on_revision_id)
                 VALUES (?, ?, ?, ?, CAST(? AS jsonb), ?, ?)
