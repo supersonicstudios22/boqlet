@@ -162,6 +162,7 @@
     "moveToVersion": "Move to version {v}",
     "moveToVersionBody": "The organisation keeps version {from} of its plan's terms. Moving it gives it version {v}'s limits and price now.",
     "passField": "Until (optional)",
+    "endInPast": "The end must be in the future. Choose a day after today.",
     "passHint": "A pass: the plan ends at the start of this day (UTC) and the organisation drops to the plan below. Owners are told 7 days and 1 day before.",
     "fallbackField": "Then",
     "fallbackDefault": "The default plan",

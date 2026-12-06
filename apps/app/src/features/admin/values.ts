@@ -1,5 +1,7 @@
 /** What admins type into the org detail's dialogs (F19 §4). */
 
+import { isApiError } from "@/api/errors";
+
 /**
  * The largest number entitlement (QA BUG-045): what the contract's `integer` holds. The API refuses a larger one
  * (`400`); before that it was stored and every read of the org's entitlements failed.
@@ -32,6 +34,19 @@ export function parseTags(raw: string): string[] {
  * that day in UTC, and shown in UTC, so every admin reads the day they picked whatever their time zone.
  */
 export const trialEnd = (day: string) => new Date(`${day}T23:59:59.000Z`).toISOString();
+
+/** The first day a pass or a trial can end on (QA BUG-043): tomorrow (UTC), as `yyyy-mm-dd` for a date input's `min`. */
+export const tomorrow = (now: Date = new Date()) => new Date(now.getTime() + 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * The end the API refused as not in the future (QA BUG-043: `400 invalid_body`, `details.field` `endsAt` for a pass,
+ * `trialEndsAt` for a trial), so the dialog says it at that date field.
+ */
+export function refusedEnd(error: unknown): "endsAt" | "trialEndsAt" | undefined {
+  if (!isApiError(error) || error.status !== 400 || error.code !== "invalid_body") return undefined;
+  const field = error.details?.field;
+  return field === "endsAt" || field === "trialEndsAt" ? field : undefined;
+}
 
 /** The trial's last day, for display: formatted in UTC by the given formatter (next-intl's `dateTime`). */
 export function trialDay(iso: string, dateTime: (d: Date, options: { dateStyle: "medium"; timeZone: "UTC" }) => string): string {

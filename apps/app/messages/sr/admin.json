@@ -162,6 +162,7 @@
     "moveToVersion": "Prebaci na verziju {v}",
     "moveToVersionBody": "Organizacija zadržava verziju {from} uslova svog plana. Prebacivanjem odmah dobija ograničenja i cenu verzije {v}.",
     "passField": "Do (nije obavezno)",
+    "endInPast": "Kraj mora biti u budućnosti. Izaberite dan posle današnjeg.",
     "passHint": "Propusnica: plan ističe na početku ovog dana (UTC) i organizacija prelazi na plan ispod. Vlasnicima se javlja 7 dana i 1 dan ranije.",
     "fallbackField": "Zatim",
     "fallbackDefault": "Podrazumevani plan",

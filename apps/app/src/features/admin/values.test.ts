@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { draftEntitlements, MAX_ENTITLEMENT, overMaxEntitlement, parseOverrideValue, parsePrice, parseTags, savedEntitlements } from "./values";
 
@@ -29,6 +31,34 @@ describe("QA BUG-045 the largest number entitlement", () => {
     const draft = { seats: { unlimited: false, value: "2147483647" } };
     expect(savedEntitlements(draft)).toEqual({ seats: 2147483647 });
     for (const value of ["2147483648", "1000000000000", "999999999999999"]) expect(savedEntitlements({ seats: { unlimited: false, value } })).toBeUndefined();
+  });
+});
+
+/** QA BUG-043: a pass or trial whose end is past was saved as a plan with no end; the date fields refuse it. */
+describe("QA BUG-043 a pass or a trial ends in the future", () => {
+  it("the first day offered is tomorrow (UTC)", async () => {
+    const { tomorrow } = await import("./values");
+    expect(tomorrow(new Date("2026-12-06T10:00:00Z"))).toBe("2026-12-07");
+    expect(tomorrow(new Date("2026-12-31T23:59:59Z"))).toBe("2027-01-01");
+  });
+  it("the API's refusal of a past end names its date field", async () => {
+    const { refusedEnd } = await import("./values");
+    const { ApiError } = await import("@/api/errors");
+    expect(refusedEnd(new ApiError(400, "invalid_body", "The end must be in the future.", { field: "endsAt" }))).toBe("endsAt");
+    expect(refusedEnd(new ApiError(400, "invalid_body", "The end must be in the future.", { field: "trialEndsAt" }))).toBe("trialEndsAt");
+    expect(refusedEnd(new ApiError(400, "invalid_body", "x", { field: "reason" }))).toBeUndefined();
+    expect(refusedEnd(new ApiError(409, "conflict", "x", { field: "endsAt" }))).toBeUndefined();
+    expect(refusedEnd(null)).toBeUndefined();
+  });
+  it("both date fields of the org's actions have tomorrow as their minimum and show the refusal", () => {
+    const text = readFileSync(join(process.cwd(), "src/features/admin/org-detail.tsx"), "utf8");
+    for (const id of ["admin-pass-date", "admin-trial-date"]) {
+      const at = text.indexOf(`<Input id="${id}"`);
+      expect(at, id).toBeGreaterThan(0);
+      expect(text.slice(at, text.indexOf("/>", at)), id).toContain("min={tomorrow()}");
+    }
+    expect(text).toMatch(/<Field id="admin-pass-date"[^>]*error=\{endRefused === "endsAt" \? t\("endInPast"\) : undefined\}/);
+    expect(text).toMatch(/<Field id="admin-trial-date"[^>]*error=\{endRefused === "trialEndsAt" \? t\("endInPast"\) : undefined\}/);
   });
 });
 

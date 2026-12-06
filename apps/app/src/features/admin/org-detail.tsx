@@ -22,7 +22,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EntitlementsTable, SettingsList } from "./org-facts";
 import { ReasonDialog } from "./reason-dialog";
 import { PlanRequestsTable } from "./plan-requests";
-import { MAX_ENTITLEMENT, overMaxEntitlement, parseOverrideValue, parseTags, trialDay, trialEnd } from "./values";
+import { MAX_ENTITLEMENT, overMaxEntitlement, parseOverrideValue, parseTags, refusedEnd, tomorrow, trialDay, trialEnd } from "./values";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -250,6 +250,8 @@ function Actions({ org }: { org: AdminOrgDetail }) {
   const keys = plans.data?.entitlementKeys.map((k) => k.key) ?? Object.keys(org.entitlements ?? {});
   const subscription = useAdminSetSubscription(org.id);
   const overrides = useAdminSetOverrides(org.id);
+  // QA BUG-043: an end that isn't in the future is refused by the API (400 invalid_body, details.field): said at its date field.
+  const endRefused = refusedEnd(subscription.error);
   const update = useAdminUpdateOrg(org.id);
   const [planId, setPlanId] = useState(org.planId);
   // Review D-16: a plan until a date (a pass), then the fallback plan.
@@ -291,8 +293,8 @@ function Actions({ org }: { org: AdminOrgDetail }) {
               ))}
             </NativeSelect>
           </Field>
-          <Field id="admin-pass-date" label={t("passField")} hint={t("passHint")}>
-            <Input id="admin-pass-date" type="date" value={passDay} onChange={(e) => setPassDay(e.target.value)} data-testid="admin-pass-date" />
+          <Field id="admin-pass-date" label={t("passField")} hint={t("passHint")} error={endRefused === "endsAt" ? t("endInPast") : undefined}>
+            <Input id="admin-pass-date" type="date" min={tomorrow()} value={passDay} onChange={(e) => { setPassDay(e.target.value); subscription.reset(); }} aria-invalid={endRefused === "endsAt" || undefined} data-testid="admin-pass-date" />
           </Field>
           <Field id="admin-pass-fallback" label={t("fallbackField")}>
             <NativeSelect id="admin-pass-fallback" value={fallbackPlanId} disabled={!passDay} onChange={(e) => setFallbackPlanId(e.target.value)} data-testid="admin-pass-fallback">
@@ -331,8 +333,8 @@ function Actions({ org }: { org: AdminOrgDetail }) {
             saved();
           }}
         >
-          <Field id="admin-trial-date" label={t("trialField")}>
-            <Input id="admin-trial-date" type="date" value={pickedDay} onChange={(e) => setTrialDay(e.target.value)} data-testid="admin-trial-date" />
+          <Field id="admin-trial-date" label={t("trialField")} error={endRefused === "trialEndsAt" ? t("endInPast") : undefined}>
+            <Input id="admin-trial-date" type="date" min={tomorrow()} value={pickedDay} onChange={(e) => { setTrialDay(e.target.value); subscription.reset(); }} aria-invalid={endRefused === "trialEndsAt" || undefined} data-testid="admin-trial-date" />
           </Field>
           <div className="flex flex-wrap items-center gap-2">
             <span className="label-caps text-muted-foreground">{t("trialDays")}</span>
