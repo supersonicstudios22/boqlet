@@ -39,6 +39,18 @@ type Settings = NonNullable<Schemas["Org"]["settings"]>;
 const IDLE_MINUTES = [0, 15, 30, 60, 120, 240, 480, 720, 1440] as const;
 const THOUSANDS = [" ", " ", ",", ".", "'", ""] as const;
 
+type NumberFormat = NonNullable<Settings["numberFormat"]>;
+
+/**
+ * The number format with another decimal mark (QA BUG-017): the two marks differ, so a thousands separator that is
+ * the new decimal mark becomes the mark Decimal left ("1,234.56" turns into "1.234,56").
+ */
+export function withDecimal(format: NumberFormat | undefined, decimal: "." | ","): NumberFormat {
+  const next: NumberFormat = { ...format, decimal };
+  if (format?.thousands === decimal) next.thousands = decimal === "," ? "." : ",";
+  return next;
+}
+
 /** S21: rename, address, defaults for new projects, formats, sharing and approval (F01, F15, F09). */
 export function GeneralSettings() {
   const t = useTranslations("settings.general");
@@ -73,6 +85,9 @@ export function GeneralSettings() {
     onError: () => {},
   });
   const slugTaken = isApiError(save.error) && save.error.code === "slug_taken";
+  // The API refuses one mark for both (400 invalid_body, field settings.numberFormat): said at the field (QA BUG-017).
+  const sameMarks = isApiError(save.error) && save.error.code === "invalid_body" && save.error.details?.field === "settings.numberFormat";
+  const decimal = settings.numberFormat?.decimal ?? ".";
 
   return (
     <div className="flex max-w-2xl flex-col gap-10">
@@ -116,18 +131,18 @@ export function GeneralSettings() {
             </div>
             <div className="grid grid-cols-3 gap-4">
               <Field id="org-decimal" label={t("decimal")}>
-                <NativeSelect id="org-decimal" value={settings.numberFormat?.decimal ?? "."} onChange={(e) => set("numberFormat", { ...settings.numberFormat, decimal: e.target.value as "." | "," })}>
+                <NativeSelect id="org-decimal" value={decimal} onChange={(e) => set("numberFormat", withDecimal(settings.numberFormat, e.target.value as "." | ","))}>
                   <option value=".">{t("decimalPoint")}</option>
                   <option value=",">{t("decimalComma")}</option>
                 </NativeSelect>
               </Field>
-              <Field id="org-thousands" label={t("thousands")}>
+              <Field id="org-thousands" label={t("thousands")} error={sameMarks ? t("sameMarks") : undefined}>
                 <NativeSelect
                   id="org-thousands"
                   value={settings.numberFormat?.thousands ?? " "}
                   onChange={(e) => set("numberFormat", { ...settings.numberFormat, thousands: e.target.value as (typeof THOUSANDS)[number] })}
                 >
-                  {THOUSANDS.map((sep) => (
+                  {THOUSANDS.filter((sep) => sep !== decimal).map((sep) => (
                     <option key={sep || "none"} value={sep}>
                       {t(`thousandsSep.${["thin", "space", "comma", "point", "apostrophe", "none"][THOUSANDS.indexOf(sep)]}`)}
                     </option>
@@ -196,7 +211,7 @@ export function GeneralSettings() {
             <Toggle id="org-ai-names" checked={allows.aiNameSuggestions && (settings.aiNameSuggestions ?? false)} onChange={(v) => set("aiNameSuggestions", v)} label={t("aiNameSuggestions")}
               disabled={!allows.aiNameSuggestions} hint={allows.aiNameSuggestions ? t("aiNameSuggestionsHint") : t("notAllowedByPlatform")} />
           </section>
-          {save.error && !slugTaken && (
+          {save.error && !slugTaken && !sameMarks && (
             <p role="alert" className="text-error">
               {message(save.error)}
             </p>

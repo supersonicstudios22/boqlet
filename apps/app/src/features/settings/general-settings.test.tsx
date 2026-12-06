@@ -11,7 +11,8 @@ vi.mock("next-intl", async () => {
   const { createTranslator } = await import("use-intl/core");
   return { useTranslations: (namespace: string) => createTranslator({ locale: "en", messages: { settings, errors } as never, namespace: namespace as never }) };
 });
-vi.mock("@tanstack/react-query", () => ({ useMutation: () => ({ mutate: vi.fn(), isPending: false, error: null, isError: false }), useQueryClient: () => ({}) }));
+const saved = vi.hoisted(() => ({ error: null as unknown }));
+vi.mock("@tanstack/react-query", () => ({ useMutation: () => ({ mutate: vi.fn(), isPending: false, error: saved.error, isError: saved.error !== null }), useQueryClient: () => ({}) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: vi.fn() }));
 vi.mock("@/api/client", () => ({ api: {} }));
@@ -24,7 +25,14 @@ const plain = (tag: string) => {
   }
   return Plain;
 };
-vi.mock("@/components/field", () => ({ Field: plain("div") }));
+vi.mock("@/components/field", () => ({
+  Field: ({ id, error, children }: { id: string; error?: ReactNode; children?: ReactNode }) => (
+    <div>
+      {children}
+      {error ? <p data-field-error={id}>{error}</p> : null}
+    </div>
+  ),
+}));
 vi.mock("@/components/native-select", () => ({ NativeSelect: plain("select") }));
 vi.mock("@/components/ui/button", () => ({ Button: plain("div") }));
 vi.mock("@/components/ui/input", () => ({ Input: plain("input") }));
@@ -39,11 +47,12 @@ const plan = vi.hoisted(() => ({
   approvalOn: false,
   bsddOn: false,
   platformAllows: undefined as { bsddLookup: boolean; aiNameSuggestions: boolean } | undefined,
+  numberFormat: undefined as { decimal?: string; thousands?: string } | undefined,
 }));
 vi.mock("@/features/orgs/org-context", () => ({
   rememberOrg: vi.fn(),
   useOrg: () => ({
-    org: { id: "o1", name: "Acme", slug: "acme", settings: { approvalRequired: plan.approvalOn, bsddLookup: plan.bsddOn }, platformAllows: plan.platformAllows },
+    org: { id: "o1", name: "Acme", slug: "acme", settings: { approvalRequired: plan.approvalOn, bsddLookup: plan.bsddOn, numberFormat: plan.numberFormat }, platformAllows: plan.platformAllows },
     can: () => true,
   }),
 }));
@@ -53,13 +62,15 @@ vi.mock("./preset-policy", () => ({ PresetPolicyFields: () => null }));
 vi.mock("./data-export", () => ({ DataExport: () => null }));
 vi.mock("@/api/hooks/billing", () => ({ useEntitlements: () => ({ data: { planId: "x", limits: plan.limits, usage: {} } }) }));
 
-const { GeneralSettings } = await import("./general-settings");
+const { GeneralSettings, withDecimal } = await import("./general-settings");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
 afterEach(() => {
   act(() => root?.unmount());
   root = null;
+  saved.error = null;
+  plan.numberFormat = undefined;
 });
 function approvalBox() {
   const host = document.createElement("div");
@@ -111,5 +122,56 @@ describe("review E-29 name lookups behind the platform switch", () => {
     expect([bsdd.disabled, bsdd.checked]).toEqual([false, true]);
     expect(host.querySelector("#org-bsdd-lookup-hint")!.textContent).toBe(settings.general.bsddLookupHint);
     expect(host.querySelector<HTMLInputElement>("#org-ai-names")!.disabled).toBe(true);
+  });
+});
+
+/** QA BUG-017: the decimal mark is not offered as the thousands separator, so the two can't be the same. */
+describe("QA BUG-017 decimal and thousands marks differ", () => {
+  function render() {
+    const host = document.createElement("div");
+    root = createRoot(host);
+    act(() => root!.render(<GeneralSettings />));
+    const decimal = host.querySelector<HTMLSelectElement>("#org-decimal")!;
+    const thousands = host.querySelector<HTMLSelectElement>("#org-thousands")!;
+    const offered = () => [...thousands.options].map((o) => o.value);
+    const choose = (select: HTMLSelectElement, value: string) =>
+      act(() => {
+        select.value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    return { host, decimal, thousands, offered, choose };
+  }
+  it("the Thousands list leaves out the chosen decimal mark", () => {
+    plan.numberFormat = { decimal: ".", thousands: "," };
+    const { decimal, offered, choose } = render();
+    expect(offered()).toEqual(["\u202F", " ", ",", "'", ""]);
+    choose(decimal, ",");
+    expect(offered()).not.toContain(",");
+    expect(offered()).toContain(".");
+  });
+  it("switching Decimal onto the thousands mark moves Thousands to the mark Decimal left", () => {
+    plan.numberFormat = { decimal: ".", thousands: "," };
+    const { decimal, thousands, choose } = render();
+    choose(decimal, ",");
+    expect([decimal.value, thousands.value]).toEqual([",", "."]);
+    choose(decimal, ".");
+    expect([decimal.value, thousands.value]).toEqual([".", ","]);
+  });
+  it("another thousands mark stays when Decimal changes", () => {
+    plan.numberFormat = { decimal: ".", thousands: "'" };
+    const { decimal, thousands, choose } = render();
+    choose(decimal, ",");
+    expect(thousands.value).toBe("'");
+  });
+  it("the pure helper does the same", () => {
+    expect(withDecimal({ decimal: ".", thousands: "," }, ",")).toEqual({ decimal: ",", thousands: "." });
+    expect(withDecimal({ thousands: " " }, ",")).toEqual({ decimal: ",", thousands: " " });
+    expect(withDecimal(undefined, ",")).toEqual({ decimal: "," });
+  });
+  it("the API's refusal of equal marks is said at the Thousands field", async () => {
+    const { ApiError } = await import("@/api/errors");
+    saved.error = new ApiError(400, "invalid_body", "", { field: "settings.numberFormat" });
+    const { host } = render();
+    expect(host.querySelector('[data-field-error="org-thousands"]')!.textContent).toBe(settings.general.sameMarks);
   });
 });

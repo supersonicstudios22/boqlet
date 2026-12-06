@@ -27,6 +27,7 @@
     "decimalPoint": "Point (12.5)",
     "decimalComma": "Comma (12,5)",
     "thousands": "Thousands separator",
+    "sameMarks": "The decimal mark and the thousands separator can't be the same. Choose another separator.",
     "thousandsSep": {
       "thin": "Narrow space (3 800)",
       "space": "Space (3 800)",

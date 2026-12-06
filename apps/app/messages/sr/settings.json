@@ -27,6 +27,7 @@
     "decimalPoint": "Tačka (12.5)",
     "decimalComma": "Zarez (12,5)",
     "thousands": "Separator hiljada",
+    "sameMarks": "Decimalni znak i separator hiljada ne mogu biti isti. Izaberite drugi separator.",
     "thousandsSep": {
       "thin": "Uski razmak (3 800)",
       "space": "Razmak (3 800)",
