@@ -278,6 +278,12 @@ public class Orgs {
             if (idle.asInt() == 0) target.remove("sessionIdleMinutes");
             else target.put("sessionIdleMinutes", idle.asInt());
         }
+        // QA BUG-017: one mark for both would write 1234.56 as "1,234,56" on the sheet, the share page and the export.
+        JsonNode format = target.path("numberFormat");
+        if (format.path("decimal").isTextual() && format.path("decimal").asText().equals(format.path("thousands").asText(null))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_body",
+                    "The decimal mark and the thousands separator must differ.", Map.of("field", "settings.numberFormat"));
+        }
         return target;
     }
 
