@@ -863,6 +863,7 @@
     "needsModel": "Izaberite verziju modela za pretpregled."
   },
   "publish": {
+    "noteNeeded": "Prvo napišite belešku o izmeni.",
     "open": "Objavi verziju {n}",
     "title": "Objavi {name} kao verziju {n}",
     "body": "Verzija {n} se posle ne može menjati. Predmeri zadržavaju verziju koju koriste dok neko ne izabere novu.",
@@ -908,6 +909,7 @@
     "confirm": "Napravi kopiju"
   },
   "template": {
+    "nothingToApply": "Datoteka ovde ništa ne menja.",
     "download": "Preuzmi kao Excel",
     "upload": "Otpremi iz Excela",
     "reading": "Čita se…",
@@ -1022,6 +1024,7 @@
     }
   },
   "renameId": {
+    "newIdNeeded": "Prvo unesite drugačiji ID.",
     "titleRule": "Preimenuj {id} svuda",
     "titleTerm": "Preimenuj termin {id} svuda",
     "bodyRule": "ID se menja ovde i u skupovima pravila zasnovanim na ovom: izvori izračunatih stavki, izostavljene stavke i formule koje čitaju njegove stavke predmera. Izmene se čuvaju kao nacrti za proveru i objavljivanje.",

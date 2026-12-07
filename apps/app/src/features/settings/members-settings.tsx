@@ -139,7 +139,7 @@ export function MembersSettings() {
               ))}
             </NativeSelect>
           </Field>
-          <Button type="submit" disabled={invite.isPending || blocked} data-testid="invite-submit">
+          <Button type="submit" disabled={invite.isPending || blocked} aria-describedby={blocked ? "invite-quota" : undefined} data-testid="invite-submit">
             {t("invite")}
           </Button>
         </form>
@@ -186,7 +186,7 @@ export function MembersSettings() {
       )}
       {/* Review C-44: the seat quota beside the invite, and why it is disabled when the plan is full. */}
       {manage && seats && (
-        <p className={blocked ? "-mt-8 max-w-2xl text-error" : "-mt-8 max-w-2xl text-muted-foreground"} data-testid="invite-quota" data-full={seats.full}>
+        <p className={blocked ? "-mt-8 max-w-2xl text-error" : "-mt-8 max-w-2xl text-muted-foreground"} id="invite-quota" data-testid="invite-quota" data-full={seats.full}>
           {seats.full ? t(fullQuotaKey(seats, "seatsFull", "seatsOver"), { used: seats.used, max: seats.max }) : t("seatsUsed", { used: seats.used, max: seats.max })}
           {free && <> {t("seatsFree", { roles: free })}</>}
         </p>

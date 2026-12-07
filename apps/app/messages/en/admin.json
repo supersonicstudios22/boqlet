@@ -463,6 +463,7 @@
     "replySubject": "Re: {subject}"
   },
   "announcements": {
+    "saveNeeded": "Write the text, and correct what is marked, to save it.",
     "title": "Announcements",
     "intro": "A short message every signed-in person sees at the top of the app from its start until its end. Each person can dismiss it.",
     "new": "New announcement",

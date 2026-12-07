@@ -304,6 +304,7 @@
     "itemUnit": "jedinica mere stavke"
   },
   "setup": {
+    "lastAnswer": "Izbor mora da ima bar jedan odgovor.",
     "intro": "Podesite pitanja kartice Podešavanja: tekst, vrstu, odgovore, dodatna pitanja i odeljak u kome se nalaze. Stavke koriste odgovor na pitanje preko dugmeta „podešavanje“ na polju.",
     "otherSettings": "Ostala podešavanja",
     "rowSub": "{type} · sada {value}",

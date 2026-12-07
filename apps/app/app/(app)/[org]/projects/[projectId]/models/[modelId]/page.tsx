@@ -171,6 +171,7 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
 
 function ModelSettings({ modelId, name: initialName, discipline: initialDiscipline }: { modelId: string; name: string; discipline: string }) {
   const t = useTranslations("models");
+  const tc = useTranslations("common");
   const message = useErrorMessage();
   const client = useQueryClient();
   const [name, setName] = useState(initialName);
@@ -204,7 +205,7 @@ function ModelSettings({ modelId, name: initialName, discipline: initialDiscipli
           ))}
         </NativeSelect>
       </Field>
-      <Button type="submit" variant="outline" disabled={!name.trim() || save.isPending}>
+      <Button type="submit" variant="outline" disabled={!name.trim() || save.isPending} reason={!name.trim() && tc("nameNeeded")} data-testid="model-settings-save">
         {t("versions.save")}
       </Button>
     </form>

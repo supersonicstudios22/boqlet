@@ -351,7 +351,7 @@ function TypeSettings({ p, set, slots, onRenameOption }: {
               />
               <span className="flex items-center">
                 <MoveUp label={t("moveUp")} disabled={i === 0} onClick={() => setOptions(move(opts, i, -1))} />
-                <RemoveButton label={t("removeOption", { name: o })} disabled={opts.length <= 1} onClick={() => setOptions(removeAt(opts, i))} />
+                <RemoveButton label={t("removeOption", { name: o })} disabled={opts.length <= 1} reason={t("lastAnswer")} onClick={() => setOptions(removeAt(opts, i))} />
               </span>
             </div>
           ))}
@@ -396,11 +396,13 @@ function TypeSettings({ p, set, slots, onRenameOption }: {
   return null;
 }
 
+/** Off on the first row, where it says so in its hint (the shared Button's `reason`; QA BUG-126, D318). */
 function MoveUp({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
+  const tc = useTranslations("common");
   return (
-    <Tooltip content={label}><button type="button" className="h-8 shrink-0 px-1 text-muted-foreground hover:text-foreground disabled:opacity-40" aria-label={label} disabled={disabled} onClick={onClick}>
+    <Tooltip content={label} off={!!disabled}><Button type="button" variant="ghost" className="w-auto shrink-0 px-1 text-muted-foreground" aria-label={label} disabled={disabled} reason={tc("alreadyFirst")} onClick={onClick}>
       <ArrowUp className="size-3.5" aria-hidden />
-    </button></Tooltip>
+    </Button></Tooltip>
   );
 }
 

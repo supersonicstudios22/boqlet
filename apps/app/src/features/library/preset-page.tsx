@@ -265,7 +265,7 @@ function DetailsDialog({ preset: p }: { preset: Preset }) {
             </Field>
             <DialogFooter>
               <DialogClose render={<Button variant="outline" type="button" />}>{t("create.cancel")}</DialogClose>
-              <Button type="submit" disabled={!name.trim() || update.isPending} data-testid="details-save">
+              <Button type="submit" disabled={!name.trim() || update.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="details-save">
                 {t("preset.save")}
               </Button>
             </DialogFooter>

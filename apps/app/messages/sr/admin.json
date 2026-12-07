@@ -463,6 +463,7 @@
     "replySubject": "Odg: {subject}"
   },
   "announcements": {
+    "saveNeeded": "Unesite tekst i ispravite označeno da biste sačuvali.",
     "title": "Obaveštenja",
     "intro": "Kratka poruka koju svaka prijavljena osoba vidi na vrhu aplikacije od početka do kraja. Svako može da je skloni.",
     "new": "Novo obaveštenje",

@@ -23,6 +23,7 @@ import { useCutPaste } from "@/lib/cut-paste";
 /** A reason for a quantity change or an exclusion (F06 §6: required for both). */
 export function ReasonDialog({ title, summary, initial, onConfirm, onClose }: { title: string; summary: string; initial?: string; onConfirm: (reason: string) => void; onClose: () => void }) {
   const t = useTranslations("boqs.edits");
+  const tc = useTranslations("common");
   const [reason, setReason] = useState(initial ?? "");
   const ok = reason.trim().length > 0;
   return (
@@ -47,7 +48,7 @@ export function ReasonDialog({ title, summary, initial, onConfirm, onClose }: { 
             <Button type="button" variant="outline" onClick={onClose}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={!ok} data-testid="reason-confirm">
+            <Button type="submit" disabled={!ok} reason={tc("reasonNeeded")} reasonClassName="flex-row-reverse" data-testid="reason-confirm">
               {t("save")}
             </Button>
           </DialogFooter>
@@ -295,7 +296,7 @@ export function ManualLineDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={!valid || saving || checking} data-testid="manual-save">
+            <Button type="submit" disabled={!valid || saving || checking} reason={!valid && t("saveNeeded")} reasonClassName="flex-row-reverse" data-testid="manual-save">
               {t("save")}
             </Button>
           </DialogFooter>

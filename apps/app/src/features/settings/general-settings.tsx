@@ -218,7 +218,7 @@ export function GeneralSettings() {
           )}
           {editable && (
             <div>
-              <Button type="submit" disabled={!SLUG_PATTERN.test(slug) || !name.trim()} data-testid="settings-save">
+              <Button type="submit" disabled={!SLUG_PATTERN.test(slug) || !name.trim()} reason={t("saveNeeded")} data-testid="settings-save">
                 {t("save")}
               </Button>
             </div>

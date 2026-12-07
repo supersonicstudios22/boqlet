@@ -310,6 +310,7 @@
     "id": "ID"
   },
   "settings": {
+    "lastSource": "Bar jedan izvor mora da ostane u upotrebi.",
     "order": "Stavka dobija šifru iz sledećih izvora, ovim redom",
     "orderHint": "Pobeđuje prvi koji da šifru.",
     "sources": {

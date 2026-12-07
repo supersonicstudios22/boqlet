@@ -308,7 +308,7 @@ export function LineImportDialog({ boqId, system, onClose, onAdded }: { boqId: s
           <Button type="button" variant="outline" onClick={onClose}>
             {t("cancel")}
           </Button>
-          <Button type="button" disabled={!built?.items.length || busy || add.isPending} onClick={apply} data-testid="line-import-apply">
+          <Button type="button" disabled={!built?.items.length || busy || add.isPending} reason={!busy && !add.isPending && t("applyNeeded")} reasonClassName="flex-row-reverse" onClick={apply} data-testid="line-import-apply">
             {t("apply", { n: built?.items.length ?? 0 })}
           </Button>
         </DialogFooter>

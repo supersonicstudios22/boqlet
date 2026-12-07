@@ -1,4 +1,6 @@
 {
+  "reasonNeeded": "Prvo navedite razlog.",
+  "nameNeeded": "Prvo unesite naziv.",
   "durationMinutes": "{n, plural, one {# minut} few {# minuta} other {# minuta}}",
   "durationHours": "{n, plural, one {# sat} few {# sata} other {# sati}}",
   "durationDays": "{n, plural, one {# dan} few {# dana} other {# dana}}",

@@ -1,4 +1,6 @@
 {
+  "reasonNeeded": "Give a reason first.",
+  "nameNeeded": "Give it a name first.",
   "durationMinutes": "{n, plural, one {# minute} other {# minutes}}",
   "durationHours": "{n, plural, one {# hour} other {# hours}}",
   "durationDays": "{n, plural, one {# day} other {# days}}",

@@ -10,6 +10,7 @@
     "sso": "Sign-in"
   },
   "general": {
+    "saveNeeded": "Give the organisation a name and a valid web address first.",
     "readOnly": "Only owners and admins can change these settings.",
     "identity": "Organisation",
     "name": "Name",

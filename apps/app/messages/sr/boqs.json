@@ -407,6 +407,9 @@
     "noExcel": "Upisivanje Excel datoteke…",
     "excelFailed": "Excel datoteka nije upisana.",
     "dialog": {
+      "commentNeeded": "Prvo napišite šta treba izmeniti.",
+      "reviewerNeeded": "Prvo izaberite bar jednog recenzenta.",
+      "tickNeeded": "Prvo označite potvrdu iznad.",
       "title": "Sačuvaj verziju",
       "text": "Sačuvana verzija je zaključana: ništa u njoj ne može da se promeni. Rad se odmah nastavlja u novoj radnoj verziji.",
       "saveApprovedTitle": "Sačuvaj odobrenu verziju",
@@ -689,6 +692,7 @@
     "staleTitle": "Model je pomerio ovu stavku posle izmene: proračun je tada dao {atEdit}, a sada daje {now}. Izmena i dalje važi; odgovorite na pitanje ili vratite stavku."
   },
   "lineImport": {
+    "applyNeeded": "Izaberite datoteku sa bar jednom novom stavkom za dodavanje.",
     "title": "Uvezi stavke",
     "titleFile": "Uvoz stavki iz {name}",
     "intro": "Stavke koje modeli ne daju, iz CSV ili Excel tabele: opis, jedinica mere i količina u svakom redu. Recite koja je kolona koja; ništa se ne dodaje dok ne pritisnete Dodaj.",
@@ -717,6 +721,7 @@
     "apply": "{n, plural, =0 {Dodaj stavke} one {Dodaj # stavku} few {Dodaj # stavke} other {Dodaj # stavki}}"
   },
   "manual": {
+    "saveNeeded": "Prvo unesite opis stavke i količinu ili formulu.",
     "addTitle": "Dodaj stavku",
     "editTitle": "Izmeni ručno dodatu stavku",
     "intro": "Stavka koju modeli ne mogu da daju: organizacija gradilišta, rezervisani iznosi, sve što se ceni ručno. Od sledećeg obračuna dobija šifru, upisuje se u dnevnik i izvozi kao svaka druga stavka.",

@@ -234,7 +234,7 @@ function AnnouncementForm({
         </Field>
       </div>
       <div className="flex gap-2">
-        <Button type="submit" disabled={!ok} data-testid="announcement-save">
+        <Button type="submit" disabled={!ok} reason={!busy && t("saveNeeded")} data-testid="announcement-save">
           {draft.id ? t("save") : t("create")}
         </Button>
         <Button type="button" variant="outline" onClick={onCancel}>

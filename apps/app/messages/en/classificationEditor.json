@@ -310,6 +310,7 @@
     "id": "Id"
   },
   "settings": {
+    "lastSource": "At least one source stays in use.",
     "order": "A line's code comes from, in this order",
     "orderHint": "The first that gives a code wins.",
     "sources": {

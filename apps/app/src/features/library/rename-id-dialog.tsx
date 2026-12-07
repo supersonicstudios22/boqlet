@@ -80,7 +80,7 @@ export function RenameIdDialog({ preset, what, from, draft, onClose }: { preset:
           </p>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-            <Button type="submit" disabled={!target || target === from || rename.isPending} data-testid={planned ? "rename-id-confirm" : "rename-id-check"}>
+            <Button type="submit" disabled={!target || target === from || rename.isPending} reason={(!target || target === from) && t("newIdNeeded")} reasonClassName="flex-row-reverse" data-testid={planned ? "rename-id-confirm" : "rename-id-check"}>
               {planned ? t("confirm") : t("check")}
             </Button>
           </DialogFooter>

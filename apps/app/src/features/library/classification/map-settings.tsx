@@ -10,14 +10,15 @@ import { useTranslations } from "next-intl";
 import type { ClassificationMap } from "@ifc-boq/types";
 import { cn } from "@/lib/utils";
 import { move, put, type ClassificationDoc } from "../shared/doc";
+import { Button } from "@/components/ui/button";
 import { Field, Section, Select, StringList, Text, linkButton } from "../shared/fields";
 import { CodePicker } from "./class-table";
 
 const SOURCES = ["decision", "map", "ifc"] as const;
-const iconButton = "h-8 w-8 rounded-[var(--radius)] text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40";
 
 export function MapSettings({ doc, onChange, titles }: { doc: ClassificationDoc; onChange: (d: ClassificationDoc) => void; titles: Map<string, string> }) {
   const t = useTranslations("classificationEditor.settings");
+  const tc = useTranslations("common");
   const { map } = doc;
   const setMap = (m: ClassificationMap) => onChange({ ...doc, map: m });
   const sources = map.sources ?? ["decision", "map"];
@@ -31,15 +32,15 @@ export function MapSettings({ doc, onChange, titles }: { doc: ClassificationDoc;
               <li key={s} className="flex items-center gap-2 border-b border-border py-1">
                 <span className="w-6 text-muted-foreground tabular-nums">{i + 1}</span>
                 <span className="flex-1">{t(`sources.${s}`)}</span>
-                <button type="button" className={iconButton} aria-label={t("earlier")} disabled={i === 0} onClick={() => setMap({ ...map, sources: move(sources, i, -1) })}>
+                <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" aria-label={t("earlier")} disabled={i === 0} reason={tc("alreadyFirst")} onClick={() => setMap({ ...map, sources: move(sources, i, -1) })}>
                   <ArrowUp className="mx-auto size-4" aria-hidden />
-                </button>
-                <button type="button" className={iconButton} aria-label={t("later")} disabled={i === sources.length - 1} onClick={() => setMap({ ...map, sources: move(sources, i, 1) })}>
+                </Button>
+                <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" aria-label={t("later")} disabled={i === sources.length - 1} reason={tc("alreadyLast")} onClick={() => setMap({ ...map, sources: move(sources, i, 1) })}>
                   <ArrowDown className="mx-auto size-4" aria-hidden />
-                </button>
-                <button type="button" className={iconButton} aria-label={t("doNotUse", { source: t(`sources.${s}`) })} disabled={sources.length === 1} onClick={() => setMap({ ...map, sources: sources.filter((x) => x !== s) })}>
+                </Button>
+                <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" aria-label={t("doNotUse", { source: t(`sources.${s}`) })} disabled={sources.length === 1} reason={t("lastSource")} onClick={() => setMap({ ...map, sources: sources.filter((x) => x !== s) })}>
                   ×
-                </button>
+                </Button>
               </li>
             ))}
           </ol>

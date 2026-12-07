@@ -863,6 +863,7 @@
     "needsModel": "Pick a model version to run the preview on."
   },
   "publish": {
+    "noteNeeded": "Write a change note first.",
     "open": "Publish version {n}",
     "title": "Publish {name} as version {n}",
     "body": "Version {n} can't be changed afterwards. BoQs keep the version they use until someone picks the new one.",
@@ -908,6 +909,7 @@
     "confirm": "Make the copy"
   },
   "template": {
+    "nothingToApply": "The file changes nothing here.",
     "download": "Download as Excel",
     "upload": "Upload from Excel",
     "reading": "Reading…",
@@ -1022,6 +1024,7 @@
     }
   },
   "renameId": {
+    "newIdNeeded": "Enter a different ID first.",
     "titleRule": "Rename {id} everywhere",
     "titleTerm": "Rename the term {id} everywhere",
     "bodyRule": "The id changes here and in the rule sets based on this one: calculated items' sources, left-out items and formulas that read its lines. Changes are saved as drafts to check and publish.",

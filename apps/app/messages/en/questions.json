@@ -130,6 +130,7 @@
     "clearsDictionaryEntry": "The name’s entry in the project dictionary is removed with the answer, and the next run asks about this name again."
   },
   "promote": {
+    "targetNeeded": "Choose a dictionary first.",
     "title": "Promote {count, plural, one {this answer} other {# answers}} to a company dictionary",
     "body": "A new version of the dictionary is published with the answer. Projects that use its latest version resolve the name without asking. The project decision stays.",
     "none": "Your organisation has no company dictionary yet. Create one in the Library first.",

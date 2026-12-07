@@ -407,6 +407,9 @@
     "noExcel": "Writing the Excel…",
     "excelFailed": "The Excel was not written.",
     "dialog": {
+      "commentNeeded": "Write what should change first.",
+      "reviewerNeeded": "Choose at least one reviewer first.",
+      "tickNeeded": "Tick the confirmation above first.",
       "title": "Save version",
       "text": "A saved version is locked: nothing in it can change. Work continues at once in a new working version.",
       "saveApprovedTitle": "Save the approved version",
@@ -689,6 +692,7 @@
     "staleTitle": "The model moved this line since the edit: the engine gave {atEdit} then and gives {now} now. The edit still applies; answer the question or restore the line."
   },
   "lineImport": {
+    "applyNeeded": "Choose a file with at least one new line to add.",
     "title": "Import lines",
     "titleFile": "Import lines from {name}",
     "intro": "Lines the models don't give, from a CSV or Excel sheet: a description, a unit and a quantity per row. Say which column is which; nothing is added until you press Add.",
@@ -717,6 +721,7 @@
     "apply": "{n, plural, =0 {Add lines} one {Add # line} other {Add # lines}}"
   },
   "manual": {
+    "saveNeeded": "Give the line a description and a quantity or a formula first.",
     "addTitle": "Add a line",
     "editTitle": "Edit the manual line",
     "intro": "A line the models can't give: site setup, provisional sums, anything priced by hand. It is coded, logged and exported like any line from the next run.",

@@ -110,6 +110,8 @@ export function TemplateTools({ preset, draft, editable }: { preset: Preset; dra
             <DialogClose render={<Button variant="outline" />}>{t("cancel")}</DialogClose>
             <Button
               disabled={!review || review.changes.length === 0}
+              reason={!!review && t("nothingToApply")}
+              reasonClassName="flex-row-reverse"
               onClick={() => {
                 if (!review) return;
                 draft.setDoc(review.doc);

@@ -79,7 +79,7 @@ export function ReasonDialog({
             <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>
               {tc("cancel")}
             </Button>
-            <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={!ok} data-testid={`${testId}-submit`}>
+            <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={!ok} reason={!busy && !reason.trim() && tc("reasonNeeded")} reasonClassName="flex-row-reverse" data-testid={`${testId}-submit`}>
               {submit}
             </Button>
           </DialogFooter>

@@ -44,7 +44,7 @@ function NotificationsPage() {
           <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} data-testid="notifications-unread-only" />
           {t("unreadOnly")}
         </label>
-        <Button variant="outline" disabled={unread === 0 || markAll.isPending} onClick={() => markAll.mutate()} data-testid="notifications-page-read-all">
+        <Button variant="outline" disabled={unread === 0 || markAll.isPending} reason={unread === 0 && t("nothingUnread")} onClick={() => markAll.mutate()} data-testid="notifications-page-read-all">
           {t("markAllRead")}
         </Button>
       </div>

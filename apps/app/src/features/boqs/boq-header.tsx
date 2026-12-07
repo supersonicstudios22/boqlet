@@ -175,15 +175,17 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
       key: "save",
       step: saveStep,
       node: (
-        <Tooltip content={blocked === "pending" ? t("actions.saveBlockedPending") : blocked === "noRun" ? t("actions.saveBlockedNoRun") : undefined}><Button
+        // The reason is the button's hint at every level: beside a primary it would crowd the header's actions (D318).
+        <Button
           variant={variant(saveStep)}
           onClick={() => setDialog(saveStep)}
           disabled={blocked !== null}
-         
+          reason={blocked === "pending" ? t("actions.saveBlockedPending") : blocked === "noRun" ? t("actions.saveBlockedNoRun") : null}
+          reasonAs="hint"
           data-testid={saveStep === "submit" ? "submit-for-review" : "save-version"}
         >
           {saveStep === "submit" ? t("actions.submit") : t("actions.saveVersion")}
-        </Button></Tooltip>
+        </Button>
       ),
     });
   if (can("saveApproved"))

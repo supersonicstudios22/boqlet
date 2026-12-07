@@ -304,6 +304,7 @@
     "itemUnit": "the item's unit"
   },
   "setup": {
+    "lastAnswer": "A choice keeps at least one answer.",
     "intro": "Set up the questions of the Settings tab: wording, type, answers, follow-ups, and which section they are in. Items use a question's answer through the “setting” button on a field.",
     "otherSettings": "Other settings",
     "rowSub": "{type} · now {value}",

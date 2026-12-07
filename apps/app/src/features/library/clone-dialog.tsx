@@ -20,6 +20,7 @@ import { LIMITS } from "@/lib/limits";
  */
 export function CloneDialog({ preset, orgId, orgSlug }: { preset: Preset; orgId: string; orgSlug: string }) {
   const t = useTranslations("library.clone");
+  const tc = useTranslations("common");
   const message = useErrorMessage();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -79,7 +80,7 @@ export function CloneDialog({ preset, orgId, orgSlug }: { preset: Preset; orgId:
             )}
             <DialogFooter>
               <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-              <Button type="submit" disabled={!name.trim() || create.isPending} data-testid="clone-confirm">
+              <Button type="submit" disabled={!name.trim() || create.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="clone-confirm">
                 {t("confirm")}
               </Button>
             </DialogFooter>

@@ -10,6 +10,7 @@
     "sso": "Prijava"
   },
   "general": {
+    "saveNeeded": "Prvo unesite naziv organizacije i ispravnu veb adresu.",
     "readOnly": "Samo vlasnici i administratori mogu da menjaju ova podešavanja.",
     "identity": "Organizacija",
     "name": "Naziv",

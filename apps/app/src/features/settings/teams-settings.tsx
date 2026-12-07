@@ -104,6 +104,7 @@ export function TeamsSettings() {
 /** Create a team, or edit one (name, default role, members). */
 function TeamDialog({ team }: { team?: Team }) {
   const t = useTranslations("settings.teams");
+  const tc = useTranslations("common");
   const roles = useTranslations("projects.list.roles");
   const { org } = useOrg();
   const client = useQueryClient();
@@ -178,7 +179,7 @@ function TeamDialog({ team }: { team?: Team }) {
           </fieldset>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-            <Button type="submit" disabled={!name.trim() || save.isPending} data-testid="team-save">
+            <Button type="submit" disabled={!name.trim() || save.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="team-save">
               {t("save")}
             </Button>
           </DialogFooter>

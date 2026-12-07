@@ -1,4 +1,5 @@
 {
+  "nothingUnread": "Nema nepročitanih obaveštenja.",
   "open": "Otvori",
   "kinds": {
     "model_version_ready": "Model {model} v{version} je spreman",
