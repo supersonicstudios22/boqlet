@@ -246,32 +246,55 @@ def _schema_problems(doc: Any, kind: str, where: str) -> list[str]:
             for e in sorted(v.iter_errors(doc), key=lambda e: list(map(str, e.absolute_path)))[:25]]
 
 
-def _expr_problems(node: Any, path: str = "") -> list[str]:
-    """Syntax-check every expression in a preset (keys known to hold one), without evaluating, and every
-    user regex (a dictionary entry's or extractor's `regex`, a `matches` selector's value) against RE2's
-    rules and length cap (review A-35)."""
+def expr_faults(node: Any, path: str = "", owner: str | None = None) -> list[dict[str, Any]]:
+    """Every expression in a preset (keys known to hold one) that can't be read, without evaluating, and every
+    user regex (a dictionary entry's or extractor's `regex`, a `matches` selector's value) that breaks RE2's
+    rules or length cap (review A-35): `{"path", "id", "expr", "problem"}` each, `id` the outermost entry with an
+    id on the way (the item, calculated item or entry it belongs to; QA BUG-024)."""
     from .expr import syntax_problem
     from .user_regex import problem as regex_problem
-    out: list[str] = []
+    out: list[dict[str, Any]] = []
     if isinstance(node, dict):
         base = f"{path}[{node['id']}]" if isinstance(node.get("id"), str) else path
+        owner = owner if owner is not None else node["id"] if isinstance(node.get("id"), str) else None
         if node.get("op") == "matches" and isinstance(node.get("value"), str) and (p := regex_problem(node["value"])):
-            out.append(f"{base + '.' if base else ''}value: regex: {p}")
+            out.append({"path": f"{base + '.' if base else ''}value", "id": owner, "expr": node["value"], "problem": f"regex: {p}"})
         for k, v in node.items():
             here = f"{base}.{k}" if base else k
             if isinstance(v, str) and (k in EXPR_KEYS or (k == "quantity" and "from" in node)):
                 if (p := syntax_problem(v)):
-                    out.append(f"{here}: {p}")
+                    out.append({"path": here, "id": owner, "expr": v, "problem": p})
             elif k == "regex" and isinstance(v, str):
                 if (p := regex_problem(v)):
-                    out.append(f"{here}: regex: {p}")
+                    out.append({"path": here, "id": owner, "expr": v, "problem": f"regex: {p}"})
             elif k == "lineKey" and isinstance(v, list):
-                out += [f"{here}: {p}" for s in v if isinstance(s, str) and (p := syntax_problem(s))]
+                out += [{"path": here, "id": owner, "expr": x, "problem": p}
+                        for x in v if isinstance(x, str) and (p := syntax_problem(x))]
             else:
-                out += _expr_problems(v, here)
+                out += expr_faults(v, here, owner)
     elif isinstance(node, list):
         for x in node:
-            out += _expr_problems(x, path)
+            out += expr_faults(x, path, owner)
+    return out
+
+
+def _expr_problems(node: Any, path: str = "") -> list[str]:
+    """`expr_faults` as messages."""
+    return [f"{fault['path']}: {fault['problem']}" for fault in expr_faults(node, path)]
+
+
+def rule_set_faults(flat: dict[str, Any]) -> list[dict[str, Any]]:
+    """The formulas of a flattened rule set that can't be read: its entries' expressions (`expr_faults`, with the
+    `collection` they are in: items, derived, manual…) and its formula slots' answers (`collection: "params"`).
+    For a run that met one (QA BUG-024); saving one is refused by `check`."""
+    from .expr import syntax_problem
+    out = [{**fault, "collection": fault["path"].split(".")[0].split("[")[0]}
+           for fault in expr_faults({k: v for k, v in flat.items() if k not in ("id", "params")})]
+    for name, slot in (flat.get("params") or {}).items():
+        values = [slot.get("value")] if slot.get("type") == "formula" else []
+        values += [c.get("value") for c in slot.get("choices") or []]
+        out += [{"path": f"params.{name}", "id": name, "expr": v, "problem": p, "collection": "params"}
+                for v in values if isinstance(v, str) and (p := syntax_problem(v))]
     return out
 
 

@@ -21,6 +21,7 @@ import jsonschema
 from . import __version__, presets, service
 from .diff import compare
 from .export_formats import FORMATS
+from .expr import ExprError
 from .geometry import load_meshes, save_meshes
 from .invariants import InvariantError
 from .parse import PARSE_FORMAT, IfcFileError, damaged_at, parse_file, sha256
@@ -211,6 +212,24 @@ def _load_models(job: dict[str, Any], storage: Storage) -> list[dict[str, Any]]:
     return models
 
 
+COLLECTIONS = {"items": "item", "derived": "calculated item", "manual": "manual item", "params": "slot"}
+
+
+def _formula_error(exc: ExprError, flat: dict[str, Any]) -> JobError:
+    """A run met a formula the evaluator can't read (QA BUG-024): which entry of the rule set holds it and what
+    to do, with the values in `details` for the app's own sentence. The run's error was the parser's text alone."""
+    faults = presets.rule_set_faults(flat)
+    fault = next((f for f in faults if repr(f["expr"]) in str(exc)), faults[0] if faults else None)
+    if fault is None:
+        return JobError("invalid_formula", f"A formula of this run could not be calculated: {exc}. Correct it, then generate again.",
+                        details={"where": "unknown", "problem": str(exc)})
+    kind = COLLECTIONS.get(fault["collection"])
+    owner = f"{kind} '{fault['id']}'" if kind and fault.get("id") else fault["path"]
+    return JobError("invalid_formula", f"The rule set's {owner} has a formula that can't be read ({fault['path']}): {fault['expr']}. "
+                    "Correct it in the rule set, then generate again.",
+                    details={"where": "ruleSet", "ruleSetId": flat.get("id"), **fault})
+
+
 def _run(job: dict[str, Any], storage: Storage, prefix: str, progress: Progress) -> Output:
     output, _ = _run_result(job, storage, prefix, progress)
     return output, {}
@@ -251,13 +270,23 @@ def _run_result(job: dict[str, Any], storage: Storage, prefix: str, progress: Pr
 
     for model in job["models"]:
         if problems := presets.scope_problems(model.get("scope") or {}):
-            raise JobError("invalid_input", f"The scope of model {model.get('name') or model.get('id')}: {problems[0]}")
+            name = model.get("name") or model.get("id")
+            faults = presets.scope_faults(model["scope"])
+            if faults and problems[0].startswith(faults[0]["path"] + ": "):
+                # QA BUG-024: a scope stored before its expressions were checked on save (BUG-021)
+                fault = faults[0]
+                raise JobError("invalid_formula", f"The scope of model {name} has a rule that can't be read ({fault['side']}, "
+                               f"rule {fault['rule']}): {fault['expr']}. Correct the model's scope, then generate again.",
+                               details={"where": "scope", "modelId": model.get("id"), "model": name, **fault})
+            raise JobError("invalid_input", f"The scope of model {name}: {problems[0]}")
     if models is None:
         models = _load_models(job, storage)
     try:
         result = get_boq(models, flat, classifications, dictionaries, job.get("resolution"), decisions,
                          federation=job.get("federation"), progress=progress, manual_items=manual_items,
                          unit_system=unit_system)
+    except ExprError as exc:
+        raise _formula_error(exc, flat) from exc
     except InvariantError as exc:            # review B-01: the result can't be stored; running again gives the same
         raise JobError("result_invalid", f"The engine's result breaks its own rules: {exc}") from exc
     if check_result:

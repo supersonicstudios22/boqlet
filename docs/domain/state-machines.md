@@ -75,6 +75,11 @@ started earlier that finishes later doesn't replace it. Generate while a run is 
 that run when the inputs are the same, else starts a new one beside it (TF-094). A failed or
 cancelled run is audited as `run.failed` / `run.cancelled`.
 
+A failed run's `error.code` is the job's. `invalid_formula`: the run met a formula or a scope expression the
+engine can't read (one stored before saving checked it); the message names the rule set's item or slot, or the
+model and its scope rule, and what to do, and `error.details` carries them as values (`Run.error` in the
+contract, QA BUG-024). A manual line's unreadable formula never fails a run: its line is flagged (BUG-030).
+
 ## BoqRevision (working and saved versions, P29)
 
 ```mermaid

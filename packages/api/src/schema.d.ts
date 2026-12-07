@@ -6244,6 +6244,7 @@ export interface components {
                 name: string;
             }[];
             engineVersion?: string;
+            /** @description A failed run's error. `code` `invalid_formula` (QA BUG-024): the run met a formula or scope expression the engine can't read; `message` names where and what to do, and `details` carries the same as values: `where` (`ruleSet`, `scope` or `unknown`), `expr` (the text), `problem` (the parser's reason), `path`; for `ruleSet` also `ruleSetId`, `collection` (`items`, `derived`, `manual`, `params`…) and `id` (the item or slot); for `scope` also `modelId`, `model` (its name), `side` (`exclude` or `include`) and `rule` (its number from 1). Other codes: `invalid_input`, `result_invalid`, `engine_unavailable`… */
             error?: components["schemas"]["Error"];
             createdBy?: components["schemas"]["UserRef"];
             /** Format: date-time */

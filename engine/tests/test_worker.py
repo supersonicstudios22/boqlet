@@ -314,3 +314,55 @@ def test_an_isolated_parse_succeeds_and_relays_progress(tmp_path, monkeypatch):
     result = worker_http.execute_isolated(job, lambda stage, pct, message: stages.append(stage), threading.Event())
     assert result["status"] == "succeeded", result
     assert "geometry" in stages and storage.exists(result["output"]["artifacts"]["parsedKey"])
+
+
+def _duplex_run(monkeypatch, tmp_path, duplex_parsed, **job):
+    """A run job on the session's Duplex parse (the models are handed over as loaded)."""
+    from ifc_boq import worker
+    monkeypatch.setattr(worker, "_load_models", lambda job, storage: [{**m, "parsed": duplex_parsed, "meshes": None} for m in job["models"]])
+    rules, _ = presets.load_rule_set("as-modelled")
+    code_list, mapping = presets.load_classification("acme-cost-codes")
+    data = {"models": [{"id": "v1", "name": "Architecture", "fileName": "Duplex_A.ifc"}], "ruleSet": {"doc": rules},
+            "classifications": [{"codeList": code_list, "map": mapping}], "dictionaries": [presets.load_dictionary("global-seed")],
+            "resolution": presets.resolution(), "federation": presets.federation(), **job}
+    return execute(envelope("run", data, "r/"), LocalStorage(tmp_path))
+
+
+def test_a_run_on_a_stored_scope_that_cannot_be_read_names_the_model_and_the_rule(tmp_path):
+    """QA BUG-024 (and BUG-021's stored copies): the run failed `invalid_input` "Unexpected None at 8 in 'length >'",
+    naming neither the model nor its scope. It names both, says what to do, and carries them as values."""
+    rules, _ = presets.load_rule_set("as-modelled")
+    job = {"models": [{"id": "v", "name": "Architecture", "parsedKey": "missing.json.gz",
+                       "scope": {"exclude": [{"ifcClass": "IfcFurnishingElement"}, {"expr": "length >"}]}}], "ruleSet": {"doc": rules}}
+    error = execute(envelope("run", job, "r/"), LocalStorage(tmp_path))["error"]
+    assert error["code"] == "invalid_formula" and error["retryable"] is False
+    assert error["details"] == {"where": "scope", "modelId": "v", "model": "Architecture", "side": "exclude", "rule": 2,
+                                "path": "exclude/1/expr", "expr": "length >",
+                                "problem": "The expression ends too early, at 8 in 'length >'"}
+    assert error["message"] == ("The scope of model Architecture has a rule that can't be read (exclude, rule 2): length >. "
+                                "Correct the model's scope, then generate again.")
+
+
+def test_a_run_on_a_rule_whose_formula_cannot_be_read_names_the_rule(tmp_path, monkeypatch, duplex_parsed):
+    """QA BUG-024: a run that still meets a formula it can't read (a rule set stored before the check, an answer) says
+    which item or slot of the rule set and what to do, never only the parser's text."""
+    rules, _ = presets.load_rule_set("as-modelled")
+    broken = json.loads(json.dumps(rules))
+    walls = next(item for item in broken["items"] if item["id"] == "walls")
+    walls["match"] = {"all": [walls["match"], {"expr": "height >"}]}
+    failed = _duplex_run(monkeypatch, tmp_path, duplex_parsed, ruleSet={"doc": broken})
+    assert failed["status"] == "failed", failed.get("output")
+    error = failed["error"]
+    assert error["code"] == "invalid_formula" and error["retryable"] is False
+    assert error["details"]["where"] == "ruleSet" and error["details"]["collection"] == "items" and error["details"]["id"] == "walls"
+    assert error["details"]["expr"] == "height >" and error["details"]["ruleSetId"] == "as-modelled"
+    assert "ends too early" in error["details"]["problem"]
+    assert error["message"].startswith("The rule set's item 'walls' has a formula that can't be read")
+    assert error["message"].endswith("Correct it in the rule set, then generate again.")
+
+
+def test_a_stored_manual_line_with_an_unreadable_formula_does_not_fail_the_run(tmp_path, monkeypatch, duplex_parsed):
+    """QA BUG-030 through the worker: the run succeeds and the line is flagged."""
+    done = _duplex_run(monkeypatch, tmp_path, duplex_parsed,
+                       manualItems=[{"id": "bad", "kind": "other", "description": "Bad formula", "unit": "m2", "formula": "1 +* 2"}])
+    assert done["status"] == "succeeded", done
