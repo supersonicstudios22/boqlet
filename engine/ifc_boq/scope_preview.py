@@ -22,7 +22,7 @@ from typing import Any
 from .log import CalcLog
 from .measure import build as measure
 from .names import Resolver
-from .presets import scope_problems
+from .presets import scope_faults, scope_problems
 from .rules import select
 
 CACHE_SIZE = 2          # measured parses kept (a large model's elements take tens of MB)
@@ -73,7 +73,9 @@ def preview(scope: dict[str, Any], elements: list[dict[str, Any]], rv: Resolver)
         for sel in selectors:
             problems = scope_problems({side: [sel]})
             if problems:
-                rows.append({"problem": problems[0]})
+                # an expression that can't be read: its reason alone, the row is the rule (QA BUG-021)
+                faults = scope_faults({side: [sel]})
+                rows.append({"problem": faults[0]["problem"] if faults and problems[0].startswith(faults[0]["path"] + ": ") else problems[0]})
                 continue
             try:
                 classes = Counter(e["ifc_class"] for e in elements if select(sel, e, rv.expr))

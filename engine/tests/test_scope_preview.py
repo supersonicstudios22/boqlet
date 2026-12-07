@@ -54,6 +54,9 @@ def test_a_rule_that_selects_nothing_says_so_and_a_refused_rule_gets_its_problem
     assert nothing == {"count": 0, "classes": []}
     assert set(refused) == {"problem"} and refused["problem"]
     assert got["include"] == []
+    # an expression that can't be read: the reason alone, without a path (the row is the rule; QA BUG-021)
+    cut = call(storage, seed, {"exclude": [{"ifcClass": "IfcWall"}, {"expr": "length >"}]})["exclude"][1]
+    assert cut == {"problem": "The expression ends too early, at 8 in 'length >'"}
 
 
 def test_logic_trees_select_as_federation_does(storage, seed, classes):
