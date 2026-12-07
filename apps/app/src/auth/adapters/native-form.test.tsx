@@ -97,6 +97,39 @@ describe("native sign-in form", () => {
     host.remove();
   });
 
+  // QA BUG-132 (contract C128): asked with `askCode`, the two-step code question is a 200, not a 401 the browser logs.
+  it("BUG-132: the first attempt asks for the code question as a 200; the code is sent without `askCode`", async () => {
+    search = "";
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (!String(url).endsWith("/auth/sign-in")) return Response.json({ signedIn: false });
+        bodies.push(JSON.parse(String(init?.body)));
+        return bodies.length === 1 ? Response.json({ codeRequired: true }) : new Response("{}", { status: 500 });
+      }),
+    );
+    const { nativeAuthAdapter } = await import("./native");
+    const Page = nativeAuthAdapter.SignInPage!;
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => root!.render(<Page />));
+    const submit = host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!;
+    host.querySelector<HTMLInputElement>('input[name="email"]')!.value = "two.step@example.test";
+    host.querySelector<HTMLInputElement>('input[name="password"]')!.value = "a long password for the test";
+    await act(async () => submit.form!.requestSubmit());
+    expect(bodies[0]).toMatchObject({ askCode: true, askTakeover: true });
+    expect(bodies[0]).not.toHaveProperty("code");
+    expect(host.querySelector("[data-testid=mfa-code]")).not.toBeNull();
+    expect(host.querySelector('main [role="alert"]')).toBeNull();
+    host.querySelector<HTMLInputElement>("[data-testid=mfa-code] input")!.value = "123456";
+    await act(async () => submit.form!.requestSubmit());
+    expect(bodies[1]).toMatchObject({ code: "123456", askTakeover: true });
+    expect(bodies[1]).not.toHaveProperty("askCode");
+    host.remove();
+  });
+
   it("C-28: the set-password form names the link's address, checks the length in words, and signs in", async () => {
     search = `token=${"t".repeat(43)}`;
     const calls: { url: string; body: Record<string, unknown> }[] = [];

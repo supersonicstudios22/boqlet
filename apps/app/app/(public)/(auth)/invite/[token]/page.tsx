@@ -27,14 +27,17 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
   const client = useQueryClient();
   const returnTo = `/invite/${token}`;
 
+  // What the link is, as an answer: a link that is no invitation (mistyped, cut, replaced by a resend) is
+  // `200 {found: false}`, not a 404 the browser logs as a failed request (QA BUG-132, contract C128).
   const preview = useQuery({
     queryKey: ["invitation", token],
-    queryFn: async () => (await api.GET("/invitations/{token}", { params: { path: { token } } })).data!,
+    queryFn: async () => (await api.GET("/invitations/{token}/state", { params: { path: { token } } })).data!,
     throwOnError: false,
     retry: false,
   });
+  const inv = preview.data?.found ? preview.data.invitation : undefined;
 
-  usePageTitle(1, preview.data ? t("title", { org: preview.data.orgName }) : null);
+  usePageTitle(1, inv ? t("title", { org: inv.orgName }) : null);
 
   const accept = useMutation({
     mutationFn: async () => {
@@ -60,7 +63,6 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
     onError: () => {},
   });
 
-  const inv = preview.data;
   const emailMismatch =
     session.status === "authenticated" && inv && session.email && session.email.toLowerCase() !== inv.email.toLowerCase();
 
@@ -68,7 +70,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
     <main>
       <div className="flex flex-col gap-6" data-testid="invitation">
         {preview.isPending && <p className="text-muted-foreground">{t("loading")}</p>}
-        {preview.isError && (
+        {(preview.isError || (preview.data && !inv)) && (
           <p role="alert" className="prose-text">
             {t("notFound")}
           </p>

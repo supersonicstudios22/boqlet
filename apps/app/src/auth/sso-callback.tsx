@@ -61,13 +61,20 @@ export function SsoCallback() {
           ...(first ? { code } : {}),
           // `askTakeover`: another active session is a 200 with it, a question and not a failed request (BUG-117).
           ...(takeover ? { takeover: true } : { askTakeover: true }),
-          ...(mfaCode ? { mfaCode } : {}),
+          // `askCode`: the two-step code question is a 200 with `codeRequired` too, not `401 mfa_required` (BUG-132).
+          ...(mfaCode ? { mfaCode } : { askCode: true }),
           deviceLabel: "Web browser",
         }),
       });
       if (response.ok) {
-        const { returnTo, activeSession } = (await response.json()) as { returnTo?: string; activeSession?: ActiveSession };
-        // Signed in is a 201; a 200 with `activeSession` is the takeover question (contract C127).
+        const { returnTo, activeSession, codeRequired } = (await response.json()) as { returnTo?: string; activeSession?: ActiveSession; codeRequired?: boolean };
+        // Signed in is a 201; a 200 is a question (`SignInQuestion`): the account's two-step code (contract C128) or
+        // the takeover (contract C127).
+        if (response.status === 200 && codeRequired) {
+          secondFactor.current = undefined;
+          setOutcome({ kind: "code" });
+          return;
+        }
         if (response.status === 200 && activeSession) {
           setOutcome({ kind: "conflict", active: activeSession });
           return;

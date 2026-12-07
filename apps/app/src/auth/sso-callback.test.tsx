@@ -56,11 +56,11 @@ describe("SSO callback", () => {
       }),
     );
     const host = await render();
-    expect(bodies).toEqual([{ state: "the-state", code: "the-code", askTakeover: true, deviceLabel: "Web browser" }]);
+    expect(bodies).toEqual([{ state: "the-state", code: "the-code", askTakeover: true, askCode: true, deviceLabel: "Web browser" }]);
     expect(host.querySelector("[data-testid=takeover-question]")!.textContent)
       .toContain("You're signed in on Firefox on Windows, last active 5 minutes ago.");
     await act(async () => host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!.click());
-    expect(bodies[1]).toEqual({ state: "the-state", takeover: true, deviceLabel: "Web browser" });
+    expect(bodies[1]).toEqual({ state: "the-state", takeover: true, askCode: true, deviceLabel: "Web browser" });
     host.remove();
   });
 
@@ -79,7 +79,7 @@ describe("SSO callback", () => {
     const host = await render();
     expect(host.querySelector("[data-testid=takeover-question]")!.textContent).toContain("You're signed in on Firefox on Windows");
     await act(async () => host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!.click());
-    expect(bodies[1]).toEqual({ state: "the-state", takeover: true, deviceLabel: "Web browser" });
+    expect(bodies[1]).toEqual({ state: "the-state", takeover: true, askCode: true, deviceLabel: "Web browser" });
     host.remove();
   });
 
@@ -87,7 +87,8 @@ describe("SSO callback", () => {
   it("asks for the account's code, sends it with the state, says a wrong one, and keeps it for the takeover", async () => {
     const bodies: Record<string, unknown>[] = [];
     const answers = [
-      () => Response.json({ code: "mfa_required", message: "Code." }, { status: 401 }),
+      // QA BUG-132 (contract C128): asked with `askCode`, the code question is a 200, not `401 mfa_required`.
+      () => Response.json({ codeRequired: true }),
       () => Response.json({ code: "mfa_invalid", message: "Wrong." }, { status: 401 }),
       () => Response.json({ code: "session_active", message: "Active.", activeSession: { id: "s", status: "active", deviceLabel: "Firefox on Windows", lastSeenAt: "2026-12-01T10:00:00Z" } }, { status: 409 }),
       () => Response.json({ session: { id: "n", status: "active" }, returnTo: "/acme" }, { status: 201 }),
@@ -100,7 +101,7 @@ describe("SSO callback", () => {
       }),
     );
     const host = await render();
-    expect(bodies).toEqual([{ state: "the-state", code: "the-code", askTakeover: true, deviceLabel: "Web browser" }]);
+    expect(bodies).toEqual([{ state: "the-state", code: "the-code", askTakeover: true, askCode: true, deviceLabel: "Web browser" }]);
     expect(host.querySelector("[data-testid=sso-mfa]")!.textContent).toContain(auth.sso.mfa);
     // The form is drawn again after each answer: always the current one.
     const submit = async (value: string) => {

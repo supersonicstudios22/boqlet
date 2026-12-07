@@ -132,7 +132,10 @@ for (const id of ids) {
   // Checks per browser (each screen family summarised; details in the evidence file).
   const axeBad = out.filter((r) => (r.axe ?? []).length);
   t.ok(axeBad.length === 0, `${id}: no serious or critical axe violation`, axeBad.map((r) => `${r.name}: ${r.axe.map((v) => v.id).join(",")}`).slice(0, 20));
-  const consoleBad = out.filter((r) => (r.problems ?? []).length);
+  // A project that isn't there stays a 404 (D322: the app doesn't ask that question on purpose, and the 404 also hides
+  // projects the caller may not see): on the not-found screen the browser's line for that one answer is expected.
+  const expected = (r, p) => r.name === "not-found" && /^console .*status of 404/.test(p);
+  const consoleBad = out.map((r) => ({ ...r, problems: (r.problems ?? []).filter((p) => !expected(r, p)) })).filter((r) => r.problems.length);
   t.ok(consoleBad.length === 0, `${id}: no console error, page error or failed request`, consoleBad.map((r) => `${r.name}: ${r.problems[0]}`).slice(0, 20));
   const http = out.filter((r) => (r.http4xx ?? []).filter((x) => !(r.name === "not-found" && /^404/.test(x))).length);
   t.ok(http.length === 0, `${id}: no unexpected 4xx answers`, http.map((r) => `${r.name}: ${r.http4xx.join("; ")}`).slice(0, 20));

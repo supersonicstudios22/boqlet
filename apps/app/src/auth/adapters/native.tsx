@@ -316,15 +316,23 @@ function NativeForm({ setup }: { setup: boolean }) {
         : await authPost("/auth/sign-in", {
             // `askTakeover`: another active session is a 200 with it, a question and not a failed request (BUG-117).
             email: data.get("email"), password: data.get("password"), takeover: conflict, ...(conflict ? {} : { askTakeover: true }), deviceLabel: "Web browser",
-            ...(needsCode ? { code: data.get("code") } : {}),
+            // `askCode`: the two-step code question is a 200 with `codeRequired` too, not `401 mfa_required` (BUG-132).
+            ...(needsCode ? { code: data.get("code") } : { askCode: true }),
           });
       if (setup && response.status === 204) {
         // Review D-47: a link doesn't sign in an account with two-step sign-in; it signs in with its code.
         window.location.replace("/sign-in?reason=password_set_two_step");
         return;
       }
-      // Signed in is a 201; a 200 with `activeSession` is the takeover question (contract C127).
-      const asks = !setup && response.status === 200 ? (await response.clone().json().catch(() => ({})) as { activeSession?: ActiveSessionInfo }).activeSession : undefined;
+      // Signed in is a 201; a 200 is a question (`SignInQuestion`): `codeRequired` asks for the account's two-step
+      // code (contract C128), `activeSession` is the takeover question (contract C127).
+      const question = !setup && response.status === 200 ? (await response.clone().json().catch(() => ({})) as { activeSession?: ActiveSessionInfo; codeRequired?: boolean }) : {};
+      if (question.codeRequired) {
+        setNeedsCode(true);
+        setError("");
+        return;
+      }
+      const asks = question.activeSession;
       if (asks) {
         setConflict(true);
         setActive(asks);
