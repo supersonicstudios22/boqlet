@@ -350,33 +350,42 @@ function CurrentRunSummary({ run, base, relative, figuresOnly = false }: { run: 
     <div className="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-4 gap-y-1" data-testid="current-run" data-status={run.status} data-run={run.id}>
       {/* "generated …" gives way first, in full on hover; the line count never does (G-041): the summary can't get
           narrower than its count, and what doesn't fit beside it wraps to the next line (QA BUG-034). */}
-      <span className="flex max-w-full items-baseline gap-x-1 tabular-nums" title={t("summary", { lines, when })} data-testid="run-summary">
-        <span className="shrink-0 whitespace-nowrap" data-testid="run-line-count">
-          {t("lineCount", { lines })}
+      <Tooltip content={t("summary", { lines, when })}>
+        <span className="flex max-w-full items-baseline gap-x-1 tabular-nums" data-testid="run-summary">
+          <span className="shrink-0 whitespace-nowrap" data-testid="run-line-count">
+            {t("lineCount", { lines })}
+          </span>
+          <span className="min-w-0 truncate" data-testid="run-generated">
+            {t("generatedWhen", { when })}
+          </span>
         </span>
-        <span className="min-w-0 truncate" data-testid="run-generated">
-          {t("generatedWhen", { when })}
-        </span>
-      </span>
+      </Tooltip>
       {figuresOnly ? null : status.complete ? (
         <span className="label-caps shrink-0" data-testid="run-complete">
           <Check aria-hidden className="mr-1 inline size-3" />
           {t("status.complete")}
         </span>
       ) : (
-        <Link href={`${base}?tab=questions`} className="max-w-full truncate text-link hover:underline" title={t("needsInput", { count: status.blocking })} data-testid="needs-input">
-          {t("needsInput", { count: status.blocking })}
-        </Link>
+        // A figure cut to the room left reads in full in a tooltip, not a native title (C-52: under 20 of those).
+        <Tooltip content={t("needsInput", { count: status.blocking })}>
+          <Link href={`${base}?tab=questions`} className="max-w-full truncate text-link hover:underline" data-testid="needs-input">
+            {t("needsInput", { count: status.blocking })}
+          </Link>
+        </Tooltip>
       )}
       {!figuresOnly && status.toConfirm > 0 && (
-        <span className="max-w-full truncate tabular-nums text-muted-foreground" title={t("toConfirm", { count: status.toConfirm })} data-testid="run-to-confirm">
-          {t("toConfirm", { count: status.toConfirm })}
-        </span>
+        <Tooltip content={t("toConfirm", { count: status.toConfirm })}>
+          <span className="max-w-full truncate tabular-nums text-muted-foreground" data-testid="run-to-confirm">
+            {t("toConfirm", { count: status.toConfirm })}
+          </span>
+        </Tooltip>
       )}
       {!figuresOnly && status.optional > 0 && (
-        <Link href={`${base}?tab=questions`} className="max-w-full truncate text-link hover:underline" title={t("optional", { count: status.optional, models: status.aboutModels })} data-testid="models-to-check" data-optional={status.optional} data-models={status.aboutModels}>
-          {t("optional", { count: status.optional, models: status.aboutModels })}
-        </Link>
+        <Tooltip content={t("optional", { count: status.optional, models: status.aboutModels })}>
+          <Link href={`${base}?tab=questions`} className="max-w-full truncate text-link hover:underline" data-testid="models-to-check" data-optional={status.optional} data-models={status.aboutModels}>
+            {t("optional", { count: status.optional, models: status.aboutModels })}
+          </Link>
+        </Tooltip>
       )}
     </div>
   );
