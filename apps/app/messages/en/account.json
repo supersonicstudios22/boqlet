@@ -17,6 +17,12 @@
   "orgs": "My organisations",
   "noOrgs": "You're not in an organisation.",
   "leave": "Leave",
+  "twoStepHold": {
+    "required": "An organisation you belong to requires two-step sign-in. Turn it on here to go on: until then nothing else in the app opens.",
+    "link": "Go to two-step sign-in",
+    "done": "Two-step sign-in is on. Keep your recovery codes somewhere safe, then go on.",
+    "continue": "Continue"
+  },
   "twoStep": {
     "title": "Two-step sign-in",
     "off": "Off. Signing in needs only your password.",

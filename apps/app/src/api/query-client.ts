@@ -16,6 +16,9 @@ export function isHandledGlobally(error: unknown): boolean {
 const STATE_CONFLICTS = new Set(["revision_locked", "revision_in_review", "invalid_transition", "boq_confirmed", "boq_archived", "project_archived", "model_archived", "preset_archived", "draft_conflict"]);
 const isStateConflict = (error: { code: string }) => STATE_CONFLICTS.has(error.code);
 
+/** The org requires two-step sign-in and the account has none: every call is refused until it is on (QA BUG-015). */
+const isTwoStepHold = (error: { status: number; code: string }) => error.status === 403 && error.code === "mfa_required_by_org";
+
 /**
  * The default `throwOnError`: nothing is thrown to an error boundary. It also marks the queries whose 404 is
  * the page's; a query that reads only a part of a page says `throwOnError: false` and keeps its 404 to itself.
@@ -31,6 +34,7 @@ export function makeQueryClient(): QueryClient {
         if (!isApiError(error)) return;
         const h = globalErrorHandlers();
         if (error.status === 401) h.unauthorized(error);
+        else if (isTwoStepHold(error)) h.twoStepRequired(error);
         else if (error.status === 402) h.limitReached(error);
         else if (error.status === 409 && isStateConflict(error)) {
           h.conflict(error);
@@ -47,6 +51,7 @@ export function makeQueryClient(): QueryClient {
         if (!isApiError(error)) return;
         const h = globalErrorHandlers();
         if (error.status === 401) h.unauthorized(error);
+        else if (isTwoStepHold(error)) h.twoStepRequired(error);
         else if (error.status === 402) h.limitReached(error);
         else if (error.status === 409 && isStateConflict(error)) {
           // A mutation that explains its own conflicts inline (meta.ownConflicts) gets no toast.

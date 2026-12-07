@@ -17,6 +17,12 @@
   "orgs": "Moje organizacije",
   "noOrgs": "Niste član nijedne organizacije.",
   "leave": "Napusti",
+  "twoStepHold": {
+    "required": "Organizacija čiji ste član zahteva prijavu u dva koraka. Uključite je ovde da biste nastavili: do tada se ništa drugo u aplikaciji ne otvara.",
+    "link": "Idi na prijavu u dva koraka",
+    "done": "Prijava u dva koraka je uključena. Sačuvajte kodove za oporavak na sigurnom mestu, pa nastavite.",
+    "continue": "Nastavi"
+  },
   "twoStep": {
     "title": "Prijava u dva koraka",
     "off": "Isključena. Za prijavu je potrebna samo lozinka.",

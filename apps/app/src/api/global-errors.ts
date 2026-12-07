@@ -3,7 +3,7 @@ import type { ApiError } from "./errors";
 /**
  * What the app does with errors no screen handles itself (architecture.md, data layer rule 6):
  * 401 → sign in again; 402 → the limit dialog (F14; called by the API client for every call, `errors.ts`); 409 → a toast and a refetch; anything else
- * on a mutation → a toast with the translated error. 404 on a query is reported to the route's
+ * on a mutation → a toast with the translated error. `403 mfa_required_by_org` → the account page's two-step section. 404 on a query is reported to the route's
  * `NotFoundGate` (`not-found.ts`), which shows the not-found page.
  *
  * The handlers are registered by the components that own them (the auth adapter, the limit
@@ -14,6 +14,8 @@ export interface GlobalErrorHandlers {
   limitReached(error: ApiError): void;
   conflict(error: ApiError): void;
   failed(error: ApiError): void;
+  /** `403 mfa_required_by_org`: the person's organisation requires two-step sign-in and their account has none (QA BUG-015). */
+  twoStepRequired(error: ApiError): void;
 }
 
 const fallback: GlobalErrorHandlers = {
@@ -28,6 +30,7 @@ const fallback: GlobalErrorHandlers = {
   limitReached: () => {},
   conflict: () => {},
   failed: () => {},
+  twoStepRequired: () => {},
 };
 
 const handlers: GlobalErrorHandlers = { ...fallback };

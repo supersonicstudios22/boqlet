@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
@@ -27,12 +27,22 @@ import { signedOut } from "@/auth";
 import { EmailPreferences } from "@/features/notifications/email-preferences";
 import { ProfileForm } from "@/features/account/profile-form";
 import { TwoStepSignIn } from "@/features/account/two-step";
+import { TwoStepHold } from "@/features/account/two-step-hold";
+import { heldForTwoStep, subscribeTwoStepHold } from "@/api/two-step-hold";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { usePageTitle } from "@/lib/page-title";
 
 /** S04 inside the app's chrome (review C-48): the left navigation and top bar of the org last opened. */
 export default function AccountRoute() {
+  // QA BUG-015: held at two-step sign-in, the org's chrome can load nothing: the page alone, as for someone in no org.
+  const held = useSyncExternalStore(subscribeTwoStepHold, heldForTwoStep, () => false);
+  if (held)
+    return (
+      <main id="main" className="mx-auto max-w-3xl px-6 py-8">
+        <AccountPage held />
+      </main>
+    );
   return (
     <LastOrgShell>
       <AccountPage />
@@ -41,7 +51,7 @@ export default function AccountRoute() {
 }
 
 /** S04: my name and language, email notifications (F13), my organisations, leaving one, deleting the account (F01). */
-function AccountPage() {
+function AccountPage({ held = false }: { held?: boolean }) {
   const t = useTranslations("account");
   usePageTitle(2, t("title"));
   const roles = useTranslations("common.roles");
@@ -61,6 +71,7 @@ function AccountPage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-10">
       <h1 className="text-title">{t("title")}</h1>
+      {held && <TwoStepHold />}
       {me.isError && <InlineError error={me.error} onRetry={() => me.refetch()} />}
       {me.isPending && <LoadingLines />}
       {me.data && <ProfileForm user={me.data.user} />}

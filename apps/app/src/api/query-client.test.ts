@@ -42,3 +42,44 @@ describe("409 handling", () => {
     }
   });
 });
+
+/**
+ * QA BUG-015: `403 mfa_required_by_org` (the org requires two-step sign-in, the account has none) is handled once,
+ * globally: on to the account page. Every panel used to show the refusal with a "Try again" that could only fail.
+ */
+describe("403 mfa_required_by_org", () => {
+  it("a query's refusal is handed to the two-step handler, once per failure and without a retry", async () => {
+    const twoStepRequired = vi.fn();
+    off.push(registerGlobalErrorHandler("twoStepRequired", twoStepRequired));
+    const client = makeQueryClient();
+    const queryFn = vi.fn(async () => {
+      throw new ApiError(403, "mfa_required_by_org", "");
+    });
+    await client.fetchQuery({ queryKey: ["orgs"], queryFn }).catch(() => {});
+    expect(twoStepRequired).toHaveBeenCalledTimes(1);
+    expect(queryFn).toHaveBeenCalledTimes(1);
+  });
+  it("a mutation's too, in place of the error toast; another 403 is not", async () => {
+    const twoStepRequired = vi.fn();
+    const failed = vi.fn();
+    off.push(registerGlobalErrorHandler("twoStepRequired", twoStepRequired), registerGlobalErrorHandler("failed", failed));
+    const client = makeQueryClient();
+    const refuse = (code: string) =>
+      client.getMutationCache().build(client, { mutationFn: async () => { throw new ApiError(403, code, ""); } }).execute(undefined).catch(() => {});
+    await refuse("mfa_required_by_org");
+    expect([twoStepRequired.mock.calls.length, failed.mock.calls.length]).toEqual([1, 0]);
+    await refuse("forbidden");
+    expect([twoStepRequired.mock.calls.length, failed.mock.calls.length]).toEqual([1, 1]);
+  });
+  it("the hold is kept until released, and its address carries the way back", async () => {
+    const { heldForTwoStep, holdForTwoStep, releaseTwoStepHold, subscribeTwoStepHold, twoStepHoldUrl } = await import("./two-step-hold");
+    const seen = vi.fn();
+    off.push(subscribeTwoStepHold(seen));
+    holdForTwoStep();
+    holdForTwoStep();
+    expect([heldForTwoStep(), seen.mock.calls.length]).toEqual([true, 1]);
+    releaseTwoStepHold();
+    expect([heldForTwoStep(), seen.mock.calls.length]).toEqual([false, 2]);
+    expect(twoStepHoldUrl("/acme/projects/p?tab=models")).toBe("/account?returnTo=%2Facme%2Fprojects%2Fp%3Ftab%3Dmodels#two-step");
+  });
+});
