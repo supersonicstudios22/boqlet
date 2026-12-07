@@ -22,10 +22,10 @@
  ],
  "timing": {
   "parseSeconds": {
-   "S07": 64.3
+   "S07": 72.7
   },
-  "runSeconds": 1.36,
-  "totalSeconds": 69.26
+  "runSeconds": 0.7,
+  "totalSeconds": 75.63
  },
  "outcome": "result",
  "status": "needs_input",
@@ -35,17 +35,17 @@
  },
  "counts": {
   "elements": 454,
-  "measuredElements": 188,
+  "measuredElements": 191,
   "excludedElements": 0,
-  "unmatchedElements": 69,
-  "lines": 92,
+  "unmatchedElements": 66,
+  "lines": 94,
   "flaggedLines": 28,
   "decisionsApplied": 0,
-  "questions": 59,
+  "questions": 57,
   "blockingQuestions": 8,
   "warnings": 15
  },
- "peakMemoryMB": 1537.1,
+ "peakMemoryMB": 1540.6,
  "versions": {
   "python": "3.10.7",
   "ifcopenshell": "0.9.0"

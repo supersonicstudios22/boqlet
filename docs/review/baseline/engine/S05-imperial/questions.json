@@ -39,7 +39,12 @@
    "unit": "m",
    "used": "reported",
    "unitError": false,
-   "scale": null
+   "scale": null,
+   "display": {
+    "unit": "ft",
+    "reported": 1.8,
+    "geometry": 1.617
+   }
   },
   "message": "3 x IfcWall 'Party Wall - CMU Residential Unit Dimising Wall': the file says 0.55 m thick; the geometry measures 0.493 m (-10%; -16% to -10% across the 3). Until you answer, the stated value is used. Which should we use?",
   "affectedLines": [
@@ -50,7 +55,7 @@
     "quantity": 78.83,
     "display": {
      "unit": "ft2",
-     "quantity": 848.519058
+     "quantity": 848.52
     }
    },
    {
@@ -60,7 +65,7 @@
     "quantity": 157.67,
     "display": {
      "unit": "ft2",
-     "quantity": 1697.145755
+     "quantity": 1697.15
     }
    }
   ],
@@ -104,7 +109,12 @@
    "unit": "m3",
    "used": "reported",
    "unitError": false,
-   "scale": null
+   "scale": null,
+   "display": {
+    "unit": "yd3",
+    "reported": 2.629926,
+    "geometry": 3.735783
+   }
   },
   "message": "1 x IfcWall 'Party Wall - CMU Residential Unit Dimising Wall': the file gives the volume as 2.011 m3; the geometry measures 2.856 m3 (+42%). Until you answer, the stated value is used (a stated volume usually allows for joins). Which should we use?",
   "affectedLines": [
@@ -115,7 +125,7 @@
     "quantity": 78.83,
     "display": {
      "unit": "ft2",
-     "quantity": 848.519058
+     "quantity": 848.52
     }
    },
    {
@@ -125,7 +135,7 @@
     "quantity": 157.67,
     "display": {
      "unit": "ft2",
-     "quantity": 1697.145755
+     "quantity": 1697.15
     }
    }
   ],

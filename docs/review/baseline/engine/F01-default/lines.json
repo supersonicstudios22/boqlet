@@ -374,7 +374,7 @@
  {
   "key": "linear-other | IfcBeam | 30mm |  | m",
   "ruleId": "linear-other",
-  "description": "IfcBeam, 30mm",
+  "description": "Beam, 30mm",
   "unit": "m",
   "quantity": 57.12,
   "source": "measured",
@@ -386,7 +386,7 @@
  {
   "key": "linear-other | IfcBeam | 356mm |  | m",
   "ruleId": "linear-other",
-  "description": "IfcBeam, 356mm",
+  "description": "Beam, 356mm",
   "unit": "m",
   "quantity": 162.73,
   "source": "measured",
@@ -398,7 +398,7 @@
  {
   "key": "linear-other | IfcBeam | 88.9x5.0CHS |  | m",
   "ruleId": "linear-other",
-  "description": "IfcBeam, 88.9x5.0CHS",
+  "description": "Beam, 88.9x5.0CHS",
   "unit": "m",
   "quantity": 54.0,
   "source": "measured",
@@ -410,7 +410,7 @@
  {
   "key": "linear-other | IfcBeam | SC15012 |  | m",
   "ruleId": "linear-other",
-  "description": "IfcBeam, SC15012",
+  "description": "Beam, SC15012",
   "unit": "m",
   "quantity": 312.0,
   "source": "measured",
@@ -422,7 +422,7 @@
  {
   "key": "linear-other | IfcBeam | Timber_50 x150 _ContentGenerator |  | m",
   "ruleId": "linear-other",
-  "description": "IfcBeam, Timber_50 x150 _ContentGenerator",
+  "description": "Beam, Timber_50 x150 _ContentGenerator",
   "unit": "m",
   "quantity": 194.66,
   "source": "measured",
@@ -434,7 +434,7 @@
  {
   "key": "linear-other | IfcBeam | Timber_50 x200 |  | m",
   "ruleId": "linear-other",
-  "description": "IfcBeam, Timber_50 x200",
+  "description": "Beam, Timber_50 x200",
   "unit": "m",
   "quantity": 237.0,
   "source": "measured",
@@ -446,7 +446,7 @@
  {
   "key": "linear-other | IfcMember | Stringer:Stringer - 50 mm Width |  | m",
   "ruleId": "linear-other",
-  "description": "IfcMember, Stringer:Stringer - 50 mm Width",
+  "description": "Member, Stringer:Stringer - 50 mm Width",
   "unit": "m",
   "quantity": 0.1,
   "source": "measured",
@@ -866,7 +866,7 @@
  {
   "key": "mep-items | IfcDistributionElement | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcDistributionElement - -",
+  "description": "Distribution element",
   "unit": "nr",
   "quantity": 9.0,
   "source": "measured",
@@ -878,7 +878,7 @@
  {
   "key": "mep-items | IfcLightFixture | NOTDEFINED | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcLightFixture NOTDEFINED -",
+  "description": "Light fixture",
   "unit": "nr",
   "quantity": 10.0,
   "source": "measured",

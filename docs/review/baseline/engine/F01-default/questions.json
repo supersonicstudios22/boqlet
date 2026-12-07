@@ -23,9 +23,10 @@
     "1bOeIks4fCNAuMrZZw4is$",
     "1bOeIks4fCNAuMrZZw4isb",
     "1bOeIks4fCNAuMrZZw4isd"
-   ]
+   ],
+   "affected": 3
   },
-  "message": "The structure model is not where the architecture model is: 16 of 24 elements both contain under one GlobalId agree, moving structure by (-19.824, -18.808, -0.8) m and turning it 37 degrees about the vertical puts it on architecture. Align them for the checks between models (overlaps, duplicates, openings, rooms)? Quantities do not change. Unanswered, they are compared as modelled.",
+  "message": "The structure model is not where the architecture model is: 16 of 24 elements both contain under one GlobalId agree, moving structure by (-19.824, -18.808, -0.8) m and turning it 37 degrees about the vertical puts it on architecture. Align them for the checks between models (ownership, overlaps, duplicates, openings, rooms)? The models themselves are not moved. Aligned, 3 elements one model has in the other's place are counted once, not twice: the lines listed change. Unanswered, they are compared as modelled.",
   "suggestion": "keep",
   "modelIds": [
    "S07-revit-arc-ifc4",
@@ -44,7 +45,39 @@
      "label": "Compare them as modelled"
     }
    ]
-  }
+  },
+  "guids": [
+   "3lIj7B0LnBjf0mvxk2zuuc",
+   "0NWseyvsH7_gBW225aGtwW",
+   "0NWseyvsH7_gBW225aGtx$"
+  ],
+  "affectedLines": [
+   {
+    "key": "columns-concrete | M_1000 |  | m3",
+    "description": "Concrete columns, M_1000",
+    "unit": "m3",
+    "quantity": 4.1
+   },
+   {
+    "key": "formwork-walls | m2",
+    "description": "Formwork to walls, both faces",
+    "unit": "m2",
+    "quantity": 1296.48
+   },
+   {
+    "key": "formwork-columns | columns-concrete | M_1000 |  | m3 | m2",
+    "description": "Formwork to columns, M_1000",
+    "unit": "m2",
+    "quantity": 18.06
+   },
+   {
+    "key": "walls | CL_W1 | True |  | m2",
+    "description": "Wall, CL_W1, 280 mm",
+    "unit": "m2",
+    "quantity": 455.49
+   }
+  ],
+  "affectedLineCount": 4
  },
  {
   "id": "duplicate_conflict:0NWseyvsH7_gBW225aGtZP",
@@ -2497,55 +2530,6 @@
   ]
  },
  {
-  "id": "unmatched:IfcSystemFurnitureElement:hood enclosure",
-  "kind": "unmatched",
-  "blocking": false,
-  "guids": [
-   "3vi8Xy_cHA1R$gUoZ0tWMO"
-  ],
-  "occurrences": 1,
-  "code": "question.unmatched",
-  "params": {
-   "count": 1,
-   "ifcClass": "IfcSystemFurnitureElement",
-   "name": "hood enclosure"
-  },
-  "message": "1 x IfcSystemFurnitureElement 'hood enclosure' not measured by any rule. Assign a rule or exclude.",
-  "answer": {
-   "kind": "rule"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0,
-  "modelIds": [
-   "S07-revit-arc-ifc4"
-  ]
- },
- {
-  "id": "unmatched:IfcSystemFurnitureElement:wardrobe",
-  "kind": "unmatched",
-  "blocking": false,
-  "guids": [
-   "2MWqvKy9535viQk_YsG9ab",
-   "1ypci01sD9aQpE0S$W9jNy"
-  ],
-  "occurrences": 2,
-  "code": "question.unmatched",
-  "params": {
-   "count": 2,
-   "ifcClass": "IfcSystemFurnitureElement",
-   "name": "wardrobe"
-  },
-  "message": "2 x IfcSystemFurnitureElement 'wardrobe' not measured by any rule. Assign a rule or exclude.",
-  "answer": {
-   "kind": "rule"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0,
-  "modelIds": [
-   "S07-revit-arc-ifc4"
-  ]
- },
- {
   "id": "name:layer_material:Air",
   "kind": "unknown_name",
   "blocking": false,
@@ -3228,19 +3212,19 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | 30mm |  | m",
-    "description": "IfcBeam, 30mm",
+    "description": "Beam, 30mm",
     "unit": "m",
     "quantity": 57.12
    },
    {
     "key": "linear-other | IfcBeam | 356mm |  | m",
-    "description": "IfcBeam, 356mm",
+    "description": "Beam, 356mm",
     "unit": "m",
     "quantity": 162.73
    },
    {
     "key": "linear-other | IfcBeam | 88.9x5.0CHS |  | m",
-    "description": "IfcBeam, 88.9x5.0CHS",
+    "description": "Beam, 88.9x5.0CHS",
     "unit": "m",
     "quantity": 54.0
    }

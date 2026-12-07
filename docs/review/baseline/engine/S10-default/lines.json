@@ -38,7 +38,7 @@
  {
   "key": "linear-other | IfcBeam | None |  | m",
   "ruleId": "linear-other",
-  "description": "IfcBeam, -",
+  "description": "Beam, -",
   "unit": "m",
   "quantity": 499.06,
   "source": "measured",
@@ -50,7 +50,7 @@
  {
   "key": "linear-other | IfcColumn | None |  | m",
   "ruleId": "linear-other",
-  "description": "IfcColumn, -",
+  "description": "Column, -",
   "unit": "m",
   "quantity": 38.15,
   "source": "measured",
@@ -62,7 +62,7 @@
  {
   "key": "linear-other | IfcMember | None |  | m",
   "ruleId": "linear-other",
-  "description": "IfcMember, -",
+  "description": "Member, -",
   "unit": "m",
   "quantity": 19.5,
   "source": "measured",
@@ -86,7 +86,7 @@
  {
   "key": "plates | IfcBuildingElementPart | None | None |  | m2",
   "ruleId": "plates",
-  "description": "IfcBuildingElementPart, -",
+  "description": "Building element part, -",
   "unit": "m2",
   "quantity": 152.27,
   "source": "measured",

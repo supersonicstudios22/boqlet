@@ -26,7 +26,7 @@
  {
   "key": "pipes | IfcCableSegment | None | None |  | m",
   "ruleId": "pipes",
-  "description": "IfcCableSegment -, system -",
+  "description": "Cable segment",
   "unit": "m",
   "quantity": 33.35,
   "source": "measured",
@@ -38,7 +38,7 @@
  {
   "key": "pipes | IfcDuctSegment | None | None |  | m",
   "ruleId": "pipes",
-  "description": "IfcDuctSegment -, system -",
+  "description": "Duct segment",
   "unit": "m",
   "quantity": 4.29,
   "source": "measured",
@@ -50,7 +50,7 @@
  {
   "key": "pipes | IfcPipeSegment | None | None |  | m",
   "ruleId": "pipes",
-  "description": "IfcPipeSegment -, system -",
+  "description": "Pipe segment",
   "unit": "m",
   "quantity": 303.41,
   "source": "measured",
@@ -62,7 +62,7 @@
  {
   "key": "mep-items | IfcBoiler | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcBoiler - -",
+  "description": "Boiler",
   "unit": "nr",
   "quantity": 2.0,
   "source": "measured",
@@ -74,7 +74,7 @@
  {
   "key": "mep-items | IfcController | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcController - -",
+  "description": "Controller",
   "unit": "nr",
   "quantity": 2.0,
   "source": "measured",
@@ -86,7 +86,7 @@
  {
   "key": "mep-items | IfcDuctFitting | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcDuctFitting - -",
+  "description": "Duct fitting",
   "unit": "nr",
   "quantity": 2.0,
   "source": "measured",
@@ -98,7 +98,7 @@
  {
   "key": "mep-items | IfcElectricAppliance | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcElectricAppliance - -",
+  "description": "Electric appliance",
   "unit": "nr",
   "quantity": 14.0,
   "source": "measured",
@@ -110,7 +110,7 @@
  {
   "key": "mep-items | IfcFan | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcFan - -",
+  "description": "Fan",
   "unit": "nr",
   "quantity": 2.0,
   "source": "measured",
@@ -122,7 +122,7 @@
  {
   "key": "mep-items | IfcHeatExchanger | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcHeatExchanger - -",
+  "description": "Heat exchanger",
   "unit": "nr",
   "quantity": 14.0,
   "source": "measured",
@@ -134,7 +134,7 @@
  {
   "key": "mep-items | IfcLightFixture | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcLightFixture - -",
+  "description": "Light fixture",
   "unit": "nr",
   "quantity": 28.0,
   "source": "measured",
@@ -146,7 +146,7 @@
  {
   "key": "mep-items | IfcOutlet | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcOutlet - -",
+  "description": "Outlet",
   "unit": "nr",
   "quantity": 47.0,
   "source": "measured",
@@ -158,7 +158,7 @@
  {
   "key": "mep-items | IfcPipeFitting | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcPipeFitting - -",
+  "description": "Pipe fitting",
   "unit": "nr",
   "quantity": 356.0,
   "source": "measured",
@@ -170,7 +170,7 @@
  {
   "key": "mep-items | IfcProtectiveDevice | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcProtectiveDevice - -",
+  "description": "Protective device",
   "unit": "nr",
   "quantity": 6.0,
   "source": "measured",
@@ -182,7 +182,7 @@
  {
   "key": "mep-items | IfcPump | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcPump - -",
+  "description": "Pump",
   "unit": "nr",
   "quantity": 2.0,
   "source": "measured",
@@ -194,7 +194,7 @@
  {
   "key": "mep-items | IfcSanitaryTerminal | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcSanitaryTerminal - -",
+  "description": "Sanitary terminal",
   "unit": "nr",
   "quantity": 16.0,
   "source": "measured",
@@ -206,7 +206,7 @@
  {
   "key": "mep-items | IfcValve | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcValve - -",
+  "description": "Valve",
   "unit": "nr",
   "quantity": 8.0,
   "source": "measured",

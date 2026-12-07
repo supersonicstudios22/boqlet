@@ -50,7 +50,7 @@
  {
   "key": "linear-other | IfcBeam | house - girder |  | m",
   "ruleId": "linear-other",
-  "description": "IfcBeam, house - girder",
+  "description": "Beam, house - girder",
   "unit": "m",
   "quantity": 24.7,
   "source": "measured",
@@ -110,7 +110,7 @@
  {
   "key": "other-components | IfcChimney | house - chimney |  | nr",
   "ruleId": "other-components",
-  "description": "IfcChimney, house - chimney",
+  "description": "Chimney, house - chimney",
   "unit": "nr",
   "quantity": 1.0,
   "source": "measured",
@@ -122,7 +122,7 @@
  {
   "key": "other-components | IfcDiscreteAccessory | beam shoe |  | nr",
   "ruleId": "other-components",
-  "description": "IfcDiscreteAccessory, beam shoe",
+  "description": "Discrete accessory, beam shoe",
   "unit": "nr",
   "quantity": 2.0,
   "source": "measured",

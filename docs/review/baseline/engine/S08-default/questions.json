@@ -288,19 +288,19 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | 30mm |  | m",
-    "description": "IfcBeam, 30mm",
+    "description": "Beam, 30mm",
     "unit": "m",
     "quantity": 57.12
    },
    {
     "key": "linear-other | IfcBeam | 356mm |  | m",
-    "description": "IfcBeam, 356mm",
+    "description": "Beam, 356mm",
     "unit": "m",
     "quantity": 162.73
    },
    {
     "key": "linear-other | IfcBeam | 88.9x5.0CHS |  | m",
-    "description": "IfcBeam, 88.9x5.0CHS",
+    "description": "Beam, 88.9x5.0CHS",
     "unit": "m",
     "quantity": 54.0
    }

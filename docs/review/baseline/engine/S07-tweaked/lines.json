@@ -554,7 +554,7 @@
  {
   "key": "mep-items | IfcDistributionElement | None | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcDistributionElement - -",
+  "description": "Distribution element",
   "unit": "nr",
   "quantity": 9.0,
   "source": "measured",
@@ -566,7 +566,7 @@
  {
   "key": "mep-items | IfcLightFixture | NOTDEFINED | None |  | nr",
   "ruleId": "mep-items",
-  "description": "IfcLightFixture NOTDEFINED -",
+  "description": "Light fixture",
   "unit": "nr",
   "quantity": 10.0,
   "source": "measured",

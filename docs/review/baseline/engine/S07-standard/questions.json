@@ -1081,49 +1081,6 @@
   "affectedLineCount": 0
  },
  {
-  "id": "unmatched:IfcSystemFurnitureElement:hood enclosure",
-  "kind": "unmatched",
-  "blocking": false,
-  "guids": [
-   "3vi8Xy_cHA1R$gUoZ0tWMO"
-  ],
-  "occurrences": 1,
-  "code": "question.unmatched",
-  "params": {
-   "count": 1,
-   "ifcClass": "IfcSystemFurnitureElement",
-   "name": "hood enclosure"
-  },
-  "message": "1 x IfcSystemFurnitureElement 'hood enclosure' not measured by any rule. Assign a rule or exclude.",
-  "answer": {
-   "kind": "rule"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
-  "id": "unmatched:IfcSystemFurnitureElement:wardrobe",
-  "kind": "unmatched",
-  "blocking": false,
-  "guids": [
-   "2MWqvKy9535viQk_YsG9ab",
-   "1ypci01sD9aQpE0S$W9jNy"
-  ],
-  "occurrences": 2,
-  "code": "question.unmatched",
-  "params": {
-   "count": 2,
-   "ifcClass": "IfcSystemFurnitureElement",
-   "name": "wardrobe"
-  },
-  "message": "2 x IfcSystemFurnitureElement 'wardrobe' not measured by any rule. Assign a rule or exclude.",
-  "answer": {
-   "kind": "rule"
-  },
-  "affectedLines": [],
-  "affectedLineCount": 0
- },
- {
   "id": "name:layer_material:Air",
   "kind": "unknown_name",
   "blocking": false,

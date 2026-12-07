@@ -110,7 +110,7 @@
  {
   "key": "plates | IfcBuildingElementPart | None | None |  | m2",
   "ruleId": "plates",
-  "description": "IfcBuildingElementPart, -",
+  "description": "Building element part, -",
   "unit": "m2",
   "quantity": 152.27,
   "source": "measured",

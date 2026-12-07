@@ -854,19 +854,19 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    },
    {
     "key": "linear-other | IfcColumn | None |  | m",
-    "description": "IfcColumn, -",
+    "description": "Column, -",
     "unit": "m",
     "quantity": 38.15
    },
    {
     "key": "linear-other | IfcMember | None |  | m",
-    "description": "IfcMember, -",
+    "description": "Member, -",
     "unit": "m",
     "quantity": 19.5
    }
@@ -1009,13 +1009,13 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    },
    {
     "key": "linear-other | IfcColumn | None |  | m",
-    "description": "IfcColumn, -",
+    "description": "Column, -",
     "unit": "m",
     "quantity": 38.15
    },
@@ -2295,7 +2295,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -2334,7 +2334,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -2877,7 +2877,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -2925,7 +2925,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -2969,7 +2969,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3009,7 +3009,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3047,7 +3047,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3086,7 +3086,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3126,7 +3126,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3163,7 +3163,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3205,7 +3205,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3242,7 +3242,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3280,7 +3280,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3317,7 +3317,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3358,7 +3358,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3395,7 +3395,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3432,7 +3432,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5353,7 +5353,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5388,7 +5388,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5422,7 +5422,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5455,7 +5455,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5488,7 +5488,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5529,7 +5529,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5562,7 +5562,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5600,7 +5600,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5632,7 +5632,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "IfcBeam, -",
+    "description": "Beam, -",
     "unit": "m",
     "quantity": 499.06
    }
