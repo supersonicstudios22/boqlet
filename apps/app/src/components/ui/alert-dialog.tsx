@@ -3,6 +3,7 @@
 import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
 import { cn } from "@/lib/utils"
+import { trapTab } from "@/lib/focus"
 
 import { Button } from "@/components/ui/button"
 
@@ -41,6 +42,7 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = "default",
+  onKeyDown,
   ...props
 }: AlertDialogPrimitive.Popup.Props & {
   size?: "default" | "sm"
@@ -56,6 +58,11 @@ function AlertDialogContent({
           className
         )}
         {...props}
+        // Tab stays inside the dialog, in the keydown itself (QA BUG-048).
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          trapTab(event, event.currentTarget)
+        }}
       />
     </AlertDialogPortal>
   )

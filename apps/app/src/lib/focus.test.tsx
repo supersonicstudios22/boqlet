@@ -2,7 +2,7 @@
 import { act, StrictMode, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useRefocusWhenLost } from "./focus";
+import { tabStops, trapTab, useRefocusWhenLost } from "./focus";
 
 /** TF-160: when the focused control goes away, focus lands on a sensible place, not on the page body. */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -138,5 +138,71 @@ describe("useRefocusWhenLost", () => {
     act(() => vi.advanceTimersToNextFrame());
     expect(document.activeElement).toBe(host.querySelector("[data-testid=cancel]"));
     vi.useRealTimers();
+  });
+});
+
+/** QA BUG-048: Tab never leaves a modal dialog, not even for the frame Base UI's focus guards take to send it back. */
+describe("trapTab", () => {
+  const shown = () => true; // jsdom lays nothing out
+  function dialog(html: string) {
+    document.body.innerHTML = `<a href="/" id="behind">Skip to content</a><div role="dialog" tabindex="-1" id="dialog"><span data-base-ui-focus-guard tabindex="0"></span>${html}<span data-base-ui-focus-guard tabindex="0"></span></div>`;
+    return document.getElementById("dialog")!;
+  }
+  function press(container: HTMLElement, shiftKey = false) {
+    let prevented = false;
+    trapTab({ key: "Tab", shiftKey, defaultPrevented: false, preventDefault: () => (prevented = true) }, container, shown);
+    return prevented;
+  }
+  const focused = () => document.activeElement?.id;
+
+  it("lists the dialog's Tab stops: no guards, nothing disabled, hidden or tabindex -1, one radio per group", () => {
+    const d = dialog(
+      `<input id="a"><button id="off" disabled></button><button id="skip" tabindex="-1"></button><div hidden><button id="hidden"></button></div>` +
+        `<input type="radio" name="g" id="r1"><input type="radio" name="g" id="r2" checked><button id="close"></button>`,
+    );
+    expect(tabStops(d, shown).map((el) => el.id)).toEqual(["a", "r2", "close"]);
+  });
+
+  it("Tab on the last stop goes to the first, in the keydown", () => {
+    const d = dialog(`<input id="a"><input id="b"><button id="close"></button>`);
+    document.getElementById("close")!.focus();
+    expect(press(d)).toBe(true);
+    expect(focused()).toBe("a");
+  });
+
+  it("Shift+Tab on the first stop, or on the dialog itself, goes to the last", () => {
+    const d = dialog(`<input id="a"><input id="b"><button id="close"></button>`);
+    document.getElementById("a")!.focus();
+    expect(press(d, true)).toBe(true);
+    expect(focused()).toBe("close");
+    d.focus();
+    expect(press(d, true)).toBe(true);
+    expect(focused()).toBe("close");
+  });
+
+  it("leaves Tab between two stops of the dialog to the browser", () => {
+    const d = dialog(`<input id="a"><input id="b"><button id="close"></button>`);
+    document.getElementById("a")!.focus();
+    expect(press(d)).toBe(false);
+    expect(focused()).toBe("a");
+  });
+
+  it("keeps focus on a dialog's only stop (the command palette's input)", () => {
+    const d = dialog(`<input id="only">`);
+    document.getElementById("only")!.focus();
+    expect(press(d)).toBe(true);
+    expect(press(d, true)).toBe(true);
+    expect(focused()).toBe("only");
+  });
+
+  it("doesn't touch a key pressed outside the dialog (a menu the dialog opened), another key, or one already handled", () => {
+    const d = dialog(`<input id="a">`);
+    document.getElementById("behind")!.focus();
+    expect(press(d)).toBe(false);
+    document.getElementById("a")!.focus();
+    let prevented = false;
+    trapTab({ key: "Enter", shiftKey: false, defaultPrevented: false, preventDefault: () => (prevented = true) }, d, shown);
+    trapTab({ key: "Tab", shiftKey: false, defaultPrevented: true, preventDefault: () => (prevented = true) }, d, shown);
+    expect(prevented).toBe(false);
   });
 });

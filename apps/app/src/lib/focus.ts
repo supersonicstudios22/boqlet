@@ -48,3 +48,43 @@ export function useRefocusWhenLost(target: RefObject<HTMLElement | null> | (() =
     if (focusedNow && focusedNow !== document.body) lastSeen.current = focusedNow;
   });
 }
+
+const TABBABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable=""], [contenteditable="true"]';
+
+const laidOut = (el: HTMLElement) => el.getClientRects().length > 0;
+
+/**
+ * The Tab stops inside `container`, in document order: enabled controls that are shown and not taken out of the Tab
+ * order; of a radio group only the checked radio (the browser's one stop for the group).
+ */
+export function tabStops(container: HTMLElement, visible: (el: HTMLElement) => boolean = laidOut): HTMLElement[] {
+  const all = [...container.querySelectorAll<HTMLElement>(TABBABLE)].filter(
+    (el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && !el.closest("[inert], [hidden]") && !el.hasAttribute("data-base-ui-focus-guard") && visible(el),
+  );
+  const isRadio = (el: HTMLElement): el is HTMLInputElement => el instanceof HTMLInputElement && el.type === "radio" && el.name !== "";
+  const checkedGroups = new Set(all.filter((el) => isRadio(el) && el.checked).map((el) => `${(el as HTMLInputElement).form?.id ?? ""}|${(el as HTMLInputElement).name}`));
+  return all.filter((el) => !isRadio(el) || el.checked || !checkedGroups.has(`${el.form?.id ?? ""}|${el.name}`));
+}
+
+/**
+ * Keeps Tab inside a modal dialog, in the keydown itself (QA BUG-048): Tab on the last stop goes to the first,
+ * Shift+Tab on the first (or on the dialog itself) to the last. Base UI's own trap lets focus leave for its guard and
+ * calls it back a frame later; until then focus is outside the dialog, and a second Tab in that frame walks on into
+ * the page behind it. A key pressed in a popup the dialog opened (a menu, in its own portal) is that popup's.
+ */
+export function trapTab(event: { key: string; shiftKey: boolean; altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean; defaultPrevented: boolean; preventDefault: () => void }, container: HTMLElement | null, visible?: (el: HTMLElement) => boolean): void {
+  if (event.key !== "Tab" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || !container) return;
+  const active = container.ownerDocument.activeElement;
+  if (!active || !container.contains(active)) return;
+  const stops = tabStops(container, visible);
+  if (stops.length === 0) {
+    event.preventDefault();
+    return;
+  }
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  if (event.shiftKey ? active === first || active === container : active === last) {
+    event.preventDefault();
+    (event.shiftKey ? last : first)?.focus();
+  }
+}

@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
+import { trapTab } from "@/lib/focus"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
@@ -44,6 +45,7 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onKeyDown,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
@@ -59,6 +61,11 @@ function DialogContent({
           className
         )}
         {...props}
+        // Tab stays inside the dialog, in the keydown itself (QA BUG-048).
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          trapTab(event, event.currentTarget)
+        }}
       >
         {children}
         {showCloseButton && (
