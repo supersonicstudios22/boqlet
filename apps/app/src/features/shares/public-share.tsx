@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LineDetailBody } from "@/features/boq-sheet/line-detail";
 import { lexicon } from "@/features/library/lib/readable";
-import { ModelViewer } from "@/features/viewer/model-viewer";
+import { LazyModelViewer } from "@/features/viewer/lazy-viewer";
 import { BoqFormatProvider, useBoqFormat, type BoqFormatSettings } from "@/i18n/boq-format";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -264,7 +264,8 @@ export function PublicSharePage({ token }: { token: string }) {
           {s.include.viewer && models.length > 0 && (
             <section className="flex min-w-0 max-w-full flex-col gap-2">
               <h2 className="label-caps">{t("viewer")}</h2>
-              <ModelViewer models={models} lines={lines.data ?? []} publicToken={token} focusLine={selected} onOpenLine={(key) => setSelected(key)} className="h-[560px]" />
+              {/* Loaded when a link that includes the 3D view is drawn, as in the workspace: not part of every link's first load. */}
+              <LazyModelViewer models={models} lines={lines.data ?? []} publicToken={token} focusLine={selected} onOpenLine={(key) => setSelected(key)} className="h-[560px]" />
             </section>
           )}
         </>

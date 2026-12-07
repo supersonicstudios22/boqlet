@@ -30,8 +30,8 @@ vi.mock("@/components/ui/input", () => ({ Input: (props: Record<string, unknown>
 vi.mock("@/components/shell/wordmark", () => ({ Wordmark: () => <span data-testid="wordmark" /> }));
 vi.mock("@/i18n/units", () => ({ useUnit: () => (u: string) => u }));
 const seen = vi.hoisted(() => ({ detail: null as Record<string, unknown> | null, viewer: null as Record<string, unknown> | null }));
-vi.mock("@/features/viewer/model-viewer", () => ({
-  ModelViewer: (props: Record<string, unknown>) => {
+vi.mock("@/features/viewer/lazy-viewer", () => ({
+  LazyModelViewer: (props: Record<string, unknown>) => {
     seen.viewer = props;
     return null;
   },
