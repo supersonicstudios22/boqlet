@@ -554,10 +554,7 @@ public class Models {
         JsonNode error = json.read(result.getString("error"), JsonNode.class);
         if (error != null) {
             var failure = new com.boqlet.contract.model.Error(error.path("code").asText(), error.path("message").asText());
-            // TF-020: whether a retry can help; TF-037: the job's own code when it isn't one of the version's.
-            var details = new java.util.LinkedHashMap<String, Object>(Map.of("retryable", error.path("retryable").asBoolean(false)));
-            if (error.hasNonNull("cause")) details.put("cause", error.path("cause").asText());
-            failure.setDetails(details);
+            failure.setDetails(errorDetails(error));
             version.setError(failure);
         }
         return new VersionRow(version, result.getObject("project_id", UUID.class), result.getString("source_key"),
@@ -652,6 +649,25 @@ public class Models {
     }
 
     private record ModelRow(Model tree, UUID latest) {}
+    /**
+     * A failed version's `error.details`. TF-020: whether a retry can help; TF-037: the job's own code when it
+     * isn't one of the version's; BUG-020: the values the engine's message holds (`line` and `byte` of a file cut
+     * short or damaged, `files` and `ifcFiles` of an archive), so the app says them in its own language.
+     */
+    static Map<String, Object> errorDetails(JsonNode error) {
+        var details = new java.util.LinkedHashMap<String, Object>();
+        details.put("retryable", error.path("retryable").asBoolean(false));
+        if (error.hasNonNull("cause")) details.put("cause", error.path("cause").asText());
+        error.path("details").fields().forEachRemaining(field -> {
+            JsonNode value = field.getValue();
+            if (value.isValueNode() && !value.isNull()) {
+                details.putIfAbsent(field.getKey(), value.isNumber() ? value.numberValue()
+                        : value.isBoolean() ? (Object) value.booleanValue() : value.asText());
+            }
+        });
+        return details;
+    }
+
     private record VersionRow(ModelVersion tree, UUID project, String source, String upload, String multipart,
                               JsonNode artifacts, boolean retryable, boolean deleted) {}
 }

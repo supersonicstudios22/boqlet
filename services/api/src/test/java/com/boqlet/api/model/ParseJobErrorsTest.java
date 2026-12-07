@@ -28,4 +28,21 @@ class ParseJobErrorsTest {
         assertThat(ParseJob.versionError(null).path("code").asText()).isEqualTo("parse_error");
         assertThat(ParseJob.versionError(null).path("message").asText()).isNotBlank();
     }
+
+    /** BUG-020: the page said "cut short" without the line and byte, and "not an IFC file" for an archive of two models. */
+    @Test
+    void aVersionErrorAnswersTheValuesOfItsMessageAndAnArchiveItsOwnCode() throws Exception {
+        var cut = ParseJob.versionError(json.readTree(
+                "{\"code\":\"truncated_file\",\"message\":\"The file stops at line 16,216 (byte 1,000,000)\",\"retryable\":false,"
+                        + "\"details\":{\"line\":16216,\"byte\":1000000}}"));
+        assertThat(Models.errorDetails(cut)).containsEntry("retryable", false).containsEntry("line", 16216).containsEntry("byte", 1000000);
+        var archive = ParseJob.versionError(json.readTree(
+                "{\"code\":\"archive_entries\",\"message\":\"m\",\"retryable\":false,\"details\":{\"files\":2,\"ifcFiles\":2}}"));
+        assertThat(archive.path("code").asText()).isEqualTo("archive_entries");
+        assertThat(Models.errorDetails(archive)).containsEntry("files", 2).containsEntry("ifcFiles", 2).doesNotContainKey("cause");
+        // the API's own keys win over a job's, and a job without details answers as before
+        var mapped = ParseJob.versionError(json.readTree(
+                "{\"code\":\"engine_error\",\"message\":\"m\",\"retryable\":true,\"details\":{\"retryable\":false,\"cause\":\"x\",\"nested\":{}}}"));
+        assertThat(Models.errorDetails(mapped)).containsExactlyInAnyOrderEntriesOf(java.util.Map.of("retryable", true, "cause", "engine_error"));
+    }
 }

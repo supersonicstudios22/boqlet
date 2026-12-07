@@ -25,7 +25,8 @@ stateDiagram-v2
 - **Same content hash:** if a `ready` version with the same sha256 exists anywhere in the
   same org, the parse artifacts are reused and the version goes straight to `ready` (event
   still recorded).
-- `failed.error.code`: `not_ifc`, `unsupported_schema`, `corrupt_file` (an archive that cannot be read, or a
+- `failed.error.code`: `not_ifc`, `archive_entries` (a .ifczip that holds IFC files but not exactly one file, BUG-020),
+  `unsupported_schema`, `corrupt_file` (an archive that cannot be read, or a
   file that cannot be parsed and holds bytes that are not text: the line and byte of the first in the message, BUG-062),
   `truncated_file` (the file stops before `END-ISO-10303-21;`, its line and byte in the message), `no_project` (no `IfcProject`), `too_large`,
   `too_complex` (building its geometry needed more memory than the worker's `BOQLET_PARSE_MEMORY_MB`, review B-22),
@@ -33,6 +34,8 @@ stateDiagram-v2
   backend's: `engine_timeout`, `worker_lost`, `engine_unavailable`, `ingestion_failed`, `result_invalid` (a result the database
   refuses for its content, not retried, review A-25)…) is stored as
   `parse_timeout` (timeouts) or `parse_error`, its own code kept in `error.details.cause` (`ParseJob`, TF-037).
+  `error.details` also carries the values the message holds, for the app's own sentence: `line` and `byte`
+  (`truncated_file`, `corrupt_file`), `files` and `ifcFiles` (`archive_entries`).
 
 ## Job
 

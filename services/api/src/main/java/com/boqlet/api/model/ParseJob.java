@@ -70,7 +70,7 @@ class ParseJob implements JobHandler {
     }
 
     /** The codes a failed version answers (state-machines.md ModelVersion, TF-037); the app translates each. */
-    static final java.util.Set<String> VERSION_ERRORS = java.util.Set.of("not_ifc", "unsupported_schema", "corrupt_file",
+    static final java.util.Set<String> VERSION_ERRORS = java.util.Set.of("not_ifc", "archive_entries", "unsupported_schema", "corrupt_file",
             "truncated_file", "no_project", "too_large", "too_complex", "parse_timeout", "parse_error", "cancelled", "upload_expired");
 
     /**

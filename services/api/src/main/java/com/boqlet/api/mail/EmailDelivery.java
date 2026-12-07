@@ -455,6 +455,7 @@ class EmailDelivery {
     static String reason(String code, boolean sr) {
         return switch (code) {
             case "not_ifc" -> sr ? "nije IFC datoteka" : "not an IFC file";
+            case "archive_entries" -> sr ? "arhiva nema tačno jedan IFC" : "archive without exactly one IFC";
             case "unsupported_schema" -> sr ? "IFC verzija nije podržana" : "IFC version not supported";
             case "corrupt_file" -> sr ? "datoteka je oštećena" : "file damaged";
             case "truncated_file" -> sr ? "datoteka je prekinuta" : "file cut short";

@@ -73,6 +73,8 @@ class EmailWordingTest {
     void saysWhyAModelFailedInAFewWords() {
         assertThat(EmailDelivery.reason("truncated_file", false)).isEqualTo("file cut short");
         assertThat(EmailDelivery.reason("corrupt_file", false)).isEqualTo("file damaged");
+        assertThat(EmailDelivery.reason("archive_entries", false)).isEqualTo("archive without exactly one IFC");   // BUG-020
+        assertThat(EmailDelivery.reason("archive_entries", true)).isEqualTo("arhiva nema tačno jedan IFC");
         assertThat(EmailDelivery.reason("engine_unavailable", false)).isEmpty();
     }
 }

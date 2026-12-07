@@ -202,12 +202,39 @@ def test_a_cut_short_file_and_one_without_a_project_get_their_own_codes(tmp_path
     cut = execute(envelope("parse", {"modelVersionId": "c", "sourceKey": "uploads/cut.ifc", "fileName": "cut.ifc"}, "c/"), storage)
     assert cut["status"] == "failed" and cut["error"]["code"] == "truncated_file", cut
     assert "line" in cut["error"]["message"] and "1,000,000" in cut["error"]["message"]
+    # BUG-020: the line and byte also as values, for the app's own sentence
+    assert cut["error"]["details"] == {"line": text[:1_000_000].count(b"\n") + 1, "byte": 1_000_000}
     no_project = (b"ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\nFILE_NAME('x','',(''),(''),'','','');\n"
                   b"FILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n#1=IFCWALL('0DyViLJJ175RvWQi1rE7a6',$,'Wall',$,$,$,$,$,$);\n"
                   b"ENDSEC;\nEND-ISO-10303-21;\n")
     storage.put_bytes("uploads/fragment.ifc", no_project)
     frag = execute(envelope("parse", {"modelVersionId": "f", "sourceKey": "uploads/fragment.ifc", "fileName": "f.ifc"}, "f/"), storage)
     assert frag["status"] == "failed" and frag["error"]["code"] == "no_project", frag
+
+
+def test_an_archive_of_two_models_is_refused_as_that_not_as_not_an_ifc(tmp_path):
+    """BUG-020 (E05): a .ifczip holding two valid IFC files failed as `not_ifc`, so the page said "not an IFC file"."""
+    import zipfile
+    from io import BytesIO as Buffer
+
+    def archive(*names):
+        out = Buffer()
+        with zipfile.ZipFile(out, "w") as z:
+            for name in names:
+                z.writestr(name, b"ISO-10303-21;\nEND-ISO-10303-21;\n")
+        return out.getvalue()
+
+    storage = LocalStorage(tmp_path)
+    storage.put_bytes("uploads/two.ifczip", archive("a.ifc", "b.ifc"))
+    two = execute(envelope("parse", {"modelVersionId": "t", "sourceKey": "uploads/two.ifczip", "fileName": "two.ifczip"}, "t/"), storage)
+    assert two["status"] == "failed" and two["error"]["code"] == "archive_entries", two
+    assert two["error"]["details"] == {"files": 2, "ifcFiles": 2} and "exactly one IFC file" in two["error"]["message"]
+    storage.put_bytes("uploads/extra.ifczip", archive("a.ifc", "readme.txt"))
+    extra = execute(envelope("parse", {"modelVersionId": "x", "sourceKey": "uploads/extra.ifczip", "fileName": "x.ifczip"}, "x/"), storage)
+    assert extra["error"]["code"] == "archive_entries" and extra["error"]["details"] == {"files": 2, "ifcFiles": 1}
+    storage.put_bytes("uploads/none.ifczip", archive("readme.txt"))
+    none = execute(envelope("parse", {"modelVersionId": "n", "sourceKey": "uploads/none.ifczip", "fileName": "n.ifczip"}, "n/"), storage)
+    assert none["error"]["code"] == "not_ifc"                     # no IFC inside: still not an IFC file
 
 
 def test_a_file_with_a_damaged_entity_line_fails_naming_the_line(tmp_path):

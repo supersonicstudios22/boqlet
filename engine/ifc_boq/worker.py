@@ -125,7 +125,13 @@ def _parse(job: dict[str, Any], storage: Storage, prefix: str, progress: Progres
             try:
                 with zipfile.ZipFile(source) as archive:
                     entries = [entry for entry in archive.infolist() if not entry.is_dir()]
-                    if len(entries) != 1 or Path(entries[0].filename).suffix.lower() != ".ifc":
+                    models = sum(1 for entry in entries if Path(entry.filename).suffix.lower() == ".ifc")
+                    if len(entries) != 1 and models:        # BUG-020: IFC files, but not one alone: not "not an IFC"
+                        raise JobError("archive_entries", f"A .ifczip must hold exactly one IFC file and nothing else: "
+                                                          f"this one holds {len(entries)} files, {models} of them IFC. "
+                                                          f"Upload each model as its own file.",
+                                       details={"files": len(entries), "ifcFiles": models})
+                    if not models:
                         raise JobError("not_ifc", "Expected one IFC file in the archive")
                     if entries[0].file_size > limit:
                         raise JobError("too_large", "The expanded model exceeds the worker upload limit")
@@ -146,7 +152,7 @@ def _parse(job: dict[str, Any], storage: Storage, prefix: str, progress: Progres
         except JobCancelled:
             raise
         except IfcFileError as exc:                   # not_ifc / truncated_file / no_project (A-32), too_complex (B-22)
-            raise JobError(exc.code, str(exc)) from exc
+            raise JobError(exc.code, str(exc), details=exc.details) from exc
         except Exception as exc:
             import ifcopenshell
 

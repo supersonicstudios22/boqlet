@@ -1474,9 +1474,10 @@ class IfcFileError(ValueError):
     message says where (the worker reports the code; the app explains it). `too_complex` (review B-22): a model whose
     geometry needs more memory than the worker's `BOQLET_PARSE_MEMORY_MB`."""
 
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, details: dict[str, Any] | None = None):
         super().__init__(message)
         self.code = code
+        self.details = details          # what the message says, as values (a line, a byte: BUG-020)
 
 
 def check_ifc_file(path: str) -> None:
@@ -1497,7 +1498,8 @@ def check_ifc_file(path: str) -> None:
         fh.seek(0)
         lines = 1 + sum(chunk.count(b"\n") for chunk in iter(lambda: fh.read(1 << 20), b""))
     raise IfcFileError("truncated_file", f"The file stops at line {lines:,} (byte {size:,}) without its closing "
-                                         f"END-ISO-10303-21;: it was cut short. Export or upload it again.")
+                                         f"END-ISO-10303-21;: it was cut short. Export or upload it again.",
+                       {"line": lines, "byte": size})
 
 
 # Bytes no STEP file holds as text, whatever its encoding (ASCII, UTF-8, Latin-1): a control character other than

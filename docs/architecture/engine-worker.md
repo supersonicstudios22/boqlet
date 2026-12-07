@@ -86,7 +86,8 @@ Output:
                  "meshesKey": "…/meshes.npz", "sceneKey": "…/scene.json" },
   "sha256": "…" }
 ```
-Stages: `download`, `read`, `geometry`, `verify`, `write`. Errors: `not_ifc`,
+Stages: `download`, `read`, `geometry`, `verify`, `write`. Errors (`error.details` holds the values of the
+message: a line and byte, an archive's file counts): `not_ifc`, `archive_entries`, `truncated_file`, `no_project`,
 `unsupported_schema`, `corrupt_file`, `too_large`, `parse_timeout` (the queue worker's time limit;
 retryable once), `parse_error`.
 
