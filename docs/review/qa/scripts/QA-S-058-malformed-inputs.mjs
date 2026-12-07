@@ -1,4 +1,4 @@
-// QA-S-058 · Malformed and wrong inputs: S13, S14, E01–E05, E08, E09.
+// QA-S-058 · Malformed and wrong inputs: S13, S14, E01–E05, E08, E09, E11–E16.
 // Each file is uploaded over the API as a new model's version (and E01, E05 through the drop zone's file input);
 // each outcome is checked: accepted and parsed, or refused/failed with a code and a reason, never a 500. Every
 // failed version keeps its number, says why and what to do, offers another file or removal, is audited
@@ -23,6 +23,13 @@ const INPUTS = [
   ["E05", "E05-two-ifcs.ifczip", ["refused", "failed"]],
   ["E08", "E08-zip-renamed.ifc", ["refused", "failed", "ready"]],
   ["E09", "E09-S01-corrupted.ifc", ["failed", "ready"]],
+  // BUG-121, BUG-131: a line the reader leaves out fails the version; text that only looks like one does not.
+  ["E11", "E11-S01-unreferenced-line.ifc", ["failed:corrupt_file"]],
+  ["E12", "E12-S01-stray-bytes.ifc", ["ready"]],
+  ["E13", "E13-S01-unknown-class.ifc", ["failed:corrupt_file"]],
+  ["E14", "E14-S01-unclosed-line.ifc", ["failed:corrupt_file"]],
+  ["E15", "E15-S01-instance-in-text.ifc", ["ready"]],
+  ["E16", "E16-S01-name-used-twice.ifc", ["failed:corrupt_file"]],
 ];
 const out = {};
 for (const [id, file, allowed] of INPUTS) {
@@ -43,6 +50,10 @@ for (const [id, file, allowed] of INPUTS) {
   }
   if (outcome === "refused") t.ok(!!(r.createdBody?.message ?? r.completeBody?.message), `${id}: the refusal says why`, r.createdBody ?? r.completeBody);
 }
+const e13 = out.E13.error ?? {};
+t.ok(/#44 IFCNOSUCHCLASS \(line [\d,.]+\)/.test(e13.message ?? "") && e13.details?.leftOut === 1 && e13.details?.entity === 44 && e13.details?.entityType === "IFCNOSUCHCLASS" && e13.details?.line > 0,
+  "E13 (BUG-131): the failure names the line left out, with leftOut, entity and entityType in details", e13);
+t.ok(out.E14.error?.details?.leftOut === 88 && out.E16.error?.details?.entity === 43, "E14 counts the 88 lines lost, E16 names the second #43", [out.E14.error?.details, out.E16.error?.details]);
 const s13 = out.S13;
 t.ok(/line [\d,.]+/.test(s13.error?.message ?? "") && /byte [\d,.]+/.test(s13.error?.message ?? ""), "S13: truncated_file names its line and byte (A-32)", s13.error?.message);
 if (out.E01.status === "ready") {
