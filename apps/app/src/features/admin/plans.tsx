@@ -1,5 +1,6 @@
 "use client";
 
+import { usePageTitle } from "@/lib/page-title";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -163,6 +164,8 @@ export function AdminPlanEditor({ planId }: { planId: string | null }) {
 
 function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | undefined; keys: EntitlementKey[]; currency: string; position: number; others: AdminPlan[] }) {
   const t = useTranslations("admin.plans");
+  const ta = useTranslations("admin");
+  usePageTitle(2, plan ? plan.name : t("new"), ta("nav.plans"), ta("title"));
   const limitName = useLimitName();
   const router = useRouter();
   const create = useAdminCreatePlan();

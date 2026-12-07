@@ -106,6 +106,7 @@ const pageFor = async (who) => {
 };
 const generic = [];
 const dupes = {};
+const seenAt = new Set();
 for (const s of list) {
   if (s.who === "viewer") continue;
   const page = await pageFor(s.who);
@@ -126,7 +127,11 @@ for (const s of list) {
   ev.primaries[s.name] = info.primaries;
   if (info.disabled.length) ev.disabled[s.name] = info.disabled;
   if (/^boqlet$/i.test(info.title.trim()) || !info.title.trim()) generic.push(s.name);
-  (dupes[info.title] ??= []).push(s.name);
+  // A screen that only redirects (/app to the dashboard, /{org}/settings to General, /session-conflict to the
+  // sign-in page for a visitor) is the screen it lands on: counted once (corrected with BUG-103).
+  const landed = new URL(page.url()).pathname + new URL(page.url()).search.replace(/([?&])returnTo=[^&]*/, "$1");
+  if (!seenAt.has(landed)) (dupes[info.title] ??= []).push(s.name);
+  seenAt.add(landed);
 }
 for (const c of Object.values(ctxs)) await c.c.close();
 await browser.close();

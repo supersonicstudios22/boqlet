@@ -17,15 +17,20 @@ import { extensions } from "@/extensions";
 const SECTIONS = ["overview", "funnel", "orgs", "users", "support", "announcements", "plans", "settings", "health"] as const;
 const href = (s: (typeof SECTIONS)[number]) => (s === "overview" ? "/admin" : `/admin/${s}`);
 
+/** The console's section a path is in: `/admin` is the overview; a path of no core section (a module's) has none. */
+export const adminSectionOf = (pathname: string): (typeof SECTIONS)[number] | null =>
+  pathname === "/admin" ? "overview" : (SECTIONS.find((s) => s !== "overview" && (pathname === `/admin/${s}` || pathname.startsWith(`/admin/${s}/`))) ?? null);
+
 /**
  * S36's own layout (F19), outside any org: a top bar and the console's sections. Only platform
  * admins see it; for anyone else it is the not-found page, as the API answers 404 (BR-57).
  */
 export function AdminShell({ children }: { children: ReactNode }) {
   const t = useTranslations("admin");
-  usePageTitle(1, t("title"));
   const me = useMe();
   const pathname = usePathname();
+  // BUG-103: each section names itself ("Organisations · Platform admin · boqlet"); a module's section keeps the console's title.
+  usePageTitle(1, adminSectionOf(pathname) ? t(`nav.${adminSectionOf(pathname)!}`) : null, t("title"));
   if (me.isPending) return <div className="min-h-dvh" aria-busy="true" />;
   if (me.data?.user.platformRole !== "admin")
     return (

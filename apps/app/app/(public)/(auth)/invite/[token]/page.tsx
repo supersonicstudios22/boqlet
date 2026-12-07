@@ -12,6 +12,7 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { JoinForm } from "@/features/orgs/join-form";
 import { rememberOrg } from "@/features/orgs/org-context";
+import { usePageTitle } from "@/lib/page-title";
 
 /** S03: accept an invitation (F01 §6). The signed-in email must match the invited one. */
 export default function InvitePage({ params }: { params: Promise<{ token: string }> }) {
@@ -32,6 +33,8 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
     throwOnError: false,
     retry: false,
   });
+
+  usePageTitle(1, preview.data ? t("title", { org: preview.data.orgName }) : null);
 
   const accept = useMutation({
     mutationFn: async () => {

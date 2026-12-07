@@ -7,6 +7,7 @@ import { safeReturnTo } from "@/auth/AuthAdapter";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { useRelativeTime } from "@/i18n/use-relative-time";
+import { usePageTitle } from "@/lib/page-title";
 import { authAdapter, useSession } from "./index";
 import { openAppSession, type AppSession } from "./app-session";
 import { sessionDevice } from "./session-device";
@@ -18,6 +19,7 @@ import { sessionDevice } from "./session-device";
  */
 export function SessionConflict() {
   const t = useTranslations("auth.session");
+  usePageTitle(1, t("title"));
   const message = useErrorMessage();
   const relative = useRelativeTime();
   const router = useRouter();

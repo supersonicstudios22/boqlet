@@ -1,5 +1,6 @@
 "use client";
 
+import { usePageTitle } from "@/lib/page-title";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
@@ -50,6 +51,8 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
   const tr = useTranslations("admin.planRequests");
   const format = useFormatter();
   const org = useAdminOrg(orgId);
+  const ta = useTranslations("admin");
+  usePageTitle(2, org.data?.name, ta("nav.orgs"), ta("title"));
   // Every key a plan or override may set (P57), so the entitlements list the unlimited ones too (QA BUG-085).
   const plans = useAdminPlans();
   if (org.isError)

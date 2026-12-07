@@ -20,10 +20,12 @@ import { InviteStep } from "@/features/orgs/invite-step";
 import { rememberOrg } from "@/features/orgs/org-context";
 import { SLUG_PATTERN, suggestSlug } from "@/features/orgs/slug";
 import { LIMITS } from "@/lib/limits";
+import { usePageTitle } from "@/lib/page-title";
 
 /** S02: create the firm's organisation (F01 §4). The setup wizard follows from FE-028 on. */
 export default function OnboardingPage() {
   const t = useTranslations("orgs.onboarding");
+  usePageTitle(1, t("title"));
   // Reviews C-45, D-09: the unit-system choice says what imperial does (shown and exported in imperial units).
   const metricOnly = useTranslations("common")("metricOnly");
   const message = useErrorMessage();
