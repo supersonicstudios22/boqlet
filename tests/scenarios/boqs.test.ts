@@ -358,7 +358,7 @@ describe("the project's unit system through the worker (review D-09, G-022)", ()
       const imperial = await linesOf(boq.currentRevision.id);
       // The measured lines are the same: keys, units and quantities (rules, keys and edits stay in the rule's unit).
       expect(imperial.map((l) => [l.key, l.unit, l.quantity])).toEqual(metric.map((l) => [l.key, l.unit, l.quantity]));
-      // Each line with an imperial counterpart carries it, exactly converted (0.3048 m to the foot, 0.9144 m to the yard).
+      // Each line with an imperial counterpart carries it, converted (0.3048 m to the foot, 0.9144 m to the yard).
       const factor: Record<string, [string, number]> = { m2: ["ft2", 0.3048 ** 2], m3: ["yd3", 0.9144 ** 3], m: ["ft", 0.3048] };
       for (const unit of ["m2", "m3", "m"]) expect(imperial.some((l) => l.unit === unit), unit).toBe(true);
       for (const line of imperial) {
@@ -371,7 +371,12 @@ describe("the project's unit system through the worker (review D-09, G-022)", ()
         expect(line.display, line.key).toBeDefined();
         expect(line.display!.unit).toBe(expected[0]);
         if (line.quantity === null) expect(line.display!.quantity).toBeNull();
-        else expect(line.display!.quantity!).toBeCloseTo(line.quantity / expected[1], 5);
+        else {
+          // D315 (QA BUG-064): rounded as the measured quantity reads, to its decimals and at least two.
+          const decimals = Math.max(2, (String(line.quantity).split(".")[1] ?? "").length);
+          expect(line.display!.quantity!).toBeCloseTo(line.quantity / expected[1], Math.min(decimals, 5));
+          expect(line.display!.quantity!, line.key).toBe(Number(line.display!.quantity!.toFixed(Math.min(decimals, 6))));
+        }
       }
     } finally {
       await setUnits("metric");
