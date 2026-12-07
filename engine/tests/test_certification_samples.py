@@ -425,6 +425,36 @@ def test_nested_parts_are_neither_double_counted_nor_unmatched():
     assert not [q for q in r["questions"] if q["kind"] == "unmatched"]
 
 
+def test_a_missing_type_name_is_left_out_of_a_description_not_printed_as_a_dash():
+    """BUG-122: outside MEP a line whose elements have no type name was described "Column, -", "Wall, -, 200 mm",
+    "Window -, -". The part the model does not give is left out, as MEP lines do since BUG-107; furniture, which
+    is described by its type alone, reads as its class in words. Line keys are unchanged."""
+    import copy
+    import re
+    seen = set()
+    for rel in ("IFC4/wall-with-opening-and-window.ifc", "IFC4/column-straight-rectangle-tessellation.ifc",
+                "IFC2X3/Building-Architecture.ifc", "IFC4X3/Building-Architecture.ifc", "IFC2X3/Building-Structural.ifc"):
+        doc = copy.deepcopy(parsed(rel))
+        named = boq(doc)
+        for el in doc["elements"]:
+            el.update(typeId=None, objectType=None)
+        nameless = boq(doc)
+        assert len(nameless["lines"]) > 0, rel
+        for l in nameless["lines"]:
+            if l["ruleKind"] != "item":
+                continue
+            d = l["description"]
+            assert not re.search(r"(^|[ ,])-($|[ ,])", d) and d == d.strip() and not d.endswith(",") and d, (rel, l["ruleId"], d)
+            seen.add(l["ruleId"])
+        # a model that names its types reads as before: only the lines that lost a name changed
+        assert len(named["lines"]) >= len(nameless["lines"]), rel
+    assert {"walls", "windows", "slabs"} <= seen, seen
+    wall = next(l for l in boq(parsed("IFC4/wall-with-opening-and-window.ifc"))["lines"] if l["ruleId"] == "walls")
+    assert wall["description"] == "Wall, 300 mm", wall["description"]                # the sample's wall has no type
+    walls = [l["description"] for l in boq(parsed("IFC2X3/Building-Architecture.ifc"))["lines"] if l["ruleId"] == "walls"]
+    assert "Wall, house - outer wall - house left, 200 mm" in walls, walls          # a named type reads as before
+
+
 def test_mep_lines_read_as_items_not_as_ifc_classes_with_dashes():
     """BUG-107: the pipes and MEP items of Building-Hvac were described "IfcFlowSegment -, system -": the class is
     now its words (LABEL) and a part the model does not give is left out."""
