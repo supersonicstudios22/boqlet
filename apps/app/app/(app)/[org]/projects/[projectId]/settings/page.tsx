@@ -234,7 +234,8 @@ function Members() {
               ))}
             </NativeSelect>
           </Field>
-          <Button type="submit" disabled={add.isPending} data-testid="project-member-add">
+          {/* Secondary: "Save changes" is this screen's one primary (P55, C-53; QA BUG-104). */}
+          <Button type="submit" variant="outline" disabled={add.isPending} data-testid="project-member-add">
             {t("add")}
           </Button>
         </form>

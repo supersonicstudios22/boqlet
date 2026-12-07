@@ -90,7 +90,8 @@ export function ReviewTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefin
               className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
               data-testid="review-comment-text"
             />
-            <Button type="submit" className="self-start" disabled={!text.trim() || comment.isPending} data-testid="review-comment-post">
+            {/* Secondary: the screen's one primary is the review's next step (P55, C-53; QA BUG-104). */}
+            <Button type="submit" variant="outline" className="self-start" disabled={!text.trim() || comment.isPending} data-testid="review-comment-post">
               {t("post")}
             </Button>
             {comment.error ? (
