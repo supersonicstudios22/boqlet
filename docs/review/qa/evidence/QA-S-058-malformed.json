@@ -7,13 +7,15 @@
       "code": "truncated_file",
       "message": "The file stops at line 16,216 (byte 1,000,000) without its closing END-ISO-10303-21;: it was cut short. Export or upload it again.",
       "details": {
-        "retryable": false
+        "retryable": false,
+        "byte": 1000000,
+        "line": 16216
       }
     },
     "number": 1,
-    "versionId": "01a24a7d-ac8a-717c-8f4e-9f66e133c227",
-    "modelId": "01a24a7d-ac6c-79d4-8445-9c7ec5098f4f",
-    "jobId": "01a24a7d-acfc-791e-83fc-cf05222ac77a",
+    "versionId": "01a24fda-92d4-7474-a4ee-88585496a240",
+    "modelId": "01a24fda-92a8-74b9-9c52-16d9efa0b17f",
+    "jobId": "01a24fda-9340-75f5-ae86-396b172b3dd8",
     "outcome": "failed:truncated_file"
   },
   "S14": {
@@ -28,8 +30,8 @@
       }
     },
     "number": 1,
-    "versionId": "01a24a7d-b54a-76bc-a391-a452c96f16ab",
-    "modelId": "01a24a7d-b52a-7b9b-9f5e-69d8684f64fb",
+    "versionId": "01a24fda-978a-7ae9-9aa0-63c124b8a10e",
+    "modelId": "01a24fda-976a-7031-920e-7b2a7663cead",
     "jobId": null,
     "outcome": "failed:not_ifc"
   },
@@ -38,9 +40,9 @@
     "complete": 200,
     "status": "ready",
     "number": 1,
-    "versionId": "01a24a7d-b5bb-7082-97c5-af01fbcac79b",
-    "modelId": "01a24a7d-b59b-77ab-8421-4c96ce3f14f5",
-    "jobId": "01a24a7d-b5fe-724f-9d3f-942cb89900e8",
+    "versionId": "01a24fda-97f0-7f0a-aa78-e709b2ef4a96",
+    "modelId": "01a24fda-97ce-714a-a222-4a5ecd5a973e",
+    "jobId": "01a24fda-9834-741f-b92c-398f193948ec",
     "outcome": "ready"
   },
   "E02": {
@@ -49,7 +51,7 @@
       "code": "invalid_body",
       "message": "Model file must not be empty."
     },
-    "modelId": "01a24a7d-d64a-7f06-9db3-4aab82c5074f",
+    "modelId": "01a24fda-9c51-70cf-a02c-50208696432d",
     "outcome": "refused"
   },
   "E03": {
@@ -58,7 +60,7 @@
       "code": "not_ifc",
       "message": "Choose an IFC or IFCZIP file."
     },
-    "modelId": "01a24a7d-d66a-7414-9e28-6163519c8b79",
+    "modelId": "01a24fda-9c81-7812-b325-8f0347f7b517",
     "outcome": "refused"
   },
   "E04": {
@@ -73,8 +75,8 @@
       }
     },
     "number": 1,
-    "versionId": "01a24a7d-d699-7fe2-ae31-dc0e6035c8bd",
-    "modelId": "01a24a7d-d687-7449-9db0-a9e99ae09632",
+    "versionId": "01a24fda-9ccf-7c96-acff-91fd8a0e4c3c",
+    "modelId": "01a24fda-9cb8-78ae-8a3f-7366ebe3f5c8",
     "jobId": null,
     "outcome": "failed:not_ifc"
   },
@@ -83,17 +85,19 @@
     "complete": 200,
     "status": "failed",
     "error": {
-      "code": "not_ifc",
-      "message": "Expected one IFC file in the archive",
+      "code": "archive_entries",
+      "message": "A .ifczip must hold exactly one IFC file and nothing else: this one holds 2 files, 2 of them IFC. Upload each model as its own file.",
       "details": {
-        "retryable": false
+        "retryable": false,
+        "files": 2,
+        "ifcFiles": 2
       }
     },
     "number": 1,
-    "versionId": "01a24a7d-d6df-7d1c-a5a4-d0db4c37052c",
-    "modelId": "01a24a7d-d6cd-76e7-ae2f-1ba55ecd3be8",
-    "jobId": "01a24a7d-d737-7f5d-b2dd-b49c7e7a022a",
-    "outcome": "failed:not_ifc"
+    "versionId": "01a24fda-9d3e-71ab-899e-6a125c11be64",
+    "modelId": "01a24fda-9d11-7b35-913a-486b656a879d",
+    "jobId": "01a24fda-9da5-7721-bb65-70caaf1693e8",
+    "outcome": "failed:archive_entries"
   },
   "E08": {
     "created": 201,
@@ -107,8 +111,8 @@
       }
     },
     "number": 1,
-    "versionId": "01a24a7d-db75-7cd8-96ba-1e0a31d192dc",
-    "modelId": "01a24a7d-db5a-75fc-b0ab-d790794b32a6",
+    "versionId": "01a24fda-a1e0-71f3-840c-96fdf40cfb10",
+    "modelId": "01a24fda-a1c8-717c-89de-6721900171e6",
     "jobId": null,
     "outcome": "failed:not_ifc"
   },
@@ -117,16 +121,18 @@
     "complete": 200,
     "status": "failed",
     "error": {
-      "code": "parse_error",
-      "message": "Could not parse IFC model",
+      "code": "corrupt_file",
+      "message": "The file is damaged at line 79 (byte 4,662): it holds bytes that are not text, so the model cannot be read. Export it again.",
       "details": {
-        "retryable": false
+        "retryable": false,
+        "byte": 4662,
+        "line": 79
       }
     },
     "number": 1,
-    "versionId": "01a24a7d-dbc6-735e-8486-edf2674ca401",
-    "modelId": "01a24a7d-dbb1-72a6-974a-02672895254d",
-    "jobId": "01a24a7d-dbeb-7157-a3c7-3478c2a1cdcd",
-    "outcome": "failed:parse_error"
+    "versionId": "01a24fda-a25a-707e-9646-d4e436a0d650",
+    "modelId": "01a24fda-a22a-7caa-b6ae-a44ca7183ad1",
+    "jobId": "01a24fda-a297-7ac7-bf39-dc09430a26ad",
+    "outcome": "failed:corrupt_file"
   }
 }

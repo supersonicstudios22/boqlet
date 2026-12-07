@@ -96,7 +96,7 @@
   "S02": {
     "key": "linear-other | IfcColumn | None |  | m",
     "quantity": 3.05,
-    "detail": "IfcColumn, - Show in 3D Exclude… Mark as to confirm… Add line below 3.05 m Measured HOW IT IS CALCULATED Length along the axis of 1 element 3.048 m 1 element Rounded as the rule set says +0.002 m Result 3.05 m FORMULA [Length]: length (axis) AS WRITTENlength: length (axis) SETTINGS USED Length basis"
+    "detail": "Column, - Show in 3D Exclude… Mark as to confirm… Add line below 3.05 m Measured HOW IT IS CALCULATED Length along the axis of 1 element 3.048 m 1 element Rounded as the rule set says +0.002 m Result 3.05 m FORMULA [Length]: length (axis) AS WRITTENlength: length (axis) SETTINGS USED Length basis fo"
   },
   "imperial": {
     "diffs": [],
@@ -104,7 +104,7 @@
       "m2": 267.16,
       "ft2": 2875.6863069281694
     },
-    "exportName": "QA-S-068_S05_mxbsc64y6902_Imperial_Duplex_RevA_2026-12-06_run20261206-115618.xlsx"
+    "exportName": "QA-S-068_S05_mxd2qtv5d6b9_Imperial_Duplex_RevA_2026-12-07_run20261207-093523.xlsx"
   },
   "S16": {
     "checks": {

@@ -1,7 +1,7 @@
 {
   "period": {
-    "from": "2026-11-07",
-    "to": "2026-12-06"
+    "from": "2026-11-08",
+    "to": "2026-12-07"
   },
   "revenue": 10,
   "expected": 10,
@@ -13,48 +13,48 @@
   "funnel": [
     {
       "step": "signed_up",
-      "orgs": 1684,
+      "orgs": 2460,
       "medianHoursFromPrevious": null,
       "medianMinutesFromPrevious": null
     },
     {
       "step": "org_created",
-      "orgs": 657,
-      "conversionPct": 39.01,
+      "orgs": 965,
+      "conversionPct": 39.23,
       "medianHoursFromPrevious": 0,
       "medianMinutesFromPrevious": 0.02
     },
     {
       "step": "setup_done",
-      "orgs": 348,
-      "conversionPct": 52.97,
+      "orgs": 609,
+      "conversionPct": 63.11,
       "medianHoursFromPrevious": 0,
       "medianMinutesFromPrevious": 0.02
     },
     {
       "step": "first_model_ready",
-      "orgs": 310,
-      "conversionPct": 89.08,
-      "medianHoursFromPrevious": 0.17,
-      "medianMinutesFromPrevious": 10.11
+      "orgs": 518,
+      "conversionPct": 85.06,
+      "medianHoursFromPrevious": 0.01,
+      "medianMinutesFromPrevious": 0.86
     },
     {
       "step": "first_boq",
-      "orgs": 277,
-      "conversionPct": 89.35,
+      "orgs": 467,
+      "conversionPct": 90.15,
       "medianHoursFromPrevious": 0,
-      "medianMinutesFromPrevious": 0.09
+      "medianMinutesFromPrevious": 0.06
     },
     {
       "step": "first_saved_version",
-      "orgs": 42,
-      "conversionPct": 15.16,
-      "medianHoursFromPrevious": 0.01,
-      "medianMinutesFromPrevious": 0.33
+      "orgs": 88,
+      "conversionPct": 18.84,
+      "medianHoursFromPrevious": 0,
+      "medianMinutesFromPrevious": 0.25
     },
     {
       "step": "first_export_or_share",
-      "orgs": 42,
+      "orgs": 88,
       "conversionPct": 100,
       "medianHoursFromPrevious": 0,
       "medianMinutesFromPrevious": 0
@@ -62,34 +62,34 @@
   ],
   "measures": {
     "period": {
-      "from": "2026-11-07",
-      "to": "2026-12-06"
+      "from": "2026-11-08",
+      "to": "2026-12-07"
     },
     "uploadToFirstSaved": {
-      "projects": 58,
-      "medianMinutes": 3.74
+      "projects": 105,
+      "medianMinutes": 0.71
     },
     "modelVersionToSaved": {
-      "versions": 13,
-      "saved": 2,
-      "medianMinutes": 13.7
+      "versions": 19,
+      "saved": 3,
+      "medianMinutes": 3.85
     },
     "measuredShare": {
-      "runs": 1095,
-      "lines": 119227,
-      "flaggedLines": 6077,
-      "measuredPct": 94.9
+      "runs": 1796,
+      "lines": 349570,
+      "flaggedLines": 10197,
+      "measuredPct": 97.08
     },
     "questionsByVersion": [
       {
         "version": 1,
-        "runs": 726,
-        "averageQuestions": 17.01
+        "runs": 1262,
+        "averageQuestions": 15.17
       },
       {
         "version": 2,
-        "runs": 13,
-        "averageQuestions": 9.15
+        "runs": 27,
+        "averageQuestions": 12.96
       },
       {
         "version": 3,
@@ -98,25 +98,25 @@
       }
     ],
     "confirmedBoqs": {
-      "confirmed": 10,
-      "activeProjects": 1048,
-      "perActiveProject": 0.01
+      "confirmed": 29,
+      "activeProjects": 1523,
+      "perActiveProject": 0.02
     }
   },
   "request": {
-    "id": "01a24a81-024c-7323-9b8e-d95771a84ea6",
-    "orgId": "01a24a80-33ea-7222-8395-21517ec5028e",
+    "id": "01a24fa1-496f-7320-a1ff-601a019774a4",
+    "orgId": "01a24fa1-2564-71f7-8eab-4e2166b69c5c",
     "orgName": "QA ADM 1",
     "currentPlanId": "free",
     "planId": "professional",
     "planName": "Professional",
     "requestedBy": {
-      "id": "01a24a80-31d5-7efe-8704-34fcb7ace337",
+      "id": "01a24fa1-2353-7273-bec0-d6d136657e35",
       "name": "QA ADM 1 owner",
-      "email": "qa+adm-1-owner-mxbl8x5g2928@example.test"
+      "email": "qa+adm-1-owner-mxd0h6i72a7a@example.test"
     },
     "message": "QA ADM 168 asks for Professional",
-    "createdAt": "2026-12-06T08:38:18.441386Z",
+    "createdAt": "2026-12-07T08:31:39.882939Z",
     "handledAt": null,
     "closedReason": null
   }

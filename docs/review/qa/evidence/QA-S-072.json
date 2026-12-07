@@ -22,7 +22,7 @@
     "lines": 5,
     "flaggedLines": 3,
     "decisionsApplied": 0,
-    "durationMs": 83,
+    "durationMs": 66,
     "questions": 2,
     "blockingQuestions": 2,
     "warnings": 0
@@ -35,7 +35,7 @@
     "lines": 6,
     "flaggedLines": 3,
     "decisionsApplied": 2,
-    "durationMs": 77,
+    "durationMs": 28,
     "questions": 0,
     "blockingQuestions": 0,
     "warnings": 0

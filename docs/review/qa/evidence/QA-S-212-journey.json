@@ -1,5 +1,5 @@
 {
-  "org": "qa-per-qs-mxcfefp5fc89",
+  "org": "qa-per-qs-mxd00q7sd13b",
   "steps": [
     {
       "step": "choose S05 + S06 on the Models drop zone",
@@ -7,43 +7,43 @@
     },
     {
       "step": "rule set: new patch of As modelled",
-      "seconds": 0.9
+      "seconds": 1.1
     },
     {
       "step": "rule set: tick blinding and hardcore, publish",
-      "seconds": 4.7
+      "seconds": 5.4
     },
     {
       "step": "classification: new, import the code list file",
-      "seconds": 7.1
+      "seconds": 5.8
     },
     {
       "step": "classification: map items (Codes per line: Suggest, accept), publish",
-      "seconds": 6
+      "seconds": 5.9
     },
     {
       "step": "dictionary: new",
-      "seconds": 1.5
+      "seconds": 2.4
     },
     {
       "step": "dictionary: Download as Excel, add NL and SR names, Upload from Excel",
-      "seconds": 8.9
+      "seconds": 5.4
     },
     {
       "step": "dictionary: publish",
-      "seconds": 0.6
+      "seconds": 0.9
     },
     {
       "step": "New BoQ: both models, QS rules, QS codes",
-      "seconds": 1
+      "seconds": 1.3
     },
     {
       "step": "Setup: add the QS dictionary; Generate",
-      "seconds": 39.2
+      "seconds": 38.9
     },
     {
       "step": "Questions: thickness from geometry, volume as stated, two names in bulk",
-      "seconds": 11.6
+      "seconds": 12
     },
     {
       "step": "Decisions: promote the 'Room' name answer to the company dictionary",
@@ -51,41 +51,41 @@
     },
     {
       "step": "Sheet: edit a quantity (with reason), add a preliminaries line",
-      "seconds": 6.8
+      "seconds": 7.3
     },
     {
       "step": "Use the dictionary's version 2, Generate again (edits applied), Save version A",
-      "seconds": 9.2
+      "seconds": 10.5
     },
     {
       "step": "Models: upload S05 again as the model's version 2",
-      "seconds": 2.5
+      "seconds": 2.4
     },
     {
       "step": "BoQ B: use the model's version 2, Generate, read the Changes",
-      "seconds": 10
+      "seconds": 9.6
     },
     {
       "step": "Save version B",
-      "seconds": 0.9
+      "seconds": 1
     },
     {
       "step": "Trace: the brick line's elements in the detail and the 3D view",
-      "seconds": 8.2
+      "seconds": 8.5
     },
     {
       "step": "Exports: B's working workbook → Calculation sheet",
-      "seconds": 2.6
+      "seconds": 3.1
     },
     {
       "step": "Setup: remove the QS codes classification, Generate, compare",
-      "seconds": 6.2
+      "seconds": 6.7
     }
   ],
   "codeImportColumns": {
     "code": "0",
     "title": "1",
-    "description": "",
+    "description": "2",
     "unit": "3"
   },
   "dictAdd": [
@@ -97,7 +97,7 @@
     }
   ],
   "coded": "25 of 51",
-  "templateReview": "Changes from the workbook 6 changes to apply to the draft. Nothing is saved until you apply. 6 ROWS COULDN'T BE READ entries/0: 'source' is a required property entries/1: 'source' is a required property entries/2: 'source' is a required property entries/3: 'source' is a required property entries/4: 'source' is a required property entries/5: 'source' is a required property Rows with a problem are left out. Fix them in Excel and upload again, or apply the rest. 'Baksteen' means masonry.brick (new) 'Kalkzandsteen' means masonry.block (new) 'Gipsplaat' means board.plasterboard (new) 'Opeka|Цигла' ",
+  "templateReview": "Changes from the workbook 6 changes to apply to the draft. Nothing is saved until you apply. 'Baksteen' means masonry.brick (new) 'Kalkzandsteen' means masonry.block (new) 'Gipsplaat' means board.plasterboard (new) 'Opeka | Цигла' means masonry.brick (new) 'Beton | Бетон' means concrete (new) 'Gips-karton ploča | Гипс-картон плоча' means board.plasterboard (new) Cancel Apply to the draft Close",
   "changes": "SUMMARY Export changes LINES ADDED 0 LINES REMOVED 0 LINES CHANGED 0 LINES UNCHANGED 63 ELEMENTS ADDED 0 ELEMENTS REMOVED 0 ELEMENTS CHANGED 0 NEW QUESTIONS 0 QUESTIONS RESOLVED 0 What differs: model versions.",
   "newer": "NEW MODEL VERSION AVAILABLE Review in Setup : v2 is ready Use v2"
 }

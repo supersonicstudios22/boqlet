@@ -6,7 +6,7 @@
       "crumbs": []
     },
     "sign-in": {
-      "title": "boqlet",
+      "title": "Sign in · boqlet",
       "h1": "Sign in",
       "crumbs": []
     },
@@ -16,17 +16,17 @@
       "crumbs": []
     },
     "reset-password": {
-      "title": "boqlet",
+      "title": "Reset your password · boqlet",
       "h1": "Reset your password",
       "crumbs": []
     },
     "terms": {
-      "title": "boqlet",
+      "title": "Terms of use · boqlet",
       "h1": "Terms of use",
       "crumbs": []
     },
     "privacy": {
-      "title": "boqlet",
+      "title": "Privacy notice · boqlet",
       "h1": "Privacy notice",
       "crumbs": []
     },
@@ -41,7 +41,7 @@
       "crumbs": []
     },
     "session-conflict": {
-      "title": "boqlet",
+      "title": "Sign in · boqlet",
       "h1": "Sign in",
       "crumbs": []
     },
@@ -51,7 +51,7 @@
       "crumbs": []
     },
     "onboarding": {
-      "title": "boqlet",
+      "title": "Create your organisation · boqlet",
       "h1": "Create your organisation",
       "crumbs": []
     },
@@ -76,25 +76,25 @@
       "crumbs": []
     },
     "project-overview": {
-      "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "Overview · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "project-activity": {
-      "title": "Activity · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "Activity · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "models": {
-      "title": "Models · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "Models · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "model": {
-      "title": "Duplex architecture · Models · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "Duplex architecture · Models · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": [
-        "UI Duplex mxbl5w6220b9",
+        "UI Duplex mxcekncw5b04",
         "›",
         "Models",
         "›",
@@ -102,10 +102,10 @@
       ]
     },
     "model-version": {
-      "title": "v1 · Duplex architecture · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "v1 · Duplex architecture · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": [
-        "UI Duplex mxbl5w6220b9",
+        "UI Duplex mxcekncw5b04",
         "›",
         "Models",
         "›",
@@ -115,93 +115,93 @@
       ]
     },
     "boqs": {
-      "title": "BoQs · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "BoQs · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-sheet": {
-      "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Sheet · Sheet · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-questions": {
-      "title": "UI Sheet · Questions · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Sheet · Questions · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-viewer": {
-      "title": "UI Sheet · Viewer · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Sheet · Viewer · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-changes": {
-      "title": "UI Sheet · Changes · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Sheet · Changes · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-log": {
-      "title": "UI Sheet · Log · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Sheet · Log · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-setup": {
-      "title": "UI Sheet · Setup · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Sheet · Setup · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-exports": {
-      "title": "UI Sheet · Exports · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Sheet · Exports · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-versions": {
-      "title": "UI Sheet · Versions · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Sheet · Versions · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-saved-version": {
-      "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Sheet · Sheet · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-review": {
-      "title": "UI Review · Review · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Review · Review · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-confirmed": {
-      "title": "UI Confirmed · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "UI Confirmed · Sheet · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "boq-needs-input": {
-      "title": "UI Needs input · Sheet · UI Needs input mxbl5w6220b9 · boqlet",
-      "h1": "UI Needs input mxbl5w6220b9",
+      "title": "UI Needs input · Sheet · UI Needs input mxcekncw5b04 · boqlet",
+      "h1": "UI Needs input mxcekncw5b04",
       "crumbs": []
     },
     "boq-needs-input-questions": {
-      "title": "UI Needs input · Questions · UI Needs input mxbl5w6220b9 · boqlet",
-      "h1": "UI Needs input mxbl5w6220b9",
+      "title": "UI Needs input · Questions · UI Needs input mxcekncw5b04 · boqlet",
+      "h1": "UI Needs input mxcekncw5b04",
       "crumbs": []
     },
     "decisions": {
-      "title": "Decisions · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "Decisions · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "project-library": {
-      "title": "Library · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "Library · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "project-settings": {
-      "title": "Settings · UI Duplex mxbl5w6220b9 · boqlet",
-      "h1": "UI Duplex mxbl5w6220b9",
+      "title": "Settings · UI Duplex mxcekncw5b04 · boqlet",
+      "h1": "UI Duplex mxcekncw5b04",
       "crumbs": []
     },
     "archived-project": {
-      "title": "Overview · UI Archived mxbl5w6220b9 · boqlet",
-      "h1": "UI Archived mxbl5w6220b9",
+      "title": "Overview · UI Archived mxcekncw5b04 · boqlet",
+      "h1": "UI Archived mxcekncw5b04",
       "crumbs": []
     },
     "library": {
@@ -210,14 +210,14 @@
       "crumbs": []
     },
     "library-preset": {
-      "title": "UI terms mxbl5w6220b9 · Library · QA UI Firm · boqlet",
-      "h1": "UI terms mxbl5w6220b9",
+      "title": "UI terms mxcekncw5b04 · Library · QA UI Firm · boqlet",
+      "h1": "UI terms mxcekncw5b04",
       "crumbs": [
         "Library",
         "›",
         "Dictionaries",
         "›",
-        "UI terms mxbl5w6220b9"
+        "UI terms mxcekncw5b04"
       ]
     },
     "library-new": {
@@ -231,7 +231,7 @@
       "crumbs": []
     },
     "settings": {
-      "title": "boqlet",
+      "title": "General · Settings · QA UI Firm · boqlet",
       "h1": "Settings",
       "crumbs": []
     },
@@ -311,62 +311,62 @@
       "crumbs": []
     },
     "admin": {
-      "title": "Platform admin · boqlet",
+      "title": "Overview · Platform admin · boqlet",
       "h1": "Overview",
       "crumbs": []
     },
     "admin-orgs": {
-      "title": "Platform admin · boqlet",
+      "title": "Organisations · Platform admin · boqlet",
       "h1": "Organisations",
       "crumbs": []
     },
     "admin-users": {
-      "title": "Platform admin · boqlet",
+      "title": "Users · Platform admin · boqlet",
       "h1": "Users",
       "crumbs": []
     },
     "admin-plans": {
-      "title": "Platform admin · boqlet",
+      "title": "Plans · Platform admin · boqlet",
       "h1": "Plans",
       "crumbs": []
     },
     "admin-plans-new": {
-      "title": "Platform admin · boqlet",
+      "title": "New plan · Plans · Platform admin · boqlet",
       "h1": "New plan",
       "crumbs": []
     },
     "admin-settings": {
-      "title": "Platform admin · boqlet",
+      "title": "Settings · Platform admin · boqlet",
       "h1": "Platform settings",
       "crumbs": []
     },
     "admin-announcements": {
-      "title": "Platform admin · boqlet",
+      "title": "Announcements · Platform admin · boqlet",
       "h1": "Announcements",
       "crumbs": []
     },
     "admin-support": {
-      "title": "Platform admin · boqlet",
+      "title": "Support inbox · Platform admin · boqlet",
       "h1": "Support inbox",
       "crumbs": []
     },
     "admin-health": {
-      "title": "Platform admin · boqlet",
+      "title": "Health · Platform admin · boqlet",
       "h1": "Health",
       "crumbs": []
     },
     "admin-funnel": {
-      "title": "Platform admin · boqlet",
+      "title": "Funnel · Platform admin · boqlet",
       "h1": "Activation funnel",
       "crumbs": []
     },
     "admin-org": {
-      "title": "Platform admin · boqlet",
+      "title": "QA UI Firm · Organisations · Platform admin · boqlet",
       "h1": "QA UI Firm",
       "crumbs": []
     },
     "admin-plan": {
-      "title": "Platform admin · boqlet",
+      "title": "Team · Plans · Platform admin · boqlet",
       "h1": "Team",
       "crumbs": []
     }
@@ -441,12 +441,9 @@
     "boq-versions": [
       "Confirm BoQ"
     ],
-    "boq-saved-version": [
-      "Confirm BoQ"
-    ],
+    "boq-saved-version": [],
     "boq-review": [
-      "Approve",
-      "Comment"
+      "Approve"
     ],
     "boq-confirmed": [
       "Share"
@@ -458,8 +455,7 @@
       "New rule set"
     ],
     "project-settings": [
-      "Save changes",
-      "Add"
+      "Save changes"
     ],
     "archived-project": [],
     "library": [
@@ -724,9 +720,9 @@
   "theme": {
     "chromium-viewer": {
       "vDark": 30,
-      "vLight": 30,
+      "vLight": 244,
       "vReload": 244,
-      "vLive": 244
+      "vLive": 30
     },
     "chromium": {
       "dark": {
@@ -738,7 +734,7 @@
         "bg": "rgb(21, 21, 21)"
       },
       "vDark": 30,
-      "vLight": 30,
+      "vLight": 244,
       "sys": {
         "dark": true,
         "bg": "rgb(21, 21, 21)"
@@ -746,9 +742,9 @@
     },
     "firefox-viewer": {
       "vDark": 30,
-      "vLight": 30,
+      "vLight": 244,
       "vReload": 244,
-      "vLive": 244
+      "vLive": 30
     },
     "firefox": {
       "dark": {
@@ -760,7 +756,7 @@
         "bg": "rgb(21, 21, 21)"
       },
       "vDark": 30,
-      "vLight": 30,
+      "vLight": 244,
       "sys": {
         "dark": true,
         "bg": "rgb(21, 21, 21)"
@@ -768,9 +764,9 @@
     },
     "webkit-viewer": {
       "vDark": 30,
-      "vLight": 30,
+      "vLight": 244,
       "vReload": 244,
-      "vLive": 244
+      "vLive": 30
     },
     "webkit": {
       "dark": {
@@ -782,7 +778,7 @@
         "bg": "rgb(21, 21, 21)"
       },
       "vDark": 30,
-      "vLight": 30,
+      "vLight": 244,
       "sys": {
         "dark": true,
         "bg": "rgb(21, 21, 21)"

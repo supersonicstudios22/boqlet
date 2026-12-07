@@ -1,10 +1,10 @@
 {
   "org": {
-    "id": "01a24b50-8c67-7f0f-9450-d7488d6a63d1",
-    "slug": "qa-per-des-mxbtdm2q0744"
+    "id": "01a25018-7438-7e31-bc2a-d7fee60d37ca",
+    "slug": "qa-per-des-mxd54sg9b318"
   },
-  "project": "01a24b50-9541-79a9-9f0c-006f33be9e19",
-  "dense": "01a24b50-af96-7550-8f4c-ad5892f96b03",
+  "project": "01a25018-7cb3-7ef7-b054-b8f9574f1b04",
+  "dense": "01a25018-90bb-760a-8eba-e3337348d423",
   "lines": 600,
   "densities": {
     "compact": {
@@ -16,7 +16,7 @@
         28,
         28
       ],
-      "visibleRows": 18
+      "visibleRows": 17
     },
     "default": {
       "heights": [
@@ -27,7 +27,7 @@
         32,
         32
       ],
-      "visibleRows": 15
+      "visibleRows": 14
     },
     "comfortable": {
       "heights": [
@@ -310,57 +310,33 @@
       "viewer-section"
     ],
     "withoutRing": [],
-    "radioWorkaround": {
-      "suggested": "reported",
-      "afterArrowRight": [
-        "geometry"
-      ],
-      "history": [
-        [
-          "\"geometry\"",
-          "t"
-        ]
-      ]
-    },
     "afterDescriptionTab": "manual-unit",
     "focusAfterDialog": null
   },
   "zoom": {
     "sheet": {
-      "scrollWidth": 799,
+      "scrollWidth": 720,
       "width": 720,
       "offPage": [],
-      "wider": [
-        "user-menu",
-        "user-name"
-      ]
+      "wider": []
     },
     "questions": {
-      "scrollWidth": 799,
+      "scrollWidth": 720,
       "width": 720,
       "offPage": [],
-      "wider": [
-        "user-menu",
-        "user-name"
-      ]
+      "wider": []
     },
     "dashboard": {
-      "scrollWidth": 799,
+      "scrollWidth": 720,
       "width": 720,
       "offPage": [],
-      "wider": [
-        "user-menu",
-        "user-name"
-      ]
+      "wider": []
     },
     "boqs": {
-      "scrollWidth": 799,
+      "scrollWidth": 720,
       "width": 720,
       "offPage": [],
-      "wider": [
-        "user-menu",
-        "user-name"
-      ]
+      "wider": []
     }
   },
   "axe": {
@@ -408,7 +384,7 @@
     "decisions": [],
     "empty-models": []
   },
-  "openMs": 3154,
+  "openMs": 1097,
   "tagVocabulary": {
     "a · working": [
       "working"

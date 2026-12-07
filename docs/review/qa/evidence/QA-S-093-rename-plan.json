@@ -5,7 +5,7 @@
   "applied": false,
   "documents": [
     {
-      "presetId": "01a24b2f-6652-734a-af8b-2370a4dedafe",
+      "presetId": "01a24f6d-b645-759b-afcb-19f818688417",
       "name": "QA 093 base",
       "kind": "rule_set",
       "layer": "org",
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "presetId": "01a24b2f-6914-75bb-a08c-9a5392f64587",
+      "presetId": "01a24f6d-bca4-78f2-b087-8c14396ad121",
       "name": "QA 093 clone",
       "kind": "rule_set",
       "layer": "org",

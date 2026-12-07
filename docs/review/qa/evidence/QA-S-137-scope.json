@@ -1,7 +1,7 @@
 {
   "report1": [
     {
-      "id": "01a24b33-f418-786e-9d88-a736df9bf2a0",
+      "id": "01a24f97-9dcd-7546-a3d4-7793d98464d9",
       "fileName": "S07-revit-arc-ifc4.ifc",
       "discipline": "architecture",
       "elements": 454,
@@ -12,7 +12,7 @@
       "takenWithoutOwner": 18
     },
     {
-      "id": "01a24b33-f71c-7c2b-9ca1-a8d3f4ad1932",
+      "id": "01a24f97-9f6b-7057-9aa6-6c51f9d9eeaa",
       "fileName": "S08-revit-str-ifc4.ifc",
       "discipline": "structure",
       "elements": 4151,
@@ -25,7 +25,7 @@
   ],
   "report2": [
     {
-      "id": "01a24b33-f418-786e-9d88-a736df9bf2a0",
+      "id": "01a24f97-9dcd-7546-a3d4-7793d98464d9",
       "fileName": "S07-revit-arc-ifc4.ifc",
       "discipline": "architecture",
       "elements": 454,
@@ -36,7 +36,7 @@
       "takenWithoutOwner": 19
     },
     {
-      "id": "01a24b33-f71c-7c2b-9ca1-a8d3f4ad1932",
+      "id": "01a24f97-9f6b-7057-9aa6-6c51f9d9eeaa",
       "fileName": "S08-revit-str-ifc4.ifc",
       "discipline": "mep",
       "elements": 4151,
@@ -51,16 +51,25 @@
     "elements": 454,
     "exclude": [
       {
-        "count": 0,
-        "classes": []
+        "count": 35,
+        "classes": [
+          {
+            "ifcClass": "IfcFurniture",
+            "count": 32
+          },
+          {
+            "ifcClass": "IfcSystemFurnitureElement",
+            "count": 3
+          }
+        ]
       }
     ],
     "include": []
   },
   "dialogPreview": {
-    "state": "nothing",
-    "count": "0",
-    "text": "Selects nothing in this model: check the class, field and value."
+    "state": "count",
+    "count": "35",
+    "text": "Selects 35 elements: IfcFurniture 32, IfcSystemFurnitureElement 3"
   },
   "diff": {
     "added": [],

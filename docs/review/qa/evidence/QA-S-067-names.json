@@ -15,35 +15,11 @@
     400,
     "invalid_body"
   ],
-  "e06Export": "Projekat_Čačak_Ђурђевдан_šđžćč_Predmer_Ђурђевдан_RevA_2026-12-06_run20261206-114702.xlsx",
-  "activityCsv": "Projekat-a-ak-_audit.csv",
+  "e06Export": "Projekat_Čačak_Ђурђевдан_šđžćč_Predmer_Ђурђевдан_RevA_2026-12-07_run20261207-083057.xlsx",
+  "activityCsv": "Projekat-Čačak-Ђурђевдан-šđžćč_audit.csv",
   "e10Diffs": [],
   "e10Questions": [],
   "S11names": [
-    {
-      "field": "material",
-      "raw": "AR | DÄM | EPS",
-      "term": null,
-      "method": "none",
-      "count": 1,
-      "classes": [
-        "IfcBuildingElementPart"
-      ],
-      "worthAsking": true,
-      "extracted": {}
-    },
-    {
-      "field": "material",
-      "raw": "AR | DÄM | EPS | Perimeter",
-      "term": null,
-      "method": "none",
-      "count": 1,
-      "classes": [
-        "IfcBuildingElementPart"
-      ],
-      "worthAsking": true,
-      "extracted": {}
-    },
     {
       "field": "material",
       "raw": "AR | MW | KS 2,0-20",
@@ -54,6 +30,36 @@
         "IfcBuildingElementPart"
       ],
       "worthAsking": true,
+      "extracted": {}
+    },
+    {
+      "field": "material",
+      "raw": "AR | DÄM | EPS",
+      "term": "insulation.rigid",
+      "method": "regex",
+      "layer": "global",
+      "dictionary": "global-seed",
+      "entryId": "rx-rigid",
+      "count": 1,
+      "classes": [
+        "IfcBuildingElementPart"
+      ],
+      "worthAsking": false,
+      "extracted": {}
+    },
+    {
+      "field": "material",
+      "raw": "AR | DÄM | EPS | Perimeter",
+      "term": "insulation.rigid",
+      "method": "regex",
+      "layer": "global",
+      "dictionary": "global-seed",
+      "entryId": "rx-rigid",
+      "count": 1,
+      "classes": [
+        "IfcBuildingElementPart"
+      ],
+      "worthAsking": false,
       "extracted": {}
     },
     {

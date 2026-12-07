@@ -3,6 +3,12 @@
   "problems": [
     {
       "sheet": "Codes",
+      "row": 13,
+      "column": "B",
+      "message": "Code QA.8 has no short name."
+    },
+    {
+      "sheet": "Codes",
       "row": 14,
       "column": "A",
       "message": "Code QA.1 is listed twice."
