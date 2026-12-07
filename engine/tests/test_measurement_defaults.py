@@ -484,6 +484,18 @@ def test_proxies_become_unmatched_questions_unless_the_firm_counts_them():
     assert sum(l["quantity"] for l in counted["lines"] if l["ruleId"] == "unmatched-proxies") == 1
 
 
+def test_counting_unknown_objects_takes_the_generic_built_element_not_every_built_element():
+    """BUG-038 follow-up: a class selector takes subtypes, so "IfcBuiltElement" in the rule took every wall as an
+    unknown object too. The rule names an element of exactly that class (IFC4.3's generic built element)."""
+    parsed = proxy_doc()
+    generic = {**parsed["elements"][-1], "id": "generic-1", "ifcClass": "IfcBuiltElement", "ifcClassBase": "IfcBuiltElement",
+               "name": "Kerb", "objectType": "Kerb"}
+    parsed["elements"] = [*parsed["elements"], generic]
+    counted = run_as_modelled(parsed, include_proxies=True)
+    unknown = [l for l in counted["lines"] if l["ruleId"] == "unmatched-proxies"]
+    assert sorted(e["guid"] for l in unknown for e in l["trace"]["elements"]) == ["generic-1", "proxy-1"]
+
+
 def test_e08_proxies_without_a_type_are_one_question_per_class():
     """Review E-08 (N-12): S10 names each proxy after its element number ("brievenbussen_(#193376)"), so grouping by
     name gave 86 questions. A proxy with a type or ObjectType is grouped by it; without, by its class alone."""

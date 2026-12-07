@@ -2438,9 +2438,15 @@
       "match": {
         "all": [
           {
-            "ifcClass": [
-              "IfcBuildingElementProxy",
-              "IfcBuiltElement"
+            "any": [
+              {
+                "ifcClass": "IfcBuildingElementProxy"
+              },
+              {
+                "field": "ifc_class",
+                "op": "eq",
+                "value": "IfcBuiltElement"
+              }
             ]
           },
           {
