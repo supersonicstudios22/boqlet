@@ -312,6 +312,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/invitations/{token}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: components["parameters"]["Token"];
+            };
+            cookie?: never;
+        };
+        /** @description The same question as `GET /invitations/{token}`, answered `200` either way (QA BUG-132): `found: true` with the `invitation` that route gives, or `found: false` alone where that route answers `404` (no invitation has this token: a mistyped or cut link, or one replaced by a resend). The app's invitation page asks it, so a link that is no invitation is an answer and not a failed request in the browser's console. It says nothing the `404` did not: `found: false` is the one answer for every token that is no invitation, whatever its shape, and a revoked or expired invitation is `found: true` with its `status`, as on the other route. */
+        get: operations["getOrgInvitationState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/invitations/{token}/accept": {
         parameters: {
             query?: never;
@@ -2824,7 +2843,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Native sign-in (P50, F01 §10). Checks the password and opens the account's session in one step: `201` sets the opaque `boqlet_session` cookie (Secure, HttpOnly, SameSite=Lax, path `/api/v1`) and returns the session. `409 session_active` when another session is active, unless `takeover` is true; with `askTakeover` that question is a `200` with the active session instead (QA BUG-117), and nothing else differs: no session is opened, no cookie is set, and the same request with `takeover: true` signs in. The request must come from the app's exact origin. Attempts are throttled per source and per email (`429 auth_throttled`). An address in a verified domain of an org that enforces SSO is refused (`403 sso_required`, review D-51): it signs in through `POST /auth/sso/start`. */
+        /** @description Native sign-in (P50, F01 §10). Checks the password and opens the account's session in one step: `201` sets the opaque `boqlet_session` cookie (Secure, HttpOnly, SameSite=Lax, path `/api/v1`) and returns the session. `409 session_active` when another session is active, unless `takeover` is true; with `askTakeover` that question is a `200` with the active session instead (QA BUG-117), and nothing else differs: no session is opened, no cookie is set, and the same request with `takeover: true` signs in. With `askCode`, a right password for an account with two-step sign-in and no `code` is a `200` with `codeRequired` instead of `401 mfa_required` (QA BUG-132), and the same request with the `code` signs in. The request must come from the app's exact origin. Attempts are throttled per source and per email (`429 auth_throttled`). An address in a verified domain of an org that enforces SSO is refused (`403 sso_required`, review D-51): it signs in through `POST /auth/sso/start`. */
         post: operations["signInWithPassword"];
         delete?: never;
         options?: never;
@@ -3016,7 +3035,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Completes an SSO sign-in (review D-51): the app's `/sso/callback` page sends the `state` and `code` the identity provider returned, from the browser that started it (`boqlet_sso` cookie). The code is exchanged at the token endpoint (with the PKCE verifier and the client secret) and the ID token checked: signature against the issuer's JWKS, `iss`, `aud` (and `azp`), `exp`, `iat`, `nonce`, and an email in a verified domain of the connection (`email_verified` not false). The account is found by the provider's subject, else by email, else made (just-in-time provisioning); an account not yet in the org joins it with the connection's default role (the plan's seats are checked, `402 limit_reached`); someone SCIM deprovisioned is refused (`403 sso_deprovisioned`). The session opens as on `POST /auth/sign-in`: `201` sets `boqlet_session`; `409 session_active` when another session is active (a `200` with the active session for a request with `askTakeover`, QA BUG-117), and the same `state` with `takeover: true` replaces it within the ten minutes (the code is used once). An account with two-step sign-in gives its own code too (gap G-007, D300: the identity provider proves who the person is, not the account's second factor): without `mfaCode` the answer is `401 mfa_required` and no session opens; the same `state` with `mfaCode` (within the ten minutes, the provider's code not sent again) finishes the sign-in, a wrong one is `401 mfa_invalid` (counted as a failed sign-in, audited `auth.sign_in_failed` with reason `wrong_code`). Any failed check is `400 sso_failed` (`details.reason`). Audited `auth.sso_sign_in` in the org. */
+        /** @description Completes an SSO sign-in (review D-51): the app's `/sso/callback` page sends the `state` and `code` the identity provider returned, from the browser that started it (`boqlet_sso` cookie). The code is exchanged at the token endpoint (with the PKCE verifier and the client secret) and the ID token checked: signature against the issuer's JWKS, `iss`, `aud` (and `azp`), `exp`, `iat`, `nonce`, and an email in a verified domain of the connection (`email_verified` not false). The account is found by the provider's subject, else by email, else made (just-in-time provisioning); an account not yet in the org joins it with the connection's default role (the plan's seats are checked, `402 limit_reached`); someone SCIM deprovisioned is refused (`403 sso_deprovisioned`). The session opens as on `POST /auth/sign-in`: `201` sets `boqlet_session`; `409 session_active` when another session is active (a `200` with the active session for a request with `askTakeover`, QA BUG-117), and the same `state` with `takeover: true` replaces it within the ten minutes (the code is used once). An account with two-step sign-in gives its own code too (gap G-007, D300: the identity provider proves who the person is, not the account's second factor): without `mfaCode` the answer is `401 mfa_required` (a `200` with `codeRequired` for a request with `askCode`, QA BUG-132) and no session opens; the same `state` with `mfaCode` (within the ten minutes, the provider's code not sent again) finishes the sign-in, a wrong one is `401 mfa_invalid` (counted as a failed sign-in, audited `auth.sign_in_failed` with reason `wrong_code`). Any failed check is `400 sso_failed` (`details.reason`). Audited `auth.sso_sign_in` in the org. */
         post: operations["completeSsoSignIn"];
         delete?: never;
         options?: never;
@@ -3871,9 +3890,29 @@ export interface components {
         SessionConflict: components["schemas"]["Error"] & {
             activeSession: components["schemas"]["Session"];
         };
-        /** @description The takeover question as an answer (QA BUG-117): what `409 session_active` carries, for a sign-in sent with `askTakeover`. */
-        ActiveSessionQuestion: {
-            activeSession: components["schemas"]["Session"];
+        /** @description A sign-in that asks something first, as an answer (`200`; no session is opened and no cookie set). One of the two: `activeSession` is the takeover question (QA BUG-117, for a request with `askTakeover`; what `409 session_active` carries), `codeRequired: true` asks for the account's two-step code (QA BUG-132, for a request with `askCode`; what `401 mfa_required` says). */
+        SignInQuestion: {
+            activeSession?: components["schemas"]["Session"];
+            /** @description always `true` when present */
+            codeRequired?: boolean;
+        };
+        /** @description What an invitation is, for whoever holds its link (`GET /invitations/{token}`). */
+        InvitationPreview: {
+            orgName: string;
+            email: string;
+            role: components["schemas"]["OrgRole"];
+            /** @enum {string} */
+            status: "pending" | "accepted" | "revoked" | "expired";
+            /** @description the inviter's name */
+            invitedBy?: string;
+            /** @description the invited address has an account */
+            hasAccount?: boolean;
+        };
+        /** @description `GET /invitations/{token}/state` (QA BUG-132). */
+        InvitationState: {
+            found: boolean;
+            /** @description present when `found` */
+            invitation?: components["schemas"]["InvitationPreview"];
         };
         /** @description `GET /auth/session` (QA BUG-117). */
         SessionState: {
@@ -4505,10 +4544,15 @@ export interface components {
             /** @default false */
             takeover?: boolean;
             /**
-             * @description as on `POST /auth/sign-in` (QA BUG-117): another active session is a `200` (`ActiveSessionQuestion`), not `409 session_active`
+             * @description as on `POST /auth/sign-in` (QA BUG-117): another active session is a `200` (`SignInQuestion.activeSession`), not `409 session_active`
              * @default false
              */
             askTakeover?: boolean;
+            /**
+             * @description as on `POST /auth/sign-in` (QA BUG-132): an account with two-step sign-in and no `mfaCode` is a `200` (`SignInQuestion.codeRequired`), not `401 mfa_required`
+             * @default false
+             */
+            askCode?: boolean;
             /** @description gap G-007: the account's authenticator code or a recovery code, after `401 mfa_required` */
             mfaCode?: string;
         };
@@ -7977,20 +8021,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        orgName: string;
-                        email: string;
-                        role: components["schemas"]["OrgRole"];
-                        /** @enum {string} */
-                        status: "pending" | "accepted" | "revoked" | "expired";
-                        /** @description the inviter's name */
-                        invitedBy?: string;
-                        /** @description the invited address has an account */
-                        hasAccount?: boolean;
-                    };
+                    "application/json": components["schemas"]["InvitationPreview"];
                 };
             };
             404: components["responses"]["NotFound"];
+        };
+    };
+    getOrgInvitationState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: components["parameters"]["Token"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationState"];
+                };
+            };
         };
     };
     acceptOrgInvitation: {
@@ -12390,23 +12446,28 @@ export interface operations {
                     /** @default false */
                     takeover?: boolean;
                     /**
-                     * @description QA BUG-117: answer another active session with `200` (`ActiveSessionQuestion`) instead of `409 session_active`. For a browser, where an expected 409 is logged as a failed request
+                     * @description QA BUG-117: answer another active session with `200` (`SignInQuestion.activeSession`) instead of `409 session_active`. For a browser, where an expected 409 is logged as a failed request
                      * @default false
                      */
                     askTakeover?: boolean;
+                    /**
+                     * @description QA BUG-132: answer a right password without the `code` of an account with two-step sign-in with `200` (`SignInQuestion.codeRequired`) instead of `401 mfa_required`. A wrong code stays `401 mfa_invalid`
+                     * @default false
+                     */
+                    askCode?: boolean;
                     /** @description review D-47: the authenticator's six digits or a recovery code, for an account with two-step sign-in */
                     code?: string;
                 };
             };
         };
         responses: {
-            /** @description Not signed in: another session is active and the request asked for the question (`askTakeover`). No cookie is set */
+            /** @description Not signed in: another session is active (`askTakeover`), or the account's two-step code is needed (`askCode`), and the request asked for the question. No cookie is set */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActiveSessionQuestion"];
+                    "application/json": components["schemas"]["SignInQuestion"];
                 };
             };
             /** @description Signed in; the session cookie is set */
@@ -12895,13 +12956,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Not signed in: another session is active and the request asked for the question (`askTakeover`). No cookie is set */
+            /** @description Not signed in: another session is active (`askTakeover`), or the account's two-step code is needed (`askCode`), and the request asked for the question. No cookie is set */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActiveSessionQuestion"];
+                    "application/json": components["schemas"]["SignInQuestion"];
                 };
             };
             /** @description Signed in; the session cookie is set */

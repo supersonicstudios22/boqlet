@@ -525,6 +525,21 @@ class NativeAuthTest {
         var signIn = Map.of("email", email, "password", PASSWORD, "deviceLabel", "Other browser", "takeover", true);
         http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(signIn))).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("mfa_required"));
+        // QA BUG-132: the browser asks for the code question as an answer (`askCode`): a 200 that opens nothing. A
+        // wrong password with it is still the 401 it was, and a wrong code still `mfa_invalid` (below).
+        var asking = new java.util.HashMap<String, Object>(signIn);
+        asking.put("askCode", true);
+        http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(asking))).andExpect(status().isOk()).andExpect(header().doesNotExist("Set-Cookie"))
+                .andExpect(content().json("{\"codeRequired\":true}", true));
+        var askingWrong = new java.util.HashMap<String, Object>(asking);
+        askingWrong.put("password", "not the password 1!");
+        http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(askingWrong))).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("unauthenticated"));
+        var askingWrongCode = new java.util.HashMap<String, Object>(asking);
+        askingWrongCode.put("code", "123456");
+        http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(askingWrongCode))).andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("mfa_invalid"));
         var wrong = new java.util.HashMap<String, Object>(signIn);
         wrong.put("code", "123456");
         http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)

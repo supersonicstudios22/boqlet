@@ -131,7 +131,7 @@ across several orgs and, with the pricing module, as a vendor. There are no logg
 `DELETE /orgs/{orgId}`, `GET /orgs/{orgId}/members`, `PATCH /orgs/{orgId}/members/{userId}`,
 `DELETE /orgs/{orgId}/members/{userId}`, `GET /orgs/{orgId}/invitations`,
 `POST /orgs/{orgId}/invitations`, `DELETE /orgs/{orgId}/invitations/{invitationId}`,
-`POST /orgs/{orgId}/invitations/{invitationId}/resend`, `GET /invitations/{token}`,
+`POST /orgs/{orgId}/invitations/{invitationId}/resend`, `GET /invitations/{token}`, `GET /invitations/{token}/state`,
 `POST /invitations/{token}/accept`, `POST /sessions`, `DELETE /sessions/current`,
 `GET /sessions/current`.
 

@@ -141,8 +141,13 @@ class OrgController implements OrgsApi {
     }
 
     @Override
-    public ResponseEntity<PreviewOrgInvitation200Response> previewOrgInvitation(String token) {
+    public ResponseEntity<InvitationPreview> previewOrgInvitation(String token) {
         return ResponseEntity.ok(invitations.preview(token));
+    }
+
+    @Override
+    public ResponseEntity<InvitationState> getOrgInvitationState(String token) {
+        return ResponseEntity.ok().header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "no-store").body(invitations.state(token));
     }
 
     @Override

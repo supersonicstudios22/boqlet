@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -283,6 +284,12 @@ class EnterpriseSignInTest {
         var asked = callback(stepUp, stepUp.browser(), false).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("mfa_required")).andReturn().getResponse();
         assertThat(asked.getCookie("boqlet_session")).isNull();
+        // QA BUG-132: asked for as an answer (`askCode`) the code question is a 200; nothing opens, the state stays good.
+        var askingCode = new LinkedHashMap<String, Object>(Map.of("state", stepUp.state(), "deviceLabel", "Test browser", "askCode", true));
+        var answered = withBrowser(post("/api/v1/auth/sso/callback").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(askingCode)), stepUp.browser()).andExpect(status().isOk())
+                .andExpect(content().json("{\"codeRequired\":true}", true)).andReturn().getResponse();
+        assertThat(answered.getCookie("boqlet_session")).isNull();
         assertThat(db.queryForObject("SELECT count(*) FROM sessions WHERE user_id = ?::uuid AND status = 'active'", Long.class, anaId))
                 .isZero();
         withBrowser(callbackRequest(stepUp.state(), null, false, "000000"), stepUp.browser()).andExpect(status().isUnauthorized())

@@ -114,7 +114,7 @@ class NativeAuthController {
     }
 
     @PostMapping("/sign-in")
-    ResponseEntity<Session> signIn(@RequestBody SignIn body, HttpServletRequest request) {
+    ResponseEntity<?> signIn(@RequestBody SignIn body, HttpServletRequest request) {
         request.setAttribute(SessionConflict.ASK, body.askTakeover());
         String address = NativeCredentials.hash(request.getRemoteAddr());
         credentials.requireUnder("source:" + address, NativeCredentials.FAILURES_PER_SOURCE);
@@ -145,6 +145,8 @@ class NativeAuthController {
                 credentials.count(account);
                 credentials.signInFailed(email);
             }
+            // QA BUG-132: asked for as an answer (`askCode`), "give the two-step code" is a 200, not a 401 the browser logs.
+            if (body.askCode() && CodeQuestion.is(refused)) return CodeQuestion.answer();
             throw refused;
         }
         credentials.count("source-ok:" + address);
@@ -212,7 +214,8 @@ class NativeAuthController {
         return failure.answer(request);
     }
 
-    record SignIn(String email, String password, String deviceLabel, boolean takeover, String code, boolean askTakeover) {}
+    record SignIn(String email, String password, String deviceLabel, boolean takeover, String code, boolean askTakeover,
+                  boolean askCode) {}
     record SignUp(String email, String locale, String website, Long elapsedMs, String formToken, String challengeResponse) {}
     record Reset(String email) {}
     record Setup(String token, String password, String name, Boolean signIn, String deviceLabel, Boolean acceptTerms,

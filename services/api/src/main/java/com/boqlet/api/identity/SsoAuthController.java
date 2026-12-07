@@ -90,6 +90,8 @@ class SsoAuthController {
                     UserAgents.client(request.getHeader(HttpHeaders.USER_AGENT)), Boolean.TRUE.equals(body.takeover()));
         } catch (ApiException refused) {
             if ("mfa_invalid".equals(refused.body().code())) credentials.count(source);
+            // QA BUG-132: asked for as an answer (`askCode`), "give the two-step code" is a 200; the state is still good.
+            if (Boolean.TRUE.equals(body.askCode()) && CodeQuestion.is(refused)) return CodeQuestion.answer();
             throw refused;
         }
         sso.finish(body.state());
@@ -122,5 +124,6 @@ class SsoAuthController {
     }
 
     record Start(String email, String returnTo) {}
-    record Callback(String state, String code, String deviceLabel, Boolean takeover, String mfaCode, Boolean askTakeover) {}
+    record Callback(String state, String code, String deviceLabel, Boolean takeover, String mfaCode, Boolean askTakeover,
+                    Boolean askCode) {}
 }

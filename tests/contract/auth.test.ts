@@ -78,6 +78,17 @@ describe("native sign-in (P50)", () => {
     expect((await fetch(API_URL + "/sessions/current")).status).toBe(401);
   });
 
+  // QA BUG-132: the invitation page's question is an answer either way; a token that is no invitation says no more
+  // than the 404 of the preview route does.
+  it("GET /invitations/{token}/state answers 200 found false for a token that is no invitation", async () => {
+    for (const token of ["not-a-token", "A".repeat(43)]) {
+      const res = await fetch(`${API_URL}/invitations/${token}/state`);
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ found: false });
+      expect((await fetch(`${API_URL}/invitations/${token}`)).status).toBe(404);
+    }
+  });
+
   it("an unsafe request from another origin answers 403 invalid_origin", async () => {
     const res = await fetch(API_URL + "/orgs", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://elsewhere.example" }, body: "{}" });
     expect(res.status).toBe(403);

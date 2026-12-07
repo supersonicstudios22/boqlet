@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -21,6 +22,7 @@ import com.boqlet.api.org.Invitations;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -192,12 +194,23 @@ class ApiFoundationTest {
         String oldToken = invitations.deliveryToken(inviteId, nonce);
         http.perform(get("/api/v1/invitations/" + oldToken)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("pending"));
+        // QA BUG-132: the same as an answer either way, without a session (the app's invitation page asks this).
+        String preview = http.perform(get("/api/v1/invitations/" + oldToken)).andReturn().getResponse().getContentAsString();
+        http.perform(get("/api/v1/invitations/" + oldToken + "/state")).andExpect(status().isOk())
+                .andExpect(content().json("{\"found\":true,\"invitation\":" + preview + "}", true));
         http.perform(auth(post(org + "/invitations"), owner).content("""
                 {"email":"other@example.test","role":"member"}
                 """)).andExpect(status().isPaymentRequired()).andExpect(jsonPath("$.details.limit").value("seats"));
         http.perform(auth(post(org + "/invitations/" + inviteId + "/resend"), owner))
                 .andExpect(status().isOk());
         http.perform(get("/api/v1/invitations/" + oldToken)).andExpect(status().isNotFound());
+        // A token that is no invitation (replaced by the resend, never issued, not even a token's shape): one answer,
+        // `found: false` alone, where the other route says 404 and nothing more.
+        for (String none : List.of(oldToken, "A".repeat(43), "not-a-token")) {
+            http.perform(get("/api/v1/invitations/" + none)).andExpect(status().isNotFound());
+            http.perform(get("/api/v1/invitations/" + none + "/state")).andExpect(status().isOk())
+                    .andExpect(content().json("{\"found\":false}", true));
+        }
         nonce = database.queryForObject("SELECT delivery_nonce FROM org_invitations WHERE id = ?", UUID.class, inviteId);
         String accept = "/api/v1/invitations/" + invitations.deliveryToken(inviteId, nonce) + "/accept";
         var guest = session("guest");

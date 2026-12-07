@@ -5,12 +5,13 @@ import com.boqlet.api.db.Ids;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RateLimits;
 import com.boqlet.api.identity.IdentityService;
+import com.boqlet.contract.model.InvitationPreview;
 import com.boqlet.contract.model.InvitationProject;
+import com.boqlet.contract.model.InvitationState;
 import com.boqlet.contract.model.InviteMemberRequest;
 import com.boqlet.contract.model.Membership;
 import com.boqlet.contract.model.OrgInvitation;
 import com.boqlet.contract.model.OrgRole;
-import com.boqlet.contract.model.PreviewOrgInvitation200Response;
 import com.boqlet.contract.model.ProjectRole;
 import com.boqlet.contract.model.UserRef;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -166,17 +167,31 @@ public class Invitations {
     }
 
     /**
+     * QA BUG-132: the preview as an answer either way, for the app's invitation page (a browser logs the `404` of a
+     * link that is no invitation as a failed request). `found: false` exactly where {@link #preview} answers `404`,
+     * by the same lookup, and nothing else: it tells a caller no more than the status did.
+     */
+    public InvitationState state(String token) {
+        try {
+            return new InvitationState(true).invitation(preview(token));
+        } catch (ApiException missing) {
+            if (missing.status() != HttpStatus.NOT_FOUND) throw missing;
+            return new InvitationState(false);
+        }
+    }
+
+    /**
      * What the invitation is, for the holder of its link: the inviter's name (no email), and whether the
      * invited address has an account, so the page offers to create one or to sign in (review C-31).
      */
-    public PreviewOrgInvitation200Response preview(String token) {
+    public InvitationPreview preview(String token) {
         Row row = byToken(token);
         var invite = row.invitation();
         boolean account = Boolean.TRUE.equals(database.queryForObject(
                 "SELECT EXISTS (SELECT 1 FROM users WHERE lower(email) = lower(?) AND deleted_at IS NULL)", Boolean.class,
                 invite.getEmail()));
-        return new PreviewOrgInvitation200Response(row.orgName(), invite.getEmail(), invite.getRole(),
-                PreviewOrgInvitation200Response.StatusEnum.fromValue(invite.getStatus().getValue()))
+        return new InvitationPreview(row.orgName(), invite.getEmail(), invite.getRole(),
+                InvitationPreview.StatusEnum.fromValue(invite.getStatus().getValue()))
                 .invitedBy(invite.getInvitedBy().getName()).hasAccount(account);
     }
 

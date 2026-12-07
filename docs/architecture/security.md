@@ -91,7 +91,8 @@ domain, connects the org's identity provider (OpenID Connect) and may give it a 
   sign-in's (`NativeCredentials.signInVerified` → `Sessions.open`): the same cookie, and P22's
   `409 session_active`, answered with the same `state` and `takeover` (the account checked already, no
   second exchange). An account with two-step sign-in then gives its code (D300, gap G-007):
-  `401 mfa_required` and no session, then the same `state` with `mfaCode` (`signInVerified` checks it
+  `401 mfa_required` and no session (a `200` with `codeRequired` for a sign-in sent with `askCode`, as the app
+  sends it, password or SSO: the same question, nothing opened, D322), then the same `state` with `mfaCode` (`signInVerified` checks it
   with `Mfa.verify` in the session's transaction; a wrong code is `401 mfa_invalid`, counted per source
   and per account and audited `auth.sign_in_failed` `wrong_code`). Refusals are `400 sso_failed` with `details.reason` and an org audit row
   `auth.sso_sign_in_failed` (reason only); success is `auth.sso_sign_in`. An account an identity

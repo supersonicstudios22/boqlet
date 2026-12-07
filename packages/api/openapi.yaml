@@ -423,21 +423,23 @@ paths:
         account already, so the page offers "Create your account" (set a password and join in one
         step, review C-31) or "Sign in to accept".
       responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [orgName, email, role, status]
-                properties:
-                  orgName: { type: string }
-                  email: { type: string }
-                  role: { $ref: "#/components/schemas/OrgRole" }
-                  status: { type: string, enum: [pending, accepted, revoked, expired] }
-                  invitedBy: { type: string, description: "the inviter's name" }
-                  hasAccount: { type: boolean, description: "the invited address has an account" }
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationPreview" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
+  /invitations/{token}/state:
+    parameters: [{ $ref: "#/components/parameters/Token" }]
+    get:
+      tags: [orgs]
+      operationId: getOrgInvitationState
+      security: []
+      description: >-
+        The same question as `GET /invitations/{token}`, answered `200` either way (QA BUG-132): `found: true` with
+        the `invitation` that route gives, or `found: false` alone where that route answers `404` (no invitation has
+        this token: a mistyped or cut link, or one replaced by a resend). The app's invitation page asks it, so a
+        link that is no invitation is an answer and not a failed request in the browser's console. It says nothing
+        the `404` did not: `found: false` is the one answer for every token that is no invitation, whatever its
+        shape, and a revoked or expired invitation is `found: true` with its `status`, as on the other route.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationState" } } } }
   /invitations/{token}/accept:
     parameters: [{ $ref: "#/components/parameters/Token" }]
     post:
@@ -2806,7 +2808,9 @@ paths:
         `/api/v1`) and returns the session. `409 session_active` when another session is active,
         unless `takeover` is true; with `askTakeover` that question is a `200` with the active session
         instead (QA BUG-117), and nothing else differs: no session is opened, no cookie is set, and the
-        same request with `takeover: true` signs in. The request must come from the app's exact origin. Attempts are
+        same request with `takeover: true` signs in. With `askCode`, a right password for an account with two-step
+        sign-in and no `code` is a `200` with `codeRequired` instead of `401 mfa_required` (QA BUG-132), and the
+        same request with the `code` signs in. The request must come from the app's exact origin. Attempts are
         throttled per source and per email (`429 auth_throttled`). An address in a verified domain of an
         org that enforces SSO is refused (`403 sso_required`, review D-51): it signs in through
         `POST /auth/sso/start`.
@@ -2822,10 +2826,11 @@ paths:
                 password: { type: string, maxLength: 256 }
                 deviceLabel: { type: string, minLength: 1, maxLength: 120, description: "the session's device; missing, blank or over 120 characters is `400 invalid_body` (gap G-014)" }
                 takeover: { type: boolean, default: false }
-                askTakeover: { type: boolean, default: false, description: "QA BUG-117: answer another active session with `200` (`ActiveSessionQuestion`) instead of `409 session_active`. For a browser, where an expected 409 is logged as a failed request" }
+                askTakeover: { type: boolean, default: false, description: "QA BUG-117: answer another active session with `200` (`SignInQuestion.activeSession`) instead of `409 session_active`. For a browser, where an expected 409 is logged as a failed request" }
+                askCode: { type: boolean, default: false, description: "QA BUG-132: answer a right password without the `code` of an account with two-step sign-in with `200` (`SignInQuestion.codeRequired`) instead of `401 mfa_required`. A wrong code stays `401 mfa_invalid`" }
                 code: { type: string, maxLength: 64, description: "review D-47: the authenticator's six digits or a recovery code, for an account with two-step sign-in" }
       responses:
-        "200": { description: "Not signed in: another session is active and the request asked for the question (`askTakeover`). No cookie is set", content: { application/json: { schema: { $ref: "#/components/schemas/ActiveSessionQuestion" } } } }
+        "200": { description: "Not signed in: another session is active (`askTakeover`), or the account's two-step code is needed (`askCode`), and the request asked for the question. No cookie is set", content: { application/json: { schema: { $ref: "#/components/schemas/SignInQuestion" } } } }
         "201": { description: Signed in; the session cookie is set, content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { description: "Wrong email or password (`unauthenticated`); review D-47: the password is right and the account has two-step sign-in: no code (`mfa_required`) or a wrong one (`mfa_invalid`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -3076,7 +3081,8 @@ paths:
         `200` with the active session for a request with `askTakeover`, QA BUG-117), and
         the same `state` with `takeover: true` replaces it within the ten minutes (the code is used once). An account with
         two-step sign-in gives its own code too (gap G-007, D300: the identity provider proves who the person is, not the
-        account's second factor): without `mfaCode` the answer is `401 mfa_required` and no session opens; the same
+        account's second factor): without `mfaCode` the answer is `401 mfa_required` (a `200` with `codeRequired` for a
+        request with `askCode`, QA BUG-132) and no session opens; the same
         `state` with `mfaCode` (within the ten minutes, the provider's code not sent again) finishes the sign-in, a wrong
         one is `401 mfa_invalid` (counted as a failed sign-in, audited `auth.sign_in_failed` with reason `wrong_code`).
         Any failed check is `400 sso_failed` (`details.reason`). Audited `auth.sso_sign_in` in the org.
@@ -3084,7 +3090,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/SsoCallbackRequest" } } }
       responses:
-        "200": { description: "Not signed in: another session is active and the request asked for the question (`askTakeover`). No cookie is set", content: { application/json: { schema: { $ref: "#/components/schemas/ActiveSessionQuestion" } } } }
+        "200": { description: "Not signed in: another session is active (`askTakeover`), or the account's two-step code is needed (`askCode`), and the request asked for the question. No cookie is set", content: { application/json: { schema: { $ref: "#/components/schemas/SignInQuestion" } } } }
         "201": { description: Signed in; the session cookie is set, content: { application/json: { schema: { $ref: "#/components/schemas/SsoSignedIn" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { description: "gap G-007: the account has two-step sign-in: no `mfaCode` (`mfa_required`) or a wrong one (`mfa_invalid`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -4122,12 +4128,34 @@ components:
           required: [activeSession]
           properties:
             activeSession: { $ref: "#/components/schemas/Session" }
-    ActiveSessionQuestion:
+    SignInQuestion:
       type: object
-      description: "The takeover question as an answer (QA BUG-117): what `409 session_active` carries, for a sign-in sent with `askTakeover`."
-      required: [activeSession]
+      description: >-
+        A sign-in that asks something first, as an answer (`200`; no session is opened and no cookie set). One of the
+        two: `activeSession` is the takeover question (QA BUG-117, for a request with `askTakeover`; what
+        `409 session_active` carries), `codeRequired: true` asks for the account's two-step code (QA BUG-132, for a
+        request with `askCode`; what `401 mfa_required` says).
       properties:
         activeSession: { $ref: "#/components/schemas/Session" }
+        codeRequired: { type: boolean, description: "always `true` when present" }
+    InvitationPreview:
+      type: object
+      description: "What an invitation is, for whoever holds its link (`GET /invitations/{token}`)."
+      required: [orgName, email, role, status]
+      properties:
+        orgName: { type: string }
+        email: { type: string }
+        role: { $ref: "#/components/schemas/OrgRole" }
+        status: { type: string, enum: [pending, accepted, revoked, expired] }
+        invitedBy: { type: string, description: "the inviter's name" }
+        hasAccount: { type: boolean, description: "the invited address has an account" }
+    InvitationState:
+      type: object
+      description: "`GET /invitations/{token}/state` (QA BUG-132)."
+      required: [found]
+      properties:
+        found: { type: boolean }
+        invitation: { $ref: "#/components/schemas/InvitationPreview", description: "present when `found`" }
     SessionState:
       type: object
       description: "`GET /auth/session` (QA BUG-117)."
@@ -4700,7 +4728,8 @@ components:
         code: { type: string, maxLength: 4000, description: "the authorization code; may be left out only on a takeover retry" }
         deviceLabel: { type: string, maxLength: 120 }
         takeover: { type: boolean, default: false }
-        askTakeover: { type: boolean, default: false, description: "as on `POST /auth/sign-in` (QA BUG-117): another active session is a `200` (`ActiveSessionQuestion`), not `409 session_active`" }
+        askTakeover: { type: boolean, default: false, description: "as on `POST /auth/sign-in` (QA BUG-117): another active session is a `200` (`SignInQuestion.activeSession`), not `409 session_active`" }
+        askCode: { type: boolean, default: false, description: "as on `POST /auth/sign-in` (QA BUG-132): an account with two-step sign-in and no `mfaCode` is a `200` (`SignInQuestion.codeRequired`), not `401 mfa_required`" }
         mfaCode: { type: string, maxLength: 64, description: "gap G-007: the account's authenticator code or a recovery code, after `401 mfa_required`" }
     SsoSignedIn:
       type: object
