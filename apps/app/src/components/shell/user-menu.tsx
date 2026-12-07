@@ -41,7 +41,8 @@ export function UserMenu() {
         <span className="grid size-6 place-items-center rounded-full bg-foreground text-label text-background" aria-hidden>
           {initials}
         </span>
-        <span className="sr-only sm:not-sr-only" data-testid="user-name">
+        {/* BUG-109: the name shows from 1024 px, where the bar has room for it (640 to 800 px it pushed the bar past the page). */}
+        <span className="sr-only max-w-40 truncate lg:not-sr-only" data-testid="user-name">
           {name}
         </span>
         <span className="sr-only">{t("menu")}</span>

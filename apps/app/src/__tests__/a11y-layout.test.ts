@@ -89,3 +89,12 @@ describe("BUG-099 phone width", () => {
     expect(candidate).toContain("whitespace-normal");
   });
 });
+
+describe("BUG-109 the top bar between 640 and 1024 px", () => {
+  it("the person's name shows from 1024 px and is cut when long; the search box keeps a width", () => {
+    const name = src("src/components/shell/user-menu.tsx").split(/\r?\n/).find((l) => l.includes('data-testid="user-name"'))!;
+    expect(name).toContain("sr-only max-w-40 truncate lg:not-sr-only");
+    expect(name).not.toContain("sm:not-sr-only");
+    expect(src("src/features/command-palette/command-palette.tsx")).toMatch(/min-w-8 shrink-0 [^"]*md:min-w-24 md:shrink/);
+  });
+});

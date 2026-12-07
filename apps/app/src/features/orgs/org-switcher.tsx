@@ -28,7 +28,7 @@ export function OrgSwitcher() {
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" data-testid="org-switcher" aria-label={t("trigger", { name: org.name })} />}>
         {/* Review C-56: below 640 px the top bar keeps the switcher, not the name (the button's label names it). */}
-        <span className="hidden max-w-48 truncate sm:inline">{org.name}</span>
+        <span className="hidden max-w-28 truncate sm:inline md:max-w-48">{org.name}</span>
         <ChevronsUpDownIcon className="text-muted-foreground" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-56">
