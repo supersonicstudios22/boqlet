@@ -60,7 +60,7 @@ export function NewerPresets({
   if (!rows.length) return null;
   const folded = compact && rows.length > 1;
   const items = (
-    <ul className={folded ? "flex flex-col gap-1 pt-1" : "flex flex-col gap-1 border-l-2 border-[var(--status-attention)] pl-3"} role={folded ? undefined : "status"} data-testid={folded ? `${testId}-list` : testId}>
+    <ul className={folded ? "flex flex-col gap-1 pt-1" : "flex flex-col gap-1"} data-testid={`${testId}-list`}>
       {rows.map((p) => (
         <li key={p.versionId} className="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid={`${testId}-row`} data-preset={p.presetId}>
           {p.archived ? (
@@ -79,7 +79,14 @@ export function NewerPresets({
       ))}
     </ul>
   );
-  if (!folded) return items;
+  // The status role is the wrapper's: on the list itself it replaced the list's own role and left its items without a
+  // list (axe `listitem`, QA BUG-125).
+  if (!folded)
+    return (
+      <div className="border-l-2 border-[var(--status-attention)] pl-3" role="status" data-testid={testId}>
+        {items}
+      </div>
+    );
   return (
     <details className="border-l-2 border-[var(--status-attention)] pl-3" role="status" data-testid={testId}>
       <summary className="cursor-pointer" data-testid={`${testId}-summary`}>

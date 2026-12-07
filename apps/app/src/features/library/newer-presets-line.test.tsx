@@ -43,10 +43,22 @@ describe("NewerPresets compact", () => {
   });
 
   it("one notice stays its own line; without compact every notice is a row (Library, project settings)", () => {
-    expect(mount([three[0]!], true).querySelector("[data-testid=newer]")!.tagName).toBe("UL");
+    expect(mount([three[0]!], true).querySelector("[data-testid=newer]")!.tagName).toBe("DIV");
     act(() => root?.unmount());
     const host = mount(three, false);
-    expect(host.querySelector("[data-testid=newer]")!.tagName).toBe("UL");
+    expect(host.querySelector("[data-testid=newer]")!.tagName).toBe("DIV");
     expect(host.querySelectorAll("[data-testid=newer-row]")).toHaveLength(3);
+  });
+
+  // QA BUG-125: `<ul role="status">` is no list any more, so its items had no list (axe `listitem`, serious).
+  it("every list item is in a list that keeps its role: the status role is on a wrapper", () => {
+    for (const compact of [false, true]) {
+      const host = mount(three, compact);
+      const rows = [...host.querySelectorAll("li")];
+      expect(rows).toHaveLength(3);
+      expect(rows.every((li) => li.parentElement!.tagName === "UL" && !li.parentElement!.hasAttribute("role"))).toBe(true);
+      expect(host.querySelector("[data-testid=newer]")!.getAttribute("role")).toBe("status");
+      act(() => root?.unmount());
+    }
   });
 });

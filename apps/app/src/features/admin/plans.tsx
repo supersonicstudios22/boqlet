@@ -328,13 +328,16 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
           <h2 className="label-caps">{t("impact")}</h2>
           {impact.data && Object.keys(impact.data.affected).length === 0 && <p className="text-muted-foreground">{t("impactNone", { n: impact.data.orgs })}</p>}
           {impact.data && Object.keys(impact.data.affected).length > 0 && (
-            <ul className="flex flex-col gap-1" role="status">
-              {Object.entries(impact.data.affected).map(([key, n]) => (
-                <li key={key} data-testid="plan-impact-line" data-key={key}>
-                  {t(keys.find((k) => k.key === key)?.type === "boolean" ? "impactFeature" : "impactOver", { n, limit: limitName(key) })}
-                </li>
-              ))}
-            </ul>
+            // The status role on a wrapper: on the list it would replace the list's own role (QA BUG-125).
+            <div role="status">
+              <ul className="flex flex-col gap-1">
+                {Object.entries(impact.data.affected).map(([key, n]) => (
+                  <li key={key} data-testid="plan-impact-line" data-key={key}>
+                    {t(keys.find((k) => k.key === key)?.type === "boolean" ? "impactFeature" : "impactOver", { n, limit: limitName(key) })}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <p className="max-w-2xl text-muted-foreground">{t("impactRule")}</p>
           {newTerms && (
