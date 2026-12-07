@@ -2,7 +2,7 @@
 import { act, StrictMode, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { keepFocusIn, tabStops, trapTab, useRefocusWhenLost } from "./focus";
+import { keepFocusIn, settleFocusIn, tabStops, trapTab, useRefocusWhenLost } from "./focus";
 
 /** TF-160: when the focused control goes away, focus lands on a sensible place, not on the page body. */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -234,5 +234,78 @@ describe("keepFocusIn", () => {
     expect(document.activeElement).toBe(document.body);
     keepFocusIn(null);
     g.host.remove();
+  });
+});
+
+// QA BUG-048 follow-up (QA-S-191, WebKit): a dialog opened from a menu item with Enter left focus on the menu item:
+// the menu's queued focus of its item cancelled the dialog's queued focus of its first control (one shared queue).
+describe("settleFocusIn", () => {
+  const frame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
+  function opened() {
+    document.body.innerHTML = '<div role="menu"><button role="menuitem" id="item"></button></div><div role="dialog" tabindex="-1" id="dialog"><input id="first" /><button id="close"></button></div>';
+    const get = (id: string) => document.getElementById(id)!;
+    // jsdom lays nothing out: every stop counts as shown through the dialog's own focus calls.
+    for (const el of [get("first"), get("close")]) el.getClientRects = () => [{}] as unknown as DOMRectList;
+    get("item").focus();
+    return { item: get("item"), dialog: get("dialog"), first: get("first"), close: get("close") };
+  }
+
+  it("moves focus from the menu item to the dialog's first control before anything else runs, not a frame later", async () => {
+    const d = opened();
+    const stop = settleFocusIn(d.dialog);
+    // Still the menu item while the commit that mounted the dialog runs (Base UI reads it as the place to return to).
+    expect(document.activeElement).toBe(d.item);
+    await Promise.resolve();
+    expect(document.activeElement).toBe(d.first);
+    stop();
+  });
+
+  it("goes to the control the dialog names (`initialFocus`), and to the dialog itself with a coarse pointer", async () => {
+    const d = opened();
+    const stop = settleFocusIn(d.dialog, () => d.close);
+    await Promise.resolve();
+    expect(document.activeElement).toBe(d.close);
+    stop();
+    d.item.focus();
+    window.matchMedia = ((query: string) => ({ matches: query === "(pointer: coarse)" })) as unknown as typeof window.matchMedia;
+    const stopTouch = settleFocusIn(d.dialog);
+    await Promise.resolve();
+    expect(document.activeElement).toBe(d.dialog);
+    stopTouch();
+    delete (window as { matchMedia?: unknown }).matchMedia;
+  });
+
+  it("brings focus back when the menu's queued focus takes it in the next frame", async () => {
+    const d = opened();
+    const stop = settleFocusIn(d.dialog);
+    await Promise.resolve();
+    // The menu's focus of its item, queued after the dialog's own and so the one that runs.
+    requestAnimationFrame(() => d.item.focus());
+    await frame();
+    await frame();
+    expect(document.activeElement).toBe(d.first);
+    stop();
+  });
+
+  it("leaves focus the dialog's own code put on one of its controls, and lets go after its frames", async () => {
+    const d = opened();
+    const stop = settleFocusIn(d.dialog);
+    await Promise.resolve();
+    d.close.focus();
+    for (let i = 0; i < 4; i++) await frame();
+    expect(document.activeElement).toBe(d.close);
+    // Later, focus that leaves (a menu the dialog opens, the dialog closing) is not its business.
+    d.item.focus();
+    await frame();
+    expect(document.activeElement).toBe(d.item);
+    stop();
+  });
+
+  it("does nothing once stopped (the dialog closed at once)", async () => {
+    const d = opened();
+    settleFocusIn(d.dialog)();
+    await Promise.resolve();
+    await frame();
+    expect(document.activeElement).toBe(d.item);
   });
 });

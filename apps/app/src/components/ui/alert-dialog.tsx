@@ -3,7 +3,7 @@
 import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
 import { cn } from "@/lib/utils"
-import { trapTab } from "@/lib/focus"
+import { settleFocusIn, trapTab } from "@/lib/focus"
 
 import { Button } from "@/components/ui/button"
 
@@ -43,10 +43,31 @@ function AlertDialogContent({
   className,
   size = "default",
   onKeyDown,
+  ref,
+  initialFocus,
   ...props
 }: AlertDialogPrimitive.Popup.Props & {
   size?: "default" | "sm"
 }) {
+  // Focus is in the dialog from the moment it opens, whatever opened it (a menu item: QA BUG-048 follow-up); one
+  // callback for the dialog's life, as in dialog.tsx.
+  const settle = React.useCallback(
+    (element: HTMLDivElement | null) => {
+      // The dialog's own `initialFocus`: a ref is where focus goes, `false` asks for none; a function is Base UI's to call.
+      const settled =
+        element && initialFocus !== false
+          ? settleFocusIn(element, initialFocus && typeof initialFocus === "object" ? () => initialFocus.current : undefined)
+          : undefined
+      const given = typeof ref === "function" ? ref(element) : ref ? ((ref.current = element), undefined) : undefined
+      return () => {
+        settled?.()
+        if (typeof given === "function") given()
+        else if (typeof ref === "function") ref(null)
+        else if (ref) ref.current = null
+      }
+    },
+    [ref, initialFocus]
+  )
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -58,6 +79,8 @@ function AlertDialogContent({
           className
         )}
         {...props}
+        initialFocus={initialFocus}
+        ref={settle}
         // Tab stays inside the dialog, in the keydown itself (QA BUG-048).
         onKeyDown={(event) => {
           onKeyDown?.(event)

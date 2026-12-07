@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
-import { trapTab } from "@/lib/focus"
+import { settleFocusIn, trapTab } from "@/lib/focus"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
@@ -46,11 +46,33 @@ function DialogContent({
   children,
   showCloseButton = true,
   onKeyDown,
+  ref,
+  initialFocus,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
 }) {
   const t = useTranslations("common")
+  // Focus is in the dialog from the moment it opens, whatever opened it (a menu item: QA BUG-048 follow-up). One
+  // callback for the dialog's life: a new one at each render would start again and call focus back from a menu the
+  // dialog opened.
+  const settle = React.useCallback(
+    (element: HTMLDivElement | null) => {
+      // The dialog's own `initialFocus`: a ref is where focus goes, `false` asks for none; a function is Base UI's to call.
+      const settled =
+        element && initialFocus !== false
+          ? settleFocusIn(element, initialFocus && typeof initialFocus === "object" ? () => initialFocus.current : undefined)
+          : undefined
+      const given = typeof ref === "function" ? ref(element) : ref ? ((ref.current = element), undefined) : undefined
+      return () => {
+        settled?.()
+        if (typeof given === "function") given()
+        else if (typeof ref === "function") ref(null)
+        else if (ref) ref.current = null
+      }
+    },
+    [ref, initialFocus]
+  )
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -61,6 +83,8 @@ function DialogContent({
           className
         )}
         {...props}
+        initialFocus={initialFocus}
+        ref={settle}
         // Tab stays inside the dialog, in the keydown itself (QA BUG-048).
         onKeyDown={(event) => {
           onKeyDown?.(event)

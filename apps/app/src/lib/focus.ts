@@ -100,3 +100,43 @@ export function trapTab(event: { key: string; shiftKey: boolean; altKey?: boolea
     (event.shiftKey ? last : first)?.focus();
   }
 }
+
+/**
+ * Puts focus in a modal dialog as it opens and holds it there for its first frames (QA BUG-048 follow-up). Base UI
+ * focuses a dialog's first control a frame after it opens, through one queue it shares with every popup: a menu item
+ * that opened the dialog from the keyboard queues a focus of its own in the same frame, and whichever is queued last
+ * cancels the other. In WebKit, two runs in three, the menu's won and focus stayed on the menu item behind the dialog.
+ *
+ * So focus goes in right after the commit that mounted the dialog (a microtask: Base UI has noted by then where focus
+ * was, which is where it returns on close): to `target` (the dialog's `initialFocus`), else to the first Tab stop,
+ * which is Base UI's own choice a frame later; with a coarse pointer and no target, to the dialog itself, as Base UI
+ * does, so no keyboard opens over it. For the next `frames` frames, focus found outside the dialog comes back the
+ * same way. Returns what stops it; give it to the dialog's ref as its cleanup.
+ */
+export function settleFocusIn(container: HTMLElement, target?: () => HTMLElement | null | undefined, frames = 3): () => void {
+  const doc = container.ownerDocument;
+  const inside = () => container.contains(doc.activeElement);
+  const enter = () => {
+    const coarse = doc.defaultView?.matchMedia?.("(pointer: coarse)").matches === true;
+    const chosen = target?.();
+    const el = chosen && container.contains(chosen) ? chosen : coarse ? container : (tabStops(container)[0] ?? container);
+    el.focus({ preventScroll: el === container });
+  };
+  let stopped = false;
+  let left = frames;
+  let frame = 0;
+  queueMicrotask(() => {
+    if (!stopped && container.isConnected && !inside()) enter();
+  });
+  const check = () => {
+    if (stopped || !container.isConnected) return;
+    left -= 1;
+    if (!inside()) enter();
+    if (left > 0) frame = requestAnimationFrame(check);
+  };
+  frame = requestAnimationFrame(check);
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(frame);
+  };
+}
