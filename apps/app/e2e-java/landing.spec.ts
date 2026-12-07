@@ -57,7 +57,8 @@ test("P58, P62: signed in, / opens the app: the server sends a browser with the 
   // A session but no hint (not opened by a sign-in in this browser): the landing page asks nobody (P62) and
   // stays; the app asks, finds the session and sets the hint.
   const asked: string[] = [];
-  page.on("request", (r) => void (r.url().includes("/api/v1/sessions/current") && asked.push(r.url())));
+  // The app asks for the session at `/auth/session` (QA BUG-117, C127); `/sessions/current` was asked before.
+  page.on("request", (r) => void (/\/api\/v1\/(auth\/session|sessions\/current)(\?|$)/.test(r.url()) && asked.push(r.url())));
   await useSession(page.context(), person, { hint: false });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");

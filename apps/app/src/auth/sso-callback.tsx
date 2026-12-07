@@ -59,13 +59,19 @@ export function SsoCallback() {
         body: JSON.stringify({
           state,
           ...(first ? { code } : {}),
-          ...(takeover ? { takeover: true } : {}),
+          // `askTakeover`: another active session is a 200 with it, a question and not a failed request (BUG-117).
+          ...(takeover ? { takeover: true } : { askTakeover: true }),
           ...(mfaCode ? { mfaCode } : {}),
           deviceLabel: "Web browser",
         }),
       });
       if (response.ok) {
-        const { returnTo } = (await response.json()) as { returnTo?: string };
+        const { returnTo, activeSession } = (await response.json()) as { returnTo?: string; activeSession?: ActiveSession };
+        // Signed in is a 201; a 200 with `activeSession` is the takeover question (contract C127).
+        if (response.status === 200 && activeSession) {
+          setOutcome({ kind: "conflict", active: activeSession });
+          return;
+        }
         setSignedInHint(true);
         requestSplash();
         window.location.replace(safeReturnTo(returnTo));

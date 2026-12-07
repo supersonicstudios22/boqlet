@@ -66,6 +66,37 @@ describe("native sign-in form", () => {
     host.remove();
   });
 
+  // QA BUG-117 (contract C127): asked with `askTakeover`, another active session is a 200, not a 409 the browser logs.
+  it("BUG-117: the first attempt asks for the takeover question as a 200; the answer sends `takeover` alone", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (!String(url).endsWith("/auth/sign-in")) return Response.json({ signedIn: false });
+        bodies.push(JSON.parse(String(init?.body)));
+        return bodies.length === 1
+          ? Response.json({ activeSession: { id: "s", status: "active", deviceLabel: "Firefox on Windows", lastSeenAt: "2026-11-22T10:00:00Z" } })
+          : new Response("{}", { status: 500 });
+      }),
+    );
+    const { nativeAuthAdapter } = await import("./native");
+    const Page = nativeAuthAdapter.SignInPage!;
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => root!.render(<Page />));
+    const submit = host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!;
+    host.querySelector<HTMLInputElement>('input[name="password"]')!.value = "a long password for the test";
+    await act(async () => submit.form!.requestSubmit());
+    expect(bodies[0]).toMatchObject({ askTakeover: true, takeover: false });
+    expect(host.querySelector("[data-testid=takeover-question]")!.textContent).toContain("You're signed in on Firefox on Windows");
+    expect(submit.textContent).toBe(auth.native.takeover);
+    await act(async () => submit.form!.requestSubmit());
+    expect(bodies[1]).toMatchObject({ takeover: true });
+    expect(bodies[1]).not.toHaveProperty("askTakeover");
+    host.remove();
+  });
+
   it("C-28: the set-password form names the link's address, checks the length in words, and signs in", async () => {
     search = `token=${"t".repeat(43)}`;
     const calls: { url: string; body: Record<string, unknown> }[] = [];

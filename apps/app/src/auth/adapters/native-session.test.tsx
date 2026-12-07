@@ -50,8 +50,9 @@ async function page(need: SessionNeed | undefined, respond: (path: string) => Re
   const status = (name: string) => host.querySelector<HTMLElement>(`[data-name=${name}]`)!.dataset.status;
   return { asked, status };
 }
-const nobody = () => new Response("{}", { status: 401 });
-const ada = (url: string) => (url.endsWith("/sessions/current") ? Response.json({ id: "s1" }) : Response.json({ user: { name: "Ada", email: "ada@example.test" } }));
+// Contract C127 (QA BUG-117): "nobody is signed in" is a 200, not a 401 the browser logs.
+const nobody = () => Response.json({ signedIn: false });
+const ada = (url: string) => (url.endsWith("/auth/session") ? Response.json({ signedIn: true, session: { id: "s1" } }) : Response.json({ user: { name: "Ada", email: "ada@example.test" } }));
 
 describe("the session on a page for signed-out visitors (hinted)", () => {
   it("without the signed-in hint nobody is asked: signed out, and no request the browser would log", async () => {
@@ -63,14 +64,14 @@ describe("the session on a page for signed-out visitors (hinted)", () => {
   it("with the hint the session is asked for and restored", async () => {
     document.cookie = `${HINT}=1; Path=/`;
     const { asked, status } = await page("hinted", ada);
-    expect(asked).toEqual(["/sessions/current", "/me"]);
+    expect(asked).toEqual(["/auth/session", "/me"]);
     expect(status("first")).toBe("authenticated");
   });
 
   it("a stale hint is cleared by the answer, so the next visit doesn't ask", async () => {
     document.cookie = `${HINT}=1; Path=/`;
     const { asked, status } = await page("hinted", nobody);
-    expect(asked).toEqual(["/sessions/current"]);
+    expect(asked).toEqual(["/auth/session"]);
     expect(status("first")).toBe("anonymous");
     expect(document.cookie).not.toContain(HINT);
   });
@@ -79,7 +80,7 @@ describe("the session on a page for signed-out visitors (hinted)", () => {
 describe("the session on a page that must know (the app's pages, the default)", () => {
   it("is asked for without the hint too: a session opened elsewhere than this app's sign-in is found", async () => {
     const { asked, status } = await page(undefined, ada);
-    expect(asked).toEqual(["/sessions/current", "/me"]);
+    expect(asked).toEqual(["/auth/session", "/me"]);
     expect(status("first")).toBe("authenticated");
     expect(document.cookie).toContain(`${HINT}=1`);
   });
@@ -100,7 +101,7 @@ describe("the session on a page that must know (the app's pages, the default)", 
     const status = (need: string) => host.querySelector<HTMLElement>(`[data-need=${need}]`)!.dataset.status;
     expect(status("hinted")).toBe("anonymous");
     expect(status("known")).toBe("loading");
-    await act(async () => answer(new Response("{}", { status: 401 })));
+    await act(async () => answer(Response.json({ signedIn: false })));
     await act(() => new Promise<void>((r) => setTimeout(r, 0)));
     expect(status("known")).toBe("anonymous");
   });

@@ -59,19 +59,23 @@ function authPost(path: string, body: object) {
 }
 
 /**
- * Restores the session: a 4xx means signed out; no answer or a 5xx means the API is away (a restart, a
- * deploy), which must not sign anyone out: "unavailable", asked again shortly (TF-019).
+ * Restores the session. `GET /auth/session` answers 200 either way (`signedIn` false, or true with the session;
+ * QA BUG-117, contract C127), so "nobody is signed in" is not a failed request the browser logs, as the 401 of
+ * `/sessions/current` was. No answer, or one that isn't that 200, means the API is away (a restart, a deploy),
+ * which must not sign anyone out: "unavailable", asked again shortly (TF-019).
  */
 function restore() {
   restoring ??= (async () => {
-    const session = await request("/sessions/current").catch(() => null);
-    if (!session || session.status >= 500) throw new Unavailable();
-    if (!session.ok) return publish(ANONYMOUS);
+    const asked = await request("/auth/session").catch(() => null);
+    if (!asked || !asked.ok) throw new Unavailable();
+    const answer = await asked.json().catch(() => null) as { signedIn?: boolean; session?: { id: string } } | null;
+    if (!answer) throw new Unavailable();
+    if (!answer.signedIn || !answer.session) return publish(ANONYMOUS);
     const me = await request("/me").catch(() => null);
     if (!me || me.status >= 500) throw new Unavailable();
     if (!me.ok) return publish(ANONYMOUS);
     const { user } = await me.json() as { user: { name: string; email: string } };
-    sessionId = (await session.json() as { id: string }).id;
+    sessionId = answer.session.id;
     publish({ status: "authenticated", email: user.email, name: user.name });
   })().catch((e) => {
     if (!(e instanceof Unavailable)) return publish(ANONYMOUS);
@@ -111,6 +115,7 @@ export function signedIn() {
   setSignedInHint(true);
 }
 
+type ActiveSessionInfo = { deviceLabel: string; place?: string; browser?: string; os?: string; lastSeenAt: string };
 type SignInOptions = { returnTo?: string; email?: string; reason?: string };
 
 
@@ -309,12 +314,20 @@ function NativeForm({ setup }: { setup: boolean }) {
             ...(newAccount ? { acceptTerms: true, termsVersion: terms.version } : {}),
           })
         : await authPost("/auth/sign-in", {
-            email: data.get("email"), password: data.get("password"), takeover: conflict, deviceLabel: "Web browser",
+            // `askTakeover`: another active session is a 200 with it, a question and not a failed request (BUG-117).
+            email: data.get("email"), password: data.get("password"), takeover: conflict, ...(conflict ? {} : { askTakeover: true }), deviceLabel: "Web browser",
             ...(needsCode ? { code: data.get("code") } : {}),
           });
       if (setup && response.status === 204) {
         // Review D-47: a link doesn't sign in an account with two-step sign-in; it signs in with its code.
         window.location.replace("/sign-in?reason=password_set_two_step");
+        return;
+      }
+      // Signed in is a 201; a 200 with `activeSession` is the takeover question (contract C127).
+      const asks = !setup && response.status === 200 ? (await response.clone().json().catch(() => ({})) as { activeSession?: ActiveSessionInfo }).activeSession : undefined;
+      if (asks) {
+        setConflict(true);
+        setActive(asks);
         return;
       }
       if (response.ok) {
@@ -324,7 +337,7 @@ function NativeForm({ setup }: { setup: boolean }) {
         window.location.replace(returnTo);
         return;
       }
-      const failure = await response.json().catch(() => ({})) as { code?: string; message?: string; activeSession?: { deviceLabel: string; place?: string; browser?: string; os?: string; lastSeenAt: string } };
+      const failure = await response.json().catch(() => ({})) as { code?: string; message?: string; activeSession?: ActiveSessionInfo };
       // Review D-51: the address's organisation requires SSO: on to its identity provider.
       if (!setup && failure.code === "sso_required" && (await startSso(String(data.get("email") ?? "").trim()))) return;
       setConflict(failure.code === "session_active");

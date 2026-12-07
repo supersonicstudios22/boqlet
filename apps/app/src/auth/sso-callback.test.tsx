@@ -56,9 +56,28 @@ describe("SSO callback", () => {
       }),
     );
     const host = await render();
-    expect(bodies).toEqual([{ state: "the-state", code: "the-code", deviceLabel: "Web browser" }]);
+    expect(bodies).toEqual([{ state: "the-state", code: "the-code", askTakeover: true, deviceLabel: "Web browser" }]);
     expect(host.querySelector("[data-testid=takeover-question]")!.textContent)
       .toContain("You're signed in on Firefox on Windows, last active 5 minutes ago.");
+    await act(async () => host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!.click());
+    expect(bodies[1]).toEqual({ state: "the-state", takeover: true, deviceLabel: "Web browser" });
+    host.remove();
+  });
+
+  // QA BUG-117 (contract C127): asked with `askTakeover`, another active session is a 200 with it, not a 409.
+  it("BUG-117: a 200 with `activeSession` is the takeover question, not a sign-in", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return bodies.length === 1
+          ? Response.json({ activeSession: { id: "s", status: "active", deviceLabel: "Firefox on Windows", lastSeenAt: "2026-12-01T10:00:00Z" } })
+          : Response.json({ session: { id: "n", status: "active" }, returnTo: "/acme" }, { status: 201 });
+      }),
+    );
+    const host = await render();
+    expect(host.querySelector("[data-testid=takeover-question]")!.textContent).toContain("You're signed in on Firefox on Windows");
     await act(async () => host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!.click());
     expect(bodies[1]).toEqual({ state: "the-state", takeover: true, deviceLabel: "Web browser" });
     host.remove();
@@ -81,7 +100,7 @@ describe("SSO callback", () => {
       }),
     );
     const host = await render();
-    expect(bodies).toEqual([{ state: "the-state", code: "the-code", deviceLabel: "Web browser" }]);
+    expect(bodies).toEqual([{ state: "the-state", code: "the-code", askTakeover: true, deviceLabel: "Web browser" }]);
     expect(host.querySelector("[data-testid=sso-mfa]")!.textContent).toContain(auth.sso.mfa);
     // The form is drawn again after each answer: always the current one.
     const submit = async (value: string) => {
@@ -92,10 +111,10 @@ describe("SSO callback", () => {
     expect(bodies).toHaveLength(1);
     expect(host.querySelector("[data-testid=sso-code-hint]")!.textContent).toBe(auth.native.codeMissing);
     await submit("123456");
-    expect(bodies[1]).toEqual({ state: "the-state", mfaCode: "123456", deviceLabel: "Web browser" });
+    expect(bodies[1]).toEqual({ state: "the-state", askTakeover: true, mfaCode: "123456", deviceLabel: "Web browser" });
     expect(host.querySelector("[data-testid=sso-mfa-error]")!.textContent).toBe(errors.codes.mfa_invalid);
     await submit("654321");
-    expect(bodies[2]).toEqual({ state: "the-state", mfaCode: "654321", deviceLabel: "Web browser" });
+    expect(bodies[2]).toEqual({ state: "the-state", askTakeover: true, mfaCode: "654321", deviceLabel: "Web browser" });
     await act(async () => host.querySelector<HTMLButtonElement>("[data-testid=auth-submit]")!.click());
     expect(bodies[3]).toEqual({ state: "the-state", takeover: true, mfaCode: "654321", deviceLabel: "Web browser" });
     host.remove();
