@@ -437,7 +437,7 @@ public class Models {
     }
 
     private ModelVersion enqueue(Project project, VersionRow row, UUID actor) {
-        return enqueue(project, row, actor, true, 5);
+        return enqueue(project, row, actor, true, Jobs.UPLOAD);
     }
 
     private ModelVersion enqueue(Project project, VersionRow row, UUID actor, boolean metered, int priority) {

@@ -40,9 +40,23 @@ public class Jobs {
     private static final Set<String> METERED = Set.of("parse", "run", "preview");
     /**
      * The priority of work nobody is waiting for (the sample project's parse and first run, QA BUG-046): claimed
-     * after every job a person asked for (runs 0, previews 1, imports 3, parses and the rest 5).
+     * after every job a person asked for (runs 0, previews 1, comparisons 2, exports and imports 3, parses 5, the
+     * Excel written when a version is saved 7).
      */
     public static final int BACKGROUND = 9;
+    /** An upload's parse: after the runs, previews, exports and imports people wait for at their desk. */
+    public static final int UPLOAD = 5;
+    /**
+     * An export a person asked for: they watch it being written and the app gives up on it after two minutes, so it
+     * goes before a queued parse (which takes from seconds to minutes) and after every run and preview.
+     */
+    public static final int EXPORT = 3;
+    /**
+     * The Excel written when a version is saved (QA BUG-047): nobody pressed Export, so it is claimed after every run
+     * and every parse that is waiting (it queued as an export a person asked for, ahead of an upload's parse). A slot
+     * that is already writing a workbook is not taken back.
+     */
+    public static final int SAVED_VERSION_EXPORT = 7;
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(Jobs.class);
     private final io.micrometer.core.instrument.MeterRegistry meters;
     private final JdbcTemplate database;

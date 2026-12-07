@@ -209,9 +209,11 @@ public class BoqExports {
         return jobs.get(entry.job(), actor);
     }
 
+    /** The file written when a version is saved: started by the save, not by a person waiting for it (QA BUG-047). */
     Scheduled schedule(BoqAccess.Scope scope, RunCatalog.Entry run, UUID actor, String groupBy, boolean frozen,
                        String label, String note, OffsetDateTime issued) {
-        return schedule(scope, run, actor, groupBy, frozen, label, note, issued, actor);
+        return schedule(scope, run, actor, groupBy, frozen, label, note, issued, actor, frozen ? ISSUE : WORKING, false, "xlsx",
+                Jobs.SAVED_VERSION_EXPORT);
     }
 
     private record Frozen(UUID job, String status, UUID revision) {}
@@ -230,6 +232,12 @@ public class BoqExports {
     Scheduled schedule(BoqAccess.Scope scope, RunCatalog.Entry run, UUID actor, String groupBy, boolean frozen,
                        String label, String note, OffsetDateTime issued, UUID issuer, String profile, boolean calculation,
                        String format) {
+        return schedule(scope, run, actor, groupBy, frozen, label, note, issued, issuer, profile, calculation, format, Jobs.EXPORT);
+    }
+
+    private Scheduled schedule(BoqAccess.Scope scope, RunCatalog.Entry run, UUID actor, String groupBy, boolean frozen,
+                               String label, String note, OffsetDateTime issued, UUID issuer, String profile, boolean calculation,
+                               String format, int priority) {
         if (run.resultKey() == null) throw BoqAccess.failure(HttpStatus.CONFLICT, "no_run", "Generate the BoQ before exporting.");
         var project = scope.project();
         var revision = scope.revision();
@@ -300,7 +308,7 @@ public class BoqExports {
             if (!rates.isEmpty()) metadata.put("rates", rates);
         }
         return enqueue(project, actor, revision.id(), workbookKind(frozen, profile, calculation), "run", currentId,
-                file, Map.of("resultKey", run.resultKey(), "meta", metadata));
+                file, Map.of("resultKey", run.resultKey(), "meta", metadata), priority);
     }
 
     /**
@@ -316,9 +324,14 @@ public class BoqExports {
 
     public Scheduled enqueue(Project project, UUID actor, UUID revision, String kind, String subjectType,
                              UUID subject, String file, Map<String, ?> input) {
+        return enqueue(project, actor, revision, kind, subjectType, subject, file, input, Jobs.EXPORT);
+    }
+
+    private Scheduled enqueue(Project project, UUID actor, UUID revision, String kind, String subjectType,
+                              UUID subject, String file, Map<String, ?> input, int priority) {
         UUID id = Ids.newId();
         UUID job = jobs.enqueue("export_xlsx", project.getOrgId(), project.getId(), actor, "export", id,
-                ObjectStorage.orgPrefix(project.getOrgId()) + "exports/" + id + "/", input, 3);
+                ObjectStorage.orgPrefix(project.getOrgId()) + "exports/" + id + "/", input, priority);
         database.update("""
                 INSERT INTO exports (id, org_id, project_id, revision_id, kind, subject_type, subject_id, file_name, job_id, created_by)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

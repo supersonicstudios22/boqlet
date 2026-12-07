@@ -242,8 +242,10 @@ Excel (`boq/PublicShares.java`).
   `default`). Workers start with `--pool` / `ENGINE_QUEUE_POOL`, `--types` / `ENGINE_QUEUE_TYPES`
   (default all six), `--concurrency`, `--timeout-seconds` (default 1800) and `--poll-seconds`;
   `ENGINE_QUEUE_DSN` is required. A claim takes the lowest `priority` first (runs 0, previews 1,
-  parses 5; a new sample project's own parse and first run 9, `Jobs.BACKGROUND`, so sign-ups never hold up a
-  firm's upload, QA BUG-046).
+  comparisons 2, exports and imports 3, parses 5; the Excel written when a version is saved 7,
+  `Jobs.SAVED_VERSION_EXPORT`: nobody pressed Export, so it waits behind every queued run and parse, QA
+  BUG-047, D324; a new sample project's own parse and first run 9, `Jobs.BACKGROUND`, so sign-ups never hold up
+  a firm's upload, QA BUG-046). A job that has started keeps its slot until it ends.
 - **Slots on the pilot** (P54, Q61, TF-180): `queue` takes every type; `queue-interactive` claims
   only `run,preview` from the same pool, so a run or preview never waits behind a parse
   (`ops/pilot/compose.yaml`, sizes in [pilot operations](../operations/pilot.md#worker-capacity)).
