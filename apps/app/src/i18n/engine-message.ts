@@ -65,6 +65,9 @@ const quantities: Derive = (p) => ({ quantities: joined(p.quantities) });
  */
 const DERIVED: Record<string, Derive> = {
   // Review D-36: any of the three quantities may be null (a flagged line).
+  // QA BUG-076 (contract C126): the edit's line by its description; a run stored before the engine wrote one has
+  // the line key alone, which is shown as before.
+  "question.orphan_override": (p) => ({ description: typeof p.description === "string" && p.description ? p.description : String(p.lineKey ?? "") }),
   "question.stale_override": (p) => ({ atEditGiven: given(p.atEdit), nowGiven: given(p.now), editedGiven: given(p.edited) }),
   "question.contradiction": (p, format) => {
     const lo = Number(p.minDifference ?? 0);

@@ -34,7 +34,7 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
   "question.unclassified": { system: "ACME cost codes", description: "Concrete (-) in IfcFooting" },
   "question.classification_conflict": { system: "ACME cost codes", description: "Walls", rules: ["a", "b"], priority: 2 },
   "question.missing_data": { rule: "Walls", name: "Wall 1", reason: "no area", unit: "m2" },
-  "question.orphan_override": { lineKey: "walls|brick" },
+  "question.orphan_override": { lineKey: "walls|brick", description: "Brick wall" },
   "question.stale_override": { lineKey: "walls|brick", description: "Brick wall", unit: "m2", atEdit: 512, now: 600.25, edited: 520 },
   "question.overlap": { first: "architecture", second: "structure", count: 4, ifcClass: "IfcColumn", percent: 80 },
   "question.double_claim": { count: 2, ifcClass: "IfcSlab", name: "Floor", claim: "slab", rules: ["Slabs", "Floors"] },
@@ -365,6 +365,17 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     expect(render({ code: "question.not_yet_known", params: {}, message: "Newer engine" })).toEqual({ text: "Newer engine", source: "fallback" });
     expect(render({ code: "log.parse.model", params: { fileName: "a.ifc" }, message: "a.ifc: IFC2X3" })).toEqual({ text: "a.ifc: IFC2X3", source: "fallback" });
     expect(render({ code: "question.unmatched", params: { count: 2 }, message: "2 x IfcBeam" })).toEqual({ text: "2 x IfcBeam", source: "fallback" });
+  });
+});
+
+describe("BUG-076: an edit whose line is gone names the line by its description, not its key", () => {
+  it("writes the description the engine gives", () => {
+    const m = render({ code: "question.orphan_override", params: { lineKey: "walls | Foundation", description: "Wall, Foundation - Concrete" }, message: "x" });
+    expect(m).toEqual({ source: "key", text: "The edit for “Wall, Foundation - Concrete” has no matching line in this run." });
+    expect(m.text).not.toContain("walls | Foundation");
+  });
+  it("a run stored before the description was written still has its text, with the key", () => {
+    expect(render({ code: "question.orphan_override", params: { lineKey: "walls | Foundation" }, message: "x" })).toEqual({ source: "key", text: "The edit for “walls | Foundation” has no matching line in this run." });
   });
 });
 
