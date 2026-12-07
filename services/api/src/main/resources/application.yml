@@ -12,12 +12,19 @@ spring:
     multipart:
       max-file-size: 20MB
       max-request-size: 21MB
-  jackson:
+  # Spring Boot 4, phase 1: the API's JSON is still read and written by Jackson 2 (spring-boot-jackson2).
+  jackson2:
     default-property-inclusion: non_null
     deserialization:
       fail-on-unknown-properties: true
+  http:
+    converters:
+      preferred-json-mapper: jackson2
   main:
     keep-alive: true
+  web:
+    error:
+      include-message: never
   flyway:
     # Rollback (TF-186; ops/pilot/deploy-release.sh, scripts/ci-rollback-check.sh) starts an older image on a
     # schema a newer one migrated. Flyway ignores newer versioned migrations by default (`*:future`); a newer
@@ -50,8 +57,6 @@ server:
     # instead of a reset connection (TF-071). Larger bodies are still cut off.
     max-swallow-size: 32MB
   port: ${BOQLET_API_PORT:8080}
-  error:
-    include-message: never
 logging:
   structured:
     format:

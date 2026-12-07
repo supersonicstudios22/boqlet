@@ -11,7 +11,7 @@ import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.junit.jupiter.Container;
@@ -30,7 +30,7 @@ class BackupRestoreTest {
     private static final Path PILOT = Path.of("../../ops/pilot").toAbsolutePath().normalize();
 
     @Container
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine")
             .withUsername("boqlet_admin").withPassword("admin-test").withDatabaseName("boqlet_admin")
             .withEnv("BOQLET_DB_PASSWORD", "app-test").withEnv("BOQLET_QUEUE_PASSWORD", "queue-test")
             .withEnv("BOQLET_IDENTITY_DB_PASSWORD", "identity-test")

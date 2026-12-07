@@ -8,7 +8,7 @@ import java.time.Duration;
 import java.util.logging.Logger;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.actuate.health.Status;
+import org.springframework.boot.health.contributor.Status;
 
 /** TF-185: with the database unreachable, the `db` check answers DOWN within its deadline instead of hanging. */
 class HealthTimeoutTest {

@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.16</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
     <groupId>com.boqlet</groupId>
@@ -26,7 +26,13 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <!-- Phase 1 of the Spring Boot 4 migration keeps Jackson 2 (Boot's compatibility module), so no JSON
+             difference can come from Jackson 3. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson2</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -45,12 +51,13 @@
             <artifactId>bcprov-jdk18on</artifactId>
             <version>1.87</version>
         </dependency>
-        <!-- Enterprise sign-in (review D-51, identity/sso/OidcClient) checks the identity provider's ID token. The
-             version Spring Security 6.5 uses (it came through spring-boot-starter-oauth2-resource-server until D209). -->
+        <!-- Enterprise sign-in (review D-51, identity/sso/OidcClient) checks the identity provider's ID token. Spring
+             Boot does not manage this library; the version is the one Spring Security 7.2 builds on
+             (spring-security-oauth2-jose, which brought it until D209). -->
         <dependency>
             <groupId>com.nimbusds</groupId>
             <artifactId>nimbus-jose-jwt</artifactId>
-            <version>9.48</version>
+            <version>10.9.1</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -74,6 +81,18 @@
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-exporter-otlp</artifactId>
         </dependency>
+        <!-- Spring Boot 4 configures tracing from this module, not from the actuator. The module alone, not
+             spring-boot-starter-opentelemetry: that starter also brings the OTLP metrics registry, which would
+             start pushing metrics; the API's metrics are scraped (/actuator/prometheus). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-micrometer-tracing-opentelemetry</artifactId>
+        </dependency>
+        <!-- Spring Boot 4 runs Flyway only with this starter: flyway-core on the class path is no longer enough. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
@@ -92,14 +111,20 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- MockMvc and @AutoConfigureMockMvc (Spring Boot 4: each module has its own test starter). -->
         <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>postgresql</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -151,7 +176,7 @@
                         <arg>-XDcompilePolicy=simple</arg>
                         <arg>--should-stop=ifError=FLOW</arg>
                         <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
-                        <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -XepExcludedPaths:.*[/\]generated-sources[/\].* -Xep:AddressSelection:ERROR -Xep:AvoidCommonTypeNames:ERROR -Xep:CanonicalDuration:ERROR -Xep:DefaultCharset:ERROR -Xep:EnumOrdinal:ERROR -Xep:FutureReturnValueIgnored:ERROR -Xep:JavaTimeDefaultTimeZone:ERROR -Xep:JavaUtilDate:ERROR -Xep:JdkObsolete:ERROR -Xep:LoopOverCharArray:ERROR -Xep:NotJavadoc:ERROR -Xep:OperatorPrecedence:ERROR -Xep:ReferenceEquality:ERROR -Xep:StringCaseLocaleUsage:ERROR -Xep:StringSplitter:ERROR -Xep:UnusedVariable:ERROR -Xep:WaitNotInLoop:ERROR</arg>
+                        <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -XepExcludedPaths:.*generated-sources.* -Xep:AddressSelection:ERROR -Xep:AvoidCommonTypeNames:ERROR -Xep:CanonicalDuration:ERROR -Xep:DefaultCharset:ERROR -Xep:EnumOrdinal:ERROR -Xep:FutureReturnValueIgnored:ERROR -Xep:JavaTimeDefaultTimeZone:ERROR -Xep:JavaUtilDate:ERROR -Xep:JdkObsolete:ERROR -Xep:LoopOverCharArray:ERROR -Xep:NotJavadoc:ERROR -Xep:OperatorPrecedence:ERROR -Xep:ReferenceEquality:ERROR -Xep:StringCaseLocaleUsage:ERROR -Xep:StringSplitter:ERROR -Xep:UnusedVariable:ERROR -Xep:WaitNotInLoop:ERROR</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
                         <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
@@ -302,7 +327,7 @@
                             <configOptions>
                                 <interfaceOnly>true</interfaceOnly>
                                 <skipDefaultInterface>true</skipDefaultInterface>
-                                <useSpringBoot3>true</useSpringBoot3>
+                                <useSpringBoot4>true</useSpringBoot4>
                                 <useTags>true</useTags>
                                 <requestMappingMode>api_interface</requestMappingMode>
                                 <annotationLibrary>none</annotationLibrary>
