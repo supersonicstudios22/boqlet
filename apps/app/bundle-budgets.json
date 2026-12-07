@@ -54,7 +54,7 @@
   "/onboarding": 280,
   "/privacy": 260,
   "/reset-password": 260,
-  "/s/[token]": 300,
+  "/s/[token]": 310,
   "/session-conflict": 260,
   "/sign-in/[[...rest]]": 260,
   "/sign-up/[[...rest]]": 260,
