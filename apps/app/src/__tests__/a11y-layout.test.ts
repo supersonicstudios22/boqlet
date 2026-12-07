@@ -95,6 +95,10 @@ describe("BUG-109 the top bar between 640 and 1024 px", () => {
     const name = src("src/components/shell/user-menu.tsx").split(/\r?\n/).find((l) => l.includes('data-testid="user-name"'))!;
     expect(name).toContain("sr-only max-w-40 truncate lg:not-sr-only");
     expect(name).not.toContain("sm:not-sr-only");
-    expect(src("src/features/command-palette/command-palette.tsx")).toMatch(/min-w-8 shrink-0 [^"]*md:min-w-24 md:shrink/);
+    const trigger = src("src/features/command-palette/command-palette.tsx").split(/\r?\n/).find((l) => l.includes("md:min-w-24"))!;
+    expect(trigger).toContain("sm:min-w-8 sm:shrink-0 md:w-64 md:min-w-24 md:shrink");
+    // Below 640 px it gives way, so the bar fits 320 px (review G-102, e2e-java a11y-layout @c12b).
+    expect(trigger).toMatch(/"flex h-8 min-w-0 /);
+    expect(trigger).not.toContain(" shrink-0 ");
   });
 });
