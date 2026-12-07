@@ -2,6 +2,10 @@
  "job": {
   "error": {
    "code": "truncated_file",
+   "details": {
+    "byte": 1000000,
+    "line": 16216
+   },
    "message": "The file stops at line 16,216 (byte 1,000,000) without its closing END-ISO-10303-21;: it was cut short. Export or upload it again.",
    "retryable": false
   },
@@ -19,6 +23,8 @@
   "error": {
    "code": "truncated_file",
    "details": {
+    "byte": 1000000,
+    "line": 16216,
     "retryable": false
    },
    "message": "The file stops at line 16,216 (byte 1,000,000) without its closing END-ISO-10303-21;: it was cut short. Export or upload it again."
