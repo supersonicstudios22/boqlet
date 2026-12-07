@@ -2602,13 +2602,19 @@ paths:
     get:
       tags: [diffs]
       operationId: getDiff
+      description: >-
+        `409 diff_not_ready` (with `details.status`, the report job's status: `queued`, `running`, `failed`,
+        `cancelled`) while the job has not written the report; the same on `listDiffLines`, `listDiffElements` and
+        `exportDiff`. `compareRuns` answers the job to wait for, and starts a new one after a failed one.
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/RunDiff" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
   /diffs/{diffId}/lines:
     parameters: [{ $ref: "#/components/parameters/DiffId" }]
     get:
       tags: [diffs]
       operationId: listDiffLines
+      description: "`409 diff_not_ready` while the report is not written (see `getDiff`)."
       parameters:
         - { $ref: "#/components/parameters/Cursor" }
         - { $ref: "#/components/parameters/Limit" }
@@ -2645,11 +2651,13 @@ paths:
                         code: { type: string, description: "empty: the lines without a code" }
                         title: { type: string }
                         count: { type: integer }
+        "409": { $ref: "#/components/responses/Conflict" }
   /diffs/{diffId}/elements:
     parameters: [{ $ref: "#/components/parameters/DiffId" }]
     get:
       tags: [diffs]
       operationId: listDiffElements
+      description: "`409 diff_not_ready` while the report is not written (see `getDiff`)."
       parameters:
         - { $ref: "#/components/parameters/Cursor" }
         - { $ref: "#/components/parameters/Limit" }
@@ -2664,14 +2672,17 @@ paths:
                 properties:
                   items: { type: array, items: { $ref: "#/components/schemas/ElementChange" } }
                   nextCursor: { type: [string, "null"] }
+        "409": { $ref: "#/components/responses/Conflict" }
   /diffs/{diffId}/export:
     parameters: [{ $ref: "#/components/parameters/DiffId" }]
     post:
       tags: [exports]
       operationId: exportDiff
+      description: "`409 diff_not_ready` while the report is not written (see `getDiff`)."
       parameters: [{ $ref: "#/components/parameters/IdempotencyKey" }]
       responses:
         "202": { $ref: "#/components/responses/JobAccepted" }
+        "409": { $ref: "#/components/responses/Conflict" }
 
   # ───────────────────────────── exports ─────────────────────────────
   /exports/{exportId}:

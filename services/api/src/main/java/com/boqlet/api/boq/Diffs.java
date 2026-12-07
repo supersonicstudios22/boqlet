@@ -249,7 +249,13 @@ class Diffs {
         var entry = database.query("SELECT * FROM run_diffs WHERE id = ?", this::row, id)
                 .stream().findFirst().orElseThrow(() -> BoqAccess.missing("change report"));
         runs.visible(entry.to(), actor);
-        if (entry.key() == null) throw BoqAccess.missing("change report");
+        if (entry.key() == null) {
+            // QA BUG-119: the report exists and the caller may see its runs; its job has not written it (yet).
+            String status = database.query("SELECT status FROM jobs WHERE id = ?", (job, index) -> job.getString("status"), entry.job())
+                    .stream().findFirst().orElse("failed");
+            throw new com.boqlet.api.http.ApiException(HttpStatus.CONFLICT, "diff_not_ready",
+                    "The change report isn't written yet.", Map.of("status", status));
+        }
         return entry;
     }
 

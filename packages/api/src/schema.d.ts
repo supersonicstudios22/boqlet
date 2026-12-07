@@ -2569,6 +2569,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description `409 diff_not_ready` (with `details.status`, the report job's status: `queued`, `running`, `failed`, `cancelled`) while the job has not written the report; the same on `listDiffLines`, `listDiffElements` and `exportDiff`. `compareRuns` answers the job to wait for, and starts a new one after a failed one. */
         get: operations["getDiff"];
         put?: never;
         post?: never;
@@ -2587,6 +2588,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description `409 diff_not_ready` while the report is not written (see `getDiff`). */
         get: operations["listDiffLines"];
         put?: never;
         post?: never;
@@ -2605,6 +2607,7 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** @description `409 diff_not_ready` while the report is not written (see `getDiff`). */
         get: operations["listDiffElements"];
         put?: never;
         post?: never;
@@ -2625,6 +2628,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description `409 diff_not_ready` while the report is not written (see `getDiff`). */
         post: operations["exportDiff"];
         delete?: never;
         options?: never;
@@ -12003,6 +12007,7 @@ export interface operations {
                     "application/json": components["schemas"]["RunDiff"];
                 };
             };
+            409: components["responses"]["Conflict"];
         };
     };
     listDiffLines: {
@@ -12048,6 +12053,7 @@ export interface operations {
                     };
                 };
             };
+            409: components["responses"]["Conflict"];
         };
     };
     listDiffElements: {
@@ -12076,6 +12082,7 @@ export interface operations {
                     };
                 };
             };
+            409: components["responses"]["Conflict"];
         };
     };
     exportDiff: {
@@ -12093,6 +12100,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             202: components["responses"]["JobAccepted"];
+            409: components["responses"]["Conflict"];
         };
     };
     getExport: {
