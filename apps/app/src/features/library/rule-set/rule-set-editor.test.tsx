@@ -243,6 +243,16 @@ describe("item sentences", () => {
     expect(s.whatShort({ all: [{ ifcClass: ["IfcWall", "IfcColumn"] }, { field: "material", op: "under", value: "concrete" }] })).toBe("walls and columns");
   });
 
+  // QA BUG-133: "Exactly these kinds, not their subtypes" (D316) changes what a rule takes; its sentence said nothing.
+  it("says when the kinds are taken exactly, without their subtypes", () => {
+    const { s, lex } = story();
+    expect(s.whatWords({ ifcClass: ["IfcWall", "IfcColumn"] })).toBe("walls and columns");
+    expect(s.whatWords({ ifcClass: ["IfcWall", "IfcColumn"], exact: true })).toBe("walls and columns (exactly these kinds, not their subtypes)");
+    expect(s.whatWords({ all: [{ ifcClass: "IfcWall", exact: true }, { field: "is_external", op: "eq", value: true }] })).toBe("walls (exactly this kind, not its subtypes)");
+    expect(s.whatShort({ ifcClass: "IfcWall", exact: true })).toBe("walls");
+    expect(s.condWords({ not: { ifcClass: ["IfcSlab", "IfcBeam"], exact: true } }, slots, lex)).toBe("not (they are exactly slabs and beams, not a subtype)");
+  });
+
   it("reads line splits and line texts", () => {
     const { s, lex } = story();
     expect(s.lineKeyWords("type_name", slots, lex)).toBe("type name");

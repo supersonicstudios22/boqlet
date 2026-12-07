@@ -69,7 +69,7 @@ export function makeStoryText({ t, vocab, words, fmt }: StoryDeps) {
     if ("all" in s) return joinAnd(s.all.map((x) => condWords(x, slots, lex)));
     if ("any" in s) return t("either", { list: joinOr(s.any.map((x) => condWords(x, slots, lex))) });
     if ("not" in s) return t("not", { cond: condWords(s.not, slots, lex) });
-    if ("ifcClass" in s) return t("theyAre", { classes: joinAnd(listOf(s.ifcClass).map((c) => vocab.classWords(String(c)))) });
+    if ("ifcClass" in s) return t(s.exact === true ? "theyAreExact" : "theyAre", { classes: joinAnd(listOf(s.ifcClass).map((c) => vocab.classWords(String(c)))) });
     if ("family" in s) return t("theyAreFamily", { families: joinOr(listOf(s.family).map(String)) });
     if ("expr" in s) return prose(s.expr, lex) || t("emptyFormulaParen");
     const lit = listOf(s.value).map((x) => (x === true ? t("yes") : x === false ? t("no") : String(x)));
@@ -83,6 +83,11 @@ export function makeStoryText({ t, vocab, words, fmt }: StoryDeps) {
   const whatShort = (s: Selector): string => {
     const { classes } = decomposeMatch(s);
     return classes.length ? joinAnd(classes.map(vocab.classWords)) : t("elements");
+  };
+  /** The same for a rule's sentence, which also says when the kinds are taken exactly, without their subtypes (D316; QA BUG-133). */
+  const whatWords = (s: Selector): string => {
+    const { classes, exact } = decomposeMatch(s);
+    return exact && classes.length ? t("whatExact", { what: whatShort(s), count: classes.length }) : whatShort(s);
   };
 
   const deductionWords = (d: DeductionRule, slots: Slots, lex: Lexicon): string | null => {
@@ -191,7 +196,7 @@ export function makeStoryText({ t, vocab, words, fmt }: StoryDeps) {
     return out;
   };
 
-  return { slotName, valueWords, formulaAnswer, condWords, whatShort, deductionWords, qtyShort, lineKeyWords, templatePieces, itemExtras, fieldWords, joinAnd, joinOr, prose };
+  return { slotName, valueWords, formulaAnswer, condWords, whatShort, whatWords, deductionWords, qtyShort, lineKeyWords, templatePieces, itemExtras, fieldWords, joinAnd, joinOr, prose };
 }
 
 export type StoryText = ReturnType<typeof makeStoryText>;
@@ -330,7 +335,7 @@ export function ItemStory({ item, slots, onJump }: { item: ItemRule; slots: Slot
   const qty = story.qtyShort(q, slots, lex);
   const only = extra.filter((x) => !("not" in x)).map((x) => story.condWords(x, slots, lex));
   const except = extra.filter((x): x is { not: Selector } => "not" in x).map((x) => story.condWords(x.not, slots, lex));
-  let what = story.whatShort(item.match);
+  let what = story.whatWords(item.match);
   if (only.length) what = t("whatWhere", { what, cond: story.joinAnd(only) });
   if (except.length) what = t("whatExcept", { what, cond: story.joinOr(except) });
   const after = q.kind === "formula" || q.kind === "when" || q.kind === "choose" ? t("afterColon", { qty }) : q.kind === "count" && q.unit ? t("afterUnit", { unit: q.unit }) : "";
