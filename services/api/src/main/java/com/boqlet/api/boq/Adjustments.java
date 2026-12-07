@@ -32,9 +32,11 @@ class Adjustments {
     private final PresetCatalog catalog;
     private final AuditWriter audit;
     private final Realtime realtime;
+    private final com.boqlet.api.worker.WorkerClient worker;
 
     Adjustments(JdbcTemplate database, StoredJson json, BoqAccess access, Boqs boqs, BoqInputs inputs,
-                PresetCatalog catalog, AuditWriter audit, Realtime realtime) {
+                PresetCatalog catalog, AuditWriter audit, Realtime realtime, com.boqlet.api.worker.WorkerClient worker) {
+        this.worker = worker;
         this.database = database;
         this.json = json;
         this.access = access;
@@ -96,6 +98,7 @@ class Adjustments {
                 throw duplicateManual();
             }
         }
+        formulas(manual.values());
         if (!manual.isEmpty() && Boolean.TRUE.equals(database.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM manual_items WHERE boq_id = ? AND item->'item'->>'id' = ANY (?))
                 """, Boolean.class, boq, manual.keySet().toArray(String[]::new)))) throw duplicateManual();
@@ -171,6 +174,7 @@ class Adjustments {
     public ManualItemRecord add(UUID boq, UUID actor, ManualItemInput input) {
         var scope = edit(boq, actor);
         var item = manual(new Codes(scope), input);
+        formulas(List.of(item));
         free(boq, item, null);
         UUID id = storeManual(boq, null, actor, item);
         var data = json.object(Map.of("manualItemId", id, "lineKeys", List.of(input.getItem().get("id"))));
@@ -185,6 +189,7 @@ class Adjustments {
         var scope = edit(boq, actor);
         var before = manualItem(id);
         var item = manual(new Codes(scope), input);
+        formulas(List.of(item));
         free(boq, item, id);
         storeManual(boq, id, actor, item);
         var data = json.object(Map.of("manualItemId", id, "lineKeys", List.of(input.getItem().get("id"))));
@@ -342,6 +347,34 @@ class Adjustments {
         }
         if (input.getSortHint() != null) output.put("sortHint", input.getSortHint());
         return output;
+    }
+
+    /**
+     * The formulas of manual lines about to be stored are read by the engine's own parser (rule 4: no second
+     * evaluator here), all in one call; one it can't read is {@code 400 invalid_formula} naming the lines
+     * (QA BUG-030: it was stored, and every later run failed on it).
+     */
+    private void formulas(Collection<ObjectNode> manual) {
+        var items = manual.stream().map(row -> row.path("item")).filter(item -> item.path("formula").isTextual()).toList();
+        if (items.isEmpty()) return;
+        var checked = worker.rpc("expr-check", Map.of("context", "line",
+                "exprs", items.stream().map(item -> item.path("formula").asText()).toList()), JsonNode.class);
+        var results = checked == null ? null : checked.path("results");
+        if (results == null || !results.isArray() || results.size() != items.size()) {
+            throw BoqAccess.failure(HttpStatus.SERVICE_UNAVAILABLE, "engine_unavailable", "The formula could not be checked; try again.");
+        }
+        var unread = new ArrayList<Map<String, Object>>();
+        for (int i = 0; i < items.size(); i++) {
+            if (results.get(i).isTextual()) {
+                unread.add(Map.of("id", items.get(i).path("id").asText(), "formula", items.get(i).path("formula").asText(),
+                        "problem", results.get(i).asText()));
+            }
+        }
+        if (unread.isEmpty()) return;
+        throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_formula",
+                unread.size() == 1 ? "The formula of manual line " + unread.get(0).get("id") + " can't be read."
+                        : "The formulas of " + unread.size() + " manual lines can't be read.",
+                Map.of("items", unread, "problems", unread.stream().map(item -> item.get("problem")).toList()));
     }
 
     /** No other manual line of the BoQ (than `id`, when it is being changed) has this one's ID. */

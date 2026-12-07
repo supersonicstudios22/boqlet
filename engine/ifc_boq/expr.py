@@ -109,7 +109,8 @@ class _P:
     def take(self, kind: str | None = None, val: str | None = None) -> tuple[Any, int, int]:
         k, v, s, e = self.peek()
         if (kind and k != kind) or (val and v != val):
-            raise ExprError(f"Expected {val or kind} at {s}, got {v!r} in {self.src!r}")
+            got = "the end of the expression" if k is None else repr(v)
+            raise ExprError(f"Expected {val or kind} at {s}, got {got} in {self.src!r}")
         self.i += 1
         return v, s, e
 
@@ -205,6 +206,8 @@ class _P:
                 path.append(unescape(key[1:-1]))
                 _, _, end = self.take("op", "]")
             return ("var", tuple(path), s, end)
+        if k is None:                                      # QA BUG-024: it read "Unexpected None at 8"
+            raise ExprError(f"The expression ends too early, at {s} in {self.src!r}")
         raise ExprError(f"Unexpected {v!r} at {s} in {self.src!r}")
 
     def call(self, name: str, start: int) -> Node:

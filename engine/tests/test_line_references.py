@@ -92,3 +92,23 @@ def test_a_missing_line_flags_and_says_which(duplex_parsed):
     got = line(run(duplex_parsed, [manual("gone", 'line("not-a-line") * 2')]), "gone")
     assert got["quantity"] is None and got["source"] == "flagged"
     assert any("not-a-line" in n for n in got["notes"])
+
+
+def test_a_formula_that_cannot_be_read_flags_its_line_and_the_run_completes(duplex_parsed):
+    """QA BUG-030: a manual line stored with `1 +* 2` made every run fail with the parser's text; it is a flagged
+    line with a note now, as a cycle is (rule 5), and the other lines are unchanged."""
+    base = duplex_run(duplex_parsed)
+    result = run(duplex_parsed, [manual("bad", "1 +* 2"), manual("unknown", "NOPE(2)"), manual("fine", "2 * 3")])
+    for key in ("bad", "unknown"):
+        got = line(result, key)
+        assert got["quantity"] is None and got["source"] == "flagged", got
+        assert any("formula can't be read" in n for n in got["notes"]), got["notes"]
+    assert "1 +* 2" in line(result, "bad")["trace"]["formula"]
+    assert line(result, "fine")["quantity"] == 6
+    assert len(result["lines"]) == len(base["lines"]) + 3
+
+
+def test_a_formula_that_ends_too_early_says_so():
+    """QA BUG-024 (SHEET-5): the check said "Unexpected None at 8"."""
+    assert syntax_problem("length >") == "The expression ends too early, at 8 in 'length >'"
+    assert syntax_problem("(1") == "Expected ) at 2, got the end of the expression in '(1'"

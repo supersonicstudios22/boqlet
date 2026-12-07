@@ -1428,7 +1428,13 @@ class RuleEngine:
             return None if any(v is None for v in vals) else float(sum(vals))
 
         if m.get("formula"):
-            v, txt = self.x.explain(self.val(m["formula"]) or "", self.ctx({}), {"LINE": one, "LINES": many})
+            try:
+                v, txt = self.x.explain(self.val(m["formula"]) or "", self.ctx({}), {"LINE": one, "LINES": many})
+            except ExprError as exc:
+                # QA BUG-030: a formula stored unread (an older item, an API client) failed the whole run; it
+                # flags its own line like a cycle does (rule 5). Saving one is refused (`400 invalid_formula`).
+                v, txt = None, "not calculated"
+                problems.append(f"the formula can't be read: {exc}")
             q = float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and not problems else None
             formula = self.formula_text(m["formula"]) + f"   ->   {txt}"
         notes = [f"amount {fmt(amount)}"] if amount is not None else             ([] if q is not None else ["no model behind this line: quantity to be entered"] if not problems else [])

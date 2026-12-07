@@ -20,6 +20,7 @@ TEMPLATE_OPERATIONS = {"template-export", "template-import"}
 OPERATIONS = {"check", "names", "name-proposals", "codelist-read", "codelist-build", "lines-read", "lines-build", "expr-check",
               "item-text-sample", "rename-param", "rename-id", "scope-preview"} | TEMPLATE_OPERATIONS
 ITEM_TEXT_SAMPLES_MAX = 500  # one Library page of codes (review B-13)
+EXPR_CHECKS_MAX = 20000     # the manual lines of one batch save (`batchLineEdits`)
 RENAME_DOCS_MAX = 500       # an org's presets an id rename reads at once (review D-35b)
 # A user's workbook may take a few hundred MB while it is read (TF-039 caps one at 64 MB expanded, about
 # 500 MB in memory at worst), so the rpc engine reads at most this many at once (TF-187).
@@ -129,6 +130,13 @@ def call(op: str, request: dict[str, Any], storage: Storage) -> dict[str, Any]:
     if op == "expr-check":
         if request["context"] not in {"line", "element", "building"}:
             raise ValueError("Unknown expression context")
+        if "exprs" in request:
+            # Several at once (QA BUG-030: the manual lines of one save): each one's problem, or null.
+            exprs = request["exprs"]
+            if not isinstance(exprs, list) or len(exprs) > EXPR_CHECKS_MAX or not all(isinstance(e, str) for e in exprs):
+                raise ValueError(f"Give at most {EXPR_CHECKS_MAX} expressions, as text")
+            results = [syntax_problem(e) for e in exprs]
+            return {"ok": not any(results), "problems": [p for p in results if p], "results": results}
         expr = request["expr"]
         problem = syntax_problem(expr)
         return {"ok": problem is None, "problems": [problem] if problem else [], "readable": expr}

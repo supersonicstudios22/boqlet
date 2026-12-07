@@ -2278,6 +2278,7 @@ export interface paths {
         };
         get: operations["listManualItems"];
         put?: never;
+        /** @description A manual line's `formula` is read by the engine's parser when it is saved: one it can't read is `400 invalid_formula` (`details.items`: `[{id, formula, problem}]`, `details.problems`), and nothing is stored (QA BUG-030). */
         post: operations["addManualItem"];
         delete?: never;
         options?: never;
@@ -2300,6 +2301,7 @@ export interface paths {
         delete: operations["removeManualItem"];
         options?: never;
         head?: never;
+        /** @description A manual line's `formula` is read by the engine's parser when it is saved: one it can't read is `400 invalid_formula` (`details.items`: `[{id, formula, problem}]`, `details.problems`), and nothing is stored (QA BUG-030). */
         patch: operations["updateManualItem"];
         trace?: never;
     };
@@ -3064,7 +3066,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Apply several line edits and manual lines at once (bulk actions, Excel import review). All or nothing. */
+        /** @description Apply several line edits and manual lines at once (bulk actions, Excel import review). All or nothing. A manual line's `formula` is read by the engine's parser when it is saved: one it can't read is `400 invalid_formula` (`details.items`: `[{id, formula, problem}]`, `details.problems`), and nothing is stored (QA BUG-030). */
         post: operations["applyLineEdits"];
         delete?: never;
         options?: never;

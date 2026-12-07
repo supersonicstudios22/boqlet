@@ -2368,6 +2368,7 @@ paths:
     post:
       tags: [adjustments]
       operationId: addManualItem
+      description: "A manual line's `formula` is read by the engine's parser when it is saved: one it can't read is `400 invalid_formula` (`details.items`: `[{id, formula, problem}]`, `details.problems`), and nothing is stored (QA BUG-030)."
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/ManualItemInput" } } }
@@ -2379,6 +2380,7 @@ paths:
     patch:
       tags: [adjustments]
       operationId: updateManualItem
+      description: "A manual line's `formula` is read by the engine's parser when it is saved: one it can't read is `400 invalid_formula` (`details.items`: `[{id, formula, problem}]`, `details.problems`), and nothing is stored (QA BUG-030)."
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/ManualItemInput" } } }
@@ -3115,7 +3117,7 @@ paths:
     post:
       tags: [adjustments]
       operationId: applyLineEdits
-      description: Apply several line edits and manual lines at once (bulk actions, Excel import review). All or nothing.
+      description: "Apply several line edits and manual lines at once (bulk actions, Excel import review). All or nothing. A manual line's `formula` is read by the engine's parser when it is saved: one it can't read is `400 invalid_formula` (`details.items`: `[{id, formula, problem}]`, `details.problems`), and nothing is stored (QA BUG-030)."
       requestBody:
         required: true
         content:

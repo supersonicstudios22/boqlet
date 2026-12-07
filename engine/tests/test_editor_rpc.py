@@ -178,3 +178,12 @@ def test_a_rename_onto_a_slot_the_rule_set_has_is_refused():
     with pytest.raises(ValueError, match="'b' is already used"):
         rpc.call("rename-param", {"doc": doc, "from": "a", "to": "b"}, None)
     assert rpc.call("rename-param", {"doc": doc, "from": "a", "to": "a"}, None) == {"doc": doc, "changes": 2}
+
+
+def test_several_expressions_are_checked_in_one_call():
+    """QA BUG-030: the API has the manual lines of one save read by the engine's parser, each with its problem."""
+    from ifc_boq import rpc
+    got = rpc.call("expr-check", {"context": "line", "exprs": ["2 * 3", "1 +* 2", 'LINE("a") * 0.1']}, None)
+    assert got["ok"] is False and got["results"][0] is None and got["results"][2] is None
+    assert got["results"][1] == "Unexpected '*' at 3 in '1 +* 2'" and got["problems"] == [got["results"][1]]
+    assert rpc.call("expr-check", {"context": "line", "exprs": []}, None) == {"ok": True, "problems": [], "results": []}
