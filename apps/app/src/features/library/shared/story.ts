@@ -16,17 +16,21 @@ export const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
 export const lc = (s: string) => (s.length > 1 && s[1] === s[1]!.toLowerCase() ? s[0]!.toLowerCase() + s.slice(1) : s);
 export const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : v === undefined || v === "" ? [] : [v]);
 
-/** A match as "kinds of element" plus further conditions: `{ifcClass}` or `{all: [{ifcClass}, …]}`. */
-export function decomposeMatch(s: Selector): { classes: string[]; extra: Selector[] } {
-  if ("ifcClass" in s) return { classes: listOf(s.ifcClass).map(String), extra: [] };
+/**
+ * A match as "kinds of element" plus further conditions: `{ifcClass}` or `{all: [{ifcClass}, …]}`. `exact` is the
+ * class selector's own ("exactly these classes", not their subtypes; D316): an edit of the kinds or the conditions
+ * keeps it (QA BUG-127: it was dropped, and the rule took every subtype again).
+ */
+export function decomposeMatch(s: Selector): { classes: string[]; extra: Selector[]; exact: boolean } {
+  if ("ifcClass" in s) return { classes: listOf(s.ifcClass).map(String), extra: [], exact: s.exact === true };
   if ("all" in s) {
     const first = s.all[0];
-    return first && "ifcClass" in first ? { classes: listOf(first.ifcClass).map(String), extra: s.all.slice(1) } : { classes: [], extra: s.all };
+    return first && "ifcClass" in first ? { classes: listOf(first.ifcClass).map(String), extra: s.all.slice(1), exact: first.exact === true } : { classes: [], extra: s.all, exact: false };
   }
-  return { classes: [], extra: [s] };
+  return { classes: [], extra: [s], exact: false };
 }
-export function composeMatch(classes: string[], extra: Selector[]): Selector {
-  const parts: Selector[] = [...(classes.length ? [{ ifcClass: classes.length === 1 ? classes[0]! : classes }] : []), ...extra];
+export function composeMatch(classes: string[], extra: Selector[], exact = false): Selector {
+  const parts: Selector[] = [...(classes.length ? [{ ifcClass: classes.length === 1 ? classes[0]! : classes, ...(exact ? { exact: true } : {}) }] : []), ...extra];
   return parts.length === 1 ? parts[0]! : parts.length === 0 ? { ifcClass: [] } : { all: parts };
 }
 

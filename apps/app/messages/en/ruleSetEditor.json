@@ -181,6 +181,7 @@
     "inModel": "In the loaded model",
     "otherClasses": "Other",
     "kinds": "Kinds of element",
+    "exactKinds": "Exactly these kinds, not their subtypes",
     "kindsHint": "Pick one or more kinds of element.",
     "kindsHintCounts": "Numbers are how many the loaded model has.",
     "removeWhat": "Remove {what}",

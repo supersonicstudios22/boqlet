@@ -11,7 +11,7 @@ import { useTranslations } from "next-intl";
 import type { DeductionRule, ElementFamily, OnMissing, QuantitySpec, Rounding, Selector, SelectorOp, Value } from "@ifc-boq/types";
 import { cn } from "@/lib/utils";
 import { put, removeAt, replaceAt } from "../shared/doc";
-import { ExprInput, Field, LazyText, LogicTree, Num, Options, Select, Text, ToggleChips, ValueField, inputClass, isRef, linkButton, parseLiteral } from "../shared/fields";
+import { Check, ExprInput, Field, LazyText, LogicTree, Num, Options, Select, Text, ToggleChips, ValueField, inputClass, isRef, linkButton, parseLiteral } from "../shared/fields";
 import { cap, composeMatch, decomposeMatch, listOf, useStoryWords } from "../shared/story";
 import { useVocab } from "../shared/use-vocab";
 import {
@@ -97,6 +97,12 @@ export function SelectorLeaf({ value, onChange, slots }: { value: Selector; onCh
             }
           />
           <Options id={classesId} values={IFC_CLASSES} />
+          <Check
+            checked={value.exact === true}
+            onChange={(x) => onChange(x ? { ...value, exact: true } : { ifcClass: value.ifcClass })}
+            label={t("exactKinds")}
+            data-testid="exact-classes"
+          />
         </div>
       )}
       {"family" in value && <ToggleChips<ElementFamily> options={FAMILIES} selected={listOf(value.family) as ElementFamily[]} onChange={(l) => onChange({ family: oneOrMany(l) })} />}
@@ -214,8 +220,8 @@ export function ClassPicker({ onPick, exclude = [], counts, prompt }: { onPick: 
 export function WhatEditor({ value, onChange, slots, counts }: { value: Selector; onChange: (v: Selector) => void; slots: Slots; counts?: Record<string, number> }) {
   const t = useTranslations("ruleSetEditor.parts");
   const vocab = useVocab();
-  const { classes, extra } = decomposeMatch(value);
-  const set = (c: string[], e: Selector[]) => onChange(composeMatch(c, e));
+  const { classes, extra, exact } = decomposeMatch(value);
+  const set = (c: string[], e: Selector[], x = exact) => onChange(composeMatch(c, e, x));
   const leaf = (l: Selector, s: (v: Selector) => void) => <SelectorLeaf value={l} onChange={s} slots={slots} />;
   const blank: Selector = { field: "material", op: "under", value: "" };
   return (
@@ -233,6 +239,7 @@ export function WhatEditor({ value, onChange, slots, counts }: { value: Selector
           ))}
           <ClassPicker prompt={classes.length ? t("anotherKind") : t("pickKind")} exclude={classes} counts={counts} onPick={(c) => set([...classes, c], extra)} />
         </div>
+        {classes.length > 0 && <Check checked={exact} onChange={(x) => set(classes, extra, x)} label={t("exactKinds")} data-testid="exact-kinds" />}
         {classes.length === 0 && extra.length === 0 && <span className="text-error">{t("nothingPicked")}</span>}
         {classes.length === 0 && extra.length > 0 && <span className="text-muted-foreground">{t("noKindPicked")}</span>}
       </Field>

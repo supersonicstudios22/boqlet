@@ -181,6 +181,7 @@
     "inModel": "U učitanom modelu",
     "otherClasses": "Ostalo",
     "kinds": "Vrste elemenata",
+    "exactKinds": "Tačno ove vrste, bez njihovih podvrsta",
     "kindsHint": "Izaberite jednu ili više vrsta elemenata.",
     "kindsHintCounts": "Brojevi pokazuju koliko ih ima učitani model.",
     "removeWhat": "Ukloni {what}",
