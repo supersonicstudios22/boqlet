@@ -126,7 +126,8 @@
     "replaced": "{name} answered “{answer}” on {date}.",
     "more": "… and {count} more.",
     "appliesTo": "{count, plural, one {This answer applies to 1 BoQ in this project: {boqs}.} other {This answer applies to # BoQs in this project: {boqs}{more, plural, =0 {} other { and # more}}.}}",
-    "replace": "Replace"
+    "replace": "Replace",
+    "clearsDictionaryEntry": "The name’s entry in the project dictionary is removed with the answer, and the next run asks about this name again."
   },
   "promote": {
     "title": "Promote {count, plural, one {this answer} other {# answers}} to a company dictionary",

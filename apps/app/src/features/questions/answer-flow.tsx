@@ -17,6 +17,14 @@ function otherAnswer(decision: Decision): string | number {
   return "-";
 }
 
+/**
+ * Clearing this answer also removes an entry of the project dictionary: a name answered with a term is written
+ * there (F05 §2), and the entry follows the answer. A name left as it is has none.
+ */
+export function clearsDictionaryEntry(decision: Pick<Decision, "kind" | "answer">): boolean {
+  return decision.kind === "unknown_name" && typeof decision.answer === "string" && decision.answer !== "";
+}
+
 type Pending = { kind: "answer"; request: AnswerRequest; impact: AnswerImpact; done?: () => void } | { kind: "clear"; decision: Decision; impact: AnswerImpact; done?: () => void };
 
 /** How many replaced answers and BoQs the dialog names before "and N more". */
@@ -128,6 +136,8 @@ export function useAnswerFlow(projectId: string) {
             {impact.replaced.length > SHOWN && <li>{t("more", { count: impact.replaced.length - SHOWN })}</li>}
           </ul>
         )}
+        {/* Since QA BUG-008 the entry follows the answer; the confirmation says so (QA BUG-114). */}
+        {pending?.kind === "clear" && clearsDictionaryEntry(pending.decision) && <p data-testid="clears-dictionary-entry">{t("clearsDictionaryEntry")}</p>}
         {!!impact?.appliesTo.length && (
           <p className="text-muted-foreground" data-testid="applies-to">
             {t("appliesTo", {

@@ -62,7 +62,9 @@ project: …"), and the colleague is told (`decision.replaced`).
    answer (QA BUG-008): clearing the answer, or replacing it by one that isn't written to the
    dictionary ("leave it", or the option off), publishes a project-dictionary version without
    the entry (`answer:<field>:<raw>`), so the next run asks again instead of applying it. An
-   entry promoted to a company dictionary stays: that is a library change.
+   entry promoted to a company dictionary stays: that is a library change. Where clearing is
+   confirmed first (it reopens a version, or the answer is a colleague's), the confirmation says
+   that the entry goes with the answer (QA BUG-114).
 6. **Promote** (library editor): `POST /decisions/{decisionId}/promote {dictionaryPresetId}`
    publishes a new version of the chosen org dictionary with the entry added. It is audited.
    Projects pick it up when they use the latest version.

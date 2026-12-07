@@ -126,7 +126,8 @@
     "replaced": "Odgovor osobe {name} od {date}: „{answer}“.",
     "more": "… i još {count}.",
     "appliesTo": "{count, plural, =1 {Ovaj odgovor važi za 1 predmer u ovom projektu: {boqs}.} one {Ovaj odgovor važi za # predmer u ovom projektu: {boqs}{more, plural, =0 {} other { i još #}}.} few {Ovaj odgovor važi za # predmera u ovom projektu: {boqs}{more, plural, =0 {} other { i još #}}.} other {Ovaj odgovor važi za # predmera u ovom projektu: {boqs}{more, plural, =0 {} other { i još #}}.}}",
-    "replace": "Zameni"
+    "replace": "Zameni",
+    "clearsDictionaryEntry": "Sa odgovorom se uklanja i unos ovog naziva iz rečnika projekta, pa sledeće pokretanje ponovo pita za ovaj naziv."
   },
   "promote": {
     "title": "Prenesi {count, plural, =1 {ovaj odgovor} one {# odgovor} few {# odgovora} other {# odgovora}} u rečnik firme",
