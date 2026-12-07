@@ -42,7 +42,9 @@ from .export_xlsx import (
     cover_details,
     has_calculation,
     has_cover,
+    plan_watermark,
     position_numbers,
+    print_setup,
     section_path,
     shown,
     subtotal,
@@ -217,6 +219,7 @@ def export_pdf(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
     status = meta.get("status")
     working = status in {"working", "draft", "review", "approved"}
     watermark = "WORKING" if working else ("SAMPLE" if meta.get("watermark") else None)
+    plan_mark = plan_watermark(meta)       # the Free plan's text, on every page whatever the stamp (QA BUG-041)
     body = ParagraphStyle("body", fontName=regular, fontSize=8, leading=10)
     bold = ParagraphStyle("bold", parent=body, fontName=bold_font)
     small = ParagraphStyle("small", parent=body, fontSize=7, leading=9, textColor=colors.HexColor("#595959"))
@@ -330,6 +333,8 @@ def export_pdf(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
                     self.drawRightString(page_w - 15 * mm, page_h - 12 * mm, f"Grouping: {lay.grouping_name}")
             self.setFont(regular, 8)
             self.drawRightString(page_w - 15 * mm, 8 * mm, f"Page {self._pageNumber} of {pages}")
+            if plan_mark:
+                self.drawString(15 * mm, 8 * mm, plan_mark)
             if watermark:
                 self.setFont(bold_font, 60)
                 self.setFillColor(colors.Color(0.85, 0.85, 0.85, alpha=0.35))
@@ -448,6 +453,9 @@ def export_dimsheet(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
             ws.cell(row=r, column=2, value=f"  {line['trace']['formula']}").font = small
             r += 1
         r += 1
+    # As the BoQ workbook's sheets (QA BUG-041): it prints landscape, one page wide, its column titles on every page,
+    # a footer with the bill and the page, and the Free plan's mark as the header.
+    print_setup(ws, "5:5", len(heads), lay.title, plan_watermark(meta))
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()

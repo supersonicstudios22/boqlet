@@ -70,7 +70,7 @@
   "project · BoQ · version (· WORKING)" with "Page x of y". The paper size is the printer's. The
   Duplex BoQ prints on two landscape pages (checked in LibreOffice by `test_export_libreoffice.py`).
 - **Watermark** (`exportWatermark`, Free plan; review C-21, PRD-026): "Made with boqlet (Free plan)" in
-  the header of every sheet, so on every printed page. No cell carries it (it was Cover!A19). The
+  the header of every sheet, so on every printed page. The dimension sheet has the same header and print setup, and the PDF prints it in every page's footer, issued or working (QA BUG-041). No cell carries it (it was Cover!A19). The
   share page of such an org shows a small "Made with boqlet" note with a link (F18).
 - Locale: number formats and date formats from the project locale. Column headers are
   translated through the export's message catalogue (English in v1, P07).

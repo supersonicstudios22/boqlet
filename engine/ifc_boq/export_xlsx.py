@@ -56,6 +56,13 @@ def _hf(text: str) -> str:
     return text.replace("&", "&&")
 
 
+def plan_watermark(meta: dict[str, Any]) -> str | None:
+    """The plan's mark for a file's printed pages (`meta.watermark`: true, or its text), or None."""
+    if not meta.get("watermark"):
+        return None
+    return meta["watermark"] if isinstance(meta["watermark"], str) else WATERMARK
+
+
 def print_setup(ws: Any, title_rows: str | None, columns: int, footer: str, watermark: str | None) -> None:
     """Review C-21 (CAS-003, QS-016): every sheet prints without page setup by hand: landscape, one page wide
     (as many pages down as it needs), its header row on every page, only the columns it shows, and a footer
@@ -665,7 +672,7 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
         if not has_calculation(meta):
             del wb["Calculation"]
             del wb["Lines"]
-    watermark = (meta["watermark"] if isinstance(meta["watermark"], str) else WATERMARK) if meta.get("watermark") else None
+    watermark = plan_watermark(meta)
     footer = " · ".join(str(x) for x in (meta.get("project"), meta.get("boq"), label) if x) or str(title)
     footer += " · WORKING" if working else ""
     titles = {"BoQ": "5:5", "Calculation": "4:4", "Excluded lines": "1:1", "Lines": "1:1", "Log": "1:1", "Questions": "1:1"}

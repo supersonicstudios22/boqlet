@@ -233,3 +233,21 @@ def test_edit_notes_use_the_firms_decimal_mark(duplex_parsed):
     dot = meta(result, profile="working", status="working", numberFormat={"decimal": ".", "thousands": ","})
     rows = list(csv.reader(io.StringIO(FORMATS["csv"].render(result, dot).decode("utf-8-sig"))))
     assert dotted in next(r for r in rows if r[7] == wall["key"])[6]
+
+
+def test_the_free_plans_mark_is_on_every_pdf_page_and_the_dimension_sheets_header(duplex_parsed):
+    """BUG-041: as the workbooks, the PDF (issued or working) and the dimension sheet say 'Made with boqlet (Free
+    plan)' on every printed page when the org's plan asks for it, and nothing without it."""
+    result = run(duplex_parsed)
+    mark = "Made with boqlet (Free plan)"
+    for more in ({"profile": "issue", "calculation": True}, {"profile": "working", "status": "working"}):
+        pages = pdf_pages(FORMATS["pdf"].render(result, meta(result, watermark=True, **more)))
+        assert len(pages) >= 3 and all(mark in page for page in pages), more
+        assert not any("boqlet" in page for page in pdf_pages(FORMATS["pdf"].render(result, meta(result, **more))))
+    marked = load_workbook(io.BytesIO(FORMATS["dimsheet"].render(result, meta(result, watermark=True))))["Dimensions"]
+    assert marked.oddHeader.center.text == mark
+    assert marked.oddFooter.right.text == "Page &P of &N" and "Duplex BoQ" in marked.oddFooter.left.text
+    assert marked.page_setup.orientation == "landscape" and marked.print_title_rows == "$5:$5"
+    assert not any(isinstance(c, str) and "boqlet" in c for row in marked.iter_rows(values_only=True) for c in row)
+    plain = load_workbook(io.BytesIO(FORMATS["dimsheet"].render(result, meta(result))))["Dimensions"]
+    assert not plain.oddHeader.center.text and plain.oddFooter.right.text == "Page &P of &N"
