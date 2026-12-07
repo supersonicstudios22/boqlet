@@ -23,7 +23,8 @@ export function SettingsNav({ org }: { org: string }) {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-title">{t("title")}</h1>
-      <nav aria-label={t("title")} className="flex gap-6 border-b border-border">
+      {/* The sections wrap at phone width (BUG-095), as the project header's do. */}
+      <nav aria-label={t("title")} className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border">
         {[
           ...SECTIONS.filter((s) => !s.action || can(s.action)).map(({ key }) => ({ key, label: t(`nav.${key}`) as ReactNode })),
           // Module sections (`settings.orgSections`) after the core's.
