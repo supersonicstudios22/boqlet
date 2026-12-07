@@ -38,7 +38,8 @@ function NotificationsPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6" data-testid="notifications-page">
       <div className="flex flex-wrap items-center gap-4">
-        <h1 className="text-title flex-1">{t("title")}</h1>
+        {/* BUG-097: below `sm` the heading has a line of its own, so it isn't squeezed into breaking mid-word. */}
+        <h1 className="text-title basis-full sm:flex-1 sm:basis-0">{t("title")}</h1>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} data-testid="notifications-unread-only" />
           {t("unreadOnly")}
@@ -57,7 +58,7 @@ function NotificationsPage() {
           <li key={n.id} className="flex items-start gap-3 py-3" data-testid="notification-row" data-read={n.readAt ? "true" : "false"}>
             <span className={cn("mt-2 size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-foreground")} aria-hidden />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <Link href={n.url} className={cn("hover:underline", !n.readAt && "font-semibold")} onClick={() => !n.readAt && markRead.mutate(n.id)}>
+              <Link href={n.url} className={cn("[overflow-wrap:anywhere] hover:underline", !n.readAt && "font-semibold")} onClick={() => !n.readAt && markRead.mutate(n.id)}>
                 {text(n)}
               </Link>
               <span className="text-muted-foreground" data-testid="notification-meta">
