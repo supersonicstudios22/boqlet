@@ -5,6 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { Boq, Run } from "@/api/hooks/boqs";
 import { useLines } from "@/api/hooks/sheet";
+import { useManualItems, useOverrides, type LineOverride, type ManualItemRecord } from "@/api/hooks/edits";
+import { linkedLines, shownLines } from "@/features/boq-sheet/edits";
+import { useCodeLists } from "@/features/boq-sheet/use-code-lists";
 import { useQuestions } from "@/api/hooks/decisions";
 import { RovingToolbar } from "@/components/roving-toolbar";
 import { FilterBar, useFilterContext } from "@/features/boq-sheet/filter-bar";
@@ -43,14 +46,50 @@ export function viewerModels(run: Run | undefined): ViewerModel[] {
 /**
  * The BoQ workspace's Viewer tab (F07): the current run's models, linked to its lines, under the filter bar the sheet
  * shares (review D-54): the same filters, set here or in the sheet, show only their lines' elements.
+ *
+ * The lines are the sheet's (`shownLines`, QA BUG-035): the run's with the edits saved since laid over, so "Edited",
+ * "Code" and the shared filter agree with the sheet before the next Generate. `frozen` and `asRun` are the sheet's too:
+ * a saved version shows the edits it was saved with, an earlier run its own.
  */
-export function ViewerTab({ run, boq, base }: { run: Run | undefined; boq?: Boq; base: string }) {
+export function ViewerTab({
+  run,
+  boq,
+  base,
+  frozen,
+  asRun = false,
+}: {
+  run: Run | undefined;
+  boq?: Boq;
+  base: string;
+  frozen?: { overrides?: LineOverride[]; manualItems?: ManualItemRecord[] };
+  asRun?: boolean;
+}) {
   const t = useTranslations("boqs.sheet");
   const search = useSearchParams();
   const router = useRouter();
   const lines = useLines(run?.id);
   const models = useMemo(() => viewerModels(run), [run]);
-  const linkLines = useMemo(() => (lines.data ?? []).map((l) => ({ ...l, edited: !!l.overridden, edit: l.overridden })), [lines.data]);
+  const working = !!boq && !frozen && !asRun;
+  const overrides = useOverrides(boq?.id ?? "", working);
+  const manual = useManualItems(boq?.id ?? "", working);
+  const lists = useCodeLists(run);
+  const frozenOverrides = frozen?.overrides;
+  const frozenManual = frozen?.manualItems;
+  const hasFrozen = !!frozen;
+  // `frozen` is a new object on every render of the page: its two lists are what counts.
+  const frozenView = useMemo(() => (hasFrozen ? { overrides: frozenOverrides, manualItems: frozenManual } : undefined), [hasFrozen, frozenOverrides, frozenManual]);
+  const linkLines = useMemo(
+    () =>
+      linkedLines(
+        shownLines(
+          lines.data ?? [],
+          { boqId: boq?.id ?? "", at: run?.createdAt ?? "", asRun, ...(frozenView ? { frozen: frozenView } : {}) },
+          { overrides: overrides.data, manual: manual.data },
+          lists,
+        ),
+      ),
+    [lines.data, boq?.id, run?.createdAt, asRun, frozenView, overrides.data, manual.data, lists],
+  );
   // A question's elements, however many (review D-55): by its id, from the run's questions.
   const questionId = search.get("question");
   const questions = useQuestions(questionId ? run?.id : undefined);

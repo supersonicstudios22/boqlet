@@ -172,7 +172,9 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
           // No finished run yet: the first run's skeleton while it works, else what to do (review C-05).
           <FirstRunPlaceholder boq={boq.data} runs={runs.data} />
         ))}
-      {tab === "viewer" && <ViewerTab run={current} boq={boq.data} base={base} />}
+      {tab === "viewer" && (
+        <ViewerTab run={current} boq={boq.data} base={base} asRun={!!pastRun} {...(viewing ? { frozen: { overrides: viewing.frozen?.adjustments?.overrides ?? [], manualItems: viewing.frozen?.adjustments?.manualItems ?? [] } } : {})} />
+      )}
       {tab === "changes" && <ChangesTab boq={boq.data} runs={runs.data} base={base} />}
       {tab === "log" && <LogTab key={current?.id ?? "none"} run={current} />}
       {tab === "questions" && <QuestionsTab boq={boq.data} />}

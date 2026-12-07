@@ -329,3 +329,35 @@ export function overridesOfRun(lines: readonly RunLine[], boqId: string, at: str
   }
   return out;
 }
+
+/** Which edits a view of a run shows: a saved version's own (`frozen`, BR-25), an earlier run's (`asRun`), else the working version's. */
+export interface RunView {
+  boqId: string;
+  /** The run's `createdAt`. */
+  at: string;
+  asRun?: boolean;
+  frozen?: { overrides?: readonly LineOverride[]; manualItems?: readonly ManualItemRecord[] };
+}
+
+const NO_OVERRIDES: readonly LineOverride[] = [];
+const NO_MANUAL: readonly ManualItemRecord[] = [];
+
+/**
+ * A run's lines as a view of the BoQ shows them: the one source for the sheet, its model pane and the Viewer tab, so the
+ * three agree (D-54; QA BUG-035: the Viewer tab took the run's lines alone and ignored the edits saved since the run).
+ * A saved version shows the edits it was saved with (BR-25), never the working version's; an earlier run the edits it
+ * ran with (review D-33); the working version its current edits and manual lines (`working`, undefined while loading).
+ */
+export function shownLines(
+  lines: readonly RunLine[],
+  view: RunView,
+  working: { overrides?: readonly LineOverride[]; manual?: readonly ManualItemRecord[] },
+  lists: CodeLists,
+): SheetLine[] {
+  const overrides = view.asRun ? overridesOfRun(lines, view.boqId, view.at) : view.frozen ? view.frozen.overrides : working.overrides;
+  const manual = view.asRun ? NO_MANUAL : view.frozen ? view.frozen.manualItems : working.manual;
+  return effectiveLines(lines, overrides ?? NO_OVERRIDES, manual ?? NO_MANUAL, lists);
+}
+
+/** The lines a 3D view links to: "edited" is the line's current edit (F07 §5), not the last run's. */
+export const linkedLines = (all: readonly SheetLine[]) => all.map((l) => ({ ...l, edited: !!l.edit }));

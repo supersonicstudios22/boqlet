@@ -44,7 +44,7 @@ const ManualLineDialog = dynamic(() => import("./edit-dialogs").then((m) => m.Ma
 const LineImportDialog = dynamic(() => import("./line-import-dialog").then((m) => m.LineImportDialog), { ssr: false });
 import { exportChoice } from "./export-choice";
 import { ExportStaleDialog } from "./export-dialog";
-import { batchFor, cellEdit, DOUBLE_CLICK_MS, effectiveLines, overridesOfRun, restoreField, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
+import { batchFor, cellEdit, DOUBLE_CLICK_MS, linkedLines, restoreField, shownLines, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
 import { LargeSheet } from "./large-sheet";
 import { LineTotalGate } from "./line-total-gate";
 import { LineEdits, PendingLineDetail, type LineActions } from "./line-edits";
@@ -168,8 +168,6 @@ type Prompt = { title: string; summary: string; initial?: string; apply: (reason
  * scroll re-renders neither the toolbar nor the rows already on screen (`LineRowView` is memoised
  * and gets only stable props).
  */
-/** Stable for the memo below: an earlier run shows no manual line saved since (review D-33). */
-const NO_MANUAL: ManualItemRecord[] = [];
 
 type SheetProps = {
   run: Run;
@@ -368,11 +366,22 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
 
   const current = useMemo(() => new Map((overrides.data ?? []).map((o) => [o.lineKey, o])), [overrides.data]);
   // A saved version shows the edits it was saved with (BR-25), never the working version's; an earlier run the edits
-  // it ran with (review D-33).
-  const runEdits = useMemo(() => (asRun ? overridesOfRun(lines.data ?? [], boq.id, run.createdAt) : undefined), [asRun, lines.data, boq.id, run.createdAt]);
-  const shownOverrides = asRun ? runEdits : frozen ? frozen.overrides : overrides.data;
-  const shownManual = asRun ? NO_MANUAL : frozen ? frozen.manualItems : manual.data;
-  const all = useMemo(() => effectiveLines(lines.data ?? [], shownOverrides ?? [], shownManual ?? [], lists), [lines.data, shownOverrides, shownManual, lists]);
+  // it ran with (review D-33). The Viewer tab reads the same lines (`shownLines`, QA BUG-035).
+  const frozenOverrides = frozen?.overrides;
+  const frozenManual = frozen?.manualItems;
+  const hasFrozen = !!frozen;
+  // `frozen` is a new object on every render of the page: its two lists are what counts.
+  const frozenView = useMemo(() => (hasFrozen ? { overrides: frozenOverrides, manualItems: frozenManual } : undefined), [hasFrozen, frozenOverrides, frozenManual]);
+  const all = useMemo(
+    () =>
+      shownLines(
+        lines.data ?? [],
+        { boqId: boq.id, at: run.createdAt, asRun, ...(frozenView ? { frozen: frozenView } : {}) },
+        { overrides: overrides.data, manual: manual.data },
+        lists,
+      ),
+    [lines.data, boq.id, run.createdAt, asRun, frozenView, overrides.data, manual.data, lists],
+  );
   const byKey = useMemo(() => new Map(all.map((l) => [l.key, l])), [all]);
   const byKeyRef = useRef(byKey);
   useLayoutEffect(() => {
@@ -391,7 +400,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const groups = useMemo(() => topGroups(all, codeSystem), [all, codeSystem]);
   const models3d = useMemo(() => viewerModels(run), [run]);
   // The viewer colours "edited" from the sheet's current edits (F07 §5).
-  const linkLines = useMemo(() => all.map((l) => ({ ...l, edited: !!l.edit })), [all]);
+  const linkLines = useMemo(() => linkedLines(all), [all]);
   const startResize = (e: React.PointerEvent) => {
     const box = splitBox.current;
     if (!box) return;

@@ -37,7 +37,7 @@ which lines it feeds. Spot what is not measured.
    - *Changes* (revisions, F08): added, changed and unchanged elements against the compared
      run; removed elements drawn as ghosts from the earlier version when its geometry is
      available.
-   - *Edited*: elements whose lines carry an edit (F06 §6).
+   - *Edited*: elements whose lines carry an edit (F06 §6): the current edits, as the sheet shows them, in the Viewer tab and the sheet's model pane alike (QA BUG-035).
 6. **Tools (v1):** orbit/pan/zoom, fit to selection, storey filter (show one storey), section
    box (one box, axis-aligned), isolate selection, hide selection, reset. No measuring tools in v1.
 7. **Entry points:** the Viewer tab in the BoQ workspace (split with the sheet on wide screens),

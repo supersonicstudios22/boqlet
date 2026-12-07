@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LineOverride, ManualItemRecord } from "@/api/hooks/edits";
 import type { RunLine } from "@/api/hooks/sheet";
-import { batchFor, cellEdit, effectiveLines, engineValues, orderSection, overridesOfRun, restoreField, takeLinesFromUndo, typedQuantity, withChange, type CodeLists } from "./edits";
+import { batchFor, cellEdit, effectiveLines, linkedLines, shownLines, engineValues, orderSection, overridesOfRun, restoreField, takeLinesFromUndo, typedQuantity, withChange, type CodeLists } from "./edits";
 
 const S = "acme";
 const lists: CodeLists = new Map([
@@ -226,5 +226,31 @@ describe("a value typed in a cell (F06 §6; the full and the server-grouped shee
     expect(typedQuantity("1.000.000.000.000", SR)).toBe("tooLarge");
     expect(typedQuantity("999999999999.999", EN)).toBe(999999999999.999);
     expect(cellEdit(plain!, "quantity", "12345678901234567890", undefined, S, EN)).toEqual({ kind: "invalid", problem: "tooLarge" });
+  });
+});
+
+/**
+ * QA BUG-035: the Viewer tab built its lines from the run alone, so an edit saved since the run was "not edited" there
+ * (and its moved code the old one) until Generate, while the sheet and its model pane showed it. Both read `shownLines`.
+ */
+describe("the lines the sheet and the 3D views share", () => {
+  const view = { boqId: "b", at: "2026-11-30T10:00:00Z" };
+  it("an edit saved since the run is edited at once, with its quantity and its code", () => {
+    const [a, b] = linkedLines(shownLines([line("a"), line("b")], view, { overrides: [ov("a", { quantity: 12, codes: { [S]: "B.01" } })], manual: [] }, lists));
+    expect(a).toMatchObject({ edited: true, quantity: 12 });
+    expect(a!.codes[S]!.code).toBe("B.01");
+    expect(b).toMatchObject({ edited: false, quantity: 10 });
+  });
+  it("an edit the run applied and since restored is no longer edited", () => {
+    const applied = line("a", { quantity: 12, overridden: { fields: ["quantity"], engineQuantity: 10 } });
+    expect(linkedLines(shownLines([applied], view, { overrides: [], manual: [] }, lists))[0]).toMatchObject({ edited: false, quantity: 10 });
+  });
+  it("a saved version shows the edits it was saved with, an earlier run its own: never the working version's", () => {
+    const applied = line("a", { quantity: 12, overridden: { fields: ["quantity"], engineQuantity: 10 } });
+    const working = { overrides: [ov("b", { quantity: 99 })], manual: [] };
+    const saved = linkedLines(shownLines([applied, line("b")], { ...view, frozen: { overrides: [ov("a", { quantity: 12 })], manualItems: [] } }, working, lists));
+    expect(saved.map((l) => [l.edited, l.quantity])).toEqual([[true, 12], [false, 10]]);
+    const earlier = linkedLines(shownLines([applied, line("b")], { ...view, asRun: true }, working, lists));
+    expect(earlier.map((l) => [l.edited, l.quantity])).toEqual([[true, 12], [false, 10]]);
   });
 });
