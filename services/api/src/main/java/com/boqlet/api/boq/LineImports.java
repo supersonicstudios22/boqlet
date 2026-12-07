@@ -8,6 +8,7 @@ import com.boqlet.contract.model.LineImportBuildRequest;
 import com.boqlet.contract.model.LineImportBuildResponse;
 import com.boqlet.contract.model.TableReadResponse;
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -75,12 +76,36 @@ class LineImports {
         if (request.getKind() != null) input.put("kind", request.getKind().getValue());
         if (request.getDefaultUnit() != null) input.put("defaultUnit", request.getDefaultUnit());
         numberFormat(scope.project().getOrgId()).ifPresent(format -> input.put("numberFormat", format));
+        LineImportBuildResponse built;
         try {
-            return worker.rpc("lines-build", input, LineImportBuildResponse.class);
+            built = worker.rpc("lines-build", input, LineImportBuildResponse.class);
         } catch (ApiException error) {
             if (error.status() == HttpStatus.BAD_REQUEST) throw BoqAccess.failure(HttpStatus.BAD_REQUEST, "invalid_body", error.getMessage());
             throw error;
         }
+        return withoutExisting(boq, built);
+    }
+
+    /**
+     * QA BUG-032: a row's id comes from its content, so a row the BoQ already holds comes back with the id of its
+     * line, and adding the file again was refused whole ({@code 409 duplicate_id}) though only its changed rows were
+     * new. The rows already there are left out and counted ({@code stats.existing}); the rest are added.
+     */
+    private LineImportBuildResponse withoutExisting(UUID boq, LineImportBuildResponse built) {
+        if (built == null || built.getItems() == null || built.getItems().isEmpty()) return built;
+        var ids = built.getItems().stream().map(row -> String.valueOf(row.getInput().getItem().get("id"))).toArray(String[]::new);
+        var taken = new HashSet<>(database.queryForList(
+                "SELECT item->'item'->>'id' FROM manual_items WHERE boq_id = ? AND item->'item'->>'id' = ANY (?)", String.class, boq, ids));
+        if (taken.isEmpty()) {
+            built.getStats().setExisting(0);
+            return built;
+        }
+        var fresh = built.getItems().stream().filter(row -> !taken.contains(String.valueOf(row.getInput().getItem().get("id")))).toList();
+        built.getStats().setExisting(built.getItems().size() - fresh.size());
+        built.getStats().setLines(fresh.size());
+        built.getStats().setToConfirm((int) fresh.stream().filter(row -> row.getInput().getItem().get("quantity") == null).count());
+        built.setItems(new java.util.ArrayList<>(fresh));
+        return built;
     }
 
     private BoqAccess.Scope open(UUID boq, UUID actor) {

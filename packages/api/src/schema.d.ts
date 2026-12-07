@@ -2259,7 +2259,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description "Import lines" (review D-37), step 2: the rows and the column mapping become manual lines (`ManualItemInput`), quantities read with the org's number format (review A-30). A row whose unit or quantity can't be read is a problem, never a 0; headings and blank rows are skipped. Nothing is stored: the app adds the lines with `applyLineEdits` (all or nothing). Ids come from each row's content, so the same file gives the same ids. */
+        /** @description "Import lines" (review D-37), step 2: the rows and the column mapping become manual lines (`ManualItemInput`), quantities read with the org's number format (review A-30). A row whose unit or quantity can't be read is a problem, never a 0; headings and blank rows are skipped. Nothing is stored: the app adds the lines with `applyLineEdits` (all or nothing). Ids come from each row's content, so the same file gives the same ids: a row the BoQ already has as a manual line is left out of `items` and counted in `stats.existing`, so importing a changed file adds the changed rows (QA BUG-032). */
         post: operations["buildLineImport"];
         delete?: never;
         options?: never;
@@ -5864,6 +5864,8 @@ export interface components {
                 toConfirm: number;
                 skipped: number;
                 problems: number;
+                /** @description rows left out of `items` because the BoQ already has a manual line with the row's id, that is the same row imported before (QA BUG-032); `lines` and `toConfirm` count what is left */
+                existing?: number;
             };
         };
         /** @description Mirrors CodeListBuildRequest in packages/types/src/api.ts */

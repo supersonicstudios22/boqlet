@@ -2351,7 +2351,8 @@ paths:
         (`ManualItemInput`), quantities read with the org's number format (review A-30). A row whose unit or
         quantity can't be read is a problem, never a 0; headings and blank rows are skipped. Nothing is stored:
         the app adds the lines with `applyLineEdits` (all or nothing). Ids come from each row's content, so
-        the same file gives the same ids.
+        the same file gives the same ids: a row the BoQ already has as a manual line is left out of `items` and
+        counted in `stats.existing`, so importing a changed file adds the changed rows (QA BUG-032).
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/LineImportBuildRequest" } } }
@@ -5992,6 +5993,11 @@ components:
             toConfirm: { type: integer }
             skipped: { type: integer }
             problems: { type: integer }
+            existing:
+              type: integer
+              description: >-
+                rows left out of `items` because the BoQ already has a manual line with the row's id, that is the
+                same row imported before (QA BUG-032); `lines` and `toConfirm` count what is left
     CodeListBuildRequest:
       type: object
       description: Mirrors CodeListBuildRequest in packages/types/src/api.ts
