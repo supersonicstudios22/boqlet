@@ -73,6 +73,8 @@ def test_dictionary_template_splits_spellings_on_the_bar_with_or_without_spaces(
     assert result["problems"] == [], result["problems"]
     assert [entry["match"] for entry in added] == [
         {"exact": ["Opeka", "Цигла"]}, {"contains": ["Tegla", "Тегла"]}, {"regex": "^(a|b)$"}]
+    assert [change["summary"] for change in result["changes"]] == [     # the review shows the spellings as read
+        f"'Opeka | Цигла' means {term} (new)", f"'Tegla | Тегла' means {term} (new)", f"'^(a|b)$' means {term} (new)"]
 
 
 def test_a_code_without_a_short_name_is_a_problem_in_the_import_and_the_check():

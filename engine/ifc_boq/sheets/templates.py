@@ -425,10 +425,11 @@ def read_dictionary(data: dict[str, Any], wb: Any, problems: list[dict[str, Any]
             values = [v.strip() for v in text.split("|") if v.strip()] if kind != "regex" else text
             match = {kind: values if kind == "regex" or len(values) > 1 else values[0]}
         e = dict(before or {"source": "import"}, id=eid, field=fields if len(fields) > 1 else fields[0], match=match, term=term)
+        shown = match_cells(match)[1]          # as read: "Opeka|Цигла" is two spellings, "Opeka | Цигла"
         if before is None:
-            changes.append({"what": "name", "summary": f"'{text}' means {term} (new)", "after": e})
+            changes.append({"what": "name", "summary": f"'{shown}' means {term} (new)", "after": e})
         elif before != e:
-            changes.append({"what": "name", "summary": f"'{text}' means {term}", "before": before, "after": e})
+            changes.append({"what": "name", "summary": f"'{shown}' means {term}", "before": before, "after": e})
         new.append(e)
     for eid, e in old.items():
         if eid not in seen:
