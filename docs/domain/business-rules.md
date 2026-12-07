@@ -81,4 +81,4 @@ refer to them.
 |---|---|
 | BR-60 | Limits are checked before the action and reported as `402 limit_reached` with the limit name, current value and maximum. |
 | BR-61 | Limits never block reading, exporting, answering questions, or (pricing module) acting on an open offer request. |
-| BR-62 | A usage event is written for every parse, run and preview job that ends, whatever the plan. A sample project's jobs write one with zero minutes (shown, not billed; P54). |
+| BR-62 | A usage event is written for every parse, run and preview job that ends, whatever the plan. The sample's own work writes one with zero minutes (shown, not billed; P54): the parse of the model a sample project is made with, and a run or preview on that project that reads only that model, whoever asks for it. A model the firm uploads to a sample project is metered like any other, and so is a run or preview that reads it (D320). |

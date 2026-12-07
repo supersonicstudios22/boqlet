@@ -78,7 +78,11 @@ class SamplePreviewMeteringTest {
                 """, UUID.randomUUID(), org, other.path("id").asText(), UUID.randomUUID());
 
         String path = "/api/v1/presets/" + preset + "/preview";
-        var job = send(path, "{\"modelVersionIds\":[\"" + version(sample) + "\"]}", 202);
+        // The model the sample was made with (D320); `attempts` keeps the provisioning of its BoQ out of this test.
+        UUID sampleVersion = version(sample);
+        db.update("INSERT INTO sample_projects (project_id, model_version_id, created_by, attempts) VALUES (?::uuid, ?, ?, 5)",
+                sample.path("id").asText(), sampleVersion, user);
+        var job = send(path, "{\"modelVersionIds\":[\"" + sampleVersion + "\"]}", 202);
         assertThat(db.queryForObject("SELECT metered FROM jobs WHERE id = ?::uuid", Boolean.class, job.path("id").asText()))
                 .as("the sample's preview is not metered").isFalse();
 

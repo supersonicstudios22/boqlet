@@ -50,16 +50,17 @@ public class Runs {
 
     @Transactional
     public GenerateRun202Response generate(UUID revision, UUID actor) {
-        return generate(revision, actor, true);
+        return generate(revision, actor, false);
     }
 
     /** The sample BoQ's first run, the platform's own: not billed (BR-62) and behind every job a person asked for (QA BUG-046). */
     @Transactional
     public GenerateRun202Response generateSample(UUID revision, UUID actor) {
-        return generate(revision, actor, false);
+        return generate(revision, actor, true);
     }
 
-    private GenerateRun202Response generate(UUID revision, UUID actor, boolean metered) {
+    /** `seed`: the platform's own first run of a sample BoQ, queued as background work. */
+    private GenerateRun202Response generate(UUID revision, UUID actor, boolean seed) {
         var scope = access.lockRevision(revision, actor, "editBoqs");
         access.checkOpen(scope, false);
         var revisionInputs = scope.revision().inputs();
@@ -67,7 +68,9 @@ public class Runs {
             throw BoqAccess.failure(HttpStatus.CONFLICT, "no_models", "Choose at least one model for this BoQ.");
         }
         Project project = scope.project();
-        if (!metered && !Boolean.TRUE.equals(project.getSample())) throw new IllegalArgumentException("Expected a sample project.");
+        if (seed && !Boolean.TRUE.equals(project.getSample())) throw new IllegalArgumentException("Expected a sample project.");
+        // BR-62 (D320, QA BUG-120): a run that reads only the sample's own model is not billed, whoever asks for it.
+        boolean metered = !projects.sampleWork(project, revisionInputs.getModels().stream().map(chosen -> chosen.getModelVersionId()).toList());
         inputs.validate(project, actor, revisionInputs, revisionInputs);   // nothing new: the preset policy applies to choices (D-29)
         var snapshot = inputs.snapshot(project, scope.bill().id(), revisionInputs);
         var versions = new ArrayList<Map<String, Object>>();
@@ -121,7 +124,7 @@ public class Runs {
         UUID run = Ids.newId();
         jobInput.put("runId", run);
         UUID job = jobs.enqueue("run", org, projectId, actor, "run", run,
-                ObjectStorage.orgPrefix(org) + "runs/" + run + "/", jobInput, metered ? 0 : Jobs.BACKGROUND, metered);
+                ObjectStorage.orgPrefix(org) + "runs/" + run + "/", jobInput, seed ? Jobs.BACKGROUND : 0, metered);
         database.update("""
                 INSERT INTO runs (id, revision_id, org_id, job_id, snapshot_versions, input_snapshot, classifications, created_by)
                 VALUES (?, ?, ?, ?, CAST(? AS jsonb), CAST(? AS jsonb), CAST(? AS jsonb), ?)

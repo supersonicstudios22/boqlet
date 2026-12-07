@@ -99,10 +99,11 @@ class LibraryPreview {
             report.put("compare", compare);
         }
         payload.put("previewReport", report);
-        // A sample project's jobs are not metered (BR-62; QA BUG-026): zero minutes, no refusal at the month's limit.
+        // The sample's own work is not metered (BR-62, D320; QA BUG-026, BUG-120): zero minutes, no refusal at the
+        // month's limit. A preview that reads a model the firm uploaded to the sample project is the firm's work.
         UUID job = jobs.enqueue("preview", org, project.getId(), actor, "preset", presetId,
                 ObjectStorage.orgPrefix(org) + "previews/" + Ids.newId() + "/", payload, 1,
-                !Boolean.TRUE.equals(project.getSample()));
+                !projects.sampleWork(project, request.getModelVersionIds()));
         return jobs.get(job, actor);
     }
 

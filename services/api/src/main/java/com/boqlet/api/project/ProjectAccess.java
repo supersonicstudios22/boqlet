@@ -130,6 +130,17 @@ public class ProjectAccess {
     }
 
     /**
+     * BR-62 (D320, QA BUG-120): is a job that reads these model versions the sample's own work, which is not billed?
+     * Only on a sample project, and only when every version is the one the sample was made with: a model the firm
+     * uploaded there is the firm's work, metered like any other (or a sample would be a way around the limit).
+     */
+    public boolean sampleWork(Project project, Collection<UUID> modelVersions) {
+        if (!Boolean.TRUE.equals(project.getSample()) || modelVersions.isEmpty()) return false;
+        var own = database.queryForList("SELECT model_version_id FROM sample_projects WHERE project_id = ?", UUID.class, project.getId());
+        return !own.isEmpty() && own.containsAll(modelVersions);
+    }
+
+    /**
      * May the actor edit a preset that reaches this project: an org library editor (owner, admin, library_editor;
      * org presets) or one of the project's editors (`editPresets`, its project-layer presets). Otherwise 403 with
      * `required: estimator` (review A-35: unsaved dictionaries run on the shared engine).
