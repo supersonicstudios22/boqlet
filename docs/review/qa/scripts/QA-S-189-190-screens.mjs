@@ -27,6 +27,8 @@ const layoutProbe = () => {
   const visible = (el) => {
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;
+    // What a closed <details> holds isn't drawn, though Chromium still gives it a box ("Also add to projects").
+    if (el.closest("details:not([open])") && !el.closest("summary")) return false;
     const s = getComputedStyle(el);
     return s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0.05;
   };

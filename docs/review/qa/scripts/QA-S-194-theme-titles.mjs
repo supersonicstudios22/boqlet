@@ -58,7 +58,8 @@ for (const [bn, type] of [["chromium", chromium], ["firefox", firefox], ["webkit
   let vDark = null, vLight = null;
   if (hasCanvas) {
     const box = await canvas.boundingBox();
-    const corner = { x: box.x + 4, y: box.y + box.height - 40, width: 60, height: 30 };
+    // The canvas may end below the window (a banner over the tabs pushes it down): the corner stays inside the window.
+    const corner = { x: box.x + 4, y: Math.min(box.y + box.height, page.viewportSize().height) - 40, width: 60, height: 30 };
     vDark = await luminance(page, corner);
     if (bn === "chromium") await qa.shot(page, "QA-S-194-viewer-dark");
     await pick("light");
@@ -129,7 +130,7 @@ for (const s of list) {
   if (/^boqlet$/i.test(info.title.trim()) || !info.title.trim()) generic.push(s.name);
   // A screen that only redirects (/app to the dashboard, /{org}/settings to General, /session-conflict to the
   // sign-in page for a visitor) is the screen it lands on: counted once (corrected with BUG-103).
-  const landed = new URL(page.url()).pathname + new URL(page.url()).search.replace(/([?&])returnTo=[^&]*/, "$1");
+  const landed = new URL(page.url()).pathname + new URL(page.url()).search.replace(/([?&])returnTo=[^&]*/, "$1").replace(/[?&]$/, "");
   if (!seenAt.has(landed)) (dupes[info.title] ??= []).push(s.name);
   seenAt.add(landed);
 }
