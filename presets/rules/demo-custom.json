@@ -141,7 +141,7 @@
         "ifc_class",
         "material"
       ],
-      "description": "Concrete ({material}) in {ifc_class}",
+      "description": "Concrete ({material}) in {expr: LABEL(ifc_class)}",
       "claims": [
         "body"
       ],

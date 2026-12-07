@@ -5,7 +5,7 @@ Spec (also in packages/types/src/rules.ts, `Expr`):
   literals     12  0.5  "text"  true  false  null   (text as written, any language; escapes only \" \\ \n \t \uXXXX)
   operators    + - * /  ( )  = != > >= < <=  AND OR NOT
   functions    IF(c,a,b) MIN(a,b,..) MAX(a,b,..) ROUND(x,step) CEIL(x,step) FLOOR(x,step)
-               ABS(x) SQRT(x) PI() COALESCE(a,b,..) UNDER(term,"root") CONTAINS(text,"x") LOWER(x)
+               ABS(x) SQRT(x) PI() COALESCE(a,b,..) UNDER(term,"root") CONTAINS(text,"x") LOWER(x) LABEL(x)
                LINE("line key") LINES("rule id"[, "unit"])   (review D-37: only a manual line's formula reads
                other lines; everywhere else they are null)
   variables    dotted paths into the context: net_area, src.length, p.opening_threshold,
@@ -330,6 +330,18 @@ def _step_round(mode: str, fn: Callable[[float], float]) -> Callable[..., float 
     return f
 
 
+def label(x: Any) -> Any:
+    """Readable words from an identifier (BUG-107): an IFC class ("IfcPipeSegment" -> "Pipe segment") or an
+    enumeration value ("WATER_HEATER" -> "Water heater"), so a description never prints the schema's names."""
+    if x is None:
+        return None
+    s = str(x)
+    if re.fullmatch(r"Ifc[A-Z]\w*", s):
+        s = s[3:]
+    s = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", s).replace("_", " ").strip()
+    return s[:1].upper() + s[1:].lower()
+
+
 def default_functions(broader: dict[str, str | None] | None = None) -> dict[str, Callable[..., Any]]:
     broader = broader or {}
 
@@ -364,6 +376,7 @@ def default_functions(broader: dict[str, str | None] | None = None) -> dict[str,
         "UNDER": under,
         "CONTAINS": lambda a, b: a is not None and b is not None and str(b).lower() in str(a).lower(),
         "LOWER": lambda a: None if a is None else str(a).lower(),
+        "LABEL": label,
         # Review D-37: a manual line's formula reads other lines; the rule engine binds these per manual line.
         "LINE": lambda *a: None,
         "LINES": lambda *a: None,

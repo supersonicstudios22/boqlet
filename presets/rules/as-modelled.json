@@ -1414,7 +1414,7 @@
         "material",
         "IF(p.lines_by_storey, storey, \"\")"
       ],
-      "description": "{ifc_class}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "description": "{expr: LABEL(ifc_class)}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
       "claims": [
         "body"
       ]
@@ -1776,7 +1776,7 @@
         "type_name",
         "IF(p.lines_by_storey, storey, \"\")"
       ],
-      "description": "{ifc_class}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "description": "{expr: LABEL(ifc_class)}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
       "claims": [
         "body"
       ]
@@ -1985,7 +1985,7 @@
         "nominal_size",
         "IF(p.lines_by_storey, storey, \"\")"
       ],
-      "description": "{ifc_class} {nominal_size}, system {system}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "description": "{expr: LABEL(ifc_class)}{expr: IF(nominal_size = NULL, \"\", \" \" + nominal_size)}{expr: IF(system = NULL, \"\", \", system \" + system)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
       "claims": [
         "body"
       ],
@@ -2025,7 +2025,7 @@
         "nominal_size",
         "IF(p.lines_by_storey, storey, \"\")"
       ],
-      "description": "{ifc_class} {predefined_type} {nominal_size}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "description": "{expr: LABEL(ifc_class)}{expr: IF(predefined_type = NULL, \"\", \", \" + LOWER(LABEL(predefined_type)))}{expr: IF(nominal_size = NULL, \"\", \", \" + nominal_size)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
       "claims": [
         "body"
       ],
@@ -2164,7 +2164,7 @@
         "type_name",
         "IF(p.lines_by_storey, storey, \"\")"
       ],
-      "description": "{ifc_class}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "description": "{expr: LABEL(ifc_class)}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
       "claims": [
         "body"
       ],
@@ -2208,7 +2208,7 @@
         "type_name",
         "IF(p.lines_by_storey, storey, \"\")"
       ],
-      "description": "{ifc_class}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "description": "{expr: LABEL(ifc_class)}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
       "onMissing": "flag",
       "claims": [
         "body"
@@ -2245,7 +2245,7 @@
         "type_name",
         "IF(p.lines_by_storey, storey, \"\")"
       ],
-      "description": "{ifc_class}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "description": "{expr: LABEL(ifc_class)}, {type_name}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
       "claims": [
         "body"
       ]

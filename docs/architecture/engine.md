@@ -282,6 +282,7 @@ literals     12  0.5  "text"  true  false  null
 operators    + - * /  ( )  = != > >= < <=  AND OR NOT
 functions    IF(c,a,b) MIN(a,..) MAX(a,..) ROUND(x,step) CEIL(x,step) FLOOR(x,step)
              ABS(x) SQRT(x) PI() COALESCE(a,..) UNDER(term,"root") CONTAINS(text,"x") LOWER(x)
+             LABEL(x)  readable words from an identifier: LABEL("IfcPipeSegment") = "Pipe segment"
 variables    net_area, thickness, src.length, p.opening_threshold, keys.type_name,
              props["Pset_WallCommon.FireRating"]
 aggregates   SUM | COUNT | AVG | MIN | MAX over a list, optional WHERE per item:

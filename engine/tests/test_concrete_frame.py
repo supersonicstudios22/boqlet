@@ -151,7 +151,7 @@ def test_concrete_columns_and_beams_get_volume_formwork_and_rebar():
     assert by["formwork-beams"]["quantity"] == pytest.approx(7.56 + 1.8)
     assert by["rebar-estimate-frames"]["quantity"] == pytest.approx(round((0.61 + 1.08) * 150 / 1000, 2), abs=0.011)
     other = [l for l in r["lines"] if l["ruleId"] == "linear-other"]
-    assert [l["description"] for l in other] == ["IfcBeam, joist type"]       # timber keeps its switch
+    assert [l["description"] for l in other] == ["Beam, joist type"]       # timber keeps its switch
     assert by["columns-concrete"]["codes"]["acme-cost-codes"]["code"] == "C.02"
     assert by["formwork-columns"]["codes"]["acme-cost-codes"]["code"] == "C.04"
 
@@ -160,4 +160,4 @@ def test_switched_off_they_are_members_again():
     by = lines(run(frame(), concrete_frame_items=False))
     assert "columns-concrete" not in by and "formwork-columns" not in by
     other = sorted(l["description"] for l in run(frame(), concrete_frame_items=False)["lines"] if l["ruleId"] == "linear-other")
-    assert other == ["IfcBeam, beam type", "IfcBeam, joist type", "IfcColumn, col type"]
+    assert other == ["Beam, beam type", "Beam, joist type", "Column, col type"]

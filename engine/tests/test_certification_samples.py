@@ -423,3 +423,15 @@ def test_nested_parts_are_neither_double_counted_nor_unmatched():
     assert total(r, "roofs") == pytest.approx(53.61)
     assert total(r, "slabs") == pytest.approx(25.75)                 # the floor only
     assert not [q for q in r["questions"] if q["kind"] == "unmatched"]
+
+
+def test_mep_lines_read_as_items_not_as_ifc_classes_with_dashes():
+    """BUG-107: the pipes and MEP items of Building-Hvac were described "IfcFlowSegment -, system -": the class is
+    now its words (LABEL) and a part the model does not give is left out."""
+    for schema in ("IFC2X3", "IFC4X3"):
+        mep = [l for l in boq(parsed(f"{schema}/Building-Hvac.ifc"))["lines"] if l["ruleId"] in ("pipes", "mep-items")]
+        assert mep, schema
+        for l in mep:
+            d = l["description"]
+            assert not d.startswith("Ifc") and " - " not in f" {d} " and "-," not in d and d == d.strip(), d
+            assert l["key"].split(" | ")[1].startswith("Ifc")           # the key still holds the class

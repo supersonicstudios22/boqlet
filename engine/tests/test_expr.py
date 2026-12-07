@@ -76,6 +76,10 @@ def test_line_rounding_takes_halves_up():
     ('name = "Ziegel ä"', {"name": "Ziegel ä"}, True),
     ('CONTAINS(name, "béton")', {"name": "Béton armé"}, True),
     ('LOWER("ÉTÉ") = "été"', {}, True),
+    ('LABEL(c)', {"c": "IfcPipeSegment"}, "Pipe segment"),                  # BUG-107: a class as words
+    ('LABEL(c)', {"c": "IfcBuildingElementProxy"}, "Building element proxy"),
+    ('LABEL("WATER_HEATER")', {}, "Water heater"),
+    ('LABEL(c)', {"c": None}, None),
     ('"Бетон" + " " + "混凝土"', {}, "Бетон 混凝土"),
     ('props["Pset_Ståhl.Höhe"]', {"props": {"Pset_Ståhl.Höhe": 3}}, 3),
 ])
