@@ -68,7 +68,7 @@ import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { rememberUndo, takeKeptEdits, useKeptEditLines, useKeptSaveManualItem, type KeptEdit } from "./kept-edits";
-import { useRefocusWhenLost } from "@/lib/focus";
+import { keepFocusIn, useRefocusWhenLost } from "@/lib/focus";
 import { useCutPaste } from "@/lib/cut-paste";
 import { useRegisterCommands } from "@/features/command-palette/commands";
 import { ColumnWidthsDialog } from "./column-widths-dialog";
@@ -744,7 +744,11 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
       },
       startEdit: (key, column) => editable && !byKey.get(key)?.pending && setEditing({ key, column }),
       commitEdit: commitCell,
-      cancelEdit: () => setEditing(null),
+      // Escape in the editor: focus goes back to the grid before the editor leaves the page (QA BUG-123).
+      cancelEdit: () => {
+        keepFocusIn(gridRef.current);
+        setEditing(null);
+      },
       drop: (from, target) => {
         const line = byKey.get(from);
         if (!editable || !line || line.pending) return;

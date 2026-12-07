@@ -2,7 +2,7 @@
 import { act, StrictMode, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { tabStops, trapTab, useRefocusWhenLost } from "./focus";
+import { keepFocusIn, tabStops, trapTab, useRefocusWhenLost } from "./focus";
 
 /** TF-160: when the focused control goes away, focus lands on a sensible place, not on the page body. */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -204,5 +204,35 @@ describe("trapTab", () => {
     trapTab({ key: "Enter", shiftKey: false, defaultPrevented: false, preventDefault: () => (prevented = true) }, d, shown);
     trapTab({ key: "Tab", shiftKey: false, defaultPrevented: true, preventDefault: () => (prevented = true) }, d, shown);
     expect(prevented).toBe(false);
+  });
+});
+
+// QA BUG-123: after Escape in a sheet cell editor WebKit found focus on the page: it came back to the grid a frame late.
+describe("keepFocusIn", () => {
+  function grid() {
+    const host = document.createElement("div");
+    host.innerHTML = '<div id="grid" tabindex="0"><input id="editor" /></div><button id="other"></button>';
+    document.body.append(host);
+    return { host, grid: host.querySelector<HTMLElement>("#grid")!, editor: host.querySelector<HTMLElement>("#editor")!, other: host.querySelector<HTMLElement>("#other")! };
+  }
+  it("takes focus from the editor inside the grid at once, before the editor is removed", () => {
+    const g = grid();
+    g.editor.focus();
+    keepFocusIn(g.grid);
+    expect(document.activeElement).toBe(g.grid);
+    g.editor.remove();
+    expect(document.activeElement).toBe(g.grid);
+    g.host.remove();
+  });
+  it("leaves focus that is elsewhere, or nowhere, where it is", () => {
+    const g = grid();
+    g.other.focus();
+    keepFocusIn(g.grid);
+    expect(document.activeElement).toBe(g.other);
+    g.other.blur();
+    keepFocusIn(g.grid);
+    expect(document.activeElement).toBe(document.body);
+    keepFocusIn(null);
+    g.host.remove();
   });
 });

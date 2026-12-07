@@ -49,6 +49,18 @@ export function useRefocusWhenLost(target: RefObject<HTMLElement | null> | (() =
   });
 }
 
+/**
+ * Hands focus to `container` in the same task when it is on something inside it that is about to go away (an in-place
+ * editor closed by Escape). `useRefocusWhenLost` does the same a frame after the render; until then focus is on the
+ * page, and WebKit takes its frame late enough for a key press or a check to find it there (QA BUG-123). Focus that
+ * is anywhere else stays where it is.
+ */
+export function keepFocusIn(container: HTMLElement | null | undefined): void {
+  const active = container?.ownerDocument.activeElement;
+  if (!container || !active || active === container || !container.contains(active)) return;
+  container.focus({ preventScroll: true });
+}
+
 const TABBABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable=""], [contenteditable="true"]';
 
 const laidOut = (el: HTMLElement) => el.getClientRects().length > 0;
