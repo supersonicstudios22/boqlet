@@ -187,6 +187,18 @@ def test_a_model_scope_is_checked_against_its_schema():
     assert not bad["ok"] and any("exlude" in p for p in bad["problems"]), bad
 
 
+def test_a_model_scope_whose_expression_cannot_be_read_is_a_problem():
+    """QA BUG-021: `{"expr": "length >"}` passed the check (the schema only asks for text), was saved, and every
+    run on the model then failed. The check reads each expression with the engine's parser, nested ones too."""
+    from ifc_boq import rpc
+    bad = rpc.call("check", {"kind": "model-scope", "doc": {"exclude": [{"ifcClass": "IfcWall"}, {"expr": "length >"}]}}, None)
+    assert bad == {"ok": False, "problems": ["exclude/1/expr: The expression ends too early, at 8 in 'length >'"]}
+    nested = presets.check("model-scope", {"include": [{"all": [{"not": {"expr": "1 +* 2"}}]}]})
+    assert nested == ["include/0/all/0/not/expr: Unexpected '*' at 3 in '1 +* 2'"]
+    assert presets.check("model-scope", {"exclude": [{"field": "name", "op": "matches", "value": "("}]})[0].startswith("exclude/0/value: regex:")
+    assert presets.check("model-scope", {"exclude": [{"expr": "length > 3"}], "include": [{"expr": 'LOWER(name) = "a"'}]}) == []
+
+
 @pytest.mark.parametrize("change, problem", [
     ({}, None),
     ({"id": "strict-owners", "name": "Strict owners"}, None),     # the Library writes both into every preset it creates

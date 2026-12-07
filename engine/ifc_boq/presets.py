@@ -333,11 +333,43 @@ def _scope_validator() -> Any:
     return jsonschema.validators.validator_for(schema)({"$ref": "#/definitions/ModelScope", "definitions": schema["definitions"]})
 
 
+def selector_faults(sel: Any, path: str) -> list[dict[str, Any]]:
+    """The expressions and regexes of a Selector that can't be read, nested ones included: `{"path", "expr",
+    "problem"}` each, `path` as a JSON path from `path` (`exclude/1/expr`). Never evaluates."""
+    from .expr import syntax_problem
+    from .user_regex import problem as regex_problem
+    if not isinstance(sel, dict):
+        return []
+    out: list[dict[str, Any]] = []
+    for key in ("all", "any"):
+        for n, inner in enumerate(sel.get(key) or [] if isinstance(sel.get(key), list) else []):
+            out += selector_faults(inner, f"{path}/{key}/{n}")
+    if "not" in sel:
+        out += selector_faults(sel["not"], f"{path}/not")
+    if isinstance(sel.get("expr"), str) and (p := syntax_problem(sel["expr"])):
+        out.append({"path": f"{path}/expr", "expr": sel["expr"], "problem": p})
+    if sel.get("op") == "matches" and isinstance(sel.get("value"), str) and (p := regex_problem(sel["value"])):
+        out.append({"path": f"{path}/value", "expr": sel["value"], "problem": f"regex: {p}"})
+    return out
+
+
+def scope_faults(scope: Any) -> list[dict[str, Any]]:
+    """A scope's selectors that can't be read (QA BUG-021), each with its `side` and its `rule` number from 1."""
+    if not isinstance(scope, dict):
+        return []
+    return [{**fault, "side": side, "rule": n + 1}
+            for side in ("exclude", "include") if isinstance(scope.get(side), list)
+            for n, sel in enumerate(scope[side]) for fault in selector_faults(sel, f"{side}/{n}")]
+
+
 def scope_problems(scope: Any) -> list[str]:
-    """Problems with a model's scope (`ModelScope` in run-request.schema.json): unknown keys included (TF-074)."""
+    """Problems with a model's scope (`ModelScope` in run-request.schema.json): unknown keys included (TF-074),
+    and an expression or regex the engine can't read (QA BUG-021: the schema only asks for text, so
+    `{"expr": "length >"}` was saved and every run on the model failed)."""
     validator = _scope_validator()
-    return [f"{'/'.join(str(p) for p in e.absolute_path) or '(root)'}: {e.message[:300]}"
-            for e in sorted(validator.iter_errors(scope), key=lambda e: list(map(str, e.absolute_path)))[:25]]
+    problems = [f"{'/'.join(str(p) for p in e.absolute_path) or '(root)'}: {e.message[:300]}"
+                for e in sorted(validator.iter_errors(scope), key=lambda e: list(map(str, e.absolute_path)))[:25]]
+    return problems or [f"{fault['path']}: {fault['problem']}" for fault in scope_faults(scope)[:25]]
 
 
 def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None = None) -> list[str]:
