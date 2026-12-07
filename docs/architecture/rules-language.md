@@ -131,7 +131,7 @@ Any field typed `Value<T>` takes a literal or `{ "param": "name" }`. In expressi
 ### Selecting elements (`match`)
 
 ```jsonc
-{ "ifcClass": "IfcWall" }                                    // class (subtypes normalised, e.g. IfcWallStandardCase)
+{ "ifcClass": "IfcWall" }                                    // the class or any IFC subtype of it (IfcFurnishingElement takes IfcFurniture; IfcWallStandardCase reads as IfcWall)
 { "family": ["planar", "volumetric"] }                       // measurement family
 { "field": "material", "op": "under", "value": "concrete" }  // dictionary term or anything beneath it
 { "field": "is_external", "op": "eq", "value": true }

@@ -261,6 +261,27 @@ def referenced_fields(rules: dict[str, Any], maps: list[dict[str, Any]]) -> set[
 
 
 # ============================================================================ engine
+IFC_SCHEMAS = ("IFC2X3", "IFC4", "IFC4X3")
+
+
+@cache
+def ifc_kinds(cls: str) -> frozenset[str]:
+    """`cls` and every IFC class it is a subtype of, in any schema the engine reads (IfcFurniture -> IfcFurniture,
+    IfcFurnishingElement, IfcElement...), so a class selector reads the same on IFC2x3 and IFC4 files (BUG-038).
+    A name no schema has is only itself."""
+    from ifcopenshell import ifcopenshell_wrapper as schemas
+    kinds = {cls}
+    for name in IFC_SCHEMAS:
+        try:
+            decl = schemas.schema_by_name(name).declaration_by_name(cls)
+        except RuntimeError:
+            continue
+        while decl is not None:
+            kinds.add(decl.name())
+            decl = decl.supertype()
+    return frozenset(kinds)
+
+
 def select(sel: dict[str, Any], el: dict[str, Any], expr: Expr, val: Callable[[Any], Any] = lambda v: v,
            ctx: dict[str, Any] | None = None) -> bool:
     """Does a Selector (rules.ts) match a measured element? Shared by rules and federation.
@@ -273,7 +294,9 @@ def select(sel: dict[str, Any], el: dict[str, Any], expr: Expr, val: Callable[[A
         return not select(sel["not"], el, expr, val, ctx)
     if "ifcClass" in sel:
         cls = sel["ifcClass"] if isinstance(sel["ifcClass"], list) else [sel["ifcClass"]]
-        return el["ifc_class"] in cls or el["ifc_class_raw"] in cls
+        if el["ifc_class"] in cls or el["ifc_class_raw"] in cls:
+            return True
+        return not ifc_kinds(el["ifc_class_raw"]).isdisjoint(cls)      # a parent class takes its subtypes (BUG-038)
     if "family" in sel:
         fams = sel["family"] if isinstance(sel["family"], list) else [sel["family"]]
         return el["family"] in fams

@@ -7,6 +7,7 @@ from ifc_boq import presets, rpc, scope_preview
 from ifc_boq.log import CalcLog
 from ifc_boq.measure import build as measure
 from ifc_boq.names import Resolver
+from ifc_boq.rules import select
 from ifc_boq.storage import LocalStorage, write_json_gzip
 
 
@@ -83,3 +84,30 @@ def test_the_measured_parse_is_kept_for_the_next_keystrokes(duplex_parsed, seed)
 def test_too_many_rules_are_refused(storage, seed):
     with pytest.raises(ValueError):
         call(storage, seed, {"exclude": [{"ifcClass": "IfcWall"}] * (scope_preview.SELECTORS_MAX + 1)})
+
+
+# BUG-038: a class selector takes the class's IFC subtypes too, so one scope or rule reads the same on every schema.
+FURNITURE = [{"guid": "a", "ifc_class": "IfcFurniture", "ifc_class_raw": "IfcFurniture"},                    # IFC4
+             {"guid": "b", "ifc_class": "IfcSystemFurnitureElement", "ifc_class_raw": "IfcSystemFurnitureElement"},
+             {"guid": "c", "ifc_class": "IfcFurnishingElement", "ifc_class_raw": "IfcFurnishingElement"},    # IFC2x3
+             {"guid": "d", "ifc_class": "IfcWall", "ifc_class_raw": "IfcWallStandardCase"},
+             {"guid": "e", "ifc_class": "IfcPipeSegment", "ifc_class_raw": "IfcPipeSegment"}]
+
+
+def test_a_class_selector_takes_the_subtypes_of_its_class(seed):
+    rv = Resolver(seed, presets.resolution())
+
+    def picked(sel):
+        return [e["guid"] for e in FURNITURE if select(sel, e, rv.expr)]
+
+    assert picked({"ifcClass": "IfcFurnishingElement"}) == ["a", "b", "c"]
+    assert picked({"ifcClass": "IfcFurniture"}) == ["a"]                       # a subtype never takes its parent
+    assert picked({"ifcClass": ["IfcFlowSegment", "IfcWall"]}) == ["d", "e"]
+    assert picked({"ifcClass": "IfcWallStandardCase"}) == ["d"]                # the class as the file has it, as before
+    assert picked({"ifcClass": "IfcNoSuchClass"}) == []
+    assert picked({"not": {"ifcClass": "IfcElement"}}) == []
+
+    got = scope_preview.preview({"exclude": [{"ifcClass": "IfcFurnishingElement"}]}, FURNITURE, rv)
+    assert got["exclude"] == [{"count": 3, "classes": [{"ifcClass": "IfcFurnishingElement", "count": 1},
+                                                       {"ifcClass": "IfcFurniture", "count": 1},
+                                                       {"ifcClass": "IfcSystemFurnitureElement", "count": 1}]}]
