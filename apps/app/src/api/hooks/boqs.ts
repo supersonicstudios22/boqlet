@@ -7,7 +7,7 @@ import { api } from "@/api/client";
 import { useOrgScope } from "@/features/orgs/org-context";
 import { readOnly } from "@/lib/permissions";
 import { keys } from "@/api/keys";
-import { idempotencyHeaders } from "@/api/idempotency";
+import { idempotencyHeaders, scopeAfter } from "@/api/idempotency";
 
 export type Boq = Schemas["Boq"];
 export type Revision = Schemas["BoqRevision"];
@@ -138,12 +138,16 @@ export function useGenerating(revisionId: string): boolean {
   return useIsMutating({ mutationKey: generateKey(revisionId) }) > 0;
 }
 
-/** POST /revisions/{id}/runs: a new run; its progress arrives over SSE. */
-export function useGenerate(revisionId: string, boqId: string) {
+/**
+ * POST /revisions/{id}/runs: a new run; its progress arrives over SSE. `after` is the newest run the caller shows
+ * (the failed one behind Retry, the current one behind Regenerate): the run asked for follows it, so it isn't taken
+ * for a repeat of the request that made `after` (QA BUG-130).
+ */
+export function useGenerate(revisionId: string, boqId: string, after?: string) {
   const client = useQueryClient();
   return useMutation({
     mutationKey: generateKey(revisionId),
-    mutationFn: async () => (await api.POST("/revisions/{revisionId}/runs", { params: { path: { revisionId } }, headers: idempotencyHeaders(`generateRun:${revisionId}`) })).data!,
+    mutationFn: async () => (await api.POST("/revisions/{revisionId}/runs", { params: { path: { revisionId } }, headers: idempotencyHeaders(scopeAfter(`generateRun:${revisionId}`, after)) })).data!,
     onSuccess: async () => {
       await Promise.all([client.invalidateQueries({ queryKey: keys.runs(revisionId) }), client.invalidateQueries({ queryKey: keys.boq(boqId) })]);
     },

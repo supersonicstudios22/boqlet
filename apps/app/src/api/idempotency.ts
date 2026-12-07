@@ -4,6 +4,11 @@
  * retry, invitations. One key per action; the same action (same scope and body) asked again within
  * 3 s (a double click, a retry after a dropped answer) reuses its key, so the API acts once and
  * answers the same. A preview (a new draft each time) takes a new key per call.
+ *
+ * An action a person repeats on purpose once its result is known names that result in its scope (`after`):
+ * a run that follows run X, a parse that follows parse job Y. So a Retry pressed within the 3 s of the Generate
+ * whose run failed at once is another action with its own key (QA BUG-130: it carried Generate's key and the API
+ * answered with the failed run again), and a double click on that Retry is still one.
  */
 /** Long enough for a double click or an immediate retry; short enough that a deliberate repeat is new. */
 const WINDOW_MS = 3_000;
@@ -20,3 +25,6 @@ export function idempotencyHeaders(scope: string, body?: unknown): { "Idempotenc
   }
   return { "Idempotency-Key": entry.key };
 }
+
+/** The scope of an action that follows a known result: `after` is that result's id (none yet: the bare scope). */
+export const scopeAfter = (scope: string, after: string | null | undefined) => (after ? `${scope}|after:${after}` : scope);

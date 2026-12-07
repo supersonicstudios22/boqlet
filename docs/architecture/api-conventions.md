@@ -102,6 +102,9 @@ are opaque strings. Default limit 100, maximum 1000 (lines: up to 20,000 per pag
 `POST` endpoints that create jobs or send emails accept `Idempotency-Key` (UUID). The same key
 within 24 h returns the first response. The frontend sets it for generate, export, open
 share link, save version; in the pricing module: send offer request, submit offer.
+The app reuses a key for the same action asked again within 3 s (a double click, a dropped answer).
+An action repeated on purpose once its result is known is another action with its own key: a
+Retry of a failed run or parse names the run or job it follows (`apps/app/src/api/idempotency.ts`).
 
 ## Long-running work
 

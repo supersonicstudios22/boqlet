@@ -9,7 +9,7 @@ import { DimensionRule } from "@/components/dimension-rule";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useOptionalProjectScope } from "@/features/projects/project-context";
-import { idempotencyHeaders } from "@/api/idempotency";
+import { idempotencyHeaders, scopeAfter } from "@/api/idempotency";
 
 /** Failures a new attempt can't fix: the file itself is wrong. */
 const FINAL = new Set(["not_ifc", "archive_entries", "unsupported_schema"]);
@@ -37,7 +37,7 @@ export function VersionStatus({ version, detailed = false, tag = true }: { versi
   const progress = useJobProgress(version.status === "queued" || version.status === "processing" ? version.parseJobId : null);
   const client = useQueryClient();
   const retry = useMutation({
-    mutationFn: async () => api.POST("/model-versions/{versionId}/retry", { params: { path: { versionId: version.id } }, headers: idempotencyHeaders(`retryModelVersion:${version.id}`) }),
+    mutationFn: async () => api.POST("/model-versions/{versionId}/retry", { params: { path: { versionId: version.id } }, headers: idempotencyHeaders(scopeAfter(`retryModelVersion:${version.id}`, version.parseJobId)) }),
     onSuccess: () => client.invalidateQueries({ queryKey: ["modelVersion", version.id] }),
   });
 

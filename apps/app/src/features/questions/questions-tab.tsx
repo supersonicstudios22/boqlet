@@ -46,7 +46,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
   const questions = useQuestions(run?.id);
   const context = useAnswerContext(org.id, boq.projectId, run);
   const flow = useAnswerFlow(boq.projectId);
-  const generate = useGenerate(revision.id, boq.id);
+  const generate = useGenerate(revision.id, boq.id, run?.id);
   // Review E-36: on name questions, the language seeds the BoQ's dictionaries leave out.
   const catalogue = usePresetCatalogue(org.id, boq.projectId);
   const projectLocale = useProject(boq.projectId).data?.locale;

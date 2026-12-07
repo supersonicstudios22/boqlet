@@ -71,7 +71,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   // Generate is replaced by Cancel while the run works, and back: focus follows (TF-160).
   const runButton = useRef<HTMLButtonElement>(null);
   useRefocusWhenLost(runButton, [state.kind]);
-  const generate = useGenerate(revision.id, boq.id);
+  const generate = useGenerate(revision.id, boq.id, runs?.[0]?.id);
   // Generate was pressed (here or on the questions tab) and its request is still out: the run is starting (QA BUG-067).
   const starting = useGenerating(revision.id) && state.kind !== "active";
   const activeJobId = state.kind === "active" ? state.run.jobId : undefined;

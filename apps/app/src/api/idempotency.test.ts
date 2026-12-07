@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { idempotencyHeaders } from "./idempotency";
+import { idempotencyHeaders, scopeAfter } from "./idempotency";
 
 /**
  * TF-073 (api-conventions.md "Idempotency-Key"): the app sends a key with every action that creates a
@@ -19,6 +19,18 @@ describe("idempotencyHeaders", () => {
     expect(idempotencyHeaders("exportRun:x", { groupBy: "a" })["Idempotency-Key"]).not.toBe(idempotencyHeaders("exportRun:x", { groupBy: "b" })["Idempotency-Key"]);
     vi.advanceTimersByTime(3_500);
     expect(idempotencyHeaders("generateRun:r1")["Idempotency-Key"]).not.toBe(a);
+  });
+});
+
+// QA BUG-130: an action repeated on purpose once its result is known (Retry after the failed run) is another action.
+describe("scopeAfter", () => {
+  it("gives the action that follows a known result its own key at once, and one key when it is asked twice", () => {
+    const first = idempotencyHeaders(scopeAfter("generateRun:r9", undefined))["Idempotency-Key"];
+    expect(first).toBe(idempotencyHeaders("generateRun:r9")["Idempotency-Key"]);
+    const retry = idempotencyHeaders(scopeAfter("generateRun:r9", "run-1"))["Idempotency-Key"];
+    expect(retry).not.toBe(first);
+    expect(idempotencyHeaders(scopeAfter("generateRun:r9", "run-1"))["Idempotency-Key"]).toBe(retry);
+    expect(idempotencyHeaders(scopeAfter("generateRun:r9", "run-2"))["Idempotency-Key"]).not.toBe(retry);
   });
 });
 
