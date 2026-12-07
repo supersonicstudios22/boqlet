@@ -214,7 +214,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
     });
 
   const actionNodes = (
-    <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 xl:shrink-0 xl:flex-nowrap">
+    <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 xl:shrink-0">
       {/* The primary comes first in the markup too, so the focus order matches what is seen. */}
       {[...actions.filter((a) => a.step === next), ...actions.filter((a) => a.step !== next)].map((a) => (
         <Fragment key={a.key}>{a.node}</Fragment>
@@ -247,8 +247,10 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
 
   return (
     <div className="flex flex-col gap-2" data-testid="boq-header" data-state={starting ? "active" : state.kind}>
-      {/* One line (review C-01): name · state · the run's figures · actions. Notices follow only when there are any. */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 xl:flex-nowrap">
+      {/* One line when it fits (review C-01): name · state · the run's figures · actions. Nothing is drawn over anything
+          else (QA BUG-034): the figures take the room that is left and wrap inside it; when even that is under 16rem the
+          actions go to the next line. Notices follow only when there are any. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 className="text-title shrink-0" data-testid="boq-title">
           {boq.name}
         </h2>
@@ -258,7 +260,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
         </StatusTag>
         {boq.status === "confirmed" && <StatusTag kind="confirmed">{t("status.confirmed")}</StatusTag>}
         {boq.archived && <StatusTag kind="quiet">{t("status.archived")}</StatusTag>}
-        <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 xl:flex-1 xl:flex-nowrap" data-testid="run-state">
+        <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 xl:flex-1 xl:basis-64" data-testid="run-state">
           {state.kind === "none" && !starting && <p className="text-muted-foreground">{t("run.notGenerated")}</p>}
           {(state.kind === "active" || starting) && (
             <DimensionRule progress={(progress.data?.pct ?? 0) / 100} label={stage && t.has(`run.stages.${stage}`) ? t(`run.stages.${stage}`) : t("run.waiting")} className="w-72 max-w-full" />
@@ -326,10 +328,10 @@ function CurrentRunSummary({ run, base, relative }: { run: Run; base: string; re
   const lines = stats?.lines ?? 0;
   const when = relative(run.finishedAt ?? run.createdAt);
   return (
-    <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 xl:flex-nowrap" data-testid="current-run" data-status={run.status} data-run={run.id}>
-      {/* On one line with the name and the actions (review C-01): "generated …" gives way first, in full on hover; the
-          line count never does (G-041). */}
-      <span className="flex min-w-0 items-baseline gap-x-1 tabular-nums" title={t("summary", { lines, when })} data-testid="run-summary">
+    <div className="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-4 gap-y-1" data-testid="current-run" data-status={run.status} data-run={run.id}>
+      {/* "generated …" gives way first, in full on hover; the line count never does (G-041): the summary can't get
+          narrower than its count, and what doesn't fit beside it wraps to the next line (QA BUG-034). */}
+      <span className="flex max-w-full items-baseline gap-x-1 tabular-nums" title={t("summary", { lines, when })} data-testid="run-summary">
         <span className="shrink-0 whitespace-nowrap" data-testid="run-line-count">
           {t("lineCount", { lines })}
         </span>
@@ -343,17 +345,17 @@ function CurrentRunSummary({ run, base, relative }: { run: Run; base: string; re
           {t("status.complete")}
         </span>
       ) : (
-        <Link href={`${base}?tab=questions`} className="shrink-0 text-link hover:underline" data-testid="needs-input">
+        <Link href={`${base}?tab=questions`} className="max-w-full truncate text-link hover:underline" title={t("needsInput", { count: status.blocking })} data-testid="needs-input">
           {t("needsInput", { count: status.blocking })}
         </Link>
       )}
       {status.toConfirm > 0 && (
-        <span className="shrink-0 tabular-nums text-muted-foreground" data-testid="run-to-confirm">
+        <span className="max-w-full truncate tabular-nums text-muted-foreground" title={t("toConfirm", { count: status.toConfirm })} data-testid="run-to-confirm">
           {t("toConfirm", { count: status.toConfirm })}
         </span>
       )}
       {status.optional > 0 && (
-        <Link href={`${base}?tab=questions`} className="shrink-0 text-link hover:underline" data-testid="models-to-check" data-optional={status.optional} data-models={status.aboutModels}>
+        <Link href={`${base}?tab=questions`} className="max-w-full truncate text-link hover:underline" title={t("optional", { count: status.optional, models: status.aboutModels })} data-testid="models-to-check" data-optional={status.optional} data-models={status.aboutModels}>
           {t("optional", { count: status.optional, models: status.aboutModels })}
         </Link>
       )}
