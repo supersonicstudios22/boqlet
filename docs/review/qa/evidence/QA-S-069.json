@@ -1,6 +1,6 @@
 {
-  "org": "qa-run-mxceu4tp9d11",
-  "boqId": "01a24d76-b4f7-7938-a090-162e11296c4e",
+  "org": "qa-run-mxdf2zeead07",
+  "boqId": "01a25117-c367-74df-9ea4-e8c29091e8db",
   "audit": "boq.created,boq.updated,boq.archived,boq.restored,boq.updated",
   "writes": {
     "rename": "409 boq_archived",
@@ -11,5 +11,7 @@
     "code": "invalid_body",
     "message": "Invalid request body."
   },
-  "menuItems": []
+  "menuItems": [
+    "Rename…"
+  ]
 }

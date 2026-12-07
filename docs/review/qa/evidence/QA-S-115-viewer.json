@@ -1,13 +1,13 @@
 {
   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
   "timings": {
-    "firstReadyMs": 1930,
-    "openToReadyMs": 2238,
-    "pickMs": 752
+    "firstReadyMs": 2151,
+    "openToReadyMs": 2458,
+    "pickMs": 761
   },
   "lightModes": {
     "coverage": {
-      "ms": 1244,
+      "ms": 1259,
       "legend": [
         [
           "measured",
@@ -97,21 +97,31 @@
       ]
     },
     "source": {
-      "ms": 1227,
+      "ms": 1219,
       "legend": [
         [
           "measured",
-          150,
+          143,
           "rgb(107, 105, 102)"
+        ],
+        [
+          "edited",
+          7,
+          "rgb(242, 183, 5)"
         ]
       ]
     },
     "edited": {
-      "ms": 1216,
+      "ms": 1239,
       "legend": [
         [
+          "edited",
+          7,
+          "rgb(242, 183, 5)"
+        ],
+        [
           "unedited",
-          150,
+          143,
           "rgb(185, 181, 174)"
         ]
       ]
@@ -190,9 +200,17 @@
       [
         "measured",
         "rgb(107, 105, 102)"
+      ],
+      [
+        "edited",
+        "rgb(242, 183, 5)"
       ]
     ],
     "edited": [
+      [
+        "edited",
+        "rgb(242, 183, 5)"
+      ],
       [
         "unedited",
         "rgb(185, 181, 174)"
@@ -246,5 +264,5 @@
     }
   },
   "canvasBgDark": true,
-  "after2": "01a24a78-86e2-7acd-9c44-f871262cd5a0"
+  "after2": "01a2511c-3d6f-70c8-8082-ece71e5b8e98"
 }

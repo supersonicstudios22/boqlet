@@ -37,9 +37,7 @@
     "axe": [],
     "csp": [],
     "problems": [],
-    "http4xx": [
-      "401 GET /api/v1/sessions/current"
-    ]
+    "http4xx": []
   },
   {
     "name": "sign-in",
@@ -52,7 +50,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Sign in · boqlet",
         "h1": "Sign in"
       },
       "820": {
@@ -61,7 +59,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Sign in · boqlet",
         "h1": "Sign in"
       },
       "1440": {
@@ -70,7 +68,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Sign in · boqlet",
         "h1": "Sign in"
       }
     },
@@ -79,9 +77,7 @@
     "axe": [],
     "csp": [],
     "problems": [],
-    "http4xx": [
-      "401 GET /api/v1/sessions/current"
-    ]
+    "http4xx": []
   },
   {
     "name": "sign-up",
@@ -134,7 +130,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Reset your password · boqlet",
         "h1": "Reset your password"
       },
       "820": {
@@ -143,7 +139,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Reset your password · boqlet",
         "h1": "Reset your password"
       },
       "1440": {
@@ -152,7 +148,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Reset your password · boqlet",
         "h1": "Reset your password"
       }
     },
@@ -174,7 +170,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Terms of use · boqlet",
         "h1": "Terms of use"
       },
       "820": {
@@ -183,7 +179,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Terms of use · boqlet",
         "h1": "Terms of use"
       },
       "1440": {
@@ -192,7 +188,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Terms of use · boqlet",
         "h1": "Terms of use"
       }
     },
@@ -214,7 +210,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Privacy notice · boqlet",
         "h1": "Privacy notice"
       },
       "820": {
@@ -223,7 +219,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Privacy notice · boqlet",
         "h1": "Privacy notice"
       },
       "1440": {
@@ -232,7 +228,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Privacy notice · boqlet",
         "h1": "Privacy notice"
       }
     },
@@ -245,7 +241,7 @@
   },
   {
     "name": "share",
-    "url": "/s/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48",
+    "url": "/s/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM",
     "who": "visitor",
     "widths": {
       "390": {
@@ -277,13 +273,13 @@
       }
     },
     "status": 200,
-    "finalUrl": "/s/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48",
+    "finalUrl": "/s/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/public/shares/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48/geometry/1"
+      "connect-src http://localhost:3000/api/v1/public/shares/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM/geometry/1"
     ],
     "problems": [
-      "console /s/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48 [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
+      "console /s/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
     ],
     "http4xx": []
   },
@@ -326,7 +322,6 @@
     "csp": [],
     "problems": [],
     "http4xx": [
-      "401 GET /api/v1/sessions/current",
       "404 GET /api/v1/invitations/not-a-token"
     ]
   },
@@ -359,7 +354,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Sign in · boqlet",
         "h1": "Sign in"
       }
     },
@@ -368,9 +363,7 @@
     "axe": [],
     "csp": [],
     "problems": [],
-    "http4xx": [
-      "401 GET /api/v1/sessions/current"
-    ]
+    "http4xx": []
   },
   {
     "name": "app",
@@ -406,7 +399,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9",
+    "finalUrl": "/qa-ui-mxd69b4097f5",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -423,7 +416,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Create your organisation · boqlet",
         "h1": "Create your organisation"
       },
       "820": {
@@ -432,7 +425,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Create your organisation · boqlet",
         "h1": "Create your organisation"
       },
       "1440": {
@@ -441,7 +434,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Create your organisation · boqlet",
         "h1": "Create your organisation"
       }
     },
@@ -454,7 +447,7 @@
   },
   {
     "name": "dashboard",
-    "url": "/qa-ui-mxbl5w6220b9",
+    "url": "/qa-ui-mxd69b4097f5",
     "who": "owner",
     "widths": {
       "390": {
@@ -486,7 +479,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9",
+    "finalUrl": "/qa-ui-mxd69b4097f5",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -494,7 +487,7 @@
   },
   {
     "name": "team",
-    "url": "/qa-ui-mxbl5w6220b9/team",
+    "url": "/qa-ui-mxd69b4097f5/team",
     "who": "owner",
     "widths": {
       "390": {
@@ -526,7 +519,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/team",
+    "finalUrl": "/qa-ui-mxd69b4097f5/team",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -534,7 +527,7 @@
   },
   {
     "name": "projects",
-    "url": "/qa-ui-mxbl5w6220b9/projects",
+    "url": "/qa-ui-mxd69b4097f5/projects",
     "who": "owner",
     "widths": {
       "390": {
@@ -566,7 +559,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -574,7 +567,7 @@
   },
   {
     "name": "project-new",
-    "url": "/qa-ui-mxbl5w6220b9/projects/new",
+    "url": "/qa-ui-mxd69b4097f5/projects/new",
     "who": "owner",
     "widths": {
       "390": {
@@ -606,7 +599,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/new",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/new",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -614,24 +607,17 @@
   },
   {
     "name": "project-overview",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 734,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 344,
-        "offscreen": [
-          "[data-testid=activity-subject] \"“UI Confirmed”\"",
-          "[data-testid=activity-subject] \"“UI Confirmed Final”\"",
-          "[data-testid=activity-subject] \"“UI_Duplex_mxbl5w6220b9_UI_Confirmed_Rev\"",
-          "[data-testid=activity-subject] \"“UI Confirmed”\"",
-          "[data-testid=activity-subject] \"“UI Confirmed”\"",
-          "[data-testid=activity-subject] \"“UI Confirmed”\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -639,8 +625,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -648,12 +634,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -661,19 +647,17 @@
   },
   {
     "name": "project-activity",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/activity",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/activity",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 473,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 83,
-        "offscreen": [
-          "[data-testid=audit-action] \"\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Activity · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Activity · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -681,8 +665,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Activity · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Activity · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -690,12 +674,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Activity · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Activity · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/activity",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/activity",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -703,7 +687,7 @@
   },
   {
     "name": "models",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models",
     "who": "owner",
     "widths": {
       "390": {
@@ -712,8 +696,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -721,8 +705,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -730,12 +714,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -743,19 +727,17 @@
   },
   {
     "name": "model",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models/01a24a7e-163f-7c82-8c69-f8598c18a776",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 424,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 34,
-        "offscreen": [
-          "[data-testid=upload-01a24a7e-163f-7c82-8c69-f8598c18a776] \"Upload new version\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Duplex architecture · Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Duplex architecture · Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -763,8 +745,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Duplex architecture · Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Duplex architecture · Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -772,12 +754,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Duplex architecture · Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Duplex architecture · Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models/01a24a7e-163f-7c82-8c69-f8598c18a776",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -785,7 +767,7 @@
   },
   {
     "name": "model-version",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models/01a24a7e-163f-7c82-8c69-f8598c18a776/versions/01a24a7e-1668-776f-a3e4-c9781d780dcf",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06/versions/01a25035-60d4-7cc5-a669-e303b25f6410",
     "who": "owner",
     "widths": {
       "390": {
@@ -794,8 +776,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "v1 · Duplex architecture · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "v1 · Duplex architecture · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -803,8 +785,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "v1 · Duplex architecture · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "v1 · Duplex architecture · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -812,12 +794,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "v1 · Duplex architecture · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "v1 · Duplex architecture · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models/01a24a7e-163f-7c82-8c69-f8598c18a776/versions/01a24a7e-1668-776f-a3e4-c9781d780dcf",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06/versions/01a25035-60d4-7cc5-a669-e303b25f6410",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -825,7 +807,7 @@
   },
   {
     "name": "boqs",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs",
     "who": "owner",
     "widths": {
       "390": {
@@ -834,8 +816,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "BoQs · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "BoQs · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -843,8 +825,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "BoQs · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "BoQs · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -852,12 +834,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "BoQs · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "BoQs · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -865,7 +847,7 @@
   },
   {
     "name": "boq-sheet",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "who": "owner",
     "widths": {
       "390": {
@@ -874,8 +856,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -883,35 +865,33 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-1668-776f-a3e4-c9781d780dcf/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
     ],
     "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
     ],
     "http4xx": []
   },
   {
     "name": "boq-questions",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=questions",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions",
     "who": "owner",
     "widths": {
       "390": {
@@ -920,8 +900,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Questions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Questions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -929,23 +909,21 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Questions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Questions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Questions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Questions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=questions",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -953,7 +931,7 @@
   },
   {
     "name": "boq-viewer",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=viewer",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer",
     "who": "owner",
     "widths": {
       "390": {
@@ -962,8 +940,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Viewer · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Viewer · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -971,35 +949,33 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Viewer · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Viewer · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Viewer · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Viewer · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=viewer",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-1668-776f-a3e4-c9781d780dcf/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
     ],
     "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=viewer [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
     ],
     "http4xx": []
   },
   {
     "name": "boq-changes",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=changes",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=changes",
     "who": "owner",
     "widths": {
       "390": {
@@ -1008,8 +984,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Changes · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Changes · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1017,23 +993,21 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Changes · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Changes · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Changes · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Changes · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=changes",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=changes",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1041,7 +1015,7 @@
   },
   {
     "name": "boq-log",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=log",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=log",
     "who": "owner",
     "widths": {
       "390": {
@@ -1050,8 +1024,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Log · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Log · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1059,23 +1033,21 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Log · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Log · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Log · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Log · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=log",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=log",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1083,7 +1055,7 @@
   },
   {
     "name": "boq-setup",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=setup",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=setup",
     "who": "owner",
     "widths": {
       "390": {
@@ -1092,8 +1064,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Setup · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Setup · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1101,23 +1073,21 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Setup · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Setup · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Setup · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Setup · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=setup",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=setup",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1125,7 +1095,7 @@
   },
   {
     "name": "boq-exports",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=exports",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=exports",
     "who": "owner",
     "widths": {
       "390": {
@@ -1134,8 +1104,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Exports · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Exports · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1143,23 +1113,21 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Exports · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Exports · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Exports · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Exports · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=exports",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=exports",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1167,7 +1135,7 @@
   },
   {
     "name": "boq-versions",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=versions",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions",
     "who": "owner",
     "widths": {
       "390": {
@@ -1176,8 +1144,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Versions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Versions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1185,23 +1153,21 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Versions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Versions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Versions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Versions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=versions",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1209,7 +1175,7 @@
   },
   {
     "name": "boq-saved-version",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?version=01a24a7e-3438-7f55-816d-01c0f17abc38",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888",
     "who": "owner",
     "widths": {
       "390": {
@@ -1218,8 +1184,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1227,35 +1193,33 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?version=01a24a7e-3438-7f55-816d-01c0f17abc38",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-1668-776f-a3e4-c9781d780dcf/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
     ],
     "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?version=01a24a7e-3438-7f55-816d-01c0f17abc38 [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888 [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
     ],
     "http4xx": []
   },
   {
     "name": "boq-review",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3dc5-7373-bcb4-5a01d6f21e60?tab=review",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review",
     "who": "owner",
     "widths": {
       "390": {
@@ -1264,8 +1228,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Review · Review · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Review · Review · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1273,8 +1237,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Review · Review · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Review · Review · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1282,12 +1246,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Review · Review · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Review · Review · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3dc5-7373-bcb4-5a01d6f21e60?tab=review",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1295,7 +1259,7 @@
   },
   {
     "name": "boq-confirmed",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3922-75df-bb6f-9e1176a6e574",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720",
     "who": "owner",
     "widths": {
       "390": {
@@ -1304,8 +1268,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Confirmed · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Confirmed · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1313,8 +1277,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Confirmed · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Confirmed · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1322,24 +1286,24 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Confirmed · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Confirmed · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3922-75df-bb6f-9e1176a6e574",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-1668-776f-a3e4-c9781d780dcf/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
     ],
     "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3922-75df-bb6f-9e1176a6e574 [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720 [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
     ],
     "http4xx": []
   },
   {
     "name": "boq-needs-input",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2",
     "who": "owner",
     "widths": {
       "390": {
@@ -1348,8 +1312,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Needs input · Sheet · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "title": "UI Needs input · Sheet · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1357,51 +1321,43 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Needs input · Sheet · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "title": "UI Needs input · Sheet · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=needs-input] \"2 questions need an answer before this B\" × [data-testid=answer-questions] \"Answer 2 questions\""
-        ],
-        "title": "UI Needs input · Sheet · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Needs input · Sheet · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-468a-7a25-9c78-d523c4b2ae07/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-806a-77b6-b9b2-f6a883ee6493/geometry"
     ],
     "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57 [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2 [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
     ],
     "http4xx": []
   },
   {
     "name": "boq-needs-input-questions",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57?tab=questions",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2?tab=questions",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 444,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 54,
-        "offscreen": [
-          "[data-testid=needs-input] \"2 questions need an answer before this B\"",
-          "[data-testid=question-candidate] \"Not a building material (display, marker\"",
-          "[data-testid=question-candidate] \"Granular material: sand, gravel, crushed\"",
-          "[data-testid=question-candidate] \"Not a building material (display, marker\"",
-          "[data-testid=question-candidate] \"Granular material: sand, gravel, crushed\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "UI Needs input · Questions · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "title": "UI Needs input · Questions · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1409,23 +1365,21 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Needs input · Questions · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "title": "UI Needs input · Questions · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=needs-input] \"2 questions need an answer before this B\" × [data-testid=answer-questions] \"Answer 2 questions\""
-        ],
-        "title": "UI Needs input · Questions · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Needs input · Questions · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57?tab=questions",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2?tab=questions",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1433,7 +1387,7 @@
   },
   {
     "name": "decisions",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/decisions",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/decisions",
     "who": "owner",
     "widths": {
       "390": {
@@ -1442,8 +1396,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Decisions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Decisions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1451,8 +1405,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Decisions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Decisions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1460,12 +1414,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Decisions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Decisions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/decisions",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/decisions",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1473,7 +1427,7 @@
   },
   {
     "name": "project-library",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/library",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/library",
     "who": "owner",
     "widths": {
       "390": {
@@ -1482,8 +1436,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Library · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Library · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1491,8 +1445,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Library · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Library · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1500,12 +1454,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Library · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Library · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/library",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/library",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1513,7 +1467,7 @@
   },
   {
     "name": "project-settings",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/settings",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/settings",
     "who": "owner",
     "widths": {
       "390": {
@@ -1522,8 +1476,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Settings · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Settings · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1531,8 +1485,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Settings · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Settings · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1540,12 +1494,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Settings · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Settings · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/settings",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/settings",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1553,20 +1507,17 @@
   },
   {
     "name": "archived-project",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-68e1-7039-9708-c41fc8789afe",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-8d94-7616-8430-6ccb45c89fe9",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 437,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 47,
-        "offscreen": [
-          "[data-testid=activity-subject] \"“UI Archived mxbl5w6220b9”\"",
-          "[data-testid=activity-subject] \"“UI Archived mxbl5w6220b9”\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Archived mxbl5w6220b9 · boqlet",
-        "h1": "UI Archived mxbl5w6220b9"
+        "title": "Overview · UI Archived mxd69b4097f5 · boqlet",
+        "h1": "UI Archived mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1574,8 +1525,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Archived mxbl5w6220b9 · boqlet",
-        "h1": "UI Archived mxbl5w6220b9"
+        "title": "Overview · UI Archived mxd69b4097f5 · boqlet",
+        "h1": "UI Archived mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1583,12 +1534,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Archived mxbl5w6220b9 · boqlet",
-        "h1": "UI Archived mxbl5w6220b9"
+        "title": "Overview · UI Archived mxd69b4097f5 · boqlet",
+        "h1": "UI Archived mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-68e1-7039-9708-c41fc8789afe",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-8d94-7616-8430-6ccb45c89fe9",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1596,7 +1547,7 @@
   },
   {
     "name": "library",
-    "url": "/qa-ui-mxbl5w6220b9/library",
+    "url": "/qa-ui-mxd69b4097f5/library",
     "who": "owner",
     "widths": {
       "390": {
@@ -1628,7 +1579,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/library",
+    "finalUrl": "/qa-ui-mxd69b4097f5/library",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1636,7 +1587,7 @@
   },
   {
     "name": "library-preset",
-    "url": "/qa-ui-mxbl5w6220b9/library/dictionary/01a24a7e-6974-72fa-9058-f1c5589dcc71",
+    "url": "/qa-ui-mxd69b4097f5/library/dictionary/01a25035-8ddf-75f0-9363-ec3a8c19ecef",
     "who": "owner",
     "widths": {
       "390": {
@@ -1645,8 +1596,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI terms mxbl5w6220b9 · Library · QA UI Firm · boqlet",
-        "h1": "UI terms mxbl5w6220b9"
+        "title": "UI terms mxd69b4097f5 · Library · QA UI Firm · boqlet",
+        "h1": "UI terms mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1654,8 +1605,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI terms mxbl5w6220b9 · Library · QA UI Firm · boqlet",
-        "h1": "UI terms mxbl5w6220b9"
+        "title": "UI terms mxd69b4097f5 · Library · QA UI Firm · boqlet",
+        "h1": "UI terms mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1663,12 +1614,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI terms mxbl5w6220b9 · Library · QA UI Firm · boqlet",
-        "h1": "UI terms mxbl5w6220b9"
+        "title": "UI terms mxd69b4097f5 · Library · QA UI Firm · boqlet",
+        "h1": "UI terms mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/library/dictionary/01a24a7e-6974-72fa-9058-f1c5589dcc71",
+    "finalUrl": "/qa-ui-mxd69b4097f5/library/dictionary/01a25035-8ddf-75f0-9363-ec3a8c19ecef",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1676,16 +1627,14 @@
   },
   {
     "name": "library-new",
-    "url": "/qa-ui-mxbl5w6220b9/library/rule_set/new",
+    "url": "/qa-ui-mxd69b4097f5/library/rule_set/new",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 450,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 60,
-        "offscreen": [
-          "[data-testid=empty-template] \"Download empty template\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "New Rule set · Library · QA UI Firm · boqlet",
         "h1": "New rule set"
@@ -1710,7 +1659,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/library/rule_set/new",
+    "finalUrl": "/qa-ui-mxd69b4097f5/library/rule_set/new",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1718,7 +1667,7 @@
   },
   {
     "name": "library-answers",
-    "url": "/qa-ui-mxbl5w6220b9/library/answers",
+    "url": "/qa-ui-mxd69b4097f5/library/answers",
     "who": "owner",
     "widths": {
       "390": {
@@ -1750,7 +1699,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/library/answers",
+    "finalUrl": "/qa-ui-mxd69b4097f5/library/answers",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1758,19 +1707,16 @@
   },
   {
     "name": "settings",
-    "url": "/qa-ui-mxbl5w6220b9/settings",
+    "url": "/qa-ui-mxd69b4097f5/settings",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "General · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       },
       "820": {
@@ -1779,7 +1725,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "General · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       },
       "1440": {
@@ -1788,12 +1734,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "General · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/general",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/general",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1801,17 +1747,14 @@
   },
   {
     "name": "settings-general",
-    "url": "/qa-ui-mxbl5w6220b9/settings/general",
+    "url": "/qa-ui-mxd69b4097f5/settings/general",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "General · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
@@ -1836,7 +1779,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/general",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/general",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1844,20 +1787,15 @@
   },
   {
     "name": "settings-members",
-    "url": "/qa-ui-mxbl5w6220b9/settings/members",
+    "url": "/qa-ui-mxd69b4097f5/settings/members",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
-        "overlaps": [
-          "[data-testid=invite-project-UI Duplex mxbl5w6220b9] \"on\" × h2 \"MEMBERS\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
         "title": "Members · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       },
@@ -1866,9 +1804,7 @@
         "innerWidth": 820,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=invite-project-UI Duplex mxbl5w6220b9] \"on\" × h2 \"MEMBERS\""
-        ],
+        "overlaps": [],
         "title": "Members · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       },
@@ -1877,15 +1813,13 @@
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=invite-project-UI Duplex mxbl5w6220b9] \"on\" × h2 \"MEMBERS\""
-        ],
+        "overlaps": [],
         "title": "Members · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/members",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/members",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1893,17 +1827,14 @@
   },
   {
     "name": "settings-billing",
-    "url": "/qa-ui-mxbl5w6220b9/settings/billing",
+    "url": "/qa-ui-mxd69b4097f5/settings/billing",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "Billing · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
@@ -1928,7 +1859,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/billing",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/billing",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1936,17 +1867,14 @@
   },
   {
     "name": "settings-usage",
-    "url": "/qa-ui-mxbl5w6220b9/settings/usage",
+    "url": "/qa-ui-mxd69b4097f5/settings/usage",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "Usage · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
@@ -1971,7 +1899,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/usage",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/usage",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1979,18 +1907,14 @@
   },
   {
     "name": "settings-audit",
-    "url": "/qa-ui-mxbl5w6220b9/settings/audit",
+    "url": "/qa-ui-mxd69b4097f5/settings/audit",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 473,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 83,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\"",
-          "[data-testid=audit-action] \"\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "Audit · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
@@ -2015,7 +1939,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/audit",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/audit",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -2023,17 +1947,14 @@
   },
   {
     "name": "settings-shares",
-    "url": "/qa-ui-mxbl5w6220b9/settings/shares",
+    "url": "/qa-ui-mxd69b4097f5/settings/shares",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "Share links · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
@@ -2058,7 +1979,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/shares",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/shares",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -2066,17 +1987,14 @@
   },
   {
     "name": "settings-sso",
-    "url": "/qa-ui-mxbl5w6220b9/settings/sso",
+    "url": "/qa-ui-mxd69b4097f5/settings/sso",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "Sign-in · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
@@ -2101,7 +2019,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/sso",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/sso",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -2109,7 +2027,7 @@
   },
   {
     "name": "setup",
-    "url": "/qa-ui-mxbl5w6220b9/setup",
+    "url": "/qa-ui-mxd69b4097f5/setup",
     "who": "owner",
     "widths": {
       "390": {
@@ -2141,7 +2059,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/setup",
+    "finalUrl": "/qa-ui-mxd69b4097f5/setup",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -2193,9 +2111,9 @@
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 426,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 36,
+        "overflow": 0,
         "offscreen": [],
         "overlaps": [],
         "title": "Notifications · boqlet",
@@ -2349,7 +2267,7 @@
   },
   {
     "name": "not-found",
-    "url": "/qa-ui-mxbl5w6220b9/projects/00000000-0000-0000-0000-000000000000",
+    "url": "/qa-ui-mxd69b4097f5/projects/00000000-0000-0000-0000-000000000000",
     "who": "owner",
     "widths": {
       "390": {
@@ -2381,12 +2299,10 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/00000000-0000-0000-0000-000000000000",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/00000000-0000-0000-0000-000000000000",
     "axe": [],
     "csp": [],
-    "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/00000000-0000-0000-0000-000000000000 Error"
-    ],
+    "problems": [],
     "http4xx": [
       "404 GET /api/v1/projects/00000000-0000-0000-0000-000000000000"
     ]
@@ -2433,7 +2349,7 @@
   },
   {
     "name": "viewer-boq-sheet",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "who": "viewer",
     "widths": {
       "390": {
@@ -2442,8 +2358,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -2451,8 +2367,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -2460,24 +2376,24 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-1668-776f-a3e4-c9781d780dcf/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
     ],
     "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 [JavaScript Error: \"Content-Security-Policy: (Report-Only policy) The page’s settings would block the loading of a resource (connect-src) at http://localhost:83"
     ],
     "http4xx": []
   },
   {
     "name": "viewer-project",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e",
     "who": "viewer",
     "widths": {
       "390": {
@@ -2486,8 +2402,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -2495,8 +2411,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -2504,12 +2420,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -2521,12 +2437,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 441,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 51,
+        "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Overview · Platform admin · boqlet",
         "h1": "Overview"
       },
       "820": {
@@ -2535,7 +2451,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Overview · Platform admin · boqlet",
         "h1": "Overview"
       },
       "1440": {
@@ -2544,7 +2460,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Overview · Platform admin · boqlet",
         "h1": "Overview"
       }
     },
@@ -2561,15 +2477,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 496,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 106,
-        "offscreen": [
-          "[data-testid=orgs-search] \"\"",
-          "[data-testid=orgs-signal] \"\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Organisations · Platform admin · boqlet",
         "h1": "Organisations"
       },
       "820": {
@@ -2578,7 +2491,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Organisations · Platform admin · boqlet",
         "h1": "Organisations"
       },
       "1440": {
@@ -2587,7 +2500,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Organisations · Platform admin · boqlet",
         "h1": "Organisations"
       }
     },
@@ -2609,7 +2522,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Users · Platform admin · boqlet",
         "h1": "Users"
       },
       "820": {
@@ -2618,7 +2531,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Users · Platform admin · boqlet",
         "h1": "Users"
       },
       "1440": {
@@ -2627,7 +2540,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Users · Platform admin · boqlet",
         "h1": "Users"
       }
     },
@@ -2649,7 +2562,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Plans · Platform admin · boqlet",
         "h1": "Plans"
       },
       "820": {
@@ -2658,7 +2571,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Plans · Platform admin · boqlet",
         "h1": "Plans"
       },
       "1440": {
@@ -2667,7 +2580,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Plans · Platform admin · boqlet",
         "h1": "Plans"
       }
     },
@@ -2684,21 +2597,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 637,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 247,
-        "offscreen": [
-          "[data-testid=plan-id] \"\"",
-          "[data-testid=plan-name] \"\"",
-          "[data-testid=plan-description] \"\"",
-          "[data-testid=plan-period] \"month\"",
-          "[data-testid=plan-trial] \"\"",
-          "[data-testid=plan-limit-seats] \"Seats\"",
-          "[data-testid=plan-unlimited-seats] \"on\"",
-          "[data-testid=plan-limit-activeProjects] \"Active projects\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "New plan · Plans · Platform admin · boqlet",
         "h1": "New plan"
       },
       "820": {
@@ -2707,7 +2611,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "New plan · Plans · Platform admin · boqlet",
         "h1": "New plan"
       },
       "1440": {
@@ -2716,7 +2620,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "New plan · Plans · Platform admin · boqlet",
         "h1": "New plan"
       }
     },
@@ -2733,16 +2637,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 560,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 170,
-        "offscreen": [
-          "[data-testid=platform-support-email] \"\"",
-          "[data-testid=admin-legal-terms-publish] \"Publish a new version\"",
-          "[data-testid=admin-legal-privacy-publish] \"Publish a new version\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Settings · Platform admin · boqlet",
         "h1": "Platform settings"
       },
       "820": {
@@ -2751,7 +2651,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Settings · Platform admin · boqlet",
         "h1": "Platform settings"
       },
       "1440": {
@@ -2760,7 +2660,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Settings · Platform admin · boqlet",
         "h1": "Platform settings"
       }
     },
@@ -2777,12 +2677,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 391,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 1,
+        "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Announcements · Platform admin · boqlet",
         "h1": "Announcements"
       },
       "820": {
@@ -2791,7 +2691,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Announcements · Platform admin · boqlet",
         "h1": "Announcements"
       },
       "1440": {
@@ -2800,7 +2700,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Announcements · Platform admin · boqlet",
         "h1": "Announcements"
       }
     },
@@ -2822,7 +2722,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Support inbox · Platform admin · boqlet",
         "h1": "Support inbox"
       },
       "820": {
@@ -2831,7 +2731,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Support inbox · Platform admin · boqlet",
         "h1": "Support inbox"
       },
       "1440": {
@@ -2840,7 +2740,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Support inbox · Platform admin · boqlet",
         "h1": "Support inbox"
       }
     },
@@ -2862,7 +2762,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Health · Platform admin · boqlet",
         "h1": "Health"
       },
       "820": {
@@ -2871,7 +2771,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Health · Platform admin · boqlet",
         "h1": "Health"
       },
       "1440": {
@@ -2880,7 +2780,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Health · Platform admin · boqlet",
         "h1": "Health"
       }
     },
@@ -2902,7 +2802,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Funnel · Platform admin · boqlet",
         "h1": "Activation funnel"
       },
       "820": {
@@ -2911,7 +2811,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Funnel · Platform admin · boqlet",
         "h1": "Activation funnel"
       },
       "1440": {
@@ -2920,7 +2820,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Funnel · Platform admin · boqlet",
         "h1": "Activation funnel"
       }
     },
@@ -2933,25 +2833,16 @@
   },
   {
     "name": "admin-org",
-    "url": "/admin/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694",
+    "url": "/admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1",
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 646,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 256,
-        "offscreen": [
-          "[data-testid=admin-override] \"Override an entitlement\"",
-          "h2 \"SUBSCRIPTION\"",
-          "h2 \"ENTITLEMENTS\"",
-          "h2 \"USAGE BY MONTH\"",
-          "h2 \"PLAN REQUESTS\"",
-          "h2 \"LIMIT EVENTS\"",
-          "h2 \"NOTES\"",
-          "[data-testid=admin-note-text] \"Notes\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "QA UI Firm · Organisations · Platform admin · boqlet",
         "h1": "QA UI Firm"
       },
       "820": {
@@ -2960,7 +2851,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "QA UI Firm · Organisations · Platform admin · boqlet",
         "h1": "QA UI Firm"
       },
       "1440": {
@@ -2969,12 +2860,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "QA UI Firm · Organisations · Platform admin · boqlet",
         "h1": "QA UI Firm"
       }
     },
     "status": 200,
-    "finalUrl": "/admin/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694",
+    "finalUrl": "/admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -2986,21 +2877,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 637,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 247,
-        "offscreen": [
-          "[data-testid=plan-name] \"Team\"",
-          "[data-testid=plan-description] \"\"",
-          "[data-testid=plan-period] \"month\"",
-          "[data-testid=plan-trial] \"\"",
-          "[data-testid=plan-limit-seats] \"Seats\"",
-          "[data-testid=plan-unlimited-seats] \"on\"",
-          "[data-testid=plan-limit-activeProjects] \"Active projects\"",
-          "[data-testid=plan-unlimited-activeProjects] \"on\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Team · Plans · Platform admin · boqlet",
         "h1": "Team"
       },
       "820": {
@@ -3009,7 +2891,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Team · Plans · Platform admin · boqlet",
         "h1": "Team"
       },
       "1440": {
@@ -3018,7 +2900,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Team · Plans · Platform admin · boqlet",
         "h1": "Team"
       }
     },

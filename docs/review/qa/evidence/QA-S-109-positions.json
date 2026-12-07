@@ -1,9 +1,9 @@
 {
-  "removed": "manual-94fe0e67",
-  "before": "0.2",
+  "removed": "manual-53457d1f",
+  "before": "0.1",
   "sameSection": [
     "0.1",
-    "0.2",
+    "0.3",
     "0.4"
   ]
 }

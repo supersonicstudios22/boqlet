@@ -2,16 +2,25 @@
   "failed": {
     "status": "failed",
     "error": {
-      "code": "invalid_input",
-      "message": "Unexpected '*' at 3 in '1 +* 2'",
-      "details": {}
+      "code": "invalid_formula",
+      "message": "The scope of model Wall has a rule that can't be read (exclude, rule 1): length >. Correct the model's scope, then generate again.",
+      "details": {
+        "expr": "length >",
+        "path": "exclude/0/expr",
+        "rule": 1,
+        "side": "exclude",
+        "model": "Wall",
+        "where": "scope",
+        "modelId": "01a25131-0fac-784c-8d5e-f7751ff1964b",
+        "problem": "The expression ends too early, at 8 in 'length >'"
+      }
     }
   },
   "job": {
     "status": "failed",
     "attempts": 1
   },
-  "header": "Generating failed: Unexpected '*' at 3 in '1 +* 2'",
+  "header": "Generating failed: the scope of model Wall has a rule that can't be read (leave out, rule 1): length >. Correct the model's scope, then generate again.",
   "retried": "failed",
   "fixed": "needs_input"
 }

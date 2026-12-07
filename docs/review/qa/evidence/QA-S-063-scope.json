@@ -28,7 +28,7 @@
       },
       {
         "classes": [],
-        "problem": "Unexpected None at 8 in 'length >'"
+        "problem": "The expression ends too early, at 8 in 'length >'"
       },
       {
         "count": 0,
@@ -38,14 +38,8 @@
     "include": []
   },
   "invalid": {
-    "status": 200,
-    "scope": {
-      "exclude": [
-        {
-          "expr": "length >"
-        }
-      ]
-    }
+    "status": 400,
+    "code": "invalid_scope"
   },
   "invalid2": {
     "code": "invalid_scope",
@@ -55,24 +49,5 @@
         "exclude/0: {'bogus': 1} is not valid under any of the given schemas"
       ]
     }
-  },
-  "invRun": {
-    "status": "failed",
-    "error": {
-      "code": "invalid_input",
-      "message": "Unexpected None at 8 in 'length >'",
-      "details": {}
-    },
-    "lines": 0,
-    "inputsScope": [
-      {
-        "exclude": [
-          {
-            "expr": "length >"
-          }
-        ]
-      }
-    ],
-    "warnings": "{\"code\":\"run_not_ready\",\"message\":\"The run has no results yet.\"}"
   }
 }

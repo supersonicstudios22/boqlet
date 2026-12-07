@@ -4,15 +4,6 @@
   "promoted": "concrete",
   "entries": [
     {
-      "id": "firm-entry",
-      "term": "masonry.brick",
-      "field": "type_name",
-      "match": {
-        "exact": "Window for Test Example"
-      },
-      "source": "user"
-    },
-    {
       "id": "answer:type_name:Window for Test Example",
       "term": "concrete",
       "field": "type_name",
@@ -20,19 +11,28 @@
         "exact": "Window for Test Example"
       },
       "source": "user",
-      "createdAt": "2026-12-06",
+      "createdAt": "2026-12-07",
       "createdBy": "QA lib-097 libed",
       "caseSensitive": true
+    },
+    {
+      "id": "firm-entry",
+      "term": "masonry.brick",
+      "field": "type_name",
+      "match": {
+        "exact": "Window for Test Example"
+      },
+      "source": "user"
     }
   ],
   "resolved": {
     "field": "type_name",
     "raw": "Window for Test Example",
-    "term": "masonry.brick",
+    "term": "concrete",
     "method": "exact",
     "layer": "company",
     "dictionary": "qa-097-firm-names",
-    "entryId": "firm-entry",
+    "entryId": "answer:type_name:Window for Test Example",
     "count": 1,
     "classes": [
       "IfcWindow"

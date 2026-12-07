@@ -8,15 +8,15 @@
     {
       "name": "Sheet Lead",
       "initials": "SL",
-      "colour": "var(--data-ink-mid)"
+      "colour": "var(--data-ink)"
     }
   ],
   "aria": [
     "Estimator Two has this BoQ open",
     "Sheet Lead has this BoQ open"
   ],
-  "bSeesMs": 1473,
+  "bSeesMs": 635,
   "toast": "Estimator Two changed this line just now Now: QA from B, line 3 Keep mine",
   "deleteSent": false,
-  "goneAfterMs": 110
+  "goneAfterMs": 41
 }

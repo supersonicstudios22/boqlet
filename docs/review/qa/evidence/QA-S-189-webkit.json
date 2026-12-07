@@ -36,12 +36,8 @@
     "finalUrl": "/",
     "axe": [],
     "csp": [],
-    "problems": [
-      "console / Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
-    "http4xx": [
-      "401 GET /api/v1/sessions/current"
-    ]
+    "problems": [],
+    "http4xx": []
   },
   {
     "name": "sign-in",
@@ -54,7 +50,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Sign in · boqlet",
         "h1": "Sign in"
       },
       "820": {
@@ -63,7 +59,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Sign in · boqlet",
         "h1": "Sign in"
       },
       "1440": {
@@ -72,7 +68,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Sign in · boqlet",
         "h1": "Sign in"
       }
     },
@@ -80,12 +76,8 @@
     "finalUrl": "/sign-in",
     "axe": [],
     "csp": [],
-    "problems": [
-      "console /sign-in Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
-    "http4xx": [
-      "401 GET /api/v1/sessions/current"
-    ]
+    "problems": [],
+    "http4xx": []
   },
   {
     "name": "sign-up",
@@ -138,7 +130,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Reset your password · boqlet",
         "h1": "Reset your password"
       },
       "820": {
@@ -147,7 +139,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Reset your password · boqlet",
         "h1": "Reset your password"
       },
       "1440": {
@@ -156,7 +148,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Reset your password · boqlet",
         "h1": "Reset your password"
       }
     },
@@ -178,7 +170,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Terms of use · boqlet",
         "h1": "Terms of use"
       },
       "820": {
@@ -187,7 +179,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Terms of use · boqlet",
         "h1": "Terms of use"
       },
       "1440": {
@@ -196,7 +188,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Terms of use · boqlet",
         "h1": "Terms of use"
       }
     },
@@ -218,7 +210,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Privacy notice · boqlet",
         "h1": "Privacy notice"
       },
       "820": {
@@ -227,7 +219,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Privacy notice · boqlet",
         "h1": "Privacy notice"
       },
       "1440": {
@@ -236,7 +228,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Privacy notice · boqlet",
         "h1": "Privacy notice"
       }
     },
@@ -249,7 +241,7 @@
   },
   {
     "name": "share",
-    "url": "/s/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48",
+    "url": "/s/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM",
     "who": "visitor",
     "widths": {
       "390": {
@@ -258,7 +250,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "UI Sheet · QA UI Firm · boqlet",
         "h1": "UI Sheet"
       },
       "820": {
@@ -276,18 +268,18 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "UI Sheet · QA UI Firm · boqlet",
         "h1": "UI Sheet"
       }
     },
     "status": 200,
-    "finalUrl": "/s/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48",
+    "finalUrl": "/s/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/public/shares/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48/geometry/1"
+      "connect-src http://localhost:3000/api/v1/public/shares/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM/geometry/1"
     ],
     "problems": [
-      "console /s/BooLX-WHWLgWL7EUvphRSspJYyvQ8MouQ4QsLnyIR48 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694/models/01a24a7e-0c60-7f67-bb17-75ab0dbecf91/01a"
+      "console /s/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
     ],
     "http4xx": []
   },
@@ -329,11 +321,9 @@
     "axe": [],
     "csp": [],
     "problems": [
-      "console /invite/not-a-token Failed to load resource: the server responded with a status of 401 (Unauthorized)",
       "console /invite/not-a-token Failed to load resource: the server responded with a status of 404 (Not Found)"
     ],
     "http4xx": [
-      "401 GET /api/v1/sessions/current",
       "404 GET /api/v1/invitations/not-a-token"
     ]
   },
@@ -348,7 +338,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Sign in · boqlet",
         "h1": "Sign in"
       },
       "820": {
@@ -357,7 +347,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Sign in · boqlet",
         "h1": "Sign in"
       },
       "1440": {
@@ -366,7 +356,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Sign in · boqlet",
         "h1": "Sign in"
       }
     },
@@ -374,12 +364,8 @@
     "finalUrl": "/sign-in?returnTo=%2Fapp",
     "axe": [],
     "csp": [],
-    "problems": [
-      "console /session-conflict Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ],
-    "http4xx": [
-      "401 GET /api/v1/sessions/current"
-    ]
+    "problems": [],
+    "http4xx": []
   },
   {
     "name": "app",
@@ -415,7 +401,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9",
+    "finalUrl": "/qa-ui-mxd69b4097f5",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -432,7 +418,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Create your organisation · boqlet",
         "h1": "Create your organisation"
       },
       "820": {
@@ -441,7 +427,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Create your organisation · boqlet",
         "h1": "Create your organisation"
       },
       "1440": {
@@ -450,7 +436,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "Create your organisation · boqlet",
         "h1": "Create your organisation"
       }
     },
@@ -459,15 +445,15 @@
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=ti98cis9EzuiieQj due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=ti98cis9EzuiieQj due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=ti98cis9EzuiieQj due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=QgmfScHxa6hhWHd_ due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=QgmfScHxa6hhWHd_ due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=QgmfScHxa6hhWHd_ due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "dashboard",
-    "url": "/qa-ui-mxbl5w6220b9",
+    "url": "/qa-ui-mxd69b4097f5",
     "who": "owner",
     "widths": {
       "390": {
@@ -499,7 +485,7 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9",
+    "finalUrl": "/qa-ui-mxd69b4097f5",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -507,7 +493,7 @@
   },
   {
     "name": "team",
-    "url": "/qa-ui-mxbl5w6220b9/team",
+    "url": "/qa-ui-mxd69b4097f5/team",
     "who": "owner",
     "widths": {
       "390": {
@@ -539,19 +525,19 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/team",
+    "finalUrl": "/qa-ui-mxd69b4097f5/team",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=ti98cis9EzuiieQj due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=ti98cis9EzuiieQj due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=ti98cis9EzuiieQj due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=QgmfScHxa6hhWHd_ due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=QgmfScHxa6hhWHd_ due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=QgmfScHxa6hhWHd_ due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "projects",
-    "url": "/qa-ui-mxbl5w6220b9/projects",
+    "url": "/qa-ui-mxd69b4097f5/projects",
     "who": "owner",
     "widths": {
       "390": {
@@ -583,119 +569,29 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects",
-    "axe": [],
-    "csp": [],
-    "problems": [],
-    "http4xx": []
-  },
-  {
-    "name": "project-new",
-    "url": "/qa-ui-mxbl5w6220b9/projects/new",
-    "who": "owner",
-    "widths": {
-      "390": {
-        "scrollWidth": 390,
-        "innerWidth": 390,
-        "overflow": 0,
-        "offscreen": [],
-        "overlaps": [],
-        "title": "New project · QA UI Firm · boqlet",
-        "h1": "New project"
-      },
-      "820": {
-        "scrollWidth": 820,
-        "innerWidth": 820,
-        "overflow": 0,
-        "offscreen": [],
-        "overlaps": [],
-        "title": "New project · QA UI Firm · boqlet",
-        "h1": "New project"
-      },
-      "1440": {
-        "scrollWidth": 1440,
-        "innerWidth": 1440,
-        "overflow": 0,
-        "offscreen": [],
-        "overlaps": [],
-        "title": "New project · QA UI Firm · boqlet",
-        "h1": "New project"
-      }
-    },
-    "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/new",
-    "axe": [],
-    "csp": [],
-    "problems": [],
-    "http4xx": []
-  },
-  {
-    "name": "project-overview",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a",
-    "who": "owner",
-    "widths": {
-      "390": {
-        "scrollWidth": 734,
-        "innerWidth": 390,
-        "overflow": 344,
-        "offscreen": [
-          "[data-testid=activity-subject] \"“UI Confirmed”\"",
-          "[data-testid=activity-subject] \"“UI Confirmed Final”\"",
-          "[data-testid=activity-subject] \"“UI_Duplex_mxbl5w6220b9_UI_Confirmed_Rev\"",
-          "[data-testid=activity-subject] \"“UI Confirmed”\"",
-          "[data-testid=activity-subject] \"“UI Confirmed”\"",
-          "[data-testid=activity-subject] \"“UI Confirmed”\""
-        ],
-        "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
-      },
-      "820": {
-        "scrollWidth": 820,
-        "innerWidth": 820,
-        "overflow": 0,
-        "offscreen": [],
-        "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
-      },
-      "1440": {
-        "scrollWidth": 1440,
-        "innerWidth": 1440,
-        "overflow": 0,
-        "offscreen": [],
-        "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
-      }
-    },
-    "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/new Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=bcF3tRd0bDM4QycE due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/new Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=bcF3tRd0bDM4QycE due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/new Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=bcF3tRd0bDM4QycE due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/new Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=bcF3tRd0bDM4QycE due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/team Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=Yq89_usoRrZqSV2L due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/team Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=Yq89_usoRrZqSV2L due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/team Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=Yq89_usoRrZqSV2L due to access control checks."
     ],
     "http4xx": []
   },
   {
-    "name": "project-activity",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/activity",
+    "name": "project-new",
+    "url": "/qa-ui-mxd69b4097f5/projects/new",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 482,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 92,
-        "offscreen": [
-          "[data-testid=audit-action] \"Any action\nCreated the organisation\nChan\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Activity · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "New project · QA UI Firm · boqlet",
+        "h1": "New project"
       },
       "820": {
         "scrollWidth": 820,
@@ -703,8 +599,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Activity · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "New project · QA UI Firm · boqlet",
+        "h1": "New project"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -712,26 +608,109 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Activity · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "New project · QA UI Firm · boqlet",
+        "h1": "New project"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/activity",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/new",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=Eg3npjJOg6KBTTx_ due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=Eg3npjJOg6KBTTx_ due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=Eg3npjJOg6KBTTx_ due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=Eg3npjJOg6KBTTx_ due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3922-75df-bb6f-9e1176a6e574?tab=expor"
+      "pageerror /qa-ui-mxd69b4097f5/projects Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=3iQbBEt79cB2zoP_ due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=3iQbBEt79cB2zoP_ due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=3iQbBEt79cB2zoP_ due to access control checks."
+    ],
+    "http4xx": []
+  },
+  {
+    "name": "project-overview",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e",
+    "who": "owner",
+    "widths": {
+      "390": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
+      },
+      "820": {
+        "scrollWidth": 820,
+        "innerWidth": 820,
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
+      },
+      "1440": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
+      }
+    },
+    "status": 200,
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e",
+    "axe": [],
+    "csp": [],
+    "problems": [],
+    "http4xx": []
+  },
+  {
+    "name": "project-activity",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/activity",
+    "who": "owner",
+    "widths": {
+      "390": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
+        "title": "Activity · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
+      },
+      "820": {
+        "scrollWidth": 820,
+        "innerWidth": 820,
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
+        "title": "Activity · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
+      },
+      "1440": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
+        "title": "Activity · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
+      }
+    },
+    "status": 200,
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/activity",
+    "axe": [],
+    "csp": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=sf340XMQTRP7PU3Q due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=sf340XMQTRP7PU3Q due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=sf340XMQTRP7PU3Q due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=sf340XMQTRP7PU3Q due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "models",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models",
     "who": "owner",
     "widths": {
       "390": {
@@ -740,8 +719,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -749,8 +728,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -758,37 +737,36 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/activity Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=Lh2l8NQ7wewYu_TV due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/activity Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=Lh2l8NQ7wewYu_TV due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/activity Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=Lh2l8NQ7wewYu_TV due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/activity Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=Lh2l8NQ7wewYu_TV due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/activity Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=RbOqnPiHhFggAhvc due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/activity Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=RbOqnPiHhFggAhvc due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/activity Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=RbOqnPiHhFggAhvc due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/activity Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=RbOqnPiHhFggAhvc due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/activity Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720?tab=expor"
     ],
     "http4xx": []
   },
   {
     "name": "model",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models/01a24a7e-163f-7c82-8c69-f8598c18a776",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 424,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 34,
-        "offscreen": [
-          "[data-testid=upload-01a24a7e-163f-7c82-8c69-f8598c18a776] \"Upload new version\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Duplex architecture · Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Duplex architecture · Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -796,8 +774,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Duplex architecture · Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Duplex architecture · Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -805,25 +783,25 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Duplex architecture · Models · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Duplex architecture · Models · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models/01a24a7e-163f-7c82-8c69-f8598c18a776",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=4TLaT1bm7K-HbJm1 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=4TLaT1bm7K-HbJm1 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=4TLaT1bm7K-HbJm1 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=4TLaT1bm7K-HbJm1 due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=TuZQAJPgEdWu7w0G due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=TuZQAJPgEdWu7w0G due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=TuZQAJPgEdWu7w0G due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=TuZQAJPgEdWu7w0G due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "model-version",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models/01a24a7e-163f-7c82-8c69-f8598c18a776/versions/01a24a7e-1668-776f-a3e4-c9781d780dcf",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06/versions/01a25035-60d4-7cc5-a669-e303b25f6410",
     "who": "owner",
     "widths": {
       "390": {
@@ -832,8 +810,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "v1 · Duplex architecture · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "v1 · Duplex architecture · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -841,8 +819,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "v1 · Duplex architecture · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "v1 · Duplex architecture · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -850,23 +828,27 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "v1 · Duplex architecture · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "v1 · Duplex architecture · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models/01a24a7e-163f-7c82-8c69-f8598c18a776/versions/01a24a7e-1668-776f-a3e4-c9781d780dcf",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06/versions/01a25035-60d4-7cc5-a669-e303b25f6410",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models/01a24a7e-163f-7c82-8c69-f8598c18a776 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3922-75df-bb6f-9e1176a6e574?_rsc=e5i1",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/models/01a24a7e-163f-7c82-8c69-f8598c18a776 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3dc5-7373-bcb4-5a01d6f21e60?_rsc=e5i1"
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=YKb5YxVsDuHaIMMz due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=YKb5YxVsDuHaIMMz due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=YKb5YxVsDuHaIMMz due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=YKb5YxVsDuHaIMMz due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720?_rsc=YKb5",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/models/01a25035-60b2-7000-9258-99ebca39ec06 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?_rsc=YKb5"
     ],
     "http4xx": []
   },
   {
     "name": "boqs",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs",
     "who": "owner",
     "widths": {
       "390": {
@@ -875,8 +857,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "BoQs · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "BoQs · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -884,8 +866,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "BoQs · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "BoQs · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -893,12 +875,12 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "BoQs · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "BoQs · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -906,7 +888,7 @@
   },
   {
     "name": "boq-sheet",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "who": "owner",
     "widths": {
       "390": {
@@ -915,8 +897,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -924,35 +906,37 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-1668-776f-a3e4-c9781d780dcf/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
     ],
     "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694/models/01a24a7e-0c60-7f67-bb17-75ab0dbecf91/01a"
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=fSf2TYGdDopaE5_O due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=fSf2TYGdDopaE5_O due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=fSf2TYGdDopaE5_O due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=fSf2TYGdDopaE5_O due to access control checks.",
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
     ],
     "http4xx": []
   },
   {
     "name": "boq-questions",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=questions",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions",
     "who": "owner",
     "widths": {
       "390": {
@@ -961,8 +945,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Questions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Questions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -970,36 +954,34 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Questions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Questions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Questions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Questions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=questions",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=X2yOvfb-JUAlyShX due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "boq-viewer",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=viewer",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer",
     "who": "owner",
     "widths": {
       "390": {
@@ -1008,8 +990,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Viewer · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Viewer · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1017,35 +999,38 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Viewer · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Viewer · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Viewer · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Viewer · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=viewer",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-1668-776f-a3e4-c9781d780dcf/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
     ],
     "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=viewer [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694/models/01a24a7e-0c60-7f67-bb17-75ab0dbecf91/01a"
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewe",
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
     ],
     "http4xx": []
   },
   {
     "name": "boq-changes",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=changes",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=changes",
     "who": "owner",
     "widths": {
       "390": {
@@ -1054,8 +1039,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Changes · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Changes · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1063,31 +1048,34 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Changes · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Changes · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Changes · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Changes · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=changes",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=changes",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "boq-log",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=log",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=log",
     "who": "owner",
     "widths": {
       "390": {
@@ -1096,8 +1084,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Log · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Log · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1105,36 +1093,34 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Log · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Log · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Log · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Log · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=log",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=log",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=changes Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=changes Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=changes Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=changes Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=X2yOvfb-JUAlyShX due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=changes Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=changes Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=changes Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=changes Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "boq-setup",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=setup",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=setup",
     "who": "owner",
     "widths": {
       "390": {
@@ -1143,8 +1129,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Setup · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Setup · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1152,23 +1138,21 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Setup · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Setup · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Setup · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Setup · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=setup",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=setup",
     "axe": [],
     "csp": [],
     "problems": [],
@@ -1176,7 +1160,7 @@
   },
   {
     "name": "boq-exports",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=exports",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=exports",
     "who": "owner",
     "widths": {
       "390": {
@@ -1185,8 +1169,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Exports · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Exports · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1194,31 +1178,34 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Exports · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Exports · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Exports · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Exports · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=exports",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=exports",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=setup Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=setup Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=setup Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=setup Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "boq-versions",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=versions",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions",
     "who": "owner",
     "widths": {
       "390": {
@@ -1227,8 +1214,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Versions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Versions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1236,36 +1223,34 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Versions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Versions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Versions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Versions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=versions",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=exports Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=exports Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=exports Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=exports Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=X2yOvfb-JUAlyShX due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=exports Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=exports Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=exports Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=exports Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "boq-saved-version",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?version=01a24a7e-3438-7f55-816d-01c0f17abc38",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888",
     "who": "owner",
     "widths": {
       "390": {
@@ -1274,8 +1259,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1283,40 +1268,38 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=models-to-check] \"3 optional questions\" × [data-testid=confirm-boq] \"Confirm BoQ\""
-        ],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?version=01a24a7e-3438-7f55-816d-01c0f17abc38",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-1668-776f-a3e4-c9781d780dcf/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
     ],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?tab=sheet",
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?version=01a24a7e-3438-7f55-816d-01c0f17abc38 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694/models/01a24a7e-0c60-7f67-bb17-75ab0dbecf91/01a"
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=sheet",
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
     ],
     "http4xx": []
   },
   {
     "name": "boq-review",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3dc5-7373-bcb4-5a01d6f21e60?tab=review",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review",
     "who": "owner",
     "widths": {
       "390": {
@@ -1325,8 +1308,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Review · Review · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Review · Review · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1334,8 +1317,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Review · Review · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Review · Review · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1343,25 +1326,20 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Review · Review · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Review · Review · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3dc5-7373-bcb4-5a01d6f21e60?tab=review",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review",
     "axe": [],
     "csp": [],
-    "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?version=01a24a7e-3438-7f55-816d-01c0f17abc38 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?version=01a24a7e-3438-7f55-816d-01c0f17abc38 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?version=01a24a7e-3438-7f55-816d-01c0f17abc38 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=X2yOvfb-JUAlyShX due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be?version=01a24a7e-3438-7f55-816d-01c0f17abc38 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=X2yOvfb-JUAlyShX due to access control checks."
-    ],
+    "problems": [],
     "http4xx": []
   },
   {
     "name": "boq-confirmed",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3922-75df-bb6f-9e1176a6e574",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720",
     "who": "owner",
     "widths": {
       "390": {
@@ -1370,8 +1348,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Confirmed · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Confirmed · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1379,8 +1357,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Confirmed · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Confirmed · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1388,28 +1366,28 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Confirmed · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Confirmed · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3922-75df-bb6f-9e1176a6e574",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-1668-776f-a3e4-c9781d780dcf/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
     ],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3dc5-7373-bcb4-5a01d6f21e60?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=UkXbog_UXNL_EnvC due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3dc5-7373-bcb4-5a01d6f21e60?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=UkXbog_UXNL_EnvC due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3dc5-7373-bcb4-5a01d6f21e60?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=UkXbog_UXNL_EnvC due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3dc5-7373-bcb4-5a01d6f21e60?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=UkXbog_UXNL_EnvC due to access control checks.",
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3922-75df-bb6f-9e1176a6e574 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694/models/01a24a7e-0c60-7f67-bb17-75ab0dbecf91/01a"
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=rSK7k9CfIAEDakkW due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=rSK7k9CfIAEDakkW due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=rSK7k9CfIAEDakkW due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=rSK7k9CfIAEDakkW due to access control checks.",
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
     ],
     "http4xx": []
   },
   {
     "name": "boq-needs-input",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2",
     "who": "owner",
     "widths": {
       "390": {
@@ -1418,8 +1396,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Needs input · Sheet · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "title": "UI Needs input · Sheet · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1427,51 +1405,43 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Needs input · Sheet · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "title": "UI Needs input · Sheet · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=needs-input] \"2 questions need an answer before this B\" × [data-testid=answer-questions] \"Answer 2 questions\""
-        ],
-        "title": "UI Needs input · Sheet · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Needs input · Sheet · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-468a-7a25-9c78-d523c4b2ae07/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-806a-77b6-b9b2-f6a883ee6493/geometry"
     ],
     "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694/models/01a24a7e-468a-7a25-9c78-d523c4b2ae07/01a"
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-806a-77b6-b9b2-f6a883ee6493/01a"
     ],
     "http4xx": []
   },
   {
     "name": "boq-needs-input-questions",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57?tab=questions",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2?tab=questions",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 444,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 54,
-        "offscreen": [
-          "[data-testid=needs-input] \"2 questions need an answer before this B\"",
-          "[data-testid=question-candidate] \"Not a building material (display, marker\"",
-          "[data-testid=question-candidate] \"Granular material: sand, gravel, crushed\"",
-          "[data-testid=question-candidate] \"Not a building material (display, marker\"",
-          "[data-testid=question-candidate] \"Granular material: sand, gravel, crushed\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "UI Needs input · Questions · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "title": "UI Needs input · Questions · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1479,33 +1449,34 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Needs input · Questions · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "title": "UI Needs input · Questions · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=needs-input] \"2 questions need an answer before this B\" × [data-testid=answer-questions] \"Answer 2 questions\""
-        ],
-        "title": "UI Needs input · Questions · UI Needs input mxbl5w6220b9 · boqlet",
-        "h1": "UI Needs input mxbl5w6220b9"
+        "overlaps": [],
+        "title": "UI Needs input · Questions · UI Needs input mxd69b4097f5 · boqlet",
+        "h1": "UI Needs input mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57?tab=questions",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2?tab=questions",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-465d-7351-a33b-859e7c395361/boqs/01a24a7e-4f01-7642-82db-177570a14c57 Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/setup?_rsc=aJfICZDwi3YWzCwA due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=bU0FS-0UwoGC-pWo due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=bU0FS-0UwoGC-pWo due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=bU0FS-0UwoGC-pWo due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=bU0FS-0UwoGC-pWo due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "decisions",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/decisions",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/decisions",
     "who": "owner",
     "widths": {
       "390": {
@@ -1514,8 +1485,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Decisions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Decisions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1523,8 +1494,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Decisions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Decisions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1532,20 +1503,25 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Decisions · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Decisions · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/decisions",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/decisions",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=bU0FS-0UwoGC-pWo due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=bU0FS-0UwoGC-pWo due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=bU0FS-0UwoGC-pWo due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=bU0FS-0UwoGC-pWo due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "project-library",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/library",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/library",
     "who": "owner",
     "widths": {
       "390": {
@@ -1554,8 +1530,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Library · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Library · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1563,8 +1539,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Library · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Library · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1572,20 +1548,25 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Library · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Library · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/library",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/library",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/decisions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=i0vmrFMePvb256Eq due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/decisions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=i0vmrFMePvb256Eq due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/decisions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=i0vmrFMePvb256Eq due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/decisions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=i0vmrFMePvb256Eq due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "project-settings",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/settings",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/settings",
     "who": "owner",
     "widths": {
       "390": {
@@ -1594,8 +1575,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Settings · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Settings · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1603,8 +1584,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Settings · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Settings · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1612,38 +1593,35 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Settings · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Settings · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/settings",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/settings",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/library Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=xxj0PLFEVMS1jfj5 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/library Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=xxj0PLFEVMS1jfj5 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/library Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=xxj0PLFEVMS1jfj5 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/library Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=xxj0PLFEVMS1jfj5 due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/library Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=Sb8hY8Gfia3tJmwu due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/library Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=Sb8hY8Gfia3tJmwu due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/library Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=Sb8hY8Gfia3tJmwu due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/library Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=Sb8hY8Gfia3tJmwu due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "archived-project",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-68e1-7039-9708-c41fc8789afe",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-8d94-7616-8430-6ccb45c89fe9",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 437,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 47,
-        "offscreen": [
-          "[data-testid=activity-subject] \"“UI Archived mxbl5w6220b9”\"",
-          "[data-testid=activity-subject] \"“UI Archived mxbl5w6220b9”\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Archived mxbl5w6220b9 · boqlet",
-        "h1": "UI Archived mxbl5w6220b9"
+        "title": "Overview · UI Archived mxd69b4097f5 · boqlet",
+        "h1": "UI Archived mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1651,8 +1629,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Archived mxbl5w6220b9 · boqlet",
-        "h1": "UI Archived mxbl5w6220b9"
+        "title": "Overview · UI Archived mxd69b4097f5 · boqlet",
+        "h1": "UI Archived mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1660,20 +1638,25 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Archived mxbl5w6220b9 · boqlet",
-        "h1": "UI Archived mxbl5w6220b9"
+        "title": "Overview · UI Archived mxd69b4097f5 · boqlet",
+        "h1": "UI Archived mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-68e1-7039-9708-c41fc8789afe",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-8d94-7616-8430-6ccb45c89fe9",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/settings Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=cX_pDmEMYiH-8hbn due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/settings Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=cX_pDmEMYiH-8hbn due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/settings Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=cX_pDmEMYiH-8hbn due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/settings Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=cX_pDmEMYiH-8hbn due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "library",
-    "url": "/qa-ui-mxbl5w6220b9/library",
+    "url": "/qa-ui-mxd69b4097f5/library",
     "who": "owner",
     "widths": {
       "390": {
@@ -1705,15 +1688,20 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/library",
+    "finalUrl": "/qa-ui-mxd69b4097f5/library",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8d94-7616-8430-6ccb45c89fe9 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=S7RVSbmsC0KaCszJ due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8d94-7616-8430-6ccb45c89fe9 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=S7RVSbmsC0KaCszJ due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8d94-7616-8430-6ccb45c89fe9 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=S7RVSbmsC0KaCszJ due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-8d94-7616-8430-6ccb45c89fe9 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=S7RVSbmsC0KaCszJ due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "library-preset",
-    "url": "/qa-ui-mxbl5w6220b9/library/dictionary/01a24a7e-6974-72fa-9058-f1c5589dcc71",
+    "url": "/qa-ui-mxd69b4097f5/library/dictionary/01a25035-8ddf-75f0-9363-ec3a8c19ecef",
     "who": "owner",
     "widths": {
       "390": {
@@ -1722,8 +1710,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI terms mxbl5w6220b9 · Library · QA UI Firm · boqlet",
-        "h1": "UI terms mxbl5w6220b9"
+        "title": "UI terms mxd69b4097f5 · Library · QA UI Firm · boqlet",
+        "h1": "UI terms mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -1731,8 +1719,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI terms mxbl5w6220b9 · Library · QA UI Firm · boqlet",
-        "h1": "UI terms mxbl5w6220b9"
+        "title": "UI terms mxd69b4097f5 · Library · QA UI Firm · boqlet",
+        "h1": "UI terms mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -1740,34 +1728,32 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI terms mxbl5w6220b9 · Library · QA UI Firm · boqlet",
-        "h1": "UI terms mxbl5w6220b9"
+        "title": "UI terms mxd69b4097f5 · Library · QA UI Firm · boqlet",
+        "h1": "UI terms mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/library/dictionary/01a24a7e-6974-72fa-9058-f1c5589dcc71",
+    "finalUrl": "/qa-ui-mxd69b4097f5/library/dictionary/01a25035-8ddf-75f0-9363-ec3a8c19ecef",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/library Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=E77NgurGeqqJKisC due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/library Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=E77NgurGeqqJKisC due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/library Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=E77NgurGeqqJKisC due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/library Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library/rule_set/new?mode=copy&from=00940e4a-425d-3f40-b243-6100a61400af&_rsc=k1gfD0CcjI-e5uaw du"
+      "pageerror /qa-ui-mxd69b4097f5/library Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=Emdkfvc1HCyUmVJ- due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/library Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=Emdkfvc1HCyUmVJ- due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/library Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=Emdkfvc1HCyUmVJ- due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/library Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library/rule_set/new?mode=copy&from=ee131df6-4f26-3414-bcdb-8251d95c6ef5&_rsc=keCY22AQ3UnqnkXh du"
     ],
     "http4xx": []
   },
   {
     "name": "library-new",
-    "url": "/qa-ui-mxbl5w6220b9/library/rule_set/new",
+    "url": "/qa-ui-mxd69b4097f5/library/rule_set/new",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 450,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 60,
-        "offscreen": [
-          "[data-testid=empty-template] \"Download empty template\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "New Rule set · Library · QA UI Firm · boqlet",
         "h1": "New rule set"
@@ -1792,15 +1778,19 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/library/rule_set/new",
+    "finalUrl": "/qa-ui-mxd69b4097f5/library/rule_set/new",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/library/dictionary/01a25035-8ddf-75f0-9363-ec3a8c19ecef Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=pP7LH7yewlYx23k5 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/library/dictionary/01a25035-8ddf-75f0-9363-ec3a8c19ecef Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=pP7LH7yewlYx23k5 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/library/dictionary/01a25035-8ddf-75f0-9363-ec3a8c19ecef Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=pP7LH7yewlYx23k5 due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "library-answers",
-    "url": "/qa-ui-mxbl5w6220b9/library/answers",
+    "url": "/qa-ui-mxd69b4097f5/library/answers",
     "who": "owner",
     "widths": {
       "390": {
@@ -1832,27 +1822,28 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/library/answers",
+    "finalUrl": "/qa-ui-mxd69b4097f5/library/answers",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/library/rule_set/new Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=HdUuhmSAVV3wcoI9 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/library/rule_set/new Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=HdUuhmSAVV3wcoI9 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/library/rule_set/new Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=HdUuhmSAVV3wcoI9 due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "settings",
-    "url": "/qa-ui-mxbl5w6220b9/settings",
+    "url": "/qa-ui-mxd69b4097f5/settings",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "General · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       },
       "820": {
@@ -1861,7 +1852,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Settings · QA UI Firm · boqlet",
+        "title": "General · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       },
       "1440": {
@@ -1870,35 +1861,32 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "boqlet",
+        "title": "General · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/general",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/general",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/library/answers Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=gJgnqGwIKVAI74Ka due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/library/answers Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=gJgnqGwIKVAI74Ka due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/library/answers Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=gJgnqGwIKVAI74Ka due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/library/answers Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=gJgnqGwIKVAI74Ka due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/library/answers Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=lX-zgGCcH_n-E9Xz due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/library/answers Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=lX-zgGCcH_n-E9Xz due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/library/answers Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=lX-zgGCcH_n-E9Xz due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/library/answers Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=lX-zgGCcH_n-E9Xz due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "settings-general",
-    "url": "/qa-ui-mxbl5w6220b9/settings/general",
+    "url": "/qa-ui-mxd69b4097f5/settings/general",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "General · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
@@ -1923,32 +1911,27 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/general",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/general",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/settings/general Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=6BvdJLBkcXHbtr70 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/settings/general Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=6BvdJLBkcXHbtr70 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/settings/general Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=6BvdJLBkcXHbtr70 due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/settings/general Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=y9bEvnGJoA-OvKU8 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/general Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=y9bEvnGJoA-OvKU8 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/general Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=y9bEvnGJoA-OvKU8 due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "settings-members",
-    "url": "/qa-ui-mxbl5w6220b9/settings/members",
+    "url": "/qa-ui-mxd69b4097f5/settings/members",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
-        "overlaps": [
-          "[data-testid=invite-project-UI Duplex mxbl5w6220b9] \"on\" × h2 \"MEMBERS\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
         "title": "Members · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       },
@@ -1957,9 +1940,7 @@
         "innerWidth": 820,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=invite-project-UI Duplex mxbl5w6220b9] \"on\" × h2 \"MEMBERS\""
-        ],
+        "overlaps": [],
         "title": "Members · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       },
@@ -1968,83 +1949,35 @@
         "innerWidth": 1440,
         "overflow": 0,
         "offscreen": [],
-        "overlaps": [
-          "[data-testid=invite-project-UI Duplex mxbl5w6220b9] \"on\" × h2 \"MEMBERS\""
-        ],
+        "overlaps": [],
         "title": "Members · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/members",
-    "axe": [],
-    "csp": [],
-    "problems": [],
-    "http4xx": []
-  },
-  {
-    "name": "settings-billing",
-    "url": "/qa-ui-mxbl5w6220b9/settings/billing",
-    "who": "owner",
-    "widths": {
-      "390": {
-        "scrollWidth": 467,
-        "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
-        "overlaps": [],
-        "title": "Billing · Settings · QA UI Firm · boqlet",
-        "h1": "Settings"
-      },
-      "820": {
-        "scrollWidth": 820,
-        "innerWidth": 820,
-        "overflow": 0,
-        "offscreen": [],
-        "overlaps": [],
-        "title": "Billing · Settings · QA UI Firm · boqlet",
-        "h1": "Settings"
-      },
-      "1440": {
-        "scrollWidth": 1440,
-        "innerWidth": 1440,
-        "overflow": 0,
-        "offscreen": [],
-        "overlaps": [],
-        "title": "Billing · Settings · QA UI Firm · boqlet",
-        "h1": "Settings"
-      }
-    },
-    "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/billing",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/members",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/settings/members Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=6GxXzaA-XuPT8RU0 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/settings/members Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=6GxXzaA-XuPT8RU0 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/settings/members Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=6GxXzaA-XuPT8RU0 due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/settings/members Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=6GxXzaA-XuPT8RU0 due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/settings/general Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=y9bEvnGJoA-OvKU8 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/general Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=y9bEvnGJoA-OvKU8 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/general Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=y9bEvnGJoA-OvKU8 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/general Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=y9bEvnGJoA-OvKU8 due to access control checks."
     ],
     "http4xx": []
   },
   {
-    "name": "settings-usage",
-    "url": "/qa-ui-mxbl5w6220b9/settings/usage",
+    "name": "settings-billing",
+    "url": "/qa-ui-mxd69b4097f5/settings/billing",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Usage · Settings · QA UI Firm · boqlet",
+        "title": "Billing · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       },
       "820": {
@@ -2053,7 +1986,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Usage · Settings · QA UI Firm · boqlet",
+        "title": "Billing · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       },
       "1440": {
@@ -2062,31 +1995,72 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Usage · Settings · QA UI Firm · boqlet",
+        "title": "Billing · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/usage",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/billing",
     "axe": [],
     "csp": [],
     "problems": [],
     "http4xx": []
   },
   {
-    "name": "settings-audit",
-    "url": "/qa-ui-mxbl5w6220b9/settings/audit",
+    "name": "settings-usage",
+    "url": "/qa-ui-mxd69b4097f5/settings/usage",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 482,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 92,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\"",
-          "[data-testid=audit-action] \"Any action\nCreated the organisation\nChan\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
+        "title": "Usage · Settings · QA UI Firm · boqlet",
+        "h1": "Settings"
+      },
+      "820": {
+        "scrollWidth": 820,
+        "innerWidth": 820,
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
+        "title": "Usage · Settings · QA UI Firm · boqlet",
+        "h1": "Settings"
+      },
+      "1440": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "overflow": 0,
+        "offscreen": [],
+        "overlaps": [],
+        "title": "Usage · Settings · QA UI Firm · boqlet",
+        "h1": "Settings"
+      }
+    },
+    "status": 200,
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/usage",
+    "axe": [],
+    "csp": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/settings/billing Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=eDXsLcqmrqQOfTE6 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/billing Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=eDXsLcqmrqQOfTE6 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/billing Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=eDXsLcqmrqQOfTE6 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/billing Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=eDXsLcqmrqQOfTE6 due to access control checks."
+    ],
+    "http4xx": []
+  },
+  {
+    "name": "settings-audit",
+    "url": "/qa-ui-mxd69b4097f5/settings/audit",
+    "who": "owner",
+    "widths": {
+      "390": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "Audit · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
@@ -2111,30 +2085,27 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/audit",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/audit",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/settings/usage Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=I2ofqEIzmdBPlZDu due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/settings/usage Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=I2ofqEIzmdBPlZDu due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/settings/usage Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=I2ofqEIzmdBPlZDu due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/settings/usage Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=I2ofqEIzmdBPlZDu due to access control checks."
+      "pageerror /qa-ui-mxd69b4097f5/settings/usage Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=7e57wprt4djCheso due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/usage Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=7e57wprt4djCheso due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/usage Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=7e57wprt4djCheso due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/usage Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=7e57wprt4djCheso due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "settings-shares",
-    "url": "/qa-ui-mxbl5w6220b9/settings/shares",
+    "url": "/qa-ui-mxd69b4097f5/settings/shares",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "Share links · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
@@ -2159,25 +2130,28 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/shares",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/shares",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/settings/audit Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=1ilAXkBgj3iNvGiB due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/audit Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=1ilAXkBgj3iNvGiB due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/audit Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=1ilAXkBgj3iNvGiB due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/audit Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=1ilAXkBgj3iNvGiB due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/audit Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/models/01a25035-8048-784e-8deb-ee8f62f21527/version"
+    ],
     "http4xx": []
   },
   {
     "name": "settings-sso",
-    "url": "/qa-ui-mxbl5w6220b9/settings/sso",
+    "url": "/qa-ui-mxd69b4097f5/settings/sso",
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 467,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 77,
-        "offscreen": [
-          "[data-testid=settings-sso] \"SIGN-IN\"",
-          "[data-testid=settings-audit] \"AUDIT\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
         "title": "Sign-in · Settings · QA UI Firm · boqlet",
         "h1": "Settings"
@@ -2202,15 +2176,20 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/settings/sso",
+    "finalUrl": "/qa-ui-mxd69b4097f5/settings/sso",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/settings/shares Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=Nuluoie_DS2j1ehR due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/shares Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=Nuluoie_DS2j1ehR due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/shares Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=Nuluoie_DS2j1ehR due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/shares Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=Nuluoie_DS2j1ehR due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "setup",
-    "url": "/qa-ui-mxbl5w6220b9/setup",
+    "url": "/qa-ui-mxd69b4097f5/setup",
     "who": "owner",
     "widths": {
       "390": {
@@ -2242,10 +2221,15 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/setup",
+    "finalUrl": "/qa-ui-mxd69b4097f5/setup",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/settings/sso Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=7-E6VGymYrglKPf3 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/sso Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=7-E6VGymYrglKPf3 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/sso Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=7-E6VGymYrglKPf3 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/sso Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=7-E6VGymYrglKPf3 due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2285,11 +2269,7 @@
     "finalUrl": "/account",
     "axe": [],
     "csp": [],
-    "problems": [
-      "pageerror /qa-ui-mxbl5w6220b9/setup Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=mc2X8FAmMSaNYytH due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/setup Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=mc2X8FAmMSaNYytH due to access control checks.",
-      "pageerror /qa-ui-mxbl5w6220b9/setup Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=mc2X8FAmMSaNYytH due to access control checks."
-    ],
+    "problems": [],
     "http4xx": []
   },
   {
@@ -2298,9 +2278,9 @@
     "who": "owner",
     "widths": {
       "390": {
-        "scrollWidth": 426,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 36,
+        "overflow": 0,
         "offscreen": [],
         "overlaps": [],
         "title": "Notifications · boqlet",
@@ -2330,10 +2310,10 @@
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=2h7RqkUd4R7tj9A_ due to access control checks.",
-      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=2h7RqkUd4R7tj9A_ due to access control checks.",
-      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=2h7RqkUd4R7tj9A_ due to access control checks.",
-      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=2h7RqkUd4R7tj9A_ due to access control checks."
+      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=2h7RqkUd4R7tj9A_ due to access control checks.",
+      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=2h7RqkUd4R7tj9A_ due to access control checks.",
+      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=2h7RqkUd4R7tj9A_ due to access control checks.",
+      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=2h7RqkUd4R7tj9A_ due to access control checks."
     ],
     "http4xx": []
   },
@@ -2374,7 +2354,12 @@
     "finalUrl": "/help",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /notifications Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=oG-rbVP81bj5yHs2 due to access control checks.",
+      "pageerror /notifications Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=oG-rbVP81bj5yHs2 due to access control checks.",
+      "pageerror /notifications Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=oG-rbVP81bj5yHs2 due to access control checks.",
+      "pageerror /notifications Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=oG-rbVP81bj5yHs2 due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2414,7 +2399,12 @@
     "finalUrl": "/help/contact",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /help Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=CV-sKXZaKE2C9VB_ due to access control checks.",
+      "pageerror /help Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=CV-sKXZaKE2C9VB_ due to access control checks.",
+      "pageerror /help Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=CV-sKXZaKE2C9VB_ due to access control checks.",
+      "pageerror /help Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=CV-sKXZaKE2C9VB_ due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2455,16 +2445,16 @@
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /help/contact Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=GqNwRa7rpxI40Nyf due to access control checks.",
-      "pageerror /help/contact Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=GqNwRa7rpxI40Nyf due to access control checks.",
-      "pageerror /help/contact Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=GqNwRa7rpxI40Nyf due to access control checks.",
-      "pageerror /help/contact Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=GqNwRa7rpxI40Nyf due to access control checks."
+      "pageerror /help/contact Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=GqNwRa7rpxI40Nyf due to access control checks.",
+      "pageerror /help/contact Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=GqNwRa7rpxI40Nyf due to access control checks.",
+      "pageerror /help/contact Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=GqNwRa7rpxI40Nyf due to access control checks.",
+      "pageerror /help/contact Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=GqNwRa7rpxI40Nyf due to access control checks."
     ],
     "http4xx": []
   },
   {
     "name": "not-found",
-    "url": "/qa-ui-mxbl5w6220b9/projects/00000000-0000-0000-0000-000000000000",
+    "url": "/qa-ui-mxd69b4097f5/projects/00000000-0000-0000-0000-000000000000",
     "who": "owner",
     "widths": {
       "390": {
@@ -2496,16 +2486,16 @@
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/00000000-0000-0000-0000-000000000000",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/00000000-0000-0000-0000-000000000000",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /help/measuring Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/projects?_rsc=Vyz5-kNO9SB52_Sw due to access control checks.",
-      "pageerror /help/measuring Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/library?_rsc=Vyz5-kNO9SB52_Sw due to access control checks.",
-      "pageerror /help/measuring Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/team?_rsc=Vyz5-kNO9SB52_Sw due to access control checks.",
-      "pageerror /help/measuring Fetch API cannot load http: /localhost:3000/qa-ui-mxbl5w6220b9/settings?_rsc=Vyz5-kNO9SB52_Sw due to access control checks.",
-      "console /qa-ui-mxbl5w6220b9/projects/00000000-0000-0000-0000-000000000000 Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "console /qa-ui-mxbl5w6220b9/projects/00000000-0000-0000-0000-000000000000 ApiError: The resource was not found."
+      "pageerror /help/measuring Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=Vyz5-kNO9SB52_Sw due to access control checks.",
+      "pageerror /help/measuring Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=Vyz5-kNO9SB52_Sw due to access control checks.",
+      "pageerror /help/measuring Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=Vyz5-kNO9SB52_Sw due to access control checks.",
+      "pageerror /help/measuring Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=Vyz5-kNO9SB52_Sw due to access control checks.",
+      "pageerror /help/measuring Fetch API cannot load http: /localhost:3000/help?_rsc=Vyz5-kNO9SB52_Sw due to access control checks.",
+      "console /qa-ui-mxd69b4097f5/projects/00000000-0000-0000-0000-000000000000 Failed to load resource: the server responded with a status of 404 (Not Found)"
     ],
     "http4xx": [
       "404 GET /api/v1/projects/00000000-0000-0000-0000-000000000000"
@@ -2548,12 +2538,17 @@
     "finalUrl": "/no-such-page",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/00000000-0000-0000-0000-000000000000 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=P8C5220PSc-qqhul due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/00000000-0000-0000-0000-000000000000 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=P8C5220PSc-qqhul due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/00000000-0000-0000-0000-000000000000 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=P8C5220PSc-qqhul due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/00000000-0000-0000-0000-000000000000 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=P8C5220PSc-qqhul due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "viewer-boq-sheet",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "who": "viewer",
     "widths": {
       "390": {
@@ -2562,8 +2557,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -2571,8 +2566,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -2580,24 +2575,24 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "UI Sheet · Sheet · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "UI Sheet · Sheet · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "axe": [],
     "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a24a7e-1668-776f-a3e4-c9781d780dcf/geometry"
+      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
     ],
     "problems": [
-      "console /qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a/boqs/01a24a7e-3438-7caa-9605-d8fbacbe94be [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694/models/01a24a7e-0c60-7f67-bb17-75ab0dbecf91/01a"
+      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
     ],
     "http4xx": []
   },
   {
     "name": "viewer-project",
-    "url": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a",
+    "url": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e",
     "who": "viewer",
     "widths": {
       "390": {
@@ -2606,8 +2601,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "820": {
         "scrollWidth": 820,
@@ -2615,8 +2610,8 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       },
       "1440": {
         "scrollWidth": 1440,
@@ -2624,15 +2619,19 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Overview · UI Duplex mxbl5w6220b9 · boqlet",
-        "h1": "UI Duplex mxbl5w6220b9"
+        "title": "Overview · UI Duplex mxd69b4097f5 · boqlet",
+        "h1": "UI Duplex mxd69b4097f5"
       }
     },
     "status": 200,
-    "finalUrl": "/qa-ui-mxbl5w6220b9/projects/01a24a7e-1189-7530-9e74-5a799e260d7a",
+    "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2641,12 +2640,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 441,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 51,
+        "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Overview · Platform admin · boqlet",
         "h1": "Overview"
       },
       "820": {
@@ -2655,7 +2654,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Overview · Platform admin · boqlet",
         "h1": "Overview"
       },
       "1440": {
@@ -2664,7 +2663,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Overview · Platform admin · boqlet",
         "h1": "Overview"
       }
     },
@@ -2681,15 +2680,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 496,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 106,
-        "offscreen": [
-          "[data-testid=orgs-search] \"\"",
-          "[data-testid=orgs-signal] \"Any\nHit a limit\nInactive 30 days\nTrial e\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Organisations · Platform admin · boqlet",
         "h1": "Organisations"
       },
       "820": {
@@ -2698,7 +2694,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Organisations · Platform admin · boqlet",
         "h1": "Organisations"
       },
       "1440": {
@@ -2707,7 +2703,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Organisations · Platform admin · boqlet",
         "h1": "Organisations"
       }
     },
@@ -2715,7 +2711,16 @@
     "finalUrl": "/admin/orgs",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /admin Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=xFVjKFL12UrVWmwy due to access control checks.",
+      "pageerror /admin Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=xFVjKFL12UrVWmwy due to access control checks.",
+      "pageerror /admin Fetch API cannot load http: /localhost:3000/admin/users?_rsc=xFVjKFL12UrVWmwy due to access control checks.",
+      "pageerror /admin Fetch API cannot load http: /localhost:3000/admin/support?_rsc=xFVjKFL12UrVWmwy due to access control checks.",
+      "pageerror /admin Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=xFVjKFL12UrVWmwy due to access control checks.",
+      "pageerror /admin Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=xFVjKFL12UrVWmwy due to access control checks.",
+      "pageerror /admin Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=xFVjKFL12UrVWmwy due to access control checks.",
+      "pageerror /admin Fetch API cannot load http: /localhost:3000/admin/health?_rsc=xFVjKFL12UrVWmwy due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2729,7 +2734,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Users · Platform admin · boqlet",
         "h1": "Users"
       },
       "820": {
@@ -2738,7 +2743,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Users · Platform admin · boqlet",
         "h1": "Users"
       },
       "1440": {
@@ -2747,7 +2752,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Users · Platform admin · boqlet",
         "h1": "Users"
       }
     },
@@ -2755,7 +2760,12 @@
     "finalUrl": "/admin/users",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=8GNxZWH1SRDdb8Py due to access control checks.",
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/users?_rsc=8GNxZWH1SRDdb8Py due to access control checks.",
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/support?_rsc=8GNxZWH1SRDdb8Py due to access control checks.",
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=8GNxZWH1SRDdb8Py due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2769,7 +2779,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Plans · Platform admin · boqlet",
         "h1": "Plans"
       },
       "820": {
@@ -2778,7 +2788,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Plans · Platform admin · boqlet",
         "h1": "Plans"
       },
       "1440": {
@@ -2787,7 +2797,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Plans · Platform admin · boqlet",
         "h1": "Plans"
       }
     },
@@ -2795,7 +2805,15 @@
     "finalUrl": "/admin/plans",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
+      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
+      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/support?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
+      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
+      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
+      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
+      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/health?_rsc=DxkfiS-p4tN4BUqD due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2804,21 +2822,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 637,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 247,
-        "offscreen": [
-          "[data-testid=plan-id] \"\"",
-          "[data-testid=plan-name] \"\"",
-          "[data-testid=plan-description] \"\"",
-          "[data-testid=plan-period] \"Month\nYear\"",
-          "[data-testid=plan-trial] \"No trial\nFree\nProfessional\nTeam\nEnterpri\"",
-          "[data-testid=plan-limit-seats] \"Seats\"",
-          "[data-testid=plan-unlimited-seats] \"on\"",
-          "[data-testid=plan-limit-activeProjects] \"Active projects\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "New plan · Plans · Platform admin · boqlet",
         "h1": "New plan"
       },
       "820": {
@@ -2827,7 +2836,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "New plan · Plans · Platform admin · boqlet",
         "h1": "New plan"
       },
       "1440": {
@@ -2836,7 +2845,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "New plan · Plans · Platform admin · boqlet",
         "h1": "New plan"
       }
     },
@@ -2844,7 +2853,15 @@
     "finalUrl": "/admin/plans/new",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /admin/plans Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=lIbSbCCJq3t5o41Z due to access control checks.",
+      "pageerror /admin/plans Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=lIbSbCCJq3t5o41Z due to access control checks.",
+      "pageerror /admin/plans Fetch API cannot load http: /localhost:3000/admin/users?_rsc=lIbSbCCJq3t5o41Z due to access control checks.",
+      "pageerror /admin/plans Fetch API cannot load http: /localhost:3000/admin/support?_rsc=lIbSbCCJq3t5o41Z due to access control checks.",
+      "pageerror /admin/plans Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=lIbSbCCJq3t5o41Z due to access control checks.",
+      "pageerror /admin/plans Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=lIbSbCCJq3t5o41Z due to access control checks.",
+      "pageerror /admin/plans Fetch API cannot load http: /localhost:3000/admin/health?_rsc=lIbSbCCJq3t5o41Z due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2853,16 +2870,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 560,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 170,
-        "offscreen": [
-          "[data-testid=platform-support-email] \"\"",
-          "[data-testid=admin-legal-terms-publish] \"Publish a new version\"",
-          "[data-testid=admin-legal-privacy-publish] \"Publish a new version\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Settings · Platform admin · boqlet",
         "h1": "Platform settings"
       },
       "820": {
@@ -2871,7 +2884,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Settings · Platform admin · boqlet",
         "h1": "Platform settings"
       },
       "1440": {
@@ -2880,7 +2893,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Settings · Platform admin · boqlet",
         "h1": "Platform settings"
       }
     },
@@ -2888,7 +2901,12 @@
     "finalUrl": "/admin/settings",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=dCgnjHjG-thKQ-Qq due to access control checks.",
+      "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=dCgnjHjG-thKQ-Qq due to access control checks.",
+      "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/users?_rsc=dCgnjHjG-thKQ-Qq due to access control checks.",
+      "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/support?_rsc=dCgnjHjG-thKQ-Qq due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2897,12 +2915,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 391,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 1,
+        "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Announcements · Platform admin · boqlet",
         "h1": "Announcements"
       },
       "820": {
@@ -2911,7 +2929,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Announcements · Platform admin · boqlet",
         "h1": "Announcements"
       },
       "1440": {
@@ -2920,7 +2938,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Announcements · Platform admin · boqlet",
         "h1": "Announcements"
       }
     },
@@ -2928,7 +2946,15 @@
     "finalUrl": "/admin/announcements",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
+      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
+      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/users?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
+      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/support?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
+      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
+      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
+      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/health?_rsc=wjdkQ0cNoTs8x99W due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2942,7 +2968,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Support inbox · Platform admin · boqlet",
         "h1": "Support inbox"
       },
       "820": {
@@ -2951,7 +2977,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Support inbox · Platform admin · boqlet",
         "h1": "Support inbox"
       },
       "1440": {
@@ -2960,7 +2986,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Support inbox · Platform admin · boqlet",
         "h1": "Support inbox"
       }
     },
@@ -2968,7 +2994,11 @@
     "finalUrl": "/admin/support",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /admin/announcements Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=HKGDIGrxVnlhw1Qx due to access control checks.",
+      "pageerror /admin/announcements Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=HKGDIGrxVnlhw1Qx due to access control checks.",
+      "pageerror /admin/announcements Fetch API cannot load http: /localhost:3000/admin/health?_rsc=HKGDIGrxVnlhw1Qx due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2982,7 +3012,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Health · Platform admin · boqlet",
         "h1": "Health"
       },
       "820": {
@@ -2991,7 +3021,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Health · Platform admin · boqlet",
         "h1": "Health"
       },
       "1440": {
@@ -3000,7 +3030,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Health · Platform admin · boqlet",
         "h1": "Health"
       }
     },
@@ -3008,7 +3038,15 @@
     "finalUrl": "/admin/health",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=uBt2C0MTxsuM6n2M due to access control checks.",
+      "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=uBt2C0MTxsuM6n2M due to access control checks.",
+      "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/users?_rsc=uBt2C0MTxsuM6n2M due to access control checks.",
+      "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=uBt2C0MTxsuM6n2M due to access control checks.",
+      "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=uBt2C0MTxsuM6n2M due to access control checks.",
+      "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=uBt2C0MTxsuM6n2M due to access control checks.",
+      "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/health?_rsc=uBt2C0MTxsuM6n2M due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -3022,7 +3060,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Funnel · Platform admin · boqlet",
         "h1": "Activation funnel"
       },
       "820": {
@@ -3031,7 +3069,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Funnel · Platform admin · boqlet",
         "h1": "Activation funnel"
       },
       "1440": {
@@ -3040,7 +3078,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Funnel · Platform admin · boqlet",
         "h1": "Activation funnel"
       }
     },
@@ -3048,30 +3086,28 @@
     "finalUrl": "/admin/funnel",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /admin/health Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=F9G-sLm1_SfkW8Fr due to access control checks.",
+      "pageerror /admin/health Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=F9G-sLm1_SfkW8Fr due to access control checks.",
+      "pageerror /admin/health Fetch API cannot load http: /localhost:3000/admin/users?_rsc=F9G-sLm1_SfkW8Fr due to access control checks.",
+      "pageerror /admin/health Fetch API cannot load http: /localhost:3000/admin/support?_rsc=F9G-sLm1_SfkW8Fr due to access control checks.",
+      "pageerror /admin/health Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=F9G-sLm1_SfkW8Fr due to access control checks.",
+      "pageerror /admin/health Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=F9G-sLm1_SfkW8Fr due to access control checks."
+    ],
     "http4xx": []
   },
   {
     "name": "admin-org",
-    "url": "/admin/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694",
+    "url": "/admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1",
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 646,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 256,
-        "offscreen": [
-          "[data-testid=admin-override] \"Override an entitlement\"",
-          "h2 \"SUBSCRIPTION\"",
-          "h2 \"ENTITLEMENTS\"",
-          "h2 \"USAGE BY MONTH\"",
-          "h2 \"PLAN REQUESTS\"",
-          "h2 \"LIMIT EVENTS\"",
-          "h2 \"NOTES\"",
-          "[data-testid=admin-note-text] \"Notes\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "QA UI Firm · Organisations · Platform admin · boqlet",
         "h1": "QA UI Firm"
       },
       "820": {
@@ -3080,7 +3116,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "QA UI Firm · Organisations · Platform admin · boqlet",
         "h1": "QA UI Firm"
       },
       "1440": {
@@ -3089,19 +3125,19 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "QA UI Firm · Organisations · Platform admin · boqlet",
         "h1": "QA UI Firm"
       }
     },
     "status": 200,
-    "finalUrl": "/admin/orgs/01a24a7e-0c3a-7676-afdb-06ab453c8694",
+    "finalUrl": "/admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1",
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/orgs?stuckAt=setup_done&_rsc=xsaJMtv8rINgaT02 due to access control checks.",
-      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/orgs?stuckAt=first_model_ready&_rsc=xsaJMtv8rINgaT02 due to access control checks.",
-      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/orgs?stuckAt=first_boq&_rsc=xsaJMtv8rINgaT02 due to access control checks.",
-      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/orgs?stuckAt=first_saved_version&_rsc=xsaJMtv8rINgaT02 due to access control checks."
+      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=xQZR76Fm9fTeEbIT due to access control checks.",
+      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/users?_rsc=xQZR76Fm9fTeEbIT due to access control checks.",
+      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/support?_rsc=xQZR76Fm9fTeEbIT due to access control checks.",
+      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=xQZR76Fm9fTeEbIT due to access control checks."
     ],
     "http4xx": []
   },
@@ -3111,21 +3147,12 @@
     "who": "admin",
     "widths": {
       "390": {
-        "scrollWidth": 637,
+        "scrollWidth": 390,
         "innerWidth": 390,
-        "overflow": 247,
-        "offscreen": [
-          "[data-testid=plan-name] \"Team\"",
-          "[data-testid=plan-description] \"\"",
-          "[data-testid=plan-period] \"Month\nYear\"",
-          "[data-testid=plan-trial] \"No trial\nFree\nProfessional\nEnterprise\nau\"",
-          "[data-testid=plan-limit-seats] \"Seats\"",
-          "[data-testid=plan-unlimited-seats] \"on\"",
-          "[data-testid=plan-limit-activeProjects] \"Active projects\"",
-          "[data-testid=plan-unlimited-activeProjects] \"on\""
-        ],
+        "overflow": 0,
+        "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Team · Plans · Platform admin · boqlet",
         "h1": "Team"
       },
       "820": {
@@ -3134,7 +3161,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Team · Plans · Platform admin · boqlet",
         "h1": "Team"
       },
       "1440": {
@@ -3143,7 +3170,7 @@
         "overflow": 0,
         "offscreen": [],
         "overlaps": [],
-        "title": "Platform admin · boqlet",
+        "title": "Team · Plans · Platform admin · boqlet",
         "h1": "Team"
       }
     },
@@ -3151,7 +3178,15 @@
     "finalUrl": "/admin/plans/team",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1 Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=NTc6rjQdGzUduKR1 due to access control checks.",
+      "pageerror /admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1 Fetch API cannot load http: /localhost:3000/admin/users?_rsc=NTc6rjQdGzUduKR1 due to access control checks.",
+      "pageerror /admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1 Fetch API cannot load http: /localhost:3000/admin/support?_rsc=NTc6rjQdGzUduKR1 due to access control checks.",
+      "pageerror /admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1 Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=NTc6rjQdGzUduKR1 due to access control checks.",
+      "pageerror /admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1 Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=NTc6rjQdGzUduKR1 due to access control checks.",
+      "pageerror /admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1 Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=NTc6rjQdGzUduKR1 due to access control checks.",
+      "pageerror /admin/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1 Fetch API cannot load http: /localhost:3000/admin/health?_rsc=NTc6rjQdGzUduKR1 due to access control checks."
+    ],
     "http4xx": []
   }
 ]

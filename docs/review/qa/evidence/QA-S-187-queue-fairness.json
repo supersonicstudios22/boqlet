@@ -2,79 +2,84 @@
   "orgs": 10,
   "control": {
     "version": "ready",
-    "job": "01a24b64-ec69-7653-98c3-9f4951663b10",
+    "job": "01a25132-444c-78a0-bb40-8c1550bfb789",
     "priority": 5,
     "pool": "default",
-    "waitS": 0.1,
-    "workS": 0.2,
+    "waitS": 0.3,
+    "workS": 0.3,
     "status": "succeeded",
-    "totalMs": 1298
+    "totalMs": 1307
   },
-  "orgsMadeMs": 6092,
+  "orgsMadeMs": 6599,
   "sampleJobsWhenUploading": [
     [
       "queued",
-      "5",
+      "9",
       "7"
     ],
     [
       "running",
-      "5",
+      "9",
       "1"
     ],
     [
       "succeeded",
-      "5",
+      "9",
       "2"
     ]
   ],
   "real": {
     "version": "ready",
-    "job": "01a24b65-143c-75a2-9701-f952681ca7ee",
+    "job": "01a25132-6def-718f-ab8a-0e5f0e6369b3",
     "priority": 5,
     "pool": "default",
-    "waitS": 24.6,
+    "waitS": 0.2,
     "workS": 0.2,
     "status": "succeeded",
-    "totalMs": 25905
+    "totalMs": 1495
   },
   "samples": {
     "count": 10,
     "priorities": [
-      "5"
+      "9"
     ],
-    "startedBeforeTheRealUpload": 10,
+    "startedBeforeTheRealUpload": 3,
     "workS": [
-      2.6,
-      2.6,
-      2.3,
-      2.2,
-      2.3,
-      2.2,
-      2.2,
-      2.2,
-      2.2,
-      2.3
+      2.7,
+      3.1,
+      2.4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
     ],
     "waitS": [
-      0.4,
-      2.9,
-      6.1,
-      8.5,
-      11,
-      14,
-      17.4,
-      19.1,
-      22.6,
-      25
+      0.1,
+      2.4,
+      5.2,
+      7.6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
     ]
   },
   "sampleShas": [
     [
       "b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed",
-      "10",
-      "10"
+      "3",
+      "3"
+    ],
+    [
+      "",
+      "7",
+      "7"
     ]
   ],
-  "avgSampleWorkS": 2.3099999999999996
+  "avgSampleWorkS": 0.8200000000000001
 }

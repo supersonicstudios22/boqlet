@@ -13,9 +13,9 @@
       }
     },
     "number": 1,
-    "versionId": "01a24fda-92d4-7474-a4ee-88585496a240",
-    "modelId": "01a24fda-92a8-74b9-9c52-16d9efa0b17f",
-    "jobId": "01a24fda-9340-75f5-ae86-396b172b3dd8",
+    "versionId": "01a25133-381e-7cbe-88bb-3e189f573c22",
+    "modelId": "01a25133-3806-7be9-8fa4-a1fd485407d5",
+    "jobId": "01a25133-3878-7cab-ba7c-c143a7ab27d2",
     "outcome": "failed:truncated_file"
   },
   "S14": {
@@ -30,9 +30,9 @@
       }
     },
     "number": 1,
-    "versionId": "01a24fda-978a-7ae9-9aa0-63c124b8a10e",
-    "modelId": "01a24fda-976a-7031-920e-7b2a7663cead",
-    "jobId": null,
+    "versionId": "01a25133-3cb7-7761-96e5-d7a51b23f058",
+    "modelId": "01a25133-3c9f-7e01-b0d2-556c905945e6",
+    "jobId": "01a25133-3cd7-7923-9277-2d385c9d7ce9",
     "outcome": "failed:not_ifc"
   },
   "E01": {
@@ -40,9 +40,9 @@
     "complete": 200,
     "status": "ready",
     "number": 1,
-    "versionId": "01a24fda-97f0-7f0a-aa78-e709b2ef4a96",
-    "modelId": "01a24fda-97ce-714a-a222-4a5ecd5a973e",
-    "jobId": "01a24fda-9834-741f-b92c-398f193948ec",
+    "versionId": "01a25133-3d08-7ad9-b43f-f16cf60eb232",
+    "modelId": "01a25133-3cf3-750d-9d0b-8d2bde10a623",
+    "jobId": "01a25133-3d31-79ef-9157-662ad056bc4a",
     "outcome": "ready"
   },
   "E02": {
@@ -51,7 +51,7 @@
       "code": "invalid_body",
       "message": "Model file must not be empty."
     },
-    "modelId": "01a24fda-9c51-70cf-a02c-50208696432d",
+    "modelId": "01a25133-4153-755a-8255-ba8d1e9d3e59",
     "outcome": "refused"
   },
   "E03": {
@@ -60,7 +60,7 @@
       "code": "not_ifc",
       "message": "Choose an IFC or IFCZIP file."
     },
-    "modelId": "01a24fda-9c81-7812-b325-8f0347f7b517",
+    "modelId": "01a25133-4179-732d-bfda-301c31ade830",
     "outcome": "refused"
   },
   "E04": {
@@ -75,9 +75,9 @@
       }
     },
     "number": 1,
-    "versionId": "01a24fda-9ccf-7c96-acff-91fd8a0e4c3c",
-    "modelId": "01a24fda-9cb8-78ae-8a3f-7366ebe3f5c8",
-    "jobId": null,
+    "versionId": "01a25133-41ab-70f4-805f-5279cd7a765f",
+    "modelId": "01a25133-4197-7402-8292-af5bcd1fb1aa",
+    "jobId": "01a25133-41c8-7b73-a704-31d35bbc3d38",
     "outcome": "failed:not_ifc"
   },
   "E05": {
@@ -94,9 +94,9 @@
       }
     },
     "number": 1,
-    "versionId": "01a24fda-9d3e-71ab-899e-6a125c11be64",
-    "modelId": "01a24fda-9d11-7b35-913a-486b656a879d",
-    "jobId": "01a24fda-9da5-7721-bb65-70caaf1693e8",
+    "versionId": "01a25133-4200-79a5-9bcd-1184ab580ac5",
+    "modelId": "01a25133-41e5-7f39-a60f-f99672d8ae65",
+    "jobId": "01a25133-4241-7a4d-a39d-6c1c1e939e6f",
     "outcome": "failed:archive_entries"
   },
   "E08": {
@@ -111,9 +111,9 @@
       }
     },
     "number": 1,
-    "versionId": "01a24fda-a1e0-71f3-840c-96fdf40cfb10",
-    "modelId": "01a24fda-a1c8-717c-89de-6721900171e6",
-    "jobId": null,
+    "versionId": "01a25133-4673-7767-839e-fdf3491dcc53",
+    "modelId": "01a25133-465a-76bc-a5b5-40fd42f4cec2",
+    "jobId": "01a25133-4690-7227-97fd-9e1d7552f225",
     "outcome": "failed:not_ifc"
   },
   "E09": {
@@ -122,7 +122,7 @@
     "status": "failed",
     "error": {
       "code": "corrupt_file",
-      "message": "The file is damaged at line 79 (byte 4,662): it holds bytes that are not text, so the model cannot be read. Export it again.",
+      "message": "The file is damaged at line 79 (byte 4,662): the line holds bytes that are not text and could not be read, so what it describes would be missing from the model. Export it again.",
       "details": {
         "retryable": false,
         "byte": 4662,
@@ -130,9 +130,9 @@
       }
     },
     "number": 1,
-    "versionId": "01a24fda-a25a-707e-9646-d4e436a0d650",
-    "modelId": "01a24fda-a22a-7caa-b6ae-a44ca7183ad1",
-    "jobId": "01a24fda-a297-7ac7-bf39-dc09430a26ad",
+    "versionId": "01a25133-46c2-7ed5-b842-372989dccc61",
+    "modelId": "01a25133-46ad-730b-870b-fa3d330e2cae",
+    "jobId": "01a25133-46eb-78b1-8348-b62b9fb15c11",
     "outcome": "failed:corrupt_file"
   }
 }

@@ -32,8 +32,9 @@ Sections 1 to 5 are the record of the QA run of 2026-12-06 and keep its numbers.
 | 2026-12-06 | batch 1, the seven highs BUG-005 to BUG-011 | BUG-113, BUG-114 (side findings of the fixes) | 102 of 114: 0 critical, 1 high (BUG-110, pricing, held), 43 medium, 58 low |
 | 2026-12-07 | batches 2 and 3: 48 fixed (API rules and validation, app behaviour); BUG-105 blocked on the framework; BUG-112 cannot be reproduced | BUG-115 to BUG-120 (side findings) | 58 of 120: 0 critical, 1 high (BUG-110, pricing, held), 24 medium, 33 low; 1 blocked |
 | 2026-12-07 | batches 4 and 5: 36 fixed (app layout, copy and keyboard; engine, imports and exports) | BUG-121 to BUG-129 (side findings) | 31 of 129: 0 critical, 1 high (BUG-110, pricing, held), 18 medium, 12 low; 1 blocked |
+| 2026-12-07 | batch 6: 27 fixed (formula errors, the sample project, sheet correctness, sign-in flows and the side findings of batches 2 to 5); BUG-124 cannot be reproduced | BUG-130 to BUG-133 (side findings) | 7 of 133: 0 critical, 1 high (BUG-110, pricing, held), 3 medium, 3 low; 1 blocked |
 
-Checks on the fixes (one exit check for the batch): `mvn verify` with the CI variables: 268 Java tests, 0 failures, 2 skipped; contract 288/288; shared scenarios 2,060 passed; browser smoke 85/85. `compare-baseline --layer stack`: 0 differences. `verify-quantities`: 36 OK, 2 KNOWN. App typecheck, 833 unit tests and the production build pass. The engine suites were skipped: no file under `engine/`, `presets/` or `packages/types/` changed. Batch 1's exit check: `mvn verify` with the CI variables: 286 Java tests, 0 failures, 3 skipped; contract 288; shared scenarios 2,060 passed; browser smoke 86 passed. `compare-baseline --layer stack`: 0 differences. `verify-quantities`: 36 OK, 2 KNOWN. App typecheck, 847 unit tests, lint and the production build pass. The engine suites were skipped (no file under `engine/`, `presets/` or `packages/types/` changed). Batches 2 and 3's exit check (one, on the final tree): **Exit check of batches 2 and 3 (2026-12-07, one for both):** `mvn verify` with the CI variables on `bab6c3b0`: 311 tests and the scenario suites green; the browser smoke 84 of 86, both failures being specs that still expected what BUG-057 and BUG-016 changed, corrected in `21c3358b` and rerun alone (2 passed; the full suite on that commit is left to CI). Engine tests 1008 passed, 3 skipped; `verify-quantities` 36 OK, 2 KNOWN; `compare-baseline` 0 differences (34 engine runs, 16 stack runs); typecheck, lint, `api:check` and the app build clean; 949 app unit tests. QA scripts rerun and passing: QA-S-009, 010, 015, 024, 037, 055, 088, 107, 111, 122, 124, 125, 138, 140–144, 150, 159, 164, 171, 172, 173, 174, 178, 184, 188, 211; failing only on bugs still open: QA-S-192 (BUG-078), 069 (BUG-022), 109 (BUG-030), 004 (BUG-117), 087 and 212 (open LIB and PER bugs). QA-S-120b found no queued export to test, so BUG-036 rests on its Java test. Batches 4 and 5's exit check (one, on the final tree): `mvn verify` with the CI variables on `8fb3773b` (58 min): 314 tests, 2 failures. One was a scenario test that still expected the rounding BUG-064 changed (corrected in `7d4a5536`, passes in a filtered rerun). The other was a product fault: the browser smoke's 320 px check (85 of 86), a regression of the BUG-109 fix, repaired in `5b07ee71` and checked in a browser at eight widths from 320 to 1440 px and with QA-S-214 (32/32); that spec was not rerun through the Java harness and the full suite was not repeated on the last commit, both left to CI. Engine tests 1041 passed, 3 skipped, 1 timing test (`test_federation_index.py`) failed beside the baseline comparison and passes alone (9/9). `verify-quantities` 36 OK, 2 KNOWN. `compare-baseline`: engine layer 0 differences after the recapture for BUG-038, 107, 059, 037 and 020; stack layer recaptured for the same bugs (descriptions, messages and labels; no quantity, unit or line moved). App: typecheck and lint clean, 998 unit tests, `api:check` up to date. QA scripts passing: QA-S-056, 067, 068, 072, 078, 091-093, 096, 099, 105, 120b, 123, 133, 137, 142-147, 155, 156, 168, 170, 212, 214 and the new paste-cut script; failing only on open bugs: QA-S-058 (BUG-063), 189-190 (BUG-117, BUG-125, the local CSP artifact), 194 (BUG-126), 191 (98/99, one WebKit focus check that differs between runs: BUG-123, and once the dialog focus of BUG-048, not reproduced on the second run). The full QA re-run of every script was not done (the owner asked for the criticals only, then a stop); the scripts of the four bugs and their areas' edit, import and share scripts were re-run, and their remaining failures each belong to an open bug.
+Checks on the fixes (one exit check for the batch): `mvn verify` with the CI variables: 268 Java tests, 0 failures, 2 skipped; contract 288/288; shared scenarios 2,060 passed; browser smoke 85/85. `compare-baseline --layer stack`: 0 differences. `verify-quantities`: 36 OK, 2 KNOWN. App typecheck, 833 unit tests and the production build pass. The engine suites were skipped: no file under `engine/`, `presets/` or `packages/types/` changed. Batch 1's exit check: `mvn verify` with the CI variables: 286 Java tests, 0 failures, 3 skipped; contract 288; shared scenarios 2,060 passed; browser smoke 86 passed. `compare-baseline --layer stack`: 0 differences. `verify-quantities`: 36 OK, 2 KNOWN. App typecheck, 847 unit tests, lint and the production build pass. The engine suites were skipped (no file under `engine/`, `presets/` or `packages/types/` changed). Batches 2 and 3's exit check (one, on the final tree): **Exit check of batches 2 and 3 (2026-12-07, one for both):** `mvn verify` with the CI variables on `bab6c3b0`: 311 tests and the scenario suites green; the browser smoke 84 of 86, both failures being specs that still expected what BUG-057 and BUG-016 changed, corrected in `21c3358b` and rerun alone (2 passed; the full suite on that commit is left to CI). Engine tests 1008 passed, 3 skipped; `verify-quantities` 36 OK, 2 KNOWN; `compare-baseline` 0 differences (34 engine runs, 16 stack runs); typecheck, lint, `api:check` and the app build clean; 949 app unit tests. QA scripts rerun and passing: QA-S-009, 010, 015, 024, 037, 055, 088, 107, 111, 122, 124, 125, 138, 140–144, 150, 159, 164, 171, 172, 173, 174, 178, 184, 188, 211; failing only on bugs still open: QA-S-192 (BUG-078), 069 (BUG-022), 109 (BUG-030), 004 (BUG-117), 087 and 212 (open LIB and PER bugs). QA-S-120b found no queued export to test, so BUG-036 rests on its Java test. Batches 4 and 5's exit check (one, on the final tree): `mvn verify` with the CI variables on `8fb3773b` (58 min): 314 tests, 2 failures. One was a scenario test that still expected the rounding BUG-064 changed (corrected in `7d4a5536`, passes in a filtered rerun). The other was a product fault: the browser smoke's 320 px check (85 of 86), a regression of the BUG-109 fix, repaired in `5b07ee71` and checked in a browser at eight widths from 320 to 1440 px and with QA-S-214 (32/32); that spec was not rerun through the Java harness and the full suite was not repeated on the last commit, both left to CI. Engine tests 1041 passed, 3 skipped, 1 timing test (`test_federation_index.py`) failed beside the baseline comparison and passes alone (9/9). `verify-quantities` 36 OK, 2 KNOWN. `compare-baseline`: engine layer 0 differences after the recapture for BUG-038, 107, 059, 037 and 020; stack layer recaptured for the same bugs (descriptions, messages and labels; no quantity, unit or line moved). App: typecheck and lint clean, 998 unit tests, `api:check` up to date. QA scripts passing: QA-S-056, 067, 068, 072, 078, 091-093, 096, 099, 105, 120b, 123, 133, 137, 142-147, 155, 156, 168, 170, 212, 214 and the new paste-cut script; failing only on open bugs: QA-S-058 (BUG-063), 189-190 (BUG-117, BUG-125, the local CSP artifact), 194 (BUG-126), 191 (98/99, one WebKit focus check that differs between runs: BUG-123, and once the dialog focus of BUG-048, not reproduced on the second run). Batch 6's exit check (one, on the final tree): `mvn verify` with the CI variables on `3659a3f4` (the final tree, 1 h 04): 327 Java tests, 0 failures, 3 skipped; contract 290 passed; shared scenarios 2,060 passed; browser smoke 86 passed; nothing corrected after the run. Engine tests 1061 passed, 3 skipped. `verify-quantities` 36 OK, 2 KNOWN. `compare-baseline`: engine layer 0 differences after the recapture for BUG-122; stack layer recaptured for BUG-122's description texts, the as-modelled preset's version label and one job status (BUG-063); no quantity, unit or line moved. App: typecheck, lint and `api:check` clean, 1056 unit tests. QA scripts passing: QA-S-003, 004, 011, 058, 060, 063, 069, 071, 072, 087, 097, 109, 110, 113, 114, 115, 154, 187, 191 (99/99), 194 (26/26); QA-S-189-190 fails three checks per browser, filed as BUG-132. For BUG-032, BUG-117 and the BUG-063 follow-up the regression test was written with the fix and not seen failing first. The full QA re-run of every script was not done (the owner asked for the criticals only, then a stop); the scripts of the four bugs and their areas' edit, import and share scripts were re-run, and their remaining failures each belong to an open bug.
 
 ### Fix batches
 
@@ -52,9 +53,10 @@ How the open bugs are fixed from here (agreed with the owner on 2026-12-06). `/f
 | 3 | App behaviour | done | — | Fixed on 2026-12-07 (BUG-105 blocked on the framework, BUG-112 could not be reproduced). | — |
 | 4 | App layout, copy and keyboard | done | — | Fixed on 2026-12-07 (all of it). | — |
 | 5 | Engine, imports and exports | done | — | Fixed on 2026-12-07 (all of it). | — |
-| 6 | Themed mediums | 28 | mixed | Four clusters that each touch one piece of code: formula errors (BUG-030, BUG-024, BUG-021); the sample project (BUG-025, BUG-027, BUG-046); sheet correctness (BUG-032, BUG-033, BUG-076, BUG-035); sign-in flows (BUG-012, BUG-015); and four features of their own (BUG-022, BUG-019, BUG-063, BUG-028). | BUG-012, BUG-015, BUG-019, BUG-021, BUG-022, BUG-024, BUG-025, BUG-027, BUG-028, BUG-030, BUG-032, BUG-033, BUG-035, BUG-046, BUG-063, BUG-076, BUG-117, BUG-119, BUG-120, BUG-121, BUG-122, BUG-123, BUG-124, BUG-125, BUG-126, BUG-127, BUG-128, BUG-129 |
+| 6 | Themed mediums | done | — | Fixed on 2026-12-07 (BUG-124 could not be reproduced; BUG-127 leaves stored copies as a known limitation). | — |
 | 7 | The large one | 1 | engine and worker | The 25,000-line Excel on the one engine slot: profile first. | BUG-047 |
 | 8 | Pricing module (held) | 2 | pricing | Not started until the owner decides whether the pricing module is tested; reproduce first. | BUG-110, BUG-111 |
+| 9 | Follow-ups of batch 6 | 4 | mixed | Side findings of batch 6; small, can ride with batch 7's push. | BUG-130, BUG-131, BUG-132, BUG-133 |
 
 ### Checks before the run (Phase 0)
 
@@ -156,30 +158,30 @@ An estimate from each bug's suspected cause and suggested fix, not a measurement
 | BUG-009 | With "only the chosen reviewers", an approver who was not chosen can still end the review by Withdraw | high | VER | approver (and lead) not chosen as reviewer | QA-S-128 | — | fixed | `bfad60db` |
 | BUG-010 | The browser checks a model file against the public plan's size, not the org's own limit: an org given a larger limit can't upload | high | PLAN | everyone who uploads (lead, estimator) in an org with an entitlement override, on a hidden plan, or on an earlier version of its plan | QA-S-157 | — | fixed | `b5395a1d` |
 | BUG-011 | A plan paid through the provider keeps a running trial's or pass's end: the hourly job later drops the paying org to the fallback plan | high | PLAN | owner of an org on a trial or pass that starts paying (the payment provider's webhook) | QA-S-162 | — | fixed | `9f182081` |
-| BUG-012 | A stale setup link shows the normal form, then an ambiguous error and no way to ask for a new link | medium | AUTH | new user from an operator setup link (also reset links) | QA-S-003 | — | open |  |
+| BUG-012 | A stale setup link shows the normal form, then an ambiguous error and no way to ask for a new link | medium | AUTH | new user from an operator setup link (also reset links) | QA-S-003 | — | fixed | `3f9b69ca` |
 | BUG-013 | Turning two-step sign-in on or off and regenerating recovery codes leave no audit row | medium | AUTH | any signed-in person (security trail for org owners and the operator) | QA-S-010 | — | fixed | `52936034` |
 | BUG-014 | Removing an org member takes effect on one click, without a confirmation | medium | AUTH | owner, admin | QA-S-017 | — | fixed | `0dc81631` |
-| BUG-015 | A member of an org that requires two-step sign-in is not led to enrolment: every panel shows the error with a useless "Try again" | medium | AUTH | member (any role) without two-step sign-in, in an org with `requireMfa` | QA-S-011 | — | open |  |
+| BUG-015 | A member of an org that requires two-step sign-in is not led to enrolment: every panel shows the error with a useless "Try again" | medium | AUTH | member (any role) without two-step sign-in, in an org with `requireMfa` | QA-S-011 | — | fixed | `4ed51763` |
 | BUG-016 | The seat quota on Settings › Members doesn't update after an invitation is sent or withdrawn (Invite stays disabled on a full plan) | medium | ORG | owner, admin | QA-S-030, QA-S-032 | — | fixed | `6c2c46cb` |
 | BUG-017 | An org's number format may use the same character for decimals and thousands ("," and ","): saved without a word | medium | ORG | owner, admin | QA-S-037 | — | fixed | `c806cdf1` |
 | BUG-018 | The names preview ignores the project's dictionaries: every name reads "not resolved" | medium | PRJ | everyone who opens a version page (estimator, lead, viewer) | QA-S-055, QA-S-063, QA-S-065 | — | fixed | `17e1807c` |
-| BUG-019 | A queued or processing parse can't be cancelled in the app (API only) | medium | PRJ | estimator, lead (`editModels`) | QA-S-060 | — | open |  |
+| BUG-019 | A queued or processing parse can't be cancelled in the app (API only) | medium | PRJ | estimator, lead (`editModels`) | QA-S-060 | — | fixed | `9e1e9156` |
 | BUG-020 | The failed version page replaces the API's reason with a generic text per code: S13 loses its line and byte (A-32), a two-IFC .ifczip reads "not an IFC file" | medium | PRJ | estimator, lead (anyone who opens a failed version) | QA-S-058 | — | fixed | `6a083494` |
-| BUG-021 | A model scope whose expression doesn't parse is saved; every BoQ run on the model then fails with "Unexpected None at 8 in 'length >'" | medium | PRJ | estimator, lead (`editModels`); everyone who generates a BoQ on the model | QA-S-063 | — | open |  |
-| BUG-022 | The app has no way to rename a BoQ or change its description | medium | RUN | estimator, lead | QA-S-069 | — | open |  |
+| BUG-021 | A model scope whose expression doesn't parse is saved; every BoQ run on the model then fails with "Unexpected None at 8 in 'length >'" | medium | PRJ | estimator, lead (`editModels`); everyone who generates a BoQ on the model | QA-S-063 | — | fixed | `6d1cb676` |
+| BUG-022 | The app has no way to rename a BoQ or change its description | medium | RUN | estimator, lead | QA-S-069 | — | fixed | `c4e65201` |
 | BUG-023 | With library approval on, owners and library editors see "Promote" on a name answer, which is refused, and are never offered "Propose" | medium | RUN | owner, library editor | QA-S-082 | — | fixed | `13324b50` |
-| BUG-024 | A failed run shows the engine's parser text ("Generating failed: Unexpected '*' at 3 in '1 +* 2'") and nothing says which line or what to do | medium | RUN | estimator | QA-S-071, QA-S-109 | the SHEET area's finding that the API accepts a manual line with an unreadable formula | open |  |
-| BUG-025 | A library editor gets no preview in "Make it ours": the org's sample project is invisible to them | medium | LIB | library_editor | QA-S-087 | — | open |  |
+| BUG-024 | A failed run shows the engine's parser text ("Generating failed: Unexpected '*' at 3 in '1 +* 2'") and nothing says which line or what to do | medium | RUN | estimator | QA-S-071, QA-S-109 | the SHEET area's finding that the API accepts a manual line with an unreadable formula | fixed | `e75dc5c1` |
+| BUG-025 | A library editor gets no preview in "Make it ours": the org's sample project is invisible to them | medium | LIB | library_editor | QA-S-087 | — | fixed | `91f1dac7` |
 | BUG-026 | Library and setup-wizard previews on the sample project are billed processing minutes | medium | LIB | owner, admin, library_editor (whoever previews) | QA-S-087, QA-S-092 | — | fixed | `1a0c2042` |
-| BUG-027 | "Publish all" in the setup wizard stalls silently when the publisher can't edit the preview project | medium | LIB | library_editor (anyone without lead rights on the preview model's project) | QA-S-087 | — | open |  |
-| BUG-028 | A promoted name answer has no effect when the company dictionary already has an entry for that name | medium | LIB | library_editor, owner, admin (promote); every project using the dictionary | QA-S-094, QA-S-097 | — | open |  |
+| BUG-027 | "Publish all" in the setup wizard stalls silently when the publisher can't edit the preview project | medium | LIB | library_editor (anyone without lead rights on the preview model's project) | QA-S-087 | — | fixed | `80de23a2` |
+| BUG-028 | A promoted name answer has no effect when the company dictionary already has an entry for that name | medium | LIB | library_editor, owner, admin (promote); every project using the dictionary | QA-S-094, QA-S-097 | — | fixed | `02a17383` |
 | BUG-029 | A refused quantity (negative, letters, overflow) vanishes without a message | medium | SHEET | estimator | QA-S-111 | — | fixed | `c1892e5b` |
-| BUG-030 | A manual line with a bad formula saved through the API makes every Generate fail | medium | SHEET | estimator (API clients; any path that adds manual lines without the dialog's check) | QA-S-109 | — | open |  |
+| BUG-030 | A manual line with a bad formula saved through the API makes every Generate fail | medium | SHEET | estimator (API clients; any path that adds manual lines without the dialog's check) | QA-S-109 | — | fixed | `1e7fddba` |
 | BUG-031 | A line's unit can be edited to any text ("pcs", "furlong"): the unit registry isn't checked | medium | SHEET | estimator, lead | QA-S-107 | — | fixed | `16ea9cd6` |
-| BUG-032 | Importing a changed file of lines is refused whole (`409 duplicate_id`) instead of adding the changed rows | medium | SHEET | estimator | QA-S-110 | — | open |  |
-| BUG-033 | Two edits of one line within half a second: the earlier editor is not told their edit was overwritten | medium | SHEET | estimator (two people on one BoQ) | QA-S-114 | — | open |  |
+| BUG-032 | Importing a changed file of lines is refused whole (`409 duplicate_id`) instead of adding the changed rows | medium | SHEET | estimator | QA-S-110 | — | fixed | `052d6b68` |
+| BUG-033 | Two edits of one line within half a second: the earlier editor is not told their edit was overwritten | medium | SHEET | estimator (two people on one BoQ) | QA-S-114 | — | fixed | `4df4a499` |
 | BUG-034 | The one-line BoQ header overlaps itself at 1440 px: run figures under the status, the "Answer n questions" button over the other actions | medium | SHEET | estimator, lead (anyone on a BoQ at a 1280–1500 px window) | QA-S-064, QA-S-072, QA-S-076, QA-S-105, QA-S-119 | G-041 (marked fixed) | fixed | `5da70850` |
-| BUG-035 | The Viewer tab ignores the edits saved since the last run: "Edited" and "Code" colours (and the shared filter) disagree with the sheet until Generate | medium | SHEET | estimator, lead, viewer | QA-S-115 | — | open |  |
+| BUG-035 | The Viewer tab ignores the edits saved since the last run: "Edited" and "Code" colours (and the shared filter) disagree with the sheet until Generate | medium | SHEET | estimator, lead, viewer | QA-S-115 | — | fixed | `c6008244` |
 | BUG-036 | Downloading a just-saved version's Excel before its export job has run says "Not found, or you don't have access" | medium | VER | estimator (anyone who can see the BoQ) | QA-S-120 | — | fixed | `517932e5` |
 | BUG-037 | The alignment question says "Quantities do not change" and lists no affected line, yet answering "align" moves four BoQ lines | medium | FED | estimator (anyone answering questions) | QA-S-133 | — | fixed | `dcee9cd4` |
 | BUG-038 | A scope rule on a parent IFC class selects none of its subtypes: "exclude IfcFurnishingElement" leaves an IFC4 model's 35 furniture elements in | medium | FED | estimator, lead (BoQ scope), anyone editing a model's scope; library editors writing class selectors | QA-S-137 | — | fixed | `2c29707e` |
@@ -190,7 +192,7 @@ An estimate from each bug's suspected cause and suggested fix, not a measurement
 | BUG-043 | A pass whose end date is already past is saved as a permanent plan, with no error | medium | PLAN | platform admin | QA-S-164, QA-S-171 | — | fixed | `0ea2f615` |
 | BUG-044 | Unarchiving a company preset ignores the plan's company-preset limit | medium | PLAN | owner, admin, library editor on a plan with `libraryOrgPresets` (Free: 1 per kind) | QA-S-159 | — | fixed | `e36277ef` |
 | BUG-045 | An entitlement of more than 2,147,483,647 is accepted, then the org's entitlements answer 500 (and a plan with it 500s on save) | medium | ADM | platform admin (sets it); org owner and members (affected) | QA-S-171, QA-S-173 | — | fixed | `d9d4db1e` |
-| BUG-046 | Every new org's sample Duplex parse queues at the priority of a real upload on the one engine slot: sign-ups delay real parses | medium | ROB | everyone who uploads a model or generates while other firms sign up | QA-S-187 | — | open |  |
+| BUG-046 | Every new org's sample Duplex parse queues at the priority of a real upload on the one engine slot: sign-ups delay real parses | medium | ROB | everyone who uploads a model or generates while other firms sign up | QA-S-187 | — | fixed | `e277017a` |
 | BUG-047 | The Excel of a 25,000-line saved version takes 3.5 to 7 minutes on the one engine slot: every firm's parse and Generate waits behind it | medium | ROB | everyone who uploads or generates while a large BoQ is saved or exported | QA-S-184, QA-S-187 | — | open |  |
 | BUG-048 | Modal dialogs don't trap focus: Tab from the last control leaves the dialog for the page behind it | medium | UI | every role (keyboard and screen-reader users) | QA-S-191 | — | fixed | `65b683d4` |
 | BUG-049 | When the sheet's first lines request fails, the sheet shows "Loading lines…" for ever: no error, no retry | medium | UI | every project role | QA-S-192 | — | fixed | `08d9da24` |
@@ -207,7 +209,7 @@ An estimate from each bug's suspected cause and suggested fix, not a measurement
 | BUG-060 | A long file name isn't truncated in the model's versions table: the other columns go off screen | low | PRJ | everyone who opens a model page | QA-S-067 | — | fixed | `0b3aded3` |
 | BUG-061 | The project activity CSV's file name drops every non-ASCII letter of the project name | low | PRJ | lead, approver (who see Activity), org owner/admin | QA-S-067 | — | fixed | `16119d9f` |
 | BUG-062 | A corrupted entity line (E09) fails with a generic "Could not parse IFC model", naming no line | low | PRJ | estimator, lead | QA-S-058 | — | fixed | `0b299fff` |
-| BUG-063 | A version refused by the header check at `complete` (not an IFC: S14, E04, E08) never shows in "Needs you" | low | PRJ | estimator (the uploader) | QA-S-058 | — | open |  |
+| BUG-063 | A version refused by the header check at `complete` (not an IFC: S14, E04, E08) never shows in "Needs you" | low | PRJ | estimator (the uploader) | QA-S-058 | — | fixed | `d7e72fae` |
 | BUG-064 | An imperial project shows its quantities to six decimals ("2 875.686307 ft²") where the metric line is rounded (267.16 m²) | low | PRJ | everyone who reads an imperial BoQ (sheet, line detail, workbook, share) | QA-S-068 | — | fixed | `c98b6fbd` |
 | BUG-065 | In an imperial project the questions quote metric quantities ("the file gives the volume as 2.011 m³") | low | PRJ | estimator, lead (who answer questions) | QA-S-068 | — | fixed | `6c234349` |
 | BUG-066 | A double click on "Create BoQ" creates two BoQs | low | RUN | estimator | QA-S-069 | — | fixed | `b988cfaa` |
@@ -220,7 +222,7 @@ An estimate from each bug's suspected cause and suggested fix, not a measurement
 | BUG-073 | No upper bound on a quantity: 20 digits are saved and silently rounded | low | SHEET | estimator | QA-S-111 | — | fixed | `1593672c` |
 | BUG-074 | "Add a line": after picking a code, its list opens again over Save and the field reads empty | low | SHEET | estimator | QA-S-109 | — | fixed | `52a4c924` |
 | BUG-075 | Pasting more than 10,000 characters into a description is cut silently | low | SHEET | estimator | QA-S-112 | — | fixed | `d80b4618` |
-| BUG-076 | The orphan-edit question names the line by its raw key ("walls \| Foundation - Concrete (435mm) \| True \| \| m²") | low | SHEET | estimator | QA-S-108, QA-S-113 | — | open |  |
+| BUG-076 | The orphan-edit question names the line by its raw key ("walls \| Foundation - Concrete (435mm) \| True \| \| m²") | low | SHEET | estimator | QA-S-108, QA-S-113 | — | fixed | `891bb6a3` |
 | BUG-077 | A version label that differs only by case ("c" beside "C") is accepted as a new label | low | VER | estimator (anyone who saves a version) | QA-S-122 | — | fixed | `26640572` |
 | BUG-078 | A saved version opened read-only keeps the working version's actions and notices in the header | low | VER | lead, estimator (anyone with `editBoqs`/`saveVersion`) | QA-S-123 | — | fixed | `919f34a6` |
 | BUG-079 | Review emails leave out who asked and what the reviewer asked for | low | VER | approver (review request), estimator (changes requested) | QA-S-124, QA-S-125 | G-009 (fixed: project, message and open questions are now in the request; this is what is still missing) | fixed | `aec89d91` |
@@ -261,19 +263,23 @@ An estimate from each bug's suspected cause and suggested fix, not a measurement
 | BUG-114 | The confirmation for clearing a name answer doesn't say that its project-dictionary entry is removed too | low | RUN | estimator, lead | — (found while fixing BUG-008) | — | fixed | `3f1d3fdf` |
 | BUG-115 | Text inputs across the app (about 40 files) cut an over-long paste to their `maxLength` without a word | low | UI | everyone | — (found while fixing BUG-075) | — | fixed | `70675ab9` |
 | BUG-116 | The Excel edits import previews a quantity of 10^12 or more as fine, then the apply is refused as a whole | low | EXP | estimator, lead | — (found while fixing BUG-073) | — | fixed | `99a93ea2` |
-| BUG-117 | A signed-out visit to an app URL, a stale sign-in hint and the takeover question still log a console error (401, 409): the rest of BUG-053 | low | AUTH | everyone | QA-S-004 | — | open |  |
+| BUG-117 | A signed-out visit to an app URL, a stale sign-in hint and the takeover question still log a console error (401, 409): the rest of BUG-053 | low | AUTH | everyone | QA-S-004 | — | fixed | `69555d4b` |
 | BUG-118 | The Versions tab offers the download of an export that is still being written: the app rest of BUG-036 | low | EXP | estimator, lead | QA-S-120b | — | fixed | `81b0db8d` |
-| BUG-119 | A change report whose file is not written yet answers 404, as exports did before BUG-036 | low | EXP | estimator, lead | — (found while fixing BUG-036) | — | open |  |
-| BUG-120 | A user's own Generate or upload on the sample project is metered, although BR-62 reads "the sample project's jobs" | low | BIL | admin | — (found while fixing BUG-026) | — | open |  |
-| BUG-121 | A damaged entity line that nothing references is dropped without a word: the model parses and its element is simply missing | medium | PRJ | estimator, lead | — (found while fixing BUG-062) | — | open |  |
-| BUG-122 | Descriptions outside MEP still print "-" for a missing type name ("Column, -") | low | BOQ | estimator, QS (and the client who reads the BoQ) | — (found while fixing BUG-107) | — | open |  |
-| BUG-123 | WebKit: after Escape in a sheet cell editor the focus lands on the page, not the grid | low | UI | everyone (keyboard users) | QA-S-191 | — | open |  |
-| BUG-124 | Settings › Members: the invite's project checkbox overlaps the "Members" heading | low | UI | admin | QA-S-189-190 | — | open |  |
-| BUG-125 | The "newer preset version" banner fails the accessibility check: list items inside a list with `role="status"` | low | UI | everyone (screen-reader users) | QA-S-189-190 | — | open |  |
-| BUG-126 | Some disabled actions give no reason (QA-S-194) | low | UI | everyone | QA-S-194 | — | open |  |
-| BUG-127 | A company rule set that holds its own copy of the "Unknown objects" rule counts every built element since class selectors take subtypes (BUG-038) | medium | LIB | lead, estimator | — (found in the exit check of batch 5) | — | open |  |
-| BUG-128 | Renaming a slot doesn't see the slots of a patch's parent rule set, so a rename onto a parent's slot is not refused | low | LIB | lead | — (found while fixing BUG-071) | — | open |  |
-| BUG-129 | An export prints "Edited quantity: None" for a flagged edit | low | EXP | estimator, QS | — (found while fixing BUG-080) | — | open |  |
+| BUG-119 | A change report whose file is not written yet answers 404, as exports did before BUG-036 | low | EXP | estimator, lead | — (found while fixing BUG-036) | — | fixed | `5a275d22` |
+| BUG-120 | A user's own Generate or upload on the sample project is metered, although BR-62 reads "the sample project's jobs" | low | BIL | admin | — (found while fixing BUG-026) | — | fixed | `6595e1ed` |
+| BUG-121 | A damaged entity line that nothing references is dropped without a word: the model parses and its element is simply missing | medium | PRJ | estimator, lead | — (found while fixing BUG-062) | — | fixed | `d73b253a` |
+| BUG-122 | Descriptions outside MEP still print "-" for a missing type name ("Column, -") | low | BOQ | estimator, QS (and the client who reads the BoQ) | — (found while fixing BUG-107) | — | fixed | `d29405e2` |
+| BUG-123 | WebKit: after Escape in a sheet cell editor the focus lands on the page, not the grid | low | UI | everyone (keyboard users) | QA-S-191 | — | fixed | `d9dde7f6` |
+| BUG-124 | Settings › Members: the invite's project checkbox overlaps the "Members" heading | low | UI | admin | QA-S-189-190 | — | cannot reproduce | `8fb3773b` |
+| BUG-125 | The "newer preset version" banner fails the accessibility check: list items inside a list with `role="status"` | low | UI | everyone (screen-reader users) | QA-S-189-190 | — | fixed | `8cc8ad2a` |
+| BUG-126 | Some disabled actions give no reason (QA-S-194) | low | UI | everyone | QA-S-194 | — | fixed | `9941593e` |
+| BUG-127 | A company rule set that holds its own copy of the "Unknown objects" rule counts every built element since class selectors take subtypes (BUG-038) | medium | LIB | lead, estimator | — (found in the exit check of batch 5) | — | fixed | `c38fbc09` |
+| BUG-128 | Renaming a slot doesn't see the slots of a patch's parent rule set, so a rename onto a parent's slot is not refused | low | LIB | lead | — (found while fixing BUG-071) | — | fixed | `cf4e255d` |
+| BUG-129 | An export prints "Edited quantity: None" for a flagged edit | low | EXP | estimator, QS | — (found while fixing BUG-080) | — | fixed | `60edc4ff` |
+| BUG-130 | A Retry within about 3 seconds of Generate is swallowed: the API replays the first run | low | RUN | estimator | — (found while fixing BUG-024) | — | open |  |
+| BUG-131 | A model line the IFC parser leaves out for a reason other than damaged bytes is dropped with only a log entry | medium | PRJ | estimator, lead | — (found while fixing BUG-121) | — | open |  |
+| BUG-132 | An expected 404 (a bad invitation link, a project that isn't there) logs a console error and counts as an unexpected 4xx | low | UI | everyone | QA-S-189-190 | — | open |  |
+| BUG-133 | The rule editor's plain-language sentence doesn't say when a class selector is "exactly these kinds" | low | LIB | lead | — (found while fixing BUG-127) | — | open |  |
 
 ## 3. Bug details
 
@@ -480,7 +486,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-012 · A stale setup link shows the normal form, then an ambiguous error and no way to ask for a new link
 
-- **Severity:** medium · **Area:** AUTH · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** AUTH · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `3f9b69ca` a setup or reset link that can't be used says so in place of the form and offers a new link; on submit the link and the password are told apart; `b21858a9` a stale setup link is a 200 with a stale marker, and the password rule has its own code (API); `e1c9c946` the setup page reads a stale link from the 200's marker and the password rule from its own code (app). Regression test in the fix's commit; the bug's QA script was re-run where one exists. Contract note C124: an unusable token answers `200 {"stale": true}` and nothing else (it still counts toward the rate limit); the password rule has its own code.
 - **Found as:** `AUTH-2` in `docs/review/qa/results/AUTH.md`
 - **Role:** new user from an operator setup link (also reset links)
 - **Scenario:** QA-S-003
@@ -530,7 +537,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-015 · A member of an org that requires two-step sign-in is not led to enrolment: every panel shows the error with a useless "Try again"
 
-- **Severity:** medium · **Area:** AUTH · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** AUTH · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `4ed51763` a member of an org that requires two-step sign-in is taken to the account page's two-step section, shown alone with the way back once it is on. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** `AUTH-6` in `docs/review/qa/results/AUTH.md`
 - **Role:** member (any role) without two-step sign-in, in an org with `requireMfa`
 - **Scenario:** QA-S-011
@@ -597,7 +605,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-019 · A queued or processing parse can't be cancelled in the app (API only)
 
-- **Severity:** medium · **Area:** PRJ · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** PRJ · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `9e1e9156` whoever may upload cancels a queued or processing parse on the version page and the Models page. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** `PRJ-3` in `docs/review/qa/results/PRJ.md`
 - **Role:** estimator, lead (`editModels`)
 - **Scenario:** QA-S-060
@@ -630,7 +639,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-021 · A model scope whose expression doesn't parse is saved; every BoQ run on the model then fails with "Unexpected None at 8 in 'length >'"
 
-- **Severity:** medium · **Area:** PRJ · **Effort:** small · **Status:** open
+- **Severity:** medium · **Area:** PRJ · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `6d1cb676` a model scope whose expression or regex can't be read is refused when saved; `fc99d115` the scope preview gives an unreadable expression's reason alone, as before. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** `PRJ-10` in `docs/review/qa/results/PRJ.md`
 - **Role:** estimator, lead (`editModels`); everyone who generates a BoQ on the model
 - **Scenario:** QA-S-063
@@ -646,7 +656,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-022 · The app has no way to rename a BoQ or change its description
 
-- **Severity:** medium · **Area:** RUN · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** RUN · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `c4e65201` a BoQ is renamed and its description changed from the BoQ's menu; Setup shows the description. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** `RUN-2` in `docs/review/qa/results/RUN.md`
 - **Role:** estimator, lead
 - **Scenario:** QA-S-069
@@ -679,7 +690,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-024 · A failed run shows the engine's parser text ("Generating failed: Unexpected '*' at 3 in '1 +* 2'") and nothing says which line or what to do
 
-- **Severity:** medium · **Area:** RUN · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** RUN · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `e75dc5c1` a run that meets a formula it can't read says where it is and what to do; `f0620349` a failed run's error is read with the engine's details; `fd5e98c6` QA-S-071 reaches a failed run through a stored scope; QA-S-072 expects 'Wall, 300 mm'; `d2662e21` an unreadable formula is worded from its details, in the run header and where a manual line is saved (app). Regression test in the fix's commit; the bug's QA script was re-run where one exists. Contract note C121. The header's link goes to the BoQ's Setup tab, not straight to the rule set.
 - **Found as:** `RUN-7` in `docs/review/qa/results/RUN.md`; the same defect was also written up as `SHEET-5` (`results/SHEET.md`: Formula errors are shown as raw engine text ("slot manual_formula: Unexpected None at 25 …"))
 - **Role:** estimator
 - **Scenario:** QA-S-071, QA-S-109
@@ -697,7 +709,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-025 · A library editor gets no preview in "Make it ours": the org's sample project is invisible to them
 
-- **Severity:** medium · **Area:** LIB · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** LIB · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `91f1dac7` a library editor opens the org's sample projects as a viewer, so the wizard previews on the sample. Regression test in the fix's commit; the bug's QA script was re-run where one exists. Decision D319: a library editor is a viewer on the org's sample projects.
 - **Found as:** `LIB-1` in `docs/review/qa/results/LIB.md`
 - **Role:** library_editor
 - **Scenario:** QA-S-087
@@ -730,7 +743,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-027 · "Publish all" in the setup wizard stalls silently when the publisher can't edit the preview project
 
-- **Severity:** medium · **Area:** LIB · **Effort:** small · **Status:** open
+- **Severity:** medium · **Area:** LIB · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `80de23a2` Publish all offers the preview project only to someone who can edit it, and a failure after publishing is shown. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** `LIB-3` in `docs/review/qa/results/LIB.md`
 - **Role:** library_editor (anyone without lead rights on the preview model's project)
 - **Scenario:** QA-S-087
@@ -746,7 +760,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-028 · A promoted name answer has no effect when the company dictionary already has an entry for that name
 
-- **Severity:** medium · **Area:** LIB · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** LIB · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `02a17383` a name answer's entry is put before the dictionary's older entries, so it applies. Regression test in the fix's commit; the bug's QA script was re-run where one exists. The answer's entry is put before the dictionary's older entries; the older entry stays for what else it matches.
 - **Found as:** `LIB-7` in `docs/review/qa/results/LIB.md`
 - **Role:** library_editor, owner, admin (promote); every project using the dictionary
 - **Scenario:** QA-S-094, QA-S-097
@@ -779,7 +794,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-030 · A manual line with a bad formula saved through the API makes every Generate fail
 
-- **Severity:** medium · **Area:** SHEET · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** SHEET · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `1e7fddba` a manual line's unreadable formula is refused when saved, and a stored one flags its line; `d2662e21` an unreadable formula is worded from its details, in the run header and where a manual line is saved (app). Regression test in the fix's commit; the bug's QA script was re-run where one exists. Contract note C120 (`400 invalid_formula`), checked through the engine's `expr-check`; a formula stored before the fix flags its line instead of failing the run.
 - **Found as:** `SHEET-4` in `docs/review/qa/results/SHEET.md`
 - **Role:** estimator (API clients; any path that adds manual lines without the dialog's check)
 - **Scenario:** QA-S-109
@@ -812,7 +828,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-032 · Importing a changed file of lines is refused whole (`409 duplicate_id`) instead of adding the changed rows
 
-- **Severity:** medium · **Area:** SHEET · **Effort:** small · **Status:** open
+- **Severity:** medium · **Area:** SHEET · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `052d6b68` importing a changed file of lines adds the changed rows; the rows already there are left out and counted; `e4f9a20c` the line import says how many rows the BoQ already has and leaves out (app). Regression test in the fix's commit; the bug's QA script was re-run where one exists. Contract note C125 (`stats.existing`).
 - **Found as:** `SHEET-8` in `docs/review/qa/results/SHEET.md`
 - **Role:** estimator
 - **Scenario:** QA-S-110
@@ -828,7 +845,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-033 · Two edits of one line within half a second: the earlier editor is not told their edit was overwritten
 
-- **Severity:** medium · **Area:** SHEET · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** SHEET · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `4df4a499` the earlier of two editors of a line is told also when the other's save comes while theirs is still out. Regression test in the fix's commit; the bug's QA script was re-run where one exists. The whole bug was the app's.
 - **Found as:** `SHEET-9` in `docs/review/qa/results/SHEET.md`
 - **Role:** estimator (two people on one BoQ)
 - **Scenario:** QA-S-114
@@ -865,7 +883,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-035 · The Viewer tab ignores the edits saved since the last run: "Edited" and "Code" colours (and the shared filter) disagree with the sheet until Generate
 
-- **Severity:** medium · **Area:** SHEET · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** SHEET · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `c6008244` the Viewer tab reads the sheet's lines: edits saved since the run colour, code and filter at once; a saved version and an earlier run show their own. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** `SHEET-14` in `docs/review/qa/results/SHEET.md`
 - **Role:** estimator, lead, viewer
 - **Scenario:** QA-S-115
@@ -1068,7 +1087,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-046 · Every new org's sample Duplex parse queues at the priority of a real upload on the one engine slot: sign-ups delay real parses
 
-- **Severity:** medium · **Area:** ROB · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** ROB · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `e277017a` a new org's sample parse and first run queue behind every job a person asked for. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** `ROB-1` in `docs/review/qa/results/ROB.md`
 - **Role:** everyone who uploads a model or generates while other firms sign up
 - **Scenario:** QA-S-187
@@ -1101,6 +1121,7 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 ### BUG-048 · Modal dialogs don't trap focus: Tab from the last control leaves the dialog for the page behind it
 
 - **Severity:** medium · **Area:** UI · **Effort:** medium · **Status:** fixed
+- **Follow-up (2026-12-07, `bf1e8de5`):** on WebKit a dialog opened from a menu could keep focus on the menu item (Base UI queues one focus per frame); `settleFocusIn` in the shared dialogs. It never reproduced before the fix, so it rests on a unit test of the race and three clean QA-S-191 runs.
 - **Resolution (2026-12-07):** `65b683d4` Tab stays inside a modal dialog, in the keydown itself. Regression test in the fix's commit where a unit, engine or Java test fits; a layout bug only a browser can show is pinned by its QA script. The bug's QA script was re-run.
 - **Found as:** `UI-1` in `docs/review/qa/results/UI.md`
 - **Role:** every role (keyboard and screen-reader users)
@@ -1357,7 +1378,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-063 · A version refused by the header check at `complete` (not an IFC: S14, E04, E08) never shows in "Needs you"
 
-- **Severity:** low · **Area:** PRJ · **Effort:** medium · **Status:** open
+- **Severity:** low · **Area:** PRJ · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `d7e72fae` an upload refused by the header check at complete shows in Needs you; `ca25cff4` an upload that expired (the 24 h sweep or a late complete) shows in Needs you. Regression test in the fix's commit; the bug's QA script was re-run where one exists. Also an upload that expired (the 24 h sweep or a late `complete`).
 - **Found as:** `PRJ-9` in `docs/review/qa/results/PRJ.md`
 - **Role:** estimator (the uploader)
 - **Scenario:** QA-S-058
@@ -1577,7 +1599,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-076 · The orphan-edit question names the line by its raw key ("walls | Foundation - Concrete (435mm) | True |  | m²")
 
-- **Severity:** low · **Area:** SHEET · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** SHEET · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `891bb6a3` the orphan-edit question names the line as the sheet did, not by its raw key (engine, API); `c4d4983f` an edit whose line is gone is named by its description (app). Regression test in the fix's commit; the bug's QA script was re-run where one exists. Contract note C126. The question's id is unchanged; an edit saved before the fix is named by its key until it is saved again.
 - **Found as:** `SHEET-13` in `docs/review/qa/results/SHEET.md`
 - **Role:** estimator
 - **Scenario:** QA-S-108, QA-S-113
@@ -2279,7 +2302,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-117 · A signed-out visit to an app URL, a stale sign-in hint and the takeover question still log a console error (401, 409): the rest of BUG-053
 
-- **Severity:** low · **Area:** AUTH · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** AUTH · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `69555d4b` "nobody is signed in" and the takeover question can be asked for as 200 answers (API); `3d5cf1b9` the app asks for the session and the takeover question as 200 answers (app). Regression test in the fix's commit; the bug's QA script was re-run where one exists. Additive (D321, C127): the old 401 and 409 stay for every other client. The app asks `/auth/session`, which answers 200 for nobody signed in; the sign-in sends `askTakeover`.
 - **Found as:** a side finding of fix batches 2 and 3 (2026-12-07).
 - **Role:** everyone
 - **Scenario:** QA-S-004
@@ -2312,7 +2336,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-119 · A change report whose file is not written yet answers 404, as exports did before BUG-036
 
-- **Severity:** low · **Area:** EXP · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** EXP · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `5a275d22` a change report that is not written yet answers 409 diff_not_ready with the job's status; `b6e6ef1f` a change report that is not written yet says so (app). Regression test in the fix's commit; the bug's QA script was re-run where one exists. Contract note C123 (`409 diff_not_ready`), also for the change report's lines, elements and export.
 - **Found as:** a side finding of fix batches 2 and 3 (2026-12-07).
 - **Role:** estimator, lead
 - **Scenario:** — (found while fixing BUG-036)
@@ -2328,7 +2353,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-120 · A user's own Generate or upload on the sample project is metered, although BR-62 reads "the sample project's jobs"
 
-- **Severity:** low · **Area:** BIL · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** BIL · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `6595e1ed` on a sample project the work on the sample's own model is not metered, an uploaded model's is. Regression test in the fix's commit; the bug's QA script was re-run where one exists. Decision D320, and BR-62's text corrected: work that reads only the sample's seeded model is free, whoever asks; a model uploaded to a sample project is metered, its preview too (free since BUG-026 until now).
 - **Found as:** a side finding of fix batches 2 and 3 (2026-12-07).
 - **Role:** admin
 - **Scenario:** — (found while fixing BUG-026)
@@ -2344,7 +2370,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-121 · A damaged entity line that nothing references is dropped without a word: the model parses and its element is simply missing
 
-- **Severity:** medium · **Area:** PRJ · **Effort:** medium · **Status:** open
+- **Severity:** medium · **Area:** PRJ · **Effort:** medium · **Status:** fixed
+- **Resolution (2026-12-07):** `d73b253a` a model that lost an entity to a damaged line fails as corrupt_file, naming the line. Regression test in the fix's commit; the bug's QA script was re-run where one exists. Decision D317. A line the parser leaves out for another reason than damaged bytes is still only logged: BUG-131.
 - **Found as:** a side finding of fix batches 4 and 5 (2026-12-07).
 - **Role:** estimator, lead
 - **Scenario:** — (found while fixing BUG-062)
@@ -2360,7 +2387,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-122 · Descriptions outside MEP still print "-" for a missing type name ("Column, -")
 
-- **Severity:** low · **Area:** BOQ · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** BOQ · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `d29405e2` a missing type name is left out of a description, not printed as a dash; `a4b73a66` a covering without a predefined type reads as 'Covering', not as a dash; `fd5e98c6` QA-S-071 reaches a failed run through a stored scope; QA-S-072 expects 'Wall, 300 mm'. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** a side finding of fix batches 4 and 5 (2026-12-07).
 - **Role:** estimator, QS (and the client who reads the BoQ)
 - **Scenario:** — (found while fixing BUG-107)
@@ -2376,7 +2404,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-123 · WebKit: after Escape in a sheet cell editor the focus lands on the page, not the grid
 
-- **Severity:** low · **Area:** UI · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** UI · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `d9dde7f6` Escape in a sheet cell editor hands focus to the grid at once, not a frame later. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** a side finding of fix batches 4 and 5 (2026-12-07).
 - **Role:** everyone (keyboard users)
 - **Scenario:** QA-S-191
@@ -2392,7 +2421,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-124 · Settings › Members: the invite's project checkbox overlaps the "Members" heading
 
-- **Severity:** low · **Area:** UI · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** UI · **Effort:** small · **Status:** cannot reproduce
+- **Cannot reproduce (2026-12-07):** the overlap was the QA script measuring the content of a closed `<details>` (Chromium gives it boxes); the script was corrected in `8fb3773b` and its overlap checks pass. No code change.
 - **Found as:** a side finding of fix batches 4 and 5 (2026-12-07).
 - **Role:** admin
 - **Scenario:** QA-S-189-190
@@ -2408,7 +2438,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-125 · The "newer preset version" banner fails the accessibility check: list items inside a list with `role="status"`
 
-- **Severity:** low · **Area:** UI · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** UI · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `8cc8ad2a` the newer-preset banner's status role is on a wrapper, so its list keeps its items; the same for the plan impact list. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** a side finding of fix batches 4 and 5 (2026-12-07).
 - **Role:** everyone (screen-reader users)
 - **Scenario:** QA-S-189-190
@@ -2424,7 +2455,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-126 · Some disabled actions give no reason (QA-S-194)
 
-- **Severity:** low · **Area:** UI · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** UI · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `9941593e` a disabled action says why, by its level, through the shared Button; `9a3e811c` the remaining disabled actions say why: dialogs' submits, row arrows and removes, model rename, Mark all read. Regression test in the fix's commit; the bug's QA script was re-run where one exists. Decision D318 and the design guideline on disabled actions: a primary shows the reason as text beside it, any other level stays focusable and shows it in its tooltip. In dialog footers the reason sits between Cancel and the submit; that placement was not looked at in a browser.
 - **Found as:** a side finding of fix batches 4 and 5 (2026-12-07).
 - **Role:** everyone
 - **Scenario:** QA-S-194
@@ -2440,7 +2472,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-127 · A company rule set that holds its own copy of the "Unknown objects" rule counts every built element since class selectors take subtypes (BUG-038)
 
-- **Severity:** medium · **Area:** LIB · **Effort:** small · **Status:** open
+- **Severity:** medium · **Area:** LIB · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `c38fbc09` a class selector can say exactly these classes, for copies of the old Unknown objects rule; `9082bf48` the rule editor keeps a class selector's 'exact' and offers it as 'Exactly these kinds' (app). Regression test in the fix's commit; the bug's QA script was re-run where one exists. Decision D316: a class selector gains `exact: true` and the shipped rule uses it; the rule editor keeps and offers it. **Stored company rule sets are neither migrated nor flagged** (published versions are immutable): a copy of the old "Unknown objects" rule still counts every built element. It is a known limitation with a read-only query for an operator in `docs/product/known-limitations.md`; the query was not run against the pilot.
 - **Found as:** a side finding of fix batches 4 and 5 (2026-12-07).
 - **Role:** lead, estimator
 - **Scenario:** — (found in the exit check of batch 5)
@@ -2456,7 +2489,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-128 · Renaming a slot doesn't see the slots of a patch's parent rule set, so a rename onto a parent's slot is not refused
 
-- **Severity:** low · **Area:** LIB · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** LIB · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `cf4e255d` renaming a slot onto a slot of a rule set it extends is refused; `299b49b7` a slot rename in a rule set that extends another names the parent's version, and a taken name says so (app). Regression test in the fix's commit; the bug's QA script was re-run where one exists. Contract note C122.
 - **Found as:** a side finding of fix batches 4 and 5 (2026-12-07).
 - **Role:** lead
 - **Scenario:** — (found while fixing BUG-071)
@@ -2472,7 +2506,8 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 
 ### BUG-129 · An export prints "Edited quantity: None" for a flagged edit
 
-- **Severity:** low · **Area:** EXP · **Effort:** small · **Status:** open
+- **Severity:** low · **Area:** EXP · **Effort:** small · **Status:** fixed
+- **Resolution (2026-12-07):** `60edc4ff` an edit that takes the quantity away reads 'quantity to be confirmed' in an export's calculation. Regression test in the fix's commit; the bug's QA script was re-run where one exists.
 - **Found as:** a side finding of fix batches 4 and 5 (2026-12-07).
 - **Role:** estimator, QS
 - **Scenario:** — (found while fixing BUG-080)
@@ -2485,6 +2520,70 @@ Paths in a bug's evidence that start with `scripts/`, `evidence/`, `screenshots/
 - **Suspected cause:** the note builder formats a missing value.
 - **Suggested fix:** leave the part out when the edit has no quantity.
 - **Regression test:** `test_export_formats.py`.
+
+### BUG-130 · A Retry within about 3 seconds of Generate is swallowed: the API replays the first run
+
+- **Severity:** low · **Area:** RUN · **Effort:** small · **Status:** open
+- **Found as:** a side finding of fix batch 6 (2026-12-07).
+- **Role:** estimator
+- **Scenario:** — (found while fixing BUG-024)
+- **Related gap:** —
+- **Steps to reproduce:** 1. Generate a BoQ that fails at once. 2. Press Retry within 3 seconds.
+- **Script:** none yet.
+- **Expected:** a new run starts.
+- **Actual:** nothing happens: `api/idempotency.ts` reuses the key and the API answers with the first run.
+- **Evidence:** the fixing agents' reports; not run as a QA scenario.
+- **Suspected cause:** the idempotency key's window covers a deliberate retry.
+- **Suggested fix:** a new key for an explicit Retry.
+- **Regression test:** an app unit test of the key; QA-S-071.
+
+### BUG-131 · A model line the IFC parser leaves out for a reason other than damaged bytes is dropped with only a log entry
+
+- **Severity:** medium · **Area:** PRJ · **Effort:** medium · **Status:** open
+- **Found as:** a side finding of fix batch 6 (2026-12-07).
+- **Role:** estimator, lead
+- **Scenario:** — (found while fixing BUG-121)
+- **Related gap:** —
+- **Steps to reproduce:** 1. Upload a file with an entity line the parser cannot instantiate although its bytes are readable text (a generated edge case from a public sample).
+- **Script:** none yet.
+- **Expected:** the version fails or carries a warning naming the line (nothing is silently dropped).
+- **Actual:** the model parses; the line is named only in the worker's log.
+- **Evidence:** the fixing agents' reports; not run as a QA scenario.
+- **Suspected cause:** BUG-121's check looks for non-text bytes only.
+- **Suggested fix:** compare the file's entity count with the parsed model's and name the missing ids.
+- **Regression test:** an engine test with a generated edge-case file.
+
+### BUG-132 · An expected 404 (a bad invitation link, a project that isn't there) logs a console error and counts as an unexpected 4xx
+
+- **Severity:** low · **Area:** UI · **Effort:** small · **Status:** open
+- **Found as:** a side finding of fix batch 6 (2026-12-07).
+- **Role:** everyone
+- **Scenario:** QA-S-189-190
+- **Related gap:** —
+- **Steps to reproduce:** 1. Open `/invite/not-a-token`, or the URL of a project that doesn't exist.
+- **Script:** none yet.
+- **Expected:** the page says the link or project isn't there; no console error for the expected answer.
+- **Actual:** the browser logs the failed request (`GET /invitations/not-a-token` 404); three checks of QA-S-189-190 fail in each browser (the third is the Report-Only CSP `connect-src` report for geometry requests, a local artifact to confirm). The same kind: `401 mfa_required` on the sign-in of a two-step account.
+- **Evidence:** the fixing agents' reports; not run as a QA scenario.
+- **Suspected cause:** the API answers an expected miss with an error status, as BUG-117's cases did.
+- **Suggested fix:** the same 200-with-a-marker answer for the invitation probe; decide whether a not-found project should stay a 404.
+- **Regression test:** QA-S-189-190 14/14.
+
+### BUG-133 · The rule editor's plain-language sentence doesn't say when a class selector is "exactly these kinds"
+
+- **Severity:** low · **Area:** LIB · **Effort:** small · **Status:** open
+- **Found as:** a side finding of fix batch 6 (2026-12-07).
+- **Role:** lead
+- **Scenario:** — (found while fixing BUG-127)
+- **Related gap:** —
+- **Steps to reproduce:** 1. Tick "Exactly these kinds, not their subtypes" on a rule. 2. Read the rule's sentence.
+- **Script:** none yet.
+- **Expected:** the sentence says it.
+- **Actual:** the sentence reads as without the tick.
+- **Evidence:** the fixing agents' reports; not run as a QA scenario.
+- **Suspected cause:** `story.ts` composes the sentence without `exact`.
+- **Suggested fix:** add the wording.
+- **Regression test:** `story.test.ts`.
 
 ## 4. Scenario results
 

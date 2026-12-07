@@ -4,13 +4,7 @@
     "running",
     "complete"
   ],
-  "emptySeen": [
-    {
-      "ms": 1382,
-      "header": "none",
-      "api": "queued"
-    }
-  ],
+  "emptySeen": [],
   "stats": {
     "elements": 239,
     "measuredElements": 150,
@@ -19,12 +13,12 @@
     "lines": 44,
     "flaggedLines": 5,
     "decisionsApplied": 0,
-    "durationMs": 714,
+    "durationMs": 177,
     "questions": 3,
     "blockingQuestions": 0,
     "warnings": 1
   },
-  "durationS": 13.137,
+  "durationS": 0.701,
   "diffs": [],
   "handDiffs": [],
   "usage": "run:succeeded",
