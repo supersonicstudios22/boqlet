@@ -2025,7 +2025,7 @@
         "nominal_size",
         "IF(p.lines_by_storey, storey, \"\")"
       ],
-      "description": "{expr: LABEL(ifc_class)}{expr: IF(predefined_type = NULL, \"\", \", \" + LOWER(LABEL(predefined_type)))}{expr: IF(nominal_size = NULL, \"\", \", \" + nominal_size)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "description": "{expr: LABEL(ifc_class)}{expr: IF(predefined_type = NULL OR predefined_type = \"NOTDEFINED\" OR predefined_type = \"USERDEFINED\", \"\", \", \" + LOWER(LABEL(predefined_type)))}{expr: IF(nominal_size = NULL, \"\", \", \" + nominal_size)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
       "claims": [
         "body"
       ],

@@ -435,3 +435,23 @@ def test_mep_lines_read_as_items_not_as_ifc_classes_with_dashes():
             d = l["description"]
             assert not d.startswith("Ifc") and " - " not in f" {d} " and "-," not in d and d == d.strip(), d
             assert l["key"].split(" | ")[1].startswith("Ifc")           # the key still holds the class
+
+
+def test_the_mep_descriptions_name_only_what_the_model_gives():
+    """BUG-107: each part of the pipes and MEP items descriptions is printed when the element has it; a predefined
+    type the schema's "not defined" stands for is no part."""
+    from ifc_boq.expr import Expr
+    from ifc_boq.templates import render
+    rules, _ = presets.load_rule_set("as-modelled")
+    text = {r["id"]: r["description"] for r in rules["items"] if r["id"] in ("pipes", "mep-items")}
+    blank = {"p": {"lines_by_storey": False}, "storey": "L1", "nominal_size": None, "system": None, "predefined_type": None}
+
+    def said(rule, **fields):
+        return render(text[rule], Expr(), {**blank, **fields})
+
+    assert said("mep-items", ifc_class="IfcBoiler") == "Boiler"
+    assert said("mep-items", ifc_class="IfcLightFixture", predefined_type="NOTDEFINED") == "Light fixture"
+    assert said("mep-items", ifc_class="IfcValve", predefined_type="USERDEFINED", nominal_size="DN50") == "Valve, DN50"
+    assert said("mep-items", ifc_class="IfcBoiler", predefined_type="WATER") == "Boiler, water"
+    assert said("pipes", ifc_class="IfcPipeSegment") == "Pipe segment"
+    assert said("pipes", ifc_class="IfcPipeSegment", nominal_size="DN50", system="Heating") == "Pipe segment DN50, system Heating"
