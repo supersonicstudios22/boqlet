@@ -73,3 +73,24 @@ def test_dictionary_template_splits_spellings_on_the_bar_with_or_without_spaces(
     assert result["problems"] == [], result["problems"]
     assert [entry["match"] for entry in added] == [
         {"exact": ["Opeka", "Цигла"]}, {"contains": ["Tegla", "Тегла"]}, {"regex": "^(a|b)$"}]
+
+
+def test_a_code_without_a_short_name_is_a_problem_in_the_import_and_the_check():
+    """BUG-068: a code needs a title; an empty 'Short name' is listed like a missing code, and never checks clean."""
+    entry = next(entry for entry in presets.classifications().values() if entry["available"])
+    doc = {"codeList": entry["codeList"], "map": entry["map"]}
+    data = {"kind": "classification", "doc": doc}
+    book = load_workbook(BytesIO(templates.write(data)))
+    book["Codes"].append(["QA.8", None])
+    book["Codes"].append(["QA.9", "   "])
+    row = book["Codes"].max_row
+    output = BytesIO()
+    book.save(output)
+    book.close()
+    result = templates.read(data, output.getvalue())
+    assert [(p.get("sheet"), p.get("row"), p.get("column"), p["message"]) for p in result["problems"]] == [
+        ("Codes", row - 1, "B", "Code QA.8 has no short name."), ("Codes", row, "B", "Code QA.9 has no short name.")]
+    assert not any(code["code"].startswith("QA.") for code in result["doc"]["codeList"]["codes"])
+
+    untitled = {**doc, "codeList": {**doc["codeList"], "codes": doc["codeList"]["codes"] + [{"code": "QA.8", "title": " "}]}}
+    assert presets.check("classifications", untitled) == ["code 'QA.8' has no title"]

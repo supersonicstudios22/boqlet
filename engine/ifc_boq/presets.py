@@ -425,6 +425,7 @@ def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None =
                 problems.extend(f"code '{entry['code']}': {problem}" for problem in check_item_text(template, fields))
         codes = [c["code"] for c in cl["codes"]]
         known = set(codes)
+        problems += [f"code '{c['code']}' has no title" for c in cl["codes"] if not c["title"].strip()]
         problems += [f"code '{c}' appears more than once" for c in sorted({c for c in codes if codes.count(c) > 1})]
         problems += [f"code '{c['code']}' has parent '{c['parent']}', which is not in the list"
                      for c in cl["codes"] if c.get("parent") and c["parent"] not in known]

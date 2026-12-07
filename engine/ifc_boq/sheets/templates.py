@@ -277,7 +277,10 @@ def read_classification(data: dict[str, Any], wb: Any, problems: list[dict[str, 
                 problems.append({"sheet": "Codes", "row": r, "column": "A", "message": f"Code {code} is listed twice."})
                 continue
             seen.add(code)
-            title = str(row[1] or "").strip()
+            title = str(row[1] or "").strip() if len(row) > 1 else ""
+            if not title:
+                problems.append({"sheet": "Codes", "row": r, "column": "B", "message": f"Code {code} has no short name."})
+                continue
             parent = str(row[2] or "").strip() if len(row) > 2 else ""
             text = str(row[3] or "").strip() if len(row) > 3 else ""
             c = dict(old.get(code, {}), code=code, title=title)
