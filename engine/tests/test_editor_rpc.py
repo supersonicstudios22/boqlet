@@ -180,6 +180,28 @@ def test_a_rename_onto_a_slot_the_rule_set_has_is_refused():
     assert rpc.call("rename-param", {"doc": doc, "from": "a", "to": "a"}, None) == {"doc": doc, "changes": 2}
 
 
+def test_a_rename_onto_a_slot_of_a_rule_set_it_extends_is_refused():
+    """BUG-128: a rule set that patches another has the slots of its whole chain; renaming one of its own onto
+    one of the parent's (or the grandparent's) made it that slot, and its uses read the parent's question."""
+    grandparent = {"id": "base", "params": {"depth": {"type": "number", "value": 1}}}
+    parent = {"id": "firm", "extends": "base", "params": {"width": {"type": "number", "value": 2}}}
+    doc = {"id": "project", "extends": "firm", "params": {"own": {"type": "number", "value": 3}},
+           "items": [{"id": "r", "quantity": {"kind": "formula", "expr": "p.own * p.width"}}]}
+    library = [parent, grandparent]
+    for taken in ("width", "depth"):
+        with pytest.raises(ValueError, match=f"'{taken}' is already used in a rule set this one extends"):
+            rpc.call("rename-param", {"doc": doc, "from": "own", "to": taken, "library": library}, None)
+    renamed = rpc.call("rename-param", {"doc": doc, "from": "own", "to": "mine", "library": library}, None)
+    assert renamed["changes"] == 2 and "mine" in renamed["doc"]["params"]
+    # a shipped rule set it extends is read too, and a chain that loops ends
+    shipped = {"id": "p", "extends": "as-modelled", "params": {"own": {"type": "number", "value": 3}}}
+    with pytest.raises(ValueError, match="'lines_by_storey' is already used"):
+        rpc.call("rename-param", {"doc": shipped, "from": "own", "to": "lines_by_storey"}, None)
+    loop = [{"id": "a", "extends": "b", "params": {}}, {"id": "b", "extends": "a", "params": {}}]
+    assert rpc.call("rename-param", {"doc": {"id": "c", "extends": "a", "params": {"own": {}}}, "from": "own", "to": "x",
+                                     "library": loop}, None)["changes"] == 1
+
+
 def test_several_expressions_are_checked_in_one_call():
     """QA BUG-030: the API has the manual lines of one save read by the engine's parser, each with its problem."""
     from ifc_boq import rpc

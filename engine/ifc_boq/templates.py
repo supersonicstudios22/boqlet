@@ -225,16 +225,36 @@ def _rename_text(text: str, old: str, new: str) -> tuple[str, int]:
     return BLANK.sub(blank, text), total
 
 
-def rename_param(doc: dict[str, Any], old: str, new: str) -> tuple[dict[str, Any], int]:
+def _inherited_slots(doc: dict[str, Any], library: list[dict[str, Any]] | None) -> set[str]:
+    """The slots of every rule set `doc` extends, up its chain (the documents given, then the shipped ones)."""
+    from . import presets
+    known = {**presets.rule_sets(), **{d["id"]: d for d in library or [] if isinstance(d, dict) and isinstance(d.get("id"), str)}}
+    names: set[str] = set()
+    seen: set[str] = set()
+    parent = doc.get("extends")
+    while isinstance(parent, str) and parent in known and parent not in seen:
+        seen.add(parent)
+        params = known[parent].get("params")
+        names |= set(params) if isinstance(params, dict) else set()
+        parent = known[parent].get("extends")
+    return names
+
+
+def rename_param(doc: dict[str, Any], old: str, new: str,
+                 library: list[dict[str, Any]] | None = None) -> tuple[dict[str, Any], int]:
     """Rename a rule set's slot everywhere (review B-13, FM-42): its key in `params` (order kept), every
     `{"param": old}` (bound fields, `dependsOn`) and every `p.old` in the expressions and in the templates'
     blanks, parsed as the engine parses them, so a string literal (`"p.old"`) or a label is never touched.
-    A name the document's own `params` already holds is refused (QA BUG-071)."""
+    A name the document's own `params` already holds is refused (QA BUG-071), and one a rule set it extends
+    holds (QA BUG-128): `library` is the other documents of its chain, beside the shipped rule sets."""
     if not SLOT.fullmatch(old) or not SLOT.fullmatch(new):
         raise ValueError("A slot name is a letter or underscore followed by letters, digits or underscores")
     if new != old and isinstance(doc.get("params"), dict) and new in doc["params"]:
         # Two keys would collapse into one: a slot would be lost and its uses would read the other slot's value.
         raise ValueError(f"The slot name '{new}' is already used in this rule set")
+    if new != old and new in _inherited_slots(doc, library):
+        # The renamed slot would become the parent's: its uses would read that question's answer.
+        raise ValueError(f"The slot name '{new}' is already used in a rule set this one extends")
     changes = 0
 
     def walk(node: object) -> object:

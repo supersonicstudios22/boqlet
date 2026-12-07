@@ -149,7 +149,7 @@ def call(op: str, request: dict[str, Any], storage: Storage) -> dict[str, Any]:
         return {"results": [item_texts.sample(str(item.get("template", "")), evaluator, item.get("line"),
                                               item.get("filled"), item.get("filledFrom")) for item in items]}
     if op == "rename-param":
-        doc, changes = item_texts.rename_param(request["doc"], request["from"], request["to"])
+        doc, changes = item_texts.rename_param(request["doc"], request["from"], request["to"], request.get("library"))
         return {"doc": doc, "changes": changes}
     if op == "rename-id":
         # An item, calculated item or term id with its references, across the documents given (review D-35b).

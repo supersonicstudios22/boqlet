@@ -265,13 +265,23 @@ public class Library {
     }
 
     /** A rule set's slot renamed by the engine, which parses the expressions (review B-13); nothing is saved. */
-    ParamRename renameParam(RenamePresetParamRequest request) {
+    ParamRename renameParam(RenamePresetParamRequest request, UUID actor) {
         var doc = document(request.getDoc().orElse(null));
+        // The rule sets the document extends (QA BUG-128): their slots are its slots too.
+        UUID parent = request.getParentVersionIds() == null || request.getParentVersionIds().isEmpty()
+                ? null : request.getParentVersionIds().getFirst();
+        if (parent != null && visible(catalog.version(parent).preset(), actor).kind() != PresetKind.RULE_SET) {
+            throw invalid("Only rule sets have a parent version.");
+        }
+        var resolved = catalog.rules(doc, parent);
         // Two keys of `params` would become one: a slot lost, its uses reading the other slot (QA BUG-071).
-        if (!request.getTo().equals(request.getFrom()) && doc.path("params").has(request.getTo())) {
+        boolean renamed = !request.getTo().equals(request.getFrom());
+        if (renamed && (doc.path("params").has(request.getTo())
+                || resolved.library().stream().anyMatch(inherited -> inherited.path("params").has(request.getTo())))) {
             throw new ApiException(HttpStatus.CONFLICT, "id_taken",
                     "The slot name '" + request.getTo() + "' is already used.", Map.of());
         }
+        // The document goes as it came (its own `extends`); the chain is only read for the names it holds.
         return worker.rpc("rename-param", Map.of("doc", doc,
                 "from", request.getFrom(), "to", request.getTo()), ParamRename.class);
     }

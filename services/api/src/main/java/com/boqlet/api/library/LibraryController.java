@@ -155,8 +155,7 @@ class LibraryController implements LibraryApi {
 
     @Override
     public ResponseEntity<ParamRename> renamePresetParam(RenamePresetParamRequest request) {
-        rpcActor();
-        return ResponseEntity.ok(library.renameParam(request));
+        return ResponseEntity.ok(library.renameParam(request, rpcActor()));
     }
 
     @Override

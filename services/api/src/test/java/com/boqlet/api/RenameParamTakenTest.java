@@ -77,6 +77,34 @@ class RenameParamTakenTest {
         verify(worker, times(2)).rpc(eq("rename-param"), any(), eq(ParamRename.class));
     }
 
+    /**
+     * QA BUG-128: in a rule set that patches another, a rename onto a slot of the rule set it extends was accepted,
+     * since only the document's own {@code params} were looked at. With the parent version named it is
+     * {@code 409 id_taken}, the engine not asked; a free name goes to the engine with the document as it came.
+     */
+    @Test
+    void renamingASlotOntoASlotOfTheRuleSetItExtendsIsIdTaken() throws Exception {
+        newOrg("patch");
+        String parent = db.queryForObject("""
+                SELECT latest_published_version_id::text FROM presets WHERE layer = 'system' AND kind = 'rule_set' AND slug = 'as-modelled'
+                """, String.class);
+        String inherited = db.queryForObject("""
+                SELECT k FROM preset_versions v, jsonb_object_keys(v.doc->'params') k WHERE v.id = ?::uuid ORDER BY k LIMIT 1
+                """, String.class, parent);
+        String doc = "{\"extends\":\"as-modelled\",\"params\":{\"own_slot\":{\"type\":\"number\",\"value\":1}}}";
+        String parents = ",\"parentVersionIds\":[\"" + parent + "\"]";
+        var refused = refused(send(post("/api/v1/presets/rename-param"),
+                "{\"doc\":" + doc + ",\"from\":\"own_slot\",\"to\":\"" + inherited + "\"" + parents + "}"), 409, "id_taken");
+        assertThat(refused.path("message").asText()).contains(inherited);
+        verifyNoInteractions(worker);
+
+        when(worker.rpc(eq("rename-param"), any(), eq(ParamRename.class))).thenReturn(new ParamRename());
+        ok(send(post("/api/v1/presets/rename-param"), "{\"doc\":" + doc + ",\"from\":\"own_slot\",\"to\":\"my_slot\"" + parents + "}"), 200);
+        var sent = org.mockito.ArgumentCaptor.forClass(java.util.Map.class);
+        verify(worker).rpc(eq("rename-param"), sent.capture(), eq(ParamRename.class));
+        assertThat(sent.getValue().get("doc").toString()).as("the document goes as it came").contains("\"extends\":\"as-modelled\"");
+    }
+
     private String newOrg(String name) throws Exception {
         db.update("DELETE FROM native_auth_limits");
         signIn = new NativeSignIn(http, db, ORIGIN);
