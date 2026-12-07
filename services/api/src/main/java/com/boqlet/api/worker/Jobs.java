@@ -124,6 +124,25 @@ public class Jobs {
     }
 
     /**
+     * QA BUG-063: work that was refused before it could be queued (an upload that is not an IFC file, found when
+     * the upload is completed), recorded as a failed job so the refusal is listed and dismissed in "Needs you" like
+     * every other failure (review C-39). It never ran: no attempt, not metered, no usage event.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public UUID refused(String type, UUID org, UUID project, UUID actor, String subjectType, UUID subject,
+                        String prefix, Map<String, ?> input, JsonNode error) {
+        if (!handlers.containsKey(type)) throw new IllegalArgumentException("Unregistered job type " + type);
+        UUID id = Ids.newId();
+        database.update("""
+                INSERT INTO jobs (id, type, org_id, project_id, created_by, subject_type, subject_id, output_prefix,
+                                  input, metered, transport, pool, status, error, finished_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), false, ?, ?, 'failed', CAST(? AS jsonb), now())
+                """, id, type, org, project, actor, subjectType, subject, prefix, json.object(input).toString(),
+                transport, METERED.contains(type) || type.equals("diff") ? modelPool : generalPool, error.toString());
+        return id;
+    }
+
+    /**
      * Review D-50: a queued job of the PostgreSQL transport carries the signed storage URLs of its next attempt
      * ({@code worker_grant}), which {@code queue_claim} hands to the worker with the envelope: the queue worker
      * reaches storage through them only. They are signed when the job is queued (here and on a retry) and may be

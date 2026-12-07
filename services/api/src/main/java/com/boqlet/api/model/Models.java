@@ -250,9 +250,13 @@ public class Models {
                     row.tree().getSizeBytes(), row.source().endsWith(".ifczip"));
         } catch (ApiException failure) {
             if (!failure.body().code().equals("not_ifc")) throw failure;
-            database.update("""
-                    UPDATE model_versions SET status = 'failed', error = CAST(? AS jsonb) WHERE id = ?
-                    """, json.object(Map.of("code", "not_ifc", "message", failure.getMessage(), "retryable", false)).toString(), id);
+            var error = json.object(Map.of("code", "not_ifc", "message", failure.getMessage(), "retryable", false));
+            // QA BUG-063: the refusal is a failed parse job that never ran, so "Needs you" lists it and takes its dismissal.
+            UUID job = jobs.refused("parse", project.getOrgId(), project.getId(), actor, "modelVersion", id,
+                    ObjectStorage.orgPrefix(project.getOrgId()) + "models/" + id + "/" + Ids.newId() + "/",
+                    Map.of("modelVersionId", id, "sourceKey", row.source(), "fileName", row.tree().getFileName()), error);
+            database.update("UPDATE model_versions SET status = 'failed', parse_job_id = ?, error = CAST(? AS jsonb) WHERE id = ?",
+                    job, error.toString(), id);
             event(project, actor, "model_version.failed", "modelVersion", id);
             return version(id).tree();
         }

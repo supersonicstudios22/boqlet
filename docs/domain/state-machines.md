@@ -22,6 +22,9 @@ stateDiagram-v2
   run (then it is soft-deleted); else `409 version_in_use` with `details.usedBy` (TF-032).
 - An upload not completed within 24 h fails with `upload_expired`, by the hourly sweep or by a late
   `complete`, which then queues nothing (TF-031). Every `failed` is audited as `model_version.failed`.
+  A file refused by the header check at `complete` (`not_ifc`) is never queued either, but the refusal is
+  recorded as a failed parse job that never ran (no attempt, not metered), so "Needs you" lists it and
+  takes its dismissal like any failed parse (QA BUG-063).
 - **Same content hash:** if a `ready` version with the same sha256 exists anywhere in the
   same org, the parse artifacts are reused and the version goes straight to `ready` (event
   still recorded).
