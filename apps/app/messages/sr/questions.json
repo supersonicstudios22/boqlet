@@ -150,6 +150,7 @@
     "intro": "Odgovori dati u ovom projektu. Važe za svaki obračun svakog predmera u projektu i za nove verzije modela sa istim nazivima.",
     "empty": "Još nema odluka. Odgovorite na pitanja na kartici „Pitanja“ u predmeru.",
     "export": "Izvezi CSV",
+    "exportNothing": "Nema odluka za izvoz.",
     "kind": "Vrsta",
     "question": "Pitanje",
     "answer": "Odgovor",

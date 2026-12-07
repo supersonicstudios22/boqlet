@@ -144,7 +144,7 @@ t.ok(shared.length === 0, "different screens have different titles (BoQ tabs asi
 const many = Object.entries(ev.primaries).filter(([, p]) => p.length > 1).map(([n, p]) => `${n}: ${p.join(" | ")}`);
 t.ok(many.length === 0, "at most one primary button per screen (C-53)", many);
 const noReason = Object.entries(ev.disabled).flatMap(([n, ds]) => ds.filter((d) => !d.reason).map((d) => `${n}: "${d.text}"`));
-t.ok(noReason.length === 0, "every disabled action says why (aria-describedby to a visible reason, C-52)", noReason.slice(0, 15));
+t.ok(noReason.length === 0, "every disabled action says why (its description: text beside it, or its hint, C-52, D318)", noReason.slice(0, 15));
 const preset = ev.titles["library-preset"];
 t.ok(preset?.crumbs?.length >= 2, "the library preset page has breadcrumbs", preset);
 console.log("titles:", JSON.stringify(Object.fromEntries(Object.entries(ev.titles).map(([k, v]) => [k, v.title]))).slice(0, 4000));

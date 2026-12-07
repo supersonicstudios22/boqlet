@@ -295,7 +295,8 @@
       "txtValue": "Value",
       "add": "Add a domain",
       "placeholder": "example.com",
-      "addButton": "Add"
+      "addButton": "Add",
+      "domainNeeded": "Enter a domain to add it."
     },
     "connection": {
       "title": "Single sign-on (OpenID Connect)",
@@ -314,6 +315,7 @@
       "enforced": "Require single sign-on",
       "enforcedHint": "Password sign-in is refused for those addresses. Test a sign-in through your provider first.",
       "save": "Save",
+      "saveNeeded": "Give the issuer URL, the client ID and the client secret to save.",
       "saved": "Sign-in settings saved.",
       "delete": "Remove the connection",
       "deleteTitle": "Remove single sign-on?",

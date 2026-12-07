@@ -139,7 +139,7 @@ function NewProjectForm() {
       {presets && <NewProjectPresets orgId={org.id} presets={presets} onChange={choose} />}
       {/* Review C-44: the project quota before the form is sent, and the way to free a place. */}
       {projects && (
-        <p className={projects.full ? "text-error" : "text-muted-foreground"} data-testid="project-quota" data-full={projects.full}>
+        <p className={projects.full ? "text-error" : "text-muted-foreground"} id="project-quota" data-testid="project-quota" data-full={projects.full}>
           {projects.full ? t(fullQuotaKey(projects, "quotaFull", "quotaOver"), { used: projects.used, max: projects.max }) : t("quota", { used: projects.used, max: projects.max })}
           {projects.full && (
             <>
@@ -157,11 +157,16 @@ function NewProjectForm() {
         </p>
       )}
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={!form.name.trim() || create.isPending || !!projects?.full} data-testid="create-project">
+        {/* Review C-52: a disabled primary says why (the quota's reason is above). */}
+        <Button
+          type="submit"
+          disabled={!form.name.trim() || create.isPending || !!projects?.full}
+          reason={!form.name.trim() && !projects?.full && t("nameNeeded")}
+          aria-describedby={projects?.full ? "project-quota" : undefined}
+          data-testid="create-project"
+        >
           {t("create")}
         </Button>
-        {/* Review C-52: a disabled primary says why (the quota's reason is above). */}
-        {!form.name.trim() && !projects?.full && <span className="text-muted-foreground">{t("nameNeeded")}</span>}
       </div>
     </form>
   );

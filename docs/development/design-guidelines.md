@@ -125,7 +125,7 @@ Purple means **act**, or **you are here**; nothing else is purple except the log
 | Secondary (`outline`) | 1 px `--input` border (3:1), ink text; on hover an ink border and `--hover` fill | Every other action next to it, Cancel in a dialog |
 | Quiet (`ghost`) | No border; `--hover` fill on hover | Toolbars, icon buttons, the ··· menu |
 | Destructive | Red fill | Delete, archive, suspend |
-| Disabled (any level) | Dashed `--input` border, muted text, no fill | The reason is on screen nearby or in the tooltip |
+| Disabled (any level) | Dashed `--input` border, muted text, no fill | The reason is beside a primary, in the tooltip of any other level ([Disabled actions](#disabled-actions)) |
 
 - **Where you are:** the active tab has purple text, bold, and a 3 px purple underline; the active
   nav item a 3 px purple bar, the selection fill and purple semibold text. Inactive items are
@@ -271,8 +271,23 @@ status marks), always with text or a tooltip. No decorative icons.
 
 A hint is the `Tooltip` (`components/ui/tooltip.tsx`: on hover and on keyboard focus, Esc dismisses it) on a focusable
 trigger; a mark that isn't a control (a "Starred" tag) is a `HintMark`, which makes it one and gives it the hint as its
-description. A disabled action's reason is visible text beside it, never only a hint. A native `title` is only for a
-truncated value's full text (review C-52, G-018; `title-count.test.ts` keeps them under 20).
+description. A native `title` is only for a truncated value's full text (review C-52, G-018; `title-count.test.ts`
+keeps them under 20).
+
+## Disabled actions
+
+An action that waits for the person says why, through the shared `Button`'s `reason` (`components/ui/button.tsx`,
+D318, QA BUG-126); the reason is always the button's accessible description (`aria-describedby`). One rule per kind:
+
+| Kind | Where the reason is | How |
+|---|---|---|
+| **Primary** (a form's or dialog's next step: Create, Send, Save settings) | Visible text beside the button: what is still missing ("Give the project a name to create it.") | `reason`; or `aria-describedby` to a reason the screen already shows (a quota line, a field's error) |
+| **Secondary, quiet and icon buttons** (toolbars, rows, a field's Add or Apply) | The button's tooltip, on hover and on keyboard focus. The button keeps the focus (`aria-disabled`, not the native `disabled`) and does nothing when pressed; in a toolbar the arrows reach it, Tab doesn't enter on it | `reason` (an icon button's name tooltip gets `off` while the reason shows) |
+| **A state, not an action** ("Current plan") | It is a label (`StatusTag`), not a disabled button | |
+| **Busy** (the button's own request runs) | No reason: the label or a spinner says it | `reason={false}`, so the button stays the same element |
+
+Say what to do, not what is wrong: "Select elements to isolate them.", "No changes to save.", "Already first.".
+A form is not sent by Enter while its submit is off, whichever way it is off.
 
 ## Numbers and units
 

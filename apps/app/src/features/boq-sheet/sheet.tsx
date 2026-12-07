@@ -993,7 +993,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
           <div className="hidden items-center gap-2 xl:flex">
             {editable && (
               <>
-                <Tooltip content={te("undoHint")}><Button variant="outline" onClick={undoLast} disabled={undoStack.length === 0 || editLines.isPending} data-testid="undo-edit">
+                <Tooltip content={te("undoHint")} off={undoStack.length === 0}><Button variant="outline" onClick={undoLast} disabled={undoStack.length === 0 || editLines.isPending} reason={undoStack.length === 0 && te("undoNothing")} data-testid="undo-edit">
                   <Undo2 aria-hidden />
                   {te("undo")}
                 </Button></Tooltip>

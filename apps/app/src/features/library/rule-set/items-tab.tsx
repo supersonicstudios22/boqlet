@@ -48,6 +48,7 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
   counts?: Record<string, number>;
 }) {
   const t = useTranslations("ruleSetEditor.items");
+  const tc = useTranslations("common");
   const keys = groups.flatMap((g) => g.rows.map((r) => `${g.key}:${r.id}`));
   const [sel, setSel] = useState<string | null>(initial && keys.includes(initial) ? initial : (keys[0] ?? null));
   const [starting, setStarting] = useState(false);
@@ -171,10 +172,10 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
                     )}
                     {row.status === "own" && (
                       <>
-                        <Button type="button" variant="outline" size="sm" disabled={ownIndex === 0} onClick={() => g.setOwn(move(g.own, ownIndex, -1))}>
+                        <Button type="button" variant="outline" size="sm" disabled={ownIndex === 0} reason={tc("alreadyFirst")} onClick={() => g.setOwn(move(g.own, ownIndex, -1))}>
                           {t("moveUp")}
                         </Button>
-                        <Button type="button" variant="outline" size="sm" disabled={ownIndex === g.own.length - 1} onClick={() => g.setOwn(move(g.own, ownIndex, 1))}>
+                        <Button type="button" variant="outline" size="sm" disabled={ownIndex === g.own.length - 1} reason={tc("alreadyLast")} onClick={() => g.setOwn(move(g.own, ownIndex, 1))}>
                           {t("moveDown")}
                         </Button>
                       </>

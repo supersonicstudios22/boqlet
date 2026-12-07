@@ -141,7 +141,7 @@ function DomainsSection({ manage }: { manage: boolean }) {
             <Input id="sso-domain" value={domain} maxLength={253} placeholder={t("placeholder")}
               onChange={(e) => setDomain(e.target.value)} data-testid="sso-domain-input" />
           </Field>
-          <Button type="submit" variant="outline" disabled={!domain.trim() || addDomain.isPending} data-testid="sso-domain-add">
+          <Button type="submit" variant="outline" disabled={!domain.trim() || addDomain.isPending} reason={!domain.trim() && t("domainNeeded")} data-testid="sso-domain-add">
             {t("addButton")}
           </Button>
         </form>
@@ -260,7 +260,7 @@ function ConnectionForm({
       </label>
       {error && <p role="alert" className="text-error">{error}</p>}
       {manage && (
-        <Button type="submit" className="self-start" disabled={!ready || busy} data-testid="sso-save">
+        <Button type="submit" disabled={!ready || busy} reason={!ready && t("saveNeeded")} reasonClassName="self-start" data-testid="sso-save">
           {t("save")}
         </Button>
       )}

@@ -1,5 +1,7 @@
+import { useId, type ReactNode } from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Tooltip } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
@@ -43,18 +45,77 @@ const buttonVariants = cva(
   }
 )
 
+/**
+ * The look of a button that is off but keeps the focus (`aria-disabled`, for a reason given as a hint): the same
+ * dashed outline in muted text as `disabled:`, and no hover or press feedback.
+ */
+const offLook =
+  "aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-input aria-disabled:bg-transparent aria-disabled:font-medium aria-disabled:text-muted-foreground aria-disabled:hover:border-input aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground aria-disabled:active:translate-y-0"
+
+type ButtonProps = ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    /**
+     * Why the button is disabled (design guidelines, "Disabled actions say why"; QA BUG-126). Shown only while it is
+     * disabled, and always its accessible description. Give it only for a state that waits for the person (a name
+     * still to give, nothing selected, nothing changed), not while the button's own request runs: pass `false` then,
+     * which keeps the button's place in the tree.
+     */
+    reason?: ReactNode
+    /**
+     * Where the reason shows. `beside`: visible text after the button, the default for a primary. `hint`: the
+     * button's tooltip, on hover and on keyboard focus (the button keeps the focus: `aria-disabled`, not the native
+     * `disabled`), the default for every other level, where text beside each button would crowd a toolbar or a row.
+     */
+    reasonAs?: "beside" | "hint"
+    /** Classes for the wrapper that holds the button and a reason beside it (its place in the layout: `ml-auto`). */
+    reasonClassName?: string
+  }
+
 function Button({
   className,
   variant = "default",
   size = "default",
+  reason,
+  reasonAs,
+  reasonClassName,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonProps) {
+  const reasonId = useId()
+  if (reason === undefined) {
+    return <ButtonPrimitive data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
+  }
+  const shown = props.disabled && reason !== null && reason !== false && reason !== "" ? reason : null
+  const describedBy = [props["aria-describedby"], shown ? reasonId : ""].filter(Boolean).join(" ") || undefined
+  if ((reasonAs ?? (variant === "default" ? "beside" : "hint")) === "beside") {
+    return (
+      <span data-slot="button-reason" className={cn("inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1", reasonClassName)}>
+        <ButtonPrimitive data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} aria-describedby={describedBy} />
+        {shown && (
+          <span id={reasonId} className="text-ui font-normal whitespace-normal text-muted-foreground">
+            {shown}
+          </span>
+        )}
+      </span>
+    )
+  }
+  // A hint: the tooltip needs the pointer and the focus, which a natively disabled button gives to neither.
   return (
-    <ButtonPrimitive
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
+    <>
+      <Tooltip content={shown} off={!shown}>
+        <ButtonPrimitive
+          data-slot="button"
+          className={cn(buttonVariants({ variant, size }), offLook, className)}
+          {...props}
+          focusableWhenDisabled
+          aria-describedby={describedBy}
+        />
+      </Tooltip>
+      {shown && (
+        <span id={reasonId} hidden>
+          {shown}
+        </span>
+      )}
+    </>
   )
 }
 

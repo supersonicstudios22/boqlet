@@ -10,6 +10,9 @@
   "close": "Zatvori",
   "cancel": "Otkaži",
   "ok": "U redu",
+  "noChanges": "Nema izmena za čuvanje.",
+  "alreadyFirst": "Već je na prvom mestu.",
+  "alreadyLast": "Već je na poslednjem mestu.",
   "number": {
     "format": "„{typed}“ nije broj u formatu firme. Unesite ga kao {example}.",
     "negative": "Unesite broj koji je nula ili veći.",

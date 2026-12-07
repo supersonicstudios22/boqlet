@@ -616,6 +616,7 @@
     "selectAll": "Select all shown lines",
     "undo": "Undo",
     "undoHint": "Undo the last edit (Ctrl+Z)",
+    "undoNothing": "Nothing to undo.",
     "addLine": "Add line",
     "importLines": "Import lines",
     "importedLines": "{n, plural, one {# line added} other {# lines added}}. They get their codes and totals on the next run.",
@@ -887,6 +888,7 @@
     "line": "On a line (optional)",
     "overall": "The whole version",
     "post": "Comment",
+    "commentNeeded": "Write a comment to post it.",
     "outcome": {
       "approved": "approved",
       "changes_requested": "requested changes"

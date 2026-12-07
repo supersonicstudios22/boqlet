@@ -295,7 +295,8 @@
       "txtValue": "Vrednost",
       "add": "Dodajte domen",
       "placeholder": "example.com",
-      "addButton": "Dodaj"
+      "addButton": "Dodaj",
+      "domainNeeded": "Unesite domen da biste ga dodali."
     },
     "connection": {
       "title": "Jedinstvena prijava (OpenID Connect)",
@@ -314,6 +315,7 @@
       "enforced": "Zahtevaj jedinstvenu prijavu",
       "enforcedHint": "Prijava lozinkom se za te adrese odbija. Prvo isprobajte prijavu preko dobavljača.",
       "save": "Sačuvaj",
+      "saveNeeded": "Unesite URL izdavaoca, ID klijenta i tajnu klijenta da biste sačuvali.",
       "saved": "Podešavanja prijave su sačuvana.",
       "delete": "Ukloni vezu",
       "deleteTitle": "Ukloniti jedinstvenu prijavu?",

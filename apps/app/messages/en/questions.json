@@ -150,6 +150,7 @@
     "intro": "Answers given in this project. They apply to every run of every BoQ here, and to new model versions with the same names.",
     "empty": "No decisions yet. Answer questions in a BoQ's Questions tab.",
     "export": "Export CSV",
+    "exportNothing": "No decisions to export.",
     "kind": "Kind",
     "question": "Question",
     "answer": "Answer",

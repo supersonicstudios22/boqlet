@@ -23,6 +23,8 @@
   "fit": "Uklopi",
   "isolate": "Izdvoji",
   "hide": "Sakrij",
+  "isolateReason": "Izaberite elemente da biste ih izdvojili.",
+  "hideReason": "Izaberite elemente u modelu da biste ih sakrili.",
   "showAll": "Prikaži sve",
   "section": "Kutija preseka",
   "sectionAxes": {

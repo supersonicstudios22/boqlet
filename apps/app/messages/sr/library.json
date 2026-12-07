@@ -837,6 +837,7 @@
   "preview": {
     "title": "Pretpregled",
     "run": "Pretpregled",
+    "runNeeded": "Izaberite verziju modela za pregled.",
     "running": "Obračunava se…",
     "project": "Projekat",
     "model": "Model",

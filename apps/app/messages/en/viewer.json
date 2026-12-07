@@ -23,6 +23,8 @@
   "fit": "Fit",
   "isolate": "Isolate",
   "hide": "Hide",
+  "isolateReason": "Select elements to isolate them.",
+  "hideReason": "Select elements in the model to hide them.",
   "showAll": "Show all",
   "section": "Section box",
   "sectionAxes": {

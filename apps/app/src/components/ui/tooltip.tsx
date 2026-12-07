@@ -7,18 +7,23 @@ import { cn } from "@/lib/utils";
 /**
  * A tooltip (review C-52, WCAG 1.4.13): shown on hover and on keyboard focus, dismissed with Esc, hoverable, and
  * gone when the pointer and focus leave. For an icon button's name, a truncated value's full text, a mark's meaning.
- * Not for anything a person must read to act: a disabled action's reason is visible text next to it.
+ * Not for anything a person must read to act. A disabled primary's reason is visible text next to it; a disabled
+ * secondary or toolbar button, which keeps the focus, shows its reason here (`Button`'s `reason`).
  *
  * `children` is the trigger; it must be focusable (a button or link), so keyboard users get the tip too. A mark that
  * isn't a control takes `HintMark` (hint-mark.tsx). Hover only, the trigger the element itself, where a focus stop
  * would be wrong and the text is reachable another way: a cell of the sheet (one Tab stop; the line detail says the
  * same), a mark with the text as its accessible name, an id behind its label in an editor. Native `title` stays only
  * for a truncated value's full text (G-018; `title-count.test.ts` keeps their number under 20).
+ *
+ * `off` (given, true or false) keeps the trigger inside the tooltip whether or not there is something to show, so a
+ * control whose tip comes and goes (a button's reason while it is disabled) isn't mounted again and keeps the focus.
  */
-export function Tooltip({ content, children, side = "top", className }: { content: ReactNode; children: ReactElement; side?: "top" | "bottom" | "left" | "right"; className?: string }) {
-  if (content === undefined || content === null || content === "" || content === false) return children;
+export function Tooltip({ content, children, side = "top", className, off }: { content: ReactNode; children: ReactElement; side?: "top" | "bottom" | "left" | "right"; className?: string; off?: boolean }) {
+  const empty = content === undefined || content === null || content === "" || content === false;
+  if (empty && off === undefined) return children;
   return (
-    <TooltipPrimitive.Root>
+    <TooltipPrimitive.Root disabled={off || empty}>
       <TooltipPrimitive.Trigger render={children} delay={300} />
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Positioner side={side} sideOffset={6} className="isolate z-50">

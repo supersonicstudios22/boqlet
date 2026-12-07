@@ -53,8 +53,9 @@ t.ok(/No limit/.test(entSeats) && /No$/.test(entViewer), "Enterprise: seats No l
 const prices = {};
 for (const p of plans) prices[p.id] = await page.locator(`[data-testid=plan-card][data-plan=${p.id}] [data-testid=plan-price]`).innerText();
 t.ok(prices.free === "Free" && Object.entries(prices).filter(([k]) => k !== "free").every(([, v]) => v.length > 0), "each card has a price line (Free; the others as the admin set them)", prices);
-const current = await freeCard.getByTestId("choose-plan").innerText();
-t.ok(/Current plan/.test(current) && await freeCard.getByTestId("choose-plan").isDisabled(), "Free's button reads Current plan, disabled", current);
+// The plan the firm is on has a label, not a disabled button (corrected with BUG-126: a state isn't an action).
+const current = await freeCard.getByTestId("current-plan").innerText();
+t.ok(/Current plan/i.test(current) && await freeCard.getByTestId("choose-plan").count() === 0, "Free's card reads Current plan, with nothing to choose", current);
 const request = await page.locator('[data-testid=plan-card][data-plan=professional] [data-testid=choose-plan]').innerText();
 t.ok(/Request this plan/.test(request), "other plans offer Request this plan (no checkout page)", request);
 t.ok(await page.getByTestId("billing-portal").count() === 0 && await page.getByRole("button", { name: /manage billing/i }).count() === 0, "Manage billing is hidden (C-43, C-44)");

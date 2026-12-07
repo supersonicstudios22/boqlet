@@ -176,13 +176,13 @@ function AddEmptyModel({ onDone }: { onDone: () => void }) {
           ))}
         </NativeSelect>
       </Field>
-      <Button type="submit" disabled={!name.trim() || create.isPending} data-testid="add-model-submit">
+      <Button type="submit" disabled={!name.trim() || create.isPending} aria-describedby={name.trim() ? undefined : "add-model-reason"} data-testid="add-model-submit">
         {t("list.add")}
       </Button>
       <Button type="button" variant="ghost" onClick={onDone}>
         {t("list.cancelAdd")}
       </Button>
-      {!name.trim() && <span className="basis-full text-muted-foreground">{t("list.nameNeeded")}</span>}
+      {!name.trim() && <span id="add-model-reason" className="basis-full text-muted-foreground">{t("list.nameNeeded")}</span>}
     </form>
   );
 }

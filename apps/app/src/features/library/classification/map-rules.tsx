@@ -139,6 +139,7 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
   onTable: () => void;
 }) {
   const t = useTranslations("classificationEditor.rules");
+  const tc = useTranslations("common");
   const w = useClassWords();
   const rules = map.rules;
   const firstOwn = rules.findIndex((_, i) => !table.has(i));
@@ -190,10 +191,10 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
                   </>
                 ) : (
                   <>
-                    <Button type="button" variant="outline" disabled={sel === 0} onClick={() => (setRules(move(rules, sel, -1)), setSel(sel - 1))}>
+                    <Button type="button" variant="outline" disabled={sel === 0} reason={tc("alreadyFirst")} onClick={() => (setRules(move(rules, sel, -1)), setSel(sel - 1))}>
                       {t("moveUp")}
                     </Button>
-                    <Button type="button" variant="outline" disabled={sel === rules.length - 1} onClick={() => (setRules(move(rules, sel, 1)), setSel(sel + 1))}>
+                    <Button type="button" variant="outline" disabled={sel === rules.length - 1} reason={tc("alreadyLast")} onClick={() => (setRules(move(rules, sel, 1)), setSel(sel + 1))}>
                       {t("moveDown")}
                     </Button>
                     <Button

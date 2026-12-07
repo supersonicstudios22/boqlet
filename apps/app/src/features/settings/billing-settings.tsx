@@ -9,6 +9,7 @@ import { HelpLink, SupportLine } from "@/features/help/support";
 import { freeSeatRoles, useBilling, useCheckout, useEntitlements, usePortal, type Plan } from "@/api/hooks/billing";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
+import { StatusTag } from "@/components/ui/status-tag";
 import { useOrg } from "@/features/orgs/org-context";
 import { cn } from "@/lib/utils";
 import { InlineError } from "@/components/errors/inline-error";
@@ -158,15 +159,14 @@ export function BillingSettings() {
                   ))}
                 </dl>
                 {/* Review C-53: one primary per screen; no plan is recommended, so every Choose is secondary. */}
-                {isCurrent || billing.data.checkout ? (
-                  <Button
-                    variant="outline"
-                    disabled={isCurrent || checkout.isPending}
-                    onClick={() => checkout.mutate({ planId: p.id, returnUrl: here() })}
-                    className="mt-auto"
-                    data-testid="choose-plan"
-                  >
-                    {isCurrent ? t("current") : t("choose")}
+                {/* The plan the firm is on has a label, not an action that is off (QA BUG-126). */}
+                {isCurrent ? (
+                  <StatusTag kind="working" className="mt-auto self-start" data-testid="current-plan">
+                    {t("current")}
+                  </StatusTag>
+                ) : billing.data.checkout ? (
+                  <Button variant="outline" disabled={checkout.isPending} onClick={() => checkout.mutate({ planId: p.id, returnUrl: here() })} className="mt-auto" data-testid="choose-plan">
+                    {t("choose")}
                   </Button>
                 ) : (
                   <RequestPlan
@@ -182,7 +182,7 @@ export function BillingSettings() {
         </ul>
         {/* Review D-19: the open request stays visible until the boqlet team changes the plan. */}
         {billing.data.request && (
-          <div className="flex flex-col gap-1" role="status" data-testid="plan-requested" data-plan={billing.data.request.planId}>
+          <div className="flex flex-col gap-1" role="status" id="plan-requested" data-testid="plan-requested" data-plan={billing.data.request.planId}>
             <p>
               {t("requested", {
                 plan: billing.data.plans?.find((p) => p.id === billing.data.request!.planId)?.name ?? billing.data.request.planId,
@@ -232,7 +232,7 @@ function RequestPlan({ plan, requested, pending, onRequest }: { plan: Plan; requ
   const [message, setMessage] = useState("");
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
-      <DialogTrigger render={<Button variant="outline" className="mt-auto" disabled={requested || pending} data-testid="choose-plan" />}>
+      <DialogTrigger render={<Button variant="outline" className="mt-auto" disabled={requested || pending} aria-describedby={requested ? "plan-requested" : undefined} data-testid="choose-plan" />}>
         {requested ? t("requestSent") : t("request")}
       </DialogTrigger>
       <DialogContent data-testid="request-plan-dialog">

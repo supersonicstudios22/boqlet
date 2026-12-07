@@ -252,7 +252,7 @@ function Members() {
                   </option>
                 ))}
               </NativeSelect>
-              <Button variant="outline" disabled={!teamId || bulk.isPending} onClick={() => bulk.mutate({ teamIds: [teamId] })} data-testid="project-add-team-submit">
+              <Button variant="outline" disabled={!teamId || bulk.isPending} reason={!teamId && (teams.data?.length ? t("chooseTeam") : t("noTeams"))} onClick={() => bulk.mutate({ teamIds: [teamId] })} data-testid="project-add-team-submit">
                 {t("add")}
               </Button>
             </div>
@@ -267,7 +267,7 @@ function Members() {
                   </option>
                 ))}
               </NativeSelect>
-              <Button variant="outline" disabled={!fromId || bulk.isPending} onClick={() => bulk.mutate({ fromProjectId: fromId })} data-testid="project-copy-submit">
+              <Button variant="outline" disabled={!fromId || bulk.isPending} reason={!fromId && t("chooseProject")} onClick={() => bulk.mutate({ fromProjectId: fromId })} data-testid="project-copy-submit">
                 {t("copy")}
               </Button>
             </div>

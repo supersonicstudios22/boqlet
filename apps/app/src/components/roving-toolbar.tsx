@@ -12,11 +12,15 @@ function shown(el: HTMLElement, bar: HTMLElement): boolean {
   return true;
 }
 
+/**
+ * A natively disabled control is out; one that is off but keeps the focus (`aria-disabled`, a `Button` with its reason
+ * as a hint, QA BUG-126) stays in the arrows' way, so a keyboard user reads why it is off.
+ */
 function itemsOf(bar: HTMLElement): HTMLElement[] {
-  return [...bar.querySelectorAll<HTMLElement>(ITEMS)].filter(
-    (el) => !el.hasAttribute("disabled") && el.getAttribute("aria-disabled") !== "true" && el.closest("[role=toolbar]") === bar && shown(el, bar),
-  );
+  return [...bar.querySelectorAll<HTMLElement>(ITEMS)].filter((el) => !el.hasAttribute("disabled") && el.closest("[role=toolbar]") === bar && shown(el, bar));
 }
+
+const off = (el: HTMLElement | undefined) => el?.getAttribute("aria-disabled") === "true";
 
 /**
  * A row of controls that is one Tab stop (WAI-ARIA toolbar, review C-04): Tab enters at the control used last (the
@@ -35,18 +39,25 @@ export function RovingToolbar({ label, className, children, ...rest }: Omit<Comp
     if (!el) return;
     const items = itemsOf(el);
     if (!items.length) return;
-    const at = Math.min(active.current, items.length - 1);
+    let at = Math.min(active.current, items.length - 1);
+    // Tab enters at a control that can be used: an off one is the stop only while it has the focus (the arrows
+    // brought it there, or it went off under the focus).
+    if (off(items[at]) && document.activeElement !== items[at]) {
+      const after = items.findIndex((item, i) => !off(item) && i > at);
+      const usable = after >= 0 ? after : items.findIndex((item) => !off(item));
+      if (usable >= 0) at = usable;
+    }
     active.current = at;
     for (const [i, item] of items.entries()) item.tabIndex = i === at ? 0 : -1;
     // A disabled control is out of the arrows' way but keeps its own -1.
-    for (const off of el.querySelectorAll<HTMLElement>(`${ITEMS.split(", ").map((s) => `${s}[disabled]`).join(", ")}`)) off.tabIndex = -1;
+    for (const out of el.querySelectorAll<HTMLElement>(`${ITEMS.split(", ").map((s) => `${s}[disabled]`).join(", ")}`)) out.tabIndex = -1;
   };
   useLayoutEffect(sync);
   useEffect(() => {
     const el = bar.current;
     if (!el) return;
     const watch = new MutationObserver(sync);
-    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled", "class", "hidden"] });
+    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled", "aria-disabled", "class", "hidden"] });
     // Below 1280 px the actions fold into "⋯": a media query, so no mutation tells.
     window.addEventListener("resize", sync);
     return () => {
@@ -82,8 +93,8 @@ export function RovingToolbar({ label, className, children, ...rest }: Omit<Comp
         // Also stops a closed select from changing its value on the arrows.
         e.preventDefault();
         active.current = next;
-        sync();
         items[next]!.focus();
+        sync();
       }}
       {...rest}
     >

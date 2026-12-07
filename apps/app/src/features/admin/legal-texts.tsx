@@ -67,7 +67,7 @@ function LegalText({ kind }: { kind: LegalKind }) {
       />
       <ReasonDialog
         testId={`admin-legal-${kind}-publish`}
-        trigger={<Button className="self-start" variant="outline" disabled={!changed} data-testid={`admin-legal-${kind}-publish`}>{t("publish")}</Button>}
+        trigger={<Button className="self-start" variant="outline" disabled={!changed} reason={t("publishNeeded")} data-testid={`admin-legal-${kind}-publish`}>{t("publish")}</Button>}
         title={t("publishTitle", { document: tl(kind) })}
         body={kind === "terms" ? t("publishTermsBody") : t("publishPrivacyBody")}
         submit={t("publish")}

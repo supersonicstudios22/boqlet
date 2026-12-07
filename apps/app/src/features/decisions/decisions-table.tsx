@@ -106,7 +106,7 @@ export function DecisionsTable() {
             </NativeSelect>
           </label>
         )}
-        <Button variant="outline" className="ml-auto" onClick={exportCsv} disabled={list.length === 0} data-testid="decisions-export">
+        <Button variant="outline" className="ml-auto" onClick={exportCsv} disabled={list.length === 0} reason={t("exportNothing")} data-testid="decisions-export">
           <Download aria-hidden />
           {t("export")}
         </Button>

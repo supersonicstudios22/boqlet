@@ -29,6 +29,7 @@ export function validOpsLink(link: OpsLink): boolean {
  */
 export function OpsLinksForm({ saved }: { saved: OpsLink[] }) {
   const t = useTranslations("admin.settings.opsLinks");
+  const tc = useTranslations("common");
   const update = useAdminUpdateSettings();
   const [links, setLinks] = useState<OpsLink[]>(saved);
   const set = (index: number, patch: Partial<OpsLink>) => setLinks((all) => all.map((l, i) => (i === index ? { ...l, ...patch } : l)));
@@ -56,7 +57,7 @@ export function OpsLinksForm({ saved }: { saved: OpsLink[] }) {
           </Button>
         </div>
       ))}
-      {!valid && <p className="text-error" role="alert">{t("invalid")}</p>}
+      {!valid && <p id="ops-links-invalid" className="text-error" role="alert">{t("invalid")}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
@@ -71,7 +72,7 @@ export function OpsLinksForm({ saved }: { saved: OpsLink[] }) {
       <ReasonDialog
         testId="ops-links-save"
         trigger={
-          <Button className="self-start" disabled={!changed || !valid} data-testid="ops-links-save">
+          <Button disabled={!changed || !valid} reason={valid && tc("noChanges")} aria-describedby={valid ? undefined : "ops-links-invalid"} reasonClassName="self-start" data-testid="ops-links-save">
             {t("save")}
           </Button>
         }

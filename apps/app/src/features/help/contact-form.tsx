@@ -98,7 +98,7 @@ export function ContactForm() {
               data-testid="help-contact-message"
             />
           </Field>
-          <Button type="submit" className="self-start" disabled={!valid || send.isPending} data-testid="help-contact-send">
+          <Button type="submit" disabled={!valid || send.isPending} reason={!valid && t("sendNeeded")} reasonClassName="self-start" data-testid="help-contact-send">
             {t("send")}
           </Button>
         </form>

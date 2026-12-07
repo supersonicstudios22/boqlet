@@ -66,7 +66,8 @@ outline), error (error outline), quiet (muted outline). The sheet gutter's lette
 
 **Disabled actions say why** (C-52): a disabled primary has its reason as visible text beside it (a name
 still to give, a model to pick, a plan without the feature, a quota used up), not in a tooltip a disabled
-button can't show. Placeholders read as examples ("For example: Tender BoQ"), never as a filled value.
+button can't show; a secondary or toolbar button keeps the focus and shows it in its tooltip (the rule per
+kind: [design guidelines](design-guidelines.md#disabled-actions)). Placeholders read as examples ("For example: Tender BoQ"), never as a filled value.
 
 **Product components.** Built: App shell (top bar with org switcher, notifications bell, theme switch
 and user menu; left nav; project sub-nav), Data table (the BoQ sheet: virtualised, sticky header,

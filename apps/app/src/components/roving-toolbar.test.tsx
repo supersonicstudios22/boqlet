@@ -71,4 +71,34 @@ describe("RovingToolbar", () => {
     key(get("add"), "ArrowLeft");
     expect(document.activeElement).toBe(get("undo"));
   });
+
+  // QA BUG-126: a control that is off but says why (aria-disabled, the reason its hint) is reached with the arrows.
+  it("an off control that keeps the focus is in the arrows' way, but isn't where Tab enters", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    const bar = (undoOff: boolean) => (
+      <RovingToolbar label="Sheet actions">
+        <button data-testid="undo" aria-disabled={undoOff} />
+        <button data-testid="add" />
+        <button data-testid="columns" />
+      </RovingToolbar>
+    );
+    act(() => root!.render(bar(true)));
+    const get = (id: string) => host.querySelector<HTMLElement>(`[data-testid=${id}]`)!;
+    expect([get("undo"), get("add"), get("columns")].map((e) => e.tabIndex)).toEqual([-1, 0, -1]);
+    act(() => get("add").focus());
+    key(get("add"), "ArrowLeft");
+    expect(document.activeElement).toBe(get("undo"));
+    expect(get("undo").tabIndex).toBe(0);
+    key(get("undo"), "ArrowRight");
+    expect(document.activeElement).toBe(get("add"));
+    expect([get("undo"), get("add"), get("columns")].map((e) => e.tabIndex)).toEqual([-1, 0, -1]);
+    // It goes off under the focus (the last undo): the focus stays, and so does the stop while it is there.
+    act(() => root!.render(bar(false)));
+    key(get("add"), "ArrowLeft");
+    act(() => root!.render(bar(true)));
+    expect(document.activeElement).toBe(get("undo"));
+    expect(get("undo").tabIndex).toBe(0);
+  });
 });

@@ -286,6 +286,7 @@
     "bulkTerm": "Meaning of the selected names",
     "termOption": "{label} · {category}",
     "assign": "Apply",
+    "assignNeeded": "Choose another term to apply it.",
     "suggestion": "Suggestion: <b>{label}</b>",
     "use": "use",
     "thisDictionary": "this dictionary",

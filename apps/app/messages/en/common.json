@@ -10,6 +10,9 @@
   "close": "Close",
   "cancel": "Cancel",
   "ok": "OK",
+  "noChanges": "No changes to save.",
+  "alreadyFirst": "Already first.",
+  "alreadyLast": "Already last.",
   "number": {
     "format": "“{typed}” is not a number in the firm's format. Write it like {example}.",
     "negative": "Enter a number of zero or more.",

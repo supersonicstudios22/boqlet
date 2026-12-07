@@ -131,7 +131,7 @@ function TermPicker({ value, terms, listId, onPick, placeholder, label, inputTes
           }
         }}
       />
-      <Button type="button" size="sm" variant="outline" disabled={!target || target === value} onClick={() => commit(draft)} data-testid={buttonTestId}>
+      <Button type="button" size="sm" variant="outline" disabled={!target || target === value} reason={t("assignNeeded")} onClick={() => commit(draft)} data-testid={buttonTestId}>
         {t("assign")}
       </Button>
     </div>

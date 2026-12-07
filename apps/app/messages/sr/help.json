@@ -67,6 +67,7 @@
     "message": "Poruka",
     "messageHint": "Šta ste radili, šta ste očekivali i šta se desilo. Nikad ne šaljite lozinku.",
     "send": "Pošalji",
+    "sendNeeded": "Napišite naslov i poruku da biste je poslali.",
     "sent": "Poslato. Odgovorićemo e-poštom na {email}.",
     "another": "Napiši novu poruku",
     "orEmail": "Možete pisati i na <link>{email}</link>."

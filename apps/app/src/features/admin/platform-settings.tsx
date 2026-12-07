@@ -32,6 +32,7 @@ export function AdminSettingsView() {
 
 function SettingsForm({ saved }: { saved: PlatformSettings }) {
   const t = useTranslations("admin.settings");
+  const tc = useTranslations("common");
   const update = useAdminUpdateSettings();
   const [currency, setCurrency] = useState(saved.currency);
   const [open, setOpen] = useState(saved.publicSignUp);
@@ -103,7 +104,7 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
       <ReasonDialog
         testId="platform-settings-save"
         trigger={
-          <Button className="self-start" disabled={!changed || !valid} data-testid="platform-settings-save">
+          <Button disabled={!changed || !valid} reason={!valid ? t("saveNeeded") : tc("noChanges")} reasonClassName="self-start" data-testid="platform-settings-save">
             {t("save")}
           </Button>
         }

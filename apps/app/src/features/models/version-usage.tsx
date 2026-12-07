@@ -39,6 +39,7 @@ export function UsedBy({ version, boqHref, compact = false }: { version: Version
 /** Review D-32: the version's note, editable by people who can edit models (blank removes it). */
 export function VersionNote({ version, modelId }: { version: Version; modelId: string }) {
   const t = useTranslations("models.usage");
+  const tc = useTranslations("common");
   const message = useErrorMessage();
   const client = useQueryClient();
   const [note, setNote] = useState(version.note ?? "");
@@ -76,7 +77,7 @@ export function VersionNote({ version, modelId }: { version: Version; modelId: s
         />
       </Field>
       <div>
-        <Button type="submit" variant="outline" disabled={!dirty || save.isPending} data-testid="version-note-save">
+        <Button type="submit" variant="outline" disabled={!dirty || save.isPending} reason={!dirty && tc("noChanges")} data-testid="version-note-save">
           {t("saveNote")}
         </Button>
       </div>

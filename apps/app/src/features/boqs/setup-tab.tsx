@@ -336,6 +336,7 @@ export function OrderedPresets({
   defaults?: Set<string>;
 }) {
   const t = useTranslations("boqs.setup");
+  const tc = useTranslations("common");
   const chosenPresets = new Set(chosen.map((id) => catalogue.byVersion.get(id)?.preset.id));
   const addable = allowed(pickable(catalogue.list, catalogue.showExamples)).filter((p) => p.kind === kind && p.layer !== "project" && p.latestPublishedVersion && !chosenPresets.has(p.id));
   const move = (i: number, by: number) => {
@@ -358,10 +359,10 @@ export function OrderedPresets({
               </span>
               {editable && (
                 <span className="flex gap-1">
-                  <Button variant="ghost" aria-label={t("moveUp")} disabled={i === 0} onClick={() => move(i, -1)}>
+                  <Button variant="ghost" aria-label={t("moveUp")} disabled={i === 0} reason={tc("alreadyFirst")} onClick={() => move(i, -1)}>
                     <ArrowUp aria-hidden />
                   </Button>
-                  <Button variant="ghost" aria-label={t("moveDown")} disabled={i === chosen.length - 1} onClick={() => move(i, 1)}>
+                  <Button variant="ghost" aria-label={t("moveDown")} disabled={i === chosen.length - 1} reason={tc("alreadyLast")} onClick={() => move(i, 1)}>
                     <ArrowDown aria-hidden />
                   </Button>
                   <Button variant="ghost" onClick={() => onChange(chosen.filter((x) => x !== id))} data-testid={`remove-${kind}`}>

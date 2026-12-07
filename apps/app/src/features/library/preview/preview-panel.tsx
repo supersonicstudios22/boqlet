@@ -98,7 +98,7 @@ export function PreviewPanel({ preset, saves, onResult, fixed, otherInputs }: {
     <aside className="flex min-w-0 flex-col gap-3 rounded-[var(--radius)] border border-border p-3" data-testid="preview-panel" data-state={preview.isPending ? "running" : data ? "done" : "idle"}>
       <div className="flex items-center gap-2">
         <h2 className="label-caps flex-1">{t("title")}</h2>
-        <Button variant="outline" size="sm" disabled={!picked || preview.isPending} onClick={() => run()} data-testid="preview-run">
+        <Button variant="outline" size="sm" disabled={!picked || preview.isPending} reason={!picked && t("runNeeded")} onClick={() => run()} data-testid="preview-run">
           {preview.isPending ? t("running") : t("run")}
         </Button>
       </div>

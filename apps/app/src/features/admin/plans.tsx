@@ -357,7 +357,7 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
       <div className="flex flex-wrap gap-2">
         <ReasonDialog
           testId="plan-save"
-          trigger={<Button disabled={!valid} data-testid="plan-save">{plan ? t("save") : t("create")}</Button>}
+          trigger={<Button disabled={!valid} reason={t("saveNeeded")} data-testid="plan-save">{plan ? t("save") : t("create")}</Button>}
           title={plan ? t("saveTitle", { name: plan.name }) : t("create")}
           body={plan ? (newTerms ? t("saveBodyApply", { n: plan.orgCount, apply }) : t("saveBodyOther")) : undefined}
           submit={plan ? t("save") : t("create")}

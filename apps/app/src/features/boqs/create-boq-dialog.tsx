@@ -182,8 +182,8 @@ export function CreateBoqDialog({
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
             {/* Review C-52: a disabled primary says why, beside it. */}
-            {!name.trim() && <span className="self-center text-muted-foreground" data-testid="create-boq-reason">{t("nameNeeded")}</span>}
-            <Button type="submit" disabled={!name.trim() || create.isPending} data-testid="create-boq-submit">
+            {!name.trim() && <span id="create-boq-reason" className="self-center text-muted-foreground" data-testid="create-boq-reason">{t("nameNeeded")}</span>}
+            <Button type="submit" disabled={!name.trim() || create.isPending} aria-describedby={name.trim() ? undefined : "create-boq-reason"} data-testid="create-boq-submit">
               {fromModel ? t("createAndGenerate") : t("create")}
             </Button>
           </DialogFooter>

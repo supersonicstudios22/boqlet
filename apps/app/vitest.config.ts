@@ -25,8 +25,9 @@ export default defineConfig({
   },
   test: {
     // Hoisted to the workspace root: transformed here, so their React imports get the aliases above (React Query: a
-    // test that renders with the real query client, review G-057).
-    server: { deps: { inline: ["next-intl", "use-intl", "@tanstack/react-virtual", "@tanstack/react-query"] } },
+    // test that renders with the real query client, review G-057; Base UI's button, for the shared Button's own test:
+    // the other tests replace the shared Button, QA BUG-126).
+    server: { deps: { inline: ["next-intl", "use-intl", "@tanstack/react-virtual", "@tanstack/react-query", /@base-ui[\/](react[\/](button|internals|utils|merge-props)|utils)[\/]/] } },
     // Base UI's tooltip loads React through a CommonJS shim that the aliases above can't reach (the root has React
     // 18); unit tests render the trigger alone, the browser suite tests the tooltip itself (review C-52).
     setupFiles: ["src/test-setup.ts"],

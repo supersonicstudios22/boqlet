@@ -837,6 +837,7 @@
   "preview": {
     "title": "Preview",
     "run": "Preview",
+    "runNeeded": "Pick a model version to preview.",
     "running": "Running…",
     "project": "Project",
     "model": "Model",

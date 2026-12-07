@@ -286,6 +286,7 @@
     "bulkTerm": "Značenje izabranih naziva",
     "termOption": "{label} · {category}",
     "assign": "Primeni",
+    "assignNeeded": "Izaberite drugi termin da biste ga primenili.",
     "suggestion": "Predlog: <b>{label}</b>",
     "use": "primeni",
     "thisDictionary": "ovaj rečnik",

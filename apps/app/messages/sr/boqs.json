@@ -616,6 +616,7 @@
     "selectAll": "Izaberi sve prikazane stavke",
     "undo": "Poništi",
     "undoHint": "Poništi poslednju izmenu (Ctrl+Z)",
+    "undoNothing": "Nema izmene za poništavanje.",
     "addLine": "Dodaj stavku",
     "importLines": "Uvezi stavke",
     "importedLines": "{n, plural, one {Dodata je # stavka} few {Dodate su # stavke} other {Dodato je # stavki}}. Šifre i zbirove dobijaju pri sledećem obračunu.",
@@ -887,6 +888,7 @@
     "line": "Na stavci (opciono)",
     "overall": "Cela verzija",
     "post": "Komentariši",
+    "commentNeeded": "Napišite komentar da biste ga objavili.",
     "outcome": {
       "approved": "odobreno",
       "changes_requested": "zatražene izmene"

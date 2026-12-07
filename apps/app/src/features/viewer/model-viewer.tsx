@@ -356,10 +356,10 @@ export function ModelViewer({
           <Tooltip content={t("fit")}><Button variant="outline" size="icon" aria-label={t("fit")} onClick={() => view.current?.fit(selection.size ? selection : undefined)} data-testid="viewer-fit">
             <Maximize aria-hidden />
           </Button></Tooltip>
-          <Tooltip content={t("isolate")}><Button variant="outline" size="icon" aria-label={t("isolate")} disabled={!selection.size} onClick={() => act((v) => v.isolate(selection))} data-testid="viewer-isolate">
+          <Tooltip content={t("isolate")} off={!selection.size}><Button variant="outline" size="icon" aria-label={t("isolate")} disabled={!selection.size} reason={t("isolateReason")} onClick={() => act((v) => v.isolate(selection))} data-testid="viewer-isolate">
             <Focus aria-hidden />
           </Button></Tooltip>
-          <Tooltip content={t("hide")}><Button variant="outline" size="icon" aria-label={t("hide")} disabled={!picked.size} onClick={() => act((v) => (v.hide(pickedMeshes), setPicked(new Set())))} data-testid="viewer-hide">
+          <Tooltip content={t("hide")} off={!picked.size}><Button variant="outline" size="icon" aria-label={t("hide")} disabled={!picked.size} reason={t("hideReason")} onClick={() => act((v) => (v.hide(pickedMeshes), setPicked(new Set())))} data-testid="viewer-hide">
             <EyeOff aria-hidden />
           </Button></Tooltip>
           <Tooltip content={t("section")}><Button variant="outline" size="icon" aria-label={t("section")} aria-pressed={!!section} onClick={toggleSection} data-testid="viewer-section">

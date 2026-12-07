@@ -67,6 +67,7 @@
     "message": "Message",
     "messageHint": "What you were doing, what you expected and what happened. Never send a password.",
     "send": "Send",
+    "sendNeeded": "Write a subject and a message to send it.",
     "sent": "Sent. We'll answer by email at {email}.",
     "another": "Write another message",
     "orEmail": "You can also write to <link>{email}</link>."
