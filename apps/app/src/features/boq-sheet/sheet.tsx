@@ -44,6 +44,7 @@ const ManualLineDialog = dynamic(() => import("./edit-dialogs").then((m) => m.Ma
 const LineImportDialog = dynamic(() => import("./line-import-dialog").then((m) => m.LineImportDialog), { ssr: false });
 import { exportChoice } from "./export-choice";
 import { ExportStaleDialog } from "./export-dialog";
+import { inFlightEdits, landedAfterMine } from "./in-flight";
 import { batchFor, cellEdit, DOUBLE_CLICK_MS, linkedLines, restoreField, shownLines, takeLinesFromUndo, withChange, type CodeLists, type EditField, type SheetLine, type UndoBatch } from "./edits";
 import { LargeSheet } from "./large-sheet";
 import { LineTotalGate } from "./line-total-gate";
@@ -565,39 +566,65 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const queryClient = useQueryClient();
   const myId = me.data?.user.id;
   const keepMineRef = useRef<(key: string, mine: LineOverrideInput | null) => void>(() => {});
+  // My batches that are sent and not answered yet, with what others saved to their lines meanwhile (QA BUG-033).
+  const [inFlight] = useState(inFlightEdits);
+  /** The line's override as it is now, read again from the server. */
+  const overridesNow = async () => {
+    await queryClient.refetchQueries({ queryKey: queryKeys.overrides(boq.id) });
+    return new Map((queryClient.getQueryData<LineOverride[]>(queryKeys.overrides(boq.id)) ?? []).map((o) => [o.lineKey, o]));
+  };
+  /** Told: `name` changed this line after me; their value, and "Keep mine" puts mine back. */
+  const tellChanged = (key: string, name: string, theirs: LineOverride | undefined, my: LineOverrideInput | null) => {
+    const value =
+      theirs === undefined
+        ? te("theirRestored")
+        : theirs.excluded
+          ? te("theirExcluded")
+          : theirs.quantity !== undefined && theirs.quantity !== null
+            ? te("theirValue", { value: `${num(theirs.quantity)} ${unitLabel(theirs.unit ?? byKeyRef.current.get(key)?.unit ?? "")}`.trim() })
+            : theirs.description
+              ? te("theirValue", { value: theirs.description })
+              : te("theirValue", { value: list(Object.values(theirs.codes ?? {})) });
+    toast(te("changedBy", { name }), {
+      id: `coedit-${key}`,
+      description: value,
+      duration: 15_000,
+      action: { label: te("keepMine"), onClick: () => keepMineRef.current(key, my) },
+    });
+  };
   // Someone else saved a line I had edited: the later edit wins; I'm told, with their value, and may put mine back.
   useEffect(
     () =>
       onLineEdited(async (e) => {
         if (e.boqId !== boq.id || e.by.id === myId || readOnly) return;
-        const { stack, mine } = takeLinesFromUndo(undoRef.current, new Set(e.lineKeys));
-        if (!mine.size) return;
-        setUndoStack(stack as UndoEntry[]);
-        await queryClient.refetchQueries({ queryKey: queryKeys.overrides(boq.id) });
-        const now = new Map((queryClient.getQueryData<LineOverride[]>(queryKeys.overrides(boq.id)) ?? []).map((o) => [o.lineKey, o]));
-        for (const [key, my] of mine) {
-          const theirs = now.get(key);
-          const value =
-            theirs === undefined
-              ? te("theirRestored")
-              : theirs.excluded
-                ? te("theirExcluded")
-                : theirs.quantity !== undefined && theirs.quantity !== null
-                  ? te("theirValue", { value: `${num(theirs.quantity)} ${unitLabel(theirs.unit ?? byKeyRef.current.get(key)?.unit ?? "")}`.trim() })
-                  : theirs.description
-                    ? te("theirValue", { value: theirs.description })
-                    : te("theirValue", { value: list(Object.values(theirs.codes ?? {})) });
-          toast(te("changedBy", { name: e.by.name }), {
-            id: `coedit-${key}`,
-            description: value,
-            duration: 15_000,
-            action: { label: te("keepMine"), onClick: () => keepMineRef.current(key, my) },
-          });
-        }
+        // A line whose edit of mine is still out: which save landed last is known when mine resolves (`send`).
+        inFlight.noticed(e);
+        if (!takeLinesFromUndo(undoRef.current, new Set(e.lineKeys)).mine.size) return;
+        // Their event can also come after my own save of the line that landed later than theirs: then nothing is said.
+        const now = await overridesNow();
+        const { mine } = takeLinesFromUndo(undoRef.current, new Set(e.lineKeys));
+        const theirs = [...mine].filter(([key, my]) => landedAfterMine(now.get(key), my, myId));
+        if (!theirs.length) return;
+        const keys = new Set(theirs.map(([key]) => key));
+        setUndoStack((stack) => takeLinesFromUndo(stack, keys).stack as UndoEntry[]);
+        for (const [key, my] of theirs) tellChanged(key, e.by.name, now.get(key), my);
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [boq.id, myId, readOnly, queryClient],
   );
+  /**
+   * My batch resolved, and someone else's save of one of its lines was noticed while it was out: the override's
+   * last writer says whose landed last. Theirs: my undo lets go of the line and I'm told, as for a later event.
+   */
+  const settleInFlight = async (noticed: ReturnType<typeof inFlight.finish>) => {
+    if (!noticed.size) return;
+    const now = await overridesNow();
+    const theirs = [...noticed].filter(([key, { mine }]) => landedAfterMine(now.get(key), mine, myId));
+    if (!theirs.length) return;
+    const keys = new Set(theirs.map(([key]) => key));
+    setUndoStack((stack) => takeLinesFromUndo(stack, keys).stack as UndoEntry[]);
+    for (const [key, { by, mine }] of theirs) tellChanged(key, by.name, now.get(key), mine);
+  };
 
   // ───────── edits ─────────
 
@@ -612,11 +639,14 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
    */
   const send = (apply: EditBatch, undo: EditBatch | null) => {
     rememberUndo(apply, undo);
+    const flight = inFlight.start(apply);
     return editLines.mutateAsync(apply).then(
       () => {
         if (undo) pushUndo({ kind: "batch", apply, undo });
+        void settleInFlight(inFlight.finish(flight));
       },
       (error: unknown) => {
+        inFlight.finish(flight);
         if (isUnavailable(error)) setUnsaved((u) => [...u, { apply, undo }]);
       },
     );

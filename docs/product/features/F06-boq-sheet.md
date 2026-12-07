@@ -176,7 +176,9 @@ regenerations and new model versions, and are always visible as edits (BR-09).
     pushed to the others within a second (SSE `boq.line_edited`) and applied to their sheet
     without a reload; generated runs and saved versions arrive the same way. Two people editing
     the same line: the later save wins, and the earlier editor sees "Ana changed this line just
-    now" with her value and an undo for their own. Undo (Ctrl+Z) is per person and only for their
+    now" with her value and an undo for their own; which save was the later one is read from
+    the line's edit itself (its last writer), so two saves within the same half second are told
+    apart too. Undo (Ctrl+Z) is per person and only for their
     own edits. Edits to different lines never conflict.
 
 ## Edge cases
