@@ -130,3 +130,16 @@ def test_an_unknown_unit_is_a_problem_not_a_code_unit():
     out = build_codes(rows, 0, {"code": 0, "title": 1, "unit": 2}, "flat")
     assert "unit" not in out["codes"][0] and out["codes"][1]["unit"] == "m2"
     assert any("furlong" in p for p in out["problems"])
+
+
+@pytest.mark.parametrize("header, expected", [
+    (["Code", "Title", "Item text", "Unit"], (0, 1, 2, 3)),            # the product's own name for it
+    (["Code", "Short name", "Parent", "Item text"], (0, 1, 3, None)),  # the preset template's Codes sheet
+    (["Šifra", "Naziv", "Tekst stavke", "Jedinica mere"], (0, 1, 2, 3)),
+    (["Nr", "Kurztext", "Langtext", "Einheit"], (0, 1, 2, 3)),         # a short text stays the title
+    (["Code", "Name", "Specification", "UoM"], (0, 1, 2, 3)),
+])
+def test_an_item_text_column_is_guessed(header, expected):
+    """BUG-069: 'Item text' (and plain words for it) is the description column, not left unmapped."""
+    g = read_table("codes.csv", (",".join(header) + "\nA.01,Walls,Brick wall {thickness},m2\n").encode())["sheets"][0]["guess"]
+    assert (g.get("code"), g.get("title"), g.get("description"), g.get("unit")) == expected

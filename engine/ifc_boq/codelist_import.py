@@ -30,7 +30,8 @@ HEADER_GUESS = {
     "code": r"^(code|codes|nr\.?|no\.?|number|ref(erence)?|pos(ition)?|item|šifra|sifra|oznaka|kennung|ordnungszahl|oz)$|code",
     "title": r"^(title|name|naziv|bezeichnung|titel|kurztext|item name)$|title|name|naziv",
     "parent": r"parent|nadređen|nadreden|übergeordnet",
-    "description": r"^(description|desc|opis|beschreibung|langtext|notes?)$|descr",
+    "description": (r"^(description|desc|opis|beschreibung|langtext|notes?|text|long ?text|specification|spec|tekst)$"
+                    r"|descr|item ?text|tekst stavke|opis stavke"),
     "level": r"^(level|lvl|razina|nivo|ebene|depth)$",
     "unit": r"^(unit|units|uom|u\.?m\.?|einheit|me|jedinica( mere)?|j\.?m\.?|unité|unidad)$",
 }
