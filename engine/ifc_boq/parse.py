@@ -1500,6 +1500,26 @@ def check_ifc_file(path: str) -> None:
                                          f"END-ISO-10303-21;: it was cut short. Export or upload it again.")
 
 
+# Bytes no STEP file holds as text, whatever its encoding (ASCII, UTF-8, Latin-1): a control character other than
+# tab and the line ends, or a run of the bytes UTF-8 never uses (one of those alone can be a Latin-1 letter).
+NOT_TEXT = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]|[\xc0\xc1\xf5-\xff]{4,}")
+
+
+def damaged_at(path: str) -> tuple[int, int] | None:
+    """Where a file that could not be parsed is damaged (BUG-062): the line and byte (both from 1) of its first
+    bytes that are not text, None when it has none. Asked only after a parse failed: a file that parses is not
+    refused for a stray byte in a name."""
+    lines, offset = 1, 0
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            m = NOT_TEXT.search(chunk)
+            if m:
+                return lines + chunk.count(b"\n", 0, m.start()), offset + m.start() + 1
+            lines += chunk.count(b"\n")
+            offset += len(chunk)
+    return None
+
+
 def parse_file(path: str, overlaps: bool = True, progress: Progress | None = None) -> tuple[Json, Parser]:
     """Parse one IFC file. Returns (ParsedModel dict, Parser) - keep the parser to export geometry.
 

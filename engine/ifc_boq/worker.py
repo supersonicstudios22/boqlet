@@ -23,7 +23,7 @@ from .diff import compare
 from .export_formats import FORMATS
 from .geometry import load_meshes, save_meshes
 from .invariants import InvariantError
-from .parse import PARSE_FORMAT, IfcFileError, parse_file, sha256
+from .parse import PARSE_FORMAT, IfcFileError, damaged_at, parse_file, sha256
 from .pipeline import get_boq
 from .preview import compare_lines, sample
 from .sheets import boq_import, diff_export
@@ -37,10 +37,19 @@ Output = tuple[dict[str, Any], dict[str, Any]]
 
 
 class JobError(ValueError):
-    def __init__(self, code: str, message: str, *, retryable: bool = False):
+    """`details`: what the message says, as values the app can put in its own sentence (a line, a byte)."""
+
+    def __init__(self, code: str, message: str, *, retryable: bool = False, details: dict[str, Any] | None = None):
         super().__init__(message)
         self.code = code
         self.retryable = retryable
+        self.details = details
+
+    def error(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"code": self.code, "message": str(self), "retryable": self.retryable}
+        if self.details:
+            out["details"] = self.details
+        return out
 
 
 class JobCancelled(Exception):
@@ -143,6 +152,12 @@ def _parse(job: dict[str, Any], storage: Storage, prefix: str, progress: Progres
 
             if isinstance(exc, ifcopenshell.SchemaError):
                 raise JobError("unsupported_schema", "Unsupported IFC schema") from exc
+            found = damaged_at(str(ifc))              # BUG-062: say where, when the file holds bytes no text has
+            if found:
+                line, byte = found
+                raise JobError("corrupt_file", f"The file is damaged at line {line:,} (byte {byte:,}): it holds bytes "
+                                               f"that are not text, so the model cannot be read. Export it again.",
+                               details={"line": line, "byte": byte}) from exc
             raise JobError("parse_error", "Could not parse IFC model") from exc
 
         parsed["header"]["source"].update(fileName=filename, sizeBytes=size)
@@ -436,7 +451,7 @@ def execute(envelope: dict[str, Any], storage: Storage, progress: Progress | Non
     except JobCancelled:
         result.update(status="cancelled")
     except JobError as exc:
-        result.update(status="failed", error={"code": exc.code, "message": str(exc), "retryable": exc.retryable})
+        result.update(status="failed", error=exc.error())
     except StorageDenied as exc:
         logger.warning("Engine job %s: %s", result["jobId"], exc)
         result.update(status="failed", error={"code": "storage_denied", "message": str(exc), "retryable": exc.retryable})

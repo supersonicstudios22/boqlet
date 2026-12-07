@@ -210,6 +210,22 @@ def test_a_cut_short_file_and_one_without_a_project_get_their_own_codes(tmp_path
     assert frag["status"] == "failed" and frag["error"]["code"] == "no_project", frag
 
 
+def test_a_file_with_a_damaged_entity_line_fails_naming_the_line(tmp_path):
+    """BUG-062 (E09): 64 bytes of 0xFF over the wall's line of the wall-with-opening sample, header intact, failed
+    as "Could not parse IFC model". It is a damaged file, and the reason says where."""
+    from ifc_boq.paths import FIXTURES
+    data = bytearray((FIXTURES / "ifc" / "buildingsmart" / "IFC4" / "wall-with-opening-and-window.ifc").read_bytes())
+    at = data.index(b"#45 = IFCWALL")
+    data[at:at + 64] = b"\xff" * 64
+    line = data.count(b"\n", 0, at) + 1
+    storage = LocalStorage(tmp_path)
+    storage.put_bytes("uploads/e09.ifc", bytes(data))
+    bad = execute(envelope("parse", {"modelVersionId": "e", "sourceKey": "uploads/e09.ifc", "fileName": "e09.ifc"}, "e/"), storage)
+    assert bad["status"] == "failed" and bad["error"]["code"] == "corrupt_file", bad
+    assert bad["error"]["details"] == {"line": line, "byte": at + 1} and f"line {line:,} " in bad["error"]["message"]
+    assert bad["error"]["retryable"] is False
+
+
 def test_a_cancel_inside_a_long_native_call_frees_the_worker_within_seconds(tmp_path, monkeypatch):
     """Review D-45: the HTTP worker parses in a process of its own and terminates it on cancel, so a cancel during
     native geometry (here the parse held for 60 s where ifcopenshell starts) frees the slot within CANCEL_GRACE_S.
