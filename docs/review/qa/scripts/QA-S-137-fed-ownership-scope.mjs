@@ -69,7 +69,9 @@ await qa.shot(page, "QA-S-137-setup");
 r = await qa.must(est, "GET", `/revisions/${rev.id}`);
 const in07 = r.inputs.models.find((m) => m.modelId === s07.model.id);
 t.ok(JSON.stringify(in07?.scope ?? {}).includes("IfcFurnishingElement"), "1: S07's scope rule is in the revision inputs", in07?.scope);
-const prevAll = await qa.must(est, "POST", `/model-versions/${s07.version.id}/scope-preview`, { scope: in07.scope });
+// The rules overlap since BUG-038 (the parent class takes the subtypes the dialog added beside it): the elements they
+// leave out together are one rule of all of them, not the sum of each rule's count.
+const prevAll = await qa.must(est, "POST", `/model-versions/${s07.version.id}/scope-preview`, { scope: { exclude: [{ any: in07.scope.exclude ?? [] }] } });
 expectExcluded = (prevAll.exclude ?? []).reduce((a, x) => a + (x.count ?? 0), 0);
 console.log(`INFO saved scope ${JSON.stringify(in07.scope)} previews ${expectExcluded}`);
 t.ok((r.pendingChanges ?? []).includes("inputs.models"), "1: the change is pending until Generate", r.pendingChanges);
