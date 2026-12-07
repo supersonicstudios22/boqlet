@@ -182,7 +182,14 @@ export type Selector =
   | { not: Selector }
   | { field: SelectorField; op: SelectorOp; value?: Value<unknown> }
   | { family: ElementFamily | ElementFamily[] }
-  | { ifcClass: string | string[] } // classes are normalised by the engine (IfcWallStandardCase -> IfcWall)
+  /**
+   * Elements of these IFC classes; classes are normalised by the engine (IfcWallStandardCase -> IfcWall). A class
+   * takes its subtypes in every schema the engine reads (IfcFurnishingElement takes IfcFurniture; IfcBuiltElement
+   * every wall, slab and door), unless `exact` is true: then only elements of exactly these classes (the generic
+   * IfcBuiltElement of an IFC4.3 file, not the walls). A selector that names a class and one of its own
+   * supertypes without `exact` is refused by the check (D316).
+   */
+  | { ifcClass: string | string[]; exact?: boolean }
   | { expr: Expr }; // escape hatch: any boolean expression
 
 /* ============================================================================

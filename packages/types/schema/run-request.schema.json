@@ -191,6 +191,9 @@
                   }
                 }
               ]
+            },
+            "exact": {
+              "type": "boolean"
             }
           },
           "required": [

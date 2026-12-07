@@ -496,6 +496,41 @@ def test_counting_unknown_objects_takes_the_generic_built_element_not_every_buil
     assert sorted(e["guid"] for l in unknown for e in l["trace"]["elements"]) == ["generic-1", "proxy-1"]
 
 
+def test_a_stored_copy_of_the_old_unknown_objects_rule_says_exactly_these_classes():
+    """QA BUG-127 (D316): a company rule set that holds its own copy of the rule from before BUG-038 names
+    `["IfcBuildingElementProxy", "IfcBuiltElement"]`; since a class takes its subtypes that is every built element.
+    The selector's `exact` form says what the copy meant: elements of exactly these classes. Rules are data: the
+    engine has no special case for the rule; the copy is corrected in the rule set."""
+    import copy
+
+    from ifc_boq.pipeline import get_boq
+    from ifc_boq.rules import select
+    parsed = proxy_doc()
+    generic = {**parsed["elements"][-1], "id": "generic-1", "ifcClass": "IfcBuiltElement", "ifcClassBase": "IfcBuiltElement",
+               "name": "Kerb", "objectType": "Kerb"}
+    parsed["elements"] = [*parsed["elements"], generic]
+    built = {e["id"] for e in parsed["elements"] if e["ifcClass"] not in ("IfcBuildingElementProxy", "IfcBuiltElement")}
+    assert built, "the model has walls or slabs beside the proxy"
+
+    def counted(exact: bool) -> set[str]:
+        stored, _ = presets.load_rule_set("as-modelled")
+        stored = copy.deepcopy(stored)
+        stored["params"]["include_proxies"]["value"] = True
+        rule = next(i for i in stored["items"] if i["id"] == "unmatched-proxies")
+        rule["match"]["all"][0] = {"ifcClass": ["IfcBuildingElementProxy", "IfcBuiltElement"], **({"exact": True} if exact else {})}
+        assert presets.check("rules", stored) == []
+        result = get_boq(parsed, stored, [], [presets.load_dictionary("global-seed")], presets.resolution(), [], {})
+        return {e["guid"] for l in result["lines"] if l["ruleId"] == "unmatched-proxies" for e in l["trace"]["elements"]}
+
+    assert counted(exact=True) == {"generic-1", "proxy-1"}
+    assert counted(exact=False) >= built | {"generic-1", "proxy-1"}     # what the selector means since BUG-038
+
+    wall = {"ifc_class": "IfcWall", "ifc_class_raw": "IfcWallStandardCase"}
+    assert select({"ifcClass": "IfcWall", "exact": True}, wall, None)             # the normalised class is the class
+    assert not select({"ifcClass": ["IfcBuiltElement", "IfcBuildingElement"], "exact": True}, wall, None)
+    assert select({"ifcClass": "IfcBuildingElement"}, wall, None)
+
+
 def test_e08_proxies_without_a_type_are_one_question_per_class():
     """Review E-08 (N-12): S10 names each proxy after its element number ("brievenbussen_(#193376)"), so grouping by
     name gave 86 questions. A proxy with a type or ObjectType is grouped by it; without, by its class alone."""

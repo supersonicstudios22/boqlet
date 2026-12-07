@@ -165,6 +165,9 @@
                   }
                 }
               ]
+            },
+            "exact": {
+              "type": "boolean"
             }
           },
           "required": [

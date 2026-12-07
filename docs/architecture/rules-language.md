@@ -132,6 +132,7 @@ Any field typed `Value<T>` takes a literal or `{ "param": "name" }`. In expressi
 
 ```jsonc
 { "ifcClass": "IfcWall" }                                    // the class or any IFC subtype of it (IfcFurnishingElement takes IfcFurniture; IfcWallStandardCase reads as IfcWall)
+{ "ifcClass": ["IfcBuildingElementProxy", "IfcBuiltElement"], "exact": true }   // elements of exactly these classes, not their subtypes (D316): the generic built element, not every wall
 { "family": ["planar", "volumetric"] }                       // measurement family
 { "field": "material", "op": "under", "value": "concrete" }  // dictionary term or anything beneath it
 { "field": "is_external", "op": "eq", "value": true }

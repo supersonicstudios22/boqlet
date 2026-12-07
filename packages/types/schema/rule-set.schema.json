@@ -869,6 +869,9 @@
                   }
                 }
               ]
+            },
+            "exact": {
+              "type": "boolean"
             }
           },
           "required": [

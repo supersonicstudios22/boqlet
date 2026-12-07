@@ -296,6 +296,8 @@ def select(sel: dict[str, Any], el: dict[str, Any], expr: Expr, val: Callable[[A
         cls = sel["ifcClass"] if isinstance(sel["ifcClass"], list) else [sel["ifcClass"]]
         if el["ifc_class"] in cls or el["ifc_class_raw"] in cls:
             return True
+        if sel.get("exact"):                                           # exactly these classes (BUG-127, D316)
+            return False
         return not ifc_kinds(el["ifc_class_raw"]).isdisjoint(cls)      # a parent class takes its subtypes (BUG-038)
     if "family" in sel:
         fams = sel["family"] if isinstance(sel["family"], list) else [sel["family"]]

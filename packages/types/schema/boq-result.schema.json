@@ -1132,6 +1132,9 @@
                   }
                 }
               ]
+            },
+            "exact": {
+              "type": "boolean"
             }
           },
           "required": [
