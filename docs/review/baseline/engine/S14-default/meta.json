@@ -24,7 +24,7 @@
   "message": "The file is not an IFC (STEP) file: it does not start with ISO-10303-21;"
  },
  "timing": {
-  "totalSeconds": 0.0
+  "totalSeconds": 0.02
  },
  "peakMemoryMB": 73.1,
  "versions": {

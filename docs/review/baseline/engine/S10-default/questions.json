@@ -43,7 +43,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -94,7 +94,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -242,7 +242,7 @@
   "affectedLines": [
    {
     "key": "windows | None | None |  | nr",
-    "description": "Window -, -",
+    "description": "Window",
     "unit": "nr",
     "quantity": 259.0
    }
@@ -419,13 +419,13 @@
   "affectedLines": [
    {
     "key": "windows | None | None |  | nr",
-    "description": "Window -, -",
+    "description": "Window",
     "unit": "nr",
     "quantity": 259.0
    },
    {
     "key": "doors | None | None | False |  | nr",
-    "description": "Door -, -",
+    "description": "Door",
     "unit": "nr",
     "quantity": 205.0
    }
@@ -468,7 +468,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -648,25 +648,25 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    },
    {
     "key": "windows | None | None |  | nr",
-    "description": "Window -, -",
+    "description": "Window",
     "unit": "nr",
     "quantity": 259.0
    },
    {
     "key": "doors | None | None | False |  | nr",
-    "description": "Door -, -",
+    "description": "Door",
     "unit": "nr",
     "quantity": 205.0
    },
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -727,7 +727,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -763,7 +763,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -854,19 +854,19 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    },
    {
     "key": "linear-other | IfcColumn | None |  | m",
-    "description": "Column, -",
+    "description": "Column",
     "unit": "m",
     "quantity": 38.15
    },
    {
     "key": "linear-other | IfcMember | None |  | m",
-    "description": "Member, -",
+    "description": "Member",
     "unit": "m",
     "quantity": 19.5
    }
@@ -898,7 +898,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -1009,19 +1009,19 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    },
    {
     "key": "linear-other | IfcColumn | None |  | m",
-    "description": "Column, -",
+    "description": "Column",
     "unit": "m",
     "quantity": 38.15
    },
    {
     "key": "railings | None |  | m",
-    "description": "Railing -",
+    "description": "Railing",
     "unit": "m",
     "quantity": 112.82
    }
@@ -1069,7 +1069,7 @@
   "affectedLines": [
    {
     "key": "railings | None |  | m",
-    "description": "Railing -",
+    "description": "Railing",
     "unit": "m",
     "quantity": 112.82
    }
@@ -1114,7 +1114,7 @@
   "affectedLines": [
    {
     "key": "railings | None |  | m",
-    "description": "Railing -",
+    "description": "Railing",
     "unit": "m",
     "quantity": 112.82
    }
@@ -1185,7 +1185,7 @@
   "affectedLines": [
    {
     "key": "doors | None | None | False |  | nr",
-    "description": "Door -, -",
+    "description": "Door",
     "unit": "nr",
     "quantity": 205.0
    }
@@ -1320,7 +1320,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -1366,19 +1366,19 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    },
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    },
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -1418,7 +1418,7 @@
   "affectedLines": [
    {
     "key": "windows | None | None |  | nr",
-    "description": "Window -, -",
+    "description": "Window",
     "unit": "nr",
     "quantity": 259.0
    }
@@ -1450,7 +1450,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -1517,7 +1517,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -1573,7 +1573,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -1612,7 +1612,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -1650,7 +1650,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -1685,7 +1685,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -1718,7 +1718,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -1753,7 +1753,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -1788,7 +1788,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -1860,7 +1860,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -1895,7 +1895,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -1949,7 +1949,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -1997,7 +1997,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -2038,7 +2038,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -2083,7 +2083,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -2139,7 +2139,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -2229,7 +2229,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -2295,7 +2295,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -2334,7 +2334,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -2398,7 +2398,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -2471,7 +2471,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -2705,7 +2705,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -2837,7 +2837,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -2877,7 +2877,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -2925,7 +2925,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -2969,7 +2969,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3009,7 +3009,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3047,7 +3047,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3086,7 +3086,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3126,7 +3126,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3163,7 +3163,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3205,7 +3205,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3242,7 +3242,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3280,7 +3280,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3317,7 +3317,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3358,7 +3358,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3395,7 +3395,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3432,7 +3432,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -3469,7 +3469,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -3506,7 +3506,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -3543,7 +3543,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -3581,7 +3581,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -3618,7 +3618,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -3657,7 +3657,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -3740,7 +3740,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -3780,7 +3780,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -3818,7 +3818,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -3850,7 +3850,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -3905,7 +3905,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -3943,7 +3943,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -3983,7 +3983,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -4016,7 +4016,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -4061,7 +4061,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -4095,7 +4095,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -4130,7 +4130,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -4178,7 +4178,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -4229,7 +4229,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -4286,7 +4286,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -4369,7 +4369,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -4406,7 +4406,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -4440,7 +4440,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -4483,7 +4483,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -4521,7 +4521,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -4738,7 +4738,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -4825,7 +4825,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -4868,7 +4868,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -4914,7 +4914,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -5034,7 +5034,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -5090,7 +5090,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -5132,7 +5132,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -5195,7 +5195,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -5229,7 +5229,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -5275,7 +5275,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -5316,7 +5316,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -5353,7 +5353,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5388,7 +5388,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5422,7 +5422,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5455,7 +5455,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5488,7 +5488,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5529,7 +5529,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5562,7 +5562,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5600,7 +5600,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5632,7 +5632,7 @@
   "affectedLines": [
    {
     "key": "linear-other | IfcBeam | None |  | m",
-    "description": "Beam, -",
+    "description": "Beam",
     "unit": "m",
     "quantity": 499.06
    }
@@ -5673,7 +5673,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -5769,7 +5769,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -5849,7 +5849,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -5900,7 +5900,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -6052,7 +6052,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -6087,7 +6087,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -6119,7 +6119,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -6155,7 +6155,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -6188,7 +6188,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -6223,7 +6223,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }

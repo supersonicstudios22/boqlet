@@ -26,7 +26,7 @@
  {
   "key": "slabs | None |  | m2",
   "ruleId": "slabs",
-  "description": "Slab, -",
+  "description": "Slab",
   "unit": "m2",
   "quantity": 3363.8,
   "source": "measured",
@@ -38,7 +38,7 @@
  {
   "key": "linear-other | IfcBeam | None |  | m",
   "ruleId": "linear-other",
-  "description": "Beam, -",
+  "description": "Beam",
   "unit": "m",
   "quantity": 499.06,
   "source": "measured",
@@ -50,7 +50,7 @@
  {
   "key": "linear-other | IfcColumn | None |  | m",
   "ruleId": "linear-other",
-  "description": "Column, -",
+  "description": "Column",
   "unit": "m",
   "quantity": 38.15,
   "source": "measured",
@@ -62,7 +62,7 @@
  {
   "key": "linear-other | IfcMember | None |  | m",
   "ruleId": "linear-other",
-  "description": "Member, -",
+  "description": "Member",
   "unit": "m",
   "quantity": 19.5,
   "source": "measured",
@@ -74,7 +74,7 @@
  {
   "key": "walls | None | False |  | m2",
   "ruleId": "walls",
-  "description": "Wall, -, 100 mm",
+  "description": "Wall, 100 mm",
   "unit": "m2",
   "quantity": 2191.45,
   "source": "measured",
@@ -86,7 +86,7 @@
  {
   "key": "plates | IfcBuildingElementPart | None | None |  | m2",
   "ruleId": "plates",
-  "description": "Building element part, -",
+  "description": "Building element part",
   "unit": "m2",
   "quantity": 152.27,
   "source": "measured",
@@ -98,7 +98,7 @@
  {
   "key": "windows | None | None |  | nr",
   "ruleId": "windows",
-  "description": "Window -, -",
+  "description": "Window",
   "unit": "nr",
   "quantity": 259.0,
   "source": "measured",
@@ -110,7 +110,7 @@
  {
   "key": "doors | None | None | False |  | nr",
   "ruleId": "doors",
-  "description": "Door -, -",
+  "description": "Door",
   "unit": "nr",
   "quantity": 205.0,
   "source": "measured",
@@ -122,7 +122,7 @@
  {
   "key": "stairs | None |  | nr",
   "ruleId": "stairs",
-  "description": "Stair -",
+  "description": "Stair",
   "unit": "nr",
   "quantity": 9.0,
   "source": "measured",
@@ -134,7 +134,7 @@
  {
   "key": "railings | None |  | m",
   "ruleId": "railings",
-  "description": "Railing -",
+  "description": "Railing",
   "unit": "m",
   "quantity": 112.82,
   "source": "measured",
@@ -146,7 +146,7 @@
  {
   "key": "coverings | None | None |  | m2",
   "ruleId": "coverings",
-  "description": "--",
+  "description": "Covering",
   "unit": "m2",
   "quantity": 1537.21,
   "source": "measured",

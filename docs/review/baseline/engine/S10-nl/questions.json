@@ -43,7 +43,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -94,7 +94,7 @@
   "affectedLines": [
    {
     "key": "coverings | None | None |  | m2",
-    "description": "--",
+    "description": "Covering",
     "unit": "m2",
     "quantity": 1537.21
    }
@@ -238,7 +238,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -270,7 +270,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -325,7 +325,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -359,7 +359,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -394,7 +394,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -442,7 +442,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -493,7 +493,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -535,7 +535,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -598,7 +598,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -632,7 +632,7 @@
   "affectedLines": [
    {
     "key": "walls | None | False |  | m2",
-    "description": "Wall, -, 100 mm",
+    "description": "Wall, 100 mm",
     "unit": "m2",
     "quantity": 2191.45
    }
@@ -673,7 +673,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }
@@ -769,7 +769,7 @@
   "affectedLines": [
    {
     "key": "slabs | None |  | m2",
-    "description": "Slab, -",
+    "description": "Slab",
     "unit": "m2",
     "quantity": 3363.8
    }

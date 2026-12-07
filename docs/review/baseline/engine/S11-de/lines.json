@@ -38,7 +38,7 @@
  {
   "key": "windows | None | 1-Flügelfenster 24 |  | nr",
   "ruleId": "windows",
-  "description": "Window -, 1-Flügelfenster 24",
+  "description": "Window, 1-Flügelfenster 24",
   "unit": "nr",
   "quantity": 1.0,
   "source": "measured",
@@ -50,7 +50,7 @@
  {
   "key": "windows | None | 2-Flügelfenster 1+1 24 |  | nr",
   "ruleId": "windows",
-  "description": "Window -, 2-Flügelfenster 1+1 24",
+  "description": "Window, 2-Flügelfenster 1+1 24",
   "unit": "nr",
   "quantity": 1.0,
   "source": "measured",
@@ -62,7 +62,7 @@
  {
   "key": "windows | None | 2-Flügelfenster 24 |  | nr",
   "ruleId": "windows",
-  "description": "Window -, 2-Flügelfenster 24",
+  "description": "Window, 2-Flügelfenster 24",
   "unit": "nr",
   "quantity": 1.0,
   "source": "measured",

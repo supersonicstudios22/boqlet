@@ -26,7 +26,7 @@
  {
   "key": "walls | None | True |  | m2",
   "ruleId": "walls",
-  "description": "Wall, -, 300 mm",
+  "description": "Wall, 300 mm",
   "unit": "m2",
   "quantity": 5.0,
   "source": "measured",
@@ -38,7 +38,7 @@
  {
   "key": "windows | None | Window for Test Example |  | nr",
   "ruleId": "windows",
-  "description": "Window -, Window for Test Example",
+  "description": "Window, Window for Test Example",
   "unit": "nr",
   "quantity": 1.0,
   "source": "measured",
