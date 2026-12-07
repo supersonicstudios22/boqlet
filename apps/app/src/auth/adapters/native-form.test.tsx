@@ -251,10 +251,13 @@ describe("native sign-in form", () => {
     await act(async () => root!.render(<Page />));
     return { host, calls };
   }
-  const refused = () => Response.json({ code: "invalid_setup", message: "x" }, { status: 400 });
+  // Contract C124: a stale link is a 200 with a marker (a 400 was a console error on the page, QA-S-003).
+  const staleLink = () => Response.json({ stale: true });
+  const goodLink = () => Response.json({ stale: false, email: "a@example.test", purpose: "reset" });
+  const refused = (code: string) => Response.json({ code, message: "x" }, { status: 400 });
 
   it("BUG-012: a stale setup link shows no form: it says the link can't be used and offers a new one", async () => {
-    const { host } = await openLink(`token=${"t".repeat(43)}`, (url) => (url.endsWith("/auth/setup-link") ? refused() : new Response("{}", { status: 401 })));
+    const { host } = await openLink(`token=${"t".repeat(43)}`, (url) => (url.endsWith("/auth/setup-link") ? staleLink() : new Response("{}", { status: 401 })));
     expect(host.querySelector("form")).toBeNull();
     expect(host.querySelector("[data-testid=link-stale] [role=alert]")!.textContent).toBe(auth.native.linkStale);
     expect(host.querySelector("[data-testid=link-stale]")!.textContent).toContain(auth.native.linkStaleSetup);
@@ -263,7 +266,7 @@ describe("native sign-in form", () => {
   });
 
   it("BUG-012: a stale reset link says the same; a link the API can't check now (throttled) keeps the form", async () => {
-    const stale = await openLink(`token=${"t".repeat(43)}&reset=1`, (url) => (url.endsWith("/auth/setup-link") ? refused() : new Response("{}", { status: 401 })));
+    const stale = await openLink(`token=${"t".repeat(43)}&reset=1`, (url) => (url.endsWith("/auth/setup-link") ? staleLink() : new Response("{}", { status: 401 })));
     expect(stale.host.querySelector("form")).toBeNull();
     expect(stale.host.querySelector("[data-testid=link-stale]")!.textContent).toContain(auth.native.linkStaleReset);
     stale.host.remove();
@@ -274,23 +277,23 @@ describe("native sign-in form", () => {
     throttled.host.remove();
   });
 
-  it("BUG-012: `invalid_setup` on submit is told apart: the link gone stale replaces the form, a good link blames the password", async () => {
+  it("BUG-012: on submit `invalid_setup` is the link (the notice replaces the form) and `invalid_password` the password, with no second probe", async () => {
+    const answers = (code: string) => (url: string) =>
+      url.endsWith("/auth/setup-link") ? goodLink() : url.endsWith("/auth/set-password") ? refused(code) : new Response("{}", { status: 401 });
     // the link is good when the page opens and stale by the time the password is sent
-    const gone = await openLink(`token=${"t".repeat(43)}&reset=1`, (url, n) =>
-      url.endsWith("/auth/setup-link") ? (n === 1 ? Response.json({ email: "a@example.test" }) : refused()) : url.endsWith("/auth/set-password") ? refused() : new Response("{}", { status: 401 }),
-    );
+    const gone = await openLink(`token=${"t".repeat(43)}&reset=1`, answers("invalid_setup"));
     gone.host.querySelector<HTMLInputElement>('input[name="password"]')!.value = "a long enough password";
     await act(async () => gone.host.querySelector("form")!.requestSubmit());
     expect(gone.host.querySelector("form")).toBeNull();
     expect(gone.host.querySelector("[data-testid=link-stale]")).not.toBeNull();
+    expect(gone.calls.filter((c) => c.endsWith("/auth/setup-link"))).toHaveLength(1);
     gone.host.remove();
     act(() => root?.unmount());
-    const good = await openLink(`token=${"t".repeat(43)}&reset=1`, (url) =>
-      url.endsWith("/auth/setup-link") ? Response.json({ email: "a@example.test" }) : url.endsWith("/auth/set-password") ? refused() : new Response("{}", { status: 401 }),
-    );
+    const good = await openLink(`token=${"t".repeat(43)}&reset=1`, answers("invalid_password"));
     good.host.querySelector<HTMLInputElement>('input[name="password"]')!.value = "a long enough password";
     await act(async () => good.host.querySelector("form")!.requestSubmit());
     expect(good.host.querySelector("form [role=alert]")!.textContent).toBe(auth.native.passwordRefused);
+    expect(good.calls.filter((c) => c.endsWith("/auth/setup-link"))).toHaveLength(1);
     good.host.remove();
   });
 });

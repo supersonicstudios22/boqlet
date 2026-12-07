@@ -116,15 +116,15 @@ type SignInOptions = { returnTo?: string; email?: string; reason?: string };
 
 /**
  * What `POST /auth/setup-link` says of a setup, reset or invitation token: the address it is for (review C-28), or
- * `stale` when it answers `400 invalid_setup` (expired, used, replaced or unknown; QA BUG-012). No answer, or any
- * other one (throttled, the API away), says nothing: the form is shown as for a link not yet checked.
+ * `stale` (expired, used, replaced or unknown; QA BUG-012). A stale link is a `200` with `stale: true` (contract
+ * C124), so the browser logs no failed request for it. No answer, or any other one (throttled, the API away), says
+ * nothing: the form is shown as for a link not yet checked.
  */
 async function probeLink(token: string): Promise<{ email: string | null; stale: boolean }> {
   const response = await authPost("/auth/setup-link", { token }).catch(() => null);
-  if (!response) return { email: null, stale: false };
-  if (response.ok) return { email: ((await response.json()) as { email: string }).email, stale: false };
-  const failure = await response.json().catch(() => ({})) as { code?: string };
-  return { email: null, stale: response.status === 400 && failure.code === "invalid_setup" };
+  if (!response || !response.ok) return { email: null, stale: false };
+  const link = (await response.json().catch(() => ({}))) as { stale?: boolean; email?: string };
+  return link.stale ? { email: null, stale: true } : { email: link.email ?? null, stale: false };
 }
 
 /** The link's address (null until known) and whether the link can no longer be used. */
@@ -333,18 +333,15 @@ function NativeForm({ setup }: { setup: boolean }) {
         return;
       }
       if (failure.code === "terms_changed") terms.refresh();
-      // QA BUG-012: `invalid_setup` is the API's one code for a link that can't be used and a password that doesn't
-      // fit. The link is asked again: stale, and the notice replaces the form; still good, and it was the password.
-      if (setup && failure.code === "invalid_setup" && token) {
-        const again = await probeLink(token);
-        if (again.stale) {
-          setLink(again);
-          return;
-        }
-        if (again.email) {
-          setError(t("passwordRefused"));
-          return;
-        }
+      // QA BUG-012, contract C124: `invalid_setup` is the link alone (the notice replaces the form) and the password
+      // rule has its own code, so nothing is asked twice.
+      if (setup && failure.code === "invalid_setup") {
+        setLink({ email: null, stale: true });
+        return;
+      }
+      if (setup && failure.code === "invalid_password") {
+        setError(t("passwordRefused"));
+        return;
       }
       if (failure.code === "mfa_required") {
         setNeedsCode(true);
