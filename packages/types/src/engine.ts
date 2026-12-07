@@ -211,7 +211,8 @@ export interface BoqLine {
   /**
    * The line in the project's display units (review D-09): present when the unit system is imperial and the unit
    * has an imperial counterpart (`IMPERIAL_DISPLAY`). `quantity` converted from the line's own, after its
-   * minimum and rounding; null when the line's is. The sheet, the share page and the Excel show it; edits,
+   * minimum and rounding, and rounded as that one reads: to its decimals, at least two (D315; 267.16 m2 is
+   * 2875.69 ft2); null when the line's is. The sheet, the share page and the Excel show it; edits,
    * keys and rules stay in `unit`.
    */
   display?: { unit: Unit; quantity: number | null };

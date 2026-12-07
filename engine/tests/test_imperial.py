@@ -36,10 +36,25 @@ FT, YD, LB = 0.3048, 0.9144, 0.45359237         # exact, by definition
 def test_display_converts_each_dimension(unit, quantity, shown, expected):
     got = display(quantity, unit, "imperial")
     assert got["unit"] == shown == IMPERIAL_DISPLAY[unit]
-    # E-07: the registry's factors are built from 0.3048 m, 0.0254 m and 0.45359237 kg (units.ts): exact to the
-    # result's 6 decimals (100 m2 is 100 / 0.3048^2 ft2)
-    assert got["quantity"] == pytest.approx(round(expected, 6), abs=1e-9)
-    assert got["quantity"] == round(got["quantity"], 6)
+    # E-07: the registry's factors are built from 0.3048 m, 0.0254 m and 0.45359237 kg (units.ts): exact, then
+    # rounded as the measured quantity reads (BUG-064): to its decimals, and at least two
+    places = max(2, len(f"{quantity:.6f}".rstrip("0").split(".")[1]))
+    assert got["quantity"] == pytest.approx(round(expected, places), abs=1e-9)
+    assert got["quantity"] == round(got["quantity"], places)
+
+
+@pytest.mark.parametrize("unit, quantity, expected", [
+    ("m2", 267.16, 2875.69),            # the QA line: was 2 875.686307 ft2 beside 267.16 m2
+    ("m2", 64.42, 693.41),
+    ("m3", 16.53, 21.62),
+    ("t", 0.89, 0.98),
+    ("m", 21.0, 68.9),                  # a whole number of metres still shows two decimals of a foot (68.90)
+    ("mm", 2400.0, 94.49),
+    ("m2", 12.345678, 132.887772),      # an unrounded quantity keeps its six
+])
+def test_display_is_rounded_as_the_measured_quantity_reads(unit, quantity, expected):
+    """BUG-064: an imperial BoQ showed six decimals where the metric line had the rule's two."""
+    assert display(quantity, unit, "imperial")["quantity"] == expected
 
 
 def test_display_leaves_flagged_unmapped_and_metric_alone():
@@ -90,7 +105,10 @@ def test_an_imperial_run_measures_the_same_lines_and_shows_them_converted(metric
                 assert i["display"]["quantity"] is None
             else:
                 factor = PER_SI[target] / PER_SI[m["unit"]]
-                assert i["display"]["quantity"] == pytest.approx(m["quantity"] * factor, abs=1e-6)
+                # BUG-064: rounded as the measured quantity reads (its decimals, at least two), never six for 267.16
+                places = max(2, len(f"{m['quantity']:.6f}".rstrip("0").split(".")[1]))
+                assert i["display"]["quantity"] == pytest.approx(m["quantity"] * factor, abs=0.5 * 10 ** -places + 1e-9)
+                assert i["display"]["quantity"] == round(i["display"]["quantity"], places)
         else:
             assert "display" not in i
     assert {"ft2", "yd3", "tn"} <= shown_units                  # the Duplex has areas, volumes and steel in t
@@ -116,7 +134,7 @@ def test_display_follows_a_quantity_edit(duplex_parsed, imperial):
     edited = next(l for l in imperial_run(duplex_parsed, [edit])["lines"] if l["key"] == line["key"])
     assert edited["quantity"] == 100.0
     assert edited["display"] == display(100.0, "m2", "imperial")
-    assert edited["display"]["quantity"] == pytest.approx(100 / FT ** 2, abs=1e-5)
+    assert edited["display"]["quantity"] == 1076.39                 # 100 / 0.3048^2 = 1076.391..., as 100.00 reads
 
 
 def _meta(**extra):

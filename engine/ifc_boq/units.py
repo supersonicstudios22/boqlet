@@ -40,16 +40,27 @@ IMPERIAL_DISPLAY: dict[str, str] = _DATA["IMPERIAL_DISPLAY"]   # review D-09: me
 UNIT_SYSTEMS = ("metric", "imperial")
 
 
+DISPLAY_DECIMALS = 2      # a converted quantity keeps at least these (2,400 mm is 94.49 in, not 94)
+
+
+def decimals(value: float) -> int:
+    """The decimals a quantity has, up to the 6 a line keeps."""
+    return len(f"{round(value, 6):.6f}".rstrip("0").split(".")[1])
+
+
 def display(quantity: float | None, unit: object, unit_system: str) -> dict[str, Any] | None:
     """A line's quantity in the project's display unit (review D-09, DEC-191): {"unit", "quantity"}, or None when the
     unit system is metric or the unit has no imperial counterpart (counts, lumps, time, litres, imperial units).
-    Exact via PER_SI, rounded to 6 decimals against float noise; a flagged (None) quantity stays None. Lines are
-    measured, rounded and keyed in their own unit: this converts after all of that and never feeds back."""
+    Converted via PER_SI and rounded as the measured quantity reads (D315, BUG-064): to its decimals, and at least
+    DISPLAY_DECIMALS, so 267.16 m2 is 2,875.69 ft2 and not 2,875.686307. A flagged (None) quantity stays None. Lines
+    are measured, rounded and keyed in their own unit: this converts after all of that and never feeds back."""
     if unit_system != "imperial" or not isinstance(unit, str) or unit not in IMPERIAL_DISPLAY:
         return None
     target = IMPERIAL_DISPLAY[unit]
-    value = None if quantity is None else round(quantity * PER_SI[target] / PER_SI[unit], 6)
-    return {"unit": target, "quantity": value}
+    if quantity is None:
+        return {"unit": target, "quantity": None}
+    places = max(DISPLAY_DECIMALS, decimals(quantity))
+    return {"unit": target, "quantity": round(quantity * PER_SI[target] / PER_SI[unit], places)}
 
 
 # Spellings seen in BoQ sheets for the registry's units (the registry's own symbols always pass).
