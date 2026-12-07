@@ -26,20 +26,25 @@ try {
   const ctx = await qa.signedInContext(browser, null);
   const page = await ctx.newPage();
   await page.goto(stale);
-  await page.locator('input[name="password"]').waitFor({ timeout: 15000 });
+  // BUG-012: the stale link's page has no form any more: the notice (or, before the fix, the form) is waited for.
+  await page.locator('[data-testid="link-stale"], input[name="password"]').first().waitFor({ timeout: 15000 });
   await qa.sleep(1500);
   const named = await page.getByTestId("link-email").count();
   t.ok(named === 0, "the stale link's page doesn't name an address");
   const before = (await page.locator("main").innerText()).replace(/\s+/g, " ");
   const saysStaleUpfront = /expired|no longer|can't be used|cannot be used|ask for a new/i.test(before);
   t.ok(saysStaleUpfront, "the stale link says so before a password is typed", before.slice(0, 300));
-  await page.locator('input[name="name"]').fill("QA Setup");
-  await page.locator('input[name="password"]').fill(qa.PASSWORD);
-  await page.locator('input[name="acceptTerms"]').check();
-  await page.getByTestId("auth-submit").click();
-  await page.locator("main [role=alert]").first().waitFor({ timeout: 10000 }).catch(() => {});
+  const formShown = (await page.locator('input[name="password"]').count()) > 0;
+  t.ok(!formShown, "the stale link's page has no password form to fill in");
+  if (formShown) {
+    await page.locator('input[name="name"]').fill("QA Setup");
+    await page.locator('input[name="password"]').fill(qa.PASSWORD);
+    await page.locator('input[name="acceptTerms"]').check();
+    await page.getByTestId("auth-submit").click();
+    await page.locator("main [role=alert]").first().waitFor({ timeout: 10000 }).catch(() => {});
+  }
   const alert = await page.locator("main [role=alert]").first().innerText().catch(() => "");
-  t.ok(/link/i.test(alert), "submitting the stale link is refused with a message about the link", alert);
+  t.ok(/link/i.test(alert), "the stale link is refused with a message about the link", alert);
   const links = await page.locator("main a").evaluateAll((as) => as.map((a) => `${a.textContent.trim()} → ${a.getAttribute("href")}`));
   t.ok(links.some((l) => /reset-password|new link|ask/i.test(l)), "the refusal offers a way to ask for a new link", links);
   await qa.shot(page, "QA-S-003-stale-link");

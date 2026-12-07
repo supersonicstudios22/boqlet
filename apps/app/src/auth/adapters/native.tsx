@@ -114,19 +114,29 @@ export function signedIn() {
 type SignInOptions = { returnTo?: string; email?: string; reason?: string };
 
 
-/** Which address a setup, reset or invitation link is for (`POST /auth/setup-link`, review C-28); null until known. */
-function useLinkEmail(token: string | null | undefined): string | null {
-  const [email, setEmail] = useState<string | null>(null);
+/**
+ * What `POST /auth/setup-link` says of a setup, reset or invitation token: the address it is for (review C-28), or
+ * `stale` when it answers `400 invalid_setup` (expired, used, replaced or unknown; QA BUG-012). No answer, or any
+ * other one (throttled, the API away), says nothing: the form is shown as for a link not yet checked.
+ */
+async function probeLink(token: string): Promise<{ email: string | null; stale: boolean }> {
+  const response = await authPost("/auth/setup-link", { token }).catch(() => null);
+  if (!response) return { email: null, stale: false };
+  if (response.ok) return { email: ((await response.json()) as { email: string }).email, stale: false };
+  const failure = await response.json().catch(() => ({})) as { code?: string };
+  return { email: null, stale: response.status === 400 && failure.code === "invalid_setup" };
+}
+
+/** The link's address (null until known) and whether the link can no longer be used. */
+function useLink(token: string | null | undefined) {
+  const [link, setLink] = useState<{ email: string | null; stale: boolean }>({ email: null, stale: false });
   useEffect(() => {
     if (!token) return;
     let live = true;
-    authPost("/auth/setup-link", { token })
-      .then(async (r) => (r.ok ? ((await r.json()) as { email: string }).email : null))
-      .catch(() => null)
-      .then((value) => { if (live) setEmail(value); });
+    void probeLink(token).then((value) => { if (live) setLink(value); });
     return () => { live = false; };
   }, [token]);
-  return email;
+  return [link, setLink] as const;
 }
 
 function localAuthUrl(opts?: SignInOptions, setup = false) {
@@ -212,7 +222,8 @@ function NativeForm({ setup }: { setup: boolean }) {
   const [codeMissing, setCodeMissing] = useState(false);
   const newAccount = setup && !reset;
   const terms = useTermsVersion(newAccount);
-  const linkEmail = useLinkEmail(setup ? token : null);
+  const [link, setLink] = useLink(setup ? token : null);
+  const linkEmail = link.email;
   const session = useNativeSession("hinted");
   // Until React runs the form, its submit would be a native GET with the password in the URL (TF-188).
   const hydrated = useHydrated();
@@ -322,6 +333,19 @@ function NativeForm({ setup }: { setup: boolean }) {
         return;
       }
       if (failure.code === "terms_changed") terms.refresh();
+      // QA BUG-012: `invalid_setup` is the API's one code for a link that can't be used and a password that doesn't
+      // fit. The link is asked again: stale, and the notice replaces the form; still good, and it was the password.
+      if (setup && failure.code === "invalid_setup" && token) {
+        const again = await probeLink(token);
+        if (again.stale) {
+          setLink(again);
+          return;
+        }
+        if (again.email) {
+          setError(t("passwordRefused"));
+          return;
+        }
+      }
       if (failure.code === "mfa_required") {
         setNeedsCode(true);
         setError("");
@@ -342,7 +366,18 @@ function NativeForm({ setup }: { setup: boolean }) {
       <h1 className="display text-display-sm">{t(reset ? "newPassword" : setup ? "setPassword" : "signIn")}</h1>
       {setup && linkEmail && <p className="text-muted-foreground" data-testid="link-email">{t("forEmail", { email: linkEmail })}</p>}
       {/* Why one was signed out (`?reason=`) is shown above the form by the sign-in page. */}
-      {setup && !token ? <p>{t("setupLink")}</p> : (
+      {setup && !token ? <p>{t("setupLink")}</p> : setup && link.stale ? (
+        // QA BUG-012: a link that can't be used says so at once, with the way to a new one, and no form to fill in.
+        <div className="flex flex-col gap-3" data-testid="link-stale">
+          <p role="alert">{t("linkStale")}</p>
+          <p className="text-muted-foreground">{t(invite ? "linkStaleInvite" : reset ? "linkStaleReset" : "linkStaleSetup")}</p>
+          {!invite && (
+            <Link className="text-link hover:underline" href="/reset-password" data-testid="link-stale-new">
+              {t("newLink")}
+            </Link>
+          )}
+        </div>
+      ) : (
         <form method="post" noValidate onSubmit={submit} onChange={() => {
           setConflict(false);
           setActive(null);

@@ -230,4 +230,67 @@ describe("native sign-in form", () => {
     expect(calls.some((u) => u.includes("/auth/password-reset"))).toBe(false);
     host.remove();
   });
+
+  // QA BUG-012: a stale link showed the whole form, and only after a valid password one message for two causes.
+  async function openLink(query: string, answers: (url: string, n: number) => Response) {
+    search = query;
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        calls.push(String(url));
+        if (String(url).endsWith("/legal/terms")) return Response.json({ kind: "terms", version: 2 });
+        return answers(String(url), calls.filter((c) => c === String(url)).length);
+      }),
+    );
+    const { nativeAuthAdapter } = await import("./native");
+    const Page = nativeAuthAdapter.SignUpPage!;
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => root!.render(<Page />));
+    return { host, calls };
+  }
+  const refused = () => Response.json({ code: "invalid_setup", message: "x" }, { status: 400 });
+
+  it("BUG-012: a stale setup link shows no form: it says the link can't be used and offers a new one", async () => {
+    const { host } = await openLink(`token=${"t".repeat(43)}`, (url) => (url.endsWith("/auth/setup-link") ? refused() : new Response("{}", { status: 401 })));
+    expect(host.querySelector("form")).toBeNull();
+    expect(host.querySelector("[data-testid=link-stale] [role=alert]")!.textContent).toBe(auth.native.linkStale);
+    expect(host.querySelector("[data-testid=link-stale]")!.textContent).toContain(auth.native.linkStaleSetup);
+    expect(host.querySelector('[data-testid=link-stale] a[href="/reset-password"]')!.textContent).toBe(auth.native.newLink);
+    host.remove();
+  });
+
+  it("BUG-012: a stale reset link says the same; a link the API can't check now (throttled) keeps the form", async () => {
+    const stale = await openLink(`token=${"t".repeat(43)}&reset=1`, (url) => (url.endsWith("/auth/setup-link") ? refused() : new Response("{}", { status: 401 })));
+    expect(stale.host.querySelector("form")).toBeNull();
+    expect(stale.host.querySelector("[data-testid=link-stale]")!.textContent).toContain(auth.native.linkStaleReset);
+    stale.host.remove();
+    act(() => root?.unmount());
+    const throttled = await openLink(`token=${"t".repeat(43)}`, () => Response.json({ code: "auth_throttled" }, { status: 429 }));
+    expect(throttled.host.querySelector("form")).not.toBeNull();
+    expect(throttled.host.querySelector("[data-testid=link-stale]")).toBeNull();
+    throttled.host.remove();
+  });
+
+  it("BUG-012: `invalid_setup` on submit is told apart: the link gone stale replaces the form, a good link blames the password", async () => {
+    // the link is good when the page opens and stale by the time the password is sent
+    const gone = await openLink(`token=${"t".repeat(43)}&reset=1`, (url, n) =>
+      url.endsWith("/auth/setup-link") ? (n === 1 ? Response.json({ email: "a@example.test" }) : refused()) : url.endsWith("/auth/set-password") ? refused() : new Response("{}", { status: 401 }),
+    );
+    gone.host.querySelector<HTMLInputElement>('input[name="password"]')!.value = "a long enough password";
+    await act(async () => gone.host.querySelector("form")!.requestSubmit());
+    expect(gone.host.querySelector("form")).toBeNull();
+    expect(gone.host.querySelector("[data-testid=link-stale]")).not.toBeNull();
+    gone.host.remove();
+    act(() => root?.unmount());
+    const good = await openLink(`token=${"t".repeat(43)}&reset=1`, (url) =>
+      url.endsWith("/auth/setup-link") ? Response.json({ email: "a@example.test" }) : url.endsWith("/auth/set-password") ? refused() : new Response("{}", { status: 401 }),
+    );
+    good.host.querySelector<HTMLInputElement>('input[name="password"]')!.value = "a long enough password";
+    await act(async () => good.host.querySelector("form")!.requestSubmit());
+    expect(good.host.querySelector("form [role=alert]")!.textContent).toBe(auth.native.passwordRefused);
+    good.host.remove();
+  });
 });
