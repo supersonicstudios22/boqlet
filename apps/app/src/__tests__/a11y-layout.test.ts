@@ -78,3 +78,14 @@ describe("BUG-098 the admin console on a phone", () => {
     expect(shell).not.toContain('"grid min-h-dvh grid-cols-[208px_1fr]');
   });
 });
+
+describe("BUG-099 phone width", () => {
+  it("the model's actions and the new preset's buttons wrap; a long candidate term wraps inside its button", () => {
+    expect(src("app/(app)/[org]/projects/[projectId]/models/[modelId]/page.tsx")).toContain('className="flex flex-wrap items-start gap-x-6 gap-y-3"');
+    const create = src("src/features/library/create-preset.tsx");
+    expect(create.slice(create.lastIndexOf("<div", create.indexOf('data-testid="create-preset-submit"')), create.indexOf('data-testid="create-preset-submit"'))).toContain("flex flex-wrap gap-3");
+    const candidate = src("src/features/questions/questions-tab.tsx").split(/\r?\n/).find((l) => l.includes('data-testid="question-candidate"'))!;
+    expect(candidate).toContain("max-w-full");
+    expect(candidate).toContain("whitespace-normal");
+  });
+});

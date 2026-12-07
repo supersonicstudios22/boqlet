@@ -151,7 +151,7 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
           </Field>
         </div>
       )}
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={!canSubmit} data-testid="create-preset-submit">
           {t("create.submit")}
         </Button>

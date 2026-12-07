@@ -442,9 +442,10 @@ function QuestionRow({
             }}
           />
           {offered.length > 0 && (
-            <span className="flex flex-wrap items-center gap-1" role="group" aria-label={t("candidates")} data-testid="question-candidates">
+            <span className="flex max-w-full min-w-0 flex-wrap items-center gap-1" role="group" aria-label={t("candidates")} data-testid="question-candidates">
               {offered.map((id) => (
-                <Tooltip key={id} content={termPath(id, byId, locale).join(" › ")}><Button variant="outline" size="sm" disabled={busy} onClick={() => onAnswer(id)} data-testid="question-candidate" data-term={id}>
+                // BUG-099: a long term wraps inside its button instead of running past the page's edge.
+                <Tooltip key={id} content={termPath(id, byId, locale).join(" › ")}><Button variant="outline" size="sm" className="h-auto min-h-6 max-w-full shrink text-left whitespace-normal" disabled={busy} onClick={() => onAnswer(id)} data-testid="question-candidate" data-term={id}>
                   {termPath(id, byId, locale).at(-1)}
                 </Button></Tooltip>
               ))}

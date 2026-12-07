@@ -65,8 +65,9 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
   return (
     <div className="flex flex-col gap-8">
       <Breadcrumb items={[{ label: project.name, href: `/${org.slug}/projects/${project.id}` }, { label: tp("models"), href: `/${org.slug}/projects/${project.id}/models` }, { label: model.data.name }]} />
-      <div className="flex items-start gap-6">
-        <div className="flex flex-1 flex-col gap-1">
+      {/* BUG-099: on a phone the actions take the line under the name. */}
+      <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-title" data-testid="model-title">
             {model.data.name}
           </h2>
