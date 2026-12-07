@@ -39,8 +39,8 @@ vi.mock("@/components/ui/tooltip", () => ({ Tooltip: ({ children }: { children: 
 vi.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenu: ({ children }: { children: React.ReactNode }) => children,
   DropdownMenuTrigger: (props: Record<string, unknown>) => <button data-testid="boq-menu" {...plain(props)} />,
-  DropdownMenuContent: () => null,
-  DropdownMenuItem: () => null,
+  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => children,
+  DropdownMenuItem: (props: Record<string, unknown>) => <button role="menuitem" {...plain(props)} />,
 }));
 vi.mock("lucide-react", () => ({ Check: () => null, Ellipsis: () => null }));
 const registered: { id: string }[] = [];
@@ -96,6 +96,18 @@ describe("BoqHeader", () => {
     expect(["generate", "save-version", "share-boq", "boq-menu", "pending-banner"].filter((id) => !has(host, id))).toEqual([]);
     expect(host.querySelector("[data-testid=revision-status]")!.textContent).toContain("C · Working");
     expect(registered.map((c) => c.id)).toContain("generate");
+  });
+
+  // QA BUG-022: nothing in the app renamed a BoQ; an estimator (no archive, no confirm) had no menu at all.
+  it("offers Rename in the BoQ's menu to whoever may edit it, and not on an archived BoQ", () => {
+    const estimator = { ...boq, currentRevision: { ...boq.currentRevision, permissions: { editBoqs: true } } } as Props["boq"];
+    const host = render(<BoqHeader boq={estimator} runs={runs} base="/acme/projects/p/boqs/b" canArchive={false} approval={false} />);
+    expect(host.querySelector("[data-testid=rename-boq]")?.textContent).toBe("Rename…");
+    act(() => root?.unmount());
+    const viewer = { ...boq, currentRevision: { ...boq.currentRevision, permissions: {} } } as Props["boq"];
+    expect(has(render(<BoqHeader boq={viewer} runs={runs} base="/acme/projects/p/boqs/b" canArchive={false} approval={false} />), "rename-boq")).toBe(false);
+    act(() => root?.unmount());
+    expect(has(render(<BoqHeader boq={{ ...estimator, archived: true }} runs={runs} base="/acme/projects/p/boqs/b" canArchive approval={false} />), "rename-boq")).toBe(false);
   });
 
   // QA BUG-078: over a saved version opened read-only the header kept "Generate again", "Save version", "Share" and

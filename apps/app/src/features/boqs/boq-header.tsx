@@ -38,6 +38,7 @@ import dynamic from "next/dynamic";
 // The header's dialogs load when one opens: the BoQ workspace's first load carries none of them (review E-33).
 const SaveVersionDialog = dynamic(() => import("@/features/versions/version-dialogs").then((m) => m.SaveVersionDialog), { ssr: false });
 const SubmitDialog = dynamic(() => import("@/features/versions/version-dialogs").then((m) => m.SubmitDialog), { ssr: false });
+const BoqDetailsDialog = dynamic(() => import("./boq-details-dialog").then((m) => m.BoqDetailsDialog), { ssr: false });
 const ReopenBoqDialog = dynamic(() => import("./reopen-boq-dialog").then((m) => m.ReopenBoqDialog), { ssr: false });
 const ShareDialog = dynamic(() => import("@/features/shares/share-dialog").then((m) => m.ShareDialog), { ssr: false });
 
@@ -88,7 +89,9 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
     onError: () => {},
   });
   // F09: save version (approval off), submit for review / save the approved version (on), confirm, reopen.
-  const [dialog, setDialog] = useState<SaveMode | "submit" | "reopen" | "share" | null>(null);
+  const [dialog, setDialog] = useState<SaveMode | "submit" | "reopen" | "share" | "details" | null>(null);
+  // QA BUG-022: whoever may edit the BoQ renames it and changes its description (not while archived: it is read-only).
+  const canRename = can("editBoqs") && !boq.archived;
   const revisions = useRevisions(boq.id);
   const lastSaved = boq.latestIssuedRevisionId && boq.latestIssuedRevisionId !== revision.id ? revisions.data?.find((r) => r.id === boq.latestIssuedRevisionId)?.label : undefined;
 
@@ -230,12 +233,17 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
       {[...actions.filter((a) => a.step === next), ...actions.filter((a) => a.step !== next)].map((a) => (
         <Fragment key={a.key}>{a.node}</Fragment>
       ))}
-      {(canArchive || (can("confirm") && next !== "confirm")) && (
+      {(canArchive || canRename || (can("confirm") && next !== "confirm")) && (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="ghost" aria-label={t("actions.more")} data-testid="boq-menu" />}>
             <Ellipsis aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            {canRename && (
+              <DropdownMenuItem onClick={() => setDialog("details")} data-testid="rename-boq">
+                {t("actions.rename")}
+              </DropdownMenuItem>
+            )}
             {can("confirm") && next !== "confirm" && (
               <DropdownMenuItem onClick={() => setDialog("confirm")} data-testid="confirm-boq">
                 {t("actions.confirm")}
@@ -331,6 +339,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
         <SaveVersionDialog boq={boq} mode={dialog} open onOpenChange={(v) => !v && setDialog(null)} base={base} approval={approval} />
       )}
       {dialog === "submit" && <SubmitDialog boq={boq} open onOpenChange={(v) => !v && setDialog(null)} base={base} />}
+      {dialog === "details" && <BoqDetailsDialog boq={boq} open onOpenChange={(v) => !v && setDialog(null)} />}
       {dialog === "reopen" && <ReopenBoqDialog boq={boq} open onOpenChange={(v) => !v && setDialog(null)} />}
       {dialog === "share" && <ShareDialog boq={boq} open onOpenChange={(v) => !v && setDialog(null)} />}
     </div>

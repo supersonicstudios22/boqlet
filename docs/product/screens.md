@@ -34,7 +34,7 @@ a setup, reset or invitation link, and without a link the public sign-up form wh
 | S09 | `/{org}/projects/[p]/models/[m]` | same | model, versions | upload version, settings, scope |
 | S10 | `/{org}/projects/[p]/models/[m]/versions/[v]` | same | version, summary, checks, names preview, viewer | retry, show in 3D |
 | S11 | `/{org}/projects/[p]/boqs` | project roles | boqs with current revision | new BoQ |
-| S12 | `/{org}/projects/[p]/boqs/[b]` | project roles | BoQ workspace (tabs below; modules may add tabs) | generate, save version, confirm, reopen; with approval: submit, approve |
+| S12 | `/{org}/projects/[p]/boqs/[b]` | project roles | BoQ workspace (tabs below; modules may add tabs) | generate, save version, confirm, reopen; rename and description (the menu, `editBoqs`); with approval: submit, approve |
 | S12i | … `?tab=review` | project roles, while a version is in review or approved | review status, reviewers, comments | approve, request changes, comment, withdraw |
 | S12a | … `?tab=sheet` | | lines, warnings, scene | fills the screen, the grid the one scroll container (review C-01); sheet + 3D side by side, shared filters, detail with "How it is calculated", inline edits, move, reorder, exclude, add line, request prices, share |
 | S12b | … `?tab=questions` | lead, estimator, approver; viewer read-only | questions + decisions | answer, bulk, dismiss, promote |

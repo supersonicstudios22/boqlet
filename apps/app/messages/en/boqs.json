@@ -98,6 +98,7 @@
     "saveBlockedPending": "Generate again before saving: the inputs changed since the last run.",
     "saveBlockedNoRun": "Generate the BoQ before saving a version.",
     "more": "More actions",
+    "rename": "Rename…",
     "archive": "Archive BoQ",
     "restore": "Restore",
     "archivedBanner": "This BoQ is archived: it is hidden from the list and read-only. A lead can restore it.",
@@ -747,6 +748,13 @@
     "reopenToUpdate": "Reopen to update",
     "confirmedAskLead": "This BoQ is confirmed. A project lead can reopen it to update.",
     "listBadge": "New model version"
+  },
+  "details": {
+    "title": "Name and description",
+    "name": "Name",
+    "description": "Description",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "reopen": {
     "title": "Reopen {name}",

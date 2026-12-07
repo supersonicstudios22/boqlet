@@ -46,6 +46,12 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
 
   return (
     <div className="flex flex-col gap-10" data-testid="setup-tab" aria-busy={update.isPending}>
+      {/* The description typed when the BoQ was made, or since ("Rename…" in the BoQ's menu, QA BUG-022). */}
+      {boq.description && (
+        <p className="max-w-prose whitespace-pre-wrap text-muted-foreground" data-testid="boq-description">
+          {boq.description}
+        </p>
+      )}
       {!editable && <p className="text-muted-foreground">{t("readOnly")}</p>}
       {update.error ? (
         <p role="alert" className="text-error">

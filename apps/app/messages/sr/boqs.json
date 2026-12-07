@@ -98,6 +98,7 @@
     "saveBlockedPending": "Obračunajte ponovo pre čuvanja: ulazni podaci su se promenili od poslednjeg obračuna.",
     "saveBlockedNoRun": "Obračunajte predmer pre čuvanja verzije.",
     "more": "Još radnji",
+    "rename": "Preimenuj…",
     "archive": "Arhiviraj predmer",
     "restore": "Vrati",
     "archivedBanner": "Ovaj predmer je arhiviran: skriven je sa liste i dostupan samo za čitanje. Rukovodilac projekta može da ga vrati.",
@@ -747,6 +748,13 @@
     "reopenToUpdate": "Ponovo otvori radi ažuriranja",
     "confirmedAskLead": "Ovaj predmer je potvrđen. Rukovodilac projekta može ponovo da ga otvori radi ažuriranja.",
     "listBadge": "Nova verzija modela"
+  },
+  "details": {
+    "title": "Naziv i opis",
+    "name": "Naziv",
+    "description": "Opis",
+    "save": "Sačuvaj",
+    "cancel": "Otkaži"
   },
   "reopen": {
     "title": "Ponovo otvori {name}",
