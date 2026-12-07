@@ -61,10 +61,36 @@ describe("review C-39: a failure says why and what to do", () => {
     return { reason: host.querySelector("[data-testid=version-error]")?.textContent, hint: host.querySelector("[data-testid=version-error-hint]")?.textContent };
   }
   it("names S13's truncated file and S14's wrong file with their own words", () => {
-    expect(shown(failed({ code: "truncated_file", message: "x" })).reason).toBe(models.status.errors.truncated_file);
+    expect(shown(failed({ code: "truncated_file", message: "x" })).reason).toBe("The file is cut short: it stops before its end. Export or upload it again.");
     expect(shown(failed({ code: "not_ifc", message: "x" }))).toEqual({ reason: models.status.errors.not_ifc, hint: models.status.hints.not_ifc });
   });
   it("falls back to the API's message for a code it doesn't know, without a hint", () => {
     expect(shown(failed({ code: "something_new", message: "The API's words." }))).toEqual({ reason: "The API's words.", hint: undefined });
+  });
+});
+
+describe("QA BUG-020, BUG-062: the reason names what the API knows (C118)", () => {
+  function shown(error: Record<string, unknown>) {
+    const host = document.createElement("div");
+    root = createRoot(host);
+    act(() => root!.render(<VersionStatus version={failed(error)} detailed />));
+    return { reason: host.querySelector("[data-testid=version-error]")?.textContent, hint: host.querySelector("[data-testid=version-error-hint]")?.textContent, retry: [...host.querySelectorAll("button")].some((b) => b.textContent === models.status.retry) };
+  }
+  it("a file cut short or damaged names the line and byte", () => {
+    expect(shown({ code: "truncated_file", message: "x", details: { line: 11824, byte: 1000000, retryable: false } }).reason).toBe(
+      "The file is cut short: it stops at line 11,824 (byte 1,000,000), before its end. Export or upload it again.",
+    );
+    expect(shown({ code: "corrupt_file", message: "x", details: { line: 42, byte: 3071 } }).reason).toBe("The file could not be read: it is damaged at line 42 (byte 3,071).");
+    // A version that failed before the details were kept reads as it did.
+    expect(shown({ code: "corrupt_file", message: "x", details: { retryable: false } }).reason).toBe("The file could not be read. It may be damaged or incomplete.");
+  });
+  it("an archive of two models says what it holds and what to do, and offers no retry", () => {
+    scope.editModels = true;
+    const two = shown({ code: "archive_entries", message: "x", details: { files: 2, ifcFiles: 2 } });
+    expect(two.reason).toBe("This .ifczip archive holds 2 files, 2 of them IFC files. An archive must hold exactly one IFC file and nothing else.");
+    expect(two.hint).toBe(models.status.hints.archive_entries);
+    expect(two.retry).toBe(false);
+    expect(shown({ code: "archive_entries", message: "x", details: { files: 2, ifcFiles: 1 } }).reason).toContain("holds 2 files, 1 of them an IFC file.");
+    expect(shown({ code: "archive_entries", message: "x" }).reason).toBe("This .ifczip archive does not hold exactly one IFC file and nothing else.");
   });
 });

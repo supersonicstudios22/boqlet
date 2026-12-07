@@ -58,9 +58,10 @@
       "waiting_for_worker": "Čeka se servis za obradu"
     },
     "retry": "Pokušaj ponovo",
-    "short": "{code, select, not_ifc {nije IFC datoteka} unsupported_schema {IFC verzija nije podržana} corrupt_file {datoteka je oštećena} truncated_file {datoteka je nepotpuna} no_project {nije ceo model} too_complex {prevelik za obradu} too_large {datoteka je prevelika} parse_timeout {trajalo je predugo} upload_expired {otpremanje nije završeno} cancelled {otkazano} other {nije moglo da se obradi}}",
+    "short": "{code, select, not_ifc {nije IFC datoteka} archive_entries {arhiva nema tačno jednu IFC datoteku} unsupported_schema {IFC verzija nije podržana} corrupt_file {datoteka je oštećena} truncated_file {datoteka je nepotpuna} no_project {nije ceo model} too_complex {prevelik za obradu} too_large {datoteka je prevelika} parse_timeout {trajalo je predugo} upload_expired {otpremanje nije završeno} cancelled {otkazano} other {nije moglo da se obradi}}",
     "hints": {
       "not_ifc": "IFC datoteka je tekst koji počinje sa „ISO-10303-21“ (ili njena zip arhiva, .ifczip). Izvezite model kao IFC iz svog alata za modelovanje i otpremite tu datoteku.",
+      "archive_entries": "Zapakujte jednu IFC datoteku samu u arhivu i otpremite nju, ili otpremite IFC datoteke jednu po jednu, svaku kao poseban model.",
       "unsupported_schema": "Izvezite model kao IFC2X3 ili IFC4, što nudi većina alata za modelovanje, i otpremite tu datoteku.",
       "corrupt_file": "Ponovo izvezite model iz svog alata za modelovanje i otpremite novu datoteku. Ako ni tada ne uspe, proverite da li se otvara u nekom IFC pregledaču.",
       "parse_timeout": "Veliki modeli se obrađuju najduže. Podelite model po spratovima ili disciplinama, ili pokušajte ponovo kasnije.",
@@ -69,9 +70,10 @@
     },
     "errors": {
       "not_ifc": "Ova datoteka nije IFC datoteka.",
+      "archive_entries": "{counted, select, yes {Ova .ifczip arhiva sadrži {files, plural, one {# datoteku} few {# datoteke} other {# datoteka}}, od toga {ifcFiles, plural, one {# IFC datoteku} few {# IFC datoteke} other {# IFC datoteka}}. Arhiva mora da sadrži tačno jednu IFC datoteku i ništa drugo.} other {Ova .ifczip arhiva ne sadrži tačno jednu IFC datoteku i ništa drugo.}}",
       "unsupported_schema": "Ova IFC verzija još nije podržana.",
-      "corrupt_file": "Datoteka nije mogla da se pročita. Možda je oštećena ili nepotpuna.",
-      "truncated_file": "Datoteka je skraćena: prekida se pre svog kraja. Ponovo je izvezite ili otpremite.",
+      "corrupt_file": "{at, select, yes {Datoteka nije mogla da se pročita: oštećena je u redu {line, number} (bajt {byte, number}).} other {Datoteka nije mogla da se pročita. Možda je oštećena ili nepotpuna.}}",
+      "truncated_file": "{at, select, yes {Datoteka je skraćena: prekida se u redu {line, number} (bajt {byte, number}), pre svog kraja. Ponovo je izvezite ili otpremite.} other {Datoteka je skraćena: prekida se pre svog kraja. Ponovo je izvezite ili otpremite.}}",
       "no_project": "Datoteka ne sadrži projekat, pa nije ceo model (već deo modela ili biblioteka). Izvezite ceo model.",
       "too_complex": "Model je prevelik da bi se obradio odjednom: za izradu njegove geometrije potrebno je više memorije nego što servis za obradu ima. Podelite ga na manje modele (po spratovima ili disciplinama) i otpremite njih.",
       "parse_timeout": "Obrada je trajala predugo i zaustavljena je.",

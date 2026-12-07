@@ -3,7 +3,7 @@
   "kinds": {
     "model_version_ready": "Model {model} v{version} je spreman",
     "run_needs_input": "{boq}: {count, plural, one {# pitanje čeka} few {# pitanja čekaju} other {# pitanja čeka}} odgovor",
-    "job_failed": "{type, select, parse {Model {model} v{version} ({fileName}) nije moguće obraditi{code, select, not_ifc {: nije IFC datoteka} unsupported_schema {: verzija IFC-a nije podržana} corrupt_file {: datoteka je oštećena} truncated_file {: datoteka je nepotpuna} no_project {: nije celovit model} too_complex {: prevelik za obradu} too_large {: datoteka je prevelika} parse_timeout {: obrada je trajala predugo} other {}}} run {{boq}: obračun nije uspeo} export_xlsx {{boq}: izvoz u Excel {file} nije uspeo} other {{boq, select, other {Posao nije uspeo}}}}",
+    "job_failed": "{type, select, parse {Model {model} v{version} ({fileName}) nije moguće obraditi{code, select, not_ifc {: nije IFC datoteka} archive_entries {: arhiva ne sadrži tačno jednu IFC datoteku} unsupported_schema {: verzija IFC-a nije podržana} corrupt_file {: datoteka je oštećena} truncated_file {: datoteka je nepotpuna} no_project {: nije celovit model} too_complex {: prevelik za obradu} too_large {: datoteka je prevelika} parse_timeout {: obrada je trajala predugo} other {}}} run {{boq}: obračun nije uspeo} export_xlsx {{boq}: izvoz u Excel {file} nije uspeo} other {{boq, select, other {Posao nije uspeo}}}}",
     "job_succeeded": "{type, select, run {Predmer {boq} je obračunat} export_xlsx {Datoteka {file} je spremna} other {Posao je završen}}",
     "boq_new_version_available": "{boq}: dostupan je model {model} v{version}",
     "version_saved": "{boq}: sačuvana je verzija {label}",

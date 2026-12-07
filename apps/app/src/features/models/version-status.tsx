@@ -12,7 +12,21 @@ import { useOptionalProjectScope } from "@/features/projects/project-context";
 import { idempotencyHeaders } from "@/api/idempotency";
 
 /** Failures a new attempt can't fix: the file itself is wrong. */
-const FINAL = new Set(["not_ifc", "unsupported_schema"]);
+const FINAL = new Set(["not_ifc", "archive_entries", "unsupported_schema"]);
+
+const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+
+/**
+ * The values a failure's text names, from `error.details` (C118, QA BUG-020, BUG-062): the line and byte where a file
+ * stops or is damaged, an archive's file counts. A version that failed before the API kept them reads without.
+ */
+export function failureValues(details: unknown) {
+  const d = (details ?? {}) as Record<string, unknown>;
+  const [line, byte, files, ifcFiles] = [count(d.line), count(d.byte), count(d.files), count(d.ifcFiles)];
+  const at = line !== undefined && byte !== undefined;
+  const counted = files !== undefined && ifcFiles !== undefined;
+  return { at: at ? "yes" : "no", line: line ?? 0, byte: byte ?? 0, counted: counted ? "yes" : "no", files: files ?? 0, ifcFiles: ifcFiles ?? 0 };
+}
 
 /**
  * A version's state: a tag, live processing stages as a dimension line, or the failure with its reason, what to do
@@ -57,7 +71,7 @@ export function VersionStatus({ version, detailed = false, tag = true }: { versi
       {version.status === "failed" && detailed && (
         <div className="flex flex-col gap-2">
           <p role="alert" className="text-error" data-testid="version-error">
-            {code && t.has(`errors.${code}`) ? t(`errors.${code}`) : version.error?.message}
+            {code && t.has(`errors.${code}`) ? t(`errors.${code}`, failureValues(version.error?.details)) : version.error?.message}
           </p>
           {/* C-39: what to do about it, where the reason alone doesn't say. */}
           {code && t.has(`hints.${code}`) && (
