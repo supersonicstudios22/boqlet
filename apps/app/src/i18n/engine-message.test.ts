@@ -223,11 +223,18 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     );
     // WP-D13 D-52: the measured transform, and what an answer does
     expect(render({ code: "question.alignment", params: EXAMPLES["question.alignment"], message: "" }).text).toBe(
-      "The architecture model is not where the structure model is: 6 of 6 elements both contain under one GlobalId agree, moving architecture by (-10 m, 0 m, 0 m) puts it on structure. Align them for the checks between models (overlaps, duplicates, openings, rooms)? Quantities do not change. Unanswered, they are compared as modelled.",
+      "The architecture model is not where the structure model is: 6 of 6 elements both contain under one GlobalId agree, moving architecture by (-10 m, 0 m, 0 m) puts it on structure. Align them for the checks between models (ownership, overlaps, duplicates, openings, rooms)? The models themselves are not moved. Aligned, an element one model has in the other's place is counted once, so lines can change. Unanswered, they are compared as modelled.",
     );
     expect(render({ code: "question.alignment", message: "", params: { ...EXAMPLES["question.alignment"], method: "mapConversion", dx: 12.5, dy: -3, dz: 0.25, rotation: 90, rotated: true } }).text).toBe(
-      "The architecture model is not where the structure model is: by their map conversions (georeferencing), moving architecture by (12.5 m, -3 m, 0.25 m) and turning it 90° about the vertical puts it on structure. Align them for the checks between models (overlaps, duplicates, openings, rooms)? Quantities do not change. Unanswered, they are compared as modelled.",
+      "The architecture model is not where the structure model is: by their map conversions (georeferencing), moving architecture by (12.5 m, -3 m, 0.25 m) and turning it 90° about the vertical puts it on structure. Align them for the checks between models (ownership, overlaps, duplicates, openings, rooms)? The models themselves are not moved. Aligned, an element one model has in the other's place is counted once, so lines can change. Unanswered, they are compared as modelled.",
     );
+    // QA BUG-037: the question no longer says "Quantities do not change"; with the engine's count it says how many
+    // elements are taken differently, and that the lines listed change
+    const effect = (affected?: number) => render({ code: "question.alignment", message: "", params: { ...EXAMPLES["question.alignment"], ...(affected === undefined ? {} : { affected }) } }).text;
+    expect(effect()).not.toMatch(/do not change/i);
+    expect(effect(4)).toContain("The models themselves are not moved. Aligned, 4 elements one model has in the other's place are counted once, not twice: the lines listed change. Unanswered");
+    expect(effect(1)).toContain("Aligned, 1 element one model has in the other's place is counted once, not twice: the lines listed change.");
+    expect(effect(0)).toContain("Aligned, no element is taken differently; an opening, a room or an embedded element found across the models can still change a line.");
     expect(render({ code: "question.double_claim", params: EXAMPLES["question.double_claim"], message: "" }).text).toBe(
       "2 elements (e.g. IfcSlab “Floor”) are claimed for “slab” by 2 rules (Slabs and Floors): they are counted 2 times. Which rule should measure them?",
     );
@@ -284,7 +291,7 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     expect(log("log.match.double_count")).toBe(render({ code: "double_count", params: EXAMPLES.double_count, message: "" }).text);
     expect(log("log.federation.overlap")).toBe(render({ code: "question.overlap", params: EXAMPLES["question.overlap"], message: "" }).text);
     expect(log("log.federation.alignment")).toBe(render({ code: "question.alignment", params: EXAMPLES["question.alignment"], message: "" }).text);
-    expect(log("log.decision.alignment")).toBe("architecture is compared with structure aligned, moving architecture by (-10 m, 0 m, 0 m) (answer); its quantities do not change");
+    expect(log("log.decision.alignment")).toBe("architecture is compared with structure aligned, moving architecture by (-10 m, 0 m, 0 m) (answer); the model itself is not moved");
     expect(log("log.decision.alignment", { ...EXAMPLES["question.alignment"], aligned: false })).toBe("architecture is compared with structure as modelled (answer)");
     expect(log("log.federation.alignment_checked", { ...LOG_EXAMPLES["log.federation.alignment_checked"], method: "mapConversion", follows: true })).toBe(
       "mep and architecture share coordinates (the same map conversion); mep is compared with architecture’s alignment",

@@ -92,6 +92,12 @@ const DERIVED: Record<string, Derive> = {
   "question.contradiction_external": (p) => ({ against: p.against === "host" ? "host" : "name" }),
   // review E-08: proxies without a type are one question per class, with no name
   "question.unmatched": (p) => ({ named: given(p.name) }),
+  // QA BUG-037: what aligning changes. `affected` counts the elements taken differently once aligned; a run from
+  // before the engine counted them has none, and the text says only that lines can change.
+  "question.alignment": (p) => ({
+    effect: typeof p.affected !== "number" ? "unknown" : p.affected > 0 ? "some" : "none",
+    affected: typeof p.affected === "number" ? p.affected : 0,
+  }),
   "question.double_claim": (p) => ({ ruleCount: Array.isArray(p.rules) ? p.rules.length : 0 }),
   double_count: (p) => ({ ruleCount: Array.isArray(p.rules) ? p.rules.length : 0 }),
   // Copies of one GlobalId in several models that disagree (review A-18): what differs, and each copy's values.
