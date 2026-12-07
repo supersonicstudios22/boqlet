@@ -12,7 +12,7 @@ import { ResumeUploadButton, UploadButton } from "@/features/models/upload-butto
 import { ArchiveVersion, UsedBy, VersionNote } from "@/features/models/version-usage";
 import { VersionStatus } from "@/features/models/version-status";
 import { Button } from "@/components/ui/button";
-import { CreateBoqDialog } from "@/features/boqs/create-boq-dialog";
+import { LazyCreateBoqDialog as CreateBoqDialog } from "@/features/boqs/lazy-create-boq-dialog";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { InlineError } from "@/components/errors/inline-error";

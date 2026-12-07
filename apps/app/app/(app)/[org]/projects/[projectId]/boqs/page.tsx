@@ -8,7 +8,7 @@ import { useModels } from "@/api/hooks/models";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusTag } from "@/components/ui/status-tag";
-import { CreateBoqDialog } from "@/features/boqs/create-boq-dialog";
+import { LazyCreateBoqDialog as CreateBoqDialog } from "@/features/boqs/lazy-create-boq-dialog";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";

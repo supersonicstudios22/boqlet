@@ -7,7 +7,7 @@ import { useBoqs } from "@/api/hooks/boqs";
 import { useModels } from "@/api/hooks/models";
 import { DimensionRule } from "@/components/dimension-rule";
 import { Button } from "@/components/ui/button";
-import { CreateBoqDialog } from "@/features/boqs/create-boq-dialog";
+import { LazyCreateBoqDialog as CreateBoqDialog } from "@/features/boqs/lazy-create-boq-dialog";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { ActivityList } from "@/features/projects/activity-list";
