@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -98,7 +99,7 @@ export function SaveVersionDialog({ boq, mode, open, onOpenChange, base, approva
                 <Input id="version-label" maxLength={LIMITS.name} value={label} onChange={(e) => setLabel(e.target.value)} className="max-w-48" data-testid="version-label" />
               </Field>
               <Field id="version-note" label={t("note")}>
-                <textarea id="version-note" maxLength={LIMITS.text} rows={2} value={note} onChange={(e) => setNote(e.target.value)} className={TEXTAREA} data-testid="version-note" />
+                <Textarea id="version-note" maxLength={LIMITS.text} rows={2} value={note} onChange={(e) => setNote(e.target.value)} className={TEXTAREA} data-testid="version-note" />
               </Field>
               <OpenQuestions boq={boq} base={base} />
               {needsTick && <NotModelled boqId={boq.id} checked={ticked} onChange={setTicked} />}
@@ -169,7 +170,7 @@ export function SubmitDialog({ boq, open, onOpenChange, base }: { boq: Boq; open
             ))}
           </fieldset>
           <Field id="submit-message" label={t("message")}>
-            <textarea id="submit-message" maxLength={LIMITS.text} rows={2} value={text} onChange={(e) => setText(e.target.value)} className={TEXTAREA} data-testid="submit-message" />
+            <Textarea id="submit-message" maxLength={LIMITS.text} rows={2} value={text} onChange={(e) => setText(e.target.value)} className={TEXTAREA} data-testid="submit-message" />
           </Field>
           <OpenQuestions boq={boq} base={base} />
           <NotModelled boqId={boq.id} checked={ticked} onChange={setTicked} />
@@ -212,7 +213,7 @@ export function RequestChangesDialog({ boq, open, onOpenChange }: { boq: Boq; op
             <DialogDescription>{t("requestText")}</DialogDescription>
           </DialogHeader>
           <Field id="request-comment" label={t("comment")}>
-            <textarea id="request-comment" maxLength={LIMITS.text} rows={3} autoFocus value={comment} onChange={(e) => setComment(e.target.value)} className={TEXTAREA} data-testid="request-comment" />
+            <Textarea id="request-comment" maxLength={LIMITS.text} rows={3} autoFocus value={comment} onChange={(e) => setComment(e.target.value)} className={TEXTAREA} data-testid="request-comment" />
           </Field>
           {send.error ? (
             <p role="alert" className="text-error">

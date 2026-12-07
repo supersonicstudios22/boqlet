@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -289,7 +290,7 @@ function EditDialog({ decision, terms, busy, onSave, onClose }: { decision: Deci
         <AnswerControl type={type} value={value} context={{ terms }} label={t("answer")} testId="decision-edit-answer" onChange={(v) => setValue(v)} />
         <label className="flex flex-col gap-1">
           <span className="label-caps text-muted-foreground">{t("note")}</span>
-          <textarea value={note} maxLength={LIMITS.text} onChange={(e) => setNote(e.target.value)} rows={2} className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          <Textarea value={note} maxLength={LIMITS.text} onChange={(e) => setNote(e.target.value)} rows={2} className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring" />
         </label>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>

@@ -3,6 +3,7 @@
   "durationHours": "{n, plural, one {# sat} few {# sata} other {# sati}}",
   "durationDays": "{n, plural, one {# dan} few {# dana} other {# dana}}",
   "toasts": "Obaveštenja",
+  "pasteCut": "Nalepljeni tekst je duži od {max, number} znakova: njegov kraj je izostavljen.",
   "loading": "Učitavanje…",
   "retry": "Pokušaj ponovo",
   "optionalLabel": "{label} (opciono)",

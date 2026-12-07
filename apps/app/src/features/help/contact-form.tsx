@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -86,7 +87,7 @@ export function ContactForm() {
             <Input id="contact-subject" maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} data-testid="help-contact-subject" />
           </Field>
           <Field id="contact-message" label={t("message")} hint={t("messageHint")}>
-            <textarea
+            <Textarea
               id="contact-message"
               aria-describedby="contact-message-hint"
               rows={8}

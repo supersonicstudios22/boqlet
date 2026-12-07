@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { usePageTitle } from "@/lib/page-title";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -448,7 +449,7 @@ function Notes({ orgId }: { orgId: string }) {
           setText("");
         }}
       >
-        <textarea
+        <Textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={3}

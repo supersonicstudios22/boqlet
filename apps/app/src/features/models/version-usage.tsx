@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -64,7 +65,7 @@ export function VersionNote({ version, modelId }: { version: Version; modelId: s
       data-testid="version-note-form"
     >
       <Field id="version-note" label={t("note")} hint={t("noteHint")} error={save.error ? message(save.error) : undefined}>
-        <textarea
+        <Textarea
           id="version-note"
           maxLength={LIMITS.text}
           value={note}

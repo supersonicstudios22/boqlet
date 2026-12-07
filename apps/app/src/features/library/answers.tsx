@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -205,7 +206,7 @@ function DecideDialog({ proposal, accept, onClose }: { proposal: DecisionProposa
         {!accept && (
           <label className="flex flex-col gap-1">
             <span className="label-caps text-muted-foreground">{t("reason")}</span>
-            <textarea value={reason} maxLength={LIMITS.text} onChange={(e) => setReason(e.target.value)} rows={2} className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring" data-testid="proposal-reason" />
+            <Textarea value={reason} maxLength={LIMITS.text} onChange={(e) => setReason(e.target.value)} rows={2} className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring" data-testid="proposal-reason" />
           </label>
         )}
         {decide.error ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -50,7 +51,7 @@ export function ReopenBoqDialog({ boq, open, onOpenChange, forUpdate }: { boq: B
             <DialogDescription>{forUpdate ? t("forUpdate") : t("description")}</DialogDescription>
           </DialogHeader>
           <Field id="reopen-reason" label={t("reason")} error={reopen.error ? message(reopen.error) : undefined}>
-            <textarea
+            <Textarea
               id="reopen-reason"
               maxLength={LIMITS.text}
               value={reason}

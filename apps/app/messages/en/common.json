@@ -3,6 +3,7 @@
   "durationHours": "{n, plural, one {# hour} other {# hours}}",
   "durationDays": "{n, plural, one {# day} other {# days}}",
   "toasts": "Notifications",
+  "pasteCut": "The pasted text was longer than {max, number} characters: the end of it was left out.",
   "loading": "Loading…",
   "retry": "Try again",
   "optionalLabel": "{label} (optional)",

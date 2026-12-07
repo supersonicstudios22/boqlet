@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Field } from "@/components/field";
@@ -253,7 +254,7 @@ function RequestPlan({ plan, requested, pending, onRequest }: { plan: Plan; requ
             <DialogDescription>{t("requestBody")}</DialogDescription>
           </DialogHeader>
           <Field id={`request-${plan.id}`} label={t("requestMessage")} hint={t("requestMessageHint")}>
-            <textarea
+            <Textarea
               id={`request-${plan.id}`}
               maxLength={2000}
               rows={4}

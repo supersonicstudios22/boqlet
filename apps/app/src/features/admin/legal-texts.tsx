@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
@@ -56,7 +57,7 @@ function LegalText({ kind }: { kind: LegalKind }) {
           ? t("placeholder")
           : t("current", { version: doc.data.version, date: format.dateTime(new Date(doc.data.publishedAt ?? 0), { dateStyle: "medium" }) })}
       </p>
-      <textarea
+      <Textarea
         id={`legal-${kind}`}
         className="min-h-48 rounded-md border bg-transparent p-3 font-mono text-ui"
         value={text}

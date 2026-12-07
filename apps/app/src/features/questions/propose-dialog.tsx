@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePropose, type Decision } from "@/api/hooks/decisions";
@@ -26,7 +27,7 @@ export function ProposeDialog({ projectId, decision, onClose }: { projectId: str
         </DialogHeader>
         <label className="flex flex-col gap-1">
           <span className="label-caps text-muted-foreground">{t("note")}</span>
-          <textarea value={note} maxLength={LIMITS.text} onChange={(e) => setNote(e.target.value)} rows={2} className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring" data-testid="propose-note" />
+          <Textarea value={note} maxLength={LIMITS.text} onChange={(e) => setNote(e.target.value)} rows={2} className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring" data-testid="propose-note" />
         </label>
         {propose.error ? (
           <p role="alert" className="text-error">

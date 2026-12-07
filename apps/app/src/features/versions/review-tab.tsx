@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
@@ -80,7 +81,7 @@ export function ReviewTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefin
                 ))}
               </NativeSelect>
             </label>
-            <textarea
+            <Textarea
               aria-label={t("addComment")}
               maxLength={LIMITS.text}
               placeholder={t("addComment")}

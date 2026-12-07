@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -201,7 +202,7 @@ function AnnouncementForm({
       }}
     >
       <Field id="announcement-text" label={t("text")} hint={t("textHint")}>
-        <textarea
+        <Textarea
           id="announcement-text"
           aria-describedby="announcement-text-hint"
           rows={3}
