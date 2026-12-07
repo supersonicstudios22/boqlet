@@ -814,6 +814,24 @@ public class Library {
         }
     }
 
+    /**
+     * `doc`'s entries with `added` first (each replaces the entry with its id), then the others in their order,
+     * without those whose ids are in `removed`. True when one of `removed` was there.
+     */
+    private static boolean mergeEntries(ObjectNode doc, List<ObjectNode> added, Collection<String> removed) {
+        var merged = new LinkedHashMap<String, JsonNode>();
+        added.forEach(entry -> merged.put(entry.path("id").asText(), entry));
+        boolean left = false;
+        for (JsonNode entry : doc.path("entries")) {
+            String id = entry.path("id").asText();
+            if (removed.contains(id)) left = true;
+            else merged.putIfAbsent(id, entry);
+        }
+        var values = doc.putArray("entries");
+        merged.values().forEach(values::add);
+        return left;
+    }
+
     @Transactional
     public PresetVersion publishDictionaryEntries(UUID preset, UUID actor, List<ObjectNode> entries, String note) {
         return publishDictionaryEntries(preset, actor, entries, List.of(), note);
@@ -822,6 +840,8 @@ public class Library {
     /**
      * A new published version of a dictionary with `entries` added (an entry with the same id is replaced) and the
      * entries whose ids are in `removed` left out (QA BUG-008: an answer that was cleared takes its entry with it).
+     * The added entries come first (QA BUG-028): the engine takes the first entry that matches a name, so an answer
+     * appended after an older entry for the same name would never apply. The older entry stays, for what else it matches.
      * An open draft gets the same change. Null, and nothing published, when there is nothing to add and none of
      * `removed` is in the dictionary.
      */
@@ -833,13 +853,8 @@ public class Library {
         }
         var current = catalog.version(head.published());
         var doc = current.doc().deepCopy();
-        var replacement = new LinkedHashMap<String, JsonNode>();
-        for (JsonNode entry : doc.path("entries")) replacement.put(entry.path("id").asText(), entry);
-        boolean left = replacement.keySet().removeAll(removed);
+        boolean left = mergeEntries(doc, entries, removed);
         if (entries.isEmpty() && !left) return null;
-        entries.forEach(entry -> replacement.put(entry.path("id").asText(), entry));
-        var values = doc.putArray("entries");
-        replacement.values().forEach(values::add);
         int number = current.number() + 1;
         doc.put("version", Integer.toString(number));
         // Entries are checked by the engine; leaving some out of a published (checked) dictionary needs no check.
@@ -858,12 +873,7 @@ public class Library {
             // draft_conflict); publishing it would merge them in any case.
             var open = catalog.version(head.draft());
             var draftDoc = open.doc().deepCopy();
-            var draftEntries = new LinkedHashMap<String, JsonNode>();
-            for (JsonNode entry : draftDoc.path("entries")) draftEntries.put(entry.path("id").asText(), entry);
-            draftEntries.keySet().removeAll(removed);
-            entries.forEach(entry -> draftEntries.put(entry.path("id").asText(), entry));
-            var list = draftDoc.putArray("entries");
-            draftEntries.values().forEach(list::add);
+            mergeEntries(draftDoc, entries, removed);
             // A draft's problems are the engine's; a removal alone keeps the ones it had (its next save checks it again).
             String problems = entries.isEmpty() ? null : encodeProblems(check(head.kind(), draftDoc, null).getProblems());
             database.update("""

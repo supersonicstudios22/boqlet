@@ -66,7 +66,10 @@ project: …"), and the colleague is told (`decision.replaced`).
    confirmed first (it reopens a version, or the answer is a colleague's), the confirmation says
    that the entry goes with the answer (QA BUG-114).
 6. **Promote** (library editor): `POST /decisions/{decisionId}/promote {dictionaryPresetId}`
-   publishes a new version of the chosen org dictionary with the entry added. It is audited.
+   publishes a new version of the chosen org dictionary with the entry added. An answer's entry
+   is put first in its dictionary (project or company), before an older entry for the same name,
+   because the first matching entry wins (QA BUG-028); the older entry stays for what else it
+   matches. It is audited.
    Projects pick it up when they use the latest version.
 7. **Decisions page** (`/{org}/projects/{p}/decisions`): table of every decision: kind,
    question summary (raw text / element / line), answer, decided by/at, note, used in latest

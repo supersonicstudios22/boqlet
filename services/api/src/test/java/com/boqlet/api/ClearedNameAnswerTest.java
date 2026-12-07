@@ -137,6 +137,36 @@ class ClearedNameAnswerTest {
         assertThat(versions()).isEqualTo(before);
     }
 
+    /**
+     * QA BUG-028: the dictionary already has an entry for the name (hand-written, another term). The engine takes
+     * the first entry that matches, so the answer's entry, appended, was dead: the name kept its old term. It is
+     * put first, in the published version and in an open draft.
+     */
+    @Test
+    void anAnswersEntryComesBeforeTheDictionarysOlderEntryForTheName() throws Exception {
+        String dictionary = db.queryForObject("SELECT project_dictionary_id::text FROM projects WHERE id = ?::uuid", String.class, project);
+        db.update("""
+                UPDATE preset_versions v SET doc = jsonb_set(doc, '{entries}', doc->'entries' || CAST(? AS jsonb))
+                FROM presets d WHERE d.id = ?::uuid AND v.id = d.latest_published_version_id
+                """, "[{\"id\":\"hand\",\"field\":\"material\",\"match\":{\"exact\":\"brick, common\"},\"term\":\"" + otherTerm() + "\"},"
+                + "{\"id\":\"other\",\"field\":\"material\",\"match\":{\"exact\":\"Stone\"},\"term\":\"" + otherTerm() + "\"}]", dictionary);
+        String published = db.queryForObject("""
+                SELECT v.doc::text FROM presets d JOIN preset_versions v ON v.id = d.latest_published_version_id WHERE d.id = ?::uuid
+                """, String.class, dictionary);
+        send(put("/api/v1/presets/" + dictionary + "/draft"), "{\"doc\":" + published + "}", 200);
+
+        answer(WALL, "\"non_physical\"", true);
+
+        assertThat(entries()).as("the published version: the answer first, nothing lost")
+                .startsWith("answer:material:Brick, common").contains("hand", "other");
+        assertThat(ids(draft())).as("the open draft").startsWith("answer:material:Brick, common").contains("hand", "other");
+
+        // A changed answer keeps its place before the older entry.
+        answer(ROOM, "\"non_physical\"", true);
+        answer(WALL, "\"" + otherTerm() + "\"", true);
+        assertThat(entries().indexOf("answer:material:Brick, common")).isLessThan(entries().indexOf("hand"));
+    }
+
     /** A term of the vocabulary other than `non_physical`, as the system dictionary uses one. */
     private String otherTerm() {
         return db.queryForObject("""
