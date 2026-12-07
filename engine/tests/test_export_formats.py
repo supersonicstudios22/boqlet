@@ -251,3 +251,22 @@ def test_the_free_plans_mark_is_on_every_pdf_page_and_the_dimension_sheets_heade
     assert not any(isinstance(c, str) and "boqlet" in c for row in marked.iter_rows(values_only=True) for c in row)
     plain = load_workbook(io.BytesIO(FORMATS["dimsheet"].render(result, meta(result))))["Dimensions"]
     assert not plain.oddHeader.center.text and plain.oddFooter.right.text == "Page &P of &N"
+
+
+def test_an_edit_that_takes_the_quantity_away_prints_no_none(duplex_parsed):
+    """BUG-129: a line flagged by an edit without a quantity read "Edited quantity: None m2" in the calculation of
+    the Excel and PDF files. The step says the quantity is to be confirmed, as the result under it does."""
+    wall = next(l for l in run(duplex_parsed)["lines"] if l["ruleId"] == "walls" and l["quantity"])
+    answer = {"quantity": None, "reason": "Check on site"}
+    result = run(duplex_parsed, decisions=[{"scope": "project", "questionId": f"override:{wall['key']}", "answer": answer}])
+    line = next(l for l in result["lines"] if l["key"] == wall["key"])
+    assert line["quantity"] is None and [s["code"] for s in line["trace"]["steps"] if s["kind"] == "edit"] == ["trace.edit.flagged"]
+    for number_format in (None, COMMA):
+        m = meta(result, profile="working", status="working", calculation=True, numberFormat=number_format)
+        book = load_workbook(io.BytesIO(FORMATS["xlsx"].render(result, m)))
+        cells = [str(c) for ws in book if ws.title != "Log"
+                 for row in ws.iter_rows(values_only=True) for c in row if isinstance(c, str)]
+        assert "    Edited: quantity to be confirmed" in cells, [c for c in cells if "Edited" in c]
+        assert not any("None" in c for c in cells if c.lstrip().startswith(("Edited", "Result", "quantity edited"))), cells
+        pdf = " ".join("\n".join(pdf_pages(FORMATS["pdf"].render(result, m))).split())
+        assert "Edited: quantity to be confirmed" in pdf and "Edited quantity: None" not in pdf

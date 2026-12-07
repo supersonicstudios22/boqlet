@@ -95,6 +95,8 @@ def describe(item: dict[str, Any], decimal: str = ".") -> str:
         threshold = f" above {number(params['threshold'])} by {params['compareBy']}" if "threshold" in params else ""
         return f"Deduct {params['count']} {params['what']}{threshold}: {amount}"
     if kind == "edit":
+        if params.get("quantity") is None:            # an edit that takes the quantity away (BUG-129: "None m2")
+            return "Edited: quantity to be confirmed"
         return f"Edited quantity: {number(params.get('quantity'))} {unit}".strip()
     labels = {"start": "Starting quantity", "add": "Add", "factor": "Factor adjustment", "round": "Rounding", "result": "Result"}
     return f"{labels[kind]}: {amount}"
