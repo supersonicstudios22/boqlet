@@ -53,6 +53,7 @@ public class Runs {
         return generate(revision, actor, true);
     }
 
+    /** The sample BoQ's first run, the platform's own: not billed (BR-62) and behind every job a person asked for (QA BUG-046). */
     @Transactional
     public GenerateRun202Response generateSample(UUID revision, UUID actor) {
         return generate(revision, actor, false);
@@ -120,7 +121,7 @@ public class Runs {
         UUID run = Ids.newId();
         jobInput.put("runId", run);
         UUID job = jobs.enqueue("run", org, projectId, actor, "run", run,
-                ObjectStorage.orgPrefix(org) + "runs/" + run + "/", jobInput, 0, metered);
+                ObjectStorage.orgPrefix(org) + "runs/" + run + "/", jobInput, metered ? 0 : Jobs.BACKGROUND, metered);
         database.update("""
                 INSERT INTO runs (id, revision_id, org_id, job_id, snapshot_versions, input_snapshot, classifications, created_by)
                 VALUES (?, ?, ?, ?, CAST(? AS jsonb), CAST(? AS jsonb), CAST(? AS jsonb), ?)

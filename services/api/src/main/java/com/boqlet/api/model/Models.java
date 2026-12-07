@@ -226,7 +226,8 @@ public class Models {
                 VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)
                 """, id, model, org, filename, data.length, key, key, actor);
         event(project, actor, "model_version.created", "modelVersion", id);
-        enqueue(project, version(id), actor, false);
+        // The platform's work, not the firm's: not billed (BR-62), and behind every job a person asked for (QA BUG-046).
+        enqueue(project, version(id), actor, false, Jobs.BACKGROUND);
         return id;
     }
 
@@ -432,14 +433,14 @@ public class Models {
     }
 
     private ModelVersion enqueue(Project project, VersionRow row, UUID actor) {
-        return enqueue(project, row, actor, true);
+        return enqueue(project, row, actor, true, 5);
     }
 
-    private ModelVersion enqueue(Project project, VersionRow row, UUID actor, boolean metered) {
+    private ModelVersion enqueue(Project project, VersionRow row, UUID actor, boolean metered, int priority) {
         UUID id = row.tree().getId();
         String prefix = ObjectStorage.orgPrefix(project.getOrgId()) + "models/" + id + "/" + Ids.newId() + "/";
         UUID job = jobs.enqueue("parse", project.getOrgId(), project.getId(), actor, "modelVersion", id, prefix,
-                Map.of("modelVersionId", id, "sourceKey", row.source(), "fileName", row.tree().getFileName()), 5, metered);
+                Map.of("modelVersionId", id, "sourceKey", row.source(), "fileName", row.tree().getFileName()), priority, metered);
         database.update("UPDATE model_versions SET status = 'queued', parse_job_id = ?, error = NULL WHERE id = ?", job, id);
         event(project, actor, "model_version.queued", "modelVersion", id);
         return version(id).tree();

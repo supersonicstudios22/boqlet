@@ -38,6 +38,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class Jobs {
     private static final Set<String> METERED = Set.of("parse", "run", "preview");
+    /**
+     * The priority of work nobody is waiting for (the sample project's parse and first run, QA BUG-046): claimed
+     * after every job a person asked for (runs 0, previews 1, imports 3, parses and the rest 5).
+     */
+    public static final int BACKGROUND = 9;
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(Jobs.class);
     private final io.micrometer.core.instrument.MeterRegistry meters;
     private final JdbcTemplate database;
