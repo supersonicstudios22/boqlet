@@ -421,7 +421,7 @@ def read_dictionary(data: dict[str, Any], wb: Any, problems: list[dict[str, Any]
         else:
             values = text.split(" | ") if kind != "regex" else text
             match = {kind: values if kind == "regex" or len(values) > 1 else values[0]}
-        e = dict(before or {}, id=eid, field=fields if len(fields) > 1 else fields[0], match=match, term=term)
+        e = dict(before or {"source": "import"}, id=eid, field=fields if len(fields) > 1 else fields[0], match=match, term=term)
         if before is None:
             changes.append({"what": "name", "summary": f"'{text}' means {term} (new)", "after": e})
         elif before != e:

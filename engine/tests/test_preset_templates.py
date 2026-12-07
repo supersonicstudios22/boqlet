@@ -39,3 +39,26 @@ def test_rule_template_reports_three_edits_and_invalid_choice_cell():
     assert len(result["changes"]) == 3, result
     assert any(problem.get("sheet") == "Settings" and problem.get("row") == invalid_row and problem.get("column") == "F"
                for problem in result["problems"])
+
+
+def _dictionary_upload(rows):
+    doc = next(iter(presets.dictionaries().values()))
+    data = {"kind": "dictionary", "doc": doc}
+    book = load_workbook(BytesIO(templates.write(data)))
+    for row in rows:
+        book["Names"].append(row)
+    output = BytesIO()
+    book.save(output)
+    book.close()
+    result = templates.read(data, output.getvalue())
+    known = {entry["id"] for entry in doc["entries"]}
+    return result, [entry for entry in result["doc"]["entries"] if entry["id"] not in known], doc["terms"][0]["id"]
+
+
+def test_dictionary_template_reads_a_new_row_as_an_imported_entry():
+    """BUG-051: a row with Entry left empty, as the Read me says, is a new entry the schema accepts."""
+    term = _dictionary_upload([])[2]
+    result, added, _ = _dictionary_upload([[None, "Baksteen", "exact", "material", term]])
+    assert result["problems"] == [], result["problems"]
+    assert len(added) == 1 and added[0]["source"] == "import", added
+    assert [change["summary"] for change in result["changes"]] == [f"'Baksteen' means {term} (new)"]
