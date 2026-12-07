@@ -112,7 +112,7 @@
     "optional": "Opciono",
     "create": "Napravi projekat",
     "quota": "{used} od {max} aktivnih projekata na vašem planu (primeri se ne računaju).",
-    "quotaFull": "{max, plural, =1 {Jedini aktivni projekat vašeg plana je iskorišćen.} other {Iskorišćeni su svi aktivni projekti vašeg plana ({max}).}} Arhivirajte projekat da biste oslobodili mesto ili promenite plan.",
+    "quotaFull": "{max, plural, =1 {Jedini aktivni projekat vašeg plana je iskorišćen.} other {Iskorišćeni su svi aktivni projekti vašeg plana (#).}} Arhivirajte projekat da biste oslobodili mesto ili promenite plan.",
     "quotaOver": "Vaš plan ima {max, plural, one {# aktivan projekat} few {# aktivna projekta} other {# aktivnih projekata}}, a u upotrebi je {used}. Arhivirajte projekat ili promenite plan da biste napravili novi.",
     "quotaArchive": "Otvori projekte",
     "nameNeeded": "Unesite naziv projekta da biste ga napravili.",
