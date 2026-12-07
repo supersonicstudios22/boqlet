@@ -263,12 +263,13 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
     # 1. parse summary ------------------------------------------------------------------
     for m in models:
         h, st = m["parsed"]["header"], m["parsed"]["stats"]
-        log.info("parse", f"{h['source']['fileName']}: {h['ifcSchema']}, {h.get('authoringApp', {}).get('fullName', 'unknown tool')}, "
+        tool = (h.get('authoringApp') or {}).get('fullName') or h.get('originatingSystem')     # as the summary (BUG-059)
+        log.info("parse", f"{h['source']['fileName']}: {h['ifcSchema']}, {tool or 'unknown tool'}, "
                           f"{st['elementCount']} elements, {st['openingCount']} openings, {st['spaceCount']} spaces "
                           f"(discipline guess: {h.get('disciplineGuess')}" + (f", run as {m['discipline']})" if len(models) > 1 else ")"),
             code="log.parse.model", params=dict(
                 fileName=h['source']['fileName'], schema=h['ifcSchema'],
-                authoringApp=(h.get('authoringApp') or {}).get('fullName'), elements=st['elementCount'],
+                authoringApp=tool, elements=st['elementCount'],
                 openings=st['openingCount'], spaces=st['spaceCount'], disciplineGuess=h.get('disciplineGuess'),
                 discipline=m['discipline'],
             ))

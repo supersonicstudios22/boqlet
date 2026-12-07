@@ -53,7 +53,8 @@ def model_summary(model_id: str, parsed: dict[str, Any], cached: bool) -> dict[s
     h, st = parsed["header"], parsed["stats"]
     return {
         "modelId": model_id, "fileName": h["source"]["fileName"], "sizeBytes": h["source"]["sizeBytes"],
-        "ifcSchema": h["ifcSchema"], "authoringApp": (h.get("authoringApp") or {}).get("fullName"),
+        "ifcSchema": h["ifcSchema"], # the IfcApplication, else the header's originating system (BUG-059)
+        "authoringApp": (h.get("authoringApp") or {}).get("fullName") or h.get("originatingSystem"),
         "disciplineGuess": h.get("disciplineGuess"),
         # Name and elevation are optional in IFC and in the contract (absent, never null: api.ts).
         "storeys": sorted(({k: v for k, v in (("name", s.get("name")), ("elevation", s.get("elevation"))) if v is not None}
