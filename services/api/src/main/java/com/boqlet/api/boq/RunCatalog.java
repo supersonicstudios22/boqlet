@@ -61,7 +61,10 @@ public class RunCatalog {
         if (row.getString("models") != null) run.setModels(List.of(json.read(row.getString("models"), RunModelsInner[].class)));
         if (row.getString("error") != null) {
             var err = json.read(row.getString("error"), ObjectNode.class);
-            run.setError(new com.boqlet.contract.model.Error(err.path("code").asText(), err.path("message").asText()));
+            var error = new com.boqlet.contract.model.Error(err.path("code").asText(), err.path("message").asText());
+            // What the message says, as values (which item or scope rule holds an unreadable formula: QA BUG-024, C121).
+            if (err.path("details").isObject()) error.setDetails(json.read(err.path("details").toString(), java.util.LinkedHashMap.class));
+            run.setError(error);
         }
         if (row.getString("creator_name") != null) {
             run.setCreatedBy(new UserRef(row.getObject("created_by", UUID.class), row.getString("creator_name"))
