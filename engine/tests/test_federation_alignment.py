@@ -110,6 +110,13 @@ def test_a_model_10_m_off_is_aligned_after_answering():
     assert totals(r) != single and totals(r)["linear-other"] == pytest.approx(2 * 24.7)
     assert any(w["code"] == "federation_hole" for w in r["warnings"])
     assert any(e["code"] == "log.federation.alignment" for e in r["log"])
+    # BUG-037: the question says what "align" does to the BoQ: the elements one model then leaves to the other,
+    # which owns them and has them in their place, and the lines they feed today
+    assert q["guids"] and p["affected"] == len(q["guids"]) == len(set(q["guids"]))
+    assert any(g.startswith("ZZ") for g in q["guids"])                      # architecture's own beams, footing...
+    assert "Quantities do not change" not in q["message"] and f"{p['affected']} elements" in q["message"]
+    affected = {a["key"].split(" | ")[0] for a in q["affectedLines"]}
+    assert "linear-other" in affected and q["affectedLineCount"] == len(q["affectedLines"])
 
     before = json.dumps(ms[1]["parsed"], sort_keys=True)
     aligned = run(ms, answer("align"))
@@ -120,6 +127,8 @@ def test_a_model_10_m_off_is_aligned_after_answering():
     assert entry["params"]["aligned"] is True and entry["params"]["dx"] == -10.0
     assert json.dumps(ms[1]["parsed"], sort_keys=True) == before            # the model is never moved (D18)
     assert aligned["models"][1]["leftToOthers"] > 0
+    assert sum(a["leftToOthers"] - b["leftToOthers"] for a, b in zip(aligned["models"], r["models"])) == p["affected"]
+    assert {k for k in totals(r) if totals(r)[k] != totals(aligned).get(k)} <= affected    # every line that moves was named
 
     kept = run(ms, answer("keep"))
     assert totals(kept) == totals(r) and not [x for x in kept["questions"] if x["kind"] == "alignment"]

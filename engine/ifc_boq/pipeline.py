@@ -201,7 +201,7 @@ def question_models(questions: list[Json], models: list[Json]) -> None:
         for e in m["parsed"]["elements"]:
             where[e["id"]].add(n)
     for q in questions:
-        if q.get("guids"):
+        if q.get("guids") and q["kind"] != "alignment":      # an alignment names its two models
             found = sorted({n for g in q["guids"] for n in where.get(g, ())})
             q["modelIds"] = [models[n]["id"] for n in found]
 

@@ -54,7 +54,7 @@ across models need the meshes; without them they are skipped and the log says so
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
@@ -245,6 +245,70 @@ def duplicate_question(g: str, cs: list[Pair], best: Pair, fields: list[str], bl
                 for c in copies]}}
 
 
+def _counterparts(models: list[Json], settings: Json, solids: _Solids) -> Callable[[Json, Json, Json, Any], str | None]:
+    """`counterpart(owner, m, e, box)`: the element of the `owner` model in the place of `m`'s element `e`, if any."""
+    index: dict[tuple[str, str], _Index] = {}
+    for m in models:
+        groups: defaultdict[str, list[tuple[str, Any]]] = defaultdict(list)
+        for e in m["elements"]:
+            if e["guid"] in m["boxes"]:
+                groups[e["ifc_class"]].append((e["guid"], m["boxes"][e["guid"]]))
+        for cls, items in groups.items():
+            index[(m["id"], cls)] = _Index(items)
+
+    def counterpart(owner: Json, m: Json, e: Json, box: Any) -> str | None:
+        idx = index.get((owner["id"], e["ifc_class"]))
+        if idx is None or box is None:
+            return None
+        return next((g for g, b in idx.near(box)
+                     if solids.ratio(m, e["guid"], owner, g) >= settings.get("duplicateOverlap", 0.5)), None)
+    return counterpart
+
+
+def _left_to_owners(models: list[Json], settings: Json, x: Expr, keep_copy: dict[str, str]) -> dict[tuple[str, str], str]:
+    """(model id, guid) -> the owner's element in its place, for every element step 4 leaves to the model of the
+    discipline that owns it, with the models where they are compared. No log, no report: the alignment question
+    asks it of both frames (BUG-037)."""
+    counterpart = _counterparts(models, settings, _Solids(models))
+    left: dict[tuple[str, str], str] = {}
+    for m in models:
+        scope = m.get("scope") or {}
+        for e in m["elements"]:
+            g = e["guid"]
+            if g in keep_copy or any(select(s, e, x) for s in scope.get("exclude", [])):
+                continue
+            if owned_by_discipline(settings, m["discipline"], e, x) or any(select(s, e, x) for s in scope.get("include", [])):
+                continue
+            box = m["boxes"].get(g)
+            for o in models:
+                if o is not m and owned_by_discipline(settings, o["discipline"], e, x):
+                    c = counterpart(o, m, e, box)
+                    if c:
+                        left[(m["id"], g)] = c
+                        break
+    return left
+
+
+def _alignment_effect(source: list[Json], compared: list[Json], settings: Json, x: Expr, answers: dict[str, Any],
+                      keys: dict[str, str], keep_copy: dict[str, str], questions: list[Json]) -> None:
+    """What answering "align" does to the BoQ (BUG-037): each open `alignment` question names (`guids`, so the
+    pipeline lists the lines they feed) the elements of its two models that are taken as modelled and left to
+    their owner's model once aligned, or the other way round, with their number in `params.affected` and the
+    message saying so. With several alignments open they are all taken as answered "align"."""
+    asked = [q for q in questions if q["kind"] == "alignment"]
+    if not asked:
+        return
+    aligned = alignment.align(source, settings, {**answers, **{q["id"]: "align" for q in asked}}, keys, CalcLog(), [])
+    now, then = (_left_to_owners(ms, settings, x, keep_copy) for ms in (compared, aligned))
+    moved = [key for m in source for e in m["elements"] for key in [(m["id"], e["guid"])] if (key in now) != (key in then)]
+    for q in asked:
+        guids = [g for mid, g in moved if mid in q["modelIds"]]
+        q["params"]["affected"] = len(guids)
+        q["message"] = alignment.message(q["params"])
+        if guids:
+            q["guids"] = guids
+
+
 def combine(models: list[Json], settings: Json, x: Expr, log: CalcLog, answers: dict[str, Any] | None = None,
             resolution: Json | None = None) -> tuple[list[Json], list[Json], list[Json], list[Json]]:
     """Returns (elements, reports, questions, warnings). `resolution`: the resolution settings, whose
@@ -257,6 +321,7 @@ def combine(models: list[Json], settings: Json, x: Expr, log: CalcLog, answers: 
                          "duplicates": 0, "takenWithoutOwner": 0} for m in models}
     keys = {m["id"]: model_key(models, m) for m in models}
     federated = len(models) > 1
+    source = models
     if federated:
         log.info("match", "federation: " + "; ".join(f"{m['fileName']} as {m['discipline']} ({len(m['elements'])} elements)"
                                                      for m in models),
@@ -316,21 +381,7 @@ def combine(models: list[Json], settings: Json, x: Expr, log: CalcLog, answers: 
             ))
 
     # 4. ownership ------------------------------------------------------------------------
-    index: dict[tuple[str, str], _Index] = {}
-    for m in models:
-        groups: defaultdict[str, list[tuple[str, Any]]] = defaultdict(list)
-        for e in m["elements"]:
-            if e["guid"] in m["boxes"]:
-                groups[e["ifc_class"]].append((e["guid"], m["boxes"][e["guid"]]))
-        for cls, items in groups.items():
-            index[(m["id"], cls)] = _Index(items)
-
-    def counterpart(owner: Json, m: Json, e: Json, box: Any) -> str | None:
-        idx = index.get((owner["id"], e["ifc_class"]))
-        if idx is None or box is None:
-            return None
-        return next((g for g, b in idx.near(box)
-                     if solids.ratio(m, e["guid"], owner, g) >= settings.get("duplicateOverlap", 0.5)), None)
+    counterpart = _counterparts(models, settings, solids)
 
     taken: list[Pair] = []
     holes: defaultdict[tuple[str, str, tuple[str, ...]], list[str]] = defaultdict(list)
@@ -426,6 +477,7 @@ def combine(models: list[Json], settings: Json, x: Expr, log: CalcLog, answers: 
                     elements=r['elements'], leftToOthers=r['leftToOthers'], duplicates=r['duplicates'],
                     excludedByScope=r['excludedByScope'], takenWithoutOwner=r['takenWithoutOwner'],
                 ))
+    _alignment_effect(source, models, settings, x, answers, keys, keep_copy, questions)
     return [e for _, e in taken], [reports[m["id"]] for m in models], questions, warnings
 
 

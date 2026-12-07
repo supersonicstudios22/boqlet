@@ -229,14 +229,27 @@ def _moves(p: dict[str, Any]) -> str:
             + (f" and turning it {fmt(p['rotation'])} degrees about the vertical" if p["rotated"] else ""))
 
 
-def question(qid: str, ma: Model, mb: Model, p: dict[str, Any], blocking: bool) -> dict[str, Any]:
+def message(p: dict[str, Any]) -> str:
+    """The question's text. `affected` (federation fills it, BUG-037): the elements that are taken or left to their
+    owner's model differently once the models are aligned, so the lines they feed change."""
     why = ("by their map conversions (georeferencing)" if p["method"] == "mapConversion" else
            f"{p['agree']} of {p['pairs']} elements both contain under one GlobalId agree")
-    msg = (f"The {p['model']} model is not where the {p['reference']} model is: {why}, {_moves(p)} puts it on "
-           f"{p['reference']}. Align them for the checks between models (overlaps, duplicates, openings, rooms)? "
-           f"Quantities do not change. Unanswered, they are compared as modelled.")
+    n = p.get("affected")
+    effect = ("Aligned, an element one model has in the other's place is counted once, so lines can change."
+              if n is None else
+              f"Aligned, {n} element{'s' if n != 1 else ''} one model has in the other's place "
+              f"{'are' if n != 1 else 'is'} counted once, not twice: the lines listed change."
+              if n else
+              "Aligned, no element is taken differently; an opening, a room or an embedded element found across the "
+              "models can still change a line.")
+    return (f"The {p['model']} model is not where the {p['reference']} model is: {why}, {_moves(p)} puts it on "
+            f"{p['reference']}. Align them for the checks between models (ownership, overlaps, duplicates, openings, "
+            f"rooms)? The models themselves are not moved. {effect} Unanswered, they are compared as modelled.")
+
+
+def question(qid: str, ma: Model, mb: Model, p: dict[str, Any], blocking: bool) -> dict[str, Any]:
     return {"id": qid, "kind": "alignment", "blocking": blocking, "code": "question.alignment", "params": p,
-            "message": msg, "suggestion": "keep", "modelIds": [ma["id"], mb["id"]],
+            "message": message(p), "suggestion": "keep", "modelIds": [ma["id"], mb["id"]],
             "answer": {"kind": "choice", "options": [
                 {"value": "align", "label": f"Align {p['model']} to {p['reference']} for the checks", "recommended": True},
                 {"value": "keep", "label": "Compare them as modelled"}]}}
@@ -272,8 +285,8 @@ def align(models: list[Model], settings: dict[str, Any], answers: dict[str, Any]
             if ans == "align":
                 own = matrix(est["theta"], est["t"])
                 frame = own if base is None else base @ own
-                log.add("decision", f"{kb} is compared with {ka} aligned, {_moves(p)} (answer); its quantities do not "
-                                     f"change", code="log.decision.alignment", params=dict(p, aligned=True))
+                log.add("decision", f"{kb} is compared with {ka} aligned, {_moves(p)} (answer); the model itself is "
+                                     f"not moved", code="log.decision.alignment", params=dict(p, aligned=True))
             elif ans == "keep":
                 log.add("decision", f"{kb} is compared with {ka} as modelled (answer)",
                          code="log.decision.alignment", params=dict(p, aligned=False))
