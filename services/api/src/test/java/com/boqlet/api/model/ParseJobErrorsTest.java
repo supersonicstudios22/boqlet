@@ -29,6 +29,16 @@ class ParseJobErrorsTest {
         assertThat(ParseJob.versionError(null).path("message").asText()).isNotBlank();
     }
 
+    /** BUG-020: a job's stored error with the engine's `details` reads as a Job's error (it answered 500 on every read of the job). */
+    @Test
+    void aStoredJobErrorWithDetailsIsRead() {
+        var stored = new com.boqlet.api.db.StoredJson(json);
+        var error = stored.read("{\"code\":\"truncated_file\",\"message\":\"m\",\"retryable\":false,\"details\":{\"line\":16216,\"byte\":1000000}}",
+                com.boqlet.contract.model.JobError.class);
+        assertThat(error.getCode()).isEqualTo("truncated_file");
+        assertThat(error.getDetails()).containsEntry("line", 16216).containsEntry("byte", 1000000);
+    }
+
     /** BUG-020: the page said "cut short" without the line and byte, and "not an IFC file" for an archive of two models. */
     @Test
     void aVersionErrorAnswersTheValuesOfItsMessageAndAnArchiveItsOwnCode() throws Exception {

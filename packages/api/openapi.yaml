@@ -6729,6 +6729,10 @@ components:
             code: { type: string }
             message: { type: string }
             retryable: { type: boolean }
+            details:
+              type: object
+              additionalProperties: true
+              description: "The values the message holds, when the engine gave them: `line` and `byte` of a file cut short or damaged, `files` and `ifcFiles` of an archive (QA BUG-020)"
         createdAt: { type: string, format: date-time }
         startedAt: { type: string, format: date-time }
         finishedAt: { type: string, format: date-time }

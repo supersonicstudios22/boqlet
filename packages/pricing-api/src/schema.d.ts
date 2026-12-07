@@ -1631,6 +1631,10 @@ export interface components {
                 code?: string;
                 message?: string;
                 retryable?: boolean;
+                /** @description The values the message holds, when the engine gave them: `line` and `byte` of a file cut short or damaged, `files` and `ifcFiles` of an archive (QA BUG-020) */
+                details?: {
+                    [key: string]: unknown;
+                };
             };
             /** Format: date-time */
             createdAt: string;

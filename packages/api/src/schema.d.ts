@@ -6556,6 +6556,10 @@ export interface components {
                 code?: string;
                 message?: string;
                 retryable?: boolean;
+                /** @description The values the message holds, when the engine gave them: `line` and `byte` of a file cut short or damaged, `files` and `ifcFiles` of an archive (QA BUG-020) */
+                details?: {
+                    [key: string]: unknown;
+                };
             };
             /** Format: date-time */
             createdAt: string;
@@ -7006,7 +7010,7 @@ export interface components {
             elements: number;
             questions?: string[];
         };
-        /** @description The line in the project's display units (review D-09): present when the unit system is imperial and the unit has an imperial counterpart (`IMPERIAL_DISPLAY`). `quantity` converted from the line's own, after its minimum and rounding; null when the line's is. The sheet, the share page and the Excel show it; edits, keys and rules stay in `unit`. */
+        /** @description The line in the project's display units (review D-09): present when the unit system is imperial and the unit has an imperial counterpart (`IMPERIAL_DISPLAY`). `quantity` converted from the line's own, after its minimum and rounding, and rounded as that one reads: to its decimals, at least two (D315; 267.16 m2 is 2875.69 ft2); null when the line's is. The sheet, the share page and the Excel show it; edits, keys and rules stay in `unit`. */
         display: {
             unit: components["schemas"]["Unit"];
             quantity: number | null;
