@@ -28,12 +28,11 @@
     "Z",
     "AA"
   ],
-  "after": "AF",
+  "after": "AE",
   "all": [
-    "AF",
     "AE",
+    "AD",
     "Tender-Ω",
-    "c",
     "AA",
     "Z",
     "Y",
@@ -62,6 +61,6 @@
     "B",
     "A"
   ],
-  "lower": "200 undefined c",
-  "lowerOk": false
+  "lower": "409 label_taken ",
+  "lowerOk": true
 }

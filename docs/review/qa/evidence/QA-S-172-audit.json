@@ -3,8 +3,10 @@
     [
       "admin.session_ended",
       "platform_admin",
-      ""
+      "01a24d8e-25c8-7fb6-93a9-ce367c452119"
     ]
   ],
-  "orgLogSessionRows": []
+  "orgLogSessionRows": [
+    "admin.session_ended"
+  ]
 }

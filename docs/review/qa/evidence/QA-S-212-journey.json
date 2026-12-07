@@ -1,5 +1,5 @@
 {
-  "org": "qa-per-qs-mxbtnpzw9bd5",
+  "org": "qa-per-qs-mxcfefp5fc89",
   "steps": [
     {
       "step": "choose S05 + S06 on the Models drop zone",
@@ -7,27 +7,27 @@
     },
     {
       "step": "rule set: new patch of As modelled",
-      "seconds": 1.2
+      "seconds": 0.9
     },
     {
       "step": "rule set: tick blinding and hardcore, publish",
-      "seconds": 5.2
+      "seconds": 4.7
     },
     {
       "step": "classification: new, import the code list file",
-      "seconds": 7.5
+      "seconds": 7.1
     },
     {
       "step": "classification: map items (Codes per line: Suggest, accept), publish",
-      "seconds": 7.8
+      "seconds": 6
     },
     {
       "step": "dictionary: new",
-      "seconds": 1.8
+      "seconds": 1.5
     },
     {
       "step": "dictionary: Download as Excel, add NL and SR names, Upload from Excel",
-      "seconds": 9.3
+      "seconds": 8.9
     },
     {
       "step": "dictionary: publish",
@@ -35,15 +35,15 @@
     },
     {
       "step": "New BoQ: both models, QS rules, QS codes",
-      "seconds": 1.4
+      "seconds": 1
     },
     {
       "step": "Setup: add the QS dictionary; Generate",
-      "seconds": 38.7
+      "seconds": 39.2
     },
     {
       "step": "Questions: thickness from geometry, volume as stated, two names in bulk",
-      "seconds": 11.7
+      "seconds": 11.6
     },
     {
       "step": "Decisions: promote the 'Room' name answer to the company dictionary",
@@ -51,35 +51,35 @@
     },
     {
       "step": "Sheet: edit a quantity (with reason), add a preliminaries line",
-      "seconds": 6.4
+      "seconds": 6.8
     },
     {
       "step": "Use the dictionary's version 2, Generate again (edits applied), Save version A",
-      "seconds": 9.8
+      "seconds": 9.2
     },
     {
       "step": "Models: upload S05 again as the model's version 2",
-      "seconds": 2.4
+      "seconds": 2.5
     },
     {
       "step": "BoQ B: use the model's version 2, Generate, read the Changes",
-      "seconds": 9.4
+      "seconds": 10
     },
     {
       "step": "Save version B",
-      "seconds": 0.8
+      "seconds": 0.9
     },
     {
       "step": "Trace: the brick line's elements in the detail and the 3D view",
-      "seconds": 8.1
+      "seconds": 8.2
     },
     {
       "step": "Exports: B's working workbook → Calculation sheet",
-      "seconds": 2.3
+      "seconds": 2.6
     },
     {
       "step": "Setup: remove the QS codes classification, Generate, compare",
-      "seconds": 7.1
+      "seconds": 6.2
     }
   ],
   "codeImportColumns": {

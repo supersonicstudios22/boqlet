@@ -3,8 +3,8 @@
     "code": "limit_reached",
     "message": "The plan limit has been reached.",
     "details": {
-      "current": 3,
       "limit": "maxModelsPerBoq",
+      "current": 3,
       "max": 2
     }
   },
@@ -12,8 +12,8 @@
     "code": "limit_reached",
     "message": "The plan limit has been reached.",
     "details": {
-      "current": 3,
       "limit": "maxModelsPerBoq",
+      "current": 3,
       "max": 2
     }
   },
@@ -21,8 +21,8 @@
     "code": "limit_reached",
     "message": "The plan limit has been reached.",
     "details": {
-      "current": 16,
       "limit": "maxModelsPerBoq",
+      "current": 16,
       "max": 2
     }
   },
@@ -32,10 +32,6 @@
     "status": 402
   },
   "reduceAfterDowngrade": {
-    "status": 402,
-    "code": "limit_reached",
-    "limit": "maxModelsPerBoq",
-    "current": 11,
-    "max": 2
+    "status": 200
   }
 }

@@ -1,17 +1,17 @@
 {
   "actions": [
     "org.pass_changed",
-    "org.pass_changed",
     "org.plan_changed",
-    "org.entitlements_overridden",
-    "org.entitlements_overridden",
     "model_version.created",
     "project.created",
     "project.created",
     "org.entitlements_overridden",
     "org.entitlements_overridden",
     "boq.created",
-    "model_version.ready"
+    "model_version.ready",
+    "model_version.queued",
+    "model_version.created",
+    "model.created"
   ],
   "subscription": [
     "team",

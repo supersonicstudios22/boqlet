@@ -1,7 +1,17 @@
 {
-  "waited": 829,
+  "waited": 32,
   "invStatus": "expired",
   "sesStatus": "expired",
-  "invAudit": [],
-  "sesAudit": []
+  "invAudit": [
+    [
+      "member.invitation_expired",
+      "system"
+    ]
+  ],
+  "sesAudit": [
+    [
+      "session.expired",
+      "system"
+    ]
+  ]
 }

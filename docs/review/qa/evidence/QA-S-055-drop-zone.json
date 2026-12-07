@@ -7,12 +7,12 @@
   ],
   "ui": [
     "Uploading 0 %",
+    "Uploading 56 %",
     "Uploading 100 %",
     "Uploaded",
-    "processing starts",
-    "QUEUED Waiting to start… Upload IFC"
+    "processing starts"
   ],
-  "totalSeconds": 873.1,
+  "totalSeconds": 64.1,
   "job": [
     "succeeded",
     "parse",
@@ -21,45 +21,45 @@
   "usage": [
     [
       "parse",
-      "6419",
+      "11735",
       "2380763"
     ]
   ],
   "summary": "Usable: 4 checks may affect quantities. Show",
-  "names": "79 names, 79 not resolved",
+  "names": "78 names, 32 not resolved",
   "notifications": [
     {
-      "id": "01a24a52-c4a1-7b0e-b4e7-79442093eae7",
+      "id": "01a24d80-220a-758c-9e55-0b8967e93ac0",
       "kind": "model_version.ready",
       "params": {
         "type": "parse",
-        "jobId": "01a24a45-74d4-79c8-a077-b50f45cc79d8",
+        "jobId": "01a24d7f-2e08-7c0c-acd7-a38241e132f7",
         "model": "S05-duplex-architecture-ifc2x3",
-        "project": "QA-S-055 mxbiy7s906b3",
+        "project": "QA-S-055 mxcf5xatcc60",
         "version": 1,
         "fileName": "S05-duplex-architecture-ifc2x3.ifc"
       },
-      "orgId": "01a24a45-5414-7e42-b963-9999b557f9c3",
+      "orgId": "01a24d7e-ed5e-73ba-84cb-21b0b7e6e280",
       "entityType": "parse",
-      "entityId": "01a24a45-7373-7056-b9e6-8e372fcd40a1",
-      "url": "/qa-prj-055-mxbiy7s906b3/projects/01a24a45-677c-76fe-a820-0881704f3ee9/models/01a24a45-7337-7e7d-bc4c-6fbf5983936f/versions/01a24a45-7373-7056-b9e6-8e372fcd40a1",
+      "entityId": "01a24d7f-295c-73f7-ad5c-cf30214e6929",
+      "url": "/qa-prj-055-mxcf5xatcc60/projects/01a24d7f-10e8-7ec7-aa55-225ef1ddd767/models/01a24d7f-28a4-70e6-9876-3f018fc2c108/versions/01a24d7f-295c-73f7-ad5c-cf30214e6929",
       "readAt": null,
-      "createdAt": "2026-12-06T07:47:47.993435Z"
+      "createdAt": "2026-12-06T22:36:12.656185Z"
     },
     {
-      "id": "01a24a45-67c5-770f-bf7e-41b6b1f90383",
+      "id": "01a24d7f-128a-71c4-ab81-24fce479ca7d",
       "kind": "project_member.added",
       "params": {
         "by": "PRJ Owner",
         "role": "estimator",
-        "project": "QA-S-055 mxbiy7s906b3"
+        "project": "QA-S-055 mxcf5xatcc60"
       },
-      "orgId": "01a24a45-5414-7e42-b963-9999b557f9c3",
+      "orgId": "01a24d7e-ed5e-73ba-84cb-21b0b7e6e280",
       "entityType": "project",
-      "entityId": "01a24a45-677c-76fe-a820-0881704f3ee9",
-      "url": "/qa-prj-055-mxbiy7s906b3/projects/01a24a45-677c-76fe-a820-0881704f3ee9",
+      "entityId": "01a24d7f-10e8-7ec7-aa55-225ef1ddd767",
+      "url": "/qa-prj-055-mxcf5xatcc60/projects/01a24d7f-10e8-7ec7-aa55-225ef1ddd767",
       "readAt": null,
-      "createdAt": "2026-12-06T07:33:12.246931Z"
+      "createdAt": "2026-12-06T22:35:03.127007Z"
     }
   ]
 }

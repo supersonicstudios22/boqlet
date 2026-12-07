@@ -2,21 +2,21 @@
   "before": "false",
   "on": {
     "value": "true",
-    "readyMs": 7288
+    "readyMs": 9289
   },
   "adminPageBefore": {
     "url": "http://localhost:3000/admin",
-    "text": "PLATFORM ADMIN RP Rob Platform Admin account menu Overview Funnel Organisations Users Support inbox Announcements Plans Settings Health Overview PERIOD Last 7 days Last 30 days Last 90 days Custom Turn on two-step sign-in on your account to use the admin console. Try again"
+    "text": "PLATFORM ADMIN RP Rob Platform Admin account menu Overview Funnel Organisations Users Support inbox Announcements Plans Settings Health Overview PERIOD Last 7 days Last 30 days Last 90 days Custom Turn on two-step sign-in on your account to use the admin console. Open two-step sign-in on your account Try again"
   },
-  "linkToAccount": 0,
+  "linkToAccount": 1,
   "sameSessionAfterEnrolment": 200,
   "adminPageAfter": {
     "url": "http://localhost:3000/admin",
-    "text": "PLATFORM ADMIN RP Rob Platform Admin account menu Overview Funnel Organisations Users Support inbox Announcements Plans Settings Health Overview PERIOD Last 7 days Last 30 days Last 90 days Custom SIGN-UPS 1,927 Before: 0 NEW ORGANISATIONS 776 Before: 0 ACTIVE ORGANISATIONS 588 Before: 0 ORGANISATIO"
+    "text": "PLATFORM ADMIN RP Rob Platform Admin account menu Overview Funnel Organisations Users Support inbox Announcements Plans Settings Health Overview PERIOD Last 7 days Last 30 days Last 90 days Custom SIGN-UPS 2,321 Before: 0 NEW ORGANISATIONS 902 Before: 0 ACTIVE ORGANISATIONS 682 Before: 0 ORGANISATIO"
   },
   "problems": [],
   "off": {
     "value": "false",
-    "readyMs": 7374
+    "readyMs": 7408
   }
 }

@@ -2,11 +2,11 @@
   "subA": {
     "planId": "team",
     "status": "trialing",
-    "endsAt": "2026-12-20T08:35:07.878701Z",
-    "trialEndsAt": "2026-12-20T08:35:07.878701Z",
+    "endsAt": "2026-12-20T22:45:00.358545Z",
+    "trialEndsAt": "2026-12-20T22:45:00.358545Z",
     "fallbackPlanId": "free"
   },
-  "waitedSeconds": 577,
+  "waitedSeconds": 47,
   "noticesA": [
     {
       "kind": "plan.ending",
@@ -14,7 +14,7 @@
         "days": 6,
         "kind": "trial",
         "plan": "Team",
-        "endsAt": "2026-12-12T08:35:12.965457Z",
+        "endsAt": "2026-12-12T22:45:06.366815Z",
         "fallback": "Free"
       }
     }
@@ -26,14 +26,14 @@
         "days": 1,
         "kind": "trial",
         "plan": "Team",
-        "endsAt": "2026-12-06T20:35:12.977237Z",
+        "endsAt": "2026-12-07T10:45:06.373075Z",
         "fallback": "Free"
       }
     }
   ],
   "mailA": {
     "subject": "Your plan ends soon | boqlet",
-    "body": "Your Team trial ends in 6 days (2026-12-12, UTC); then you are on Free. To keep it, ask for the plan on the billing page. Open in boqlet: http://localhost:3000/qa-plan-tr-a-mxbl5wm4eee8/settings/billing Email preferences: http://localhost:3000/account"
+    "body": "Your Team trial ends in 6 days (2026-12-12, UTC); then you are on Free. To keep it, ask for the plan on the billing page. Open in boqlet: http://localhost:3000/qa-plan-tr-a-mxcfiq6ua9a5/settings/billing Email preferences: http://localhost:3000/account"
   },
   "subC": {
     "planId": "free",
@@ -44,19 +44,19 @@
   },
   "auditC": [
     {
-      "id": "01a24a86-c999-7e27-a208-16054daa4d26",
+      "id": "01a24d88-ca23-7387-a78b-356e66450698",
       "actorKind": "system",
       "action": "org.plan_ended",
       "entityType": "org",
-      "entityId": "01a24a7e-1af3-7b23-a384-b099eca45d66",
+      "entityId": "01a24d88-3109-780e-8686-7f306d7e30b2",
       "projectId": null,
       "data": {
         "to": "free",
         "from": "team",
         "kind": "trial",
-        "endsAt": "2026-12-06T08:34:12.981126Z"
+        "endsAt": "2026-12-06T22:44:06.376970Z"
       },
-      "at": "2026-12-06T08:44:37.141245Z"
+      "at": "2026-12-06T22:45:40.002379Z"
     }
   ],
   "projectsC": [
@@ -72,12 +72,13 @@
     ]
   ],
   "passInPast": {
-    "status": 200,
+    "status": 400,
+    "code": "invalid_body",
     "sub": {
-      "planId": "professional",
+      "planId": "free",
       "endsAt": null,
       "fallback": null
     }
   },
-  "maintenanceInvite": "Error: POST /orgs/01a24a7e-2a31-7a31-9823-dcd2efc29323/invitations answered 402: {\"code\":\"limit_reached\",\"message\":\"The plan limit has been reached.\",\"details\":{\"current\":1,\"limit\":\"seats\",\"max\":1}}"
+  "maintenanceInvite": "Error: POST /orgs/01a24d88-4112-7f16-9ae7-cefe5e1bb25d/invitations answered 402: {\"code\":\"limit_reached\",\"message\":\"The plan limit has been reached.\",\"details\":{\"limit\":\"seats\",\"current\":1,\"max\":1}}"
 }

@@ -3,132 +3,132 @@
     "role": "lead",
     "op": "permissions",
     "value": {
-      "view": true,
-      "archive": true,
-      "confirm": true,
-      "share": true,
-      "reopen": true,
-      "saveVersion": true,
-      "revokeShares": true,
-      "editBoqs": true,
-      "editLines": true,
-      "editModels": true,
-      "manageMembers": true,
       "answerQuestions": true,
-      "approve": false,
-      "editPresets": true,
+      "manageMembers": true,
+      "editModels": true,
+      "editLines": true,
+      "editBoqs": true,
+      "revokeShares": true,
+      "saveVersion": true,
+      "reopen": true,
+      "share": true,
+      "confirm": true,
+      "archive": true,
+      "view": true,
+      "seeAudit": true,
       "edit": true,
-      "seeAudit": true
+      "editPresets": true,
+      "approve": false
     }
   },
   {
     "role": "est",
     "op": "permissions",
     "value": {
-      "view": true,
-      "archive": false,
-      "confirm": false,
-      "share": true,
-      "reopen": false,
-      "saveVersion": true,
-      "revokeShares": false,
-      "editBoqs": true,
-      "editLines": true,
-      "editModels": true,
-      "manageMembers": false,
       "answerQuestions": true,
-      "approve": false,
-      "editPresets": true,
+      "manageMembers": false,
+      "editModels": true,
+      "editLines": true,
+      "editBoqs": true,
+      "revokeShares": false,
+      "saveVersion": true,
+      "reopen": false,
+      "share": true,
+      "confirm": false,
+      "archive": false,
+      "view": true,
+      "seeAudit": false,
       "edit": false,
-      "seeAudit": false
+      "editPresets": true,
+      "approve": false
     }
   },
   {
     "role": "appr",
     "op": "permissions",
     "value": {
-      "view": true,
-      "archive": false,
-      "confirm": false,
-      "share": true,
-      "reopen": false,
-      "saveVersion": false,
-      "revokeShares": true,
-      "editBoqs": false,
-      "editLines": false,
-      "editModels": false,
-      "manageMembers": false,
       "answerQuestions": false,
-      "approve": false,
-      "editPresets": false,
+      "manageMembers": false,
+      "editModels": false,
+      "editLines": false,
+      "editBoqs": false,
+      "revokeShares": true,
+      "saveVersion": false,
+      "reopen": false,
+      "share": true,
+      "confirm": false,
+      "archive": false,
+      "view": true,
+      "seeAudit": true,
       "edit": false,
-      "seeAudit": true
+      "editPresets": false,
+      "approve": false
     }
   },
   {
     "role": "viewer",
     "op": "permissions",
     "value": {
-      "view": true,
-      "archive": false,
-      "confirm": false,
+      "answerQuestions": false,
+      "manageMembers": false,
+      "editModels": false,
+      "editLines": false,
+      "editBoqs": false,
+      "revokeShares": false,
+      "saveVersion": false,
+      "reopen": false,
       "share": false,
-      "reopen": false,
-      "saveVersion": false,
-      "revokeShares": false,
-      "editBoqs": false,
-      "editLines": false,
-      "editModels": false,
-      "manageMembers": false,
-      "answerQuestions": false,
-      "approve": false,
-      "editPresets": false,
+      "confirm": false,
+      "archive": false,
+      "view": true,
+      "seeAudit": false,
       "edit": false,
-      "seeAudit": false
+      "editPresets": false,
+      "approve": false
     }
   },
   {
     "role": "owner",
     "op": "permissions",
     "value": {
-      "view": true,
-      "archive": true,
-      "confirm": true,
-      "share": true,
-      "reopen": true,
-      "saveVersion": true,
-      "revokeShares": true,
-      "editBoqs": true,
-      "editLines": true,
-      "editModels": true,
-      "manageMembers": true,
       "answerQuestions": true,
-      "approve": false,
-      "editPresets": true,
+      "manageMembers": true,
+      "editModels": true,
+      "editLines": true,
+      "editBoqs": true,
+      "revokeShares": true,
+      "saveVersion": true,
+      "reopen": true,
+      "share": true,
+      "confirm": true,
+      "archive": true,
+      "view": true,
+      "seeAudit": true,
       "edit": true,
-      "seeAudit": true
+      "editPresets": true,
+      "approve": false
     }
   },
   {
     "role": "admin",
     "op": "permissions",
     "value": {
-      "view": true,
-      "archive": true,
-      "confirm": true,
-      "share": true,
-      "reopen": true,
-      "saveVersion": true,
-      "revokeShares": true,
-      "editBoqs": true,
-      "editLines": true,
-      "editModels": true,
-      "manageMembers": true,
       "answerQuestions": true,
-      "approve": false,
-      "editPresets": true,
+      "manageMembers": true,
+      "editModels": true,
+      "editLines": true,
+      "editBoqs": true,
+      "revokeShares": true,
+      "saveVersion": true,
+      "reopen": true,
+      "share": true,
+      "confirm": true,
+      "archive": true,
+      "view": true,
+      "seeAudit": true,
       "edit": true,
-      "seeAudit": true
+      "editPresets": true,
+      "approve": false
     }
   },
   {
@@ -766,7 +766,7 @@
     "may": false,
     "status": 403,
     "code": "forbidden",
-    "required": "approver"
+    "required": "lead"
   },
   {
     "role": "appr",
@@ -784,7 +784,7 @@
     "may": false,
     "status": 403,
     "code": "forbidden",
-    "required": "approver"
+    "required": "lead"
   },
   {
     "role": "lead",
@@ -834,7 +834,7 @@
     "may": false,
     "status": 403,
     "code": "forbidden",
-    "required": "approver"
+    "required": "lead"
   },
   {
     "role": "appr",
@@ -852,7 +852,7 @@
     "may": false,
     "status": 403,
     "code": "forbidden",
-    "required": "approver"
+    "required": "lead"
   },
   {
     "role": "owner",
@@ -902,7 +902,7 @@
     "may": false,
     "status": 403,
     "code": "forbidden",
-    "required": "approver"
+    "required": "lead"
   },
   {
     "role": "appr",
@@ -920,7 +920,7 @@
     "may": false,
     "status": 403,
     "code": "forbidden",
-    "required": "approver"
+    "required": "lead"
   },
   {
     "role": "admin",

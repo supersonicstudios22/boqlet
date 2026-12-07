@@ -46,40 +46,36 @@
       "text": "Notifications Unread only Mark all read"
     },
     "settings-members": {
-      "skeletons": 0,
+      "skeletons": 10,
       "spinners": 0,
       "text": "Settings GENERAL MEMBERS BILLING USAGE SHARE LINKS SIGN-IN AUDIT EMAIL ROLE Owner Admin Library editor Member Invite MEM"
     },
     "account": {
-      "skeletons": 0,
+      "skeletons": 3,
       "spinners": 0,
       "text": "Account PROFILE NAME EMAIL Change it with your sign-in provider. LANGUAGE English Srpski (latinica) Save EMAIL Choose wh"
     }
   },
   "empty": {
     "projects": {
-      "text": "Projects Try with a sample project New project Active Archived NAME CODE CLIENT MY ROLE LAST ACTIVITY UI Empty project mxbtkpsebd41 Lead 19 seconds ago UI Empty project mxbt14joed77 Lead 16 minutes ago UI Empty project mxbsjb4i0139 Lead 29 minutes ago",
+      "text": "Projects Try with a sample project New project Active Archived NAME CODE CLIENT MY ROLE LAST ACTIVITY UI Empty project mxcekncw5b04 Lead 19 seconds ago",
       "actions": [
         "Try with a sample project",
         "New project",
-        "UI Empty project mxbtkpsebd41",
-        "UI Empty project mxbt14joed77",
-        "UI Empty project mxbsjb4i0139"
+        "UI Empty project mxcekncw5b04"
       ]
     },
     "dashboard": {
-      "text": "NEEDS YOU Also my projects' reviews and questions Team view Nothing needs you right now. PROJECTS Try with a sample project New project UI Empty project mxbtkpsebd41 BoQs 0 Questions 0 (0 blocking) Last activity 28 seconds ago UI Empty project mxbt14joed77 BoQs 0 Questions 0 (0 blocking) Last activi",
+      "text": "NEEDS YOU Also my projects' reviews and questions Team view Nothing needs you right now. PROJECTS Try with a sample project New project UI Empty project mxcekncw5b04 BoQs 0 Questions 0 (0 blocking) Last activity 28 seconds ago",
       "actions": [
         "Team view",
         "Try with a sample project",
         "New project",
-        "UI Empty project mxbtkpsebd41\nBoQs\n0\nQuestions\n0 (0 blocking)\n\nLast activity 28 seconds ago",
-        "UI Empty project mxbt14joed77\nBoQs\n0\nQuestions\n0 (0 blocking)\n\nLast activity 16 minutes ago",
-        "UI Empty project mxbsjb4i0139\nBoQs\n0\nQuestions\n0 (0 blocking)\n\nLast activity 30 minutes ago"
+        "UI Empty project mxcekncw5b04\nBoQs\n0\nQuestions\n0 (0 blocking)\n\nLast activity 28 seconds ago"
       ]
     },
     "models": {
-      "text": "UI Empty project mxbtkpsebd41 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS Drop IFC files here Each file becomes a model named after it, with the file as its first version; drop several for a federated set (.ifc or .ifczip). To add a new version of a model, drop its file on the model's r",
+      "text": "UI Empty project mxcekncw5b04 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS Drop IFC files here Each file becomes a model named after it, with the file as its first version; drop several for a federated set (.ifc or .ifczip). To add a new version of a model, drop its file on the model's r",
       "actions": [
         "OVERVIEW",
         "MODELS",
@@ -93,7 +89,7 @@
       ]
     },
     "boqs": {
-      "text": "UI Empty project mxbtkpsebd41 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS Bills of quantities New BoQ Add a model and upload a version first: a BoQ is built from ready model versions.",
+      "text": "UI Empty project mxcekncw5b04 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS Bills of quantities New BoQ Add a model and upload a version first: a BoQ is built from ready model versions.",
       "actions": [
         "OVERVIEW",
         "MODELS",
@@ -106,7 +102,7 @@
       ]
     },
     "decisions": {
-      "text": "UI Empty project mxbtkpsebd41 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS Decisions Export CSV Answers given in this project. They apply to every run of every BoQ here, and to new model versions with the same names. No decisions yet. Answer questions in a BoQ's Questions tab.",
+      "text": "UI Empty project mxcekncw5b04 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS Decisions Export CSV Answers given in this project. They apply to every run of every BoQ here, and to new model versions with the same names. No decisions yet. Answer questions in a BoQ's Questions tab.",
       "actions": [
         "OVERVIEW",
         "MODELS",
@@ -123,9 +119,11 @@
       "actions": []
     },
     "notifications": {
-      "text": "Notifications Unread only Mark all read Nothing yet.",
+      "text": "Notifications Unread only Mark all read Duplex architecture v1 is ready Duplex (sample) · Dec 6, 2026, 11:18 PM Mark read",
       "actions": [
-        "Mark all read"
+        "Mark all read",
+        "Duplex architecture v1 is ready",
+        "Mark read"
       ]
     },
     "settings-shares": {
@@ -141,7 +139,7 @@
       ]
     },
     "team": {
-      "text": "Team Every active project in the organisation. PROJECT All projects UI Empty project mxbsjb4i0139 UI Empty project mxbt14joed77 UI Empty project mxbtkpsebd41 PERSON Everyone OPEN REVIEWS 0 No version is waiting for review. BLOCKING QUESTIONS 0 No BoQ is waiting for answers. NOT REGENERATED AFTER A N",
+      "text": "Team Every active project in the organisation. PROJECT All projects UI Empty project mxcekncw5b04 PERSON Everyone OPEN REVIEWS 0 No version is waiting for review. BLOCKING QUESTIONS 0 No BoQ is waiting for answers. NOT REGENERATED AFTER A NEW MODEL VERSION 0 Every working BoQ uses its models' latest",
       "actions": []
     }
   },
@@ -159,10 +157,10 @@
       "recovered": true
     },
     "boq-sheet lines": {
-      "shown": false,
-      "text": "UI Duplex mxbl5w6220b9 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS UI Sheet B · WORKING · LAST SAVED A 44 lines · generated 4 h",
-      "hasRetry": 0,
-      "recovered": false
+      "shown": true,
+      "text": "Something went wrong. Try again. Try again",
+      "hasRetry": 1,
+      "recovered": true
     },
     "library": {
       "shown": true,
@@ -213,12 +211,12 @@
       "text": "This link is no longer available It was revoked, it expired, or it never existed. Ask whoever sent it for a new one."
     },
     "saved-version": {
-      "nf": false,
-      "text": "UI Duplex mxbl5w6220b9 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS UI Sheet B · WORKING · LAST SAVED A 44 l"
+      "nf": true,
+      "text": "UI Duplex mxcekncw5b04 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS 404 Not found This page doesn't exist, o"
     },
     "bad-uuid": {
-      "nf": false,
-      "text": "The request wasn't valid. Reload the page and try again. Try again"
+      "nf": true,
+      "text": "404 Not found This page doesn't exist, or you don't have access to it. Go to the start page"
     }
   },
   "error-firefox": {
@@ -235,10 +233,10 @@
       "recovered": true
     },
     "boq-sheet lines": {
-      "shown": false,
-      "text": "UI Duplex mxbl5w6220b9 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS UI Sheet B · WORKING · LAST SAVED A 44 lines · generated 4 h",
-      "hasRetry": 0,
-      "recovered": false
+      "shown": true,
+      "text": "Something went wrong. Try again. Try again",
+      "hasRetry": 1,
+      "recovered": true
     },
     "library": {
       "shown": true,
@@ -289,12 +287,12 @@
       "text": "This link is no longer available It was revoked, it expired, or it never existed. Ask whoever sent it for a new one."
     },
     "saved-version": {
-      "nf": false,
-      "text": "UI Duplex mxbl5w6220b9 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS UI Sheet B · WORKING · LAST SAVED A 44 l"
+      "nf": true,
+      "text": "UI Duplex mxcekncw5b04 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS 404 Not found This page doesn't exist, o"
     },
     "bad-uuid": {
-      "nf": false,
-      "text": "The request wasn't valid. Reload the page and try again. Try again"
+      "nf": true,
+      "text": "404 Not found This page doesn't exist, or you don't have access to it. Go to the start page"
     }
   },
   "error-webkit": {
@@ -311,10 +309,10 @@
       "recovered": true
     },
     "boq-sheet lines": {
-      "shown": false,
-      "text": "UI Duplex mxbl5w6220b9 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS UI Sheet B · WORKING · LAST SAVED A 44 lines COMPLETE 5 line",
-      "hasRetry": 0,
-      "recovered": false
+      "shown": true,
+      "text": "Something went wrong. Try again. Try again",
+      "hasRetry": 1,
+      "recovered": true
     },
     "library": {
       "shown": true,
@@ -365,12 +363,12 @@
       "text": "This link is no longer available It was revoked, it expired, or it never existed. Ask whoever sent it for a new one."
     },
     "saved-version": {
-      "nf": false,
-      "text": "UI Duplex mxbl5w6220b9 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS UI Sheet B · WORKING · LAST SAVED A 44 l"
+      "nf": true,
+      "text": "UI Duplex mxcekncw5b04 OVERVIEW MODELS BOQS DECISIONS LIBRARY ACTIVITY SETTINGS 404 Not found This page doesn't exist, o"
     },
     "bad-uuid": {
-      "nf": false,
-      "text": "The request wasn't valid. Reload the page and try again. Try again"
+      "nf": true,
+      "text": "404 Not found This page doesn't exist, or you don't have access to it. Go to the start page"
     }
   },
   "readonly": {
@@ -426,7 +424,7 @@
       ],
       "editable": 0,
       "banner": [
-        "You are looking at saved version A (read-only), saved Dec 6, 2026, 9:35 AM by Una Owner. Back to the working version"
+        "You are looking at saved version A (read-only), saved Dec 6, 2026, 11:18 PM by Una Owner. Back to the working version"
       ]
     },
     "confirmed": {

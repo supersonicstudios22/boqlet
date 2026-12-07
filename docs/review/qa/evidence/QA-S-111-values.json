@@ -14,33 +14,33 @@
     "org": "sr",
     "typed": "1.234,56",
     "engine": 12.48,
-    "asked": false,
-    "summary": null,
-    "sentRequests": 0,
+    "asked": true,
+    "summary": "Zašto ova količina? Wall, Foundation - Concrete (435mm), 435 mm: 1.234,56 m². Promenjena količina zahteva razlog; prikazuje se na stavci i u izvozima. RAZLOG Otkaži Sačuvaj Zatvori",
+    "sentQuantity": 1234.56,
+    "sentRequests": 1,
     "message": null,
-    "shown": "12,48"
+    "shown": "1.234,56"
   },
   {
     "org": "sr",
     "typed": "12.5",
     "engine": 16.53,
-    "asked": true,
-    "summary": "Zašto ova količina? Concrete foundation, Bearing Footing - 900 x 300: 12,5 m³. Promenjena količina zahteva razlog; prikazuje se na stavci i u izvozima. RAZLOG Otkaži Sačuvaj Zatvori",
-    "sentQuantity": 12.5,
-    "sentRequests": 1,
-    "message": null,
-    "shown": "12,5"
+    "asked": false,
+    "summary": null,
+    "sentRequests": 0,
+    "message": "„12.5“ nije broj u formatu firme. Unesite ga kao 1.234,56.",
+    "shown": "16,53"
   },
   {
     "org": "sr",
     "typed": "1.234",
     "engine": 129.69,
     "asked": true,
-    "summary": "Zašto ova količina? Slab, 127mm Slab on Grade: 1,234 m². Promenjena količina zahteva razlog; prikazuje se na stavci i u izvozima. RAZLOG Otkaži Sačuvaj Zatvori",
-    "sentQuantity": 1.234,
+    "summary": "Zašto ova količina? Slab, 127mm Slab on Grade: 1.234 m². Promenjena količina zahteva razlog; prikazuje se na stavci i u izvozima. RAZLOG Otkaži Sačuvaj Zatvori",
+    "sentQuantity": 1234,
     "sentRequests": 1,
     "message": null,
-    "shown": "1,234"
+    "shown": "1.234"
   },
   {
     "org": "sr",
@@ -60,7 +60,7 @@
     "asked": false,
     "summary": null,
     "sentRequests": 0,
-    "message": null,
+    "message": "Unesite broj koji je nula ili veći.",
     "shown": "16,47"
   },
   {
@@ -70,19 +70,18 @@
     "asked": false,
     "summary": null,
     "sentRequests": 0,
-    "message": null,
+    "message": "„1e309“ nije broj u formatu firme. Unesite ga kao 1.234,56.",
     "shown": "7,63"
   },
   {
     "org": "sr",
     "typed": "12345678901234567890",
     "engine": 0.89,
-    "asked": true,
-    "summary": "Zašto ova količina? Structural steel W310X60: 12.345.678.901.234.567.000 t. Promenjena količina zahteva razlog; prikazuje se na stavci i u izvozima. RAZLOG Otkaži Sačuvaj Zatvori",
-    "sentQuantity": 12345678901234567000,
-    "sentRequests": 1,
-    "message": null,
-    "shown": "12.345.678.901.234.567.000"
+    "asked": false,
+    "summary": null,
+    "sentRequests": 0,
+    "message": "Unesite broj manji od 1.000.000.000.000.",
+    "shown": "0,89"
   },
   {
     "org": "sr",
@@ -102,21 +101,22 @@
     "asked": false,
     "summary": null,
     "sentRequests": 0,
-    "message": null,
+    "message": "„abc“ nije broj u formatu firme. Unesite ga kao 1.234,56.",
     "shown": "267,16"
   },
   {
     "org": "sr",
     "field": "manual-quantity",
     "typed": "1.234,56",
-    "enabled": false
+    "enabled": true,
+    "sentQuantity": 1234.56
   },
   {
     "org": "sr",
     "field": "manual-quantity",
     "typed": "1.234",
     "enabled": true,
-    "sentQuantity": 1.234
+    "sentQuantity": 1234
   },
   {
     "org": "en",
@@ -133,33 +133,33 @@
     "org": "en",
     "typed": "1,234.56",
     "engine": 12.48,
-    "asked": false,
-    "summary": null,
-    "sentRequests": 0,
+    "asked": true,
+    "summary": "Why this quantity? Wall, Foundation - Concrete (435mm), 435 mm: 1,234.56 m². A changed quantity needs a reason; it shows on the line and in the exports. REASON Cancel Save Close",
+    "sentQuantity": 1234.56,
+    "sentRequests": 1,
     "message": null,
-    "shown": "12.48"
+    "shown": "1,234.56"
   },
   {
     "org": "en",
     "typed": "12,5",
     "engine": 16.53,
-    "asked": true,
-    "summary": "Why this quantity? Concrete foundation, Bearing Footing - 900 x 300: 12.5 m³. A changed quantity needs a reason; it shows on the line and in the exports. REASON Cancel Save Close",
-    "sentQuantity": 12.5,
-    "sentRequests": 1,
-    "message": null,
-    "shown": "12.5"
+    "asked": false,
+    "summary": null,
+    "sentRequests": 0,
+    "message": "“12,5” is not a number in the firm's format. Write it like 1,234.56.",
+    "shown": "16.53"
   },
   {
     "org": "en",
     "typed": "1,234",
     "engine": 129.69,
     "asked": true,
-    "summary": "Why this quantity? Slab, 127mm Slab on Grade: 1.234 m². A changed quantity needs a reason; it shows on the line and in the exports. REASON Cancel Save Close",
-    "sentQuantity": 1.234,
+    "summary": "Why this quantity? Slab, 127mm Slab on Grade: 1,234 m². A changed quantity needs a reason; it shows on the line and in the exports. REASON Cancel Save Close",
+    "sentQuantity": 1234,
     "sentRequests": 1,
     "message": null,
-    "shown": "1.234"
+    "shown": "1,234"
   },
   {
     "org": "en",
@@ -179,20 +179,21 @@
     "asked": false,
     "summary": null,
     "sentRequests": 0,
-    "message": null,
+    "message": "Enter a number of zero or more.",
     "shown": "16.47"
   },
   {
     "org": "en",
     "field": "manual-quantity",
     "typed": "1,234.56",
-    "enabled": false
+    "enabled": true,
+    "sentQuantity": 1234.56
   },
   {
     "org": "en",
     "field": "manual-quantity",
     "typed": "1,234",
     "enabled": true,
-    "sentQuantity": 1.234
+    "sentQuantity": 1234
   }
 ]

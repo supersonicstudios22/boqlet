@@ -3,8 +3,8 @@
     "code": "limit_reached",
     "message": "The plan limit has been reached.",
     "details": {
-      "current": 1,
       "limit": "libraryOrgPresets",
+      "current": 1,
       "max": 1
     }
   },
@@ -12,49 +12,22 @@
     "code": "limit_reached",
     "message": "The plan limit has been reached.",
     "details": {
-      "current": 1,
       "limit": "libraryOrgPresets",
+      "current": 1,
       "max": 1
     }
   },
   "unarchive": {
-    "status": 200,
+    "status": 402,
     "body": {
-      "id": "01a24a89-b8d0-7315-9bbe-d1e989ee3b83",
-      "orgId": "01a24a89-b019-7355-addd-50d52aa0a974",
-      "projectId": null,
-      "kind": "rule_set",
-      "layer": "org",
-      "slug": "our-rules",
-      "name": "Our rules",
-      "defaultForNewProjects": false,
-      "draft": {
-        "id": "01a24a89-b8d0-705c-8c31-34378917a024",
-        "number": null,
-        "status": "draft",
-        "problemCount": 0,
-        "updatedAt": "2026-12-06T08:47:49.404217Z",
-        "etag": "\"01a24a89-b8d0-705c-8c31-34378917a024.0\"",
-        "baseVersionId": null,
-        "baseNumber": null
-      },
-      "usedByCount": 0,
-      "archived": false,
-      "permissions": {
-        "archive": true,
-        "edit": true,
-        "publish": true,
-        "approve": false,
-        "submit": false,
-        "preview": true,
-        "unarchive": false
-      },
-      "updatedAt": "2026-12-06T08:47:50.781717Z",
-      "updatedBy": {
-        "id": "01a24a89-ae44-7da6-ac88-07572954830a",
-        "name": "QA Plan Owner"
+      "code": "limit_reached",
+      "message": "The plan limit has been reached.",
+      "details": {
+        "limit": "libraryOrgPresets",
+        "current": 1,
+        "max": 1
       }
     }
   },
-  "active": "2"
+  "active": "1"
 }
