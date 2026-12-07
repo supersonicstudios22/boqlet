@@ -304,6 +304,18 @@
   }
 }
 
+/*
+ * A select's focus ring is an outline (BUG-094). WebKit draws no box-shadow on a native select, so the ring
+ * utilities (`outline-none focus-visible:ring-2`) left a select reached with Tab without any mark in Safari.
+ * Outside the layers on purpose: an unlayered rule wins over the utilities, so every select has the same ring
+ * in every browser, whatever classes it carries.
+ */
+select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 0;
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
