@@ -396,6 +396,7 @@
     "viewing": "Gledate sačuvanu verziju {label} (samo za čitanje). Sačuvana je {when}, korisnik: {by}.",
     "backToWorking": "Nazad na radnu verziju",
     "noExcel": "Upisivanje Excel datoteke…",
+    "excelFailed": "Excel datoteka nije upisana.",
     "dialog": {
       "title": "Sačuvaj verziju",
       "text": "Sačuvana verzija je zaključana: ništa u njoj ne može da se promeni. Rad se odmah nastavlja u novoj radnoj verziji.",

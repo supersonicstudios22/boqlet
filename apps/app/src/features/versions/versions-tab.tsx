@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
-import { Download } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { api } from "@/api/client";
@@ -10,11 +9,11 @@ import type { Boq, Run } from "@/api/hooks/boqs";
 import { useRevisions } from "@/api/hooks/diffs";
 import { saveFile } from "@/api/hooks/exports";
 import { useErrorMessage } from "@/components/errors/use-error-message";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RunHistory } from "@/features/boqs/run-history";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { VersionExcel } from "./version-excel";
 
 /**
  * S12h (F09 §3): the saved versions (label, note, who, when, lines, open questions; open read-only,
@@ -82,10 +81,8 @@ export function VersionsTab({ boq, runs, base, canCompare }: { boq: Boq; runs: R
                         {t("open")}
                       </Link>
                       {exportId ? (
-                        <Button variant="ghost" size="sm" onClick={() => download.mutate(exportId)} disabled={download.isPending} data-testid="version-excel">
-                          <Download aria-hidden />
-                          {t("download")}
-                        </Button>
+                        // "Writing the Excel…" until the export's job has written the file (QA BUG-118).
+                        <VersionExcel exportId={exportId} issuedAt={r.issuedAt} busy={download.isPending} onDownload={(id) => download.mutate(id)} />
                       ) : (
                         <span className="text-muted-foreground">{t("noExcel")}</span>
                       )}

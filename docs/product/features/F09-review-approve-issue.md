@@ -38,7 +38,8 @@ active.
    `draft` revision is created at once with the same inputs (`basedOnRevisionId` = the saved
    one). Line edits live on the BoQ and simply continue.
 3. **Saved versions** (Versions tab): label, note, who, when, line count, badge for open
-   questions; open read-only (sheet, viewer, explanation, estimate), frozen Excel download,
+   questions; open read-only (sheet, viewer, explanation, estimate), frozen Excel download
+   (the row reads "Writing the Excel…" until the export's job has written the file, QA BUG-118),
    compare with any other version or the working one (F08), share (F18), request offers on it
    (F11).
 4. **Approval (optional)**, org setting `approvalRequired` (owner, admin; default off; plan
