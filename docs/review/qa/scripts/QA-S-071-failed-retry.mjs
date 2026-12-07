@@ -45,14 +45,28 @@ try {
   await qa.sleep(500);
   t.ok(/run\.failed/.test(auditOf(failed.id)), "audited run.failed", auditOf(failed.id));
   await qa.shot(page, "QA-S-071-failed");
-  // Retry with the same inputs: a new run, fails the same way. This run fails within a second (the scope is read
-  // before the models are loaded), and the app sends the same Idempotency-Key for 3 s after a click on Generate
-  // (its double-click guard), so a Retry inside that window is answered with the first run: wait it out.
-  await qa.sleep(3500);
-  await page.getByTestId("retry-run").click();
+  // Retry with the same inputs, at once: a new run, fails the same way. This run fails within a second (the scope
+  // is read before the models are loaded), inside the 3 s for which the app repeats a click's Idempotency-Key (its
+  // double-click guard): the Retry was answered with the first run (BUG-130; this script waited 3.5 s). A Retry
+  // has its own key now, and a double click on it is still one run.
+  const others = async () => (await qa.must(est, "GET", `/revisions/${rev}/runs`)).filter((r) => r.id !== failed.id && r.id !== good.id);
+  const ended = (r) => !["queued", "running"].includes(r.status);
+  const clicked = Date.now();
+  await page.getByTestId("retry-run").dblclick();
   let retried;
-  for (let i = 0; i < 600 && !retried; i++) { retried = (await qa.must(est, "GET", `/revisions/${rev}/runs`)).find((r) => r.id !== failed.id && r.id !== good.id && !["queued", "running"].includes(r.status)); if (!retried) await qa.sleep(1000); }
+  for (let i = 0; i < 2400 && !retried; i++) { retried = (await others()).find(ended); if (!retried) await qa.sleep(250); }
   t.ok(retried?.status === "failed", "Retry starts a new run, which fails the same way", retried?.status);
+  // The second Retry, as soon as the first one's run has failed: inside the 3 s of the first Retry's key.
+  await page.locator('[data-testid="retry-run"]:not([disabled])').waitFor({ timeout: 30_000 });
+  await qa.sleep(400);
+  const between = Date.now() - clicked;
+  await page.getByTestId("retry-run").click();
+  let again = [];
+  for (let i = 0; i < 2400 && again.length < 2; i++) { again = (await others()).filter(ended); if (again.length < 2) await qa.sleep(250); if (i === 40 && again.length < 2) break; }
+  t.ok(again.length === 2 && between < 3000, "a Retry within 3 s of the last one starts a new run too (BUG-130)", `${again.length} runs after two Retries, ${between} ms between the clicks`);
+  await qa.sleep(1500);
+  const all = await others();
+  t.ok(all.length === 2, "the double click on the first Retry was one run", `${all.length} runs after a double click and a click`);
   // Fix the input; Generate recovers.
   qa.sql(`UPDATE boq_revisions SET inputs = jsonb_set(inputs, '{models,0,scope}', '{}'::jsonb) WHERE id = ${qa.quote(rev)}`);
   const fixed = await run.generateAndWait(est, rev);

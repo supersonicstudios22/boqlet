@@ -47,6 +47,11 @@ npm run api:lint && npm run api:check && npm run codegen   # contracts and schem
 npm run build:app && npm run bundle:check -w @ifc-boq/app
 ```
 
+The bundle check measures what CI measures only when `node_modules` holds the lockfile's versions: run
+`npm install` after a dependency change is pulled. With packages one bump behind, a local build read
+7 KiB lower than CI on the routes that use the virtual list (2026-12-07: `/s/[token]` 294 KiB locally,
+301 on CI).
+
 **The local Docker stack, end to end:**
 
 ```bash
