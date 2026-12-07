@@ -11,7 +11,7 @@
         "side": "exclude",
         "model": "Wall",
         "where": "scope",
-        "modelId": "01a25131-0fac-784c-8d5e-f7751ff1964b",
+        "modelId": "01a25250-8a00-7c24-8449-675acaac4126",
         "problem": "The expression ends too early, at 8 in 'length >'"
       }
     }

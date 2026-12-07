@@ -275,12 +275,8 @@
     "status": 200,
     "finalUrl": "/s/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/public/shares/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM/geometry/1"
-    ],
-    "problems": [
-      "console /s/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
-    ],
+    "csp": [],
+    "problems": [],
     "http4xx": []
   },
   {
@@ -320,12 +316,8 @@
     "finalUrl": "/invite/not-a-token",
     "axe": [],
     "csp": [],
-    "problems": [
-      "console /invite/not-a-token Failed to load resource: the server responded with a status of 404 (Not Found)"
-    ],
-    "http4xx": [
-      "404 GET /api/v1/invitations/not-a-token"
-    ]
+    "problems": [],
+    "http4xx": []
   },
   {
     "name": "session-conflict",
@@ -660,7 +652,12 @@
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/new Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=i73KSWRJ1vyqFByo due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/new Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=i73KSWRJ1vyqFByo due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/new Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=i73KSWRJ1vyqFByo due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/new Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=i73KSWRJ1vyqFByo due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -922,15 +919,12 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
-    ],
+    "csp": [],
     "problems": [
       "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=fSf2TYGdDopaE5_O due to access control checks.",
       "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=fSf2TYGdDopaE5_O due to access control checks.",
       "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=fSf2TYGdDopaE5_O due to access control checks.",
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=fSf2TYGdDopaE5_O due to access control checks.",
-      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=fSf2TYGdDopaE5_O due to access control checks."
     ],
     "http4xx": []
   },
@@ -1015,17 +1009,8 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
-    ],
-    "problems": [
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=questions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewe",
-      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
-    ],
+    "csp": [],
+    "problems": [],
     "http4xx": []
   },
   {
@@ -1155,7 +1140,12 @@
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=setup",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=log Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=log Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=log Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=log Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -1284,16 +1274,13 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
-    ],
+    "csp": [],
     "problems": [
       "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
       "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
       "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
       "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=sheet",
-      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=versions Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=sheet"
     ],
     "http4xx": []
   },
@@ -1334,7 +1321,12 @@
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -1373,15 +1365,12 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
-    ],
+    "csp": [],
     "problems": [
       "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=rSK7k9CfIAEDakkW due to access control checks.",
       "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=rSK7k9CfIAEDakkW due to access control checks.",
       "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=rSK7k9CfIAEDakkW due to access control checks.",
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=rSK7k9CfIAEDakkW due to access control checks.",
-      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-7b3a-7d24-ac2f-3f9728291395?tab=review Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=rSK7k9CfIAEDakkW due to access control checks."
     ],
     "http4xx": []
   },
@@ -1421,11 +1410,12 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-806a-77b6-b9b2-f6a883ee6493/geometry"
-    ],
+    "csp": [],
     "problems": [
-      "console /qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-806a-77b6-b9b2-f6a883ee6493/01a"
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=C3EbyWIrwWLoAP65 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=C3EbyWIrwWLoAP65 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=C3EbyWIrwWLoAP65 due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=C3EbyWIrwWLoAP65 due to access control checks."
     ],
     "http4xx": []
   },
@@ -2003,7 +1993,12 @@
     "finalUrl": "/qa-ui-mxd69b4097f5/settings/billing",
     "axe": [],
     "csp": [],
-    "problems": [],
+    "problems": [
+      "pageerror /qa-ui-mxd69b4097f5/settings/members Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=ZiU2CMUSltCKSUOO due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/members Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=ZiU2CMUSltCKSUOO due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/members Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=ZiU2CMUSltCKSUOO due to access control checks.",
+      "pageerror /qa-ui-mxd69b4097f5/settings/members Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=ZiU2CMUSltCKSUOO due to access control checks."
+    ],
     "http4xx": []
   },
   {
@@ -2309,12 +2304,7 @@
     "finalUrl": "/notifications",
     "axe": [],
     "csp": [],
-    "problems": [
-      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=2h7RqkUd4R7tj9A_ due to access control checks.",
-      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=2h7RqkUd4R7tj9A_ due to access control checks.",
-      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=2h7RqkUd4R7tj9A_ due to access control checks.",
-      "pageerror /account Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=2h7RqkUd4R7tj9A_ due to access control checks."
-    ],
+    "problems": [],
     "http4xx": []
   },
   {
@@ -2399,12 +2389,7 @@
     "finalUrl": "/help/contact",
     "axe": [],
     "csp": [],
-    "problems": [
-      "pageerror /help Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=CV-sKXZaKE2C9VB_ due to access control checks.",
-      "pageerror /help Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=CV-sKXZaKE2C9VB_ due to access control checks.",
-      "pageerror /help Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/team?_rsc=CV-sKXZaKE2C9VB_ due to access control checks.",
-      "pageerror /help Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=CV-sKXZaKE2C9VB_ due to access control checks."
-    ],
+    "problems": [],
     "http4xx": []
   },
   {
@@ -2582,12 +2567,8 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
-    ],
-    "problems": [
-      "console /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 [Report Only] Refused to connect to http://localhost:8333/boqlet-local/orgs/01a25035-54ca-734b-87e2-88a2c0055ed1/models/01a25035-60d4-7cc5-a669-e303b25f6410/01a"
-    ],
+    "csp": [],
+    "problems": [],
     "http4xx": []
   },
   {
@@ -2627,11 +2608,7 @@
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e",
     "axe": [],
     "csp": [],
-    "problems": [
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/projects?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/library?_rsc=IM6ROcRW4UVNPqcf due to access control checks.",
-      "pageerror /qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76 Fetch API cannot load http: /localhost:3000/qa-ui-mxd69b4097f5/settings?_rsc=IM6ROcRW4UVNPqcf due to access control checks."
-    ],
+    "problems": [],
     "http4xx": []
   },
   {
@@ -2761,10 +2738,14 @@
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=8GNxZWH1SRDdb8Py due to access control checks.",
-      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/users?_rsc=8GNxZWH1SRDdb8Py due to access control checks.",
-      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/support?_rsc=8GNxZWH1SRDdb8Py due to access control checks.",
-      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=8GNxZWH1SRDdb8Py due to access control checks."
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=8GNxZWH1SRDdb8Py due to access control checks.",
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=8GNxZWH1SRDdb8Py due to access control checks.",
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/health?_rsc=8GNxZWH1SRDdb8Py due to access control checks.",
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/orgs/01a25132-5a6e-777e-8139-9ace7e7d0353?_rsc=76x_eFqRgP580Fgv due to access control checks.",
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/orgs/01a25132-5731-7e62-b0c2-66ece1c01ba3?_rsc=76x_eFqRgP580Fgv due to access control checks.",
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/orgs/01a25132-5509-7489-b921-145de7710149?_rsc=76x_eFqRgP580Fgv due to access control checks.",
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/orgs/01a25132-52e2-77f3-a9af-af551292daa9?_rsc=76x_eFqRgP580Fgv due to access control checks.",
+      "pageerror /admin/orgs Fetch API cannot load http: /localhost:3000/admin/orgs/01a25132-5093-7370-b55f-096595112d84?_rsc=76x_eFqRgP580Fgv due to access control checks."
     ],
     "http4xx": []
   },
@@ -2806,10 +2787,6 @@
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
-      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
-      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/support?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
-      "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
       "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
       "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=DxkfiS-p4tN4BUqD due to access control checks.",
       "pageerror /admin/users Fetch API cannot load http: /localhost:3000/admin/health?_rsc=DxkfiS-p4tN4BUqD due to access control checks."
@@ -2905,7 +2882,10 @@
       "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=dCgnjHjG-thKQ-Qq due to access control checks.",
       "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=dCgnjHjG-thKQ-Qq due to access control checks.",
       "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/users?_rsc=dCgnjHjG-thKQ-Qq due to access control checks.",
-      "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/support?_rsc=dCgnjHjG-thKQ-Qq due to access control checks."
+      "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/support?_rsc=dCgnjHjG-thKQ-Qq due to access control checks.",
+      "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=dCgnjHjG-thKQ-Qq due to access control checks.",
+      "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=dCgnjHjG-thKQ-Qq due to access control checks.",
+      "pageerror /admin/plans/new Fetch API cannot load http: /localhost:3000/admin/health?_rsc=dCgnjHjG-thKQ-Qq due to access control checks."
     ],
     "http4xx": []
   },
@@ -2947,10 +2927,6 @@
     "axe": [],
     "csp": [],
     "problems": [
-      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
-      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
-      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/users?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
-      "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/support?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
       "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
       "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=wjdkQ0cNoTs8x99W due to access control checks.",
       "pageerror /admin/settings Fetch API cannot load http: /localhost:3000/admin/health?_rsc=wjdkQ0cNoTs8x99W due to access control checks."
@@ -2995,6 +2971,10 @@
     "axe": [],
     "csp": [],
     "problems": [
+      "pageerror /admin/announcements Fetch API cannot load http: /localhost:3000/admin/funnel?_rsc=HKGDIGrxVnlhw1Qx due to access control checks.",
+      "pageerror /admin/announcements Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=HKGDIGrxVnlhw1Qx due to access control checks.",
+      "pageerror /admin/announcements Fetch API cannot load http: /localhost:3000/admin/users?_rsc=HKGDIGrxVnlhw1Qx due to access control checks.",
+      "pageerror /admin/announcements Fetch API cannot load http: /localhost:3000/admin/support?_rsc=HKGDIGrxVnlhw1Qx due to access control checks.",
       "pageerror /admin/announcements Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=HKGDIGrxVnlhw1Qx due to access control checks.",
       "pageerror /admin/announcements Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=HKGDIGrxVnlhw1Qx due to access control checks.",
       "pageerror /admin/announcements Fetch API cannot load http: /localhost:3000/admin/health?_rsc=HKGDIGrxVnlhw1Qx due to access control checks."
@@ -3044,8 +3024,7 @@
       "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/users?_rsc=uBt2C0MTxsuM6n2M due to access control checks.",
       "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=uBt2C0MTxsuM6n2M due to access control checks.",
       "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=uBt2C0MTxsuM6n2M due to access control checks.",
-      "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=uBt2C0MTxsuM6n2M due to access control checks.",
-      "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/health?_rsc=uBt2C0MTxsuM6n2M due to access control checks."
+      "pageerror /admin/support Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=uBt2C0MTxsuM6n2M due to access control checks."
     ],
     "http4xx": []
   },
@@ -3137,7 +3116,11 @@
       "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/orgs?_rsc=xQZR76Fm9fTeEbIT due to access control checks.",
       "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/users?_rsc=xQZR76Fm9fTeEbIT due to access control checks.",
       "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/support?_rsc=xQZR76Fm9fTeEbIT due to access control checks.",
-      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=xQZR76Fm9fTeEbIT due to access control checks."
+      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/announcements?_rsc=xQZR76Fm9fTeEbIT due to access control checks.",
+      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/plans?_rsc=xQZR76Fm9fTeEbIT due to access control checks.",
+      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/settings?_rsc=xQZR76Fm9fTeEbIT due to access control checks.",
+      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/health?_rsc=xQZR76Fm9fTeEbIT due to access control checks.",
+      "pageerror /admin/funnel Fetch API cannot load http: /localhost:3000/admin/orgs?stuckAt=setup_done&_rsc=xQZR76Fm9fTeEbIT due to access control checks."
     ],
     "http4xx": []
   },

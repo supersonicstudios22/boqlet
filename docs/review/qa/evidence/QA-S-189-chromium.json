@@ -275,9 +275,7 @@
     "status": 200,
     "finalUrl": "/s/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/public/shares/_SkvuJmtA3IYmrssNXTroTJkRxrA_MNTVfbY-UNfHeM/geometry/1"
-    ],
+    "csp": [],
     "problems": [],
     "http4xx": []
   },
@@ -318,12 +316,8 @@
     "finalUrl": "/invite/not-a-token",
     "axe": [],
     "csp": [],
-    "problems": [
-      "console /invite/not-a-token Failed to load resource: the server responded with a status of 404 (Not Found)"
-    ],
-    "http4xx": [
-      "404 GET /api/v1/invitations/not-a-token"
-    ]
+    "problems": [],
+    "http4xx": []
   },
   {
     "name": "session-conflict",
@@ -881,9 +875,7 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
-    ],
+    "csp": [],
     "problems": [],
     "http4xx": []
   },
@@ -963,9 +955,7 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?tab=viewer",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
-    ],
+    "csp": [],
     "problems": [],
     "http4xx": []
   },
@@ -1205,9 +1195,7 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76?version=01a25035-6d95-7d64-ade8-f739b81e8888",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
-    ],
+    "csp": [],
     "problems": [],
     "http4xx": []
   },
@@ -1287,9 +1275,7 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-764e-777a-8923-477976ae2720",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
-    ],
+    "csp": [],
     "problems": [],
     "http4xx": []
   },
@@ -1329,9 +1315,7 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-8011-70bb-886f-2238ee9d3acb/boqs/01a25035-88f1-7eac-8983-b9e31e0d32c2",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-806a-77b6-b9b2-f6a883ee6493/geometry"
-    ],
+    "csp": [],
     "problems": [],
     "http4xx": []
   },
@@ -2375,9 +2359,7 @@
     "status": 200,
     "finalUrl": "/qa-ui-mxd69b4097f5/projects/01a25035-5838-7179-82c9-b5eea28b470e/boqs/01a25035-6d95-7768-8dd2-449b922fac76",
     "axe": [],
-    "csp": [
-      "connect-src http://localhost:3000/api/v1/model-versions/01a25035-60d4-7cc5-a669-e303b25f6410/geometry"
-    ],
+    "csp": [],
     "problems": [],
     "http4xx": []
   },
