@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import { Tooltip } from "@/components/ui/tooltip"
+import { ButtonHint } from "@/components/ui/button-hint"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
@@ -101,7 +101,7 @@ function Button({
   // A hint: the tooltip needs the pointer and the focus, which a natively disabled button gives to neither.
   return (
     <>
-      <Tooltip content={shown} off={!shown}>
+      <ButtonHint content={shown}>
         <ButtonPrimitive
           data-slot="button"
           className={cn(buttonVariants({ variant, size }), offLook, className)}
@@ -109,7 +109,7 @@ function Button({
           focusableWhenDisabled
           aria-describedby={describedBy}
         />
-      </Tooltip>
+      </ButtonHint>
       {shown && (
         <span id={reasonId} hidden>
           {shown}
