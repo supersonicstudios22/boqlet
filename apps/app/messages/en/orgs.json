@@ -1,5 +1,5 @@
 {
-  "suspended": "This organisation is suspended. You can look at everything, but nothing can be changed and no jobs start. Contact support to reactivate it.",
+  "suspended": "This organisation is suspended. You can still look at and export everything, but nothing can be changed and no BoQ is generated. Contact support to reactivate it.",
   "switcher": {
     "label": "Organisations",
     "trigger": "{name}, switch organisation",

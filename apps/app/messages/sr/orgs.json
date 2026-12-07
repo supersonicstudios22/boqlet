@@ -1,5 +1,5 @@
 {
-  "suspended": "Ova organizacija je suspendovana. Možete sve da pregledate, ali ništa ne može da se menja i nijedan posao se ne pokreće. Obratite se podršci da biste je ponovo aktivirali.",
+  "suspended": "Ova organizacija je suspendovana. I dalje možete sve da pregledate i izvezete, ali ništa ne može da se menja i predmer se ne generiše. Obratite se podršci da biste je ponovo aktivirali.",
   "switcher": {
     "label": "Organizacije",
     "trigger": "{name}, promeni organizaciju",

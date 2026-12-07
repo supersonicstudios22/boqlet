@@ -234,7 +234,7 @@
     "override": "Override an entitlement",
     "suspend": "Suspend",
     "reactivate": "Reactivate",
-    "suspendedBanner": "This organisation is suspended: it is read-only and starts no jobs.",
+    "suspendedBanner": "This organisation is suspended: it is read-only and generates no BoQ; its members can still look at and export everything.",
     "reason": "Reason",
     "reasonHint": "Required. Kept in the audit log; plan, trial, override and suspension also appear in the organisation's own log.",
     "save": "Save",
@@ -247,7 +247,7 @@
     "overrideValue": "Value",
     "overrideTooLarge": "The largest number is {max, number}.",
     "overrideValueHint": "A number or true / false. Leave empty to remove the override.",
-    "suspendBody": "Members keep read access; every change and every new job is refused until it is reactivated.",
+    "suspendBody": "Members keep read access and can still export; every change and every new BoQ run is refused until it is reactivated.",
     "reactivateBody": "Members can work again at once.",
     "saved": "Saved"
   },

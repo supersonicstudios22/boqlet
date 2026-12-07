@@ -234,7 +234,7 @@
     "override": "Postavi izuzetak za pravo",
     "suspend": "Suspenduj",
     "reactivate": "Ponovo aktiviraj",
-    "suspendedBanner": "Ova organizacija je suspendovana: dostupna je samo za čitanje i ne pokreće nove poslove.",
+    "suspendedBanner": "Ova organizacija je suspendovana: dostupna je samo za čitanje i ne generiše predmer; članovi i dalje mogu sve da pregledaju i izvezu.",
     "reason": "Razlog",
     "reasonHint": "Obavezno. Čuva se u dnevniku promena; plan, probni period, izuzetak i suspenzija vide se i u dnevniku same organizacije.",
     "save": "Sačuvaj",
@@ -247,7 +247,7 @@
     "overrideValue": "Vrednost",
     "overrideTooLarge": "Najveći broj je {max, number}.",
     "overrideValueHint": "Broj ili true / false. Ostavite prazno da biste uklonili izuzetak.",
-    "suspendBody": "Članovi zadržavaju pristup za čitanje; svaka izmena i svaki novi posao odbijaju se dok se organizacija ponovo ne aktivira.",
+    "suspendBody": "Članovi zadržavaju pristup za čitanje i mogu da izvoze; svaka izmena i svako novo generisanje predmera odbijaju se dok se organizacija ponovo ne aktivira.",
     "reactivateBody": "Članovi odmah ponovo mogu da rade.",
     "saved": "Sačuvano"
   },
