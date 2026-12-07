@@ -26,6 +26,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.page import PageMargins
 from openpyxl.worksheet.properties import PageSetupProperties
 
+from .overrides import line_notes
 from .sheets.boq_import import annotate
 from .trace_steps import describe as describe_step
 
@@ -159,7 +160,7 @@ def cover_details(meta: dict[str, Any], grouping_name: str | None, generated: st
     return [(name, data) for name, data in working_rows if data is not None]
 
 
-def calculation_rows(lines: list[dict[str, Any]], issue: bool) -> list[tuple[str, list[Any]]]:
+def calculation_rows(lines: list[dict[str, Any]], issue: bool, decimal: str = ".") -> list[tuple[str, list[Any]]]:
     """The Calculation sheet's rows as data (the PDF prints the same, review E-22): per line ("line") its description,
     quantity, unit and formula with its parameters, then its steps ("step"), each element's contribution
     ("element": name, quantity, unit, note, GUID) and the line it is derived from ("source"). The answers an element
@@ -170,7 +171,7 @@ def calculation_rows(lines: list[dict[str, Any]], issue: bool) -> list[tuple[str
         rows.append(("line", [l["description"], l["quantity"], l["unit"],
                               f"{l['trace']['formula']}" + (f"   [{params}]" if params else ""), ""]))
         for item in l["trace"].get("steps", []):
-            rows.append(("step", ["    " + describe_step(item), item["value"], item.get("unit"), "", ""]))
+            rows.append(("step", ["    " + describe_step(item, decimal), item["value"], item.get("unit"), "", ""]))
         for e in l["trace"]["elements"]:
             note = "; ".join(x for x in [e.get("note"), *(() if issue else map(decision_note, e.get("decisions") or ()))] if x)
             rows.append(("element", ["    " + (e.get("name") or e["guid"]), e["quantity"], l["unit"], note, e["guid"]]))
@@ -447,7 +448,7 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
 
     def write_line(r: int, l: dict[str, Any], section: str) -> None:
         flagged = l["quantity"] is None or bool(l.get("toConfirm"))
-        notes = [*([to_confirm_note(l["toConfirm"])] if l.get("toConfirm") else []), *l.get("notes", [])]
+        notes = [*([to_confirm_note(l["toConfirm"])] if l.get("toConfirm") else []), *line_notes(l, meta.get("numberFormat"))]
         description = _description(l, primary)
         if issue:
             # The team's notes, edit reasons and the rule set's wording stay in the working workbook;
@@ -540,7 +541,7 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
     _header(wc, 4, ["Line / element", "Quantity", "Unit", "Formula / explanation", "Element GUID"], [60, 12, 7, 110, 26])
     wc.freeze_panes = "A5"
     r = 5
-    for kind, values in calculation_rows(lines, issue):
+    for kind, values in calculation_rows(lines, issue, (meta.get("numberFormat") or {}).get("decimal", ".")):
         if kind == "line":
             _row(wc, r, values, BOLD, SEC_FILL, wrap_cols=(1, 4))
             wc.cell(row=r, column=2).number_format = _qfmt(values[1])
@@ -585,7 +586,7 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
         vals.append(l.get("overridden", {}).get("engineDescription", l["description"]))
         loc = l.get("location") or {}
         vals += [l["trace"]["formula"], len(l["trace"]["elements"]), loc.get("storey") or ", ".join(loc.get("storeys", [])),
-                 "; ".join([*([to_confirm_note(l["toConfirm"])] if l.get("toConfirm") else []), *l.get("notes", [])])]
+                 "; ".join([*([to_confirm_note(l["toConfirm"])] if l.get("toConfirm") else []), *line_notes(l, meta.get("numberFormat"))])]
         _row(wl, i, vals)
         wl.cell(row=i, column=6).number_format = _qfmt(l["quantity"])
         if displayed:

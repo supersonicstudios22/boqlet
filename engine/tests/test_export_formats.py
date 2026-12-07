@@ -203,3 +203,33 @@ def pdf_pages(data: bytes) -> list[str]:
                 line = []
         pages.append("\n".join(lines))
     return pages
+
+
+def test_edit_notes_use_the_firms_decimal_mark(duplex_parsed):
+    """BUG-080: 'quantity edited: 64.42 → 96.755' and the calculation's 'Edited quantity' print the numbers as the
+    quantity cells beside them do; the PDF's font has no arrow, so it prints one it has."""
+    wall = next(l for l in run(duplex_parsed)["lines"] if l["ruleId"] == "walls" and l["quantity"])
+    answer = {"quantity": 96.755, "reason": "Site survey"}
+    result = run(duplex_parsed, decisions=[{"scope": "project", "questionId": f"override:{wall['key']}", "answer": answer}])
+    line = next(l for l in result["lines"] if l["key"] == wall["key"])
+    dotted = line["notes"][-1]
+    old = dotted.removeprefix("quantity edited: ").split(" → ")[0]
+    assert "." in old and dotted == f"quantity edited: {old} → 96.755"
+    comma = f"quantity edited: {old.replace('.', ',')} → 96,755"
+    m = meta(result, profile="working", status="working", calculation=True, numberFormat=COMMA)
+
+    rows = list(csv.reader(io.StringIO(FORMATS["csv"].render(result, m).decode("utf-8-sig")), delimiter=";"))
+    assert comma in next(r for r in rows if r[7] == wall["key"])[6]
+    book = load_workbook(io.BytesIO(FORMATS["xlsx"].render(result, m)))
+    cells = [str(c) for ws in book if ws.title != "Log"          # the run's log is the record as the engine wrote it
+             for row in ws.iter_rows(values_only=True) for c in row if isinstance(c, str)]
+    assert any(comma in c for c in cells) and not any(dotted in c for c in cells)
+    assert "    Edited quantity: 96,755 m2" in cells and not any("Edited quantity: 96.755" in c for c in cells)
+    dims = load_workbook(io.BytesIO(FORMATS["dimsheet"].render(result, m)))["Dimensions"]
+    assert any(comma in str(c) for row in dims.iter_rows(values_only=True) for c in row if c)
+    pdf = " ".join("\n".join(pdf_pages(FORMATS["pdf"].render(result, m))).split())
+    assert comma.replace("→", "›") in pdf and "Edited quantity: 96,755 m2" in pdf and "→ 96.755" not in pdf         and "› 96.755" not in pdf and "Edited quantity: 96.755" not in pdf
+
+    dot = meta(result, profile="working", status="working", numberFormat={"decimal": ".", "thousands": ","})
+    rows = list(csv.reader(io.StringIO(FORMATS["csv"].render(result, dot).decode("utf-8-sig"))))
+    assert dotted in next(r for r in rows if r[7] == wall["key"])[6]

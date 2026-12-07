@@ -71,6 +71,35 @@ def _stale(line: dict[str, Any], edit: dict[str, Any], details: dict[str, Any],
             "answer": {"kind": "choice", "options": [{"value": "keep", "label": "Keep the edit"}]}}
 
 
+QUANTITY_EDITED = "quantity edited: "
+
+
+def edit_summary(details: dict[str, Any], unit: str, decimal: str = ".") -> str:
+    """The note an edited line carries. `decimal`: the firm's decimal mark, for a file written for it (an export:
+    QA BUG-080); the run's own note keeps the point."""
+    fields = details["fields"]
+    if "quantity" not in fields:
+        return f"edited {', '.join(fields)}"
+
+    def number(value: float | None) -> str:
+        return fmt(value).replace(".", decimal) if value is not None else "to confirm"
+    old, new = number(details["engineQuantity"]), number(details["quantity"])
+    if "unit" in fields:                     # a unit edit: say from what to what (TF-108)
+        old, new = f"{old} {details['engineUnit']}", f"{new} {unit}"
+    return f"{QUANTITY_EDITED}{old} → {new}"
+
+
+def line_notes(line: dict[str, Any], number_format: dict[str, Any] | None) -> list[str]:
+    """A line's notes for a file written in the firm's number format: the edit note's numbers take its decimal mark,
+    as the quantity cells beside it do (QA BUG-080). Every other note is as the run wrote it."""
+    notes: list[str] = line.get("notes", [])
+    decimal = (number_format or {}).get("decimal", ".")
+    details = line.get("overridden") or {}
+    if decimal == "." or "quantity" not in details.get("fields", ()) or "engineQuantity" not in details:
+        return notes
+    return [edit_summary(details, line["unit"], decimal) if note.startswith(QUANTITY_EDITED) else note for note in notes]
+
+
 def _finish(line: dict[str, Any], edit: dict[str, Any], log: CalcLog) -> None:
     details = line.get("overridden", {})
     fields = details.setdefault("fields", [])
@@ -89,14 +118,7 @@ def _finish(line: dict[str, Any], edit: dict[str, Any], log: CalcLog) -> None:
     if edit.get("reason"):
         details["reason"] = edit["reason"]
     line["overridden"] = details
-    if "quantity" in fields:
-        old = fmt(details["engineQuantity"]) if details["engineQuantity"] is not None else "to confirm"
-        new = fmt(details["quantity"]) if details["quantity"] is not None else "to confirm"
-        if "unit" in fields:                     # a unit edit: say from what to what (TF-108)
-            old, new = f"{old} {details['engineUnit']}", f"{new} {line['unit']}"
-        summary = f"quantity edited: {old} → {new}"
-    else:
-        summary = f"edited {', '.join(fields)}"
+    summary = edit_summary(details, line["unit"])
     line["notes"] = [*line["notes"], summary]
     reason = f" ({edit['reason']})" if edit.get("reason") else ""
     log.info("decision", f"{line['description']}: {summary}{reason}", ruleId=line["ruleId"], lineKey=line["key"],

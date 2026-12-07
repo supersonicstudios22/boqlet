@@ -80,17 +80,21 @@ def finish(line: dict[str, Any]) -> None:
     trace["steps"] = [*merged, dict(step("result", "result", quantity), unit=unit)]
 
 
-def describe(item: dict[str, Any]) -> str:
+def describe(item: dict[str, Any], decimal: str = ".") -> str:
+    """A step in words. `decimal`: the decimal mark of the file it is written into (QA BUG-080)."""
     kind, value = item["kind"], item["value"]
     params = item["params"]
     unit = item.get("unit", "")
-    amount = "quantity to be confirmed" if value is None else f"{value:g} {unit}".strip()
+
+    def number(v: Any) -> str:
+        return (f"{v:g}" if kind != "edit" else str(v)).replace(".", decimal) if isinstance(v, (int, float)) else str(v)
+    amount = "quantity to be confirmed" if value is None else f"{number(value)} {unit}".strip()
     if kind == "derive":
         return f"Derived from {params.get('sourceDescription', params.get('sourceLine', 'source'))}: {amount}"
     if kind == "deduct":
-        threshold = f" above {params['threshold']:g} by {params['compareBy']}" if "threshold" in params else ""
+        threshold = f" above {number(params['threshold'])} by {params['compareBy']}" if "threshold" in params else ""
         return f"Deduct {params['count']} {params['what']}{threshold}: {amount}"
     if kind == "edit":
-        return f"Edited quantity: {params.get('quantity')} {unit}".strip()
+        return f"Edited quantity: {number(params.get('quantity'))} {unit}".strip()
     labels = {"start": "Starting quantity", "add": "Add", "factor": "Factor adjustment", "round": "Rounding", "result": "Result"}
     return f"{labels[kind]}: {amount}"

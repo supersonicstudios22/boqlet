@@ -51,6 +51,7 @@ from .export_xlsx import (
 from .export_xlsx import (
     export as export_xlsx,
 )
+from .overrides import line_notes
 
 
 @dataclass
@@ -115,7 +116,7 @@ def layout(result: dict[str, Any], meta: dict[str, Any]) -> Layout:
             view = shown(line)
             notes = [to_confirm_note(line["toConfirm"])] if line.get("toConfirm") else []
             if not issue:
-                notes += line.get("notes", [])
+                notes += line_notes(line, meta.get("numberFormat"))
             rows.append(Row("line", depth, ref=str(positions.get(line["key"]) or ""), description=_description(line, primary),
                             unit=view["unit"], quantity=view["quantity"], decimals=_shown_decimals(line), source=line["source"],
                             note="; ".join(notes), section=" · ".join(here), line=line))
@@ -275,7 +276,7 @@ def export_pdf(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
         calc_body = ParagraphStyle("calc", parent=body, fontSize=7.5, leading=9)
         calc_bold = ParagraphStyle("calc-bold", parent=calc_body, fontName=bold_font)
         rows: list[tuple[str, list[Any]]] = []
-        for kind, (text, quantity, unit, explanation, guid) in calculation_rows(lines, issue):
+        for kind, (text, quantity, unit, explanation, guid) in calculation_rows(lines, issue, fmt.get("decimal", ".")):
             amount = number_text(quantity, _decimals(quantity), fmt, thousands=True) if isinstance(quantity, (int, float)) else ""
             if kind == "line":
                 rows.append((kind, [_cell(text, calc_bold, calc_widths[0]), amount, unit or "",
@@ -383,7 +384,8 @@ def _cell(text: str, style: Any, width: float, indent: int = 0) -> Any:
 
 
 def _escape(text: str) -> str:
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br/>")
+    """Text for a PDF paragraph. Noto Sans has no arrow (it printed as nothing, QA BUG-080): the note's "→" is "›"."""
+    return text.replace("→", "›").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br/>")
 
 
 # ---------------------------------------------------------------------------- dimension sheet
@@ -420,7 +422,7 @@ def export_dimsheet(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
             continue
         line = row.line
         for col, value in enumerate([row.ref, row.description, None, None, line["quantity"], line["unit"],
-                                     "; ".join(line.get("notes", []))], start=1):
+                                     "; ".join(line_notes(line, meta.get("numberFormat")))], start=1):
             cell = ws.cell(row=r, column=col, value=value)
             cell.font = head_font
             cell.fill = band

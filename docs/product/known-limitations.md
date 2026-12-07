@@ -261,6 +261,9 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
   `log.match.rule_set_problem`), the parse and measure notes the engine passes as text (`log.measure.room`,
   `.aggregate`, `.formwork_faces`, `.building`), a count element's calculation and the Log tab of runs made
   before E-15; the answer options of engine questions, line notes and the Excel workbook's own text.
+  In an export, a line's edit note and the Calculation's steps take the firm's decimal mark (QA BUG-080); an
+  element's own explanation there (a formula's values, "source quantity edited to …") and the workbook's Log
+  sheet keep the decimal point, as the run wrote them.
 - **Two UI languages: English and Serbian (Latin script)** (review D-08). The Serbian catalogue was
   machine-assisted and needs a native review (`docs/development/translation-sr.md` is its glossary);
   dictionary terms, rule descriptions and code titles are data and stay as written. Emails exist in
