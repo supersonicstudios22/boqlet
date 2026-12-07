@@ -1,6 +1,6 @@
 package com.boqlet.api.http;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletException;
@@ -19,6 +19,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Caps the size of every request body that is not a multipart upload (TF-174, BE-D13): 1 MiB, or
@@ -65,7 +66,7 @@ final class RequestSizeFilter extends OncePerRequestFilter {
         response.setStatus(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setHeader("Connection", "close");
-        json.writeValue(response.getOutputStream(), TooLarge.body(limit));
+        Lenient.write(json, response.getOutputStream(), TooLarge.body(limit));
     }
 
     /** Thrown while reading a body that turns out larger than its limit; ApiErrors answers 413. */

@@ -10,7 +10,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -18,6 +18,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionOperations;
+import tools.jackson.databind.ObjectMapper;
 
 /** Review D-49: a refused call is audited once a minute per person, method and route; never with the ids tried. */
 class DeniedAccessAuditTest {
@@ -28,7 +29,7 @@ class DeniedAccessAuditTest {
         @Override public Instant instant() { return Instant.ofEpochMilli(now.get()); }
     };
     private final AuditWriter audit = mock(AuditWriter.class);
-    private final DeniedAccessAudit denied = new DeniedAccessAudit(audit, new ObjectMapper(), TransactionOperations.withoutTransaction(), clock);
+    private final DeniedAccessAudit denied = new DeniedAccessAudit(audit, Lenient.mapper(), TransactionOperations.withoutTransaction(), clock);
 
     @Test
     void aCrossOrgProbeWritesOneRowPerMinutePerActorAndRoute() {

@@ -1,7 +1,6 @@
 package com.boqlet.api.identity.sso;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -30,6 +29,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * OpenID Connect for an org's connection (review D-51): discovery, the authorization request (code flow with PKCE
@@ -93,12 +94,12 @@ public class OidcClient {
         if (cached != null && cached.at().plus(CACHE).isAfter(clock.instant())) return cached.value();
         String base = issuer.replaceAll("/+$", "");
         JsonNode document = fetchJson(base + "/.well-known/openid-configuration", "discovery");
-        String declared = document.path("issuer").asText("");
+        String declared = Lenient.text(document.path("issuer"), "");
         if (!declared.replaceAll("/+$", "").equals(base)) {
             throw new Refused("issuer_mismatch", "The discovery document names another issuer.");
         }
         var methods = new ArrayList<String>();
-        document.path("token_endpoint_auth_methods_supported").forEach(method -> methods.add(method.asText()));
+        document.path("token_endpoint_auth_methods_supported").forEach(method -> methods.add(Lenient.text(method)));
         var discovery = new Discovery(declared, text(document, "authorization_endpoint"), text(document, "token_endpoint"),
                 text(document, "jwks_uri"), List.copyOf(methods));
         for (String endpoint : List.of(discovery.authorizationEndpoint(), discovery.tokenEndpoint(), discovery.jwksUri())) {
@@ -158,10 +159,10 @@ public class OidcClient {
         JsonNode tokens = parse(answer.body(), "token");
         if (answer.status() != 200) {
             // The provider's error code only (RFC 6749 §5.2); its description may repeat what was sent.
-            LOG.warn("SSO token endpoint refused the code: HTTP {} {}", answer.status(), tokens.path("error").asText("?"));
+            LOG.warn("SSO token endpoint refused the code: HTTP {} {}", answer.status(), Lenient.text(tokens.path("error"), "?"));
             throw new Refused("code_refused", "The identity provider refused the authorization code.");
         }
-        String idToken = tokens.path("id_token").asText("");
+        String idToken = Lenient.text(tokens.path("id_token"), "");
         if (idToken.isEmpty()) throw new Refused("no_id_token", "The token endpoint answered without an ID token.");
         return validate(discovery, clientId, idToken, nonce);
     }
@@ -258,13 +259,13 @@ public class OidcClient {
             JsonNode node = json.readTree(body);
             if (node == null || !node.isObject()) throw new Refused("invalid_answer", "The " + what + " answer isn't a JSON object.");
             return node;
-        } catch (com.fasterxml.jackson.core.JsonProcessingException bad) {
+        } catch (tools.jackson.core.JacksonException bad) {
             throw new Refused("invalid_answer", "The " + what + " answer isn't JSON.");
         }
     }
 
     private static String text(JsonNode document, String field) throws Refused {
-        String value = document.path(field).asText("");
+        String value = Lenient.text(document.path(field), "");
         if (value.isBlank()) throw new Refused("discovery_failed", "The discovery document has no " + field + ".");
         return value;
     }

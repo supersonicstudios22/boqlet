@@ -2,9 +2,10 @@ package com.boqlet.api.boq;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,14 +33,14 @@ class GroupSubtotalTest {
     @Container
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = Lenient.mapper();
 
     static Stream<Arguments> vectors() throws Exception {
         var root = Path.of("").toAbsolutePath();
         while (!Files.exists(root.resolve("fixtures/subtotals.json"))) root = root.getParent();
         var vectors = new ArrayList<Arguments>();
         for (var vector : JSON.readTree(root.resolve("fixtures/subtotals.json").toFile()).get("vectors"))
-            vectors.add(Arguments.of(vector.get("name").asText(), vector));
+            vectors.add(Arguments.of(Lenient.text(vector.get("name")), vector));
         return vectors.stream();
     }
 
@@ -48,10 +49,10 @@ class GroupSubtotalTest {
     void aGroupSubtotalMatchesTheSharedVectors(String name, JsonNode vector) throws Exception {
         var group = group(vector.get("lines"));
         var expected = vector.get("expected");
-        assertThat(group.getLineCount()).isEqualTo(expected.get("count").asInt());
-        assertThat(group.getUnit().get()).isEqualTo(expected.get("unit").isNull() ? null : expected.get("unit").asText());
+        assertThat(group.getLineCount()).isEqualTo(Lenient.asInt(expected.get("count")));
+        assertThat(group.getUnit().get()).isEqualTo(expected.get("unit").isNull() ? null : Lenient.text(expected.get("unit")));
         if (expected.get("quantity").isNull()) assertThat(group.getQuantity().get()).isNull();
-        else assertThat(group.getQuantity().get()).isEqualByComparingTo(new BigDecimal(expected.get("quantity").asText()));
+        else assertThat(group.getQuantity().get()).isEqualByComparingTo(new BigDecimal(Lenient.text(expected.get("quantity"))));
         // lines without the engine's display values have no shown subtotal of their own (review D-09)
         assertThat(group.getDisplayUnit()).isNull();
     }

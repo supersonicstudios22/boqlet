@@ -1,5 +1,6 @@
 package com.boqlet.api.identity;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.org.OrgAccess;
 import com.boqlet.api.extension.CoreModules;
 import com.boqlet.contract.api.MeApi;
@@ -9,8 +10,8 @@ import com.boqlet.contract.model.NotificationPreferences;
 import com.boqlet.contract.model.UpdateMeRequest;
 import com.boqlet.contract.model.User;
 import com.boqlet.contract.model.UserPreferences;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -141,29 +142,29 @@ class MeController implements MeApi {
     /** The interface preferences (Q55, TF-109): stored keys the contract no longer has are left out. */
     private UserPreferences interfacePreferences(UUID user) {
         var stored = read(database.queryForObject("SELECT preferences::text FROM users WHERE id = ?", String.class, user),
-                com.fasterxml.jackson.databind.JsonNode.class);
+                tools.jackson.databind.JsonNode.class);
         var preferences = new UserPreferences();
         if (stored != null && stored.path("notInModelsCollapsed").isBoolean()) {
-            preferences.notInModelsCollapsed(stored.path("notInModelsCollapsed").asBoolean());
+            preferences.notInModelsCollapsed(Lenient.asBoolean(stored.path("notInModelsCollapsed")));
         }
         if (stored != null && stored.path("sheetModelOpen").isBoolean()) {
-            preferences.sheetModelOpen(stored.path("sheetModelOpen").asBoolean());
+            preferences.sheetModelOpen(Lenient.asBoolean(stored.path("sheetModelOpen")));
         }
         if (stored != null && stored.path("sheetSplit").isInt()) {
-            preferences.sheetSplit(stored.path("sheetSplit").asInt());
+            preferences.sheetSplit(Lenient.asInt(stored.path("sheetSplit")));
         }
-        if (stored != null && stored.path("sheetDensity").isTextual()) {
+        if (stored != null && stored.path("sheetDensity").isString()) {
             try {
-                preferences.sheetDensity(UserPreferences.SheetDensityEnum.fromValue(stored.path("sheetDensity").asText()));
+                preferences.sheetDensity(UserPreferences.SheetDensityEnum.fromValue(Lenient.text(stored.path("sheetDensity"))));
             } catch (IllegalArgumentException unknown) {
                 // A value the contract no longer has is left out, as an unknown key is.
             }
         }
         if (stored != null && stored.path("sheetWrapText").isBoolean()) {
-            preferences.sheetWrapText(stored.path("sheetWrapText").asBoolean());
+            preferences.sheetWrapText(Lenient.asBoolean(stored.path("sheetWrapText")));
         }
         if (stored != null && stored.path("needsYouProjectWide").isBoolean()) {
-            preferences.needsYouProjectWide(stored.path("needsYouProjectWide").asBoolean());
+            preferences.needsYouProjectWide(Lenient.asBoolean(stored.path("needsYouProjectWide")));
         }
         return preferences;
     }
@@ -172,9 +173,9 @@ class MeController implements MeApi {
         String encoded = database.queryForObject("""
                 SELECT notification_preferences::text FROM users WHERE id = ?
                 """, String.class, user);
-        var saved = read(encoded, com.fasterxml.jackson.databind.JsonNode.class);
+        var saved = read(encoded, tools.jackson.databind.JsonNode.class);
         var email = new LinkedHashMap<String, Boolean>();
-        categories().stream().sorted().forEach(category -> email.put(category, saved.path(category).asBoolean(true)));
+        categories().stream().sorted().forEach(category -> email.put(category, Lenient.asBoolean(saved.path(category), true)));
         return new NotificationPreferences().email(email);
     }
 
@@ -187,7 +188,7 @@ class MeController implements MeApi {
     private <T> T read(String encoded, Class<T> type) {
         try {
             return encoded == null ? null : json.readValue(encoded, type);
-        } catch (JsonProcessingException failure) {
+        } catch (JacksonException failure) {
             throw new IllegalStateException("Invalid stored identity data.", failure);
         }
     }

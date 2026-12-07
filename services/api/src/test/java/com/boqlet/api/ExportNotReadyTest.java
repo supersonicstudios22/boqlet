@@ -4,8 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -58,8 +59,8 @@ class ExportNotReadyTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("export-" + tag + "@example.test", "Export Lead");
         UUID user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "export-" + tag + "@example.test");
-        String org = send(post("/api/v1/orgs").content("{\"name\":\"Export Firm\",\"slug\":\"export-" + tag + "\"}"), 201).path("id").asText();
-        String project = send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Export\"}"), 201).path("id").asText();
+        String org = Lenient.text(send(post("/api/v1/orgs").content("{\"name\":\"Export Firm\",\"slug\":\"export-" + tag + "\"}"), 201).path("id"));
+        String project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Export\"}"), 201).path("id"));
         UUID export = UUID.randomUUID(), job = UUID.randomUUID();
         // 'postgres' transport: no dispatcher of this test picks the job up.
         db.update("""
@@ -72,15 +73,15 @@ class ExportNotReadyTest {
                 """, export, org, project, UUID.randomUUID(), job, user);
 
         var queued = send(get("/api/v1/exports/" + export + "/download"), 409);
-        assertThat(queued.path("code").asText()).isEqualTo("export_not_ready");
-        assertThat(queued.path("details").path("status").asText()).isEqualTo("queued");
+        assertThat(Lenient.text(queued.path("code"))).isEqualTo("export_not_ready");
+        assertThat(Lenient.text(queued.path("details").path("status"))).isEqualTo("queued");
         assertThat(db.queryForObject("SELECT count(*) FROM audit_events WHERE action = 'export.downloaded'", Integer.class))
                 .as("nothing was downloaded").isZero();
 
         db.update("UPDATE jobs SET status = 'failed' WHERE id = ?", job);
-        assertThat(send(get("/api/v1/exports/" + export + "/download"), 409).path("details").path("status").asText()).isEqualTo("failed");
+        assertThat(Lenient.text(send(get("/api/v1/exports/" + export + "/download"), 409).path("details").path("status"))).isEqualTo("failed");
 
-        assertThat(send(get("/api/v1/exports/" + UUID.randomUUID() + "/download"), 404).path("code").asText()).isEqualTo("not_found");
+        assertThat(Lenient.text(send(get("/api/v1/exports/" + UUID.randomUUID() + "/download"), 404).path("code"))).isEqualTo("not_found");
     }
 
     private JsonNode send(MockHttpServletRequestBuilder request, int expected) throws Exception {

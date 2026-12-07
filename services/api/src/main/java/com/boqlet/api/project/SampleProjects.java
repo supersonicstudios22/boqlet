@@ -3,11 +3,10 @@ package com.boqlet.api.project;
 import com.boqlet.api.boq.Boqs;
 import com.boqlet.api.boq.Runs;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.contract.model.CreateBoqRequest;
 import com.boqlet.contract.model.RevisionInputsPartial;
 import com.boqlet.contract.model.RevisionModelInput;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -21,6 +20,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 class SampleProjects {
@@ -104,9 +105,11 @@ class SampleProjects {
      */
     static JsonNode exampleQuestion() {
         try (var input = new ClassPathResource("samples/duplex-example-question.json").getInputStream()) {
-            return new ObjectMapper().readTree(input);
+            return Lenient.mapper().readTree(input);
         } catch (IOException failure) {
             throw new UncheckedIOException(failure);
+        } catch (tools.jackson.core.JacksonException failure) {
+            throw new UncheckedIOException(new IOException(failure));
         }
     }
 

@@ -2,13 +2,14 @@ package com.boqlet.api.boq;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.boqlet.api.db.Lenient;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** A line as a share link shows it: what the public may see (BR-56), with the engine's display values (review D-09). */
 class PublicShareLineTest {
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = Lenient.mapper();
 
     @Test
     void aSharedLineKeepsItsDisplayValuesAndDropsTheTeamsNotes() throws Exception {
@@ -21,10 +22,10 @@ class PublicShareLineTest {
         var shared = PublicShares.publicLine(stored, 3, false, true, new String[0], true);
 
         assertThat(shared.get("display")).isEqualTo(JSON.readTree("{\"unit\": \"ft2\", \"quantity\": 123.46}"));
-        assertThat(shared.path("unit").asText()).isEqualTo("m2");
-        assertThat(shared.path("quantity").asDouble()).isEqualTo(11.47);
+        assertThat(Lenient.text(shared.path("unit"))).isEqualTo("m2");
+        assertThat(Lenient.asDouble(shared.path("quantity"))).isEqualTo(11.47);
         assertThat(shared.get("notes")).isEmpty();
-        assertThat(shared.path("sortIndex").asInt()).isEqualTo(3);
+        assertThat(Lenient.asInt(shared.path("sortIndex"))).isEqualTo(3);
     }
 
     @Test
@@ -51,10 +52,10 @@ class PublicShareLineTest {
                 """.formatted(first, unknown));
 
         var summary = PublicShares.publicLine(stored.deepCopy(), 0, false, true, new String[0], true, java.util.Map.of(first, "1"));
-        assertThat(summary.path("trace").path("elements").get(0).path("model").asText()).isEqualTo("1");
+        assertThat(Lenient.text(summary.path("trace").path("elements").get(0).path("model"))).isEqualTo("1");
         assertThat(summary.path("trace").path("elements").get(1).has("model")).isFalse();
         var detail = PublicShares.publicLine(stored.deepCopy(), 0, true, true, new String[0], true, java.util.Map.of(first, "1"));
         assertThat(detail.toString()).doesNotContain(first).doesNotContain(unknown);
-        assertThat(detail.path("trace").path("elements").get(0).path("model").asText()).isEqualTo("1");
+        assertThat(Lenient.text(detail.path("trace").path("elements").get(0).path("model"))).isEqualTo("1");
     }
 }

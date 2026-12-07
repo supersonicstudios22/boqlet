@@ -1,18 +1,19 @@
 package com.boqlet.api.library;
 
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.WorkerClient;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.net.URI;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.JsonNode;
 
 @Service
 class LibraryFiles {
@@ -38,7 +39,7 @@ class LibraryFiles {
         JsonNode result = worker.rpc("template-export", payload, JsonNode.class);
         String prefix = head.org() == null ? "system/" : ObjectStorage.orgPrefix(head.org());
         String key = prefix + "templates/" + Ids.newId() + "/" + head.slug() + ".xlsx";
-        storage.put(key, XLSX, Base64.getDecoder().decode(result.path("xlsx").asText()));
+        storage.put(key, XLSX, Base64.getDecoder().decode(Lenient.text(result.path("xlsx"))));
         return storage.download(key, "private, no-store", XLSX);
     }
 
@@ -47,7 +48,7 @@ class LibraryFiles {
         var payload = input(head, "draft");
         payload.put("file", Base64.getEncoder().encodeToString(bytes(file)));
         JsonNode result = worker.rpc("template-import", payload, JsonNode.class);
-        if (result.has("error")) throw invalid("invalid_file", result.get("error").asText());
+        if (result.has("error")) throw invalid("invalid_file", Lenient.text(result.get("error")));
         return json.read(result.toString(), TemplateImportResult.class);
     }
 
@@ -96,7 +97,7 @@ class LibraryFiles {
                     var parent = catalog.version(version.parent());
                     var parentDoc = library.check(head.kind(), parent.doc(), parent.parent()).getFlattened().orElse(parent.doc());
                     data.put("parentParams", json.object(parentDoc).path("params"));
-                    data.put("checkParent", rules.doc().path("extends").asText());
+                    data.put("checkParent", Lenient.text(rules.doc().path("extends")));
                     data.put("library", rules.library());
                 }
             }
@@ -104,7 +105,7 @@ class LibraryFiles {
                 var rules = catalog.system(PresetKind.RULE_SET, "as-modelled").doc();
                 var items = new ArrayList<Map<String, String>>();
                 for (String group : List.of("items", "derived")) for (JsonNode rule : rules.path(group)) {
-                    items.add(Map.of("id", rule.path("id").asText(), "label", rule.path("label").asText(rule.path("id").asText())));
+                    items.add(Map.of("id", Lenient.text(rule.path("id")), "label", Lenient.text(rule.path("label"), Lenient.text(rule.path("id")))));
                 }
                 data.put("items", items);
             }

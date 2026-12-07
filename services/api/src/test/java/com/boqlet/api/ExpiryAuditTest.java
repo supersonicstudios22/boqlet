@@ -3,8 +3,9 @@ package com.boqlet.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.maintenance.Maintenance;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -52,8 +53,8 @@ class ExpiryAuditTest {
         var signIn = new NativeSignIn(http, db, ORIGIN);
         String tag = UUID.randomUUID().toString().substring(0, 8);
         Cookie owner = signIn.browser("expiry-owner-" + tag + "@example.test", "Expiry Owner");
-        String org = json.readTree(http.perform(signIn.as(post("/api/v1/orgs"), owner)
-                .content("{\"name\":\"Expiry Firm\",\"slug\":\"expiry-" + tag + "\"}")).andReturn().getResponse().getContentAsString()).path("id").asText();
+        String org = Lenient.text(json.readTree(http.perform(signIn.as(post("/api/v1/orgs"), owner)
+                .content("{\"name\":\"Expiry Firm\",\"slug\":\"expiry-" + tag + "\"}")).andReturn().getResponse().getContentAsString()).path("id"));
         String invited = "expiry-invited-" + tag + "@example.test";
         // Written as the API stores one (the default plan's one seat is the owner's).
         String invitationId = com.boqlet.api.db.Ids.newId().toString();

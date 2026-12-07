@@ -9,10 +9,11 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.worker.WorkerClient;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,8 +75,8 @@ class ClearedNameAnswerTest {
         signIn = new NativeSignIn(http, db, ORIGIN);
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("names-" + tag + "@example.test", "Names Lead");
-        String org = send(post("/api/v1/orgs"), "{\"name\":\"Names Firm\",\"slug\":\"names-" + tag + "\"}", 201).path("id").asText();
-        project = send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Names\"}", 201).path("id").asText();
+        String org = Lenient.text(send(post("/api/v1/orgs"), "{\"name\":\"Names Firm\",\"slug\":\"names-" + tag + "\"}", 201).path("id"));
+        project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Names\"}", 201).path("id"));
     }
 
     @Test
@@ -178,7 +179,7 @@ class ClearedNameAnswerTest {
     private String answer(String question, String answer, boolean dictionary) throws Exception {
         var saved = send(post("/api/v1/projects/" + project + "/decisions"), "{\"decisions\":[{\"questionId\":\"" + question
                 + "\",\"kind\":\"unknown_name\",\"answer\":" + answer + "}],\"addToProjectDictionary\":" + dictionary + "}", 200);
-        return saved.path("decisions").get(0).path("id").asText();
+        return Lenient.text(saved.path("decisions").get(0).path("id"));
     }
 
     private void clear(String decision) throws Exception {
@@ -202,7 +203,7 @@ class ClearedNameAnswerTest {
 
     private static List<String> ids(JsonNode doc) {
         var ids = new ArrayList<String>();
-        doc.path("entries").forEach(entry -> ids.add(entry.path("id").asText()));
+        doc.path("entries").forEach(entry -> ids.add(Lenient.text(entry.path("id"))));
         return ids;
     }
 

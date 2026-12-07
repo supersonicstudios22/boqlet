@@ -1,11 +1,12 @@
 package com.boqlet.api.boq;
 
 import com.boqlet.api.storage.ObjectStorage;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.util.zip.GZIPInputStream;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 class ArtifactReader {
@@ -20,7 +21,7 @@ class ArtifactReader {
     <T> T read(String key, Class<T> type) {
         try (var raw = storage.open(key); var decoded = new GZIPInputStream(raw)) {
             return json.readValue(decoded, type);
-        } catch (IOException failure) {
+        } catch (IOException | JacksonException failure) {
             throw new IllegalStateException("Could not read job output.", failure);
         }
     }

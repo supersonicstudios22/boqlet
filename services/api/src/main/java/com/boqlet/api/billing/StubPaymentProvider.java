@@ -1,7 +1,6 @@
 package com.boqlet.api.billing;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
@@ -18,6 +17,8 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The payment provider until a real one (review D-15, DEC-04): no hosted checkout (a chosen plan is
@@ -33,7 +34,7 @@ public class StubPaymentProvider implements PaymentProvider {
     private static final long TOLERANCE_SECONDS = 300;
     private static final Set<String> TYPES = Set.of("subscription.activated", "subscription.changed",
             "subscription.past_due", "subscription.cancelled");
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = Lenient.mapper();
 
     private final String secret;
     private final Clock clock;
@@ -87,19 +88,19 @@ public class StubPaymentProvider implements PaymentProvider {
         JsonNode event;
         try {
             event = JSON.readTree(body);
-        } catch (java.io.IOException unreadable) {
+        } catch (tools.jackson.core.JacksonException unreadable) {
             throw new InvalidWebhook("invalid_event", "The event is not JSON.");
         }
-        String id = event.path("id").asText("");
-        String type = event.path("type").asText("");
+        String id = Lenient.text(event.path("id"), "");
+        String type = Lenient.text(event.path("type"), "");
         if (id.isBlank() || id.length() > 200 || !TYPES.contains(type)) throw new InvalidWebhook("invalid_event", "Unknown event.");
         try {
-            UUID org = UUID.fromString(event.path("orgId").asText(""));
-            String plan = event.path("planId").isTextual() ? event.path("planId").asText() : null;
+            UUID org = UUID.fromString(Lenient.text(event.path("orgId"), ""));
+            String plan = event.path("planId").isString() ? Lenient.text(event.path("planId")) : null;
             if (plan == null && (type.equals("subscription.activated") || type.equals("subscription.changed"))) {
                 throw new InvalidWebhook("invalid_event", "The event names no plan.");
             }
-            OffsetDateTime end = event.path("currentPeriodEnd").isTextual() ? OffsetDateTime.parse(event.path("currentPeriodEnd").asText()) : null;
+            OffsetDateTime end = event.path("currentPeriodEnd").isString() ? OffsetDateTime.parse(Lenient.text(event.path("currentPeriodEnd"))) : null;
             return new BillingEvent(id, type, org, plan, end);
         } catch (IllegalArgumentException | DateTimeParseException malformed) {
             throw new InvalidWebhook("invalid_event", "The event's org or date is malformed.");

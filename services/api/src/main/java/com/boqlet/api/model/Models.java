@@ -3,6 +3,7 @@ package com.boqlet.api.model;
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
@@ -11,8 +12,6 @@ import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.Jobs;
 import com.boqlet.api.worker.WorkerClient;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URI;
@@ -32,6 +31,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class Models {
@@ -146,7 +147,7 @@ public class Models {
                               Map<String, Object> scope, JsonNode artifacts) {
         public Map<String, Object> input() {
             return Map.of("id", version, "modelId", model, "name", name, "fileName", fileName, "discipline", discipline,
-                    "scope", scope, "parsedKey", artifacts.path("parsedKey").asText(), "meshesKey", artifacts.path("meshesKey").asText());
+                    "scope", scope, "parsedKey", Lenient.text(artifacts.path("parsedKey")), "meshesKey", Lenient.text(artifacts.path("meshesKey")));
         }
     }
 
@@ -376,7 +377,7 @@ public class Models {
     private SceneIndex readScene(VersionRow row) {
         try (var stream = storage.open(ready(row, "sceneKey"))) {
             return mapper.readValue(stream, SceneIndex.class);
-        } catch (IOException error) {
+        } catch (IOException | tools.jackson.core.JacksonException error) {
             throw failure(HttpStatus.SERVICE_UNAVAILABLE, "artifact_unavailable", "Could not read the scene index.");
         }
     }
@@ -460,7 +461,7 @@ public class Models {
         if (row.tree().getStatus() != ModelVersionStatus.READY) {
             throw failure(HttpStatus.CONFLICT, "model_not_ready", "The model version is not ready.");
         }
-        return row.artifacts().path(artifact).asText();
+        return Lenient.text(row.artifacts().path(artifact));
     }
 
     private ModelRow model(UUID id) {
@@ -558,13 +559,13 @@ public class Models {
         }
         JsonNode error = json.read(result.getString("error"), JsonNode.class);
         if (error != null) {
-            var failure = new com.boqlet.contract.model.Error(error.path("code").asText(), error.path("message").asText());
+            var failure = new com.boqlet.contract.model.Error(Lenient.text(error.path("code")), Lenient.text(error.path("message")));
             failure.setDetails(errorDetails(error));
             version.setError(failure);
         }
         return new VersionRow(version, result.getObject("project_id", UUID.class), result.getString("source_key"),
                 result.getString("upload_key"), result.getString("multipart_id"),
-                json.read(result.getString("artifacts"), JsonNode.class), error != null && error.path("retryable").asBoolean(),
+                json.read(result.getString("artifacts"), JsonNode.class), error != null && Lenient.asBoolean(error.path("retryable")),
                 result.getObject("deleted_at") != null);
     }
 
@@ -672,13 +673,13 @@ public class Models {
      */
     static Map<String, Object> errorDetails(JsonNode error) {
         var details = new java.util.LinkedHashMap<String, Object>();
-        details.put("retryable", error.path("retryable").asBoolean(false));
-        if (error.hasNonNull("cause")) details.put("cause", error.path("cause").asText());
-        error.path("details").fields().forEachRemaining(field -> {
+        details.put("retryable", Lenient.asBoolean(error.path("retryable"), false));
+        if (error.hasNonNull("cause")) details.put("cause", Lenient.text(error.path("cause")));
+        error.path("details").properties().forEach(field -> {
             JsonNode value = field.getValue();
             if (value.isValueNode() && !value.isNull()) {
                 details.putIfAbsent(field.getKey(), value.isNumber() ? value.numberValue()
-                        : value.isBoolean() ? (Object) value.booleanValue() : value.asText());
+                        : value.isBoolean() ? (Object) value.booleanValue() : Lenient.text(value));
             }
         });
         return details;

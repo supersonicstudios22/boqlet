@@ -2,6 +2,7 @@ package com.boqlet.pricing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.pricing.PriceMatches.Remembered;
 import com.boqlet.pricing.PricingApi.Estimate;
@@ -11,10 +12,6 @@ import com.boqlet.pricing.PricingApi.ModuleSettings;
 import com.boqlet.pricing.PricingApi.RateEntry;
 import com.boqlet.pricing.PricingApi.Totals;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -22,6 +19,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.DateTimeFeature;
 
 /**
  * The module's hand-written shapes (PricingApi) as the API's ObjectMapper writes and reads them (application.yml:
@@ -29,10 +29,12 @@ import org.junit.jupiter.api.Test;
  * estimate's snapshot and the settings read back as written.
  */
 class PricingJsonTest {
-    private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule())
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+    private final ObjectMapper mapper = Lenient.builder()
+            .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
             .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .setSerializationInclusion(JsonInclude.Include.NON_NULL);
+            .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_NULL)
+                    .withContentInclusion(JsonInclude.Include.NON_NULL))
+            .build();
     private final StoredJson json = new StoredJson(mapper);
 
     @Test
@@ -49,7 +51,7 @@ class PricingJsonTest {
                 List.of(), new Totals(Map.of(), "0.00", null, null, 1), List.of());
         var written = mapper.readTree(mapper.writeValueAsString(estimate));
         assertThat(written.get("revisionId").isNull()).isTrue();
-        assertThat(written.get("date").asText()).isEqualTo("2026-12-01");
+        assertThat(Lenient.text(written.get("date"))).isEqualTo("2026-12-01");
         assertThat(written.get("totals").get("gross").isNull()).isTrue();
     }
 

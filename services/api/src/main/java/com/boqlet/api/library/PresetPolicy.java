@@ -1,14 +1,15 @@
 package com.boqlet.api.library;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.contract.model.PresetKind;
 import com.boqlet.contract.model.PresetLayer;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Review D-29 (LEAD-015): the org's policy of which presets a BoQ or a project's defaults may choose, per kind
@@ -44,10 +45,10 @@ public class PresetPolicy {
     /** Whether the policy lets a new choice take this preset. */
     public static boolean allows(JsonNode policy, PresetCatalog.Head head) {
         JsonNode rule = policy.path(key(head.kind()));
-        return switch (rule.path("allow").asText("any")) {
+        return switch (Lenient.text(rule.path("allow"), "any")) {
             case "firm" -> head.layer() != PresetLayer.SYSTEM;
             case "listed" -> {
-                for (JsonNode id : rule.path("presetIds")) if (id.asText().equals(head.id().toString())) yield true;
+                for (JsonNode id : rule.path("presetIds")) if (Lenient.text(id).equals(head.id().toString())) yield true;
                 yield false;
             }
             default -> true;
@@ -66,7 +67,7 @@ public class PresetPolicy {
             if (version == null || before.contains(version)) continue;
             var head = catalog.head(catalog.version(version).preset());
             if (allows(policy, head)) continue;
-            String mode = policy.path(key(head.kind())).path("allow").asText();
+            String mode = Lenient.text(policy.path(key(head.kind())).path("allow"));
             throw new ApiException(HttpStatus.CONFLICT, "preset_not_allowed",
                     "\"" + head.name() + "\" isn't one of the " + head.kind().getValue().replace('_', ' ')
                             + (mode.equals("firm") ? " presets of this organisation" : " presets this organisation allows") + ".",
@@ -85,7 +86,7 @@ public class PresetPolicy {
         for (var entry : policy.properties()) {
             PresetKind kind = Arrays.stream(PresetKind.values()).filter(k -> key(k).equals(entry.getKey())).findFirst()
                     .orElseThrow(() -> invalid("Unknown preset kind in the policy: " + entry.getKey() + "."));
-            String mode = entry.getValue().path("allow").asText("");
+            String mode = Lenient.text(entry.getValue().path("allow"), "");
             if (!MODES.contains(mode)) throw invalid("A preset policy allows any, firm or listed presets.");
             if (mode.equals("any")) continue;
             var rule = cleaned.putObject(entry.getKey());
@@ -93,7 +94,7 @@ public class PresetPolicy {
             if (mode.equals("listed")) {
                 var ids = rule.putArray("presetIds");
                 var seen = new LinkedHashSet<String>();
-                for (JsonNode id : entry.getValue().path("presetIds")) seen.add(id.asText());
+                for (JsonNode id : entry.getValue().path("presetIds")) seen.add(Lenient.text(id));
                 if (seen.isEmpty()) throw invalid("List at least one preset, or allow any.");
                 if (seen.size() > 200) throw invalid("A policy lists at most 200 presets per kind.");
                 for (String id : seen) {

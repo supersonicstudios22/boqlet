@@ -5,7 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -52,12 +53,12 @@ class ConfirmRequiredRoleTest {
         var signIn = new NativeSignIn(http, db, ORIGIN);
         String tag = UUID.randomUUID().toString().substring(0, 8);
         Cookie lead = signIn.browser("confirm-lead-" + tag + "@example.test", "Confirm Lead");
-        String org = json.readTree(http.perform(signIn.as(post("/api/v1/orgs"), lead)
-                .content("{\"name\":\"Confirm Firm\",\"slug\":\"confirm-" + tag + "\"}")).andReturn().getResponse().getContentAsString()).path("id").asText();
-        String project = json.readTree(http.perform(signIn.as(post("/api/v1/orgs/" + org + "/projects"), lead)
-                .content("{\"name\":\"Confirm\"}")).andReturn().getResponse().getContentAsString()).path("id").asText();
-        String boq = json.readTree(http.perform(signIn.as(post("/api/v1/projects/" + project + "/boqs"), lead)
-                .content("{\"name\":\"Tender\"}")).andReturn().getResponse().getContentAsString()).path("id").asText();
+        String org = Lenient.text(json.readTree(http.perform(signIn.as(post("/api/v1/orgs"), lead)
+                .content("{\"name\":\"Confirm Firm\",\"slug\":\"confirm-" + tag + "\"}")).andReturn().getResponse().getContentAsString()).path("id"));
+        String project = Lenient.text(json.readTree(http.perform(signIn.as(post("/api/v1/orgs/" + org + "/projects"), lead)
+                .content("{\"name\":\"Confirm\"}")).andReturn().getResponse().getContentAsString()).path("id"));
+        String boq = Lenient.text(json.readTree(http.perform(signIn.as(post("/api/v1/projects/" + project + "/boqs"), lead)
+                .content("{\"name\":\"Tender\"}")).andReturn().getResponse().getContentAsString()).path("id"));
         assertThat(boq).isNotEmpty();
         for (String role : new String[]{"estimator", "viewer", "approver"}) {
             String email = "confirm-" + role + "-" + tag + "@example.test";
@@ -69,7 +70,7 @@ class ConfirmRequiredRoleTest {
             var refused = http.perform(signIn.as(post("/api/v1/boqs/" + boq + "/confirm"), person).content("{\"notModelledConfirmed\":true}"))
                     .andReturn().getResponse();
             assertThat(refused.getStatus()).as("%s: %s", role, refused.getContentAsString()).isEqualTo(403);
-            assertThat(json.readTree(refused.getContentAsString()).path("details").path("required").asText()).as(role).isEqualTo("lead");
+            assertThat(Lenient.text(json.readTree(refused.getContentAsString()).path("details").path("required"))).as(role).isEqualTo("lead");
         }
     }
 }

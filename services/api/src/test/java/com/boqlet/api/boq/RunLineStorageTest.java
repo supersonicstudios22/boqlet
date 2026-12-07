@@ -2,16 +2,16 @@ package com.boqlet.api.boq;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.PostgresCopy;
 import com.boqlet.api.db.StoredJson;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,7 +24,7 @@ import java.util.zip.GZIPInputStream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
-import org.openapitools.jackson.nullable.JsonNullableModule;
+import org.openapitools.jackson.nullable.JsonNullableJackson3Module;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -46,9 +46,11 @@ class RunLineStorageTest {
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
     /** The API's mapper as `application.yml` and `JsonConfiguration` make it (nulls left out, unknown properties refused). */
-    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new JsonNullableModule()).registerModule(new JavaTimeModule())
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS).enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    private static final ObjectMapper MAPPER = Lenient.builder().addModule(new JsonNullableJackson3Module())
+            .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS).enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_NULL)
+                    .withContentInclusion(JsonInclude.Include.NON_NULL))
+            .build();
     private static final UUID MODEL = UUID.fromString("0b1c2d3e-4f50-4617-8899-aabbccddeeff");
 
     private static NamedParameterJdbcTemplate named;
@@ -104,7 +106,7 @@ class RunLineStorageTest {
         var lines = MAPPER.createArrayNode();
         for (int i = 0; lines.size() < count; i++) {
             var line = (ObjectNode) duplex.get(i % duplex.size()).deepCopy();
-            if (i >= duplex.size()) line.put("key", line.path("key").asText() + "#" + i);
+            if (i >= duplex.size()) line.put("key", Lenient.text(line.path("key")) + "#" + i);
             lines.add(line);
         }
         return lines;
@@ -118,7 +120,7 @@ class RunLineStorageTest {
             try {
                 return MAPPER.writeValueAsString(views.line(row.getString("view"), row.getString("line"), sortIndex,
                         sortIndex % 3 == 0 ? null : "1." + sortIndex));
-            } catch (IOException e) {
+            } catch (tools.jackson.core.JacksonException e) {
                 throw new IllegalStateException(e);
             }
         });
@@ -142,7 +144,7 @@ class RunLineStorageTest {
             assertThat(trace.path("params").isEmpty()).isTrue();
             for (JsonNode element : trace.path("elements")) {
                 var names = new ArrayList<String>();
-                element.fieldNames().forEachRemaining(names::add);
+                names.addAll(element.propertyNames());
                 assertThat(names).isSubsetOf("guid", "quantity", "model");
             }
         }
@@ -160,8 +162,8 @@ class RunLineStorageTest {
         assertThat(sent.stream().filter(line -> line.contains("\"positionNo\":\"1.")).count()).isEqualTo(100);
         // Read from the summary, not the line: a line whose JSON changed after it was indexed still pages as indexed.
         sql.update("UPDATE run_lines SET line = jsonb_set(line, '{trace,formula}', '\"changed\"') WHERE run_id = ? AND sort_index = 1", run);
-        assertThat(MAPPER.readTree(page(run, RunReads.SUMMARY_COLUMNS).get(1)).path("trace").path("formula").asText())
-                .isEqualTo(MAPPER.readTree(sent.get(1)).path("trace").path("formula").asText()).isNotEqualTo("changed");
+        assertThat(Lenient.text(MAPPER.readTree(page(run, RunReads.SUMMARY_COLUMNS).get(1)).path("trace").path("formula")))
+                .isEqualTo(Lenient.text(MAPPER.readTree(sent.get(1)).path("trace").path("formula"))).isNotEqualTo("changed");
         // The whole trace (include=trace) is written from the line: what the stored view (TF-179) sent.
         List<String> whole = page(run, WHOLE);
         var lines = inflated(150);
@@ -180,7 +182,7 @@ class RunLineStorageTest {
         // As an earlier image indexed it: the line and its view (TF-179), no summary.
         var lines = inflated(90);
         copy.copy("run_lines (run_id, sort_index, line_key, line, view)", rows -> {
-            for (int i = 0; i < lines.size(); i++) rows.add(older, i, lines.get(i).path("key").asText(), lines.get(i), views.render(lines.get(i)));
+            for (int i = 0; i < lines.size(); i++) rows.add(older, i, Lenient.text(lines.get(i).path("key")), lines.get(i), views.render(lines.get(i)));
         });
         assertThat(page(older, RunReads.SUMMARY_COLUMNS)).isEqualTo(page(run, RunReads.SUMMARY_COLUMNS));
         assertThat(page(older, WHOLE)).isEqualTo(page(run, WHOLE));
@@ -204,11 +206,11 @@ class RunLineStorageTest {
                 sql.update("DELETE FROM run_lines WHERE run_id IN (?, ?)", before, after);
                 long started = System.nanoTime();
                 copy.copy("run_lines (run_id, sort_index, line_key, line, view)", rows -> {
-                    for (int i = 0; i < lines.size(); i++) rows.add(before, i, lines.get(i).path("key").asText(), lines.get(i), views.render(lines.get(i)));
+                    for (int i = 0; i < lines.size(); i++) rows.add(before, i, Lenient.text(lines.get(i).path("key")), lines.get(i), views.render(lines.get(i)));
                 });
                 long middle = System.nanoTime();
                 copy.copy("run_lines (run_id, sort_index, line_key, line, summary)", rows -> {
-                    for (int i = 0; i < lines.size(); i++) rows.add(after, i, lines.get(i).path("key").asText(), lines.get(i), views.summary(lines.get(i)));
+                    for (int i = 0; i < lines.size(); i++) rows.add(after, i, Lenient.text(lines.get(i).path("key")), lines.get(i), views.summary(lines.get(i)));
                 });
                 long ended = System.nanoTime();
                 System.out.printf("[G-060] %,d lines, COPY run_lines: line and view %,d ms, line and summary %,d ms%n", count,

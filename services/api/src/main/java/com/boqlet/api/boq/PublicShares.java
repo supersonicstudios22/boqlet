@@ -2,14 +2,12 @@ package com.boqlet.api.boq;
 
 import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.library.PresetCatalog;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.WorkerClient;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -17,6 +15,9 @@ import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 @Service
 class PublicShares {
@@ -194,8 +195,8 @@ class PublicShares {
                 var result = worker.run("export_xlsx", Map.of("jobId", Ids.newId(), "type", "export_xlsx",
                         "orgId", link.org(), "attempt", 1, "contract", "1", "outputPrefix", prefix,
                         "input", Map.of("resultKey", shown.run().resultKey(), "meta", metadata)), ignored -> {});
-                if (!"succeeded".equals(result.path("status").asText())
-                        || !key.equals(result.path("output").path("xlsxKey").asText())) throw unavailable();
+                if (!"succeeded".equals(Lenient.text(result.path("status")))
+                        || !key.equals(Lenient.text(result.path("output").path("xlsxKey")))) throw unavailable();
             } catch (InterruptedException failure) {
                 Thread.currentThread().interrupt();
                 throw unavailable();
@@ -259,7 +260,7 @@ class PublicShares {
                     item.remove(List.of("note", "decisions"));
                     // Review E-28: the model by its place in the share, not its version id.
                     if (item.has("model")) {
-                        String place = models.get(item.path("model").asText());
+                        String place = models.get(Lenient.text(item.path("model")));
                         if (place == null) item.remove("model");
                         else item.put("model", place);
                     }
@@ -313,8 +314,8 @@ class PublicShares {
         var out = new ArrayList<PublicShareModelsInner>();
         int place = 0;
         for (var model : shown.run().snapshot().path("inputs").path("models")) {
-            String version = model.path("modelVersionId").asText();
-            out.add(new PublicShareModelsInner(++place, names.getOrDefault(version, model.path("discipline").asText(""))));
+            String version = Lenient.text(model.path("modelVersionId"));
+            out.add(new PublicShareModelsInner(++place, names.getOrDefault(version, Lenient.text(model.path("discipline"), ""))));
         }
         return out;
     }
@@ -324,7 +325,7 @@ class PublicShares {
         var out = new HashMap<String, String>();
         int place = 0;
         for (var model : shown.run().snapshot().path("inputs").path("models")) {
-            out.put(model.path("modelVersionId").asText(), Integer.toString(++place));
+            out.put(Lenient.text(model.path("modelVersionId")), Integer.toString(++place));
         }
         return out;
     }
@@ -344,8 +345,8 @@ class PublicShares {
         for (var doc : chain) {
             for (String list : List.of("items", "derived")) {
                 for (var rule : doc.path(list)) {
-                    if (rule.path("id").isTextual() && rule.path("label").isTextual() && !rule.path("label").asText().isBlank()) {
-                        out.put(rule.path("id").asText(), rule.path("label").asText());
+                    if (rule.path("id").isString() && rule.path("label").isString() && !Lenient.text(rule.path("label")).isBlank()) {
+                        out.put(Lenient.text(rule.path("id")), Lenient.text(rule.path("label")));
                     }
                 }
             }
@@ -376,15 +377,15 @@ class PublicShares {
         params.forEach((name, param) -> {
             PublicShareSlotsValue.TypeEnum type;
             try {
-                type = PublicShareSlotsValue.TypeEnum.fromValue(param.path("type").asText());
+                type = PublicShareSlotsValue.TypeEnum.fromValue(Lenient.text(param.path("type")));
             } catch (IllegalArgumentException unknown) {
                 return;
             }
-            var slot = new PublicShareSlotsValue(param.path("label").asText(""), type);
-            if (param.path("unit").isTextual()) slot.unit(param.path("unit").asText());
+            var slot = new PublicShareSlotsValue(Lenient.text(param.path("label"), ""), type);
+            if (param.path("unit").isString()) slot.unit(Lenient.text(param.path("unit")));
             if (param.path("optionLabels") instanceof ObjectNode labels) {
                 var texts = new LinkedHashMap<String, String>();
-                labels.properties().forEach(option -> texts.put(option.getKey(), option.getValue().asText()));
+                labels.properties().forEach(option -> texts.put(option.getKey(), Lenient.text(option.getValue())));
                 slot.optionLabels(texts);
             }
             out.put(name, slot);
@@ -395,7 +396,7 @@ class PublicShares {
     private static List<UUID> versions(ShareLinks.Shown shown) {
         var versions = new ArrayList<UUID>();
         for (var model : shown.run().snapshot().path("inputs").path("models")) {
-            versions.add(UUID.fromString(model.path("modelVersionId").asText()));
+            versions.add(UUID.fromString(Lenient.text(model.path("modelVersionId"))));
         }
         return versions;
     }
@@ -425,7 +426,7 @@ class PublicShares {
 
     private static boolean quantityEdited(JsonNode edit) {
         return edit != null && java.util.stream.StreamSupport.stream(edit.path("fields").spliterator(), false)
-                .anyMatch(field -> field.asText().equals("quantity"));
+                .anyMatch(field -> Lenient.text(field).equals("quantity"));
     }
 
     private static boolean enabled(Boolean value) { return Boolean.TRUE.equals(value); }

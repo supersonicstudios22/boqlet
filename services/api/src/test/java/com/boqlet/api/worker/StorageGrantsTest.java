@@ -3,8 +3,7 @@ package com.boqlet.api.worker;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -12,13 +11,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Review D-50: the signed URLs a worker job or rpc gets, built without storage (a signer that names what it signs).
  * Each job type reads exactly its input keys and writes only its own fixed names under its attempt's prefix.
  */
 class StorageGrantsTest {
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = Lenient.mapper();
     private final List<String> signed = new ArrayList<>();
     private final StorageGrants grants = new StorageGrants((method, key, ttl) -> {
         signed.add(method + " " + key + " " + ttl.toMinutes());
@@ -152,12 +153,12 @@ class StorageGrantsTest {
                 "contract", "1", "outputPrefix", "orgs/o/share-links/s/r/v/",
                 "input", Map.of("resultKey", "orgs/o/runs/1/result.json.gz", "meta", Map.of())));
         var sent = mapper.valueToTree(client.signed("export_xlsx", envelope));
-        assertThat(sent.path("jobId").asText()).isEqualTo("j");
+        assertThat(Lenient.text(sent.path("jobId"))).isEqualTo("j");
         assertThat(sent.path("storage").path("get").has("orgs/o/runs/1/result.json.gz")).isTrue();
         assertThat(sent.path("storage").path("put").has("orgs/o/share-links/s/r/v/export.xlsx")).isTrue();
         assertThat(envelope).doesNotContainKey("storage");
         var rpc = mapper.valueToTree(client.signedRpc("lines-read", Map.of("fileKey", "orgs/o/lines/x", "fileName", "a.csv")));
-        assertThat(rpc.path("fileKey").asText()).isEqualTo("orgs/o/lines/x");
+        assertThat(Lenient.text(rpc.path("fileKey"))).isEqualTo("orgs/o/lines/x");
         assertThat(rpc.path("storage").path("get").has("orgs/o/lines/x")).isTrue();
     }
 

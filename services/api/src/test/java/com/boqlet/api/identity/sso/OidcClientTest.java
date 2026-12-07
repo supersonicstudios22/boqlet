@@ -3,7 +3,7 @@ package com.boqlet.api.identity.sso;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import java.net.InetAddress;
 import java.net.URI;
 import java.time.Instant;
@@ -11,6 +11,7 @@ import java.util.Date;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Review D-51: the OIDC client against the in-process test identity provider. The code flow end to end (the
@@ -27,7 +28,7 @@ class OidcClientTest {
     @BeforeAll
     static void start() throws Exception {
         idp = new StubIdentityProvider("boqlet-client", "a client secret for the stub provider");
-        oidc = new OidcClient(new OutboundHttp(true), new ObjectMapper());
+        oidc = new OidcClient(new OutboundHttp(true), Lenient.mapper());
     }
 
     @AfterAll
@@ -97,7 +98,7 @@ class OidcClientTest {
     void aRotatedKeyIsFetchedAgainAtMostEvery30Seconds() throws Exception {
         try (var rotating = new StubIdentityProvider("rotating-client", "a client secret for the rotating provider")) {
             var clock = new MovingClock();
-            var client = new OidcClient(new OutboundHttp(true), new ObjectMapper(), clock);
+            var client = new OidcClient(new OutboundHttp(true), Lenient.mapper(), clock);
             var discovery = client.discover(rotating.issuer());
             client.validate(discovery, rotating.clientId, rotating.idToken(rotating.clientId, "n", b -> {}), "n");
             assertThat(rotating.jwksFetches.get()).isEqualTo(1);
@@ -146,7 +147,7 @@ class OidcClientTest {
     void discoveryMustNameTheConfiguredIssuer() {
         assertThatThrownBy(() -> oidc.discover(idp.issuer().replace("/realms/test", "/realms/other")))
                 .isInstanceOf(OidcClient.Refused.class);
-        assertThatThrownBy(() -> new OidcClient(new OutboundHttp(false), new ObjectMapper()).discover(idp.issuer()))
+        assertThatThrownBy(() -> new OidcClient(new OutboundHttp(false), Lenient.mapper()).discover(idp.issuer()))
                 .isInstanceOfSatisfying(OidcClient.Refused.class, refused -> assertThat(refused.getMessage()).contains("https"));
     }
 

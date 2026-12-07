@@ -9,10 +9,11 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.worker.WorkerClient;
 import com.boqlet.contract.model.ParamRename;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -68,7 +69,7 @@ class RenameParamTakenTest {
                 + "\"items\":[{\"id\":\"walls\",\"quantity\":\"p.wall_unit\"}]}";
         var refused = refused(send(post("/api/v1/presets/rename-param"),
                 "{\"doc\":" + doc + ",\"from\":\"wall_unit\",\"to\":\"wall_surface\"}"), 409, "id_taken");
-        assertThat(refused.path("message").asText()).contains("wall_surface");
+        assertThat(Lenient.text(refused.path("message"))).contains("wall_surface");
         verifyNoInteractions(worker);
 
         when(worker.rpc(eq("rename-param"), any(), eq(ParamRename.class))).thenReturn(new ParamRename());
@@ -95,7 +96,7 @@ class RenameParamTakenTest {
         String parents = ",\"parentVersionIds\":[\"" + parent + "\"]";
         var refused = refused(send(post("/api/v1/presets/rename-param"),
                 "{\"doc\":" + doc + ",\"from\":\"own_slot\",\"to\":\"" + inherited + "\"" + parents + "}"), 409, "id_taken");
-        assertThat(refused.path("message").asText()).contains(inherited);
+        assertThat(Lenient.text(refused.path("message"))).contains(inherited);
         verifyNoInteractions(worker);
 
         when(worker.rpc(eq("rename-param"), any(), eq(ParamRename.class))).thenReturn(new ParamRename());
@@ -109,7 +110,7 @@ class RenameParamTakenTest {
         db.update("DELETE FROM native_auth_limits");
         signIn = new NativeSignIn(http, db, ORIGIN);
         session = signIn.browser(name + "-" + tag + "@example.test", "Test Person");
-        return ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id").asText();
+        return Lenient.text(ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id"));
     }
 
     private MockHttpServletResponse send(MockHttpServletRequestBuilder request, String body) throws Exception {
@@ -123,7 +124,7 @@ class RenameParamTakenTest {
 
     private JsonNode refused(MockHttpServletResponse response, int status, String code) throws Exception {
         var error = ok(response, status);
-        assertThat(error.path("code").asText()).as(response.getContentAsString()).isEqualTo(code);
+        assertThat(Lenient.text(error.path("code"))).as(response.getContentAsString()).isEqualTo(code);
         return error;
     }
 }

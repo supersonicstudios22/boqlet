@@ -5,8 +5,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,10 +70,10 @@ class ReviewWithdrawTest {
         signIn = new NativeSignIn(http, db, ORIGIN);
         tag = UUID.randomUUID().toString().substring(0, 8);
         owner = signIn.browser("owner-" + tag + "@example.test", "Review Owner");
-        org = send(owner, post("/api/v1/orgs"), "{\"name\":\"Review Firm\",\"slug\":\"review-" + tag + "\"}", 201).path("id").asText();
+        org = Lenient.text(send(owner, post("/api/v1/orgs"), "{\"name\":\"Review Firm\",\"slug\":\"review-" + tag + "\"}", 201).path("id"));
         db.update("UPDATE subscriptions SET plan_id = 'team' WHERE org_id = ?::uuid", org);
-        project = send(owner, post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Review\"}", 201).path("id").asText();
-        String boq = send(owner, post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}", 201).path("id").asText();
+        project = Lenient.text(send(owner, post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Review\"}", 201).path("id"));
+        String boq = Lenient.text(send(owner, post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}", 201).path("id"));
         revision = db.queryForObject("SELECT current_revision_id::text FROM boqs WHERE id = ?::uuid", String.class, boq);
         estimator = member("estimator", "estimator");
         chosen = member("chosen", "approver");
@@ -83,14 +84,14 @@ class ReviewWithdrawTest {
 
     @Test
     void anApproverWhoWasNotChosenCannotWithdrawTheReview() throws Exception {
-        assertThat(permissions(notChosen).path("withdraw").asBoolean()).as("withdraw offered to the approver who was not asked").isFalse();
+        assertThat(Lenient.asBoolean(permissions(notChosen).path("withdraw"))).as("withdraw offered to the approver who was not asked").isFalse();
 
         var refused = reopen(notChosen);
 
         assertThat(refused.getStatus()).as(refused.getContentAsString()).isEqualTo(403);
         var error = json.readTree(refused.getContentAsString());
-        assertThat(error.path("code").asText()).isEqualTo("not_chosen_reviewer");
-        assertThat(error.path("details").path("required").asText()).isEqualTo("approver");
+        assertThat(Lenient.text(error.path("code"))).isEqualTo("not_chosen_reviewer");
+        assertThat(Lenient.text(error.path("details").path("required"))).isEqualTo("approver");
         assertThat(status()).isEqualTo("in_review");
     }
 
@@ -99,7 +100,7 @@ class ReviewWithdrawTest {
     void anApproverWhoWasNotChosenCannotWithdrawAnApprovedVersion() throws Exception {
         db.update("UPDATE boq_revisions SET status = 'approved', approved_by = ?, approved_at = now() WHERE id = ?::uuid", user("chosen"), revision);
 
-        assertThat(permissions(notChosen).path("withdraw").asBoolean()).isFalse();
+        assertThat(Lenient.asBoolean(permissions(notChosen).path("withdraw"))).isFalse();
         assertThat(reopen(notChosen).getStatus()).isEqualTo(403);
         assertThat(status()).isEqualTo("approved");
     }
@@ -107,7 +108,7 @@ class ReviewWithdrawTest {
     @Test
     void theChosenReviewerAndTheSubmittersSideStillWithdraw() throws Exception {
         for (Cookie who : new Cookie[]{chosen, estimator, owner}) {
-            assertThat(permissions(who).path("withdraw").asBoolean()).isTrue();
+            assertThat(Lenient.asBoolean(permissions(who).path("withdraw"))).isTrue();
             var done = reopen(who);
             assertThat(done.getStatus()).as(done.getContentAsString()).isEqualTo(200);
             assertThat(status()).isEqualTo("draft");
@@ -120,7 +121,7 @@ class ReviewWithdrawTest {
     void withTheOptionOffAnyApproverWithdraws() throws Exception {
         policy(false);
 
-        assertThat(permissions(notChosen).path("withdraw").asBoolean()).isTrue();
+        assertThat(Lenient.asBoolean(permissions(notChosen).path("withdraw"))).isTrue();
         assertThat(reopen(notChosen).getStatus()).isEqualTo(200);
         assertThat(status()).isEqualTo("draft");
     }

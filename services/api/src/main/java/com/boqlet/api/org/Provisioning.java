@@ -5,13 +5,13 @@ import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.contract.model.OrgRole;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Review D-51: memberships an identity provider gives and takes, without an inviting person: an SSO sign-in that adds

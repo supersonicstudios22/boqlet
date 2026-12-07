@@ -9,9 +9,10 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,8 +68,8 @@ class ManualFormulaTest {
     @BeforeEach
     void aBoq() throws Exception {
         String org = newOrg("formulas");
-        String project = ok(send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Formulas\"}"), 201).path("id").asText();
-        boq = ok(send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}"), 201).path("id").asText();
+        String project = Lenient.text(ok(send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Formulas\"}"), 201).path("id"));
+        boq = Lenient.text(ok(send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}"), 201).path("id"));
         // The engine's answer for the formulas it is sent: `1 +* 2` can't be read, anything else can.
         when(worker.rpc(eq("expr-check"), anyMap(), any())).thenAnswer(call -> {
             var results = json.createArrayNode();
@@ -82,17 +83,17 @@ class ManualFormulaTest {
     @Test
     void aFormulaTheEngineCannotReadIsRefusedOnAddChangeAndBatch() throws Exception {
         var refused = refused(send(post("/api/v1/boqs/" + boq + "/manual-items"), item("bad", "\"formula\":\"1 +* 2\"")), 400, "invalid_formula");
-        assertThat(refused.path("details").path("items").get(0).path("id").asText()).isEqualTo("bad");
-        assertThat(refused.path("details").path("items").get(0).path("formula").asText()).isEqualTo("1 +* 2");
-        assertThat(refused.path("details").path("problems").get(0).asText()).contains("Unexpected");
-        assertThat(refused.path("message").asText()).contains("bad");
+        assertThat(Lenient.text(refused.path("details").path("items").get(0).path("id"))).isEqualTo("bad");
+        assertThat(Lenient.text(refused.path("details").path("items").get(0).path("formula"))).isEqualTo("1 +* 2");
+        assertThat(Lenient.text(refused.path("details").path("problems").get(0))).contains("Unexpected");
+        assertThat(Lenient.text(refused.path("message"))).contains("bad");
 
         var batch = refused(send(post("/api/v1/boqs/" + boq + "/overrides/batch"),
                 "{\"manualItems\":[" + item("fine", "\"formula\":\"2 * 3\"") + "," + item("bad", "\"formula\":\"1 +* 2\"") + "]}"), 400, "invalid_formula");
         assertThat(batch.path("details").path("items")).hasSize(1);
         assertThat(db.queryForObject("SELECT count(*) FROM manual_items WHERE boq_id = ?::uuid", Integer.class, boq)).as("nothing stored").isZero();
 
-        String id = ok(send(post("/api/v1/boqs/" + boq + "/manual-items"), item("fine", "\"formula\":\"2 * 3\"")), 201).path("id").asText();
+        String id = Lenient.text(ok(send(post("/api/v1/boqs/" + boq + "/manual-items"), item("fine", "\"formula\":\"2 * 3\"")), 201).path("id"));
         refused(send(patch("/api/v1/manual-items/" + id), item("fine", "\"formula\":\"1 +* 2\"")), 400, "invalid_formula");
         assertThat(db.queryForObject("SELECT item->'item'->>'formula' FROM manual_items WHERE id = ?::uuid", String.class, id)).isEqualTo("2 * 3");
     }
@@ -112,7 +113,7 @@ class ManualFormulaTest {
         db.update("DELETE FROM native_auth_limits");
         signIn = new NativeSignIn(http, db, ORIGIN);
         session = signIn.browser(name + "-" + tag + "@example.test", "Test Person");
-        return ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id").asText();
+        return Lenient.text(ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id"));
     }
 
     private MockHttpServletResponse send(MockHttpServletRequestBuilder request, String body) throws Exception {
@@ -126,7 +127,7 @@ class ManualFormulaTest {
 
     private JsonNode refused(MockHttpServletResponse response, int status, String code) throws Exception {
         var error = ok(response, status);
-        assertThat(error.path("code").asText()).as(response.getContentAsString()).isEqualTo(code);
+        assertThat(Lenient.text(error.path("code"))).as(response.getContentAsString()).isEqualTo(code);
         return error;
     }
 }

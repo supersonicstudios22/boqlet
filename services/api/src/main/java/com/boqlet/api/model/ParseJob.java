@@ -1,16 +1,17 @@
 package com.boqlet.api.model;
 
 import com.boqlet.api.audit.AuditWriter;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.realtime.Notifications;
 import com.boqlet.api.worker.JobHandler;
 import com.boqlet.api.worker.Jobs;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 @Component
 class ParseJob implements JobHandler {
@@ -53,12 +54,12 @@ class ParseJob implements JobHandler {
             if (failed == 1) {
                 audit.record(new RequestContext(attempt.actor(), null, attempt.org(), null), AuditWriter.ActorKind.SYSTEM,
                         attempt.project(), "model_version.failed", "modelVersion", attempt.subject(),
-                        json.object(Map.of("code", error.path("code").asText(), "jobId", attempt.id().toString())));
+                        json.object(Map.of("code", Lenient.text(error.path("code")), "jobId", attempt.id().toString())));
             }
             return Map.of("modelVersionId", attempt.subject());
         }
         var output = result.path("output");
-        String sha = output.path("sha256").asText();
+        String sha = Lenient.text(output.path("sha256"));
         var summary = json.object(output.path("summary"));
         summary.remove(java.util.List.of("fileName", "sizeBytes"));
         JsonNode artifacts = output.path("artifacts");
@@ -78,10 +79,10 @@ class ParseJob implements JobHandler {
      * Timeouts are `parse_timeout`; the worker's and the backend's own failures (`worker_lost`,
      * `engine_unavailable`, `engine_process_failed`, `engine_error`, `invalid_input`, `ingestion_failed`...) are `parse_error`.
      */
-    static com.fasterxml.jackson.databind.node.ObjectNode versionError(JsonNode error) {
-        var out = error != null && error.isObject() ? ((com.fasterxml.jackson.databind.node.ObjectNode) error).deepCopy()
-                : com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
-        String code = out.path("code").asText("");
+    static tools.jackson.databind.node.ObjectNode versionError(JsonNode error) {
+        var out = error != null && error.isObject() ? ((tools.jackson.databind.node.ObjectNode) error).deepCopy()
+                : tools.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        String code = Lenient.text(out.path("code"), "");
         String mapped = VERSION_ERRORS.contains(code) ? code
                 : java.util.Set.of("engine_timeout", "job_timeout", "timeout").contains(code) ? "parse_timeout" : "parse_error";
         if (!mapped.equals(code)) out.put("cause", code).put("code", mapped);
@@ -117,7 +118,7 @@ class ParseJob implements JobHandler {
         if (updated != 1) return false;
         // "detect": the first parsed version's guess becomes the model's discipline (F03 §1), when it is one of
         // the disciplines; a guess that isn't ("unknown", "mixed", "infrastructure") becomes architecture (TF-128).
-        String guess = summary.path("disciplineGuess").asText("");
+        String guess = Lenient.text(summary.path("disciplineGuess"), "");
         database.update("UPDATE models SET discipline = ? WHERE id = ? AND discipline = 'detect'",
                 Models.disciplines(database, org).contains(guess) ? guess : "architecture", model);
         database.update("""
@@ -171,7 +172,7 @@ class ParseJob implements JobHandler {
         }
         String prefix = attempt.attemptPrefix();
         for (String name : new String[]{"parsedKey", "meshesKey", "sceneKey", "geometryKey"}) {
-            if (!artifacts.path(name).asText().startsWith(prefix)) {
+            if (!Lenient.text(artifacts.path(name)).startsWith(prefix)) {
                 throw new IllegalStateException("The model artifact is outside the organisation.");
             }
         }

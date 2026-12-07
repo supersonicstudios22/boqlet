@@ -1,12 +1,12 @@
 package com.boqlet.api.boq;
 
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.library.PresetCatalog;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.Jobs;
 import com.boqlet.contract.model.EditsImportReport;
 import com.boqlet.contract.model.Job;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -18,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.JsonNode;
 
 @Service
 class ImportEdits {
@@ -82,10 +83,10 @@ class ImportEdits {
     private Map<String, List<String>> codeLists(RunCatalog.Entry run) {
         var out = new LinkedHashMap<String, List<String>>();
         for (JsonNode id : run.snapshot().path("inputs").path("classificationVersionIds")) {
-            JsonNode list = catalog.version(UUID.fromString(id.asText())).doc().path("codeList");
+            JsonNode list = catalog.version(UUID.fromString(Lenient.text(id))).doc().path("codeList");
             var codes = new ArrayList<String>();
-            for (JsonNode code : list.path("codes")) codes.add(code.path("code").asText());
-            out.put(list.path("id").asText(), codes);
+            for (JsonNode code : list.path("codes")) codes.add(Lenient.text(code.path("code")));
+            out.put(Lenient.text(list.path("id")), codes);
         }
         return out;
     }

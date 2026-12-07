@@ -1,12 +1,13 @@
 package com.boqlet.api.boq;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.PostgresCopy;
 import com.boqlet.api.worker.JobHandler;
 import com.boqlet.api.worker.Jobs;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 @Component
 class DiffJob implements JobHandler {
@@ -26,7 +27,7 @@ class DiffJob implements JobHandler {
     @Override
     public Map<String, Object> finished(Jobs.Attempt attempt, String status, JsonNode result) {
         if (!status.equals("succeeded")) return null;
-        String key = result.path("output").path("diffKey").asText();
+        String key = Lenient.text(result.path("output").path("diffKey"));
         if (!key.equals(attempt.attemptPrefix() + "diff.json.gz")) throw new IllegalStateException("Unexpected diff artifact key.");
         JsonNode diff = artifacts.read(key);
         copy.copy("diff_lines (diff_id, seq, row_data)", rows -> {

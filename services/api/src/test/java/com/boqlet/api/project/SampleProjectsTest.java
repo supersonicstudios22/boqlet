@@ -2,6 +2,7 @@ package com.boqlet.api.project;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.boqlet.api.db.Lenient;
 import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 
@@ -14,15 +15,15 @@ class SampleProjectsTest {
     @Test
     void theExampleAnswerCarriesTheQuestionItAnswers() {
         var question = SampleProjects.exampleQuestion();
-        assertThat(question.path("id").asText()).isEqualTo(SampleProjects.EXAMPLE_QUESTION_ID);
-        assertThat(question.path("kind").asText()).isEqualTo("contradiction");
-        assertThat(question.path("code").asText()).isEqualTo("question.contradiction");
-        assertThat(question.path("params").path("quantity").asText()).isEqualTo("thickness");
-        assertThat(question.path("message").asText()).isNotBlank();
-        assertThat(question.path("answer").path("kind").asText()).isEqualTo("choice");
+        assertThat(Lenient.text(question.path("id"))).isEqualTo(SampleProjects.EXAMPLE_QUESTION_ID);
+        assertThat(Lenient.text(question.path("kind"))).isEqualTo("contradiction");
+        assertThat(Lenient.text(question.path("code"))).isEqualTo("question.contradiction");
+        assertThat(Lenient.text(question.path("params").path("quantity"))).isEqualTo("thickness");
+        assertThat(Lenient.text(question.path("message"))).isNotBlank();
+        assertThat(Lenient.text(question.path("answer").path("kind"))).isEqualTo("choice");
         var reported = new ArrayList<String>();
         question.path("answer").path("options").forEach(option -> {
-            if (option.path("value").asText().equals("reported")) reported.add(option.path("label").asText());
+            if (Lenient.text(option.path("value")).equals("reported")) reported.add(Lenient.text(option.path("label")));
         });
         assertThat(reported).singleElement().asString().isNotBlank();
         assertThat(question.has("affectedLines")).as("the lines depend on the rule set; a run names them").isFalse();

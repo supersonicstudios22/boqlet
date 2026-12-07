@@ -5,8 +5,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -63,10 +64,10 @@ class PastPlanEndTest {
 
         var pass = refused(send(put("/api/v1/admin/orgs/" + org + "/subscription"), "{\"planId\":\"professional\",\"endsAt\":\"" + anHourAgo
                 + "\",\"fallbackPlanId\":\"free\",\"reason\":\"a pass that is over\"}"), 400, "invalid_body");
-        assertThat(pass.path("details").path("field").asText()).isEqualTo("endsAt");
+        assertThat(Lenient.text(pass.path("details").path("field"))).isEqualTo("endsAt");
         var trial = refused(send(put("/api/v1/admin/orgs/" + org + "/subscription"), "{\"planId\":\"professional\",\"trialEndsAt\":\"" + anHourAgo
                 + "\",\"reason\":\"a trial that is over\"}"), 400, "invalid_body");
-        assertThat(trial.path("details").path("field").asText()).isEqualTo("trialEndsAt");
+        assertThat(Lenient.text(trial.path("details").path("field"))).isEqualTo("trialEndsAt");
         assertThat(subscription(org)).as("the plan was not changed either").isEqualTo(before);
         assertThat(db.queryForObject("SELECT count(*) FROM audit_events WHERE org_id = ?::uuid AND action LIKE 'org.p%_changed'", Integer.class, org)).isZero();
 
@@ -86,7 +87,7 @@ class PastPlanEndTest {
         db.update("DELETE FROM native_auth_limits");
         signIn = new NativeSignIn(http, db, ORIGIN);
         session = signIn.browser(name + "-" + tag + "@example.test", "Test Person");
-        return ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id").asText();
+        return Lenient.text(ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id"));
     }
 
     private MockHttpServletResponse send(MockHttpServletRequestBuilder request, String body) throws Exception {
@@ -100,7 +101,7 @@ class PastPlanEndTest {
 
     private JsonNode refused(MockHttpServletResponse response, int status, String code) throws Exception {
         var error = ok(response, status);
-        assertThat(error.path("code").asText()).as(response.getContentAsString()).isEqualTo(code);
+        assertThat(Lenient.text(error.path("code"))).as(response.getContentAsString()).isEqualTo(code);
         return error;
     }
 }

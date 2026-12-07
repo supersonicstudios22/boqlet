@@ -4,8 +4,6 @@ import com.boqlet.api.db.Ids;
 import com.boqlet.api.extension.CoreEvents;
 import com.boqlet.api.extension.CoreModules;
 import com.boqlet.api.http.RequestContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.MDC;
@@ -13,6 +11,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 @Service
 public class AuditWriter {

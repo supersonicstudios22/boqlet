@@ -4,9 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,15 +68,15 @@ class OverLimitBoqInputsTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("models-" + tag + "@example.test", "Models Lead");
         user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "models-" + tag + "@example.test");
-        org = send(post("/api/v1/orgs").content("{\"name\":\"Models Firm\",\"slug\":\"models-" + tag + "\"}"), 201).path("id").asText();
-        project = send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Models\"}"), 201).path("id").asText();
+        org = Lenient.text(send(post("/api/v1/orgs").content("{\"name\":\"Models Firm\",\"slug\":\"models-" + tag + "\"}"), 201).path("id"));
+        project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Models\"}"), 201).path("id"));
         var models = new ArrayList<String>();
         for (int i = 1; i <= 4; i++) models.add(model("Model " + i));
 
         limit(3);
         var boq = send(post("/api/v1/projects/" + project + "/boqs").content(
                 "{\"name\":\"Three\",\"inputs\":{\"models\":" + models.subList(0, 3) + "}}"), 201);
-        String revision = boq.path("currentRevision").path("id").asText();
+        String revision = Lenient.text(boq.path("currentRevision").path("id"));
 
         // The plan is lowered: the BoQ has three models where one is allowed.
         limit(1);
@@ -87,8 +88,8 @@ class OverLimitBoqInputsTest {
         assertThat(swapped.path("inputs").path("models")).as("one model swapped for another").hasSize(2);
 
         var more = refused(patch("/api/v1/revisions/" + revision).content("{\"inputs\":{\"models\":" + models.subList(0, 3) + "}}"));
-        assertThat(more.path("current").asInt()).isEqualTo(3);
-        assertThat(more.path("max").asInt()).isEqualTo(1);
+        assertThat(Lenient.asInt(more.path("current"))).isEqualTo(3);
+        assertThat(Lenient.asInt(more.path("max"))).isEqualTo(1);
         refused(post("/api/v1/revisions/" + revision + "/runs"));
         refused(post("/api/v1/projects/" + project + "/boqs").content("{\"name\":\"Two\",\"inputs\":{\"models\":" + models.subList(0, 2) + "}}"));
     }
@@ -112,8 +113,8 @@ class OverLimitBoqInputsTest {
 
     private JsonNode refused(MockHttpServletRequestBuilder request) throws Exception {
         var error = send(request, 402);
-        assertThat(error.path("code").asText()).isEqualTo("limit_reached");
-        assertThat(error.path("details").path("limit").asText()).isEqualTo("maxModelsPerBoq");
+        assertThat(Lenient.text(error.path("code"))).isEqualTo("limit_reached");
+        assertThat(Lenient.text(error.path("details").path("limit"))).isEqualTo("maxModelsPerBoq");
         return error.path("details");
     }
 

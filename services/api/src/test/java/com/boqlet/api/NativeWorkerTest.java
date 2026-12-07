@@ -10,11 +10,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.maintenance.Maintenance;
 import com.boqlet.api.db.Ids;
 import com.boqlet.api.storage.ObjectStorage;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -256,17 +257,17 @@ class NativeWorkerTest {
         String base = "/api/v1/model-versions/" + version;
         http.perform(auth(post(base + "/complete"), cookie)).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("upload_missing"));
-        var put = HttpRequest.newBuilder(URI.create(staged.path("upload").path("url").asText()))
+        var put = HttpRequest.newBuilder(URI.create(Lenient.text(staged.path("upload").path("url"))))
                 .PUT(HttpRequest.BodyPublishers.ofFile(fixture)).timeout(Duration.ofSeconds(30)).build();
         assertThat(NETWORK.send(put, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(200);
         var queued = perform(post(base + "/complete"), cookie, 200);
-        String job = queued.path("parseJobId").asText();
+        String job = Lenient.text(queued.path("parseJobId"));
         assertThat(job).isNotBlank();
-        assertThat(perform(post(base + "/complete"), cookie, 200).path("parseJobId").asText()).isEqualTo(job);
+        assertThat(Lenient.text(perform(post(base + "/complete"), cookie, 200).path("parseJobId"))).isEqualTo(job);
         awaitJob(job, cookie);
         var ready = perform(get(base), cookie, 200);
-        assertThat(ready.path("status").asText()).isEqualTo("ready");
-        assertThat(ready.path("summary").path("elementCount").asInt()).isGreaterThan(100);
+        assertThat(Lenient.text(ready.path("status"))).isEqualTo("ready");
+        assertThat(Lenient.asInt(ready.path("summary").path("elementCount"))).isGreaterThan(100);
         assertThat(perform(get(base + "/scene"), cookie, 200).path("elements").size()).isGreaterThan(100);
         var redirect = http.perform(auth(get(base + "/geometry"), cookie)).andExpect(status().isFound())
                 .andReturn().getResponse().getHeader("Location");
@@ -289,22 +290,22 @@ class NativeWorkerTest {
         Path fixture = ROOT.resolve("fixtures/ifc/Ifc2x3_Duplex_Architecture_v2.ifc");
         var staged = perform(post("/api/v1/models/" + model + "/versions")
                 .content("{\"fileName\":\"Duplex-v2.ifc\",\"sizeBytes\":" + java.nio.file.Files.size(fixture) + "}"), cookie, 201);
-        var put = HttpRequest.newBuilder(URI.create(staged.path("upload").path("url").asText()))
+        var put = HttpRequest.newBuilder(URI.create(Lenient.text(staged.path("upload").path("url"))))
                 .PUT(HttpRequest.BodyPublishers.ofFile(fixture)).timeout(Duration.ofSeconds(30)).build();
         assertThat(NETWORK.send(put, HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(200);
         String version = id(staged.path("version"));
         var queued = perform(post("/api/v1/model-versions/" + version + "/complete"), cookie, 200);
-        awaitJob(queued.path("parseJobId").asText(), cookie);
+        awaitJob(Lenient.text(queued.path("parseJobId")), cookie);
         var versions = perform(get("/api/v1/models/" + model), cookie, 200);
-        assertThat(versions.path("latestVersion").path("id").asText()).isEqualTo(version);
+        assertThat(Lenient.text(versions.path("latestVersion").path("id"))).isEqualTo(version);
         var notification = perform(get("/api/v1/notifications"), cookie, 200).path("items");
         assertThat(java.util.stream.StreamSupport.stream(notification.spliterator(), false)
-                .anyMatch(item -> item.path("kind").asText().equals("boq.new_version_available"))).isTrue();
+                .anyMatch(item -> Lenient.text(item.path("kind")).equals("boq.new_version_available"))).isTrue();
         var boq = perform(get("/api/v1/projects/" + project + "/boqs"), cookie, 200).get(0);
         var revision = boq.path("currentRevision");
         String revisionPath = "/api/v1/revisions/" + id(revision);
         String before = id(revision.path("currentRun"));
-        var modelInput = (com.fasterxml.jackson.databind.node.ObjectNode) revision.path("inputs").path("models").get(0).deepCopy();
+        var modelInput = (tools.jackson.databind.node.ObjectNode) revision.path("inputs").path("models").get(0).deepCopy();
         modelInput.remove("newerVersionAvailable");
         modelInput.put("modelVersionId", version);
         var body = json.createObjectNode();
@@ -315,7 +316,7 @@ class NativeWorkerTest {
         awaitJob(id(started.path("job")), cookie);
         var comparison = perform(post("/api/v1/runs/" + id(started.path("run")) + "/compare")
                 .content("{\"againstRunId\":\"" + before + "\"}"), cookie, 202);
-        var diffId = awaitJob(id(comparison), cookie).path("output").path("diffId").asText();
+        var diffId = Lenient.text(awaitJob(id(comparison), cookie).path("output").path("diffId"));
         var diff = perform(get("/api/v1/diffs/" + diffId + "/elements"), cookie, 200);
         assertThat(diff.path("items").size()).isEqualTo(3);
     }
@@ -345,7 +346,7 @@ class NativeWorkerTest {
                 Integer.class, big)).isZero();
         String path = "/api/v1/runs/" + big + "/lines";
         var all = perform(get(path + "?limit=20000"), cookie, 200);
-        assertThat(all.path("total").asInt()).isEqualTo(lines * 500);
+        assertThat(Lenient.asInt(all.path("total"))).isEqualTo(lines * 500);
         var tail = perform(get(path + "?limit=500&cursor=" + (lines * 500 - 500)), cookie, 200).path("items");
         var end = perform(get(path + "?limit=20000&cursor=20000"), cookie, 200).path("items");
         assertThat(tail.size()).isEqualTo(500);
@@ -367,10 +368,10 @@ class NativeWorkerTest {
         // The same lines, numbers and order as reading the whole run.
         for (int i = 0; i < 500; i++) {
             var expected = end.get(end.size() - 500 + i);
-            assertThat(tail.get(i).path("key").asText()).isEqualTo(expected.path("key").asText());
-            assertThat(tail.get(i).path("positionNo").asText()).isEqualTo(expected.path("positionNo").asText()).isNotBlank();
+            assertThat(Lenient.text(tail.get(i).path("key"))).isEqualTo(Lenient.text(expected.path("key")));
+            assertThat(Lenient.text(tail.get(i).path("positionNo"))).isEqualTo(Lenient.text(expected.path("positionNo"))).isNotBlank();
         }
-        assertThat(all.path("items").get(0).path("positionNo").asText()).isNotBlank();
+        assertThat(Lenient.text(all.path("items").get(0).path("positionNo"))).isNotBlank();
         verifyGroupPagesNumbered(big, cookie, all.path("items"), end);
         // What a page costs beyond its own lines must not grow with the run: numbering every line and reading
         // the lines skipped by the offset made a one-line page at line 20,000 take about 0.7 s.
@@ -401,26 +402,26 @@ class NativeWorkerTest {
      */
     private void verifyGroupPagesNumbered(java.util.UUID run, Cookie cookie, JsonNode... wholeRun) throws Exception {
         var numbers = new java.util.HashMap<String, String>();
-        for (var part : wholeRun) for (var line : part) numbers.put(line.path("key").asText(), line.path("positionNo").asText());
+        for (var part : wholeRun) for (var line : part) numbers.put(Lenient.text(line.path("key")), Lenient.text(line.path("positionNo")));
         // By the run's classification when its lines are coded (the sheet's default), else by storey (`~storey`).
         var classifications = perform(get("/api/v1/runs/" + run), cookie, 200).path("classifications");
-        String system = classifications.isEmpty() ? "~storey" : classifications.get(0).path("id").asText();
+        String system = classifications.isEmpty() ? "~storey" : Lenient.text(classifications.get(0).path("id"));
         String path = "/api/v1/runs/" + run + "/lines";
         var groups = perform(get(path).param("groupBy", system).param("level", "1"), cookie, 200).path("groups");
         assertThat(groups.size()).isPositive();
-        String group = groups.get(0).path("path").asText();
+        String group = Lenient.text(groups.get(0).path("path"));
         var section = perform(get(path).param("groupBy", system).param("level", "1").param("groupPath", group).param("limit", "500"), cookie, 200).path("items");
         assertThat(section.size()).isPositive();
         // A word of the group's first line: the search keeps it and maybe others of the group.
-        String description = section.get(0).path("description").asText().strip();
+        String description = Lenient.text(section.get(0).path("description")).strip();
         String word = (description.contains(" ") ? description.substring(0, description.indexOf(' ')) : description).toLowerCase(java.util.Locale.ROOT);
         var searched = perform(get(path).param("groupBy", system).param("level", "1").param("groupPath", group).param("q", word).param("limit", "500"), cookie, 200).path("items");
         assertThat(searched.size()).isPositive();
         for (var page : java.util.List.of(searched, section)) {
             for (var line : page) {
-                String key = line.path("key").asText();
-                assertThat(line.path("positionNo").asText()).as("No. of %s in group %s", key, group).isEqualTo(numbers.get(key));
-                if (!line.path("excluded").asBoolean()) assertThat(line.path("positionNo").asText()).as("No. of %s", key).isNotBlank();
+                String key = Lenient.text(line.path("key"));
+                assertThat(Lenient.text(line.path("positionNo"))).as("No. of %s in group %s", key, group).isEqualTo(numbers.get(key));
+                if (!Lenient.asBoolean(line.path("excluded"))) assertThat(Lenient.text(line.path("positionNo"))).as("No. of %s", key).isNotBlank();
             }
         }
     }
@@ -475,15 +476,15 @@ class NativeWorkerTest {
         // manual lines, which made up 92 % of the result and carry no elements: a run of 50,000 such lines took
         // 4.7 s while the inflated Duplex run of the same size took 33-43 s (385,164 links against 33,900).
         var source = new java.util.ArrayList<JsonNode>();
-        for (JsonNode line : result.path("lines")) if (!"manual".equals(line.path("source").asText())) source.add(line);
+        for (JsonNode line : result.path("lines")) if (!"manual".equals(Lenient.text(line.path("source")))) source.add(line);
         assertThat(source).as("the Duplex's lines in the perf run").hasSizeGreaterThan(20);
         var lines = json.createArrayNode();
         for (int i = 0; lines.size() < 50_000; i++) {
-            var line = ((com.fasterxml.jackson.databind.node.ObjectNode) source.get(i % source.size()).deepCopy());
-            line.put("key", line.path("key").asText() + "#" + i);
+            var line = ((tools.jackson.databind.node.ObjectNode) source.get(i % source.size()).deepCopy());
+            line.put("key", Lenient.text(line.path("key")) + "#" + i);
             lines.add(line);
         }
-        ((com.fasterxml.jackson.databind.node.ObjectNode) result).set("lines", lines);
+        ((tools.jackson.databind.node.ObjectNode) result).set("lines", lines);
         var bytes = new java.io.ByteArrayOutputStream();
         try (var gzip = new java.util.zip.GZIPOutputStream(bytes)) {
             json.writeValue(gzip, result);
@@ -828,13 +829,13 @@ class NativeWorkerTest {
         String models = "/api/v1/projects/" + project + "/models";
         var model = perform(get(models), cookie, 200).get(0);
         var version = perform(get("/api/v1/models/" + id(model) + "/versions"), cookie, 200).get(0);
-        awaitJob(version.path("parseJobId").asText(), cookie);
+        awaitJob(Lenient.text(version.path("parseJobId")), cookie);
         String boqs = "/api/v1/projects/" + project + "/boqs";
         for (int poll = 0; poll < 80; poll++) {
             var items = perform(get(boqs), cookie, 200);
             if (!items.isEmpty()) {
                 var run = items.get(0).path("currentRevision").path("currentRun");
-                if (java.util.Set.of("complete", "needs_input").contains(run.path("status").asText())) {
+                if (java.util.Set.of("complete", "needs_input").contains(Lenient.text(run.path("status")))) {
                     var after = perform(get(orgPath + "/entitlements"), cookie, 200).path("usage");
                     assertThat(after.path("activeProjects")).isEqualTo(before.path("activeProjects"));
                     assertThat(after.path("processingMinutesThisMonth")).isEqualTo(before.path("processingMinutesThisMonth"));
@@ -845,9 +846,9 @@ class NativeWorkerTest {
                     assertThat(events).extracting(e -> ((Number) e.get("duration_ms")).longValue()).containsOnly(0L);
                     // Gap G-010: the example answer reads like the question it answers, not its id and "reported".
                     var example = perform(get("/api/v1/projects/" + project + "/decisions"), cookie, 200).get(0);
-                    assertThat(example.path("questionCode").asText()).isEqualTo("question.contradiction");
-                    assertThat(example.path("questionParams").path("quantity").asText()).isEqualTo("thickness");
-                    assertThat(example.path("answerType").path("kind").asText()).isEqualTo("choice");
+                    assertThat(Lenient.text(example.path("questionCode"))).isEqualTo("question.contradiction");
+                    assertThat(Lenient.text(example.path("questionParams").path("quantity"))).isEqualTo("thickness");
+                    assertThat(Lenient.text(example.path("answerType").path("kind"))).isEqualTo("choice");
                     return;
                 }
             }
@@ -867,7 +868,7 @@ class NativeWorkerTest {
             var messages = json.readTree(NETWORK.send(request, HttpResponse.BodyHandlers.ofString()).body());
             for (var email : messages.path("items")) {
                 // Quoted-printable: soft line breaks and `=3D`.
-                String body = email.path("Content").path("Body").asText().replaceAll("=\r?\n", "").replace("=3D", "=");
+                String body = Lenient.text(email.path("Content").path("Body")).replaceAll("=\r?\n", "").replace("=3D", "=");
                 var link = token.matcher(body);
                 if (link.find()) {
                     var preview = json.readTree(http.perform(get("/api/v1/invitations/" + link.group(1))).andExpect(status().isOk())
@@ -875,7 +876,7 @@ class NativeWorkerTest {
                             .andExpect(jsonPath("$.hasAccount").value(false))
                             .andReturn().getResponse().getContentAsString());
                     // Review C-31: the email names the inviter, the org, the role and what boqlet is.
-                    String inviter = preview.path("invitedBy").asText();
+                    String inviter = Lenient.text(preview.path("invitedBy"));
                     assertThat(inviter).isNotBlank();
                     assertThat(body).contains(inviter + " invited you to join Native on boqlet as a member.")
                             .contains("bills of quantities");
@@ -890,7 +891,7 @@ class NativeWorkerTest {
     private void verifyRealtime(String org, Cookie cookie) throws Exception {
         assertThat(perform(get("/api/v1/orgs/" + org + "/attention"), cookie, 200).isArray()).isTrue();
         var notifications = perform(get("/api/v1/notifications?unreadOnly=true"), cookie, 200);
-        assertThat(notifications.path("unreadCount").asInt()).isPositive();
+        assertThat(Lenient.asInt(notifications.path("unreadCount"))).isPositive();
         String notification = id(notifications.path("items").get(0));
         http.perform(auth(post("/api/v1/notifications/" + notification + "/read"), cookie)).andExpect(status().isNoContent());
 
@@ -934,46 +935,45 @@ class NativeWorkerTest {
         assertThat(perform(post(revisionPath + "/runs").header("Idempotency-Key", generateKey), cookie, 202)).isEqualTo(started);
         String runPath = "/api/v1/runs/" + run;
         var lines = perform(get(runPath + "/lines?limit=3"), cookie, 200);
-        assertThat(lines.path("total").asInt()).isGreaterThan(30);
+        assertThat(Lenient.asInt(lines.path("total"))).isGreaterThan(30);
         // TF-179: a page with the whole trace is byte for byte the page written from the lines (since review G-060 no
         // view is stored: it is written from the line's JSON; a page's summaries: verifyLargeRunPages).
         var owner = database.queryForObject("SELECT id FROM users WHERE email = ?", java.util.UUID.class, OWNER);
         // With include=trace (the list's default trace is a summary since review B-18).
-        String sent = http.perform(auth(get(runPath + "/lines?limit=40&include=trace&groupBy=" + perform(get(runPath), cookie, 200)
-                .path("classifications").path(0).path("id").asText()), cookie)).andExpect(status().isOk())
+        String sent = http.perform(auth(get(runPath + "/lines?limit=40&include=trace&groupBy=" + Lenient.text(perform(get(runPath), cookie, 200).path("classifications").path(0).path("id"))), cookie)).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         String written = json.writeValueAsString(readService.lines(java.util.UUID.fromString(run), owner, null, 40,
-                perform(get(runPath), cookie, 200).path("classifications").path(0).path("id").asText()));
+                Lenient.text(perform(get(runPath), cookie, 200).path("classifications").path(0).path("id"))));
         assertThat(sent).isEqualTo(written).contains("\"positionNo\"");
         assertThat(lines.path("items").get(0).has("positionNo")).isTrue();
-        String key = lines.path("items").get(0).path("key").asText();
+        String key = Lenient.text(lines.path("items").get(0).path("key"));
         var details = perform(get(runPath + "/lines/by-key").param("key", key), cookie, 200);
-        assertThat(details.path("trace").path("formula").asText()).isNotBlank();
+        assertThat(Lenient.text(details.path("trace").path("formula"))).isNotBlank();
         // review C-10: how its elements were measured, by their GlobalIds
         assertThat(details.path("elementLog").isArray()).isTrue();
-        details.path("elementLog").forEach(entry -> assertThat(entry.path("stage").asText()).isEqualTo("measure"));
+        details.path("elementLog").forEach(entry -> assertThat(Lenient.text(entry.path("stage"))).isEqualTo("measure"));
         assertThat(perform(get(runPath + "/coverage"), cookie, 200).path("measured").size()).isPositive();
         perform(get(runPath + "/questions"), cookie, 200);
         perform(get(runPath + "/warnings"), cookie, 200);
         assertThat(perform(get(runPath + "/log?limit=2"), cookie, 200).path("items").size()).isEqualTo(2);
         var saved = perform(post(revisionPath + "/issue").content("{\"notModelledConfirmed\":true,\"note\":\"Pilot freeze\"}"), cookie, 200);
-        assertThat(saved.path("frozen").path("runId").asText()).isEqualTo(run);
+        assertThat(Lenient.text(saved.path("frozen").path("runId"))).isEqualTo(run);
         assertThat(saved.path("frozen").path("exportIds").size()).isEqualTo(1);
         // TF-049: the workbook gets the sheet's line order (sort_index), not only the engine's.
         assertThat(database.queryForList("""
                 SELECT k.value FROM jobs j JOIN exports e ON e.job_id = j.id,
                     jsonb_array_elements_text(j.input->'meta'->'lineOrder') WITH ORDINALITY k(value, n)
                 WHERE e.id = ?::uuid ORDER BY k.n
-                """, String.class, saved.path("frozen").path("exportIds").get(0).asText()))
+                """, String.class, Lenient.text(saved.path("frozen").path("exportIds").get(0))))
                 .isEqualTo(database.queryForList("SELECT line_key FROM run_lines WHERE run_id = ?::uuid ORDER BY sort_index",
                         String.class, run)).isNotEmpty();
         http.perform(auth(patch(revisionPath).content("{\"inputs\":{\"dictionaryVersionIds\":[]}}"), cookie))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("revision_locked"));
         String billPath = "/api/v1/boqs/" + billId;
         var confirmed = perform(post(billPath + "/confirm"), cookie, 200);
-        assertThat(confirmed.path("currentRevision").path("label").asText()).isEqualTo("A");
+        assertThat(Lenient.text(confirmed.path("currentRevision").path("label"))).isEqualTo("A");
         var reopened = perform(post(billPath + "/reopen").content("{\"reason\":\"Next design revision\"}"), cookie, 200);
-        assertThat(reopened.path("currentRevision").path("label").asText()).isEqualTo("B");
+        assertThat(Lenient.text(reopened.path("currentRevision").path("label"))).isEqualTo("B");
         String next = id(reopened.path("currentRevision"));
         var changes = json.createObjectNode().put("lineKey", key).put("description", "Estimator's description")
                 .put("reason", "Private estimator note");
@@ -986,14 +986,14 @@ class NativeWorkerTest {
         // P54 Q49 (TF-057): a saved version's frozen Excel whose job failed every attempt is built again from the stored
         // run when it is asked for (here the run is only version A's: the working version B has its own); the version
         // then points at the new export, and that one is written.
-        String frozenExport = saved.path("frozen").path("exportIds").get(0).asText();
+        String frozenExport = Lenient.text(saved.path("frozen").path("exportIds").get(0));
         String frozenJob = database.queryForObject("SELECT job_id::text FROM exports WHERE id = ?::uuid", String.class, frozenExport);
         awaitJob(frozenJob, cookie);
         assertThat(id(perform(post(runPath + "/exports").content("{}"), cookie, 202))).isEqualTo(frozenJob);
         database.update("UPDATE jobs SET status = 'failed' WHERE id = ?::uuid", frozenJob);
         String rebuiltJob = id(perform(post(runPath + "/exports").content("{}"), cookie, 202));
         assertThat(rebuiltJob).isNotEqualTo(frozenJob);
-        String rebuilt = awaitJob(rebuiltJob, cookie).path("output").path("exportId").asText();
+        String rebuilt = Lenient.text(awaitJob(rebuiltJob, cookie).path("output").path("exportId"));
         assertThat(rebuilt).isNotEqualTo(frozenExport);
         assertThat(database.queryForObject("SELECT frozen->'exportIds'->>0 FROM boq_revisions WHERE id = ?::uuid", String.class, first))
                 .isEqualTo(rebuilt);
@@ -1003,11 +1003,11 @@ class NativeWorkerTest {
         assertThat(id(perform(post(runPath + "/exports").content("{}"), cookie, 202))).isEqualTo(rebuiltJob);
         String diff = id(perform(post("/api/v1/runs/" + after + "/compare")
                 .content("{\"againstRunId\":\"" + run + "\"}"), cookie, 202));
-        String reportId = awaitJob(diff, cookie).path("output").path("diffId").asText();
+        String reportId = Lenient.text(awaitJob(diff, cookie).path("output").path("diffId"));
         var report = perform(get("/api/v1/diffs/" + reportId), cookie, 200);
-        assertThat(report.path("summary").path("linesChanged").asInt()).isPositive();
+        assertThat(Lenient.asInt(report.path("summary").path("linesChanged"))).isPositive();
         var excel = perform(post("/api/v1/diffs/" + reportId + "/export"), cookie, 202);
-        var exported = awaitJob(id(excel), cookie).path("output").path("exportId").asText();
+        var exported = Lenient.text(awaitJob(id(excel), cookie).path("output").path("exportId"));
         http.perform(auth(get("/api/v1/exports/" + exported + "/download"), cookie)).andExpect(status().isFound());
         verifySharing(org, billPath, next, key, cookie);
         verifyIndexRestoration(billPath, next, after, key, cookie);
@@ -1043,7 +1043,7 @@ class NativeWorkerTest {
         assertThat(listed.size()).isGreaterThanOrEqualTo(6);
         for (var model : listed) assertThat(perform(get("/api/v1/models/" + id(model)), cookie, 200)).isEqualTo(model);
         assertThat(java.util.stream.StreamSupport.stream(listed.spliterator(), false)
-                .filter(model -> model.path("latestAttempt").path("status").asText().equals("awaiting_upload")).count())
+                .filter(model -> Lenient.text(model.path("latestAttempt").path("status")).equals("awaiting_upload")).count())
                 .isGreaterThanOrEqualTo(4);
     }
 
@@ -1112,7 +1112,7 @@ class NativeWorkerTest {
         // Review G-107: the element links go with the lines (they no longer cascade from run_lines, V58) ...
         assertThat(database.queryForObject("SELECT count(*) FROM run_line_elements WHERE run_id = ?", Long.class, old)).isZero();
         var result = perform(get("/api/v1/runs/" + superseded + "/lines/by-key").param("key", lineKey), cookie, 200);
-        assertThat(result.path("description").asText()).isEqualTo("Estimator's description");
+        assertThat(Lenient.text(result.path("description"))).isEqualTo("Estimator's description");
         assertThat(database.queryForObject("SELECT count(*) FROM run_lines WHERE run_id = ?", Long.class, old)).isPositive();
         // ... and come back once each when the run is indexed again.
         assertThat(database.queryForObject("SELECT count(*) FROM run_line_elements WHERE run_id = ?", Long.class, old)).isEqualTo(links);
@@ -1125,8 +1125,8 @@ class NativeWorkerTest {
                 """.formatted(revision);
         var created = perform(post(bill + "/share-links").header("Idempotency-Key", key).content(body), cookie, 201);
         assertThat(perform(post(bill + "/share-links").header("Idempotency-Key", key).content(body), cookie, 201)).isEqualTo(created);
-        assertThat(created.path("include").path("viewer").asBoolean()).isTrue();
-        String url = created.path("url").asText();
+        assertThat(Lenient.asBoolean(created.path("include").path("viewer"))).isTrue();
+        String url = Lenient.text(created.path("url"));
         String token = url.substring(url.lastIndexOf('/') + 1);
         assertThat(database.queryForObject("SELECT response::text FROM idempotency_keys WHERE key = ?", String.class, key))
                 .doesNotContain(token);
@@ -1156,7 +1156,7 @@ class NativeWorkerTest {
         http.perform(get(publicPath + "/scene")).andExpect(status().isNotFound());
         http.perform(get(publicPath + "/export")).andExpect(status().isFound());
         var listed = perform(get("/api/v1/orgs/" + org + "/share-links"), cookie, 200);
-        assertThat(listed.get(0).path("views").asInt()).isEqualTo(1);
+        assertThat(Lenient.asInt(listed.get(0).path("views"))).isEqualTo(1);
         assertThat(listed.toString()).doesNotContain(token);
         http.perform(auth(delete(link), cookie)).andExpect(status().isNoContent());
         http.perform(get(publicPath)).andExpect(status().isNotFound());
@@ -1166,7 +1166,7 @@ class NativeWorkerTest {
         String library = "/api/v1/orgs/" + org + "/presets";
         JsonNode system = perform(get(library + "?kind=rule_set&layer=system"), cookie, 200);
         var asModelled = java.util.stream.StreamSupport.stream(system.spliterator(), false)
-                .filter(item -> item.path("slug").asText().equals("as-modelled")).findFirst().orElseThrow();
+                .filter(item -> Lenient.text(item.path("slug")).equals("as-modelled")).findFirst().orElseThrow();
         String parent = id(asModelled.path("latestPublishedVersion"));
         var preset = perform(post(library).content("""
                 {"kind":"rule_set","name":"Studio rules","start":{"mode":"patch","fromVersionId":"%s"}}
@@ -1176,7 +1176,7 @@ class NativeWorkerTest {
         var draftResponse = http.perform(auth(get("/api/v1/preset-versions/" + draftId), cookie))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.flattened.items").isArray()).andReturn().getResponse();
         String tag = draftResponse.getHeader("ETag");
-        var doc = (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(draftResponse.getContentAsString()).path("doc");
+        var doc = (tools.jackson.databind.node.ObjectNode) json.readTree(draftResponse.getContentAsString()).path("doc");
         doc.withObject("params").putObject("wall_opening_threshold").put("value", 0.5);
         doc.withObject("params").putObject("wall_opening_mode").put("value", "over_threshold");
         String save = json.createObjectNode().set("doc", doc).toString();
@@ -1189,8 +1189,8 @@ class NativeWorkerTest {
                 {"modelVersionIds":["%s"],"compareWithPublished":true}
                 """.formatted(modelVersion)), cookie, 202));
         var preview = awaitJob(previewId, cookie).path("output");
-        assertThat(preview.path("compare").path("versionId").asText()).isEqualTo(parent);
-        String url = preview.path("previewResultUrl").asText();
+        assertThat(Lenient.text(preview.path("compare").path("versionId"))).isEqualTo(parent);
+        String url = Lenient.text(preview.path("previewResultUrl"));
         var report = NETWORK.send(HttpRequest.newBuilder(URI.create(url)).GET().build(), HttpResponse.BodyHandlers.ofString());
         assertThat(report.statusCode()).isEqualTo(200);
         assertThat(json.readTree(report.body()).path("lines").size()).isGreaterThan(0);
@@ -1203,8 +1203,8 @@ class NativeWorkerTest {
                         .contentType(MediaType.MULTIPART_FORM_DATA))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.changes").isEmpty());
         var published = perform(post(presetPath + "/publish").content("{\"changeNote\":\"Pilot settings\"}"), cookie, 200);
-        assertThat(published.path("status").asText()).isEqualTo("published");
-        assertThat(published.path("number").asInt()).isEqualTo(1);
+        assertThat(Lenient.text(published.path("status"))).isEqualTo("published");
+        assertThat(Lenient.asInt(published.path("number"))).isEqualTo(1);
     }
 
     /**
@@ -1224,12 +1224,12 @@ class NativeWorkerTest {
         awaitJob(parse, cookie);
         jobs.add(parse);
         var boq = perform(post("/api/v1/projects/" + project + "/boqs").content("{\"name\":\"Usage\"}"), cookie, 201);
-        String run = perform(post("/api/v1/revisions/" + boq.path("currentRevision").path("id").asText() + "/runs"), cookie, 202)
-                .path("job").path("id").asText();
+        String run = Lenient.text(perform(post("/api/v1/revisions/" + Lenient.text(boq.path("currentRevision").path("id")) + "/runs"), cookie, 202)
+                .path("job").path("id"));
         awaitJob(run, cookie);
         jobs.add(run);
         String rules = id(perform(get("/api/v1/orgs/" + org + "/presets?kind=rule_set&layer=system"), cookie, 200).get(0));
-        String version = perform(get("/api/v1/models/" + model + "/versions"), cookie, 200).get(0).path("id").asText();
+        String version = Lenient.text(perform(get("/api/v1/models/" + model + "/versions"), cookie, 200).get(0).path("id"));
         String preview = id(perform(post("/api/v1/presets/" + rules + "/preview").content("{\"modelVersionIds\":[\"" + version + "\"]}"),
                 cookie, 202));
         awaitJob(preview, cookie);
@@ -1237,11 +1237,11 @@ class NativeWorkerTest {
         long ran = 0;
         for (String job : jobs) {
             var state = perform(get("/api/v1/jobs/" + job), cookie, 200);
-            ran += Duration.between(java.time.OffsetDateTime.parse(state.path("startedAt").asText()),
-                    java.time.OffsetDateTime.parse(state.path("finishedAt").asText())).toMillis();
+            ran += Duration.between(java.time.OffsetDateTime.parse(Lenient.text(state.path("startedAt"))),
+                    java.time.OffsetDateTime.parse(Lenient.text(state.path("finishedAt")))).toMillis();
         }
         var usage = perform(get("/api/v1/orgs/" + org + "/usage"), cookie, 200);
-        double minutes = usage.path("processingMinutes").asDouble();
+        double minutes = Lenient.asDouble(usage.path("processingMinutes"));
         // The engine's own durations (what is metered) sit inside each job's start and end: over HTTP allow a second
         // of transport and ingestion per job and the 0.01-minute rounding. The queue worker also starts a process
         // per job before its clock runs (a fork on Linux, a spawn with imports on Windows): only the upper bound.
@@ -1319,11 +1319,11 @@ class NativeWorkerTest {
     private String startParse(Cookie cookie, String model, byte[] bytes) throws Exception {
         var staged = perform(post("/api/v1/models/" + model + "/versions")
                 .content("{\"fileName\":\"Duplex.ifc\",\"sizeBytes\":" + bytes.length + "}"), cookie, 201);
-        var put = HttpRequest.newBuilder(URI.create(staged.path("upload").path("url").asText()))
+        var put = HttpRequest.newBuilder(URI.create(Lenient.text(staged.path("upload").path("url"))))
                 .PUT(HttpRequest.BodyPublishers.ofByteArray(bytes)).timeout(Duration.ofSeconds(30)).build();
         assertThat(NETWORK.send(put, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(200);
-        return perform(post("/api/v1/model-versions/" + id(staged.path("version")) + "/complete"), cookie, 200)
-                .path("parseJobId").asText();
+        return Lenient.text(perform(post("/api/v1/model-versions/" + id(staged.path("version")) + "/complete"), cookie, 200)
+                .path("parseJobId"));
     }
 
     /**
@@ -1387,7 +1387,7 @@ class NativeWorkerTest {
         long until = System.nanoTime() + timeout.toNanos();
         while (System.nanoTime() < until) {
             var state = perform(get("/api/v1/jobs/" + job), cookie, 200);
-            String status = state.path("status").asText();
+            String status = Lenient.text(state.path("status"));
             if ("succeeded".equals(status)) return state;
             if ("failed".equals(status) || "cancelled".equals(status)) throw new AssertionError(state.toPrettyString());
             Thread.sleep(250);
@@ -1412,6 +1412,6 @@ class NativeWorkerTest {
     }
 
     private static String id(JsonNode node) {
-        return node.path("id").asText();
+        return Lenient.text(node.path("id"));
     }
 }

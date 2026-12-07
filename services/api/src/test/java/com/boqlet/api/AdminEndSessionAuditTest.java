@@ -5,7 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -59,8 +60,8 @@ class AdminEndSessionAuditTest {
         String ownerEmail = "end-owner-" + tag + "@example.test";
         Cookie owner = signIn.browser(ownerEmail, "End Owner");
         String ownerId = db.queryForObject("SELECT id::text FROM users WHERE email = ?", String.class, ownerEmail);
-        String org = json.readTree(http.perform(signIn.as(post("/api/v1/orgs"), owner)
-                .content("{\"name\":\"End Firm\",\"slug\":\"end-" + tag + "\"}")).andReturn().getResponse().getContentAsString()).path("id").asText();
+        String org = Lenient.text(json.readTree(http.perform(signIn.as(post("/api/v1/orgs"), owner)
+                .content("{\"name\":\"End Firm\",\"slug\":\"end-" + tag + "\"}")).andReturn().getResponse().getContentAsString()).path("id"));
         String session = db.queryForObject("SELECT id::text FROM sessions WHERE user_id = ?::uuid AND status = 'active'", String.class, ownerId);
         String rows = """
                 SELECT actor_kind || ' ' || actor_id || ' ' || coalesce(org_id::text, 'account') || ' ' || entity_id || ' ' || (data->>'userId')

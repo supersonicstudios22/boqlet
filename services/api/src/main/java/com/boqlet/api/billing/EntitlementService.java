@@ -1,6 +1,7 @@
 package com.boqlet.api.billing;
 
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.Csv;
 import com.boqlet.api.http.ApiException;
@@ -14,7 +15,7 @@ import com.boqlet.contract.model.UsageResponse;
 import com.boqlet.contract.model.UsageResponseByMemberInner;
 import com.boqlet.contract.model.UsageResponseByProjectInner;
 import com.boqlet.contract.model.UsageResponseHistoryInner;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.OffsetDateTime;
@@ -94,8 +95,8 @@ public class EntitlementService {
                 SELECT count(*) FROM memberships m JOIN orgs o ON o.id = m.org_id JOIN subscriptions s ON s.org_id = o.id
                 WHERE m.user_id = ? AND m.role = 'owner' AND o.status <> 'deleting' AND coalesce(s.fallback_plan_id, s.plan_id) = ?
                 """, Long.class, actor, plan);
-        if (BigDecimal.valueOf(owned).compareTo(maximum.decimalValue()) >= 0) {
-            throw new LimitReached(null, actor, "ownedOrgsPerUser", BigDecimal.valueOf(owned), maximum.decimalValue());
+        if (BigDecimal.valueOf(owned).compareTo(Lenient.decimalValue(maximum)) >= 0) {
+            throw new LimitReached(null, actor, "ownedOrgsPerUser", BigDecimal.valueOf(owned), Lenient.decimalValue(maximum));
         }
     }
 
@@ -142,9 +143,9 @@ public class EntitlementService {
 
     public void checkConsumption(UUID org, UUID actor, String key, BigDecimal units, int unitsPerLimit) {
         JsonNode maximum = json.read(effective(org).limits(), JsonNode.class).path(key);
-        if (maximum.isNumber() && units.compareTo(maximum.decimalValue().multiply(BigDecimal.valueOf(unitsPerLimit))) >= 0) {
+        if (maximum.isNumber() && units.compareTo(Lenient.decimalValue(maximum).multiply(BigDecimal.valueOf(unitsPerLimit))) >= 0) {
             throw new LimitReached(org, actor, key,
-                    units.divide(BigDecimal.valueOf(unitsPerLimit), 2, RoundingMode.HALF_UP), maximum.decimalValue());
+                    units.divide(BigDecimal.valueOf(unitsPerLimit), 2, RoundingMode.HALF_UP), Lenient.decimalValue(maximum));
         }
     }
 
@@ -153,7 +154,7 @@ public class EntitlementService {
     }
 
     public boolean enabled(UUID org, String key) {
-        return json.read(effective(org).limits(), JsonNode.class).path(key).asBoolean(false);
+        return Lenient.asBoolean(json.read(effective(org).limits(), JsonNode.class).path(key), false);
     }
 
     public void requirePlanFeature(String plan, String key) {
@@ -162,7 +163,7 @@ public class EntitlementService {
     }
 
     private void requireFeature(UUID org, UUID actor, String key, String limits) {
-        if (!json.read(limits, JsonNode.class).path(key).asBoolean(false)) {
+        if (!Lenient.asBoolean(json.read(limits, JsonNode.class).path(key), false)) {
             throw new LimitReached(org, actor, key, BigDecimal.ZERO, BigDecimal.ZERO);
         }
     }
@@ -170,9 +171,9 @@ public class EntitlementService {
     private void check(UUID org, UUID actor, String key, BigDecimal current, boolean fullAtMaximum) {
         JsonNode maximum = json.read(effective(org).limits(), JsonNode.class).path(key);
         if (maximum.isNumber()) {
-            int comparison = current.compareTo(maximum.decimalValue());
+            int comparison = current.compareTo(Lenient.decimalValue(maximum));
             if (comparison > 0 || (fullAtMaximum && comparison == 0)) {
-                throw new LimitReached(org, actor, key, current, maximum.decimalValue());
+                throw new LimitReached(org, actor, key, current, Lenient.decimalValue(maximum));
             }
         }
     }
@@ -191,7 +192,7 @@ public class EntitlementService {
      */
     public boolean freeSeatRoles(UUID org) {
         JsonNode limits = json.read(effective(org).limits(), JsonNode.class);
-        return limits.path("viewerSeatsFree").asBoolean(false) || limits.path("approverSeatsFree").asBoolean(false);
+        return Lenient.asBoolean(limits.path("viewerSeatsFree"), false) || Lenient.asBoolean(limits.path("approverSeatsFree"), false);
     }
 
     /**
@@ -203,8 +204,8 @@ public class EntitlementService {
         long after = seats(org);
         if (after <= before) return;
         JsonNode maximum = json.read(effective(org).limits(), JsonNode.class).path("seats");
-        if (maximum.isNumber() && BigDecimal.valueOf(after).compareTo(maximum.decimalValue()) > 0) {
-            throw new LimitReached(org, actor, "seats", BigDecimal.valueOf(before), maximum.decimalValue());
+        if (maximum.isNumber() && BigDecimal.valueOf(after).compareTo(Lenient.decimalValue(maximum)) > 0) {
+            throw new LimitReached(org, actor, "seats", BigDecimal.valueOf(before), Lenient.decimalValue(maximum));
         }
     }
 
@@ -222,7 +223,7 @@ public class EntitlementService {
     /** The org's maximum for a numeric limit, overrides included; null when the plan sets none (unlimited). */
     public BigDecimal maximum(UUID org, String key) {
         JsonNode maximum = json.read(effective(org).limits(), JsonNode.class).path(key);
-        return maximum.isNumber() ? maximum.decimalValue() : null;
+        return maximum.isNumber() ? Lenient.decimalValue(maximum) : null;
     }
 
     public void recordUsage(UUID org, UUID project, UUID job, String kind, OffsetDateTime startedAt,

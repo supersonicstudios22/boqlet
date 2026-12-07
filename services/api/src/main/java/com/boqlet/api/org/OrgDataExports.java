@@ -2,6 +2,7 @@ package com.boqlet.api.org;
 
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.storage.ObjectStorage;
@@ -9,7 +10,6 @@ import com.boqlet.contract.model.Error;
 import com.boqlet.contract.model.OrgDataExport;
 import com.boqlet.contract.model.OrgRole;
 import com.boqlet.contract.model.UserRef;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PreDestroy;
 import java.io.BufferedOutputStream;
 import java.io.InputStream;
@@ -44,6 +44,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Review D-48: an organisation's data export. Owners and admins start one (also while the organisation is
@@ -175,8 +176,8 @@ public class OrgDataExports {
         if (row.getString("error") != null) {
             try {
                 var error = json.readTree(row.getString("error"));
-                export.setError(new Error(error.path("code").asText(), error.path("message").asText()));
-            } catch (com.fasterxml.jackson.core.JsonProcessingException unreadable) {
+                export.setError(new Error(Lenient.text(error.path("code")), Lenient.text(error.path("message"))));
+            } catch (tools.jackson.core.JacksonException unreadable) {
                 export.setError(new Error("export_failed", "The export could not be written."));
             }
         }

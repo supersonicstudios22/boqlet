@@ -15,6 +15,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.boq.BoqAccess;
@@ -39,7 +40,6 @@ import com.boqlet.pricing.PricingApi.OfferLineInput;
 import com.boqlet.pricing.PricingApi.OfferSave;
 import com.boqlet.pricing.PricingApi.PricebookPatch;
 import com.boqlet.pricing.PricingApi.Selection;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -49,6 +49,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The vendor access kind's boundaries (D-62, D-63; P28, BR-46, BR-55), without a database: a vendor is a person with a
@@ -89,7 +90,7 @@ class VendorBoundaryTest {
     // ───────────────────────────── offers: the vendor's own invitations only ─────────────────────────────
 
     private Offers offers(PricingAccess access, OfferStore store, Pricebooks pricebooks) {
-        return new Offers(access, store, pricebooks, mock(PriceMatches.class), mock(JdbcTemplate.class), new StoredJson(new ObjectMapper()),
+        return new Offers(access, store, pricebooks, mock(PriceMatches.class), mock(JdbcTemplate.class), new StoredJson(Lenient.mapper()),
                 mock(AuditWriter.class), mock(Notifications.class));
     }
 
@@ -240,7 +241,7 @@ class VendorBoundaryTest {
     // ───────────────────────────── pricebooks: a firm reads a vendor's shared list, never changes it ─────────────────────────────
 
     private Pricebooks pricebooks(JdbcTemplate db, PricingAccess access) {
-        return new Pricebooks(db, new StoredJson(new ObjectMapper()), access, mock(PricingSettings.class), mock(AuditWriter.class),
+        return new Pricebooks(db, new StoredJson(Lenient.mapper()), access, mock(PricingSettings.class), mock(AuditWriter.class),
                 mock(ObjectStorage.class), mock(WorkerClient.class));
     }
 

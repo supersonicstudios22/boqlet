@@ -31,7 +31,6 @@ import com.boqlet.pricing.PricingApi.UpdateInput;
 import com.boqlet.pricing.PricingApi.UpdateResult;
 import com.boqlet.pricing.PricingApi.UserRef;
 import com.boqlet.pricing.PricingApi.VendorChoice;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -46,6 +45,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
  * F11, the firm's side: send the whole BoQ or a part to vendors (lines read from a run through the core's read interface

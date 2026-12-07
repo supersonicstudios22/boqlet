@@ -5,9 +5,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -63,29 +64,29 @@ class SampleProjectVisibilityTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         Cookie owner = signIn.browser("owner-" + tag + "@example.test", "Owner");
         UUID ownerId = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "owner-" + tag + "@example.test");
-        org = send(owner, post("/api/v1/orgs").content("{\"name\":\"Sample Firm\",\"slug\":\"visible-" + tag + "\"}"), 201).path("id").asText();
+        org = Lenient.text(send(owner, post("/api/v1/orgs").content("{\"name\":\"Sample Firm\",\"slug\":\"visible-" + tag + "\"}"), 201).path("id"));
         db.update("UPDATE projects SET status = 'archived' WHERE org_id = ?::uuid", org);   // the org's own sample, if one was made
         var sample = send(owner, post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Sample\"}"), 201);
-        String sampleId = sample.path("id").asText();
+        String sampleId = Lenient.text(sample.path("id"));
         db.update("UPDATE projects SET sample = true WHERE id = ?::uuid", sampleId);
-        String other = send(owner, post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Other\"}"), 201).path("id").asText();
+        String other = Lenient.text(send(owner, post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Other\"}"), 201).path("id"));
         UUID version = version(sampleId, ownerId);
         UUID preset = db.queryForObject("SELECT preset_id FROM preset_versions WHERE id = ?::uuid", UUID.class,
-                sample.path("defaults").path("ruleSetVersionId").asText());
+                Lenient.text(sample.path("defaults").path("ruleSetVersionId")));
 
         Cookie editor = member("libed-" + tag + "@example.test", "library_editor");
         var listed = send(editor, get("/api/v1/orgs/" + org + "/projects?status=active"), 200);
-        assertThat(listed.findValuesAsText("id")).as("the library editor's projects").contains(sampleId).doesNotContain(other);
+        assertThat(listed.findValuesAsString("id")).as("the library editor's projects").contains(sampleId).doesNotContain(other);
         var seen = send(editor, get("/api/v1/projects/" + sampleId), 200);
-        assertThat(seen.path("myRole").asText()).isEqualTo("viewer");
-        assertThat(seen.path("permissions").path("edit").asBoolean()).as("a viewer does not edit the sample").isFalse();
+        assertThat(Lenient.text(seen.path("myRole"))).isEqualTo("viewer");
+        assertThat(Lenient.asBoolean(seen.path("permissions").path("edit"))).as("a viewer does not edit the sample").isFalse();
         send(editor, get("/api/v1/projects/" + other), 404);
         send(editor, patch("/api/v1/projects/" + sampleId).content("{\"name\":\"Mine\"}"), 403);
         send(editor, post("/api/v1/presets/" + preset + "/preview").content("{\"modelVersionIds\":[\"" + version + "\"]}"), 202);
 
         Cookie plain = member("member-" + tag + "@example.test", "member");
         send(plain, get("/api/v1/projects/" + sampleId), 404);
-        assertThat(send(plain, get("/api/v1/orgs/" + org + "/projects"), 200).findValuesAsText("id")).doesNotContain(sampleId);
+        assertThat(send(plain, get("/api/v1/orgs/" + org + "/projects"), 200).findValuesAsString("id")).doesNotContain(sampleId);
     }
 
     private Cookie member(String email, String role) throws Exception {

@@ -6,9 +6,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -83,7 +84,7 @@ class RenameToOwnIdTest {
         db.update("DELETE FROM native_auth_limits");
         signIn = new NativeSignIn(http, db, ORIGIN);
         session = signIn.browser(name + "-" + tag + "@example.test", "Test Person");
-        return ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id").asText();
+        return Lenient.text(ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id"));
     }
 
     private MockHttpServletResponse send(MockHttpServletRequestBuilder request, String body) throws Exception {
@@ -97,7 +98,7 @@ class RenameToOwnIdTest {
 
     private JsonNode refused(MockHttpServletResponse response, int status, String code) throws Exception {
         var error = ok(response, status);
-        assertThat(error.path("code").asText()).as(response.getContentAsString()).isEqualTo(code);
+        assertThat(Lenient.text(error.path("code"))).as(response.getContentAsString()).isEqualTo(code);
         return error;
     }
 }

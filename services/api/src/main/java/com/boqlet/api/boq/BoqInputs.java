@@ -1,17 +1,18 @@
 package com.boqlet.api.boq;
 
 import com.boqlet.api.billing.EntitlementService;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.library.PresetCatalog;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.util.*;
 import org.openapitools.jackson.nullable.JsonNullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @Component
 class BoqInputs {
@@ -82,7 +83,7 @@ class BoqInputs {
         if (patch == null) return current;
         var base = json.object(current);
         var changes = json.object(patch);
-        changes.fields().forEachRemaining(field -> {
+        changes.properties().forEach(field -> {
             if (!field.getValue().isNull() || Set.of("federationVersionId", "resolutionVersionId").contains(field.getKey())) {
                 base.set(field.getKey(), field.getValue());
             }
@@ -298,7 +299,7 @@ class BoqInputs {
 
     private static Map<String, JsonNode> modelsById(JsonNode models) {
         var byId = new HashMap<String, JsonNode>();
-        for (JsonNode model : models) byId.put(model.path("modelId").asText(), model);
+        for (JsonNode model : models) byId.put(Lenient.text(model.path("modelId")), model);
         return byId;
     }
 
@@ -309,7 +310,7 @@ class BoqInputs {
     private static Map<String, JsonNode> answers(JsonNode snapshot, Set<String> relevant) {
         var answers = new TreeMap<String, JsonNode>();
         for (JsonNode decision : snapshot.path("decisions")) {
-            String id = decision.path("questionId").asText();
+            String id = Lenient.text(decision.path("questionId"));
             if (relevant == null || relevant.contains(id)) answers.put(id, decision.get("answer"));
         }
         return answers;
@@ -330,9 +331,9 @@ class BoqInputs {
 
     private Map<String, JsonNode> entries(JsonNode version) {
         var out = new HashMap<String, JsonNode>();
-        if (!version.isTextual()) return out;
-        for (JsonNode entry : catalog.version(UUID.fromString(version.asText())).doc().path("entries")) {
-            out.put(entry.path("id").asText(), entry);
+        if (!version.isString()) return out;
+        for (JsonNode entry : catalog.version(UUID.fromString(Lenient.text(version))).doc().path("entries")) {
+            out.put(Lenient.text(entry.path("id")), entry);
         }
         return out;
     }

@@ -1,8 +1,8 @@
 package com.boqlet.api.boq;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.node.ObjectNode;
 
 @Service
 public class RunCatalog {
@@ -61,7 +62,7 @@ public class RunCatalog {
         if (row.getString("models") != null) run.setModels(List.of(json.read(row.getString("models"), RunModelsInner[].class)));
         if (row.getString("error") != null) {
             var err = json.read(row.getString("error"), ObjectNode.class);
-            var error = new com.boqlet.contract.model.Error(err.path("code").asText(), err.path("message").asText());
+            var error = new com.boqlet.contract.model.Error(Lenient.text(err.path("code")), Lenient.text(err.path("message")));
             // What the message says, as values (which item or scope rule holds an unreadable formula: QA BUG-024, C121).
             if (err.path("details").isObject()) error.setDetails(json.read(err.path("details").toString(), java.util.LinkedHashMap.class));
             run.setError(error);

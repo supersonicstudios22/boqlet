@@ -5,8 +5,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,10 +62,10 @@ class ArchivedBoqListTest {
         signIn = new NativeSignIn(http, db, ORIGIN);
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("archive-" + tag + "@example.test", "Archive Lead");
-        String org = send(post("/api/v1/orgs"), "{\"name\":\"Archive Firm\",\"slug\":\"archive-" + tag + "\"}", 201).path("id").asText();
-        project = send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Archive\"}", 201).path("id").asText();
-        kept = send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}", 201).path("id").asText();
-        archived = send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Abandoned variant\"}", 201).path("id").asText();
+        String org = Lenient.text(send(post("/api/v1/orgs"), "{\"name\":\"Archive Firm\",\"slug\":\"archive-" + tag + "\"}", 201).path("id"));
+        project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Archive\"}", 201).path("id"));
+        kept = Lenient.text(send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}", 201).path("id"));
+        archived = Lenient.text(send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Abandoned variant\"}", 201).path("id"));
         send(post("/api/v1/boqs/" + archived + "/archive"), null, 200);
     }
 
@@ -79,11 +80,11 @@ class ArchivedBoqListTest {
         var all = list("?includeArchived=true");
 
         assertThat(all).hasSize(2);
-        assertThat(all.get(0).path("id").asText()).isEqualTo(kept);
-        assertThat(all.get(0).path("archived").asBoolean()).isFalse();
-        assertThat(all.get(1).path("id").asText()).isEqualTo(archived);
-        assertThat(all.get(1).path("archived").asBoolean()).isTrue();
-        assertThat(all.get(1).path("currentRevision").path("permissions").path("editBoqs").asBoolean()).isFalse();
+        assertThat(Lenient.text(all.get(0).path("id"))).isEqualTo(kept);
+        assertThat(Lenient.asBoolean(all.get(0).path("archived"))).isFalse();
+        assertThat(Lenient.text(all.get(1).path("id"))).isEqualTo(archived);
+        assertThat(Lenient.asBoolean(all.get(1).path("archived"))).isTrue();
+        assertThat(Lenient.asBoolean(all.get(1).path("currentRevision").path("permissions").path("editBoqs"))).isFalse();
     }
 
     @Test
@@ -96,7 +97,7 @@ class ArchivedBoqListTest {
     /** One field of every listed BoQ, in the list's order. */
     private static java.util.List<String> the(JsonNode boqs, String field) {
         var values = new java.util.ArrayList<String>();
-        boqs.forEach(boq -> values.add(boq.path(field).asText()));
+        boqs.forEach(boq -> values.add(Lenient.text(boq.path(field))));
         return values;
     }
 

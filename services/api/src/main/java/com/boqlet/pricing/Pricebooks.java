@@ -2,6 +2,7 @@ package com.boqlet.pricing;
 
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.Csv;
@@ -19,8 +20,8 @@ import com.boqlet.pricing.PricingApi.PricebookItem;
 import com.boqlet.pricing.PricingApi.PricebookItemInput;
 import com.boqlet.pricing.PricingApi.PricebookPatch;
 import com.boqlet.pricing.PricingApi.PriceSearchResult;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeFactory;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
@@ -239,7 +240,7 @@ class Pricebooks {
             LocalDate priceDate = input.priceDate() != null ? input.priceDate() : rateChanged ? today : oldDate;
             String history = (String) before.getFirst()[2];
             if (rateChanged) {
-                var list = (com.fasterxml.jackson.databind.node.ArrayNode) json.read(history, JsonNode.class);
+                var list = (tools.jackson.databind.node.ArrayNode) json.read(history, JsonNode.class);
                 list.add(JsonNodeFactory.instance.objectNode().put("rate", EstimateMath.text(oldRate)).put("priceDate", oldDate.toString())
                         .put("changedAt", OffsetDateTime.now(ZoneOffset.UTC).toString()));
                 history = list.toString();
@@ -313,7 +314,7 @@ class Pricebooks {
         JsonNode sheet = table.path("sheets").path(0);
         for (JsonNode row : sheet.path("rows")) {
             var cells = new ArrayList<String>();
-            row.forEach(cell -> cells.add(cell.isNull() ? "" : cell.asText()));
+            row.forEach(cell -> cells.add(cell.isNull() ? "" : Lenient.text(cell)));
             rows.add(cells);
         }
         return rows;
@@ -443,8 +444,8 @@ class Pricebooks {
     private PricebookItem item(ResultSet row, int index) throws SQLException {
         var history = new ArrayList<HistoryEntry>();
         for (JsonNode entry : json.read(row.getString("history"), JsonNode.class)) {
-            history.add(new HistoryEntry(entry.path("rate").asText(), LocalDate.parse(entry.path("priceDate").asText()),
-                    OffsetDateTime.parse(entry.path("changedAt").asText())));
+            history.add(new HistoryEntry(Lenient.text(entry.path("rate")), LocalDate.parse(Lenient.text(entry.path("priceDate"))),
+                    OffsetDateTime.parse(Lenient.text(entry.path("changedAt")))));
         }
         var tags = row.getArray("tags");
         return new PricebookItem(row.getObject("id", UUID.class), row.getString("ref"), row.getString("description"), row.getString("unit"),

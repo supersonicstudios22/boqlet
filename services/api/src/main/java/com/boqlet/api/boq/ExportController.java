@@ -9,8 +9,8 @@ import com.boqlet.api.project.ProjectAccess;
 import com.boqlet.contract.api.ExportsApi;
 import com.boqlet.contract.model.*;
 import java.time.OffsetDateTime;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -143,7 +143,7 @@ class ExportController implements ExportsApi {
                 String data;
                 try {
                     data = json.writeValueAsString(row.getData() == null ? Map.of() : row.getData());
-                } catch (JsonProcessingException failed) {
+                } catch (JacksonException failed) {
                     throw new IllegalStateException(failed);
                 }
                 out.row(row.getAt(), row.getActor() == null ? "system" : row.getActor().getName(),

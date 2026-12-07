@@ -2,13 +2,11 @@ package com.boqlet.api.scim;
 
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.identity.sso.OrgDomains;
 import com.boqlet.api.identity.sso.SsoConnections;
 import com.boqlet.api.org.Provisioning;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -21,6 +19,9 @@ import java.util.regex.Pattern;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Review D-51: an org's people as SCIM Users. A User is an account seen from one org: its id is the account's, its
@@ -152,11 +153,11 @@ public class ScimUsers {
             String op = Scim.op(operation);
             JsonNode value = operation.get("value");
             JsonNode path = operation.get("path");
-            if (path == null || path.isNull() || path.asText().isBlank()) {
+            if (path == null || path.isNull() || Lenient.text(path).isBlank()) {
                 if (value == null || !value.isObject()) throw Scim.invalid("noTarget", "An operation without a path has an object value.");
                 value.properties().forEach(field -> change.set(row, Scim.path(field.getKey(), Scim.USER), field.getValue(), op));
             } else {
-                change.set(row, Scim.path(path.asText(), Scim.USER), value, op);
+                change.set(row, Scim.path(Lenient.text(path), Scim.USER), value, op);
             }
         }
         return apply(caller, row, change);
@@ -249,9 +250,9 @@ public class ScimUsers {
         if (email == null || email.isEmpty()) {
             JsonNode emails = body.path("emails");
             for (JsonNode candidate : emails) {
-                if (candidate.path("primary").asBoolean(false)) email = candidate.path("value").asText(null);
+                if (Lenient.asBoolean(candidate.path("primary"), false)) email = Lenient.text(candidate.path("value"), null);
             }
-            if (email == null && emails.size() > 0) email = emails.get(0).path("value").asText(null);
+            if (email == null && emails.size() > 0) email = Lenient.text(emails.get(0).path("value"), null);
         }
         email = email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
         if (email.length() > 254 || !EMAIL.matcher(email).matches()) {

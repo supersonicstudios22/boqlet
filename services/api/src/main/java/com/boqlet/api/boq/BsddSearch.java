@@ -1,7 +1,6 @@
 package com.boqlet.api.boq;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -17,6 +16,8 @@ import java.util.Locale;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The buildingSMART Data Dictionary's public text search (review D-06b): `GET {base}/api/TextSearch/v2`, open,
@@ -50,7 +51,11 @@ public interface BsddSearch {
                     .header("User-Agent", "boqlet/1.0").GET().build();
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) throw new IOException("bSDD answered " + response.statusCode());
-            return parse(json.readTree(response.body()));
+            try {
+                return parse(json.readTree(response.body()));
+            } catch (tools.jackson.core.JacksonException unreadable) {
+                throw new IOException(unreadable);
+            }
         }
 
         static List<BsddClass> parse(JsonNode body) {
@@ -62,7 +67,7 @@ public interface BsddSearch {
                 String name = text(c, "name");
                 if (uri == null || name == null) continue;
                 var related = new ArrayList<String>();
-                for (JsonNode r : field(c, "relatedIfcEntityNames")) if (r.isTextual()) related.add(r.asText());
+                for (JsonNode r : field(c, "relatedIfcEntityNames")) if (r.isString()) related.add(Lenient.text(r));
                 out.add(new BsddClass(name, text(c, "code"), uri, dictionaries.get(text(c, "dictionaryUri")), related));
             }
             return out;
@@ -74,12 +79,12 @@ public interface BsddSearch {
                 var entry = it.next();
                 if (entry.getKey().toLowerCase(Locale.ROOT).equals(name.toLowerCase(Locale.ROOT))) return entry.getValue();
             }
-            return com.fasterxml.jackson.databind.node.MissingNode.getInstance();
+            return tools.jackson.databind.node.MissingNode.getInstance();
         }
 
         private static String text(JsonNode node, String name) {
             JsonNode value = field(node, name);
-            return value.isTextual() && !value.asText().isBlank() ? value.asText() : null;
+            return value.isString() && !Lenient.text(value).isBlank() ? Lenient.text(value) : null;
         }
     }
 }

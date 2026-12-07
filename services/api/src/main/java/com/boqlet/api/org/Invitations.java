@@ -2,6 +2,7 @@ package com.boqlet.api.org;
 
 import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RateLimits;
 import com.boqlet.api.identity.IdentityService;
@@ -14,7 +15,6 @@ import com.boqlet.contract.model.OrgInvitation;
 import com.boqlet.contract.model.OrgRole;
 import com.boqlet.contract.model.ProjectRole;
 import com.boqlet.contract.model.UserRef;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
@@ -36,6 +36,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 import static com.boqlet.contract.model.OrgRole.ADMIN;
 import static com.boqlet.contract.model.OrgRole.OWNER;
@@ -319,7 +320,7 @@ public class Invitations {
                 "The invitation is " + status + ".", Map.of("status", status));
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper READER = new com.fasterxml.jackson.databind.ObjectMapper();
+    private static final tools.jackson.databind.ObjectMapper READER = Lenient.mapper();
 
     private static Row map(ResultSet row, int ignored) throws SQLException {
         var invite = new OrgInvitation(row.getObject("id", UUID.class), row.getString("email"),
@@ -329,10 +330,10 @@ public class Invitations {
                         .email(row.getString("inviter_email")));
         try {
             for (JsonNode project : READER.readTree(row.getString("project_list"))) {
-                invite.addProjectsItem(new InvitationProject(UUID.fromString(project.path("projectId").asText()),
-                        ProjectRole.fromValue(project.path("role").asText())).projectName(project.path("projectName").asText()));
+                invite.addProjectsItem(new InvitationProject(UUID.fromString(Lenient.text(project.path("projectId"))),
+                        ProjectRole.fromValue(Lenient.text(project.path("role")))).projectName(Lenient.text(project.path("projectName"))));
             }
-        } catch (java.io.IOException unreadable) {
+        } catch (tools.jackson.core.JacksonException unreadable) {
             throw new IllegalStateException("An invitation's projects could not be read.", unreadable);
         }
         return new Row(row.getObject("org_id", UUID.class), row.getString("org_name"), row.getString("org_status"),

@@ -9,9 +9,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.ConnectException;
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -21,13 +20,15 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.TransientDataAccessResourceException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * TF-184: the HTTP transport's transient failures. A worker that can't be reached doesn't use up the job's
  * attempts; a database restart neither cancels a healthy worker exchange nor loses its result.
  */
 class JobDispatcherTest {
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = Lenient.mapper();
     private final Jobs jobs = mock(Jobs.class);
     private final WorkerClient worker = mock(WorkerClient.class);
     private final JobDispatcher dispatcher = new JobDispatcher(jobs, worker, new StoredJson(mapper), 1, Duration.ofMinutes(1));
@@ -50,8 +51,8 @@ class JobDispatcherTest {
         dispatcher.execute(attempt);
         var result = ArgumentCaptor.forClass(JsonNode.class);
         verify(jobs).finish(eq(attempt), any(), result.capture());
-        assertThat(result.getValue().path("error").path("code").asText()).isEqualTo("engine_unavailable");
-        assertThat(result.getValue().path("error").path("retryable").asBoolean()).isTrue();
+        assertThat(Lenient.text(result.getValue().path("error").path("code"))).isEqualTo("engine_unavailable");
+        assertThat(Lenient.asBoolean(result.getValue().path("error").path("retryable"))).isTrue();
     }
 
     @Test
@@ -87,8 +88,8 @@ class JobDispatcherTest {
         var result = ArgumentCaptor.forClass(JsonNode.class);
         verify(jobs, times(2)).finish(eq(attempt), any(), result.capture());
         var error = result.getAllValues().get(1).path("error");
-        assertThat(error.path("code").asText()).isEqualTo("result_invalid");
-        assertThat(error.path("retryable").asBoolean()).isFalse();
+        assertThat(Lenient.text(error.path("code"))).isEqualTo("result_invalid");
+        assertThat(Lenient.asBoolean(error.path("retryable"))).isFalse();
         assertThat(JobDispatcher.invalidResult(new IllegalStateException("network"))).isFalse();
     }
 

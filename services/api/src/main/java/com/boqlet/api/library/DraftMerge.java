@@ -1,10 +1,11 @@
 package com.boqlet.api.library;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.boqlet.api.db.Lenient;
 import java.util.*;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Review A-43: a three-way merge of a dictionary draft (mine) with the versions published since it started
@@ -30,9 +31,9 @@ public final class DraftMerge {
         var conflicts = new TreeSet<String>();
         var doc = JsonNodeFactory.instance.objectNode();
         var fields = new LinkedHashSet<String>();
-        mine.fieldNames().forEachRemaining(fields::add);
-        theirs.fieldNames().forEachRemaining(fields::add);
-        base.fieldNames().forEachRemaining(fields::add);
+        fields.addAll(mine.propertyNames());
+        fields.addAll(theirs.propertyNames());
+        fields.addAll(base.propertyNames());
         for (String field : fields) {
             JsonNode b = base.get(field), m = mine.get(field), t = theirs.get(field);
             JsonNode value;
@@ -137,7 +138,7 @@ public final class DraftMerge {
             var t = byId(latest.get(list));
             var out = JsonNodeFactory.instance.arrayNode();
             for (JsonNode entry : patch.get(list)) {
-                String id = entry.path("id").asText();
+                String id = Lenient.text(entry.path("id"));
                 if (!Objects.equals(b.get(id), t.get(id)) && settle.theirs(list + ":" + id, entry, b.get(id), t.get(id))) continue;
                 out.add(entry.deepCopy());
             }
@@ -147,7 +148,7 @@ public final class DraftMerge {
         if (patch.path("remove").isArray()) {
             var out = JsonNodeFactory.instance.arrayNode();
             for (JsonNode removed : patch.get("remove")) {
-                String id = removed.asText();
+                String id = Lenient.text(removed);
                 JsonNode b = entryOf(base, id), t = entryOf(latest, id);
                 // gone from the latest version too: both left it out, nothing to settle
                 if (t != null && !Objects.equals(b, t) && settle.theirs("remove:" + id, removed, b, t)) continue;
@@ -176,7 +177,7 @@ public final class DraftMerge {
             var t = byId(latest.get("sections"));
             var out = JsonNodeFactory.instance.arrayNode();
             for (JsonNode section : patch.get("sections")) {
-                String id = section.path("id").asText();
+                String id = Lenient.text(section.path("id"));
                 if (fieldsDiffer(section, b.get(id), t.get(id)) && settle.theirs("sections:" + id, section, b.get(id), t.get(id))) continue;
                 out.add(section.deepCopy());
             }
@@ -195,7 +196,7 @@ public final class DraftMerge {
     private static boolean fieldsDiffer(JsonNode mine, JsonNode base, JsonNode latest) {
         if (base != null && latest == null) return true;
         var names = new ArrayList<String>();
-        mine.fieldNames().forEachRemaining(names::add);
+        names.addAll(mine.propertyNames());
         for (String name : names) {
             if (name.equals("id")) continue;
             JsonNode b = base == null ? null : base.get(name), t = latest == null ? null : latest.get(name);
@@ -218,14 +219,14 @@ public final class DraftMerge {
         if (!list.isArray()) return false;
         var seen = new HashSet<String>();
         for (JsonNode entry : list) {
-            if (!entry.isObject() || !entry.path("id").isTextual() || !seen.add(entry.path("id").asText())) return false;
+            if (!entry.isObject() || !entry.path("id").isString() || !seen.add(Lenient.text(entry.path("id")))) return false;
         }
         return true;
     }
 
     private static Map<String, JsonNode> byId(JsonNode list) {
         var out = new LinkedHashMap<String, JsonNode>();
-        if (list != null) list.forEach(entry -> out.put(entry.path("id").asText(), entry));
+        if (list != null) list.forEach(entry -> out.put(Lenient.text(entry.path("id")), entry));
         return out;
     }
 

@@ -20,7 +20,6 @@ import com.boqlet.pricing.PricingApi.VendorLink;
 import com.boqlet.pricing.PricingApi.VendorLinkPatch;
 import com.boqlet.pricing.PricingApi.VendorProfile;
 import com.boqlet.pricing.PricingApi.VendorStats;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
@@ -36,6 +35,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
  * F17: vendors. A firm's directory of vendor links (invite, edit, remove, resend), the invitation a vendor accepts

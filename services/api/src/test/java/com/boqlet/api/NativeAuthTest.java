@@ -10,7 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -89,8 +90,8 @@ class NativeAuthTest {
         assertThat(outbox(email)).isEmpty();
         // Review D-12: the time is the server's. A form whose token was issued just now is a bot's,
         // whatever `elapsedMs` the browser claims (a forged one is ignored, nothing is sent).
-        String fresh = json.readTree(http.perform(get("/api/v1/auth/sign-up")).andReturn().getResponse().getContentAsString())
-                .path("formToken").asText();
+        String fresh = Lenient.text(json.readTree(http.perform(get("/api/v1/auth/sign-up")).andReturn().getResponse().getContentAsString())
+                .path("formToken"));
         http.perform(signUpWith(email, Map.of("formToken", fresh, "elapsedMs", 5000))).andExpect(status().isAccepted());
         assertThat(outbox(email)).isEmpty();
         // No token, an altered one, one signed with another secret: 400 invalid_form; over an hour old: form_expired.
@@ -238,8 +239,8 @@ class NativeAuthTest {
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("session_active"));
         // QA BUG-117: the browser asks for the takeover question as an answer (`askTakeover`), so the expected case
         // is not a failed request in its console. Nothing is opened and the first session is untouched, as with the 409.
-        String firstId = json.readTree(http.perform(get("/api/v1/sessions/current").cookie(first)).andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
+        String firstId = Lenient.text(json.readTree(http.perform(get("/api/v1/sessions/current").cookie(first)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).path("id"));
         var asked = new java.util.HashMap<String, Object>(Map.of("email", EMAIL, "password", PASSWORD, "deviceLabel", "Test", "askTakeover", true));
         http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(asked)))
                 .andExpect(status().isOk()).andExpect(header().doesNotExist("Set-Cookie"))
@@ -458,12 +459,12 @@ class NativeAuthTest {
         http.perform(post("/api/v1/me/mfa/recovery-codes").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"code\":\"000000\"}")).andExpect(status().isBadRequest());
         codes = json.readTree(http.perform(post("/api/v1/me/mfa/recovery-codes").header("Origin", ORIGIN).cookie(session)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"" + codes.get(0).asText() + "\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"" + Lenient.text(codes.get(0)) + "\"}"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("recoveryCodes");
         http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"code\":\"000000\"}")).andExpect(status().isBadRequest());
         http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"code\":\"" + codes.get(0).asText() + "\"}")).andExpect(status().isNoContent());
+                .content("{\"code\":\"" + Lenient.text(codes.get(0)) + "\"}")).andExpect(status().isNoContent());
         // Off already: nothing changes, nothing is recorded.
         http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"code\":\"000000\"}")).andExpect(status().isNoContent());
@@ -471,12 +472,12 @@ class NativeAuthTest {
                 "user.mfa_enabled account user user " + user, "user.mfa_recovery_codes_regenerated account user user " + user,
                 "user.mfa_disabled account user user " + user);
 
-        String org = json.readTree(http.perform(post("/api/v1/orgs").header("Origin", ORIGIN).cookie(session)
+        String org = Lenient.text(json.readTree(http.perform(post("/api/v1/orgs").header("Origin", ORIGIN).cookie(session)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Two Step Audit\",\"slug\":\"two-step-audit\"}"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).path("id").asText();
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).path("id"));
         codes = turnOnTwoStep(session);
         http.perform(post("/api/v1/me/mfa/disable").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"code\":\"" + codes.get(0).asText() + "\"}")).andExpect(status().isNoContent());
+                .content("{\"code\":\"" + Lenient.text(codes.get(0)) + "\"}")).andExpect(status().isNoContent());
         assertThat(db.queryForList(mfaRows, String.class, user)).as("in the person's org").endsWith(
                 "user.mfa_enabled " + org + " user user " + user, "user.mfa_disabled " + org + " user user " + user).hasSize(5);
         http.perform(get("/api/v1/orgs/" + org + "/audit").param("action", "user.mfa_disabled").cookie(session))
@@ -484,9 +485,9 @@ class NativeAuthTest {
     }
 
     /** Adds an authenticator to the session's account and proves it; the recovery codes. */
-    private com.fasterxml.jackson.databind.JsonNode turnOnTwoStep(Cookie session) throws Exception {
-        String secret = json.readTree(http.perform(post("/api/v1/me/mfa").header("Origin", ORIGIN).cookie(session))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("secret").asText();
+    private tools.jackson.databind.JsonNode turnOnTwoStep(Cookie session) throws Exception {
+        String secret = Lenient.text(json.readTree(http.perform(post("/api/v1/me/mfa").header("Origin", ORIGIN).cookie(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("secret"));
         long step = com.boqlet.api.identity.Totp.step(java.time.Instant.now().getEpochSecond());
         return json.readTree(http.perform(post("/api/v1/me/mfa/confirm").header("Origin", ORIGIN).cookie(session)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"" + com.boqlet.api.identity.Totp.code(secret, step) + "\"}"))
@@ -511,8 +512,8 @@ class NativeAuthTest {
         http.perform(get("/api/v1/me/mfa").cookie(session)).andExpect(status().isOk()).andExpect(jsonPath("$.enabled").value(false));
         var started = json.readTree(http.perform(post("/api/v1/me/mfa").header("Origin", ORIGIN).cookie(session))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        String secret = started.path("secret").asText();
-        assertThat(started.path("uri").asText()).startsWith("otpauth://totp/boqlet%3Atwo-step%40example.test?secret=" + secret);
+        String secret = Lenient.text(started.path("secret"));
+        assertThat(Lenient.text(started.path("uri"))).startsWith("otpauth://totp/boqlet%3Atwo-step%40example.test?secret=" + secret);
         http.perform(post("/api/v1/me/mfa/confirm").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"code\":\"000000\"}")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("mfa_invalid"));
         long step = com.boqlet.api.identity.Totp.step(java.time.Instant.now().getEpochSecond());
@@ -520,7 +521,7 @@ class NativeAuthTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"" + com.boqlet.api.identity.Totp.code(secret, step) + "\"}"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         assertThat(confirmed.path("recoveryCodes")).hasSize(10);
-        String recovery = confirmed.path("recoveryCodes").get(0).asText();
+        String recovery = Lenient.text(confirmed.path("recoveryCodes").get(0));
 
         var signIn = Map.of("email", email, "password", PASSWORD, "deviceLabel", "Other browser", "takeover", true);
         http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
@@ -559,7 +560,7 @@ class NativeAuthTest {
                 .content(json.writeValueAsString(Map.of("token", reset, "password", PASSWORD, "signIn", true, "deviceLabel", "Reset"))))
                 .andExpect(status().isNoContent());
         var again = new java.util.HashMap<String, Object>(signIn);
-        again.put("code", confirmed.path("recoveryCodes").get(1).asText());
+        again.put("code", Lenient.text(confirmed.path("recoveryCodes").get(1)));
         Cookie third = http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(again))).andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
 

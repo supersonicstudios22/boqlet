@@ -1,5 +1,6 @@
 package com.boqlet.api.library;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.contract.model.PresetKind;
@@ -7,8 +8,6 @@ import com.boqlet.contract.model.PresetLayer;
 import com.boqlet.contract.model.PresetVersion;
 import com.boqlet.contract.model.PresetVersionInfo;
 import com.boqlet.contract.model.UserRef;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -17,6 +16,8 @@ import java.util.stream.StreamSupport;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @Service
 public class PresetCatalog {
@@ -179,7 +180,7 @@ public class PresetCatalog {
         return new Version(row.getObject("id", UUID.class), row.getObject("preset_id", UUID.class),
                 row.getObject("number", Integer.class), row.getString("status"), json.read(row.getString("doc"), ObjectNode.class),
                 row.getObject("extends_version_id", UUID.class),
-                StreamSupport.stream(issues.spliterator(), false).map(JsonNode::asText).toList(),
+                StreamSupport.stream(issues.spliterator(), false).map(Lenient::text).toList(),
                 row.getInt("etag"), row.getString("change_note"), row.getObject("published_at", OffsetDateTime.class),
                 row.getObject("updated_at", OffsetDateTime.class),
                 name == null ? null : new UserRef(row.getObject("published_by", UUID.class), name),

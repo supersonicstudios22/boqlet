@@ -12,14 +12,28 @@ spring:
     multipart:
       max-file-size: 20MB
       max-request-size: 21MB
-  # Spring Boot 4, phase 1: the API's JSON is still read and written by Jackson 2 (spring-boot-jackson2).
-  jackson2:
+  # Jackson 3 with what the API's JSON relied on under Jackson 2 pinned (D325; LenientTest and the review baseline
+  # hold the wire format): Jackson 2's defaults as Spring Boot 3 set them; unknown properties refused; constructor
+  # parameter names read (Boot 3 registered the parameter-names module); a character outside the basic plane
+  # written as its two escaped surrogates, not as four UTF-8 bytes; and Jackson 2's limits on nesting and on a
+  # string's length.
+  jackson:
+    use-jackson2-defaults: true
     default-property-inclusion: non_null
     deserialization:
       fail-on-unknown-properties: true
-  http:
-    converters:
-      preferred-json-mapper: jackson2
+    mapper:
+      detect-parameter-names: true
+    json:
+      write:
+        combine-unicode-surrogates-in-utf8: false
+    factory:
+      constraints:
+        read:
+          max-nesting-depth: 1000
+          max-string-length: 20000000
+        write:
+          max-nesting-depth: 1000
   main:
     keep-alive: true
   web:

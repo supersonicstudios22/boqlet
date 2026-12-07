@@ -2,16 +2,16 @@ package com.boqlet.api.boq;
 
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.contract.model.RunLine;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import java.io.IOException;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.ser.std.StdSerializer;
 
 /**
  * A run line as the API writes it (TF-179). When a run is indexed each line is written once as a
@@ -41,7 +41,7 @@ class RunLineViews {
      */
     String summary(JsonNode line) {
         if (!(line instanceof ObjectNode whole)) return null;
-        var copy = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        var copy = tools.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         copy.setAll(whole);
         copy.set("trace", summarised(whole.path("trace")));
         return render(copy);
@@ -53,7 +53,7 @@ class RunLineViews {
      * one; no steps, element names, inputs, notes or decisions.
      */
     static ObjectNode summarised(JsonNode trace) {
-        var factory = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance;
+        var factory = tools.jackson.databind.node.JsonNodeFactory.instance;
         var out = factory.objectNode();
         JsonNode formula = trace.get("formula");
         out.set("formula", formula == null ? factory.textNode("") : formula);
@@ -85,7 +85,7 @@ class RunLineViews {
             String text = mapper.writeValueAsString(mapper.treeToValue(copy, RunLine.class));
             int at = text.indexOf(PLACEHOLDER);
             return at < 0 || text.indexOf(PLACEHOLDER, at + 1) >= 0 ? null : text;
-        } catch (JsonProcessingException | IllegalArgumentException | ClassCastException unusable) {
+        } catch (JacksonException | IllegalArgumentException | ClassCastException unusable) {
             return null;
         }
     }
@@ -94,14 +94,14 @@ class RunLineViews {
     static JsonNode inJsonbOrder(JsonNode node) {
         if (node.isObject()) {
             var names = new java.util.ArrayList<String>();
-            node.fieldNames().forEachRemaining(names::add);
+            names.addAll(node.propertyNames());
             names.sort(RunLineViews::compareJsonbKeys);
-            var out = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+            var out = tools.jackson.databind.node.JsonNodeFactory.instance.objectNode();
             for (String name : names) out.set(name, inJsonbOrder(node.get(name)));
             return out;
         }
         if (node.isArray()) {
-            var out = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode(node.size());
+            var out = tools.jackson.databind.node.JsonNodeFactory.instance.arrayNode(node.size());
             for (JsonNode item : node) out.add(inJsonbOrder(item));
             return out;
         }
@@ -129,7 +129,7 @@ class RunLineViews {
         try {
             String place = ",\"sortIndex\":" + sortIndex + (positionNo == null ? "" : ",\"positionNo\":" + mapper.writeValueAsString(positionNo));
             return new Written(view.substring(0, at) + place + view.substring(at + PLACEHOLDER.length()));
-        } catch (JsonProcessingException impossible) {
+        } catch (JacksonException impossible) {
             throw new IllegalStateException(impossible);
         }
     }
@@ -149,7 +149,7 @@ class RunLineViews {
             }
 
             @Override
-            public void serialize(Written line, JsonGenerator out, SerializerProvider provider) throws IOException {
+            public void serialize(Written line, JsonGenerator out, SerializationContext context) {
                 out.writeRawValue(line.text);
             }
         }

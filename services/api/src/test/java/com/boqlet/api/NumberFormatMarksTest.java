@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -60,21 +61,21 @@ class NumberFormatMarksTest {
         var created = http.perform(signIn.as(post("/api/v1/orgs"), owner)
                 .content("{\"name\":\"Marks Firm\",\"slug\":\"marks-" + tag + "\"}")).andReturn().getResponse();
         assertThat(created.getStatus()).as(created.getContentAsString()).isEqualTo(201);
-        String org = json.readTree(created.getContentAsString()).path("id").asText();
+        String org = Lenient.text(json.readTree(created.getContentAsString()).path("id"));
         String before = db.queryForObject("SELECT settings->>'numberFormat' FROM orgs WHERE id = ?", String.class, UUID.fromString(org));
 
         var refused = http.perform(signIn.as(patch("/api/v1/orgs/" + org), owner)
                 .content("{\"settings\":{\"numberFormat\":{\"decimal\":\",\",\"thousands\":\",\"}}}")).andReturn().getResponse();
         assertThat(refused.getStatus()).as(refused.getContentAsString()).isEqualTo(400);
         var error = json.readTree(refused.getContentAsString());
-        assertThat(error.path("code").asText()).isEqualTo("invalid_body");
-        assertThat(error.path("details").path("field").asText()).isEqualTo("settings.numberFormat");
+        assertThat(Lenient.text(error.path("code"))).isEqualTo("invalid_body");
+        assertThat(Lenient.text(error.path("details").path("field"))).isEqualTo("settings.numberFormat");
         assertThat(db.queryForObject("SELECT settings->>'numberFormat' FROM orgs WHERE id = ?", String.class, UUID.fromString(org)))
                 .as("nothing stored").isEqualTo(before);
 
         var different = http.perform(signIn.as(patch("/api/v1/orgs/" + org), owner)
                 .content("{\"settings\":{\"numberFormat\":{\"decimal\":\",\",\"thousands\":\".\"}}}")).andReturn().getResponse();
         assertThat(different.getStatus()).as(different.getContentAsString()).isEqualTo(200);
-        assertThat(json.readTree(different.getContentAsString()).path("settings").path("numberFormat").path("thousands").asText()).isEqualTo(".");
+        assertThat(Lenient.text(json.readTree(different.getContentAsString()).path("settings").path("numberFormat").path("thousands"))).isEqualTo(".");
     }
 }

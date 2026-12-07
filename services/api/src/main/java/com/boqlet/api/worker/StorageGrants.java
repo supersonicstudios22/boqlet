@@ -1,7 +1,7 @@
 package com.boqlet.api.worker;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.storage.ObjectStorage;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -13,6 +13,7 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Review D-50: the signed URLs an engine job or rpc gets instead of storage credentials. A grant is
@@ -99,7 +100,7 @@ public class StorageGrants {
         var writes = new LinkedHashSet<String>();
         OUTPUTS.get(checked(type)).forEach(name -> writes.add(prefix + name));
         if (type.equals("export_xlsx")) {
-            String format = input.path("format").asText("");
+            String format = Lenient.text(input.path("format"), "");
             String extension = EXPORT_EXTENSIONS.get(format.isEmpty() ? "xlsx" : format);
             if (extension != null) writes.add(prefix + "export." + extension);   // an unknown format fails before writing
         }
@@ -138,8 +139,8 @@ public class StorageGrants {
 
     private static void add(Set<String> keys, JsonNode node, String... fields) {
         for (String field : fields) {
-            String key = node.path(field).asText("");
-            if (node.path(field).isTextual() && !key.isBlank()) keys.add(key);
+            String key = Lenient.text(node.path(field), "");
+            if (node.path(field).isString() && !key.isBlank()) keys.add(key);
         }
     }
 

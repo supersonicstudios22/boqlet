@@ -2,8 +2,9 @@ package com.boqlet.api.boq;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
@@ -149,16 +150,16 @@ class LineDetailReadTest {
         } else {
             plan = sql.queryForObject("EXPLAIN (ANALYZE, FORMAT JSON) " + query, String.class, args);
         }
-        return new ObjectMapper().readTree(plan).get(0).get("Plan");
+        return Lenient.mapper().readTree(plan).get(0).get("Plan");
     }
 
     /** Rows of {@code table} the plan's scans visited over all their loops, those its filters dropped included. */
     private static long read(JsonNode node, String table) {
         long rows = 0;
-        if (table.equals(node.path("Relation Name").asText())) {
-            long loops = node.path("Actual Loops").asLong();
-            rows = (node.path("Actual Rows").asLong() + node.path("Rows Removed by Filter").asLong()
-                    + node.path("Rows Removed by Index Recheck").asLong()) * loops;
+        if (table.equals(Lenient.text(node.path("Relation Name")))) {
+            long loops = Lenient.asLong(node.path("Actual Loops"));
+            rows = (Lenient.asLong(node.path("Actual Rows")) + Lenient.asLong(node.path("Rows Removed by Filter"))
+                    + Lenient.asLong(node.path("Rows Removed by Index Recheck"))) * loops;
         }
         for (var child : node.path("Plans")) rows += read(child, table);
         return rows;

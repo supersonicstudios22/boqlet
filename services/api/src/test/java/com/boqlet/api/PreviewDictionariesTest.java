@@ -7,9 +7,10 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.List;
 import java.util.Map;
@@ -76,7 +77,7 @@ class PreviewDictionariesTest {
         signIn = new NativeSignIn(http, db, ORIGIN);
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("preview-" + tag + "@example.test", "Preview Lead");
-        String org = send("/api/v1/orgs", "{\"name\":\"Preview Firm\",\"slug\":\"preview-" + tag + "\"}", 201).path("id").asText();
+        String org = Lenient.text(send("/api/v1/orgs", "{\"name\":\"Preview Firm\",\"slug\":\"preview-" + tag + "\"}", 201).path("id"));
         var project = send("/api/v1/orgs/" + org + "/projects", "{\"name\":\"Preview\"}", 201);
         defaults = project.path("defaults").path("dictionaryVersionIds").size();
         assertThat(defaults).as("a new project starts with default dictionaries").isPositive();
@@ -84,11 +85,11 @@ class PreviewDictionariesTest {
         defaults += db.queryForObject("""
                 SELECT count(*) FROM presets d JOIN projects p ON p.project_dictionary_id = d.id
                 WHERE p.id = ?::uuid AND d.latest_published_version_id IS NOT NULL
-                """, Integer.class, project.path("id").asText());
+                """, Integer.class, Lenient.text(project.path("id")));
         UUID model = UUID.randomUUID();
         version = UUID.randomUUID();
         UUID user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "preview-" + tag + "@example.test");
-        db.update("INSERT INTO models (id, project_id, name, discipline) VALUES (?, ?::uuid, 'Model', 'architecture')", model, project.path("id").asText());
+        db.update("INSERT INTO models (id, project_id, name, discipline) VALUES (?, ?::uuid, 'Model', 'architecture')", model, Lenient.text(project.path("id")));
         db.update("""
                 INSERT INTO model_versions (id, model_id, org_id, number, file_name, size_bytes, source_key, upload_key, status, artifacts, uploaded_by)
                 VALUES (?, ?, ?::uuid, 1, 'model.ifc', 10, 'source', 'upload', 'ready', '{"parsedKey":"parsed.json.gz"}', ?)

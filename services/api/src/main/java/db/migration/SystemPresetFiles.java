@@ -1,8 +1,6 @@
 package db.migration;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.boqlet.api.db.Lenient;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -13,6 +11,9 @@ import java.util.UUID;
 import java.util.zip.CRC32;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The system presets as shipped: the repository's `presets/` folder, copied to the classpath as
@@ -22,7 +23,7 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 final class SystemPresetFiles {
     static final String ROOT = "classpath:/system-presets/";
     private static final List<String> CLASSIFICATIONS = List.of("acme-cost-codes", "demo-trades", "uniclass2015-ef");
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = Lenient.mapper();
     private final PathMatchingResourcePatternResolver files = new PathMatchingResourcePatternResolver();
 
     record Preset(String kind, String slug, String name, JsonNode doc, String parent,
@@ -39,7 +40,7 @@ final class SystemPresetFiles {
             ObjectNode doc = json.createObjectNode().set("map", map);
             var codes = codeList.exists() ? read(codeList) : json.nullNode();
             doc.set("codeList", codes);
-            presets.add(new Preset("classification", slug, codes.path("name").asText(map.path("name").asText(slug)),
+            presets.add(new Preset("classification", slug, Lenient.text(codes.path("name"), Lenient.text(map.path("name"), slug)),
                     doc, null, null, codes.isNull() ? "code_list_not_downloaded" : null));
         }
         presets.add(readPreset("federation", files.getResource(ROOT + "settings/federation.json"),
@@ -85,16 +86,18 @@ final class SystemPresetFiles {
 
     private Preset readPreset(String kind, Resource file, String fallbackSlug, String fallbackName) throws IOException {
         JsonNode document = read(file);
-        String slug = document.path("id").asText(fallbackSlug);
-        String name = document.path("name").asText(fallbackName);
+        String slug = Lenient.text(document.path("id"), fallbackSlug);
+        String name = Lenient.text(document.path("name"), fallbackName);
         if (slug == null || name == null) throw new IllegalStateException("Missing preset ID or name in " + file.getFilename());
-        return new Preset(kind, slug, name, document, document.path("extends").asText(null),
-                document.path("meta").path("description").asText(null), null);
+        return new Preset(kind, slug, name, document, Lenient.text(document.path("extends"), null),
+                Lenient.text(document.path("meta").path("description"), null), null);
     }
 
     private JsonNode read(Resource file) throws IOException {
         try (var stream = file.getInputStream()) {
             return json.readTree(stream);
+        } catch (tools.jackson.core.JacksonException unreadable) {
+            throw new IOException(unreadable);
         }
     }
 

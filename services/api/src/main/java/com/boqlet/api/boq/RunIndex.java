@@ -1,12 +1,13 @@
 package com.boqlet.api.boq;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.PostgresCopy;
 import com.boqlet.api.db.StoredJson;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 @Service
 public class RunIndex {
@@ -51,7 +52,7 @@ public class RunIndex {
         JsonNode snapshot = json.read(encoded, JsonNode.class);
         var versions = new LinkedHashMap<String, UUID>();
         for (var model : snapshot.path("inputs").path("models")) {
-            String id = model.path("modelVersionId").asText();
+            String id = Lenient.text(model.path("modelVersionId"));
             versions.put(id, UUID.fromString(id));
         }
         index(run, ordered(document.path("lines"), snapshot), document, versions);
@@ -70,14 +71,14 @@ public class RunIndex {
         source.forEach(lines::add);
         var moves = new ArrayList<Map.Entry<String, JsonNode>>();
         for (JsonNode manual : snapshot.path("manualItems")) {
-            if (manual.hasNonNull("sortHint")) moves.add(Map.entry(manual.path("item").path("id").asText(), manual.get("sortHint")));
+            if (manual.hasNonNull("sortHint")) moves.add(Map.entry(Lenient.text(manual.path("item").path("id")), manual.get("sortHint")));
         }
         for (JsonNode override : snapshot.path("overrides")) {
-            if (override.has("sortAfter")) moves.add(Map.entry(override.path("lineKey").asText(), override.get("sortAfter")));
+            if (override.has("sortAfter")) moves.add(Map.entry(Lenient.text(override.path("lineKey")), override.get("sortAfter")));
         }
         String primary = null;
         for (JsonNode line : lines) {
-            var systems = line.path("codes").fieldNames();
+            var systems = line.path("codes").propertyNames().iterator();
             if (systems.hasNext()) {
                 primary = systems.next();
                 break;
@@ -96,7 +97,7 @@ public class RunIndex {
                 }
                 to = first < 0 ? from : first;
             } else {
-                int target = indexOf(lines, move.getValue().asText());
+                int target = indexOf(lines, Lenient.text(move.getValue()));
                 to = target < 0 ? from : target + 1;
             }
             lines.add(to, line);
@@ -106,7 +107,7 @@ public class RunIndex {
 
     private static int indexOf(List<JsonNode> lines, String key) {
         for (int index = 0; index < lines.size(); index++) {
-            if (lines.get(index).path("key").asText().equals(key)) return index;
+            if (Lenient.text(lines.get(index).path("key")).equals(key)) return index;
         }
         return -1;
     }
@@ -115,7 +116,7 @@ public class RunIndex {
     private static String section(JsonNode line, String primary) {
         if (primary == null) return "";
         var path = new ArrayList<String>();
-        line.path("codes").path(primary).path("path").forEach(step -> path.add(step.path("code").asText()));
+        line.path("codes").path(primary).path("path").forEach(step -> path.add(Lenient.text(step.path("code"))));
         return String.join("/", path);
     }
 
@@ -135,26 +136,26 @@ public class RunIndex {
         timed(split, "run_lines", () -> copy.copy("run_lines (run_id, sort_index, line_key, line, summary)", rows -> {
             for (int index = 0; index < lines.size(); index++) {
                 var line = lines.get(index);
-                rows.add(run, index, line.path("key").asText(), line, views.summary(line));
+                rows.add(run, index, Lenient.text(line.path("key")), line, views.summary(line));
             }
         }));
         timed(split, "run_line_elements", () -> copy.copy("run_line_elements (run_id, line_key, guid, model_version_id)", rows -> {
             for (JsonNode line : lines) for (JsonNode element : line.path("trace").path("elements")) {
-                UUID version = element.has("model") ? versions.get(element.path("model").asText())
+                UUID version = element.has("model") ? versions.get(Lenient.text(element.path("model")))
                         : versions.size() == 1 ? versions.values().iterator().next() : null;
-                rows.add(run, line.path("key").asText(), element.path("guid").asText(), version);
+                rows.add(run, Lenient.text(line.path("key")), Lenient.text(element.path("guid")), version);
             }
         }));
         timed(split, "run_questions", () -> copy.copy("run_questions (run_id, question_id, sort_index, question)", rows -> {
             int index = 0;
-            for (JsonNode question : doc.path("questions")) rows.add(run, question.path("id").asText(), index++, question);
+            for (JsonNode question : doc.path("questions")) rows.add(run, Lenient.text(question.path("id")), index++, question);
         }));
         timed(split, "run_warnings", () -> copy.copy("run_warnings (run_id, seq, warning)", rows -> {
             int index = 0;
             for (JsonNode warning : doc.path("warnings")) rows.add(run, index++, warning);
         }));
         timed(split, "run_log_entries", () -> copy.copy("run_log_entries (run_id, seq, entry)", rows -> {
-            for (JsonNode log : doc.path("log")) rows.add(run, log.path("seq").asInt(), log);
+            for (JsonNode log : doc.path("log")) rows.add(run, Lenient.asInt(log.path("seq")), log);
         }));
         long ms = (System.nanoTime() - started) / 1_000_000;
         if (ms > SLOW_MS) LOG.info("Indexed run {} ({} lines) in {} ms: {}", run, lines.size(), ms, split);

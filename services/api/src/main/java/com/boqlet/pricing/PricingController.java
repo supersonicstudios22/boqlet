@@ -11,7 +11,6 @@ import com.boqlet.pricing.PricingApi.FillResult;
 import com.boqlet.pricing.PricingApi.ModuleSettings;
 import com.boqlet.pricing.PricingApi.RateBatch;
 import com.boqlet.pricing.PricingApi.RateEntry;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /** The module's settings, rate list (D-60) and the estimate (F20 section 2) (openapi-pricing.yaml). */
 @RestController

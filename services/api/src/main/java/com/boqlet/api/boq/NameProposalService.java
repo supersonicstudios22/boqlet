@@ -1,6 +1,7 @@
 package com.boqlet.api.boq;
 
 import com.boqlet.api.billing.PlatformConfig;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.library.Library;
@@ -12,7 +13,6 @@ import com.boqlet.contract.model.NameProposals;
 import com.boqlet.contract.model.NameProposalsSources;
 import com.boqlet.contract.model.ProposalSourceState;
 import com.boqlet.contract.model.ProposeNameTermsRequest;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,6 +24,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Terms proposed for an unknown name (reviews D-06b, D-07): bSDD's classes and the operator's name suggester,
@@ -74,8 +75,8 @@ public class NameProposalService {
                 project.getOrgId()), JsonNode.class);
         // Review E-29 (D210): a source is asked only when the platform admin allows it and the org opted in.
         var platform = this.platform.read();
-        boolean bsddOn = settings.path("bsddLookup").asBoolean(false) && platform.bsddLookupAllowed();
-        boolean aiOn = settings.path("aiNameSuggestions").asBoolean(false) && platform.nameSuggestionsAllowed();
+        boolean bsddOn = Lenient.asBoolean(settings.path("bsddLookup"), false) && platform.bsddLookupAllowed();
+        boolean aiOn = Lenient.asBoolean(settings.path("aiNameSuggestions"), false) && platform.nameSuggestionsAllowed();
 
         var sources = new NameProposalsSources(
                 platform.bsddLookupAllowed() ? ProposalSourceState.OFF : ProposalSourceState.NOT_ALLOWED,

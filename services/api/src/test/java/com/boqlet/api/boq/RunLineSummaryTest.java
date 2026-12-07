@@ -2,7 +2,8 @@ package com.boqlet.api.boq;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.ObjectMapper;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -21,7 +22,7 @@ class RunLineSummaryTest {
     @Container
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = Lenient.mapper();
 
     @Test
     void aSummaryKeepsTheFormulaSourceLineAndEachElementsGuidQuantityAndModel() throws Exception {
@@ -41,8 +42,8 @@ class RunLineSummaryTest {
                 new MapSqlParameterSource().addValue("run", run), String.class);
 
         var tree = JSON.readTree(summary);
-        assertThat(tree.path("key").asText()).isEqualTo("k");
-        assertThat(tree.path("quantity").asDouble()).isEqualTo(3.5);
+        assertThat(Lenient.text(tree.path("key"))).isEqualTo("k");
+        assertThat(Lenient.asDouble(tree.path("quantity"))).isEqualTo(3.5);
         assertThat(JSON.readTree(tree.path("trace").toString())).isEqualTo(JSON.readTree("""
                 {"formula": "net_area", "params": {}, "sourceLine": "s",
                  "elements": [{"guid": "g1", "quantity": 2, "model": "m1"}, {"guid": "g2", "quantity": null}]}

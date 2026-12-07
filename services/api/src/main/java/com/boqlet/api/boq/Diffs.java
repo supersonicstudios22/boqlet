@@ -1,12 +1,12 @@
 package com.boqlet.api.boq;
 
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.project.ProjectAccess;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.Jobs;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.util.*;
 import org.springframework.http.HttpStatus;
@@ -15,6 +15,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 @Service
 class Diffs {
@@ -238,9 +239,9 @@ class Diffs {
         var payload = database.queryForObject("SELECT input::text FROM jobs WHERE id = ?", String.class, run.run().getJobId());
         var models = new ArrayList<Map<String, Object>>();
         for (JsonNode model : json.read(payload, JsonNode.class).path("models")) {
-            models.add(Map.of("modelId", model.path("modelId").asText(), "versionId", model.path("id").asText(),
-                    "traceId", model.path("id").asText(), "name", model.path("name").asText(),
-                    "parsedKey", model.path("parsedKey").asText()));
+            models.add(Map.of("modelId", Lenient.text(model.path("modelId")), "versionId", Lenient.text(model.path("id")),
+                    "traceId", Lenient.text(model.path("id")), "name", Lenient.text(model.path("name")),
+                    "parsedKey", Lenient.text(model.path("parsedKey"))));
         }
         return models;
     }

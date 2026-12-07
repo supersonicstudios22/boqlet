@@ -4,10 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -63,10 +64,10 @@ class RunErrorDetailsTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("failed-" + tag + "@example.test", "Failed Lead");
         UUID user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "failed-" + tag + "@example.test");
-        String org = send(post("/api/v1/orgs").content("{\"name\":\"Failed Firm\",\"slug\":\"failed-" + tag + "\"}"), 201).path("id").asText();
-        String project = send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Failed\"}"), 201).path("id").asText();
+        String org = Lenient.text(send(post("/api/v1/orgs").content("{\"name\":\"Failed Firm\",\"slug\":\"failed-" + tag + "\"}"), 201).path("id"));
+        String project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Failed\"}"), 201).path("id"));
         var boq = send(post("/api/v1/projects/" + project + "/boqs").content("{\"name\":\"Bill\"}"), 201);
-        UUID revision = UUID.fromString(boq.path("currentRevision").path("id").asText());
+        UUID revision = UUID.fromString(Lenient.text(boq.path("currentRevision").path("id")));
 
         UUID run = UUID.randomUUID(), job = UUID.randomUUID();
         // 'postgres' transport: no dispatcher of this test picks the job up.
@@ -84,12 +85,12 @@ class RunErrorDetailsTest {
                 """, run, revision, org, job, error, user);
 
         var read = send(get("/api/v1/revisions/" + revision + "/runs"), 200).get(0).path("error");
-        assertThat(read.path("code").asText()).isEqualTo("invalid_formula");
-        assertThat(read.path("message").asText()).contains("scope of model Wall");
-        assertThat(read.path("details").path("where").asText()).isEqualTo("scope");
-        assertThat(read.path("details").path("rule").asInt()).isEqualTo(2);
-        assertThat(read.path("details").path("expr").asText()).isEqualTo("length >");
-        assertThat(send(get("/api/v1/runs/" + run), 200).path("error").path("details").path("model").asText()).isEqualTo("Wall");
+        assertThat(Lenient.text(read.path("code"))).isEqualTo("invalid_formula");
+        assertThat(Lenient.text(read.path("message"))).contains("scope of model Wall");
+        assertThat(Lenient.text(read.path("details").path("where"))).isEqualTo("scope");
+        assertThat(Lenient.asInt(read.path("details").path("rule"))).isEqualTo(2);
+        assertThat(Lenient.text(read.path("details").path("expr"))).isEqualTo("length >");
+        assertThat(Lenient.text(send(get("/api/v1/runs/" + run), 200).path("error").path("details").path("model"))).isEqualTo("Wall");
     }
 
     private JsonNode send(MockHttpServletRequestBuilder request, int expected) throws Exception {

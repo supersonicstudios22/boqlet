@@ -2,7 +2,8 @@ package com.boqlet.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -115,6 +116,6 @@ class ErrorResponsesTest {
 
     private void assertError(HttpResponse<String> response, int status, String code) throws Exception {
         assertThat(response.statusCode()).as(response.uri() + " " + response.body()).isEqualTo(status);
-        assertThat(json.readTree(response.body()).path("code").asText()).as(response.body()).isEqualTo(code);
+        assertThat(Lenient.text(json.readTree(response.body()).path("code"))).as(response.body()).isEqualTo(code);
     }
 }

@@ -2,31 +2,32 @@ package com.boqlet.api.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 /** TF-037: a failed model version answers a code of state-machines.md's list, never a job's own code. */
 class ParseJobErrorsTest {
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = Lenient.mapper();
 
     @Test
     void jobCodesBecomeVersionCodesAndKeepTheirCause() throws Exception {
         var timeout = ParseJob.versionError(json.readTree("{\"code\":\"engine_timeout\",\"message\":\"The worker exceeded the job timeout.\",\"retryable\":false}"));
-        assertThat(timeout.path("code").asText()).isEqualTo("parse_timeout");
-        assertThat(timeout.path("cause").asText()).isEqualTo("engine_timeout");
-        assertThat(timeout.path("retryable").asBoolean()).isFalse();
+        assertThat(Lenient.text(timeout.path("code"))).isEqualTo("parse_timeout");
+        assertThat(Lenient.text(timeout.path("cause"))).isEqualTo("engine_timeout");
+        assertThat(Lenient.asBoolean(timeout.path("retryable"))).isFalse();
         for (String code : new String[] {"worker_lost", "ingestion_failed", "engine_unavailable", "engine_process_failed", "engine_error", "invalid_input", ""}) {
             var mapped = ParseJob.versionError(json.readTree("{\"code\":\"" + code + "\",\"message\":\"m\"}"));
-            assertThat(mapped.path("code").asText()).as(code).isEqualTo("parse_error");
-            assertThat(mapped.path("cause").asText()).isEqualTo(code);
+            assertThat(Lenient.text(mapped.path("code"))).as(code).isEqualTo("parse_error");
+            assertThat(Lenient.text(mapped.path("cause"))).isEqualTo(code);
         }
         for (String code : ParseJob.VERSION_ERRORS) {
             var kept = ParseJob.versionError(json.readTree("{\"code\":\"" + code + "\",\"message\":\"m\"}"));
-            assertThat(kept.path("code").asText()).isEqualTo(code);
+            assertThat(Lenient.text(kept.path("code"))).isEqualTo(code);
             assertThat(kept.has("cause")).isFalse();
         }
-        assertThat(ParseJob.versionError(null).path("code").asText()).isEqualTo("parse_error");
-        assertThat(ParseJob.versionError(null).path("message").asText()).isNotBlank();
+        assertThat(Lenient.text(ParseJob.versionError(null).path("code"))).isEqualTo("parse_error");
+        assertThat(Lenient.text(ParseJob.versionError(null).path("message"))).isNotBlank();
     }
 
     /** BUG-020: a job's stored error with the engine's `details` reads as a Job's error (it answered 500 on every read of the job). */
@@ -48,7 +49,7 @@ class ParseJobErrorsTest {
         assertThat(Models.errorDetails(cut)).containsEntry("retryable", false).containsEntry("line", 16216).containsEntry("byte", 1000000);
         var archive = ParseJob.versionError(json.readTree(
                 "{\"code\":\"archive_entries\",\"message\":\"m\",\"retryable\":false,\"details\":{\"files\":2,\"ifcFiles\":2}}"));
-        assertThat(archive.path("code").asText()).isEqualTo("archive_entries");
+        assertThat(Lenient.text(archive.path("code"))).isEqualTo("archive_entries");
         assertThat(Models.errorDetails(archive)).containsEntry("files", 2).containsEntry("ifcFiles", 2).doesNotContainKey("cause");
         // the API's own keys win over a job's, and a job without details answers as before
         var mapped = ParseJob.versionError(json.readTree(

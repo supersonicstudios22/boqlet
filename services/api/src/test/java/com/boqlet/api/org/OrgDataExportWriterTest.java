@@ -2,8 +2,7 @@ package com.boqlet.api.org;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -17,10 +16,12 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.zip.ZipInputStream;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** Review D-48: what an organisation's data export zip holds, written from a fake source (no database, no storage). */
 class OrgDataExportWriterTest {
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = Lenient.mapper();
     private final UUID org = UUID.randomUUID();
 
     /** Answers each table with one row naming the table, model files and workbooks from the lists given. */
@@ -107,13 +108,13 @@ class OrgDataExportWriterTest {
         assertThat(entries).doesNotContainKey("models/" + model + "/v3/gone.ifc");
 
         JsonNode written = json.readTree(entries.get("manifest.json"));
-        assertThat(written.path("format").asText()).isEqualTo("boqlet.org-export");
-        assertThat(written.path("formatVersion").asInt()).isEqualTo(1);
-        assertThat(written.path("org").path("id").asText()).isEqualTo(org.toString());
-        assertThat(written.path("tables").path("audit_events.jsonl").asInt()).isEqualTo(1);
+        assertThat(Lenient.text(written.path("format"))).isEqualTo("boqlet.org-export");
+        assertThat(Lenient.asInt(written.path("formatVersion"))).isEqualTo(1);
+        assertThat(Lenient.text(written.path("org").path("id"))).isEqualTo(org.toString());
+        assertThat(Lenient.asInt(written.path("tables").path("audit_events.jsonl"))).isEqualTo(1);
         assertThat(written.path("files")).hasSize(3);
         assertThat(written.path("missing")).hasSize(1);
-        assertThat(written.path("missing").get(0).path("id").asText()).isEqualTo("v3");
+        assertThat(Lenient.text(written.path("missing").get(0).path("id"))).isEqualTo("v3");
         assertThat(result.missing()).hasSize(1);
         assertThat(result.files()).isEqualTo(OrgDataExportWriter.TABLES.size() + 3 + 1);
         assertThat(entries).hasSize(result.files());

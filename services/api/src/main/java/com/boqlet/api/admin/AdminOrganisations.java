@@ -3,11 +3,11 @@ package com.boqlet.api.admin;
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.billing.EntitlementCatalogue;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -19,6 +19,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 @Service
 class AdminOrganisations {
@@ -212,7 +213,7 @@ class AdminOrganisations {
         lock(org);
         String reason = required(request.getReason(), "reason");
         var current = json.read(database.queryForObject("SELECT overrides::text FROM subscriptions WHERE org_id = ?", String.class, org),
-                com.fasterxml.jackson.databind.node.ObjectNode.class);
+                tools.jackson.databind.node.ObjectNode.class);
         var changes = current.deepCopy();
         // Only the keys the backend enforces, each with a valid value (P57, EntitlementCatalogue).
         request.getOverrides().forEach((key, value) -> {
@@ -344,14 +345,14 @@ class AdminOrganisations {
                 .trialEndsAt(time(r, "trial_ends_at")).seats(usage(r.getInt("seats"), limits.path("seats")))
                 .activeProjects(usage(r.getInt("active_projects"), limits.path("activeProjects")))
                 .processingMinutes(new AdminOrgRowProcessingMinutes().used(r.getBigDecimal("processing_minutes"))
-                        .max(limits.path("processingMinutesPerMonth").isNumber() ? limits.path("processingMinutesPerMonth").decimalValue() : null))
+                        .max(limits.path("processingMinutesPerMonth").isNumber() ? Lenient.decimalValue(limits.path("processingMinutesPerMonth")) : null))
                 .limitHits30d(r.getInt("limit_hits")).lastActivityAt(time(r, "activity_at"))
                 .ownerEmail(Objects.toString(r.getString("owner_email"), "")).tags(List.of(json.read(r.getString(15), String[].class)))
                 .createdAt(time(r, "created_at"));
     }
 
     private static AdminOrgRowSeats usage(int used, JsonNode max) {
-        return new AdminOrgRowSeats().used(used).max(max.isNumber() ? max.asInt() : null);
+        return new AdminOrgRowSeats().used(used).max(max.isNumber() ? Lenient.asInt(max) : null);
     }
 
     /** A platform-admin read (P54 Q59, TF-156), in a transaction of its own: the reads themselves have none. */

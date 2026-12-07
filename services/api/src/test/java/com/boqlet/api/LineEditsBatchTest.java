@@ -5,8 +5,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.boqlet.api.db.Ids;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,9 +65,9 @@ class LineEditsBatchTest {
         signIn = new NativeSignIn(http, db, ORIGIN);
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("edits-" + tag + "@example.test", "Edits Lead");
-        String org = send(post("/api/v1/orgs"), "{\"name\":\"Edits Firm\",\"slug\":\"edits-" + tag + "\"}", 201).path("id").asText();
-        String project = send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Edits\"}", 201).path("id").asText();
-        boq = send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}", 201).path("id").asText();
+        String org = Lenient.text(send(post("/api/v1/orgs"), "{\"name\":\"Edits Firm\",\"slug\":\"edits-" + tag + "\"}", 201).path("id"));
+        String project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Edits\"}", 201).path("id"));
+        boq = Lenient.text(send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}", 201).path("id"));
         importJob = Ids.newId();
         db.update("""
                 INSERT INTO jobs (id, type, org_id, project_id, created_by, subject_type, subject_id, output_prefix, input, status)
@@ -82,17 +83,17 @@ class LineEditsBatchTest {
         var applied = batch("{\"overrides\":[{\"lineKey\":\"wall-1\",\"description\":\"From the workbook\"}],\"importJobId\":\"" + importJob + "\"}");
 
         var stored = stored("wall-1");
-        assertThat(stored.path("quantity").decimalValue()).isEqualByComparingTo("12.75");
-        assertThat(stored.path("reason").asText()).isEqualTo("Excel review 1");
-        assertThat(stored.path("description").asText()).isEqualTo("From the workbook");
-        assertThat(applied.path("overrides").get(0).path("quantity").decimalValue()).isEqualByComparingTo("12.75");
+        assertThat(Lenient.decimalValue(stored.path("quantity"))).isEqualByComparingTo("12.75");
+        assertThat(Lenient.text(stored.path("reason"))).isEqualTo("Excel review 1");
+        assertThat(Lenient.text(stored.path("description"))).isEqualTo("From the workbook");
+        assertThat(Lenient.decimalValue(applied.path("overrides").get(0).path("quantity"))).isEqualByComparingTo("12.75");
         // The audit says what the line's edit became: the whole edit, not only the imported field.
         var change = json.readTree(db.queryForObject("""
                 SELECT data::text FROM audit_events WHERE action = 'edits.imported' AND entity_id = ?::uuid
                 """, String.class, boq)).path("changes").get(0);
-        assertThat(change.path("before").path("quantity").decimalValue()).isEqualByComparingTo("12.75");
-        assertThat(change.path("after").path("quantity").decimalValue()).isEqualByComparingTo("12.75");
-        assertThat(change.path("after").path("description").asText()).isEqualTo("From the workbook");
+        assertThat(Lenient.decimalValue(change.path("before").path("quantity"))).isEqualByComparingTo("12.75");
+        assertThat(Lenient.decimalValue(change.path("after").path("quantity"))).isEqualByComparingTo("12.75");
+        assertThat(Lenient.text(change.path("after").path("description"))).isEqualTo("From the workbook");
     }
 
     @Test
@@ -104,11 +105,11 @@ class LineEditsBatchTest {
         batch("{\"overrides\":[{\"lineKey\":\"slab-1\",\"quantity\":40,\"reason\":\"Measured on site\"}],\"importJobId\":\"" + importJob + "\"}");
 
         var stored = stored("slab-1");
-        assertThat(stored.path("excluded").asBoolean()).as("still excluded: %s", stored).isTrue();
-        assertThat(stored.path("quantity").decimalValue()).isEqualByComparingTo("40");
-        assertThat(stored.path("reason").asText()).isEqualTo("Measured on site");
-        assertThat(stored.path("description").asText()).isEqualTo("Ground slab");
-        assertThat(stored.path("sortAfter").asText()).isEqualTo("wall-1");
+        assertThat(Lenient.asBoolean(stored.path("excluded"))).as("still excluded: %s", stored).isTrue();
+        assertThat(Lenient.decimalValue(stored.path("quantity"))).isEqualByComparingTo("40");
+        assertThat(Lenient.text(stored.path("reason"))).isEqualTo("Measured on site");
+        assertThat(Lenient.text(stored.path("description"))).isEqualTo("Ground slab");
+        assertThat(Lenient.text(stored.path("sortAfter"))).isEqualTo("wall-1");
     }
 
     @Test
@@ -153,14 +154,14 @@ class LineEditsBatchTest {
                 """, run);
 
         batch("{\"overrides\":[{\"lineKey\":\"walls | Brick | m2\",\"quantity\":12,\"reason\":\"Site\"},{\"lineKey\":\"not | in | the run\",\"excluded\":true,\"reason\":\"Out\"}]}");
-        assertThat(stored("walls | Brick | m2").path("descriptionAtEdit").asText()).isEqualTo("Wall, Brick, 240 mm");
+        assertThat(Lenient.text(stored("walls | Brick | m2").path("descriptionAtEdit"))).isEqualTo("Wall, Brick, 240 mm");
         assertThat(stored("not | in | the run").has("descriptionAtEdit")).as("a key no run had has no description to keep").isFalse();
-        assertThat(read("/api/v1/boqs/" + boq + "/overrides").findValuesAsText("descriptionAtEdit")).containsExactly("Wall, Brick, 240 mm");
+        assertThat(read("/api/v1/boqs/" + boq + "/overrides").findValuesAsString("descriptionAtEdit")).containsExactly("Wall, Brick, 240 mm");
 
         // The line is gone from the next run: saving the edit again keeps how the line was named.
         db.update("DELETE FROM run_lines WHERE run_id = ?", run);
         batch("{\"overrides\":[{\"lineKey\":\"walls | Brick | m2\",\"quantity\":13,\"reason\":\"Site\"}]}");
-        assertThat(stored("walls | Brick | m2").path("descriptionAtEdit").asText()).isEqualTo("Wall, Brick, 240 mm");
+        assertThat(Lenient.text(stored("walls | Brick | m2").path("descriptionAtEdit"))).isEqualTo("Wall, Brick, 240 mm");
     }
 
     /**
@@ -187,12 +188,12 @@ class LineEditsBatchTest {
                                 {"item":{"id":"m-1","kind":"other","description":"Hoarding","unit":"m","quantity":2.5}}]}
                 """);
 
-        assertThat(applied.path("overrides").findValuesAsText("lineKey")).containsExactly("z-9", "a-1");
-        assertThat(applied.path("overrides").get(1).path("reason").asText()).isEqualTo("Checked");
-        assertThat(applied.path("overrides").get(0).path("id").asText()).isNotEmpty();
-        assertThat(applied.path("manualItems").get(0).path("item").path("id").asText()).isEqualTo("m-2");
-        assertThat(applied.path("manualItems").get(1).path("item").path("quantity").decimalValue()).isEqualByComparingTo("2.5");
-        assertThat(applied.path("manualItems").get(1).path("createdBy").path("name").asText()).isEqualTo("Edits Lead");
+        assertThat(applied.path("overrides").findValuesAsString("lineKey")).containsExactly("z-9", "a-1");
+        assertThat(Lenient.text(applied.path("overrides").get(1).path("reason"))).isEqualTo("Checked");
+        assertThat(Lenient.text(applied.path("overrides").get(0).path("id"))).isNotEmpty();
+        assertThat(Lenient.text(applied.path("manualItems").get(0).path("item").path("id"))).isEqualTo("m-2");
+        assertThat(Lenient.decimalValue(applied.path("manualItems").get(1).path("item").path("quantity"))).isEqualByComparingTo("2.5");
+        assertThat(Lenient.text(applied.path("manualItems").get(1).path("createdBy").path("name"))).isEqualTo("Edits Lead");
         assertThat(db.queryForObject("SELECT count(*) FROM manual_items WHERE boq_id = ?::uuid", Integer.class, boq)).isEqualTo(2);
     }
 
@@ -206,7 +207,7 @@ class LineEditsBatchTest {
                 """)).andReturn().getResponse();
 
         assertThat(refused.getStatus()).as(refused.getContentAsString()).isEqualTo(409);
-        assertThat(json.readTree(refused.getContentAsString()).path("code").asText()).isEqualTo("duplicate_id");
+        assertThat(Lenient.text(json.readTree(refused.getContentAsString()).path("code"))).isEqualTo("duplicate_id");
         assertThat(db.queryForObject("SELECT count(*) FROM manual_items WHERE boq_id = ?::uuid", Integer.class, boq)).isEqualTo(1);
     }
 

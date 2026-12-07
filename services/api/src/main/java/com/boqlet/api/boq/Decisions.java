@@ -2,6 +2,7 @@ package com.boqlet.api.boq;
 
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
@@ -11,8 +12,6 @@ import com.boqlet.api.org.OrgAccess;
 import com.boqlet.api.project.ProjectAccess;
 import com.boqlet.api.realtime.Notifications;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -22,6 +21,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @Service
 public class Decisions {
@@ -127,13 +128,13 @@ public class Decisions {
         JsonNode answer = row.answer();
         if (answer == null || answer.isNull()) return "Left as it is";
         JsonNode control = row.question() == null ? null : row.question().path("answer");
-        String kind = control == null ? "" : control.path("kind").asText();
-        String value = answer.asText();
+        String kind = control == null ? "" : Lenient.text(control.path("kind"));
+        String value = Lenient.text(answer);
         if (kind.equals("number") && value.equals("flag")) return "Flag the line";
         if (kind.equals("rule") && value.equals("exclude")) return "Exclude from the BoQ";
         if (kind.equals("choice")) {
             for (JsonNode option : control.path("options")) {
-                if (option.path("value").equals(answer)) return option.path("label").asText(value);
+                if (option.path("value").equals(answer)) return Lenient.text(option.path("label"), value);
             }
         }
         if (kind.equals("term") || row.kind().equals("unknown_name")) return terms.getOrDefault(value, value);
@@ -266,30 +267,30 @@ public class Decisions {
         var rows = new LinkedHashMap<String, ObjectNode>();
         database.query("SELECT question::text FROM run_questions WHERE run_id = ? ORDER BY sort_index", row -> {
             var question = json.read(row.getString(1), ObjectNode.class);
-            rows.put(question.path("id").asText(), question);
+            rows.put(Lenient.text(question.path("id")), question);
         }, run.run().getId());
         // The questions this run raised that a decision answered (the engine says which, TF-137); a run made before
         // that is known lists every decision of its snapshot, as before.
         var answered = new java.util.HashSet<String>();
         String used = database.queryForObject("SELECT answered_questions::text FROM runs WHERE id = ?", String.class, run.run().getId());
-        if (used != null) json.read(used, JsonNode.class).forEach(id -> answered.add(id.asText()));
+        if (used != null) json.read(used, JsonNode.class).forEach(id -> answered.add(Lenient.text(id)));
         for (JsonNode applied : run.snapshot().path("decisions")) {
-            var key = applied.path("questionId").asText();
+            var key = Lenient.text(applied.path("questionId"));
             original.put(key, applied.get("answer"));
             if (applied.path("question").isObject() && (used == null || answered.contains(key)) && !rows.containsKey(key)) {
                 rows.put(key, forProject(json.object(applied.path("question"))));
             }
         }
         var ordered = new ArrayList<>(rows.values());
-        ordered.sort(Comparator.<ObjectNode, Boolean>comparing(row -> current.containsKey(row.path("id").asText()))
-                .thenComparing(row -> !row.path("blocking").asBoolean()).thenComparing(row -> row.path("kind").asText())
-                .thenComparingInt(row -> -row.path("occurrences").asInt()).thenComparing(row -> row.path("id").asText()));
+        ordered.sort(Comparator.<ObjectNode, Boolean>comparing(row -> current.containsKey(Lenient.text(row.path("id"))))
+                .thenComparing(row -> !Lenient.asBoolean(row.path("blocking"))).thenComparing(row -> Lenient.text(row.path("kind")))
+                .thenComparingInt(row -> -Lenient.asInt(row.path("occurrences"))).thenComparing(row -> Lenient.text(row.path("id"))));
         // review D-24: how the org's other projects answered each question, and the firm's answer
-        var keys = ordered.stream().map(row -> row.path("id").asText()).toList();
+        var keys = ordered.stream().map(row -> Lenient.text(row.path("id"))).toList();
         var others = policy.others(run.org(), run.project(), actor, keys);
         var firm = policy.firm(run.org(), keys);
         return ordered.stream().map(row -> {
-            String key = row.path("id").asText();
+            String key = Lenient.text(row.path("id"));
             Saved now = current.get(key);
             if (now != null) row.set("decision", json.object(view(now)));
             row.put("answeredAfterRun", !same(original.get(key), now == null ? null : now.answer()));
@@ -314,14 +315,14 @@ public class Decisions {
     static ObjectNode forProject(ObjectNode stored) {
         if (!stored.hasNonNull("settingsAnswer")) return stored;
         var question = stored.deepCopy();
-        String firm = question.path("settingsAnswer").asText();
+        String firm = Lenient.text(question.path("settingsAnswer"));
         question.remove("settingsAnswer");
         question.put("code", "question.settings_for_project");
         var params = question.path("params");
-        String answer = params.path("answer").asText(firm);
+        String answer = Lenient.text(params.path("answer"), firm);
         question.put("message", "%d x %s '%s': your firm's resolution settings use the %s %s. Which should this project use?"
-                .formatted(params.path("count").asInt(question.path("occurrences").asInt()), params.path("ifcClass").asText(),
-                        params.path("typeName").asText(), params.path("quantity").asText(), SETTINGS_WORDS.getOrDefault(answer, answer)));
+                .formatted(Lenient.asInt(params.path("count"), Lenient.asInt(question.path("occurrences"))), Lenient.text(params.path("ifcClass")),
+                        Lenient.text(params.path("typeName")), Lenient.text(params.path("quantity")), SETTINGS_WORDS.getOrDefault(answer, answer)));
         return question;
     }
 
@@ -357,11 +358,11 @@ public class Decisions {
         var value = json.object(Map.of("id", row.id(), "projectId", row.project(), "questionId", row.key(),
                 "kind", row.kind(), "answer", row.answer(), "decidedAt", row.decidedAt()));
         if (row.note() != null) value.put("note", row.note());
-        value.put("summary", row.question() == null ? row.key() : row.question().path("message").asText(row.key()));
+        value.put("summary", row.question() == null ? row.key() : Lenient.text(row.question().path("message"), row.key()));
         if (row.question() != null) {
             value.set("answerType", row.question().get("answer"));
             // the question's sentence as the Questions tab writes it (review C-18)
-            if (row.question().path("code").isTextual()) value.put("questionCode", row.question().path("code").asText());
+            if (row.question().path("code").isString()) value.put("questionCode", Lenient.text(row.question().path("code")));
             if (row.question().path("params").isObject()) value.set("questionParams", row.question().get("params"));
         }
         if (row.promoted() != null) value.put("promotedToPresetVersionId", row.promoted().toString());
@@ -452,17 +453,17 @@ public class Decisions {
     /** What a question is about, for a person: the raw name, the element type or name, else its id. */
     static String subject(JsonNode question, String key) {
         if (question != null) {
-            if (question.path("raw").isTextual()) return question.path("raw").asText();
+            if (question.path("raw").isString()) return Lenient.text(question.path("raw"));
             JsonNode params = question.path("params");
             for (String field : List.of("typeName", "name", "description")) {
-                if (params.path(field).isTextual() && !params.path(field).asText().isBlank()) return params.path(field).asText();
+                if (params.path(field).isString() && !Lenient.text(params.path(field)).isBlank()) return Lenient.text(params.path(field));
             }
         }
         return key;
     }
 
     static String text(JsonNode answer) {
-        return answer == null || answer.isNull() ? "" : answer.asText();
+        return answer == null || answer.isNull() ? "" : Lenient.text(answer);
     }
 
     private void withdraw(List<RevisionRef> revisions, UUID actor) {
@@ -470,20 +471,20 @@ public class Decisions {
     }
 
     private void check(String key, String kind, JsonNode answer, JsonNode question) {
-        if (!(answer.isNull() || answer.isNumber() || answer.isBoolean() || answer.isTextual())) {
+        if (!(answer.isNull() || answer.isNumber() || answer.isBoolean() || answer.isString())) {
             throw badAnswer(key, "Choose a scalar answer.");
         }
-        if (answer.isTextual() && answer.asText().length() > MAX_ANSWER) {
+        if (answer.isString() && Lenient.text(answer).length() > MAX_ANSWER) {
             throw invalid("invalid_body", "An answer has at most " + MAX_ANSWER + " characters.");
         }
-        if (answer.isNumber() && answer.decimalValue().signum() < 0) throw badAnswer(key, "Enter zero or more.");
+        if (answer.isNumber() && Lenient.decimalValue(answer).signum() < 0) throw badAnswer(key, "Enter zero or more.");
         if (question == null) return;
-        if (!kind.equals(question.path("kind").asText())) throw invalid("invalid_body", "The question has a different kind.");
+        if (!kind.equals(Lenient.text(question.path("kind")))) throw invalid("invalid_body", "The question has a different kind.");
         if (answer.isNull()) return;
         JsonNode control = question.path("answer");
-        switch (control.path("kind").asText()) {
+        switch (Lenient.text(control.path("kind"))) {
             case "number" -> {
-                if (!answer.isNumber() && !answer.asText().equals("flag")) throw badAnswer(key, "Enter a number or flag the line.");
+                if (!answer.isNumber() && !Lenient.text(answer).equals("flag")) throw badAnswer(key, "Enter a number or flag the line.");
             }
             case "choice" -> {
                 boolean valid = false;
@@ -491,13 +492,13 @@ public class Decisions {
                 if (!valid) throw badAnswer(key, "Choose one of the available options.");
             }
             default -> {
-                if (!answer.isTextual() || answer.asText().isBlank()) throw badAnswer(key, "Choose a non-empty answer.");
+                if (!answer.isString() || Lenient.text(answer).isBlank()) throw badAnswer(key, "Choose a non-empty answer.");
             }
         }
     }
 
     static boolean same(JsonNode a, JsonNode b) {
-        if (a != null && b != null && a.isNumber() && b.isNumber()) return a.decimalValue().compareTo(b.decimalValue()) == 0;
+        if (a != null && b != null && a.isNumber() && b.isNumber()) return Lenient.decimalValue(a).compareTo(Lenient.decimalValue(b)) == 0;
         return Objects.equals(a, b);
     }
 
@@ -507,7 +508,7 @@ public class Decisions {
 
     /** A name answer that can be a dictionary entry: a term for `name:<field>:<raw>`. */
     static boolean promotable(String kind, JsonNode answer, String key) {
-        return answer.isTextual() && nameKey(kind, key);
+        return answer.isString() && nameKey(kind, key);
     }
 
     /** A name question's key, `name:<field>:<raw>`. */
@@ -525,7 +526,7 @@ public class Decisions {
         String field = key.substring(5, separator);
         String raw = key.substring(separator + 1);
         var value = json.object(Map.of("id", "answer:" + field + ":" + raw, "field", field, "match", Map.of("exact", raw),
-                "caseSensitive", true, "term", answer.asText(), "source", "user", "createdBy", actor, "createdAt", at.toLocalDate().toString()));
+                "caseSensitive", true, "term", Lenient.text(answer), "source", "user", "createdBy", actor, "createdAt", at.toLocalDate().toString()));
         if (note != null) value.put("note", note);
         return value;
     }

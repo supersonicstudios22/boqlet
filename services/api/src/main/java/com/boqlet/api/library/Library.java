@@ -3,6 +3,7 @@ package com.boqlet.api.library;
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
@@ -10,14 +11,14 @@ import com.boqlet.api.org.OrgAccess;
 import com.boqlet.api.project.ProjectAccess;
 import com.boqlet.api.worker.WorkerClient;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.text.Normalizer;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import static com.boqlet.contract.model.OrgRole.*;
 
@@ -144,14 +145,14 @@ public class Library {
                 .sorted(Comparator.comparingInt(head -> switch (head.layer()) { case SYSTEM -> 0; case ORG -> 1; case PROJECT -> 2; }))
                 .forEach(head -> {
                     for (JsonNode term : catalog.version(head.published()).doc().path("terms")) {
-                        String id = term.path("id").asText();
-                        var info = new TermInfo(id, term.path("label").asText(), term.path("category").asText())
-                                .layer(head.layer()).parent(term.path("broader").asText(null));
+                        String id = Lenient.text(term.path("id"));
+                        var info = new TermInfo(id, Lenient.text(term.path("label")), Lenient.text(term.path("category")))
+                                .layer(head.layer()).parent(Lenient.text(term.path("broader"), null));
                         // translations and aliases for the term search (review C-16)
                         term.path("labels").properties().forEach(label -> {
-                            if (label.getValue().isTextual()) info.putLabelsItem(label.getKey(), label.getValue().asText());
+                            if (label.getValue().isString()) info.putLabelsItem(label.getKey(), Lenient.text(label.getValue()));
                         });
-                        for (JsonNode alias : term.path("aliases")) if (alias.isTextual()) info.addAliasesItem(alias.asText());
+                        for (JsonNode alias : term.path("aliases")) if (alias.isString()) info.addAliasesItem(Lenient.text(alias));
                         terms.put(id, info);
                     }
                 });
@@ -214,7 +215,7 @@ public class Library {
             }
             parent = source.id();
             doc = json.object(Map.of("schemaVersion", "1.0", "id", slug, "name", name, "version", "0.1.0",
-                    "extends", source.doc().path("id").asText(), "meta", Map.of(), "params", Map.of()));
+                    "extends", Lenient.text(source.doc().path("id")), "meta", Map.of(), "params", Map.of()));
         } else if (source != null) {
             doc = source.doc().deepCopy();
             parent = source.parent();
@@ -662,7 +663,7 @@ public class Library {
             var target = targets.get(n);
             JsonNode result = renamed.get(n);
             var changes = new ArrayList<String>();
-            result.path("changes").forEach(change -> changes.add(change.asText()));
+            result.path("changes").forEach(change -> changes.add(Lenient.text(change)));
             if (n > 0 && changes.isEmpty()) continue;
             var doc = (ObjectNode) result.path("doc");
             IdRenameDocument.StatusEnum status;
@@ -671,7 +672,7 @@ public class Library {
                 out.setProblems(check(head.kind(), doc, own.parent()).getProblems());
             } else if (rule && target.relation() == IdRenameDocument.RelationEnum.REFERS) {
                 status = IdRenameDocument.StatusEnum.LISTED;
-            } else if (result.path("clash").asBoolean()) {
+            } else if (Lenient.asBoolean(result.path("clash"))) {
                 status = IdRenameDocument.StatusEnum.CLASH;
             } else if (target.head().layer() == PresetLayer.SYSTEM || !canWrite(target.head(), actor)) {
                 status = IdRenameDocument.StatusEnum.READ_ONLY;
@@ -703,7 +704,7 @@ public class Library {
 
     private static Set<String> ruleIds(ObjectNode rules) {
         var ids = new HashSet<String>();
-        for (String list : List.of("items", "derived", "manual")) rules.path(list).forEach(entry -> ids.add(entry.path("id").asText()));
+        for (String list : List.of("items", "derived", "manual")) rules.path(list).forEach(entry -> ids.add(Lenient.text(entry.path("id"))));
         return ids;
     }
 
@@ -820,10 +821,10 @@ public class Library {
      */
     private static boolean mergeEntries(ObjectNode doc, List<ObjectNode> added, Collection<String> removed) {
         var merged = new LinkedHashMap<String, JsonNode>();
-        added.forEach(entry -> merged.put(entry.path("id").asText(), entry));
+        added.forEach(entry -> merged.put(Lenient.text(entry.path("id")), entry));
         boolean left = false;
         for (JsonNode entry : doc.path("entries")) {
-            String id = entry.path("id").asText();
+            String id = Lenient.text(entry.path("id"));
             if (removed.contains(id)) left = true;
             else merged.putIfAbsent(id, entry);
         }

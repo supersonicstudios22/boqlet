@@ -1,7 +1,6 @@
 package db.migration;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import db.migration.SystemPresetFiles.Preset;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -12,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Publishes the shipped system presets into a database seeded earlier (V5 seeds version 1 once).
@@ -22,7 +23,7 @@ import java.util.UUID;
  * A preset that is new in the files is created at version 1.
  */
 final class SystemPresetSync {
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = Lenient.mapper();
     private final Connection connection;
 
     SystemPresetSync(Connection connection) {
@@ -128,7 +129,7 @@ final class SystemPresetSync {
                 String doc = row.getString(1);
                 return new Current(doc == null ? null : json.readTree(doc), row.getObject(2, UUID.class));
             }
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalStateException("Unreadable system preset version " + version, e);
         }
     }

@@ -2,14 +2,15 @@ package com.boqlet.api.library;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.boqlet.api.db.Lenient;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Review D-35b: "Rebase on version n" of a "Based on it" clone, A-43's merge per entry on a rule-set patch. */
 class PatchRebaseTest {
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = Lenient.mapper();
 
     private ObjectNode doc(String text) throws Exception {
         return (ObjectNode) json.readTree(text.replace('\'', '"'));
@@ -47,9 +48,9 @@ class PatchRebaseTest {
         assertThat(result.taken()).isEmpty();
         assertThat(result.doc()).isEqualTo(ours());
         var walls = result.conflicts().getFirst();
-        assertThat(walls.mine().path("label").asText()).isEqualTo("Our walls");
-        assertThat(walls.base().path("label").asText()).isEqualTo("Walls");
-        assertThat(walls.theirs().path("label").asText()).isEqualTo("Walls v2");
+        assertThat(Lenient.text(walls.mine().path("label"))).isEqualTo("Our walls");
+        assertThat(Lenient.text(walls.base().path("label"))).isEqualTo("Walls");
+        assertThat(Lenient.text(walls.theirs().path("label"))).isEqualTo("Walls v2");
     }
 
     @Test
@@ -57,10 +58,10 @@ class PatchRebaseTest {
         var result = DraftMerge.rebasePatch(ours(), base(), latest(),
                 Map.of("items:walls", DraftMerge.Side.THEIRS, "params:u", DraftMerge.Side.MINE), DraftMerge.Side.THEIRS);
         assertThat(result.taken()).containsExactly("items:walls", "remove:doors");
-        assertThat(result.doc().path("items").findValuesAsText("id")).containsExactly("slabs", "stairs");
+        assertThat(result.doc().path("items").findValuesAsString("id")).containsExactly("slabs", "stairs");
         assertThat(result.doc().has("remove")).isFalse();
-        assertThat(result.doc().path("params").path("u").path("value").asInt()).isEqualTo(9);
-        assertThat(result.doc().path("extends").asText()).isEqualTo("as-modelled");
+        assertThat(Lenient.asInt(result.doc().path("params").path("u").path("value"))).isEqualTo(9);
+        assertThat(Lenient.text(result.doc().path("extends"))).isEqualTo("as-modelled");
     }
 
     @Test
@@ -75,10 +76,10 @@ class PatchRebaseTest {
     @Test
     void anEntryTheOriginalRemovedToo() throws Exception {
         var gone = latest();
-        ((com.fasterxml.jackson.databind.node.ArrayNode) gone.get("items")).remove(2);   // doors
+        ((tools.jackson.databind.node.ArrayNode) gone.get("items")).remove(2);   // doors
         var result = DraftMerge.rebasePatch(doc("{'id':'ours','extends':'as-modelled','remove':['doors']}"), base(), gone,
                 Map.of(), DraftMerge.Side.THEIRS);
         assertThat(result.conflicts()).isEmpty();
-        assertThat(result.doc().path("remove").get(0).asText()).isEqualTo("doors");
+        assertThat(Lenient.text(result.doc().path("remove").get(0))).isEqualTo("doors");
     }
 }

@@ -3,15 +3,16 @@ package com.boqlet.api.http;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import tools.jackson.databind.ObjectMapper;
 
 /** TF-174: JSON bodies are capped whether or not they declare their length; uploads keep their own limits. */
 class RequestSizeFilterTest {
-    private final RequestSizeFilter filter = new RequestSizeFilter(new ObjectMapper());
+    private final RequestSizeFilter filter = new RequestSizeFilter(Lenient.mapper());
 
     @Test
     void aDeclaredLengthOverTheLimitIsRefusedBeforeTheBodyIsRead() throws Exception {

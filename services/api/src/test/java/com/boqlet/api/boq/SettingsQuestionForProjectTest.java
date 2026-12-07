@@ -2,16 +2,17 @@ package com.boqlet.api.boq;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.boqlet.api.db.Lenient;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * A question listed again from the one stored with the project's decision (review G-105): one the firm's resolution
  * settings had answered is listed as the project's question, without `settingsAnswer`; any other is listed as asked.
  */
 class SettingsQuestionForProjectTest {
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = Lenient.mapper();
 
     @Test
     void aQuestionTheFirmsSettingsAnsweredIsListedAsTheProjects() throws Exception {
@@ -28,8 +29,8 @@ class SettingsQuestionForProjectTest {
         var listed = Decisions.forProject(stored);
 
         assertThat(listed.has("settingsAnswer")).isFalse();
-        assertThat(listed.path("code").asText()).isEqualTo("question.settings_for_project");
-        assertThat(listed.path("message").asText())
+        assertThat(Lenient.text(listed.path("code"))).isEqualTo("question.settings_for_project");
+        assertThat(Lenient.text(listed.path("message")))
                 .isEqualTo("2 x IfcWall 'Party Wall': your firm's resolution settings use the volume measured from the geometry. Which should this project use?");
         // the same question: its id (rule 9), params, choices, elements and the firm's answer as the suggestion
         for (String field : new String[] {"id", "kind", "blocking", "guids", "occurrences", "params", "answer", "suggestion"}) {

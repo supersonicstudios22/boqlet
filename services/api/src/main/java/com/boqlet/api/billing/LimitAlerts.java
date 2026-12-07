@@ -1,9 +1,9 @@
 package com.boqlet.api.billing;
 
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.realtime.Notifications;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -14,6 +14,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
 
 @Service
 class LimitAlerts {
@@ -64,11 +65,11 @@ class LimitAlerts {
     private void near(UUID org, String key, BigDecimal usage, JsonNode effective) {
         JsonNode limit = effective.path(key);
         // A one-seat plan (Free, P57) is for one person: its only seat in use is the plan, not news.
-        if (key.equals("seats") && limit.isNumber() && limit.decimalValue().compareTo(BigDecimal.ONE) <= 0) return;
-        if (limit.isNumber() && limit.decimalValue().signum() > 0
-                && usage.compareTo(limit.decimalValue().multiply(new BigDecimal("0.8"))) >= 0) {
-            publish(org, key, usage, limit.decimalValue(),
-                    usage.compareTo(limit.decimalValue()) >= 0 ? "limit.reached" : "limit.near");
+        if (key.equals("seats") && limit.isNumber() && Lenient.decimalValue(limit).compareTo(BigDecimal.ONE) <= 0) return;
+        if (limit.isNumber() && Lenient.decimalValue(limit).signum() > 0
+                && usage.compareTo(Lenient.decimalValue(limit).multiply(new BigDecimal("0.8"))) >= 0) {
+            publish(org, key, usage, Lenient.decimalValue(limit),
+                    usage.compareTo(Lenient.decimalValue(limit)) >= 0 ? "limit.reached" : "limit.near");
         }
     }
 

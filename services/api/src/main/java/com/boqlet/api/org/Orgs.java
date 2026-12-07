@@ -3,13 +3,12 @@ package com.boqlet.api.org;
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.identity.IdentityService;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -21,6 +20,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import static com.boqlet.contract.model.OrgRole.*;
 
@@ -99,7 +100,7 @@ public class Orgs {
         if (policy == null || policy.isEmpty()) settings.remove("presetPolicy");
         else settings.set("presetPolicy", policy);
         // Review D-47: requiring two-step sign-in of members needs it on the account of whoever turns it on.
-        if (settings.path("requireMfa").asBoolean() && !json.object(current.getSettings()).path("requireMfa").asBoolean()
+        if (Lenient.asBoolean(settings.path("requireMfa")) && !Lenient.asBoolean(json.object(current.getSettings()).path("requireMfa"))
                 && !Boolean.TRUE.equals(database.queryForObject(
                         "SELECT EXISTS(SELECT 1 FROM user_mfa WHERE user_id = ? AND confirmed_at IS NOT NULL)", Boolean.class, actor))) {
             throw new ApiException(HttpStatus.CONFLICT, "mfa_not_enabled",
@@ -265,22 +266,22 @@ public class Orgs {
     }
 
     private ObjectNode merge(ObjectNode target, Object patch) {
-        json.object(patch).fields().forEachRemaining(field -> {
+        json.object(patch).properties().forEach(field -> {
             if (!field.getValue().isNull()) target.set(field.getKey(), field.getValue());
         });
         // Review D-13: the org's idle expiry, 15 minutes to 7 days; 0 removes it (the platform's applies).
         JsonNode idle = target.get("sessionIdleMinutes");
         if (idle != null) {
-            if (!idle.canConvertToExactIntegral() || idle.asInt() < 0 || idle.asInt() > 10080 || (idle.asInt() > 0 && idle.asInt() < 15)) {
+            if (!idle.canConvertToExactIntegral() || Lenient.asInt(idle) < 0 || Lenient.asInt(idle) > 10080 || (Lenient.asInt(idle) > 0 && Lenient.asInt(idle) < 15)) {
                 throw failure(HttpStatus.BAD_REQUEST, "invalid_body",
                         "Sessions expire after 15 minutes to 7 days (10,080 minutes) without activity; 0 uses the platform's setting.");
             }
-            if (idle.asInt() == 0) target.remove("sessionIdleMinutes");
-            else target.put("sessionIdleMinutes", idle.asInt());
+            if (Lenient.asInt(idle) == 0) target.remove("sessionIdleMinutes");
+            else target.put("sessionIdleMinutes", Lenient.asInt(idle));
         }
         // QA BUG-017: one mark for both would write 1234.56 as "1,234,56" on the sheet, the share page and the export.
         JsonNode format = target.path("numberFormat");
-        if (format.path("decimal").isTextual() && format.path("decimal").asText().equals(format.path("thousands").asText(null))) {
+        if (format.path("decimal").isString() && Lenient.text(format.path("decimal")).equals(Lenient.text(format.path("thousands"), null))) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_body",
                     "The decimal mark and the thousands separator must differ.", Map.of("field", "settings.numberFormat"));
         }
@@ -301,7 +302,7 @@ public class Orgs {
         settings.properties().forEach(entry -> {
             var old = previous.get(entry.getKey());
             if (!entry.getValue().equals(old)) {
-                settingsBefore.set(entry.getKey(), old == null ? com.fasterxml.jackson.databind.node.NullNode.getInstance() : old);
+                settingsBefore.set(entry.getKey(), old == null ? tools.jackson.databind.node.NullNode.getInstance() : old);
                 settingsAfter.set(entry.getKey(), entry.getValue());
             }
         });
@@ -309,7 +310,7 @@ public class Orgs {
         previous.properties().forEach(entry -> {
             if (!settings.has(entry.getKey())) {
                 settingsBefore.set(entry.getKey(), entry.getValue());
-                settingsAfter.set(entry.getKey(), com.fasterxml.jackson.databind.node.NullNode.getInstance());
+                settingsAfter.set(entry.getKey(), tools.jackson.databind.node.NullNode.getInstance());
             }
         });
         if (!settingsAfter.isEmpty()) {
@@ -320,13 +321,13 @@ public class Orgs {
     }
 
     private void notAllowed(Org current, ObjectNode settings, String setting, boolean allowed) {
-        if (allowed || !settings.path(setting).asBoolean() || json.object(current.getSettings()).path(setting).asBoolean()) return;
+        if (allowed || !Lenient.asBoolean(settings.path(setting)) || Lenient.asBoolean(json.object(current.getSettings()).path(setting))) return;
         throw new ApiException(HttpStatus.CONFLICT, "not_allowed_by_platform",
                 "The platform administrator has not allowed this setting yet.", Map.of("setting", setting));
     }
 
     private boolean approvalEnabled(ObjectNode settings) {
-        return settings.path("approvalRequired").asBoolean() || settings.path("fourEyes").asBoolean();
+        return Lenient.asBoolean(settings.path("approvalRequired")) || Lenient.asBoolean(settings.path("fourEyes"));
     }
 
     private static String name(String value) {

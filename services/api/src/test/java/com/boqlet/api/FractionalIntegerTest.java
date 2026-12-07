@@ -5,7 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -59,7 +60,7 @@ class FractionalIntegerTest {
             var refused = http.perform(signIn.as(put("/api/v1/admin/settings"), admin)
                     .content("{\"sessionIdleMinutes\":" + fraction + ",\"reason\":\"a fraction\"}")).andReturn().getResponse();
             assertThat(refused.getStatus()).as("%s: %s", fraction, refused.getContentAsString()).isEqualTo(400);
-            assertThat(json.readTree(refused.getContentAsString()).path("code").asText()).isEqualTo("invalid_body");
+            assertThat(Lenient.text(json.readTree(refused.getContentAsString()).path("code"))).isEqualTo("invalid_body");
         }
         assertThat(db.queryForObject("SELECT session_idle_minutes FROM platform_settings", Integer.class)).as("nothing stored").isEqualTo(before);
 

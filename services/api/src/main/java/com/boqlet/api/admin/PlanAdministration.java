@@ -3,13 +3,12 @@ package com.boqlet.api.admin;
 import com.boqlet.api.billing.EntitlementCatalogue;
 import com.boqlet.api.billing.PlatformConfig;
 import com.boqlet.api.billing.SubscriptionTerms;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.extension.CoreModule.EntitlementType;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.identity.LegalDocuments;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
@@ -21,6 +20,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Plans and the platform settings, configured by the platform admin (P57, F19 §9). A plan is data:
@@ -188,10 +189,10 @@ class PlanAdministration {
             ObjectNode next = limits.deepCopy().setAll(org.overrides());
             catalogue.keys().forEach((key, type) -> {
                 if (type == EntitlementType.BOOLEAN) {
-                    if (now.path(key).asBoolean(false) && !next.path(key).asBoolean(false)) affected.merge(key, 1, Integer::sum);
+                    if (Lenient.asBoolean(now.path(key), false) && !Lenient.asBoolean(next.path(key), false)) affected.merge(key, 1, Integer::sum);
                 } else if (USE.containsKey(key) && next.path(key).isNumber()) {
                     BigDecimal used = org.use().get(USE.get(key));
-                    if (used != null && used.compareTo(next.path(key).decimalValue()) > 0) affected.merge(key, 1, Integer::sum);
+                    if (used != null && used.compareTo(Lenient.decimalValue(next.path(key))) > 0) affected.merge(key, 1, Integer::sum);
                 }
             });
         }

@@ -1,8 +1,8 @@
 package com.boqlet.api.admin;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.contract.model.OpsLink;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Named links to the ops dashboards (review D-57): logs, metrics, the status page, wherever the operator
@@ -31,7 +32,7 @@ class OpsLinks {
     List<OpsLink> read() {
         var stored = json.read(database.queryForObject("SELECT ops_links::text FROM platform_settings", String.class), JsonNode.class);
         var links = new ArrayList<OpsLink>();
-        for (var link : stored) links.add(new OpsLink(link.path("label").asText(), link.path("url").asText()));
+        for (var link : stored) links.add(new OpsLink(Lenient.text(link.path("label")), Lenient.text(link.path("url"))));
         return links;
     }
 

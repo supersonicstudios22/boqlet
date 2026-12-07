@@ -1,8 +1,8 @@
 package com.boqlet.pricing;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.extension.CoreModule.EmailTemplate;
 import com.boqlet.api.extension.CoreModule.EmailText;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -14,6 +14,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The module's emails (`notifications.kinds`, F13): to vendors through the core's outbox (`ModuleMail`), rendered when
@@ -131,12 +132,12 @@ class VendorMail {
                     return switch (kind) {
                         case OFFER_UPDATED -> sr
                                 ? new EmailText(org + " je poslala izmenu: " + name, org + " je izmenila zahtev „" + name + "”: "
-                                        + params.path("added").asInt() + " dodato, " + params.path("changed").asInt() + " izmenjeno, "
-                                        + params.path("removed").asInt() + " uklonjeno. Cene su prenete gde je stavka ista; pošaljite ponudu ponovo.\n"
+                                        + Lenient.asInt(params.path("added")) + " dodato, " + Lenient.asInt(params.path("changed")) + " izmenjeno, "
+                                        + Lenient.asInt(params.path("removed")) + " uklonjeno. Cene su prenete gde je stavka ista; pošaljite ponudu ponovo.\n"
                                         + note(params) + "\n" + url + due)
                                 : new EmailText(org + " sent an update: " + name, org + " updated \"" + name + "\": "
-                                        + params.path("added").asInt() + " added, " + params.path("changed").asInt() + " changed, "
-                                        + params.path("removed").asInt() + " removed. Your rates are carried over where the line is the same; "
+                                        + Lenient.asInt(params.path("added")) + " added, " + Lenient.asInt(params.path("changed")) + " changed, "
+                                        + Lenient.asInt(params.path("removed")) + " removed. Your rates are carried over where the line is the same; "
                                         + "submit your offer again.\n" + note(params) + "\n" + url + due);
                         case OFFER_REMINDER -> sr
                                 ? new EmailText("Podsetnik: " + name, org + " čeka vašu ponudu za „" + name + "”.\n\n" + url + due)
@@ -155,10 +156,10 @@ class VendorMail {
 
     /** To the firm (a notification; the core adds the link): a vendor submitted. */
     EmailText submitted(String locale, JsonNode params) {
-        String vendor = params.path("vendor").asText();
-        String request = params.path("request").asText();
-        String total = params.path("total").asText("");
-        String currency = params.path("currency").asText("");
+        String vendor = Lenient.text(params.path("vendor"));
+        String request = Lenient.text(params.path("request"));
+        String total = Lenient.text(params.path("total"), "");
+        String currency = Lenient.text(params.path("currency"), "");
         return serbian(locale)
                 ? new EmailText("Nova ponuda: " + vendor + " · " + request,
                         vendor + " je poslao ponudu za „" + request + "”" + (total.isEmpty() ? "." : ", ukupno " + total + " " + currency + "."))
@@ -167,9 +168,9 @@ class VendorMail {
     }
 
     EmailText declined(String locale, JsonNode params) {
-        String vendor = params.path("vendor").asText();
-        String request = params.path("request").asText();
-        String reason = params.path("reason").asText("");
+        String vendor = Lenient.text(params.path("vendor"));
+        String request = Lenient.text(params.path("request"));
+        String reason = Lenient.text(params.path("reason"), "");
         return serbian(locale)
                 ? new EmailText(vendor + " ne daje ponudu · " + request,
                         vendor + " je odbio zahtev „" + request + "”" + (reason.isEmpty() ? "." : ": " + reason))
@@ -178,13 +179,13 @@ class VendorMail {
     }
 
     private static String note(JsonNode params) {
-        String note = params.path("note").asText("");
+        String note = Lenient.text(params.path("note"), "");
         return note.isEmpty() ? "" : "\n" + note + "\n";
     }
 
     private static UUID uuid(JsonNode params, String field) {
         try {
-            return params == null || !params.hasNonNull(field) ? null : UUID.fromString(params.path(field).asText());
+            return params == null || !params.hasNonNull(field) ? null : UUID.fromString(Lenient.text(params.path(field)));
         } catch (IllegalArgumentException wrong) {
             return null;
         }

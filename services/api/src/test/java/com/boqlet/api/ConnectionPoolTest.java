@@ -5,7 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.boqlet.api.db.Ids;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
@@ -80,8 +81,8 @@ class ConnectionPoolTest {
         String project = id(signIn.as(post("/api/v1/orgs/" + org + "/projects"), session).content("{\"name\":\"Pool\"}"), 201);
         var bill = json.readTree(http.perform(signIn.as(post("/api/v1/projects/" + project + "/boqs"), session)
                 .content("{\"name\":\"Tender\"}")).andReturn().getResponse().getContentAsString());
-        assertThat(bill.path("id").asText()).as("the BoQ: %s", bill).isNotEmpty();
-        boq = bill.path("id").asText();
+        assertThat(Lenient.text(bill.path("id"))).as("the BoQ: %s", bill).isNotEmpty();
+        boq = Lenient.text(bill.path("id"));
         UUID user = db.queryForObject("SELECT created_by FROM boqs WHERE id = ?::uuid", UUID.class, boq);
         UUID revision = db.queryForObject("SELECT current_revision_id FROM boqs WHERE id = ?::uuid", UUID.class, boq);
         UUID job = Ids.newId();
@@ -187,7 +188,7 @@ class ConnectionPoolTest {
     private String id(org.springframework.test.web.servlet.RequestBuilder request, int expected) throws Exception {
         var response = http.perform(request).andReturn().getResponse();
         assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(expected);
-        return json.readTree(response.getContentAsString()).path("id").asText();
+        return Lenient.text(json.readTree(response.getContentAsString()).path("id"));
     }
 
     /** Takes connections out of the pool until `free` are left (one is the event listener's for good). */

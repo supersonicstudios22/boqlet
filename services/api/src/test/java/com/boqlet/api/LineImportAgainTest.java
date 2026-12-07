@@ -7,9 +7,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -61,8 +62,8 @@ class LineImportAgainTest {
     @Test
     void aChangedFileAddsItsChangedRowsAndCountsTheRowsAlreadyThere() throws Exception {
         String org = newOrg("lines");
-        String project = ok(send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Lines\"}"), 201).path("id").asText();
-        String boq = ok(send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}"), 201).path("id").asText();
+        String project = Lenient.text(ok(send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Lines\"}"), 201).path("id"));
+        String boq = Lenient.text(ok(send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}"), 201).path("id"));
         // The engine's answer: one item per row, its id from the row's text (as `lines-build` does); "tbc" has no quantity.
         when(worker.rpc(eq("lines-build"), anyMap(), any())).thenAnswer(call -> {
             var items = json.createArrayNode();
@@ -83,22 +84,22 @@ class LineImportAgainTest {
 
         var first = build(boq, "one", "two", "tbc three");
         assertThat(first.path("items")).hasSize(3);
-        assertThat(first.path("stats").path("existing").asInt(-1)).isZero();
+        assertThat(Lenient.asInt(first.path("stats").path("existing"), -1)).isZero();
         ok(send(post("/api/v1/boqs/" + boq + "/overrides/batch"), "{\"manualItems\":" + inputs(first) + "}"), 200);
 
         var changed = build(boq, "one", "two (changed)", "tbc three");
         assertThat(changed.path("items")).as("only the changed row is left to add").hasSize(1);
-        assertThat(changed.path("items").get(0).path("input").path("item").path("description").asText()).isEqualTo("two (changed)");
-        assertThat(changed.path("items").get(0).path("row").asInt()).isEqualTo(3);
-        assertThat(changed.path("stats").path("existing").asInt()).isEqualTo(2);
-        assertThat(changed.path("stats").path("lines").asInt()).isEqualTo(1);
-        assertThat(changed.path("stats").path("toConfirm").asInt()).as("the row without a quantity is already there").isZero();
+        assertThat(Lenient.text(changed.path("items").get(0).path("input").path("item").path("description"))).isEqualTo("two (changed)");
+        assertThat(Lenient.asInt(changed.path("items").get(0).path("row"))).isEqualTo(3);
+        assertThat(Lenient.asInt(changed.path("stats").path("existing"))).isEqualTo(2);
+        assertThat(Lenient.asInt(changed.path("stats").path("lines"))).isEqualTo(1);
+        assertThat(Lenient.asInt(changed.path("stats").path("toConfirm"))).as("the row without a quantity is already there").isZero();
         ok(send(post("/api/v1/boqs/" + boq + "/overrides/batch"), "{\"manualItems\":" + inputs(changed) + "}"), 200);
         assertThat(db.queryForObject("SELECT count(*) FROM manual_items WHERE boq_id = ?::uuid", Integer.class, boq)).isEqualTo(4);
 
         var again = build(boq, "one", "two (changed)", "tbc three");
         assertThat(again.path("items")).isEmpty();
-        assertThat(again.path("stats").path("existing").asInt()).isEqualTo(3);
+        assertThat(Lenient.asInt(again.path("stats").path("existing"))).isEqualTo(3);
     }
 
     private JsonNode build(String boq, String... rows) throws Exception {
@@ -119,7 +120,7 @@ class LineImportAgainTest {
         db.update("DELETE FROM native_auth_limits");
         signIn = new NativeSignIn(http, db, ORIGIN);
         session = signIn.browser(name + "-" + tag + "@example.test", "Test Person");
-        return ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id").asText();
+        return Lenient.text(ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id"));
     }
 
     private MockHttpServletResponse send(MockHttpServletRequestBuilder request, String body) throws Exception {

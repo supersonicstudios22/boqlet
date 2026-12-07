@@ -29,7 +29,6 @@ import com.boqlet.pricing.PricingApi.RateEntry;
 import com.boqlet.pricing.PricingApi.SavedEstimate;
 import com.boqlet.pricing.PricingApi.SectionRef;
 import com.boqlet.pricing.PricingApi.Totals;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.time.LocalDate;
@@ -47,6 +46,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
  * The firm's estimate of a BoQ (F20 §2, the Pricing tab). The lines of a run, read through the core's read interface

@@ -10,8 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -121,17 +122,17 @@ class AccountSecurityTest {
                 """, user);
         assertThat(replaced.get("org_id")).isEqualTo(org);
         JsonNode data = json.readTree((String) replaced.get("data"));
-        assertThat(data.path("replacedDeviceLabel").asText()).isEqualTo("Laptop");
-        assertThat(data.path("replacementDeviceLabel").asText()).isEqualTo("Phone");
+        assertThat(Lenient.text(data.path("replacedDeviceLabel"))).isEqualTo("Laptop");
+        assertThat(Lenient.text(data.path("replacementDeviceLabel"))).isEqualTo("Phone");
         http.perform(get("/api/v1/orgs/" + org + "/audit").param("action", "session.replaced").cookie(phone))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
 
         String reset = token();
         link(email, reset, "reset");
         http.perform(setPassword(reset, "another long account password", null)).andExpect(status().isNoContent());
-        assertThat(json.readTree(db.queryForObject("""
+        assertThat(Lenient.asInt(json.readTree(db.queryForObject("""
                 SELECT data::text FROM audit_events WHERE action = 'user.password_reset' AND entity_id = ?
-                """, String.class, user)).path("sessionsEnded").asInt()).isEqualTo(1);
+                """, String.class, user)).path("sessionsEnded"))).isEqualTo(1);
 
         Cookie again = http.perform(signIn(email, "another long account password", "Desk", false))
                 .andExpect(status().isCreated()).andReturn().getResponse().getCookie("boqlet_session");
@@ -161,12 +162,12 @@ class AccountSecurityTest {
         JsonNode data = json.readTree(db.queryForObject("""
                 SELECT data::text FROM audit_events WHERE action = 'org.updated' AND org_id = ?
                 """, String.class, org));
-        assertThat(data.at("/before/settings/publicLinksAllowed").asBoolean()).isTrue();
-        assertThat(data.at("/after/settings/publicLinksAllowed").asBoolean()).isFalse();
-        assertThat(data.at("/before/settings/defaultCurrency").asText()).isEqualTo("EUR");
-        assertThat(data.at("/after/settings/defaultCurrency").asText()).isEqualTo("USD");
+        assertThat(Lenient.asBoolean(data.at("/before/settings/publicLinksAllowed"))).isTrue();
+        assertThat(Lenient.asBoolean(data.at("/after/settings/publicLinksAllowed"))).isFalse();
+        assertThat(Lenient.text(data.at("/before/settings/defaultCurrency"))).isEqualTo("EUR");
+        assertThat(Lenient.text(data.at("/after/settings/defaultCurrency"))).isEqualTo("USD");
         assertThat(data.at("/after/settings").has("defaultUnitSystem")).isFalse();
-        assertThat(data.at("/before/name").asText()).isEqualTo("Firm settings");
+        assertThat(Lenient.text(data.at("/before/name"))).isEqualTo("Firm settings");
     }
 
     @Test
@@ -201,10 +202,10 @@ class AccountSecurityTest {
         Cookie session = account(email("invites"), "Laptop");
         UUID org = org(session, "invites");
         seats(org, 2);
-        String invitation = json.readTree(http.perform(post("/api/v1/orgs/" + org + "/invitations").header("Origin", ORIGIN)
+        String invitation = Lenient.text(json.readTree(http.perform(post("/api/v1/orgs/" + org + "/invitations").header("Origin", ORIGIN)
                 .cookie(session).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email("invitee") + "\",\"role\":\"member\"}"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).path("id").asText();
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).path("id"));
         for (int resend = 2; resend <= 20; resend++) {
             http.perform(post("/api/v1/orgs/" + org + "/invitations/" + invitation + "/resend").header("Origin", ORIGIN).cookie(session))
                     .andExpect(status().isOk());
@@ -229,7 +230,7 @@ class AccountSecurityTest {
             var limited = http.perform(build).andReturn().getResponse();
             if (Instant.now().getEpochSecond() / 60 != minute && attempt == 0) continue;
             assertThat(limited.getStatus()).isEqualTo(429);
-            assertThat(json.readTree(limited.getContentAsString()).path("code").asText()).isEqualTo("rate_limited");
+            assertThat(Lenient.text(json.readTree(limited.getContentAsString()).path("code"))).isEqualTo("rate_limited");
             assertThat(Integer.parseInt(limited.getHeader("Retry-After"))).isBetween(1, 60);
             return;
         }
@@ -378,16 +379,16 @@ class AccountSecurityTest {
         assertThat(probe).hasSize(1);
         assertThat(probe.get(0)).containsEntry("entity_type", "orgs").containsEntry("org_id", null).containsEntry("entity_id", null);
         JsonNode data = json.readTree((String) probe.get(0).get("data"));
-        assertThat(data.path("method").asText()).isEqualTo("GET");
-        assertThat(data.path("status").asInt()).isEqualTo(404);
-        assertThat(data.path("code").asText()).isEqualTo("not_found");
+        assertThat(Lenient.text(data.path("method"))).isEqualTo("GET");
+        assertThat(Lenient.asInt(data.path("status"))).isEqualTo(404);
+        assertThat(Lenient.text(data.path("code"))).isEqualTo("not_found");
         assertThat(data.toString()).doesNotContain(org.toString());
         // A member's call their role doesn't allow answers 403: likewise one row.
         db.update("INSERT INTO memberships (org_id, user_id, role) VALUES (?, ?, 'member')", org, strangerId);
         for (int i = 0; i < 3; i++) org(stranger, org, "{\"name\":\"Mine now\"}").andExpect(status().isForbidden());
         var forbidden = denied(strangerId, "/api/v1/orgs/{orgId}");
         assertThat(forbidden).hasSize(1);
-        assertThat(json.readTree((String) forbidden.get(0).get("data")).path("status").asInt()).isEqualTo(403);
+        assertThat(Lenient.asInt(json.readTree((String) forbidden.get(0).get("data")).path("status"))).isEqualTo(403);
         assertThat(output.getOut() + output.getErr()).doesNotContain("Could not audit a refused call");
     }
 
@@ -404,9 +405,9 @@ class AccountSecurityTest {
         UUID org = org(owner, "seats");
         seats(org, 2);
         String invitee = email("seat-invitee");
-        String invitation = json.readTree(http.perform(post("/api/v1/orgs/" + org + "/invitations").header("Origin", ORIGIN)
+        String invitation = Lenient.text(json.readTree(http.perform(post("/api/v1/orgs/" + org + "/invitations").header("Origin", ORIGIN)
                 .cookie(owner).contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"" + invitee + "\",\"role\":\"member\"}"))
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).path("id").asText();
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).path("id"));
         // Two seats (an override: Free has one, P57): the owner and the pending invitation. A member added past it (as a downgrade leaves).
         UUID extra = UUID.randomUUID();
         db.update("INSERT INTO users (id, auth_subject, email, name) VALUES (?, ?, ?, 'Extra')", extra, "test:" + extra, email("extra"));
@@ -441,7 +442,7 @@ class AccountSecurityTest {
         var body = http.perform(post("/api/v1/orgs").header("Origin", ORIGIN).cookie(session).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("name", "Firm " + name, "slug", slug))))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        return UUID.fromString(json.readTree(body).path("id").asText());
+        return UUID.fromString(Lenient.text(json.readTree(body).path("id")));
     }
 
     private List<String> actions(UUID user) {

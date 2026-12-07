@@ -1,9 +1,10 @@
 package com.boqlet.api.realtime;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.identity.Login;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.time.Duration;
@@ -112,6 +113,11 @@ public class Realtime {
             // an IllegalStateException and the container sent the committed stream to the error page).
             log.debug("An event stream's reader has gone: {}", gone.toString());
         } catch (RuntimeException stopped) {
+            // Jackson 3 reports the failed write of an event's data unchecked, and the emitter wraps it (D325).
+            if (stopped instanceof IllegalStateException && Lenient.ioFailure(stopped) != null) {
+                log.debug("An event stream's reader has gone: {}", stopped.toString());
+                return;
+            }
             end(emitter, alive, stopped);
         }
     }

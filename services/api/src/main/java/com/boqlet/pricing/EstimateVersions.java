@@ -1,12 +1,13 @@
 package com.boqlet.pricing;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.extension.CoreEvents;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * F20 section 2 "Follows the BoQ": the module listens to the core event for a saved version and freezes its own copy
@@ -41,7 +42,7 @@ class EstimateVersions {
     static UUID id(JsonNode data, String field) {
         if (data == null || !data.hasNonNull(field)) return null;
         try {
-            return UUID.fromString(data.get(field).asText());
+            return UUID.fromString(Lenient.text(data.get(field)));
         } catch (IllegalArgumentException wrong) {
             return null;
         }

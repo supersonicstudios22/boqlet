@@ -3,10 +3,11 @@ package com.boqlet.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -63,7 +64,7 @@ class SampleQueuePriorityTest {
         signIn = new NativeSignIn(http, db, ORIGIN);
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("queue-" + tag + "@example.test", "Queue Lead");
-        String org = send("/api/v1/orgs", "{\"name\":\"Queue Firm\",\"slug\":\"queue-" + tag + "\"}", 201).path("id").asText();
+        String org = Lenient.text(send("/api/v1/orgs", "{\"name\":\"Queue Firm\",\"slug\":\"queue-" + tag + "\"}", 201).path("id"));
 
         var parse = db.queryForMap("SELECT id, priority, metered, subject_id FROM jobs WHERE org_id = ?::uuid AND type = 'parse'", org);
         assertThat((Integer) parse.get("priority")).as("the sample's parse is behind an upload's (5)").isGreaterThan(5);
@@ -98,7 +99,7 @@ class SampleQueuePriorityTest {
         db.update("UPDATE jobs SET status = 'succeeded', finished_at = now() WHERE org_id = ?::uuid AND type = 'run'", org);
         db.update("UPDATE runs SET status = 'complete', finished_at = now() WHERE org_id = ?::uuid", org);
         var again = send("/api/v1/revisions/" + revision + "/runs", "{}", 202);
-        assertThat(db.queryForObject("SELECT priority FROM jobs WHERE id = ?::uuid", Integer.class, again.path("job").path("id").asText()))
+        assertThat(db.queryForObject("SELECT priority FROM jobs WHERE id = ?::uuid", Integer.class, Lenient.text(again.path("job").path("id"))))
                 .as("a person's Generate").isZero();
     }
 

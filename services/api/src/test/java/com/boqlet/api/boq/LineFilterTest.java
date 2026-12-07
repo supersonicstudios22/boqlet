@@ -2,6 +2,7 @@ package com.boqlet.api.boq;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.boqlet.api.db.Lenient;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
@@ -240,14 +241,14 @@ class LineFilterTest {
         assertThat(named.queryForList(page, args)).extracting(row -> row.get("sort_index"))
                 .containsExactlyElementsOf(java.util.stream.IntStream.range(0, count + 1).map(i -> i * 3).boxed().toList());
         String plan = named.queryForObject("EXPLAIN (ANALYZE, FORMAT JSON) " + page, args, String.class);
-        long read = rowsRead(new com.fasterxml.jackson.databind.ObjectMapper().readTree(plan).get(0).get("Plan"), "p");
+        long read = rowsRead(com.boqlet.api.db.Lenient.mapper().readTree(plan).get(0).get("Plan"), "p");
         assertThat(read).as("rows of run_lines read for the page's lines: %s", plan).isLessThanOrEqualTo(count + 1);
     }
 
     /** The rows the plan's scans of {@code alias} returned, over all their loops. */
-    private static long rowsRead(com.fasterxml.jackson.databind.JsonNode node, String alias) {
-        long rows = alias.equals(node.path("Alias").asText()) && node.has("Relation Name")
-                ? node.path("Actual Rows").asLong() * node.path("Actual Loops").asLong() : 0;
+    private static long rowsRead(tools.jackson.databind.JsonNode node, String alias) {
+        long rows = alias.equals(Lenient.text(node.path("Alias"))) && node.has("Relation Name")
+                ? Lenient.asLong(node.path("Actual Rows")) * Lenient.asLong(node.path("Actual Loops")) : 0;
         for (var child : node.path("Plans")) rows += rowsRead(child, alias);
         return rows;
     }

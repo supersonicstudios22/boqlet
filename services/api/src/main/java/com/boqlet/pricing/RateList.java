@@ -7,7 +7,6 @@ import com.boqlet.api.http.RequestContext;
 import com.boqlet.pricing.PricingApi.RateBatch;
 import com.boqlet.pricing.PricingApi.RateEntry;
 import com.boqlet.pricing.PricingApi.RateEntryInput;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -25,6 +24,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
  * D-60: the firm's rate list, a rate per item code and unit from a date. An estimate prices a line whose code (in

@@ -3,7 +3,6 @@ package com.boqlet.api.audit;
 import com.boqlet.api.http.DeniedAccess;
 import com.boqlet.api.http.LogContext;
 import com.boqlet.api.http.RequestContext;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.util.Map;
 import java.util.UUID;
@@ -14,6 +13,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionOperations;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Review D-49: a refused call ({@code 403}, {@code 404}) by a signed-in person leaves an {@code access.denied} audit row,

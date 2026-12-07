@@ -2,6 +2,7 @@ package com.boqlet.api.boq;
 
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.library.PresetCatalog;
@@ -10,14 +11,14 @@ import com.boqlet.api.project.ProjectAccess;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.Jobs;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.net.URI;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @Service
 public class Runs {
@@ -90,7 +91,7 @@ public class Runs {
         var classifications = revisionInputs.getClassificationVersionIds().stream()
                 .map(id -> presets.selected(org, projectId, id, PresetKind.CLASSIFICATION)).toList();
         var systems = classifications.stream().map(version -> Map.of(
-                "id", version.doc().path("codeList").path("id").asText(), "name", version.doc().path("codeList").path("name").asText())).toList();
+                "id", Lenient.text(version.doc().path("codeList").path("id")), "name", Lenient.text(version.doc().path("codeList").path("name")))).toList();
         var versionsDoc = Map.of("ruleSetVersionId", revisionInputs.getRuleSetVersionId(), "models", versions,
                 "dictionaryVersionIds", dictionary.stream().map(PresetCatalog.Version::id).toList(),
                 "classificationVersionIds", revisionInputs.getClassificationVersionIds());
@@ -155,7 +156,7 @@ public class Runs {
     private List<ObjectNode> decisions(ObjectNode snapshot) {
         var result = new ArrayList<ObjectNode>();
         for (JsonNode row : snapshot.path("decisions")) {
-            var decision = json.object(Map.of("questionId", row.path("questionId").asText(), "scope", "project"));
+            var decision = json.object(Map.of("questionId", Lenient.text(row.path("questionId")), "scope", "project"));
             decision.set("answer", row.get("answer"));
             if (row.has("note")) decision.set("note", row.get("note"));
             for (String field : List.of("decidedBy", "decidedAt")) if (row.hasNonNull(field)) decision.set(field, row.get(field));
@@ -163,7 +164,7 @@ public class Runs {
         }
         for (JsonNode row : snapshot.path("overrides")) {
             var override = json.object(row);
-            String lineKey = override.path("lineKey").asText();
+            String lineKey = Lenient.text(override.path("lineKey"));
             // The order is the index's (`sortAfter`, RunIndex), not the engine's. A reorder-only edit still goes to the
             // engine, as an empty edit, so a line that is gone raises orphan_override (BR-09, TF-052).
             override.remove(List.of("lineKey", "sortAfter"));

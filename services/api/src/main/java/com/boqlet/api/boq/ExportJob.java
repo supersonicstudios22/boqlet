@@ -1,11 +1,12 @@
 package com.boqlet.api.boq;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.worker.JobHandler;
 import com.boqlet.api.worker.Jobs;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 @Component
 class ExportJob implements JobHandler {
@@ -23,8 +24,8 @@ class ExportJob implements JobHandler {
         if (!status.equals("succeeded")) return null;
         var output = result.path("output");
         // Review D-40: `fileKey` names any format's file (`export.<ext>`); a workbook also has `xlsxKey`.
-        String key = output.hasNonNull("fileKey") ? output.path("fileKey").asText() : output.path("xlsxKey").asText();
-        long bytes = output.path("sizeBytes").asLong();
+        String key = output.hasNonNull("fileKey") ? Lenient.text(output.path("fileKey")) : Lenient.text(output.path("xlsxKey"));
+        long bytes = Lenient.asLong(output.path("sizeBytes"));
         if (!java.util.Set.of("xlsx", "csv", "pdf", "ifc").stream().anyMatch(ext -> key.equals(attempt.attemptPrefix() + "export." + ext))
                 || bytes <= 0) {
             throw new IllegalStateException("Invalid export artifact.");

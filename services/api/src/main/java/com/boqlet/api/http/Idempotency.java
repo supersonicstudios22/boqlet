@@ -1,8 +1,8 @@
 package com.boqlet.api.http;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.util.UUID;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -46,7 +46,7 @@ public class Idempotency {
         var stored = execute(actor, endpoint, key, () -> new Result(status, json.valueToTree(action.get())));
         try {
             return json.treeToValue(stored.body(), responseType);
-        } catch (JsonProcessingException failure) {
+        } catch (JacksonException failure) {
             throw new IllegalStateException("Stored idempotent response is invalid.", failure);
         }
     }
@@ -89,7 +89,7 @@ public class Idempotency {
         }
         try {
             return json.readTree(encoded);
-        } catch (JsonProcessingException cause) {
+        } catch (JacksonException cause) {
             throw new IllegalStateException("Stored response is not valid JSON.", cause);
         }
     }

@@ -1,18 +1,19 @@
 package com.boqlet.api.boq;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.library.Library;
 import com.boqlet.api.library.PresetCatalog;
 import com.boqlet.api.org.OrgAccess;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The setup wizard's "Start from a BoQ you made" (F16, review D-39): the three setup drafts from a BoQ of the org.
@@ -102,8 +103,8 @@ class SetupFromBoq {
         ObjectNode doc = current == null ? null : catalog.version(current).doc().deepCopy();
         if (doc == null) return 0;
         var byId = new LinkedHashMap<String, JsonNode>();
-        for (JsonNode entry : doc.path("entries")) byId.put(entry.path("id").asText(), entry);
-        found.forEach(entry -> byId.put(entry.path("id").asText(), entry));
+        for (JsonNode entry : doc.path("entries")) byId.put(Lenient.text(entry.path("id")), entry);
+        found.forEach(entry -> byId.put(Lenient.text(entry.path("id")), entry));
         var list = doc.putArray("entries");
         byId.values().forEach(list::add);
         library.save(dictionary, actor, new SaveDraftRequest().doc(json.read(doc.toString(), Object.class)), null);

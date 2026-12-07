@@ -5,8 +5,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,8 +61,8 @@ class LineEditLimitsTest {
     @BeforeEach
     void aBoq() throws Exception {
         String org = newOrg("limits");
-        String project = ok(send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Limits\"}"), 201).path("id").asText();
-        boq = ok(send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}"), 201).path("id").asText();
+        String project = Lenient.text(ok(send(post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"Limits\"}"), 201).path("id"));
+        boq = Lenient.text(ok(send(post("/api/v1/projects/" + project + "/boqs"), "{\"name\":\"Tender\"}"), 201).path("id"));
     }
 
     @Test
@@ -84,10 +85,10 @@ class LineEditLimitsTest {
         var edits = new StringBuilder();
         var manual = new StringBuilder();
         for (JsonNode unit : registry) {
-            edits.append(edits.isEmpty() ? "" : ",").append("{\"lineKey\":\"line-").append(unit.asText()).append("\",\"quantity\":3,\"unit\":\"")
-                    .append(unit.asText()).append("\",\"reason\":\"Checked\"}");
-            manual.append(manual.isEmpty() ? "" : ",").append("{\"item\":{\"id\":\"manual-").append(unit.asText())
-                    .append("\",\"kind\":\"other\",\"description\":\"Extra\",\"unit\":\"").append(unit.asText()).append("\",\"quantity\":1}}");
+            edits.append(edits.isEmpty() ? "" : ",").append("{\"lineKey\":\"line-").append(Lenient.text(unit)).append("\",\"quantity\":3,\"unit\":\"")
+                    .append(Lenient.text(unit)).append("\",\"reason\":\"Checked\"}");
+            manual.append(manual.isEmpty() ? "" : ",").append("{\"item\":{\"id\":\"manual-").append(Lenient.text(unit))
+                    .append("\",\"kind\":\"other\",\"description\":\"Extra\",\"unit\":\"").append(Lenient.text(unit)).append("\",\"quantity\":1}}");
         }
         ok(batch("{\"overrides\":[" + edits + "],\"manualItems\":[" + manual + "]}"), 200);
     }
@@ -97,7 +98,7 @@ class LineEditLimitsTest {
     void aQuantityOfATrillionOrMoreIsRefused() throws Exception {
         for (String huge : new String[]{"12345678901234567890", "1e20", "1000000000000", "1000000000000.5"}) {
             var error = refused(batch("{\"overrides\":[{\"lineKey\":\"wall-1\",\"quantity\":" + huge + ",\"reason\":\"Checked\"}]}"), 400, "invalid_quantity");
-            assertThat(error.path("details").path("below").decimalValue()).isEqualByComparingTo("1000000000000");
+            assertThat(Lenient.decimalValue(error.path("details").path("below"))).isEqualByComparingTo("1000000000000");
             refused(send(post("/api/v1/boqs/" + boq + "/overrides"), "{\"lineKey\":\"wall-1\",\"quantity\":" + huge + ",\"reason\":\"Checked\"}"),
                     400, "invalid_quantity");
             for (String field : new String[]{"quantity", "amount"}) {
@@ -124,7 +125,7 @@ class LineEditLimitsTest {
         db.update("DELETE FROM native_auth_limits");
         signIn = new NativeSignIn(http, db, ORIGIN);
         session = signIn.browser(name + "-" + tag + "@example.test", "Test Person");
-        return ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id").asText();
+        return Lenient.text(ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id"));
     }
 
     private MockHttpServletResponse send(MockHttpServletRequestBuilder request, String body) throws Exception {
@@ -138,7 +139,7 @@ class LineEditLimitsTest {
 
     private JsonNode refused(MockHttpServletResponse response, int status, String code) throws Exception {
         var error = ok(response, status);
-        assertThat(error.path("code").asText()).as(response.getContentAsString()).isEqualTo(code);
+        assertThat(Lenient.text(error.path("code"))).as(response.getContentAsString()).isEqualTo(code);
         return error;
     }
 }

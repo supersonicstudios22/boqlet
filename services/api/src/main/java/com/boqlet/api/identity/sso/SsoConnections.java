@@ -11,7 +11,6 @@ import com.boqlet.contract.model.OrgRole;
 import com.boqlet.contract.model.SsoConnection;
 import com.boqlet.contract.model.SsoConnectionUpdate;
 import com.boqlet.contract.model.SsoDefaultRole;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -22,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Review D-51: an org's OIDC connection. Owners configure it, owners and admins read it (never its client secret).

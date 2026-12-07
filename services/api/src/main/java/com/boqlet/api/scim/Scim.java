@@ -1,13 +1,14 @@
 package com.boqlet.api.scim;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.TextInput;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.JsonNode;
 
 /** Review D-51: SCIM 2.0's names and the request parsing Users and Groups share (RFC 7643, RFC 7644). */
 final class Scim {
@@ -73,8 +74,8 @@ final class Scim {
     /** A boolean as identity providers send it: `true`, or the string `"True"` (Entra ID). */
     static boolean bool(JsonNode value) {
         if (value != null && value.isBoolean()) return value.booleanValue();
-        if (value != null && value.isTextual()) {
-            String text = value.textValue().strip().toLowerCase(Locale.ROOT);
+        if (value != null && value.isString()) {
+            String text = Lenient.textValue(value).strip().toLowerCase(Locale.ROOT);
             if (text.equals("true")) return true;
             if (text.equals("false")) return false;
         }
@@ -84,8 +85,8 @@ final class Scim {
     /** A text attribute: at most `max` characters, the name rule for names (TF-176); null when absent or null. */
     static String text(JsonNode value, String field, int max, boolean name) {
         if (value == null || value.isNull() || value.isMissingNode()) return null;
-        if (!value.isTextual()) throw invalid("invalidValue", "`" + field + "` is a string.");
-        String text = value.textValue().strip();
+        if (!value.isString()) throw invalid("invalidValue", "`" + field + "` is a string.");
+        String text = Lenient.textValue(value).strip();
         if (text.length() > max) throw invalid("invalidValue", "`" + field + "` is at most " + max + " characters.");
         try {
             return name ? TextInput.name(text, "name") : text;
@@ -110,7 +111,7 @@ final class Scim {
     }
 
     static String op(JsonNode operation) {
-        String op = operation.path("op").asText("").toLowerCase(Locale.ROOT);
+        String op = Lenient.text(operation.path("op"), "").toLowerCase(Locale.ROOT);
         if (!Set.of("add", "replace", "remove").contains(op)) throw invalid("invalidSyntax", "`op` is add, replace or remove.");
         return op;
     }

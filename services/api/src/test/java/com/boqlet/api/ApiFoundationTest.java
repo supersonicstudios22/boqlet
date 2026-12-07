@@ -16,10 +16,11 @@ import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.audit.AuditWriter.ActorKind;
 import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.Idempotency;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.org.Invitations;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -151,8 +152,8 @@ class ApiFoundationTest {
     void oneSessionPerAccountAndTakeover() throws Exception {
         var first = signIn().browser("pilot@example.test");
         assertThat(first).isNotNull();
-        String firstId = json.readTree(http.perform(get("/api/v1/sessions/current").cookie(first)).andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
+        String firstId = Lenient.text(json.readTree(http.perform(get("/api/v1/sessions/current").cookie(first)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).path("id"));
         signIn().signIn("pilot@example.test", false).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("session_active"))
                 .andExpect(jsonPath("$.activeSession.id").value(firstId));
@@ -162,7 +163,7 @@ class ApiFoundationTest {
                                 org.hamcrest.Matchers.containsString("SameSite=Lax"))))
                 .andReturn().getResponse();
         var second = taken.getCookie("boqlet_session");
-        String secondId = json.readTree(taken.getContentAsString()).path("id").asText();
+        String secondId = Lenient.text(json.readTree(taken.getContentAsString()).path("id"));
         http.perform(get("/api/v1/me").cookie(first))
                 .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("session_replaced"));
         http.perform(get("/api/v1/me").cookie(second)).andExpect(status().isOk())
@@ -177,9 +178,9 @@ class ApiFoundationTest {
                 {"name":"Pilot Studio","slug":"pilot-studio","settings":{"publicLinksAllowed":false}}
                 """)).andExpect(status().isCreated()).andExpect(jsonPath("$.planId").value("free"))
                 .andReturn().getResponse().getContentAsString();
-        String org = "/api/v1/orgs/" + json.readTree(created).path("id").asText();
+        String org = "/api/v1/orgs/" + Lenient.text(json.readTree(created).path("id"));
         // Two seats, as a platform admin's override (Free has one, P57): the owner and one invitation.
-        database.update("UPDATE subscriptions SET overrides = '{\"seats\":2}' WHERE org_id = ?::uuid", json.readTree(created).path("id").asText());
+        database.update("UPDATE subscriptions SET overrides = '{\"seats\":2}' WHERE org_id = ?::uuid", Lenient.text(json.readTree(created).path("id")));
         http.perform(auth(patch(org), owner).content("{\"settings\":{\"defaultCurrency\":\"GBP\"}}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.settings.publicLinksAllowed").value(false))
                 .andExpect(jsonPath("$.settings.defaultCurrency").value("GBP"));
@@ -189,7 +190,7 @@ class ApiFoundationTest {
                 {"email":"guest@example.test","role":"library_editor"}
                 """)).andExpect(status().isCreated()).andExpect(jsonPath("$.token").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
-        UUID inviteId = UUID.fromString(json.readTree(invite).path("id").asText());
+        UUID inviteId = UUID.fromString(Lenient.text(json.readTree(invite).path("id")));
         UUID nonce = database.queryForObject("SELECT delivery_nonce FROM org_invitations WHERE id = ?", UUID.class, inviteId);
         String oldToken = invitations.deliveryToken(inviteId, nonce);
         http.perform(get("/api/v1/invitations/" + oldToken)).andExpect(status().isOk())
@@ -228,7 +229,7 @@ class ApiFoundationTest {
 
         UUID ownerId = database.queryForObject("SELECT id FROM users WHERE email = 'owner@example.test'", UUID.class);
         UUID guestId = database.queryForObject("SELECT id FROM users WHERE email = 'guest@example.test'", UUID.class);
-        UUID orgId = UUID.fromString(json.readTree(created).path("id").asText());
+        UUID orgId = UUID.fromString(Lenient.text(json.readTree(created).path("id")));
         var projectResponse = http.perform(auth(post(org + "/projects"), owner)
                 .content("{\"name\":\"Architecture\",\"locale\":\"nl-NL\"}")).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.currency").value("GBP")).andExpect(jsonPath("$.projectDictionaryId").exists())
@@ -238,7 +239,7 @@ class ApiFoundationTest {
                 .andExpect(jsonPath("$.defaults.dictionaryVersionIds[0]").value(systemVersion("global-seed")))
                 .andExpect(jsonPath("$.defaults.dictionaryVersionIds[1]").value(systemVersion("seed-nl")))
                 .andExpect(jsonPath("$.permissions.editModels").value(true)).andReturn().getResponse().getContentAsString();
-        UUID projectId = UUID.fromString(json.readTree(projectResponse).path("id").asText());
+        UUID projectId = UUID.fromString(Lenient.text(json.readTree(projectResponse).path("id")));
         String project = "/api/v1/projects/" + projectId;
         http.perform(auth(get(org + "/projects?q=arch"), owner)).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(projectId.toString()));
@@ -287,11 +288,11 @@ class ApiFoundationTest {
         var orgResponse = http.perform(auth(post("/api/v1/orgs"), owner)
                 .content("{\"name\":\"Admin Test Firm\",\"slug\":\"admin-test-firm\"}"))
                 .andExpect(status().isCreated()).andReturn().getResponse();
-        String org = json.readTree(orgResponse.getContentAsString()).path("id").asText();
+        String org = Lenient.text(json.readTree(orgResponse.getContentAsString()).path("id"));
         String path = "/api/v1/orgs/" + org;
-        String project = json.readTree(http.perform(auth(post(path + "/projects"), owner)
+        String project = Lenient.text(json.readTree(http.perform(auth(post(path + "/projects"), owner)
                 .content("{\"name\":\"Private project title sentinel\"}")).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
+                .andReturn().getResponse().getContentAsString()).path("id"));
         http.perform(auth(post(path + "/projects"), owner).content("{\"name\":\"Over limit\"}"))
                 .andExpect(status().isPaymentRequired());
         http.perform(get("/api/v1/admin/overview")).andExpect(status().isUnauthorized());
@@ -354,12 +355,12 @@ class ApiFoundationTest {
         http.perform(auth(post("/api/v1/orgs"), limits)
                 .content("{\"name\":\"" + "o".repeat(201) + "\",\"slug\":\"limits-firm\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("invalid_body"));
-        String org = json.readTree(http.perform(auth(post("/api/v1/orgs"), limits)
+        String org = Lenient.text(json.readTree(http.perform(auth(post("/api/v1/orgs"), limits)
                 .content("{\"name\":\"Limits firm\",\"slug\":\"limits-firm\"}")).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
-        String project = json.readTree(http.perform(auth(post("/api/v1/orgs/" + org + "/projects"), limits)
+                .andReturn().getResponse().getContentAsString()).path("id"));
+        String project = Lenient.text(json.readTree(http.perform(auth(post("/api/v1/orgs/" + org + "/projects"), limits)
                 .content("{\"name\":\"Limits\"}")).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
+                .andReturn().getResponse().getContentAsString()).path("id"));
         String decisions = "/api/v1/projects/" + project + "/decisions?dryRun=true";
         var many = new StringBuilder("{\"decisions\":[");
         for (int i = 0; i <= 10_000; i++) {
@@ -400,12 +401,12 @@ class ApiFoundationTest {
     @Test
     void aJobCancelledWhileQueuedIsMeteredWithItsEarlierAttempts() throws Exception {
         var owner = session("metering-owner");
-        String org = json.readTree(http.perform(auth(post("/api/v1/orgs"), owner)
+        String org = Lenient.text(json.readTree(http.perform(auth(post("/api/v1/orgs"), owner)
                 .content("{\"name\":\"Metering firm\",\"slug\":\"metering-firm\"}")).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
-        String project = json.readTree(http.perform(auth(post("/api/v1/orgs/" + org + "/projects"), owner)
+                .andReturn().getResponse().getContentAsString()).path("id"));
+        String project = Lenient.text(json.readTree(http.perform(auth(post("/api/v1/orgs/" + org + "/projects"), owner)
                 .content("{\"name\":\"Metered\"}")).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
+                .andReturn().getResponse().getContentAsString()).path("id"));
         UUID actor = database.queryForObject("SELECT id FROM users WHERE email = 'metering-owner@example.test'", UUID.class);
         UUID job = transactions.execute(status -> {
             UUID id = jobs.enqueue("parse", UUID.fromString(org), UUID.fromString(project), actor, "modelVersion", Ids.newId(),
@@ -423,12 +424,12 @@ class ApiFoundationTest {
     @Test
     void anUnmeteredJobWritesAZeroMinuteUsageEvent() throws Exception {
         var owner = session("sample-owner");
-        String org = json.readTree(http.perform(auth(post("/api/v1/orgs"), owner)
+        String org = Lenient.text(json.readTree(http.perform(auth(post("/api/v1/orgs"), owner)
                 .content("{\"name\":\"Sample firm\",\"slug\":\"sample-usage-firm\"}")).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
-        String project = json.readTree(http.perform(auth(post("/api/v1/orgs/" + org + "/projects"), owner)
+                .andReturn().getResponse().getContentAsString()).path("id"));
+        String project = Lenient.text(json.readTree(http.perform(auth(post("/api/v1/orgs/" + org + "/projects"), owner)
                 .content("{\"name\":\"Unmetered\"}")).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
+                .andReturn().getResponse().getContentAsString()).path("id"));
         UUID actor = database.queryForObject("SELECT id FROM users WHERE email = 'sample-owner@example.test'", UUID.class);
         UUID job = transactions.execute(status -> {
             UUID id = jobs.enqueue("run", UUID.fromString(org), UUID.fromString(project), actor, "run", Ids.newId(),
@@ -441,9 +442,9 @@ class ApiFoundationTest {
                 .containsEntry("kind", "run").containsEntry("outcome", "cancelled").containsEntry("duration_ms", 0L);
         var usage = json.readTree(http.perform(auth(get("/api/v1/orgs/" + org + "/usage"), owner))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        assertThat(usage.path("processingMinutes").asDouble()).isZero();
-        assertThat(usage.path("byProject").get(0).path("projectId").asText()).isEqualTo(project);
-        assertThat(usage.path("byProject").get(0).path("minutes").asDouble()).isZero();
+        assertThat(Lenient.asDouble(usage.path("processingMinutes"))).isZero();
+        assertThat(Lenient.text(usage.path("byProject").get(0).path("projectId"))).isEqualTo(project);
+        assertThat(Lenient.asDouble(usage.path("byProject").get(0).path("minutes"))).isZero();
     }
 
     /**
@@ -454,13 +455,13 @@ class ApiFoundationTest {
     @Test
     void anOrgOnAHiddenPlanSeesItsOwnPlanAndNobodyElseDoes() throws Exception {
         var owner = session("custom-deal-owner");
-        String org = json.readTree(http.perform(auth(post("/api/v1/orgs"), owner)
+        String org = Lenient.text(json.readTree(http.perform(auth(post("/api/v1/orgs"), owner)
                 .content("{\"name\":\"Custom deal firm\",\"slug\":\"custom-deal-firm\"}")).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
+                .andReturn().getResponse().getContentAsString()).path("id"));
         var other = session("public-plans-owner");
-        String otherOrg = json.readTree(http.perform(auth(post("/api/v1/orgs"), other)
+        String otherOrg = Lenient.text(json.readTree(http.perform(auth(post("/api/v1/orgs"), other)
                 .content("{\"name\":\"Public plans firm\",\"slug\":\"public-plans-firm\"}")).andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString()).path("id").asText();
+                .andReturn().getResponse().getContentAsString()).path("id"));
         database.update("""
                 INSERT INTO plans (id, name, description, public, default_plan, position, entitlements)
                 VALUES ('custom-deal', 'Custom deal', 'Agreed terms', false, false, 500, '{"seats": 7, "viewerSeatsFree": true}')
@@ -473,16 +474,16 @@ class ApiFoundationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.planId").value("custom-deal"))
                 .andExpect(jsonPath("$.planVersion").value(1)).andReturn().getResponse().getContentAsString());
         var own = java.util.stream.StreamSupport.stream(billing.path("plans").spliterator(), false)
-                .filter(plan -> plan.path("id").asText().equals("custom-deal")).toList();
+                .filter(plan -> Lenient.text(plan.path("id")).equals("custom-deal")).toList();
         assertThat(own).hasSize(1);
-        assertThat(own.getFirst().path("name").asText()).isEqualTo("Custom deal");
-        assertThat(own.getFirst().path("entitlements").path("seats").asInt()).isEqualTo(7);
-        assertThat(own.getFirst().path("entitlements").path("viewerSeatsFree").asBoolean()).isTrue();
+        assertThat(Lenient.text(own.getFirst().path("name"))).isEqualTo("Custom deal");
+        assertThat(Lenient.asInt(own.getFirst().path("entitlements").path("seats"))).isEqualTo(7);
+        assertThat(Lenient.asBoolean(own.getFirst().path("entitlements").path("viewerSeatsFree"))).isTrue();
         assertThat(billing.path("plans").size()).isGreaterThan(1);
 
         var others = json.readTree(http.perform(auth(get("/api/v1/orgs/" + otherOrg + "/billing"), other))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        assertThat(others.path("plans").findValuesAsText("id")).isNotEmpty().doesNotContain("custom-deal");
+        assertThat(others.path("plans").findValuesAsString("id")).isNotEmpty().doesNotContain("custom-deal");
         http.perform(get("/api/v1/plans")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == 'custom-deal')]").isEmpty());
         http.perform(auth(post("/api/v1/orgs/" + otherOrg + "/billing/checkout"), other)

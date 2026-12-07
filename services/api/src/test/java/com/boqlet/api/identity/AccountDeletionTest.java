@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
 import com.boqlet.api.audit.AuditWriter;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.ApiException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,10 +18,11 @@ import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import tools.jackson.databind.ObjectMapper;
 
 /** Review D-48: deleting one's own account (refusals, what is removed) and the rewrite of stored names. */
 class AccountDeletionTest {
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = Lenient.mapper();
     private final UUID user = UUID.randomUUID();
     private final List<String> updates = new ArrayList<>();
 
@@ -134,11 +135,11 @@ class AccountDeletionTest {
                 """.formatted(user));
         assertThat(AccountDeletion.anonymise(frozen, user.toString())).isTrue();
         var overrides = frozen.path("adjustments").path("overrides");
-        assertThat(overrides.get(0).path("createdBy").path("name").asText()).isEqualTo("Deleted user");
+        assertThat(Lenient.text(overrides.get(0).path("createdBy").path("name"))).isEqualTo("Deleted user");
         assertThat(overrides.get(0).path("createdBy").has("email")).isFalse();
-        assertThat(overrides.get(1).path("createdBy").path("name").asText()).isEqualTo("Bo");
+        assertThat(Lenient.text(overrides.get(1).path("createdBy").path("name"))).isEqualTo("Bo");
         var manual = frozen.path("adjustments").path("manualItems").get(0);
-        assertThat(manual.path("createdBy").path("name").asText()).isEqualTo("Deleted user");
+        assertThat(Lenient.text(manual.path("createdBy").path("name"))).isEqualTo("Deleted user");
         // An object with the id but no name (an item's own id here) is not a person reference.
         assertThat(manual.path("item").has("name")).isFalse();
         assertThat(frozen.toString()).doesNotContain("Ana");
@@ -150,7 +151,7 @@ class AccountDeletionTest {
         var setup = json.readTree("""
                 {"status":"in_progress","startedBy":{"id":"%s","name":"Ana","email":"ana@example.com"}}""".formatted(user));
         assertThat(AccountDeletion.anonymise(setup, user.toString())).isTrue();
-        assertThat(setup.path("startedBy").path("name").asText()).isEqualTo(AccountDeletion.DELETED_NAME);
+        assertThat(Lenient.text(setup.path("startedBy").path("name"))).isEqualTo(AccountDeletion.DELETED_NAME);
         assertThat(setup.path("startedBy").has("email")).isFalse();
     }
 }

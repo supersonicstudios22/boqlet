@@ -1,8 +1,7 @@
 package com.boqlet.api.worker;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.ApiException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -18,6 +17,8 @@ import java.util.function.Consumer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class WorkerClient {
@@ -46,8 +47,13 @@ public class WorkerClient {
         try (var reader = new BufferedReader(new InputStreamReader(response.body(), StandardCharsets.UTF_8))) {
             if (response.statusCode() != 200) throw new IOException("Worker HTTP " + response.statusCode());
             for (String line; (line = reader.readLine()) != null;) {
-                JsonNode event = json.readTree(line);
-                if (!envelope.get("jobId").toString().equals(event.path("jobId").asText())) {
+                JsonNode event;
+                try {
+                    event = json.readTree(line);
+                } catch (tools.jackson.core.JacksonException unreadable) {
+                    throw new IOException(unreadable);
+                }
+                if (!envelope.get("jobId").toString().equals(Lenient.text(event.path("jobId")))) {
                     throw new IOException("The worker returned an unexpected job ID.");
                 }
                 if (event.has("status")) return event;
@@ -89,14 +95,14 @@ public class WorkerClient {
                 String reason = null;
                 try {
                     var detail = json.readTree(response.body()).path("detail");
-                    if (detail.isTextual() && !detail.asText().isBlank()) reason = detail.asText();
-                } catch (IOException unreadable) {
+                    if (detail.isString() && !Lenient.text(detail).isBlank()) reason = Lenient.text(detail);
+                } catch (tools.jackson.core.JacksonException unreadable) {
                     // keep the general message
                 }
                 throw new ApiException(HttpStatus.BAD_REQUEST, "engine_input",
                         reason == null ? "The engine rejected the input." : reason, Map.of());
             }
-        } catch (IOException failure) {
+        } catch (IOException | tools.jackson.core.JacksonException failure) {
             throw unavailable();
         } catch (InterruptedException failure) {
             Thread.currentThread().interrupt();
@@ -108,7 +114,11 @@ public class WorkerClient {
     private HttpRequest request(String path, Object payload, Duration timeout) throws IOException {
         var builder = HttpRequest.newBuilder(URI.create(base + path)).timeout(timeout).header("Content-Type", "application/json");
         if (!token.isEmpty()) builder.header("Authorization", "Bearer " + token);
-        return builder.POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(payload))).build();
+        try {
+            return builder.POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(payload))).build();
+        } catch (tools.jackson.core.JacksonException unwritable) {
+            throw new IOException(unwritable);
+        }
     }
 
     private static ApiException unavailable() {

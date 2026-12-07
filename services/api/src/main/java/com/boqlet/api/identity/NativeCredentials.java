@@ -1,7 +1,6 @@
 package com.boqlet.api.identity;
 
 import com.boqlet.api.db.Ids;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -16,6 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 @Service
 @ConditionalOnProperty(name = "BOQLET_NATIVE_AUTH", havingValue = "true")

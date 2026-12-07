@@ -3,10 +3,11 @@ package com.boqlet.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -68,11 +69,11 @@ class SavedVersionWorkbookTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("workbook-" + tag + "@example.test", "Workbook Lead");
         user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "workbook-" + tag + "@example.test");
-        org = send(post("/api/v1/orgs").content("{\"name\":\"Workbook Firm\",\"slug\":\"workbook-" + tag + "\"}"), 201).path("id").asText();
-        project = send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Workbook\"}"), 201).path("id").asText();
+        org = Lenient.text(send(post("/api/v1/orgs").content("{\"name\":\"Workbook Firm\",\"slug\":\"workbook-" + tag + "\"}"), 201).path("id"));
+        project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Workbook\"}"), 201).path("id"));
         var boq = send(post("/api/v1/projects/" + project + "/boqs").content("{\"name\":\"Bill\",\"inputs\":{\"models\":[" + model() + "]}}"), 201);
-        UUID bill = UUID.fromString(boq.path("id").asText());
-        UUID saved = UUID.fromString(boq.path("currentRevision").path("id").asText());
+        UUID bill = UUID.fromString(Lenient.text(boq.path("id")));
+        UUID saved = UUID.fromString(Lenient.text(boq.path("currentRevision").path("id")));
 
         // Version A is saved with its run and its frozen file; the working version B opens on the same run.
         UUID run = UUID.randomUUID(), frozen = UUID.randomUUID(), working = UUID.randomUUID();
@@ -105,7 +106,7 @@ class SavedVersionWorkbookTest {
 
         // The saved version's default is its frozen file, also while the working version shares its run.
         var frozenAgain = send(post(path).content("{\"revisionId\":\"" + saved + "\"}"), 202);
-        assertThat(frozenAgain.path("id").asText()).isEqualTo(frozenJob.toString());
+        assertThat(Lenient.text(frozenAgain.path("id"))).isEqualTo(frozenJob.toString());
 
         var ofWorking = export(send(post(path).content("{\"profile\":\"working\",\"revisionId\":\"" + working + "\"}"), 202));
         assertThat(ofWorking.name()).contains("_RevB_");
@@ -115,16 +116,16 @@ class SavedVersionWorkbookTest {
 
         // A version the run is not of.
         var other = send(post("/api/v1/projects/" + project + "/boqs").content("{\"name\":\"Other\",\"inputs\":{\"models\":[" + model() + "]}}"), 201);
-        var refused = send(post(path).content("{\"profile\":\"working\",\"revisionId\":\"" + other.path("currentRevision").path("id").asText() + "\"}"), 400);
-        assertThat(refused.path("code").asText()).isEqualTo("invalid_body");
-        assertThat(refused.path("details").path("field").asText()).isEqualTo("revisionId");
+        var refused = send(post(path).content("{\"profile\":\"working\",\"revisionId\":\"" + Lenient.text(other.path("currentRevision").path("id")) + "\"}"), 400);
+        assertThat(Lenient.text(refused.path("code"))).isEqualTo("invalid_body");
+        assertThat(Lenient.text(refused.path("details").path("field"))).isEqualTo("revisionId");
     }
 
     private record Written(String name, UUID revision, String kind, String label) {}
 
     private Written export(JsonNode job) throws Exception {
-        String id = job.path("id").asText();
-        String label = json.readTree(db.queryForObject("SELECT input::text FROM jobs WHERE id = ?::uuid", String.class, id)).path("meta").path("revision").asText();
+        String id = Lenient.text(job.path("id"));
+        String label = Lenient.text(json.readTree(db.queryForObject("SELECT input::text FROM jobs WHERE id = ?::uuid", String.class, id)).path("meta").path("revision"));
         return db.queryForObject("SELECT file_name, revision_id, kind FROM exports WHERE job_id = ?::uuid", (row, index) ->
                 new Written(row.getString("file_name"), row.getObject("revision_id", UUID.class), row.getString("kind"), label), id);
     }

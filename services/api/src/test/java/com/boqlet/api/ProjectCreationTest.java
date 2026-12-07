@@ -4,8 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,7 +64,7 @@ class ProjectCreationTest {
         signIn = new NativeSignIn(http, db, ORIGIN);
         String tag = UUID.randomUUID().toString().substring(0, 8);
         owner = signIn.browser("owner-" + tag + "@example.test", "Owner");
-        org = json.readTree(send(owner, post("/api/v1/orgs"), "{\"name\":\"Creation Firm\",\"slug\":\"creation-" + tag + "\"}", 201)).path("id").asText();
+        org = Lenient.text(json.readTree(send(owner, post("/api/v1/orgs"), "{\"name\":\"Creation Firm\",\"slug\":\"creation-" + tag + "\"}", 201)).path("id"));
         db.update("UPDATE subscriptions SET plan_id = 'team' WHERE org_id = ?::uuid", org);
         member = signIn.browser("member-" + tag + "@example.test", "Member");
         memberId = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "member-" + tag + "@example.test");
@@ -79,8 +80,8 @@ class ProjectCreationTest {
 
         assertThat(refused.getStatus()).as(refused.getContentAsString()).isEqualTo(403);
         JsonNode error = json.readTree(refused.getContentAsString());
-        assertThat(error.path("code").asText()).isEqualTo("forbidden");
-        assertThat(error.path("details").path("setting").asText()).isEqualTo("projectCreation");
+        assertThat(Lenient.text(error.path("code"))).isEqualTo("forbidden");
+        assertThat(Lenient.text(error.path("details").path("setting"))).isEqualTo("projectCreation");
     }
 
     @Test
@@ -98,7 +99,7 @@ class ProjectCreationTest {
     }
 
     private String project(String name) throws Exception {
-        return json.readTree(send(owner, post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"" + name + "\"}", 201)).path("id").asText();
+        return Lenient.text(json.readTree(send(owner, post("/api/v1/orgs/" + org + "/projects"), "{\"name\":\"" + name + "\"}", 201)).path("id"));
     }
 
     private MockHttpServletResponse create(Cookie who, String name) throws Exception {

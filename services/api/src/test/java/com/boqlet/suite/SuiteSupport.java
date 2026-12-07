@@ -1,5 +1,6 @@
 package com.boqlet.suite;
 
+import com.boqlet.api.db.Lenient;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -60,12 +61,12 @@ public class SuiteSupport {
     @RequestMapping("/_test")
     static class SuiteController {
         private final JdbcTemplate database;
-        private final com.fasterxml.jackson.databind.ObjectMapper json;
+        private final tools.jackson.databind.ObjectMapper json;
         private final com.boqlet.api.storage.ObjectStorage storage;
         private final com.boqlet.api.boq.RunIndex runIndex;
         private final com.boqlet.api.billing.SubscriptionTerms terms;
 
-        SuiteController(JdbcTemplate database, com.fasterxml.jackson.databind.ObjectMapper json,
+        SuiteController(JdbcTemplate database, tools.jackson.databind.ObjectMapper json,
                 com.boqlet.api.storage.ObjectStorage storage, com.boqlet.api.boq.RunIndex runIndex,
                 com.boqlet.api.billing.SubscriptionTerms terms) {
             this.terms = terms;
@@ -89,19 +90,19 @@ public class SuiteSupport {
             if (target < 1 || target > 100_000 || found.isEmpty()) {
                 return org.springframework.http.ResponseEntity.badRequest().body(Map.of("code", "invalid_body", "message", "A finished run and 1 to 100,000 lines."));
             }
-            com.fasterxml.jackson.databind.JsonNode result;
+            tools.jackson.databind.JsonNode result;
             try (var raw = storage.open(found.get(0)); var decoded = new java.util.zip.GZIPInputStream(raw)) {
                 result = json.readTree(decoded);
             }
             var source = result.path("lines");
             var lines = json.createArrayNode();
             for (int i = 0; lines.size() < target && !source.isEmpty(); i++) {
-                var line = (com.fasterxml.jackson.databind.node.ObjectNode) source.get(i % source.size()).deepCopy();
-                if (i >= source.size()) line.put("key", line.path("key").asText() + "#" + i);
+                var line = (tools.jackson.databind.node.ObjectNode) source.get(i % source.size()).deepCopy();
+                if (i >= source.size()) line.put("key", Lenient.text(line.path("key")) + "#" + i);
                 lines.add(line);
             }
-            ((com.fasterxml.jackson.databind.node.ObjectNode) result).set("lines", lines);
-            if (result.path("stats").isObject()) ((com.fasterxml.jackson.databind.node.ObjectNode) result.path("stats")).put("lines", lines.size());
+            ((tools.jackson.databind.node.ObjectNode) result).set("lines", lines);
+            if (result.path("stats").isObject()) ((tools.jackson.databind.node.ObjectNode) result.path("stats")).put("lines", lines.size());
             var bytes = new java.io.ByteArrayOutputStream();
             try (var gzip = new java.util.zip.GZIPOutputStream(bytes)) {
                 json.writeValue(gzip, result);

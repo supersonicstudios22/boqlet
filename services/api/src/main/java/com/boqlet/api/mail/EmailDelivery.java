@@ -1,10 +1,10 @@
 package com.boqlet.api.mail;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.extension.CoreModules;
 import com.boqlet.api.identity.LinkTokens;
 import com.boqlet.api.org.Invitations;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.net.URI;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
@@ -21,6 +21,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
 
 @Component
 class EmailDelivery {
@@ -121,7 +122,7 @@ class EmailDelivery {
      * else the inviter's (review D-08: emails follow the UI locale; the org's `defaultLanguage` was never settable).
      */
     private Text invitation(Item item) {
-        UUID nonce = UUID.fromString(item.payload().path("nonce").asText());
+        UUID nonce = UUID.fromString(Lenient.text(item.payload().path("nonce")));
         return database.query("""
                 SELECT o.name, i.expires_at, i.role, u.name AS inviter,
                     coalesce((SELECT v.locale FROM users v WHERE lower(v.email) = lower(i.email) AND v.deleted_at IS NULL LIMIT 1),
@@ -171,7 +172,7 @@ class EmailDelivery {
      * a used link or an expired one sends nothing. The token is derived again from the nonce.
      */
     private Text accountLink(Item item) {
-        boolean sr = serbian(item.payload().path("locale").asText(""));
+        boolean sr = serbian(Lenient.text(item.payload().path("locale"), ""));
         return database.query("""
                 SELECT purpose FROM native_setup_links WHERE email = ? AND nonce = ? AND expires_at > now()
                 """, (row, index) -> {
@@ -197,7 +198,7 @@ class EmailDelivery {
      * when the address has an account; a template that answers null (no longer due) sends nothing.
      */
     private Text moduleMail(Item item) {
-        var template = modules.emailTemplates().get(item.payload().path("kind").asText());
+        var template = modules.emailTemplates().get(Lenient.text(item.payload().path("kind")));
         if (template == null) return null;
         String locale = database.query("""
                 SELECT locale FROM users WHERE lower(email) = lower(?) AND deleted_at IS NULL ORDER BY created_at LIMIT 1
@@ -208,7 +209,7 @@ class EmailDelivery {
 
     /** Someone asked to sign up with an address that has an account (P57): say so, never with a token. */
     private Text accountExists(Item item) {
-        if (serbian(item.payload().path("locale").asText(""))) return new Text("Već imate nalog | boqlet",
+        if (serbian(Lenient.text(item.payload().path("locale"), ""))) return new Text("Već imate nalog | boqlet",
                 "Neko je zatražio novi nalog na boqlet-u sa ovom adresom, a ona već ima nalog.\n\nPrijava: " + app + "/sign-in"
                 + "\nZaboravljena lozinka: " + app + "/reset-password\n\nAko to niste bili vi, zanemarite ovu poruku.");
         return new Text("You already have an account | boqlet",
@@ -324,8 +325,8 @@ class EmailDelivery {
     }
 
     private Text notification(Item item) {
-        String category = item.payload().path("category").asText();
-        String url = item.payload().path("url").asText();
+        String category = Lenient.text(item.payload().path("category"));
+        String url = Lenient.text(item.payload().path("url"));
         if (!url.startsWith("/") || url.startsWith("//") || url.contains("\\") || URI.create(url).isAbsolute()) return null;
         return database.query("""
                 SELECT u.locale FROM notifications n JOIN users u ON u.id = n.user_id
@@ -350,7 +351,7 @@ class EmailDelivery {
     }
 
     private Text notificationText(JsonNode data, String url, String locale) {
-        String kind = data.path("kind").asText();
+        String kind = Lenient.text(data.path("kind"));
         boolean sr = serbian(locale);
         var template = modules.emailTemplates().get(kind);
         if (template != null) {
@@ -380,40 +381,40 @@ class EmailDelivery {
         };
         // Review C-49: the subject names what it is about and the project; the body says what happened to it.
         String about = about(params);
-        String project = params.path("project").asText("");
+        String project = Lenient.text(params.path("project"), "");
         String fullSubject = subject + (about.isEmpty() ? "" : ": " + about) + (project.isEmpty() ? "" : " · " + project);
         String body = switch (kind) {
             case "job.failed" -> about.isEmpty() ? subject + "."
                     : (sr ? about + " nije obrađen" : about + " could not be processed")
-                      + (reason(params.path("code").asText(""), sr).isEmpty() ? "." : ": " + reason(params.path("code").asText(""), sr) + ".");
+                      + (reason(Lenient.text(params.path("code"), ""), sr).isEmpty() ? "." : ": " + reason(Lenient.text(params.path("code"), ""), sr) + ".");
             case "model_version.ready" -> about.isEmpty() ? subject + "." : (sr ? about + " je spreman za predmer." : about + " is ready for a BoQ.");
             // Review D-16: which plan, when, and what the org drops to.
             case "plan.ending" -> sr
-                    ? (params.path("kind").asText().equals("trial") ? "Probni period plana " : "Plan ") + params.path("plan").asText()
-                      + " ističe za " + params.path("days").asLong() + " d. (" + params.path("endsAt").asText().substring(0, 10)
-                      + ", UTC); zatim prelazite na " + params.path("fallback").asText() + "."
-                    : "Your " + params.path("plan").asText() + (params.path("kind").asText().equals("trial") ? " trial" : " plan")
-                      + " ends in " + params.path("days").asLong() + (params.path("days").asLong() == 1 ? " day" : " days")
-                      + " (" + params.path("endsAt").asText().substring(0, 10) + ", UTC); then you are on "
-                      + params.path("fallback").asText() + ". To keep it, ask for the plan on the billing page.";
+                    ? (Lenient.text(params.path("kind")).equals("trial") ? "Probni period plana " : "Plan ") + Lenient.text(params.path("plan"))
+                      + " ističe za " + Lenient.asLong(params.path("days")) + " d. (" + Lenient.text(params.path("endsAt")).substring(0, 10)
+                      + ", UTC); zatim prelazite na " + Lenient.text(params.path("fallback")) + "."
+                    : "Your " + Lenient.text(params.path("plan")) + (Lenient.text(params.path("kind")).equals("trial") ? " trial" : " plan")
+                      + " ends in " + Lenient.asLong(params.path("days")) + (Lenient.asLong(params.path("days")) == 1 ? " day" : " days")
+                      + " (" + Lenient.text(params.path("endsAt")).substring(0, 10) + ", UTC); then you are on "
+                      + Lenient.text(params.path("fallback")) + ". To keep it, ask for the plan on the billing page.";
             case "plan.ended" -> sr
-                    ? (params.path("kind").asText().equals("trial") ? "Probni period plana " : "Plan ") + params.path("plan").asText()
-                      + " je istekao: sada koristite " + params.path("fallback").asText() + ". Ništa nije obrisano."
-                    : "Your " + params.path("plan").asText() + (params.path("kind").asText().equals("trial") ? " trial" : " plan")
-                      + " has ended: you are now on " + params.path("fallback").asText() + ". Nothing was deleted.";
-            default -> reviewed(kind, params.path("by").asText(""), sr, subject) + fullSubject.substring(subject.length()) + ".";
+                    ? (Lenient.text(params.path("kind")).equals("trial") ? "Probni period plana " : "Plan ") + Lenient.text(params.path("plan"))
+                      + " je istekao: sada koristite " + Lenient.text(params.path("fallback")) + ". Ništa nije obrisano."
+                    : "Your " + Lenient.text(params.path("plan")) + (Lenient.text(params.path("kind")).equals("trial") ? " trial" : " plan")
+                      + " has ended: you are now on " + Lenient.text(params.path("fallback")) + ". Nothing was deleted.";
+            default -> reviewed(kind, Lenient.text(params.path("by"), ""), sr, subject) + fullSubject.substring(subject.length()) + ".";
         };
         // G-009: a review request says how many questions are open (an older notice has no count and says nothing).
         JsonNode open = params.path("openQuestions");
         if (open.isNumber()) {
-            long count = open.asLong();
+            long count = Lenient.asLong(open);
             body += "\n\n" + (sr ? (count == 0 ? "Nema otvorenih pitanja." : "Otvorenih pitanja: " + count + ".")
                     : (count == 0 ? "No questions open." : count + (count == 1 ? " question open." : " questions open.")));
         }
-        String message = params.path("message").asText("");
+        String message = Lenient.text(params.path("message"), "");
         if (!message.isBlank()) body += "\n\n" + (sr ? "Poruka: " : "Message: ") + message;
         // QA BUG-079: what the reviewer wrote when asking for changes (or approving), so the email says what to change.
-        String comment = params.path("comment").asText("");
+        String comment = Lenient.text(params.path("comment"), "");
         if (!comment.isBlank()) body += "\n\n" + (sr ? "Komentar: " : "Comment: ") + comment;
         return new Text(fullSubject, body);
     }
@@ -440,14 +441,14 @@ class EmailDelivery {
 
     /** What a notification is about, in words: "Garage v2 (garage.ifc)", or the BoQ (review C-49). */
     static String about(JsonNode params) {
-        String model = params.path("model").asText("");
+        String model = Lenient.text(params.path("model"), "");
         if (!model.isEmpty()) {
-            String version = params.path("version").asText("");
-            String file = params.path("fileName").asText("");
+            String version = Lenient.text(params.path("version"), "");
+            String file = Lenient.text(params.path("fileName"), "");
             return model + (version.isEmpty() ? "" : " v" + version) + (file.isEmpty() ? "" : " (" + file + ")");
         }
-        String boq = params.path("boq").asText("");
-        String revision = params.path("revision").asText("");
+        String boq = Lenient.text(params.path("boq"), "");
+        String revision = Lenient.text(params.path("revision"), "");
         return boq + (boq.isEmpty() || revision.isEmpty() ? "" : " " + revision);
     }
 

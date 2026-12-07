@@ -3,7 +3,7 @@ package com.boqlet.api;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -16,6 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * How the Java tests sign in (P50, D209): natively, as the pilot does. A person's account is made from a setup link
@@ -27,7 +28,7 @@ final class NativeSignIn {
     /** Every person the Java tests make signs in with this password. */
     static final String PASSWORD = "a long harness test password";
     private static final SecureRandom RANDOM = new SecureRandom();
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = Lenient.mapper();
 
     private final MockMvc http;
     private final JdbcTemplate database;

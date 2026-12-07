@@ -1,6 +1,8 @@
 package com.boqlet.api.http;
 
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.core.exc.JacksonIOException;
+import tools.jackson.databind.exc.UnrecognizedPropertyException;
 import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -13,6 +15,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -67,10 +70,12 @@ class ApiErrors {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<ApiError> unreadableBody(HttpMessageNotReadableException failure) {
-        if (failure.getCause() instanceof RequestSizeFilter.TooLarge tooLarge) {
+        // Jackson 3 wraps a failed read of the body in its own unchecked exception.
+        Throwable cause = failure.getCause() instanceof JacksonIOException wrapped ? wrapped.getCause() : failure.getCause();
+        if (cause instanceof RequestSizeFilter.TooLarge tooLarge) {
             return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(RequestSizeFilter.TooLarge.body(tooLarge.limit));
         }
-        if (failure.getCause() instanceof UnrecognizedPropertyException unknown) {
+        if (cause instanceof UnrecognizedPropertyException unknown) {
             return ResponseEntity.badRequest().body(new ApiError("unknown_field", "Unknown request field.",
                     Map.of("field", unknown.getPropertyName())));
         }
@@ -119,11 +124,17 @@ class ApiErrors {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
     }
 
+    /** A failed write of the answer itself: an IOException, or the one Jackson 3 and Spring wrapped (D325). */
+    private static boolean gone(Exception failure) {
+        return failure instanceof IOException
+                || (failure instanceof HttpMessageNotWritableException && Lenient.ioFailure(failure) != null);
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiError> internal(Exception failure, HttpServletRequest request, HttpServletResponse response) {
         // QA BUG-091: a stream (the event stream) whose reader has gone. The container reports the failed write on an
         // async dispatch; the answer is already on its way out, so there is nothing to answer and nothing went wrong.
-        if (failure instanceof IOException && request.getDispatcherType() == DispatcherType.ASYNC && response.isCommitted()) {
+        if (gone(failure) && request.getDispatcherType() == DispatcherType.ASYNC && response.isCommitted()) {
             log.debug("A stream's reader has gone: {}", failure.toString());
             return null;
         }

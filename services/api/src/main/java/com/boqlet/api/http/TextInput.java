@@ -1,6 +1,6 @@
 package com.boqlet.api.http;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import com.boqlet.api.db.Lenient;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayDeque;
@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.openapitools.jackson.nullable.JsonNullable;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Text that reaches the database from a request body (TF-176, security.md "Input handling").
@@ -88,8 +89,8 @@ public final class TextInput {
         pending.push(root);
         while (!pending.isEmpty()) {
             JsonNode node = pending.pop();
-            if (node.isTextual()) {
-                check(node.textValue(), null, false);
+            if (node.isString()) {
+                check(Lenient.textValue(node), null, false);
             } else if (node.isObject()) {
                 node.properties().forEach(entry -> {
                     check(entry.getKey(), null, false);

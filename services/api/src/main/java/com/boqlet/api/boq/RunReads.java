@@ -1,10 +1,9 @@
 package com.boqlet.api.boq;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.model.Models;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.util.*;
 import org.springframework.http.HttpStatus;
@@ -12,6 +11,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @Service
 class RunReads {
@@ -534,7 +535,7 @@ class RunReads {
         split[4] = System.nanoTime();
         detail.setElementLog(measured.size() > ELEMENT_LOG ? measured.subList(0, ELEMENT_LOG) : measured);
         detail.setElementLogMore(measured.size() > ELEMENT_LOG);
-        detail.setReadableFormula(line.path("trace").path("formula").asText());
+        detail.setReadableFormula(Lenient.text(line.path("trace").path("formula")));
         detail.setReviewComments(access.comments(run.run().getRevisionId(), key));
         split[5] = System.nanoTime();
         long ms = (split[5] - started) / 1_000_000;

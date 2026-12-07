@@ -1,7 +1,7 @@
 package com.boqlet.api.boq;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.ApiException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The unit registry (review A-28): the units a BoQ line or a manual line may be stated in. One list for the engine,
@@ -35,11 +36,13 @@ final class Units {
     private static List<String> read() {
         try (InputStream schema = Units.class.getResourceAsStream("/contract-types/manual-item.schema.json")) {
             var units = new ArrayList<String>();
-            new ObjectMapper().readTree(schema).path("definitions").path("RegisteredUnit").path("enum").forEach(unit -> units.add(unit.asText()));
+            Lenient.mapper().readTree(schema).path("definitions").path("RegisteredUnit").path("enum").forEach(unit -> units.add(Lenient.text(unit)));
             if (units.isEmpty()) throw new IllegalStateException("The types' schema has no RegisteredUnit.");
             return List.copyOf(units);
         } catch (IOException failure) {
             throw new UncheckedIOException(failure);
+        } catch (tools.jackson.core.JacksonException failure) {
+            throw new UncheckedIOException(new IOException(failure));
         }
     }
 }

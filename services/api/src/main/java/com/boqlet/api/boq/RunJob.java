@@ -1,14 +1,15 @@
 package com.boqlet.api.boq;
 
 import com.boqlet.api.audit.AuditWriter;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.worker.JobHandler;
 import com.boqlet.api.worker.Jobs;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 @Component
 class RunJob implements JobHandler {
@@ -44,14 +45,14 @@ class RunJob implements JobHandler {
             // A run that fails or is cancelled is in the audit too, with its error code (BR-51, TF-034).
             if (ended == 1) {
                 var data = json.object(Map.of("runId", run.toString(), "status", status));
-                if (result.path("error").hasNonNull("code")) data.put("code", result.path("error").path("code").asText());
+                if (result.path("error").hasNonNull("code")) data.put("code", Lenient.text(result.path("error").path("code")));
                 audit.record(new RequestContext(attempt.actor(), null, attempt.org(), null), AuditWriter.ActorKind.SYSTEM,
                         attempt.project(), status.equals("cancelled") ? "run.cancelled" : "run.failed", "run", run, data);
             }
             return Map.of("runId", run);
         }
         var output = result.path("output");
-        String key = output.path("resultKey").asText();
+        String key = Lenient.text(output.path("resultKey"));
         if (!key.equals(attempt.attemptPrefix() + "result.json.gz")) throw new IllegalStateException("Invalid run artifact.");
         JsonNode doc = artifacts.read(key);
         index.populate(run, doc);
@@ -63,13 +64,13 @@ class RunJob implements JobHandler {
         stats.put("warnings", doc.path("warnings").size());
         stats.retain("elements", "measuredElements", "excludedElements", "unmatchedElements", "lines", "flaggedLines",
                 "decisionsApplied", "durationMs", "questions", "blockingQuestions", "warnings");
-        String runStatus = blocking > 0 || doc.path("status").asText().equals("needs_input") ? "needs_input" : "complete";
+        String runStatus = blocking > 0 || Lenient.text(doc.path("status")).equals("needs_input") ? "needs_input" : "complete";
         database.update("""
                 UPDATE runs SET status = ?, result_key = ?, stats = CAST(? AS jsonb), models = CAST(? AS jsonb),
                     building = CAST(? AS jsonb), engine_version = ?, answered_questions = CAST(? AS jsonb), finished_at = now()
                 WHERE id = ? AND job_id = ?
                 """, runStatus, key, stats.toString(), optional(doc, "models"), optional(doc, "building"),
-                output.path("engineVersion").asText("worker"), optional(doc, "answeredQuestionIds"), run, attempt.id());
+                Lenient.text(output.path("engineVersion"), "worker"), optional(doc, "answeredQuestionIds"), run, attempt.id());
         // The newest finished run is current (F04): a run started before the current one doesn't replace it (TF-094).
         database.update("""
                 UPDATE boq_revisions SET current_run_id = ?, updated_at = now()
@@ -97,7 +98,7 @@ class RunJob implements JobHandler {
             int blocking = 0;
             int open = 0;
             for (JsonNode question : doc.path("questions")) {
-                if (question.path("blocking").asBoolean()) blocking++;
+                if (Lenient.asBoolean(question.path("blocking"))) blocking++;
                 if (!question.hasNonNull("settingsAnswer")) open++;
             }
             return new QuestionCounts(open, blocking);

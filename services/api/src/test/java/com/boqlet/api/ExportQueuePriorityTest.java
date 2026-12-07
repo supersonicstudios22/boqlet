@@ -3,11 +3,12 @@ package com.boqlet.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.Jobs;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,18 +73,18 @@ class ExportQueuePriorityTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("export-queue-" + tag + "@example.test", "Export Lead");
         user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "export-queue-" + tag + "@example.test");
-        org = send(post("/api/v1/orgs").content("{\"name\":\"Export Firm\",\"slug\":\"export-queue-" + tag + "\"}"), 201).path("id").asText();
+        org = Lenient.text(send(post("/api/v1/orgs").content("{\"name\":\"Export Firm\",\"slug\":\"export-queue-" + tag + "\"}"), 201).path("id"));
         // The new org's sample project queues work of its own: out of this test's way.
         db.update("UPDATE jobs SET status = 'cancelled', finished_at = now() WHERE status = 'queued'");
-        project = send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Exports\"}"), 201).path("id").asText();
+        project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Exports\"}"), 201).path("id"));
         var boq = send(post("/api/v1/projects/" + project + "/boqs").content("{\"name\":\"Bill\",\"inputs\":{\"models\":[" + model() + "]}}"), 201);
-        UUID revision = UUID.fromString(boq.path("currentRevision").path("id").asText());
+        UUID revision = UUID.fromString(Lenient.text(boq.path("currentRevision").path("id")));
 
         // A finished run to save and export: generated through the API (its snapshot is the version's inputs), then
         // finished here, as the engine would have.
         var first = send(post("/api/v1/revisions/" + revision + "/runs").content("{}"), 202);
-        UUID run = UUID.fromString(first.path("run").path("id").asText());
-        db.update("UPDATE jobs SET status = 'succeeded', finished_at = now() WHERE id = ?::uuid", first.path("job").path("id").asText());
+        UUID run = UUID.fromString(Lenient.text(first.path("run").path("id")));
+        db.update("UPDATE jobs SET status = 'succeeded', finished_at = now() WHERE id = ?::uuid", Lenient.text(first.path("job").path("id")));
         db.update("""
                 UPDATE runs SET status = 'complete', finished_at = now(), indexed_at = now(), result_key = 'runs/result.json.gz',
                     stats = '{}', models = '[]' WHERE id = ?
@@ -96,11 +97,11 @@ class ExportQueuePriorityTest {
         String saved = db.queryForObject("""
                 SELECT e.job_id::text FROM exports e WHERE e.revision_id = ? AND e.kind = 'issued_boq_xlsx'
                 """, String.class, revision);
-        String asked = send(post("/api/v1/runs/" + run + "/exports").content("{\"profile\":\"working\",\"revisionId\":\"" + revision + "\"}"), 202)
-                .path("id").asText();
-        String working = db.queryForObject("SELECT current_revision_id::text FROM boqs WHERE id = ?::uuid", String.class, boq.path("id").asText());
+        String asked = Lenient.text(send(post("/api/v1/runs/" + run + "/exports").content("{\"profile\":\"working\",\"revisionId\":\"" + revision + "\"}"), 202)
+                .path("id"));
+        String working = db.queryForObject("SELECT current_revision_id::text FROM boqs WHERE id = ?::uuid", String.class, Lenient.text(boq.path("id")));
         assertThat(working).as("saving opened the next working version").isNotEqualTo(revision.toString());
-        String generate = send(post("/api/v1/revisions/" + working + "/runs").content("{}"), 202).path("job").path("id").asText();
+        String generate = Lenient.text(send(post("/api/v1/revisions/" + working + "/runs").content("{}"), 202).path("job").path("id"));
         UUID parse = UUID.randomUUID();
         db.update("""
                 INSERT INTO jobs (id, type, org_id, project_id, created_by, subject_type, subject_id, output_prefix, input, priority, transport, pool)
@@ -111,9 +112,9 @@ class ExportQueuePriorityTest {
         // transport's dispatcher claims by the same order (Jobs.claim: priority, created_at, id).
         List<String> claimed = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            claimed.add(json.readTree(db.queryForObject(
+            claimed.add(Lenient.text(json.readTree(db.queryForObject(
                     "SELECT queue_claim(?, 'default', ARRAY['parse', 'run', 'export_xlsx'])::text", String.class, UUID.randomUUID()))
-                    .path("jobId").asText());
+                    .path("jobId")));
         }
         assertThat(claimed).as("the run, the workbook a person asked for, the parse, then the saved version's Excel queued before them all")
                 .containsExactly(generate, asked, parse.toString(), saved);

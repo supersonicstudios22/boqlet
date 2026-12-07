@@ -8,11 +8,12 @@ import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -74,8 +75,8 @@ class RefusedUploadNeedsYouTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("refused-" + tag + "@example.test", "Refused Lead");
         UUID user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "refused-" + tag + "@example.test");
-        String org = send(post("/api/v1/orgs").content("{\"name\":\"Refused Firm\",\"slug\":\"refused-" + tag + "\"}"), 201).path("id").asText();
-        String project = send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Uploads\"}"), 201).path("id").asText();
+        String org = Lenient.text(send(post("/api/v1/orgs").content("{\"name\":\"Refused Firm\",\"slug\":\"refused-" + tag + "\"}"), 201).path("id"));
+        String project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Uploads\"}"), 201).path("id"));
         UUID model = UUID.randomUUID(), version = UUID.randomUUID();
         db.update("INSERT INTO models (id, project_id, name, discipline) VALUES (?, ?::uuid, 'Notes', 'architecture')", model, project);
         db.update("""
@@ -84,26 +85,26 @@ class RefusedUploadNeedsYouTest {
                 """, version, model, org, user);
 
         var failed = send(post("/api/v1/model-versions/" + version + "/complete").content("{}"), 200);
-        assertThat(failed.path("status").asText()).isEqualTo("failed");
-        assertThat(failed.path("error").path("code").asText()).isEqualTo("not_ifc");
+        assertThat(Lenient.text(failed.path("status"))).isEqualTo("failed");
+        assertThat(Lenient.text(failed.path("error").path("code"))).isEqualTo("not_ifc");
 
         JsonNode item = null;
         for (JsonNode listed : send(get("/api/v1/orgs/" + org + "/attention"), 200)) {
-            if (listed.path("kind").asText().equals("job_failed") && listed.path("projectId").asText().equals(project)) item = listed;
+            if (Lenient.text(listed.path("kind")).equals("job_failed") && Lenient.text(listed.path("projectId")).equals(project)) item = listed;
         }
         assertThat(item).as("the refused upload in Needs you").isNotNull();
-        assertThat(item.path("params").path("code").asText()).isEqualTo("not_ifc");
-        assertThat(item.path("params").path("model").asText()).isEqualTo("Notes");
-        assertThat(item.path("params").path("file").asText()).isEqualTo("notes.ifc");
-        assertThat(item.path("url").asText()).endsWith("/models/" + model + "/versions/" + version);
-        String job = item.path("jobId").asText();
+        assertThat(Lenient.text(item.path("params").path("code"))).isEqualTo("not_ifc");
+        assertThat(Lenient.text(item.path("params").path("model"))).isEqualTo("Notes");
+        assertThat(Lenient.text(item.path("params").path("file"))).isEqualTo("notes.ifc");
+        assertThat(Lenient.text(item.path("url"))).endsWith("/models/" + model + "/versions/" + version);
+        String job = Lenient.text(item.path("jobId"));
         assertThat(db.queryForMap("SELECT status, attempts, metered FROM jobs WHERE id = ?::uuid", job))
                 .as("it never ran").containsEntry("status", "failed").containsEntry("attempts", 0).containsEntry("metered", false);
         assertThat(db.queryForObject("SELECT count(*) FROM usage_events WHERE job_id = ?::uuid", Integer.class, job)).isZero();
 
         var dismissed = http.perform(signIn.as(post("/api/v1/jobs/" + job + "/dismiss"), session)).andReturn().getResponse();
         assertThat(dismissed.getStatus()).as(dismissed.getContentAsString()).isEqualTo(204);
-        assertThat(send(get("/api/v1/orgs/" + org + "/attention"), 200).findValuesAsText("jobId")).doesNotContain(job);
+        assertThat(send(get("/api/v1/orgs/" + org + "/attention"), 200).findValuesAsString("jobId")).doesNotContain(job);
     }
 
     /**
@@ -117,8 +118,8 @@ class RefusedUploadNeedsYouTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("expired-" + tag + "@example.test", "Expired Lead");
         UUID user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "expired-" + tag + "@example.test");
-        String org = send(post("/api/v1/orgs").content("{\"name\":\"Expired Firm\",\"slug\":\"expired-" + tag + "\"}"), 201).path("id").asText();
-        String project = send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Uploads\"}"), 201).path("id").asText();
+        String org = Lenient.text(send(post("/api/v1/orgs").content("{\"name\":\"Expired Firm\",\"slug\":\"expired-" + tag + "\"}"), 201).path("id"));
+        String project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Uploads\"}"), 201).path("id"));
         UUID model = UUID.randomUUID(), swept = UUID.randomUUID(), late = UUID.randomUUID();
         db.update("INSERT INTO models (id, project_id, name, discipline) VALUES (?, ?::uuid, 'Tower', 'architecture')", model, project);
         for (var version : java.util.List.of(java.util.Map.entry(swept, 1), java.util.Map.entry(late, 2))) {
@@ -130,18 +131,18 @@ class RefusedUploadNeedsYouTest {
         }
 
         var failed = send(post("/api/v1/model-versions/" + late + "/complete").content("{}"), 200);
-        assertThat(failed.path("status").asText()).isEqualTo("failed");
-        assertThat(failed.path("error").path("code").asText()).isEqualTo("upload_expired");
+        assertThat(Lenient.text(failed.path("status"))).isEqualTo("failed");
+        assertThat(Lenient.text(failed.path("error").path("code"))).isEqualTo("upload_expired");
         maintenance.retain();
         assertThat(db.queryForObject("SELECT error->>'code' FROM model_versions WHERE id = ?", String.class, swept)).isEqualTo("upload_expired");
 
         var files = new java.util.ArrayList<String>();
         for (JsonNode listed : send(get("/api/v1/orgs/" + org + "/attention"), 200)) {
-            if (!listed.path("kind").asText().equals("job_failed")) continue;
-            assertThat(listed.path("params").path("code").asText()).isEqualTo("upload_expired");
-            assertThat(listed.path("params").path("model").asText()).isEqualTo("Tower");
-            files.add(listed.path("params").path("file").asText());
-            String job = listed.path("jobId").asText();
+            if (!Lenient.text(listed.path("kind")).equals("job_failed")) continue;
+            assertThat(Lenient.text(listed.path("params").path("code"))).isEqualTo("upload_expired");
+            assertThat(Lenient.text(listed.path("params").path("model"))).isEqualTo("Tower");
+            files.add(Lenient.text(listed.path("params").path("file")));
+            String job = Lenient.text(listed.path("jobId"));
             assertThat(db.queryForMap("SELECT status, attempts, metered, created_by FROM jobs WHERE id = ?::uuid", job))
                     .as("it never ran, and it is the uploader's").containsEntry("status", "failed").containsEntry("attempts", 0)
                     .containsEntry("metered", false).containsEntry("created_by", user);
@@ -149,7 +150,7 @@ class RefusedUploadNeedsYouTest {
             assertThat(http.perform(signIn.as(post("/api/v1/jobs/" + job + "/dismiss"), session)).andReturn().getResponse().getStatus()).isEqualTo(204);
         }
         assertThat(files).containsExactlyInAnyOrder("tower-1.ifc", "tower-2.ifc");
-        assertThat(send(get("/api/v1/orgs/" + org + "/attention"), 200).findValuesAsText("kind")).doesNotContain("job_failed");
+        assertThat(send(get("/api/v1/orgs/" + org + "/attention"), 200).findValuesAsString("kind")).doesNotContain("job_failed");
         // Once: a second sweep finds nothing to expire, and the audit has one failure per version.
         maintenance.retain();
         assertThat(db.queryForObject("SELECT count(*) FROM jobs WHERE type = 'parse' AND subject_id IN (?, ?)", Integer.class, swept, late)).isEqualTo(2);

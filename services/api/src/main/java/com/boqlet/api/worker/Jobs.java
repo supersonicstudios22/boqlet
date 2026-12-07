@@ -3,6 +3,7 @@ package com.boqlet.api.worker;
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.billing.EntitlementService;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
@@ -14,7 +15,7 @@ import com.boqlet.contract.model.Job;
 import com.boqlet.contract.model.JobError;
 import com.boqlet.contract.model.JobProgress;
 import com.boqlet.contract.model.JobStatus;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -370,11 +371,11 @@ public class Jobs {
     private record Delivery(Attempt attempt, boolean announced, boolean cancelled, JsonNode result) {}
 
     private void complete(Attempt attempt, boolean cancelled, JsonNode result) {
-        String status = cancelled ? "cancelled" : result.path("status").asText("failed");
+        String status = cancelled ? "cancelled" : Lenient.text(result.path("status"), "failed");
         if (!Set.of("succeeded", "failed", "cancelled").contains(status)) {
             throw new IllegalStateException("Invalid terminal job status.");
         }
-        if ("failed".equals(status) && result.path("error").path("retryable").asBoolean(false)
+        if ("failed".equals(status) && Lenient.asBoolean(result.path("error").path("retryable"), false)
                 && attempt.number() < attempt.maxAttempts()) {
             requeue(attempt);
             return;
@@ -406,7 +407,7 @@ public class Jobs {
      * 300 MB, large above; runs and other jobs without a model size are "none".
      */
     static String sizeClass(JsonNode metrics) {
-        long bytes = metrics.path("modelBytes").asLong(-1);
+        long bytes = Lenient.asLong(metrics.path("modelBytes"), -1);
         if (bytes < 0) return "none";
         return bytes < 20L << 20 ? "small" : bytes <= 300L << 20 ? "medium" : "large";
     }
@@ -436,7 +437,7 @@ public class Jobs {
             long earlier = Objects.requireNonNullElse(database.queryForObject("SELECT processing_ms FROM jobs WHERE id = ?",
                     Long.class, attempt.id()), 0L);
             long current = attempt.startedAt() == null ? 0
-                    : result.path("durationMs").asLong(java.time.Duration.between(attempt.startedAt(), finished).toMillis());
+                    : Lenient.asLong(result.path("durationMs"), java.time.Duration.between(attempt.startedAt(), finished).toMillis());
             limits.recordUsage(attempt.org(), attempt.project(), attempt.id(), attempt.type(),
                     attempt.startedAt() == null ? finished : attempt.startedAt(),
                     attempt.metered() ? Math.max(0, earlier) + Math.max(0, current) : 0, metric(metrics, "modelBytes"), metric(metrics, "elementCount"), status);
@@ -478,7 +479,7 @@ public class Jobs {
             }
         }
         if (type.equals("parse")) {
-            params.put("fileName", attempt.input().path("fileName").asText());
+            params.put("fileName", Lenient.text(attempt.input().path("fileName")));
             // "{model} v{version} is ready" / "could not be processed"; the link opens the version.
             var versions = database.query("""
                     SELECT m.id, m.name, v.number FROM model_versions v JOIN models m ON m.id = v.model_id WHERE v.id = ?
@@ -496,13 +497,13 @@ public class Jobs {
             String code = type.equals("parse")
                     ? database.query("SELECT error->>'code' FROM model_versions WHERE id = ?", (row, index) -> row.getString(1), attempt.subject())
                             .stream().filter(java.util.Objects::nonNull).findFirst().orElse("")
-                    : result.path("error").path("code").asText("");
+                    : Lenient.text(result.path("error").path("code"), "");
             if (!code.isBlank()) params.put("code", code);
         } else if (type.equals("parse")) {
             kind = "model_version.ready";
-        } else if (type.equals("run") && result.path("output").path("counts").path("blockingQuestions").asInt() > 0) {
+        } else if (type.equals("run") && Lenient.asInt(result.path("output").path("counts").path("blockingQuestions")) > 0) {
             kind = "run.needs_input";
-            params.put("count", result.path("output").path("counts").path("blockingQuestions").asInt());
+            params.put("count", Lenient.asInt(result.path("output").path("counts").path("blockingQuestions")));
             link += "?tab=questions";
         } else {
             kind = "job.succeeded";
@@ -512,7 +513,7 @@ public class Jobs {
     }
 
     private static Long metric(JsonNode metrics, String key) {
-        return metrics.path(key).canConvertToLong() ? metrics.path(key).asLong() : null;
+        return Lenient.canConvertToLong(metrics.path(key)) ? Lenient.asLong(metrics.path(key)) : null;
     }
 
     private JobRow record(UUID id) {

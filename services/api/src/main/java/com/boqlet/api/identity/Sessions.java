@@ -4,7 +4,6 @@ import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.db.Ids;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.contract.model.Session;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -13,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class Sessions {
@@ -96,7 +96,7 @@ public class Sessions {
     }
 
     /** An account event without an org (BR-51, TF-044): sessions, passwords, failed sign-ins. */
-    void record(UUID user, UUID session, String action, UUID entity, com.fasterxml.jackson.databind.JsonNode data) {
+    void record(UUID user, UUID session, String action, UUID entity, tools.jackson.databind.JsonNode data) {
         audit.record(new RequestContext(user, session, null, null), AuditWriter.ActorKind.USER, null,
                 action, action.startsWith("session.") ? "session" : "user", entity, data);
     }

@@ -10,10 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.identity.sso.DomainVerifier;
 import com.boqlet.api.identity.sso.StubIdentityProvider;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -100,8 +101,8 @@ class EnterpriseSignInTest {
     @Test
     void anOrgSignsInThroughItsIdentityProviderAndScimDeprovisions() throws Exception {
         Cookie owner = owner("owner@corp.test");
-        String org = read(send(post("/api/v1/orgs"), owner, Map.of("name", "Corp", "slug", "corp")).andExpect(status().isCreated()))
-                .path("id").asText();
+        String org = Lenient.text(read(send(post("/api/v1/orgs"), owner, Map.of("name", "Corp", "slug", "corp")).andExpect(status().isCreated()))
+                .path("id"));
         db.update("UPDATE subscriptions SET plan_id = 'team' WHERE org_id = ?::uuid", org);
         String base = "/api/v1/orgs/" + org;
 
@@ -115,7 +116,7 @@ class EnterpriseSignInTest {
                 .andExpect(jsonPath("$.txtName").value("_boqlet-verification.corp.test")));
         send(post(base + "/domains/corp.test/verify"), owner, null).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("domain_not_verified"));
-        DNS.put(domain.path("txtName").asText(), domain.path("txtValue").asText());
+        DNS.put(Lenient.text(domain.path("txtName")), Lenient.text(domain.path("txtValue")));
         send(post(base + "/domains/corp.test/verify"), owner, null).andExpect(status().isOk()).andExpect(jsonPath("$.verified").value(true));
         send(put(base + "/sso"), owner, Map.of("issuer", "https://127.0.0.1:1/nowhere", "clientId", "x", "clientSecret", "y",
                 "defaultRole", "member")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("sso_discovery_failed"));
@@ -191,8 +192,8 @@ class EnterpriseSignInTest {
         send(put(base + "/sso"), owner, connection).andExpect(status().isOk());
 
         // ── SCIM ──
-        String token = read(send(post(base + "/scim/token"), owner, null).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.baseUrl").value("https://booqlet.test/api/v1/scim/v2"))).path("token").asText();
+        String token = Lenient.text(read(send(post(base + "/scim/token"), owner, null).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.baseUrl").value("https://booqlet.test/api/v1/scim/v2"))).path("token"));
         assertThat(token).startsWith("scim_");
         send(get(base + "/scim/token"), owner, null).andExpect(status().isOk()).andExpect(jsonPath("$.token").doesNotExist());
         http.perform(get("/api/v1/scim/v2/Users")).andExpect(status().isUnauthorized())
@@ -206,10 +207,10 @@ class EnterpriseSignInTest {
         scimCall(get("/api/v1/scim/v2/Users?filter=title%20co%20%22x%22"), token, null).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.scimType").value("invalidFilter"));
 
-        String benId = read(scimCall(post("/api/v1/scim/v2/Users"), token, Map.of("schemas", java.util.List.of("urn:ietf:params:scim:schemas:core:2.0:User"),
+        String benId = Lenient.text(read(scimCall(post("/api/v1/scim/v2/Users"), token, Map.of("schemas", java.util.List.of("urn:ietf:params:scim:schemas:core:2.0:User"),
                 "userName", "ben@corp.test", "externalId", "entra-ben", "active", true,
                 "name", Map.of("givenName", "Ben", "familyName", "Bauer"))).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.displayName").value("Ben Bauer")).andExpect(jsonPath("$.active").value(true))).path("id").asText();
+                .andExpect(jsonPath("$.displayName").value("Ben Bauer")).andExpect(jsonPath("$.active").value(true))).path("id"));
         assertThat(db.queryForObject("SELECT role FROM memberships WHERE org_id = ?::uuid AND user_id = ?::uuid", String.class, org, benId))
                 .isEqualTo("member");
         scimCall(post("/api/v1/scim/v2/Users"), token, Map.of("userName", "ben@corp.test")).andExpect(status().isConflict())
@@ -218,9 +219,9 @@ class EnterpriseSignInTest {
                 .andExpect(jsonPath("$.scimType").value("invalidValue"));
 
         // Groups are teams; a group's members change the team only.
-        String team = read(scimCall(post("/api/v1/scim/v2/Groups"), token, Map.of("displayName", "Estimators",
+        String team = Lenient.text(read(scimCall(post("/api/v1/scim/v2/Groups"), token, Map.of("displayName", "Estimators",
                 "members", java.util.List.of(Map.of("value", anaId), Map.of("value", UUID.randomUUID().toString()))))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.members.length()").value(1))).path("id").asText();
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.members.length()").value(1))).path("id"));
         assertThat(db.queryForObject("SELECT default_role FROM teams WHERE id = ?::uuid", String.class, team)).isEqualTo("viewer");
         scimCall(patch("/api/v1/scim/v2/Groups/" + team), token, Map.of("Operations", java.util.List.of(
                 Map.of("op", "Add", "path", "members", "value", java.util.List.of(Map.of("value", benId))))))
@@ -323,7 +324,7 @@ class EnterpriseSignInTest {
         Cookie browser = response.getCookie("boqlet_sso");
         assertThat(browser).isNotNull();
         assertThat(browser.isHttpOnly()).isTrue();
-        String url = json.readTree(response.getContentAsString()).path("authorizationUrl").asText();
+        String url = Lenient.text(json.readTree(response.getContentAsString()).path("authorizationUrl"));
         var answer = IDP.authorize(url, subject, email, tweak);
         assertThat(answer.get("redirectUri")).isEqualTo("https://booqlet.test/sso/callback");
         return new Started(answer.get("state"), answer.get("code"), browser);

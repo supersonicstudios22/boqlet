@@ -3,10 +3,10 @@ package com.boqlet.api.scim;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.node.BooleanNode;
-import com.fasterxml.jackson.databind.node.TextNode;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.node.BooleanNode;
+import tools.jackson.databind.node.StringNode;
 
 /** Review D-51: SCIM request parsing as Entra ID and Okta send it (runs without Docker). */
 class ScimParsingTest {
@@ -28,9 +28,9 @@ class ScimParsingTest {
     @Test
     void activeIsABooleanOrEntraIdsString() {
         assertThat(Scim.bool(BooleanNode.FALSE)).isFalse();
-        assertThat(Scim.bool(TextNode.valueOf("False"))).isFalse();
-        assertThat(Scim.bool(TextNode.valueOf("True"))).isTrue();
-        assertThatThrownBy(() -> Scim.bool(TextNode.valueOf("maybe"))).isInstanceOf(Scim.Failure.class);
+        assertThat(Scim.bool(StringNode.valueOf("False"))).isFalse();
+        assertThat(Scim.bool(StringNode.valueOf("True"))).isTrue();
+        assertThatThrownBy(() -> Scim.bool(StringNode.valueOf("maybe"))).isInstanceOf(Scim.Failure.class);
     }
 
     @Test
@@ -43,8 +43,8 @@ class ScimParsingTest {
 
     @Test
     void namesKeepTheNameRule() {
-        assertThat(Scim.text(TextNode.valueOf(" Ben Bauer "), "displayName", 120, true)).isEqualTo("Ben Bauer");
-        assertThatThrownBy(() -> Scim.text(TextNode.valueOf("abc" + (char) 0x202E + "txt"), "displayName", 120, true)).isInstanceOf(Scim.Failure.class);
-        assertThatThrownBy(() -> Scim.text(TextNode.valueOf("x".repeat(121)), "displayName", 120, true)).isInstanceOf(Scim.Failure.class);
+        assertThat(Scim.text(StringNode.valueOf(" Ben Bauer "), "displayName", 120, true)).isEqualTo("Ben Bauer");
+        assertThatThrownBy(() -> Scim.text(StringNode.valueOf("abc" + (char) 0x202E + "txt"), "displayName", 120, true)).isInstanceOf(Scim.Failure.class);
+        assertThatThrownBy(() -> Scim.text(StringNode.valueOf("x".repeat(121)), "displayName", 120, true)).isInstanceOf(Scim.Failure.class);
     }
 }

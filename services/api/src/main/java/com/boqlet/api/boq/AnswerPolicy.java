@@ -2,6 +2,7 @@ package com.boqlet.api.boq;
 
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
@@ -11,8 +12,6 @@ import com.boqlet.api.org.OrgAccess;
 import com.boqlet.api.project.ProjectAccess;
 import com.boqlet.api.realtime.Notifications;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -22,6 +21,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import static com.boqlet.contract.model.OrgRole.*;
 
@@ -189,7 +190,7 @@ public class AnswerPolicy {
             if (conflictsOnly && !conflict) continue;
             JsonNode question = rows.stream().map(Row::question).filter(Objects::nonNull).findFirst().orElse(null);
             var value = json.object(Map.of("questionId", entry.getKey(), "kind", rows.getFirst().kind(),
-                    "summary", question == null ? entry.getKey() : question.path("message").asText(entry.getKey()),
+                    "summary", question == null ? entry.getKey() : Lenient.text(question.path("message"), entry.getKey()),
                     "conflict", conflict, "openProposals", open.getOrDefault(entry.getKey(), 0)));
             describe(value, question);
             value.putArray("answers").addAll(answers.values());
@@ -206,13 +207,13 @@ public class AnswerPolicy {
 
     /** Equal answers share a key (numbers by value). */
     private static String key(JsonNode answer) {
-        if (answer != null && answer.isNumber()) return "n:" + answer.decimalValue().stripTrailingZeros().toPlainString();
+        if (answer != null && answer.isNumber()) return "n:" + Lenient.decimalValue(answer).stripTrailingZeros().toPlainString();
         return String.valueOf(answer);
     }
 
     private void describe(ObjectNode value, JsonNode question) {
         if (question == null) return;
-        if (question.path("code").isTextual()) value.put("questionCode", question.path("code").asText());
+        if (question.path("code").isString()) value.put("questionCode", Lenient.text(question.path("code")));
         if (question.path("params").isObject()) value.set("questionParams", question.get("params"));
         if (question.has("answer")) value.set("answerType", question.get("answer"));
     }
@@ -389,7 +390,7 @@ public class AnswerPolicy {
         JsonNode question = json.read(row.getString("question"), JsonNode.class);
         String key = row.getString("question_id");
         var value = json.object(Map.of("id", row.getObject("id", UUID.class), "questionId", key, "kind", row.getString("kind"),
-                "summary", question == null ? key : question.path("message").asText(key),
+                "summary", question == null ? key : Lenient.text(question.path("message"), key),
                 "proposedAt", row.getObject("proposed_at", OffsetDateTime.class), "status", row.getString("status")));
         value.set("answer", json.read(row.getString("answer"), JsonNode.class));
         describe(value, question);

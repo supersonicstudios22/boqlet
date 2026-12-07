@@ -1,12 +1,13 @@
 package com.boqlet.api.billing;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.extension.CoreModule.EntitlementType;
 import com.boqlet.api.extension.CoreModules;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The limits and features the backend enforces (P57): the only keys a plan or an org override may
@@ -52,10 +53,10 @@ public class EntitlementCatalogue {
         EntitlementType type = keys.get(key);
         if (type == null || value == null) return false;
         if (type == EntitlementType.BOOLEAN) return value.isBoolean();
-        if (!value.isNumber() || value.decimalValue().signum() < 0) return false;
+        if (!value.isNumber() || Lenient.decimalValue(value).signum() < 0) return false;
         // QA BUG-045: the contract's number entitlements are 32-bit integers (`Entitlements`), so a larger value was
         // stored and then broke every read of the org's entitlements (and a plan with one could not be saved).
-        var number = value.decimalValue();
+        var number = Lenient.decimalValue(value);
         return number.stripTrailingZeros().scale() <= 0 && number.compareTo(java.math.BigDecimal.valueOf(MAX_NUMBER)) <= 0;
     }
 }

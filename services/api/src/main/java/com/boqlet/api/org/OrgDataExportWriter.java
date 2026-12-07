@@ -1,8 +1,6 @@
 package com.boqlet.api.org;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.boqlet.api.db.Lenient;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -17,6 +15,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Review D-48: writes an organisation's data as one zip. The rows are written as the database stores them
@@ -137,15 +138,15 @@ final class OrgDataExportWriter {
                 var stored = new ArrayList<StoredFile>();
                 source.rows(wrap(MODEL_FILES), args(MODEL_FILES, org), row -> {
                     JsonNode file = read(row);
-                    stored.add(new StoredFile("models/" + file.path("model_id").asText() + "/v" + file.path("number").asInt() + "/"
-                            + safeName(file.path("file_name").asText()), file.path("source_key").asText(), "model_version",
-                            file.path("id").asText()));
+                    stored.add(new StoredFile("models/" + Lenient.text(file.path("model_id")) + "/v" + Lenient.asInt(file.path("number")) + "/"
+                            + safeName(Lenient.text(file.path("file_name"))), Lenient.text(file.path("source_key")), "model_version",
+                            Lenient.text(file.path("id"))));
                 });
                 source.rows(wrap(WORKBOOKS), args(WORKBOOKS, org), row -> {
                     JsonNode file = read(row);
-                    stored.add(new StoredFile("boqs/" + file.path("boq_id").asText() + "/versions/" + file.path("number").asInt() + "/"
-                            + safeName(file.path("file_name").asText()), file.path("storage_key").asText(), "saved_version_workbook",
-                            file.path("id").asText()));
+                    stored.add(new StoredFile("boqs/" + Lenient.text(file.path("boq_id")) + "/versions/" + Lenient.asInt(file.path("number")) + "/"
+                            + safeName(Lenient.text(file.path("file_name"))), Lenient.text(file.path("storage_key")), "saved_version_workbook",
+                            Lenient.text(file.path("id"))));
                 });
                 return stored;
             });
@@ -210,8 +211,8 @@ final class OrgDataExportWriter {
     private JsonNode read(String row) {
         try {
             return json.readTree(row);
-        } catch (IOException failure) {
-            throw new UncheckedIOException(failure);
+        } catch (tools.jackson.core.JacksonException failure) {
+            throw new UncheckedIOException(new IOException(failure));
         }
     }
 

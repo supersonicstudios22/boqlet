@@ -8,7 +8,6 @@ import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.org.OrgAccess;
 import com.boqlet.contract.model.OrgDomain;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.IDN;
 import java.security.SecureRandom;
 import java.sql.ResultSet;
@@ -26,6 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Review D-51: the email domains an org claims and proves with a DNS TXT record. SSO routes an address to its org only

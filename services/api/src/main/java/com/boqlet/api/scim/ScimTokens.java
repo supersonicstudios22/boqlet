@@ -10,7 +10,6 @@ import com.boqlet.api.org.OrgAccess;
 import com.boqlet.contract.model.ScimTokenCreated;
 import com.boqlet.contract.model.ScimTokenInfo;
 import com.boqlet.contract.model.UserRef;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -25,6 +24,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Review D-51: an org's SCIM bearer token. Owners make it (shown once; only its sha256 is kept) and revoke it; owners and

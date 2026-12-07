@@ -1,7 +1,7 @@
 package com.boqlet.api.identity;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.ApiException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,6 +15,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.WebUtils;
+import tools.jackson.databind.ObjectMapper;
 
 public final class NativeIdentityFilter extends OncePerRequestFilter {
     private static final Set<String> SAFE = Set.of("GET", "HEAD", "OPTIONS");
@@ -71,7 +72,7 @@ public final class NativeIdentityFilter extends OncePerRequestFilter {
                 }
                 response.setStatus(failure.status().value());
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                json.writeValue(response.getOutputStream(), failure.body());
+                Lenient.write(json, response.getOutputStream(), failure.body());
                 return;
             }
         }

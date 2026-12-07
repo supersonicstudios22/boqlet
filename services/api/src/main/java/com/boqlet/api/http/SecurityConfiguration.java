@@ -1,9 +1,9 @@
 package com.boqlet.api.http;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.identity.IdentityService;
 import com.boqlet.api.identity.NativeCredentials;
 import com.boqlet.api.identity.NativeIdentityFilter;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +17,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * One way to sign in (P50, D209): the native session cookie, checked by {@code NativeIdentityFilter}. There is no
@@ -31,7 +32,7 @@ class SecurityConfiguration {
         AuthenticationEntryPoint unauthenticated = (request, response, failure) -> {
             response.setStatus(401);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            json.writeValue(response.getOutputStream(), new ApiError("unauthenticated", "Sign in to continue."));
+            Lenient.write(json, response.getOutputStream(), new ApiError("unauthenticated", "Sign in to continue."));
         };
         security
                 .sessionManagement(policy -> policy.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

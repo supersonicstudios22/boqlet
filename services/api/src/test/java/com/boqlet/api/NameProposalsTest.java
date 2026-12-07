@@ -19,8 +19,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.boqlet.api.boq.BsddSearch;
 import com.boqlet.api.boq.NameSuggester;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -215,7 +216,7 @@ class NameProposalsTest {
     }
 
     private UUID id(ResultActions result) throws Exception {
-        return UUID.fromString(json.readTree(result.andReturn().getResponse().getContentAsString()).path("id").asText());
+        return UUID.fromString(Lenient.text(json.readTree(result.andReturn().getResponse().getContentAsString()).path("id")));
     }
 
     private static String token() {

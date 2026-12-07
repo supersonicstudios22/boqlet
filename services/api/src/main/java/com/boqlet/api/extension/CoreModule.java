@@ -1,7 +1,6 @@
 package com.boqlet.api.extension;
 
 import com.boqlet.contract.model.AdminOverviewTilesValue;
-import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -10,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiFunction;
+import tools.jackson.databind.JsonNode;
 
 public interface CoreModule {
     String key();

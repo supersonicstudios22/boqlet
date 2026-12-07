@@ -2,20 +2,21 @@ package com.boqlet.api.boq;
 
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.library.PresetCatalog;
 import com.boqlet.api.realtime.Realtime;
 import com.boqlet.contract.model.*;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @Service
 class Adjustments {
@@ -86,14 +87,14 @@ class Adjustments {
         var overrides = new LinkedHashMap<String, ObjectNode>();
         for (var row : safe(input.getOverrides())) {
             var edit = override(codes, row);
-            if (overrides.putIfAbsent(edit.path("lineKey").asText(), edit) != null) {
+            if (overrides.putIfAbsent(Lenient.text(edit.path("lineKey")), edit) != null) {
                 throw bad("invalid_body", "A line is edited twice in the same request.");
             }
         }
         var manual = new LinkedHashMap<String, ObjectNode>();
         for (var row : safe(input.getManualItems())) {
             var edit = manual(codes, row);
-            if (manual.putIfAbsent(edit.path("item").path("id").asText(), edit) != null) {
+            if (manual.putIfAbsent(Lenient.text(edit.path("item").path("id")), edit) != null) {
                 throw duplicateManual();
             }
         }
@@ -120,7 +121,7 @@ class Adjustments {
                     input.getRemoveOverrideLineKeys().toArray(String[]::new));
         }
         database.batchUpdate(STORE_OVERRIDE, overrides.values().stream()
-                .map(edit -> new Object[]{Ids.newId(), boq, edit.path("lineKey").asText(), edit.toString(), actor}).toList());
+                .map(edit -> new Object[]{Ids.newId(), boq, Lenient.text(edit.path("lineKey")), edit.toString(), actor}).toList());
         var added = new ArrayList<UUID>();
         database.batchUpdate("INSERT INTO manual_items (id, boq_id, item, created_by) VALUES (?, ?, CAST(? AS jsonb), ?)",
                 manual.values().stream().map(item -> {
@@ -150,7 +151,7 @@ class Adjustments {
 
     private static Map<String, ObjectNode> by(List<ObjectNode> documents, String field) {
         var out = new HashMap<String, ObjectNode>();
-        for (ObjectNode document : documents) out.put(document.path(field).asText(), document);
+        for (ObjectNode document : documents) out.put(Lenient.text(document.path(field)), document);
         return out;
     }
 
@@ -314,7 +315,7 @@ class Adjustments {
     private void atEdit(BoqAccess.Scope scope, Collection<ObjectNode> edits, Map<String, ObjectNode> before) {
         var byLine = new HashMap<String, ObjectNode>();
         for (ObjectNode edit : edits) {
-            String line = edit.path("lineKey").asText();
+            String line = Lenient.text(edit.path("lineKey"));
             byLine.put(line, edit);
             ObjectNode stored = before.get(line);
             if (stored != null && stored.hasNonNull("descriptionAtEdit")) edit.set("descriptionAtEdit", stored.get("descriptionAtEdit"));
@@ -341,20 +342,20 @@ class Adjustments {
     private ObjectNode manual(Codes codes, ManualItemInput input) {
         var item = json.object(input.getItem());
         // The item is an engine document (Map in the generated DTO), so the contract's limits can't reach it (TF-174).
-        if (item.path("id").asText().length() > MAX_MANUAL_ID || item.toString().length() > MAX_MANUAL_ITEM) {
+        if (Lenient.text(item.path("id")).length() > MAX_MANUAL_ID || item.toString().length() > MAX_MANUAL_ITEM) {
             throw bad("invalid_body", "A manual line has an ID of at most " + MAX_MANUAL_ID + " characters and at most "
                     + MAX_MANUAL_ITEM + " characters in all.");
         }
         shape(item);
-        required(item.path("id").asText(), "A manual line needs an ID.");
-        required(item.path("description").asText(), "A manual line needs a description.");
-        required(item.path("unit").asText(), "A manual line needs a unit.");
-        Units.require(item.path("unit").asText());
-        required(item.path("kind").asText(), "A manual line needs a kind.");
-        if (item.hasNonNull("quantity") && (!item.get("quantity").isNumber() || item.get("quantity").decimalValue().signum() < 0)) {
+        required(Lenient.text(item.path("id")), "A manual line needs an ID.");
+        required(Lenient.text(item.path("description")), "A manual line needs a description.");
+        required(Lenient.text(item.path("unit")), "A manual line needs a unit.");
+        Units.require(Lenient.text(item.path("unit")));
+        required(Lenient.text(item.path("kind")), "A manual line needs a kind.");
+        if (item.hasNonNull("quantity") && (!item.get("quantity").isNumber() || Lenient.decimalValue(item.get("quantity")).signum() < 0)) {
             throw bad("invalid_quantity", "Enter a quantity of zero or more.");
         }
-        for (String number : List.of("quantity", "amount")) if (item.path(number).isNumber()) inRange(item.get(number).decimalValue());
+        for (String number : List.of("quantity", "amount")) if (item.path(number).isNumber()) inRange(Lenient.decimalValue(item.get(number)));
         var output = json.object(Map.of("item", item));
         if (input.getCodes() != null && !input.getCodes().isEmpty()) {
             codes.check(input.getCodes());
@@ -370,19 +371,19 @@ class Adjustments {
      * (QA BUG-030: it was stored, and every later run failed on it).
      */
     private void formulas(Collection<ObjectNode> manual) {
-        var items = manual.stream().map(row -> row.path("item")).filter(item -> item.path("formula").isTextual()).toList();
+        var items = manual.stream().map(row -> row.path("item")).filter(item -> item.path("formula").isString()).toList();
         if (items.isEmpty()) return;
         var checked = worker.rpc("expr-check", Map.of("context", "line",
-                "exprs", items.stream().map(item -> item.path("formula").asText()).toList()), JsonNode.class);
+                "exprs", items.stream().map(item -> Lenient.text(item.path("formula"))).toList()), JsonNode.class);
         var results = checked == null ? null : checked.path("results");
         if (results == null || !results.isArray() || results.size() != items.size()) {
             throw BoqAccess.failure(HttpStatus.SERVICE_UNAVAILABLE, "engine_unavailable", "The formula could not be checked; try again.");
         }
         var unread = new ArrayList<Map<String, Object>>();
         for (int i = 0; i < items.size(); i++) {
-            if (results.get(i).isTextual()) {
-                unread.add(Map.of("id", items.get(i).path("id").asText(), "formula", items.get(i).path("formula").asText(),
-                        "problem", results.get(i).asText()));
+            if (results.get(i).isString()) {
+                unread.add(Map.of("id", Lenient.text(items.get(i).path("id")), "formula", Lenient.text(items.get(i).path("formula")),
+                        "problem", Lenient.text(results.get(i))));
             }
         }
         if (unread.isEmpty()) return;
@@ -397,7 +398,7 @@ class Adjustments {
         if (Boolean.TRUE.equals(database.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM manual_items WHERE boq_id = ? AND item->'item'->>'id' = ?
                     AND id IS DISTINCT FROM CAST(? AS uuid))
-                """, Boolean.class, boq, manual.path("item").path("id").asText(), id))) throw duplicateManual();
+                """, Boolean.class, boq, Lenient.text(manual.path("item").path("id")), id))) throw duplicateManual();
     }
 
     private static final Set<String> MANUAL_FIELDS = Set.of("id", "codes", "kind", "description", "unit", "quantity",
@@ -410,32 +411,32 @@ class Adjustments {
      */
     private static void shape(ObjectNode item) {
         var nulls = new ArrayList<String>();
-        item.fieldNames().forEachRemaining(field -> {
+        item.propertyNames().forEach(field -> {
             if (!MANUAL_FIELDS.contains(field)) throw bad("invalid_body", "A manual line has no field " + field + ".");
             if (item.get(field).isNull() && !Set.of("id", "kind", "description", "unit").contains(field)) nulls.add(field);
         });
         item.remove(nulls);
-        if (!item.path("id").isTextual() || !item.path("unit").isTextual()) throw bad("invalid_body", "A manual line needs a text ID and unit.");
-        if (!MANUAL_KINDS.contains(item.path("kind").asText())) {
+        if (!item.path("id").isString() || !item.path("unit").isString()) throw bad("invalid_body", "A manual line needs a text ID and unit.");
+        if (!MANUAL_KINDS.contains(Lenient.text(item.path("kind")))) {
             throw bad("invalid_body", "A manual line's kind is one of " + String.join(", ", new java.util.TreeSet<>(MANUAL_KINDS)) + ".");
         }
-        if (!(item.path("description").isTextual() || param(item.path("description")))) throw bad("invalid_body", "A manual line needs a text description.");
+        if (!(item.path("description").isString() || param(item.path("description")))) throw bad("invalid_body", "A manual line needs a text description.");
         for (String number : List.of("quantity", "amount")) {
             if (item.has(number) && !(item.get(number).isNumber() || param(item.get(number)))) throw bad("invalid_body", "A manual line's " + number + " is a number.");
         }
-        if (item.has("formula") && !(item.get("formula").isTextual() || param(item.get("formula")))) throw bad("invalid_body", "A manual line's formula is text.");
+        if (item.has("formula") && !(item.get("formula").isString() || param(item.get("formula")))) throw bad("invalid_body", "A manual line's formula is text.");
         if (item.has("enabled") && !(item.get("enabled").isBoolean() || param(item.get("enabled")))) throw bad("invalid_body", "A manual line's enabled is true or false.");
-        if (item.has("tags") && !(item.get("tags").isArray() && java.util.stream.StreamSupport.stream(item.get("tags").spliterator(), false).allMatch(JsonNode::isTextual))) {
+        if (item.has("tags") && !(item.get("tags").isArray() && java.util.stream.StreamSupport.stream(item.get("tags").spliterator(), false).allMatch(JsonNode::isString))) {
             throw bad("invalid_body", "A manual line's tags are texts.");
         }
-        if (item.has("codes") && !(item.get("codes").isObject() && java.util.stream.StreamSupport.stream(item.get("codes").spliterator(), false).allMatch(JsonNode::isTextual))) {
+        if (item.has("codes") && !(item.get("codes").isObject() && java.util.stream.StreamSupport.stream(item.get("codes").spliterator(), false).allMatch(JsonNode::isString))) {
             throw bad("invalid_body", "A manual line's codes are texts by classification.");
         }
     }
 
     /** A slot filled from the rule set's params: `{"param": "name"}`. */
     private static boolean param(JsonNode value) {
-        return value.isObject() && value.size() == 1 && value.path("param").isTextual();
+        return value.isObject() && value.size() == 1 && value.path("param").isString();
     }
 
     /** The codes the BoQ's classifications offer, read when a line first names one and once for a whole request. */
@@ -451,8 +452,8 @@ class Adjustments {
                 for (UUID version : scope.revision().inputs().getClassificationVersionIds()) {
                     JsonNode list = catalog.version(version).doc().path("codeList");
                     var codes = new HashSet<String>();
-                    for (JsonNode code : list.path("codes")) codes.add(code.path("code").asText());
-                    available.put(list.path("id").asText(), codes);
+                    for (JsonNode code : list.path("codes")) codes.add(Lenient.text(code.path("code")));
+                    available.put(Lenient.text(list.path("id")), codes);
                 }
             }
             values.forEach((system, code) -> {
@@ -473,7 +474,7 @@ class Adjustments {
 
     private UUID storeOverride(UUID boq, UUID actor, ObjectNode edit) {
         return database.queryForObject(STORE_OVERRIDE + " RETURNING id", UUID.class, Ids.newId(), boq,
-                edit.path("lineKey").asText(), edit.toString(), actor);
+                Lenient.text(edit.path("lineKey")), edit.toString(), actor);
     }
 
     private UUID storeManual(UUID boq, UUID prior, UUID actor, ObjectNode item) {
@@ -497,7 +498,7 @@ class Adjustments {
     }
 
     private static ObjectNode find(List<ObjectNode> items, UUID id) {
-        return items.stream().filter(item -> item.path("id").asText().equals(id.toString())).findFirst().orElseThrow();
+        return items.stream().filter(item -> Lenient.text(item.path("id")).equals(id.toString())).findFirst().orElseThrow();
     }
 
     private UUID target(UUID id, String table) {
@@ -532,7 +533,7 @@ class Adjustments {
      * the line as computed), and `computed` the quantity the current run gives it; at most {@link #AUDITED_CHANGES}
      * lines, `more` counting the rest.
      */
-    private com.fasterxml.jackson.databind.node.ArrayNode changes(BoqAccess.Scope scope, Map<String, ObjectNode> before,
+    private tools.jackson.databind.node.ArrayNode changes(BoqAccess.Scope scope, Map<String, ObjectNode> before,
                                                                   Map<String, ObjectNode> after) {
         var keys = after.keySet().stream().limit(AUDITED_CHANGES).toList();
         var computed = new HashMap<String, JsonNode>();

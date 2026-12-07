@@ -3,10 +3,11 @@ package com.boqlet.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.storage.ObjectStorage;
 import com.boqlet.api.worker.WorkerClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -65,7 +66,7 @@ class SampleProjectMeteringTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("meter-" + tag + "@example.test", "Meter Lead");
         UUID user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "meter-" + tag + "@example.test");
-        String org = send("/api/v1/orgs", "{\"name\":\"Meter Firm\",\"slug\":\"meter-" + tag + "\"}", 201).path("id").asText();
+        String org = Lenient.text(send("/api/v1/orgs", "{\"name\":\"Meter Firm\",\"slug\":\"meter-" + tag + "\"}", 201).path("id"));
         var sample = db.queryForMap("""
                 SELECT s.project_id, s.model_version_id FROM sample_projects s JOIN projects p ON p.id = s.project_id WHERE p.org_id = ?::uuid
                 """, org);
@@ -95,12 +96,12 @@ class SampleProjectMeteringTest {
 
         // The person's own Generate of the sample BoQ: the sample's model only, not metered, not refused.
         var again = send("/api/v1/revisions/" + revision + "/runs", "{}", 202);
-        assertThat(metered(again.path("job").path("id").asText())).as("a Generate on the sample's own model").isFalse();
+        assertThat(metered(Lenient.text(again.path("job").path("id")))).as("a Generate on the sample's own model").isFalse();
         UUID preset = db.queryForObject("""
                 SELECT v.preset_id FROM projects p JOIN preset_versions v ON v.id = (p.defaults->>'ruleSetVersionId')::uuid WHERE p.id = ?
                 """, UUID.class, sample.get("project_id"));
         var preview = send("/api/v1/presets/" + preset + "/preview", "{\"modelVersionIds\":[\"" + sample.get("model_version_id") + "\"]}", 202);
-        assertThat(metered(preview.path("id").asText())).as("a preview on the sample's own model").isFalse();
+        assertThat(metered(Lenient.text(preview.path("id")))).as("a preview on the sample's own model").isFalse();
 
         // A model the firm uploaded to the sample project is its own work.
         UUID model = UUID.randomUUID(), own = UUID.randomUUID();
@@ -112,12 +113,12 @@ class SampleProjectMeteringTest {
         db.update("UPDATE models SET latest_version_id = ? WHERE id = ?", own, model);
         var refusedPreview = send("/api/v1/presets/" + preset + "/preview",
                 "{\"modelVersionIds\":[\"" + sample.get("model_version_id") + "\",\"" + own + "\"]}", 402);
-        assertThat(refusedPreview.path("details").path("limit").asText()).isEqualTo("processingMinutesPerMonth");
+        assertThat(Lenient.text(refusedPreview.path("details").path("limit"))).isEqualTo("processingMinutesPerMonth");
         var boq = send("/api/v1/projects/" + project + "/boqs", "{\"name\":\"Ours\",\"inputs\":{\"models\":[{\"modelId\":\"" + model
                 + "\",\"modelVersionId\":\"" + own + "\",\"discipline\":\"architecture\"}]}}", 201);
-        var refusedRun = send("/api/v1/revisions/" + boq.path("currentRevision").path("id").asText() + "/runs", "{}", 402);
-        assertThat(refusedRun.path("code").asText()).isEqualTo("limit_reached");
-        assertThat(refusedRun.path("details").path("limit").asText()).isEqualTo("processingMinutesPerMonth");
+        var refusedRun = send("/api/v1/revisions/" + Lenient.text(boq.path("currentRevision").path("id")) + "/runs", "{}", 402);
+        assertThat(Lenient.text(refusedRun.path("code"))).isEqualTo("limit_reached");
+        assertThat(Lenient.text(refusedRun.path("details").path("limit"))).isEqualTo("processingMinutesPerMonth");
     }
 
     private boolean metered(String job) {

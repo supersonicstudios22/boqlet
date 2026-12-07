@@ -2,12 +2,13 @@ package com.boqlet.api.mail;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 /** Review C-49: an email names what it is about ("Garage v2 (garage.ifc)") and why a model failed. */
 class EmailWordingTest {
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = Lenient.mapper();
 
     @Test
     void namesTheModelVersionAndFileOrTheBoq() throws Exception {

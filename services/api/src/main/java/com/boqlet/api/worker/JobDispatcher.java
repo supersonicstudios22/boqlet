@@ -1,7 +1,8 @@
 package com.boqlet.api.worker;
 
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import jakarta.annotation.PreDestroy;
 import java.time.Duration;
 import java.util.Map;
@@ -135,7 +136,7 @@ class JobDispatcher {
 
             @Override
             public void accept(JsonNode event) {
-                String stage = event.path("stage").asText();
+                String stage = Lenient.text(event.path("stage"));
                 long now = System.nanoTime();
                 if (!lastStage.equals(stage) || now - updated >= TimeUnit.SECONDS.toNanos(1)) {
                     jobs.progress(attempt, event);
@@ -202,7 +203,7 @@ class JobDispatcher {
     private static boolean unreachable(JsonNode result) { return result == UNREACHABLE; }
 
     /** Marks an exchange that never reached the worker. */
-    private static final JsonNode UNREACHABLE = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+    private static final JsonNode UNREACHABLE = tools.jackson.databind.node.JsonNodeFactory.instance.objectNode();
 
     /** The connection itself failed: nothing ran on the worker, so the attempt isn't used up (TF-184). */
     static boolean unreachable(Throwable cause) {

@@ -2,7 +2,7 @@ package db.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import db.migration.SystemPresetFiles.Preset;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -65,7 +65,7 @@ class SystemPresetSyncTest {
             var files = new ArrayList<Preset>();
             for (Preset p : new SystemPresetFiles().read()) {
                 if (p.kind().equals("rule_set") && p.slug().equals("as-modelled")) {
-                    ObjectNode doc = p.doc().deepCopy();
+                    ObjectNode doc = (ObjectNode) p.doc().deepCopy();
                     ((ObjectNode) doc.path("params").path("formwork_separate")).put("value", false);
                     p = new Preset(p.kind(), p.slug(), p.name(), doc, p.parent(), p.description(), p.unavailable());
                 }

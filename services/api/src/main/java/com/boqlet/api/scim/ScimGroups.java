@@ -2,10 +2,8 @@ package com.boqlet.api.scim;
 
 import com.boqlet.api.audit.AuditWriter;
 import com.boqlet.api.db.Ids;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.RequestContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -20,6 +18,9 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Review D-51: an org's teams (D-31) as SCIM Groups. A group change changes the team's members only: a team staffs
@@ -140,7 +141,7 @@ public class ScimGroups {
             String op = Scim.op(operation);
             JsonNode value = operation.get("value");
             JsonNode pathNode = operation.get("path");
-            String path = pathNode == null || pathNode.isNull() ? "" : pathNode.asText().strip();
+            String path = pathNode == null || pathNode.isNull() ? "" : Lenient.text(pathNode).strip();
             if (path.isEmpty()) {
                 if (value == null || !value.isObject()) throw Scim.invalid("noTarget", "An operation without a path has an object value.");
                 for (var field : value.properties()) {
@@ -249,7 +250,7 @@ public class ScimGroups {
         if (!node.isArray()) throw Scim.invalid("invalidValue", "`members` is a list of {value}.");
         if (node.size() > 1000) throw Scim.invalid("tooMany", "At most 1,000 members a request.");
         for (JsonNode member : node) {
-            String value = member.path("value").asText("");
+            String value = Lenient.text(member.path("value"), "");
             if (value.isEmpty()) throw Scim.invalid("invalidValue", "Each member has a `value`.");
             out.add(value);
         }
@@ -257,7 +258,7 @@ public class ScimGroups {
     }
 
     private static JsonNode json(JsonNode single) {
-        return com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode().add(single);
+        return tools.jackson.databind.node.JsonNodeFactory.instance.arrayNode().add(single);
     }
 
     private boolean member(UUID org, UUID user) {

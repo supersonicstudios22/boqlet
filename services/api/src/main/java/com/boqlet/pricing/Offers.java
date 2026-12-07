@@ -18,7 +18,6 @@ import com.boqlet.pricing.PricingApi.OfferSave;
 import com.boqlet.pricing.PricingApi.UpdateSummary;
 import com.boqlet.pricing.PricingApi.VendorRequestDetail;
 import com.boqlet.pricing.PricingApi.VendorRequestSummary;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.OffsetDateTime;
@@ -36,6 +35,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
  * F11, the vendor's side (`/pricing/vendor/requests`): the requests sent to the vendor by every linked firm, each one's

@@ -5,8 +5,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.boqlet.api.db.Lenient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -64,14 +65,14 @@ class UnarchiveLimitTest {
         preset(org, "dictionary", "names", false);
 
         var error = refused(send(post("/api/v1/presets/" + old + "/unarchive"), null), 402, "limit_reached");
-        assertThat(error.path("details").path("limit").asText()).isEqualTo("libraryOrgPresets");
-        assertThat(error.path("details").path("current").asInt()).isEqualTo(1);
-        assertThat(error.path("details").path("max").asInt()).isEqualTo(1);
+        assertThat(Lenient.text(error.path("details").path("limit"))).isEqualTo("libraryOrgPresets");
+        assertThat(Lenient.asInt(error.path("details").path("current"))).isEqualTo(1);
+        assertThat(Lenient.asInt(error.path("details").path("max"))).isEqualTo(1);
         assertThat(db.queryForObject("SELECT archived FROM presets WHERE id = ?", Boolean.class, old)).isTrue();
 
         // With the place free again it comes back; unarchiving it a second time changes and counts nothing.
         db.update("UPDATE presets SET archived = true WHERE id = ?", current);
-        assertThat(ok(send(post("/api/v1/presets/" + old + "/unarchive"), null), 200).path("archived").asBoolean()).isFalse();
+        assertThat(Lenient.asBoolean(ok(send(post("/api/v1/presets/" + old + "/unarchive"), null), 200).path("archived"))).isFalse();
         ok(send(post("/api/v1/presets/" + old + "/unarchive"), null), 200);
     }
 
@@ -88,7 +89,7 @@ class UnarchiveLimitTest {
         db.update("DELETE FROM native_auth_limits");
         signIn = new NativeSignIn(http, db, ORIGIN);
         session = signIn.browser(name + "-" + tag + "@example.test", "Test Person");
-        return ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id").asText();
+        return Lenient.text(ok(send(post("/api/v1/orgs"), "{\"name\":\"Test Firm\",\"slug\":\"" + name + "-" + tag + "\"}"), 201).path("id"));
     }
 
     private MockHttpServletResponse send(MockHttpServletRequestBuilder request, String body) throws Exception {
@@ -102,7 +103,7 @@ class UnarchiveLimitTest {
 
     private JsonNode refused(MockHttpServletResponse response, int status, String code) throws Exception {
         var error = ok(response, status);
-        assertThat(error.path("code").asText()).as(response.getContentAsString()).isEqualTo(code);
+        assertThat(Lenient.text(error.path("code"))).as(response.getContentAsString()).isEqualTo(code);
         return error;
     }
 }

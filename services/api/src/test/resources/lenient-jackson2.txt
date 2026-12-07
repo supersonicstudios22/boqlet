@@ -1,0 +1,1710 @@
+json#0 STRING | text | "abc"
+json#0 STRING | text(D) | "abc"
+json#0 STRING | textValue | "abc"
+json#0 STRING | int | Integer:0
+json#0 STRING | int(7) | Integer:7
+json#0 STRING | long | Long:0
+json#0 STRING | long(7) | Long:7
+json#0 STRING | double | Double:0.0
+json#0 STRING | double(7.5) | Double:7.5
+json#0 STRING | bool | Boolean:false
+json#0 STRING | bool(true) | Boolean:true
+json#0 STRING | intValue | Integer:0
+json#0 STRING | longValue | Long:0
+json#0 STRING | doubleValue | Double:0.0
+json#0 STRING | decimalValue | BigDecimal:0
+json#0 STRING | booleanValue | Boolean:false
+json#0 STRING | numberValue | <null>
+json#0 STRING | canLong | Boolean:false
+json#1 STRING | text | ""
+json#1 STRING | text(D) | ""
+json#1 STRING | textValue | ""
+json#1 STRING | int | Integer:0
+json#1 STRING | int(7) | Integer:7
+json#1 STRING | long | Long:0
+json#1 STRING | long(7) | Long:7
+json#1 STRING | double | Double:0.0
+json#1 STRING | double(7.5) | Double:7.5
+json#1 STRING | bool | Boolean:false
+json#1 STRING | bool(true) | Boolean:true
+json#1 STRING | intValue | Integer:0
+json#1 STRING | longValue | Long:0
+json#1 STRING | doubleValue | Double:0.0
+json#1 STRING | decimalValue | BigDecimal:0
+json#1 STRING | booleanValue | Boolean:false
+json#1 STRING | numberValue | <null>
+json#1 STRING | canLong | Boolean:false
+json#2 STRING | text | " 12 "
+json#2 STRING | text(D) | " 12 "
+json#2 STRING | textValue | " 12 "
+json#2 STRING | int | Integer:12
+json#2 STRING | int(7) | Integer:12
+json#2 STRING | long | Long:12
+json#2 STRING | long(7) | Long:12
+json#2 STRING | double | Double:12.0
+json#2 STRING | double(7.5) | Double:12.0
+json#2 STRING | bool | Boolean:false
+json#2 STRING | bool(true) | Boolean:true
+json#2 STRING | intValue | Integer:0
+json#2 STRING | longValue | Long:0
+json#2 STRING | doubleValue | Double:0.0
+json#2 STRING | decimalValue | BigDecimal:0
+json#2 STRING | booleanValue | Boolean:false
+json#2 STRING | numberValue | <null>
+json#2 STRING | canLong | Boolean:false
+json#3 STRING | text | "12"
+json#3 STRING | text(D) | "12"
+json#3 STRING | textValue | "12"
+json#3 STRING | int | Integer:12
+json#3 STRING | int(7) | Integer:12
+json#3 STRING | long | Long:12
+json#3 STRING | long(7) | Long:12
+json#3 STRING | double | Double:12.0
+json#3 STRING | double(7.5) | Double:12.0
+json#3 STRING | bool | Boolean:false
+json#3 STRING | bool(true) | Boolean:true
+json#3 STRING | intValue | Integer:0
+json#3 STRING | longValue | Long:0
+json#3 STRING | doubleValue | Double:0.0
+json#3 STRING | decimalValue | BigDecimal:0
+json#3 STRING | booleanValue | Boolean:false
+json#3 STRING | numberValue | <null>
+json#3 STRING | canLong | Boolean:false
+json#4 STRING | text | "-7"
+json#4 STRING | text(D) | "-7"
+json#4 STRING | textValue | "-7"
+json#4 STRING | int | Integer:-7
+json#4 STRING | int(7) | Integer:-7
+json#4 STRING | long | Long:-7
+json#4 STRING | long(7) | Long:-7
+json#4 STRING | double | Double:-7.0
+json#4 STRING | double(7.5) | Double:-7.0
+json#4 STRING | bool | Boolean:false
+json#4 STRING | bool(true) | Boolean:true
+json#4 STRING | intValue | Integer:0
+json#4 STRING | longValue | Long:0
+json#4 STRING | doubleValue | Double:0.0
+json#4 STRING | decimalValue | BigDecimal:0
+json#4 STRING | booleanValue | Boolean:false
+json#4 STRING | numberValue | <null>
+json#4 STRING | canLong | Boolean:false
+json#5 STRING | text | "12.7"
+json#5 STRING | text(D) | "12.7"
+json#5 STRING | textValue | "12.7"
+json#5 STRING | int | Integer:12
+json#5 STRING | int(7) | Integer:12
+json#5 STRING | long | Long:12
+json#5 STRING | long(7) | Long:12
+json#5 STRING | double | Double:12.7
+json#5 STRING | double(7.5) | Double:12.7
+json#5 STRING | bool | Boolean:false
+json#5 STRING | bool(true) | Boolean:true
+json#5 STRING | intValue | Integer:0
+json#5 STRING | longValue | Long:0
+json#5 STRING | doubleValue | Double:0.0
+json#5 STRING | decimalValue | BigDecimal:0
+json#5 STRING | booleanValue | Boolean:false
+json#5 STRING | numberValue | <null>
+json#5 STRING | canLong | Boolean:false
+json#6 STRING | text | "1e3"
+json#6 STRING | text(D) | "1e3"
+json#6 STRING | textValue | "1e3"
+json#6 STRING | int | Integer:1000
+json#6 STRING | int(7) | Integer:1000
+json#6 STRING | long | Long:1000
+json#6 STRING | long(7) | Long:1000
+json#6 STRING | double | Double:1000.0
+json#6 STRING | double(7.5) | Double:1000.0
+json#6 STRING | bool | Boolean:false
+json#6 STRING | bool(true) | Boolean:true
+json#6 STRING | intValue | Integer:0
+json#6 STRING | longValue | Long:0
+json#6 STRING | doubleValue | Double:0.0
+json#6 STRING | decimalValue | BigDecimal:0
+json#6 STRING | booleanValue | Boolean:false
+json#6 STRING | numberValue | <null>
+json#6 STRING | canLong | Boolean:false
+json#7 STRING | text | "99999999999"
+json#7 STRING | text(D) | "99999999999"
+json#7 STRING | textValue | "99999999999"
+json#7 STRING | int | Integer:0
+json#7 STRING | int(7) | Integer:7
+json#7 STRING | long | Long:99999999999
+json#7 STRING | long(7) | Long:99999999999
+json#7 STRING | double | Double:9.9999999999E10
+json#7 STRING | double(7.5) | Double:9.9999999999E10
+json#7 STRING | bool | Boolean:false
+json#7 STRING | bool(true) | Boolean:true
+json#7 STRING | intValue | Integer:0
+json#7 STRING | longValue | Long:0
+json#7 STRING | doubleValue | Double:0.0
+json#7 STRING | decimalValue | BigDecimal:0
+json#7 STRING | booleanValue | Boolean:false
+json#7 STRING | numberValue | <null>
+json#7 STRING | canLong | Boolean:false
+json#8 STRING | text | "true"
+json#8 STRING | text(D) | "true"
+json#8 STRING | textValue | "true"
+json#8 STRING | int | Integer:0
+json#8 STRING | int(7) | Integer:7
+json#8 STRING | long | Long:0
+json#8 STRING | long(7) | Long:7
+json#8 STRING | double | Double:0.0
+json#8 STRING | double(7.5) | Double:7.5
+json#8 STRING | bool | Boolean:true
+json#8 STRING | bool(true) | Boolean:true
+json#8 STRING | intValue | Integer:0
+json#8 STRING | longValue | Long:0
+json#8 STRING | doubleValue | Double:0.0
+json#8 STRING | decimalValue | BigDecimal:0
+json#8 STRING | booleanValue | Boolean:false
+json#8 STRING | numberValue | <null>
+json#8 STRING | canLong | Boolean:false
+json#9 STRING | text | "false"
+json#9 STRING | text(D) | "false"
+json#9 STRING | textValue | "false"
+json#9 STRING | int | Integer:0
+json#9 STRING | int(7) | Integer:7
+json#9 STRING | long | Long:0
+json#9 STRING | long(7) | Long:7
+json#9 STRING | double | Double:0.0
+json#9 STRING | double(7.5) | Double:7.5
+json#9 STRING | bool | Boolean:false
+json#9 STRING | bool(true) | Boolean:false
+json#9 STRING | intValue | Integer:0
+json#9 STRING | longValue | Long:0
+json#9 STRING | doubleValue | Double:0.0
+json#9 STRING | decimalValue | BigDecimal:0
+json#9 STRING | booleanValue | Boolean:false
+json#9 STRING | numberValue | <null>
+json#9 STRING | canLong | Boolean:false
+json#10 STRING | text | "TRUE"
+json#10 STRING | text(D) | "TRUE"
+json#10 STRING | textValue | "TRUE"
+json#10 STRING | int | Integer:0
+json#10 STRING | int(7) | Integer:7
+json#10 STRING | long | Long:0
+json#10 STRING | long(7) | Long:7
+json#10 STRING | double | Double:0.0
+json#10 STRING | double(7.5) | Double:7.5
+json#10 STRING | bool | Boolean:false
+json#10 STRING | bool(true) | Boolean:true
+json#10 STRING | intValue | Integer:0
+json#10 STRING | longValue | Long:0
+json#10 STRING | doubleValue | Double:0.0
+json#10 STRING | decimalValue | BigDecimal:0
+json#10 STRING | booleanValue | Boolean:false
+json#10 STRING | numberValue | <null>
+json#10 STRING | canLong | Boolean:false
+json#11 STRING | text | " true "
+json#11 STRING | text(D) | " true "
+json#11 STRING | textValue | " true "
+json#11 STRING | int | Integer:0
+json#11 STRING | int(7) | Integer:7
+json#11 STRING | long | Long:0
+json#11 STRING | long(7) | Long:7
+json#11 STRING | double | Double:0.0
+json#11 STRING | double(7.5) | Double:7.5
+json#11 STRING | bool | Boolean:true
+json#11 STRING | bool(true) | Boolean:true
+json#11 STRING | intValue | Integer:0
+json#11 STRING | longValue | Long:0
+json#11 STRING | doubleValue | Double:0.0
+json#11 STRING | decimalValue | BigDecimal:0
+json#11 STRING | booleanValue | Boolean:false
+json#11 STRING | numberValue | <null>
+json#11 STRING | canLong | Boolean:false
+json#12 STRING | text | "null"
+json#12 STRING | text(D) | "null"
+json#12 STRING | textValue | "null"
+json#12 STRING | int | Integer:0
+json#12 STRING | int(7) | Integer:7
+json#12 STRING | long | Long:0
+json#12 STRING | long(7) | Long:7
+json#12 STRING | double | Double:0.0
+json#12 STRING | double(7.5) | Double:7.5
+json#12 STRING | bool | Boolean:false
+json#12 STRING | bool(true) | Boolean:true
+json#12 STRING | intValue | Integer:0
+json#12 STRING | longValue | Long:0
+json#12 STRING | doubleValue | Double:0.0
+json#12 STRING | decimalValue | BigDecimal:0
+json#12 STRING | booleanValue | Boolean:false
+json#12 STRING | numberValue | <null>
+json#12 STRING | canLong | Boolean:false
+json#13 STRING | text | "0"
+json#13 STRING | text(D) | "0"
+json#13 STRING | textValue | "0"
+json#13 STRING | int | Integer:0
+json#13 STRING | int(7) | Integer:0
+json#13 STRING | long | Long:0
+json#13 STRING | long(7) | Long:0
+json#13 STRING | double | Double:0.0
+json#13 STRING | double(7.5) | Double:0.0
+json#13 STRING | bool | Boolean:false
+json#13 STRING | bool(true) | Boolean:true
+json#13 STRING | intValue | Integer:0
+json#13 STRING | longValue | Long:0
+json#13 STRING | doubleValue | Double:0.0
+json#13 STRING | decimalValue | BigDecimal:0
+json#13 STRING | booleanValue | Boolean:false
+json#13 STRING | numberValue | <null>
+json#13 STRING | canLong | Boolean:false
+json#14 STRING | text | "1"
+json#14 STRING | text(D) | "1"
+json#14 STRING | textValue | "1"
+json#14 STRING | int | Integer:1
+json#14 STRING | int(7) | Integer:1
+json#14 STRING | long | Long:1
+json#14 STRING | long(7) | Long:1
+json#14 STRING | double | Double:1.0
+json#14 STRING | double(7.5) | Double:1.0
+json#14 STRING | bool | Boolean:false
+json#14 STRING | bool(true) | Boolean:true
+json#14 STRING | intValue | Integer:0
+json#14 STRING | longValue | Long:0
+json#14 STRING | doubleValue | Double:0.0
+json#14 STRING | decimalValue | BigDecimal:0
+json#14 STRING | booleanValue | Boolean:false
+json#14 STRING | numberValue | <null>
+json#14 STRING | canLong | Boolean:false
+json#15 STRING | text | "+5"
+json#15 STRING | text(D) | "+5"
+json#15 STRING | textValue | "+5"
+json#15 STRING | int | Integer:5
+json#15 STRING | int(7) | Integer:5
+json#15 STRING | long | Long:5
+json#15 STRING | long(7) | Long:5
+json#15 STRING | double | Double:5.0
+json#15 STRING | double(7.5) | Double:5.0
+json#15 STRING | bool | Boolean:false
+json#15 STRING | bool(true) | Boolean:true
+json#15 STRING | intValue | Integer:0
+json#15 STRING | longValue | Long:0
+json#15 STRING | doubleValue | Double:0.0
+json#15 STRING | decimalValue | BigDecimal:0
+json#15 STRING | booleanValue | Boolean:false
+json#15 STRING | numberValue | <null>
+json#15 STRING | canLong | Boolean:false
+json#16 STRING | text | "0x10"
+json#16 STRING | text(D) | "0x10"
+json#16 STRING | textValue | "0x10"
+json#16 STRING | int | Integer:0
+json#16 STRING | int(7) | Integer:7
+json#16 STRING | long | Long:0
+json#16 STRING | long(7) | Long:7
+json#16 STRING | double | Double:0.0
+json#16 STRING | double(7.5) | Double:7.5
+json#16 STRING | bool | Boolean:false
+json#16 STRING | bool(true) | Boolean:true
+json#16 STRING | intValue | Integer:0
+json#16 STRING | longValue | Long:0
+json#16 STRING | doubleValue | Double:0.0
+json#16 STRING | decimalValue | BigDecimal:0
+json#16 STRING | booleanValue | Boolean:false
+json#16 STRING | numberValue | <null>
+json#16 STRING | canLong | Boolean:false
+json#17 STRING | text | "NaN"
+json#17 STRING | text(D) | "NaN"
+json#17 STRING | textValue | "NaN"
+json#17 STRING | int | Integer:0
+json#17 STRING | int(7) | Integer:0
+json#17 STRING | long | Long:0
+json#17 STRING | long(7) | Long:0
+json#17 STRING | double | Double:NaN
+json#17 STRING | double(7.5) | Double:NaN
+json#17 STRING | bool | Boolean:false
+json#17 STRING | bool(true) | Boolean:true
+json#17 STRING | intValue | Integer:0
+json#17 STRING | longValue | Long:0
+json#17 STRING | doubleValue | Double:0.0
+json#17 STRING | decimalValue | BigDecimal:0
+json#17 STRING | booleanValue | Boolean:false
+json#17 STRING | numberValue | <null>
+json#17 STRING | canLong | Boolean:false
+json#18 STRING | text | "Infinity"
+json#18 STRING | text(D) | "Infinity"
+json#18 STRING | textValue | "Infinity"
+json#18 STRING | int | Integer:2147483647
+json#18 STRING | int(7) | Integer:2147483647
+json#18 STRING | long | Long:9223372036854775807
+json#18 STRING | long(7) | Long:9223372036854775807
+json#18 STRING | double | Double:Infinity
+json#18 STRING | double(7.5) | Double:Infinity
+json#18 STRING | bool | Boolean:false
+json#18 STRING | bool(true) | Boolean:true
+json#18 STRING | intValue | Integer:0
+json#18 STRING | longValue | Long:0
+json#18 STRING | doubleValue | Double:0.0
+json#18 STRING | decimalValue | BigDecimal:0
+json#18 STRING | booleanValue | Boolean:false
+json#18 STRING | numberValue | <null>
+json#18 STRING | canLong | Boolean:false
+json#19 STRING | text | "1d"
+json#19 STRING | text(D) | "1d"
+json#19 STRING | textValue | "1d"
+json#19 STRING | int | Integer:1
+json#19 STRING | int(7) | Integer:1
+json#19 STRING | long | Long:1
+json#19 STRING | long(7) | Long:1
+json#19 STRING | double | Double:1.0
+json#19 STRING | double(7.5) | Double:1.0
+json#19 STRING | bool | Boolean:false
+json#19 STRING | bool(true) | Boolean:true
+json#19 STRING | intValue | Integer:0
+json#19 STRING | longValue | Long:0
+json#19 STRING | doubleValue | Double:0.0
+json#19 STRING | decimalValue | BigDecimal:0
+json#19 STRING | booleanValue | Boolean:false
+json#19 STRING | numberValue | <null>
+json#19 STRING | canLong | Boolean:false
+json#20 STRING | text | "-"
+json#20 STRING | text(D) | "-"
+json#20 STRING | textValue | "-"
+json#20 STRING | int | Integer:0
+json#20 STRING | int(7) | Integer:7
+json#20 STRING | long | Long:0
+json#20 STRING | long(7) | Long:7
+json#20 STRING | double | Double:0.0
+json#20 STRING | double(7.5) | Double:7.5
+json#20 STRING | bool | Boolean:false
+json#20 STRING | bool(true) | Boolean:true
+json#20 STRING | intValue | Integer:0
+json#20 STRING | longValue | Long:0
+json#20 STRING | doubleValue | Double:0.0
+json#20 STRING | decimalValue | BigDecimal:0
+json#20 STRING | booleanValue | Boolean:false
+json#20 STRING | numberValue | <null>
+json#20 STRING | canLong | Boolean:false
+json#21 STRING | text | "+"
+json#21 STRING | text(D) | "+"
+json#21 STRING | textValue | "+"
+json#21 STRING | int | Integer:0
+json#21 STRING | int(7) | Integer:7
+json#21 STRING | long | Long:0
+json#21 STRING | long(7) | Long:7
+json#21 STRING | double | Double:0.0
+json#21 STRING | double(7.5) | Double:7.5
+json#21 STRING | bool | Boolean:false
+json#21 STRING | bool(true) | Boolean:true
+json#21 STRING | intValue | Integer:0
+json#21 STRING | longValue | Long:0
+json#21 STRING | doubleValue | Double:0.0
+json#21 STRING | decimalValue | BigDecimal:0
+json#21 STRING | booleanValue | Boolean:false
+json#21 STRING | numberValue | <null>
+json#21 STRING | canLong | Boolean:false
+json#22 STRING | text | "1_0"
+json#22 STRING | text(D) | "1_0"
+json#22 STRING | textValue | "1_0"
+json#22 STRING | int | Integer:0
+json#22 STRING | int(7) | Integer:7
+json#22 STRING | long | Long:0
+json#22 STRING | long(7) | Long:7
+json#22 STRING | double | Double:0.0
+json#22 STRING | double(7.5) | Double:7.5
+json#22 STRING | bool | Boolean:false
+json#22 STRING | bool(true) | Boolean:true
+json#22 STRING | intValue | Integer:0
+json#22 STRING | longValue | Long:0
+json#22 STRING | doubleValue | Double:0.0
+json#22 STRING | decimalValue | BigDecimal:0
+json#22 STRING | booleanValue | Boolean:false
+json#22 STRING | numberValue | <null>
+json#22 STRING | canLong | Boolean:false
+json#23 STRING | text | "-12.9"
+json#23 STRING | text(D) | "-12.9"
+json#23 STRING | textValue | "-12.9"
+json#23 STRING | int | Integer:-12
+json#23 STRING | int(7) | Integer:-12
+json#23 STRING | long | Long:-12
+json#23 STRING | long(7) | Long:-12
+json#23 STRING | double | Double:-12.9
+json#23 STRING | double(7.5) | Double:-12.9
+json#23 STRING | bool | Boolean:false
+json#23 STRING | bool(true) | Boolean:true
+json#23 STRING | intValue | Integer:0
+json#23 STRING | longValue | Long:0
+json#23 STRING | doubleValue | Double:0.0
+json#23 STRING | decimalValue | BigDecimal:0
+json#23 STRING | booleanValue | Boolean:false
+json#23 STRING | numberValue | <null>
+json#23 STRING | canLong | Boolean:false
+json#24 STRING | text | "9223372036854775808"
+json#24 STRING | text(D) | "9223372036854775808"
+json#24 STRING | textValue | "9223372036854775808"
+json#24 STRING | int | Integer:0
+json#24 STRING | int(7) | Integer:7
+json#24 STRING | long | Long:0
+json#24 STRING | long(7) | Long:7
+json#24 STRING | double | Double:9.223372036854776E18
+json#24 STRING | double(7.5) | Double:9.223372036854776E18
+json#24 STRING | bool | Boolean:false
+json#24 STRING | bool(true) | Boolean:true
+json#24 STRING | intValue | Integer:0
+json#24 STRING | longValue | Long:0
+json#24 STRING | doubleValue | Double:0.0
+json#24 STRING | decimalValue | BigDecimal:0
+json#24 STRING | booleanValue | Boolean:false
+json#24 STRING | numberValue | <null>
+json#24 STRING | canLong | Boolean:false
+json#25 STRING | text | "1e30"
+json#25 STRING | text(D) | "1e30"
+json#25 STRING | textValue | "1e30"
+json#25 STRING | int | Integer:2147483647
+json#25 STRING | int(7) | Integer:2147483647
+json#25 STRING | long | Long:9223372036854775807
+json#25 STRING | long(7) | Long:9223372036854775807
+json#25 STRING | double | Double:1.0E30
+json#25 STRING | double(7.5) | Double:1.0E30
+json#25 STRING | bool | Boolean:false
+json#25 STRING | bool(true) | Boolean:true
+json#25 STRING | intValue | Integer:0
+json#25 STRING | longValue | Long:0
+json#25 STRING | doubleValue | Double:0.0
+json#25 STRING | decimalValue | BigDecimal:0
+json#25 STRING | booleanValue | Boolean:false
+json#25 STRING | numberValue | <null>
+json#25 STRING | canLong | Boolean:false
+json#26 STRING | text | " false "
+json#26 STRING | text(D) | " false "
+json#26 STRING | textValue | " false "
+json#26 STRING | int | Integer:0
+json#26 STRING | int(7) | Integer:7
+json#26 STRING | long | Long:0
+json#26 STRING | long(7) | Long:7
+json#26 STRING | double | Double:0.0
+json#26 STRING | double(7.5) | Double:7.5
+json#26 STRING | bool | Boolean:false
+json#26 STRING | bool(true) | Boolean:false
+json#26 STRING | intValue | Integer:0
+json#26 STRING | longValue | Long:0
+json#26 STRING | doubleValue | Double:0.0
+json#26 STRING | decimalValue | BigDecimal:0
+json#26 STRING | booleanValue | Boolean:false
+json#26 STRING | numberValue | <null>
+json#26 STRING | canLong | Boolean:false
+json#27 STRING | text | "True"
+json#27 STRING | text(D) | "True"
+json#27 STRING | textValue | "True"
+json#27 STRING | int | Integer:0
+json#27 STRING | int(7) | Integer:7
+json#27 STRING | long | Long:0
+json#27 STRING | long(7) | Long:7
+json#27 STRING | double | Double:0.0
+json#27 STRING | double(7.5) | Double:7.5
+json#27 STRING | bool | Boolean:false
+json#27 STRING | bool(true) | Boolean:true
+json#27 STRING | intValue | Integer:0
+json#27 STRING | longValue | Long:0
+json#27 STRING | doubleValue | Double:0.0
+json#27 STRING | decimalValue | BigDecimal:0
+json#27 STRING | booleanValue | Boolean:false
+json#27 STRING | numberValue | <null>
+json#27 STRING | canLong | Boolean:false
+json#28 NUMBER | text | "0"
+json#28 NUMBER | text(D) | "0"
+json#28 NUMBER | textValue | <null>
+json#28 NUMBER | int | Integer:0
+json#28 NUMBER | int(7) | Integer:0
+json#28 NUMBER | long | Long:0
+json#28 NUMBER | long(7) | Long:0
+json#28 NUMBER | double | Double:0.0
+json#28 NUMBER | double(7.5) | Double:0.0
+json#28 NUMBER | bool | Boolean:false
+json#28 NUMBER | bool(true) | Boolean:false
+json#28 NUMBER | intValue | Integer:0
+json#28 NUMBER | longValue | Long:0
+json#28 NUMBER | doubleValue | Double:0.0
+json#28 NUMBER | decimalValue | BigDecimal:0
+json#28 NUMBER | booleanValue | Boolean:false
+json#28 NUMBER | numberValue | Integer:0
+json#28 NUMBER | canLong | Boolean:true
+json#29 NUMBER | text | "1"
+json#29 NUMBER | text(D) | "1"
+json#29 NUMBER | textValue | <null>
+json#29 NUMBER | int | Integer:1
+json#29 NUMBER | int(7) | Integer:1
+json#29 NUMBER | long | Long:1
+json#29 NUMBER | long(7) | Long:1
+json#29 NUMBER | double | Double:1.0
+json#29 NUMBER | double(7.5) | Double:1.0
+json#29 NUMBER | bool | Boolean:true
+json#29 NUMBER | bool(true) | Boolean:true
+json#29 NUMBER | intValue | Integer:1
+json#29 NUMBER | longValue | Long:1
+json#29 NUMBER | doubleValue | Double:1.0
+json#29 NUMBER | decimalValue | BigDecimal:1
+json#29 NUMBER | booleanValue | Boolean:false
+json#29 NUMBER | numberValue | Integer:1
+json#29 NUMBER | canLong | Boolean:true
+json#30 NUMBER | text | "-5"
+json#30 NUMBER | text(D) | "-5"
+json#30 NUMBER | textValue | <null>
+json#30 NUMBER | int | Integer:-5
+json#30 NUMBER | int(7) | Integer:-5
+json#30 NUMBER | long | Long:-5
+json#30 NUMBER | long(7) | Long:-5
+json#30 NUMBER | double | Double:-5.0
+json#30 NUMBER | double(7.5) | Double:-5.0
+json#30 NUMBER | bool | Boolean:true
+json#30 NUMBER | bool(true) | Boolean:true
+json#30 NUMBER | intValue | Integer:-5
+json#30 NUMBER | longValue | Long:-5
+json#30 NUMBER | doubleValue | Double:-5.0
+json#30 NUMBER | decimalValue | BigDecimal:-5
+json#30 NUMBER | booleanValue | Boolean:false
+json#30 NUMBER | numberValue | Integer:-5
+json#30 NUMBER | canLong | Boolean:true
+json#31 NUMBER | text | "12"
+json#31 NUMBER | text(D) | "12"
+json#31 NUMBER | textValue | <null>
+json#31 NUMBER | int | Integer:12
+json#31 NUMBER | int(7) | Integer:12
+json#31 NUMBER | long | Long:12
+json#31 NUMBER | long(7) | Long:12
+json#31 NUMBER | double | Double:12.0
+json#31 NUMBER | double(7.5) | Double:12.0
+json#31 NUMBER | bool | Boolean:true
+json#31 NUMBER | bool(true) | Boolean:true
+json#31 NUMBER | intValue | Integer:12
+json#31 NUMBER | longValue | Long:12
+json#31 NUMBER | doubleValue | Double:12.0
+json#31 NUMBER | decimalValue | BigDecimal:12
+json#31 NUMBER | booleanValue | Boolean:false
+json#31 NUMBER | numberValue | Integer:12
+json#31 NUMBER | canLong | Boolean:true
+json#32 NUMBER | text | "2147483648"
+json#32 NUMBER | text(D) | "2147483648"
+json#32 NUMBER | textValue | <null>
+json#32 NUMBER | int | Integer:-2147483648
+json#32 NUMBER | int(7) | Integer:-2147483648
+json#32 NUMBER | long | Long:2147483648
+json#32 NUMBER | long(7) | Long:2147483648
+json#32 NUMBER | double | Double:2.147483648E9
+json#32 NUMBER | double(7.5) | Double:2.147483648E9
+json#32 NUMBER | bool | Boolean:true
+json#32 NUMBER | bool(true) | Boolean:true
+json#32 NUMBER | intValue | Integer:-2147483648
+json#32 NUMBER | longValue | Long:2147483648
+json#32 NUMBER | doubleValue | Double:2.147483648E9
+json#32 NUMBER | decimalValue | BigDecimal:2147483648
+json#32 NUMBER | booleanValue | Boolean:false
+json#32 NUMBER | numberValue | Long:2147483648
+json#32 NUMBER | canLong | Boolean:true
+json#33 NUMBER | text | "-2147483649"
+json#33 NUMBER | text(D) | "-2147483649"
+json#33 NUMBER | textValue | <null>
+json#33 NUMBER | int | Integer:2147483647
+json#33 NUMBER | int(7) | Integer:2147483647
+json#33 NUMBER | long | Long:-2147483649
+json#33 NUMBER | long(7) | Long:-2147483649
+json#33 NUMBER | double | Double:-2.147483649E9
+json#33 NUMBER | double(7.5) | Double:-2.147483649E9
+json#33 NUMBER | bool | Boolean:true
+json#33 NUMBER | bool(true) | Boolean:true
+json#33 NUMBER | intValue | Integer:2147483647
+json#33 NUMBER | longValue | Long:-2147483649
+json#33 NUMBER | doubleValue | Double:-2.147483649E9
+json#33 NUMBER | decimalValue | BigDecimal:-2147483649
+json#33 NUMBER | booleanValue | Boolean:false
+json#33 NUMBER | numberValue | Long:-2147483649
+json#33 NUMBER | canLong | Boolean:true
+json#34 NUMBER | text | "9223372036854775808"
+json#34 NUMBER | text(D) | "9223372036854775808"
+json#34 NUMBER | textValue | <null>
+json#34 NUMBER | int | Integer:0
+json#34 NUMBER | int(7) | Integer:0
+json#34 NUMBER | long | Long:-9223372036854775808
+json#34 NUMBER | long(7) | Long:-9223372036854775808
+json#34 NUMBER | double | Double:9.223372036854776E18
+json#34 NUMBER | double(7.5) | Double:9.223372036854776E18
+json#34 NUMBER | bool | Boolean:true
+json#34 NUMBER | bool(true) | Boolean:true
+json#34 NUMBER | intValue | Integer:0
+json#34 NUMBER | longValue | Long:-9223372036854775808
+json#34 NUMBER | doubleValue | Double:9.223372036854776E18
+json#34 NUMBER | decimalValue | BigDecimal:9223372036854775808
+json#34 NUMBER | booleanValue | Boolean:false
+json#34 NUMBER | numberValue | BigInteger:9223372036854775808
+json#34 NUMBER | canLong | Boolean:false
+json#35 NUMBER | text | "1.0"
+json#35 NUMBER | text(D) | "1.0"
+json#35 NUMBER | textValue | <null>
+json#35 NUMBER | int | Integer:1
+json#35 NUMBER | int(7) | Integer:1
+json#35 NUMBER | long | Long:1
+json#35 NUMBER | long(7) | Long:1
+json#35 NUMBER | double | Double:1.0
+json#35 NUMBER | double(7.5) | Double:1.0
+json#35 NUMBER | bool | Boolean:false
+json#35 NUMBER | bool(true) | Boolean:true
+json#35 NUMBER | intValue | Integer:1
+json#35 NUMBER | longValue | Long:1
+json#35 NUMBER | doubleValue | Double:1.0
+json#35 NUMBER | decimalValue | BigDecimal:1.0
+json#35 NUMBER | booleanValue | Boolean:false
+json#35 NUMBER | numberValue | Double:1.0
+json#35 NUMBER | canLong | Boolean:true
+json#36 NUMBER | text | "1.5"
+json#36 NUMBER | text(D) | "1.5"
+json#36 NUMBER | textValue | <null>
+json#36 NUMBER | int | Integer:1
+json#36 NUMBER | int(7) | Integer:1
+json#36 NUMBER | long | Long:1
+json#36 NUMBER | long(7) | Long:1
+json#36 NUMBER | double | Double:1.5
+json#36 NUMBER | double(7.5) | Double:1.5
+json#36 NUMBER | bool | Boolean:false
+json#36 NUMBER | bool(true) | Boolean:true
+json#36 NUMBER | intValue | Integer:1
+json#36 NUMBER | longValue | Long:1
+json#36 NUMBER | doubleValue | Double:1.5
+json#36 NUMBER | decimalValue | BigDecimal:1.5
+json#36 NUMBER | booleanValue | Boolean:false
+json#36 NUMBER | numberValue | Double:1.5
+json#36 NUMBER | canLong | Boolean:true
+json#37 NUMBER | text | "-1.5"
+json#37 NUMBER | text(D) | "-1.5"
+json#37 NUMBER | textValue | <null>
+json#37 NUMBER | int | Integer:-1
+json#37 NUMBER | int(7) | Integer:-1
+json#37 NUMBER | long | Long:-1
+json#37 NUMBER | long(7) | Long:-1
+json#37 NUMBER | double | Double:-1.5
+json#37 NUMBER | double(7.5) | Double:-1.5
+json#37 NUMBER | bool | Boolean:false
+json#37 NUMBER | bool(true) | Boolean:true
+json#37 NUMBER | intValue | Integer:-1
+json#37 NUMBER | longValue | Long:-1
+json#37 NUMBER | doubleValue | Double:-1.5
+json#37 NUMBER | decimalValue | BigDecimal:-1.5
+json#37 NUMBER | booleanValue | Boolean:false
+json#37 NUMBER | numberValue | Double:-1.5
+json#37 NUMBER | canLong | Boolean:true
+json#38 NUMBER | text | "1.999"
+json#38 NUMBER | text(D) | "1.999"
+json#38 NUMBER | textValue | <null>
+json#38 NUMBER | int | Integer:1
+json#38 NUMBER | int(7) | Integer:1
+json#38 NUMBER | long | Long:1
+json#38 NUMBER | long(7) | Long:1
+json#38 NUMBER | double | Double:1.999
+json#38 NUMBER | double(7.5) | Double:1.999
+json#38 NUMBER | bool | Boolean:false
+json#38 NUMBER | bool(true) | Boolean:true
+json#38 NUMBER | intValue | Integer:1
+json#38 NUMBER | longValue | Long:1
+json#38 NUMBER | doubleValue | Double:1.999
+json#38 NUMBER | decimalValue | BigDecimal:1.999
+json#38 NUMBER | booleanValue | Boolean:false
+json#38 NUMBER | numberValue | Double:1.999
+json#38 NUMBER | canLong | Boolean:true
+json#39 NUMBER | text | "1000.0"
+json#39 NUMBER | text(D) | "1000.0"
+json#39 NUMBER | textValue | <null>
+json#39 NUMBER | int | Integer:1000
+json#39 NUMBER | int(7) | Integer:1000
+json#39 NUMBER | long | Long:1000
+json#39 NUMBER | long(7) | Long:1000
+json#39 NUMBER | double | Double:1000.0
+json#39 NUMBER | double(7.5) | Double:1000.0
+json#39 NUMBER | bool | Boolean:false
+json#39 NUMBER | bool(true) | Boolean:true
+json#39 NUMBER | intValue | Integer:1000
+json#39 NUMBER | longValue | Long:1000
+json#39 NUMBER | doubleValue | Double:1000.0
+json#39 NUMBER | decimalValue | BigDecimal:1000.0
+json#39 NUMBER | booleanValue | Boolean:false
+json#39 NUMBER | numberValue | Double:1000.0
+json#39 NUMBER | canLong | Boolean:true
+json#40 NUMBER | text | "1.0E40"
+json#40 NUMBER | text(D) | "1.0E40"
+json#40 NUMBER | textValue | <null>
+json#40 NUMBER | int | Integer:2147483647
+json#40 NUMBER | int(7) | Integer:2147483647
+json#40 NUMBER | long | Long:9223372036854775807
+json#40 NUMBER | long(7) | Long:9223372036854775807
+json#40 NUMBER | double | Double:1.0E40
+json#40 NUMBER | double(7.5) | Double:1.0E40
+json#40 NUMBER | bool | Boolean:false
+json#40 NUMBER | bool(true) | Boolean:true
+json#40 NUMBER | intValue | Integer:2147483647
+json#40 NUMBER | longValue | Long:9223372036854775807
+json#40 NUMBER | doubleValue | Double:1.0E40
+json#40 NUMBER | decimalValue | BigDecimal:1.0E+40
+json#40 NUMBER | booleanValue | Boolean:false
+json#40 NUMBER | numberValue | Double:1.0E40
+json#40 NUMBER | canLong | Boolean:false
+json#41 NUMBER | text | "0.1"
+json#41 NUMBER | text(D) | "0.1"
+json#41 NUMBER | textValue | <null>
+json#41 NUMBER | int | Integer:0
+json#41 NUMBER | int(7) | Integer:0
+json#41 NUMBER | long | Long:0
+json#41 NUMBER | long(7) | Long:0
+json#41 NUMBER | double | Double:0.1
+json#41 NUMBER | double(7.5) | Double:0.1
+json#41 NUMBER | bool | Boolean:false
+json#41 NUMBER | bool(true) | Boolean:true
+json#41 NUMBER | intValue | Integer:0
+json#41 NUMBER | longValue | Long:0
+json#41 NUMBER | doubleValue | Double:0.1
+json#41 NUMBER | decimalValue | BigDecimal:0.1
+json#41 NUMBER | booleanValue | Boolean:false
+json#41 NUMBER | numberValue | Double:0.1
+json#41 NUMBER | canLong | Boolean:true
+json#42 NUMBER | text | "100.0"
+json#42 NUMBER | text(D) | "100.0"
+json#42 NUMBER | textValue | <null>
+json#42 NUMBER | int | Integer:100
+json#42 NUMBER | int(7) | Integer:100
+json#42 NUMBER | long | Long:100
+json#42 NUMBER | long(7) | Long:100
+json#42 NUMBER | double | Double:100.0
+json#42 NUMBER | double(7.5) | Double:100.0
+json#42 NUMBER | bool | Boolean:false
+json#42 NUMBER | bool(true) | Boolean:true
+json#42 NUMBER | intValue | Integer:100
+json#42 NUMBER | longValue | Long:100
+json#42 NUMBER | doubleValue | Double:100.0
+json#42 NUMBER | decimalValue | BigDecimal:100.0
+json#42 NUMBER | booleanValue | Boolean:false
+json#42 NUMBER | numberValue | Double:100.0
+json#42 NUMBER | canLong | Boolean:true
+json#43 NUMBER | text | "0.0"
+json#43 NUMBER | text(D) | "0.0"
+json#43 NUMBER | textValue | <null>
+json#43 NUMBER | int | Integer:0
+json#43 NUMBER | int(7) | Integer:0
+json#43 NUMBER | long | Long:0
+json#43 NUMBER | long(7) | Long:0
+json#43 NUMBER | double | Double:0.0
+json#43 NUMBER | double(7.5) | Double:0.0
+json#43 NUMBER | bool | Boolean:false
+json#43 NUMBER | bool(true) | Boolean:true
+json#43 NUMBER | intValue | Integer:0
+json#43 NUMBER | longValue | Long:0
+json#43 NUMBER | doubleValue | Double:0.0
+json#43 NUMBER | decimalValue | BigDecimal:0.0
+json#43 NUMBER | booleanValue | Boolean:false
+json#43 NUMBER | numberValue | Double:0.0
+json#43 NUMBER | canLong | Boolean:true
+json#44 NUMBER | text | "-0.0"
+json#44 NUMBER | text(D) | "-0.0"
+json#44 NUMBER | textValue | <null>
+json#44 NUMBER | int | Integer:0
+json#44 NUMBER | int(7) | Integer:0
+json#44 NUMBER | long | Long:0
+json#44 NUMBER | long(7) | Long:0
+json#44 NUMBER | double | Double:-0.0
+json#44 NUMBER | double(7.5) | Double:-0.0
+json#44 NUMBER | bool | Boolean:false
+json#44 NUMBER | bool(true) | Boolean:true
+json#44 NUMBER | intValue | Integer:0
+json#44 NUMBER | longValue | Long:0
+json#44 NUMBER | doubleValue | Double:-0.0
+json#44 NUMBER | decimalValue | BigDecimal:0.0
+json#44 NUMBER | booleanValue | Boolean:false
+json#44 NUMBER | numberValue | Double:-0.0
+json#44 NUMBER | canLong | Boolean:true
+json#45 NUMBER | text | "1.0E-7"
+json#45 NUMBER | text(D) | "1.0E-7"
+json#45 NUMBER | textValue | <null>
+json#45 NUMBER | int | Integer:0
+json#45 NUMBER | int(7) | Integer:0
+json#45 NUMBER | long | Long:0
+json#45 NUMBER | long(7) | Long:0
+json#45 NUMBER | double | Double:1.0E-7
+json#45 NUMBER | double(7.5) | Double:1.0E-7
+json#45 NUMBER | bool | Boolean:false
+json#45 NUMBER | bool(true) | Boolean:true
+json#45 NUMBER | intValue | Integer:0
+json#45 NUMBER | longValue | Long:0
+json#45 NUMBER | doubleValue | Double:1.0E-7
+json#45 NUMBER | decimalValue | BigDecimal:1.0E-7
+json#45 NUMBER | booleanValue | Boolean:false
+json#45 NUMBER | numberValue | Double:1.0E-7
+json#45 NUMBER | canLong | Boolean:true
+json#46 NUMBER | text | "1.2345678912345679E8"
+json#46 NUMBER | text(D) | "1.2345678912345679E8"
+json#46 NUMBER | textValue | <null>
+json#46 NUMBER | int | Integer:123456789
+json#46 NUMBER | int(7) | Integer:123456789
+json#46 NUMBER | long | Long:123456789
+json#46 NUMBER | long(7) | Long:123456789
+json#46 NUMBER | double | Double:1.2345678912345679E8
+json#46 NUMBER | double(7.5) | Double:1.2345678912345679E8
+json#46 NUMBER | bool | Boolean:false
+json#46 NUMBER | bool(true) | Boolean:true
+json#46 NUMBER | intValue | Integer:123456789
+json#46 NUMBER | longValue | Long:123456789
+json#46 NUMBER | doubleValue | Double:1.2345678912345679E8
+json#46 NUMBER | decimalValue | BigDecimal:123456789.12345679
+json#46 NUMBER | booleanValue | Boolean:false
+json#46 NUMBER | numberValue | Double:1.2345678912345679E8
+json#46 NUMBER | canLong | Boolean:true
+json#47 NUMBER | text | "1.2345678901234567E19"
+json#47 NUMBER | text(D) | "1.2345678901234567E19"
+json#47 NUMBER | textValue | <null>
+json#47 NUMBER | int | Integer:2147483647
+json#47 NUMBER | int(7) | Integer:2147483647
+json#47 NUMBER | long | Long:9223372036854775807
+json#47 NUMBER | long(7) | Long:9223372036854775807
+json#47 NUMBER | double | Double:1.2345678901234567E19
+json#47 NUMBER | double(7.5) | Double:1.2345678901234567E19
+json#47 NUMBER | bool | Boolean:false
+json#47 NUMBER | bool(true) | Boolean:true
+json#47 NUMBER | intValue | Integer:2147483647
+json#47 NUMBER | longValue | Long:9223372036854775807
+json#47 NUMBER | doubleValue | Double:1.2345678901234567E19
+json#47 NUMBER | decimalValue | BigDecimal:1.2345678901234567E+19
+json#47 NUMBER | booleanValue | Boolean:false
+json#47 NUMBER | numberValue | Double:1.2345678901234567E19
+json#47 NUMBER | canLong | Boolean:false
+json#48 NUMBER | text | "Infinity"
+json#48 NUMBER | text(D) | "Infinity"
+json#48 NUMBER | textValue | <null>
+json#48 NUMBER | int | Integer:2147483647
+json#48 NUMBER | int(7) | Integer:2147483647
+json#48 NUMBER | long | Long:9223372036854775807
+json#48 NUMBER | long(7) | Long:9223372036854775807
+json#48 NUMBER | double | Double:Infinity
+json#48 NUMBER | double(7.5) | Double:Infinity
+json#48 NUMBER | bool | Boolean:false
+json#48 NUMBER | bool(true) | Boolean:true
+json#48 NUMBER | intValue | Integer:2147483647
+json#48 NUMBER | longValue | Long:9223372036854775807
+json#48 NUMBER | doubleValue | Double:Infinity
+json#48 NUMBER | decimalValue | THROWS
+json#48 NUMBER | booleanValue | Boolean:false
+json#48 NUMBER | numberValue | Double:Infinity
+json#48 NUMBER | canLong | Boolean:false
+json#49 BOOLEAN | text | "true"
+json#49 BOOLEAN | text(D) | "true"
+json#49 BOOLEAN | textValue | <null>
+json#49 BOOLEAN | int | Integer:1
+json#49 BOOLEAN | int(7) | Integer:1
+json#49 BOOLEAN | long | Long:1
+json#49 BOOLEAN | long(7) | Long:1
+json#49 BOOLEAN | double | Double:1.0
+json#49 BOOLEAN | double(7.5) | Double:1.0
+json#49 BOOLEAN | bool | Boolean:true
+json#49 BOOLEAN | bool(true) | Boolean:true
+json#49 BOOLEAN | intValue | Integer:0
+json#49 BOOLEAN | longValue | Long:0
+json#49 BOOLEAN | doubleValue | Double:0.0
+json#49 BOOLEAN | decimalValue | BigDecimal:0
+json#49 BOOLEAN | booleanValue | Boolean:true
+json#49 BOOLEAN | numberValue | <null>
+json#49 BOOLEAN | canLong | Boolean:false
+json#50 BOOLEAN | text | "false"
+json#50 BOOLEAN | text(D) | "false"
+json#50 BOOLEAN | textValue | <null>
+json#50 BOOLEAN | int | Integer:0
+json#50 BOOLEAN | int(7) | Integer:0
+json#50 BOOLEAN | long | Long:0
+json#50 BOOLEAN | long(7) | Long:0
+json#50 BOOLEAN | double | Double:0.0
+json#50 BOOLEAN | double(7.5) | Double:0.0
+json#50 BOOLEAN | bool | Boolean:false
+json#50 BOOLEAN | bool(true) | Boolean:false
+json#50 BOOLEAN | intValue | Integer:0
+json#50 BOOLEAN | longValue | Long:0
+json#50 BOOLEAN | doubleValue | Double:0.0
+json#50 BOOLEAN | decimalValue | BigDecimal:0
+json#50 BOOLEAN | booleanValue | Boolean:false
+json#50 BOOLEAN | numberValue | <null>
+json#50 BOOLEAN | canLong | Boolean:false
+json#51 NULL | text | "null"
+json#51 NULL | text(D) | "D"
+json#51 NULL | textValue | <null>
+json#51 NULL | int | Integer:0
+json#51 NULL | int(7) | Integer:7
+json#51 NULL | long | Long:0
+json#51 NULL | long(7) | Long:7
+json#51 NULL | double | Double:0.0
+json#51 NULL | double(7.5) | Double:7.5
+json#51 NULL | bool | Boolean:false
+json#51 NULL | bool(true) | Boolean:true
+json#51 NULL | intValue | Integer:0
+json#51 NULL | longValue | Long:0
+json#51 NULL | doubleValue | Double:0.0
+json#51 NULL | decimalValue | BigDecimal:0
+json#51 NULL | booleanValue | Boolean:false
+json#51 NULL | numberValue | <null>
+json#51 NULL | canLong | Boolean:false
+json#52 OBJECT | text | ""
+json#52 OBJECT | text(D) | ""
+json#52 OBJECT | textValue | <null>
+json#52 OBJECT | int | Integer:0
+json#52 OBJECT | int(7) | Integer:7
+json#52 OBJECT | long | Long:0
+json#52 OBJECT | long(7) | Long:7
+json#52 OBJECT | double | Double:0.0
+json#52 OBJECT | double(7.5) | Double:7.5
+json#52 OBJECT | bool | Boolean:false
+json#52 OBJECT | bool(true) | Boolean:true
+json#52 OBJECT | intValue | Integer:0
+json#52 OBJECT | longValue | Long:0
+json#52 OBJECT | doubleValue | Double:0.0
+json#52 OBJECT | decimalValue | BigDecimal:0
+json#52 OBJECT | booleanValue | Boolean:false
+json#52 OBJECT | numberValue | <null>
+json#52 OBJECT | canLong | Boolean:false
+json#53 OBJECT | text | ""
+json#53 OBJECT | text(D) | ""
+json#53 OBJECT | textValue | <null>
+json#53 OBJECT | int | Integer:0
+json#53 OBJECT | int(7) | Integer:7
+json#53 OBJECT | long | Long:0
+json#53 OBJECT | long(7) | Long:7
+json#53 OBJECT | double | Double:0.0
+json#53 OBJECT | double(7.5) | Double:7.5
+json#53 OBJECT | bool | Boolean:false
+json#53 OBJECT | bool(true) | Boolean:true
+json#53 OBJECT | intValue | Integer:0
+json#53 OBJECT | longValue | Long:0
+json#53 OBJECT | doubleValue | Double:0.0
+json#53 OBJECT | decimalValue | BigDecimal:0
+json#53 OBJECT | booleanValue | Boolean:false
+json#53 OBJECT | numberValue | <null>
+json#53 OBJECT | canLong | Boolean:false
+json#54 ARRAY | text | ""
+json#54 ARRAY | text(D) | ""
+json#54 ARRAY | textValue | <null>
+json#54 ARRAY | int | Integer:0
+json#54 ARRAY | int(7) | Integer:7
+json#54 ARRAY | long | Long:0
+json#54 ARRAY | long(7) | Long:7
+json#54 ARRAY | double | Double:0.0
+json#54 ARRAY | double(7.5) | Double:7.5
+json#54 ARRAY | bool | Boolean:false
+json#54 ARRAY | bool(true) | Boolean:true
+json#54 ARRAY | intValue | Integer:0
+json#54 ARRAY | longValue | Long:0
+json#54 ARRAY | doubleValue | Double:0.0
+json#54 ARRAY | decimalValue | BigDecimal:0
+json#54 ARRAY | booleanValue | Boolean:false
+json#54 ARRAY | numberValue | <null>
+json#54 ARRAY | canLong | Boolean:false
+json#55 ARRAY | text | ""
+json#55 ARRAY | text(D) | ""
+json#55 ARRAY | textValue | <null>
+json#55 ARRAY | int | Integer:0
+json#55 ARRAY | int(7) | Integer:7
+json#55 ARRAY | long | Long:0
+json#55 ARRAY | long(7) | Long:7
+json#55 ARRAY | double | Double:0.0
+json#55 ARRAY | double(7.5) | Double:7.5
+json#55 ARRAY | bool | Boolean:false
+json#55 ARRAY | bool(true) | Boolean:true
+json#55 ARRAY | intValue | Integer:0
+json#55 ARRAY | longValue | Long:0
+json#55 ARRAY | doubleValue | Double:0.0
+json#55 ARRAY | decimalValue | BigDecimal:0
+json#55 ARRAY | booleanValue | Boolean:false
+json#55 ARRAY | numberValue | <null>
+json#55 ARRAY | canLong | Boolean:false
+missing | text | ""
+missing | text(D) | "D"
+missing | textValue | <null>
+missing | int | Integer:0
+missing | int(7) | Integer:7
+missing | long | Long:0
+missing | long(7) | Long:7
+missing | double | Double:0.0
+missing | double(7.5) | Double:7.5
+missing | bool | Boolean:false
+missing | bool(true) | Boolean:true
+missing | intValue | Integer:0
+missing | longValue | Long:0
+missing | doubleValue | Double:0.0
+missing | decimalValue | BigDecimal:0
+missing | booleanValue | Boolean:false
+missing | numberValue | <null>
+missing | canLong | Boolean:false
+dec(1.50) | text | "1.50"
+dec(1.50) | text(D) | "1.50"
+dec(1.50) | textValue | <null>
+dec(1.50) | int | Integer:1
+dec(1.50) | int(7) | Integer:1
+dec(1.50) | long | Long:1
+dec(1.50) | long(7) | Long:1
+dec(1.50) | double | Double:1.5
+dec(1.50) | double(7.5) | Double:1.5
+dec(1.50) | bool | Boolean:false
+dec(1.50) | bool(true) | Boolean:true
+dec(1.50) | intValue | Integer:1
+dec(1.50) | longValue | Long:1
+dec(1.50) | doubleValue | Double:1.5
+dec(1.50) | decimalValue | BigDecimal:1.50
+dec(1.50) | booleanValue | Boolean:false
+dec(1.50) | numberValue | BigDecimal:1.50
+dec(1.50) | canLong | Boolean:true
+put-dec(1.50) | text | "1.50"
+put-dec(1.50) | text(D) | "1.50"
+put-dec(1.50) | textValue | <null>
+put-dec(1.50) | int | Integer:1
+put-dec(1.50) | int(7) | Integer:1
+put-dec(1.50) | long | Long:1
+put-dec(1.50) | long(7) | Long:1
+put-dec(1.50) | double | Double:1.5
+put-dec(1.50) | double(7.5) | Double:1.5
+put-dec(1.50) | bool | Boolean:false
+put-dec(1.50) | bool(true) | Boolean:true
+put-dec(1.50) | intValue | Integer:1
+put-dec(1.50) | longValue | Long:1
+put-dec(1.50) | doubleValue | Double:1.5
+put-dec(1.50) | decimalValue | BigDecimal:1.50
+put-dec(1.50) | booleanValue | Boolean:false
+put-dec(1.50) | numberValue | BigDecimal:1.50
+put-dec(1.50) | canLong | Boolean:true
+dec(100) | text | "100"
+dec(100) | text(D) | "100"
+dec(100) | textValue | <null>
+dec(100) | int | Integer:100
+dec(100) | int(7) | Integer:100
+dec(100) | long | Long:100
+dec(100) | long(7) | Long:100
+dec(100) | double | Double:100.0
+dec(100) | double(7.5) | Double:100.0
+dec(100) | bool | Boolean:false
+dec(100) | bool(true) | Boolean:true
+dec(100) | intValue | Integer:100
+dec(100) | longValue | Long:100
+dec(100) | doubleValue | Double:100.0
+dec(100) | decimalValue | BigDecimal:100
+dec(100) | booleanValue | Boolean:false
+dec(100) | numberValue | BigDecimal:100
+dec(100) | canLong | Boolean:true
+put-dec(100) | text | "100"
+put-dec(100) | text(D) | "100"
+put-dec(100) | textValue | <null>
+put-dec(100) | int | Integer:100
+put-dec(100) | int(7) | Integer:100
+put-dec(100) | long | Long:100
+put-dec(100) | long(7) | Long:100
+put-dec(100) | double | Double:100.0
+put-dec(100) | double(7.5) | Double:100.0
+put-dec(100) | bool | Boolean:false
+put-dec(100) | bool(true) | Boolean:true
+put-dec(100) | intValue | Integer:100
+put-dec(100) | longValue | Long:100
+put-dec(100) | doubleValue | Double:100.0
+put-dec(100) | decimalValue | BigDecimal:100
+put-dec(100) | booleanValue | Boolean:false
+put-dec(100) | numberValue | BigDecimal:100
+put-dec(100) | canLong | Boolean:true
+dec(1E+3) | text | "1E+3"
+dec(1E+3) | text(D) | "1E+3"
+dec(1E+3) | textValue | <null>
+dec(1E+3) | int | Integer:1000
+dec(1E+3) | int(7) | Integer:1000
+dec(1E+3) | long | Long:1000
+dec(1E+3) | long(7) | Long:1000
+dec(1E+3) | double | Double:1000.0
+dec(1E+3) | double(7.5) | Double:1000.0
+dec(1E+3) | bool | Boolean:false
+dec(1E+3) | bool(true) | Boolean:true
+dec(1E+3) | intValue | Integer:1000
+dec(1E+3) | longValue | Long:1000
+dec(1E+3) | doubleValue | Double:1000.0
+dec(1E+3) | decimalValue | BigDecimal:1E+3
+dec(1E+3) | booleanValue | Boolean:false
+dec(1E+3) | numberValue | BigDecimal:1E+3
+dec(1E+3) | canLong | Boolean:true
+put-dec(1E+3) | text | "1E+3"
+put-dec(1E+3) | text(D) | "1E+3"
+put-dec(1E+3) | textValue | <null>
+put-dec(1E+3) | int | Integer:1000
+put-dec(1E+3) | int(7) | Integer:1000
+put-dec(1E+3) | long | Long:1000
+put-dec(1E+3) | long(7) | Long:1000
+put-dec(1E+3) | double | Double:1000.0
+put-dec(1E+3) | double(7.5) | Double:1000.0
+put-dec(1E+3) | bool | Boolean:false
+put-dec(1E+3) | bool(true) | Boolean:true
+put-dec(1E+3) | intValue | Integer:1000
+put-dec(1E+3) | longValue | Long:1000
+put-dec(1E+3) | doubleValue | Double:1000.0
+put-dec(1E+3) | decimalValue | BigDecimal:1E+3
+put-dec(1E+3) | booleanValue | Boolean:false
+put-dec(1E+3) | numberValue | BigDecimal:1E+3
+put-dec(1E+3) | canLong | Boolean:true
+dec(0.00) | text | "0.00"
+dec(0.00) | text(D) | "0.00"
+dec(0.00) | textValue | <null>
+dec(0.00) | int | Integer:0
+dec(0.00) | int(7) | Integer:0
+dec(0.00) | long | Long:0
+dec(0.00) | long(7) | Long:0
+dec(0.00) | double | Double:0.0
+dec(0.00) | double(7.5) | Double:0.0
+dec(0.00) | bool | Boolean:false
+dec(0.00) | bool(true) | Boolean:true
+dec(0.00) | intValue | Integer:0
+dec(0.00) | longValue | Long:0
+dec(0.00) | doubleValue | Double:0.0
+dec(0.00) | decimalValue | BigDecimal:0.00
+dec(0.00) | booleanValue | Boolean:false
+dec(0.00) | numberValue | BigDecimal:0.00
+dec(0.00) | canLong | Boolean:true
+put-dec(0.00) | text | "0.00"
+put-dec(0.00) | text(D) | "0.00"
+put-dec(0.00) | textValue | <null>
+put-dec(0.00) | int | Integer:0
+put-dec(0.00) | int(7) | Integer:0
+put-dec(0.00) | long | Long:0
+put-dec(0.00) | long(7) | Long:0
+put-dec(0.00) | double | Double:0.0
+put-dec(0.00) | double(7.5) | Double:0.0
+put-dec(0.00) | bool | Boolean:false
+put-dec(0.00) | bool(true) | Boolean:true
+put-dec(0.00) | intValue | Integer:0
+put-dec(0.00) | longValue | Long:0
+put-dec(0.00) | doubleValue | Double:0.0
+put-dec(0.00) | decimalValue | BigDecimal:0.00
+put-dec(0.00) | booleanValue | Boolean:false
+put-dec(0.00) | numberValue | BigDecimal:0.00
+put-dec(0.00) | canLong | Boolean:true
+dec(0) | text | "0"
+dec(0) | text(D) | "0"
+dec(0) | textValue | <null>
+dec(0) | int | Integer:0
+dec(0) | int(7) | Integer:0
+dec(0) | long | Long:0
+dec(0) | long(7) | Long:0
+dec(0) | double | Double:0.0
+dec(0) | double(7.5) | Double:0.0
+dec(0) | bool | Boolean:false
+dec(0) | bool(true) | Boolean:true
+dec(0) | intValue | Integer:0
+dec(0) | longValue | Long:0
+dec(0) | doubleValue | Double:0.0
+dec(0) | decimalValue | BigDecimal:0
+dec(0) | booleanValue | Boolean:false
+dec(0) | numberValue | BigDecimal:0
+dec(0) | canLong | Boolean:true
+put-dec(0) | text | "0"
+put-dec(0) | text(D) | "0"
+put-dec(0) | textValue | <null>
+put-dec(0) | int | Integer:0
+put-dec(0) | int(7) | Integer:0
+put-dec(0) | long | Long:0
+put-dec(0) | long(7) | Long:0
+put-dec(0) | double | Double:0.0
+put-dec(0) | double(7.5) | Double:0.0
+put-dec(0) | bool | Boolean:false
+put-dec(0) | bool(true) | Boolean:true
+put-dec(0) | intValue | Integer:0
+put-dec(0) | longValue | Long:0
+put-dec(0) | doubleValue | Double:0.0
+put-dec(0) | decimalValue | BigDecimal:0
+put-dec(0) | booleanValue | Boolean:false
+put-dec(0) | numberValue | BigDecimal:0
+put-dec(0) | canLong | Boolean:true
+dec(-2.500) | text | "-2.500"
+dec(-2.500) | text(D) | "-2.500"
+dec(-2.500) | textValue | <null>
+dec(-2.500) | int | Integer:-2
+dec(-2.500) | int(7) | Integer:-2
+dec(-2.500) | long | Long:-2
+dec(-2.500) | long(7) | Long:-2
+dec(-2.500) | double | Double:-2.5
+dec(-2.500) | double(7.5) | Double:-2.5
+dec(-2.500) | bool | Boolean:false
+dec(-2.500) | bool(true) | Boolean:true
+dec(-2.500) | intValue | Integer:-2
+dec(-2.500) | longValue | Long:-2
+dec(-2.500) | doubleValue | Double:-2.5
+dec(-2.500) | decimalValue | BigDecimal:-2.500
+dec(-2.500) | booleanValue | Boolean:false
+dec(-2.500) | numberValue | BigDecimal:-2.500
+dec(-2.500) | canLong | Boolean:true
+put-dec(-2.500) | text | "-2.500"
+put-dec(-2.500) | text(D) | "-2.500"
+put-dec(-2.500) | textValue | <null>
+put-dec(-2.500) | int | Integer:-2
+put-dec(-2.500) | int(7) | Integer:-2
+put-dec(-2.500) | long | Long:-2
+put-dec(-2.500) | long(7) | Long:-2
+put-dec(-2.500) | double | Double:-2.5
+put-dec(-2.500) | double(7.5) | Double:-2.5
+put-dec(-2.500) | bool | Boolean:false
+put-dec(-2.500) | bool(true) | Boolean:true
+put-dec(-2.500) | intValue | Integer:-2
+put-dec(-2.500) | longValue | Long:-2
+put-dec(-2.500) | doubleValue | Double:-2.5
+put-dec(-2.500) | decimalValue | BigDecimal:-2.500
+put-dec(-2.500) | booleanValue | Boolean:false
+put-dec(-2.500) | numberValue | BigDecimal:-2.500
+put-dec(-2.500) | canLong | Boolean:true
+dec(1234567890123456789012345678.9000) | text | "1234567890123456789012345678.9000"
+dec(1234567890123456789012345678.9000) | text(D) | "1234567890123456789012345678.9000"
+dec(1234567890123456789012345678.9000) | textValue | <null>
+dec(1234567890123456789012345678.9000) | int | Integer:-1103563954
+dec(1234567890123456789012345678.9000) | int(7) | Integer:-1103563954
+dec(1234567890123456789012345678.9000) | long | Long:7888470988696384334
+dec(1234567890123456789012345678.9000) | long(7) | Long:7888470988696384334
+dec(1234567890123456789012345678.9000) | double | Double:1.2345678901234569E27
+dec(1234567890123456789012345678.9000) | double(7.5) | Double:1.2345678901234569E27
+dec(1234567890123456789012345678.9000) | bool | Boolean:false
+dec(1234567890123456789012345678.9000) | bool(true) | Boolean:true
+dec(1234567890123456789012345678.9000) | intValue | Integer:-1103563954
+dec(1234567890123456789012345678.9000) | longValue | Long:7888470988696384334
+dec(1234567890123456789012345678.9000) | doubleValue | Double:1.2345678901234569E27
+dec(1234567890123456789012345678.9000) | decimalValue | BigDecimal:1234567890123456789012345678.9000
+dec(1234567890123456789012345678.9000) | booleanValue | Boolean:false
+dec(1234567890123456789012345678.9000) | numberValue | BigDecimal:1234567890123456789012345678.9000
+dec(1234567890123456789012345678.9000) | canLong | Boolean:false
+put-dec(1234567890123456789012345678.9000) | text | "1234567890123456789012345678.9000"
+put-dec(1234567890123456789012345678.9000) | text(D) | "1234567890123456789012345678.9000"
+put-dec(1234567890123456789012345678.9000) | textValue | <null>
+put-dec(1234567890123456789012345678.9000) | int | Integer:-1103563954
+put-dec(1234567890123456789012345678.9000) | int(7) | Integer:-1103563954
+put-dec(1234567890123456789012345678.9000) | long | Long:7888470988696384334
+put-dec(1234567890123456789012345678.9000) | long(7) | Long:7888470988696384334
+put-dec(1234567890123456789012345678.9000) | double | Double:1.2345678901234569E27
+put-dec(1234567890123456789012345678.9000) | double(7.5) | Double:1.2345678901234569E27
+put-dec(1234567890123456789012345678.9000) | bool | Boolean:false
+put-dec(1234567890123456789012345678.9000) | bool(true) | Boolean:true
+put-dec(1234567890123456789012345678.9000) | intValue | Integer:-1103563954
+put-dec(1234567890123456789012345678.9000) | longValue | Long:7888470988696384334
+put-dec(1234567890123456789012345678.9000) | doubleValue | Double:1.2345678901234569E27
+put-dec(1234567890123456789012345678.9000) | decimalValue | BigDecimal:1234567890123456789012345678.9000
+put-dec(1234567890123456789012345678.9000) | booleanValue | Boolean:false
+put-dec(1234567890123456789012345678.9000) | numberValue | BigDecimal:1234567890123456789012345678.9000
+put-dec(1234567890123456789012345678.9000) | canLong | Boolean:false
+dec(1E-10) | text | "1E-10"
+dec(1E-10) | text(D) | "1E-10"
+dec(1E-10) | textValue | <null>
+dec(1E-10) | int | Integer:0
+dec(1E-10) | int(7) | Integer:0
+dec(1E-10) | long | Long:0
+dec(1E-10) | long(7) | Long:0
+dec(1E-10) | double | Double:1.0E-10
+dec(1E-10) | double(7.5) | Double:1.0E-10
+dec(1E-10) | bool | Boolean:false
+dec(1E-10) | bool(true) | Boolean:true
+dec(1E-10) | intValue | Integer:0
+dec(1E-10) | longValue | Long:0
+dec(1E-10) | doubleValue | Double:1.0E-10
+dec(1E-10) | decimalValue | BigDecimal:1E-10
+dec(1E-10) | booleanValue | Boolean:false
+dec(1E-10) | numberValue | BigDecimal:1E-10
+dec(1E-10) | canLong | Boolean:true
+put-dec(1E-10) | text | "1E-10"
+put-dec(1E-10) | text(D) | "1E-10"
+put-dec(1E-10) | textValue | <null>
+put-dec(1E-10) | int | Integer:0
+put-dec(1E-10) | int(7) | Integer:0
+put-dec(1E-10) | long | Long:0
+put-dec(1E-10) | long(7) | Long:0
+put-dec(1E-10) | double | Double:1.0E-10
+put-dec(1E-10) | double(7.5) | Double:1.0E-10
+put-dec(1E-10) | bool | Boolean:false
+put-dec(1E-10) | bool(true) | Boolean:true
+put-dec(1E-10) | intValue | Integer:0
+put-dec(1E-10) | longValue | Long:0
+put-dec(1E-10) | doubleValue | Double:1.0E-10
+put-dec(1E-10) | decimalValue | BigDecimal:1E-10
+put-dec(1E-10) | booleanValue | Boolean:false
+put-dec(1E-10) | numberValue | BigDecimal:1E-10
+put-dec(1E-10) | canLong | Boolean:true
+dec(0E-8) | text | "0E-8"
+dec(0E-8) | text(D) | "0E-8"
+dec(0E-8) | textValue | <null>
+dec(0E-8) | int | Integer:0
+dec(0E-8) | int(7) | Integer:0
+dec(0E-8) | long | Long:0
+dec(0E-8) | long(7) | Long:0
+dec(0E-8) | double | Double:0.0
+dec(0E-8) | double(7.5) | Double:0.0
+dec(0E-8) | bool | Boolean:false
+dec(0E-8) | bool(true) | Boolean:true
+dec(0E-8) | intValue | Integer:0
+dec(0E-8) | longValue | Long:0
+dec(0E-8) | doubleValue | Double:0.0
+dec(0E-8) | decimalValue | BigDecimal:0E-8
+dec(0E-8) | booleanValue | Boolean:false
+dec(0E-8) | numberValue | BigDecimal:0E-8
+dec(0E-8) | canLong | Boolean:true
+put-dec(0E-8) | text | "0E-8"
+put-dec(0E-8) | text(D) | "0E-8"
+put-dec(0E-8) | textValue | <null>
+put-dec(0E-8) | int | Integer:0
+put-dec(0E-8) | int(7) | Integer:0
+put-dec(0E-8) | long | Long:0
+put-dec(0E-8) | long(7) | Long:0
+put-dec(0E-8) | double | Double:0.0
+put-dec(0E-8) | double(7.5) | Double:0.0
+put-dec(0E-8) | bool | Boolean:false
+put-dec(0E-8) | bool(true) | Boolean:true
+put-dec(0E-8) | intValue | Integer:0
+put-dec(0E-8) | longValue | Long:0
+put-dec(0E-8) | doubleValue | Double:0.0
+put-dec(0E-8) | decimalValue | BigDecimal:0E-8
+put-dec(0E-8) | booleanValue | Boolean:false
+put-dec(0E-8) | numberValue | BigDecimal:0E-8
+put-dec(0E-8) | canLong | Boolean:true
+dec(12.0) | text | "12.0"
+dec(12.0) | text(D) | "12.0"
+dec(12.0) | textValue | <null>
+dec(12.0) | int | Integer:12
+dec(12.0) | int(7) | Integer:12
+dec(12.0) | long | Long:12
+dec(12.0) | long(7) | Long:12
+dec(12.0) | double | Double:12.0
+dec(12.0) | double(7.5) | Double:12.0
+dec(12.0) | bool | Boolean:false
+dec(12.0) | bool(true) | Boolean:true
+dec(12.0) | intValue | Integer:12
+dec(12.0) | longValue | Long:12
+dec(12.0) | doubleValue | Double:12.0
+dec(12.0) | decimalValue | BigDecimal:12.0
+dec(12.0) | booleanValue | Boolean:false
+dec(12.0) | numberValue | BigDecimal:12.0
+dec(12.0) | canLong | Boolean:true
+put-dec(12.0) | text | "12.0"
+put-dec(12.0) | text(D) | "12.0"
+put-dec(12.0) | textValue | <null>
+put-dec(12.0) | int | Integer:12
+put-dec(12.0) | int(7) | Integer:12
+put-dec(12.0) | long | Long:12
+put-dec(12.0) | long(7) | Long:12
+put-dec(12.0) | double | Double:12.0
+put-dec(12.0) | double(7.5) | Double:12.0
+put-dec(12.0) | bool | Boolean:false
+put-dec(12.0) | bool(true) | Boolean:true
+put-dec(12.0) | intValue | Integer:12
+put-dec(12.0) | longValue | Long:12
+put-dec(12.0) | doubleValue | Double:12.0
+put-dec(12.0) | decimalValue | BigDecimal:12.0
+put-dec(12.0) | booleanValue | Boolean:false
+put-dec(12.0) | numberValue | BigDecimal:12.0
+put-dec(12.0) | canLong | Boolean:true
+float 1.5 | text | "1.5"
+float 1.5 | text(D) | "1.5"
+float 1.5 | textValue | <null>
+float 1.5 | int | Integer:1
+float 1.5 | int(7) | Integer:1
+float 1.5 | long | Long:1
+float 1.5 | long(7) | Long:1
+float 1.5 | double | Double:1.5
+float 1.5 | double(7.5) | Double:1.5
+float 1.5 | bool | Boolean:false
+float 1.5 | bool(true) | Boolean:true
+float 1.5 | intValue | Integer:1
+float 1.5 | longValue | Long:1
+float 1.5 | doubleValue | Double:1.5
+float 1.5 | decimalValue | BigDecimal:1.5
+float 1.5 | booleanValue | Boolean:false
+float 1.5 | numberValue | Float:1.5
+float 1.5 | canLong | Boolean:true
+short 3 | text | "3"
+short 3 | text(D) | "3"
+short 3 | textValue | <null>
+short 3 | int | Integer:3
+short 3 | int(7) | Integer:3
+short 3 | long | Long:3
+short 3 | long(7) | Long:3
+short 3 | double | Double:3.0
+short 3 | double(7.5) | Double:3.0
+short 3 | bool | Boolean:true
+short 3 | bool(true) | Boolean:true
+short 3 | intValue | Integer:3
+short 3 | longValue | Long:3
+short 3 | doubleValue | Double:3.0
+short 3 | decimalValue | BigDecimal:3
+short 3 | booleanValue | Boolean:false
+short 3 | numberValue | Short:3
+short 3 | canLong | Boolean:true
+bigint | text | "123456789012345678901234567890"
+bigint | text(D) | "123456789012345678901234567890"
+bigint | textValue | <null>
+bigint | int | Integer:1312754386
+bigint | int(7) | Integer:1312754386
+bigint | long | Long:-4362896299872285998
+bigint | long(7) | Long:-4362896299872285998
+bigint | double | Double:1.2345678901234568E29
+bigint | double(7.5) | Double:1.2345678901234568E29
+bigint | bool | Boolean:true
+bigint | bool(true) | Boolean:true
+bigint | intValue | Integer:1312754386
+bigint | longValue | Long:-4362896299872285998
+bigint | doubleValue | Double:1.2345678901234568E29
+bigint | decimalValue | BigDecimal:123456789012345678901234567890
+bigint | booleanValue | Boolean:false
+bigint | numberValue | BigInteger:123456789012345678901234567890
+bigint | canLong | Boolean:false
+NaN | text | "NaN"
+NaN | text(D) | "NaN"
+NaN | textValue | <null>
+NaN | int | Integer:0
+NaN | int(7) | Integer:0
+NaN | long | Long:0
+NaN | long(7) | Long:0
+NaN | double | Double:NaN
+NaN | double(7.5) | Double:NaN
+NaN | bool | Boolean:false
+NaN | bool(true) | Boolean:true
+NaN | intValue | Integer:0
+NaN | longValue | Long:0
+NaN | doubleValue | Double:NaN
+NaN | decimalValue | THROWS
+NaN | booleanValue | Boolean:false
+NaN | numberValue | Double:NaN
+NaN | canLong | Boolean:false
+1e300 | text | "1.0E300"
+1e300 | text(D) | "1.0E300"
+1e300 | textValue | <null>
+1e300 | int | Integer:2147483647
+1e300 | int(7) | Integer:2147483647
+1e300 | long | Long:9223372036854775807
+1e300 | long(7) | Long:9223372036854775807
+1e300 | double | Double:1.0E300
+1e300 | double(7.5) | Double:1.0E300
+1e300 | bool | Boolean:false
+1e300 | bool(true) | Boolean:true
+1e300 | intValue | Integer:2147483647
+1e300 | longValue | Long:9223372036854775807
+1e300 | doubleValue | Double:1.0E300
+1e300 | decimalValue | BigDecimal:1.0E+300
+1e300 | booleanValue | Boolean:false
+1e300 | numberValue | Double:1.0E300
+1e300 | canLong | Boolean:false
+3e9.7 | text | "3.0000000007E9"
+3e9.7 | text(D) | "3.0000000007E9"
+3e9.7 | textValue | <null>
+3e9.7 | int | Integer:2147483647
+3e9.7 | int(7) | Integer:2147483647
+3e9.7 | long | Long:3000000000
+3e9.7 | long(7) | Long:3000000000
+3e9.7 | double | Double:3.0000000007E9
+3e9.7 | double(7.5) | Double:3.0000000007E9
+3e9.7 | bool | Boolean:false
+3e9.7 | bool(true) | Boolean:true
+3e9.7 | intValue | Integer:2147483647
+3e9.7 | longValue | Long:3000000000
+3e9.7 | doubleValue | Double:3.0000000007E9
+3e9.7 | decimalValue | BigDecimal:3000000000.7
+3e9.7 | booleanValue | Boolean:false
+3e9.7 | numberValue | Double:3.0000000007E9
+3e9.7 | canLong | Boolean:true
+long 5 | text | "5"
+long 5 | text(D) | "5"
+long 5 | textValue | <null>
+long 5 | int | Integer:5
+long 5 | int(7) | Integer:5
+long 5 | long | Long:5
+long 5 | long(7) | Long:5
+long 5 | double | Double:5.0
+long 5 | double(7.5) | Double:5.0
+long 5 | bool | Boolean:true
+long 5 | bool(true) | Boolean:true
+long 5 | intValue | Integer:5
+long 5 | longValue | Long:5
+long 5 | doubleValue | Double:5.0
+long 5 | decimalValue | BigDecimal:5
+long 5 | booleanValue | Boolean:false
+long 5 | numberValue | Long:5
+long 5 | canLong | Boolean:true
+long max | text | "9223372036854775807"
+long max | text(D) | "9223372036854775807"
+long max | textValue | <null>
+long max | int | Integer:-1
+long max | int(7) | Integer:-1
+long max | long | Long:9223372036854775807
+long max | long(7) | Long:9223372036854775807
+long max | double | Double:9.223372036854776E18
+long max | double(7.5) | Double:9.223372036854776E18
+long max | bool | Boolean:true
+long max | bool(true) | Boolean:true
+long max | intValue | Integer:-1
+long max | longValue | Long:9223372036854775807
+long max | doubleValue | Double:9.223372036854776E18
+long max | decimalValue | BigDecimal:9223372036854775807
+long max | booleanValue | Boolean:false
+long max | numberValue | Long:9223372036854775807
+long max | canLong | Boolean:true
+binary | text | "AQID"
+binary | text(D) | "AQID"
+binary | textValue | <null>
+binary | int | Integer:0
+binary | int(7) | Integer:7
+binary | long | Long:0
+binary | long(7) | Long:7
+binary | double | Double:0.0
+binary | double(7.5) | Double:7.5
+binary | bool | Boolean:false
+binary | bool(true) | Boolean:true
+binary | intValue | Integer:0
+binary | longValue | Long:0
+binary | doubleValue | Double:0.0
+binary | decimalValue | BigDecimal:0
+binary | booleanValue | Boolean:false
+binary | numberValue | <null>
+binary | canLong | Boolean:false
+pojo | text | "2026-01-02"
+pojo | text(D) | "2026-01-02"
+pojo | textValue | <null>
+pojo | int | Integer:0
+pojo | int(7) | Integer:7
+pojo | long | Long:0
+pojo | long(7) | Long:7
+pojo | double | Double:0.0
+pojo | double(7.5) | Double:7.5
+pojo | bool | Boolean:false
+pojo | bool(true) | Boolean:true
+pojo | intValue | Integer:0
+pojo | longValue | Long:0
+pojo | doubleValue | Double:0.0
+pojo | decimalValue | BigDecimal:0
+pojo | booleanValue | Boolean:false
+pojo | numberValue | <null>
+pojo | canLong | Boolean:false
+pojo null | text | "null"
+pojo null | text(D) | "D"
+pojo null | textValue | <null>
+pojo null | int | Integer:0
+pojo null | int(7) | Integer:7
+pojo null | long | Long:0
+pojo null | long(7) | Long:7
+pojo null | double | Double:0.0
+pojo null | double(7.5) | Double:7.5
+pojo null | bool | Boolean:false
+pojo null | bool(true) | Boolean:true
+pojo null | intValue | Integer:0
+pojo null | longValue | Long:0
+pojo null | doubleValue | Double:0.0
+pojo null | decimalValue | BigDecimal:0
+pojo null | booleanValue | Boolean:false
+pojo null | numberValue | <null>
+pojo null | canLong | Boolean:false
+dec long max .5 | text | "9223372036854775807.5"
+dec long max .5 | text(D) | "9223372036854775807.5"
+dec long max .5 | textValue | <null>
+dec long max .5 | int | Integer:-1
+dec long max .5 | int(7) | Integer:-1
+dec long max .5 | long | Long:9223372036854775807
+dec long max .5 | long(7) | Long:9223372036854775807
+dec long max .5 | double | Double:9.223372036854776E18
+dec long max .5 | double(7.5) | Double:9.223372036854776E18
+dec long max .5 | bool | Boolean:false
+dec long max .5 | bool(true) | Boolean:true
+dec long max .5 | intValue | Integer:-1
+dec long max .5 | longValue | Long:9223372036854775807
+dec long max .5 | doubleValue | Double:9.223372036854776E18
+dec long max .5 | decimalValue | BigDecimal:9223372036854775807.5
+dec long max .5 | booleanValue | Boolean:false
+dec long max .5 | numberValue | BigDecimal:9223372036854775807.5
+dec long max .5 | canLong | Boolean:false
+dec over long | text | "9223372036854775808"
+dec over long | text(D) | "9223372036854775808"
+dec over long | textValue | <null>
+dec over long | int | Integer:0
+dec over long | int(7) | Integer:0
+dec over long | long | Long:-9223372036854775808
+dec over long | long(7) | Long:-9223372036854775808
+dec over long | double | Double:9.223372036854776E18
+dec over long | double(7.5) | Double:9.223372036854776E18
+dec over long | bool | Boolean:false
+dec over long | bool(true) | Boolean:true
+dec over long | intValue | Integer:0
+dec over long | longValue | Long:-9223372036854775808
+dec over long | doubleValue | Double:9.223372036854776E18
+dec over long | decimalValue | BigDecimal:9223372036854775808
+dec over long | booleanValue | Boolean:false
+dec over long | numberValue | BigDecimal:9223372036854775808
+dec over long | canLong | Boolean:false
+bigint long max | text | "9223372036854775807"
+bigint long max | text(D) | "9223372036854775807"
+bigint long max | textValue | <null>
+bigint long max | int | Integer:-1
+bigint long max | int(7) | Integer:-1
+bigint long max | long | Long:9223372036854775807
+bigint long max | long(7) | Long:9223372036854775807
+bigint long max | double | Double:9.223372036854776E18
+bigint long max | double(7.5) | Double:9.223372036854776E18
+bigint long max | bool | Boolean:true
+bigint long max | bool(true) | Boolean:true
+bigint long max | intValue | Integer:-1
+bigint long max | longValue | Long:9223372036854775807
+bigint long max | doubleValue | Double:9.223372036854776E18
+bigint long max | decimalValue | BigDecimal:9223372036854775807
+bigint long max | booleanValue | Boolean:false
+bigint long max | numberValue | BigInteger:9223372036854775807
+bigint long max | canLong | Boolean:true
+bigint under long | text | "-9223372036854775809"
+bigint under long | text(D) | "-9223372036854775809"
+bigint under long | textValue | <null>
+bigint under long | int | Integer:-1
+bigint under long | int(7) | Integer:-1
+bigint under long | long | Long:9223372036854775807
+bigint under long | long(7) | Long:9223372036854775807
+bigint under long | double | Double:-9.223372036854776E18
+bigint under long | double(7.5) | Double:-9.223372036854776E18
+bigint under long | bool | Boolean:true
+bigint under long | bool(true) | Boolean:true
+bigint under long | intValue | Integer:-1
+bigint under long | longValue | Long:9223372036854775807
+bigint under long | doubleValue | Double:-9.223372036854776E18
+bigint under long | decimalValue | BigDecimal:-9223372036854775809
+bigint under long | booleanValue | Boolean:false
+bigint under long | numberValue | BigInteger:-9223372036854775809
+bigint under long | canLong | Boolean:false
+9.3e18 | text | "9.3E18"
+9.3e18 | text(D) | "9.3E18"
+9.3e18 | textValue | <null>
+9.3e18 | int | Integer:2147483647
+9.3e18 | int(7) | Integer:2147483647
+9.3e18 | long | Long:9223372036854775807
+9.3e18 | long(7) | Long:9223372036854775807
+9.3e18 | double | Double:9.3E18
+9.3e18 | double(7.5) | Double:9.3E18
+9.3e18 | bool | Boolean:false
+9.3e18 | bool(true) | Boolean:true
+9.3e18 | intValue | Integer:2147483647
+9.3e18 | longValue | Long:9223372036854775807
+9.3e18 | doubleValue | Double:9.3E18
+9.3e18 | decimalValue | BigDecimal:9.3E+18
+9.3e18 | booleanValue | Boolean:false
+9.3e18 | numberValue | Double:9.3E18
+9.3e18 | canLong | Boolean:false
+-2^63 | text | "-9.223372036854776E18"
+-2^63 | text(D) | "-9.223372036854776E18"
+-2^63 | textValue | <null>
+-2^63 | int | Integer:-2147483648
+-2^63 | int(7) | Integer:-2147483648
+-2^63 | long | Long:-9223372036854775808
+-2^63 | long(7) | Long:-9223372036854775808
+-2^63 | double | Double:-9.223372036854776E18
+-2^63 | double(7.5) | Double:-9.223372036854776E18
+-2^63 | bool | Boolean:false
+-2^63 | bool(true) | Boolean:true
+-2^63 | intValue | Integer:-2147483648
+-2^63 | longValue | Long:-9223372036854775808
+-2^63 | doubleValue | Double:-9.223372036854776E18
+-2^63 | decimalValue | BigDecimal:-9.223372036854776E+18
+-2^63 | booleanValue | Boolean:false
+-2^63 | numberValue | Double:-9.223372036854776E18
+-2^63 | canLong | Boolean:true
+inf | text | "Infinity"
+inf | text(D) | "Infinity"
+inf | textValue | <null>
+inf | int | Integer:2147483647
+inf | int(7) | Integer:2147483647
+inf | long | Long:9223372036854775807
+inf | long(7) | Long:9223372036854775807
+inf | double | Double:Infinity
+inf | double(7.5) | Double:Infinity
+inf | bool | Boolean:false
+inf | bool(true) | Boolean:true
+inf | intValue | Integer:2147483647
+inf | longValue | Long:9223372036854775807
+inf | doubleValue | Double:Infinity
+inf | decimalValue | THROWS
+inf | booleanValue | Boolean:false
+inf | numberValue | Double:Infinity
+inf | canLong | Boolean:false

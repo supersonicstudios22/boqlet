@@ -1,11 +1,9 @@
 package com.boqlet.api.identity;
 
 import com.boqlet.api.audit.AuditWriter;
+import com.boqlet.api.db.Lenient;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.api.http.RequestContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Review D-48: a person deletes their own account. The account is anonymised, not erased: the `users` row keeps
@@ -123,7 +124,7 @@ public class AccountDeletion {
             try {
                 JsonNode document = json.readTree(row.document());
                 if (anonymise(document, id)) database.update(update, json.writeValueAsString(document), row.id());
-            } catch (com.fasterxml.jackson.core.JsonProcessingException failure) {
+            } catch (tools.jackson.core.JacksonException failure) {
                 throw new IllegalStateException("Invalid stored document.", failure);
             }
         }
@@ -136,8 +137,8 @@ public class AccountDeletion {
     static boolean anonymise(JsonNode node, String id) {
         boolean changed = false;
         if (node instanceof ObjectNode object) {
-            if (id.equals(object.path("id").asText(null)) && object.has("name")) {
-                if (!DELETED_NAME.equals(object.path("name").asText(null))) {
+            if (id.equals(Lenient.text(object.path("id"), null)) && object.has("name")) {
+                if (!DELETED_NAME.equals(Lenient.text(object.path("name"), null))) {
                     object.put("name", DELETED_NAME);
                     changed = true;
                 }
