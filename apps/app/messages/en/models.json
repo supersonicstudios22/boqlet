@@ -58,6 +58,7 @@
       "waiting_for_worker": "Waiting for the processing service"
     },
     "retry": "Try again",
+    "cancel": "Cancel processing",
     "short": "{code, select, not_ifc {not an IFC file} archive_entries {archive without exactly one IFC file} unsupported_schema {IFC version not supported} corrupt_file {file damaged} truncated_file {file cut short} no_project {not a whole model} too_complex {too large to process} too_large {file too large} parse_timeout {took too long} upload_expired {upload not finished} cancelled {cancelled} other {could not be processed}}",
     "hints": {
       "not_ifc": "An IFC file is text that starts with \"ISO-10303-21\" (or a zip of one, .ifczip). Export the model as IFC from your authoring tool and upload that file.",

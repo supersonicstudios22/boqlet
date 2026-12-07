@@ -58,6 +58,7 @@
       "waiting_for_worker": "Čeka se servis za obradu"
     },
     "retry": "Pokušaj ponovo",
+    "cancel": "Otkaži obradu",
     "short": "{code, select, not_ifc {nije IFC datoteka} archive_entries {arhiva nema tačno jednu IFC datoteku} unsupported_schema {IFC verzija nije podržana} corrupt_file {datoteka je oštećena} truncated_file {datoteka je nepotpuna} no_project {nije ceo model} too_complex {prevelik za obradu} too_large {datoteka je prevelika} parse_timeout {trajalo je predugo} upload_expired {otpremanje nije završeno} cancelled {otkazano} other {nije moglo da se obradi}}",
     "hints": {
       "not_ifc": "IFC datoteka je tekst koji počinje sa „ISO-10303-21“ (ili njena zip arhiva, .ifczip). Izvezite model kao IFC iz svog alata za modelovanje i otpremite tu datoteku.",

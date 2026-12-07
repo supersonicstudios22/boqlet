@@ -32,7 +32,7 @@ a setup, reset or invitation link, and without a link the public sign-up form wh
 | S07 | `/{org}/projects/[p]` | project roles | project, models, boqs (working / confirmed), activity | navigate |
 | S08 | `/{org}/projects/[p]/models` | lead, estimator, approver, viewer | models + latest versions | add model, upload |
 | S09 | `/{org}/projects/[p]/models/[m]` | same | model, versions | upload version, settings, scope |
-| S10 | `/{org}/projects/[p]/models/[m]/versions/[v]` | same | version, summary, checks, names preview, viewer | retry, show in 3D |
+| S10 | `/{org}/projects/[p]/models/[m]/versions/[v]` | same | version, summary, checks, names preview, viewer | retry, cancel processing (`editModels`, while queued or processing; also on S08), show in 3D |
 | S11 | `/{org}/projects/[p]/boqs` | project roles | boqs with current revision | new BoQ |
 | S12 | `/{org}/projects/[p]/boqs/[b]` | project roles | BoQ workspace (tabs below; modules may add tabs) | generate, save version, confirm, reopen; rename and description (the menu, `editBoqs`); with approval: submit, approve |
 | S12i | … `?tab=review` | project roles, while a version is in review or approved | review status, reviewers, comments | approve, request changes, comment, withdraw |

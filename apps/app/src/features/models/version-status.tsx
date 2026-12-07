@@ -42,10 +42,23 @@ export function VersionStatus({ version, detailed = false, tag = true }: { versi
   });
 
   const busy = version.status === "queued" || version.status === "processing";
+  // QA BUG-019: whoever may upload stops a queued or processing parse (the wrong file, a very large one). The version
+  // then reads "failed: cancelled" and may be tried again. Lists are refreshed whether or not the cancel came in time.
+  const cancel = useMutation({
+    mutationFn: async () => api.POST("/jobs/{jobId}/cancel", { params: { path: { jobId: version.parseJobId! } } }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ["modelVersion", version.id] }),
+        client.invalidateQueries({ queryKey: ["modelVersions"] }),
+        client.invalidateQueries({ queryKey: ["models"] }),
+      ]),
+    onError: () => {},
+  });
   // Retry is for those who may upload (`editModels`), and only for a failure the API says can be
   // retried (`error.details.retryable`; until it says, every failure but a wrong file) (TF-020).
   const canRetry = useOptionalProjectScope()?.can("editModels") === true;
   const retryable = (version.error?.details as { retryable?: unknown } | undefined)?.retryable;
+  const offerCancel = canRetry && busy && !!version.parseJobId;
   const offerRetry = canRetry && (retryable === true || (retryable === undefined && !FINAL.has(version.error?.code ?? "")));
   const stage = progress.data?.stage;
   const code = version.error?.code;
@@ -67,6 +80,11 @@ export function VersionStatus({ version, detailed = false, tag = true }: { versi
           label={stage && t.has(`stages.${stage}`) ? t(`stages.${stage}`) : t("waiting")}
           className="max-w-md"
         />
+      )}
+      {offerCancel && detailed && (
+        <Button variant="outline" className="self-start" onClick={() => cancel.mutate()} disabled={cancel.isPending} data-testid="version-cancel">
+          {t("cancel")}
+        </Button>
       )}
       {version.status === "failed" && detailed && (
         <div className="flex flex-col gap-2">

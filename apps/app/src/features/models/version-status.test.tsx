@@ -10,7 +10,12 @@ vi.mock("next-intl", async () => {
   const { createTranslator } = await import("use-intl/core");
   return { useTranslations: (namespace: string) => createTranslator({ locale: "en", messages: { models } as never, namespace: namespace as never }) };
 });
-vi.mock("@tanstack/react-query", () => ({ useMutation: () => ({ mutate: vi.fn(), isPending: false }), useQueryClient: () => ({}) }));
+vi.mock("@tanstack/react-query", () => ({
+  useMutation: (options: { mutationFn: () => Promise<unknown> }) => ({ mutate: () => void options.mutationFn(), isPending: false }),
+  useQueryClient: () => ({}),
+}));
+const posted: { path: string; params: unknown }[] = [];
+vi.mock("@/api/client", () => ({ api: { POST: async (path: string, init: { params: unknown }) => void posted.push({ path, params: init.params }) } }));
 vi.mock("@/api/hooks/models", () => ({ useJobProgress: () => ({ data: undefined }) }));
 vi.mock("@/components/dimension-rule", () => ({ DimensionRule: () => null }));
 vi.mock("@/components/ui/button", () => ({
@@ -50,6 +55,36 @@ describe("TF-020 VersionStatus retry", () => {
     scope.editModels = true;
     expect(retryShown(failed({ code: "parse_failed", message: "x", details: { retryable: false } }))).toBe(false);
     expect(retryShown(failed({ code: "not_ifc", message: "x" }))).toBe(false);
+  });
+});
+
+describe("QA BUG-019: a queued or processing parse can be cancelled", () => {
+  const busy = (status: string, parseJobId: string | null = "job-1") => ({ id: "v1", status, parseJobId }) as never;
+  function cancelButton(version: never, detailed = true) {
+    const host = document.createElement("div");
+    root = createRoot(host);
+    act(() => root!.render(<VersionStatus version={version} detailed={detailed} />));
+    return host.querySelector<HTMLButtonElement>("[data-testid=version-cancel]");
+  }
+  it("is offered to an uploader while queued and while processing, and cancels the version's parse job", () => {
+    scope.editModels = true;
+    expect(cancelButton(busy("queued"))?.textContent).toBe("Cancel processing");
+    act(() => root?.unmount());
+    const button = cancelButton(busy("processing"))!;
+    posted.length = 0;
+    act(() => button.click());
+    expect(posted).toEqual([{ path: "/jobs/{jobId}/cancel", params: { path: { jobId: "job-1" } } }]);
+  });
+  it("is not offered to someone who can't upload, in a table's tag, or once the parse is over", () => {
+    scope.editModels = false;
+    expect(cancelButton(busy("queued"))).toBeNull();
+    act(() => root?.unmount());
+    scope.editModels = true;
+    expect(cancelButton(busy("queued"), false)).toBeNull();
+    act(() => root?.unmount());
+    expect(cancelButton(failed({ code: "cancelled", message: "x" }))).toBeNull();
+    act(() => root?.unmount());
+    expect(cancelButton({ id: "v1", status: "ready", parseJobId: "job-1" } as never)).toBeNull();
   });
 });
 
