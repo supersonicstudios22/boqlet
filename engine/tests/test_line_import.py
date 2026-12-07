@@ -83,3 +83,10 @@ def test_the_worker_serves_both_steps(tmp_path, monkeypatch):
                                                      "numberFormat": COMMA})
         assert built.status_code == 200, built.text
         assert built.json()["items"][0]["input"]["item"]["quantity"] == 42.5
+
+
+def test_a_quantity_of_ten_to_the_twelfth_or_more_is_a_problem_on_its_row():
+    """BUG-116: the apply refuses it (below 10^12), so the preview says so and keeps the other rows."""
+    rows = [["Description", "Unit", "Quantity"], ["Too much", "m2", "1000000000000"], ["Fine", "m2", "999999999999"]]
+    out = line_import.build(rows, 0, {"description": 0, "unit": 1, "quantity": 2})
+    assert [p["row"] for p in out["problems"]] == [2] and "below 1,000,000,000,000" in out["problems"][0]["message"]

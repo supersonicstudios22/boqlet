@@ -21,7 +21,7 @@ from typing import Any
 
 from .. import codelist_import
 from ..units import UNITS, unit_of
-from .boq_import import parse_number
+from .boq_import import QUANTITY_LIMIT, parse_number
 
 MAX_LINES = 20_000          # the batch endpoint's limit
 KINDS = ("other", "preliminary", "provisional_sum", "lump_sum", "daywork")
@@ -125,6 +125,9 @@ def build(rows: list[list[str]], header_row: int, mapping: dict[str, int | None]
             continue
         if q is not None and q < 0:
             problems.append({"row": n, "message": f"The quantity {qty_text} is negative"})
+            continue
+        if q is not None and q >= QUANTITY_LIMIT:          # the apply's bound (QA BUG-116)
+            problems.append({"row": n, "message": f"The quantity {qty_text} is not below 1,000,000,000,000"})
             continue
         code = col(r, "code")
         base = "import-" + sha256(json.dumps([desc, unit, q, code], ensure_ascii=False).encode("utf-8")).hexdigest()[:12]

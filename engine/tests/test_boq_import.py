@@ -244,3 +244,22 @@ def test_a_crafted_ref_in_a_workbook_with_a_crafted_separator_doesnt_hold_the_im
     report = boq_import.read(evil, info)
     assert time.process_time() - start < plain + 1.0 * time_factor()
     assert [entry["item"]["codes"] for entry in report["manualItems"]] == [{codes["id"]: "1" * 32_766 + "x"}]
+
+
+@pytest.mark.parametrize("typed, why", [(1e12, "below 1,000,000,000,000"), ("2000000000000", "below 1,000,000,000,000"),
+                                        (-3, "zero or more")])
+def test_a_quantity_the_apply_would_refuse_is_a_problem_on_its_row(exported, typed, why):
+    """BUG-116: the preview knows the bounds the apply holds (zero or more, below 10^12, QA BUG-073): the row is a
+    problem, an edited line and a new row alike, and the other rows still apply."""
+    result, codes, data = exported
+    info = {"boqId": "b1", "primary": codes["id"], "lines": result["lines"]}
+    line = next(l for l in result["lines"] if l["ruleId"] == "walls" and l["quantity"])
+
+    def change(sheet):
+        row = next(row for row in sheet.iter_rows(min_row=6) if row[8].value == line["key"])
+        row[3].value = typed
+        new_rows([[None, "Too much", "m2", typed], [None, "Extra wall", "m2", 999_999_999_999.5]])(sheet)
+    report = boq_import.read(edited(data, change), info)
+    assert [(p["column"], why in p["message"]) for p in report["problems"]] == [("D", True), ("D", True)], report["problems"]
+    assert not report["overrides"]
+    assert [entry["item"]["item"]["description"] for entry in report["manualItems"]] == ["Extra wall"]

@@ -101,6 +101,26 @@ def parse_number(v: Any, number_format: dict[str, Any] | None = None) -> tuple[f
     return (parsed, None) if math.isfinite(parsed) else (None, f"\"{v}\" is not a number.")
 
 
+QUANTITY_LIMIT = 1e12      # the API's bound when the edits are applied (Adjustments.QUANTITY_LIMIT, QA BUG-073)
+
+
+def quantity_problem(v: Any, q: float | None) -> str | None:
+    """The bounds the apply holds for a typed quantity (QA BUG-116): zero or more, and below 10^12. The preview says
+    so on the row; the apply would refuse the whole batch."""
+    if q is not None and q < 0:
+        return f"\"{v}\": enter a quantity of zero or more."
+    if q is not None and q >= QUANTITY_LIMIT:
+        return f"\"{v}\": enter a number below 1,000,000,000,000."
+    return None
+
+
+def parse_quantity(v: Any, number_format: dict[str, Any] | None = None) -> tuple[float | None, str | None]:
+    """`parse_number` with `quantity_problem`: a new row's quantity."""
+    q, why = parse_number(v, number_format)
+    why = why or quantity_problem(v, q)
+    return (None, why) if why else (q, None)
+
+
 def number(v: Any) -> tuple[float | None, bool]:
     """A value boqlet itself wrote into the workbook's hidden snapshot (a number; text from older exports)."""
     if v is None or v == "":
@@ -258,7 +278,7 @@ def _read(wb: Any, info: dict[str, Any], report: Report) -> Report:
                 else:
                     _problem(report, r, COLS["unit"], "A new row needs a unit (and a quantity, or leave that empty to confirm later).")
                 continue
-            q, why = parse_number(qty, info.get("numberFormat"))
+            q, why = parse_quantity(qty, info.get("numberFormat"))
             if why:
                 _problem(report, r, COLS["quantity"], why)
                 continue
@@ -297,6 +317,9 @@ def _read(wb: Any, info: dict[str, Any], report: Report) -> Report:
             continue
         before, _ = number(was["quantity"])
         if (q is None) != (before is None) or (q is not None and before is not None and abs(q - before) > 1e-9):
+            if why := quantity_problem(qty, q):         # only a typed quantity: the row's own is the engine's
+                _problem(report, r, COLS["quantity"], why)
+                continue
             edit["quantity"] = q
             changes.append("quantity")
         if desc_s != str(was["description"]).strip():
