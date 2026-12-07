@@ -228,6 +228,20 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     expect(render({ code: "question.alignment", message: "", params: { ...EXAMPLES["question.alignment"], method: "mapConversion", dx: 12.5, dy: -3, dz: 0.25, rotation: 90, rotated: true } }).text).toBe(
       "The architecture model is not where the structure model is: by their map conversions (georeferencing), moving architecture by (12.5 m, -3 m, 0.25 m) and turning it 90° about the vertical puts it on structure. Align them for the checks between models (ownership, overlaps, duplicates, openings, rooms)? The models themselves are not moved. Aligned, an element one model has in the other's place is counted once, so lines can change. Unanswered, they are compared as modelled.",
     );
+    // QA BUG-065: in an imperial project the engine's display values and unit are read in place of the measured ones
+    expect(render({ code: "question.contradiction", message: "", params: {
+      count: 1, ifcClass: "IfcWall", typeName: "Basic Wall", quantity: "volume", minDifference: -0.12, maxDifference: -0.12,
+      reported: 2.011, geometry: 1.77, source: "Qto_WallBaseQuantities.NetVolume", unit: "m3", used: "reported", unitError: false,
+      display: { unit: "yd3", reported: 2.63, geometry: 2.315 },
+    } }).text).toBe(
+      "1 × IfcWall “Basic Wall”: the file gives the volume as 2.63 yd³; the geometry measures 2.315 yd³ (-12%). Until you answer, the stated value is used (a stated volume usually allows for joins). Which should we use?",
+    );
+    expect(render({ code: "question.stale_override", message: "", params: { description: "Walls", atEdit: 10, now: 12, edited: 11, unit: "m2", display: { unit: "ft2", atEdit: 107.64, now: 129.17, edited: 118.4 } } }).text).toContain(
+      "the engine gave 107.64 ft² when it was edited and gives 129.17 ft² now. The edit (118.4 ft²) still applies.",
+    );
+    expect(render({ code: "question.alignment", message: "", params: { ...EXAMPLES["question.alignment"], display: { unit: "ft", dx: -32.81, dy: 0, dz: 0, distance: 32.81, residual: 0 } } }).text).toContain(
+      "moving architecture by (-32.81 ft, 0 ft, 0 ft) puts it on structure.",
+    );
     // QA BUG-037: the question no longer says "Quantities do not change"; with the engine's count it says how many
     // elements are taken differently, and that the lines listed change
     const effect = (affected?: number) => render({ code: "question.alignment", message: "", params: { ...EXAMPLES["question.alignment"], ...(affected === undefined ? {} : { affected }) } }).text;

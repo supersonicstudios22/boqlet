@@ -51,6 +51,9 @@ function translated(code: string, params: Record<string, unknown>, format: Forma
 }
 const same = (code: string): Derive => (p, format, t, h) => ({ text: translated(code, p, format, t, h) });
 
+/** The unit an alignment's move is given in: metres, or the display unit of an imperial project (QA BUG-065). */
+const lengthUnit = (p: Record<string, unknown>) => ({ lengthUnit: displayUnit(typeof p.unit === "string" && p.unit ? p.unit : "m") });
+
 /** A measured quantity the engine may give as null (a flagged line, a missing value). */
 const quantity: Derive = (p) => ({ hasQuantity: given(p.quantity) });
 /** The English parts of a measure log entry, joined with "; " as the engine joins them. */
@@ -95,6 +98,7 @@ const DERIVED: Record<string, Derive> = {
   // QA BUG-037: what aligning changes. `affected` counts the elements taken differently once aligned; a run from
   // before the engine counted them has none, and the text says only that lines can change.
   "question.alignment": (p) => ({
+    ...lengthUnit(p),
     effect: typeof p.affected !== "number" ? "unknown" : p.affected > 0 ? "some" : "none",
     affected: typeof p.affected === "number" ? p.affected : 0,
   }),
@@ -209,6 +213,7 @@ const DERIVED: Record<string, Derive> = {
   "log.federation.storey_warning": same("federation_storeys"),
   "log.federation.coordinate_warning": same("federation_coordinates"),
   "log.federation.alignment": same("question.alignment"),
+  "log.decision.alignment": lengthUnit,
   "log.federation.overlap": same("question.overlap"),
   "log.federation.unhosted": same("federation_unhosted"),
   "log.federation.linked_opening": (p) => ({ hasOldHost: given(p.oldHost) }),
@@ -222,7 +227,11 @@ const DERIVED: Record<string, Derive> = {
 const LABELLED: Record<string, string> = { discipline: "discipline", disciplineGuess: "discipline", layer: "layer" };
 
 /** Params as ICU values: lists in the user's language, booleans for `select`, units with superscripts, empty for null. */
-function values(code: string, params: Record<string, unknown>, format: Format, t: Translate, h: MessageHelpers = {}): Record<string, string | number> {
+function values(code: string, raw: Record<string, unknown>, format: Format, t: Translate, h: MessageHelpers = {}): Record<string, string | number> {
+  // QA BUG-065: in an imperial project the engine also gives the quantities a text quotes in the display unit
+  // (`params.display`: the unit and each quantity under its own name). The text reads those; only the engine converts.
+  const { display, ...measured } = raw;
+  const params = display && typeof display === "object" && !Array.isArray(display) ? { ...measured, ...(display as Record<string, unknown>) } : raw;
   const out: Record<string, string | number> = {};
   for (const [name, v] of Object.entries(params)) {
     if (v === null || v === undefined) out[name] = "";
