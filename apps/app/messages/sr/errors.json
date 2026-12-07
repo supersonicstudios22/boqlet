@@ -152,6 +152,7 @@
     "not_submitted": "Nacrt više nije poslat na odobrenje. Osvežite stranicu da ga vidite.",
     "team_name_taken": "Drugi tim već ima ovaj naziv.",
     "export_running": "Izvoz ove organizacije se već pravi. Sačekajte da se završi.",
+    "diff_not_ready": "Ovaj izveštaj o izmenama još nije dostupan: još se pravi ili njegova izrada nije završena. Pokušajte ponovo za trenutak.",
     "export_not_ready": "Datoteka ovog izvoza nije dostupna: još nije napravljena ili je uklonjena posle 7 dana.",
     "export_failed": "Izvoz nije mogao da se napravi. Pokrenite ga ponovo.",
     "export_interrupted": "Izvoz je prekinut pre nego što je napravljen. Pokrenite ga ponovo.",
