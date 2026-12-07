@@ -108,7 +108,7 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
     <div className="flex flex-col gap-6 has-[[data-workspace-fill]]:min-h-0 has-[[data-workspace-fill]]:flex-1 has-[[data-workspace-fill]]:gap-2" data-testid="boq-workspace">
       {/* `g s`, `g q` and `?` (review C-04). */}
       <WorkspaceShortcuts hrefOf={href} sheetOpen={tab === "sheet"} />
-      <BoqHeader boq={boq.data} runs={runs.data} base={base} canArchive={can("archive")} approval={approval} />
+      <BoqHeader boq={boq.data} runs={runs.data} base={base} canArchive={can("archive")} approval={approval} viewed={viewing ? { version: viewing, run: viewing.currentRun } : pastRun ? { run: pastRun } : undefined} />
       {viewing && (
         <p className="flex flex-wrap items-center gap-x-3 border-l-2 border-foreground pl-3" role="status" data-testid="viewing-version" data-label={viewing.label}>
           <span>{t("versions.viewing", { label: viewing.label, when: viewing.issuedAt ? boqFormat.dateTime(new Date(viewing.issuedAt), { dateStyle: "medium", timeStyle: "short" }) : "", by: viewing.issuedBy?.name ?? "" })}</span>

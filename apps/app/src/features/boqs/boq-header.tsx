@@ -46,8 +46,19 @@ const ShareDialog = dynamic(() => import("@/features/shares/share-dialog").then(
  * The BoQ workspace header (S12, F04 "States shown in the BoQ workspace header"): name and state,
  * the run's progress or result, Generate / Cancel / Retry, Save version (blocked while inputs are
  * pending, BR-22), "N answers not applied yet" (F05 §3), and archive / restore for the lead.
+ *
+ * `viewed` is set while the workspace shows a saved version (`?version=`, F09 §3) or an earlier run (`?run=`) read-only:
+ * the header then names what is shown and its run's figures, and offers none of the working version's actions,
+ * notices or palette commands, which would act on a version that isn't on screen (QA BUG-078). "Back to the working
+ * version" is on the page's banner.
  */
-export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq; runs: Run[] | undefined; base: string; canArchive: boolean; approval: boolean }) {
+export interface ViewedReadOnly {
+  /** The saved version shown; absent for an earlier run of the working version. */
+  version?: { label: string };
+  run: Run | null | undefined;
+}
+
+export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { boq: Boq; runs: Run[] | undefined; base: string; canArchive: boolean; approval: boolean; viewed?: ViewedReadOnly }) {
   const t = useTranslations("boqs");
   const relative = useRelativeTime();
   const message = useErrorMessage();
@@ -106,10 +117,10 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
   // The command palette's actions in a BoQ (review C-09): generate, and the questions.
   const router = useRouter();
   useRegisterCommands("boq-header", [
-    ...(can("editBoqs") && state.kind !== "active" && state.kind !== "failed"
+    ...(!viewed && can("editBoqs") && state.kind !== "active" && state.kind !== "failed"
       ? [{ id: "generate", label: state.kind === "none" ? t("actions.generate") : t("actions.regenerate"), run: () => generate.mutate() }]
       : []),
-    ...(state.kind === "failed" && can("editBoqs") ? [{ id: "retry", label: t("actions.retry"), run: () => generate.mutate() }] : []),
+    ...(!viewed && state.kind === "failed" && can("editBoqs") ? [{ id: "retry", label: t("actions.retry"), run: () => generate.mutate() }] : []),
     { id: "questions", label: t("palette.goQuestions"), run: () => router.push(`${base}?tab=questions`) },
   ]);
   const saveStep = can("submit") ? "submit" : "save";
@@ -213,7 +224,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
       ),
     });
 
-  const actionNodes = (
+  const actionNodes = viewed ? null : (
     <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 xl:shrink-0">
       {/* The primary comes first in the markup too, so the focus order matches what is seen. */}
       {[...actions.filter((a) => a.step === next), ...actions.filter((a) => a.step !== next)].map((a) => (
@@ -254,18 +265,25 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
         <h2 className="text-title shrink-0" data-testid="boq-title">
           {boq.name}
         </h2>
-        <StatusTag kind="working" className="shrink-0" data-testid="revision-status">
-          {revision.label} · {t(`status.${revision.status}`)}
-          {lastSaved ? ` · ${t("versions.lastSaved", { label: lastSaved })}` : ""}
-        </StatusTag>
+        {viewed?.version ? (
+          <StatusTag kind="quiet" className="shrink-0" data-testid="revision-status">
+            {viewed.version.label} · {t("status.issued")}
+          </StatusTag>
+        ) : (
+          <StatusTag kind="working" className="shrink-0" data-testid="revision-status">
+            {revision.label} · {t(`status.${revision.status}`)}
+            {lastSaved ? ` · ${t("versions.lastSaved", { label: lastSaved })}` : ""}
+          </StatusTag>
+        )}
         {boq.status === "confirmed" && <StatusTag kind="confirmed">{t("status.confirmed")}</StatusTag>}
         {boq.archived && <StatusTag kind="quiet">{t("status.archived")}</StatusTag>}
         <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 xl:flex-1 xl:basis-64" data-testid="run-state">
-          {state.kind === "none" && !starting && <p className="text-muted-foreground">{t("run.notGenerated")}</p>}
-          {(state.kind === "active" || starting) && (
+          {viewed?.run && <CurrentRunSummary run={viewed.run} base={base} relative={relative} figuresOnly />}
+          {!viewed && state.kind === "none" && !starting && <p className="text-muted-foreground">{t("run.notGenerated")}</p>}
+          {!viewed && (state.kind === "active" || starting) && (
             <DimensionRule progress={(progress.data?.pct ?? 0) / 100} label={stage && t.has(`run.stages.${stage}`) ? t(`run.stages.${stage}`) : t("run.waiting")} className="w-72 max-w-full" />
           )}
-          {(state.kind === "complete" || state.kind === "needs_input" || ((state.kind === "active" || state.kind === "failed") && state.current)) && (
+          {!viewed && (state.kind === "complete" || state.kind === "needs_input" || ((state.kind === "active" || state.kind === "failed") && state.current)) && (
             <CurrentRunSummary run={state.kind === "complete" || state.kind === "needs_input" ? state.current : state.current!} base={base} relative={relative} />
           )}
         </div>
@@ -278,7 +296,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
         </p>
       )}
 
-      <div aria-live="polite" className="flex flex-col gap-2 empty:hidden" data-testid="run-notices">
+      {!viewed && <div aria-live="polite" className="flex flex-col gap-2 empty:hidden" data-testid="run-notices">
         {state.kind === "failed" && (
           <div className="flex flex-col gap-1 border-l-2 border-[var(--status-error)] pl-3">
             <p role="alert" className="text-error" data-testid="run-error">
@@ -308,7 +326,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
             {message(error)}
           </p>
         ) : null}
-      </div>
+      </div>}
       {(dialog === "save" || dialog === "saveApproved" || dialog === "confirm") && (
         <SaveVersionDialog boq={boq} mode={dialog} open onOpenChange={(v) => !v && setDialog(null)} base={base} approval={approval} />
       )}
@@ -319,10 +337,11 @@ export function BoqHeader({ boq, runs, base, canArchive, approval }: { boq: Boq;
   );
 }
 
-function CurrentRunSummary({ run, base, relative }: { run: Run; base: string; relative: (iso: string) => string }) {
+/** `figuresOnly`: the line count and when, without the run's open questions (a run shown read-only, QA BUG-078). */
+function CurrentRunSummary({ run, base, relative, figuresOnly = false }: { run: Run; base: string; relative: (iso: string) => string; figuresOnly?: boolean }) {
   const t = useTranslations("boqs.run");
   const stats = run.stats;
-  const questions = useQuestions(run.id);
+  const questions = useQuestions(figuresOnly ? undefined : run.id);
   // review C-20: one line — complete or not, then what is left to look at
   const status = statusLine(run, questions.data ? counts(questions.data) : undefined);
   const lines = stats?.lines ?? 0;
@@ -339,7 +358,7 @@ function CurrentRunSummary({ run, base, relative }: { run: Run; base: string; re
           {t("generatedWhen", { when })}
         </span>
       </span>
-      {status.complete ? (
+      {figuresOnly ? null : status.complete ? (
         <span className="label-caps shrink-0" data-testid="run-complete">
           <Check aria-hidden className="mr-1 inline size-3" />
           {t("status.complete")}
@@ -349,12 +368,12 @@ function CurrentRunSummary({ run, base, relative }: { run: Run; base: string; re
           {t("needsInput", { count: status.blocking })}
         </Link>
       )}
-      {status.toConfirm > 0 && (
+      {!figuresOnly && status.toConfirm > 0 && (
         <span className="max-w-full truncate tabular-nums text-muted-foreground" title={t("toConfirm", { count: status.toConfirm })} data-testid="run-to-confirm">
           {t("toConfirm", { count: status.toConfirm })}
         </span>
       )}
-      {status.optional > 0 && (
+      {!figuresOnly && status.optional > 0 && (
         <Link href={`${base}?tab=questions`} className="max-w-full truncate text-link hover:underline" title={t("optional", { count: status.optional, models: status.aboutModels })} data-testid="models-to-check" data-optional={status.optional} data-models={status.aboutModels}>
           {t("optional", { count: status.optional, models: status.aboutModels })}
         </Link>
