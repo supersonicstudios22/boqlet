@@ -23,8 +23,14 @@ bugs). `/fix-qa` reproduces a bug with the script its report section names and c
    ```bash
    cd apps/app
    API_PROXY_TARGET=http://localhost:8080 NEXT_DIST_DIR=.next-qa npx next build
-   API_PROXY_TARGET=http://localhost:8080 NEXT_DIST_DIR=.next-qa npx next start --port 3000
+   API_PROXY_TARGET=http://localhost:8080 NEXT_DIST_DIR=.next-qa BOQLET_STORAGE_ORIGIN=http://localhost:8333 npx next start --port 3000
    ```
+
+   `BOQLET_STORAGE_ORIGIN` is the local storage's address, as the pilot names its own
+   (`ops/pilot/compose.yaml`): a production build without it lets the browser reach `https:` storage only, so
+   every request the API redirects to a signed URL on `http://localhost:8333` (the viewer's geometry, on the
+   sheet and share pages) is reported as a `connect-src` violation of the Report-Only policy. That report is
+   an artifact of the local setup, not of the app (QA BUG-132).
 
    (`npm run dev:app` also works; console and timing results then differ from the pilot's.)
 4. Playwright browsers: `npx playwright install chromium firefox webkit`.
