@@ -129,6 +129,41 @@ class LineEditsBatchTest {
     }
 
     /**
+     * QA BUG-076: an edit keeps the line's description from the run it was made on, so the question about an edit
+     * whose line is gone names the line as the sheet did, not by its key. A later save on a run without the line
+     * keeps the description the edit already had.
+     */
+    @Test
+    void anEditKeepsTheLinesDescriptionFromTheRunItWasMadeOn() throws Exception {
+        UUID run = Ids.newId(), job = Ids.newId();
+        db.update("""
+                INSERT INTO jobs (id, type, org_id, project_id, created_by, subject_type, subject_id, output_prefix, input, status)
+                SELECT ?, 'run', j.org_id, j.project_id, j.created_by, 'run', ?, 'x/', '{}', 'succeeded' FROM jobs j WHERE j.id = ?
+                """, job, run, importJob);
+        db.update("""
+                INSERT INTO runs (id, revision_id, org_id, job_id, status, snapshot_versions, input_snapshot, result_key, stats, models,
+                                  classifications, created_by, finished_at, indexed_at)
+                SELECT ?, b.current_revision_id, j.org_id, j.id, 'complete', '{}', '{}', 'runs/result.json.gz', '{}', '[]', '[]', j.created_by, now(), now()
+                FROM boqs b, jobs j WHERE b.id = ?::uuid AND j.id = ?
+                """, run, boq, job);
+        db.update("UPDATE boq_revisions r SET current_run_id = ? FROM boqs b WHERE b.id = ?::uuid AND r.id = b.current_revision_id", run, boq);
+        db.update("""
+                INSERT INTO run_lines (run_id, sort_index, line_key, line)
+                VALUES (?, 0, 'walls | Brick | m2', '{"key":"walls | Brick | m2","description":"Wall, Brick, 240 mm","quantity":10,"unit":"m2"}')
+                """, run);
+
+        batch("{\"overrides\":[{\"lineKey\":\"walls | Brick | m2\",\"quantity\":12,\"reason\":\"Site\"},{\"lineKey\":\"not | in | the run\",\"excluded\":true,\"reason\":\"Out\"}]}");
+        assertThat(stored("walls | Brick | m2").path("descriptionAtEdit").asText()).isEqualTo("Wall, Brick, 240 mm");
+        assertThat(stored("not | in | the run").has("descriptionAtEdit")).as("a key no run had has no description to keep").isFalse();
+        assertThat(read("/api/v1/boqs/" + boq + "/overrides").findValuesAsText("descriptionAtEdit")).containsExactly("Wall, Brick, 240 mm");
+
+        // The line is gone from the next run: saving the edit again keeps how the line was named.
+        db.update("DELETE FROM run_lines WHERE run_id = ?", run);
+        batch("{\"overrides\":[{\"lineKey\":\"walls | Brick | m2\",\"quantity\":13,\"reason\":\"Site\"}]}");
+        assertThat(stored("walls | Brick | m2").path("descriptionAtEdit").asText()).isEqualTo("Wall, Brick, 240 mm");
+    }
+
+    /**
      * QA BUG-001 (a): the batch re-read every manual line of the BoQ once per line it added (and every edit once per
      * line it edited), ran a duplicate check and a quantity read per line, and stored the lines one statement each,
      * all inside the transaction. A batch now costs the same statements whatever its size.

@@ -95,6 +95,24 @@ def test_a_reorder_only_edit_of_a_vanished_line_becomes_an_orphan(duplex_parsed)
     assert any(q["id"] == "orphan:gone line" for q in result["questions"])
 
 
+def test_an_orphan_edit_is_named_as_the_sheet_named_its_line(duplex_parsed):
+    """QA BUG-076: the question showed the raw line key. The edit keeps the line's description from when it was made
+    (`descriptionAtEdit`, set by the backend), an edited description wins, and only an edit that has neither falls
+    back to the key. The question id stays the key's (rule 9: stored answers must keep matching)."""
+    key = "walls | Removed - Concrete (435mm) | True |  | m2"
+    result = run(duplex_parsed, decisions=[
+        edit(key, quantity=1, reason="Site", descriptionAtEdit="Wall, Removed - Concrete (435mm)"),
+        edit("typed | key", quantity=1, reason="Site", description="My own text", descriptionAtEdit="Engine text"),
+        edit("api | only", quantity=1, reason="Site"),
+    ])
+    asked = {q["id"]: q for q in result["questions"] if q["kind"] == "orphan_override"}
+    kept = asked["orphan:" + key]
+    assert kept["params"] == {"lineKey": key, "description": "Wall, Removed - Concrete (435mm)"}
+    assert "'Wall, Removed - Concrete (435mm)'" in kept["message"] and key not in kept["message"]
+    assert asked["orphan:typed | key"]["params"]["description"] == "My own text"
+    assert asked["orphan:api | only"]["params"] == {"lineKey": "api | only", "description": "api | only"}
+
+
 def test_a_text_edit_keeps_the_line_in_its_place(duplex_parsed):
     """F06 §13, BR-28 (TF-105): lines sort by the engine's text, so an edit doesn't renumber its section."""
     original = run(duplex_parsed)

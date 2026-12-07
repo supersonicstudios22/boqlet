@@ -268,7 +268,9 @@ quantity, and count an excluded source as 0, P54), codes as the line's classific
 description, unit and the exclusion mark on the final line. `sortAfter`
 is applied by the backend when ordering lines (no number involved).
 The engine applies it, logs it, marks the line, and raises an `orphan_override` question if the
-line no longer exists.
+line no longer exists. An edit keeps two things from the run it was made on, set by the backend: the engine's
+quantity (`engineQuantityAtEdit`, for `stale_override`) and the line's description (`descriptionAtEdit`, so the
+orphan question names the line and not its key).
 
 ### ManualItem (per BoQ)
 A manual line added in the sheet: an engine `ManualItem` rule (id, description, unit,

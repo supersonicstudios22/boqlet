@@ -6186,6 +6186,8 @@ export interface components {
             reason?: string;
             /** @description Read-only (review D-36): the engine's quantity of the line in the run the quantity edit was made on. When a later run's engine quantity moves from it by more than 0.5 %, the run line's `overridden.stale` is true and a non-blocking `stale_override` question asks whether the edit holds (BR-09). Absent on edits from before, or without a run */
             engineQuantityAtEdit?: number | null;
+            /** @description Read-only (QA BUG-076): the line's description in the run the edit was made on, as the sheet showed it. The `orphan_override` question of an edit whose line is gone names the line by it (the edit's own `description` first; the line key only when the edit has neither). Absent on edits from before, or of a line no run had */
+            descriptionAtEdit?: string;
             createdBy?: components["schemas"]["UserRef"];
             /** Format: date-time */
             createdAt: string;

@@ -86,6 +86,10 @@
             "null"
           ],
           "description": "The engine's quantity of the line when the quantity was edited (review D-36), set by the backend from the run the edit was made on. When the engine's quantity moves from it by more than 0.5 %, the line is marked `stale` and a non-blocking `stale_override` question asks whether the edit still holds (BR-09)."
+        },
+        "descriptionAtEdit": {
+          "type": "string",
+          "description": "The line's description in the run the edit was made on, as the sheet showed it (QA BUG-076), set by the backend. An edit whose line is gone (`orphan_override`) is named by it, not by its line key."
         }
       },
       "additionalProperties": false,

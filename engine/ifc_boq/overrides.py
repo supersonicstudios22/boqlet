@@ -140,8 +140,15 @@ def apply_final(lines: list[dict[str, Any]], overrides: dict[str, dict[str, Any]
             remaining.remove(line["key"])
     return stale + [
         {"id": "orphan:" + key, "kind": "orphan_override", "blocking": False,
-         "code": "question.orphan_override", "params": {"lineKey": key},
-         "message": f"The edit for '{key}' has no matching line in this run.",
+         "code": "question.orphan_override", "params": {"lineKey": key, "description": _named(key, overrides[key])},
+         "message": f"The edit for '{_named(key, overrides[key])}' has no matching line in this run.",
          "answer": {"kind": "choice", "options": [{"value": "dismiss", "label": "Dismiss"}]}}
         for key in sorted(remaining)
     ]
+
+
+def _named(key: str, edit: dict[str, Any]) -> str:
+    """How an edit whose line is gone is named (QA BUG-076): as the sheet named the line, by the edit's own
+    description or the line's description when the edit was made (`descriptionAtEdit`, kept by the backend). An
+    edit that has neither (made on a key no run had) is named by its key. The question's id is the key's either way."""
+    return edit.get("description") or edit.get("descriptionAtEdit") or key

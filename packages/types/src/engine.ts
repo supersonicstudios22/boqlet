@@ -164,6 +164,11 @@ export interface LineOverrideEdit {
    * and a non-blocking `stale_override` question asks whether the edit still holds (BR-09).
    */
   engineQuantityAtEdit?: number | null;
+  /**
+   * The line's description in the run the edit was made on, as the sheet showed it (QA BUG-076), set by the
+   * backend. An edit whose line is gone (`orphan_override`) is named by it, not by its line key.
+   */
+  descriptionAtEdit?: string;
 }
 
 /* ============================================================================

@@ -67,8 +67,8 @@ class Adjustments {
     public LineOverride write(UUID boq, UUID actor, LineOverrideInput input) {
         var scope = edit(boq, actor);
         var normalized = override(new Codes(scope), input);
-        engineQuantitiesAtEdit(scope, List.of(normalized));
         var before = priorEdits(boq, List.of(input.getLineKey()));
+        atEdit(scope, List.of(normalized), before);
         UUID id = storeOverride(boq, actor, normalized);
         var data = json.object(Map.of("lineKey", input.getLineKey(), "lineKeys", List.of(input.getLineKey())));
         data.set("changes", changes(scope, before, Map.of(input.getLineKey(), normalized)));
@@ -90,7 +90,6 @@ class Adjustments {
                 throw bad("invalid_body", "A line is edited twice in the same request.");
             }
         }
-        engineQuantitiesAtEdit(scope, overrides.values());
         var manual = new LinkedHashMap<String, ObjectNode>();
         for (var row : safe(input.getManualItems())) {
             var edit = manual(codes, row);
@@ -105,6 +104,7 @@ class Adjustments {
         var edited = new LinkedHashSet<>(overrides.keySet());
         edited.addAll(safe(input.getRemoveOverrideLineKeys()));
         var before = priorEdits(boq, edited);
+        atEdit(scope, overrides.values(), before);
         UUID job = input.getImportJobId();
         if (job != null && !Boolean.TRUE.equals(database.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM jobs j JOIN boq_revisions r ON r.id = j.subject_id
@@ -301,25 +301,40 @@ class Adjustments {
     }
 
     /**
-     * Review D-36 (BR-09): a quantity edit keeps the engine's quantity of the line in the run it was made on (the
-     * engine's own value, under any earlier edit), so a later run can say when the model moved it. Unknown (no run,
-     * or a line the run doesn't have) leaves it out: such an edit is never called stale. One read for all the edits.
+     * What an edit keeps of its line in the run it was made on, in one read for all the edits.
+     *
+     * <p>Review D-36 (BR-09): a quantity edit keeps the engine's quantity of the line (the engine's own value, under
+     * any earlier edit), so a later run can say when the model moved it. Unknown (no run, or a line the run doesn't
+     * have) leaves it out: such an edit is never called stale.
+     *
+     * <p>QA BUG-076: every edit keeps the line's description as the run showed it ({@code descriptionAtEdit}), so the
+     * question about an edit whose line is gone names the line and not its key. A line the run doesn't have keeps the
+     * description its stored edit had ({@code before}); an edit of a key no run had has none.
      */
-    private void engineQuantitiesAtEdit(BoqAccess.Scope scope, Collection<ObjectNode> edits) {
+    private void atEdit(BoqAccess.Scope scope, Collection<ObjectNode> edits, Map<String, ObjectNode> before) {
+        var byLine = new HashMap<String, ObjectNode>();
+        for (ObjectNode edit : edits) {
+            String line = edit.path("lineKey").asText();
+            byLine.put(line, edit);
+            ObjectNode stored = before.get(line);
+            if (stored != null && stored.hasNonNull("descriptionAtEdit")) edit.set("descriptionAtEdit", stored.get("descriptionAtEdit"));
+        }
         UUID run = scope.revision().run();
-        var quantities = new HashMap<String, ObjectNode>();
-        for (ObjectNode edit : edits) if (edit.has("quantity")) quantities.put(edit.path("lineKey").asText(), edit);
-        if (run == null || quantities.isEmpty()) return;
+        if (run == null || byLine.isEmpty()) return;
         database.query("""
                 SELECT line_key, CASE WHEN jsonb_exists(line->'overridden'->'fields', 'quantity') THEN line->'overridden'->'engineQuantity'
-                            ELSE line->'quantity' END
+                            ELSE line->'quantity' END, line->>'description'
                 FROM run_lines WHERE run_id = ? AND line_key = ANY (?)
                 """, row -> {
-            ObjectNode output = quantities.get(row.getString(1));
-            JsonNode value = json.read(row.getString(2), JsonNode.class);
-            if (value == null || value.isNull()) output.putNull("engineQuantityAtEdit");
-            else if (value.isNumber()) output.set("engineQuantityAtEdit", value);
-        }, run, quantities.keySet().toArray(String[]::new));
+            ObjectNode output = byLine.get(row.getString(1));
+            if (output.has("quantity")) {
+                JsonNode value = json.read(row.getString(2), JsonNode.class);
+                if (value == null || value.isNull()) output.putNull("engineQuantityAtEdit");
+                else if (value.isNumber()) output.set("engineQuantityAtEdit", value);
+            }
+            String description = row.getString(3);
+            if (description != null && !description.isBlank()) output.put("descriptionAtEdit", description);
+        }, run, byLine.keySet().toArray(String[]::new));
     }
 
     /** A manual line as it is stored, checked; whether its ID is free is the caller's check ({@link #free}, or the batch's). */
