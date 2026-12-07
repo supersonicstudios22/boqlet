@@ -266,7 +266,13 @@ public class Library {
 
     /** A rule set's slot renamed by the engine, which parses the expressions (review B-13); nothing is saved. */
     ParamRename renameParam(RenamePresetParamRequest request) {
-        return worker.rpc("rename-param", Map.of("doc", document(request.getDoc().orElse(null)),
+        var doc = document(request.getDoc().orElse(null));
+        // Two keys of `params` would become one: a slot lost, its uses reading the other slot (QA BUG-071).
+        if (!request.getTo().equals(request.getFrom()) && doc.path("params").has(request.getTo())) {
+            throw new ApiException(HttpStatus.CONFLICT, "id_taken",
+                    "The slot name '" + request.getTo() + "' is already used.", Map.of());
+        }
+        return worker.rpc("rename-param", Map.of("doc", doc,
                 "from", request.getFrom(), "to", request.getTo()), ParamRename.class);
     }
 

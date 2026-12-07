@@ -1575,7 +1575,7 @@ export interface paths {
         put?: never;
         /**
          * Rename a rule set's slot everywhere, parsed by the engine (rpc, review B-13)
-         * @description Renames the slot's key in `params`, every `{ "param": from }` and every `p.<from>` in the expressions and in the templates' blanks. Expressions are parsed as the engine parses them, so string literals and labels are never changed. Nothing is saved.
+         * @description Renames the slot's key in `params`, every `{ "param": from }` and every `p.<from>` in the expressions and in the templates' blanks. Expressions are parsed as the engine parses them, so string literals and labels are never changed. Nothing is saved. `409 id_taken` when `to` is another slot of the document's `params` (the two would become one).
          */
         post: operations["renamePresetParam"];
         delete?: never;

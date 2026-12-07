@@ -169,3 +169,12 @@ def test_a_rename_never_touches_a_string_literal_or_a_label():
 def test_a_rename_refuses_a_name_that_is_not_a_slot_name():
     with pytest.raises(ValueError, match="slot name"):
         rpc.call("rename-param", {"doc": {}, "from": "a", "to": "1bad"}, None)
+
+
+def test_a_rename_onto_a_slot_the_rule_set_has_is_refused():
+    """BUG-071: the two keys collapsed into one, the renamed slot was lost and its uses read the other slot."""
+    doc = {"params": {"a": {"type": "number", "value": 1}, "b": {"type": "number", "value": 2}},
+           "rules": [{"id": "r", "quantity": "p.a + p.b"}]}
+    with pytest.raises(ValueError, match="'b' is already used"):
+        rpc.call("rename-param", {"doc": doc, "from": "a", "to": "b"}, None)
+    assert rpc.call("rename-param", {"doc": doc, "from": "a", "to": "a"}, None) == {"doc": doc, "changes": 2}

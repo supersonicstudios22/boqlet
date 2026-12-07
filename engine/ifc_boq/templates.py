@@ -228,9 +228,13 @@ def _rename_text(text: str, old: str, new: str) -> tuple[str, int]:
 def rename_param(doc: dict[str, Any], old: str, new: str) -> tuple[dict[str, Any], int]:
     """Rename a rule set's slot everywhere (review B-13, FM-42): its key in `params` (order kept), every
     `{"param": old}` (bound fields, `dependsOn`) and every `p.old` in the expressions and in the templates'
-    blanks, parsed as the engine parses them, so a string literal (`"p.old"`) or a label is never touched."""
+    blanks, parsed as the engine parses them, so a string literal (`"p.old"`) or a label is never touched.
+    A name the document's own `params` already holds is refused (QA BUG-071)."""
     if not SLOT.fullmatch(old) or not SLOT.fullmatch(new):
         raise ValueError("A slot name is a letter or underscore followed by letters, digits or underscores")
+    if new != old and isinstance(doc.get("params"), dict) and new in doc["params"]:
+        # Two keys would collapse into one: a slot would be lost and its uses would read the other slot's value.
+        raise ValueError(f"The slot name '{new}' is already used in this rule set")
     changes = 0
 
     def walk(node: object) -> object:
