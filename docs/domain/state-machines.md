@@ -27,7 +27,8 @@ stateDiagram-v2
   still recorded).
 - `failed.error.code`: `not_ifc`, `archive_entries` (a .ifczip that holds IFC files but not exactly one file, BUG-020),
   `unsupported_schema`, `corrupt_file` (an archive that cannot be read, or a
-  file that cannot be parsed and holds bytes that are not text: the line and byte of the first in the message, BUG-062),
+  file that cannot be parsed and holds bytes that are not text: the line and byte of the first in the message, BUG-062;
+  or a file that parses but lost an entity to such bytes, on a line nothing references: BUG-121, D317),
   `truncated_file` (the file stops before `END-ISO-10303-21;`, its line and byte in the message), `no_project` (no `IfcProject`), `too_large`,
   `too_complex` (building its geometry needed more memory than the worker's `BOQLET_PARSE_MEMORY_MB`, review B-22),
   `parse_timeout`, `parse_error`, `cancelled`, `upload_expired`. A job failure with another code (the worker's or the

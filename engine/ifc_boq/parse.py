@@ -25,7 +25,7 @@ import os
 import re
 import sys
 import time
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from datetime import datetime, timezone
 from typing import Any
 
@@ -1507,18 +1507,74 @@ def check_ifc_file(path: str) -> None:
 NOT_TEXT = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]|[\xc0\xc1\xf5-\xff]{4,}")
 
 
-def damaged_at(path: str) -> tuple[int, int] | None:
-    """Where a file that could not be parsed is damaged (BUG-062): the line and byte (both from 1) of its first
-    bytes that are not text, None when it has none. Asked only after a parse failed: a file that parses is not
-    refused for a stray byte in a name."""
+def damage_spots(path: str) -> Iterator[tuple[int, int]]:
+    """Every run of bytes that are not text in a file: its line (from 1) and its byte offset (from 0), in order."""
     lines, offset = 1, 0
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
-            m = NOT_TEXT.search(chunk)
-            if m:
-                return lines + chunk.count(b"\n", 0, m.start()), offset + m.start() + 1
-            lines += chunk.count(b"\n")
+            seen = 0
+            for m in NOT_TEXT.finditer(chunk):
+                lines += chunk.count(b"\n", seen, m.start())
+                seen = m.start()
+                yield lines, offset + m.start()
+            lines += chunk.count(b"\n", seen)
             offset += len(chunk)
+
+
+def damaged_at(path: str) -> tuple[int, int] | None:
+    """Where a file that could not be parsed is damaged (BUG-062): the line and byte (both from 1) of its first
+    bytes that are not text, None when it has none. A file that parses is not refused for a stray byte in a name;
+    it is when the byte cost it an entity (`dropped_at`)."""
+    for line, offset in damage_spots(path):
+        return line, offset + 1
+    return None
+
+
+STATEMENT_START = re.compile(rb";\s*#(\d+)\s*=")
+STEP_STRING = re.compile(rb"'(?:[^']|'')*(?:'|\Z)")
+DATA_SECTION = re.compile(rb"\bDATA\s*;")
+STATEMENT_WINDOW = 1 << 20      # how far back a statement's start is looked for
+DAMAGE_SPOTS_MAX = 1000         # spots looked up in a file that parsed; more than that is not one stray byte
+
+
+def statement_id(path: str, offset: int) -> int | None:
+    """The instance name (the 12 of `#12 = IFCWALL(...)`) of the statement the byte at `offset` is in, None when
+    it can't be read: the damage took the name itself, or the statement starts further back than the window."""
+    with open(path, "rb") as fh:
+        start = max(0, offset - STATEMENT_WINDOW)
+        fh.seek(start)
+        before = fh.read(offset - start)
+    starts = list(STATEMENT_START.finditer(before))
+    found = starts[-1] if starts else None
+    if found is None or b";" in STEP_STRING.sub(b"", before[found.end():]):
+        return None                 # no statement starts before the byte, or the last one that does ended before it
+    return int(found.group(1))
+
+
+def dropped_at(path: str, f: Any) -> tuple[int, int] | None:
+    """Where a file that was read lost an entity to damage (BUG-121): the line and byte (both from 1) of the first
+    bytes that are not text whose statement is not in the model. IfcOpenShell leaves out a statement it cannot
+    read when nothing references it (a relationship, a property set's link, an element nobody points at), without
+    a word; the model then lacks it. Bytes inside a statement that was still read (a name) are let through, as
+    are the header's. None for an archive (the worker unpacks one first)."""
+    import zipfile
+    if zipfile.is_zipfile(path):
+        return None
+    with open(path, "rb") as fh:
+        data = DATA_SECTION.search(fh.read(1 << 20))
+    data_from = data.end() if data else 0
+    for n, (line, offset) in enumerate(damage_spots(path)):
+        if n >= DAMAGE_SPOTS_MAX:
+            return line, offset + 1
+        if offset < data_from:
+            continue
+        name = statement_id(path, offset)
+        try:
+            if name is None:
+                return line, offset + 1
+            f.by_id(name)
+        except RuntimeError:
+            return line, offset + 1
     return None
 
 
@@ -1532,6 +1588,11 @@ def parse_file(path: str, overlaps: bool = True, progress: Progress | None = Non
         progress("read", 15, "Reading IFC")
     check_ifc_file(path)
     p = Parser(path, overlaps=overlaps)
+    if (lost := dropped_at(path, p.f)):          # BUG-121: nothing is silently dropped, a damaged line least of all
+        line, byte = lost
+        raise IfcFileError("corrupt_file", f"The file is damaged at line {line:,} (byte {byte:,}): the line holds bytes that "
+                                           f"are not text and could not be read, so what it describes would be missing "
+                                           f"from the model. Export it again.", {"line": line, "byte": byte})
     if not p.f.by_type("IfcProject"):
         raise IfcFileError("no_project", "The file has no IfcProject: it is not a whole model (a fragment or a library).")
     return json.loads(json.dumps(p.parse(progress))), p

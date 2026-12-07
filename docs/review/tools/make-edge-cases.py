@@ -25,6 +25,13 @@ Added by the QA run (2026-12-06, docs/review/QA-PLAN.md "IFC inputs"):
 | E08-zip-renamed.ifc           | E01's zip bytes named .ifc (a binary of another type)    | refused or unzipped; never a crash       |
 | E09-S01-corrupted.ifc         | S01 with 64 bytes of 0xFF over the wall's entity line    | a failed version with a reason, or the wall flagged |
 | E10-S01-serbian-data.ifc      | S01 with its building, storey, wall and material names in Serbian (STEP \\X2\\ escapes) | parsed like S01; the names decoded in the sheet and exports |
+
+Added by QA fix batch 6 (2026-12-07, BUG-121):
+
+| File                          | What it is                                              | Expected handling                        |
+|-------------------------------|---------------------------------------------------------|------------------------------------------|
+| E11-S01-unreferenced-line.ifc | S01 with 16 bytes of 0xFF over the start of the line that puts the wall and window in their storey (no entity references it) | a failed version, `corrupt_file` with the line and byte; never a model without the line |
+| E12-S01-stray-bytes.ifc       | S01 with 4 bytes of 0xFF inside a text of that line (the reader still reads the line) | parsed like S01 |
 """
 import hashlib
 import sys
@@ -50,6 +57,8 @@ EXPECTED = {
     "E08-zip-renamed.ifc": None,  # E01's bytes: zip output depends on the zlib build
     "E09-S01-corrupted.ifc": "645158c78f6c3d25c3a778936389fdacd7eb0d6d8d2a36f57b76b38bbc5f67b9",
     "E10-S01-serbian-data.ifc": "bfd7b6fdd4bad9e32e26b4f434ba9b2f9a24e92a063564bb885552c53e749eef",
+    "E11-S01-unreferenced-line.ifc": "aeb4a4b860b8d7ead885eca7af4d6bfe6cda4b5ad88c7ff7ec03ba2ffc1c6438",
+    "E12-S01-stray-bytes.ifc": "e9e228f17e445219e00bb428fba4ef5284fe065e2089db6446919390e2bd96d4",
 }
 
 
@@ -116,6 +125,15 @@ def build() -> None:
         assert len(at) == 1 and lines[at[0]].count(old) == 1, (start, old)
         lines[at[0]] = lines[at[0]].replace(old, "'" + step_text(new[1:-1]) + "'")
     (OUT / "E10-S01-serbian-data.ifc").write_bytes("\n".join(lines).encode("ascii"))
+    # BUG-121: damage on a line nothing references (the reader leaves such a line out without a word), and
+    # stray bytes inside a line the reader still reads.
+    line = b"#44 = IFCRELCONTAINEDINSPATIALSTRUCTURE"
+    for name, shift, count in (("E11-S01-unreferenced-line.ifc", 0, 16), ("E12-S01-stray-bytes.ifc", 80, 4)):
+        data = bytearray(S01.read_bytes())
+        at = data.index(line) + shift
+        assert b"\n" not in data[at : at + count], name
+        data[at : at + count] = b"\xff" * count
+        (OUT / name).write_bytes(bytes(data))
 
 
 def main() -> int:

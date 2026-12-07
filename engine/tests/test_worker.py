@@ -253,6 +253,53 @@ def test_a_file_with_a_damaged_entity_line_fails_naming_the_line(tmp_path):
     assert bad["error"]["retryable"] is False
 
 
+def _damaged_sample(at_marker: bytes, shift: int, count: int) -> tuple[bytes, int, int]:
+    """The wall-with-opening sample with `count` bytes of 0xFF from `shift` bytes after `at_marker`: the file, the
+    line and the byte (from 1) of the damage. The cases of `docs/review/tools/make-edge-cases.py` (E09, E11, E12)."""
+    from ifc_boq.paths import FIXTURES
+    data = bytearray((FIXTURES / "ifc" / "buildingsmart" / "IFC4" / "wall-with-opening-and-window.ifc").read_bytes())
+    at = data.index(at_marker) + shift
+    data[at:at + count] = b"\xff" * count
+    return bytes(data), data.count(b"\n", 0, at) + 1, at + 1
+
+
+def test_a_damaged_line_that_nothing_references_fails_naming_the_line(tmp_path):
+    """BUG-121 (E11): 16 bytes of 0xFF over the start of the line that puts the wall and the window in their storey.
+    Nothing references that line, so the reader left it out and the model parsed without it: no element was in a
+    storey any more, and nothing said so. Rule 5: it fails as a damaged file, naming the line."""
+    data, line, byte = _damaged_sample(b"#44 = IFCRELCONTAINEDINSPATIALSTRUCTURE", 0, 16)
+    storage = LocalStorage(tmp_path)
+    storage.put_bytes("uploads/e11.ifc", data)
+    bad = execute(envelope("parse", {"modelVersionId": "e", "sourceKey": "uploads/e11.ifc", "fileName": "e11.ifc"}, "e/"), storage)
+    assert bad["status"] == "failed" and bad["error"]["code"] == "corrupt_file", bad
+    assert bad["error"]["details"] == {"line": line, "byte": byte} and f"line {line:,} " in bad["error"]["message"]
+    assert bad["error"]["retryable"] is False
+
+
+def test_a_stray_byte_inside_a_line_that_is_still_read_does_not_refuse_the_file(tmp_path):
+    """BUG-121 keeps BUG-062's rule (E12): bytes that are not text inside a name, in a line the reader still read
+    (its entity is in the model), are not a reason to refuse a file that parses."""
+    data, _, _ = _damaged_sample(b"#44 = IFCRELCONTAINEDINSPATIALSTRUCTURE", 80, 4)
+    storage = LocalStorage(tmp_path)
+    storage.put_bytes("uploads/e12.ifc", data)
+    done = execute(envelope("parse", {"modelVersionId": "e", "sourceKey": "uploads/e12.ifc", "fileName": "e12.ifc"}, "e/"), storage)
+    assert done["status"] == "succeeded", done
+
+
+@pytest.mark.parametrize("text, lost", [
+    (b"#1 = IFCA('x');\n\xff\xff\xff\xff = IFCB('y');\n#3 = IFCC();\n", None),           # the name is gone: nothing to look up
+    (b"#1 = IFCA('x');\n#2 = IFCB('\xff\xff\xff\xff');\n#3 = IFCC();\n", 2),
+    (b"#1 = IFCA('x');\n#2 = IFCB('a; b',\n  '\xff\xff\xff\xff');\n#3 = IFCC();\n", 2),    # a continuation line, a ; in a text
+    (b"#1 = IFCA('x');\r\n#2=IFCB((1.,2.),\r\n(3.,\x00));\r\n", 2),
+    (b"DATA;\n#1 = IFCA('\xff\xff\xff\xff');\n", 1),
+])
+def test_the_entity_a_damaged_byte_is_in_is_found_from_the_statement_it_is_in(tmp_path, text, lost):
+    from ifc_boq.parse import NOT_TEXT, statement_id
+    path = tmp_path / "s.ifc"
+    path.write_bytes(text)
+    assert statement_id(str(path), NOT_TEXT.search(text).start()) == lost
+
+
 def test_a_cancel_inside_a_long_native_call_frees_the_worker_within_seconds(tmp_path, monkeypatch):
     """Review D-45: the HTTP worker parses in a process of its own and terminates it on cancel, so a cancel during
     native geometry (here the parse held for 60 s where ifcopenshell starts) frees the slot within CANCEL_GRACE_S.
