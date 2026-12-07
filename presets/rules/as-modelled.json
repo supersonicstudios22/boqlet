@@ -1573,7 +1573,7 @@
         "IF(p.finishes_by_type, type_name, \"\")",
         "IF(p.lines_by_storey, storey, \"\")"
       ],
-      "description": "{predefined_type}{expr: IF(p.finishes_by_type AND type_name != NULL, \", \" + type_name, \"\")}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "description": "{expr: COALESCE(predefined_type, LABEL(ifc_class))}{expr: IF(p.finishes_by_type AND type_name != NULL, \", \" + type_name, \"\")}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
       "claims": [
         "finish"
       ],
