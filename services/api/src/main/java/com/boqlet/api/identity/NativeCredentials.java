@@ -185,26 +185,34 @@ public class NativeCredentials {
                 """, Boolean.class, user, user));
     }
 
-    /** Which address a setup, reset or invitation token is for, without consuming it (review C-28). */
+    /**
+     * Which address a setup, reset or invitation token is for, without consuming it (review C-28). A token that can
+     * no longer be used (used, expired, replaced, unknown, malformed) is `stale` and nothing else (QA BUG-012): one
+     * answer for all of them, which says no more than the `400 invalid_setup` it replaces.
+     */
     public com.boqlet.contract.model.SetupLink setupLink(String rawToken) {
-        if (rawToken == null || !rawToken.matches("[A-Za-z0-9_-]{43}")) throw invalidLink();
+        var stale = new com.boqlet.contract.model.SetupLink(true);
+        if (rawToken == null || !rawToken.matches("[A-Za-z0-9_-]{43}")) return stale;
         var digest = hash(rawToken);
         var link = db.query("""
                 SELECT email, purpose FROM native_setup_links WHERE token_hash = ? AND expires_at > now()
-                """, (row, index) -> new com.boqlet.contract.model.SetupLink(row.getString(1),
+                """, (row, index) -> usable(row.getString(1),
                         com.boqlet.contract.model.SetupLink.PurposeEnum.fromValue(row.getString(2))), digest)
                 .stream().findFirst();
         if (link.isPresent()) return link.get();
         return db.query("""
                 SELECT lower(i.email) FROM org_invitations i JOIN orgs o ON o.id = i.org_id
                 WHERE i.token_hash = ? AND i.status = 'pending' AND i.expires_at > now() AND o.status = 'active'
-                """, (row, index) -> new com.boqlet.contract.model.SetupLink(row.getString(1),
-                        com.boqlet.contract.model.SetupLink.PurposeEnum.INVITATION), digest)
+                """, (row, index) -> usable(row.getString(1), com.boqlet.contract.model.SetupLink.PurposeEnum.INVITATION), digest)
                 .stream().findFirst()
                 // A module's invitation to an account kind (`CoreModule.accountInvitation`, e.g. a vendor's) proves its address too.
                 .or(() -> java.util.Optional.ofNullable(modules.accountInvitation(digest)).map(address ->
-                        new com.boqlet.contract.model.SetupLink(address, com.boqlet.contract.model.SetupLink.PurposeEnum.INVITATION)))
-                .orElseThrow(NativeCredentials::invalidLink);
+                        usable(address, com.boqlet.contract.model.SetupLink.PurposeEnum.INVITATION)))
+                .orElse(stale);
+    }
+
+    private static com.boqlet.contract.model.SetupLink usable(String email, com.boqlet.contract.model.SetupLink.PurposeEnum purpose) {
+        return new com.boqlet.contract.model.SetupLink(false).email(email).purpose(purpose);
     }
 
     /**
@@ -221,11 +229,15 @@ public class NativeCredentials {
      */
     @Transactional
     public UUID setPassword(String rawToken, String password, String name, Terms terms) {
-        if (rawToken == null || !rawToken.matches("[A-Za-z0-9_-]{43}") || password == null
-                || password.length() > 256 || password.codePointCount(0, password.length()) < 15
-                || password.codePointCount(0, password.length()) > 128 || password.isBlank()
-                || (name != null && name.length() > 120)) {
-            throw IdentityService.failure(HttpStatus.BAD_REQUEST, "invalid_setup", "Use a valid link and a password of 15 to 128 characters.");
+        if (rawToken == null || !rawToken.matches("[A-Za-z0-9_-]{43}")) throw invalidLink();
+        // QA BUG-012: the password rule and the name have their own codes, so the link is not blamed for them.
+        if (password == null || password.length() > 256 || password.codePointCount(0, password.length()) < 15
+                || password.codePointCount(0, password.length()) > 128 || password.isBlank()) {
+            throw IdentityService.failure(HttpStatus.BAD_REQUEST, "invalid_password", "Use a password of 15 to 128 characters.");
+        }
+        if (name != null && name.length() > 120) {
+            throw new com.boqlet.api.http.ApiException(HttpStatus.BAD_REQUEST, "invalid_body", "The name is at most 120 characters.",
+                    java.util.Map.of("field", "name"));
         }
         var digest = hash(rawToken);
         var operator = db.query("""

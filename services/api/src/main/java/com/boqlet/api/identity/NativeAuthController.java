@@ -156,7 +156,8 @@ class NativeAuthController {
                 credentials.setPassword(body.token(), body.password(), body.name(), terms(body));
             }
         } catch (com.boqlet.api.http.ApiException refused) {
-            if ("invalid_setup".equals(refused.body().code())) credentials.count("source:" + address);
+            // A refused link and a refused password count alike, as when they shared a code (QA BUG-012).
+            if (java.util.Set.of("invalid_setup", "invalid_password").contains(refused.body().code())) credentials.count("source:" + address);
             throw refused;
         }
         credentials.count("source-ok:" + address);
@@ -166,17 +167,14 @@ class NativeAuthController {
                 .header(HttpHeaders.CACHE_CONTROL, "no-store").body(session);
     }
 
-    /** Which address a link is for (review C-28); an unknown token counts as a failed attempt. */
+    /** Which address a link is for (review C-28); a stale or unknown token (`stale`, QA BUG-012) counts as a failed attempt. */
     @PostMapping("/setup-link")
     ResponseEntity<com.boqlet.contract.model.SetupLink> setupLink(@RequestBody Link body, HttpServletRequest request) {
         String address = NativeCredentials.hash(request.getRemoteAddr());
         credentials.requireUnder("source:" + address, NativeCredentials.FAILURES_PER_SOURCE);
-        try {
-            return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(credentials.setupLink(body.token()));
-        } catch (com.boqlet.api.http.ApiException refused) {
-            credentials.count("source:" + address);
-            throw refused;
-        }
+        var link = credentials.setupLink(body.token());
+        if (link.getStale()) credentials.count("source:" + address);
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(link);
     }
 
     private static NativeCredentials.Terms terms(Setup body) {

@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -23,6 +24,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.annotation.DirtiesContext;
@@ -368,11 +370,21 @@ class NativeAuthTest {
         String email = "signs-in-at-once@example.test";
         String setupToken = "c".repeat(43);
         String resetToken = "d".repeat(43);
-        http.perform(link("e".repeat(43))).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("invalid_setup"));
-        http.perform(link("not a token")).andExpect(status().isBadRequest());
+        // QA BUG-012 (C124): a link that can't be used is an answer, not an error (a browser logs a 400 probe as a
+        // console error): `stale` and nothing else, the same for an unknown, a malformed, an expired and a used token.
+        http.perform(link("e".repeat(43))).andExpect(status().isOk()).andExpect(content().json("{\"stale\":true}", JsonCompareMode.STRICT));
+        http.perform(link("not a token")).andExpect(status().isOk()).andExpect(content().json("{\"stale\":true}", JsonCompareMode.STRICT));
         issue(email, setupToken, "setup");
-        http.perform(link(setupToken)).andExpect(status().isOk())
+        db.update("UPDATE native_setup_links SET expires_at = now() - interval '1 minute' WHERE email = ?", email);
+        http.perform(link(setupToken)).andExpect(status().isOk()).andExpect(content().json("{\"stale\":true}", JsonCompareMode.STRICT));
+        db.update("UPDATE native_setup_links SET expires_at = now() + interval '1 hour' WHERE email = ?", email);
+        http.perform(link(setupToken)).andExpect(status().isOk()).andExpect(jsonPath("$.stale").value(false))
                 .andExpect(jsonPath("$.email").value(email)).andExpect(jsonPath("$.purpose").value("setup"));
+        // The password rule has its own code (QA BUG-012): the link is not blamed for it, and is not used up.
+        http.perform(setupSigningIn(setupToken, "too short", null)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("invalid_password"));
+        http.perform(setupSigningIn("e".repeat(43), PASSWORD, null)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("invalid_setup"));
         // Looking the link up doesn't use it.
         http.perform(link(setupToken)).andExpect(status().isOk());
 
@@ -383,7 +395,8 @@ class NativeAuthTest {
         assertThat(first.isHttpOnly() && first.getSecure()).isTrue();
         http.perform(get("/api/v1/me").cookie(first)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.email").value(email)).andExpect(jsonPath("$.user.name").value("Signs In"));
-        http.perform(link(setupToken)).andExpect(status().isBadRequest());
+        http.perform(link(setupToken)).andExpect(status().isOk()).andExpect(jsonPath("$.stale").value(true))
+                .andExpect(jsonPath("$.email").doesNotExist());
 
         issue(email, resetToken, "reset");
         http.perform(link(resetToken)).andExpect(status().isOk()).andExpect(jsonPath("$.purpose").value("reset"));

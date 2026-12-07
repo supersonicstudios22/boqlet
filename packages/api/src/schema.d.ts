@@ -2824,7 +2824,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Sets the password (P50) from a token: a one-hour setup or reset link issued on the server, or a pending organisation invitation (the person then signs in and accepts it). A setup or reset link is consumed; a reset ends the account's active sessions. The password is 15 to 128 characters, the name at most 120. `400 invalid_setup` for a used, expired or unknown token or a password or name out of range. With `signIn` (review C-28) the account is signed in in the same step: `201` sets the `boqlet_session` cookie and returns the session, as `POST /auth/sign-in` does. A new account has no other session and a reset has just ended them, so the single-session rule (P22) needs no takeover question here. */
+        /** @description Sets the password (P50) from a token: a one-hour setup or reset link issued on the server, or a pending organisation invitation (the person then signs in and accepts it). A setup or reset link is consumed; a reset ends the account's active sessions. The password is 15 to 128 characters, the name at most 120. `400 invalid_setup` for a used, expired or unknown token; `400 invalid_password` for a password out of range (QA BUG-012: its own code, checked before the token is looked up, so the form can say which it was) and `400 invalid_body` (`details.field: name`) for a name too long. With `signIn` (review C-28) the account is signed in in the same step: `201` sets the `boqlet_session` cookie and returns the session, as `POST /auth/sign-in` does. A new account has no other session and a reset has just ended them, so the single-session rule (P22) needs no takeover question here. */
         post: operations["setPassword"];
         delete?: never;
         options?: never;
@@ -2841,7 +2841,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Which address a setup, reset or invitation token is for (review C-28), so the set-password form can say whose account it makes. The token is sent in the body, not the URL, and is not consumed. `400 invalid_setup` for a used, expired or unknown token; refusals count against the address's set-password attempts (`429 auth_throttled`). */
+        /** @description Which address a setup, reset or invitation token is for (review C-28), so the set-password form can say whose account it makes. The token is sent in the body, not the URL, and is not consumed. A used, expired, replaced, unknown or malformed token is an answer, not an error (QA BUG-012: a browser logs a failed request in its console): `200` with `stale: true` and nothing else, the same for each of them, so it says no more than the `400 invalid_setup` it replaces. Stale answers count against the address's set-password attempts (`429 auth_throttled`). */
         post: operations["getSetupLink"];
         delete?: never;
         options?: never;
@@ -4449,9 +4449,15 @@ export interface components {
             formToken?: string;
         };
         SetupLink: {
-            email: string;
-            /** @enum {string} */
-            purpose: "setup" | "reset" | "invitation";
+            /** @description the link can no longer be used (used, expired, replaced or unknown; QA BUG-012): then `email` and `purpose` are absent */
+            stale: boolean;
+            /** @description the address the link is for; absent when `stale` */
+            email?: string;
+            /**
+             * @description absent when `stale`
+             * @enum {string}
+             */
+            purpose?: "setup" | "reset" | "invitation";
         };
         SsoStartRequest: {
             email: string;
@@ -12463,7 +12469,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
+            /** @description The link's address and purpose, or `stale: true` alone */
             200: {
                 headers: {
                     [name: string]: unknown;

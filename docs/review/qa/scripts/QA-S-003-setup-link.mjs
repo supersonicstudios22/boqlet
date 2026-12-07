@@ -21,7 +21,8 @@ try {
   t.ok(ok.status === 200 && ok.body.email === addr, "a fresh link names its address (getSetupLink)", ok.body);
   qa.sql(`UPDATE native_setup_links SET expires_at = now() - interval '61 minutes' WHERE email = ${qa.quote(addr)}`);
   const expired = await qa.call(null, "POST", "/auth/setup-link", { token: staleToken });
-  t.ok(expired.status === 400 && expired.body?.code === "invalid_setup", "the back-dated link: getSetupLink → 400 invalid_setup", `${expired.status} ${expired.body?.code}`);
+  // C124 (BUG-012): a link that can't be used is an answer, `200 {stale: true}` and nothing else, not a 400 the console logs.
+  t.ok(expired.status === 200 && expired.body?.stale === true && Object.keys(expired.body).length === 1, "the back-dated link: getSetupLink → 200 stale, nothing else", `${expired.status} ${JSON.stringify(expired.body)}`);
 
   const ctx = await qa.signedInContext(browser, null);
   const page = await ctx.newPage();
@@ -53,7 +54,7 @@ try {
   // fresh link: sets a password and signs in
   const fresh = issue();
   const reuse = await qa.call(null, "POST", "/auth/setup-link", { token: staleToken });
-  t.ok(reuse.status === 400, "the replaced (old) token stays refused", reuse.status);
+  t.ok(reuse.status === 200 && reuse.body?.stale === true, "the replaced (old) token stays refused (stale)", `${reuse.status} ${JSON.stringify(reuse.body)}`);
   await page.goto(fresh);
   await page.getByTestId("link-email").waitFor({ timeout: 15000 });
   t.ok((await page.getByTestId("link-email").innerText()).includes(addr), "the fresh link names the address");
