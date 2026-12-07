@@ -273,7 +273,7 @@ def ifc_kinds(cls: str) -> frozenset[str]:
     kinds = {cls}
     for name in IFC_SCHEMAS:
         try:
-            decl = schemas.schema_by_name(name).declaration_by_name(cls)
+            decl: Any = schemas.schema_by_name(name).declaration_by_name(cls)
         except RuntimeError:
             continue
         while decl is not None:
