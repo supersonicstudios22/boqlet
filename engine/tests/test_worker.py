@@ -286,6 +286,95 @@ def test_a_stray_byte_inside_a_line_that_is_still_read_does_not_refuse_the_file(
     assert done["status"] == "succeeded", done
 
 
+def _changed_sample(old: bytes, new: bytes) -> bytes:
+    """The wall-with-opening sample with one piece of its text replaced: the cases E13 to E16 of
+    `docs/review/tools/make-edge-cases.py` (`LEFT_OUT_CASES`)."""
+    from ifc_boq.paths import FIXTURES
+    data = (FIXTURES / "ifc" / "buildingsmart" / "IFC4" / "wall-with-opening-and-window.ifc").read_bytes()
+    assert data.count(old) == 1
+    return data.replace(old, new)
+
+
+def test_a_readable_line_the_reader_leaves_out_fails_naming_the_line(tmp_path):
+    """BUG-131 (E13): the line that puts the wall and the window in their storey, with a class name the schema does
+    not have. Its bytes are text, so the damage check of BUG-121 lets it through; nothing references it, so the
+    reader left it out with only a line in its log, and the model parsed without it. Rule 5: the file's instances
+    are compared with the model's, and one that is missing fails the version, named."""
+    data = _changed_sample(b"#44 = IFCRELCONTAINEDINSPATIALSTRUCTURE(", b"#44 = IFCNOSUCHCLASS(")
+    at = data.index(b"#44 = IFCNOSUCHCLASS(")
+    line = data.count(b"\n", 0, at) + 1
+    storage = LocalStorage(tmp_path)
+    storage.put_bytes("uploads/e13.ifc", data)
+    bad = execute(envelope("parse", {"modelVersionId": "e", "sourceKey": "uploads/e13.ifc", "fileName": "e13.ifc"}, "e/"), storage)
+    assert bad["status"] == "failed" and bad["error"]["code"] == "corrupt_file", bad
+    assert bad["error"]["details"] == {"line": line, "byte": at + 1, "leftOut": 1, "entity": 44, "entityType": "IFCNOSUCHCLASS"}
+    assert f"#44 IFCNOSUCHCLASS (line {line:,})" in bad["error"]["message"] and bad["error"]["retryable"] is False
+
+
+def test_a_line_the_reader_stops_at_fails_with_the_count_of_what_was_lost(tmp_path):
+    """BUG-131 (E14): the same line without its closing bracket. The reader takes the rest of the file into that one
+    statement and stops: the model opens with 39 of the file's 127 instances, the wall and the window not among
+    them. It fails naming the first lost line and how many there are."""
+    data = _changed_sample(b"(#45, #102), #38);", b"(#45, #102), #38;")
+    at = data.index(b"#45 = IFCWALL")
+    storage = LocalStorage(tmp_path)
+    storage.put_bytes("uploads/e14.ifc", data)
+    bad = execute(envelope("parse", {"modelVersionId": "e", "sourceKey": "uploads/e14.ifc", "fileName": "e14.ifc"}, "e/"), storage)
+    assert bad["status"] == "failed" and bad["error"]["code"] == "corrupt_file", bad
+    assert bad["error"]["details"] == {"line": data.count(b"\n", 0, at) + 1, "byte": at + 1, "leftOut": 88, "entity": 45,
+                                       "entityType": "IFCWALL"}
+    assert "88 of its lines are not in the model" in bad["error"]["message"] and "and 83 more" in bad["error"]["message"]
+
+
+def test_a_name_two_lines_share_fails_naming_the_second(tmp_path):
+    """BUG-131 (E16): that line written under the name of the line before it (#43). The reader keeps one of the two
+    and says nothing; which one, the model does not tell. It fails naming the second line with that name."""
+    data = _changed_sample(b"#44 = IFCRELCONTAINEDINSPATIALSTRUCTURE(", b"#43 = IFCRELCONTAINEDINSPATIALSTRUCTURE(")
+    at = data.index(b"#43 = IFCRELCONTAINEDINSPATIALSTRUCTURE(")
+    line = data.count(b"\n", 0, at) + 1
+    storage = LocalStorage(tmp_path)
+    storage.put_bytes("uploads/e16.ifc", data)
+    bad = execute(envelope("parse", {"modelVersionId": "e", "sourceKey": "uploads/e16.ifc", "fileName": "e16.ifc"}, "e/"), storage)
+    assert bad["status"] == "failed" and bad["error"]["code"] == "corrupt_file", bad
+    assert bad["error"]["details"] == {"line": line, "byte": at + 1, "leftOut": 1, "entity": 43,
+                                       "entityType": "IFCRELCONTAINEDINSPATIALSTRUCTURE"}
+    assert f"(line {line:,}, a name already used)" in bad["error"]["message"]
+
+
+def test_text_that_looks_like_a_line_does_not_refuse_the_file(tmp_path):
+    """BUG-131's guard (E15): `#9001 = IFCNOSUCHCLASS();` inside a name and inside a comment is text, not a line the
+    model lacks. A file that parses is not refused for it."""
+    from ifc_boq.parse import INSTANCE_NAME
+    data = _changed_sample(b"'Contents of Building Storey', (#45, #102), #38);",
+                           b"'Contents; #9001 = IFCNOSUCHCLASS(); #45 = IFCWALL();', (#45, #102), #38);"
+                           b" /* #9002 = IFCNOSUCHCLASS(); */")
+    found = INSTANCE_NAME.findall(data)                                 # the plain scan does take them for lines
+    assert {b"9001", b"9002"} <= set(found) and found.count(b"45") == 2
+    storage = LocalStorage(tmp_path)
+    storage.put_bytes("uploads/e15.ifc", data)
+    done = execute(envelope("parse", {"modelVersionId": "e", "sourceKey": "uploads/e15.ifc", "fileName": "e15.ifc"}, "e/"), storage)
+    assert done["status"] == "succeeded", done
+
+
+def test_the_instances_of_a_file_are_read_whole_across_the_pieces_it_is_scanned_in(tmp_path, monkeypatch):
+    """BUG-131: the scan reads the file in pieces that end at a `;`, so a name is never cut in two, whatever the
+    piece's size, the line ends or the spaces around the `=`."""
+    from ifc_boq import parse
+    text = b"ISO-10303-21;\nDATA;\n" + b"".join(
+        b"#%d%s=%sIFCA('%s');%s" % (n, b" " * (n % 3), b"\t" * (n % 2), b"x" * (n % 7), (b"\n", b"\r\n", b"")[n % 3])
+        for n in range(1, 400)) + b"\n#123456789012 = IFCB(\n  #1);\nENDSEC;\nEND-ISO-10303-21;\n"
+    path = tmp_path / "s.ifc"
+    path.write_bytes(text)
+    want = [*range(1, 400), 123456789012]
+    for size in (1, 7, 64, 1 << 24):
+        monkeypatch.setattr(parse, "INSTANCE_CHUNK", size)
+        assert parse.file_instance_names(str(path))[0].tolist() == want, size
+        assert parse.file_instance_names(str(path), text.index(b"#200"))[0].tolist() == want[199:], size
+    path.write_bytes(text.replace(b"#18=", b"#16=").replace(b"#300=", b"#16="))
+    names, twice = parse.file_instance_names(str(path))
+    assert twice.tolist() == [16] and 18 not in names.tolist() and 300 not in names.tolist()
+
+
 @pytest.mark.parametrize("text, lost", [
     (b"#1 = IFCA('x');\n\xff\xff\xff\xff = IFCB('y');\n#3 = IFCC();\n", None),           # the name is gone: nothing to look up
     (b"#1 = IFCA('x');\n#2 = IFCB('\xff\xff\xff\xff');\n#3 = IFCC();\n", 2),

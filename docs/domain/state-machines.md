@@ -31,7 +31,10 @@ stateDiagram-v2
 - `failed.error.code`: `not_ifc`, `archive_entries` (a .ifczip that holds IFC files but not exactly one file, BUG-020),
   `unsupported_schema`, `corrupt_file` (an archive that cannot be read, or a
   file that cannot be parsed and holds bytes that are not text: the line and byte of the first in the message, BUG-062;
-  or a file that parses but lost an entity to such bytes, on a line nothing references: BUG-121, D317),
+  or a file that parses but lost an entity to such bytes, on a line nothing references: BUG-121, D317;
+  or a file whose text holds lines the model read from it does not, for any other reason (a class the schema does not
+  have on a line nothing references, a line the reader stopped at, a name two lines share): the first lines named in
+  the message with their count, BUG-131, D323),
   `truncated_file` (the file stops before `END-ISO-10303-21;`, its line and byte in the message), `no_project` (no `IfcProject`), `too_large`,
   `too_complex` (building its geometry needed more memory than the worker's `BOQLET_PARSE_MEMORY_MB`, review B-22),
   `parse_timeout`, `parse_error`, `cancelled`, `upload_expired`. A job failure with another code (the worker's or the
@@ -39,7 +42,8 @@ stateDiagram-v2
   refuses for its content, not retried, review A-25)…) is stored as
   `parse_timeout` (timeouts) or `parse_error`, its own code kept in `error.details.cause` (`ParseJob`, TF-037).
   `error.details` also carries the values the message holds, for the app's own sentence: `line` and `byte`
-  (`truncated_file`, `corrupt_file`), `files` and `ifcFiles` (`archive_entries`).
+  (`truncated_file`, `corrupt_file`), `files` and `ifcFiles` (`archive_entries`); for lines left out (BUG-131)
+  also `leftOut` (how many), and the first one's `entity` (its `#` name) and `entityType` (its class as written).
 
 ## Job
 

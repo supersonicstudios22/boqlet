@@ -258,6 +258,7 @@ class Parser:
     def __init__(self, path: str, overlaps: bool = True):
         self.path = path
         self.f: ifcopenshell.file = ifcopenshell.open(path)
+        check_whole(path, self.f)       # BUG-121, BUG-131: before anything is read from a model that lacks lines
         self.schema = self.f.schema
         self.do_overlaps = overlaps
         self.L = uu.calculate_unit_scale(self.f)                                   # length -> m
@@ -1578,6 +1579,113 @@ def dropped_at(path: str, f: Any) -> tuple[int, int] | None:
     return None
 
 
+INSTANCE_NAME = re.compile(rb"#(\d+)\s*=")
+# A STEP string, a comment, or the start of an instance (`#12 = IFCWALL`): read in this order, a `#12 =` that is
+# text inside a string or a comment is not taken for an instance.
+STEP_TOKEN = re.compile(rb"'[^']*'|/\*.*?\*/|#(\d+)\s*=\s*([A-Za-z0-9_]*)", re.S)
+INSTANCE_CHUNK = 1 << 24
+LEFT_OUT_NAMED = 5              # the instances a failure's message names; the rest are counted
+
+
+def file_instance_names(path: str, start: int = 0) -> tuple[Any, Any]:
+    """Every instance name a file's text gives (`#12 =`), from byte `start`: the names as a sorted array without
+    repeats, and those written more than once. A plain scan in pieces that end at a `;`: it also takes a `#12 =`
+    written inside a string, which `left_out` sorts out for the few names that matter."""
+    parts: list[Any] = [np.empty(0, dtype=np.int64)]
+    carry = b""
+    with open(path, "rb") as fh:
+        fh.seek(start)
+        while True:
+            chunk = fh.read(INSTANCE_CHUNK)
+            piece = carry + chunk
+            cut = piece.rfind(b";") + 1 if chunk else len(piece)
+            found = INSTANCE_NAME.findall(piece, 0, cut)
+            if found:
+                try:
+                    parts.append(np.array(found, dtype=np.bytes_).astype(np.int64))
+                except (ValueError, OverflowError):         # a name no reader holds: kept as one that is too large
+                    parts.append(np.array([min(int(x), 1 << 62) for x in found], dtype=np.int64))
+            if not chunk:
+                break
+            carry = piece[cut:]
+    names, counts = np.unique(np.concatenate(parts), return_counts=True)
+    return names, names[counts > 1]
+
+
+def line_of(path: str, offset: int) -> int:
+    """The line (from 1) of the byte at `offset` (from 0)."""
+    line, left = 1, offset
+    with open(path, "rb") as fh:
+        while left > 0 and (chunk := fh.read(min(left, 1 << 20))):
+            line += chunk.count(b"\n")
+            left -= len(chunk)
+    return line
+
+
+def left_out(path: str, f: Any) -> tuple[int, list[tuple[int, str, int, int, bool]]] | None:
+    """The lines of a file that are not in the model read from it (BUG-131): how many, and the first few as
+    (instance name, class as written, line, byte (both from 1), whether the name was already used), in the file's
+    order. None when the model holds them all, and for an archive (the worker unpacks one first).
+
+    IfcOpenShell leaves a statement out, with only a line in its log, when it cannot make an instance of it and
+    nothing references it (a class the file's schema does not have); it stops reading at one whose brackets do not
+    close; and of two statements with one name it keeps one. The model then opens without what those lines
+    describe. The file's names are compared with the model's on every parse (one scan of the text); only when a
+    name is missing or written twice is the text read token by token, so that a `#12 =` inside a string or a
+    comment is not counted as a line."""
+    import mmap
+    import zipfile
+    if zipfile.is_zipfile(path):
+        return None
+    with open(path, "rb") as fh:
+        data = DATA_SECTION.search(fh.read(1 << 20))
+    data_from = data.end() if data else 0
+    names, repeated = file_instance_names(path, data_from)
+    missing = set(np.setdiff1d(names, np.array(f.entity_names(), dtype=np.int64)).tolist())
+    twice = set(repeated.tolist()) - missing
+    if not missing and not twice:
+        return None
+    seen: set[int] = set()
+    lost: list[tuple[int, str, int, bool]] = []
+    with open(path, "rb") as fh, mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as text:
+        for m in STEP_TOKEN.finditer(text, data_from):
+            if m.group(1) is None or len(m.group(1)) > 18:
+                continue
+            name = int(m.group(1))
+            if name in missing:
+                lost.append((name, m.group(2).decode("ascii", "replace"), m.start(), False))
+            elif name in twice:
+                if name in seen:
+                    lost.append((name, m.group(2).decode("ascii", "replace"), m.start(), True))
+                seen.add(name)
+    if not lost:
+        return None
+    return len(lost), [(name, cls, line_of(path, offset), offset + 1, again)
+                       for name, cls, offset, again in lost[:LEFT_OUT_NAMED]]
+
+
+def check_whole(path: str, f: Any) -> None:
+    """Refuse a file that opened without everything its text holds (rule 5: nothing is silently dropped): an entity
+    lost to a damaged line (BUG-121), or a line left out for any other reason (BUG-131). D317, D323: such a model
+    fails as `corrupt_file`, naming the lines; it is not measured without them."""
+    if (damaged := dropped_at(path, f)):
+        line, byte = damaged
+        raise IfcFileError("corrupt_file", f"The file is damaged at line {line:,} (byte {byte:,}): the line holds bytes that "
+                                           f"are not text and could not be read, so what it describes would be missing "
+                                           f"from the model. Export it again.", {"line": line, "byte": byte})
+    if (out := left_out(path, f)):
+        count, named = out
+        name, cls, line, byte, _ = named[0]
+        listed = ", ".join(f"#{n} {c or '?'} (line {ln:,}{', a name already used' if again else ''})"
+                           for n, c, ln, _, again in named)
+        more = f" and {count - len(named):,} more" if count > len(named) else ""
+        raise IfcFileError("corrupt_file", f"The file could not be read whole: {count:,} of its lines "
+                                           f"{'is' if count == 1 else 'are'} not in the model that was read from it "
+                                           f"({listed}{more}), so what they describe would be missing. The first is at "
+                                           f"line {line:,} (byte {byte:,}). Export it again.",
+                           {"line": line, "byte": byte, "leftOut": count, "entity": name, "entityType": cls})
+
+
 def parse_file(path: str, overlaps: bool = True, progress: Progress | None = None) -> tuple[Json, Parser]:
     """Parse one IFC file. Returns (ParsedModel dict, Parser) - keep the parser to export geometry.
 
@@ -1588,11 +1696,6 @@ def parse_file(path: str, overlaps: bool = True, progress: Progress | None = Non
         progress("read", 15, "Reading IFC")
     check_ifc_file(path)
     p = Parser(path, overlaps=overlaps)
-    if (lost := dropped_at(path, p.f)):          # BUG-121: nothing is silently dropped, a damaged line least of all
-        line, byte = lost
-        raise IfcFileError("corrupt_file", f"The file is damaged at line {line:,} (byte {byte:,}): the line holds bytes that "
-                                           f"are not text and could not be read, so what it describes would be missing "
-                                           f"from the model. Export it again.", {"line": line, "byte": byte})
     if not p.f.by_type("IfcProject"):
         raise IfcFileError("no_project", "The file has no IfcProject: it is not a whole model (a fragment or a library).")
     return json.loads(json.dumps(p.parse(progress))), p

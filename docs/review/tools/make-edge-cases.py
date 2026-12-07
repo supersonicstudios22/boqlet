@@ -32,6 +32,15 @@ Added by QA fix batch 6 (2026-12-07, BUG-121):
 |-------------------------------|---------------------------------------------------------|------------------------------------------|
 | E11-S01-unreferenced-line.ifc | S01 with 16 bytes of 0xFF over the start of the line that puts the wall and window in their storey (no entity references it) | a failed version, `corrupt_file` with the line and byte; never a model without the line |
 | E12-S01-stray-bytes.ifc       | S01 with 4 bytes of 0xFF inside a text of that line (the reader still reads the line) | parsed like S01 |
+
+Added by QA fix batch 9 (2026-12-07, BUG-131): lines that are readable text, which the reader still leaves out.
+
+| File                          | What it is                                              | Expected handling                        |
+|-------------------------------|---------------------------------------------------------|------------------------------------------|
+| E13-S01-unknown-class.ifc     | S01 with that same line (#44, nothing references it) given a class name the schema does not have | a failed version, `corrupt_file` naming #44 and its line; never a model without the line |
+| E14-S01-unclosed-line.ifc     | S01 with that line's closing bracket taken away (the reader stops reading there: 88 lines lost) | a failed version, `corrupt_file` naming the first lost line and the count |
+| E15-S01-instance-in-text.ifc  | S01 with `#9001 = IFCNOSUCHCLASS();` and `#45 = IFCWALL();` written inside a name, and one more inside a comment (text, not lines) | parsed like S01 |
+| E16-S01-name-used-twice.ifc   | S01 with that line written under the name of the line before it (#43 twice: the reader keeps one) | a failed version, `corrupt_file` naming the second #43 |
 """
 import hashlib
 import sys
@@ -59,6 +68,10 @@ EXPECTED = {
     "E10-S01-serbian-data.ifc": "bfd7b6fdd4bad9e32e26b4f434ba9b2f9a24e92a063564bb885552c53e749eef",
     "E11-S01-unreferenced-line.ifc": "aeb4a4b860b8d7ead885eca7af4d6bfe6cda4b5ad88c7ff7ec03ba2ffc1c6438",
     "E12-S01-stray-bytes.ifc": "e9e228f17e445219e00bb428fba4ef5284fe065e2089db6446919390e2bd96d4",
+    "E13-S01-unknown-class.ifc": "c0f65feace380fc7ec97f28f9aac378a21d218dea513bdaa2c381baf24f73271",
+    "E14-S01-unclosed-line.ifc": "bf29d7644b36f27db9726d82b87113816b043e79ebddb740be01100bc7ba4f86",
+    "E15-S01-instance-in-text.ifc": "4350cff07c91090661687f6f4020a383349e767f146f68d0261e3f9c617bf8e4",
+    "E16-S01-name-used-twice.ifc": "13af526917d2f85d11ee633fa9e143199544494f2ed9ee7930e28133d72330ae",
 }
 
 
@@ -101,6 +114,17 @@ LONG_NAME = "E07-" + "long-name-" * 19 + "x" * 2 + ".ifc"
 SERBIAN_FILE = "E06-Čačak-Đurđevdan-šđžćč-Ђурђевдан.ifc"
 
 
+# BUG-131: (the bytes of S01 to replace, what replaces them). `engine/tests/test_worker.py` builds the same four.
+LEFT_OUT_CASES = {
+    "E13-S01-unknown-class.ifc": (b"#44 = IFCRELCONTAINEDINSPATIALSTRUCTURE(", b"#44 = IFCNOSUCHCLASS("),
+    "E14-S01-unclosed-line.ifc": (b"(#45, #102), #38);", b"(#45, #102), #38;"),
+    "E15-S01-instance-in-text.ifc": (b"'Contents of Building Storey', (#45, #102), #38);",
+                                     b"'Contents; #9001 = IFCNOSUCHCLASS(); #45 = IFCWALL();', (#45, #102), #38);"
+                                     b" /* #9002 = IFCNOSUCHCLASS(); */"),
+    "E16-S01-name-used-twice.ifc": (b"#44 = IFCRELCONTAINEDINSPATIALSTRUCTURE(", b"#43 = IFCRELCONTAINEDINSPATIALSTRUCTURE("),
+}
+
+
 def build() -> None:
     for need in (S01, S05, S14):
         if not need.is_file():
@@ -134,6 +158,12 @@ def build() -> None:
         assert b"\n" not in data[at : at + count], name
         data[at : at + count] = b"\xff" * count
         (OUT / name).write_bytes(bytes(data))
+    # BUG-131: lines that are text and still not in the model that is read (a class the schema does not have; a
+    # line whose bracket does not close, where the reader stops), and text that only looks like a line.
+    for name, (old, new) in LEFT_OUT_CASES.items():
+        data = S01.read_bytes()
+        assert data.count(old) == 1, name
+        (OUT / name).write_bytes(data.replace(old, new))
 
 
 def main() -> int:
