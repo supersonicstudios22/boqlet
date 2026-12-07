@@ -57,6 +57,10 @@ test("TF-174: name and note inputs stop at the API's limits", async ({ page }) =
   await expect(page.getByTestId("project-name")).toHaveAttribute("maxlength", "200");
   await page.getByTestId("project-name").fill("x".repeat(250));
   await expect(page.getByTestId("project-name")).toHaveValue("x".repeat(200));
+  // QA BUG-057: the account name is not cut at the limit: a longer one is refused with a message.
   await page.goto("/account");
-  await expect(page.getByTestId("account-name")).toHaveAttribute("maxlength", "120");
+  await page.getByTestId("account-name").fill("x".repeat(121));
+  await expect(page.locator("#account-name-error")).toContainText("at most 120 characters");
+  await page.getByTestId("account-name").fill("x".repeat(120));
+  await expect(page.locator("#account-name-error")).toHaveCount(0);
 });

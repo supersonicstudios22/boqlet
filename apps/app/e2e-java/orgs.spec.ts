@@ -22,7 +22,7 @@ test("F01-AC2: an invitation opened by someone signed in with another email is r
   expect((await apiAs<{ status: string }>(stranger, "GET", `/invitations/${token}`)).status).toBe("pending");
 });
 
-test("F01-AC3: inviting beyond the plan's seats shows the limit dialog (402 seats)", async ({ page }) => {
+test("F01-AC3: with the plan's seats full the invite is closed with the reason, and the API refuses one (402 seats)", async ({ page }) => {
   const owner = await newPerson("Free Owner");
   // Two seats: the owner and one pending invitation (Free alone has one, P57).
   const org = await createOrg(owner, "Free Firm", { seats: 2 });
@@ -31,14 +31,13 @@ test("F01-AC3: inviting beyond the plan's seats shows the limit dialog (402 seat
   await page.getByTestId("invite-email").fill(newEmail("one"));
   await page.getByTestId("invite-submit").click();
   await expect(page.getByTestId("invitations-table")).toBeVisible();
-  const refused = page.waitForResponse((r) => r.url().endsWith(`/orgs/${org.id}/invitations`) && r.request().method() === "POST");
+  // QA BUG-016: the quota beside the invite follows the invitation at once, so the full plan closes the button
+  // (review C-44) before a second invitation can be sent; the limit dialog itself is the unit tests' (QA BUG-070).
+  await expect(page.getByTestId("invite-quota")).toHaveAttribute("data-full", "true");
   await page.getByTestId("invite-email").fill(newEmail("two"));
-  await page.getByTestId("invite-submit").click();
-  const response = await refused;
-  expect(response.status()).toBe(402);
-  expect(await response.json()).toMatchObject({ code: "limit_reached", details: { limit: "seats" } });
-  await expect(page.getByTestId("limit-dialog")).toBeVisible();
-  await expect(page.getByTestId("limit-detail")).toContainText("Seats: 2 of 2 in use.");
+  await expect(page.getByTestId("invite-submit")).toBeDisabled();
+  const refused = await rawAs(owner, "POST", `/orgs/${org.id}/invitations`, { email: newEmail("two"), role: "member" });
+  expect(refused).toMatchObject({ status: 402, body: { code: "limit_reached", details: { limit: "seats" } } });
 });
 
 test("F01-AC4: the last owner can't leave or be demoted", async ({ page }) => {
