@@ -54,8 +54,14 @@ const base = `${qa.APP}/${org.slug}/projects/${project.id}`;
 await prj.open(page, `${base}/models/${mLong.id}`, /v\d/);
 const fileCells = page.locator(`[title="${n255}"]`);
 t.ok((await fileCells.count()) >= 1, "the model page shows the 255-character name with the full name on hover (title)", await fileCells.count());
-const shown = await page.locator('[data-testid="versions-table"]').innerText().catch(() => "");
-t.ok(!shown.includes(n255), "the 255-character name is truncated on screen");
+// BUG-060: the cut is CSS (ellipsis), so the text stays in the DOM; what is measured is that the name is clipped
+// to its cell and the table's last column is still inside the window.
+const cut = await fileCells.first().evaluate((el) => {
+  const table = el.closest("table");
+  return { clipped: el.scrollWidth > el.clientWidth, width: el.clientWidth, tableRight: Math.round(table.getBoundingClientRect().right), vw: window.innerWidth };
+}).catch((e) => ({ error: String(e) }));
+t.ok(cut.clipped === true && cut.width <= 460, "the 255-character name is truncated on screen", JSON.stringify(cut));
+t.ok(cut.tableRight <= cut.vw, "the versions table with a 255-character name fits the window", JSON.stringify(cut));
 await qa.shot(page, "QA-S-067-long-names", { fullPage: true });
 const vtext = await prj.open(page, `${base}/models/${mLong.id}/versions/${up255u.version.id}`, /\S/);
 t.ok((await page.locator(`[title="${n255u}"]`).count()) >= 1 || vtext.includes(n255u), "the version page keeps the full Cyrillic file name (title or text)");

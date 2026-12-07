@@ -18,6 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { RemoveModel } from "@/features/models/remove-model";
 import { RemoveVersion } from "@/features/models/remove-version";
 import { VersionComparePanel } from "@/features/models/version-compare-panel";
+import { VersionFileName } from "@/features/models/version-file-name";
 import { UsedBy } from "@/features/models/version-usage";
 import dynamic from "next/dynamic";
 import { scopeCount } from "@/features/models/scope-count";
@@ -121,7 +122,7 @@ export default function ModelPage({ params }: { params: Promise<{ modelId: strin
                 )}
               </TableCell>
               <TableCell>
-                <span>{v.fileName}</span>
+                <VersionFileName name={v.fileName} testId={`version-file-${v.number}`} />
                 {v.identicalToVersion && <span className="ml-2 text-muted-foreground">{t("versions.identical", { number: v.identicalToVersion })}</span>}
                 {v.note && (
                   <p className="max-w-md truncate text-muted-foreground" title={v.note} data-testid={`version-note-${v.number}`}>
