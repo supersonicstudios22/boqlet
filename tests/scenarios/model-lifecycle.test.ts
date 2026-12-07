@@ -109,7 +109,9 @@ describe("model versions (state-machines.md ModelVersion)", () => {
       const late = await api.POST("/model-versions/{versionId}/complete", { params: { path: { versionId: data!.version.id } }, body: {} });
       expect(late.response.status).toBe(200);
       expect(late.data).toMatchObject({ status: "failed", error: { code: "upload_expired" } });
-      expect(late.data!.parseJobId ?? null).toBeNull();
+      // QA BUG-063: nothing is queued; the failure is a failed parse job that never ran, for "Needs you".
+      const expired = await api.GET("/jobs/{jobId}", { params: { path: { jobId: late.data!.parseJobId! } } });
+      expect(expired.data).toMatchObject({ type: "parse", status: "failed", error: { code: "upload_expired" } });
     } finally {
       await resetClock();
     }

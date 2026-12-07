@@ -46,12 +46,14 @@ describe("ModelVersion: upload, parse, ready (F03)", () => {
     readyVersion = { id: ready.id, modelId: model.id };
   });
 
-  it("F03-AC3 a non-IFC file fails with not_ifc, no job, and can't be retried", async () => {
+  it("F03-AC3 a non-IFC file fails with not_ifc, nothing is queued, and it can't be retried", async () => {
     const model = await newModel("Notes");
     const version = await uploadVersion(owner, model.id, new TextEncoder().encode("hello, not a model"), "notes.ifc");
     expect(version.status).toBe("failed");
     expect(version.error).toMatchObject({ code: "not_ifc", details: { retryable: false } }); // TF-020
-    expect(version.parseJobId).toBeNull();
+    // QA BUG-063: the refusal is a failed parse job that never ran (for "Needs you"), not a queued one.
+    const refusal = await client(owner.token).GET("/jobs/{jobId}", { params: { path: { jobId: version.parseJobId! } } });
+    expect(refusal.data).toMatchObject({ type: "parse", status: "failed", error: { code: "not_ifc" } });
     const retry = await client(owner.token).POST("/model-versions/{versionId}/retry", { params: { path: { versionId: version.id } } });
     expect(retry.response.status).toBe(409);
   });

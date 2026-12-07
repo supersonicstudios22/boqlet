@@ -57,6 +57,7 @@ class RefusedUploadNeedsYouTest {
     @Autowired JdbcTemplate db;
     @Autowired MockMvc http;
     @Autowired ObjectMapper json;
+    @Autowired com.boqlet.api.maintenance.Maintenance maintenance;
     @MockitoBean WorkerClient worker;
     /** The stored file is not an IFC: sealing the upload refuses it, as the header check does. */
     @MockitoBean ObjectStorage storage;
@@ -103,6 +104,57 @@ class RefusedUploadNeedsYouTest {
         var dismissed = http.perform(signIn.as(post("/api/v1/jobs/" + job + "/dismiss"), session)).andReturn().getResponse();
         assertThat(dismissed.getStatus()).as(dismissed.getContentAsString()).isEqualTo(204);
         assertThat(send(get("/api/v1/orgs/" + org + "/attention"), 200).findValuesAsText("jobId")).doesNotContain(job);
+    }
+
+    /**
+     * The same cause: an upload not completed within 24 h failed its version without a job too, by the hourly sweep
+     * and by a late `complete`. Both are the uploader's failed parse job that never ran.
+     */
+    @Test
+    void anUploadThatExpiredShowsInNeedsYouWhetherTheSweepOrALateCompleteFoundIt() throws Exception {
+        db.update("DELETE FROM native_auth_limits");
+        signIn = new NativeSignIn(http, db, ORIGIN);
+        String tag = UUID.randomUUID().toString().substring(0, 8);
+        session = signIn.browser("expired-" + tag + "@example.test", "Expired Lead");
+        UUID user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "expired-" + tag + "@example.test");
+        String org = send(post("/api/v1/orgs").content("{\"name\":\"Expired Firm\",\"slug\":\"expired-" + tag + "\"}"), 201).path("id").asText();
+        String project = send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Uploads\"}"), 201).path("id").asText();
+        UUID model = UUID.randomUUID(), swept = UUID.randomUUID(), late = UUID.randomUUID();
+        db.update("INSERT INTO models (id, project_id, name, discipline) VALUES (?, ?::uuid, 'Tower', 'architecture')", model, project);
+        for (var version : java.util.List.of(java.util.Map.entry(swept, 1), java.util.Map.entry(late, 2))) {
+            db.update("""
+                    INSERT INTO model_versions (id, model_id, org_id, number, file_name, size_bytes, source_key, upload_key, status, uploaded_by, created_at)
+                    VALUES (?, ?, ?::uuid, ?, ?, 10, ?, ?, 'awaiting_upload', ?, now() - interval '25 hours')
+                    """, version.getKey(), model, org, version.getValue(), "tower-" + version.getValue() + ".ifc",
+                    "source-" + version.getValue() + ".ifc", "upload-" + version.getValue(), user);
+        }
+
+        var failed = send(post("/api/v1/model-versions/" + late + "/complete").content("{}"), 200);
+        assertThat(failed.path("status").asText()).isEqualTo("failed");
+        assertThat(failed.path("error").path("code").asText()).isEqualTo("upload_expired");
+        maintenance.retain();
+        assertThat(db.queryForObject("SELECT error->>'code' FROM model_versions WHERE id = ?", String.class, swept)).isEqualTo("upload_expired");
+
+        var files = new java.util.ArrayList<String>();
+        for (JsonNode listed : send(get("/api/v1/orgs/" + org + "/attention"), 200)) {
+            if (!listed.path("kind").asText().equals("job_failed")) continue;
+            assertThat(listed.path("params").path("code").asText()).isEqualTo("upload_expired");
+            assertThat(listed.path("params").path("model").asText()).isEqualTo("Tower");
+            files.add(listed.path("params").path("file").asText());
+            String job = listed.path("jobId").asText();
+            assertThat(db.queryForMap("SELECT status, attempts, metered, created_by FROM jobs WHERE id = ?::uuid", job))
+                    .as("it never ran, and it is the uploader's").containsEntry("status", "failed").containsEntry("attempts", 0)
+                    .containsEntry("metered", false).containsEntry("created_by", user);
+            assertThat(db.queryForObject("SELECT count(*) FROM usage_events WHERE job_id = ?::uuid", Integer.class, job)).isZero();
+            assertThat(http.perform(signIn.as(post("/api/v1/jobs/" + job + "/dismiss"), session)).andReturn().getResponse().getStatus()).isEqualTo(204);
+        }
+        assertThat(files).containsExactlyInAnyOrder("tower-1.ifc", "tower-2.ifc");
+        assertThat(send(get("/api/v1/orgs/" + org + "/attention"), 200).findValuesAsText("kind")).doesNotContain("job_failed");
+        // Once: a second sweep finds nothing to expire, and the audit has one failure per version.
+        maintenance.retain();
+        assertThat(db.queryForObject("SELECT count(*) FROM jobs WHERE type = 'parse' AND subject_id IN (?, ?)", Integer.class, swept, late)).isEqualTo(2);
+        assertThat(db.queryForObject("SELECT count(*) FROM audit_events WHERE action = 'model_version.failed' AND entity_id IN (?, ?)",
+                Integer.class, swept, late)).isEqualTo(2);
     }
 
     private JsonNode send(MockHttpServletRequestBuilder request, int expected) throws Exception {

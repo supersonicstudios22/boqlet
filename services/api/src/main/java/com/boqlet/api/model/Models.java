@@ -242,7 +242,7 @@ public class Models {
         if (Boolean.TRUE.equals(database.queryForObject(
                 "SELECT created_at <= now() - interval '24 hours' FROM model_versions WHERE id = ?", Boolean.class, id))) {
             storage.abort(row.upload(), row.multipart());
-            expireUpload(database, json, audit, project.getOrgId(), project.getId(), id);
+            expireUpload(database, json, audit, jobs, project.getOrgId(), project.getId(), id);
             return version(id).tree();      // failed, as a not_ifc upload: nothing is queued
         }
         try {
@@ -615,17 +615,28 @@ public class Models {
         return json.object(scope).toString();
     }
 
-    /** An upload not completed within 24 h: the version fails with `upload_expired`, audited (TF-031). */
-    public static void expireUpload(JdbcTemplate database, StoredJson json, AuditWriter audit, UUID org, UUID project, UUID version) {
-        int changed = database.update("""
+    /**
+     * An upload not completed within 24 h: the version fails with `upload_expired`, audited (TF-031). QA BUG-063:
+     * as a file refused at `complete`, the failure is recorded as a failed parse job of the uploader that never ran,
+     * so their "Needs you" lists it and takes its dismissal. Inside the caller's transaction.
+     */
+    public static void expireUpload(JdbcTemplate database, StoredJson json, AuditWriter audit, Jobs jobs, UUID org, UUID project, UUID version) {
+        var error = json.object(Map.of("code", "upload_expired", "message", "The upload was not completed within 24 hours.",
+                "retryable", false));
+        record Expired(UUID uploader, String source, String file) {}
+        var expired = database.query("""
                 UPDATE model_versions SET status = 'failed', error = CAST(? AS jsonb), multipart_id = NULL
-                WHERE id = ? AND status = 'awaiting_upload'
-                """, json.object(Map.of("code", "upload_expired", "message", "The upload was not completed within 24 hours.",
-                        "retryable", false)).toString(), version);
-        if (changed == 1) {
-            audit.record(new RequestContext(null, null, org, null), AuditWriter.ActorKind.SYSTEM, project,
-                    "model_version.failed", "modelVersion", version, json.object(Map.of("code", "upload_expired")));
-        }
+                WHERE id = ? AND status = 'awaiting_upload' RETURNING uploaded_by, source_key, file_name
+                """, (row, index) -> new Expired(row.getObject(1, UUID.class), row.getString(2), row.getString(3)),
+                error.toString(), version);
+        if (expired.isEmpty()) return;
+        var upload = expired.getFirst();
+        UUID job = jobs.refused("parse", org, project, upload.uploader(), "modelVersion", version,
+                ObjectStorage.orgPrefix(org) + "models/" + version + "/" + Ids.newId() + "/",
+                Map.of("modelVersionId", version, "sourceKey", upload.source(), "fileName", upload.file()), error);
+        database.update("UPDATE model_versions SET parse_job_id = ? WHERE id = ?", job, version);
+        audit.record(new RequestContext(null, null, org, null), AuditWriter.ActorKind.SYSTEM, project,
+                "model_version.failed", "modelVersion", version, json.object(Map.of("code", "upload_expired")));
     }
 
     private void event(Project project, UUID actor, String action, String type, UUID subject) {

@@ -5,6 +5,7 @@ import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.RequestContext;
 import com.boqlet.api.model.Models;
 import com.boqlet.api.storage.ObjectStorage;
+import com.boqlet.api.worker.Jobs;
 import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -23,10 +24,11 @@ public class Maintenance {
     private final ObjectStorage storage;
     private final StoredJson json;
     private final AuditWriter audit;
+    private final Jobs jobs;
     private final long purgeHours;
     private final int indexDays;
 
-    Maintenance(JdbcTemplate database, TransactionTemplate transactions, ObjectStorage storage, StoredJson json, AuditWriter audit,
+    Maintenance(JdbcTemplate database, TransactionTemplate transactions, ObjectStorage storage, StoredJson json, AuditWriter audit, Jobs jobs,
                 @Value("${BOQLET_ORG_PURGE_HOURS:24}") long purgeHours,
                 @Value("${BOQLET_RUN_INDEX_DAYS:30}") int indexDays) {
         this.database = database;
@@ -34,6 +36,7 @@ public class Maintenance {
         this.storage = storage;
         this.json = json;
         this.audit = audit;
+        this.jobs = jobs;
         this.purgeHours = Math.clamp(purgeHours, 2, 696);
         this.indexDays = Math.max(1, indexDays);
     }
@@ -121,7 +124,7 @@ public class Maintenance {
         for (var upload : uploads) {
             if (upload.multipart() != null) storage.abort(upload.key(), upload.multipart());
             storage.deletePrefix(ObjectStorage.orgPrefix(upload.org()) + "uploads/" + upload.id() + "/");
-            Models.expireUpload(database, json, audit, upload.org(), upload.project(), upload.id());
+            Models.expireUpload(database, json, audit, jobs, upload.org(), upload.project(), upload.id());
         }
     }
 

@@ -125,7 +125,7 @@ public class Jobs {
 
     /**
      * QA BUG-063: work that was refused before it could be queued (an upload that is not an IFC file, found when
-     * the upload is completed), recorded as a failed job so the refusal is listed and dismissed in "Needs you" like
+     * the upload is completed; an upload not completed within 24 hours), recorded as a failed job so the refusal is listed and dismissed in "Needs you" like
      * every other failure (review C-39). It never ran: no attempt, not metered, no usage event.
      */
     @Transactional(propagation = Propagation.MANDATORY)
