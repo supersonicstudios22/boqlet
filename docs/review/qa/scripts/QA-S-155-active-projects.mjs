@@ -29,7 +29,7 @@ const page = await open(ctx, `/${org.slug}/projects/new`);
 const quota = page.getByTestId("project-quota");
 await quota.waitFor({ timeout: 15_000 });
 const qtext = await quota.innerText();
-t.ok((await quota.getAttribute("data-full")) === "true" && /All 1 active projects/.test(qtext), "the quota shows on New project before the form is sent", qtext);
+t.ok((await quota.getAttribute("data-full")) === "true" && /active projects? .*in use/.test(qtext), "the quota shows on New project before the form is sent", qtext);
 await page.locator("#project-name").fill("Second project (UI)").catch(async () => page.locator("input").first().fill("Second project (UI)"));
 const createBtn = page.getByTestId("create-project");
 t.ok(await createBtn.isDisabled(), "Create is disabled while the plan is full (refused before the request)");

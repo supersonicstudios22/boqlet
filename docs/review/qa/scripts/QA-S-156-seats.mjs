@@ -16,7 +16,7 @@ const page = await open(ctx, `/${org.slug}/settings/members`);
 const quota = page.getByTestId("invite-quota");
 await quota.waitFor({ timeout: 15_000 });
 const qtext = await quota.innerText();
-t.ok((await quota.getAttribute("data-full")) === "true" && /seats of your plan are in use/.test(qtext), "Members shows the seat quota as full", qtext);
+t.ok((await quota.getAttribute("data-full")) === "true" && /seats? .*in use/.test(qtext), "Members shows the seat quota as full", qtext);
 await page.getByTestId("invite-email").fill(qa.email("qa-plan-seat-x"));
 t.ok(await page.getByTestId("invite-submit").isDisabled(), "the invite button is disabled with the reason beside it");
 t.ok(!/All 1 seats/.test(qtext), "the full-seat sentence reads naturally for one seat (not \"All 1 seats\")", qtext);

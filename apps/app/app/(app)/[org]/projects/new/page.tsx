@@ -23,6 +23,7 @@ import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
 import { useOrg } from "@/features/orgs/org-context";
 import { NewProjectGate } from "@/features/projects/new-project-gate";
 import { LIMITS } from "@/lib/limits";
+import { fullQuotaKey } from "@/lib/quota-message";
 
 // Review E-36: the preset pickers load apart from the form (they bring the BoQ setup's controls).
 const NewProjectPresets = dynamic(() => import("@/features/projects/new-project-presets").then((m) => m.NewProjectPresets), { ssr: false });
@@ -139,7 +140,7 @@ function NewProjectForm() {
       {/* Review C-44: the project quota before the form is sent, and the way to free a place. */}
       {projects && (
         <p className={projects.full ? "text-error" : "text-muted-foreground"} data-testid="project-quota" data-full={projects.full}>
-          {projects.full ? t("quotaFull", { used: projects.used, max: projects.max }) : t("quota", { used: projects.used, max: projects.max })}
+          {projects.full ? t(fullQuotaKey(projects, "quotaFull", "quotaOver"), { used: projects.used, max: projects.max }) : t("quota", { used: projects.used, max: projects.max })}
           {projects.full && (
             <>
               {" "}
