@@ -35,7 +35,7 @@ try {
   const msgs = await page.getByTestId("question-message").allInnerTexts();
   t.ok(msgs.every((m) => /^What is [“'"].+[”'"] \((layer )?material\)\?/.test(m)), "questions read in plain words", msgs);
   const affects = await page.getByTestId("question-affects").allInnerTexts();
-  t.ok(affects.length === 2 && affects.every((a) => /Affects Wall, -, 300 mm \(5(\.00)? m²\)/.test(a)), "each question names the line its element feeds, with its quantity (review C-15)", affects);
+  t.ok(affects.length === 2 && affects.every((a) => /Affects Wall, 300 mm \(5(\.00)? m²\)/.test(a)), "each question names the line its element feeds, with its quantity (review C-15)", affects);
   await qa.shot(page, "QA-S-072-questions");
   const qs = await run.questions(est, first.id);
   // Answer each: the first by a one-click candidate, the second through the term picker.
