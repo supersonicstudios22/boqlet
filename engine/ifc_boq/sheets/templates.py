@@ -370,7 +370,7 @@ def write_dictionary(data: dict[str, Any], wb: Any) -> None:
     readme(wb, [
         f"{doc.get('name', '')}: names template",
         "Names: one row per name or pattern in the models and what it means. Leave 'Entry' empty for a new row.",
-        "Match: exact, starts with, contains or regex. Several spellings: separate them with |.",
+        "Match: exact, starts with, contains or regex. Several spellings: separate them with | (a regex is one pattern, kept as written).",
         "Fields: where the name appears (material, type_name, name, ...); empty means material.",
         "Upload the file back on the dictionary's page: you'll see every change before anything is saved.",
     ])
@@ -393,7 +393,7 @@ def read_dictionary(data: dict[str, Any], wb: Any, problems: list[dict[str, Any]
         kind = MATCH_BY_WORD.get(str(row[2] or "exact").strip().lower())
         fields = [f.strip() for f in str(row[3] or "material").split(",") if f.strip()]
         term = str(row[4] or "").strip()
-        if not text.strip():
+        if not text.replace("|", "").strip():
             problems.append({"sheet": "Names", "row": r, "column": "B", "message": "The name or pattern is missing."})
             continue
         if not kind:
@@ -419,7 +419,7 @@ def read_dictionary(data: dict[str, Any], wb: Any, problems: list[dict[str, Any]
         if before and match_cells(before["match"]) == (MATCH_KINDS[kind], text):
             match = before["match"]
         else:
-            values = text.split(" | ") if kind != "regex" else text
+            values = [v.strip() for v in text.split("|") if v.strip()] if kind != "regex" else text
             match = {kind: values if kind == "regex" or len(values) > 1 else values[0]}
         e = dict(before or {"source": "import"}, id=eid, field=fields if len(fields) > 1 else fields[0], match=match, term=term)
         if before is None:

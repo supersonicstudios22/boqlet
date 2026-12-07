@@ -62,3 +62,14 @@ def test_dictionary_template_reads_a_new_row_as_an_imported_entry():
     assert result["problems"] == [], result["problems"]
     assert len(added) == 1 and added[0]["source"] == "import", added
     assert [change["summary"] for change in result["changes"]] == [f"'Baksteen' means {term} (new)"]
+
+
+def test_dictionary_template_splits_spellings_on_the_bar_with_or_without_spaces():
+    """BUG-106: the Read me says 'separate them with |'; spaces around it are not needed."""
+    term = _dictionary_upload([])[2]
+    result, added, _ = _dictionary_upload([[None, "Opeka|Цигла", "exact", "material", term],
+                                           [None, "Tegla | Тегла", "contains", "material", term],
+                                           [None, "^(a|b)$", "regex", "material", term]])
+    assert result["problems"] == [], result["problems"]
+    assert [entry["match"] for entry in added] == [
+        {"exact": ["Opeka", "Цигла"]}, {"contains": ["Tegla", "Тегла"]}, {"regex": "^(a|b)$"}]
