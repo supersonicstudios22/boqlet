@@ -48,8 +48,19 @@ export function PlanRequestsTable({ requests, showOrg, testId }: { requests: Pla
               </TableCell>
             )}
             <TableCell className="whitespace-nowrap">{r.currentPlanId ? t("from", { from: r.currentPlanId, to: r.planName }) : r.planName}</TableCell>
-            <TableCell>{r.requestedBy ? `${r.requestedBy.name}${r.requestedBy.email ? ` (${r.requestedBy.email})` : ""}` : t("unknown")}</TableCell>
-            <TableCell className="max-w-md whitespace-pre-wrap break-words">{r.message ?? ""}</TableCell>
+            {/* BUG-084: the name and the email each on a line of their own, and a narrower message, so the table,
+                its "Close request" button included, fits beside the console's nav at 1440 px. */}
+            <TableCell className="max-w-56 whitespace-normal" data-testid="plan-request-by">
+              {r.requestedBy ? (
+                <span className="flex flex-col">
+                  <span className="break-words">{r.requestedBy.name}</span>
+                  {r.requestedBy.email && <span className="text-muted-foreground [overflow-wrap:anywhere]">{r.requestedBy.email}</span>}
+                </span>
+              ) : (
+                t("unknown")
+              )}
+            </TableCell>
+            <TableCell className="max-w-xs whitespace-pre-wrap break-words">{r.message ?? ""}</TableCell>
             <TableCell className="max-w-xs" data-testid="plan-request-status">
               {r.handledAt && r.closedReason ? (
                 <span className="flex flex-col">
@@ -62,7 +73,7 @@ export function PlanRequestsTable({ requests, showOrg, testId }: { requests: Pla
                 t("open")
               )}
             </TableCell>
-            <TableCell>{!r.handledAt && <CloseRequest request={r} />}</TableCell>
+            <TableCell className="whitespace-nowrap">{!r.handledAt && <CloseRequest request={r} />}</TableCell>
           </TableRow>
         ))}
       </TableBody>
