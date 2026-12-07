@@ -236,9 +236,30 @@ class NativeAuthTest {
         http.perform(delete("/api/v1/sessions/current").cookie(first)).andExpect(status().isForbidden());
         http.perform(signIn(PASSWORD, false).header("Origin", ORIGIN))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("session_active"));
+        // QA BUG-117: the browser asks for the takeover question as an answer (`askTakeover`), so the expected case
+        // is not a failed request in its console. Nothing is opened and the first session is untouched, as with the 409.
+        String firstId = json.readTree(http.perform(get("/api/v1/sessions/current").cookie(first)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).path("id").asText();
+        var asked = new java.util.HashMap<String, Object>(Map.of("email", EMAIL, "password", PASSWORD, "deviceLabel", "Test", "askTakeover", true));
+        http.perform(post("/api/v1/auth/sign-in").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(asked)))
+                .andExpect(status().isOk()).andExpect(header().doesNotExist("Set-Cookie"))
+                .andExpect(jsonPath("$.activeSession.id").value(firstId)).andExpect(jsonPath("$.code").doesNotExist());
+        http.perform(get("/api/v1/me").cookie(first)).andExpect(status().isOk());
+        // QA BUG-117: "is this browser signed in?" is a 200 either way; the session's own routes still answer 401.
+        http.perform(get("/api/v1/auth/session")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.signedIn").value(false)).andExpect(jsonPath("$.session").doesNotExist());
+        http.perform(get("/api/v1/auth/session").cookie(new Cookie("boqlet_session", "x".repeat(43)))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.signedIn").value(false)).andExpect(jsonPath("$.session").doesNotExist());
+        http.perform(get("/api/v1/auth/session").cookie(first)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.signedIn").value(true)).andExpect(jsonPath("$.session.id").value(firstId));
+        http.perform(get("/api/v1/sessions/current")).andExpect(status().isUnauthorized());
         Cookie second = http.perform(signIn(PASSWORD, true).header("Origin", ORIGIN)).andExpect(status().isCreated())
                 .andReturn().getResponse().getCookie("boqlet_session");
         http.perform(get("/api/v1/me").cookie(first)).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("session_replaced"));
+        http.perform(get("/api/v1/auth/session").cookie(first)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.signedIn").value(false)).andExpect(jsonPath("$.session").doesNotExist());
+        http.perform(get("/api/v1/sessions/current").cookie(first)).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("session_replaced"));
 
         String newPassword = "a different long native password";

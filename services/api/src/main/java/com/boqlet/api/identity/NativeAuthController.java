@@ -93,8 +93,29 @@ class NativeAuthController {
         return email;
     }
 
+    /**
+     * QA BUG-117: whether this browser is signed in, as a `200` either way. The app asks it when it starts; the
+     * `401` of `GET /sessions/current` for "nobody is signed in" is an expected answer the browser still logs as a
+     * failed request. The cookie is read exactly as the session filter reads it (the session is found, checked and
+     * marked seen by the same call), so a session this says is there is the one every other route accepts, and one
+     * that ended, expired or was replaced is "not signed in" here and a `401` everywhere else, as before.
+     */
+    @GetMapping("/session")
+    ResponseEntity<Map<String, Object>> sessionState(HttpServletRequest request) {
+        var cookie = org.springframework.web.util.WebUtils.getCookie(request, SessionController.COOKIE);
+        Session session = null;
+        try {
+            if (cookie != null) session = credentials.session(cookie.getValue()).session();
+        } catch (com.boqlet.api.http.ApiException refused) {
+            if (refused.status() != HttpStatus.UNAUTHORIZED) throw refused;
+        }
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(session == null ? Map.of("signedIn", false) : Map.of("signedIn", true, "session", session));
+    }
+
     @PostMapping("/sign-in")
     ResponseEntity<Session> signIn(@RequestBody SignIn body, HttpServletRequest request) {
+        request.setAttribute(SessionConflict.ASK, body.askTakeover());
         String address = NativeCredentials.hash(request.getRemoteAddr());
         credentials.requireUnder("source:" + address, NativeCredentials.FAILURES_PER_SOURCE);
         credentials.requireUnder("source-ok:" + address, NativeCredentials.SUCCESSES_PER_SOURCE);
@@ -187,12 +208,11 @@ class NativeAuthController {
     }
 
     @ExceptionHandler(SessionConflict.class)
-    ResponseEntity<Map<String, Object>> conflict(SessionConflict failure) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).header(HttpHeaders.CACHE_CONTROL, "no-store").body(
-                Map.of("code", "session_active", "message", failure.getMessage(), "activeSession", failure.active));
+    ResponseEntity<Map<String, Object>> conflict(SessionConflict failure, HttpServletRequest request) {
+        return failure.answer(request);
     }
 
-    record SignIn(String email, String password, String deviceLabel, boolean takeover, String code) {}
+    record SignIn(String email, String password, String deviceLabel, boolean takeover, String code, boolean askTakeover) {}
     record SignUp(String email, String locale, String website, Long elapsedMs, String formToken, String challengeResponse) {}
     record Reset(String email) {}
     record Setup(String token, String password, String name, Boolean signIn, String deviceLabel, Boolean acceptTerms,

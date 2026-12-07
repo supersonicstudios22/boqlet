@@ -158,6 +158,13 @@ class EnterpriseSignInTest {
         var again = startAndAuthorize("ana@corp.test", "subject-ana", "/");
         callback(again, again.browser(), false).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("session_active"))
                 .andExpect(jsonPath("$.activeSession.id").isString());
+        // QA BUG-117: asked for as an answer (`askTakeover`) the question is a 200; the state is still good for the takeover.
+        var asking = new LinkedHashMap<String, Object>(Map.of("state", again.state(), "deviceLabel", "Test browser", "askTakeover", true));
+        withBrowser(post("/api/v1/auth/sso/callback").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(asking)), again.browser()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeSession.id").isString()).andExpect(jsonPath("$.code").doesNotExist())
+                .andExpect(jsonPath("$.session").doesNotExist());
+        http.perform(get("/api/v1/me").cookie(anaSession)).andExpect(status().isOk());
         Cookie anaSecond = withBrowser(callbackRequest(again.state(), null, true), again.browser()).andExpect(status().isCreated())
                 .andReturn().getResponse().getCookie("boqlet_session");
         http.perform(get("/api/v1/me").cookie(anaSession)).andExpect(status().isUnauthorized());

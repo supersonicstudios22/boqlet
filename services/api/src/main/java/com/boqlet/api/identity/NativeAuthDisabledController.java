@@ -17,7 +17,7 @@ class NativeAuthDisabledController {
         throw IdentityService.failure(HttpStatus.NOT_FOUND, "native_auth_disabled", "This backend doesn't run native sign-in.");
     }
 
-    @GetMapping("/sign-up")
+    @GetMapping({"/sign-up", "/session"})
     void signUpDisabled() {
         throw IdentityService.failure(HttpStatus.NOT_FOUND, "native_auth_disabled", "This backend doesn't run native sign-in.");
     }

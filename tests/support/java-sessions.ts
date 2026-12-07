@@ -60,12 +60,12 @@ export const emailOf = (token: string) => Buffer.from(token.slice(SIGN_UP.length
  * `POST /auth/sign-in` for the person `token` names: the response, and the cookie it set. A suite
  * signs in far more often from one address than an office does: past the cap, the limits are reset.
  */
-export async function nativeSignIn(token: string, deviceLabel: string, takeover = false): Promise<Response> {
+export async function nativeSignIn(token: string, deviceLabel: string, takeover = false, more: { askTakeover?: boolean } = {}): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(`${apiUrl()}/auth/sign-in`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Origin: appOrigin() },
-      body: JSON.stringify({ email: emailOf(token), password: suitePassword(), deviceLabel, takeover }),
+      body: JSON.stringify({ email: emailOf(token), password: suitePassword(), deviceLabel, takeover, ...more }),
     });
     if (res.status !== 429 || attempt > 0) return res;
     await resetAuthLimits();

@@ -2780,6 +2780,21 @@ paths:
         "204": { description: OK }
 
   # ───────────────────────────── sessions (F01 §10, BR-54) ─────────────────────────────
+  /auth/session:
+    get:
+      tags: [auth]
+      operationId: getSessionState
+      security: []
+      description: >-
+        Whether this browser is signed in, as a `200` either way (QA BUG-117): `signedIn: false` with no session
+        cookie, or one whose session ended, expired or was replaced; `signedIn: true` with the `session`
+        `GET /sessions/current` would give (the cookie is read as on every other route, and the session is marked
+        seen). The app asks it when it starts, so "nobody is signed in" is an answer and not a failed request in
+        the browser's console. It gives no access: every other route still answers `401` without a session, with
+        the code that says why (`unauthenticated`, `session_expired`, `session_replaced`).
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SessionState" } } } }
+        "404": { description: This backend doesn't run native sign-in (`native_auth_disabled`), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /auth/sign-in:
     post:
       tags: [auth]
@@ -2789,7 +2804,9 @@ paths:
         Native sign-in (P50, F01 §10). Checks the password and opens the account's session in one
         step: `201` sets the opaque `boqlet_session` cookie (Secure, HttpOnly, SameSite=Lax, path
         `/api/v1`) and returns the session. `409 session_active` when another session is active,
-        unless `takeover` is true. The request must come from the app's exact origin. Attempts are
+        unless `takeover` is true; with `askTakeover` that question is a `200` with the active session
+        instead (QA BUG-117), and nothing else differs: no session is opened, no cookie is set, and the
+        same request with `takeover: true` signs in. The request must come from the app's exact origin. Attempts are
         throttled per source and per email (`429 auth_throttled`). An address in a verified domain of an
         org that enforces SSO is refused (`403 sso_required`, review D-51): it signs in through
         `POST /auth/sso/start`.
@@ -2805,8 +2822,10 @@ paths:
                 password: { type: string, maxLength: 256 }
                 deviceLabel: { type: string, minLength: 1, maxLength: 120, description: "the session's device; missing, blank or over 120 characters is `400 invalid_body` (gap G-014)" }
                 takeover: { type: boolean, default: false }
+                askTakeover: { type: boolean, default: false, description: "QA BUG-117: answer another active session with `200` (`ActiveSessionQuestion`) instead of `409 session_active`. For a browser, where an expected 409 is logged as a failed request" }
                 code: { type: string, maxLength: 64, description: "review D-47: the authenticator's six digits or a recovery code, for an account with two-step sign-in" }
       responses:
+        "200": { description: "Not signed in: another session is active and the request asked for the question (`askTakeover`). No cookie is set", content: { application/json: { schema: { $ref: "#/components/schemas/ActiveSessionQuestion" } } } }
         "201": { description: Signed in; the session cookie is set, content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { description: "Wrong email or password (`unauthenticated`); review D-47: the password is right and the account has two-step sign-in: no code (`mfa_required`) or a wrong one (`mfa_invalid`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -3053,7 +3072,8 @@ paths:
         (`email_verified` not false). The account is found by the provider's subject, else by email, else made (just-in-time
         provisioning); an account not yet in the org joins it with the connection's default role (the plan's seats are
         checked, `402 limit_reached`); someone SCIM deprovisioned is refused (`403 sso_deprovisioned`). The session opens
-        as on `POST /auth/sign-in`: `201` sets `boqlet_session`; `409 session_active` when another session is active, and
+        as on `POST /auth/sign-in`: `201` sets `boqlet_session`; `409 session_active` when another session is active (a
+        `200` with the active session for a request with `askTakeover`, QA BUG-117), and
         the same `state` with `takeover: true` replaces it within the ten minutes (the code is used once). An account with
         two-step sign-in gives its own code too (gap G-007, D300: the identity provider proves who the person is, not the
         account's second factor): without `mfaCode` the answer is `401 mfa_required` and no session opens; the same
@@ -3064,6 +3084,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/SsoCallbackRequest" } } }
       responses:
+        "200": { description: "Not signed in: another session is active and the request asked for the question (`askTakeover`). No cookie is set", content: { application/json: { schema: { $ref: "#/components/schemas/ActiveSessionQuestion" } } } }
         "201": { description: Signed in; the session cookie is set, content: { application/json: { schema: { $ref: "#/components/schemas/SsoSignedIn" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { description: "gap G-007: the account has two-step sign-in: no `mfaCode` (`mfa_required`) or a wrong one (`mfa_invalid`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -4101,6 +4122,19 @@ components:
           required: [activeSession]
           properties:
             activeSession: { $ref: "#/components/schemas/Session" }
+    ActiveSessionQuestion:
+      type: object
+      description: "The takeover question as an answer (QA BUG-117): what `409 session_active` carries, for a sign-in sent with `askTakeover`."
+      required: [activeSession]
+      properties:
+        activeSession: { $ref: "#/components/schemas/Session" }
+    SessionState:
+      type: object
+      description: "`GET /auth/session` (QA BUG-117)."
+      required: [signedIn]
+      properties:
+        signedIn: { type: boolean }
+        session: { $ref: "#/components/schemas/Session", description: "present when `signedIn`" }
 
     # ── line edits import, preset templates ──
     EditsImportReport:
@@ -4666,6 +4700,7 @@ components:
         code: { type: string, maxLength: 4000, description: "the authorization code; may be left out only on a takeover retry" }
         deviceLabel: { type: string, maxLength: 120 }
         takeover: { type: boolean, default: false }
+        askTakeover: { type: boolean, default: false, description: "as on `POST /auth/sign-in` (QA BUG-117): another active session is a `200` (`ActiveSessionQuestion`), not `409 session_active`" }
         mfaCode: { type: string, maxLength: 64, description: "gap G-007: the account's authenticator code or a recovery code, after `401 mfa_required`" }
     SsoSignedIn:
       type: object

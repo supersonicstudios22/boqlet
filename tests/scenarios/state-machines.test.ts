@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advanceClock, advanceDays, hasTestClock, resetClock, serverNow } from "../support/clock";
-import { client } from "../support/env";
+import { API_URL, client } from "../support/env";
+import { credentials, nativeSignIn } from "../support/java-sessions";
 import { inSession, signUp, uniqueEmail, type TestUser } from "../support/users";
 
 /**
@@ -47,8 +48,23 @@ describe("Session (BR-54, F01 §10)", () => {
     const second = await open(person, "Firefox on Linux");
     expect(second.response.status).toBe(409);
     expect(second.error).toMatchObject({ code: "session_active", activeSession: { id: first.data!.id, deviceLabel: "Chrome on Windows" } });
+    // QA BUG-117: asked for as an answer (`askTakeover`, as the app's browser asks), the question is a 200 with the
+    // same session; nothing is opened and no cookie is set.
+    const asked = await nativeSignIn(person.token, "Firefox on Linux", false, { askTakeover: true });
+    expect(asked.status).toBe(200);
+    expect(asked.headers.get("set-cookie")).toBeNull();
+    expect(await asked.json()).toEqual({ activeSession: expect.objectContaining({ id: first.data!.id, deviceLabel: "Chrome on Windows" }) });
     // Giving up changes nothing for the first browser.
     expect((await client(inFirst.token).GET("/sessions/current")).data).toMatchObject({ status: "active" });
+    // QA BUG-117: "is this browser signed in?" is a 200 either way, with the session the cookie is for.
+    const state = async (cookie?: string) => {
+      const res = await fetch(`${API_URL}/auth/session`, { headers: (cookie ? { Cookie: cookie } : {}) as Record<string, string> });
+      expect(res.status).toBe(200);
+      return (await res.json()) as { signedIn: boolean; session?: { id: string } };
+    };
+    const firstCookie = (await credentials(inFirst.token)).cookie!;
+    expect(await state(firstCookie)).toMatchObject({ signedIn: true, session: { id: first.data!.id } });
+    expect(await state()).toEqual({ signedIn: false });
     // The first browser asking again is not a second sign-in.
     expect((await client(inFirst.token).POST("/sessions", { body: { deviceLabel: "Chrome on Windows" } })).response.status).toBe(201);
 
@@ -58,6 +74,7 @@ describe("Session (BR-54, F01 §10)", () => {
     const replaced = await client(inFirst.token).GET("/me");
     expect(replaced.response.status).toBe(401);
     expect(replaced.error).toMatchObject({ code: "session_replaced" });
+    expect(await state(firstCookie)).toEqual({ signedIn: false });
     expect((await client(inSecond.token).GET("/me")).response.status).toBe(200);
 
     // Signing out ends it: the next sign-in needs no takeover.

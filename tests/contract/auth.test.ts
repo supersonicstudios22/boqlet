@@ -67,6 +67,17 @@ describe("native sign-in (P50)", () => {
     }
   });
 
+  // QA BUG-117: the app's "is anyone signed in?" is an answer, not a 401 the browser logs as a failed request.
+  it("GET /auth/session answers 200 signedIn false without a session, or with a cookie that is none", async () => {
+    for (const headers of [{}, { Cookie: `boqlet_session=${"x".repeat(43)}` }] as Record<string, string>[]) {
+      const res = await fetch(API_URL + "/auth/session", { headers });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ signedIn: false });
+    }
+    // It gives no access: the session's own route still refuses.
+    expect((await fetch(API_URL + "/sessions/current")).status).toBe(401);
+  });
+
   it("an unsafe request from another origin answers 403 invalid_origin", async () => {
     const res = await fetch(API_URL + "/orgs", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://elsewhere.example" }, body: "{}" });
     expect(res.status).toBe(403);

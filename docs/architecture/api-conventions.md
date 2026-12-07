@@ -27,12 +27,14 @@ checks part of them (`tests/contract`, docs/testing/README.md).
   (`BOQLET_APP_URL`), otherwise they are refused. It is the only sign-in (D209): a bearer token
   signs nobody in, and a request with only one is `401 unauthenticated`.
 - `POST /auth/sign-in` answers `409 session_active` when the account is open elsewhere; retry with
-  `takeover: true` (BR-54). After sign-in the app binds to that session with `POST /sessions`, which
+  `takeover: true` (BR-54); a sign-in sent with `askTakeover` gets the question as a `200` with the active
+  session instead (QA BUG-117, D321: a browser logs an expected 409 as a failed request). After sign-in the app binds to that session with `POST /sessions`, which
   answers it.
 - In `openapi.yaml` (C07, C103): the security scheme `session` (cookie `boqlet_session`) is required on
   every secured operation; SCIM's operations take the org's `scim` token instead.
 - Public endpoints (`security: []`): `POST /auth/sign-in`, `POST /auth/set-password`, `POST /auth/setup-link`,
-  `POST /auth/sign-up`, `POST /auth/password-reset`, `GET /auth/sign-up`, `GET /plans`, invitation
+  `POST /auth/sign-up`, `POST /auth/password-reset`, `GET /auth/sign-up`, `GET /auth/session` (whether the browser
+  is signed in, a `200` either way; it gives no access, D321), `GET /plans`, invitation
   previews by token, `GET /legal/{kind}` (the terms and privacy notice, review D-10), `GET /support` (D-11),
   `/public/shares/{token}/*` (F18) and the billing webhook. `tests/contract/auth.test.ts` checks that every other operation answers `401`
   without a session.

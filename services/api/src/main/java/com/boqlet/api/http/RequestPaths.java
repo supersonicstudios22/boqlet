@@ -22,12 +22,15 @@ public final class RequestPaths {
     /**
      * The routes anyone may read without a session (permissions.md): `/plans`, `/public/*`,
      * `/invitations/*`, `/legal/*` (the terms and privacy notice, review D-10), `/support` (D-11). HEAD is a GET without the body (RFC 9110), so it is public too (TF-083).
+     * `/auth/session` (QA BUG-117) is read without a session too: it says whether the browser's cookie is one, and
+     * reads the cookie itself.
      */
     public static boolean publicRead(HttpServletRequest request) {
         String method = request.getMethod();
         if (!"GET".equals(method) && !"HEAD".equals(method)) return false;
         String path = of(request);
-        return path.equals("/api/v1/plans") || path.equals("/api/v1/auth/sign-up") || path.startsWith("/api/v1/public/")
+        return path.equals("/api/v1/plans") || path.equals("/api/v1/auth/sign-up") || path.equals("/api/v1/auth/session")
+                || path.startsWith("/api/v1/public/")
                 || path.startsWith("/api/v1/invitations/") || path.startsWith("/api/v1/legal/")
                 || path.equals("/api/v1/support");
     }

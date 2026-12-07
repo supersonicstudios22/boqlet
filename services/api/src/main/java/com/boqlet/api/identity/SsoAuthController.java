@@ -72,6 +72,7 @@ class SsoAuthController {
                 || (body.mfaCode() != null && body.mfaCode().length() > 64)) {
             throw IdentityService.failure(HttpStatus.BAD_REQUEST, "invalid_body", "The sign-in answer is malformed.");
         }
+        request.setAttribute(SessionConflict.ASK, Boolean.TRUE.equals(body.askTakeover()));
         var cookie = WebUtils.getCookie(request, BROWSER_COOKIE);
         SsoSignIn.Completed completed;
         try {
@@ -116,11 +117,10 @@ class SsoAuthController {
     }
 
     @ExceptionHandler(SessionConflict.class)
-    ResponseEntity<Map<String, Object>> conflict(SessionConflict failure) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).header(HttpHeaders.CACHE_CONTROL, "no-store").body(
-                Map.of("code", "session_active", "message", failure.getMessage(), "activeSession", failure.active));
+    ResponseEntity<Map<String, Object>> conflict(SessionConflict failure, HttpServletRequest request) {
+        return failure.answer(request);
     }
 
     record Start(String email, String returnTo) {}
-    record Callback(String state, String code, String deviceLabel, Boolean takeover, String mfaCode) {}
+    record Callback(String state, String code, String deviceLabel, Boolean takeover, String mfaCode, Boolean askTakeover) {}
 }

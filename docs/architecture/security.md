@@ -115,7 +115,9 @@ domain, connects the org's identity provider (OpenID Connect) and may give it a 
 **One active session per account** (BR-54) is enforced by the backend: a `sessions` row is
 created at sign-in, its id travels in the `boqlet_session` cookie, and every request checks it is
 the user's active session. A second sign-in gets `409 session_active` with the active session's
-details and may retry with `takeover: true`; takeover marks the old row `replaced` and publishes
+details and may retry with `takeover: true` (the app sends `askTakeover` and gets the same question as a `200`,
+and asks `GET /auth/session` whether it is signed in, so neither expected answer is a failed request in the
+browser; no access comes with either, D321); takeover marks the old row `replaced` and publishes
 `session.revoked` on that user's SSE channel. Sessions expire after the platform's idle time (12 hours
 by default, Settings in the admin console), or an org's shorter one for its members (the shortest of
 a person's orgs): every check uses the SQL function `session_idle(user)` (V30, review D-13); expired

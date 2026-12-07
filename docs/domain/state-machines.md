@@ -143,7 +143,9 @@ stateDiagram-v2
 ```
 
 - A sign-in while another session is `active` returns `409 session_active` until the user
-  confirms the takeover. A replaced session's next request returns `401 session_replaced`.
+  confirms the takeover (a `200` with the active session for a sign-in sent with `askTakeover`, as the app
+  sends it: the same question, nothing opened). A replaced session's next request returns `401 session_replaced`;
+  `GET /auth/session` says `signedIn: false` for it.
 
 ## ShareLink
 
