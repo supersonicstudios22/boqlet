@@ -76,8 +76,10 @@ if (only.includes("3")) {
   // Rerun fix: the sheet groups thousands with a (narrow) space and prints the engine's display value as is.
   const flat = sheet.replace(/[\s   ]/g, "");
   const shownFt2 = wall.display?.quantity;
-  t.ok(wall.display?.unit === "ft2" && Math.abs(shownFt2 - ft2) < 1e-5, `the brick wall's ${wall.quantity} m² is ${ft2.toFixed(6)} ft² in the run (exact factor 0.3048²)`, { display: wall.display, ft2 });
+  // BUG-064 (D315): converted with the exact factor, then rounded as the metric quantity reads (its decimals, at least two)
   const dec = (x) => (String(x).split(".")[1] ?? "").length;
+  const places = Math.max(2, dec(wall.quantity));
+  t.ok(wall.display?.unit === "ft2" && Math.abs(shownFt2 - ft2) <= 0.5 * 10 ** -places + 1e-9, `the brick wall's ${wall.quantity} m² is ${ft2.toFixed(places)} ft² in the run (exact factor 0.3048², rounded as the metric line)`, { display: wall.display, ft2 });
   t.ok(dec(shownFt2) <= Math.max(2, dec(wall.quantity)), "the imperial quantity is rounded like its metric line (not six decimals)", { metric: wall.quantity, imperial: shownFt2 });
   t.ok(!/\bm²|\bm2\b|\bm³/.test(sheet.replace(/metric/gi, "")), "no metric units left in the imperial sheet", (sheet.match(/.{20}\bm[²³2]\b.{10}/g) ?? []).slice(0, 4));
   await qa.shot(page, "QA-S-068-imperial-sheet");
