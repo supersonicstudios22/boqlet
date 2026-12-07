@@ -95,7 +95,8 @@ public class Library {
         visible(preset, actor);
         return database.query("""
                 SELECT pr.id AS project_id, pr.name AS project_name, b.id AS boq_id, b.name AS boq_name,
-                    r.id AS revision_id, r.label, r.status, v.number, (m.role IN ('owner','admin') OR pm.role IS NOT NULL) AS member
+                    r.id AS revision_id, r.label, r.status, v.number,
+                    (m.role IN ('owner','admin') OR pm.role IS NOT NULL OR (pr.sample AND m.role = 'library_editor')) AS member
                 FROM boq_revisions r JOIN boqs b ON b.id = r.boq_id JOIN projects pr ON pr.id = b.project_id
                 JOIN orgs o ON o.id = pr.org_id AND o.status <> 'deleting'
                 JOIN memberships m ON m.org_id = pr.org_id AND m.user_id = ?

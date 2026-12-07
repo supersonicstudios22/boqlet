@@ -19,15 +19,20 @@ import static com.boqlet.contract.model.ProjectRole.*;
 
 @Service
 public class ProjectAccess {
-    /** The projects one user may open (one parameter: the user): owners and admins every one of their orgs', others theirs. */
+    /**
+     * The projects one user may open (one parameter: the user): owners and admins every one of their orgs', others
+     * theirs. A library editor also opens the org's sample projects, as a viewer when they have no role there
+     * (D319, QA BUG-025): the setup wizard and the Library preview on the sample, and they may run both.
+     */
     private static final String VISIBLE = """
             FROM projects p JOIN orgs o ON o.id = p.org_id
             JOIN memberships m ON m.org_id = p.org_id AND m.user_id = ?
             LEFT JOIN project_members pm ON pm.project_id = p.id AND pm.user_id = m.user_id
-            WHERE o.status <> 'deleting' AND (m.role IN ('owner', 'admin') OR pm.role IS NOT NULL)
+            WHERE o.status <> 'deleting' AND (m.role IN ('owner', 'admin') OR pm.role IS NOT NULL
+                OR (p.sample AND m.role = 'library_editor'))
             """;
     private static final String READ = """
-            SELECT p.*, CASE WHEN m.role IN ('owner', 'admin') THEN 'lead' ELSE pm.role END AS effective_role,
+            SELECT p.*, CASE WHEN m.role IN ('owner', 'admin') THEN 'lead' ELSE coalesce(pm.role, 'viewer') END AS effective_role,
                    coalesce((SELECT max(a.created_at) FROM audit_events a WHERE a.project_id = p.id), p.updated_at) AS activity
             """ + VISIBLE;
     /**

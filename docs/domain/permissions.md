@@ -15,7 +15,7 @@ permission keys are computed in `services/api/src/main/java/com/boqlet/api/proje
 org checks use `OrgAccess` (billing owner only; usage and settings owner and admin; setup owner,
 admin and library editor; making someone owner, owner only). A library editor reads, without a project role, a
 preset's use in every project, the answers across projects (and promotes from them) and the Library's part of the
-org audit; the projects themselves stay hidden (`404`) unless they are on them (review D-26, LEAD-005, LEAD-018). Members with no project role get
+org audit; the projects themselves stay hidden (`404`) unless they are on them (review D-26, LEAD-005, LEAD-018), except the org's sample projects, which they open as a viewer so the setup wizard and the Library can preview on them (D319). Members with no project role get
 `404`. Approvers confirm only with approval on; four-eyes answers `403 four_eyes`. The platform
 role is `users.platform_role = 'admin'`. **Vendor users** exist with the pricing module (WP-D16): a person with a
 boqlet account and a vendor profile (`pricing.vendor_profiles`), signed in with the same native sign-in and session as
