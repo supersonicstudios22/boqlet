@@ -12,9 +12,14 @@
  "layer": "stack",
  "parse": {
   "S14": {
-   "job": "deduplicated",
+   "job": "failed",
    "versionStatus": "failed",
-   "error": null
+   "error": {
+    "code": "not_ifc",
+    "message": "The file is missing its IFC or IFCZIP header.",
+    "retryable": false,
+    "details": {}
+   }
   }
  },
  "outcome": "parse_failed",
