@@ -708,6 +708,7 @@
     },
     "defaultUnit": "Unit for rows without one",
     "stats": "{lines, plural, one {# line} other {# lines}} to add ({toConfirm} to confirm later); {skipped, plural, one {# heading or blank row} other {# headings or blank rows}} skipped.",
+    "existing": "{existing, plural, one {# row is} other {# rows are}} already in this BoQ as manual lines and left out, so the same file adds nothing twice.",
     "problem": "Row {row}: {message}",
     "moreProblems": "… and {n} more rows that can't be read",
     "toConfirm": "to confirm",

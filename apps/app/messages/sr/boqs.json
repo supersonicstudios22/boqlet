@@ -708,6 +708,7 @@
     },
     "defaultUnit": "Jedinica mere za redove bez nje",
     "stats": "{lines, plural, one {# stavka} few {# stavke} other {# stavki}} za dodavanje ({toConfirm} za potvrdu kasnije); {skipped, plural, one {preskočen je # naslov ili prazan red} few {preskočena su # naslova ili prazna reda} other {preskočeno je # naslova ili praznih redova}}.",
+    "existing": "{existing, plural, one {# red je već u ovom predmeru kao ručna stavka i izostavljen je} few {# reda su već u ovom predmeru kao ručne stavke i izostavljena su} other {# redova je već u ovom predmeru kao ručne stavke i izostavljeno je}}, pa ista datoteka ništa ne dodaje dvaput.",
     "problem": "Red {row}: {message}",
     "moreProblems": "… i još {n} redova koji se ne mogu pročitati",
     "toConfirm": "za potvrdu",

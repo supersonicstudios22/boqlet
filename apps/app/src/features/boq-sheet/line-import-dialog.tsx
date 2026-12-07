@@ -275,6 +275,8 @@ export function LineImportDialog({ boqId, system, onClose, onAdded }: { boqId: s
             {built && (
               <div className="flex flex-col gap-2 border-t border-border pt-3" data-testid="line-import-result">
                 <p>{t("stats", { lines: built.stats.lines, toConfirm: built.stats.toConfirm, skipped: built.stats.skipped })}</p>
+                {/* QA BUG-032 (contract C125): rows the BoQ already has as manual lines are left out, and said so. */}
+                {(built.stats.existing ?? 0) > 0 && <p data-testid="line-import-existing">{t("existing", { existing: built.stats.existing ?? 0 })}</p>}
                 {built.problems.length > 0 && (
                   <ul className="list-disc rounded-[var(--radius)] border-l-2 border-attention py-1 pl-6" data-testid="line-import-problems">
                     {built.problems.slice(0, 20).map((p) => (
