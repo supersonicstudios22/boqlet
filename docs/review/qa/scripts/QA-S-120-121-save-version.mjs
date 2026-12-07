@@ -64,13 +64,15 @@ const early = qa.sql(`SELECT j.status FROM exports e JOIN jobs j ON j.id = e.job
 if (early !== "succeeded") {
   // The frozen file is still being written (the engine queue is shared): what does the Versions tab say?
   ctx.qa.clear();
-  await row.getByTestId("version-excel").click();
-  await qa.sleep(2500);
-  const alert = await page.locator('[data-testid="saved-versions"] [role="alert"]').allTextContents();
+  // BUG-118: the row reads "Writing the Excel…" and offers no download until the job has written the file.
+  await page.waitForFunction(() => { const c = document.querySelector('[data-testid="saved-version"][data-label="A"] [data-testid="version-excel-state"]'); return c && c.getAttribute("data-state") !== "reading"; }, null, { timeout: 20_000 }).catch(() => {});
+  const state = await row.getByTestId("version-excel-state").getAttribute("data-state").catch(() => null);
+  const offered = await row.getByTestId("version-excel").count();
+  const jobNow = qa.sql(`SELECT j.status FROM exports e JOIN jobs j ON j.id = e.job_id WHERE e.id = ${qa.quote(exportId)}`);
   const notes = ctx.qa.problems();
-  console.log(`INFO download before the frozen Excel is written (job ${early}): alert ${JSON.stringify(alert)}; console ${JSON.stringify(notes.map((p) => p.text))}`);
-  t.ok(notes.length === 0, "UI: Download before the frozen Excel is written gives no 404 in the console", notes.map((p) => p.text));
-  t.ok(alert.join(" ").length > 0 && !/not found/i.test(alert.join(" ")), "UI: Download before the frozen Excel is written explains it is not ready", alert);
+  console.log(`INFO before the frozen Excel is written (job ${early}, now ${jobNow}): the row is "${state}"; console ${JSON.stringify(notes.map((p) => p.text))}`);
+  t.ok(notes.length === 0, "UI: before the frozen Excel is written there is no failed request in the console", notes.map((p) => p.text));
+  t.ok((state === "writing" && offered === 0) || jobNow === "succeeded", "UI: before the frozen Excel is written the row says so and offers no download (BUG-118)", { state, offered, jobNow });
   ctx.qa.clear();
 }
 const ex = await v.waitExport(owner, exportId);
