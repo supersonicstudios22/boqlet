@@ -22,6 +22,8 @@ export interface EditorProps<D = unknown> {
   onChange: (doc: D) => void;
   /** Rule-set patches: the parent as the engine flattens it. */
   parent: RuleSet | null;
+  /** Rule-set patches: the parent's version, named to the engine where it must know the parent's slots (BUG-128). */
+  parentVersionId?: string | null;
   /** The Settings question to open (`?question=<slot>`, from "How it is calculated"). */
   question?: string | null;
   /** Save pending edits and load the draft again: an id rename writes the draft on the server (review D-35b). */
@@ -76,7 +78,7 @@ export function PresetEditor({ preset, draft, editable, question }: { preset: Pr
       )}
       {/* Review E-34: the controls are disabled one by one, not by a disabled fieldset (N-68, DEC-185). */}
       <ReadOnlyRegion readOnly={!editable} data-testid="preset-editor-body">
-        <Editor preset={preset} doc={draft.doc} onChange={(d) => draft.setDoc(d)} parent={draft.parent} question={question} draft={draft} />
+        <Editor preset={preset} doc={draft.doc} onChange={(d) => draft.setDoc(d)} parent={draft.parent} parentVersionId={draft.parentVersionId} question={question} draft={draft} />
       </ReadOnlyRegion>
       <Dialog open={draft.conflict}>
         <DialogContent data-testid="draft-conflict" showCloseButton={false}>

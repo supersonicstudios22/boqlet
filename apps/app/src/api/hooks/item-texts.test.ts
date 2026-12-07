@@ -35,4 +35,11 @@ describe("item texts through the engine (review B-13)", () => {
     expect(await renamePresetParam({ params: { a: {} } }, "a", "depth")).toEqual({ params: { depth: {} } });
     expect(post).toHaveBeenCalledWith("/presets/rename-param", { body: { doc: { params: { a: {} } }, from: "a", to: "depth" } });
   });
+
+  // QA BUG-128 (contract C122): the parent's slots are known to the engine only when its version is named.
+  it("a slot rename in a rule set that extends another names the parent's version", async () => {
+    post.mockResolvedValueOnce({ data: { doc: { extends: "base", params: { depth: {} } }, changes: 1 } });
+    await renamePresetParam({ extends: "base", params: { a: {} } }, "a", "depth", "version-1");
+    expect(post).toHaveBeenLastCalledWith("/presets/rename-param", { body: { doc: { extends: "base", params: { a: {} } }, from: "a", to: "depth", parentVersionIds: ["version-1"] } });
+  });
 });

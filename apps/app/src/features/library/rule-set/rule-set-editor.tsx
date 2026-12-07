@@ -40,7 +40,7 @@ type AdvancedTab = "about" | "setup" | "json";
 
 const live = <T,>(rows: Row<T>[]) => rows.filter((r) => r.status !== "removed").map((r) => r.entry);
 
-export function RuleSetEditor({ preset, doc, onChange, parent, question, draft }: EditorProps<OurRuleType>) {
+export function RuleSetEditor({ preset, doc, onChange, parent, parentVersionId, question, draft }: EditorProps<OurRuleType>) {
   const t = useTranslations("ruleSetEditor");
   const story = useStoryText();
   /** How many of each kind the model has; there is no model in the Library until preview (FE-025). */
@@ -197,7 +197,7 @@ export function RuleSetEditor({ preset, doc, onChange, parent, question, draft }
               ]}
             />
             {advanced === "about" && <Overview doc={doc} onChange={onChange} slots={slots} parent={parent} />}
-            {advanced === "setup" && <QuestionSetup doc={doc} onChange={onChange} parent={parent} slots={slots} usage={usage} ruleLabel={ruleLabel} onOpenRule={openRule} />}
+            {advanced === "setup" && <QuestionSetup doc={doc} onChange={onChange} parent={parent} parentVersionId={parentVersionId} slots={slots} usage={usage} ruleLabel={ruleLabel} onOpenRule={openRule} />}
             {advanced === "json" && <JsonTab value={doc} onChange={onChange} />}
           </div>
         )}

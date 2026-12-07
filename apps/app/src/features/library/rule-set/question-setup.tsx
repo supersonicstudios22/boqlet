@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import type { OurRuleType, Param, RuleSection, RuleSet } from "@ifc-boq/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { isApiError } from "@/api/errors";
 import { renamePresetParam } from "@/api/hooks/item-texts";
 import { isPatch, move, put, removeAt, renameChoiceOption, replaceAt, slug, uniqueId } from "../shared/doc";
 import { ExprInput, Field, LazyText, Num, RowList, Section, Select, Text, TextArea, ToggleChips, linkButton, matches, useFmtParam, type RowInfo } from "../shared/fields";
@@ -32,6 +33,8 @@ interface Props {
   doc: OurRuleType;
   onChange: (d: OurRuleType) => void;
   parent: RuleSet | null;
+  /** The parent's version, named to the engine on a slot rename so it knows the parent's slots (QA BUG-128). */
+  parentVersionId?: string | null;
   slots: Slots;
   usage: Record<string, string[]>;
   ruleLabel: (id: string) => string;
@@ -40,7 +43,7 @@ interface Props {
 
 const BADGE_TONE: Partial<Record<QuestionStatus, NonNullable<RowInfo["badge"]>["tone"]>> = { inherited: "inherited", answered: "changed", redefined: "changed", new: "new" };
 
-export function QuestionSetup({ doc, onChange, parent, slots, usage, ruleLabel, onOpenRule }: Props) {
+export function QuestionSetup({ doc, onChange, parent, parentVersionId, slots, usage, ruleLabel, onOpenRule }: Props) {
   const t = useTranslations("ruleSetEditor.setup");
   const fmt = useFmtParam();
   const patch = isPatch(doc);
@@ -102,6 +105,7 @@ export function QuestionSetup({ doc, onChange, parent, slots, usage, ruleLabel, 
               doc={doc}
               onChange={onChange}
               parent={parent}
+              parentVersionId={parentVersionId}
               slots={slots}
               sections={sections}
               usage={usage[sel] ?? []}
@@ -121,11 +125,12 @@ export function QuestionSetup({ doc, onChange, parent, slots, usage, ruleLabel, 
 /** Drop keys whose value is undefined (spread `keep` below). */
 const clean = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
 
-function QuestionForm({ name, doc, onChange, parent, slots, sections, usage, ruleLabel, onOpenRule, onSelect }: {
+function QuestionForm({ name, doc, onChange, parent, parentVersionId, slots, sections, usage, ruleLabel, onOpenRule, onSelect }: {
   name: string;
   doc: OurRuleType;
   onChange: (d: OurRuleType) => void;
   parent: RuleSet | null;
+  parentVersionId?: string | null;
   slots: Slots;
   sections: RuleSection[];
   usage: string[];
@@ -155,12 +160,14 @@ function QuestionForm({ name, doc, onChange, parent, slots, sections, usage, rul
     if (slots[to]) return setNameError(t("nameTaken", { name: to }));
     setNameError(null);
     // The engine parses every expression, so "a" in a string literal stays (review B-13, FM-42).
-    renamePresetParam(doc, name, to).then(
+    // A patch names its parent's version, so the engine refuses a parent's slot too (QA BUG-128): `slots` above
+    // holds the parent's only once it has loaded.
+    renamePresetParam(doc, name, to, patch ? parentVersionId : null).then(
       (renamed) => {
         onChange(renamed);
         onSelect(to);
       },
-      () => setNameError(t("renameFailed")),
+      (error: unknown) => setNameError(isApiError(error) && error.code === "id_taken" ? t("nameTaken", { name: to }) : t("renameFailed")),
     );
   };
   const changeType = (type: Param["type"]) => {

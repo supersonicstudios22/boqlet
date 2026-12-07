@@ -61,9 +61,13 @@ export function useItemTextSample(item: ItemTextRequest | null) {
   });
 }
 
-/** A rule set's slot renamed by the engine, which parses the expressions (FM-42); nothing is saved. */
-export async function renamePresetParam<T extends object>(doc: T, from: string, to: string): Promise<T> {
-  const { data, error } = await api.POST("/presets/rename-param", { body: { doc, from, to } });
+/**
+ * A rule set's slot renamed by the engine, which parses the expressions (FM-42); nothing is saved. A rule set that
+ * extends another names its parent version, so a rename onto one of the parent's slots is refused (`409 id_taken`,
+ * QA BUG-128, contract C122): without it the engine knows the document's own slots only.
+ */
+export async function renamePresetParam<T extends object>(doc: T, from: string, to: string, parentVersionId?: string | null): Promise<T> {
+  const { data, error } = await api.POST("/presets/rename-param", { body: { doc, from, to, ...(parentVersionId ? { parentVersionIds: [parentVersionId] } : {}) } });
   if (error || !data) throw error ?? new Error("rename_param");
   return data.doc as T;
 }

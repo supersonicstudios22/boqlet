@@ -29,6 +29,8 @@ export interface Draft<D> {
   problems: string[];
   /** For a rule-set patch: the parent as the engine flattens it; null while loading or for other kinds. */
   parent: RuleSet | null;
+  /** The version of the parent this draft extends (what `checkPreset` and a slot rename name); null for others. */
+  parentVersionId: string | null;
   /** Someone saved the draft after this tab read it (409 `draft_conflict`): reload theirs or overwrite. */
   conflict: boolean;
   reload: () => Promise<void>;
@@ -192,6 +194,7 @@ export function useDraft<D>(preset: Preset): Draft<D> {
     status,
     problems,
     parent,
+    parentVersionId: preset.kind === "rule_set" ? (extendsVersionId ?? null) : null,
     conflict,
     reload,
     saves,
