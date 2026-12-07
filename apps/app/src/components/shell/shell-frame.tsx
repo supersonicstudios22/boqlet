@@ -35,7 +35,9 @@ export function ShellFrame({ org, children }: { org: string; children: ReactNode
       <div id="skip-links" className="contents" />
       {/* Sticky: the top bar stays in view on every page that scrolls (review C-01). */}
       <header className="sticky top-0 z-30 flex min-w-0 items-center gap-2 border-b border-border bg-background px-4 sm:gap-4 lg:col-span-2">
-        <NavMenu org={org} />
+        <NavMenu>
+          <LeftNav org={org} />
+        </NavMenu>
         <Link href={`/${org}`} aria-label={t("home", { appName: APP_NAME })} data-testid="wordmark">
           <Wordmark />
         </Link>

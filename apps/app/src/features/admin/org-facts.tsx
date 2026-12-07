@@ -86,7 +86,7 @@ export function SettingsList({ settings }: { settings: Values | undefined }) {
   // A setting that is a record of plain values (the number format) is listed part by part, as the settings page does.
   const rows = Object.entries(settings ?? {}).flatMap(([k, v]): [string, unknown][] => (k === "numberFormat" && isRecord(v) ? Object.entries(v).map(([part, pv]) => [`${k}.${part}`, pv]) : [[k, v]]));
   return (
-    <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1" data-testid="admin-org-settings">
+    <dl className="grid grid-cols-[fit-content(60%)_minmax(0,1fr)] gap-x-6 gap-y-1 break-words" data-testid="admin-org-settings">
       {rows.map(([k, v]) => (
         <div key={k} className="contents" data-testid={`admin-setting-${k}`}>
           <dt className="text-muted-foreground">{FIELD_LABELS[k] ? ts(FIELD_LABELS[k]) : t.has(`settingNames.${k}`) ? t(`settingNames.${k}`) : k}</dt>

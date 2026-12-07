@@ -68,3 +68,13 @@ describe("TF-149, TF-168, TF-171, TF-172 widths", () => {
     expect(src("src/features/viewer/model-viewer.tsx")).toMatch(/min-w-0 flex-1 overflow-hidden/);
   });
 });
+
+describe("BUG-098 the admin console on a phone", () => {
+  it("the sections fold into the top bar's menu below 1024 px, as the org's navigation does", () => {
+    const shell = src("src/features/admin/admin-shell.tsx");
+    expect(shell).toContain('className="hidden border-r border-border lg:block"');
+    expect(shell).toContain("<NavMenu>{nav}</NavMenu>");
+    expect(shell).toContain("grid-cols-1 grid-rows-[48px_1fr] lg:grid-cols-[208px_1fr]");
+    expect(shell).not.toContain('"grid min-h-dvh grid-cols-[208px_1fr]');
+  });
+});

@@ -276,8 +276,9 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
           {keys.map(({ key }) => {
             const entry = draft.entitlements[key]!;
             return (
-              <div key={key} className="grid grid-cols-[1fr_8rem_9rem] items-center gap-3" data-testid={`plan-entitlement-${key}`}>
-                <span>{limitName(key)}</span>
+              <div key={key} className="grid grid-cols-2 items-center gap-x-3 gap-y-1 sm:grid-cols-[1fr_8rem_9rem] sm:gap-y-3" data-testid={`plan-entitlement-${key}`}>
+                {/* BUG-098: on a phone the name takes its own line over the value. */}
+                <span className="col-span-2 sm:col-span-1">{limitName(key)}</span>
                 {typeof entry === "boolean" ? (
                   <label className="col-span-2 flex items-center gap-2">
                     <input type="checkbox" checked={entry} onChange={(e) => setEntitlement(key, e.target.checked)} data-testid={`plan-feature-${key}`} />
