@@ -62,7 +62,7 @@ describe("request limits (C08)", () => {
     const tags = new Map<number, string>();
     for (let at = text.indexOf(anchor); at >= 0; at = text.indexOf(anchor, at + 1)) {
       const start = text.lastIndexOf("<", at);
-      if (/^<(Input|input|textarea)\b/.test(text.slice(start))) tags.set(start, text.slice(start, text.indexOf("/>", at)));
+      if (/^<(Input|input|Textarea|textarea)\b/.test(text.slice(start))) tags.set(start, text.slice(start, text.indexOf("/>", at)));
     }
     expect(tags.size, anchor).toBe(1);
     expect([...tags.values()][0]).toContain(`maxLength={LIMITS.${limit}}`);
