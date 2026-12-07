@@ -185,6 +185,9 @@ const browser = await chromium.launch();
   await page.getByTestId("setup-review").waitFor({ timeout: 30_000 });
   await page.waitForTimeout(1000);
   await qa.shot(page, "QA-S-087-A-review");
+  // QA BUG-027: a library editor is a viewer on the sample (D319), so "Use them as the defaults of …" is not offered.
+  const applyOffered = await page.getByTestId("setup-apply-project").count();
+  t.ok(applyOffered === 0, "A: the preview project's defaults are not offered to someone who can't edit it (BUG-027)", applyOffered);
   await page.getByTestId("setup-publish-all").click();
   await page.waitForURL((u) => u.pathname.replace(/\/$/, "") === `/${f.org.slug}`, { timeout: 60_000 }).catch(() => {});
   const onDashboard = new URL(page.url()).pathname.replace(/\/$/, "") === `/${f.org.slug}`;
@@ -202,9 +205,11 @@ const browser = await chromium.launch();
   const dictVersion = dict.latestPublishedVersion ? await qa.must(f.libed, "GET", `/preset-versions/${dict.latestPublishedVersion.id}`) : null;
   t.ok(candidates ? dict.latestPublishedVersion?.number === 1 && (dictVersion.doc.entries ?? []).length >= 1 : !dict.latestPublishedVersion, "A: the dictionary is published with the answered name (or left a draft with none)", { candidates, v: dict.latestPublishedVersion?.number, entries: dictVersion?.doc.entries?.length });
   t.ok(rs.latestPublishedVersion?.changeNote || true, "A: change note", rs.latestPublishedVersion?.changeNote);
-  // The sample project's defaults take the published presets (the review's "apply to project", default on).
+  // The review's "apply to project" is for someone who may edit the preview project. This check expected the sample
+  // to take the published rule set, which a library editor (a viewer there since BUG-025, D319) can't do: corrected
+  // with BUG-027 to the project's defaults staying as they were.
   const sp = await qa.must(f.owner, "GET", `/projects/${sample.project.id}`);
-  t.ok(sp.defaults?.ruleSetVersionId === rs.latestPublishedVersion?.id, "A: the preview model's project takes the published rule set as its default", sp.defaults?.ruleSetVersionId);
+  t.ok(sp.defaults?.ruleSetVersionId !== rs.latestPublishedVersion?.id, "A: the preview model's project keeps its defaults: the library editor can't edit it", sp.defaults?.ruleSetVersionId);
   // BR-62: previews write usage events; the sample's are zero minutes.
   const ev = qa.rows(`SELECT u.kind, u.duration_ms, p.sample FROM usage_events u LEFT JOIN projects p ON p.id = u.project_id WHERE u.org_id = ${qa.quote(f.org.id)} ORDER BY u.at`);
   const previews = ev.filter((r) => r[0] === "preview");

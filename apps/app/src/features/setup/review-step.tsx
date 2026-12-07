@@ -30,8 +30,10 @@ interface Doc {
  * F16 step 4 "Review and publish": what the three drafts hold, in plain words; their problems with the
  * step that fixes them; "Publish all" publishes them with "Initial setup" and stars them, so they
  * prefill new projects' defaults (F02 §2); optionally the preview model's project takes them as its
- * defaults (no existing revision changes, BR-07). A classification with no codes or a dictionary with no
- * names is left as a draft (skipped steps).
+ * defaults (no existing revision changes, BR-07), offered only to someone who may edit that project: a library
+ * editor is a viewer on the sample (D319), and the refused PATCH left "Publish all" busy for good (QA BUG-027).
+ * Whatever fails after the presets are published is shown and the button comes back. A classification with no
+ * codes or a dictionary with no names is left as a draft (skipped steps).
  */
 export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { rules: Preset; items: Preset; names: Preset; modelProjectId: string | null; onEdit: (step: OrgSetup["step"]) => void }) {
   const t = useTranslations("setup.review");
@@ -43,7 +45,8 @@ export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { ru
   const project = useProject(modelProjectId ?? "", !!modelProjectId);
   const [apply, setApply] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ kind: Kind; error: unknown } | null>(null);
+  const [error, setError] = useState<{ kind: Kind | "finish"; error: unknown } | null>(null);
+  const canApply = project.data?.permissions.edit === true;
   const docOf = (p: Preset) => p.draft ?? p.latestPublishedVersion;
   const r = usePresetVersion(docOf(rules)?.id, rules.draft?.etag);
   const i = usePresetVersion(docOf(items)?.id, items.draft?.etag);
@@ -93,21 +96,29 @@ export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { ru
         return;
       }
     }
-    if (apply && project.data && published.rules) {
-      const d = project.data.defaults;
-      await api.PATCH("/projects/{projectId}", {
-        params: { path: { projectId: project.data.id } },
-        body: {
-          defaults: {
-            ruleSetVersionId: published.rules,
-            classificationVersionIds: published.items ? [published.items] : (d.classificationVersionIds ?? []),
-            dictionaryVersionIds: published.names ? [...(d.dictionaryVersionIds ?? []), published.names] : (d.dictionaryVersionIds ?? []),
-            ...(d.federationVersionId !== undefined ? { federationVersionId: d.federationVersionId } : {}),
+    try {
+      if (apply && canApply && project.data && published.rules) {
+        const d = project.data.defaults;
+        await api.PATCH("/projects/{projectId}", {
+          params: { path: { projectId: project.data.id } },
+          body: {
+            defaults: {
+              ruleSetVersionId: published.rules,
+              classificationVersionIds: published.items ? [published.items] : (d.classificationVersionIds ?? []),
+              dictionaryVersionIds: published.names ? [...(d.dictionaryVersionIds ?? []), published.names] : (d.dictionaryVersionIds ?? []),
+              ...(d.federationVersionId !== undefined ? { federationVersionId: d.federationVersionId } : {}),
+            },
           },
-        },
-      });
+        });
+      }
+      await save.mutateAsync({ status: "done", step: "review" });
+    } catch (e) {
+      // The presets are published by now: the rows follow them, so pressing again goes on from here.
+      setError({ kind: "finish", error: e });
+      setBusy(false);
+      void client.invalidateQueries({ queryKey: ["presets"] });
+      return;
     }
-    await save.mutateAsync({ status: "done", step: "review" });
     await client.invalidateQueries({ queryKey: ["presets"] });
     setBusy(false);
     router.push(`/${org.slug}`);
@@ -148,7 +159,7 @@ export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { ru
       <p className="rounded-[var(--radius)] border border-border bg-muted p-3" data-testid="setup-not-in-models">
         {t("notInModels")}
       </p>
-      {project.data && (
+      {project.data && canApply && (
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={apply} onChange={(e) => setApply(e.target.checked)} data-testid="setup-apply-project" />
           {t("applyTo", { project: project.data.name })}
@@ -159,6 +170,11 @@ export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { ru
           {busy ? t("publishing") : t("publishAll")}
         </Button>
       </div>
+      {error?.kind === "finish" && (
+        <p role="alert" className="text-error" data-testid="setup-finish-error">
+          {message(error.error)}
+        </p>
+      )}
       {blocked && <p className="text-error">{t("blocked")}</p>}
     </div>
   );

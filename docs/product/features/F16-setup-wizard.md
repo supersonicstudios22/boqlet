@@ -189,7 +189,9 @@ short name and optional item text) and a **map** (rules saying which BoQ item ge
 - **Publish all** publishes the three drafts with the change note "Initial setup" and stars
   them, so they prefill new projects' defaults (F02 §2). Existing projects are not changed.
   The user is offered "Apply to project X" for the project of the preview model, which sets
-  that project's defaults (no existing revision changes, BR-07).
+  that project's defaults (no existing revision changes, BR-07); it is offered only to someone
+  who may edit that project (a library editor is a viewer on the sample, D319). A failure after
+  the presets are published is shown, and Publish all can be pressed again.
 - **Not in the models** reminder (P15): one paragraph saying that the BoQ will contain only
   what the models contain, and that work not modelled as objects is added as manual lines in
   the sheet (F06 §7).
