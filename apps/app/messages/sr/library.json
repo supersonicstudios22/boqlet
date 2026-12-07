@@ -761,7 +761,7 @@
       },
       "functions": {
         "term": "funkcije",
-        "text": "IF(uslov, onda, inače) MIN MAX ROUND(x, korak) CEIL FLOOR ABS SQRT PI() COALESCE UNDER(termin, \"koren\") CONTAINS(tekst, \"x\") LOWER"
+        "text": "IF(uslov, onda, inače) MIN MAX ROUND(x, korak) CEIL FLOOR ABS SQRT PI() COALESCE UNDER(termin, \"koren\") CONTAINS(tekst, \"x\") LOWER LABEL(x)"
       },
       "lists": {
         "term": "liste",

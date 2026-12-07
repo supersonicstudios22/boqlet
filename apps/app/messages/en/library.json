@@ -761,7 +761,7 @@
       },
       "functions": {
         "term": "functions",
-        "text": "IF(condition, then, else) MIN MAX ROUND(x, step) CEIL FLOOR ABS SQRT PI() COALESCE UNDER(term, \"root\") CONTAINS(text, \"x\") LOWER"
+        "text": "IF(condition, then, else) MIN MAX ROUND(x, step) CEIL FLOOR ABS SQRT PI() COALESCE UNDER(term, \"root\") CONTAINS(text, \"x\") LOWER LABEL(x)"
       },
       "lists": {
         "term": "lists",
