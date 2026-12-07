@@ -73,10 +73,11 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
 
   return (
     <div className="flex flex-col gap-4" data-testid="audit-view">
+      {/* A filter is never wider than the page (BUG-096): the action list has long entries. */}
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1">
+        <label className="flex max-w-full min-w-0 flex-col gap-1">
           <span className="label-caps text-muted-foreground">{t("actor")}</span>
-          <NativeSelect value={actorId} onChange={(e) => setActorId(e.target.value)} data-testid="audit-actor">
+          <NativeSelect className="max-w-full" value={actorId} onChange={(e) => setActorId(e.target.value)} data-testid="audit-actor">
             <option value="">{t("anyone")}</option>
             {(actors.data ?? []).map((u) => (
               <option key={u.id} value={u.id}>
@@ -85,9 +86,9 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
             ))}
           </NativeSelect>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex max-w-full min-w-0 flex-col gap-1">
           <span className="label-caps text-muted-foreground">{t("action")}</span>
-          <NativeSelect value={action} onChange={(e) => setAction(e.target.value)} data-testid="audit-action">
+          <NativeSelect className="max-w-full" value={action} onChange={(e) => setAction(e.target.value)} data-testid="audit-action">
             <option value="">{t("anyAction")}</option>
             {AUDIT_ACTIONS.map((a) => (
               <option key={a} value={a}>
@@ -96,9 +97,9 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
             ))}
           </NativeSelect>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex max-w-full min-w-0 flex-col gap-1">
           <span className="label-caps text-muted-foreground">{t("entity")}</span>
-          <NativeSelect value={entityType} onChange={(e) => setEntityType(e.target.value)} data-testid="audit-entity">
+          <NativeSelect className="max-w-full" value={entityType} onChange={(e) => setEntityType(e.target.value)} data-testid="audit-entity">
             <option value="">{t("anyEntity")}</option>
             {AUDIT_ENTITIES.map((e) => (
               <option key={e} value={e}>
@@ -107,11 +108,11 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
             ))}
           </NativeSelect>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex max-w-full min-w-0 flex-col gap-1">
           <span className="label-caps text-muted-foreground">{t("from")}</span>
           <Input type="date" value={fromDay} onChange={(e) => setFromDay(e.target.value)} className="w-40" data-testid="audit-from" />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex max-w-full min-w-0 flex-col gap-1">
           <span className="label-caps text-muted-foreground">{t("to")}</span>
           <Input type="date" value={toDay} onChange={(e) => setToDay(e.target.value)} className="w-40" data-testid="audit-to" />
         </label>
@@ -147,7 +148,7 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
           loadingMore={pages.isFetchingNextPage}
           onMore={() => void pages.fetchNextPage()}
           header={
-            <div className={cn(grid, "label-caps py-1 text-muted-foreground")}>
+            <div className={cn(grid, "label-caps py-1 text-muted-foreground max-sm:sr-only")}>
               <span role="columnheader">{t("when")}</span>
               <span role="columnheader">{t("actor")}</span>
               <span role="columnheader">{t("action")}</span>
@@ -159,10 +160,14 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
           renderRow={(e) => (
             <div className={cn(grid, "border-b border-border py-1.5")} data-testid="audit-row" data-action={e.action}>
               <span role="cell" className="whitespace-nowrap tabular-nums text-muted-foreground">{format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}</span>
-              <span role="cell" className="truncate">{e.actor?.name ?? ta("system")}</span>
-              <span role="cell">{actionText(e.action)}</span>
+              <span role="cell" className="truncate max-sm:min-w-0 max-sm:flex-1">
+                {e.actor?.name ?? ta("system")}
+              </span>
+              <span role="cell" className="max-sm:basis-full">
+                {actionText(e.action)}
+              </span>
               {/* Review C-51 (G-019): the subject by name, linked to its page, after its kind; a long name wraps (rows are measured). */}
-              <span role="cell" className="min-w-0 break-words" data-testid="audit-on">
+              <span role="cell" className="min-w-0 break-words max-sm:basis-full" data-testid="audit-on">
                 <span className="text-muted-foreground">{entityText(e.entityType)}</span>
                 {e.subject && (
                   <>
@@ -182,7 +187,7 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
               )}
               {/* The truncated change's full text on hover; the cell's own text is the same for a screen reader. */}
               <Tooltip content={e.action === "org.updated" ? changeText(e.data) : undefined}>
-                <span role="cell" className="truncate text-muted-foreground" data-testid="audit-details">
+                <span role="cell" className="truncate text-muted-foreground max-sm:basis-full max-sm:empty:hidden" data-testid="audit-details">
                   {e.action === "org.updated" ? changeText(e.data) : details(e.data)}
                 </span>
               </Tooltip>
@@ -195,8 +200,11 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
 }
 
 // "On" names the subject too (G-019), so it takes a share of the width instead of a fixed 7rem.
-const ORG_GRID = "grid grid-cols-[10rem_8rem_minmax(0,1fr)_minmax(0,1fr)_4rem_minmax(0,1fr)] gap-3 px-1";
-const PROJECT_GRID = "grid grid-cols-[10rem_8rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 px-1";
+// Below `sm` the columns don't fit a phone (BUG-096): a row is the time and the actor on a line, then the action,
+// what it was on and the details each on a line of their own; the header stays for a screen reader only.
+const ROW = "flex flex-wrap gap-x-3 gap-y-0.5 px-1 sm:grid sm:gap-3";
+const ORG_GRID = `${ROW} sm:grid-cols-[10rem_8rem_minmax(0,1fr)_minmax(0,1fr)_4rem_minmax(0,1fr)]`;
+const PROJECT_GRID = `${ROW} sm:grid-cols-[10rem_8rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]`;
 
 /** A short line from an event's data: its values, in order (names, labels, reasons), and line edits' quantities. */
 function details(data: Record<string, unknown> | undefined) {

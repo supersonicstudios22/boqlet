@@ -30,11 +30,13 @@ export function ActivitySubject({ subject, entityType }: { subject: NonNullable<
   const org = useOrgScope()?.org.slug;
   const name = t("subject", { name: entityType === "decision" ? questionSubject(subject.name) : subject.name });
   return subject.path && org ? (
-    <Link href={`/${org}/${subject.path}`} className="text-link underline underline-offset-2" data-testid="activity-subject">
+    <Link href={`/${org}/${subject.path}`} className="text-link underline underline-offset-2 [overflow-wrap:anywhere]" data-testid="activity-subject">
       {name}
     </Link>
   ) : (
-    <span data-testid="activity-subject">{name}</span>
+    <span className="[overflow-wrap:anywhere]" data-testid="activity-subject">
+      {name}
+    </span>
   );
 }
 
@@ -57,15 +59,19 @@ export function ActivityList({ projectId, limit }: { projectId: string; limit?: 
   const items = (audit.data?.items ?? []).slice(0, limit);
   if (audit.data && items.length === 0) return <p className="text-muted-foreground">{t("empty")}</p>;
   const row = (e: (typeof items)[number]) => (
-        <div className="flex items-baseline gap-4 border-b border-border py-2" data-testid="activity-row">
+        // BUG-096: below `sm` the time and the actor share a line and the action takes the next one whole; from
+        // `sm` up it is one line of three columns.
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 border-b border-border py-2 sm:flex-nowrap" data-testid="activity-row">
           {/* Review C-51: relative, with the exact time on hover and focus; never wrapped. */}
           <Tooltip content={format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}>
             <time dateTime={e.at} className="w-32 shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
               {relativeTime(e.at)}
             </time>
           </Tooltip>
-          <span className="w-40 shrink-0 truncate">{e.actor?.name ?? t("system")}</span>
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 flex-1 truncate sm:w-40 sm:flex-none" data-testid="activity-actor">
+            {e.actor?.name ?? t("system")}
+          </span>
+          <span className="min-w-0 basis-full sm:flex-1 sm:basis-0" data-testid="activity-action">
             {actionText(e.action)}
             {e.subject && (
               <>
