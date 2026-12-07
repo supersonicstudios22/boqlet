@@ -101,7 +101,7 @@ CHECKS = [
          what="IfcWindow count nr", script=("count", ["0tA4DSHd50le6Ov9Yu0I9X"]), hand=1),
     # S02 column: units are inches (IfcConversionBasedUnit 'inch' = 0.0254 m); IfcTriangulatedFaceSet
     # #287 z from 0 to 120 -> 120 x 0.0254 = 3.048 m
-    dict(id="S02-column-length", sample="S02", rule="linear-other", line="IfcColumn", guids=["2WUGYBphrFv8aLIFJCmiIk"],
+    dict(id="S02-column-length", sample="S02", rule="linear-other", line="Column", guids=["2WUGYBphrFv8aLIFJCmiIk"],
          what="IfcColumn length m", script=("length", ["2WUGYBphrFv8aLIFJCmiIk"]), hand=3.048),
     # S03 slab on grade (Brep, not hand-checkable without the faces; script only)
     dict(id="S03-slab-top-area", sample="S03", rule="slabs", line="groundfloor", guids=["3zR0BOEcLADRKln4HYporH"],
