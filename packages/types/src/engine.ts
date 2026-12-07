@@ -316,7 +316,13 @@ export interface Question {
   /** Blocking questions stop the BoQ from being "complete"; others are informative. */
   blocking: boolean;
   message: string;
-  /** Structured message fields may be absent on saved runs from older engines. */
+  /**
+   * Structured message fields may be absent on saved runs from older engines. In an imperial project a question
+   * that quotes quantities (a contradiction's `reported` and `geometry`, a stale edit's `atEdit`, `now`, `edited`,
+   * an alignment's `dx`, `dy`, `dz`) also has `params.display`: `{ unit, <the same names> }`, the display unit and
+   * each quantity converted as a line's `display` is. The text reads those in place of the params of the same
+   * name; the params, the answer and the id stay in the measured unit (review D-09, QA BUG-065).
+   */
   code?: QuestionCode;
   params?: MessageParams;
   answer: AnswerType;

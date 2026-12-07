@@ -170,7 +170,7 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - The version page's summary ("3 checks may affect quantities", review C-41) sorts checks by their code
   (`features/models/check-impact.ts`), not by whether this BoQ's rules read the elements: an overlap of
   two objects no rule measures still counts.
-- Imperial projects (review D-09, D156) show and export quantities converted from the measured unit, also in the Changes tab, questions' affected lines and the viewer (E-07); the factors are exact (built from 0.3048 m, 0.0254 m and 0.45359237 kg). Rates and amounts in an imperial workbook are per shown unit. No imperial presets or descriptions: a rule written in m² stays an m² rule.
+- Imperial projects (review D-09, D156) show and export quantities converted from the measured unit, also in the Changes tab, questions' affected lines and the viewer (E-07), and a question's own quantities come converted from the engine (`params.display`, BUG-065; the engine's English fallback text and the calculation log stay in the measured unit); the factors are exact (built from 0.3048 m, 0.0254 m and 0.45359237 kg). Rates and amounts in an imperial workbook are per shown unit. No imperial presets or descriptions: a rule written in m² stays an m² rule.
 - The command palette (⌘K, review C-09) searches names of projects, BoQs, models and presets, and (review
   E-31) the lines of each BoQ's current run by description, code or code title and its elements by the start of
   a GlobalId (8 characters or more); not element names (they live in the models' scene index, not the database),

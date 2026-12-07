@@ -117,6 +117,27 @@ def test_an_imperial_run_measures_the_same_lines_and_shows_them_converted(metric
     assert imperial["stats"]["lines"] == metric["stats"]["lines"]
 
 
+def test_a_question_quotes_its_quantities_in_the_display_unit_too(metric, imperial):
+    """BUG-065: beside a sheet in yd3 a question read "the file gives the volume as 2.011 m3". The engine adds the
+    converted quantities as `params.display`; everything else of the question is the metric run's."""
+    asked = [q for q in imperial["questions"] if q["code"] == "question.contradiction"]
+    assert asked and {q["params"]["unit"] for q in asked} <= set(IMPERIAL_DISPLAY)
+    for q in asked:
+        p = q["params"]
+        shown = p["display"]
+        assert shown["unit"] == IMPERIAL_DISPLAY[p["unit"]]
+        for name in ("reported", "geometry"):
+            assert shown[name] == display(p[name], p["unit"], "imperial")["quantity"]
+            assert shown[name] == pytest.approx(p[name] * PER_SI[shown["unit"]] / PER_SI[p["unit"]], abs=0.005)
+    bare = [{**q, "params": {k: v for k, v in q["params"].items() if k != "display"},
+             "affectedLines": [{k: v for k, v in a.items() if k != "display"} for a in q.get("affectedLines", [])]}
+            for q in imperial["questions"]]
+    assert bare == [{**q, "affectedLines": q.get("affectedLines", [])} for q in metric["questions"]]
+    assert not [q for q in metric["questions"] if "display" in (q.get("params") or {})]
+    # a count or a question without quantities has none
+    assert not [q for q in imperial["questions"] if q["code"] not in ("question.contradiction",) and "display" in q["params"]]
+
+
 def test_a_metric_run_has_no_display(metric):
     assert not any("display" in line for line in metric["lines"])
     assert metric["ruleSet"]["meta"]["unitSystem"] == "metric"

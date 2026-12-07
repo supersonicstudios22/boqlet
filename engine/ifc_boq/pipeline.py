@@ -193,6 +193,35 @@ def affected_lines(questions: list[Json], lines: list[Json]) -> None:
         q["affectedLineCount"] = len(hit)
 
 
+# A question's params that are quantities, and the unit they are in: a param's name, or the unit itself (BUG-065)
+QUESTION_QUANTITIES: dict[str, tuple[tuple[str, ...], str]] = {
+    "question.contradiction": (("reported", "geometry"), "unit"),
+    "question.stale_override": (("atEdit", "now", "edited"), "unit"),
+    "question.alignment": (("dx", "dy", "dz", "distance", "residual"), "m"),
+}
+
+
+def display_params(questions: list[Json], unit_system: str) -> None:
+    """In an imperial project a question quotes its quantities in the project's units, as the lines beside it are
+    shown (review D-09, BUG-065): `params.display` holds the display unit and each quantity param converted
+    (`units.display`), for the text to read in their place. The params themselves, the answers and the question id
+    stay in the measured unit; a metric project, or a unit without an imperial counterpart, has no `display`."""
+    for q in questions:
+        names, source = QUESTION_QUANTITIES.get(q.get("code") or "", ((), ""))
+        params = q.get("params") or {}
+        unit = params.get(source, source)
+        shown: Json = {}
+        for name in names:
+            value = params.get(name)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                part = display(value, unit, unit_system)
+                if part is None:
+                    break
+                shown.update({"unit": part["unit"], name: part["quantity"]})
+        if shown:
+            params["display"] = shown
+
+
 def question_models(questions: list[Json], models: list[Json]) -> None:
     """In a federation, each question naming elements lists the models they are in (review C-19), in model order: both
     for an overlap or copies of one GlobalId that disagree."""
@@ -590,6 +619,7 @@ def get_boq(parsed: Json | list[Json], rules: Json, classifications: list[tuple[
         bl.setdefault("codes", {})
         out_lines.append(bl)
     affected_lines(questions, out_lines)
+    display_params(questions, unit_system)
     if len(models) > 1:
         question_models(questions, models)
     blocking = [q for q in questions if q["blocking"]]
