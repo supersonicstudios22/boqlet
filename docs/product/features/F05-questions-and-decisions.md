@@ -53,6 +53,9 @@ project: …"), and the colleague is told (`decision.replaced`).
    can be added later behind a user setting.)
 4. **Suggestion:** if the question carries `suggestion`, it is preselected and marked
    "suggested"; a click on the preselected answer accepts it (writes the decision; Q60, P54).
+   From the keyboard, Space or Enter on the preselected option accepts it; an arrow key moves the
+   choice without answering, and the option moved to is the answer on Space or Enter, or when
+   focus leaves the options on another one than it started from (QA BUG-052).
 5. **Name answers** (`unknown_name`): the picked term becomes a decision. "Also add to the
    project dictionary" (default on) writes an entry to the project dictionary preset (new
    draft auto-published, project layer). The decision stays as the record. The entry follows the

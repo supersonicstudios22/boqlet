@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Answer, AnswerType, Term } from "@/api/hooks/decisions";
 import { NativeSelect } from "@/components/native-select";
@@ -53,7 +53,7 @@ export function AnswerControl({
     case "number":
       return <NumberAnswer unit={type.unit} value={value} onChange={onChange} disabled={disabled} label={label} testId={testId} />;
     case "choice":
-      return <ChoiceAnswer options={type.options} value={typeof value === "string" ? value : undefined} onPick={(v) => onChange(v, true)} disabled={disabled} label={label} testId={testId} />;
+      return <ChoiceAnswer options={type.options} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} label={label} testId={testId} />;
     case "rule": {
       const items: PickItem[] = [{ value: "exclude", label: t("exclude") }, ...(context.rules ?? []).map((r) => ({ value: r.id, label: r.label, hint: r.id }))];
       return <ListAnswer items={items} known={!!context.rules} value={value} onChange={onChange} disabled={disabled} label={label} placeholder={t("pickRule")} testId={testId} />;
@@ -145,11 +145,43 @@ function NumberAnswer({ unit, value, onChange, disabled, label, testId }: { unit
   );
 }
 
-function ChoiceAnswer({ options, value, onPick, disabled, label, testId }: { options: { value: string; label: string; recommended?: boolean }[]; value: string | undefined; onPick: (v: string) => void; disabled?: boolean; label: string; testId?: string }) {
+/**
+ * A choice, with the suggested option preselected. A click on an option answers with it, also on the one already
+ * checked (Q60, TF-173). From the keyboard (QA BUG-052): Space or Enter on the checked option accepts it, which the
+ * browser alone doesn't do (no change, and in Chromium no click, on a radio that is already checked); an arrow key
+ * moves the choice without answering (`commit` false), and the option moved to becomes the answer with Space or Enter,
+ * or when focus leaves the group on another option than the one it started from.
+ */
+function ChoiceAnswer({ options, value, onChange, disabled, label, testId }: { options: { value: string; label: string; recommended?: boolean }[]; value: string | undefined; onChange: (v: Answer, commit: boolean) => void; disabled?: boolean; label: string; testId?: string }) {
   const t = useTranslations("questions.answer");
   const name = useId();
+  /** An arrow key is down: the change that follows is a move, not an answer. */
+  const arrow = useRef(false);
+  /** The choice the arrow keys started from, while the move isn't answered yet. */
+  const movedFrom = useRef<{ value: string | undefined } | null>(null);
+  /** Space or Enter has answered: the click a browser makes of the same key press is not a second answer. */
+  const keyed = useRef(false);
+  const commit = (v: string) => {
+    movedFrom.current = null;
+    onChange(v, true);
+  };
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-x-4 gap-y-1" data-testid={testId}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="flex flex-wrap gap-x-4 gap-y-1"
+      data-testid={testId}
+      onPointerDownCapture={() => {
+        arrow.current = false;
+        keyed.current = false;
+      }}
+      onBlur={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget)) return;
+        const from = movedFrom.current;
+        movedFrom.current = null;
+        if (from && value !== undefined && value !== from.value) onChange(value, true);
+      }}
+    >
       {options.map((o) => (
         <label key={o.value} className={cn("flex items-center gap-1.5", disabled ? "opacity-60" : "cursor-pointer")}>
           <input
@@ -158,12 +190,28 @@ function ChoiceAnswer({ options, value, onPick, disabled, label, testId }: { opt
             value={o.value}
             checked={value === o.value}
             disabled={disabled}
-            onChange={() => onPick(o.value)}
+            onChange={() => {
+              if (!arrow.current) return commit(o.value);
+              movedFrom.current ??= { value };
+              onChange(o.value, false);
+            }}
             // A click on the option already checked (the preselected suggestion) accepts it: no change event fires (Q60, TF-173).
             onClick={() => {
-              if (value === o.value) onPick(o.value);
+              if (keyed.current) keyed.current = false;
+              else if (value === o.value) commit(o.value);
             }}
-           
+            onKeyDown={(e) => {
+              keyed.current = false;
+              arrow.current = e.key.startsWith("Arrow");
+              if ((e.key === " " || e.key === "Enter") && value === o.value) {
+                e.preventDefault();
+                keyed.current = true;
+                commit(o.value);
+              }
+            }}
+            onKeyUp={() => {
+              arrow.current = false;
+            }}
           />
           <span>{o.label}</span>
           {o.recommended && <span className="label-caps text-muted-foreground">{t("recommended")}</span>}
