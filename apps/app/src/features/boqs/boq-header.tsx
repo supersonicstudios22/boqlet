@@ -24,7 +24,7 @@ import type { SaveMode } from "@/features/versions/version-dialogs";
 import { ReviewStrip } from "@/features/versions/review-strip";
 import { NewModelVersions } from "./new-model-versions";
 import { NewPresetVersions } from "./new-preset-versions";
-import { headerState, nextStep, saveBlockedReason, type NextStep } from "./run-state";
+import { headerState, nextStep, runFailure, saveBlockedReason, type NextStep } from "./run-state";
 import { useManualItems, useOverrides } from "@/api/hooks/edits";
 import { SERVER_GROUPED_ABOVE, useLines } from "@/api/hooks/sheet";
 import { notAppliedEdits } from "./pending";
@@ -67,6 +67,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   const revision = boq.currentRevision;
   const can = (key: string) => revision.permissions[key] === true;
   const state = headerState(boq, runs);
+  const failure = runFailure(state.kind === "failed" ? state.run.error : undefined, (code) => code !== "invalid_formula" && t.has(`run.errors.${code}`));
   // Generate is replaced by Cancel while the run works, and back: focus follows (TF-160).
   const runButton = useRef<HTMLButtonElement>(null);
   useRefocusWhenLost(runButton, [state.kind]);
@@ -308,8 +309,13 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
         {state.kind === "failed" && (
           <div className="flex flex-col gap-1 border-l-2 border-[var(--status-error)] pl-3">
             <p role="alert" className="text-error" data-testid="run-error">
-              {t("run.failed", { message: state.run.error?.code && t.has(`run.errors.${state.run.error.code}`) ? t(`run.errors.${state.run.error.code}`) : (state.run.error?.message ?? "") })}
+              {t("run.failed", { message: failure.kind === "formula" ? t(`run.formula.${failure.where}`, failure.values) : failure.kind === "code" ? t(`run.errors.${failure.code}`) : failure.message })}
             </p>
+            {failure.kind === "formula" && failure.where !== "unknown" && (
+              <Link href={`${base}?tab=setup`} className="self-start text-link hover:underline" data-testid="run-error-open">
+                {t(`run.formula.${failure.where === "scope" ? "openScope" : "openRuleSet"}`)}
+              </Link>
+            )}
             {state.current && <p className="text-muted-foreground">{t("run.lastGood")}</p>}
           </div>
         )}

@@ -64,3 +64,32 @@ export function saveBlockedReason(boq: Pick<Boq, "currentRevision">): "pending" 
   if (boq.currentRevision.pendingChanges.length > 0) return "pending";
   return null;
 }
+
+/**
+ * A failed run's error as the header words it (QA BUG-024, contract C121): `invalid_formula` says where the
+ * formula is, from `error.details`, and offers the way to it (the BoQ's Setup tab holds the rule set and each
+ * model's scope); any other code has its text in `run.errors`, else the server's sentence.
+ */
+export type RunFailure =
+  | { kind: "formula"; where: "ruleSet" | "scope" | "unknown"; values: Record<string, string | number> }
+  | { kind: "code"; code: string }
+  | { kind: "message"; message: string };
+
+const KNOWN_COLLECTIONS = new Set(["items", "derived", "manual", "params"]);
+
+export function runFailure(error: Run["error"] | undefined, hasText: (code: string) => boolean): RunFailure {
+  const details = (error as { details?: Record<string, unknown> } | undefined)?.details ?? {};
+  const text = (value: unknown) => (typeof value === "string" || typeof value === "number" ? String(value) : "");
+  if (error?.code === "invalid_formula") {
+    if (details.where === "ruleSet" && text(details.expr)) {
+      const collection = text(details.collection);
+      return { kind: "formula", where: "ruleSet", values: { collection: KNOWN_COLLECTIONS.has(collection) && text(details.id) ? collection : "other", id: text(details.id) || text(details.path), expr: text(details.expr) } };
+    }
+    if (details.where === "scope" && text(details.expr)) {
+      return { kind: "formula", where: "scope", values: { model: text(details.model), side: details.side === "include" ? "include" : "exclude", rule: Number(details.rule) || 1, expr: text(details.expr) } };
+    }
+    return { kind: "formula", where: "unknown", values: {} };
+  }
+  if (error?.code && hasText(error.code)) return { kind: "code", code: error.code };
+  return { kind: "message", message: error?.message ?? "" };
+}

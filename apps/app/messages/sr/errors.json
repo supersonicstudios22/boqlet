@@ -114,6 +114,7 @@
     "no_template": "Za ovu vrstu šablona ne postoji predložak radne sveske.",
     "rate_limited": "Previše zahteva u kratkom vremenu. Sačekajte malo i pokušajte ponovo.",
     "auth_throttled": "Previše pokušaja. Sačekajte nekoliko minuta pre nego što pokušate ponovo.",
+    "invalid_formula": "Formula ne može da se pročita. Ispravite je i pokušajte ponovo.",
     "invalid_password": "Lozinka nije prihvaćena: koristite od 15 do 128 znakova.",
     "invalid_setup": "Link više ne može da se iskoristi: istekao je, već je iskorišćen ili ga je zamenio noviji. Zatražite novi link.",
     "invitation_required": "Za pridruživanje vam je potrebna pozivnica. Zamolite nekoga iz svoje organizacije da vas pozove.",
@@ -171,6 +172,8 @@
     "upload_resume_mismatch": "Izabrana datoteka nije datoteka ove verzije."
   },
   "quantityBelow": "Unesite broj manji od {below, number}.",
+  "formulaUnread": "Formula ručne stavke {id} ne može da se pročita: {formula} ({problem}). Ispravite je i sačuvajte ponovo. Ništa nije sačuvano.",
+  "formulasUnread": "{count, plural, one {# ručna stavka ima} few {# ručne stavke imaju} other {# ručnih stavki ima}} formulu koja ne može da se pročita: {ids}. Ispravite ih i sačuvajte ponovo. Ništa nije sačuvano.",
   "forbiddenBySetting": {
     "projectCreation": "U ovoj organizaciji projekte prave vlasnici, administratori i rukovodioci projekata. Zamolite vlasnika ili administratora."
   }

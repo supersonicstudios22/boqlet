@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Boq, Run } from "@/api/hooks/boqs";
-import { headerState, nextStep, saveBlockedReason, type HeaderState } from "./run-state";
+import { createTranslator } from "use-intl/core";
+import boqs from "../../../messages/en/boqs.json";
+import { headerState, nextStep, runFailure, saveBlockedReason, type HeaderState } from "./run-state";
 
 const run = (id: string, status: Run["status"], createdAt: string): Run => ({ id, revisionId: "r", status, createdAt });
 const boq = (current?: Run, pendingChanges: string[] = []) =>
@@ -84,5 +86,34 @@ describe("nextStep (P55: one primary, on the next step)", () => {
   it("share a confirmed BoQ; nothing on an archived one", () => {
     expect(nextStep(bill({ status: "confirmed" }), complete, all, 0)).toBe("share");
     expect(nextStep(bill({ archived: true }), complete, all, 0)).toBeNull();
+  });
+});
+
+// QA BUG-024 (contract C121): the header words a run's unreadable formula from `error.details`, not the parser's text.
+describe("runFailure (a failed run's error in the header)", () => {
+  const t = createTranslator({ locale: "en", messages: { boqs } as never, namespace: "boqs" as never }) as unknown as { (key: string, values?: Record<string, unknown>): string; has(key: string): boolean };
+  const has = (code: string) => code !== "invalid_formula" && t.has(`run.errors.${code}`);
+  const failed = (error: unknown) => runFailure(error as Run["error"], has);
+
+  it("a rule set's formula names the entry that holds it and what to do", () => {
+    const failure = failed({ code: "invalid_formula", message: "The rule set's manual item 'bad' has a formula…", details: { where: "ruleSet", ruleSetId: "r", collection: "manual", id: "bad", path: "manual[0].formula", expr: "1 +* 2", problem: "Unexpected '*' at 3 in '1 +* 2'" } });
+    expect(failure).toEqual({ kind: "formula", where: "ruleSet", values: { collection: "manual", id: "bad", expr: "1 +* 2" } });
+    const text = t(`run.formula.${(failure as { where: string }).where}`, (failure as { values: Record<string, unknown> }).values);
+    expect(text).toBe("the rule set's manual item “bad” has a formula that can't be read: 1 +* 2. Correct it in the rule set, then generate again.");
+    expect(text).not.toMatch(/Unexpected/);
+  });
+  it("a scope's rule names the model, the side and the rule's number", () => {
+    const failure = failed({ code: "invalid_formula", message: "x", details: { where: "scope", modelId: "m", model: "Duplex", side: "exclude", rule: 2, path: "exclude[1].where", expr: "a ==" } });
+    expect(failure).toEqual({ kind: "formula", where: "scope", values: { model: "Duplex", side: "exclude", rule: 2, expr: "a ==" } });
+    expect(t("run.formula.scope", (failure as { values: Record<string, unknown> }).values)).toBe("the scope of model Duplex has a rule that can't be read (leave out, rule 2): a ==. Correct the model's scope, then generate again.");
+  });
+  it("without details it still says what to do; a collection it doesn't know reads by its path", () => {
+    expect(failed({ code: "invalid_formula", message: "x", details: { where: "unknown", problem: "p" } })).toEqual({ kind: "formula", where: "unknown", values: {} });
+    expect(failed({ code: "invalid_formula", message: "x" })).toEqual({ kind: "formula", where: "unknown", values: {} });
+    expect(failed({ code: "invalid_formula", message: "x", details: { where: "ruleSet", collection: "sections", path: "sections[1].when", expr: "(" } })).toEqual({ kind: "formula", where: "ruleSet", values: { collection: "other", id: "sections[1].when", expr: "(" } });
+  });
+  it("any other code keeps its own text, or the server's sentence", () => {
+    expect(failed({ code: "result_invalid", message: "x" })).toEqual({ kind: "code", code: "result_invalid" });
+    expect(failed({ code: "invalid_input", message: "At least one model is required" })).toEqual({ kind: "message", message: "At least one model is required" });
   });
 });

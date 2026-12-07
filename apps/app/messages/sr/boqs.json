@@ -83,7 +83,15 @@
     "errors": {
       "engine_unavailable": "servis za obradu nije dostupan. Pokušajte ponovo za trenutak.",
       "run_error": "mehanizam obračuna nije mogao da napravi ovaj predmer.",
-      "result_invalid": "rezultat mehanizma obračuna krši pravilo podataka (na primer, dva pitanja sa istim id-jem), pa nije mogao da se sačuva. Ponovni obračun daje isti rezultat: promenite skup pravila."
+      "result_invalid": "rezultat mehanizma obračuna krši pravilo podataka (na primer, dva pitanja sa istim id-jem), pa nije mogao da se sačuva. Ponovni obračun daje isti rezultat: promenite skup pravila.",
+      "invalid_formula": "formula ovog obračuna ne može da se pročita. Ispravite je, pa ponovo pokrenite obračun."
+    },
+    "formula": {
+      "ruleSet": "u skupu pravila {collection, select, items {stavka „{id}“} derived {izračunata stavka „{id}“} manual {ručna stavka „{id}“} params {podešavanje „{id}“} other {unos {id}}} ima formulu koja ne može da se pročita: {expr}. Ispravite je u skupu pravila, pa ponovo pokrenite obračun.",
+      "scope": "obuhvat modela {model} ima pravilo koje ne može da se pročita ({side, select, include {uključi} other {izostavi}}, pravilo {rule, number}): {expr}. Ispravite obuhvat modela, pa ponovo pokrenite obračun.",
+      "unknown": "formula ovog obračuna ne može da se pročita. Ispravite je, pa ponovo pokrenite obračun.",
+      "openRuleSet": "Otvori Podešavanje: tamo je skup pravila",
+      "openScope": "Otvori Podešavanje: tamo je obuhvat modela"
     },
     "answersPending": "{count, plural, one {# odgovor još nije primenjen} few {# odgovora još nisu primenjena} other {# odgovora još nije primenjeno}} –",
     "toConfirm": "{count, plural, one {# stavka za potvrdu} few {# stavke za potvrdu} other {# stavki za potvrdu}}",

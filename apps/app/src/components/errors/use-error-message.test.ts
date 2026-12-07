@@ -27,4 +27,12 @@ describe("useErrorMessage", () => {
     expect(useErrorMessage()(new ApiError(400, "invalid_quantity", "x", { below: 1_000_000_000_000 }))).toBe("Enter a number below 1,000,000,000,000.");
     expect(useErrorMessage()(new ApiError(400, "invalid_quantity", "x"))).toBe(errors.codes.invalid_quantity);
   });
+  // QA BUG-030 (contract C120): a manual line's unreadable formula names the line, the formula and the reason.
+  it("an unreadable manual formula names its line; several are listed; without details the code's text stays", () => {
+    const one = useErrorMessage()(new ApiError(400, "invalid_formula", "x", { items: [{ id: "bad-1", formula: "1 +* 2", problem: "Unexpected '*' at 3" }], problems: ["Unexpected '*' at 3"] }));
+    expect(one).toBe("The formula of manual line bad-1 can't be read: 1 +* 2 (Unexpected '*' at 3). Correct it and save again. Nothing was saved.");
+    const two = useErrorMessage()(new ApiError(400, "invalid_formula", "x", { items: [{ id: "a", formula: "(", problem: "p" }, { id: "b", formula: ")", problem: "q" }] }));
+    expect(two).toBe("2 manual lines have a formula that can't be read: a, b. Correct them and save again. Nothing was saved.");
+    expect(useErrorMessage()(new ApiError(400, "invalid_formula", "x"))).toBe(errors.codes.invalid_formula);
+  });
 });

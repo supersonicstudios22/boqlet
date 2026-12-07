@@ -19,6 +19,13 @@ export function useErrorMessage() {
       // A quantity over the largest a line holds names the bound (`details.below`; QA BUG-073).
       const below = error.code === "invalid_quantity" ? error.details?.below : undefined;
       if (typeof below === "number") return t("quantityBelow", { below });
+      // A manual line's formula the engine can't read names the line, the formula and the reason (`details.items`;
+      // QA BUG-030, contract C120): the dialog, a bulk edit and the Excel import review all save through here.
+      const unread = error.code === "invalid_formula" && Array.isArray(error.details?.items)
+        ? (error.details.items as { id?: unknown; formula?: unknown; problem?: unknown }[]).filter((item) => typeof item?.id === "string")
+        : [];
+      if (unread.length === 1) return t("formulaUnread", { id: String(unread[0]!.id), formula: String(unread[0]!.formula ?? ""), problem: String(unread[0]!.problem ?? "") });
+      if (unread.length > 1) return t("formulasUnread", { count: unread.length, ids: unread.map((item) => String(item.id)).join(", ") });
       const key = `codes.${error.code}`;
       return t.has(key) ? t(key) : t("generic");
     },

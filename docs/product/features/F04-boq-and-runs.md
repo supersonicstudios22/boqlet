@@ -83,7 +83,7 @@ run. The result is either complete or needs input.
 | queued / running | progress bar with stage; Cancel. From the click on Generate, while its request is still out: the bar as "Waiting to start" and the sheet's skeleton, not "Not generated yet" (QA BUG-067) |
 | complete | line count, flagged count, last run time, status badge of the revision; open non-blocking questions about the models (overlaps with `overlapBlocking` off, copies that disagree) as "N questions about the models to check" → Questions tab (review A-19) |
 | needs_input | "N questions need an answer before this BoQ is complete" → Questions tab |
-| failed | error + Retry; the last good run stays visible underneath |
+| failed | error + Retry; the last good run stays visible underneath. A formula or scope rule the engine can't read (`invalid_formula`) is worded from the error's details (which item, slot or scope rule, and its text) with a link to the Setup tab |
 
 ## Edge cases
 

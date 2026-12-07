@@ -83,7 +83,15 @@
     "errors": {
       "engine_unavailable": "the processing service is not available. Try again in a moment.",
       "run_error": "the engine could not build this BoQ.",
-      "result_invalid": "the engine's result breaks a rule of the data (for example two questions with one id), so it could not be stored. Generating again gives the same result: change the rule set."
+      "result_invalid": "the engine's result breaks a rule of the data (for example two questions with one id), so it could not be stored. Generating again gives the same result: change the rule set.",
+      "invalid_formula": "a formula of this run can't be read. Correct it, then generate again."
+    },
+    "formula": {
+      "ruleSet": "the rule set's {collection, select, items {item “{id}”} derived {calculated item “{id}”} manual {manual item “{id}”} params {setting “{id}”} other {entry {id}}} has a formula that can't be read: {expr}. Correct it in the rule set, then generate again.",
+      "scope": "the scope of model {model} has a rule that can't be read ({side, select, include {take in} other {leave out}}, rule {rule, number}): {expr}. Correct the model's scope, then generate again.",
+      "unknown": "a formula of this run can't be read. Correct it, then generate again.",
+      "openRuleSet": "Open Setup: the rule set is there",
+      "openScope": "Open Setup: the model's scope is there"
     },
     "answersPending": "{count, plural, one {# answer} other {# answers}} not applied yet –",
     "toConfirm": "{count, plural, one {# line to confirm} other {# lines to confirm}}",

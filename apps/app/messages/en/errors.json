@@ -114,6 +114,7 @@
     "no_template": "This kind of preset has no workbook template.",
     "rate_limited": "Too many requests in a short time. Wait a while and try again.",
     "auth_throttled": "Too many attempts. Wait a few minutes before you try again.",
+    "invalid_formula": "A formula can't be read. Correct it and try again.",
     "invalid_password": "The password wasn't accepted: use 15 to 128 characters.",
     "invalid_setup": "The link can't be used any more: it has expired, was already used, or was replaced by a newer one. Ask for a new link.",
     "invitation_required": "You need an invitation to join. Ask someone in your organisation to invite you.",
@@ -171,6 +172,8 @@
     "upload_resume_mismatch": "The chosen file is not this version's file."
   },
   "quantityBelow": "Enter a number below {below, number}.",
+  "formulaUnread": "The formula of manual line {id} can't be read: {formula} ({problem}). Correct it and save again. Nothing was saved.",
+  "formulasUnread": "{count, plural, one {# manual line has} other {# manual lines have}} a formula that can't be read: {ids}. Correct them and save again. Nothing was saved.",
   "forbiddenBySetting": {
     "projectCreation": "In this organisation, owners, admins and project leads create projects. Ask an owner or admin."
   }
