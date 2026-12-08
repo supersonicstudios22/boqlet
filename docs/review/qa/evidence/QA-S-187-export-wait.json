@@ -1,0 +1,46 @@
+{
+  "lines": 25000,
+  "frozen": {
+    "status": "succeeded",
+    "waitS": 0.6,
+    "workS": 9.8,
+    "pct": 95,
+    "percents": [
+      25,
+      33,
+      73,
+      95
+    ]
+  },
+  "generate": {
+    "status": "succeeded",
+    "waitS": 9.8,
+    "workS": 0.5,
+    "pct": 95
+  },
+  "working": {
+    "status": "succeeded",
+    "waitS": 0.3,
+    "workS": 49,
+    "pct": 94,
+    "percents": [
+      25,
+      26,
+      28,
+      29,
+      31,
+      33,
+      34,
+      36,
+      38,
+      41,
+      43,
+      45,
+      48,
+      53,
+      57,
+      88,
+      94
+    ]
+  }
+}

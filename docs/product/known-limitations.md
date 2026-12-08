@@ -322,8 +322,8 @@ concept's dev build, phase 1 on the mock) are in [../archive/limitations-history
 - **A job that is being worked on keeps the engine's slot until it ends, also an Excel** (QA BUG-047, D324). The
   Excel written when a version is saved queues behind every run and parse, but one that has started is not
   interrupted: a parse or, where there is one slot (the local stack, the HTTP transport), a Generate that arrives
-  meanwhile waits for the rest of it. Measured at 25,000 lines: at most 7 s behind a saved version's file, 45 s
-  behind a working workbook with every sheet (30 s of those are openpyxl writing 2.2 million cells; a streaming
+  meanwhile waits for the rest of it. Measured at 25,000 lines on the local stack: 10 s behind a saved version's file, 49 s
+  behind a working workbook with every sheet (about 30 s of those are openpyxl writing 2.2 million cells; a streaming
   writer or a slot of their own for exports would be the next step). An export somebody asked for keeps its place
   ahead of parses, so a few of them in a row still hold an upload back by their own time.
 - **Runs and previews have their own queue worker (`queue-interactive`, TF-180) only once an operator
