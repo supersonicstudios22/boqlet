@@ -1,6 +1,6 @@
 # Boqlet API
 
-The service uses Java 21, Spring Boot 3.5, Spring JDBC, Flyway, and PostgreSQL.
+The service uses Java 21, Spring Boot 4.2, Spring JDBC, Flyway, and PostgreSQL.
 Run the build and its temporary PostgreSQL integration tests from the product root
 with `mvn -f services/api/pom.xml verify`. The tests require a running Docker daemon.
 

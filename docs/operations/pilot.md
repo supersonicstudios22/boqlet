@@ -50,7 +50,7 @@ not allowed, the Serbian catalogue offered, alerts as log lines.
       (`ops/pilot/prepare-state.sh`, `compose.yaml`) and `boqlet_identity` (`init-db.sh`, `check-private.sh`) from the
       repository (review N-154).
 - [ ] When the owner chooses the accounts: an alert destination, an error tracker and an OTLP collector
-      (`MANAGEMENT_OTLP_TRACING_ENDPOINT`). Until then alerts are log lines (the owner, 2026-11-21). Review D-56.
+      (`MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT`). Until then alerts are log lines (the owner, 2026-11-21). Review D-56.
 
 **GitHub (repository settings)**
 
@@ -257,7 +257,7 @@ What BE-025 added (2026-11-21). The code ships with every release; the Compose s
 |---|---|---|
 | Logs | `docker compose logs api queue` | JSON (ECS) from the API: one `com.boqlet.api.access` line per API request (method, path, status, `durationMs`) and every line with `requestId`, `userId`, `orgId`, `jobId` and trace ids where known; the queue worker's JSON lines carry `jobId`, `jobType`, `attempt`, `jobStatus`, `durationMs`. Follow a job across both by `jobId`. |
 | Metrics | `GET http://api:8080/actuator/prometheus` on the internal network | Request rate, latency and errors per endpoint (`http_server_requests`), queue depth and oldest wait per pool (`boqlet_jobs_*`), job duration by type, status and size class (`boqlet_jobs_duration`), run ingestion (`boqlet_runs_ingestion`), live-update streams (`boqlet_sse_connections`), limit hits (`boqlet_limits_hits`), connection pool (`hikaricp_*`). Not exposed by the ingress (it routes `/api/v1` only). |
-| Traces | OpenTelemetry through Micrometer | Spans are exported only when `MANAGEMENT_OTLP_TRACING_ENDPOINT` is set (an OTLP collector); sampling `BOQLET_TRACING_SAMPLING` (default 1.0). |
+| Traces | OpenTelemetry through Micrometer | Spans are exported only when `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` is set (an OTLP collector); sampling `BOQLET_TRACING_SAMPLING` (default 1.0). |
 | Alerts | log lines | Checked every minute by each API instance (`AlertMonitor`): `queue_wait` > 300 s, `job_failure_rate` > 5 % in the last hour (from 20 jobs), `api_5xx_rate` > 1 % in 5 min (from 100 requests), `db_connections` > 80 % of the pool, `storage_errors` (a probe). A WARN line `alert.firing <name>` when one starts, INFO `alert.resolved <name>` when it ends; gauge `boqlet_alerts_firing{alert}`. **No destination yet** (the owner, 2026-11-21: log only); `docker compose logs api | grep alert.firing` shows them. |
 | Ops links | Admin console → Settings → Ops dashboards | Named links (at most ten) to wherever the operator reads logs, metrics or a status page; the console's health page lists them next to the failed jobs, refused billing webhooks and email bounces (review D-57). |
 | Email bounces | Admin console → Health | Emails the SMTP server refused for good in the last 30 days (a 5xx reply or an invalid address at send time); they are not retried. Bounces reported later by the receiving server arrive at the `SMTP_FROM` mailbox and are not read by boqlet: check that mailbox. |

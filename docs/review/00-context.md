@@ -33,7 +33,7 @@ Browser ── Next.js 16 app (apps/app, React 19, TanStack Query/Table/Virtual,
    ▼
 Object storage (S3 API; SeaweedFS) ◄──────────────── engine reads IFC, writes parsed.json, meshes.npz,
                                                       geometry.glb, result.json.gz, xlsx
-Java API (services/api, Spring Boot 3.5, Java 21, JdbcTemplate, Flyway) ── SQL ──► PostgreSQL 16
+Java API (services/api, Spring Boot 4.2, Java 21, JdbcTemplate, Flyway) ── SQL ──► PostgreSQL 16
    identity, org, billing, project, model, library, boq, worker, realtime, mail, audit, admin,
    maintenance, storage, extension, http, db packages (modular monolith; ArchUnit CoreArchitectureTest)
    │ jobs: HTTP dispatch (local) or Postgres queue (pilot: queue_claim/renew/finish)

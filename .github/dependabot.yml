@@ -49,10 +49,6 @@ updates:
     groups:
       maven-minor-and-patch:
         update-types: [minor, patch]
-    ignore:
-      # Spring Boot 4 (Spring Framework 7, Jackson 3) is a planned migration (docs/product/roadmap.md)
-      - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
-        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

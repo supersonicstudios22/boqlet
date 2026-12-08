@@ -2,7 +2,7 @@
 
 Location: `services/api`. Implements `packages/api/openapi.yaml` (every one of its 162
 operations) and passes the shared contract and scenario suites (`tests/`, run by
-`NativeWorkerTest`; docs/testing/README.md). Java 21, Spring Boot 3.5 (web, validation,
+`NativeWorkerTest`; docs/testing/README.md). Java 21, Spring Boot 4.2 (web, validation,
 security, oauth2-resource-server, actuator, mail), **Spring JDBC (`JdbcTemplate`) only** (no jOOQ,
 no Spring Data), Flyway, PostgreSQL 16, AWS SDK v2 for S3, BouncyCastle (Argon2), Micrometer
 (Prometheus, OpenTelemetry bridge), virtual threads. The backend decisions behind this are the
@@ -33,7 +33,7 @@ the ArchUnit test `CoreArchitectureTest` keeps the core free of module dependenc
 | `storage` | — | S3 client, signed URLs, multipart, key layout (`ObjectStorage`) |
 | `extension` | — | Core extension SPI for modules: `CoreModule`, `CoreModules`, `CoreEvents`, `ModuleTasks` (modules.md); the pricing module registers through it |
 | `http` | idempotency_keys | Errors, idempotency, request context and id, `SecurityConfiguration`, the one CSV writer (`Csv`: BOM, RFC 4180, formulas defused; review B-15) |
-| `db` | — | Ids, Postgres COPY, stored JSON helpers |
+| `db` | — | Ids, Postgres COPY, stored JSON helpers; `Lenient`: the JSON tree read as Jackson 2 read it, and the mapper for code that needs its own (Jackson 3, D325) |
 | **`pricing`** (module, removable; `com.boqlet.pricing`) | schema `pricing` | Built (WP-D15, WP-D16), on only with `BOQLET_MODULES_PRICING_ENABLED`: the rate list, pricebooks, estimates, vendors, offer requests, vendor endpoints; depends on the core only through `extension` and the read services (P36, [modules.md](modules.md)) |
 
 ## Cross-cutting
