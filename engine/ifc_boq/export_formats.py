@@ -464,14 +464,15 @@ def export_dimsheet(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
 # ---------------------------------------------------------------------------- registry
 @dataclass(frozen=True)
 class Format:
-    render: Callable[[dict[str, Any], dict[str, Any]], bytes]
+    render: Callable[..., bytes]      # (result, meta), and a third argument where `progress` is set
     extension: str
     media_type: str
+    progress: bool = False            # the renderer tells how far it is (QA BUG-047): `render(result, meta, told)`
 
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 FORMATS: dict[str, Format] = {
-    "xlsx": Format(export_xlsx, "xlsx", XLSX),
+    "xlsx": Format(export_xlsx, "xlsx", XLSX, progress=True),
     "csv": Format(export_csv, "csv", "text/csv; charset=utf-8"),
     "pdf": Format(export_pdf, "pdf", "application/pdf"),
     "dimsheet": Format(export_dimsheet, "xlsx", XLSX),

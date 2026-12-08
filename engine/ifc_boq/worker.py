@@ -405,7 +405,8 @@ def _export_xlsx(job: dict[str, Any], storage: Storage, prefix: str, progress: P
     fmt = FORMATS.get(job.get("format") or "xlsx")
     if fmt is None:
         raise ValueError(f"Unknown export format {job.get('format')!r}")
-    progress("export", 25, "Rendering workbook" if fmt.extension == "xlsx" else f"Rendering {job.get('format')}")
+    message = "Rendering workbook" if fmt.extension == "xlsx" else f"Rendering {job.get('format')}"
+    progress("export", 25, message)
     meta = job.get("meta", {})
     if diff_key := job.get("diffKey"):
         data = read_json_gzip(storage, diff_key)
@@ -415,10 +416,26 @@ def _export_xlsx(job: dict[str, Any], storage: Storage, prefix: str, progress: P
         data = read_json_gzip(storage, job["resultKey"])
         if meta.get("publicShare"):
             data = _public_workbook_result(data, meta.get("publicLog", False))
-        contents = fmt.render(data, meta)
+        contents = fmt.render(data, meta, _rendering(progress, message)) if fmt.progress else fmt.render(data, meta)
     key = prefix + f"export.{fmt.extension}"
     storage.put_bytes(key, contents)
     return {**({"xlsxKey": key} if fmt.extension == "xlsx" else {}), "fileKey": key, "sizeBytes": len(contents)}, {}
+
+
+def _rendering(progress: Progress, message: str, first: int = 25, last: int = 95,
+               every: float = 1.0) -> Callable[[float], None]:
+    """What a renderer calls with the share of its work done (QA BUG-047: a large workbook sat at 25 % for
+    minutes): the job's progress from `first` to `last` percent, sent at most once in `every` seconds, so an export
+    that takes a second sends nothing more than before."""
+    sent = [time.monotonic(), float(first)]
+
+    def told(share: float) -> None:
+        pct = first + int((last - first) * min(max(share, 0.0), 1.0))
+        now = time.monotonic()
+        if pct > sent[1] and now - sent[0] >= every:
+            sent[0], sent[1] = now, pct
+            progress("export", pct, message)
+    return told
 
 
 def _public_workbook_result(result: dict[str, Any], include_log: bool) -> dict[str, Any]:

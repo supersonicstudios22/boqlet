@@ -502,3 +502,29 @@ def test_a_stored_manual_line_with_an_unreadable_formula_does_not_fail_the_run(t
     done = _duplex_run(monkeypatch, tmp_path, duplex_parsed,
                        manualItems=[{"id": "bad", "kind": "other", "description": "Bad formula", "unit": "m2", "formula": "1 +* 2"}])
     assert done["status"] == "succeeded", done
+
+
+def test_an_export_reports_how_far_the_workbook_is_at_most_once_a_second(tmp_path, monkeypatch, duplex_parsed):
+    """QA BUG-047: a large workbook sat at "25 %, Rendering workbook" for minutes. The renderer tells its share of the
+    work; the job's progress follows it from 25 to 95 %, at most once a second, so a small export sends what it
+    sent before (one line at 25 %)."""
+    from ifc_boq import worker
+    done = _duplex_run(monkeypatch, tmp_path, duplex_parsed)
+    assert done["status"] == "succeeded", done
+    storage = LocalStorage(tmp_path)
+    seen: list[tuple[str, float, str]] = []
+    job = envelope("export_xlsx", {"resultKey": done["output"]["resultKey"], "meta": {"boqId": "b"}}, "x/")
+    assert execute(job, storage, lambda stage, pct, message: seen.append((stage, pct, message)))["status"] == "succeeded"
+    assert seen == [("export", 25, "Rendering workbook")]
+
+    report = lambda stage, pct, message: seen.append((stage, pct, message))
+    seen.clear()
+    told = worker._rendering(report, "Rendering workbook", every=0.0)
+    for share in (0.1, 0.5, 0.2, 2.0):                             # never backwards, never past the end
+        told(share)
+    assert seen == [("export", pct, "Rendering workbook") for pct in (32, 60, 95)]
+    seen.clear()
+    seldom = worker._rendering(report, "Rendering workbook", every=3600.0)
+    for share in (0.1, 0.5, 1.0):
+        seldom(share)
+    assert seen == []

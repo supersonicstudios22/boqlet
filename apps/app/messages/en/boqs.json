@@ -405,6 +405,7 @@
     "viewing": "You are looking at saved version {label} (read-only), saved {when} by {by}.",
     "backToWorking": "Back to the working version",
     "noExcel": "Writing the Excel…",
+    "noExcelProgress": "Writing the Excel… {percent}",
     "excelFailed": "The Excel was not written.",
     "dialog": {
       "commentNeeded": "Write what should change first.",

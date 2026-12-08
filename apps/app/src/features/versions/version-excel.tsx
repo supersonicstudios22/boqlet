@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
@@ -31,12 +31,13 @@ export function excelState(status: JobStatus | undefined): ExcelState {
 }
 
 /**
- * A saved version's frozen Excel on the Versions tab (F09 §3): "Writing the Excel…" until the export's job has
- * succeeded, then the download (QA BUG-118, contract note C116: before that the download answers
+ * A saved version's frozen Excel on the Versions tab (F09 §3): "Writing the Excel…" (with the job's percent while it
+ * runs, QA BUG-047) until the export's job has succeeded, then the download (QA BUG-118, contract note C116: before that the download answers
  * `409 export_not_ready`).
  */
 export function VersionExcel({ exportId, issuedAt, busy, onDownload }: { exportId: string; issuedAt: string | undefined; busy: boolean; onDownload: (exportId: string) => void }) {
   const t = useTranslations("boqs.versions");
+  const format = useFormatter();
   const [openedAt] = useState(() => Date.now());
   const recent = !!issuedAt && openedAt - new Date(issuedAt).getTime() < RECENT_MS;
   const meta = useQuery({
@@ -55,11 +56,13 @@ export function VersionExcel({ exportId, issuedAt, busy, onDownload }: { exportI
   // Being read: the export's record, then its job. A record without a job, or one that can't be read, is not waited for.
   const reading = recent && (meta.isPending || (!!jobId && job.isPending)) && !meta.isError && !job.isError;
   const state = excelState(job.data?.status);
+  // QA BUG-047: a large workbook takes a while; the engine says how far it is as it writes.
+  const pct = job.data?.status === "running" ? job.data.progress?.pct : undefined;
   return (
     <span className="inline-flex items-center" data-testid="version-excel-state" data-state={reading ? "reading" : state}>
       {state === "writing" ? (
         <span className="text-muted-foreground" role="status" data-testid="version-excel-writing">
-          {t("noExcel")}
+          {typeof pct === "number" && pct > 0 ? t("noExcelProgress", { percent: format.number(pct / 100, { style: "percent", maximumFractionDigits: 0 }) }) : t("noExcel")}
         </span>
       ) : state === "failed" ? (
         <span className="text-muted-foreground" data-testid="version-excel-failed">

@@ -405,6 +405,7 @@
     "viewing": "Gledate sačuvanu verziju {label} (samo za čitanje). Sačuvana je {when}, korisnik: {by}.",
     "backToWorking": "Nazad na radnu verziju",
     "noExcel": "Upisivanje Excel datoteke…",
+    "noExcelProgress": "Upisivanje Excel datoteke… {percent}",
     "excelFailed": "Excel datoteka nije upisana.",
     "dialog": {
       "commentNeeded": "Prvo napišite šta treba izmeniti.",

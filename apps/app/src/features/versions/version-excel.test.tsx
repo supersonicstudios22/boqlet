@@ -11,6 +11,7 @@ vi.mock("next-intl", () => ({
     const t = createTranslator({ locale: "en", messages: { boqs }, namespace: namespace as "boqs" }) as unknown as (key: string, values?: object) => string;
     return (key: string, values?: object) => t(key, values);
   },
+  useFormatter: () => ({ number: (value: number, options: Intl.NumberFormatOptions) => new Intl.NumberFormat("en", options).format(value) }),
 }));
 vi.mock("lucide-react", () => ({ Download: () => null }));
 vi.mock("@/components/ui/button", () => ({
@@ -18,7 +19,7 @@ vi.mock("@/components/ui/button", () => ({
 }));
 vi.mock("@/api/client", () => ({ api: {} }));
 // The export's job as the API gives it, per test.
-let job: { status?: string; isPending?: boolean; isError?: boolean } = {};
+let job: { status?: string; isPending?: boolean; isError?: boolean; progress?: { stage: string; pct: number } } = {};
 const asked: (string | undefined)[] = [];
 vi.mock("@tanstack/react-query", () => ({
   useQuery: (options: { queryKey: readonly unknown[]; enabled?: boolean }) => {
@@ -27,7 +28,7 @@ vi.mock("@tanstack/react-query", () => ({
       asked.push(String(options.queryKey[1]));
       return { data: { id: "export-1", jobId: "job-1" }, isPending: false, isError: false };
     }
-    return { data: job.status ? { status: job.status } : undefined, isPending: !!job.isPending, isError: !!job.isError };
+    return { data: job.status ? { status: job.status, progress: job.progress } : undefined, isPending: !!job.isPending, isError: !!job.isError };
   },
 }));
 
@@ -61,6 +62,14 @@ describe("VersionExcel", () => {
     expect(writing(host)?.textContent).toBe("Writing the Excel…");
     expect(button(host)).toBeNull();
     expect(host.firstElementChild?.getAttribute("data-state")).toBe("writing");
+  });
+
+  it("says how far the workbook is while the job reports it (QA BUG-047)", () => {
+    const host = row({ status: "running", progress: { stage: "export", pct: 60 } });
+    expect(writing(host)?.textContent).toBe("Writing the Excel… 60%");
+    expect(host.firstElementChild?.getAttribute("data-state")).toBe("writing");
+    // every locale has the text
+    expect(sr.versions.noExcelProgress).toContain("{percent}");
   });
 
   it("offers the download when the job has succeeded", () => {
