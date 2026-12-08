@@ -15,8 +15,10 @@ from openpyxl.styles import Protection
 from openpyxl.utils.exceptions import InvalidFileException
 
 from ..units import DIMENSION, PER_SI, unit_of
+from .cell_style import styled
 from .xlsx_guard import JOB_LIMIT, UNCACHED, WorkbookRefused, open_workbook, uncached_formulas
 
+UNLOCKED = Protection(locked=False)
 KEY_COL = 9  # I, after Ref, Description, Unit, Quantity, Rate, Amount, Source, Notes
 FIRST = 6
 COLS = {"ref": "A", "description": "B", "unit": "C", "quantity": "D"}
@@ -37,17 +39,18 @@ def annotate(wb: Any, boq_id: str, primary: str | None, rows: Sequence[Sequence[
     # rows all show their own unit (any metric one) has no such column, as before.
     shown = any(len(row) > 3 and row[3] for row in rows)
     snap.append(["key", "ref", "description", "unit", "quantity", "top", *(["measuredUnit"] if shown else [])])
-    unlocked = Protection(locked=False)
-    for row, key, top, *measured in rows:
+    # QA BUG-047: the snapshot's rows are numbered here. `snap[snap.max_row]` after each `append` looked through
+    # every cell of the sheet twice (the last row, the last column) for every line: minutes at 25,000 lines.
+    for at, (row, key, top, *measured) in enumerate(rows, 3):
         ws.cell(row, KEY_COL, key).data_type = "s"
-        values = [key, *(ws.cell(row, column).value for column in range(1, 5)), top,
+        cells = [ws.cell(row, column) for column in range(1, 6)]
+        values = [key, *(cell.value for cell in cells[:4]), top,
                   *([measured[0] if measured else None] if shown else [])]
-        snap.append(values)
-        for cell in snap[snap.max_row]:
-            if cell.data_type == "f":
-                cell.data_type = "s"
-        for column in range(1, 6):
-            ws.cell(row, column).protection = unlocked
+        for column, value in enumerate(values, 1):
+            if snap.cell(at, column, value).data_type == "f":
+                snap.cell(at, column).data_type = "s"
+        for cell in cells:
+            styled(cell, protection=UNLOCKED)
     ws.column_dimensions["I"].hidden = True
     ws.protection.sheet = True
     ws.protection.insertRows = False

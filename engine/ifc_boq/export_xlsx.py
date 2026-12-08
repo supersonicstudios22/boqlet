@@ -16,18 +16,21 @@ from __future__ import annotations
 import io
 import json
 import re
-from collections.abc import Iterable, Sequence
-from datetime import datetime
+from collections.abc import Callable, Iterable, Sequence
+from datetime import datetime, timezone
 from typing import Any, cast
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.page import PageMargins
 from openpyxl.worksheet.properties import PageSetupProperties
+from openpyxl.writer.excel import ExcelWriter
 
 from .overrides import line_notes
 from .sheets.boq_import import annotate
+from .sheets.cell_style import indent, styled
 from .trace_steps import describe as describe_step
 
 F = "Arial"
@@ -140,6 +143,21 @@ def has_calculation(meta: dict[str, Any]) -> bool:
     return not (meta.get("publicShare") and not meta.get("publicLineDetail"))
 
 
+AUDIT_SHEETS = ("Calculation", "Lines", "Log", "Questions", "Inputs")
+
+
+def audit_sheets(meta: dict[str, Any]) -> set[str]:
+    """Which of the audit sheets a workbook carries. The issue profile (review C-22, DEC-40): the Calculation when
+    asked, nothing else. A public share: no Questions and no Inputs, the Log when the link shows it, the Calculation
+    and the Lines with the line detail. The working workbook: all of them. A sheet a profile leaves out is not made
+    (QA BUG-047: every one was written and the unwanted deleted, on a large BoQ most of the work)."""
+    if meta.get("profile") == "issue":
+        return {"Calculation"} if has_calculation(meta) else set()
+    if meta.get("publicShare"):
+        return {*(("Calculation", "Lines") if has_calculation(meta) else ()), *(("Log",) if meta.get("publicLog") else ())}
+    return set(AUDIT_SHEETS)
+
+
 def cover_details(meta: dict[str, Any], grouping_name: str | None, generated: str) -> list[tuple[str, Any]]:
     """The Cover's rows, empty ones left out: in the issue profile what the recipient reads (firm, client, project,
     bill, version, date, grouping, note); in the working profile what the team checks (model, run time, who saved it,
@@ -196,11 +214,8 @@ def _row(ws: Any, row: int, values: Sequence[Any], font: Any = NORMAL, fill: Any
                 vars(ws.parent).setdefault("boqlet_formulas", set()).add((ws.title, x.coordinate))
             else:
                 x.data_type = "s"
-        x.font, x.border = font, BOX
-        if fill:
-            x.fill = fill
-        if i in wrap_cols:
-            x.alignment = WRAP
+        # One style per combination, not per cell (QA BUG-047, `sheets/cell_style.py`).
+        styled(x, font=font, fill=fill or None, border=BOX, alignment=WRAP if i in wrap_cols else None)
 
 
 def _decimals(value: Any) -> int:
@@ -382,7 +397,57 @@ def _description(line: dict[str, Any], primary: str | None) -> str:
     return cast(str, line.get("codes", {}).get(primary, {}).get("text") or line["description"])
 
 
-def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
+# How far the workbook is, for `export`'s `progress` (QA BUG-047). Cells are the unit: a BoQ row has 9 and, with the
+# round-trip snapshot, 6 more; a Lines row about 14; the rows are made (`MAKING` of the time: a third, measured on a
+# 25,000-line BoQ with every sheet) and then written to the file, sheet by sheet.
+BOQ_ROW, LINES_ROW, MAKING = 15, 14, 0.35
+
+
+class _Steps:
+    """The share of the work done, told to `progress` each time it reaches a further whole percent."""
+
+    def __init__(self, progress: Callable[[float], None] | None, cells: int) -> None:
+        self.progress, self.cells, self.made, self.written, self.told = progress, max(cells, 1), 0, 0, 0
+
+    def tell(self, share: float) -> None:
+        percent = min(int(100 * share), 100)
+        if percent > self.told:
+            self.told = percent
+            if self.progress:
+                self.progress(percent / 100)
+
+    def make(self, cells: int) -> None:
+        self.made += cells
+        self.tell(MAKING * min(self.made / self.cells, 1.0))
+
+    def write(self, cells: int, of: int) -> None:
+        self.written += cells
+        self.tell(MAKING + (1 - MAKING) * min(self.written / max(of, 1), 1.0))
+
+
+class _Writer(ExcelWriter):  # type: ignore[misc]
+    """openpyxl's writer, telling after each sheet how many cells are in the file."""
+
+    def __init__(self, workbook: Any, archive: ZipFile, written: Callable[[int], None]) -> None:
+        super().__init__(workbook, archive)
+        self._written = written
+
+    def write_worksheet(self, ws: Any) -> None:
+        super().write_worksheet(ws)
+        self._written(len(ws._cells))
+
+
+def _save(wb: Any, written: Callable[[int], None]) -> bytes:
+    """`wb.save` into memory (the same writer, the same file), with `written` told after each sheet."""
+    buf = io.BytesIO()
+    wb.properties.modified = datetime.now(tz=timezone.utc).replace(tzinfo=None)
+    _Writer(wb, ZipFile(buf, "w", ZIP_DEFLATED, allowZip64=True), written).save()
+    return buf.getvalue()
+
+
+def export(result: dict[str, Any], meta: dict[str, Any], progress: Callable[[float], None] | None = None) -> bytes:
+    """The workbook's bytes. `progress`, when given, is told the share of the work done (0 to 1) as it grows, a
+    whole percent at a time (a 25,000-line BoQ takes long enough for a bar to matter, QA BUG-047)."""
     wb = Workbook()
     systems = meta.get("classifications", [])          # [{id, name}]
     group_by = meta.get("groupBy")
@@ -403,6 +468,12 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
     # no Log, Questions, Inputs, Lines or internal ids. "working" (the default) is the audit workbook.
     # Both keep the hidden line keys and `_boqlet`, so either imports back.
     issue = meta.get("profile") == "issue"
+    sheets = audit_sheets(meta)
+    calculation = (calculation_rows(lines, issue, (meta.get("numberFormat") or {}).get("decimal", "."))
+                   if "Calculation" in sheets else [])
+    steps = _Steps(progress, BOQ_ROW * len(lines) + 5 * len(calculation) + (LINES_ROW * len(lines) if "Lines" in sheets else 0)
+                   + (7 * len(result["log"]) if "Log" in sheets else 0))
+    made = steps.make
 
     # ------------------------------------------------------------------ BoQ
     ws = wb.active
@@ -473,20 +544,19 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
         _row(ws, r, [_ref(positions.get(l["key"])), description, view["unit"], view["quantity"], shown_rate(l, view, rates),
                      f"=IF(OR(D{r}=\"\",E{r}=\"\"),0,D{r}*E{r})", l["source"], "; ".join(notes)],
              NORMAL, FLAG_FILL if flagged else None, wrap_cols=(2, 8), formula_cols=(6,))
-        ws.cell(row=r, column=4).number_format = _qfmt(view["quantity"], _shown_decimals(l))
-        ws.cell(row=r, column=5).fill = IN_FILL
-        ws.cell(row=r, column=5).font = INPUT
-        ws.cell(row=r, column=5).number_format = NUM
-        ws.cell(row=r, column=6).number_format = NUM
+        styled(ws.cell(row=r, column=4), number_format=_qfmt(view["quantity"], _shown_decimals(l)))
+        styled(ws.cell(row=r, column=5), fill=IN_FILL, font=INPUT, number_format=NUM)
+        styled(ws.cell(row=r, column=6), number_format=NUM)
         # D-09: a row shown in a display unit records the unit the line is measured in, so the import converts back
         roundtrip_rows.append((r, l["key"], section, l["unit"] if view is not l else None))
+        made(BOQ_ROW)
 
     def write_group(group: _Group, r: int, depth: int) -> int:
         """A section's heading, its lines, its sub-sections and its subtotal. SUBTOTAL skips the nested
         subtotals, so every level sums its lines once; the quantity only when the unit is shared, as the sheet."""
         # A built-in section has no code of its own: its Ref stays empty (the lines keep theirs).
         _row(ws, r, [group.code if group.code != "~" and not grouping else "", group.title, "", "", "", "", "", ""], BOLD, SEC_FILL)
-        ws.cell(row=r, column=2).alignment = Alignment(indent=depth)
+        styled(ws.cell(row=r, column=2), alignment=indent(depth))
         r += 1
         first = r
         for l in group.lines:
@@ -504,10 +574,10 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
         _row(ws, r, ["", f"Subtotal {group.title}", shared or "", f"=SUBTOTAL(9,D{first}:D{r - 1})" if shared else "", "",
                      f"=SUBTOTAL(9,F{first}:F{r - 1})", "", f"{count} line{'' if count == 1 else 's'}"],
              BOLD, SUB_FILL, formula_cols=(4, 6))
-        ws.cell(row=r, column=2).alignment = Alignment(indent=depth)
+        styled(ws.cell(row=r, column=2), alignment=indent(depth))
         if shared:
-            ws.cell(row=r, column=4).number_format = _qfmt(None, max(_shown_decimals(l) for l in members))
-        ws.cell(row=r, column=6).number_format = NUM
+            styled(ws.cell(row=r, column=4), number_format=_qfmt(None, max(_shown_decimals(l) for l in members)))
+        styled(ws.cell(row=r, column=6), number_format=NUM)
         return r + 2
 
     r = 6
@@ -540,138 +610,135 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
                          line.get("overridden", {}).get("reason")])
 
     # ------------------------------------------------------------------ Calculation
-    wc = wb.create_sheet("Calculation")
-    wc["A1"] = "How every quantity was calculated"
-    wc["A1"].font = TITLE
-    wc["A2"] = "Each line: its formula and parameters, then every element's contribution with the values used."
-    wc["A2"].font = SMALL
-    _header(wc, 4, ["Line / element", "Quantity", "Unit", "Formula / explanation", "Element GUID"], [60, 12, 7, 110, 26])
-    wc.freeze_panes = "A5"
-    r = 5
-    for kind, values in calculation_rows(lines, issue, (meta.get("numberFormat") or {}).get("decimal", ".")):
-        if kind == "line":
-            _row(wc, r, values, BOLD, SEC_FILL, wrap_cols=(1, 4))
-            wc.cell(row=r, column=2).number_format = _qfmt(values[1])
-        elif kind == "element":
-            _row(wc, r, values, NORMAL, None, wrap_cols=(1, 4))
-            wc.cell(row=r, column=2).number_format = _qfmt(values[1])
-        else:
-            _row(wc, r, values, SMALL)
-        r += 1
+    if "Calculation" in sheets:
+        wc = wb.create_sheet("Calculation")
+        wc["A1"] = "How every quantity was calculated"
+        wc["A1"].font = TITLE
+        wc["A2"] = "Each line: its formula and parameters, then every element's contribution with the values used."
+        wc["A2"].font = SMALL
+        _header(wc, 4, ["Line / element", "Quantity", "Unit", "Formula / explanation", "Element GUID"], [60, 12, 7, 110, 26])
+        wc.freeze_panes = "A5"
+        r = 5
+        for kind, values in calculation:
+            if kind == "line":
+                _row(wc, r, values, BOLD, SEC_FILL, wrap_cols=(1, 4))
+                styled(wc.cell(row=r, column=2), number_format=_qfmt(values[1]))
+            elif kind == "element":
+                _row(wc, r, values, NORMAL, None, wrap_cols=(1, 4))
+                styled(wc.cell(row=r, column=2), number_format=_qfmt(values[1]))
+            else:
+                _row(wc, r, values, SMALL)
+            r += 1
+            made(5)
 
     # ------------------------------------------------------------------ Lines
-    wl = wb.create_sheet("Lines")
-    cols = ["Key", "Rule", "Kind", "Description", "Unit", "Quantity", "Source"]
-    widths = [40, 18, 9, 60, 7, 12, 10]
-    # Review D-09: the audit sheet keeps each line as measured (as the Calculation sheet and the line keys), and
-    # in an imperial project adds the unit and quantity the BoQ sheet shows beside them.
-    displayed = any("display" in l for l in lines)
-    if displayed:
-        cols[6:6] = ["Unit (shown)", "Quantity (shown)"]
-        widths[6:6] = [9, 14]
-    for s in systems:
-        cols += [f"{s['name']} code", f"{s['name']} title"]
-        widths += [12, 30]
-        if s["id"] in text_systems:
-            cols.append(f"{s['name']} item text")
-            widths.append(50)
-    cols.append("Measured as")
-    widths.append(60)
-    cols += ["Formula", "Elements", "Storey", "Notes"]
-    widths += [50, 9, 16, 40]
-    _header(wl, 1, cols, widths)
-    wl.freeze_panes = "A2"
-    for i, l in enumerate(lines, 2):
-        vals = [l["key"], l["ruleId"], l["ruleKind"], _description(l, primary), l["unit"], l["quantity"], l["source"]]
+    if "Lines" in sheets:
+        wl = wb.create_sheet("Lines")
+        cols = ["Key", "Rule", "Kind", "Description", "Unit", "Quantity", "Source"]
+        widths = [40, 18, 9, 60, 7, 12, 10]
+        # Review D-09: the audit sheet keeps each line as measured (as the Calculation sheet and the line keys), and
+        # in an imperial project adds the unit and quantity the BoQ sheet shows beside them.
+        displayed = any("display" in l for l in lines)
         if displayed:
-            vals[6:6] = [shown(l)["unit"], shown(l)["quantity"]]
+            cols[6:6] = ["Unit (shown)", "Quantity (shown)"]
+            widths[6:6] = [9, 14]
         for s in systems:
-            c = l["codes"].get(s["id"])
-            vals += [c["code"] if c else "", c["title"] if c else ""]
+            cols += [f"{s['name']} code", f"{s['name']} title"]
+            widths += [12, 30]
             if s["id"] in text_systems:
-                vals.append(c.get("text", "") if c else "")
-        vals.append(l.get("overridden", {}).get("engineDescription", l["description"]))
-        loc = l.get("location") or {}
-        vals += [l["trace"]["formula"], len(l["trace"]["elements"]), loc.get("storey") or ", ".join(loc.get("storeys", [])),
-                 "; ".join([*([to_confirm_note(l["toConfirm"])] if l.get("toConfirm") else []), *line_notes(l, meta.get("numberFormat"))])]
-        _row(wl, i, vals)
-        wl.cell(row=i, column=6).number_format = _qfmt(l["quantity"])
-        if displayed:
-            wl.cell(row=i, column=8).number_format = _qfmt(shown(l)["quantity"], _shown_decimals(l))
-    wl.auto_filter.ref = f"A1:{get_column_letter(len(cols))}{len(lines) + 1}"
+                cols.append(f"{s['name']} item text")
+                widths.append(50)
+        cols.append("Measured as")
+        widths.append(60)
+        cols += ["Formula", "Elements", "Storey", "Notes"]
+        widths += [50, 9, 16, 40]
+        _header(wl, 1, cols, widths)
+        wl.freeze_panes = "A2"
+        for i, l in enumerate(lines, 2):
+            vals = [l["key"], l["ruleId"], l["ruleKind"], _description(l, primary), l["unit"], l["quantity"], l["source"]]
+            if displayed:
+                vals[6:6] = [shown(l)["unit"], shown(l)["quantity"]]
+            for s in systems:
+                c = l["codes"].get(s["id"])
+                vals += [c["code"] if c else "", c["title"] if c else ""]
+                if s["id"] in text_systems:
+                    vals.append(c.get("text", "") if c else "")
+            vals.append(l.get("overridden", {}).get("engineDescription", l["description"]))
+            loc = l.get("location") or {}
+            vals += [l["trace"]["formula"], len(l["trace"]["elements"]), loc.get("storey") or ", ".join(loc.get("storeys", [])),
+                     "; ".join([*([to_confirm_note(l["toConfirm"])] if l.get("toConfirm") else []), *line_notes(l, meta.get("numberFormat"))])]
+            _row(wl, i, vals)
+            styled(wl.cell(row=i, column=6), number_format=_qfmt(l["quantity"]))
+            if displayed:
+                styled(wl.cell(row=i, column=8), number_format=_qfmt(shown(l)["quantity"], _shown_decimals(l)))
+            made(LINES_ROW)
+        wl.auto_filter.ref = f"A1:{get_column_letter(len(cols))}{len(lines) + 1}"
 
     # ------------------------------------------------------------------ Log
-    wg = wb.create_sheet("Log")
-    _header(wg, 1, ["#", "Stage", "Level", "Message", "Rule", "Line", "Element"], [6, 10, 9, 120, 18, 30, 24])
-    wg.freeze_panes = "A2"
-    for i, e in enumerate(result["log"], 2):
-        _row(wg, i, [e["seq"], e["stage"], e["level"], e["message"], e.get("ruleId"), e.get("lineKey"), e.get("guid")],
-             NORMAL, FLAG_FILL if e["level"] == "warning" else None)
-    wg.auto_filter.ref = f"A1:G{len(result['log']) + 1}"
+    if "Log" in sheets:
+        wg = wb.create_sheet("Log")
+        _header(wg, 1, ["#", "Stage", "Level", "Message", "Rule", "Line", "Element"], [6, 10, 9, 120, 18, 30, 24])
+        wg.freeze_panes = "A2"
+        for i, e in enumerate(result["log"], 2):
+            _row(wg, i, [e["seq"], e["stage"], e["level"], e["message"], e.get("ruleId"), e.get("lineKey"), e.get("guid")],
+                 NORMAL, FLAG_FILL if e["level"] == "warning" else None)
+            made(7)
+        wg.auto_filter.ref = f"A1:G{len(result['log']) + 1}"
 
     # ------------------------------------------------------------------ Questions
-    wq = wb.create_sheet("Questions")
-    _header(wq, 1, ["Type", "Id / code", "Blocking", "Message", "Elements"], [16, 40, 9, 110, 10])
-    r = 2
-    for q in result["questions"]:
-        _row(wq, r, ["question: " + q["kind"], q["id"], "yes" if q["blocking"] else "no", q["message"], len(q.get("guids") or [])],
-             NORMAL, FLAG_FILL if q["blocking"] else None, wrap_cols=(4,))
-        r += 1
-    for w in result["warnings"]:
-        _row(wq, r, ["warning", w["code"], "", w["message"], len(w.get("guids") or [])], NORMAL, None, wrap_cols=(4,))
-        r += 1
-    for c in result["checks"]:
-        _row(wq, r, ["check: " + c["severity"], c["code"], "", c["message"], len(c.get("elementIds") or [])], NORMAL, None, wrap_cols=(4,))
-        r += 1
+    if "Questions" in sheets:
+        wq = wb.create_sheet("Questions")
+        _header(wq, 1, ["Type", "Id / code", "Blocking", "Message", "Elements"], [16, 40, 9, 110, 10])
+        r = 2
+        for q in result["questions"]:
+            _row(wq, r, ["question: " + q["kind"], q["id"], "yes" if q["blocking"] else "no", q["message"], len(q.get("guids") or [])],
+                 NORMAL, FLAG_FILL if q["blocking"] else None, wrap_cols=(4,))
+            r += 1
+        for w in result["warnings"]:
+            _row(wq, r, ["warning", w["code"], "", w["message"], len(w.get("guids") or [])], NORMAL, None, wrap_cols=(4,))
+            r += 1
+        for c in result["checks"]:
+            _row(wq, r, ["check: " + c["severity"], c["code"], "", c["message"], len(c.get("elementIds") or [])], NORMAL, None, wrap_cols=(4,))
+            r += 1
 
     # ------------------------------------------------------------------ Inputs
-    wi = wb.create_sheet("Inputs")
-    wi["A1"] = "Inputs of this run"
-    wi["A1"].font = TITLE
-    rs = result["ruleSet"]
-    info = [("Model", meta.get("modelName")), ("Model id (sha256)", meta.get("modelId")),
-            ("Rule set", f"{rs['name']} ({rs['id']} v{rs['version']})"), ("Rule set chain", rs["meta"].get("chainLabel") or rs["meta"].get("chain")),
-            ("Dictionaries", ", ".join(meta.get("dictionaries", []))),
-            ("Classifications", ", ".join(s["name"] for s in systems)),
-            ("Decisions applied", result["stats"]["decisionsApplied"]),
-            ("Elements", result["stats"]["elements"]), ("Measured", result["stats"]["measuredElements"]),
-            ("Excluded", result["stats"]["excludedElements"]), ("Unmatched", result["stats"]["unmatchedElements"]),
-            ("Engine time (ms)", result["stats"]["durationMs"])]
-    for i, (k, v) in enumerate(info, 3):
-        wi.cell(row=i, column=1, value=k).font = BOLD
-        wi.cell(row=i, column=2, value=v).font = NORMAL
-    r = 4 + len(info)
-    _header(wi, r, ["Parameter", "Value", "Unit", "Label"], [28, 40, 8, 70])
-    for name, p in rs["params"].items():
-        r += 1
-        _row(wi, r, [name, json.dumps(p.get("value")) if not isinstance(p.get("value"), (int, float, str)) else p.get("value"),
-                     p.get("unit", ""), p.get("label", "")])
-    if len(result.get("models", [])) > 1:
-        r += 2
-        _header(wi, r, ["Model (federation)", "Discipline", "Taken", "Of elements / left to others / duplicates / excluded / taken without owner"],
-                [28, 40, 8, 70])
-        for m in result["models"]:
+    if "Inputs" in sheets:
+        wi = wb.create_sheet("Inputs")
+        wi["A1"] = "Inputs of this run"
+        wi["A1"].font = TITLE
+        rs = result["ruleSet"]
+        info = [("Model", meta.get("modelName")), ("Model id (sha256)", meta.get("modelId")),
+                ("Rule set", f"{rs['name']} ({rs['id']} v{rs['version']})"), ("Rule set chain", rs["meta"].get("chainLabel") or rs["meta"].get("chain")),
+                ("Dictionaries", ", ".join(meta.get("dictionaries", []))),
+                ("Classifications", ", ".join(s["name"] for s in systems)),
+                ("Decisions applied", result["stats"]["decisionsApplied"]),
+                ("Elements", result["stats"]["elements"]), ("Measured", result["stats"]["measuredElements"]),
+                ("Excluded", result["stats"]["excludedElements"]), ("Unmatched", result["stats"]["unmatchedElements"]),
+                ("Engine time (ms)", result["stats"]["durationMs"])]
+        for i, (k, v) in enumerate(info, 3):
+            wi.cell(row=i, column=1, value=k).font = BOLD
+            wi.cell(row=i, column=2, value=v).font = NORMAL
+        r = 4 + len(info)
+        _header(wi, r, ["Parameter", "Value", "Unit", "Label"], [28, 40, 8, 70])
+        for name, p in rs["params"].items():
             r += 1
-            _row(wi, r, [m["fileName"], m["discipline"], m["taken"],
-                         f"{m['elements']} / {m['leftToOthers']} / {m['duplicates']} / {m['excludedByScope']} / {m['takenWithoutOwner']}"])
-    if meta.get("decisions"):
-        r += 2
-        _header(wi, r, ["Decision (question id)", "Answer", "", ""], [28, 40, 8, 70])
-        for d in meta["decisions"]:
-            r += 1
-            _row(wi, r, [d["questionId"], json.dumps(d.get("answer")), "", d.get("note", "")])
+            _row(wi, r, [name, json.dumps(p.get("value")) if not isinstance(p.get("value"), (int, float, str)) else p.get("value"),
+                         p.get("unit", ""), p.get("label", "")])
+        if len(result.get("models", [])) > 1:
+            r += 2
+            _header(wi, r, ["Model (federation)", "Discipline", "Taken", "Of elements / left to others / duplicates / excluded / taken without owner"],
+                    [28, 40, 8, 70])
+            for m in result["models"]:
+                r += 1
+                _row(wi, r, [m["fileName"], m["discipline"], m["taken"],
+                             f"{m['elements']} / {m['leftToOthers']} / {m['duplicates']} / {m['excludedByScope']} / {m['takenWithoutOwner']}"])
+        if meta.get("decisions"):
+            r += 2
+            _header(wi, r, ["Decision (question id)", "Answer", "", ""], [28, 40, 8, 70])
+            for d in meta["decisions"]:
+                r += 1
+                _row(wi, r, [d["questionId"], json.dumps(d.get("answer")), "", d.get("note", "")])
 
-    if issue:
-        for name in ("Lines", "Log", "Questions", "Inputs", *(() if has_calculation(meta) else ("Calculation",))):
-            del wb[name]
-    elif meta.get("publicShare"):
-        del wb["Questions"]
-        del wb["Inputs"]
-        if not meta.get("publicLog"):
-            del wb["Log"]
-        if not has_calculation(meta):
-            del wb["Calculation"]
-            del wb["Lines"]
     watermark = plan_watermark(meta)
     footer = " · ".join(str(x) for x in (meta.get("project"), meta.get("boq"), label) if x) or str(title)
     footer += " · WORKING" if working else ""
@@ -682,6 +749,5 @@ def export(result: dict[str, Any], meta: dict[str, Any]) -> bytes:
         columns = 8 if sheet.title == "BoQ" else max(sheet.max_column, 1)
         print_setup(sheet, titles.get(sheet.title), columns, footer, watermark)
     _text_only(wb)
-    buf = io.BytesIO()
-    wb.save(buf)
-    return buf.getvalue()
+    cells = sum(len(sheet._cells) for sheet in wb.worksheets)
+    return _save(wb, lambda written: steps.write(written, cells))

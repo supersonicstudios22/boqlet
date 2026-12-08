@@ -6,8 +6,9 @@ from pathlib import Path
 import pytest
 from openpyxl import load_workbook
 from test_duplex import run
+from time_factor import time_factor
 
-from ifc_boq.export_xlsx import export, subtotal
+from ifc_boq.export_xlsx import audit_sheets, export, subtotal
 
 
 def _rows(workbook_bytes):
@@ -478,3 +479,82 @@ def test_a_client_list_kept_in_its_own_order_orders_lines_sections_and_numbers(d
     meta = {"classifications": [{"id": "acme-cost-codes", "name": "ACME"}]}
     sections = [r.ref for r in layout(listed, meta).rows if r.kind == "section" and r.depth == 0 and r.ref]
     assert sections == listed_tops
+
+
+def _repeated(result, count):
+    """The result with its lines repeated to `count`, each copy with a key of its own: the way the e2e harness and
+    the QA scripts make a large run (`/_test/runs/{id}/inflate`, SuiteSupport.java)."""
+    source = result["lines"]
+    lines = list(source)
+    for index in range(len(source), count):
+        line = source[index % len(source)]
+        lines.append({**line, "key": f"{line['key']}#{index}"})
+    return {**result, "lines": lines[:count]}
+
+
+# CPU seconds for the frozen Excel of a 25,000-line version (QA BUG-047). How it was chosen: the writer takes 6.7 s
+# on a quiet developer machine (2026-12-08) and took 272 s there before the fix; 30 is four times today's time, so
+# a slower runner passes (CI doubles it, `time_factor`), and far below the old time, so a writer whose time grows with
+# the square of the rows again fails by a wide margin. CPU time, not the clock: other work on the machine does not
+# count.
+FROZEN_25K_BUDGET = 30
+
+
+def test_the_frozen_excel_of_a_25000_line_version_is_written_within_its_budget(duplex_parsed):
+    """QA BUG-047: saving a version of a 25,000-line BoQ wrote its Excel for 3.5 to 7 minutes on the engine's one slot,
+    and every firm's parse and Generate waited behind it. The time was not in the lines: the round-trip snapshot
+    looked through the whole sheet for every line it added, every cell's style was hashed again, and the audit
+    sheets the issue workbook leaves out were written first and then deleted. CPU time, times
+    BOQLET_TEST_TIME_FACTOR (G-046)."""
+    from time import process_time
+    result = _repeated(run(duplex_parsed), 25_000)
+    told: list[float] = []
+    start = process_time()
+    data = export(result, _issue_meta(boqId="bug-047"), told.append)
+    used = process_time() - start
+    assert used < FROZEN_25K_BUDGET * time_factor(), f"{used:.1f} s of CPU"
+    # It says how far it is while it works, a whole percent at a time, and ends at the end.
+    assert len(told) > 20 and told == sorted(set(told)) and told[-1] == 1.0
+    book = load_workbook(BytesIO(data), read_only=True)
+    assert book.sheetnames == ["Cover", "BoQ", "_boqlet"]
+    assert book["_boqlet"].max_row == 25_002
+
+
+@pytest.mark.parametrize("meta, sheets", [
+    ({}, ["BoQ", "Calculation", "Lines", "Log", "Questions", "Inputs"]),
+    ({"profile": "issue"}, ["Cover", "BoQ"]),
+    ({"profile": "issue", "calculation": True}, ["Cover", "BoQ", "Calculation"]),
+    ({"publicShare": True}, ["BoQ"]),
+    ({"publicShare": True, "publicLog": True}, ["BoQ", "Log"]),
+    ({"publicShare": True, "publicLineDetail": True}, ["BoQ", "Calculation", "Lines"]),
+    ({"publicShare": True, "publicLineDetail": True, "publicLog": True}, ["BoQ", "Calculation", "Lines", "Log"]),
+])
+def test_a_workbook_has_the_sheets_of_its_profile_and_no_other_is_made(duplex_parsed, meta, sheets):
+    """QA BUG-047: every audit sheet was written and the ones a profile leaves out deleted afterwards; they are not
+    made now, and each profile's workbook has the sheets it had."""
+    book = load_workbook(BytesIO(export(run(duplex_parsed), meta)))
+    assert book.sheetnames == sheets
+    assert audit_sheets(meta) == set(sheets) - {"Cover", "BoQ"}
+
+
+def test_a_cell_style_met_again_is_the_style_set_the_first_time(duplex_parsed):
+    """QA BUG-047 (`sheets/cell_style.py`): cells with the same look share one style record, whatever the order the
+    attributes were set in, and a look set on top of another keeps what was there."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill
+
+    from ifc_boq.sheets.cell_style import indent, styled
+    bold, plain, fill = Font(bold=True), Font(name="Arial"), PatternFill("solid", fgColor="FFFF00")
+    sheet = Workbook().active
+    by_hand = sheet.cell(1, 1, "a")
+    by_hand.font, by_hand.fill, by_hand.number_format = bold, fill, "0.00"
+    first, again, other = sheet.cell(2, 1, "b"), sheet.cell(3, 1, "c"), sheet.cell(4, 1, "d")
+    for cell in (first, again):
+        styled(cell, font=bold, fill=fill)
+        styled(cell, number_format="0.00")
+    styled(other, font=plain, fill=fill)
+    assert first.style_id == again.style_id == by_hand.style_id != other.style_id
+    assert first._style is not again._style                       # each cell its own record: a later change is its own
+    styled(again, alignment=indent(2))
+    assert again.alignment.indent == 2 and again.font.bold and again.number_format == "0.00"
+    assert first.alignment.indent == 0 and indent(2) is indent(2)
