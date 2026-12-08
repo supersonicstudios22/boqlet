@@ -1,10 +1,10 @@
 {
   "s10": {
-    "uploadMs": 946,
-    "parseWallMs": 27665,
+    "uploadMs": 1681,
+    "parseWallMs": 35584,
     "parse": {
-      "waitS": 0.4,
-      "workS": 26.8,
+      "waitS": 0.8,
+      "workS": 34.8,
       "status": "succeeded"
     },
     "status": "ready",
@@ -12,137 +12,137 @@
     "sizeMb": 65,
     "runs": [
       {
-        "wallMs": 5160,
-        "waitS": 0.1,
-        "workS": 4.2,
+        "wallMs": 6287,
+        "waitS": 0.3,
+        "workS": 4.4,
         "status": "needs_input",
         "lines": 14
       },
       {
-        "wallMs": 5153,
+        "wallMs": 5219,
         "waitS": 0.1,
-        "workS": 4.2,
+        "workS": 4.1,
         "status": "needs_input",
         "lines": 14
       },
       {
-        "wallMs": 6192,
+        "wallMs": 6224,
         "waitS": 0.5,
-        "workS": 4.2,
+        "workS": 4,
         "status": "needs_input",
         "lines": 14
       }
     ],
-    "runMedianS": 4.2,
+    "runMedianS": 4.1,
     "sheetFirstRowMs": {
-      "firstOpen": 932,
+      "firstOpen": 1542,
       "next": [
-        469,
-        1023,
-        429
+        1163,
+        936,
+        930
       ],
-      "median": 469
+      "median": 936
     },
     "linesRead": {
-      "median": 28,
+      "median": 65,
       "all": [
-        25,
-        28,
-        31
+        47,
+        65,
+        77
       ],
       "status": 200,
       "bytes": 346048
     }
   },
   "big": {
-    "firstOpenWithIndexingMs": 11046,
+    "firstOpenWithIndexingMs": 10592,
     "firstRowsMs": [
-      934,
-      883,
-      899
+      938,
+      889,
+      906
     ],
     "tickMs": [
-      125,
       124,
-      133
+      135,
+      118
     ],
     "groupLinesMs": [
-      214,
-      195,
-      191
+      235,
+      257,
+      233
     ],
     "searchMs": [
       {
         "word": "Bearing Footing",
-        "ms": 60027,
-        "total": "25000",
-        "done": false
+        "ms": 116,
+        "shown": "Filtered: 568 of 25000 line \nClear filter ",
+        "done": true
       },
       {
         "word": "Basic Wall",
-        "ms": 60025,
-        "total": "25000",
-        "done": false
+        "ms": 60098,
+        "shown": "Filtered: 0 of 25000 line \nClear filter ",
+        "done": true
       },
       {
         "word": "Floor",
-        "ms": 60039,
-        "total": "25000",
-        "done": false
+        "ms": 109,
+        "shown": "Filtered: 1704 of 25000 line \nClear filter ",
+        "done": true
       }
     ],
     "api": {
       "groups": {
-        "median": 17,
+        "median": 19,
         "all": [
-          31,
+          23,
+          18,
           19,
           17,
-          17,
-          16
+          19
         ],
         "status": 200,
         "bytes": 1843
       },
       "page500": {
-        "median": 32,
+        "median": 38,
         "all": [
-          32,
-          40,
-          31,
-          31,
-          32
+          41,
+          38,
+          45,
+          36,
+          36
         ],
         "status": 200,
         "bytes": 667838
       },
       "keys": {
-        "median": 43,
+        "median": 47,
         "all": [
-          43,
-          43,
-          56,
-          42,
-          43
+          44,
+          51,
+          47,
+          47,
+          54
         ],
         "status": 200,
         "bytes": 1067497
       },
       "search": {
-        "median": 39,
+        "median": 43,
         "all": [
-          50,
-          36,
-          37,
-          40,
-          39
+          44,
+          39,
+          43,
+          45,
+          40
         ],
         "status": 200,
         "bytes": 641795
       }
     },
     "diff": {
-      "compareMs": 7117,
+      "compareMs": 5949,
       "status": 200,
       "summary": {
         "linesAdded": 0,
@@ -159,21 +159,21 @@
         "byModel": []
       },
       "firstLines": {
-        "median": 20,
+        "median": 14,
         "all": [
-          23,
-          22,
-          15,
-          20,
-          15
+          63,
+          25,
+          14,
+          14,
+          14
         ],
         "status": 200,
         "bytes": 23005
       },
       "pageToFirstLinesMs": [
-        977,
-        1001,
-        956
+        940,
+        976,
+        925
       ]
     }
   },

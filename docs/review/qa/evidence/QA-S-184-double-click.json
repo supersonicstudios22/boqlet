@@ -82,7 +82,8 @@
   "Generate x3": {
     "made": 1,
     "requests": [
-      "POST /revisions/{id}/runs 202 (key)"
+      "POST /revisions/{id}/runs 202 (key)",
+      "POST /jobs/{id}/cancel 200"
     ]
   },
   "Add manual line x3": {
@@ -124,6 +125,7 @@
   "Request this plan x2": {
     "made": 1,
     "requests": [
+      "/orgs/{id}/billing/checkout 200",
       "/orgs/{id}/billing/checkout 200"
     ]
   },
