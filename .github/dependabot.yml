@@ -1,0 +1,60 @@
+# Dependency update PRs (review B-09, docs/testing/README.md "CI"). Every PR runs CI like any other; merging one
+# to main deploys (P51), so the owner reviews them. Minor and patch updates come grouped per ecosystem, majors
+# one by one. Security updates are separate and not limited by these settings.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # @types/node follows the oldest Node the app supports (package.json "engines"), not the newest release
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Majors that are planned migrations, not bumps (docs/product/roadmap.md, D-decision of 2026-12-04):
+      # react-table 9 changes the sheet's API; TypeScript 7 and ESLint 10 wait on Next.js and its lint plugins.
+      - dependency-name: "@tanstack/react-table"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: pip
+    directory: /engine
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      pip-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # reportlab 5 is a planned upgrade (docs/product/roadmap.md, D312): a range widened past the locked
+      # version (requirements.lock) would claim a major CI never ran
+      - dependency-name: "reportlab"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: maven
+    directory: /services/api
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      maven-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]

@@ -1,0 +1,105 @@
+{
+  "title": "3D view",
+  "loading": "Loading {name}…",
+  "elements": "{count, plural, one {# element} other {# elements}}",
+  "shown": "{shown} of {total} shown",
+  "failed": "{name} could not be loaded.",
+  "noWebgl": "This browser can't draw the 3D view (WebGL is off or not supported). The model's elements are listed instead: pick one to see the lines it feeds.",
+  "elementList": "The model's elements",
+  "models": "Models",
+  "colour": "Colour",
+  "modes": {
+    "type": "By element type",
+    "coverage": "Coverage",
+    "code": "Code group",
+    "source": "Source",
+    "edited": "Edited",
+    "model": "Model",
+    "changes": "Changes"
+  },
+  "system": "Classification",
+  "storey": "Storey",
+  "allStoreys": "All storeys",
+  "fit": "Fit",
+  "isolate": "Isolate",
+  "hide": "Hide",
+  "isolateReason": "Select elements to isolate them.",
+  "hideReason": "Select elements in the model to hide them.",
+  "showAll": "Show all",
+  "section": "Section box",
+  "sectionAxes": {
+    "x": "East–west",
+    "y": "Up–down",
+    "z": "North–south"
+  },
+  "sectionFrom": "{axis} from",
+  "sectionTo": "{axis} to",
+  "clearSelection": "Clear selection",
+  "legend": {
+    "coverage": {
+      "measured": "Measured",
+      "coveredByParent": "Covered by its parent",
+      "excluded": "Excluded",
+      "unmatched": "Unmatched (a question)"
+    },
+    "source": {
+      "measured": "Measured",
+      "derived": "Only in derived lines",
+      "edited": "In an edited line"
+    },
+    "code": {
+      "none": "No code"
+    },
+    "edited": {
+      "edited": "In an edited line",
+      "unedited": "Not edited"
+    },
+    "changes": {
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed (from the older version)"
+    }
+  },
+  "line": "Line",
+  "lineElements": "{count, plural, one {# element of this line} other {# elements of this line}}",
+  "moreElements": "{count, plural, one {# more element} other {# more elements}} not listed",
+  "focusElements": "{count, plural, one {# element shown} other {# elements shown}}",
+  "element": {
+    "title": "Element",
+    "class": "IFC class",
+    "name": "Name",
+    "type": "Type",
+    "material": "Material",
+    "filterBy": "Show only {value}, here and in the sheet",
+    "unfilter": "Remove the filter {value}",
+    "storey": "Storey",
+    "model": "Model",
+    "status": "Status",
+    "lines": "Lines it feeds",
+    "noLines": "This element feeds no line.",
+    "share": "Share",
+    "statuses": {
+      "measured": "Measured",
+      "excluded": "Excluded",
+      "unmatched": "Unmatched",
+      "covered_by_parent": "Covered by its parent"
+    },
+    "globalId": "GlobalId"
+  },
+  "picked": "{elements, plural, one {# element} other {# elements}} selected · {lines, plural, one {# line} other {# lines}}",
+  "openInSheet": "Open in the sheet",
+  "showIn3d": "Show in 3D",
+  "shortcuts": "Shift-drag selects in a box · Esc clears · F frames · H hides · I isolates",
+  "changedLines": {
+    "title": "Its lines, before and after",
+    "none": "This element feeds no line in either run.",
+    "change": {
+      "added": "New line",
+      "removed": "Line removed",
+      "changed": "Changed",
+      "unchanged": "Unchanged"
+    },
+    "beforeAfter": "{before} → {after} {unit}",
+    "delta": "Δ {delta}"
+  }
+}

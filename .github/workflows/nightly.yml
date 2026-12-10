@@ -1,0 +1,131 @@
+# Nightly checks that are not deploy gates (docs/testing/README.md "CI").
+# The API performance budgets (TS-002, review B-09, docs/architecture/overview.md "API and UI"): tests/perf/api.test.ts
+# against Java (CRUD p95 <= 300 ms, a 500-line page p95 <= 500 ms) and run ingestion of 50,000 Duplex-shaped lines
+# (the perf run's Duplex lines repeated, about 385,000 element links; review G-059, D311): target 25 s, gated here on
+# the median of 3 at BOQLET_INGEST_BUDGET_MS, a regression gate above the spread measured on the review machine
+# (20.9-22.5 s; review E-44, overview.md "API and UI"; each run's read / index / lock-and-commit split is in its JSON line),
+# and on the slowest run at BOQLET_INGEST_MAX_MS (review G-107: one run of three took 112 s while the median passed).
+# The UI performance budgets (review B-07, apps/app/e2e-java/perf.spec.ts, docs/architecture/overview.md "API and UI"):
+# the browser suite's `@perf` tests against Java, on a production build of the app. A median over its budget
+# fails the job; nothing is deployed from here.
+# The pricing module's own suite (tests/modules) with the module on, against the local stack (P36, G-037).
+name: nightly
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  ui-performance:
+    name: UI performance budgets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+        env:
+          IFC_BOQ_SKIP_ENGINE_SETUP: "1"
+      # Review G-051: the pinned runtime (engine/requirements.lock), then the engine itself without resolving again.
+      - run: python -m pip install -r engine/requirements.lock && python -m pip install --no-deps -e ./engine
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/app
+      - name: The @perf browser tests against Java
+        run: |
+          export BOQLET_NATIVE_WORKER_PYTHON="$(command -v python)"
+          export BOQLET_NATIVE_NODE="$(command -v node)"
+          mvn -B -ntp -f services/api/pom.xml verify -Dtest='NativeWorkerTest#browserSmokeAgainstJava' -Dsurefire.failIfNoSpecifiedTests=false
+        env:
+          BOQLET_BROWSER_SMOKE: "1"
+          BOQLET_BROWSER_PERF: "1"
+          BOQLET_BROWSER_SMOKE_FILTER: "@perf"
+          IFC_BOQ_PYTHON: python
+          AWS_ACCESS_KEY_ID: boqlet-test
+          AWS_SECRET_ACCESS_KEY: boqlet-local-test-only
+      - name: The measured numbers
+        if: always()
+        run: grep -h '\[perf\]' services/api/target/browser-smoke.log | tee -a "$GITHUB_STEP_SUMMARY" || true
+
+  api-performance:
+    name: API performance budgets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+        env:
+          IFC_BOQ_SKIP_ENGINE_SETUP: "1"
+      # Review G-051: the pinned runtime (engine/requirements.lock), then the engine itself without resolving again.
+      - run: python -m pip install -r engine/requirements.lock && python -m pip install --no-deps -e ./engine
+      - name: The API perf suite and run ingestion against Java
+        run: |
+          export BOQLET_NATIVE_WORKER_PYTHON="$(command -v python)"
+          export BOQLET_NATIVE_NODE="$(command -v node)"
+          export PERF_OUT="$RUNNER_TEMP/api-perf.jsonl"
+          mvn -B -ntp -f services/api/pom.xml verify -Dtest='NativeWorkerTest#apiPerformanceAgainstJava' -Dsurefire.failIfNoSpecifiedTests=false
+        env:
+          BOQLET_API_PERF: "1"
+          BOQLET_INGEST_RUNS: "3"
+          BOQLET_INGEST_BUDGET_MS: "30000"
+          BOQLET_INGEST_MAX_MS: "60000"
+          IFC_BOQ_PYTHON: python
+          AWS_ACCESS_KEY_ID: boqlet-test
+          AWS_SECRET_ACCESS_KEY: boqlet-local-test-only
+      - name: The measured numbers
+        if: always()
+        run: cat "$RUNNER_TEMP/api-perf.jsonl" | tee -a "$GITHUB_STEP_SUMMARY" || true
+
+  module-suite:
+    # The pricing module's own suite (P36, review D-60..D-63, G-037): `tests/modules` against the local stack with
+    # the module on for the platform (BOQLET_MODULES_PRICING_ENABLED=true), as `npm run local:suites -- --suite
+    # modules` runs it by hand. Not a deploy gate: the module is off on the pilot unless the platform flag is set.
+    # Its workbook tests read exports with openpyxl from the engine's venv, which `npm ci` makes.
+    name: Pricing module suite (module on)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+        env:
+          IFC_BOQ_PYTHON: python
+      - run: npm run local:up
+        env:
+          BOQLET_MODULES_PRICING_ENABLED: "true"
+      - run: npm run local:suites -- --suite modules
+      - if: failure()
+        run: docker compose -f ops/local/compose.yaml logs --tail 300

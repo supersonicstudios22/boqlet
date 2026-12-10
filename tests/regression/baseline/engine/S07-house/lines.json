@@ -1,0 +1,1224 @@
+[
+ {
+  "key": "prelims-site-setup",
+  "ruleId": "prelims-site-setup",
+  "description": "Site setup and welfare",
+  "unit": "item",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "acme-cost-codes": "A.01",
+   "demo-trades": "00"
+  },
+  "elements": 0
+ },
+ {
+  "key": "prelims-scaffolding",
+  "ruleId": "prelims-scaffolding",
+  "description": "Scaffolding",
+  "unit": "item",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "acme-cost-codes": "A.02",
+   "demo-trades": "00"
+  },
+  "elements": 0
+ },
+ {
+  "key": "acme-cleaning",
+  "ruleId": "acme-cleaning",
+  "description": "Final builder's clean",
+  "unit": "sum",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "acme-cost-codes": "A.03",
+   "demo-trades": "00"
+  },
+  "elements": 0
+ },
+ {
+  "key": "wall-layers | wall.foundation | True | concrete.in_situ | 0.3 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "In-situ concrete, 300 mm (normal height), Foundation wall",
+  "unit": "m2",
+  "quantity": 30.86,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.01",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "slabs | 600 x 600 x 900mm |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, 600 x 600 x 900mm",
+  "unit": "m2",
+  "quantity": 3.96,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.02",
+   "demo-trades": "01"
+  },
+  "elements": 11
+ },
+ {
+  "key": "slabs | 600mm Diameter |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, 600mm Diameter",
+  "unit": "m2",
+  "quantity": 0.78,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.02",
+   "demo-trades": "05"
+  },
+  "elements": 11
+ },
+ {
+  "key": "slabs | Concrete-Domestic 425mm |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Concrete-Domestic 425mm",
+  "unit": "m2",
+  "quantity": 38.46,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.02",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "slabs | Insitu Concrete 225mm |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Insitu Concrete 225mm",
+  "unit": "m2",
+  "quantity": 96.25,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.02",
+   "demo-trades": "01"
+  },
+  "elements": 2
+ },
+ {
+  "key": "slabs | Timber Suspended Floor |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Timber Suspended Floor",
+  "unit": "m2",
+  "quantity": 74.22,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.02",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "slab-concrete | 600 x 600 x 900mm |  | m3",
+  "ruleId": "slab-concrete",
+  "description": "In-situ concrete, 600 x 600 x 900mm",
+  "unit": "m3",
+  "quantity": 1.19,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.02",
+   "demo-trades": "01"
+  },
+  "elements": 11
+ },
+ {
+  "key": "slab-concrete | Concrete-Domestic 425mm |  | m3",
+  "ruleId": "slab-concrete",
+  "description": "In-situ concrete, Concrete-Domestic 425mm",
+  "unit": "m3",
+  "quantity": 6.73,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.02",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "slab-concrete | Insitu Concrete 225mm |  | m3",
+  "ruleId": "slab-concrete",
+  "description": "In-situ concrete, Insitu Concrete 225mm",
+  "unit": "m3",
+  "quantity": 16.84,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "B.02",
+   "demo-trades": "01"
+  },
+  "elements": 2
+ },
+ {
+  "key": "formwork-walls | wall-layers | None | True | concrete | 0.28 | above limit | m2 | m2",
+  "ruleId": "formwork-walls",
+  "description": "Formwork to walls, both faces, Concrete, 280 mm, above limit",
+  "unit": "m2",
+  "quantity": 51.03,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "B.03",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-walls | wall-layers | None | True | concrete | 0.28 | normal height | m2 | m2",
+  "ruleId": "formwork-walls",
+  "description": "Formwork to walls, both faces, Concrete, 280 mm, normal height",
+  "unit": "m2",
+  "quantity": 427.18,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "B.03",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-walls | wall-layers | wall.foundation | True | concrete.in_situ | 0.3 | normal height | m2 | m2",
+  "ruleId": "formwork-walls",
+  "description": "Formwork to walls, both faces, Foundation wall, In-situ concrete, 300 mm, normal height",
+  "unit": "m2",
+  "quantity": 64.81,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "B.03",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-slab-edges | slab-concrete | 600 x 600 x 900mm |  | m3 | m2",
+  "ruleId": "formwork-slab-edges",
+  "description": "Edge formwork to slabs, 600 x 600 x 900mm",
+  "unit": "m2",
+  "quantity": 8.32,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "B.03",
+   "demo-trades": "01"
+  },
+  "elements": 11
+ },
+ {
+  "key": "formwork-slab-edges | slab-concrete | Concrete-Domestic 425mm |  | m3 | m2",
+  "ruleId": "formwork-slab-edges",
+  "description": "Edge formwork to slabs, Concrete-Domestic 425mm",
+  "unit": "m2",
+  "quantity": 4.56,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "B.03",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-slab-edges | slab-concrete | Insitu Concrete 225mm |  | m3 | m2",
+  "ruleId": "formwork-slab-edges",
+  "description": "Edge formwork to slabs, Insitu Concrete 225mm",
+  "unit": "m2",
+  "quantity": 15.02,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "B.03",
+   "demo-trades": "01"
+  },
+  "elements": 2
+ },
+ {
+  "key": "steel-sections | L127X127X9.5 |  | t",
+  "ruleId": "steel-sections",
+  "description": "Structural steel L127X127X9.5",
+  "unit": "t",
+  "quantity": 0.16,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "C.01",
+   "demo-trades": "05"
+  },
+  "elements": 2
+ },
+ {
+  "key": "slab-concrete | 150mm Foundation Slab |  | m3",
+  "ruleId": "slab-concrete",
+  "description": "In-situ concrete, 150mm Foundation Slab",
+  "unit": "m3",
+  "quantity": 18.51,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "C.02",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "columns-concrete | M_1000 |  | m3",
+  "ruleId": "columns-concrete",
+  "description": "Concrete columns, M_1000",
+  "unit": "m3",
+  "quantity": 4.1,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "C.02",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "rebar-estimate-slabs | slab-concrete | 150mm Foundation Slab |  | m3 | t",
+  "ruleId": "rebar-estimate-slabs",
+  "description": "Reinforcement to slabs (estimated), 150mm Foundation Slab",
+  "unit": "t",
+  "quantity": 1.85,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.03",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "rebar-estimate-slabs | slab-concrete | 600 x 600 x 900mm |  | m3 | t",
+  "ruleId": "rebar-estimate-slabs",
+  "description": "Reinforcement to slabs (estimated), 600 x 600 x 900mm",
+  "unit": "t",
+  "quantity": 0.12,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.03",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "rebar-estimate-slabs | slab-concrete | Concrete-Domestic 425mm |  | m3 | t",
+  "ruleId": "rebar-estimate-slabs",
+  "description": "Reinforcement to slabs (estimated), Concrete-Domestic 425mm",
+  "unit": "t",
+  "quantity": 0.67,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.03",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "rebar-estimate-slabs | slab-concrete | Insitu Concrete 225mm |  | m3 | t",
+  "ruleId": "rebar-estimate-slabs",
+  "description": "Reinforcement to slabs (estimated), Insitu Concrete 225mm",
+  "unit": "t",
+  "quantity": 1.68,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.03",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "rebar-estimate-frames | t",
+  "ruleId": "rebar-estimate-frames",
+  "description": "Reinforcement to columns and beams (estimated)",
+  "unit": "t",
+  "quantity": 0.62,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.03",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-walls | wall-layers | None | True | concrete.screed | 0.022 | above limit | m2 | m2",
+  "ruleId": "formwork-walls",
+  "description": "Formwork to walls, both faces, Cement screed, 22 mm, above limit",
+  "unit": "m2",
+  "quantity": 153.85,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.04",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-walls | wall-layers | None | True | concrete.screed | 0.022 | normal height | m2 | m2",
+  "ruleId": "formwork-walls",
+  "description": "Formwork to walls, both faces, Cement screed, 22 mm, normal height",
+  "unit": "m2",
+  "quantity": 94.56,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.04",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-walls | wall-layers | wall.retaining | True | concrete.in_situ | 0.3 | normal height | m2 | m2",
+  "ruleId": "formwork-walls",
+  "description": "Formwork to walls, both faces, Retaining wall, In-situ concrete, 300 mm, normal height",
+  "unit": "m2",
+  "quantity": 405.49,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.04",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-slab-edges | slab-concrete | 150mm Foundation Slab |  | m3 | m2",
+  "ruleId": "formwork-slab-edges",
+  "description": "Edge formwork to slabs, 150mm Foundation Slab",
+  "unit": "m2",
+  "quantity": 10.09,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.04",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-columns | columns-concrete | M_1000 |  | m3 | m2",
+  "ruleId": "formwork-columns",
+  "description": "Formwork to columns",
+  "unit": "m2",
+  "quantity": 18.97,
+  "source": "derived",
+  "codes": {
+   "acme-cost-codes": "C.04",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "wall-layers | None | True | concrete.screed | 0.022 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Cement screed, 22 mm (above limit)",
+  "unit": "m2",
+  "quantity": 73.26,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "01"
+  },
+  "elements": 3
+ },
+ {
+  "key": "wall-layers | None | True | concrete.screed | 0.022 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Cement screed, 22 mm (normal height)",
+  "unit": "m2",
+  "quantity": 45.03,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "wall-layers | None | True | concrete | 0.28 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Concrete, 280 mm (above limit)",
+  "unit": "m2",
+  "quantity": 24.3,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Concrete, 280 mm (normal height)",
+  "unit": "m2",
+  "quantity": 203.42,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "01"
+  },
+  "elements": 5
+ },
+ {
+  "key": "wall-layers | wall.retaining | True | concrete.in_situ | 0.3 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "In-situ concrete, 300 mm (normal height), Retaining wall",
+  "unit": "m2",
+  "quantity": 193.09,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "01"
+  },
+  "elements": 10
+ },
+ {
+  "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Insulation, 112 mm (above limit), external",
+  "unit": "m2",
+  "quantity": 155.84,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 5
+ },
+ {
+  "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Insulation, 112 mm (normal height)",
+  "unit": "m2",
+  "quantity": 83.15,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 6
+ },
+ {
+  "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 13 mm (above limit), external",
+  "unit": "m2",
+  "quantity": 155.84,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 5
+ },
+ {
+  "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 13 mm (normal height)",
+  "unit": "m2",
+  "quantity": 83.15,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 6
+ },
+ {
+  "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 15 mm (above limit), external",
+  "unit": "m2",
+  "quantity": 311.67,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 10
+ },
+ {
+  "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 15 mm (normal height)",
+  "unit": "m2",
+  "quantity": 166.3,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 12
+ },
+ {
+  "key": "wall-layers | None | True | timber | 0.022 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 22 mm (above limit), external",
+  "unit": "m2",
+  "quantity": 82.59,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "wall-layers | None | True | timber | 0.022 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 22 mm (normal height)",
+  "unit": "m2",
+  "quantity": 38.13,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 5
+ },
+ {
+  "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 25 mm (above limit), external",
+  "unit": "m2",
+  "quantity": 155.84,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 5
+ },
+ {
+  "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 25 mm (normal height)",
+  "unit": "m2",
+  "quantity": 83.15,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.01",
+   "demo-trades": "99"
+  },
+  "elements": 6
+ },
+ {
+  "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Metal, 20 mm (normal height)",
+  "unit": "m2",
+  "quantity": 20.25,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Not relevant, 220 mm (normal height)",
+  "unit": "m2",
+  "quantity": 10.13,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "wall-layers | wall.partition | False | board.plasterboard | 0.01 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 10 mm (above limit)",
+  "unit": "m2",
+  "quantity": 377.22,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "03"
+  },
+  "elements": 26
+ },
+ {
+  "key": "wall-layers | wall.partition | False | board.plasterboard | 0.01 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 10 mm (normal height)",
+  "unit": "m2",
+  "quantity": 4.74,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "03"
+  },
+  "elements": 2
+ },
+ {
+  "key": "wall-layers | wall.partition | False | board.plasterboard | 0.0127 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 12.7 mm (normal height)",
+  "unit": "m2",
+  "quantity": 34.51,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "03"
+  },
+  "elements": 6
+ },
+ {
+  "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 10 mm (normal height)",
+  "unit": "m2",
+  "quantity": 20.25,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "wall-layers | wall.partition | False | timber | 0.1 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 100 mm (above limit)",
+  "unit": "m2",
+  "quantity": 188.61,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "03"
+  },
+  "elements": 13
+ },
+ {
+  "key": "wall-layers | wall.partition | False | timber | 0.1 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 100 mm (normal height)",
+  "unit": "m2",
+  "quantity": 2.37,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "03"
+  },
+  "elements": 1
+ },
+ {
+  "key": "wall-layers | wall.partition | False | timber | 0.1397 | normal height | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 139.7 mm (normal height)",
+  "unit": "m2",
+  "quantity": 17.26,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.02",
+   "demo-trades": "03"
+  },
+  "elements": 3
+ },
+ {
+  "key": "curtain-walls | SH_Curtain wall |  | m2",
+  "ruleId": "curtain-walls",
+  "description": "Curtain wall, SH_Curtain wall",
+  "unit": "m2",
+  "quantity": 132.53,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "D.03",
+   "demo-trades": "99"
+  },
+  "elements": 9
+ },
+ {
+  "key": "windows | M_Skylight | 1180 x 1170mm |  | m2",
+  "ruleId": "windows",
+  "description": "Window M_Skylight, 1180 x 1170mm",
+  "unit": "m2",
+  "quantity": 0.89,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "E.01",
+   "demo-trades": "04"
+  },
+  "elements": 2
+ },
+ {
+  "key": "windows | Single Window | Standard |  | m2",
+  "ruleId": "windows",
+  "description": "Window Single Window, Standard",
+  "unit": "m2",
+  "quantity": 60.75,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "E.01",
+   "demo-trades": "04"
+  },
+  "elements": 15
+ },
+ {
+  "key": "doors | M_Double-Flush | 1730 x 2134mm | None |  | nr",
+  "ruleId": "doors",
+  "description": "Door M_Double-Flush, 1730 x 2134mm",
+  "unit": "nr",
+  "quantity": 1.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "E.02",
+   "demo-trades": "04"
+  },
+  "elements": 1
+ },
+ {
+  "key": "doors | Pocket_Slider_Door_5851 | 2.027 x 0.945 | False |  | nr",
+  "ruleId": "doors",
+  "description": "Door Pocket_Slider_Door_5851, 2.027 x 0.945",
+  "unit": "nr",
+  "quantity": 3.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "E.02",
+   "demo-trades": "04"
+  },
+  "elements": 3
+ },
+ {
+  "key": "doors | Single-Flush | 800 x 2100 | False |  | nr",
+  "ruleId": "doors",
+  "description": "Door Single-Flush, 800 x 2100",
+  "unit": "nr",
+  "quantity": 7.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "E.02",
+   "demo-trades": "04"
+  },
+  "elements": 7
+ },
+ {
+  "key": "roofs | SG Metal Panels roof |  |  | m2",
+  "ruleId": "roofs",
+  "description": "Roof, SG Metal Panels roof",
+  "unit": "m2",
+  "quantity": 173.14,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "F.01",
+   "demo-trades": "04"
+  },
+  "elements": 1
+ },
+ {
+  "key": "roofs | Warm Roof - Timber |  |  | m2",
+  "ruleId": "roofs",
+  "description": "Roof, Warm Roof - Timber",
+  "unit": "m2",
+  "quantity": 70.79,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "F.01",
+   "demo-trades": "07"
+  },
+  "elements": 1
+ },
+ {
+  "key": "slabs | 150mm Foundation Slab |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, 150mm Foundation Slab",
+  "unit": "m2",
+  "quantity": 123.39,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "G.01",
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "slabs | Pad 2 |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Pad 2",
+  "unit": "m2",
+  "quantity": 436.76,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "G.01",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "stairs | Stair |  | nr",
+  "ruleId": "stairs",
+  "description": "Stair Stair",
+  "unit": "nr",
+  "quantity": 3.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "G.02",
+   "demo-trades": "04"
+  },
+  "elements": 3
+ },
+ {
+  "key": "railings | SH_1100mm |  | m",
+  "ruleId": "railings",
+  "description": "Railing SH_1100mm",
+  "unit": "m",
+  "quantity": 66.61,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "G.03",
+   "demo-trades": "05"
+  },
+  "elements": 10
+ },
+ {
+  "key": "slabs | Generic 150mm |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Generic 150mm",
+  "unit": "m2",
+  "quantity": 123.91,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.01",
+   "demo-trades": "06"
+  },
+  "elements": 2
+ },
+ {
+  "key": "slabs | Generic 300 |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Generic 300",
+  "unit": "m2",
+  "quantity": 109.49,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.01",
+   "demo-trades": "06"
+  },
+  "elements": 2
+ },
+ {
+  "key": "coverings | CEILING | 3000 x 3000mm Grid |  | m2",
+  "ruleId": "coverings",
+  "description": "CEILING, 3000 x 3000mm Grid",
+  "unit": "m2",
+  "quantity": 154.3,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.02",
+   "demo-trades": "06"
+  },
+  "elements": 2
+ },
+ {
+  "key": "paint-walls | None | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces",
+  "unit": "m2",
+  "quantity": 309.07,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.03",
+   "demo-trades": "06"
+  },
+  "elements": 12
+ },
+ {
+  "key": "paint-walls | wall.partition | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, Partition",
+  "unit": "m2",
+  "quantity": 421.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "H.03",
+   "demo-trades": "03"
+  },
+  "elements": 34
+ },
+ {
+  "key": "furniture | 0810mm |  | nr",
+  "ruleId": "furniture",
+  "description": "0810mm",
+  "unit": "nr",
+  "quantity": 1.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "furniture | 1800 x 900 mm |  | nr",
+  "ruleId": "furniture",
+  "description": "1800 x 900 mm",
+  "unit": "nr",
+  "quantity": 2.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "furniture | 4500_Kitchen Island |  | nr",
+  "ruleId": "furniture",
+  "description": "4500_Kitchen Island",
+  "unit": "nr",
+  "quantity": 1.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "furniture | 4500_Kitchen Island_DW |  | nr",
+  "ruleId": "furniture",
+  "description": "4500_Kitchen Island_DW",
+  "unit": "nr",
+  "quantity": 1.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "furniture | Bar Chair |  | nr",
+  "ruleId": "furniture",
+  "description": "Bar Chair",
+  "unit": "nr",
+  "quantity": 6.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 6
+ },
+ {
+  "key": "furniture | Dining Chair (3) |  | nr",
+  "ruleId": "furniture",
+  "description": "Dining Chair (3)",
+  "unit": "nr",
+  "quantity": 8.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 8
+ },
+ {
+  "key": "furniture | Model with Island |  | nr",
+  "ruleId": "furniture",
+  "description": "Model with Island",
+  "unit": "nr",
+  "quantity": 1.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "furniture | Seating - Artemis - Lounge chair |  | nr",
+  "ruleId": "furniture",
+  "description": "Seating - Artemis - Lounge chair",
+  "unit": "nr",
+  "quantity": 2.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "furniture | Side Table 2 (2) |  | nr",
+  "ruleId": "furniture",
+  "description": "Side Table 2 (2)",
+  "unit": "nr",
+  "quantity": 2.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "furniture | W1500XD400XH530 |  | nr",
+  "ruleId": "furniture",
+  "description": "W1500XD400XH530",
+  "unit": "nr",
+  "quantity": 1.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "furniture | W600XD600 |  | nr",
+  "ruleId": "furniture",
+  "description": "W600XD600",
+  "unit": "nr",
+  "quantity": 5.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 5
+ },
+ {
+  "key": "furniture | W600XD600 2 |  | nr",
+  "ruleId": "furniture",
+  "description": "W600XD600 2",
+  "unit": "nr",
+  "quantity": 2.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "furniture | hood enclosure |  | nr",
+  "ruleId": "furniture",
+  "description": "hood enclosure",
+  "unit": "nr",
+  "quantity": 1.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "furniture | wardrobe |  | nr",
+  "ruleId": "furniture",
+  "description": "wardrobe",
+  "unit": "nr",
+  "quantity": 2.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "J.01",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "mep-items | IfcDistributionElement | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Distribution element",
+  "unit": "nr",
+  "quantity": 9.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02",
+   "demo-trades": "99"
+  },
+  "elements": 9
+ },
+ {
+  "key": "mep-items | IfcLightFixture | NOTDEFINED | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Light fixture",
+  "unit": "nr",
+  "quantity": 10.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02",
+   "demo-trades": "99"
+  },
+  "elements": 10
+ },
+ {
+  "key": "ps-landscaping",
+  "ruleId": "ps-landscaping",
+  "description": "Landscaping (provisional)",
+  "unit": "sum",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "acme-cost-codes": "X.01",
+   "demo-trades": "00"
+  },
+  "elements": 0
+ },
+ {
+  "key": "wall-layers | None | None | insulation | 0.112 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Insulation, 112 mm (above limit), external or internal not stated",
+  "unit": "m2",
+  "quantity": 42.76,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "Z.99",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "wall-layers | None | None | board.plasterboard | 0.013 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Plasterboard, 13 mm (above limit), external or internal not stated",
+  "unit": "m2",
+  "quantity": 42.76,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "Z.99",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "wall-layers | None | None | timber | 0.015 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 15 mm (above limit), external or internal not stated",
+  "unit": "m2",
+  "quantity": 85.51,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "Z.99",
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "wall-layers | None | None | timber | 0.022 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 22 mm (above limit), external or internal not stated",
+  "unit": "m2",
+  "quantity": 42.76,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "Z.99",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "wall-layers | None | None | timber | 0.025 | above limit | m2",
+  "ruleId": "wall-layers",
+  "description": "Timber, 25 mm (above limit), external or internal not stated",
+  "unit": "m2",
+  "quantity": 42.76,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "Z.99",
+   "demo-trades": "99"
+  },
+  "elements": 1
+ }
+]

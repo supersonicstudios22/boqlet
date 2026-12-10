@@ -1,0 +1,51 @@
+{
+ "run": "S03-tweaked",
+ "config": "tweaked",
+ "presets": {
+  "rules": "demo-tweaked",
+  "dicts": [
+   "global-seed"
+  ],
+  "classes": [
+   "demo-trades"
+  ]
+ },
+ "samples": [
+  {
+   "id": "S03",
+   "file": "S03-simple-scene-architecture-ifc2x3.ifc",
+   "sha256": "c4db65ba847f6b369a95d6c54fa11f4750cbe6d59f021934e8923d8d578e5885",
+   "discipline": null
+  }
+ ],
+ "timing": {
+  "parseSeconds": {
+   "S03": 0.17
+  },
+  "runSeconds": 0.06,
+  "totalSeconds": 0.73
+ },
+ "outcome": "result",
+ "status": "complete",
+ "ruleSet": {
+  "id": "demo-tweaked",
+  "version": "0.1.1"
+ },
+ "counts": {
+  "elements": 16,
+  "measuredElements": 6,
+  "excludedElements": 6,
+  "unmatchedElements": 2,
+  "lines": 12,
+  "flaggedLines": 3,
+  "decisionsApplied": 0,
+  "questions": 8,
+  "blockingQuestions": 0,
+  "warnings": 0
+ },
+ "peakMemoryMB": 106.3,
+ "versions": {
+  "python": "3.10.7",
+  "ifcopenshell": "0.9.0"
+ }
+}

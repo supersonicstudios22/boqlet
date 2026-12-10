@@ -1,0 +1,22 @@
+# The ranges the engine accepts (runtime, then dev). Keep in sync with pyproject.toml. What is installed is pinned in
+# requirements.lock and requirements-dev.lock (review G-051): docs/development/workflow.md.
+ifcopenshell>=0.8.0,<0.9.99
+numpy>=1.26
+trimesh>=4.4
+networkx>=3.0  # trimesh volume/watertight checks need it
+manifold3d>=2.5
+openpyxl>=3.1
+jsonschema>=4.21
+fastapi>=0.115
+uvicorn>=0.30
+boto3>=1.35,<2
+psycopg[binary]>=3.2,<4  # the PostgreSQL queue worker (worker_queue.py)
+google-re2>=1.1,<2  # user regexes in linear time (user_regex.py, review A-35)
+shapely>=2.0  # building gross volume from the envelope (measure.envelope_volume, review D-05)
+reportlab>=4.2,<5  # the BoQ as a PDF (export_formats.py, review D-40)
+# dev
+pytest>=8
+httpx>=0.27,<1
+hypothesis>=6.100,<7  # property-based tests (review B-02)
+ruff==0.17.6  # lint, run by npm run test:engine (review B-10)
+mypy==2.4.1  # strict types on ifc_boq with a baseline (review B-10, pyproject.toml)

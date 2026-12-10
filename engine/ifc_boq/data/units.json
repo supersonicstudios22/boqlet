@@ -1,0 +1,125 @@
+{
+  "UNITS": {
+    "nr": {
+      "dimension": "count",
+      "perSi": 1
+    },
+    "item": {
+      "dimension": "lump",
+      "perSi": 1
+    },
+    "sum": {
+      "dimension": "lump",
+      "perSi": 1
+    },
+    "h": {
+      "dimension": "time",
+      "perSi": 1
+    },
+    "mm": {
+      "dimension": "length",
+      "perSi": 1000
+    },
+    "cm": {
+      "dimension": "length",
+      "perSi": 100
+    },
+    "m": {
+      "dimension": "length",
+      "perSi": 1
+    },
+    "km": {
+      "dimension": "length",
+      "perSi": 0.001
+    },
+    "in": {
+      "dimension": "length",
+      "perSi": 39.37007874015748
+    },
+    "ft": {
+      "dimension": "length",
+      "perSi": 3.280839895013123
+    },
+    "yd": {
+      "dimension": "length",
+      "perSi": 1.0936132983377078
+    },
+    "mm2": {
+      "dimension": "area",
+      "perSi": 1000000
+    },
+    "cm2": {
+      "dimension": "area",
+      "perSi": 10000
+    },
+    "m2": {
+      "dimension": "area",
+      "perSi": 1
+    },
+    "ft2": {
+      "dimension": "area",
+      "perSi": 10.763910416709722
+    },
+    "yd2": {
+      "dimension": "area",
+      "perSi": 1.1959900463010802
+    },
+    "l": {
+      "dimension": "volume",
+      "perSi": 1000
+    },
+    "m3": {
+      "dimension": "volume",
+      "perSi": 1
+    },
+    "ft3": {
+      "dimension": "volume",
+      "perSi": 35.314666721488585
+    },
+    "yd3": {
+      "dimension": "volume",
+      "perSi": 1.3079506193143922
+    },
+    "g": {
+      "dimension": "mass",
+      "perSi": 1000
+    },
+    "kg": {
+      "dimension": "mass",
+      "perSi": 1
+    },
+    "t": {
+      "dimension": "mass",
+      "perSi": 0.001
+    },
+    "lb": {
+      "dimension": "mass",
+      "perSi": 2.2046226218487757
+    },
+    "tn": {
+      "dimension": "mass",
+      "perSi": 0.001102311310924388
+    }
+  },
+  "KIND_DIMENSION": {
+    "count": "count",
+    "length": "length",
+    "perimeter": "length",
+    "area": "area",
+    "volume": "volume",
+    "mass": "mass"
+  },
+  "IMPERIAL_DISPLAY": {
+    "mm": "in",
+    "cm": "in",
+    "m": "ft",
+    "km": "ft",
+    "mm2": "ft2",
+    "cm2": "ft2",
+    "m2": "ft2",
+    "m3": "yd3",
+    "g": "lb",
+    "kg": "lb",
+    "t": "tn"
+  }
+}

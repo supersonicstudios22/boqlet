@@ -1,0 +1,26 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Python engine
+engine/.venv/
+engine/.cache/
+engine/.pytest_cache/
+engine/.hypothesis/
+engine/*.egg-info/
+__pycache__/
+*.pyc
+
+# Downloaded by `npm run import:uniclass` (NBS terms apply; not redistributed here)
+presets/classifications/uniclass2015-ef/codelist.json
+
+# Presets saved from the Library (dev build); see engine/ifc_boq/presets.py
+presets/user/
+
+# Local
+.env
+.DS_Store
+*.log
+
+# A second production build of the app (NEXT_DIST_DIR=.next-qa)
+apps/app/.next-qa/

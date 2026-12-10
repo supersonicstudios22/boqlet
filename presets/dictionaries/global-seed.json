@@ -1,0 +1,2644 @@
+{
+  "schemaVersion": "1.0",
+  "id": "global-seed",
+  "name": "Global seed dictionary",
+  "version": "0.8.0",
+  "layer": "global",
+  "locales": [
+    "en",
+    "de",
+    "fr",
+    "es",
+    "it",
+    "sr",
+    "hr",
+    "bs",
+    "nl"
+  ],
+  "terms": [
+    {
+      "id": "concrete",
+      "category": "material",
+      "label": "Concrete",
+      "labels": {
+        "de": "Beton",
+        "fr": "Béton",
+        "nl": "Beton",
+        "sr": "Beton"
+      },
+      "props": {
+        "density_kg_m3": 2400
+      }
+    },
+    {
+      "id": "concrete.in_situ",
+      "category": "material",
+      "label": "In-situ concrete",
+      "labels": {
+        "de": "Ortbeton",
+        "fr": "Béton coulé en place",
+        "nl": "Ter plaatse gestort beton",
+        "sr": "Beton liven na licu mesta"
+      },
+      "broader": "concrete"
+    },
+    {
+      "id": "concrete.precast",
+      "category": "material",
+      "label": "Precast concrete",
+      "labels": {
+        "de": "Fertigteilbeton",
+        "fr": "Béton préfabriqué",
+        "nl": "Prefab beton",
+        "sr": "Montažni beton"
+      },
+      "broader": "concrete"
+    },
+    {
+      "id": "concrete.screed",
+      "category": "material",
+      "label": "Cement screed",
+      "labels": {
+        "de": "Estrich",
+        "fr": "Chape ciment",
+        "nl": "Cementdekvloer",
+        "sr": "Cementna košuljica"
+      },
+      "broader": "concrete",
+      "aliases": [
+        "screed",
+        "Estrich",
+        "chape",
+        "massetto"
+      ]
+    },
+    {
+      "id": "masonry",
+      "category": "material",
+      "label": "Masonry",
+      "labels": {
+        "de": "Mauerwerk",
+        "fr": "Maçonnerie",
+        "nl": "Metselwerk",
+        "sr": "Zidarija"
+      }
+    },
+    {
+      "id": "masonry.brick",
+      "category": "material",
+      "label": "Brick",
+      "labels": {
+        "de": "Ziegel",
+        "fr": "Brique",
+        "nl": "Baksteen",
+        "sr": "Opeka"
+      },
+      "broader": "masonry",
+      "aliases": [
+        "brickwork",
+        "bwk"
+      ]
+    },
+    {
+      "id": "masonry.block",
+      "category": "material",
+      "label": "Concrete block",
+      "labels": {
+        "de": "Betonstein",
+        "fr": "Bloc béton",
+        "nl": "Betonblok",
+        "sr": "Betonski blok"
+      },
+      "broader": "masonry",
+      "aliases": [
+        "blockwork",
+        "blk",
+        "cmu"
+      ]
+    },
+    {
+      "id": "masonry.block.aac",
+      "category": "material",
+      "label": "Aerated concrete block",
+      "labels": {
+        "de": "Porenbetonstein",
+        "fr": "Bloc de béton cellulaire",
+        "nl": "Cellenbetonblok",
+        "sr": "Blok od gas-betona"
+      },
+      "broader": "masonry.block"
+    },
+    {
+      "id": "masonry.mortar",
+      "category": "material",
+      "label": "Mortar / grout",
+      "labels": {
+        "de": "Mörtel / Vergussmörtel",
+        "fr": "Mortier / coulis",
+        "nl": "Mortel / gietmortel",
+        "sr": "Malter za zidanje / zalivna masa"
+      },
+      "broader": "masonry",
+      "aliases": [
+        "grout",
+        "mortar"
+      ]
+    },
+    {
+      "id": "metal",
+      "category": "material",
+      "label": "Metal",
+      "labels": {
+        "de": "Metall",
+        "fr": "Métal",
+        "nl": "Metaal",
+        "sr": "Metal"
+      }
+    },
+    {
+      "id": "metal.steel",
+      "category": "material",
+      "label": "Steel",
+      "labels": {
+        "de": "Stahl",
+        "fr": "Acier",
+        "nl": "Staal",
+        "sr": "Čelik"
+      },
+      "broader": "metal",
+      "props": {
+        "density_kg_m3": 7850
+      }
+    },
+    {
+      "id": "metal.steel.stud",
+      "category": "product",
+      "label": "Light-gauge steel stud",
+      "labels": {
+        "de": "Metallständer",
+        "fr": "Montant métallique",
+        "nl": "Metalen stijl",
+        "sr": "Čelični profil za suvu gradnju"
+      },
+      "broader": "metal.steel",
+      "aliases": [
+        "metal stud",
+        "mstd",
+        "steel stud",
+        "drywall stud"
+      ]
+    },
+    {
+      "id": "metal.aluminium",
+      "category": "material",
+      "label": "Aluminium",
+      "labels": {
+        "de": "Aluminium",
+        "fr": "Aluminium",
+        "nl": "Aluminium",
+        "sr": "Aluminijum"
+      },
+      "broader": "metal",
+      "props": {
+        "density_kg_m3": 2700
+      }
+    },
+    {
+      "id": "timber",
+      "category": "material",
+      "label": "Timber",
+      "labels": {
+        "de": "Holz",
+        "fr": "Bois",
+        "nl": "Hout",
+        "sr": "Drvo"
+      }
+    },
+    {
+      "id": "timber.lumber",
+      "category": "material",
+      "label": "Dimensional lumber",
+      "labels": {
+        "de": "Schnittholz",
+        "fr": "Bois de sciage",
+        "nl": "Gezaagd hout",
+        "sr": "Rezana građa"
+      },
+      "broader": "timber",
+      "aliases": [
+        "softwood",
+        "hardwood",
+        "lumber",
+        "sawn timber"
+      ]
+    },
+    {
+      "id": "timber.plywood",
+      "category": "material",
+      "label": "Plywood",
+      "labels": {
+        "de": "Sperrholz",
+        "fr": "Contreplaqué",
+        "nl": "Multiplex",
+        "sr": "Šperploča"
+      },
+      "broader": "timber"
+    },
+    {
+      "id": "timber.flooring",
+      "category": "product",
+      "label": "Timber flooring",
+      "labels": {
+        "de": "Holzboden",
+        "fr": "Parquet",
+        "nl": "Houten vloer",
+        "sr": "Drveni pod"
+      },
+      "broader": "timber"
+    },
+    {
+      "id": "board",
+      "category": "product",
+      "label": "Board",
+      "labels": {
+        "de": "Platte",
+        "fr": "Panneau",
+        "nl": "Plaat",
+        "sr": "Ploča"
+      }
+    },
+    {
+      "id": "board.plasterboard",
+      "category": "product",
+      "label": "Plasterboard",
+      "labels": {
+        "de": "Gipskartonplatte",
+        "fr": "Plaque de plâtre",
+        "nl": "Gipsplaat",
+        "sr": "Gips-karton ploča"
+      },
+      "broader": "board",
+      "aliases": [
+        "gypsum board",
+        "drywall",
+        "plasterboard",
+        "Gipskarton",
+        "gyproc"
+      ]
+    },
+    {
+      "id": "insulation",
+      "category": "material",
+      "label": "Insulation",
+      "labels": {
+        "de": "Dämmung",
+        "fr": "Isolation",
+        "nl": "Isolatie",
+        "sr": "Izolacija"
+      },
+      "aliases": [
+        "ins",
+        "insul",
+        "thermal insulation"
+      ]
+    },
+    {
+      "id": "insulation.rigid",
+      "category": "material",
+      "label": "Rigid insulation (EPS/XPS/PIR)",
+      "labels": {
+        "de": "Hartschaumdämmung (EPS/XPS/PIR)",
+        "fr": "Isolant rigide (PSE/XPS/PIR)",
+        "nl": "Hardschuimisolatie (EPS/XPS/PIR)",
+        "sr": "Kruta izolacija (EPS/XPS/PIR)"
+      },
+      "broader": "insulation",
+      "aliases": [
+        "EPS",
+        "XPS",
+        "PIR",
+        "PUR",
+        "foam board"
+      ]
+    },
+    {
+      "id": "insulation.semi_rigid",
+      "category": "material",
+      "label": "Semi-rigid insulation",
+      "labels": {
+        "de": "Halbsteife Dämmung",
+        "fr": "Isolant semi-rigide",
+        "nl": "Halfharde isolatie",
+        "sr": "Polukruta izolacija"
+      },
+      "broader": "insulation"
+    },
+    {
+      "id": "insulation.mineral_wool",
+      "category": "material",
+      "label": "Mineral wool",
+      "labels": {
+        "de": "Mineralwolle",
+        "fr": "Laine minérale",
+        "nl": "Minerale wol",
+        "sr": "Mineralna vuna"
+      },
+      "broader": "insulation",
+      "aliases": [
+        "rock wool",
+        "glass wool",
+        "Mineralwolle"
+      ]
+    },
+    {
+      "id": "membrane",
+      "category": "material",
+      "label": "Membrane",
+      "labels": {
+        "de": "Bahn / Folie",
+        "fr": "Membrane",
+        "nl": "Membraan",
+        "sr": "Membrana"
+      },
+      "aliases": [
+        "waterproofing",
+        "sheet membrane",
+        "felt"
+      ]
+    },
+    {
+      "id": "membrane.epdm",
+      "category": "material",
+      "label": "EPDM membrane",
+      "labels": {
+        "de": "EPDM-Bahn",
+        "fr": "Membrane EPDM",
+        "nl": "EPDM-folie",
+        "sr": "EPDM membrana"
+      },
+      "broader": "membrane"
+    },
+    {
+      "id": "membrane.vapour_control",
+      "category": "material",
+      "label": "Vapour control layer",
+      "labels": {
+        "de": "Dampfbremse",
+        "fr": "Pare-vapeur",
+        "nl": "Dampremmende folie",
+        "sr": "Parna brana"
+      },
+      "broader": "membrane",
+      "aliases": [
+        "vapour barrier",
+        "vapor barrier",
+        "VCL",
+        "Dampfbremse"
+      ]
+    },
+    {
+      "id": "membrane.root_barrier",
+      "category": "material",
+      "label": "Root barrier",
+      "labels": {
+        "de": "Wurzelschutzbahn",
+        "fr": "Barrière anti-racines",
+        "nl": "Wortelwerende folie",
+        "sr": "Membrana protiv korenja"
+      },
+      "broader": "membrane"
+    },
+    {
+      "id": "finish",
+      "category": "material",
+      "label": "Finish",
+      "labels": {
+        "de": "Oberfläche / Belag",
+        "fr": "Revêtement de finition",
+        "nl": "Afwerking",
+        "sr": "Završna obrada"
+      },
+      "aliases": [
+        "coating",
+        "surface finish"
+      ]
+    },
+    {
+      "id": "finish.ceramic_tile",
+      "category": "product",
+      "label": "Ceramic tile",
+      "labels": {
+        "de": "Fliese",
+        "fr": "Carreau céramique",
+        "nl": "Keramische tegel",
+        "sr": "Keramička pločica"
+      },
+      "broader": "finish",
+      "aliases": [
+        "tile",
+        "tiling",
+        "porcelain",
+        "Fliese"
+      ]
+    },
+    {
+      "id": "finish.paint",
+      "category": "material",
+      "label": "Paint",
+      "labels": {
+        "de": "Anstrich",
+        "fr": "Peinture",
+        "nl": "Verf",
+        "sr": "Boja"
+      },
+      "broader": "finish",
+      "aliases": [
+        "paint",
+        "decoration",
+        "emulsion"
+      ]
+    },
+    {
+      "id": "finish.plaster",
+      "category": "material",
+      "label": "Plaster / render",
+      "labels": {
+        "de": "Putz",
+        "fr": "Plâtre / enduit",
+        "nl": "Stucwerk / pleisterwerk",
+        "sr": "Malter (unutrašnji / fasadni)"
+      },
+      "broader": "finish",
+      "aliases": [
+        "plaster",
+        "render",
+        "stucco",
+        "Putz"
+      ]
+    },
+    {
+      "id": "glass",
+      "category": "material",
+      "label": "Glass",
+      "labels": {
+        "de": "Glas",
+        "fr": "Verre",
+        "nl": "Glas",
+        "sr": "Staklo"
+      },
+      "aliases": [
+        "glazing",
+        "Glas"
+      ]
+    },
+    {
+      "id": "air_gap",
+      "category": "material",
+      "label": "Air gap",
+      "labels": {
+        "de": "Luftschicht",
+        "fr": "Lame d'air",
+        "nl": "Luchtspouw",
+        "sr": "Vazdušni sloj"
+      },
+      "aliases": [
+        "air",
+        "air space",
+        "cavity",
+        "ventilated cavity"
+      ]
+    },
+    {
+      "id": "landscape.grass",
+      "category": "material",
+      "label": "Grass / growing medium",
+      "labels": {
+        "de": "Rasen / Vegetationssubstrat",
+        "fr": "Gazon / substrat de culture",
+        "nl": "Gras / groeisubstraat",
+        "sr": "Trava / supstrat"
+      },
+      "broader": "landscape"
+    },
+    {
+      "id": "wall",
+      "category": "element_type",
+      "label": "Wall",
+      "labels": {
+        "de": "Wand",
+        "fr": "Mur",
+        "nl": "Wand",
+        "sr": "Zid"
+      }
+    },
+    {
+      "id": "wall.party",
+      "category": "element_type",
+      "label": "Party / separating wall",
+      "labels": {
+        "de": "Wohnungstrennwand",
+        "fr": "Mur séparatif entre logements",
+        "nl": "Woningscheidende wand",
+        "sr": "Međustanski zid"
+      },
+      "broader": "wall",
+      "aliases": [
+        "separating wall",
+        "demising wall",
+        "Wohnungstrennwand"
+      ]
+    },
+    {
+      "id": "wall.partition",
+      "category": "element_type",
+      "label": "Partition",
+      "labels": {
+        "de": "Nichttragende Trennwand",
+        "fr": "Cloison",
+        "nl": "Scheidingswand",
+        "sr": "Pregradni zid"
+      },
+      "broader": "wall",
+      "aliases": [
+        "partn",
+        "ptn",
+        "stud wall",
+        "drywall partition",
+        "Trennwand"
+      ]
+    },
+    {
+      "id": "wall.lining",
+      "category": "element_type",
+      "label": "Wall lining / furring",
+      "labels": {
+        "de": "Vorsatzschale",
+        "fr": "Doublage",
+        "nl": "Voorzetwand",
+        "sr": "Predzidna obloga"
+      },
+      "broader": "wall",
+      "aliases": [
+        "furring",
+        "lining",
+        "Vorsatzschale"
+      ]
+    },
+    {
+      "id": "wall.foundation",
+      "category": "element_type",
+      "label": "Foundation wall",
+      "labels": {
+        "de": "Fundamentwand",
+        "fr": "Mur de fondation",
+        "nl": "Funderingswand",
+        "sr": "Temeljni zid"
+      },
+      "broader": "wall"
+    },
+    {
+      "id": "wall.external",
+      "category": "element_type",
+      "label": "External wall",
+      "labels": {
+        "de": "Außenwand",
+        "fr": "Mur extérieur",
+        "nl": "Buitenwand",
+        "sr": "Spoljni zid"
+      },
+      "broader": "wall",
+      "aliases": [
+        "ext",
+        "exterior wall",
+        "outer wall",
+        "facade wall",
+        "Aussenwand"
+      ]
+    },
+    {
+      "id": "space.bathroom",
+      "category": "space",
+      "label": "Bathroom / WC",
+      "labels": {
+        "de": "Bad / WC",
+        "fr": "Salle de bain / WC",
+        "nl": "Badkamer / toilet",
+        "sr": "Kupatilo / WC"
+      }
+    },
+    {
+      "id": "space.kitchen",
+      "category": "space",
+      "label": "Kitchen",
+      "labels": {
+        "de": "Küche",
+        "fr": "Cuisine",
+        "nl": "Keuken",
+        "sr": "Kuhinja"
+      }
+    },
+    {
+      "id": "space.bedroom",
+      "category": "space",
+      "label": "Bedroom",
+      "labels": {
+        "de": "Schlafzimmer",
+        "fr": "Chambre",
+        "nl": "Slaapkamer",
+        "sr": "Spavaća soba"
+      }
+    },
+    {
+      "id": "space.living",
+      "category": "space",
+      "label": "Living room",
+      "labels": {
+        "de": "Wohnzimmer",
+        "fr": "Séjour",
+        "nl": "Woonkamer",
+        "sr": "Dnevna soba"
+      }
+    },
+    {
+      "id": "space.circulation",
+      "category": "space",
+      "label": "Hall / corridor",
+      "labels": {
+        "de": "Flur / Diele",
+        "fr": "Entrée / couloir",
+        "nl": "Hal / gang",
+        "sr": "Hodnik / predsoblje"
+      }
+    },
+    {
+      "id": "space.stair",
+      "category": "space",
+      "label": "Stair",
+      "labels": {
+        "de": "Treppenraum",
+        "fr": "Escalier",
+        "nl": "Trappenhuis",
+        "sr": "Stepenište"
+      }
+    },
+    {
+      "id": "space.utility",
+      "category": "space",
+      "label": "Utility / storage",
+      "labels": {
+        "de": "Hauswirtschaftsraum / Abstellraum",
+        "fr": "Buanderie / rangement",
+        "nl": "Bijkeuken / berging",
+        "sr": "Vešernica / ostava"
+      }
+    },
+    {
+      "id": "space.roof_void",
+      "category": "space",
+      "label": "Roof void",
+      "labels": {
+        "de": "Dachraum (nicht ausgebaut)",
+        "fr": "Combles perdus",
+        "nl": "Vliering",
+        "sr": "Tavanski prostor"
+      },
+      "aliases": [
+        "roof void",
+        "roof space",
+        "Dachraum",
+        "combles perdus",
+        "vliering"
+      ]
+    },
+    {
+      "id": "masonry.calcium_silicate",
+      "category": "material",
+      "label": "Calcium silicate (sand-lime) masonry",
+      "labels": {
+        "de": "Kalksandstein",
+        "fr": "Brique silico-calcaire",
+        "nl": "Kalkzandsteen",
+        "sr": "Silikatna (krečno-peščana) opeka"
+      },
+      "broader": "masonry"
+    },
+    {
+      "id": "masonry.stone",
+      "category": "material",
+      "label": "Natural stone",
+      "labels": {
+        "de": "Naturstein",
+        "fr": "Pierre naturelle",
+        "nl": "Natuursteen",
+        "sr": "Prirodni kamen"
+      },
+      "broader": "masonry"
+    },
+    {
+      "id": "earth",
+      "category": "material",
+      "label": "Soil and earth",
+      "labels": {
+        "de": "Boden",
+        "fr": "Terre",
+        "nl": "Grond en aarde",
+        "sr": "Tlo i zemlja"
+      }
+    },
+    {
+      "id": "earth.topsoil",
+      "category": "material",
+      "label": "Topsoil",
+      "labels": {
+        "de": "Mutterboden",
+        "fr": "Terre végétale",
+        "nl": "Teelaarde",
+        "sr": "Humus"
+      },
+      "broader": "earth"
+    },
+    {
+      "id": "aggregate",
+      "category": "material",
+      "label": "Granular material: sand, gravel, crushed stone, ballast",
+      "labels": {
+        "de": "Schüttgut: Sand, Kies, Splitt, Schotter",
+        "fr": "Granulats : sable, gravier, concassé, ballast",
+        "nl": "Korrelmateriaal: zand, grind, steenslag, ballast",
+        "sr": "Rastresiti materijal: pesak, šljunak, drobljeni kamen, tucanik"
+      }
+    },
+    {
+      "id": "bituminous",
+      "category": "material",
+      "label": "Bituminous material: asphalt, macadam",
+      "labels": {
+        "de": "Bituminöser Baustoff: Asphalt, Makadam",
+        "fr": "Matériau bitumineux : enrobé, macadam",
+        "nl": "Bitumineus materiaal: asfalt, macadam",
+        "sr": "Bitumenski materijal: asfalt, makadam"
+      },
+      "aliases": [
+        "bitumen",
+        "asphalt",
+        "tarmac"
+      ]
+    },
+    {
+      "id": "landscape",
+      "category": "material",
+      "label": "Landscape and planting",
+      "labels": {
+        "de": "Außenanlagen und Bepflanzung",
+        "fr": "Aménagements paysagers et plantations",
+        "nl": "Groenaanleg en beplanting",
+        "sr": "Pejzažno uređenje i zelenilo"
+      }
+    },
+    {
+      "id": "landscape.planting",
+      "category": "material",
+      "label": "Planting and vegetation",
+      "labels": {
+        "de": "Bepflanzung und Vegetation",
+        "fr": "Plantations et végétation",
+        "nl": "Beplanting en vegetatie",
+        "sr": "Zasadi i vegetacija"
+      },
+      "broader": "landscape"
+    },
+    {
+      "id": "non_physical",
+      "category": "material",
+      "label": "Not a building material (display, marker or zone objects)",
+      "labels": {
+        "de": "Kein Baustoff (Anzeige-, Markierungs- oder Zonenobjekte)",
+        "fr": "Pas un matériau de construction (objets d'affichage, repères ou zones)",
+        "nl": "Geen bouwmateriaal (weergave-, markeer- of zone-objecten)",
+        "sr": "Nije građevinski materijal (prikazni objekti, oznake ili zone)"
+      },
+      "aliases": [
+        "marker",
+        "display object",
+        "zone"
+      ]
+    },
+    {
+      "id": "membrane.damp_proof",
+      "category": "material",
+      "label": "Damp-proof course / membrane",
+      "labels": {
+        "de": "Feuchtigkeitssperre",
+        "fr": "Barrière anti-humidité",
+        "nl": "Vochtkering",
+        "sr": "Izolacija protiv vlage"
+      },
+      "broader": "membrane",
+      "aliases": [
+        "damp proofing",
+        "damp-proofing",
+        "dpc",
+        "dpm",
+        "damp-proof course",
+        "damp-proof membrane",
+        "tanking"
+      ]
+    },
+    {
+      "id": "finish.laminate",
+      "category": "material",
+      "label": "Laminate",
+      "labels": {
+        "de": "Laminat",
+        "fr": "Sol stratifié",
+        "nl": "Laminaat",
+        "sr": "Laminat"
+      },
+      "broader": "finish",
+      "aliases": [
+        "laminate flooring",
+        "laminat",
+        "Laminat"
+      ]
+    },
+    {
+      "id": "finish.vinyl",
+      "category": "material",
+      "label": "Vinyl / resilient flooring",
+      "labels": {
+        "de": "Vinyl / elastischer Bodenbelag",
+        "fr": "Vinyle / sol souple",
+        "nl": "Vinyl / elastische vloerbedekking",
+        "sr": "Vinil / PVC podna obloga"
+      },
+      "broader": "finish",
+      "aliases": [
+        "vinyl",
+        "LVT",
+        "PVC flooring",
+        "resilient"
+      ]
+    },
+    {
+      "id": "finish.carpet",
+      "category": "material",
+      "label": "Carpet",
+      "labels": {
+        "de": "Teppich",
+        "fr": "Moquette",
+        "nl": "Tapijt",
+        "sr": "Tepih / itison"
+      },
+      "broader": "finish",
+      "aliases": [
+        "carpet tile",
+        "Teppich",
+        "tepih",
+        "moquette"
+      ]
+    },
+    {
+      "id": "finish.resin",
+      "category": "material",
+      "label": "Resin floor",
+      "labels": {
+        "de": "Kunstharzboden",
+        "fr": "Sol en résine",
+        "nl": "Gietvloer (kunsthars)",
+        "sr": "Epoksidni (liveni) pod"
+      },
+      "broader": "finish",
+      "aliases": [
+        "epoxy",
+        "resin",
+        "poured floor"
+      ]
+    },
+    {
+      "id": "wall.internal",
+      "category": "element_type",
+      "label": "Internal wall",
+      "labels": {
+        "de": "Innenwand",
+        "fr": "Mur intérieur",
+        "nl": "Binnenwand",
+        "sr": "Unutrašnji zid"
+      },
+      "broader": "wall",
+      "aliases": [
+        "int",
+        "interior wall",
+        "inner wall",
+        "Innenwand"
+      ]
+    },
+    {
+      "id": "metal.steel.stainless",
+      "category": "material",
+      "label": "Stainless steel",
+      "labels": {
+        "de": "Edelstahl",
+        "fr": "Acier inoxydable",
+        "nl": "Roestvast staal",
+        "sr": "Nerđajući čelik"
+      },
+      "aliases": [
+        "stainless",
+        "inox",
+        "rvs",
+        "Edelstahl",
+        "Nirosta"
+      ],
+      "broader": "metal.steel"
+    },
+    {
+      "id": "metal.iron",
+      "category": "material",
+      "label": "Iron (cast or wrought)",
+      "labels": {
+        "de": "Gusseisen",
+        "fr": "Fer (fonte ou fer forgé)",
+        "nl": "Gietijzer",
+        "sr": "Gvožđe (liveno ili kovano)"
+      },
+      "aliases": [
+        "cast iron",
+        "wrought iron",
+        "Gusseisen",
+        "fonte"
+      ],
+      "broader": "metal",
+      "props": {
+        "density_kg_m3": 7200
+      }
+    },
+    {
+      "id": "timber.veneer",
+      "category": "material",
+      "label": "Timber veneer",
+      "labels": {
+        "de": "Furnier",
+        "fr": "Placage bois",
+        "nl": "Fineer",
+        "sr": "Furnir"
+      },
+      "aliases": [
+        "veneer",
+        "Furnier",
+        "fineer",
+        "placage"
+      ],
+      "broader": "timber"
+    },
+    {
+      "id": "masonry.gypsum_block",
+      "category": "material",
+      "label": "Gypsum block",
+      "labels": {
+        "de": "Gipswandbauplatte",
+        "fr": "Carreau de plâtre",
+        "nl": "Gipsblok",
+        "sr": "Gipsani blok"
+      },
+      "aliases": [
+        "gypsum block",
+        "gipsblok",
+        "Gipsdiele",
+        "carreau de plâtre"
+      ],
+      "broader": "masonry"
+    },
+    {
+      "id": "finish.roof_tile",
+      "category": "product",
+      "label": "Roof tile",
+      "labels": {
+        "de": "Dachziegel",
+        "fr": "Tuile",
+        "nl": "Dakpan",
+        "sr": "Crep"
+      },
+      "aliases": [
+        "roof tile",
+        "roofing tile",
+        "Dachziegel",
+        "Dachstein",
+        "dakpan",
+        "tuile",
+        "crep"
+      ],
+      "broader": "finish"
+    },
+    {
+      "id": "plastic",
+      "category": "material",
+      "label": "Plastic",
+      "labels": {
+        "de": "Kunststoff",
+        "fr": "Plastique",
+        "nl": "Kunststof",
+        "sr": "Plastika"
+      },
+      "aliases": [
+        "plastic",
+        "acetal",
+        "acrylic",
+        "polycarbonate",
+        "nylon",
+        "Kunststoff",
+        "kunststof"
+      ]
+    },
+    {
+      "id": "textile",
+      "category": "material",
+      "label": "Upholstery: fabric and leather",
+      "labels": {
+        "de": "Stoff und Leder",
+        "fr": "Garnissage : tissu et cuir",
+        "nl": "Stof en leer",
+        "sr": "Presvlake: tkanina i koža"
+      },
+      "aliases": [
+        "fabric",
+        "textile",
+        "upholstery",
+        "leather",
+        "Stoff",
+        "Leder",
+        "stof",
+        "leer"
+      ]
+    },
+    {
+      "id": "ceramic",
+      "category": "material",
+      "label": "Ceramic and porcelain (sanitaryware, tableware)",
+      "labels": {
+        "de": "Keramik und Porzellan",
+        "fr": "Céramique et porcelaine (sanitaires, vaisselle)",
+        "nl": "Keramiek en porselein",
+        "sr": "Keramika i porcelan (sanitarije, posuđe)"
+      },
+      "aliases": [
+        "porcelain",
+        "vitreous china",
+        "Porzellan",
+        "porselein"
+      ]
+    },
+    {
+      "id": "water",
+      "category": "material",
+      "label": "Water (pools, water features)",
+      "labels": {
+        "de": "Wasser",
+        "fr": "Eau",
+        "nl": "Water",
+        "sr": "Voda"
+      }
+    },
+    {
+      "id": "fire_protection",
+      "category": "material",
+      "label": "Fire protection and fire stopping",
+      "labels": {
+        "de": "Brandschutz",
+        "fr": "Protection incendie",
+        "nl": "Brandwering",
+        "sr": "Protivpožarna zaštita"
+      },
+      "aliases": [
+        "fire stopping",
+        "firestop",
+        "intumescent",
+        "Brandschutz",
+        "brandwering"
+      ]
+    },
+    {
+      "id": "wall.retaining",
+      "category": "element_type",
+      "label": "Retaining wall",
+      "labels": {
+        "de": "Stützwand",
+        "fr": "Mur de soutènement",
+        "nl": "Keermuur",
+        "sr": "Potporni zid"
+      },
+      "aliases": [
+        "retaining",
+        "Stützwand",
+        "Stützmauer",
+        "keermuur"
+      ],
+      "broader": "wall"
+    },
+    {
+      "id": "furnishing",
+      "category": "element_type",
+      "label": "Furniture and furnishings",
+      "labels": {
+        "de": "Möbel",
+        "fr": "Mobilier",
+        "nl": "Meubilair",
+        "sr": "Nameštaj i oprema"
+      },
+      "aliases": [
+        "furniture",
+        "furnishing",
+        "Möbel",
+        "meubel"
+      ]
+    },
+    {
+      "id": "furnishing.appliance",
+      "category": "element_type",
+      "label": "Appliance (kitchen, laundry)",
+      "labels": {
+        "de": "Haushaltsgerät",
+        "fr": "Électroménager",
+        "nl": "Huishoudapparaat",
+        "sr": "Kućni aparat"
+      },
+      "aliases": [
+        "appliance",
+        "dishwasher",
+        "fridge",
+        "oven",
+        "washing machine",
+        "Haushaltsgerät"
+      ],
+      "broader": "furnishing"
+    },
+    {
+      "id": "furnishing.decor",
+      "category": "element_type",
+      "label": "Decorative objects and tableware",
+      "labels": {
+        "de": "Dekoration",
+        "fr": "Décoration",
+        "nl": "Decoratie",
+        "sr": "Dekoracija"
+      },
+      "aliases": [
+        "decor",
+        "tableware",
+        "vase",
+        "ornament"
+      ],
+      "broader": "furnishing"
+    },
+    {
+      "id": "entourage",
+      "category": "element_type",
+      "label": "Entourage (people, vehicles, display props)",
+      "labels": {
+        "de": "Staffage",
+        "fr": "Éléments d'ambiance (personnages, véhicules)",
+        "nl": "Stoffage",
+        "sr": "Ilustrativni objekti (ljudi, vozila)"
+      },
+      "aliases": [
+        "entourage",
+        "RPC",
+        "people",
+        "vehicle",
+        "car"
+      ]
+    },
+    {
+      "id": "planting",
+      "category": "element_type",
+      "label": "Trees and plants",
+      "labels": {
+        "de": "Bäume und Pflanzen",
+        "fr": "Arbres et plantes",
+        "nl": "Bomen en planten",
+        "sr": "Drveće i biljke"
+      },
+      "aliases": [
+        "tree",
+        "plant",
+        "shrub",
+        "Baum",
+        "boom"
+      ]
+    },
+    {
+      "id": "solar_panel",
+      "category": "element_type",
+      "label": "Solar (PV) panel",
+      "labels": {
+        "de": "Solarmodul",
+        "fr": "Panneau photovoltaïque",
+        "nl": "Zonnepaneel",
+        "sr": "Solarni panel"
+      },
+      "aliases": [
+        "solar",
+        "photovoltaic",
+        "PV",
+        "Solarmodul",
+        "zonnepaneel"
+      ]
+    },
+    {
+      "id": "building_pad",
+      "category": "element_type",
+      "label": "Building pad (site)",
+      "labels": {
+        "de": "Gebäudesohle (Gelände)",
+        "fr": "Plateforme de bâtiment (terrain)",
+        "nl": "Bouwplatform (terrein)",
+        "sr": "Plato objekta (teren)"
+      },
+      "aliases": [
+        "building pad",
+        "site pad"
+      ]
+    },
+    {
+      "id": "pile",
+      "category": "element_type",
+      "label": "Pile",
+      "labels": {
+        "de": "Pfahl",
+        "fr": "Pieu",
+        "nl": "Paal",
+        "sr": "Šip"
+      },
+      "aliases": [
+        "pile",
+        "Pfahl",
+        "pieu",
+        "paal"
+      ]
+    },
+    {
+      "id": "pile_cap",
+      "category": "element_type",
+      "label": "Pile cap",
+      "labels": {
+        "de": "Pfahlkopfplatte",
+        "fr": "Semelle sur pieux",
+        "nl": "Poer",
+        "sr": "Naglavnica"
+      },
+      "aliases": [
+        "pile cap",
+        "Pfahlkopf",
+        "poer"
+      ]
+    },
+    {
+      "id": "build_up",
+      "category": "material",
+      "label": "Build-up (several layers)",
+      "labels": {
+        "de": "Aufbau (mehrere Schichten)",
+        "fr": "Complexe (plusieurs couches)",
+        "nl": "Opbouw (meerdere lagen)",
+        "sr": "Sklop (više slojeva)"
+      },
+      "aliases": [
+        "build-up",
+        "buildup",
+        "composite",
+        "Aufbau",
+        "opbouw",
+        "complexe",
+        "sklop",
+        "sandwich"
+      ]
+    },
+    {
+      "id": "unspecified",
+      "category": "other",
+      "label": "Not relevant",
+      "labels": {
+        "de": "Nicht relevant",
+        "fr": "Non pertinent",
+        "nl": "Niet relevant",
+        "sr": "Nije relevantno"
+      },
+      "aliases": [
+        "placeholder",
+        "default",
+        "none",
+        "n/a",
+        "ignore",
+        "not applicable"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "revit-brick",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Masonry - Brick"
+      },
+      "term": "masonry.brick",
+      "source": "seed"
+    },
+    {
+      "id": "revit-block",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Masonry - Concrete Block"
+      },
+      "term": "masonry.block",
+      "source": "seed"
+    },
+    {
+      "id": "revit-grout",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Masonry - Grout"
+      },
+      "term": "masonry.mortar",
+      "source": "seed"
+    },
+    {
+      "id": "revit-concrete-cis",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Concrete - Cast In Situ"
+      },
+      "term": "concrete.in_situ",
+      "source": "seed"
+    },
+    {
+      "id": "revit-stud",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Metal - Stud Layer"
+      },
+      "term": "metal.steel.stud",
+      "source": "seed"
+    },
+    {
+      "id": "revit-air",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Misc. Air Layers - Air Space"
+      },
+      "term": "air_gap",
+      "source": "seed"
+    },
+    {
+      "id": "revit-rigid",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Insulation / Thermal Barriers - Rigid insulation"
+      },
+      "term": "insulation.rigid",
+      "source": "seed"
+    },
+    {
+      "id": "revit-semirigid",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Insulation / Thermal Barriers - Semi-rigid insulation"
+      },
+      "term": "insulation.semi_rigid",
+      "source": "seed"
+    },
+    {
+      "id": "revit-plywood",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Wood - Sheathing - plywood"
+      },
+      "term": "timber.plywood",
+      "source": "seed"
+    },
+    {
+      "id": "revit-lumber",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Wood - Dimensional Lumber"
+      },
+      "term": "timber.lumber",
+      "source": "seed"
+    },
+    {
+      "id": "revit-flooring",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Wood - Flooring"
+      },
+      "term": "timber.flooring",
+      "source": "seed"
+    },
+    {
+      "id": "revit-epdm",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Roofing - EPDM Membrane"
+      },
+      "term": "membrane.epdm",
+      "source": "seed"
+    },
+    {
+      "id": "revit-grass",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": "Site - Grass"
+      },
+      "term": "landscape.grass",
+      "source": "seed"
+    },
+    {
+      "id": "placeholder-names",
+      "field": [
+        "material",
+        "layer_material",
+        "type_name"
+      ],
+      "match": {
+        "exact": [
+          "Default",
+          "<By Category>",
+          "By Category",
+          "Generic",
+          "None",
+          "<None>",
+          "Undefined",
+          "Unnamed",
+          "Unknown",
+          "New Material",
+          "Material"
+        ]
+      },
+      "term": "unspecified",
+      "source": "seed",
+      "note": "Authoring-tool placeholders: treated as not relevant until answered; the run asks, without blocking (review C-16)."
+    },
+    {
+      "id": "placeholder-air",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": [
+          "Air"
+        ]
+      },
+      "term": "unspecified",
+      "source": "seed",
+      "note": "A bare \"Air\" material: treated as not relevant until answered (map it to air_gap where it is a cavity); the run asks, without blocking (review C-16, DEC-32)."
+    },
+    {
+      "id": "pfx-steel",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "startsWith": [
+          "Metal - Steel",
+          "Steel",
+          "Čelik",
+          "Celik"
+        ]
+      },
+      "term": "metal.steel",
+      "source": "seed",
+      "note": "Not 'Stahl': 'Stahlbeton' is reinforced concrete (rx-concrete); 'Stahl S355' is found by rx-steel."
+    },
+    {
+      "id": "pfx-roofing-membrane",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "startsWith": "Roofing - "
+      },
+      "term": "membrane",
+      "source": "seed",
+      "note": "Generic roofing layer; projects usually refine it."
+    },
+    {
+      "id": "rx-screed",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(screed|estri(c)?h|ko[sš]uljica|chape|massetto)\\b"
+      },
+      "term": "concrete.screed",
+      "source": "seed"
+    },
+    {
+      "id": "rx-aac",
+      "field": [
+        "material",
+        "layer_material",
+        "type_name"
+      ],
+      "match": {
+        "regex": "\\b(ytong|siporex|xella|aerated|porobeton|gasbeton|aac)\\b"
+      },
+      "term": "masonry.block.aac",
+      "source": "seed"
+    },
+    {
+      "id": "rx-strength",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(C\\d{2,3}/\\d{2,3}|MB\\s?\\d{2,3})\\b"
+      },
+      "term": "concrete",
+      "source": "seed",
+      "note": "Concrete strength classes (EN 206 'C30/37', ex-YU 'MB30')"
+    },
+    {
+      "id": "rx-roof-tile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(roof(ing)? tiles?|clay tiles?|concrete roof tiles?)\\b"
+      },
+      "term": "finish.roof_tile",
+      "source": "seed"
+    },
+    {
+      "id": "rx-concrete-masonry",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(concrete|beton)\\s*(masonry|blocks?|blo[ck]\\w*)\\b|\\bcmu\\b"
+      },
+      "term": "masonry.block",
+      "source": "seed",
+      "note": "Concrete masonry units and concrete blocks are masonry, not concrete (checked before rx-concrete)."
+    },
+    {
+      "id": "rx-concrete-precast",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(concrete|beton|b[eé]ton|hormig[oó]n|calcestruzzo|betong)\\b.*\\b(precast|pre-cast|prefab\\w*|pr[eé]fabriqu\\w*|prefabricad\\w*|prefabbricat\\w*)|\\b(precast|pre-cast|prefab\\w*)\\b.*\\b(concrete|beton)\\b|betonfertigteil|fertigteilbeton"
+      },
+      "term": "concrete.precast",
+      "source": "seed",
+      "note": "Precast / prefabricated concrete; tried before plain concrete."
+    },
+    {
+      "id": "rx-concrete-in-situ",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\bconcrete\\b.*\\b(in[ -]?situ|cast[ -]in[ -]place)\\b|\\b(ortbeton|b[eé]ton coul[eé] en place)\\b"
+      },
+      "term": "concrete.in_situ",
+      "source": "seed"
+    },
+    {
+      "id": "rx-cast-in-place",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "^\\s*cast[ -]in[ -](place|situ)\\b"
+      },
+      "term": "concrete.in_situ",
+      "source": "seed"
+    },
+    {
+      "id": "rx-concrete-psi",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "^\\s*C[2-9]\\d{3}\\s*$"
+      },
+      "term": "concrete",
+      "source": "seed",
+      "note": "Concrete named by its compressive strength in psi (C4000)."
+    },
+    {
+      "id": "rx-concrete",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(concrete|beton|b[eé]ton|hormig[oó]n|calcestruzzo|betong|stahlbeton|ortbeton)\\b"
+      },
+      "term": "concrete",
+      "source": "seed"
+    },
+    {
+      "id": "rx-calcium-silicate",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(sand[ -]?lime|calcium[ -]silicate|kalksandstein|silico[ -]?calcaire|silicocalc)"
+      },
+      "term": "masonry.calcium_silicate",
+      "source": "seed"
+    },
+    {
+      "id": "rx-brick",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(bricks?|tegl|opeka|cigla|ziegel|ladrillo|mattone|brique)\\b"
+      },
+      "term": "masonry.brick",
+      "source": "seed"
+    },
+    {
+      "id": "rx-block",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(block|blok|cmu|hohlblock)\\b"
+      },
+      "term": "masonry.block",
+      "source": "seed"
+    },
+    {
+      "id": "rx-plasterboard",
+      "field": [
+        "material",
+        "layer_material",
+        "type_name"
+      ],
+      "match": {
+        "regex": "(plasterboard|gipsplate|gipsplater|gypsum (wall )?board|drywall|gips(ana)?[ -]?(karton)?[ -]?plo[cč]a|gipskarton|rigips|knauf|placo|pladur)"
+      },
+      "term": "board.plasterboard",
+      "source": "seed"
+    },
+    {
+      "id": "rx-mineral-wool",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(mineral wool|mineralull|mineralwool|rock ?wool|glass ?wool|kamena vuna|staklena vuna|mineralwolle|steinwolle)"
+      },
+      "term": "insulation.mineral_wool",
+      "source": "seed"
+    },
+    {
+      "id": "rx-rigid",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(xps|eps|pir|pur|stiropor|stirodur|styrofoam)\\b"
+      },
+      "term": "insulation.rigid",
+      "source": "seed"
+    },
+    {
+      "id": "rx-insulation",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(insulation|izolacij|d[aä]mmung|isolant|aislamiento)"
+      },
+      "term": "insulation",
+      "source": "seed"
+    },
+    {
+      "id": "rx-tile",
+      "field": [
+        "material",
+        "layer_material",
+        "type_name"
+      ],
+      "match": {
+        "regex": "(ceramic|tile|plo[cč]ic|keramik|fliese|azulejo|piastrell)"
+      },
+      "term": "finish.ceramic_tile",
+      "source": "seed"
+    },
+    {
+      "id": "rx-plywood",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(plywood|[sš]perplo[cč]a|sperrholz)"
+      },
+      "term": "timber.plywood",
+      "source": "seed"
+    },
+    {
+      "id": "rx-timber",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(wood|heltre|bindingsverk|taktro|utlekting|timber|drvo|holz|madera|legno|bois)\\b"
+      },
+      "term": "timber",
+      "source": "seed"
+    },
+    {
+      "id": "rx-vapour",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(vapou?r (retarder|barrier|control)|parna brana|dampfbremse|dampfsperre)"
+      },
+      "term": "membrane.vapour_control",
+      "source": "seed"
+    },
+    {
+      "id": "rx-glass",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(glass|glazing|staklo|glas)\\b"
+      },
+      "term": "glass",
+      "source": "seed"
+    },
+    {
+      "id": "rx-air",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(air (space|gap|layer)|vazdu[sš]ni sloj|zra[cč]ni sloj|luftschicht)"
+      },
+      "term": "air_gap",
+      "source": "seed"
+    },
+    {
+      "id": "rx-alu",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(alumin(i)?um|aluminij)\\b"
+      },
+      "term": "metal.aluminium",
+      "source": "seed"
+    },
+    {
+      "id": "rx-stainless",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(stainless|inox)\\b"
+      },
+      "term": "metal.steel.stainless",
+      "source": "seed"
+    },
+    {
+      "id": "rx-steel-grade",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "^\\s*(S(235|275|355|420|460|690)[A-Z0-9+]*|A(36|53|500|572|992)\\b|Q(235|345|355|390|420)[A-Z]?|SS400|SM(400|490|520)[A-C]?|SN(400|490)[A-C]?)\\b"
+      },
+      "term": "metal.steel",
+      "source": "seed",
+      "note": "Structural steel grade designations used as the material name (EN, ASTM, GB, JIS patterns)."
+    },
+    {
+      "id": "rx-masonry",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(masonry|mauerwerk|ma[cç]onnerie|mamposter[ií]a|muratura)\\b"
+      },
+      "term": "masonry",
+      "source": "seed"
+    },
+    {
+      "id": "rx-epdm",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\bEPDM\\b"
+      },
+      "term": "membrane.epdm",
+      "source": "seed"
+    },
+    {
+      "id": "rx-plaster",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(plaster|render|puss|putz|enduit|revoque|intonaco|malter)\\b"
+      },
+      "term": "finish.plaster",
+      "source": "seed"
+    },
+    {
+      "id": "rx-particle-board",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(chipboard|particle ?board|osb|spon(plate)?|sponplate|spanplatte|trefiberplate|fibreboard|fiberboard|mdf|vindtettplate)\\b"
+      },
+      "term": "board",
+      "source": "seed"
+    },
+    {
+      "id": "rx-steel",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(steel|stahl|acier|acero|acciaio|[čc]elik)\\b"
+      },
+      "term": "metal.steel",
+      "source": "seed"
+    },
+    {
+      "id": "rx-metal-member",
+      "field": "material",
+      "match": {
+        "regex": "\\bmetal\\b"
+      },
+      "when": "ifc_class = \"IfcBeam\" OR ifc_class = \"IfcColumn\" OR ifc_class = \"IfcMember\"",
+      "term": "metal",
+      "confidence": 0.5,
+      "source": "seed",
+      "note": "A member's material that says only 'metal' (Revit's 'Metal Stud Layer' on a CHS or a round bar, S08): measured as metal (no density, so not by mass) and asked which metal, never blocking (review E-05). A seed match below confidence 1 is always asked."
+    },
+    {
+      "id": "rx-metal",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(metal|sheet ?metal|sheetmetal|copper|zinc|kupfer|zink|cuivre|bakar|cink)\\b"
+      },
+      "term": "metal",
+      "source": "seed"
+    },
+    {
+      "id": "rx-aggregate",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(gravel|crushed[ -]stone|ballast|sand|hardcore|aggregate|kies|schotter|gravier|grava|[šs]ljunak|tucanik|tu[čc]anik)\\b"
+      },
+      "term": "aggregate",
+      "source": "seed"
+    },
+    {
+      "id": "rx-stone",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(stone|granite|marble|limestone|sandstone|naturstein|granit|marmor|kamen|pierre|piedra)\\b"
+      },
+      "term": "masonry.stone",
+      "source": "seed"
+    },
+    {
+      "id": "rx-grout",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(grout|mortar|m[öo]rtel|mortier|mortero|malta|malter)\\b"
+      },
+      "term": "masonry.mortar",
+      "source": "seed"
+    },
+    {
+      "id": "rx-topsoil",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(topsoil|top soil|oberboden|mutterboden|terre v[eé]g[eé]tale|humus)\\b"
+      },
+      "term": "earth.topsoil",
+      "source": "seed"
+    },
+    {
+      "id": "rx-soil",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(soil|earth|subsoil|clay|boden|erde|terre|tierra|zemlja|tlo)\\b"
+      },
+      "term": "earth",
+      "source": "seed"
+    },
+    {
+      "id": "rx-bituminous",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(bitumen|bituminous|asphalt|asphalte|asfalt|tarmac|macadam|dbm)\\b"
+      },
+      "term": "bituminous",
+      "source": "seed"
+    },
+    {
+      "id": "rx-road-marking",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(road[ -]marking|thermoplastic|fahrbahnmarkierung|marquage routier)"
+      },
+      "term": "finish.paint",
+      "source": "seed"
+    },
+    {
+      "id": "rx-grass",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(grass|turf|lawn|rasen|gazon|c[eé]sped|trava)\\b"
+      },
+      "term": "landscape.grass",
+      "source": "seed"
+    },
+    {
+      "id": "rx-planting",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(vegetation|planting|plants?|trees?|shrubs?|hedge|bepflanzung|v[eé]g[eé]tation|vegetaci[oó]n|rastinje)\\b"
+      },
+      "term": "landscape.planting",
+      "source": "seed"
+    },
+    {
+      "id": "rx-gypsum-fibre",
+      "field": [
+        "material",
+        "layer_material",
+        "type_name"
+      ],
+      "match": {
+        "regex": "gypsum[ -]?fib(re|er)|gipsfaser|fermacell"
+      },
+      "term": "board.plasterboard",
+      "source": "seed"
+    },
+    {
+      "id": "rx-non-physical",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "^virtual[ _-]"
+      },
+      "term": "non_physical",
+      "source": "seed",
+      "note": "SketchUp IFC Manager (and others) use 'virtual_*' materials for origin and georeference markers and zone volumes."
+    },
+    {
+      "id": "rx-party-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(party wall|separating wall|di[mv]ising wall|demising|razdjelni zid|razdelni zid|wohnungstrennwand)"
+      },
+      "when": "ifc_class = \"IfcWall\"",
+      "term": "wall.party",
+      "source": "seed"
+    },
+    {
+      "id": "rx-partition",
+      "field": "type_name",
+      "match": {
+        "regex": "(partition|pregradn|trennwand|tabique)|\\b(partn|ptn)\\b"
+      },
+      "when": "ifc_class = \"IfcWall\"",
+      "term": "wall.partition",
+      "source": "seed"
+    },
+    {
+      "id": "rx-services-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(plumbing|services wall|installation wall|instalacion|installationswand)"
+      },
+      "when": "ifc_class = \"IfcWall\"",
+      "term": "wall.partition",
+      "source": "seed"
+    },
+    {
+      "id": "rx-lining",
+      "field": "type_name",
+      "match": {
+        "regex": "(furring|lining|obloga|vorsatzschale)"
+      },
+      "when": "ifc_class = \"IfcWall\"",
+      "term": "wall.lining",
+      "source": "seed"
+    },
+    {
+      "id": "rx-foundation-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(foundation|temelj|fundament)"
+      },
+      "when": "ifc_class = \"IfcWall\"",
+      "term": "wall.foundation",
+      "source": "seed"
+    },
+    {
+      "id": "rx-external-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(exterior|external|outer wall|outside wall|fasad|au[sß]enwand)|\\b(ext|extn)\\b"
+      },
+      "when": "ifc_class = \"IfcWall\"",
+      "term": "wall.external",
+      "source": "seed"
+    },
+    {
+      "id": "rx-internal-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(interior|internal|inner wall|inside wall|innenwand|unutra[sš]nj)|\\b(int|intl)\\b"
+      },
+      "term": "wall.internal",
+      "when": "ifc_class = \"IfcWall\"",
+      "source": "seed"
+    },
+    {
+      "id": "rx-bath",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(bath(room)?|wc|toilet|kupatilo|kupaonica|bad(ezimmer)?|ba[nñ]o)\\b"
+      },
+      "term": "space.bathroom",
+      "source": "seed"
+    },
+    {
+      "id": "rx-kitchen",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(kitchen|kuhinja|k[uü]che|cocina|cucina)\\b"
+      },
+      "term": "space.kitchen",
+      "source": "seed"
+    },
+    {
+      "id": "rx-bedroom",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(bed ?room|spava[cć]a|schlafzimmer|dormitorio)\\b"
+      },
+      "term": "space.bedroom",
+      "source": "seed"
+    },
+    {
+      "id": "rx-living",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(living|lounge|dnevn|wohnzimmer|sal[oó]n)\\b"
+      },
+      "term": "space.living",
+      "source": "seed"
+    },
+    {
+      "id": "rx-stair",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(stair|stepeni[sš]te|treppe|escalera)\\b"
+      },
+      "term": "space.stair",
+      "source": "seed"
+    },
+    {
+      "id": "rx-utility",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(utility|laundry|storage|store|ostava|vešeraj|veseraj|abstellraum|hauswirtschaft)\\b"
+      },
+      "term": "space.utility",
+      "source": "seed"
+    },
+    {
+      "id": "rx-hall",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(hall(way)?|corridor|foyer|lobby|hodnik|entry|entrance|predsoblje|ulaz|flur|diele)\\b"
+      },
+      "term": "space.circulation",
+      "source": "seed"
+    },
+    {
+      "id": "rx-roof-void",
+      "field": "space_name",
+      "match": {
+        "regex": "^\\W*(roof|roof (void|space)|dachraum|spitzboden|vliering|combles perdus)\\W*$"
+      },
+      "term": "space.roof_void",
+      "source": "seed",
+      "note": "A space under the roof that is not floor area: a storey of roof voids only has no floor area (G-104)"
+    },
+    {
+      "id": "rx-damp-proof",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(damp[ -]?proof\\w*|\\bdp[cm]\\b|feuchtigkeitssperre|hidroizolacij|tanking)"
+      },
+      "term": "membrane.damp_proof",
+      "source": "seed"
+    },
+    {
+      "id": "rx-laminate",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\blaminat(e|o)?\\b"
+      },
+      "term": "finish.laminate",
+      "source": "seed"
+    },
+    {
+      "id": "rx-vinyl",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(vinyl|lvt|pvc[ -]?(floor\\w*|belag))\\b"
+      },
+      "term": "finish.vinyl",
+      "source": "seed"
+    },
+    {
+      "id": "rx-carpet",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(carpet|teppich|tepih|moquette|alfombra)\\b"
+      },
+      "term": "finish.carpet",
+      "source": "seed"
+    },
+    {
+      "id": "rx-resin-floor",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(resin|epoxy)\\b.*\\bfloor|\\bfloor\\w*\\b.*\\b(resin|epoxy)\\b"
+      },
+      "term": "finish.resin",
+      "source": "seed"
+    },
+    {
+      "id": "rx-lumber",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\blumber\\b"
+      },
+      "term": "timber.lumber",
+      "source": "seed"
+    },
+    {
+      "id": "rx-softwood",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(softwood|hardwood)\\b"
+      },
+      "term": "timber",
+      "source": "seed"
+    },
+    {
+      "id": "rx-component-placeholder",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "^\\s*(door|window)\\s*-?\\s*(frame|panel|handle|leaf|sash|hardware|trim|casing)\\s*$"
+      },
+      "term": "unspecified",
+      "source": "seed",
+      "note": "Authoring tools' default door and window part materials ('Door - Frame', 'Window Frame') say which part, not what it is made of; treated as not relevant (asked, never blocking), as 'Default' is."
+    },
+    {
+      "id": "rx-iron",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(cast[ -]iron|iron,? cast|wrought[ -]iron|iron)\\b"
+      },
+      "term": "metal.iron",
+      "source": "seed"
+    },
+    {
+      "id": "rx-metal-finish",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(chrome|chromed|chromium|brass|bronze|nickel)\\b"
+      },
+      "term": "metal",
+      "source": "seed"
+    },
+    {
+      "id": "rx-coated-steel",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(colorbond|zincalume|galvalume|galvani[sz]ed|corrugated (iron|steel))\\b"
+      },
+      "term": "metal.steel",
+      "source": "seed",
+      "note": "Pre-painted and metallic-coated steel sheet sold under trade names."
+    },
+    {
+      "id": "rx-veneer",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\bveneer\\b"
+      },
+      "term": "timber.veneer",
+      "source": "seed"
+    },
+    {
+      "id": "rx-plastic",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(plastics?|acetal|acrylic|polycarbonate|nylon|polypropylene|polyethylene|abs)\\b"
+      },
+      "term": "plastic",
+      "source": "seed"
+    },
+    {
+      "id": "rx-textile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(fabric|textile|upholster\\w*|leather|velvet)\\b"
+      },
+      "term": "textile",
+      "source": "seed"
+    },
+    {
+      "id": "rx-ceramic",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(porcelain|vitreous china|stoneware|earthenware|sanitaryware)\\b"
+      },
+      "term": "ceramic",
+      "source": "seed"
+    },
+    {
+      "id": "water",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "exact": [
+          "Water",
+          "Pool water",
+          "Water - Pool"
+        ]
+      },
+      "term": "water",
+      "source": "seed"
+    },
+    {
+      "id": "rx-fire-protection",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(fire[ -]?stop\\w*|fire[ -]?protection|intumescent)"
+      },
+      "term": "fire_protection",
+      "source": "seed"
+    },
+    {
+      "id": "rx-retaining-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "\\bretaining\\b"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.retaining",
+      "source": "seed"
+    },
+    {
+      "id": "rx-pile-cap",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(pile ?caps?|pfahlkopf\\w*|poer(en)?|encepados?|naglavnic\\w*)\\b"
+      },
+      "when": "ifc_class = \"IfcSlab\"",
+      "term": "pile_cap",
+      "source": "seed"
+    },
+    {
+      "id": "rx-pile",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(piles?|pfahl|pfähle|pieux?|pilotes?|pal[io]|paal|palen)\\b"
+      },
+      "when": "ifc_class = \"IfcSlab\"",
+      "term": "pile",
+      "source": "seed",
+      "note": "Piles exported as slabs: not a floor of the building (G-104); the building values also read the family name where the type is only a size"
+    },
+    {
+      "id": "rx-building-pad",
+      "field": "type_name",
+      "match": {
+        "regex": "^\\s*((building|site) )?pads?(\\s+\\d+)?\\s*$"
+      },
+      "when": "ifc_class = \"IfcSlab\"",
+      "term": "building_pad",
+      "source": "seed",
+      "note": "Revit's building pads (family Pad, types Pad 1, Pad 2...): a site element, not a floor of the building (G-104)"
+    },
+    {
+      "id": "rx-tree",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(trees?|oak|maple|ash|aspen|poplar|locust|hawthorn|birch|pine|spruce|fir|willow|elm|beech|cherry|palm|cypress|cedar|linden|magnolia|olive|plane tree|shrubs?|bush(es)?|hedge|plants?)\\b"
+      },
+      "when": "ifc_class = \"IfcBuildingElementProxy\" OR ifc_class = \"IfcFurniture\" OR ifc_class = \"IfcFurnishingElement\" OR ifc_class = \"IfcSystemFurnitureElement\"",
+      "term": "planting",
+      "source": "seed"
+    },
+    {
+      "id": "rx-entourage",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(rpc|entourage|people|person|vehicle|car|bicycle|bike)\\b"
+      },
+      "when": "ifc_class = \"IfcBuildingElementProxy\" OR ifc_class = \"IfcFurniture\" OR ifc_class = \"IfcFurnishingElement\" OR ifc_class = \"IfcSystemFurnitureElement\"",
+      "term": "entourage",
+      "source": "seed"
+    },
+    {
+      "id": "rx-appliance",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(dish ?washer|fridge|freezer|refrigerator|cook ?top|hob|oven|microwave|(tumble )?dryer|washing machine|washer|range ?hood|cooker hood|cooker|extractor hood)\\b"
+      },
+      "when": "ifc_class = \"IfcBuildingElementProxy\" OR ifc_class = \"IfcFurniture\" OR ifc_class = \"IfcFurnishingElement\" OR ifc_class = \"IfcSystemFurnitureElement\"",
+      "term": "furnishing.appliance",
+      "source": "seed"
+    },
+    {
+      "id": "rx-solar",
+      "field": "type_name",
+      "match": {
+        "regex": "(photovoltaic|\\bsolar ?(panels?|modules?|pv|collectors?|arrays?)\\b|\\bpv ?(panels?|modules?)\\b|sunmodule)"
+      },
+      "term": "solar_panel",
+      "source": "seed"
+    },
+    {
+      "id": "rx-furniture",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(furniture|chairs?|tables?|desks?|sofas?|couch|beds?|wardrobes?|cabinets?|shel(f|ves)|bookcases?|stools?|benches?|armchairs?|dressers?)\\b"
+      },
+      "when": "ifc_class = \"IfcBuildingElementProxy\" OR ifc_class = \"IfcFurniture\" OR ifc_class = \"IfcFurnishingElement\" OR ifc_class = \"IfcSystemFurnitureElement\"",
+      "term": "furnishing",
+      "source": "seed"
+    },
+    {
+      "id": "rx-decor",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(plates?|glass(es)?|bottles?|vases?|cups?|bowls?|cushions?|books?|ornaments?|artwork|painting|picture|candles?|china)\\b"
+      },
+      "when": "ifc_class = \"IfcBuildingElementProxy\" OR ifc_class = \"IfcFurniture\" OR ifc_class = \"IfcFurnishingElement\" OR ifc_class = \"IfcSystemFurnitureElement\"",
+      "term": "furnishing.decor",
+      "source": "seed"
+    }
+  ],
+  "extractors": [
+    {
+      "id": "revit-name",
+      "field": "name",
+      "regex": "^(?<family>[^:]+):(?<type>[^:]+)(?::[^:]+)*?:(?<rid>\\d+)(?::\\d+)?$",
+      "outputs": {
+        "family": {
+          "target": "family"
+        },
+        "type": {
+          "target": "type_name"
+        },
+        "rid": {
+          "target": "props.authoring_id"
+        }
+      },
+      "note": "Revit exports names as Family:Type[:Type]:ElementId"
+    },
+    {
+      "id": "thickness-mm",
+      "field": "type_name",
+      "regex": "(?<t>\\d+(?:[.,]\\d+)?)\\s?mm\\b",
+      "outputs": {
+        "t": {
+          "target": "thickness",
+          "unit": "mm"
+        }
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcSlab\"",
+      "note": "A hint only: '92mm Stud' is a stud size, not wall thickness, which is why geometry wins (override false)."
+    },
+    {
+      "id": "thickness-cm",
+      "field": [
+        "type_name",
+        "material"
+      ],
+      "regex": "(?<t>\\d+(?:[.,]\\d+)?)\\s?cm\\b",
+      "outputs": {
+        "t": {
+          "target": "thickness",
+          "unit": "cm"
+        }
+      }
+    },
+    {
+      "id": "strength-class",
+      "field": [
+        "material",
+        "layer_material",
+        "type_name"
+      ],
+      "regex": "\\b(?<sc>C\\d{2,3}/\\d{2,3}|MB\\s?\\d{2,3}|\\d{3}\\s?MPa)\\b",
+      "outputs": {
+        "sc": {
+          "target": "strength_class"
+        }
+      }
+    },
+    {
+      "id": "steel-profile",
+      "field": [
+        "type_name",
+        "name"
+      ],
+      "regex": "\\b(?<p>(W|HE[ABM]|IPE|UPN|UPE|HSS|SHS|RHS|CHS)\\s?\\d+(?:[.,]\\d+)?(?:[xX×]\\d+(?:[.,]\\d+)?)*|\\d+(?:UB|UC|WB|WC|PFC|TFB)\\d*(?:[.,]\\d+)?)\\b",
+      "outputs": {
+        "p": {
+          "target": "profile"
+        }
+      }
+    },
+    {
+      "id": "pipe-dn",
+      "field": [
+        "type_name",
+        "name",
+        "props.Pset_PipeSegmentTypeCommon.NominalDiameter"
+      ],
+      "regex": "\\bDN\\s?(?<dn>\\d+)\\b",
+      "outputs": {
+        "dn": {
+          "target": "nominal_size"
+        }
+      }
+    }
+  ]
+}

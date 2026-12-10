@@ -1,0 +1,22 @@
+{
+  "name": "@ifc-boq/tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared contract and behaviour suites (docs/testing/README.md): run against the Java backend through the generated client (NativeWorkerTest sets API_URL).",
+  "type": "module",
+  "scripts": {
+    "contract": "node run.mjs contract",
+    "scenarios": "node run.mjs scenarios",
+    "perf": "node run.mjs perf",
+    "modules": "node run.mjs modules",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ifc-boq/api": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.6.3",
+    "vitest": "5.1.2"
+  }
+}

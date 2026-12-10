@@ -1,0 +1,87 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ifc-boq-engine"
+version = "0.1.0"
+description = "IFC -> Bill of Quantities engine: parse, dictionaries, measure, rules, classification, Excel export."
+requires-python = ">=3.10,<3.14"
+dependencies = [
+  "ifcopenshell>=0.8.0,<0.9.99",
+  "numpy>=1.26",
+  "trimesh>=4.4",
+  "networkx>=3.0",
+  "manifold3d>=2.5",
+  "openpyxl>=3.1",
+  "jsonschema>=4.21",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "boto3>=1.35,<2",
+  "psycopg[binary]>=3.2,<4",
+  "google-re2>=1.1,<2",
+  "shapely>=2.0",
+  "reportlab>=4.2,<5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27,<1", "hypothesis>=6.100,<7", "ruff==0.17.6", "mypy==2.4.1"]
+
+[project.scripts]
+ifc-boq = "ifc_boq.cli:main"
+boqlet-worker = "ifc_boq.worker_queue:main"
+
+[tool.setuptools.packages.find]
+include = ["ifc_boq*"]
+
+[tool.setuptools.package-data]
+ifc_boq = ["data/*.json", "data/fonts/*"]   # data/fonts: Noto Sans for the PDF and its OFL licence (review E-22)
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Review E-41: the engine folder on sys.path, so `pytest engine/tests` from the repository root resolves
+# `from tests.test_duplex import ...` as it does from engine/.
+pythonpath = ["."]
+markers = [
+  "slow: re-runs a review sample (tests/regression/_samples); skipped when the samples are not fetched",
+  "libreoffice: opens exported workbooks in LibreOffice (review B-11); skipped without soffice unless BOQLET_REQUIRE_LIBREOFFICE=1",
+]
+
+[tool.ruff]
+# Review B-10: `npm run test:engine` runs `ruff check` before pytest (scripts/run-engine.mjs).
+target-version = "py310"
+line-length = 120
+extend-exclude = [".venv", ".cache"]
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle, import order, bugbear, pyupgrade. Left out: E501 (no formatter runs; tables and messages
+# are long lines on purpose), E741 and E731 (`l` for a line and named lambdas are the house style), B905
+# (`zip(strict=True)` would raise where the engine relies on the shorter side today; a behaviour change, not lint).
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "E741", "E731", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+# A fixture imported from another test module is "redefined" by every test that takes it as a parameter.
+"tests/*" = ["F811"]
+
+[tool.mypy]
+# Review B-10: strict on the engine package, run by `npm run test:engine` (scripts/run-engine.mjs) before pytest.
+python_version = "3.10"
+files = ["ifc_boq"]
+strict = true
+warn_unreachable = false
+# Review E-42b: ifcopenshell and trimesh ship their own types (py.typed); these few functions in them have no
+# annotations, so a call to them would count as an untyped call. Named one by one: anything else untyped is flagged.
+untyped_calls_exclude = ["ifcopenshell.ifcopenshell_wrapper.entity_instance.is_a", "ifcopenshell.geom.main.settings",
+                         "ifcopenshell.geom.main.iterator.get", "trimesh.intersections.mesh_plane",
+                         "trimesh.grouping.group_rows", "trimesh.exchange.gltf.export_glb"]
+
+[[tool.mypy.overrides]]
+# Libraries without type hints.
+module = ["manifold3d", "re2", "networkx", "networkx.*",
+          "boto3", "boto3.*", "botocore", "botocore.*", "jsonschema", "jsonschema.*", "openpyxl", "openpyxl.*",
+          "uvicorn", "psycopg", "psycopg.*", "shapely", "shapely.*", "reportlab", "reportlab.*"]
+ignore_missing_imports = true
+
+# Baseline (review B-10): burned down in E-42 and, for the geometry kernel (parse, measure, geometry), in E-42b
+# on 2026-12-01. No module has an override: every module, and a new one, is fully strict.

@@ -1,0 +1,51 @@
+{
+  "home": "Početna strana aplikacije {appName}",
+  "title": "Nalog",
+  "profile": "Profil",
+  "name": "Ime",
+  "nameTooLong": "Ime ima najviše {max} znakova. Skratite ga da biste sačuvali.",
+  "email": "E-pošta",
+  "emailHint": "Promenite je kod servisa preko kog se prijavljujete.",
+  "language": "Jezik",
+  "languages": {
+    "en": "English",
+    "sr": "Srpski (latinica)",
+    "en-XA": "Pseudo-locale (layout testing)"
+  },
+  "save": "Sačuvaj",
+  "saved": "Sačuvano",
+  "orgs": "Moje organizacije",
+  "noOrgs": "Niste član nijedne organizacije.",
+  "leave": "Napusti",
+  "twoStepHold": {
+    "required": "Organizacija čiji ste član zahteva prijavu u dva koraka. Uključite je ovde da biste nastavili: do tada se ništa drugo u aplikaciji ne otvara.",
+    "link": "Idi na prijavu u dva koraka",
+    "done": "Prijava u dva koraka je uključena. Sačuvajte kodove za oporavak na sigurnom mestu, pa nastavite.",
+    "continue": "Nastavi"
+  },
+  "twoStep": {
+    "title": "Prijava u dva koraka",
+    "off": "Isključena. Za prijavu je potrebna samo lozinka.",
+    "on": "Uključena: prijava traži kôd iz aplikacije za potvrdu identiteta. {left, plural, one {Preostao je # kôd za oporavak} few {Preostala su # koda za oporavak} other {Preostalo je # kodova za oporavak}}.",
+    "start": "Uključi prijavu u dva koraka",
+    "addKey": "Dodajte ovaj ključ u aplikaciju za potvrdu identiteta (bilo koju koja pravi šestocifrene kodove), pa unesite kôd koji prikazuje.",
+    "openInApp": "Otvori u aplikaciji za potvrdu identiteta na ovom uređaju",
+    "code": "Kôd",
+    "confirm": "Uključi",
+    "codesIntro": "Vaši kodovi za oporavak: svaki vas jednom prijavljuje ako izgubite aplikaciju. Čuvajte ih na sigurnom; prikazuju se samo sada.",
+    "codeOrRecovery": "Trenutni kôd ili kôd za oporavak",
+    "regenerate": "Novi kodovi za oporavak",
+    "disable": "Isključi"
+  },
+  "delete": {
+    "title": "Brisanje mog naloga",
+    "body": "Odjavljuje vas i uklanja vašu prijavu, članstva i obaveštenja. Ono što ste uradili ostaje u evidenciji organizacija (odluke, izmene, dnevnik aktivnosti) pod imenom „Deleted user“ (obrisani korisnik). Vaša adresa e-pošte postaje slobodna. Ovo ne može da se poništi.",
+    "open": "Obriši moj nalog…",
+    "confirmTitle": "Obrisati vaš nalog?",
+    "confirmBody": "Upišite svoju adresu e-pošte da biste potvrdili.",
+    "typeEmail": "Vaša adresa e-pošte",
+    "ownerOf": "Vi ste jedini vlasnik: {orgs}. Prvo tamo postavite nekog drugog za vlasnika ili obrišite organizaciju.",
+    "cancel": "Otkaži",
+    "confirm": "Obriši nalog"
+  }
+}

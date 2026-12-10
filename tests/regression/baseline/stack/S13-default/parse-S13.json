@@ -1,0 +1,47 @@
+{
+ "job": {
+  "error": {
+   "code": "truncated_file",
+   "details": {
+    "byte": 1000000,
+    "line": 16216
+   },
+   "message": "The file stops at line 16,216 (byte 1,000,000) without its closing END-ISO-10303-21;: it was cut short. Export or upload it again.",
+   "retryable": false
+  },
+  "id": "<uuid>",
+  "output": {
+   "modelVersionId": "<uuid>"
+  },
+  "status": "failed",
+  "subjectId": "<uuid>",
+  "subjectType": "modelVersion",
+  "type": "parse"
+ },
+ "version": {
+  "archived": false,
+  "error": {
+   "code": "truncated_file",
+   "details": {
+    "byte": 1000000,
+    "line": 16216,
+    "retryable": false
+   },
+   "message": "The file stops at line 16,216 (byte 1,000,000) without its closing END-ISO-10303-21;: it was cut short. Export or upload it again."
+  },
+  "fileName": "S13-truncated-duplex.ifc",
+  "id": "<uuid>",
+  "identicalToVersion": null,
+  "modelId": "<uuid>",
+  "number": 1,
+  "parseJobId": "<uuid>",
+  "sizeBytes": 1000000,
+  "status": "failed",
+  "uploadedAt": "<ts>",
+  "uploadedBy": {
+   "id": "<uuid>",
+   "name": "Review Baseline"
+  },
+  "usedBy": []
+ }
+}

@@ -1,0 +1,112 @@
+import { expect, test } from "./fixtures";
+import { APP, PASSWORD, createOrg, cspViolations, hydrated, newAccount, newPerson, resetAuthLimits, setPublicSignUp, signInWithForm, useSession } from "./helpers";
+
+/** P58: the public landing page at `/`, and signed-in visitors going straight to the app (`/app`). */
+
+test.afterAll(async () => {
+  await setPublicSignUp(false);
+});
+
+test("P58: signed out, / is the landing page with Sign in, and its links lead on", async ({ page }) => {
+  const violations = await cspViolations(page.context());
+  await page.goto("/");
+  await hydrated(page);
+  await expect(page).toHaveURL(new RegExp(`^${APP}/?$`));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");
+  await expect(page.getByRole("table", { name: "Sample bill of quantities lines" })).toBeVisible();
+  // One primary action per screen (P55): the header offers only "Sign in" (review L-07).
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Request access" })).toHaveCount(0);
+  // The sample sheet scrolls sideways on a phone, so the keyboard can reach it (review L-08).
+  await expect(page.getByRole("region", { name: "Sample bill of quantities lines" })).toHaveAttribute("tabindex", "0");
+  // G-045: the canonical URL and a shared image that loads (the origin is BOQLET_APP_URL; in development the local app).
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/);
+  const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
+  expect(image.pathname).toMatch(/^\/opengraph-image/);
+  const served = await page.request.get(image.pathname + image.search);
+  expect(served.status()).toBe(200);
+  expect(served.headers()["content-type"]).toBe("image/png");
+  await page.getByTestId("landing-sign-in").click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  expect(violations).toEqual([]);
+});
+
+test("review L-01: the closing action follows public sign-up: invitation and Sign in while closed, Create an account while open", async ({ page }) => {
+  await setPublicSignUp(false);
+  await page.goto("/");
+  await hydrated(page);
+  await expect(page.getByTestId("landing-access-body")).toContainText("by invitation");
+  await expect(page.getByTestId("landing-access")).toHaveText("Sign in");
+  await page.getByTestId("landing-access").click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+
+  await setPublicSignUp(true);
+  await page.goto("/");
+  await hydrated(page);
+  await expect(page.getByTestId("landing-access")).toHaveText("Create an account");
+  await expect(page.getByTestId("landing-access-body")).toContainText("sign-up is open");
+  await page.getByTestId("landing-access").click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+  await setPublicSignUp(false);
+});
+
+test("P58, P62: signed in, / opens the app: the server sends a browser with the hint; without it the app finds the session", async ({ page }) => {
+  const person = await newPerson("Landing Visitor");
+  const org = await createOrg(person, "Landing Firm");
+
+  // A session but no hint (not opened by a sign-in in this browser): the landing page asks nobody (P62) and
+  // stays; the app asks, finds the session and sets the hint.
+  const asked: string[] = [];
+  // The app asks for the session at `/auth/session` (QA BUG-117, C127); `/sessions/current` was asked before.
+  page.on("request", (r) => void (/\/api\/v1\/(auth\/session|sessions\/current)(\?|$)/.test(r.url()) && asked.push(r.url())));
+  await useSession(page.context(), person, { hint: false });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");
+  await hydrated(page);
+  expect(asked).toEqual([]);
+  await page.goto("/app");
+  await expect(page).toHaveURL(new RegExp(`/${org.slug}$`));
+  expect((await page.context().cookies()).some((c) => c.name === "boqlet-signed-in")).toBe(true);
+
+  // With the hint, the server redirects before anything of the landing page is sent.
+  const response = await page.request.get("/", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(response.headers()["location"]).toBe("/app");
+});
+
+test("P58: a sign-in without a returnTo opens the app, and a session that has ended clears the hint so / is the landing page again", async ({ page }) => {
+  // An account with no open session (a `newPerson` has one, and the form would ask to take it over) and no org yet.
+  const person = await newAccount("Hint Clearer");
+  await page.goto("/sign-in");
+  await signInWithForm(page, person.email, { landing: /\/onboarding$/ });
+  expect((await page.context().cookies()).some((c) => c.name === "boqlet-signed-in")).toBe(true);
+
+  await page.context().clearCookies({ name: "boqlet_session" });
+  await page.goto("/app");
+  await expect(page).toHaveURL(/\/sign-in\?returnTo=%2Fapp/);
+  await hydrated(page);
+  await expect.poll(async () => (await page.context().cookies()).some((c) => c.name === "boqlet-signed-in")).toBe(false);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");
+});
+
+test("P56: after a sign-in the logo animation plays once over the app and gives way by itself; a reload doesn't play it again", async ({ page }) => {
+  const person = await newAccount("Splash Watcher");
+  await resetAuthLimits();
+  await page.goto("/sign-in");
+  await hydrated(page);
+  await page.locator('input[name="email"]').fill(person.email);
+  await page.locator('input[name="password"]').fill(PASSWORD);
+  await page.locator('button[type="submit"]').click();
+
+  // The 3.8 s animation (b and q split out of the o in one movement), then a 0.3 s fade; nobody clicks.
+  const splash = page.getByTestId("splash");
+  await expect(splash).toBeVisible();
+  const shown = Date.now();
+  await expect(splash).toHaveCount(0, { timeout: 10_000 });
+  expect(Date.now() - shown).toBeGreaterThan(2_500);
+
+  await page.reload();
+  await hydrated(page);
+  await expect(splash).toHaveCount(0);
+});

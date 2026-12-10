@@ -1,0 +1,1929 @@
+[
+ {
+  "id": "contradiction:material:IfcRoof:SG Metal Panels roof",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "2cgXCjpDT0ZxBvxMSr3pfm"
+  ],
+  "occurrences": 1,
+  "suggestion": "layers",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "layers",
+     "label": "Its own material (board.plasterboard, membrane, timber, timber.lumber)",
+     "recommended": true
+    },
+    {
+     "value": "name",
+     "label": "The type name's material (metal)",
+     "recommended": false
+    }
+   ]
+  },
+  "code": "question.contradiction_material",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcRoof",
+   "typeName": "SG Metal Panels roof",
+   "nameMaterial": "metal",
+   "materials": [
+    "board.plasterboard",
+    "membrane",
+    "timber",
+    "timber.lumber"
+   ]
+  },
+  "message": "1 x IfcRoof 'SG Metal Panels roof': the type name says metal, but its material is board.plasterboard, membrane, timber, timber.lumber. Until you answer, its own material is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "roofs | SG Metal Panels roof |  |  | m2",
+    "description": "Roof, SG Metal Panels roof",
+    "unit": "m2",
+    "quantity": 173.14
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "contradiction:area:IfcSlab:Pad 2",
+  "kind": "contradiction",
+  "blocking": true,
+  "guids": [
+   "3Pf5WxDcT7yf4sAHDxknUs",
+   "1ypci01sD9aQpE0S$W9jFF"
+  ],
+  "occurrences": 2,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the area stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the area measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 2,
+   "ifcClass": "IfcSlab",
+   "typeName": "Pad 2",
+   "quantity": "area",
+   "minDifference": -0.5338408260480733,
+   "maxDifference": -0.5216004011972449,
+   "reported": 320.539117,
+   "geometry": 149.42225,
+   "source": "Qto_SlabBaseQuantities.NetArea",
+   "unit": "m2",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "2 x IfcSlab 'Pad 2': the file gives the area as 320.539 m2; the geometry measures 149.422 m2 (-53%; -53% to -52% across the 2). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "slabs | Pad 2 |  | m2",
+    "description": "Slab, Pad 2",
+    "unit": "m2",
+    "quantity": 436.76
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "contradiction:thickness:IfcSlab:600 x 600 x 900mm",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4irh",
+   "1bOeIks4fCNAuMrZZw4irN",
+   "1bOeIks4fCNAuMrZZw4ir1",
+   "1bOeIks4fCNAuMrZZw4itq",
+   "1bOeIks4fCNAuMrZZw4it3",
+   "1bOeIks4fCNAuMrZZw4is$",
+   "1bOeIks4fCNAuMrZZw4ish",
+   "1bOeIks4fCNAuMrZZw4isd",
+   "1bOeIks4fCNAuMrZZw4ivq",
+   "1bOeIks4fCNAuMrZZw4ivm",
+   "38BWtPCUX0VgAKmmGnoKaI"
+  ],
+  "occurrences": 11,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 11,
+   "ifcClass": "IfcSlab",
+   "typeName": "600 x 600 x 900mm",
+   "quantity": "thickness",
+   "minDifference": -0.5,
+   "maxDifference": -0.5,
+   "reported": 0.6,
+   "geometry": 0.3,
+   "source": "Qto_SlabBaseQuantities.Width",
+   "unit": "m",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "11 x IfcSlab '600 x 600 x 900mm': the file says 0.6 m thick; the geometry measures 0.3 m (-50%). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "slabs | 600 x 600 x 900mm |  | m2",
+    "description": "Slab, 600 x 600 x 900mm",
+    "unit": "m2",
+    "quantity": 3.96
+   },
+   {
+    "key": "slab-concrete | 600 x 600 x 900mm |  | m3",
+    "description": "In-situ concrete, 600 x 600 x 900mm",
+    "unit": "m3",
+    "quantity": 1.19
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600 x 600 x 900mm |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600 x 600 x 900mm",
+    "unit": "m2",
+    "quantity": 7.92
+   }
+  ],
+  "affectedLineCount": 3
+ },
+ {
+  "id": "contradiction:area:IfcSlab:Warm Roof - Timber",
+  "kind": "contradiction",
+  "blocking": true,
+  "guids": [
+   "0LKJKCHUL1kBtnlFXddz6a"
+  ],
+  "occurrences": 1,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the area stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the area measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcSlab",
+   "typeName": "Warm Roof - Timber",
+   "quantity": "area",
+   "minDifference": 9.763911064074374,
+   "maxDifference": 9.763911064074374,
+   "reported": 6.57642,
+   "geometry": 70.788,
+   "source": "Qto_SlabBaseQuantities.GrossArea",
+   "unit": "m2",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "1 x IfcSlab 'Warm Roof - Timber': the file gives the area as 6.576 m2; the geometry measures 70.788 m2 (+976%). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "contradiction:thickness:IfcSlab:Monolithic Landing:220mm Thickness",
+  "kind": "contradiction",
+  "blocking": true,
+  "guids": [
+   "1N_4TwOEH5194SbNmRTDH0"
+  ],
+  "occurrences": 1,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcSlab",
+   "typeName": "Monolithic Landing:220mm Thickness",
+   "quantity": "thickness",
+   "minDifference": -0.9509282700421942,
+   "maxDifference": -0.9509282700421942,
+   "reported": 6.0,
+   "geometry": 0.29443037974683545,
+   "source": "Qto_SlabBaseQuantities.Width",
+   "unit": "m",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "1 x IfcSlab 'Monolithic Landing:220mm Thickness': the file says 6 m thick; the geometry measures 0.294 m (-95%). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "contradiction:thickness:IfcWall:SIP 202mm Wall - conc clad",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "38NblWsDL1I8DljLvn67bV",
+   "38NblWsDL1I8DljLvn67cw"
+  ],
+  "occurrences": 2,
+  "suggestion": "reported",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": true
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": false
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 2,
+   "ifcClass": "IfcWall",
+   "typeName": "SIP 202mm Wall - conc clad",
+   "quantity": "thickness",
+   "minDifference": -0.10995811483259825,
+   "maxDifference": -0.10308970581947846,
+   "reported": 0.202,
+   "geometry": 0.17978846080381516,
+   "source": "material layer set",
+   "unit": "m",
+   "used": "reported",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "2 x IfcWall 'SIP 202mm Wall - conc clad': the file says 0.202 m thick; the geometry measures 0.18 m (-11%; -11% to -10% across the 2). Until you answer, the stated value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "paint-walls | None | m2",
+    "description": "Paint to plasterboard wall surfaces",
+    "unit": "m2",
+    "quantity": 281.87
+   },
+   {
+    "key": "walls | SIP 202mm Wall - conc clad | True |  | m2",
+    "description": "Wall, SIP 202mm Wall - conc clad, 202 mm",
+    "unit": "m2",
+    "quantity": 118.28
+   }
+  ],
+  "affectedLineCount": 2
+ },
+ {
+  "id": "contradiction:thickness:IfcWall:Interior - Partition",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "0lntrd6l1AGwfcnKJK5r3q",
+   "0lntrd6l1AGwfcnKJK5qmF"
+  ],
+  "occurrences": 2,
+  "suggestion": "reported",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": true
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": false
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 2,
+   "ifcClass": "IfcWall",
+   "typeName": "Interior - Partition",
+   "quantity": "thickness",
+   "minDifference": -0.1378133863028045,
+   "maxDifference": -0.13716055041972167,
+   "reported": 0.12,
+   "geometry": 0.1035407339496334,
+   "source": "material layer set",
+   "unit": "m",
+   "used": "reported",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "2 x IfcWall 'Interior - Partition': the file says 0.12 m thick; the geometry measures 0.104 m (-14%). Until you answer, the stated value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "walls | Interior - Partition | False |  | m2",
+    "description": "Wall, Interior - Partition, 120 mm",
+    "unit": "m2",
+    "quantity": 190.98
+   },
+   {
+    "key": "paint-walls | wall.partition | m2",
+    "description": "Paint to plasterboard wall surfaces, Partition",
+    "unit": "m2",
+    "quantity": 416.46
+   }
+  ],
+  "affectedLineCount": 2
+ },
+ {
+  "id": "contradiction:external_host:IfcDoor:800 x 2100",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "1PDnLIM013wvkZO9Lb4$s7"
+  ],
+  "occurrences": 1,
+  "suggestion": "property",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "name",
+     "label": "External, as its wall says",
+     "recommended": false
+    },
+    {
+     "value": "property",
+     "label": "Internal, as IsExternal says (false)",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction_external",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcDoor",
+   "typeName": "800 x 2100",
+   "says": "external",
+   "isExternal": false,
+   "against": "host"
+  },
+  "message": "1 x IfcDoor '800 x 2100': its wall says external, but IsExternal is false. Until you answer, its own IsExternal decides. Which is right? It changes the code, not a quantity.",
+  "affectedLines": [
+   {
+    "key": "doors | Single-Flush | 800 x 2100 | False |  | nr",
+    "description": "Door Single-Flush, 800 x 2100",
+    "unit": "nr",
+    "quantity": 7.0
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Alex",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "1Rg2y5brbBReiPZuQVS4Uv"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Alex"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Alex' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Fine China - Plate",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "0NrahGrur9Xw8sux415P0D",
+   "0NrahGrur9Xw8sux415Ojx",
+   "0NrahGrur9Xw8sux415Ojf",
+   "0NrahGrur9Xw8sux415OiV",
+   "0NrahGrur9Xw8sux415Oif",
+   "0NrahGrur9Xw8sux415Oil",
+   "0NrahGrur9Xw8sux415Oij",
+   "0NrahGrur9Xw8sux415OhJ"
+  ],
+  "occurrences": 8,
+  "code": "question.unmatched",
+  "params": {
+   "count": 8,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Fine China - Plate"
+  },
+  "message": "8 x IfcBuildingElementProxy 'Fine China - Plate' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Hawthorn - 25'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVcim"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Hawthorn - 25'"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Hawthorn - 25'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Honey Locust - 25'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVc_e",
+   "2kYqvrv7r7Ee9Lf6DEVcrj",
+   "2kYqvrv7r7Ee9Lf6DEVctv",
+   "2kYqvrv7r7Ee9Lf6DEVcsP",
+   "2kYqvrv7r7Ee9Lf6DEVcny",
+   "2kYqvrv7r7Ee9Lf6DEVcm8",
+   "2kYqvrv7r7Ee9Lf6DEVclx",
+   "2kYqvrv7r7Ee9Lf6DEVclA"
+  ],
+  "occurrences": 8,
+  "code": "question.unmatched",
+  "params": {
+   "count": 8,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Honey Locust - 25'"
+  },
+  "message": "8 x IfcBuildingElementProxy 'Honey Locust - 25'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Largetooth Aspen - 25'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVcpT"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Largetooth Aspen - 25'"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Largetooth Aspen - 25'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Lombardy Poplar - 40'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVcq_"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Lombardy Poplar - 40'"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Lombardy Poplar - 40'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:M_RPC Beetle",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVfyc"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "M_RPC Beetle"
+  },
+  "message": "1 x IfcBuildingElementProxy 'M_RPC Beetle' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Built-under Dishwasher G 4101 U CS",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "3vi8Xy_cHA1R$gUoZ0tZjz"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Built-under Dishwasher G 4101 U CS"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Built-under Dishwasher G 4101 U CS' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Fridge/Freezer KF 1911 Vi",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx2y0"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Fridge/Freezer KF 1911 Vi"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Fridge/Freezer KF 1911 Vi' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Induction Cooktop 6350 LPT",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx3_i"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Induction Cooktop 6350 LPT"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Induction Cooktop 6350 LPT' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Microwave M 8260-2",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "3vi8Xy_cHA1R$gUoZ0tWFN"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Microwave M 8260-2"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Microwave M 8260-2' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Oven H 5681 BP",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx2MV"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Oven H 5681 BP"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Oven H 5681 BP' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Tumble Dryer T 7944 C",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx0h8"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Tumble Dryer T 7944 C"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Tumble Dryer T 7944 C' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Washing Machine W 5820 WPS",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx1Ur"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Washing Machine W 5820 WPS"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Washing Machine W 5820 WPS' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Rangehood DA-2210",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx06M"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Rangehood DA-2210"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Rangehood DA-2210' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Red Ash - 25'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVcw_"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Red Ash - 25'"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Red Ash - 25'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Red Maple - 30'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVcvD",
+   "2kYqvrv7r7Ee9Lf6DEVcn3"
+  ],
+  "occurrences": 2,
+  "code": "question.unmatched",
+  "params": {
+   "count": 2,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Red Maple - 30'"
+  },
+  "message": "2 x IfcBuildingElementProxy 'Red Maple - 30'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Scarlet Oak - 42'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVd2D",
+   "2kYqvrv7r7Ee9Lf6DEVctg"
+  ],
+  "occurrences": 2,
+  "code": "question.unmatched",
+  "params": {
+   "count": 2,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Scarlet Oak - 42'"
+  },
+  "message": "2 x IfcBuildingElementProxy 'Scarlet Oak - 42'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Solarworld Sunmodule Plus",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "05C5jBkCzCQwjdBruI5$mZ",
+   "3LY1kdnlj6bgwyZNgs$1bx",
+   "3LY1kdnlj6bgwyZNgs$1ac",
+   "3LY1kdnlj6bgwyZNgs$1ag",
+   "3LY1kdnlj6bgwyZNgs$1at",
+   "3LY1kdnlj6bgwyZNgs$1ar",
+   "3LY1kdnlj6bgwyZNgs$1a$",
+   "3LY1kdnlj6bgwyZNgs$1az",
+   "3LY1kdnlj6bgwyZNgs$1aU",
+   "3LY1kdnlj6bgwyZNgs$1aS",
+   "3LY1kdnlj6bgwyZNgs$1dc",
+   "3LY1kdnlj6bgwyZNgs$1da"
+  ],
+  "occurrences": 12,
+  "code": "question.unmatched",
+  "params": {
+   "count": 12,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Solarworld Sunmodule Plus"
+  },
+  "message": "12 x IfcBuildingElementProxy 'Solarworld Sunmodule Plus' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Vase (3)-with Flower",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "1mNYMX4dvDThNrJdPk$tpF"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Vase (3)-with Flower"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Vase (3)-with Flower' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Walvit",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "0Qn0xDcrP0Ie69cIIE3wtB",
+   "0H7vgQcNjEo8efFHzwVpwh",
+   "2wm6PO6TX9IxXwLP21Hz7i",
+   "2wm6PO6TX9IxXwLP21Hyo6"
+  ],
+  "occurrences": 4,
+  "code": "question.unmatched",
+  "params": {
+   "count": 4,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Walvit"
+  },
+  "message": "4 x IfcBuildingElementProxy 'Walvit' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Water Glass",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "0NrahGrur9Xw8sux415Ol2",
+   "0NrahGrur9Xw8sux415Ojw",
+   "0NrahGrur9Xw8sux415Oje",
+   "0NrahGrur9Xw8sux415OiU",
+   "0NrahGrur9Xw8sux415Oie",
+   "0NrahGrur9Xw8sux415Oik",
+   "0NrahGrur9Xw8sux415Oii",
+   "0NrahGrur9Xw8sux415OhI"
+  ],
+  "occurrences": 8,
+  "code": "question.unmatched",
+  "params": {
+   "count": 8,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Water Glass"
+  },
+  "message": "8 x IfcBuildingElementProxy 'Water Glass' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:White",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "0NrahGrur9Xw8sux415PTl"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "White"
+  },
+  "message": "1 x IfcBuildingElementProxy 'White' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Wine Bottles",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "0NrahGrur9Xw8sux415PgG"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Wine Bottles"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Wine Bottles' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:YinYin",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "1Rg2y5brbBReiPZuQVS4Sp",
+   "1Rg2y5brbBReiPZuQVS4HI",
+   "1Rg2y5brbBReiPZuQVS4JN"
+  ],
+  "occurrences": 3,
+  "code": "question.unmatched",
+  "params": {
+   "count": 3,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "YinYin"
+  },
+  "message": "3 x IfcBuildingElementProxy 'YinYin' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:fire place hang",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "1DaGnOS6v2iOJfBoPtVOcK"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "fire place hang"
+  },
+  "message": "1 x IfcBuildingElementProxy 'fire place hang' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:water",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "1RUi90wQT3ihQ$96bMNGp7"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "water"
+  },
+  "message": "1 x IfcBuildingElementProxy 'water' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:layer_material:Air",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "layer_material",
+  "raw": "Air",
+  "occurrences": 1,
+  "guids": [
+   "2hD3j_DmLBXxhCCy1gOWRm"
+  ],
+  "suggestion": "unspecified",
+  "candidates": [
+   "air_gap"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "layer_material",
+   "raw": "Air",
+   "count": 1,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Air' (layer material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "walls | Cavity wall_sliders | False |  | m2",
+    "description": "Wall, Cavity wall_sliders, 280 mm",
+    "unit": "m2",
+    "quantity": 10.12
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:layer_material:Default",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "layer_material",
+  "raw": "Default",
+  "occurrences": 2,
+  "guids": [
+   "3t5Ey6FwDBbRFdkxqUP7z5",
+   "1LMg1ZkATBJwu7hODVWkcE"
+  ],
+  "suggestion": "unspecified",
+  "code": "question.unknown_name",
+  "params": {
+   "field": "layer_material",
+   "raw": "Default",
+   "count": 2,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Default' (layer material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "coverings | CEILING | 3000 x 3000mm Grid |  | m2",
+    "description": "CEILING, 3000 x 3000mm Grid",
+    "unit": "m2",
+    "quantity": 154.3
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:material:Air",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Air",
+  "occurrences": 1,
+  "guids": [
+   "2hD3j_DmLBXxhCCy1gOWRm"
+  ],
+  "suggestion": "unspecified",
+  "candidates": [
+   "air_gap"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Air",
+   "count": 1,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Air' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "walls | Cavity wall_sliders | False |  | m2",
+    "description": "Wall, Cavity wall_sliders, 280 mm",
+    "unit": "m2",
+    "quantity": 10.12
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:material:Buttons",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Buttons",
+  "occurrences": 2,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx1Ur",
+   "3vi8Xy_cHA1R$gUoZ0tZjz"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Buttons",
+   "count": 2,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'Buttons' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:material:Default",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Default",
+  "occurrences": 2,
+  "guids": [
+   "3t5Ey6FwDBbRFdkxqUP7z5",
+   "1LMg1ZkATBJwu7hODVWkcE"
+  ],
+  "suggestion": "unspecified",
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Default",
+   "count": 2,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Default' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "coverings | CEILING | 3000 x 3000mm Grid |  | m2",
+    "description": "CEILING, 3000 x 3000mm Grid",
+    "unit": "m2",
+    "quantity": 154.3
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:material:Door - Frame",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Door - Frame",
+  "occurrences": 7,
+  "guids": [
+   "1PDnLIM013wvkZO9Lb4$s7",
+   "1$p8tACJ938vr1_lKOJJ9g",
+   "0lntrd6l1AGwfcnKJK5qoH",
+   "0lntrd6l1AGwfcnKJK5qpS",
+   "0lntrd6l1AGwfcnKJK5qii",
+   "0lntrd6l1AGwfcnKJK5qjQ",
+   "0ELdlxJuP1AwzgUXpRT7eB"
+  ],
+  "suggestion": "unspecified",
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Door - Frame",
+   "count": 7,
+   "blocking": false,
+   "placeholder": true,
+   "unmeasured": true
+  },
+  "message": "'Door - Frame' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "doors | Single-Flush | 800 x 2100 | False |  | nr",
+    "description": "Door Single-Flush, 800 x 2100",
+    "unit": "nr",
+    "quantity": 7.0
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:material:Door - Panel",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Door - Panel",
+  "occurrences": 4,
+  "guids": [
+   "2MWqvKy9535viQk_YsG9Xh",
+   "2pfAHb2EL46hq_sMVbImEN",
+   "2wm6PO6TX9IxXwLP21HyWr",
+   "2wm6PO6TX9IxXwLP21HySo"
+  ],
+  "suggestion": "unspecified",
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Door - Panel",
+   "count": 4,
+   "blocking": false,
+   "placeholder": true,
+   "unmeasured": true
+  },
+  "message": "'Door - Panel' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "doors | M_Double-Flush | 1730 x 2134mm | None |  | nr",
+    "description": "Door M_Double-Flush, 1730 x 2134mm",
+    "unit": "nr",
+    "quantity": 1.0
+   },
+   {
+    "key": "doors | Pocket_Slider_Door_5851 | 2.027 x 0.945 | False |  | nr",
+    "description": "Door Pocket_Slider_Door_5851, 2.027 x 0.945",
+    "unit": "nr",
+    "quantity": 3.0
+   }
+  ],
+  "affectedLineCount": 2
+ },
+ {
+  "id": "name:material:Flower",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Flower",
+  "occurrences": 1,
+  "guids": [
+   "1mNYMX4dvDThNrJdPk$tpF"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Flower",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'Flower' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:material:Juice",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Juice",
+  "occurrences": 8,
+  "guids": [
+   "0NrahGrur9Xw8sux415Ol2",
+   "0NrahGrur9Xw8sux415Ojw",
+   "0NrahGrur9Xw8sux415Oje",
+   "0NrahGrur9Xw8sux415OiU",
+   "0NrahGrur9Xw8sux415Oie",
+   "0NrahGrur9Xw8sux415Oik",
+   "0NrahGrur9Xw8sux415Oii",
+   "0NrahGrur9Xw8sux415OhI"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Juice",
+   "count": 8,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'Juice' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:material:Metal - Paint Finish - Dark Gray, Matte",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Metal - Paint Finish - Dark Gray, Matte",
+  "occurrences": 146,
+  "guids": [
+   "1PDnLIM013wvkZO9Lb4$iR",
+   "1PDnLIM013wvkZO9Lb4$ib",
+   "1PDnLIM013wvkZO9Lb4$id",
+   "1PDnLIM013wvkZO9Lb4$ic",
+   "1PDnLIM013wvkZO9Lb4$if",
+   "1PDnLIM013wvkZO9Lb4$ie",
+   "1PDnLIM013wvkZO9Lb4$IC",
+   "1PDnLIM013wvkZO9Lb4$IF",
+   "1PDnLIM013wvkZO9Lb4$IE",
+   "1PDnLIM013wvkZO9Lb4$IN",
+   "1PDnLIM013wvkZO9Lb4$IM",
+   "0ELdlxJuP1AwzgUXpRT7jq",
+   "0ELdlxJuP1AwzgUXpRT7js",
+   "0ELdlxJuP1AwzgUXpRT7jG",
+   "0ELdlxJuP1AwzgUXpRT7jH",
+   "0ELdlxJuP1AwzgUXpRT7jI",
+   "0ELdlxJuP1AwzgUXpRT7jO",
+   "0ELdlxJuP1AwzgUXpRT7jP",
+   "0ELdlxJuP1AwzgUXpRT7kb",
+   "0ELdlxJuP1AwzgUXpRT7kc",
+   "0ELdlxJuP1AwzgUXpRT7kd",
+   "0ELdlxJuP1AwzgUXpRT7kW",
+   "0ELdlxJuP1AwzgUXpRT7kX",
+   "13NEEUJ8DEE8fEH0aHgm2z",
+   "29jzdd0Ab5sOIOupfzx2PE",
+   "29jzdd0Ab5sOIOupfzx2PC",
+   "29jzdd0Ab5sOIOupfzx2PA",
+   "0rn36RJzvCMv0rPgjnTclf",
+   "2OulbipBrAkwQNv_KJRUyI",
+   "2OulbipBrAkwQNv_KJRUyJ",
+   "2OulbipBrAkwQNv_KJRUyG",
+   "2OulbipBrAkwQNv_KJRUyH",
+   "2OulbipBrAkwQNv_KJRUpX",
+   "1XYPH1jhn1UAOARoEEqzhH",
+   "1XYPH1jhn1UAOARoEEqzhI",
+   "1XYPH1jhn1UAOARoEEqzhJ",
+   "1XYPH1jhn1UAOARoEEqzhS",
+   "1XYPH1jhn1UAOARoEEqzhT",
+   "1XYPH1jhn1UAOARoEEqzhU",
+   "1XYPH1jhn1UAOARoEEqzhV",
+   "1XYPH1jhn1UAOARoEEqzhO",
+   "1XYPH1jhn1UAOARoEEqzhP",
+   "1LMg1ZkATBJwu7hODVWkYR",
+   "1LMg1ZkATBJwu7hODVWkYQ",
+   "1LMg1ZkATBJwu7hODVWkYP",
+   "1LMg1ZkATBJwu7hODVWkYO",
+   "1LMg1ZkATBJwu7hODVWkYU",
+   "1LMg1ZkATBJwu7hODVWkYT",
+   "1LMg1ZkATBJwu7hODVWkYJ",
+   "1LMg1ZkATBJwu7hODVWkYI",
+   "1LMg1ZkATBJwu7hODVWkYH",
+   "1LMg1ZkATBJwu7hODVWkYG",
+   "1LMg1ZkATBJwu7hODVWkYN",
+   "3TeCKetmHBLBKhU3YblHY0",
+   "3TeCKetmHBLBKhU3YblHYF",
+   "3TeCKetmHBLBKhU3YblHYE",
+   "3TeCKetmHBLBKhU3YblHYD",
+   "3TeCKetmHBLBKhU3YblHYC",
+   "3TeCKetmHBLBKhU3YblHYB",
+   "3TeCKetmHBLBKhU3YblHYA",
+   "3TeCKetmHBLBKhU3YblHY9",
+   "3TeCKetmHBLBKhU3YblHY8",
+   "3Yxgiuz3TDpeHhosGP5bD2",
+   "3Yxgiuz3TDpeHhosGP5bD3",
+   "3Yxgiuz3TDpeHhosGP5bDS",
+   "3Yxgiuz3TDpeHhosGP5bDT",
+   "3Yxgiuz3TDpeHhosGP5bBT",
+   "3Yxgiuz3TDpeHhosGP5bBV",
+   "3Yxgiuz3TDpeHhosGP5bBP",
+   "3Yxgiuz3TDpeHhosGP5b8s",
+   "3Yxgiuz3TDpeHhosGP5b8t",
+   "3Yxgiuz3TDpeHhosGP5b8m",
+   "3Yxgiuz3TDpeHhosGP5b8n",
+   "3Yxgiuz3TDpeHhosGP5arD",
+   "3Yxgiuz3TDpeHhosGP5arF",
+   "3Yxgiuz3TDpeHhosGP5ar9",
+   "3Yxgiuz3TDpeHhosGP5ar6",
+   "3Yxgiuz3TDpeHhosGP5ar7",
+   "3Yxgiuz3TDpeHhosGP5ar1",
+   "2hD3j_DmLBXxhCCy1gOWT2",
+   "2hD3j_DmLBXxhCCy1gOWTz",
+   "2hD3j_DmLBXxhCCy1gOWTy",
+   "2hD3j_DmLBXxhCCy1gOWT$",
+   "2hD3j_DmLBXxhCCy1gOWT_",
+   "2hD3j_DmLBXxhCCy1gOWTv",
+   "2hD3j_DmLBXxhCCy1gOWTu",
+   "2hD3j_DmLBXxhCCy1gOWId",
+   "2hD3j_DmLBXxhCCy1gOWIc",
+   "2hD3j_DmLBXxhCCy1gOWIX",
+   "2hD3j_DmLBXxhCCy1gOWIW",
+   "2hD3j_DmLBXxhCCy1gOWIZ",
+   "2hD3j_DmLBXxhCCy1gOWIY",
+   "2hD3j_DmLBXxhCCy1gOWJT",
+   "2hD3j_DmLBXxhCCy1gOWJS",
+   "2hD3j_DmLBXxhCCy1gOWJV",
+   "2hD3j_DmLBXxhCCy1gOWJU",
+   "2hD3j_DmLBXxhCCy1gOWJP",
+   "2hD3j_DmLBXxhCCy1gOWJO",
+   "2hD3j_DmLBXxhCCy1gOWJR",
+   "2hD3j_DmLBXxhCCy1gOWJQ",
+   "2hD3j_DmLBXxhCCy1gOWJL",
+   "2hD3j_DmLBXxhCCy1gOWJK",
+   "2hD3j_DmLBXxhCCy1gOWJN",
+   "2hD3j_DmLBXxhCCy1gOWJM",
+   "2hD3j_DmLBXxhCCy1gOWOs",
+   "2hD3j_DmLBXxhCCy1gOWOn",
+   "2hD3j_DmLBXxhCCy1gOWOd",
+   "2hD3j_DmLBXxhCCy1gOWOc",
+   "2hD3j_DmLBXxhCCy1gOWOX",
+   "2hD3j_DmLBXxhCCy1gOWOW",
+   "2hD3j_DmLBXxhCCy1gOWOZ",
+   "2hD3j_DmLBXxhCCy1gOWOY",
+   "2hD3j_DmLBXxhCCy1gOWPT",
+   "2hD3j_DmLBXxhCCy1gOWPS",
+   "2hD3j_DmLBXxhCCy1gOWHq",
+   "2hD3j_DmLBXxhCCy1gOWHt",
+   "2hD3j_DmLBXxhCCy1gOWHs",
+   "2hD3j_DmLBXxhCCy1gOW1W",
+   "2hD3j_DmLBXxhCCy1gOW1Y",
+   "2hD3j_DmLBXxhCCy1gOWGT",
+   "2hD3j_DmLBXxhCCy1gOWGS",
+   "2hD3j_DmLBXxhCCy1gOWGV",
+   "2hD3j_DmLBXxhCCy1gOWGU",
+   "2hD3j_DmLBXxhCCy1gOWG4",
+   "2hD3j_DmLBXxhCCy1gOWG7",
+   "2hD3j_DmLBXxhCCy1gOWG6",
+   "2hD3j_DmLBXxhCCy1gOWG1",
+   "2hD3j_DmLBXxhCCy1gOWG0",
+   "2hD3j_DmLBXxhCCy1gOWG3",
+   "2hD3j_DmLBXxhCCy1gOWG2",
+   "2hD3j_DmLBXxhCCy1gOWGz",
+   "2hD3j_DmLBXxhCCy1gOWGy",
+   "2hD3j_DmLBXxhCCy1gOWG$",
+   "2hD3j_DmLBXxhCCy1gOWG_",
+   "2hD3j_DmLBXxhCCy1gOWGv",
+   "2hD3j_DmLBXxhCCy1gOWGu",
+   "2hD3j_DmLBXxhCCy1gOWGx",
+   "2hD3j_DmLBXxhCCy1gOWGw",
+   "2hD3j_DmLBXxhCCy1gOWGr",
+   "2hD3j_DmLBXxhCCy1gOWGq",
+   "2hD3j_DmLBXxhCCy1gOWGt",
+   "2hD3j_DmLBXxhCCy1gOWGs",
+   "2hD3j_DmLBXxhCCy1gOWGn",
+   "2hD3j_DmLBXxhCCy1gOWGm",
+   "2MWqvKy9535viQk_YsG9ab",
+   "1ypci01sD9aQpE0S$W9jNy"
+  ],
+  "suggestion": "metal",
+  "candidates": [
+   "finish.paint",
+   "metal.steel.stainless",
+   "finish.carpet"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Metal - Paint Finish - Dark Gray, Matte",
+   "count": 146,
+   "blocking": false,
+   "general": true,
+   "unmeasured": true
+  },
+  "message": "'Metal - Paint Finish - Dark Gray, Matte' (material) names only a general material and is measured as that until you answer. Which material is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:material:TV - Black",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "TV - Black",
+  "occurrences": 1,
+  "guids": [
+   "1mNYMX4dvDThNrJdPk$ta$"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "TV - Black",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'TV - Black' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:type_name:3000 x 3000mm Grid",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "3000 x 3000mm Grid",
+  "occurrences": 2,
+  "guids": [
+   "3t5Ey6FwDBbRFdkxqUP7z5",
+   "1LMg1ZkATBJwu7hODVWkcE"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "3000 x 3000mm Grid",
+   "count": 2,
+   "blocking": true
+  },
+  "message": "What is '3000 x 3000mm Grid' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "coverings | CEILING | 3000 x 3000mm Grid |  | m2",
+    "description": "CEILING, 3000 x 3000mm Grid",
+    "unit": "m2",
+    "quantity": 154.3
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:type_name:Alex",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "Alex",
+  "occurrences": 1,
+  "guids": [
+   "1Rg2y5brbBReiPZuQVS4Uv"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "Alex",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'Alex' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:type_name:CL_W1",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "CL_W1",
+  "occurrences": 6,
+  "guids": [
+   "0NWseyvsH7_gBW225aGtuD",
+   "0NWseyvsH7_gBW225aGtwW",
+   "0NWseyvsH7_gBW225aGtx$",
+   "1RUi90wQT3ihQ$96bMNGiu",
+   "1RUi90wQT3ihQ$96bMNGvH",
+   "1RUi90wQT3ihQ$96bMNGrh"
+  ],
+  "candidates": [
+   "wall.external",
+   "wall.foundation",
+   "wall.lining"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "CL_W1",
+   "count": 6,
+   "blocking": true
+  },
+  "message": "What is 'CL_W1' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "walls | CL_W1 | True |  | m2",
+    "description": "Wall, CL_W1, 280 mm",
+    "unit": "m2",
+    "quantity": 227.71
+   },
+   {
+    "key": "formwork-walls | m2",
+    "description": "Formwork to walls, both faces",
+    "unit": "m2",
+    "quantity": 903.29
+   }
+  ],
+  "affectedLineCount": 2
+ },
+ {
+  "id": "name:type_name:Cavity wall_sliders",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "Cavity wall_sliders",
+  "occurrences": 1,
+  "guids": [
+   "2hD3j_DmLBXxhCCy1gOWRm"
+  ],
+  "candidates": [
+   "wall.internal",
+   "wall.foundation",
+   "wall.lining"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "Cavity wall_sliders",
+   "count": 1,
+   "blocking": true
+  },
+  "message": "What is 'Cavity wall_sliders' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "walls | Cavity wall_sliders | False |  | m2",
+    "description": "Wall, Cavity wall_sliders, 280 mm",
+    "unit": "m2",
+    "quantity": 10.12
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:type_name:SIP 202mm Wall - conc clad",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "SIP 202mm Wall - conc clad",
+  "occurrences": 4,
+  "guids": [
+   "3lLx0gNe59vvExhby0Bfew",
+   "38NblWsDL1I8DljLvn67bV",
+   "38NblWsDL1I8DljLvn67cw",
+   "39NeMDaWPEh9g8$CxWwg0v"
+  ],
+  "candidates": [
+   "wall.external",
+   "wall.foundation",
+   "wall.lining"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "SIP 202mm Wall - conc clad",
+   "count": 4,
+   "blocking": true
+  },
+  "message": "What is 'SIP 202mm Wall - conc clad' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "paint-walls | None | m2",
+    "description": "Paint to plasterboard wall surfaces",
+    "unit": "m2",
+    "quantity": 281.87
+   },
+   {
+    "key": "walls | SIP 202mm Wall - conc clad | True |  | m2",
+    "description": "Wall, SIP 202mm Wall - conc clad, 202 mm",
+    "unit": "m2",
+    "quantity": 118.28
+   }
+  ],
+  "affectedLineCount": 2
+ },
+ {
+  "id": "name:type_name:Wall - Timber Clad",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "Wall - Timber Clad",
+  "occurrences": 8,
+  "guids": [
+   "3lLx0gNe59vvExhby0Bff1",
+   "28i3i5WDD8Ju0YHnzXOzdu",
+   "1oPutv5ADAxgWEbAZbN6Wv",
+   "1PDnLIM013wvkZO9Lb4$wc",
+   "38NblWsDL1I8DljLvn67Sd",
+   "27lifGE4TF58A1JhY9194T",
+   "3rPRxvVIT7WRZKOFIc3wXL",
+   "2OulbipBrAkwQNv_KJRV9c"
+  ],
+  "candidates": [
+   "wall.external",
+   "wall.foundation",
+   "wall.internal"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "Wall - Timber Clad",
+   "count": 8,
+   "blocking": true
+  },
+  "message": "What is 'Wall - Timber Clad' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "paint-walls | None | m2",
+    "description": "Paint to plasterboard wall surfaces",
+    "unit": "m2",
+    "quantity": 281.87
+   },
+   {
+    "key": "walls | Wall - Timber Clad | True |  | m2",
+    "description": "Wall, Wall - Timber Clad, 202 mm, external",
+    "unit": "m2",
+    "quantity": 120.71
+   },
+   {
+    "key": "walls | Wall - Timber Clad | None |  | m2",
+    "description": "Wall, Wall - Timber Clad, 202 mm, external or internal not stated",
+    "unit": "m2",
+    "quantity": 42.75
+   }
+  ],
+  "affectedLineCount": 3
+ },
+ {
+  "id": "name:type_name:Walvit",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "Walvit",
+  "occurrences": 4,
+  "guids": [
+   "0Qn0xDcrP0Ie69cIIE3wtB",
+   "0H7vgQcNjEo8efFHzwVpwh",
+   "2wm6PO6TX9IxXwLP21Hz7i",
+   "2wm6PO6TX9IxXwLP21Hyo6"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "Walvit",
+   "count": 4,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'Walvit' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:type_name:White",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "White",
+  "occurrences": 1,
+  "guids": [
+   "0NrahGrur9Xw8sux415PTl"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "White",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'White' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:type_name:YinYin",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "YinYin",
+  "occurrences": 3,
+  "guids": [
+   "1Rg2y5brbBReiPZuQVS4Sp",
+   "1Rg2y5brbBReiPZuQVS4HI",
+   "1Rg2y5brbBReiPZuQVS4JN"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "YinYin",
+   "count": 3,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'YinYin' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:type_name:fire place hang",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "fire place hang",
+  "occurrences": 1,
+  "guids": [
+   "1DaGnOS6v2iOJfBoPtVOcK"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "fire place hang",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'fire place hang' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:type_name:water",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "water",
+  "occurrences": 1,
+  "guids": [
+   "1RUi90wQT3ihQ$96bMNGp7"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "water",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'water' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ }
+]

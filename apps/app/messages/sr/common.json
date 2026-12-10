@@ -1,0 +1,57 @@
+{
+  "reasonNeeded": "Prvo navedite razlog.",
+  "nameNeeded": "Prvo unesite naziv.",
+  "durationMinutes": "{n, plural, one {# minut} few {# minuta} other {# minuta}}",
+  "durationHours": "{n, plural, one {# sat} few {# sata} other {# sati}}",
+  "durationDays": "{n, plural, one {# dan} few {# dana} other {# dana}}",
+  "toasts": "Obaveštenja",
+  "pasteCut": "Nalepljeni tekst je duži od {max, number} znakova: njegov kraj je izostavljen.",
+  "loading": "Učitavanje…",
+  "retry": "Pokušaj ponovo",
+  "optionalLabel": "{label} (opciono)",
+  "close": "Zatvori",
+  "cancel": "Otkaži",
+  "ok": "U redu",
+  "noChanges": "Nema izmena za čuvanje.",
+  "alreadyFirst": "Već je na prvom mestu.",
+  "alreadyLast": "Već je na poslednjem mestu.",
+  "number": {
+    "format": "„{typed}“ nije broj u formatu firme. Unesite ga kao {example}.",
+    "negative": "Unesite broj koji je nula ili veći.",
+    "tooLarge": "Unesite broj manji od {below}."
+  },
+  "fileSize": {
+    "B": "{n} B",
+    "KB": "{n} KB",
+    "MB": "{n} MB",
+    "GB": "{n} GB"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Nije pronađeno",
+    "body": "Ova stranica ne postoji ili nemate pristup njoj.",
+    "home": "Idi na početnu stranu"
+  },
+  "error": {
+    "title": "Nešto nije u redu",
+    "body": "Stranicu nije moguće prikazati. Pokušajte ponovo; ako se greška ponavlja, ponovo učitajte stranicu."
+  },
+  "home": {
+    "title": "IFC → predmer",
+    "noOrg": "Još niste član nijedne organizacije."
+  },
+  "roles": {
+    "owner": "Vlasnik",
+    "admin": "Administrator",
+    "library_editor": "Urednik biblioteke",
+    "member": "Član"
+  },
+  "metricOnly": "Količine se prikazuju i izvoze u imperijalnim jedinicama (ft, ft², yd³, lb, sh tn); pravila i izmene zadržavaju svoje jedinice.",
+  "scrollableTable": "Tabela, pomera se bočno",
+  "virtualRows": {
+    "label": "Lista, pomera se",
+    "all": "{n, plural, one {# unos} few {# unosa} other {# unosa}}",
+    "loadedSoFar": "Učitano do sada: {n}; ostali unosi se učitavaju dok se pomerate.",
+    "loadingMore": "Učitava se još…"
+  }
+}

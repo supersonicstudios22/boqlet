@@ -1,0 +1,601 @@
+{
+  "schemaVersion": "1.0",
+  "id": "seed-sr",
+  "name": "Serbian names (Latin and Cyrillic)",
+  "version": "1.0.0",
+  "layer": "global",
+  "locales": [
+    "sr"
+  ],
+  "entries": [
+    {
+      "id": "sr-placeholder",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "^\\s*(podrazumevan\\pL*|nepoznat\\pL*|novi materijal|подразумеван\\pL*|непознат\\pL*)\\s*$"
+      },
+      "term": "unspecified",
+      "source": "seed"
+    },
+    {
+      "id": "sr-aac",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(siporeks|gas ?beton|porobeton|ytong|сипорекс|гасбетон)"
+      },
+      "term": "masonry.block.aac",
+      "source": "seed"
+    },
+    {
+      "id": "sr-precast",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(prefabrikovan\\pL*|montažn\\pL*|fert gred\\pL*|fert tavanic\\pL*|префабрикован\\pL*|монтажн\\pL*)"
+      },
+      "term": "concrete.precast",
+      "source": "seed"
+    },
+    {
+      "id": "sr-screed",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(košuljic\\pL*|estrih|кошуљиц\\pL*|естрих)"
+      },
+      "term": "concrete.screed",
+      "source": "seed"
+    },
+    {
+      "id": "sr-concrete",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(beton\\pL*|бетон)"
+      },
+      "term": "concrete",
+      "source": "seed"
+    },
+    {
+      "id": "sr-block",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(blok\\pL*|giter\\pL*|блок|гитер)"
+      },
+      "term": "masonry.block",
+      "source": "seed"
+    },
+    {
+      "id": "sr-brick",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(opek\\pL*|cigl\\pL*|опек|цигл)"
+      },
+      "term": "masonry.brick",
+      "source": "seed"
+    },
+    {
+      "id": "sr-masonry",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(zidanj\\pL*|зидањ)"
+      },
+      "term": "masonry",
+      "source": "seed"
+    },
+    {
+      "id": "sr-mortar",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(malter|maltera|produžni malter|малтер)"
+      },
+      "term": "masonry.mortar",
+      "source": "seed"
+    },
+    {
+      "id": "sr-mineral-wool",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(kamena vuna|staklena vuna|mineralna vuna|камена вуна|стаклена вуна|минерална вуна)"
+      },
+      "term": "insulation.mineral_wool",
+      "source": "seed"
+    },
+    {
+      "id": "sr-stone",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(kamen\\pL*|granit|mermer|камен|гранит|мермер)"
+      },
+      "term": "masonry.stone",
+      "source": "seed"
+    },
+    {
+      "id": "sr-stainless",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(nerđajuć\\pL*|nerdjajuc\\pL*|inoks|prohrom|нерђајућ|инокс)"
+      },
+      "term": "metal.steel.stainless",
+      "source": "seed"
+    },
+    {
+      "id": "sr-steel",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(čelik\\pL*|celik\\pL*|armatur\\pL*|челик|арматур)"
+      },
+      "term": "metal.steel",
+      "source": "seed"
+    },
+    {
+      "id": "sr-alu",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(aluminijum\\pL*|aluminij\\pL*|алуминијум)"
+      },
+      "term": "metal.aluminium",
+      "source": "seed"
+    },
+    {
+      "id": "sr-metal",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(\\blim\\b|pocinkovan\\pL*|bakar|cink|олово|(?:^|\\PL)лим(?:\\PL|$)|бакар|цинк)"
+      },
+      "term": "metal",
+      "source": "seed"
+    },
+    {
+      "id": "sr-plasterboard",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(gips[ -]?karton\\pL*|gipsan\\pL* plo[čc]\\pL*|knauf|ригипс|гипс[ -]?картон\\pL*|гипсан\\pL* плоч)"
+      },
+      "term": "board.plasterboard",
+      "source": "seed"
+    },
+    {
+      "id": "sr-plaster",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(glet\\pL*|fasadni malter|demit|гле[тћ]\\pL*|демит)"
+      },
+      "term": "finish.plaster",
+      "source": "seed"
+    },
+    {
+      "id": "sr-plywood",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "([sš]perplo[čc]\\pL*|шперплоч)"
+      },
+      "term": "timber.plywood",
+      "source": "seed"
+    },
+    {
+      "id": "sr-board",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(iveric\\pL*|osb|lesonit\\pL*|ивериц|лесонит)"
+      },
+      "term": "board",
+      "source": "seed"
+    },
+    {
+      "id": "sr-flooring",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(parket\\pL*|brodski pod|паркет)"
+      },
+      "term": "timber.flooring",
+      "source": "seed"
+    },
+    {
+      "id": "sr-lumber",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(drvena gra[đd]a|\\bgra[đd]a\\b|letv\\pL*|\\brogovi\\b|дрвена грађа|летв)"
+      },
+      "term": "timber.lumber",
+      "source": "seed"
+    },
+    {
+      "id": "sr-timber",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(drv\\pL*|drven\\pL*|дрв)"
+      },
+      "term": "timber",
+      "source": "seed"
+    },
+    {
+      "id": "sr-rigid",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(stiropor|stirodur|ekspandirani polistiren|стиропор|стиродур)"
+      },
+      "term": "insulation.rigid",
+      "source": "seed"
+    },
+    {
+      "id": "sr-insulation",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(termoizolacij\\pL*|izolacij\\pL*|термоизолациј|изолациј)"
+      },
+      "term": "insulation",
+      "source": "seed"
+    },
+    {
+      "id": "sr-damp-proof",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(hidroizolacij\\pL*|хидроизолациј)"
+      },
+      "term": "membrane.damp_proof",
+      "source": "seed"
+    },
+    {
+      "id": "sr-vapour",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(parn\\pL* bran\\pL*|парна брана)"
+      },
+      "term": "membrane.vapour_control",
+      "source": "seed"
+    },
+    {
+      "id": "sr-membrane",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(folij\\pL*|membran\\pL*|фолиј|мембран)"
+      },
+      "term": "membrane",
+      "source": "seed"
+    },
+    {
+      "id": "sr-bituminous",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(bitumen\\pL*|asfalt\\pL*|битумен|асфалт)"
+      },
+      "term": "bituminous",
+      "source": "seed"
+    },
+    {
+      "id": "sr-roof-tile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(crep\\pL*|цреп)"
+      },
+      "term": "finish.roof_tile",
+      "source": "seed"
+    },
+    {
+      "id": "sr-tile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(plo[čc]ic\\pL*|keramik\\pL*|pločic|плочиц|керамик)"
+      },
+      "term": "finish.ceramic_tile",
+      "source": "seed"
+    },
+    {
+      "id": "sr-paint",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(\\bboj[aeu]\\b|farb\\pL*|disperzij\\pL*|бој[аеу]|фарб|дисперзиј)"
+      },
+      "term": "finish.paint",
+      "source": "seed"
+    },
+    {
+      "id": "sr-vinyl",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(vinil\\pL*|linoleum|винил|линолеум)"
+      },
+      "term": "finish.vinyl",
+      "source": "seed"
+    },
+    {
+      "id": "sr-laminate",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(laminat\\pL*|ламинат)"
+      },
+      "term": "finish.laminate",
+      "source": "seed"
+    },
+    {
+      "id": "sr-glass",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(staklo|stakl\\pL*|стакл)"
+      },
+      "term": "glass",
+      "source": "seed"
+    },
+    {
+      "id": "sr-aggregate",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(pesak|peska|šljunak|sljunak|tucanik|tucanik|песак|шљунак|туцаник)"
+      },
+      "term": "aggregate",
+      "source": "seed"
+    },
+    {
+      "id": "sr-soil",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(zemlj\\pL*|humus|glina|земљ|хумус|глина)"
+      },
+      "term": "earth",
+      "source": "seed"
+    },
+    {
+      "id": "sr-plastic",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(plastik\\pL*|pvc|пластик)"
+      },
+      "term": "plastic",
+      "source": "seed"
+    },
+    {
+      "id": "sr-fire",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(protivpo[žz]arn\\pL*|vatrootporn\\pL*|противпожарн|ватроотпорн)"
+      },
+      "term": "fire_protection",
+      "source": "seed"
+    },
+    {
+      "id": "sr-external-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(spoljn\\pL* zid|spolja[šs]nj\\pL* zid|fasadn\\pL* zid|спољн\\pL* зид|спољашњ\\pL* зид|фасадн\\pL* зид)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.external",
+      "source": "seed"
+    },
+    {
+      "id": "sr-party-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(zid izme[đd]u stanova|razdeln\\pL* zid|раздељн\\pL* зид|разделн\\pL* зид)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.party",
+      "source": "seed"
+    },
+    {
+      "id": "sr-partition",
+      "field": "type_name",
+      "match": {
+        "regex": "(pregrad\\pL*|преград)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.partition",
+      "source": "seed"
+    },
+    {
+      "id": "sr-retaining",
+      "field": "type_name",
+      "match": {
+        "regex": "(potporn\\pL* zid|потпорн\\pL* зид)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.retaining",
+      "source": "seed"
+    },
+    {
+      "id": "sr-foundation-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(temeljn\\pL* zid|zid podruma|темељн\\pL* зид)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.foundation",
+      "source": "seed"
+    },
+    {
+      "id": "sr-internal-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(unutra[šs]nj\\pL* zid|nose[ćc]\\pL* zid|унутрашњ\\pL* зид|носећ\\pL* зид)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.internal",
+      "source": "seed"
+    },
+    {
+      "id": "sr-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(\\bzid\\b|(?:^|\\PL)зид(?:\\PL|$))"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall",
+      "source": "seed"
+    },
+    {
+      "id": "sr-bath",
+      "field": "space_name",
+      "match": {
+        "regex": "(kupatil\\pL*|toalet|\\bwc\\b|купатил|тоалет)"
+      },
+      "term": "space.bathroom",
+      "source": "seed"
+    },
+    {
+      "id": "sr-kitchen",
+      "field": "space_name",
+      "match": {
+        "regex": "(kuhinj\\pL*|кухињ)"
+      },
+      "term": "space.kitchen",
+      "source": "seed"
+    },
+    {
+      "id": "sr-bedroom",
+      "field": "space_name",
+      "match": {
+        "regex": "(spava[ćc]\\pL*|\\bsoba\\b|спаваћ|соба)"
+      },
+      "term": "space.bedroom",
+      "source": "seed"
+    },
+    {
+      "id": "sr-living",
+      "field": "space_name",
+      "match": {
+        "regex": "(dnevn\\pL*|trpezarij\\pL*|дневн|трпезариј)"
+      },
+      "term": "space.living",
+      "source": "seed"
+    },
+    {
+      "id": "sr-circulation",
+      "field": "space_name",
+      "match": {
+        "regex": "(hodnik|predsoblj\\pL*|ulaz\\pL*|ходник|предсобљ|улаз)"
+      },
+      "term": "space.circulation",
+      "source": "seed"
+    },
+    {
+      "id": "sr-stair",
+      "field": "space_name",
+      "match": {
+        "regex": "(stepeni[šs]t\\pL*|stepenice|степениш|степенице)"
+      },
+      "term": "space.stair",
+      "source": "seed"
+    },
+    {
+      "id": "sr-utility",
+      "field": "space_name",
+      "match": {
+        "regex": "(ostav\\pL*|ve[šs]ernic\\pL*|podrum\\pL*|tehni[čc]k\\pL* prostorij\\pL*|остав|вешерниц|подрум)"
+      },
+      "term": "space.utility",
+      "source": "seed"
+    }
+  ]
+}

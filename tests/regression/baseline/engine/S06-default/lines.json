@@ -1,0 +1,230 @@
+[
+ {
+  "key": "prelims-site-setup",
+  "ruleId": "prelims-site-setup",
+  "description": "Site setup and welfare",
+  "unit": "item",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "acme-cost-codes": "A.01"
+  },
+  "elements": 0
+ },
+ {
+  "key": "prelims-scaffolding",
+  "ruleId": "prelims-scaffolding",
+  "description": "Scaffolding",
+  "unit": "item",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "acme-cost-codes": "A.02"
+  },
+  "elements": 0
+ },
+ {
+  "key": "pipes | IfcCableSegment | None | None |  | m",
+  "ruleId": "pipes",
+  "description": "Cable segment",
+  "unit": "m",
+  "quantity": 33.35,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.01"
+  },
+  "elements": 18
+ },
+ {
+  "key": "pipes | IfcDuctSegment | None | None |  | m",
+  "ruleId": "pipes",
+  "description": "Duct segment",
+  "unit": "m",
+  "quantity": 4.29,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.01"
+  },
+  "elements": 2
+ },
+ {
+  "key": "pipes | IfcPipeSegment | None | None |  | m",
+  "ruleId": "pipes",
+  "description": "Pipe segment",
+  "unit": "m",
+  "quantity": 303.41,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.01"
+  },
+  "elements": 407
+ },
+ {
+  "key": "mep-items | IfcBoiler | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Boiler",
+  "unit": "nr",
+  "quantity": 2.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 2
+ },
+ {
+  "key": "mep-items | IfcController | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Controller",
+  "unit": "nr",
+  "quantity": 2.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 2
+ },
+ {
+  "key": "mep-items | IfcDuctFitting | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Duct fitting",
+  "unit": "nr",
+  "quantity": 2.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 2
+ },
+ {
+  "key": "mep-items | IfcElectricAppliance | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Electric appliance",
+  "unit": "nr",
+  "quantity": 14.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 14
+ },
+ {
+  "key": "mep-items | IfcFan | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Fan",
+  "unit": "nr",
+  "quantity": 2.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 2
+ },
+ {
+  "key": "mep-items | IfcHeatExchanger | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Heat exchanger",
+  "unit": "nr",
+  "quantity": 14.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 14
+ },
+ {
+  "key": "mep-items | IfcLightFixture | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Light fixture",
+  "unit": "nr",
+  "quantity": 28.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 28
+ },
+ {
+  "key": "mep-items | IfcOutlet | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Outlet",
+  "unit": "nr",
+  "quantity": 47.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 47
+ },
+ {
+  "key": "mep-items | IfcPipeFitting | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Pipe fitting",
+  "unit": "nr",
+  "quantity": 356.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 356
+ },
+ {
+  "key": "mep-items | IfcProtectiveDevice | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Protective device",
+  "unit": "nr",
+  "quantity": 6.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 6
+ },
+ {
+  "key": "mep-items | IfcPump | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Pump",
+  "unit": "nr",
+  "quantity": 2.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 2
+ },
+ {
+  "key": "mep-items | IfcSanitaryTerminal | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Sanitary terminal",
+  "unit": "nr",
+  "quantity": 16.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 16
+ },
+ {
+  "key": "mep-items | IfcValve | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Valve",
+  "unit": "nr",
+  "quantity": 8.0,
+  "source": "measured",
+  "codes": {
+   "acme-cost-codes": "K.02"
+  },
+  "elements": 8
+ },
+ {
+  "key": "ps-landscaping",
+  "ruleId": "ps-landscaping",
+  "description": "Landscaping (provisional)",
+  "unit": "sum",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "acme-cost-codes": "X.01"
+  },
+  "elements": 0
+ }
+]

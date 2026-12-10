@@ -1,0 +1,68 @@
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useRelativeTime } from "@/i18n/use-relative-time";
+import type { Schemas } from "@ifc-boq/api";
+import { Poster } from "@/components/poster";
+
+/** A stable small number from an id, so each project keeps its composition (design guidelines). */
+export function hashId(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return Math.abs(h);
+}
+
+/** A dashboard card: a generated composition, then name, code, status, counts, last activity (F02 §5). */
+export function ProjectCard({ org, project }: { org: string; project: Schemas["ProjectListItem"] }) {
+  const t = useTranslations("projects.card");
+  const relativeTime = useRelativeTime();
+  const counts = project.counts ?? {};
+  return (
+    <Link
+      href={`/${org}/projects/${project.id}`}
+      className="group flex flex-col gap-3 rounded-[var(--radius)] border border-border bg-card p-3 hover:border-foreground"
+      data-testid={`project-card-${project.name}`}
+    >
+      <Poster variant={hashId(project.id)} className="w-16" />
+      <div className="flex flex-col gap-1">
+        <div className="flex items-baseline gap-2">
+          <span className="truncate text-title">{project.name}</span>
+          {project.code && <span className="label-caps text-muted-foreground">{project.code}</span>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {project.sample && <span className="label-caps rounded-[var(--radius)] border border-border px-1">{t("sample")}</span>}
+          {project.status === "archived" && (
+            <span className="label-caps rounded-[var(--radius)] border border-border px-1" data-testid="project-card-status">
+              {project.lockedByPlan ? t("lockedByPlan") : t("archived")}
+            </span>
+          )}
+        </div>
+      </div>
+      {/* Review C-50: one label and value per row (they ran together in three columns), with the BoQ tabs' counts. */}
+      <dl className="flex flex-col gap-1" data-testid="project-card-counts">
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-muted-foreground">{t("boqs")}</dt>
+          <dd className="whitespace-nowrap tabular-nums" data-testid="card-boqs">
+            {t("boqsValue", { n: counts.boqs ?? 0, confirmed: counts.confirmedBoqs ?? 0 })}
+          </dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-muted-foreground">{t("questions")}</dt>
+          <dd className="whitespace-nowrap tabular-nums" data-testid="card-questions">
+            {t("questionsValue", { n: counts.openQuestions ?? counts.blockingQuestions ?? 0, blocking: counts.blockingQuestions ?? 0 })}
+          </dd>
+        </div>
+        {(counts.revisionsInReview ?? 0) > 0 && (
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-muted-foreground">{t("inReview")}</dt>
+            <dd className="tabular-nums">{counts.revisionsInReview}</dd>
+          </div>
+        )}
+      </dl>
+      {project.lastActivityAt && (
+        <p className="text-muted-foreground">{t("lastActivity", { when: relativeTime(project.lastActivityAt) })}</p>
+      )}
+    </Link>
+  );
+}

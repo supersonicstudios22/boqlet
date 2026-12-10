@@ -1,0 +1,54 @@
+[
+ {
+  "id": "name:type_name:geo-reference",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "geo-reference",
+  "occurrences": 1,
+  "guids": [
+   "3Fit2Fad92zf2f6aWdJtF5"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "geo-reference",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'geo-reference' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:type_name:origin",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "origin",
+  "occurrences": 1,
+  "guids": [
+   "2F44QMqSH3TOkM$SZoqCBe"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "origin",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'origin' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ }
+]

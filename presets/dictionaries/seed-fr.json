@@ -1,0 +1,589 @@
+{
+  "schemaVersion": "1.0",
+  "id": "seed-fr",
+  "name": "French names",
+  "version": "1.0.0",
+  "layer": "global",
+  "locales": [
+    "fr"
+  ],
+  "entries": [
+    {
+      "id": "fr-placeholder",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "^\\s*(par d[eé]faut|aucun|inconnu|nouveau mat[eé]riau)\\s*$"
+      },
+      "term": "unspecified",
+      "source": "seed"
+    },
+    {
+      "id": "fr-aac",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(b[eé]ton cellulaire|siporex)"
+      },
+      "term": "masonry.block.aac",
+      "source": "seed"
+    },
+    {
+      "id": "fr-precast",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(pr[eé]fabriqu\\w*|pr[eé]dalle\\w*|dalle alv[eé]ol\\w*|poutrelles?)"
+      },
+      "term": "concrete.precast",
+      "source": "seed"
+    },
+    {
+      "id": "fr-screed",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(chape\\w*|ragr[eé]age)\\b"
+      },
+      "term": "concrete.screed",
+      "source": "seed"
+    },
+    {
+      "id": "fr-concrete",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(b[eé]ton\\w*)"
+      },
+      "term": "concrete",
+      "source": "seed"
+    },
+    {
+      "id": "fr-block",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(parpaing\\w*|agglo\\w*|bloc b[eé]ton)\\b"
+      },
+      "term": "masonry.block",
+      "source": "seed"
+    },
+    {
+      "id": "fr-brick",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(briques?|monomur)\\b"
+      },
+      "term": "masonry.brick",
+      "source": "seed"
+    },
+    {
+      "id": "fr-masonry",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\bma[cç]onnerie\\b"
+      },
+      "term": "masonry",
+      "source": "seed"
+    },
+    {
+      "id": "fr-mortar",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(mortier|joint)\\b"
+      },
+      "term": "masonry.mortar",
+      "source": "seed"
+    },
+    {
+      "id": "fr-stone",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(pierre\\w*|granit|marbre|calcaire|ardoise)\\b"
+      },
+      "term": "masonry.stone",
+      "source": "seed"
+    },
+    {
+      "id": "fr-stainless",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\binox\\w*\\b"
+      },
+      "term": "metal.steel.stainless",
+      "source": "seed"
+    },
+    {
+      "id": "fr-steel",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(acier\\w*|ferraill\\w*)\\b"
+      },
+      "term": "metal.steel",
+      "source": "seed"
+    },
+    {
+      "id": "fr-iron",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\bfonte\\b"
+      },
+      "term": "metal.iron",
+      "source": "seed"
+    },
+    {
+      "id": "fr-metal",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(t[oô]le|cuivre|zinc|plomb|m[eé]tal\\w*)\\b"
+      },
+      "term": "metal",
+      "source": "seed"
+    },
+    {
+      "id": "fr-alu",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\balu\\w*\\b"
+      },
+      "term": "metal.aluminium",
+      "source": "seed"
+    },
+    {
+      "id": "fr-plasterboard",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(plaque de pl[aâ]tre|placo\\w*|\\bba ?1[38]\\b|plaque gypse)"
+      },
+      "term": "board.plasterboard",
+      "source": "seed"
+    },
+    {
+      "id": "fr-gypsum-block",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(carreau de pl[aâ]tre|carreaux de pl[aâ]tre)"
+      },
+      "term": "masonry.gypsum_block",
+      "source": "seed"
+    },
+    {
+      "id": "fr-plaster",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(pl[aâ]tre|enduit\\w*|cr[eé]pi)\\b"
+      },
+      "term": "finish.plaster",
+      "source": "seed"
+    },
+    {
+      "id": "fr-plywood",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\bcontreplaqu[eé]\\w*\\b"
+      },
+      "term": "timber.plywood",
+      "source": "seed"
+    },
+    {
+      "id": "fr-board",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(panneau de particules|agglom[eé]r[eé]|osb|mdf|fibrociment)\\b"
+      },
+      "term": "board",
+      "source": "seed"
+    },
+    {
+      "id": "fr-flooring",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(parquet\\w*|plancher bois)\\b"
+      },
+      "term": "timber.flooring",
+      "source": "seed"
+    },
+    {
+      "id": "fr-timber",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(bois|ch[eê]ne|sapin|pin|douglas|lamell[eé]-coll[eé]|charpente)\\b"
+      },
+      "term": "timber",
+      "source": "seed"
+    },
+    {
+      "id": "fr-mineral-wool",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(laine de verre|laine de roche|laine min[eé]rale)"
+      },
+      "term": "insulation.mineral_wool",
+      "source": "seed"
+    },
+    {
+      "id": "fr-rigid",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(polystyr[eè]ne|polyur[eé]thane)"
+      },
+      "term": "insulation.rigid",
+      "source": "seed"
+    },
+    {
+      "id": "fr-insulation",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(isolant\\w*|isolation)\\b"
+      },
+      "term": "insulation",
+      "source": "seed"
+    },
+    {
+      "id": "fr-vapour",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(pare-vapeur|frein[ -]vapeur)"
+      },
+      "term": "membrane.vapour_control",
+      "source": "seed"
+    },
+    {
+      "id": "fr-membrane",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b([eé]tanch[eé]it[eé]|membrane|film)\\b"
+      },
+      "term": "membrane",
+      "source": "seed"
+    },
+    {
+      "id": "fr-bituminous",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(bitum\\w*|asphalte|enrob[eé])\\b"
+      },
+      "term": "bituminous",
+      "source": "seed"
+    },
+    {
+      "id": "fr-roof-tile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\btuiles?\\b"
+      },
+      "term": "finish.roof_tile",
+      "source": "seed"
+    },
+    {
+      "id": "fr-tile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(carrelage|fa[iï]ence|gr[eè]s c[eé]rame|c[eé]ramique)\\b"
+      },
+      "term": "finish.ceramic_tile",
+      "source": "seed"
+    },
+    {
+      "id": "fr-paint",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(peinture|lasure|vernis)\\b"
+      },
+      "term": "finish.paint",
+      "source": "seed"
+    },
+    {
+      "id": "fr-vinyl",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(sol souple|vinyle|lino\\w*)\\b"
+      },
+      "term": "finish.vinyl",
+      "source": "seed"
+    },
+    {
+      "id": "fr-glass",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(verre|vitrage|double vitrage)\\b"
+      },
+      "term": "glass",
+      "source": "seed"
+    },
+    {
+      "id": "fr-aggregate",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(gravier|gravillons?|sable|grave|ballast|tout-venant)\\b"
+      },
+      "term": "aggregate",
+      "source": "seed"
+    },
+    {
+      "id": "fr-soil",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(terre|remblai|d[eé]blai|argile)\\b"
+      },
+      "term": "earth",
+      "source": "seed"
+    },
+    {
+      "id": "fr-plastic",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(plastique|pvc|polycarbonate)\\b"
+      },
+      "term": "plastic",
+      "source": "seed"
+    },
+    {
+      "id": "fr-fire",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(coupe-feu|protection incendie|ignifug\\w*)"
+      },
+      "term": "fire_protection",
+      "source": "seed"
+    },
+    {
+      "id": "fr-external-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(mur ext[eé]rieur|mur de fa[cç]ade|fa[cç]ade)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.external",
+      "source": "seed"
+    },
+    {
+      "id": "fr-party-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(mur mitoyen|mur s[eé]paratif|s[eé]paratif)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.party",
+      "source": "seed"
+    },
+    {
+      "id": "fr-partition",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(cloisons?)\\b"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.partition",
+      "source": "seed"
+    },
+    {
+      "id": "fr-lining",
+      "field": "type_name",
+      "match": {
+        "regex": "\\b(doublage|contre-cloison)\\b"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.lining",
+      "source": "seed"
+    },
+    {
+      "id": "fr-retaining",
+      "field": "type_name",
+      "match": {
+        "regex": "(mur de sout[eè]nement)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.retaining",
+      "source": "seed"
+    },
+    {
+      "id": "fr-foundation-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(mur de fondation|mur enterr[eé]|voile enterr[eé])"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.foundation",
+      "source": "seed"
+    },
+    {
+      "id": "fr-internal-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(mur int[eé]rieur|refend)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.internal",
+      "source": "seed"
+    },
+    {
+      "id": "fr-bath",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(salle de bains?|salle d'eau|sdb|wc|toilettes?|douche)\\b"
+      },
+      "term": "space.bathroom",
+      "source": "seed"
+    },
+    {
+      "id": "fr-kitchen",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(cuisine|kitchenette)\\b"
+      },
+      "term": "space.kitchen",
+      "source": "seed"
+    },
+    {
+      "id": "fr-bedroom",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(chambre\\w*|ch\\.? ?\\d)\\b"
+      },
+      "term": "space.bedroom",
+      "source": "seed"
+    },
+    {
+      "id": "fr-living",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(s[eé]jour|salon|salle [aà] manger)\\b"
+      },
+      "term": "space.living",
+      "source": "seed"
+    },
+    {
+      "id": "fr-circulation",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(couloir|d[eé]gagement|entr[eé]e|hall|palier|circulation)\\b"
+      },
+      "term": "space.circulation",
+      "source": "seed"
+    },
+    {
+      "id": "fr-stair",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(escalier\\w*|cage d'escalier)\\b"
+      },
+      "term": "space.stair",
+      "source": "seed"
+    },
+    {
+      "id": "fr-utility",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(cellier|buanderie|rangement|placard|local technique|cave|d[eé]barras|garage)\\b"
+      },
+      "term": "space.utility",
+      "source": "seed"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "terms": "Uslovi korišćenja",
+  "privacy": "Obaveštenje o privatnosti",
+  "version": "Verzija {version}, objavljena {date}",
+  "placeholder": "Ovaj tekst još nije objavljen. Dok ne bude objavljen, zatražite od tima boqlet uslove koji važe za vaš nalog.",
+  "loading": "Učitavanje teksta…",
+  "unavailable": "Tekst trenutno ne može da se učita. Pokušajte ponovo za trenutak.",
+  "otherDocument": "Pogledajte i: <link>{document}</link>",
+  "accept": "Prihvatam <terms>uslove korišćenja</terms> i pročitao/la sam <privacy>obaveštenje o privatnosti</privacy>.",
+  "acceptRequired": "Prihvatite uslove korišćenja da biste napravili nalog.",
+  "updatedTitle": "Uslovi korišćenja su promenjeni",
+  "updatedBody": "Pročitajte nove <terms>uslove korišćenja</terms> (verzija {version}) i prihvatite ih da biste nastavili da koristite boqlet. <privacy>Obaveštenje o privatnosti</privacy> objašnjava kako se postupa sa vašim podacima.",
+  "acceptUpdated": "Prihvati i nastavi",
+  "signOut": "Odjavi se",
+  "changedSince": "Uslovi su ažurirani dok ste ih čitali. Otvorite ih ponovo da biste videli novu verziju."
+}

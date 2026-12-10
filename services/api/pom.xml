@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.boqlet</groupId>
+    <artifactId>boqlet-api</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <properties>
+        <java.version>21</java.version>
+        <openapi-generator.version>7.28.0</openapi-generator.version>
+        <aws-sdk.version>2.59.15</aws-sdk.version>
+        <errorprone.version>2.53.0</errorprone.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>${aws-sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>1.87</version>
+        </dependency>
+        <!-- Enterprise sign-in (review D-51, identity/sso/OidcClient) checks the identity provider's ID token. Spring
+             Boot does not manage this library; the version is the one Spring Security 7.2 builds on
+             (spring-security-oauth2-jose, which brought it until D209). -->
+        <dependency>
+            <groupId>com.nimbusds</groupId>
+            <artifactId>nimbus-jose-jwt</artifactId>
+            <version>10.9.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <!-- BE-025: OpenTelemetry traces through Micrometer; spans export over OTLP only when
+             MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT is set, otherwise trace ids still reach the logs. -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-otel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-exporter-otlp</artifactId>
+        </dependency>
+        <!-- Spring Boot 4 configures tracing from this module, not from the actuator. The module alone, not
+             spring-boot-starter-opentelemetry: that starter also brings the OTLP metrics registry, which would
+             start pushing metrics; the API's metrics are scraped (/actuator/prometheus). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-micrometer-tracing-opentelemetry</artifactId>
+        </dependency>
+        <!-- Spring Boot 4 runs Flyway only with this starter: flyway-core on the class path is no longer enough. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.openapitools</groupId>
+            <artifactId>jackson-databind-nullable</artifactId>
+            <version>0.2.13</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- MockMvc and @AutoConfigureMockMvc (Spring Boot 4: each module has its own test starter). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>1.5.1</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <finalName>boqlet-api</finalName>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <resource>
+                <directory>../../presets</directory>
+                <targetPath>system-presets</targetPath>
+                <includes><include>**/*.json</include></includes>
+            </resource>
+            <!-- The unit registry (packages/types/src/units.ts), as `npm run codegen` writes it into the schema: read by
+                 boq/Units, so Java keeps no list of its own (QA BUG-031). -->
+            <resource>
+                <directory>../../packages/types/schema</directory>
+                <targetPath>contract-types</targetPath>
+                <includes><include>manual-item.schema.json</include></includes>
+            </resource>
+            <resource>
+                <directory>../../fixtures/ifc</directory>
+                <targetPath>samples</targetPath>
+                <includes><include>Ifc2x3_Duplex_Architecture.ifc</include></includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <!-- Error Prone (review B-10): its ERROR checks fail the build, its warnings are printed. The
+                     generated contract sources are left out. javac runs forked so the -J flags give Error Prone
+                     the compiler internals it needs on JDK 16 and later. Review E-43: every warning the build
+                     printed was fixed or suppressed with its reason, and those checks are errors from then on
+                     (-Xep:<Check>:ERROR below), so none comes back; a check a newer Error Prone adds prints a
+                     warning until it is fixed and added to the list. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <fork>true</fork>
+                    <compilerArgs>
+                        <arg>-XDcompilePolicy=simple</arg>
+                        <arg>--should-stop=ifError=FLOW</arg>
+                        <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+                        <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -XepExcludedPaths:.*generated-sources.* -Xep:AddressSelection:ERROR -Xep:AvoidCommonTypeNames:ERROR -Xep:CanonicalDuration:ERROR -Xep:DefaultCharset:ERROR -Xep:EnumOrdinal:ERROR -Xep:FutureReturnValueIgnored:ERROR -Xep:JavaTimeDefaultTimeZone:ERROR -Xep:JavaUtilDate:ERROR -Xep:JdkObsolete:ERROR -Xep:LoopOverCharArray:ERROR -Xep:NotJavadoc:ERROR -Xep:OperatorPrecedence:ERROR -Xep:ReferenceEquality:ERROR -Xep:StringCaseLocaleUsage:ERROR -Xep:StringSplitter:ERROR -Xep:UnusedVariable:ERROR -Xep:WaitNotInLoop:ERROR</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+                        <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+                        <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+                        <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
+                    </compilerArgs>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>com.google.errorprone</groupId>
+                            <artifactId>error_prone_core</artifactId>
+                            <version>${errorprone.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>prepare-java-contract</id>
+                        <phase>initialize</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <copy file="${project.basedir}/../../packages/api/openapi.yaml"
+                                      todir="${project.build.directory}/contract/api" overwrite="true"/>
+                                <copy todir="${project.build.directory}/contract/types/schema">
+                                    <fileset dir="${project.basedir}/../../packages/types/schema"/>
+                                </copy>
+                                <!-- Keep forwarded engine documents opaque to Java. The engine checks them: a model scope through the
+                                     `check` rpc (kind model-scope) on createModel, updateModel, createBoq and updateRevisionInputs
+                                     (TF-074), the rest when a job reads them. -->
+                                <replace file="${project.build.directory}/contract/api/openapi.yaml">
+                                    <replacefilter
+                                            token="$ref: &quot;../types/schema/run-request.schema.json#/definitions/ModelScope&quot;"
+                                            value="type: object, additionalProperties: true"/>
+                                    <replacefilter
+                                            token="$ref: &quot;../types/schema/dictionary.schema.json#/definitions/Dictionary&quot;"
+                                            value="type: object, additionalProperties: true"/>
+                                    <replacefilter
+                                            token="$ref: &quot;../types/schema/boq-result.schema.json#/definitions/Question/properties/suggestion&quot;"
+                                            value="description: Engine suggestion"/>
+                                    <replacefilter
+                                            token="$ref: &quot;../types/schema/boq-result.schema.json#/definitions/Question/properties/answer&quot;"
+                                            value="type: object, additionalProperties: true"/>
+                                    <replacefilter
+                                            token="$ref: &quot;../types/schema/boq-result.schema.json#/definitions/AnswerType&quot;"
+                                            value="type: object"/>
+                                    <replacefilter
+                                            token="$ref: &quot;../types/schema/rule-set.schema.json#/definitions/ManualItem&quot;"
+                                            value="type: object, additionalProperties: true"/>
+                                    <!-- Spring generator emits an invalid string enum for a boolean const. -->
+                                    <replacefilter token="const: true"
+                                                   value="x-field-extra-annotation: '@jakarta.validation.constraints.AssertTrue'"/>
+                                    <!-- Preserve omitted settings so PATCH merges only provided fields. -->
+                                    <replacefilter token="publicLinksAllowed: { type: boolean, default: true }"
+                                                   value="publicLinksAllowed: { type: boolean }"/>
+                                    <replacefilter token="lineDetail: { type: boolean, default: true }"
+                                                   value="lineDetail: { type: boolean }"/>
+                                    <replacefilter token="viewer: { type: boolean, default: true }"
+                                                   value="viewer: { type: boolean }"/>
+                                    <replacefilter token="log: { type: boolean, default: false }"
+                                                   value="log: { type: boolean }"/>
+                                    <replacefilter token="excel: { type: boolean, default: false }"
+                                                   value="excel: { type: boolean }"/>
+                                    <replacefilter token="approvalRequired: { type: boolean, default: false,"
+                                                   value="approvalRequired: { type: boolean,"/>
+                                    <replacefilter token="defaultLanguage: { type: string, default: en }"
+                                                   value="defaultLanguage: { type: string }"/>
+                                    <!-- DecisionInput.answer's maxLength applies to a text answer only, and Decisions checks
+                                         it (TF-174). Generator 7.28.0 puts @Size on the untyped answer, which Bean
+                                         Validation can't apply to Object (HV000030, a 500 on every decisions save).
+                                         Must come before the general answer filter below. -->
+                                    <replacefilter token="type: [string, number, boolean, &quot;null&quot;], maxLength: 4000"
+                                                   value="description: Scalar decision answer"/>
+                                    <replacefilter token="type: [string, number, boolean, &quot;null&quot;]"
+                                                   value="description: Scalar decision answer"/>
+                                    <replacefilter token="$ref: &quot;../types/schema/boq-result.schema.json#/definitions/BoqLine/properties/keys&quot;"
+                                                   value="type: object, additionalProperties: true"/>
+                                </replace>
+                                <!-- The unit union contains an unrestricted string, which subsumes its enum. -->
+                                <replaceregexp
+                                        match="(?ms)&quot;Unit&quot;: \{\s*&quot;anyOf&quot;: \[.*?^ {6}\]\s*\}"
+                                        replace="&quot;Unit&quot;: {&quot;type&quot;: &quot;string&quot;}"
+                                        flags="g">
+                                    <fileset dir="${project.build.directory}/contract/types/schema" includes="*.schema.json"/>
+                                </replaceregexp>
+                                <!-- A trace element's decisions (review A-06) are optional: the generated model starts the
+                                     list empty, so it would write "decisions": [] on every element of every line (and into
+                                     public share lines, BR-56). Leave an empty list out. -->
+                                <replace file="${project.build.directory}/contract/types/schema/boq-result.schema.json"
+                                         token="&quot;decisions&quot;: {"
+                                         value="&quot;decisions&quot;: { &quot;x-field-extra-annotation&quot;: &quot;@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)&quot;,"/>
+                                <!-- Likewise an element's measured inputs and an input's `uses` (review C-10). -->
+                                <replace file="${project.build.directory}/contract/types/schema/boq-result.schema.json"
+                                         token="&quot;inputs&quot;: {"
+                                         value="&quot;inputs&quot;: { &quot;x-field-extra-annotation&quot;: &quot;@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)&quot;,"/>
+                                <replace file="${project.build.directory}/contract/types/schema/boq-result.schema.json"
+                                         token="&quot;uses&quot;: {"
+                                         value="&quot;uses&quot;: { &quot;x-field-extra-annotation&quot;: &quot;@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY)&quot;,"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>preserve-omitted-revision-inputs</id>
+                        <phase>process-sources</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <!-- An omitted array in a partial request must not clear a saved selection. -->
+                                <replaceregexp match="(private List&lt;[^;]+&gt; (models|classificationVersionIds|dictionaryVersionIds)) = new ArrayList&lt;&gt;\(\);"
+                                               replace="\1;" flags="g" byline="true">
+                                    <fileset dir="${project.build.directory}/generated-sources/openapi/src/main/java/com/boqlet/contract/model"
+                                             includes="RevisionInputsPartial.java"/>
+                                </replaceregexp>
+                                <!-- A required answer may be JSON null (dismiss, F05 §3): the generator's @NotNull
+                                     on the JsonNullable refuses it. Decisions checks that the answer is present. -->
+                                <replaceregexp match="@NotNull\s+(@JsonProperty\(&quot;answer&quot;\))" replace="\1" flags="g">
+                                    <fileset dir="${project.build.directory}/generated-sources/openapi/src/main/java/com/boqlet/contract/model"
+                                             includes="DecisionInput.java"/>
+                                </replaceregexp>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <version>${openapi-generator.version}</version>
+                <executions>
+                    <execution>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <inputSpec>${project.build.directory}/contract/api/openapi.yaml</inputSpec>
+                            <generatorName>spring</generatorName>
+                            <apiPackage>com.boqlet.contract.api</apiPackage>
+                            <modelPackage>com.boqlet.contract.model</modelPackage>
+                            <generateApiTests>false</generateApiTests>
+                            <generateModelTests>false</generateModelTests>
+                            <generateApiDocumentation>false</generateApiDocumentation>
+                            <generateModelDocumentation>false</generateModelDocumentation>
+                            <configOptions>
+                                <interfaceOnly>true</interfaceOnly>
+                                <skipDefaultInterface>true</skipDefaultInterface>
+                                <useSpringBoot4>true</useSpringBoot4>
+                                <useJackson3>true</useJackson3>
+                                <useTags>true</useTags>
+                                <requestMappingMode>api_interface</requestMappingMode>
+                                <annotationLibrary>none</annotationLibrary>
+                                <documentationProvider>none</documentationProvider>
+                                <hideGenerationTimestamp>true</hideGenerationTimestamp>
+                            </configOptions>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,387 @@
+[
+ {
+  "id": "contradiction:thickness:IfcSlab:600 x 600 x 900mm",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4ir1",
+   "1bOeIks4fCNAuMrZZw4itq",
+   "1bOeIks4fCNAuMrZZw4it3",
+   "1bOeIks4fCNAuMrZZw4is$",
+   "1bOeIks4fCNAuMrZZw4ish",
+   "1bOeIks4fCNAuMrZZw4isd",
+   "1bOeIks4fCNAuMrZZw4ivq",
+   "1bOeIks4fCNAuMrZZw4ivm"
+  ],
+  "occurrences": 8,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 8,
+   "ifcClass": "IfcSlab",
+   "typeName": "600 x 600 x 900mm",
+   "quantity": "thickness",
+   "minDifference": -0.5,
+   "maxDifference": -0.5,
+   "reported": 0.6,
+   "geometry": 0.3,
+   "source": "Qto_SlabBaseQuantities.Width",
+   "unit": "m",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "8 x IfcSlab '600 x 600 x 900mm': the file says 0.6 m thick; the geometry measures 0.3 m (-50%). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 600 x 600 x 900mm |  | m3",
+    "description": "In-situ concrete, 600 x 600 x 900mm",
+    "unit": "m3",
+    "quantity": 0.86
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600 x 600 x 900mm |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600 x 600 x 900mm",
+    "unit": "m2",
+    "quantity": 5.76
+   },
+   {
+    "key": "slabs | 600 x 600 x 900mm |  | m2",
+    "description": "Slab, 600 x 600 x 900mm",
+    "unit": "m2",
+    "quantity": 2.88
+   }
+  ],
+  "affectedLineCount": 3
+ },
+ {
+  "id": "contradiction:thickness:IfcSlab:3800 x 3800 x 600mm",
+  "kind": "contradiction",
+  "blocking": true,
+  "guids": [
+   "3OQjd9jwr1COqcP44Fm6DW"
+  ],
+  "occurrences": 1,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcSlab",
+   "typeName": "3800 x 3800 x 600mm",
+   "quantity": "thickness",
+   "minDifference": -0.7368421052631579,
+   "maxDifference": -0.7368421052631579,
+   "reported": 3.8,
+   "geometry": 1.0,
+   "source": "Qto_SlabBaseQuantities.Width",
+   "unit": "m",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "1 x IfcSlab '3800 x 3800 x 600mm': the file says 3.8 m thick; the geometry measures 1 m (-74%). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 3800 x 3800 x 600mm |  | m3",
+    "description": "In-situ concrete, 3800 x 3800 x 600mm",
+    "unit": "m3",
+    "quantity": 14.44
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 3800 x 3800 x 600mm |  | m3 | m2",
+    "description": "Edge formwork to slabs, 3800 x 3800 x 600mm",
+    "unit": "m2",
+    "quantity": 15.2
+   },
+   {
+    "key": "slabs | 3800 x 3800 x 600mm |  | m2",
+    "description": "Slab, 3800 x 3800 x 600mm",
+    "unit": "m2",
+    "quantity": 14.44
+   }
+  ],
+  "affectedLineCount": 3
+ },
+ {
+  "id": "name:layer_material:Rubble",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "layer_material",
+  "raw": "Rubble",
+  "occurrences": 3,
+  "guids": [
+   "0NWseyvsH7_gBW225aGtZP",
+   "1cCK8nA61FduUezO75i8dB",
+   "3oN4I8xtfBqwV5AUrz94Vu"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "layer_material",
+   "raw": "Rubble",
+   "count": 3,
+   "blocking": true
+  },
+  "message": "What is 'Rubble' (layer material)?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | Insitu Concrete |  | m3",
+    "description": "In-situ concrete, Insitu Concrete",
+    "unit": "m3",
+    "quantity": 35.94
+   },
+   {
+    "key": "slab-concrete | Insitu Concrete 250mm |  | m3",
+    "description": "In-situ concrete, Insitu Concrete 250mm",
+    "unit": "m3",
+    "quantity": 17.52
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | Insitu Concrete |  | m3 | m2",
+    "description": "Edge formwork to slabs, Insitu Concrete",
+    "unit": "m2",
+    "quantity": 18.21
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | Insitu Concrete 250mm |  | m3 | m2",
+    "description": "Edge formwork to slabs, Insitu Concrete 250mm",
+    "unit": "m2",
+    "quantity": 13.29
+   },
+   {
+    "key": "slabs | Insitu Concrete |  | m2",
+    "description": "Slab, Insitu Concrete",
+    "unit": "m2",
+    "quantity": 143.78
+   },
+   {
+    "key": "slabs | Insitu Concrete 250mm |  | m2",
+    "description": "Slab, Insitu Concrete 250mm",
+    "unit": "m2",
+    "quantity": 70.07
+   }
+  ],
+  "affectedLineCount": 6
+ },
+ {
+  "id": "name:material:Metal Stud Layer",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Metal Stud Layer",
+  "occurrences": 61,
+  "guids": [
+   "3zL2DJMkrEuekgiISjJ_SG",
+   "3zL2DJMkrEuekgiISjJ_SV",
+   "3zL2DJMkrEuekgiISjJ_SQ",
+   "3zL2DJMkrEuekgiISjJ_SP",
+   "3zL2DJMkrEuekgiISjJ_S4",
+   "3zL2DJMkrEuekgiISjJ_Tk",
+   "3zL2DJMkrEuekgiISjJ_Ti",
+   "3zL2DJMkrEuekgiISjJ_Tg",
+   "3zL2DJMkrEuekgiISjJ_Te",
+   "3zL2DJMkrEuekgiISjJ_UM",
+   "3zL2DJMkrEuekgiISjJ_UK",
+   "3zL2DJMkrEuekgiISjJ_Vn",
+   "3zL2DJMkrEuekgiISjJ_Vc",
+   "3zL2DJMkrEuekgiISjJ_WO",
+   "3zL2DJMkrEuekgiISjJ_W6",
+   "3zL2DJMkrEuekgiISjJ_W4",
+   "3zL2DJMkrEuekgiISjJ_W2",
+   "3zL2DJMkrEuekgiISjJ_W0",
+   "3zL2DJMkrEuekgiISjJ_WE",
+   "3zL2DJMkrEuekgiISjJ_WC",
+   "3zL2DJMkrEuekgiISjJ_WA",
+   "3zL2DJMkrEuekgiISjJ_W8",
+   "3zL2DJMkrEuekgiISjJ_Ws",
+   "3zL2DJMkrEuekgiISjJ_Wq",
+   "3zL2DJMkrEuekgiISjJ_Wo",
+   "3zL2DJMkrEuekgiISjJ_Wm",
+   "3zL2DJMkrEuekgiISjJ_W_",
+   "3zL2DJMkrEuekgiISjJ_Wy",
+   "3zL2DJMkrEuekgiISjJ_Ww",
+   "1dtpnvtX9AxA58LTpe0kMb",
+   "1dtpnvtX9AxA58LTpe0kMd",
+   "1dtpnvtX9AxA58LTpe0kMv",
+   "1dtpnvtX9AxA58LTpe0kMx",
+   "1dtpnvtX9AxA58LTpe0kMz",
+   "1dtpnvtX9AxA58LTpe0kM$",
+   "1dtpnvtX9AxA58LTpe0kMn",
+   "1dtpnvtX9AxA58LTpe0kMp",
+   "1dtpnvtX9AxA58LTpe0kMr",
+   "1dtpnvtX9AxA58LTpe0kMt",
+   "1dtpnvtX9AxA58LTpe0kL9",
+   "1dtpnvtX9AxA58LTpe0kLB",
+   "1dtpnvtX9AxA58LTpe0kLD",
+   "1dtpnvtX9AxA58LTpe0kLF",
+   "1dtpnvtX9AxA58LTpe0kL1",
+   "1dtpnvtX9AxA58LTpe0kL3",
+   "1dtpnvtX9AxA58LTpe0kL5",
+   "1dtpnvtX9AxA58LTpe0kL7",
+   "1dtpnvtX9AxA58LTpe0kLP",
+   "1dtpnvtX9AxA58LTpe0kLR",
+   "1dtpnvtX9AxA58LTpe0kLT",
+   "1dtpnvtX9AxA58LTpe0kLV",
+   "1dtpnvtX9AxA58LTpe0kLH",
+   "1dtpnvtX9AxA58LTpe0kLJ",
+   "1dtpnvtX9AxA58LTpe0kLL",
+   "1dtpnvtX9AxA58LTpe0kLN",
+   "1dtpnvtX9AxA58LTpe0kLf",
+   "0YIrPGoUP78xPi2gySkQzl",
+   "0YIrPGoUP78xPi2gySkQ_B",
+   "0YIrPGoUP78xPi2gySkQ$$",
+   "0YIrPGoUP78xPi2gySkQmF",
+   "0YIrPGoUP78xPi2gySkQnH"
+  ],
+  "suggestion": "metal",
+  "candidates": [
+   "metal.steel.stainless",
+   "membrane.vapour_control",
+   "metal.aluminium"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Metal Stud Layer",
+   "count": 61,
+   "blocking": false,
+   "general": true
+  },
+  "message": "'Metal Stud Layer' (material) names only a general material and is measured as that until you answer. Which material is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "linear-other | IfcBeam | 30mm |  | m",
+    "description": "Beam, 30mm",
+    "unit": "m",
+    "quantity": 57.12
+   },
+   {
+    "key": "linear-other | IfcBeam | 356mm |  | m",
+    "description": "Beam, 356mm",
+    "unit": "m",
+    "quantity": 162.73
+   },
+   {
+    "key": "linear-other | IfcBeam | 88.9x5.0CHS |  | m",
+    "description": "Beam, 88.9x5.0CHS",
+    "unit": "m",
+    "quantity": 54.0
+   }
+  ],
+  "affectedLineCount": 3
+ },
+ {
+  "id": "name:space_name:Area",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "space_name",
+  "raw": "Area",
+  "occurrences": 1,
+  "guids": [
+   "0wWrXKmlH9o9quybISZT88"
+  ],
+  "noEffect": true,
+  "code": "question.unknown_name",
+  "params": {
+   "field": "space_name",
+   "raw": "Area",
+   "count": 1,
+   "blocking": false
+  },
+  "message": "What is 'Area' (space name)? Not used by the current rules.",
+  "answer": {
+   "kind": "term",
+   "category": "space"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0
+ },
+ {
+  "id": "name:type_name:CL_W1",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "CL_W1",
+  "occurrences": 9,
+  "guids": [
+   "0NWseyvsH7_gBW225aGtuD",
+   "0NWseyvsH7_gBW225aGtyM",
+   "1RUi90wQT3ihQ$96bMNGiu",
+   "1RUi90wQT3ihQ$96bMNGvH",
+   "1RUi90wQT3ihQ$96bMNGrh",
+   "08srsdomPFpAjv$vKzIrvo",
+   "08srsdomPFpAjv$vKzIrvQ",
+   "3TxIfPTYb4LhjW_mMhaW$_",
+   "0TdQ3qJgP7IRf$P59Iqauf"
+  ],
+  "candidates": [
+   "wall.external",
+   "wall.foundation",
+   "wall.lining"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "CL_W1",
+   "count": 9,
+   "blocking": true
+  },
+  "message": "What is 'CL_W1' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "formwork-walls | m2",
+    "description": "Formwork to walls, both faces",
+    "unit": "m2",
+    "quantity": 651.14
+   },
+   {
+    "key": "walls | CL_W1 | True |  | m2",
+    "description": "Wall, CL_W1, 280 mm",
+    "unit": "m2",
+    "quantity": 325.91
+   }
+  ],
+  "affectedLineCount": 2
+ }
+]

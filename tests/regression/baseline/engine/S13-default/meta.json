@@ -1,0 +1,34 @@
+{
+ "run": "S13-default",
+ "config": "default",
+ "presets": {
+  "rules": "as-modelled",
+  "dicts": [
+   "global-seed"
+  ],
+  "classes": [
+   "acme-cost-codes"
+  ]
+ },
+ "samples": [
+  {
+   "id": "S13",
+   "file": "S13-truncated-duplex.ifc",
+   "sha256": "74dab90474b3ef538e15a8b36ad8af83d0348df2737e4f65bd0cb8c00885e488",
+   "discipline": null
+  }
+ ],
+ "outcome": "error",
+ "error": {
+  "type": "IfcFileError",
+  "message": "The file stops at line 16,216 (byte 1,000,000) without its closing END-ISO-10303-21;: it was cut short. Export or upload it again."
+ },
+ "timing": {
+  "totalSeconds": 0.03
+ },
+ "peakMemoryMB": 75.6,
+ "versions": {
+  "python": "3.10.7",
+  "ifcopenshell": "0.9.0"
+ }
+}

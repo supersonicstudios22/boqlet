@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/Decision",
+  "definitions": {
+    "Decision": {
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "description": "Question.id. Ids are deterministic (built from content), so they stay stable across runs."
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "project",
+            "company"
+          ]
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/LineOverrideEdit"
+            }
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "decidedBy": {
+          "type": "string"
+        },
+        "decidedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "questionId",
+        "scope",
+        "answer"
+      ],
+      "additionalProperties": false,
+      "description": "A user's answer to a Question. Decisions are stored per project (or promoted to company level) and re-applied on every run and every new model version, so the same question is never asked twice."
+    },
+    "LineOverrideEdit": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/definitions/Unit"
+        },
+        "codes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "excluded": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "engineQuantityAtEdit": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The engine's quantity of the line when the quantity was edited (review D-36), set by the backend from the run the edit was made on. When the engine's quantity moves from it by more than 0.5 %, the line is marked `stale` and a non-blocking `stale_override` question asks whether the edit still holds (BR-09)."
+        },
+        "descriptionAtEdit": {
+          "type": "string",
+          "description": "The line's description in the run the edit was made on, as the sheet showed it (QA BUG-076), set by the backend. An edit whose line is gone (`orphan_override`) is named by it, not by its line key."
+        }
+      },
+      "additionalProperties": false,
+      "description": "An engine decision with a questionId of `override:{lineKey}`."
+    },
+    "Unit": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RegisteredUnit"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "A unit from the registry (units.ts: nr, item, sum, h, mm, cm, m, km, in, ft, yd, mm2, cm2, m2, ft2, yd2, l, m3, ft3, yd3, g, kg, t, lb). The schema accepts any text so that a run of an older preset still reads; the preset check refuses a unit not in the registry or of the wrong dimension (review A-28)."
+    },
+    "RegisteredUnit": {
+      "type": "string",
+      "enum": [
+        "nr",
+        "item",
+        "sum",
+        "h",
+        "mm",
+        "cm",
+        "m",
+        "km",
+        "in",
+        "ft",
+        "yd",
+        "mm2",
+        "cm2",
+        "m2",
+        "ft2",
+        "yd2",
+        "l",
+        "m3",
+        "ft3",
+        "yd3",
+        "g",
+        "kg",
+        "t",
+        "lb",
+        "tn"
+      ]
+    }
+  }
+}

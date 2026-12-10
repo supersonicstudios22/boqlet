@@ -1,0 +1,87 @@
+{
+  "skipToContent": "Preskoči na sadržaj",
+  "mainNav": "Glavna navigacija",
+  "openNav": "Meni",
+  "nav": {
+    "dashboard": "Početna strana",
+    "projects": "Projekti",
+    "library": "Biblioteka",
+    "team": "Tim",
+    "settings": "Podešavanja"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Svetla",
+    "dark": "Tamna",
+    "system": "Prati sistem"
+  },
+  "home": "{appName}, početna strana",
+  "user": {
+    "menu": "meni naloga",
+    "signOut": "Odjavi se",
+    "account": "Nalog",
+    "admin": "Administracija platforme"
+  },
+  "palette": {
+    "open": "Pretražite ili pređite na…",
+    "title": "Pretraga i komande",
+    "description": "Pronađite projekat, predmer, model, šablon ili stranicu, stavku po tekstu ili šifri, element po GlobalId-u, ili ovde pokrenite radnju. {key} ovo otvara sa bilo kog mesta.",
+    "placeholder": "Projekti, predmeri, stavke, šifre, GlobalId, modeli, šabloni, stranice…",
+    "results": "Rezultati",
+    "inProject": "u projektu {project}",
+    "inBoq": "u predmeru {boq} · {project}",
+    "archived": "arhivirano",
+    "empty": "Ništa ne odgovara upitu „{q}“.",
+    "searching": "Pretraga…",
+    "error": "Pretraga nije odgovorila. Stranice i radnje i dalje rade.",
+    "groups": {
+      "actions": "Ovde",
+      "project": "Projekti",
+      "boq": "Predmeri",
+      "line": "Stavke",
+      "element": "Elementi",
+      "model": "Modeli",
+      "preset": "Biblioteka",
+      "pages": "Stranice"
+    },
+    "presetKinds": {
+      "rule_set": "Skup pravila",
+      "classification": "Klasifikacija",
+      "dictionary": "Rečnik",
+      "federation": "Podešavanja spajanja modela",
+      "resolution": "Podešavanja razrešavanja"
+    },
+    "pages": {
+      "dashboard": "Početna strana",
+      "projects": "Projekti",
+      "newProject": "Novi projekat",
+      "library": "Biblioteka",
+      "general": "Podešavanja: opšte",
+      "members": "Podešavanja: članovi",
+      "billing": "Podešavanja: naplata",
+      "usage": "Podešavanja: potrošnja",
+      "shares": "Podešavanja: linkovi za deljenje",
+      "audit": "Podešavanja: dnevnik promena",
+      "account": "Vaš nalog",
+      "notifications": "Obaveštenja"
+    }
+  },
+  "plan": {
+    "projectsLocked": "{count, plural, one {# projekat je} few {# projekta su} other {# projekata je}} samo za čitanje: plan dozvoljava {max} {max, plural, one {aktivan projekat} few {aktivna projekta} other {aktivnih projekata}}. Ništa nije obrisano.",
+    "projectsWhat": "Da biste izabrali koji ostaju za izmene, arhivirajte projekat koji vam više ne treba i omogućite izmene drugog u njegovim Podešavanjima. Veći plan ponovo omogućava izmene svih.",
+    "seatsOver": "Organizacija koristi {used} od svojih {max} {max, plural, one {mesta} few {mesta} other {mesta}}.",
+    "seatsWhat": "Pozivnice kojima treba mesto čekaju da se mesto oslobodi: uklonite člana ili pređite na veći plan.",
+    "billing": "Planovi i naplata"
+  },
+  "breadcrumb": "Putanja",
+  "announcements": {
+    "label": "Obaveštenja",
+    "more": "Više",
+    "dismiss": "Skloni",
+    "levels": {
+      "info": "Informacija",
+      "warning": "Upozorenje",
+      "critical": "Važno"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+ "run": "S10-default",
+ "config": "default",
+ "presets": {
+  "rules": "as-modelled",
+  "dicts": [
+   "global-seed"
+  ],
+  "classes": [
+   "acme-cost-codes"
+  ]
+ },
+ "samples": [
+  {
+   "id": "S10",
+   "file": "S10-schependomlaan-planning-ifc2x3-65mb.ifc",
+   "sha256": "57fafa59f03b18c05be211a456e346bdd0445d5c35d66522e598d339e81dfcf4",
+   "discipline": null
+  }
+ ],
+ "timing": {
+  "parseSeconds": {
+   "S10": 40.13
+  },
+  "runSeconds": 1.48,
+  "totalSeconds": 50.72
+ },
+ "outcome": "result",
+ "status": "needs_input",
+ "ruleSet": {
+  "id": "as-modelled",
+  "version": "1.7.1"
+ },
+ "counts": {
+  "elements": 3505,
+  "measuredElements": 3419,
+  "excludedElements": 0,
+  "unmatchedElements": 86,
+  "lines": 14,
+  "flaggedLines": 6,
+  "decisionsApplied": 0,
+  "questions": 114,
+  "blockingQuestions": 106,
+  "warnings": 4
+ },
+ "peakMemoryMB": 805.8,
+ "versions": {
+  "python": "3.10.7",
+  "ifcopenshell": "0.9.0"
+ }
+}

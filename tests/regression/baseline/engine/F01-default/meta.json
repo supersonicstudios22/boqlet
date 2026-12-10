@@ -1,0 +1,58 @@
+{
+ "run": "F01-default",
+ "config": "default",
+ "presets": {
+  "rules": "as-modelled",
+  "dicts": [
+   "global-seed"
+  ],
+  "classes": [
+   "acme-cost-codes"
+  ]
+ },
+ "samples": [
+  {
+   "id": "S07",
+   "file": "S07-revit-arc-ifc4.ifc",
+   "sha256": "c4dd3612f126a0ca5a57f0e75d28f3e5da62751def85a452d849883c2892b518",
+   "discipline": "architecture"
+  },
+  {
+   "id": "S08",
+   "file": "S08-revit-str-ifc4.ifc",
+   "sha256": "8c16c7ecf76786568c5374e624575cbd3586ec646468dad6f9ea3c9a4e97239f",
+   "discipline": "structure"
+  }
+ ],
+ "timing": {
+  "parseSeconds": {
+   "S07": 33.86,
+   "S08": 25.49
+  },
+  "runSeconds": 2.69,
+  "totalSeconds": 68.98
+ },
+ "outcome": "result",
+ "status": "needs_input",
+ "ruleSet": {
+  "id": "as-modelled",
+  "version": "1.7.1"
+ },
+ "counts": {
+  "elements": 4581,
+  "measuredElements": 4266,
+  "excludedElements": 36,
+  "unmatchedElements": 66,
+  "lines": 76,
+  "flaggedLines": 28,
+  "decisionsApplied": 0,
+  "questions": 77,
+  "blockingQuestions": 13,
+  "warnings": 17
+ },
+ "peakMemoryMB": 1605.6,
+ "versions": {
+  "python": "3.10.7",
+  "ifcopenshell": "0.9.0"
+ }
+}

@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+**/target
+**/test-results
+**/.env
+**/.env.*
+**/.git
+**/.cache
+# Public IFC samples and scratch output (docs/testing/README.md): never part of an image
+tests/regression/_samples
+tests/regression/_scratch

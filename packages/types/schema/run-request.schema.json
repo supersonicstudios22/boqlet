@@ -1,0 +1,647 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/RunRequest",
+  "definitions": {
+    "RunRequest": {
+      "type": "object",
+      "properties": {
+        "modelId": {
+          "type": "string",
+          "description": "One model (kept for the single-model UI and scripts)."
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RunModel"
+          },
+          "description": "Several models combined into one BoQ (federation). Takes precedence over modelId."
+        },
+        "ruleSet": {
+          "type": "string"
+        },
+        "dictionaries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "classifications": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Decision"
+          }
+        },
+        "manualItems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ManualItem"
+          }
+        }
+      },
+      "required": [
+        "ruleSet",
+        "dictionaries",
+        "classifications",
+        "decisions"
+      ],
+      "additionalProperties": false,
+      "description": "POST /api/runs  (dev server; the production backend will define its own)"
+    },
+    "RunModel": {
+      "type": "object",
+      "properties": {
+        "modelId": {
+          "type": "string"
+        },
+        "discipline": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/definitions/ModelScope"
+        }
+      },
+      "required": [
+        "modelId"
+      ],
+      "additionalProperties": false,
+      "description": "One uploaded model in a run. Discipline defaults to the model's disciplineGuess."
+    },
+    "ModelScope": {
+      "type": "object",
+      "properties": {
+        "include": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Selector"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Selector"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Adjusts a model's default ownership (D44): `include` adds elements its discipline does not own, `exclude` drops elements whatever owns them (\"ignore furniture in this model\")."
+    },
+    "Selector": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Selector"
+              }
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Selector"
+              }
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/definitions/Selector"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "$ref": "#/definitions/SelectorField"
+            },
+            "op": {
+              "$ref": "#/definitions/SelectorOp"
+            },
+            "value": {
+              "$ref": "#/definitions/Value%3Cunknown%3E"
+            }
+          },
+          "required": [
+            "field",
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "family": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/ElementFamily"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/ElementFamily"
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "family"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ifcClass": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "exact": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ifcClass"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "expr": {
+              "$ref": "#/definitions/Expr"
+            }
+          },
+          "required": [
+            "expr"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SelectorField": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/MeasuredField"
+        },
+        {
+          "type": "string",
+          "const": "ifc_class"
+        },
+        {
+          "type": "string",
+          "const": "predefined_type"
+        },
+        {
+          "type": "string",
+          "const": "type_name"
+        },
+        {
+          "type": "string",
+          "const": "family"
+        },
+        {
+          "type": "string",
+          "const": "family_name"
+        },
+        {
+          "type": "string",
+          "const": "material"
+        },
+        {
+          "type": "string",
+          "const": "element_type"
+        },
+        {
+          "type": "string",
+          "const": "space_type"
+        },
+        {
+          "type": "string",
+          "const": "discipline"
+        },
+        {
+          "type": "string",
+          "const": "storey"
+        },
+        {
+          "type": "string",
+          "const": "space"
+        },
+        {
+          "type": "string",
+          "const": "zone"
+        },
+        {
+          "type": "string",
+          "const": "status"
+        },
+        {
+          "type": "string",
+          "const": "is_external"
+        },
+        {
+          "type": "string",
+          "const": "load_bearing"
+        },
+        {
+          "type": "string",
+          "const": "system"
+        },
+        {
+          "type": "string",
+          "const": "profile"
+        },
+        {
+          "type": "string",
+          "const": "nominal_size"
+        },
+        {
+          "type": "string",
+          "const": "tag"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "MeasuredField": {
+      "type": "string",
+      "enum": [
+        "storey_elevation",
+        "length",
+        "width",
+        "height",
+        "thickness",
+        "depth",
+        "diameter",
+        "cross_section_area",
+        "slope",
+        "elevation_base",
+        "elevation_top",
+        "profile_girth",
+        "gross_area",
+        "net_area",
+        "footprint_area",
+        "developed_area",
+        "vertical_face_area",
+        "soffit_area",
+        "floor_area",
+        "ceiling_area",
+        "wall_area",
+        "wall_area_net",
+        "skirting_length",
+        "gross_volume",
+        "net_volume",
+        "perimeter",
+        "perimeter_outer",
+        "perimeter_openings",
+        "mass",
+        "nominal_mass_per_length",
+        "density",
+        "bar_diameter",
+        "bar_count",
+        "bar_length",
+        "insulation_thickness",
+        "connection_count"
+      ],
+      "description": "Numeric fields rules may use as variables in formulas, selectors and bands. Written out explicitly so the JSON Schema (for the Python engine) can list them; the check below fails to compile if this list drifts from MeasuredElement."
+    },
+    "SelectorOp": {
+      "type": "string",
+      "enum": [
+        "eq",
+        "neq",
+        "in",
+        "not_in",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "between",
+        "contains",
+        "starts_with",
+        "matches",
+        "exists",
+        "missing",
+        "under"
+      ]
+    },
+    "Value<unknown>": {
+      "anyOf": [
+        {},
+        {
+          "$ref": "#/definitions/ParamRef"
+        }
+      ],
+      "description": "A literal value, or a slot to be filled from `params`."
+    },
+    "ParamRef": {
+      "type": "object",
+      "properties": {
+        "param": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "param"
+      ],
+      "additionalProperties": false,
+      "description": "Reference to a named parameter in `RuleSet.params`."
+    },
+    "ElementFamily": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "planar",
+        "volumetric",
+        "countable",
+        "reinforcement",
+        "assembly",
+        "space",
+        "void"
+      ]
+    },
+    "Expr": {
+      "type": "string",
+      "description": "A formula in the small, safe expression language.\n\nGrammar (evaluated only by the engine, never by `eval`):   literals      12  0.5  \"text\"  true  false   (\"text\": any characters as written, \"béton\" included;                 the only escapes are \\\"  \\\\  \\n  \\t  \\uXXXX)   operators     + - * /  ( )  = != > >= < <=  AND OR NOT   functions     IF(c,a,b)  MIN(a,b,..)  MAX(a,b,..)  ROUND(x,step)  CEIL(x,step)                 FLOOR(x,step)  ABS(x)  SQRT(x)  PI()  COALESCE(a,b,..)                 UNDER(term, \"concrete\")   true if a dictionary term is that term or beneath it   variables     any MeasuredField           e.g. net_area, thickness, length                 props[\"Pset_WallCommon.FireRating\"]                 p.<param>                   e.g. p.opening_threshold                 building.<field>            whole-building values (BuildingMeasures), e.g. building.gross_volume                 src.<field> / src.qty       (derived rules only: the source element / line)   aggregates    SUM | COUNT | MIN | MAX | AVG over a collection, with optional WHERE:                   SUM(openings.area WHERE area > p.opening_threshold)                   SUM(layers.volume WHERE material = \"concrete\")                   COUNT(openings WHERE kind = \"door\")                   SUM(faces.net_area WHERE side = \"a\")                 collections: openings, layers, faces, children"
+    },
+    "Decision": {
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "description": "Question.id. Ids are deterministic (built from content), so they stay stable across runs."
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "project",
+            "company"
+          ]
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/LineOverrideEdit"
+            }
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "decidedBy": {
+          "type": "string"
+        },
+        "decidedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "questionId",
+        "scope",
+        "answer"
+      ],
+      "additionalProperties": false,
+      "description": "A user's answer to a Question. Decisions are stored per project (or promoted to company level) and re-applied on every run and every new model version, so the same question is never asked twice."
+    },
+    "LineOverrideEdit": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/definitions/Unit"
+        },
+        "codes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "excluded": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "engineQuantityAtEdit": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The engine's quantity of the line when the quantity was edited (review D-36), set by the backend from the run the edit was made on. When the engine's quantity moves from it by more than 0.5 %, the line is marked `stale` and a non-blocking `stale_override` question asks whether the edit still holds (BR-09)."
+        },
+        "descriptionAtEdit": {
+          "type": "string",
+          "description": "The line's description in the run the edit was made on, as the sheet showed it (QA BUG-076), set by the backend. An edit whose line is gone (`orphan_override`) is named by it, not by its line key."
+        }
+      },
+      "additionalProperties": false,
+      "description": "An engine decision with a questionId of `override:{lineKey}`."
+    },
+    "Unit": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RegisteredUnit"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "A unit from the registry (units.ts: nr, item, sum, h, mm, cm, m, km, in, ft, yd, mm2, cm2, m2, ft2, yd2, l, m3, ft3, yd3, g, kg, t, lb). The schema accepts any text so that a run of an older preset still reads; the preset check refuses a unit not in the registry or of the wrong dimension (review A-28)."
+    },
+    "RegisteredUnit": {
+      "type": "string",
+      "enum": [
+        "nr",
+        "item",
+        "sum",
+        "h",
+        "mm",
+        "cm",
+        "m",
+        "km",
+        "in",
+        "ft",
+        "yd",
+        "mm2",
+        "cm2",
+        "m2",
+        "ft2",
+        "yd2",
+        "l",
+        "m3",
+        "ft3",
+        "yd3",
+        "g",
+        "kg",
+        "t",
+        "lb",
+        "tn"
+      ]
+    },
+    "ManualItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "codes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Preferred code by classification system. Unspecified systems still use their maps."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "preliminary",
+            "provisional_sum",
+            "lump_sum",
+            "daywork",
+            "other"
+          ]
+        },
+        "description": {
+          "$ref": "#/definitions/Value%3CTemplate%3E"
+        },
+        "unit": {
+          "$ref": "#/definitions/Unit"
+        },
+        "quantity": {
+          "$ref": "#/definitions/Value%3Cnumber%3E",
+          "description": "Empty (and no formula) = flagged line for the user to fill."
+        },
+        "formula": {
+          "$ref": "#/definitions/Value%3CExpr%3E",
+          "description": "Quantity from a formula over answers (p.*) and whole-building values (building.*), e.g. \"building.gross_volume / 100\" for an item priced per 100 m3 of building. Wins over `quantity`. Review D-37: it may also read other lines: `LINE(\"line key\")` is a line's quantity after its edits (an excluded line counts 0), `LINES(\"rule id\", \"unit\")` the sum of a rule's lines (the unit is needed when the rule's lines differ in unit). Manual lines read each other in dependency order; a cycle, a missing or unquantified line flags the line with a note. Only manual formulas read lines: elsewhere LINE and LINES are null."
+        },
+        "amount": {
+          "$ref": "#/definitions/Value%3Cnumber%3E",
+          "description": "Provisional and lump sums may carry an amount instead of a quantity."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enabled": {
+          "$ref": "#/definitions/Value%3Cboolean%3E"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "description",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "Value<Template>": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Template"
+        },
+        {
+          "$ref": "#/definitions/ParamRef"
+        }
+      ],
+      "description": "A literal value, or a slot to be filled from `params`."
+    },
+    "Template": {
+      "type": "string",
+      "description": "Template text with {placeholders}: any MeasuredField, p.<param>, or {expr:...}."
+    },
+    "Value<number>": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/definitions/ParamRef"
+        }
+      ],
+      "description": "A literal value, or a slot to be filled from `params`."
+    },
+    "Value<Expr>": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Expr"
+        },
+        {
+          "$ref": "#/definitions/ParamRef"
+        }
+      ],
+      "description": "A literal value, or a slot to be filled from `params`."
+    },
+    "Value<boolean>": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/definitions/ParamRef"
+        }
+      ],
+      "description": "A literal value, or a slot to be filled from `params`."
+    }
+  }
+}

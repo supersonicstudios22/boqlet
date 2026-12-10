@@ -1,0 +1,51 @@
+{
+ "run": "S07-standard",
+ "config": "standard",
+ "presets": {
+  "rules": "standard-style-example",
+  "dicts": [
+   "global-seed"
+  ],
+  "classes": [
+   "demo-trades"
+  ]
+ },
+ "samples": [
+  {
+   "id": "S07",
+   "file": "S07-revit-arc-ifc4.ifc",
+   "sha256": "c4dd3612f126a0ca5a57f0e75d28f3e5da62751def85a452d849883c2892b518",
+   "discipline": null
+  }
+ ],
+ "timing": {
+  "parseSeconds": {
+   "S07": 34.09
+  },
+  "runSeconds": 0.5,
+  "totalSeconds": 35.94
+ },
+ "outcome": "result",
+ "status": "needs_input",
+ "ruleSet": {
+  "id": "standard-style-example",
+  "version": "0.2.0"
+ },
+ "counts": {
+  "elements": 454,
+  "measuredElements": 156,
+  "excludedElements": 35,
+  "unmatchedElements": 66,
+  "lines": 79,
+  "flaggedLines": 27,
+  "decisionsApplied": 0,
+  "questions": 57,
+  "blockingQuestions": 8,
+  "warnings": 8
+ },
+ "peakMemoryMB": 1609.7,
+ "versions": {
+  "python": "3.10.7",
+  "ifcopenshell": "0.9.0"
+ }
+}

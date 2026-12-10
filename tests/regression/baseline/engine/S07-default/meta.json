@@ -1,0 +1,51 @@
+{
+ "run": "S07-default",
+ "config": "default",
+ "presets": {
+  "rules": "as-modelled",
+  "dicts": [
+   "global-seed"
+  ],
+  "classes": [
+   "acme-cost-codes"
+  ]
+ },
+ "samples": [
+  {
+   "id": "S07",
+   "file": "S07-revit-arc-ifc4.ifc",
+   "sha256": "c4dd3612f126a0ca5a57f0e75d28f3e5da62751def85a452d849883c2892b518",
+   "discipline": null
+  }
+ ],
+ "timing": {
+  "parseSeconds": {
+   "S07": 51.77
+  },
+  "runSeconds": 0.75,
+  "totalSeconds": 54.4
+ },
+ "outcome": "result",
+ "status": "needs_input",
+ "ruleSet": {
+  "id": "as-modelled",
+  "version": "1.7.1"
+ },
+ "counts": {
+  "elements": 454,
+  "measuredElements": 156,
+  "excludedElements": 35,
+  "unmatchedElements": 66,
+  "lines": 48,
+  "flaggedLines": 14,
+  "decisionsApplied": 0,
+  "questions": 57,
+  "blockingQuestions": 8,
+  "warnings": 15
+ },
+ "peakMemoryMB": 1593.2,
+ "versions": {
+  "python": "3.10.7",
+  "ifcopenshell": "0.9.0"
+ }
+}

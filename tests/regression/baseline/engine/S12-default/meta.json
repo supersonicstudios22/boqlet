@@ -1,0 +1,51 @@
+{
+ "run": "S12-default",
+ "config": "default",
+ "presets": {
+  "rules": "as-modelled",
+  "dicts": [
+   "global-seed"
+  ],
+  "classes": [
+   "acme-cost-codes"
+  ]
+ },
+ "samples": [
+  {
+   "id": "S12",
+   "file": "S12-ios-478-walls-missing-subtractions.ifc",
+   "sha256": "393de14c26b4ab9423941d750c1be60ec5b419da43d3f74f4c237f9cc77e7f85",
+   "discipline": null
+  }
+ ],
+ "timing": {
+  "parseSeconds": {
+   "S12": 7.18
+  },
+  "runSeconds": 0.12,
+  "totalSeconds": 7.95
+ },
+ "outcome": "result",
+ "status": "needs_input",
+ "ruleSet": {
+  "id": "as-modelled",
+  "version": "1.7.1"
+ },
+ "counts": {
+  "elements": 7,
+  "measuredElements": 7,
+  "excludedElements": 0,
+  "unmatchedElements": 0,
+  "lines": 5,
+  "flaggedLines": 5,
+  "decisionsApplied": 0,
+  "questions": 1,
+  "blockingQuestions": 1,
+  "warnings": 0
+ },
+ "peakMemoryMB": 148.6,
+ "versions": {
+  "python": "3.10.7",
+  "ifcopenshell": "0.9.0"
+ }
+}

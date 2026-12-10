@@ -1,0 +1,2891 @@
+{
+  "schemaVersion": "1.0",
+  "id": "as-modelled",
+  "name": "As modelled",
+  "version": "1.7.1",
+  "meta": {
+    "unitSystem": "metric",
+    "locale": "en",
+    "description": "The starting point: the questions a measurement standard answers, with neutral 'as modelled' answers as defaults. Build your own standard by extending it and changing only the answers that differ."
+  },
+  "defaults": {
+    "rounding": {
+      "step": 0.01,
+      "mode": "nearest",
+      "at": "line"
+    },
+    "onMissing": "flag",
+    "breakdown": "element"
+  },
+  "setupSteps": [
+    {
+      "id": "walls",
+      "title": "Walls",
+      "intro": "Walls are in every model; m² or m³ and which face are the commonest differences between practices."
+    },
+    {
+      "id": "wall-openings",
+      "title": "Openings in walls",
+      "intro": "Which windows and doors are deducted from wall quantities."
+    },
+    {
+      "id": "slab-openings",
+      "title": "Openings in floors and roofs",
+      "intro": "Which holes are deducted from slab quantities."
+    },
+    {
+      "id": "roofs",
+      "title": "Roofs",
+      "intro": "Roof areas along the slope or on plan."
+    },
+    {
+      "id": "windows-doors",
+      "title": "Windows and doors",
+      "intro": "Counted, or measured by area."
+    },
+    {
+      "id": "layout",
+      "title": "How lines are split",
+      "intro": "One line per type, or per type and storey."
+    }
+  ],
+  "sections": [
+    {
+      "id": "general",
+      "title": "General",
+      "intro": "How lines are organised for every item."
+    },
+    {
+      "id": "earthworks",
+      "title": "Earthworks and substructure",
+      "intro": "Excavation, blinding and hardcore are rarely modelled; these answers derive them from footings and ground slabs."
+    },
+    {
+      "id": "concrete",
+      "title": "Concrete, formwork and reinforcement",
+      "intro": "Formwork and reinforcement are rarely modelled; these answers decide how they are derived."
+    },
+    {
+      "id": "walls",
+      "title": "Walls",
+      "intro": "Unit and face of walls."
+    },
+    {
+      "id": "openings",
+      "title": "Openings and deductions",
+      "intro": "What is deducted for windows, doors and voids, and how the openings themselves are measured."
+    },
+    {
+      "id": "floors",
+      "title": "Floors and slabs"
+    },
+    {
+      "id": "roofs",
+      "title": "Roofs"
+    },
+    {
+      "id": "stairs",
+      "title": "Stairs and railings"
+    },
+    {
+      "id": "finishes",
+      "title": "Finishes",
+      "intro": "Ceilings, floor and wall finishes, painting and skirting."
+    },
+    {
+      "id": "steel",
+      "title": "Steel and other members"
+    },
+    {
+      "id": "mep",
+      "title": "Services (MEP)"
+    },
+    {
+      "id": "prelims",
+      "title": "Preliminaries and sums"
+    },
+    {
+      "id": "scope",
+      "title": "What is included"
+    }
+  ],
+  "scope": {
+    "exclude": [
+      {
+        "expr": "p.renovation_scope = \"new_work\" AND (status = \"existing\" OR status = \"demolish\")"
+      }
+    ]
+  },
+  "params": {
+    "lines_by_storey": {
+      "setup": "layout",
+      "type": "boolean",
+      "value": false,
+      "label": "Lines per storey",
+      "section": "general",
+      "question": "Do you want separate BoQ lines for each storey?",
+      "help": "Without it, items of the same kind are summed over the whole building. Each line keeps its storey either way."
+    },
+    "excavation": {
+      "type": "boolean",
+      "value": false,
+      "label": "Excavation for footings",
+      "section": "earthworks",
+      "question": "Do you measure excavation for foundations?",
+      "help": "Earthworks are almost never modelled; this derives them from the footings."
+    },
+    "working_space": {
+      "type": "number",
+      "value": 0.3,
+      "unit": "m",
+      "label": "Working space",
+      "section": "earthworks",
+      "question": "How much working space is added on each side of a footing?",
+      "dependsOn": {
+        "param": "excavation",
+        "values": [
+          true
+        ]
+      }
+    },
+    "excavation_formula": {
+      "type": "formula",
+      "unit": "m3",
+      "label": "Formula: excavation",
+      "section": "earthworks",
+      "value": "(src.length + 2 * p.working_space) * (src.width + 2 * p.working_space) * src.height",
+      "choices": [
+        {
+          "label": "Footing plan plus the working space on every side, times the footing height",
+          "value": "(src.length + 2 * p.working_space) * (src.width + 2 * p.working_space) * src.height"
+        },
+        {
+          "label": "As above, down to the underside of the blinding (when blinding is measured)",
+          "value": "(length + 2 * p.working_space) * (width + 2 * p.working_space) * (height + IF(p.blinding, p.blinding_thickness, 0))"
+        },
+        {
+          "label": "The footing's own volume, no working space",
+          "value": "net_volume"
+        }
+      ],
+      "question": "How do you calculate excavation for a footing?",
+      "variables": "The footing: length, width, height, net volume; the working space and blinding answers",
+      "help": "Default: footing plan enlarged by the working space on every side, times the footing depth.",
+      "dependsOn": {
+        "param": "excavation",
+        "values": [
+          true
+        ]
+      }
+    },
+    "blinding": {
+      "type": "boolean",
+      "value": false,
+      "label": "Blinding under footings",
+      "section": "earthworks",
+      "question": "Do you measure blinding concrete under footings?"
+    },
+    "blinding_thickness": {
+      "type": "number",
+      "value": 0.05,
+      "unit": "m",
+      "label": "Blinding thickness",
+      "section": "earthworks",
+      "question": "How thick is the blinding layer?",
+      "dependsOn": {
+        "param": "blinding",
+        "values": [
+          true
+        ]
+      }
+    },
+    "hardcore": {
+      "type": "boolean",
+      "value": false,
+      "label": "Hardcore under ground slabs",
+      "section": "earthworks",
+      "question": "Do you measure a hardcore (gravel) bed under ground-floor slabs?"
+    },
+    "hardcore_thickness": {
+      "type": "number",
+      "value": 0.15,
+      "unit": "m",
+      "label": "Hardcore thickness",
+      "section": "earthworks",
+      "question": "How thick is the hardcore bed?",
+      "dependsOn": {
+        "param": "hardcore",
+        "values": [
+          true
+        ]
+      }
+    },
+    "formwork_separate": {
+      "type": "boolean",
+      "value": true,
+      "label": "Formwork as separate item",
+      "section": "concrete",
+      "question": "Is formwork measured as its own item?",
+      "help": "Some standards include formwork in the concrete item; then there are no formwork lines."
+    },
+    "formwork_factor": {
+      "type": "number",
+      "value": 1,
+      "label": "Formwork allowance",
+      "section": "concrete",
+      "question": "Do you add an allowance to formwork areas? In percent; 0 = none.",
+      "asPercent": true,
+      "dependsOn": {
+        "param": "formwork_separate",
+        "values": [
+          true
+        ]
+      }
+    },
+    "formwork_walls_formula": {
+      "type": "formula",
+      "value": "SUM(src.faces.gross_area WHERE side = \"a\" OR side = \"b\")",
+      "choices": [
+        {
+          "label": "Both faces, openings not deducted",
+          "value": "SUM(src.faces.gross_area WHERE side = \"a\" OR side = \"b\")"
+        },
+        {
+          "label": "Both faces, openings deducted",
+          "value": "SUM(faces.net_area WHERE side = \"a\" OR side = \"b\")"
+        },
+        {
+          "label": "One face only, openings not deducted",
+          "value": "SUM(faces.gross_area WHERE side = \"a\")"
+        }
+      ],
+      "unit": "m2",
+      "label": "Formula: wall formwork",
+      "section": "concrete",
+      "question": "How do you calculate formwork to concrete walls?",
+      "variables": "The concrete wall: its two faces (side a, side b) with gross and net area, length, height, thickness, openings",
+      "help": "Default: both faces of the wall, openings not deducted (gross).",
+      "dependsOn": {
+        "param": "formwork_separate",
+        "values": [
+          true
+        ]
+      }
+    },
+    "formwork_slab_edges_formula": {
+      "type": "formula",
+      "value": "(src.perimeter_outer + src.perimeter_openings) * src.thickness",
+      "choices": [
+        {
+          "label": "Outer edge only: outer perimeter times thickness",
+          "value": "src.perimeter_outer * src.thickness"
+        },
+        {
+          "label": "Outer edge and the edges of openings, times thickness",
+          "value": "(src.perimeter_outer + src.perimeter_openings) * src.thickness"
+        }
+      ],
+      "unit": "m2",
+      "label": "Formula: slab edge formwork",
+      "section": "concrete",
+      "question": "How do you calculate edge formwork to concrete slabs?",
+      "variables": "The concrete slab: perimeter_outer (its outer edge), perimeter_openings (the edges of the openings through it), perimeter (both together), thickness, net area, openings (each with width, height, perimeter)",
+      "dependsOn": {
+        "param": "formwork_separate",
+        "values": [
+          true
+        ]
+      }
+    },
+    "formwork_footings_formula": {
+      "type": "formula",
+      "value": "src.vertical_face_area",
+      "choices": [
+        {
+          "label": "Vertical faces from the geometry: sides and ends, less faces against other elements",
+          "value": "src.vertical_face_area"
+        },
+        {
+          "label": "The two long sides",
+          "value": "2 * src.length * src.height"
+        },
+        {
+          "label": "All four sides",
+          "value": "2 * (length + width) * height"
+        }
+      ],
+      "unit": "m2",
+      "label": "Formula: footing formwork",
+      "section": "concrete",
+      "question": "How do you calculate formwork to the sides of footings?",
+      "variables": "The footing: vertical face area (sides and ends from the geometry, less faces against other elements), length, width, height, perimeter",
+      "help": "Default: the faces of the footing that stand up, measured from its shape, less where it meets another footing, a wall or a slab.",
+      "dependsOn": {
+        "param": "formwork_separate",
+        "values": [
+          true
+        ]
+      }
+    },
+    "formwork_columns_formula": {
+      "type": "formula",
+      "value": "src.vertical_face_area",
+      "choices": [
+        {
+          "label": "Sides from the geometry, less faces against other elements",
+          "value": "src.vertical_face_area"
+        },
+        {
+          "label": "Sides of the box: perimeter of the section times the height",
+          "value": "2 * (src.width + src.thickness) * src.length"
+        }
+      ],
+      "unit": "m2",
+      "label": "Formula: column formwork",
+      "section": "concrete",
+      "question": "How do you calculate formwork to concrete columns?",
+      "variables": "The concrete column: vertical face area (its sides from the geometry, less faces against other elements such as a wall), length (its height), width, thickness",
+      "help": "Default: the sides of the column, measured from its shape, less where it meets a wall or another element.",
+      "dependsOn": {
+        "param": "formwork_separate",
+        "values": [
+          true
+        ]
+      }
+    },
+    "formwork_beams_formula": {
+      "type": "formula",
+      "value": "src.vertical_face_area + src.soffit_area",
+      "choices": [
+        {
+          "label": "Sides and soffit from the geometry, less faces against other elements",
+          "value": "src.vertical_face_area + src.soffit_area"
+        },
+        {
+          "label": "Sides only, less faces against other elements",
+          "value": "src.vertical_face_area"
+        }
+      ],
+      "unit": "m2",
+      "label": "Formula: beam formwork",
+      "section": "concrete",
+      "question": "How do you calculate formwork to concrete beams?",
+      "variables": "The concrete beam: vertical face area (its sides and ends from the geometry, less faces against other elements such as the slab above or a column), soffit area (its underside, less where it sits on a column or a wall), length",
+      "help": "Default: the sides and the underside of the beam, measured from its shape, less where it meets the slab above or sits on a column.",
+      "dependsOn": {
+        "param": "formwork_separate",
+        "values": [
+          true
+        ]
+      }
+    },
+    "concrete_frame_items": {
+      "type": "boolean",
+      "value": true,
+      "label": "Concrete columns and beams by volume",
+      "section": "concrete",
+      "question": "Are concrete columns and beams measured as concrete (m³), with their formwork and reinforcement, rather than by length with the other members?",
+      "help": "On: columns and beams of a concrete material get their own lines, the concrete volume, formwork to their sides (and a beam's soffit) and, with reinforcement estimates, the reinforcement. Off: they are measured with the other members."
+    },
+    "rebar_estimates": {
+      "type": "boolean",
+      "value": false,
+      "label": "Reinforcement estimates",
+      "section": "concrete",
+      "question": "When the model has no reinforcement, do you estimate it from concrete volumes?"
+    },
+    "rebar_slab_kg_m3": {
+      "type": "number",
+      "value": 0,
+      "unit": "kg/m3",
+      "label": "Reinforcement in slabs",
+      "section": "concrete",
+      "question": "How many kg of reinforcement per m³ of slab concrete?",
+      "dependsOn": {
+        "param": "rebar_estimates",
+        "values": [
+          true
+        ]
+      }
+    },
+    "rebar_wall_kg_m3": {
+      "type": "number",
+      "value": 0,
+      "unit": "kg/m3",
+      "label": "Reinforcement in walls",
+      "section": "concrete",
+      "question": "How many kg of reinforcement per m³ of wall concrete?",
+      "dependsOn": {
+        "param": "rebar_estimates",
+        "values": [
+          true
+        ]
+      }
+    },
+    "rebar_footing_kg_m3": {
+      "type": "number",
+      "value": 0,
+      "unit": "kg/m3",
+      "label": "Reinforcement in footings",
+      "section": "concrete",
+      "question": "How many kg of reinforcement per m³ of footing concrete?",
+      "dependsOn": {
+        "param": "rebar_estimates",
+        "values": [
+          true
+        ]
+      }
+    },
+    "rebar_frame_kg_m3": {
+      "type": "number",
+      "value": 0,
+      "unit": "kg/m3",
+      "label": "Reinforcement in columns and beams",
+      "section": "concrete",
+      "question": "How many kg of reinforcement per m³ of column and beam concrete?",
+      "dependsOn": {
+        "param": "rebar_estimates",
+        "values": [
+          true
+        ]
+      }
+    },
+    "wall_unit": {
+      "setup": "walls",
+      "type": "choice",
+      "value": "area",
+      "options": [
+        "area",
+        "volume",
+        "volume_from_thickness"
+      ],
+      "optionLabels": {
+        "area": "m² (area)",
+        "volume": "m³ (volume)",
+        "volume_from_thickness": "m³ from a thickness, m² below it"
+      },
+      "label": "Wall unit",
+      "section": "walls",
+      "question": "In what unit are walls measured?",
+      "help": "Many standards measure thin walls and linings by area, and thick masonry or concrete walls by volume."
+    },
+    "masonry_volume_from": {
+      "type": "number",
+      "value": 0.25,
+      "unit": "m",
+      "label": "m³ from wall thickness",
+      "section": "walls",
+      "question": "From which thickness are walls measured in m³?",
+      "help": "Walls at least this thick are measured by volume, thinner ones by area.",
+      "dependsOn": {
+        "param": "wall_unit",
+        "values": [
+          "volume_from_thickness"
+        ]
+      }
+    },
+    "wall_surface": {
+      "setup": "walls",
+      "type": "choice",
+      "value": "main",
+      "options": [
+        "main",
+        "side_a",
+        "side_b",
+        "both",
+        "larger",
+        "smaller",
+        "mean"
+      ],
+      "label": "Wall face measured",
+      "section": "walls",
+      "question": "Which face of a wall is measured?",
+      "optionLabels": {
+        "main": "Centreline / main face",
+        "side_a": "One side (a)",
+        "side_b": "Other side (b)",
+        "both": "Both sides added",
+        "larger": "The larger face",
+        "smaller": "The smaller face",
+        "mean": "Average of both faces"
+      },
+      "help": "Each face of a wall is measured on its own (side a and side b), so the choice changes the area wherever the two faces differ: at ends, junctions and openings. 'Both sides' adds them; 'larger', 'smaller' and 'average' compare them per wall."
+    },
+    "wall_opening_mode": {
+      "setup": "wall-openings",
+      "type": "choice",
+      "value": "all",
+      "options": [
+        "none",
+        "all",
+        "over_threshold",
+        "excess_only",
+        "per_element_sum"
+      ],
+      "label": "Wall opening deduction",
+      "section": "openings",
+      "question": "Which openings (windows, doors, voids) are deducted from walls?",
+      "optionLabels": {
+        "none": "Never deduct openings",
+        "all": "Deduct every opening",
+        "over_threshold": "Deduct openings larger than a size, in full",
+        "excess_only": "Deduct only the part of each opening above a size",
+        "per_element_sum": "Deduct all openings if together they exceed a size"
+      },
+      "example": "A 3 x 10 m wall with one 0.6 m² window: deduct every opening gives 29.4 m²; deduct only openings over 1 m² gives 30 m²."
+    },
+    "wall_opening_threshold": {
+      "type": "number",
+      "value": 0,
+      "unit": "m2",
+      "label": "Wall opening size limit",
+      "section": "openings",
+      "question": "What is the size limit for deducting openings from walls?",
+      "help": "In m² when compared by area, in m when compared by width.",
+      "dependsOn": {
+        "param": "wall_opening_mode",
+        "values": [
+          "over_threshold",
+          "excess_only",
+          "per_element_sum"
+        ]
+      }
+    },
+    "opening_compare_by": {
+      "type": "choice",
+      "value": "area",
+      "options": [
+        "area",
+        "width"
+      ],
+      "optionLabels": {
+        "area": "The opening's area",
+        "width": "The opening's width"
+      },
+      "label": "Opening size measured by",
+      "section": "openings",
+      "question": "Is that size limit about an opening's area or its width?",
+      "dependsOn": {
+        "param": "wall_opening_mode",
+        "values": [
+          "over_threshold",
+          "excess_only",
+          "per_element_sum"
+        ]
+      }
+    },
+    "slab_opening_mode": {
+      "setup": "slab-openings",
+      "type": "choice",
+      "value": "all",
+      "options": [
+        "none",
+        "all",
+        "over_threshold",
+        "excess_only"
+      ],
+      "label": "Slab opening deduction",
+      "section": "openings",
+      "question": "Which openings are deducted from floor and roof slabs?",
+      "optionLabels": {
+        "none": "Never deduct openings",
+        "all": "Deduct every opening",
+        "over_threshold": "Deduct openings larger than a size, in full",
+        "excess_only": "Deduct only the part of each opening above a size",
+        "per_element_sum": "Deduct all openings if together they exceed a size"
+      }
+    },
+    "slab_opening_threshold": {
+      "type": "number",
+      "value": 0,
+      "unit": "m2",
+      "label": "Slab opening size limit",
+      "section": "openings",
+      "question": "What is the size limit for deducting openings from slabs?",
+      "dependsOn": {
+        "param": "slab_opening_mode",
+        "values": [
+          "over_threshold",
+          "excess_only",
+          "per_element_sum"
+        ]
+      }
+    },
+    "deduct_embedded": {
+      "type": "choice",
+      "value": "none",
+      "options": [
+        "none",
+        "all",
+        "over_threshold"
+      ],
+      "label": "Deduct elements passing through",
+      "section": "openings",
+      "question": "Are columns and beams passing through slabs deducted?",
+      "optionLabels": {
+        "none": "No",
+        "all": "Yes, all",
+        "over_threshold": "Yes, larger ones"
+      },
+      "help": "Columns, beams and members whose solids pass through a slab: the area they take out of it (shared volume / slab thickness). Found from the geometry, also across models of a federation; elements the modeller already cut out deduct nothing."
+    },
+    "embedded_threshold": {
+      "type": "number",
+      "value": 0.5,
+      "unit": "m2",
+      "label": "Size limit for elements passing through",
+      "section": "openings",
+      "question": "Above which plan area are elements passing through slabs deducted?",
+      "dependsOn": {
+        "param": "deduct_embedded",
+        "values": [
+          "over_threshold"
+        ]
+      }
+    },
+    "wall_recess_mode": {
+      "type": "choice",
+      "value": "none",
+      "options": [
+        "none",
+        "all",
+        "over_threshold"
+      ],
+      "optionLabels": {
+        "none": "Not deducted",
+        "all": "All recesses deducted",
+        "over_threshold": "Recesses larger than a size limit deducted"
+      },
+      "label": "Wall recess deduction",
+      "section": "openings",
+      "question": "Are recesses (niches, chases that do not go through the wall) deducted from walls measured in m³?",
+      "help": "Only walls measured by volume lose recesses; wall areas never do. A recess is an opening the model marks as one (IFC RECESS)."
+    },
+    "wall_recess_threshold": {
+      "type": "number",
+      "value": 0,
+      "unit": "m2",
+      "min": 0,
+      "label": "Recess size limit",
+      "section": "openings",
+      "question": "Above which face area are recesses deducted?",
+      "dependsOn": {
+        "param": "wall_recess_mode",
+        "values": [
+          "over_threshold"
+        ]
+      }
+    },
+    "window_measure": {
+      "setup": "windows-doors",
+      "type": "choice",
+      "value": "count",
+      "options": [
+        "count",
+        "area",
+        "perimeter"
+      ],
+      "label": "Windows measured by",
+      "section": "openings",
+      "question": "How are windows measured?",
+      "optionLabels": {
+        "count": "Number of windows",
+        "area": "Area (width x height)",
+        "perimeter": "Perimeter"
+      }
+    },
+    "door_measure": {
+      "setup": "windows-doors",
+      "type": "choice",
+      "value": "count",
+      "options": [
+        "count",
+        "area"
+      ],
+      "label": "Doors measured by",
+      "section": "openings",
+      "question": "How are doors measured?",
+      "optionLabels": {
+        "count": "Number of doors",
+        "area": "Area (width x height)"
+      }
+    },
+    "slab_surface": {
+      "type": "choice",
+      "value": "top",
+      "options": [
+        "top",
+        "bottom",
+        "footprint"
+      ],
+      "optionLabels": {
+        "top": "Top surface",
+        "bottom": "Underside",
+        "footprint": "Plan area (footprint)"
+      },
+      "label": "Slab area basis",
+      "section": "floors",
+      "question": "Which surface of a floor slab is measured?"
+    },
+    "slab_concrete_separate": {
+      "type": "boolean",
+      "value": true,
+      "label": "Slab concrete as own item",
+      "section": "floors",
+      "question": "Is the concrete in floor slabs measured as its own item (m³), besides the slab area (m²)?",
+      "help": "Reinforcement estimates for slabs are taken from this item."
+    },
+    "slab_concrete_layers": {
+      "type": "choice",
+      "value": "in_situ",
+      "options": [
+        "in_situ",
+        "all_concrete"
+      ],
+      "optionLabels": {
+        "in_situ": "Concrete layers, without screed and precast",
+        "all_concrete": "Every concrete layer, screed and precast included"
+      },
+      "label": "Layers counted as slab concrete",
+      "section": "floors",
+      "question": "Which layers of a floor build-up are the slab's in-situ concrete?",
+      "help": "Each layer is its area times its thickness; a slab of one layer counts its whole volume. Insulation, air gaps and blocks never count.",
+      "dependsOn": {
+        "param": "slab_concrete_separate",
+        "values": [
+          true
+        ]
+      }
+    },
+    "roof_surface": {
+      "setup": "roofs",
+      "type": "choice",
+      "value": "developed",
+      "options": [
+        "developed",
+        "footprint"
+      ],
+      "label": "Roof area basis",
+      "section": "roofs",
+      "question": "Is roof area measured along the slope or in plan?",
+      "optionLabels": {
+        "developed": "Along the slope (true area)",
+        "footprint": "In plan (horizontal projection)"
+      }
+    },
+    "roof_breakdown": {
+      "type": "choice",
+      "value": "element",
+      "options": [
+        "element",
+        "layer"
+      ],
+      "optionLabels": {
+        "element": "One line per roof type",
+        "layer": "One line per roof layer (membrane, insulation, deck…)"
+      },
+      "label": "Roof lines",
+      "section": "roofs",
+      "question": "Is a roof one item, or is each layer of its build-up measured separately?"
+    },
+    "stairs_measure": {
+      "type": "choice",
+      "value": "count",
+      "options": [
+        "count",
+        "plan_area"
+      ],
+      "optionLabels": {
+        "count": "Number of stairs",
+        "plan_area": "Plan area (length x width)"
+      },
+      "label": "Stairs measured by",
+      "section": "stairs",
+      "question": "How are stairs measured?"
+    },
+    "railing_measure": {
+      "type": "choice",
+      "value": "length",
+      "options": [
+        "length",
+        "count"
+      ],
+      "optionLabels": {
+        "length": "Length",
+        "count": "Number of railings"
+      },
+      "label": "Railings measured by",
+      "section": "stairs",
+      "question": "How are railings and balustrades measured?"
+    },
+    "railing_basis": {
+      "type": "choice",
+      "value": "overall",
+      "options": [
+        "overall",
+        "axis"
+      ],
+      "optionLabels": {
+        "overall": "Overall length",
+        "axis": "Along the axis"
+      },
+      "label": "Railing length",
+      "section": "stairs",
+      "question": "Which length of a railing is measured?",
+      "dependsOn": {
+        "param": "railing_measure",
+        "values": [
+          "length"
+        ]
+      }
+    },
+    "paint_walls": {
+      "type": "boolean",
+      "value": true,
+      "label": "Paint to walls",
+      "section": "finishes",
+      "question": "Do you measure painting to plasterboard wall surfaces?"
+    },
+    "finish_openings": {
+      "type": "choice",
+      "value": "as_walls",
+      "options": [
+        "as_walls",
+        "own"
+      ],
+      "optionLabels": {
+        "as_walls": "By the same rule as the walls",
+        "own": "By a rule of their own"
+      },
+      "label": "Openings in wall finishes",
+      "section": "finishes",
+      "question": "Are openings deducted from wall finishes (paint) by the same rule as from the walls?",
+      "help": "Default: the same rule as the walls (Openings section). Finishes are measured on each face that carries them.",
+      "dependsOn": {
+        "param": "paint_walls",
+        "values": [
+          true
+        ]
+      }
+    },
+    "finish_opening_mode": {
+      "type": "choice",
+      "value": "all",
+      "options": [
+        "none",
+        "all",
+        "over_threshold",
+        "excess_only",
+        "per_element_sum"
+      ],
+      "optionLabels": {
+        "none": "Never deduct openings",
+        "all": "Deduct every opening",
+        "over_threshold": "Deduct openings larger than a size, in full",
+        "excess_only": "Deduct only the part of each opening above a size",
+        "per_element_sum": "Deduct all openings if together they exceed a size"
+      },
+      "label": "Finish opening deduction",
+      "section": "finishes",
+      "question": "Which openings are deducted from wall finishes?",
+      "dependsOn": {
+        "param": "finish_openings",
+        "values": [
+          "own"
+        ]
+      }
+    },
+    "finish_opening_threshold": {
+      "type": "number",
+      "value": 0,
+      "unit": "m2",
+      "label": "Finish opening size limit",
+      "section": "finishes",
+      "question": "What is the size limit for deducting openings from wall finishes?",
+      "help": "In m² when compared by area, in m when compared by width.",
+      "dependsOn": {
+        "param": "finish_opening_mode",
+        "values": [
+          "over_threshold",
+          "excess_only",
+          "per_element_sum"
+        ]
+      }
+    },
+    "finish_opening_compare_by": {
+      "type": "choice",
+      "value": "area",
+      "options": [
+        "area",
+        "width"
+      ],
+      "optionLabels": {
+        "area": "The opening's area",
+        "width": "The opening's width"
+      },
+      "label": "Finish opening size measured by",
+      "section": "finishes",
+      "question": "Is the finish size limit about an opening's area or its width?",
+      "dependsOn": {
+        "param": "finish_opening_mode",
+        "values": [
+          "over_threshold",
+          "excess_only",
+          "per_element_sum"
+        ]
+      }
+    },
+    "finish_add_reveals": {
+      "type": "boolean",
+      "value": false,
+      "label": "Add reveals to finishes",
+      "section": "finishes",
+      "question": "When an opening is deducted from a wall finish, are its reveals (the sides of the opening) finished too?",
+      "help": "Each finished face adds the reveals at half the opening's depth (the frame taken as central), so a wall finished on both faces adds each reveal once.",
+      "dependsOn": {
+        "param": "paint_walls",
+        "values": [
+          true
+        ]
+      }
+    },
+    "paint_ceilings": {
+      "type": "boolean",
+      "value": false,
+      "label": "Paint to ceilings",
+      "section": "finishes",
+      "question": "Do you measure painting to ceilings as its own item?"
+    },
+    "skirting": {
+      "type": "boolean",
+      "value": false,
+      "label": "Skirting",
+      "section": "finishes",
+      "question": "Do you measure skirting along floor finishes?",
+      "help": "Taken from modelled floor coverings. Models that put floor finishes in slab layers give no skirting."
+    },
+    "skirting_formula": {
+      "type": "formula",
+      "unit": "m",
+      "label": "Formula: skirting",
+      "section": "finishes",
+      "value": "src.perimeter - SUM(src.openings.width WHERE kind = \"door\")",
+      "choices": [
+        {
+          "label": "Perimeter less door openings",
+          "value": "src.perimeter - SUM(src.openings.width WHERE kind = \"door\")"
+        },
+        {
+          "label": "Full perimeter, doors not deducted",
+          "value": "perimeter"
+        }
+      ],
+      "question": "How do you calculate skirting length?",
+      "variables": "The floor covering: perimeter, openings (doors with their width), net area",
+      "help": "Default: the perimeter of the floor finish less door openings.",
+      "dependsOn": {
+        "param": "skirting",
+        "values": [
+          true
+        ]
+      }
+    },
+    "finishes_by_type": {
+      "type": "boolean",
+      "value": true,
+      "label": "Finishes by type",
+      "section": "finishes",
+      "question": "Are finishes (ceilings, floor and wall coverings) split by their type name?",
+      "help": "No: one line per kind of finish (ceiling, flooring…) whatever its type."
+    },
+    "steel_mass_basis": {
+      "type": "choice",
+      "value": "nominal_per_length",
+      "options": [
+        "nominal_per_length",
+        "volume_density",
+        "reported"
+      ],
+      "label": "Steel mass basis",
+      "section": "steel",
+      "question": "How is the weight of steel sections found?",
+      "optionLabels": {
+        "nominal_per_length": "Length x nominal kg/m of the section",
+        "volume_density": "Volume x density",
+        "reported": "Weight given in the model"
+      }
+    },
+    "steel_density": {
+      "type": "number",
+      "value": 7850,
+      "unit": "kg/m3",
+      "label": "Steel density",
+      "section": "steel",
+      "question": "What steel density do you use?"
+    },
+    "linear_basis": {
+      "type": "choice",
+      "value": "axis",
+      "options": [
+        "axis",
+        "overall",
+        "clear"
+      ],
+      "label": "Length basis for beams/columns",
+      "section": "steel",
+      "question": "Which length is measured for beams, columns and other members?",
+      "optionLabels": {
+        "axis": "Along the axis",
+        "overall": "Overall length incl. overlaps",
+        "clear": "Clear span between supports"
+      }
+    },
+    "members_measure": {
+      "type": "choice",
+      "value": "length",
+      "options": [
+        "length",
+        "count",
+        "volume"
+      ],
+      "optionLabels": {
+        "length": "Length",
+        "count": "Number of members",
+        "volume": "Volume (m³)"
+      },
+      "label": "Other members measured by",
+      "section": "steel",
+      "question": "How are beams, columns and members that are not steel (timber, concrete) measured?"
+    },
+    "include_mep": {
+      "type": "boolean",
+      "value": true,
+      "label": "Include services",
+      "section": "mep",
+      "question": "Are building services (pipes, ducts, cables, fixtures) part of this BoQ?",
+      "help": "Often they are priced in a separate MEP bill, or measured from the MEP model."
+    },
+    "pipe_basis": {
+      "type": "choice",
+      "value": "axis",
+      "options": [
+        "axis",
+        "overall"
+      ],
+      "optionLabels": {
+        "axis": "Along the axis (centreline)",
+        "overall": "Overall length"
+      },
+      "label": "Pipe length basis",
+      "section": "mep",
+      "question": "Which length of pipes, ducts and cables is measured?",
+      "dependsOn": {
+        "param": "include_mep",
+        "values": [
+          true
+        ]
+      }
+    },
+    "pipe_allowance": {
+      "type": "number",
+      "value": 1,
+      "label": "Allowance for fittings",
+      "section": "mep",
+      "question": "Do you add an allowance for fittings to pipe and duct lengths? In percent; 0 = none.",
+      "asPercent": true,
+      "dependsOn": {
+        "param": "include_mep",
+        "values": [
+          true
+        ]
+      }
+    },
+    "include_prelims": {
+      "type": "boolean",
+      "value": true,
+      "label": "Include preliminaries",
+      "section": "prelims",
+      "question": "Does the BoQ include preliminaries (site setup, scaffolding)?",
+      "help": "These lines have no model behind them; the quantity is entered by the user."
+    },
+    "include_provisional": {
+      "type": "boolean",
+      "value": true,
+      "label": "Include provisional sums",
+      "section": "prelims",
+      "question": "Does the BoQ include provisional sums (e.g. landscaping)?"
+    },
+    "include_furniture": {
+      "type": "boolean",
+      "value": false,
+      "label": "Include loose furniture",
+      "section": "scope",
+      "question": "Is loose furniture included in the BoQ?"
+    },
+    "include_proxies": {
+      "setup": "skip",
+      "type": "boolean",
+      "value": false,
+      "label": "Count unknown objects",
+      "section": "scope",
+      "question": "Are unclassified model objects (proxies) counted as items?",
+      "help": "No (default): each kind of unclassified object becomes a question (not blocking), where it can be measured by any rule or left out. Yes: each one is counted as an item."
+    },
+    "include_non_physical": {
+      "setup": "skip",
+      "type": "boolean",
+      "value": false,
+      "label": "Count marker objects",
+      "section": "scope",
+      "question": "Are objects with a non-physical material (origin and georeference markers, zone volumes) counted?",
+      "help": "No: they are left out and listed as excluded. Authoring tools add them for placement and display only."
+    },
+    "renovation_scope": {
+      "type": "choice",
+      "value": "all",
+      "options": [
+        "all",
+        "new_work"
+      ],
+      "optionLabels": {
+        "all": "Everything in the model, whatever its status",
+        "new_work": "New work only: existing and demolished elements are left out"
+      },
+      "label": "Renovation scope",
+      "section": "scope",
+      "question": "Does this BoQ cover everything in the model, or only new work (renovation)?",
+      "help": "Uses each element's status in the model (the IFC Status property, or Revit phases). Elements left out are not measured and not asked about; the log counts them."
+    },
+    "measure_demolition": {
+      "type": "boolean",
+      "value": false,
+      "label": "Measure demolition",
+      "section": "scope",
+      "question": "Are elements marked for demolition measured as demolition items?",
+      "help": "One line per element type: m³ where the element has a volume, otherwise a count.",
+      "dependsOn": {
+        "param": "renovation_scope",
+        "values": [
+          "new_work"
+        ]
+      }
+    },
+    "room_finishes": {
+      "type": "boolean",
+      "value": false,
+      "label": "Finishes room by room",
+      "section": "finishes",
+      "question": "Do you measure floor, ceiling and wall finishes and skirting room by room, from the rooms (IFC spaces)?",
+      "help": "Floor and ceiling area, wall area less the doors and windows in its walls, perimeter less door widths. Uses the IFC space quantities if the file has them, else the room solid. Usually instead of finishes from modelled coverings, not as well."
+    },
+    "room_column_mode": {
+      "type": "choice",
+      "value": "none",
+      "options": [
+        "none",
+        "all",
+        "over_threshold"
+      ],
+      "optionLabels": {
+        "none": "Not deducted",
+        "all": "All columns deducted",
+        "over_threshold": "Columns larger than a size limit deducted"
+      },
+      "label": "Columns in rooms",
+      "section": "finishes",
+      "question": "When finishes are measured room by room, is the plan area of columns standing in a room deducted from its floor and ceiling?",
+      "dependsOn": {
+        "param": "room_finishes",
+        "values": [
+          true
+        ]
+      }
+    },
+    "room_column_threshold": {
+      "type": "number",
+      "value": 0,
+      "unit": "m2",
+      "min": 0,
+      "label": "Column size limit",
+      "section": "finishes",
+      "question": "Above which plan area are columns deducted?",
+      "dependsOn": {
+        "param": "room_column_mode",
+        "values": [
+          "over_threshold"
+        ]
+      }
+    },
+    "measure_terrain": {
+      "type": "boolean",
+      "value": false,
+      "label": "Terrain and planting by area",
+      "section": "general",
+      "question": "Should terrain and planting (IfcGeographicElement, and Revit building pads) be measured by their area?",
+      "help": "Off: they are counted with the other components, and a Revit building pad (a slab of the Revit family \"Pad\") is a floor slab. On: each is measured by its plan area (the surface looking up, projected), for grass, soil or paving modelled as terrain and for building pads.",
+      "setup": "skip"
+    }
+  },
+  "items": [
+    {
+      "id": "walls",
+      "label": "Walls",
+      "family": "planar",
+      "match": {
+        "ifcClass": "IfcWall"
+      },
+      "quantity": {
+        "kind": "choose",
+        "pick": {
+          "param": "wall_unit"
+        },
+        "options": {
+          "area": {
+            "kind": "area",
+            "surface": {
+              "param": "wall_surface"
+            },
+            "start": "gross",
+            "deductions": [
+              {
+                "what": "openings",
+                "mode": {
+                  "param": "wall_opening_mode"
+                },
+                "threshold": {
+                  "param": "wall_opening_threshold"
+                },
+                "compareBy": {
+                  "param": "opening_compare_by"
+                }
+              }
+            ]
+          },
+          "volume": {
+            "kind": "volume",
+            "start": "gross",
+            "deductions": [
+              {
+                "what": "openings",
+                "mode": {
+                  "param": "wall_opening_mode"
+                },
+                "threshold": {
+                  "param": "wall_opening_threshold"
+                },
+                "compareBy": {
+                  "param": "opening_compare_by"
+                }
+              },
+              {
+                "what": "recesses",
+                "mode": {
+                  "param": "wall_recess_mode"
+                },
+                "threshold": {
+                  "param": "wall_recess_threshold"
+                },
+                "compareBy": "area"
+              }
+            ]
+          },
+          "volume_from_thickness": {
+            "kind": "when",
+            "if": "thickness >= p.masonry_volume_from",
+            "then": {
+              "kind": "volume",
+              "start": "gross",
+              "deductions": [
+                {
+                  "what": "openings",
+                  "mode": {
+                    "param": "wall_opening_mode"
+                  },
+                  "threshold": {
+                    "param": "wall_opening_threshold"
+                  },
+                  "compareBy": {
+                    "param": "opening_compare_by"
+                  }
+                },
+                {
+                  "what": "recesses",
+                  "mode": {
+                    "param": "wall_recess_mode"
+                  },
+                  "threshold": {
+                    "param": "wall_recess_threshold"
+                  },
+                  "compareBy": "area"
+                }
+              ]
+            },
+            "else": {
+              "kind": "area",
+              "surface": {
+                "param": "wall_surface"
+              },
+              "start": "gross",
+              "deductions": [
+                {
+                  "what": "openings",
+                  "mode": {
+                    "param": "wall_opening_mode"
+                  },
+                  "threshold": {
+                    "param": "wall_opening_threshold"
+                  },
+                  "compareBy": {
+                    "param": "opening_compare_by"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "lineKey": [
+        "type_name",
+        "is_external",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Wall{expr: IF(type_name = NULL, \"\", \", \" + type_name)}, {thickness*1000} mm{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "wall"
+      ]
+    },
+    {
+      "id": "curtain-walls",
+      "label": "Curtain walls",
+      "family": "assembly",
+      "match": {
+        "ifcClass": "IfcCurtainWall"
+      },
+      "quantity": {
+        "kind": "area",
+        "surface": "main",
+        "start": "net"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Curtain wall{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "wall",
+        "facade"
+      ]
+    },
+    {
+      "id": "plates",
+      "label": "Plates, panels and building element parts",
+      "family": "planar",
+      "match": {
+        "all": [
+          {
+            "ifcClass": [
+              "IfcPlate",
+              "IfcBuildingElementPart"
+            ]
+          },
+          {
+            "not": {
+              "field": "material",
+              "op": "under",
+              "value": "metal.steel"
+            }
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "area",
+        "surface": "main",
+        "start": "net"
+      },
+      "lineKey": [
+        "ifc_class",
+        "type_name",
+        "material",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "{expr: LABEL(ifc_class)}{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ]
+    },
+    {
+      "id": "slabs",
+      "label": "Floors and slabs",
+      "family": "planar",
+      "match": {
+        "all": [
+          {
+            "ifcClass": "IfcSlab"
+          },
+          {
+            "expr": "NOT (p.measure_terrain AND family_name = \"Pad\")"
+          },
+          {
+            "field": "predefined_type",
+            "op": "neq",
+            "value": "ROOF"
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "area",
+        "surface": {
+          "param": "slab_surface"
+        },
+        "start": "gross",
+        "deductions": [
+          {
+            "what": "openings",
+            "mode": {
+              "param": "slab_opening_mode"
+            },
+            "threshold": {
+              "param": "slab_opening_threshold"
+            },
+            "compareBy": "area"
+          },
+          {
+            "what": "embedded",
+            "mode": {
+              "param": "deduct_embedded"
+            },
+            "threshold": {
+              "param": "embedded_threshold"
+            },
+            "compareBy": "area"
+          }
+        ]
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Slab{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "slab"
+      ]
+    },
+    {
+      "id": "slab-concrete",
+      "label": "Concrete in slabs",
+      "family": "planar",
+      "match": {
+        "all": [
+          {
+            "ifcClass": "IfcSlab"
+          },
+          {
+            "expr": "NOT (p.measure_terrain AND family_name = \"Pad\")"
+          },
+          {
+            "expr": "COUNT(layers WHERE UNDER(material, \"concrete\") AND (p.slab_concrete_layers = \"all_concrete\" OR (NOT UNDER(material, \"concrete.screed\") AND NOT UNDER(material, \"concrete.precast\")))) > 0 OR (COUNT(layers) = 0 AND UNDER(material, \"concrete\") AND (p.slab_concrete_layers = \"all_concrete\" OR (NOT UNDER(material, \"concrete.screed\") AND NOT UNDER(material, \"concrete.precast\"))))"
+          }
+        ]
+      },
+      "breakdown": "layer",
+      "partFilter": "UNDER(material, \"concrete\") AND (p.slab_concrete_layers = \"all_concrete\" OR (NOT UNDER(material, \"concrete.screed\") AND NOT UNDER(material, \"concrete.precast\")))",
+      "quantity": {
+        "kind": "volume",
+        "start": "net"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "In-situ concrete{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "concrete"
+      ],
+      "tags": [
+        "concrete"
+      ],
+      "enabled": {
+        "param": "slab_concrete_separate"
+      }
+    },
+    {
+      "id": "roofs",
+      "label": "Roofs",
+      "family": "assembly",
+      "match": {
+        "any": [
+          {
+            "ifcClass": "IfcRoof"
+          },
+          {
+            "field": "predefined_type",
+            "op": "eq",
+            "value": "ROOF"
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "area",
+        "surface": {
+          "param": "roof_surface"
+        },
+        "start": "net"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.roof_breakdown = \"layer\", material, \"\")",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Roof{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.roof_breakdown = \"layer\", \", layer \" + material, \"\")}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "roof"
+      ],
+      "breakdown": {
+        "param": "roof_breakdown"
+      }
+    },
+    {
+      "id": "coverings",
+      "label": "Coverings: ceilings, floor finishes, cladding",
+      "family": "planar",
+      "match": {
+        "ifcClass": "IfcCovering"
+      },
+      "quantity": {
+        "kind": "area",
+        "surface": "main",
+        "start": "net"
+      },
+      "lineKey": [
+        "predefined_type",
+        "IF(p.finishes_by_type, type_name, \"\")",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "{expr: COALESCE(predefined_type, LABEL(ifc_class))}{expr: IF(p.finishes_by_type AND type_name != NULL, \", \" + type_name, \"\")}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "finish"
+      ],
+      "tags": [
+        "finish"
+      ]
+    },
+    {
+      "id": "footings",
+      "label": "Footings and piles",
+      "family": "volumetric",
+      "match": {
+        "ifcClass": [
+          "IfcFooting",
+          "IfcPile"
+        ]
+      },
+      "quantity": {
+        "kind": "volume",
+        "start": "net"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Concrete foundation{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "onMissing": "ask",
+      "tags": [
+        "concrete",
+        "substructure"
+      ]
+    },
+    {
+      "id": "steel-sections",
+      "label": "Structural steel",
+      "family": "linear",
+      "match": {
+        "all": [
+          {
+            "ifcClass": [
+              "IfcBeam",
+              "IfcColumn",
+              "IfcMember",
+              "IfcPlate"
+            ]
+          },
+          {
+            "field": "material",
+            "op": "under",
+            "value": "metal.steel"
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "mass",
+        "basis": {
+          "param": "steel_mass_basis"
+        },
+        "density": {
+          "param": "steel_density"
+        },
+        "unit": "t"
+      },
+      "lineKey": [
+        "profile",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Structural steel {profile}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "onMissing": "ask",
+      "tags": [
+        "steel"
+      ]
+    },
+    {
+      "id": "columns-concrete",
+      "label": "Concrete columns",
+      "family": "linear",
+      "match": {
+        "all": [
+          {
+            "ifcClass": "IfcColumn"
+          },
+          {
+            "expr": "UNDER(material, \"concrete\")"
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "volume",
+        "start": "net"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Concrete columns{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "onMissing": "ask",
+      "tags": [
+        "concrete",
+        "frame"
+      ],
+      "enabled": {
+        "param": "concrete_frame_items"
+      }
+    },
+    {
+      "id": "beams-concrete",
+      "label": "Concrete beams",
+      "family": "linear",
+      "match": {
+        "all": [
+          {
+            "ifcClass": "IfcBeam"
+          },
+          {
+            "expr": "UNDER(material, \"concrete\")"
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "volume",
+        "start": "net"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Concrete beams{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "onMissing": "ask",
+      "tags": [
+        "concrete",
+        "frame"
+      ],
+      "enabled": {
+        "param": "concrete_frame_items"
+      }
+    },
+    {
+      "id": "linear-other",
+      "label": "Other beams, columns, members",
+      "family": "linear",
+      "match": {
+        "all": [
+          {
+            "ifcClass": [
+              "IfcBeam",
+              "IfcColumn",
+              "IfcMember"
+            ]
+          },
+          {
+            "not": {
+              "field": "material",
+              "op": "under",
+              "value": "metal.steel"
+            }
+          },
+          {
+            "not": {
+              "expr": "UNDER(material, \"concrete\") AND p.concrete_frame_items"
+            }
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "choose",
+        "pick": {
+          "param": "members_measure"
+        },
+        "options": {
+          "length": {
+            "kind": "length",
+            "basis": {
+              "param": "linear_basis"
+            }
+          },
+          "count": {
+            "kind": "count"
+          },
+          "volume": {
+            "kind": "volume",
+            "start": "net"
+          }
+        }
+      },
+      "lineKey": [
+        "ifc_class",
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "{expr: LABEL(ifc_class)}{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ]
+    },
+    {
+      "id": "windows",
+      "label": "Windows",
+      "family": "countable",
+      "match": {
+        "ifcClass": "IfcWindow"
+      },
+      "quantity": {
+        "kind": "choose",
+        "pick": {
+          "param": "window_measure"
+        },
+        "options": {
+          "count": {
+            "kind": "count"
+          },
+          "area": {
+            "kind": "formula",
+            "expr": "width * height",
+            "unit": "m2"
+          },
+          "perimeter": {
+            "kind": "formula",
+            "expr": "2 * (width + height)",
+            "unit": "m"
+          }
+        }
+      },
+      "lineKey": [
+        "family_name",
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Window{expr: IF(family_name = NULL, \"\", \" \" + family_name)}{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "window"
+      ]
+    },
+    {
+      "id": "doors",
+      "label": "Doors",
+      "family": "countable",
+      "match": {
+        "ifcClass": "IfcDoor"
+      },
+      "quantity": {
+        "kind": "choose",
+        "pick": {
+          "param": "door_measure"
+        },
+        "options": {
+          "count": {
+            "kind": "count"
+          },
+          "area": {
+            "kind": "formula",
+            "expr": "width * height",
+            "unit": "m2"
+          }
+        }
+      },
+      "lineKey": [
+        "family_name",
+        "type_name",
+        "is_external",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Door{expr: IF(family_name = NULL, \"\", \" \" + family_name)}{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "door"
+      ]
+    },
+    {
+      "id": "railings",
+      "label": "Railings",
+      "family": "linear",
+      "match": {
+        "ifcClass": "IfcRailing"
+      },
+      "quantity": {
+        "kind": "choose",
+        "pick": {
+          "param": "railing_measure"
+        },
+        "options": {
+          "length": {
+            "kind": "length",
+            "basis": {
+              "param": "railing_basis"
+            }
+          },
+          "count": {
+            "kind": "count"
+          }
+        }
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Railing{expr: IF(type_name = NULL, \"\", \" \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "parts": "include"
+    },
+    {
+      "id": "stairs",
+      "label": "Stairs",
+      "family": "assembly",
+      "match": {
+        "ifcClass": [
+          "IfcStair",
+          "IfcRamp",
+          "IfcStairFlight",
+          "IfcRampFlight"
+        ]
+      },
+      "quantity": {
+        "kind": "choose",
+        "pick": {
+          "param": "stairs_measure"
+        },
+        "options": {
+          "count": {
+            "kind": "count"
+          },
+          "plan_area": {
+            "kind": "formula",
+            "expr": "length * width",
+            "unit": "m2"
+          }
+        }
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Stair{expr: IF(type_name = NULL, \"\", \" \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ]
+    },
+    {
+      "id": "rebar",
+      "label": "Modelled reinforcement",
+      "family": "reinforcement",
+      "match": {
+        "ifcClass": [
+          "IfcReinforcingBar",
+          "IfcReinforcingMesh"
+        ]
+      },
+      "quantity": {
+        "kind": "mass",
+        "basis": "volume_density",
+        "density": {
+          "param": "steel_density"
+        },
+        "unit": "t"
+      },
+      "lineKey": [
+        "bar_diameter",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Reinforcement, dia {bar_diameter*1000} mm{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "rebar"
+      ]
+    },
+    {
+      "id": "pipes",
+      "label": "Pipes, ducts, cables",
+      "family": "linear",
+      "match": {
+        "ifcClass": [
+          "IfcPipeSegment",
+          "IfcDuctSegment",
+          "IfcCableSegment",
+          "IfcCableCarrierSegment",
+          "IfcFlowSegment"
+        ]
+      },
+      "quantity": {
+        "kind": "length",
+        "basis": {
+          "param": "pipe_basis"
+        }
+      },
+      "lineKey": [
+        "ifc_class",
+        "system",
+        "nominal_size",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "{expr: LABEL(ifc_class)}{expr: IF(nominal_size = NULL, \"\", \" \" + nominal_size)}{expr: IF(system = NULL, \"\", \", system \" + system)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "mep"
+      ],
+      "factor": {
+        "param": "pipe_allowance"
+      },
+      "enabled": {
+        "param": "include_mep"
+      }
+    },
+    {
+      "id": "mep-items",
+      "label": "Fittings, terminals, equipment",
+      "family": "countable",
+      "match": {
+        "all": [
+          {
+            "family": "countable"
+          },
+          {
+            "not": {
+              "ifcClass": "IfcBuildingElementProxy"
+            }
+          }
+        ]
+      },
+      "partFilter": "discipline = \"mep\"",
+      "quantity": {
+        "kind": "count"
+      },
+      "lineKey": [
+        "ifc_class",
+        "predefined_type",
+        "nominal_size",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "{expr: LABEL(ifc_class)}{expr: IF(predefined_type = NULL OR predefined_type = \"NOTDEFINED\" OR predefined_type = \"USERDEFINED\", \"\", \", \" + LOWER(LABEL(predefined_type)))}{expr: IF(nominal_size = NULL, \"\", \", \" + nominal_size)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "mep"
+      ],
+      "enabled": {
+        "param": "include_mep"
+      }
+    },
+    {
+      "id": "furniture",
+      "label": "Furniture and fittings",
+      "family": "countable",
+      "match": {
+        "ifcClass": [
+          "IfcFurnishingElement",
+          "IfcFurniture"
+        ]
+      },
+      "quantity": {
+        "kind": "count"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "{expr: COALESCE(type_name, LABEL(ifc_class))}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "enabled": {
+        "param": "include_furniture"
+      }
+    },
+    {
+      "id": "earthworks-modelled",
+      "label": "Modelled earthworks",
+      "family": "volumetric",
+      "match": {
+        "ifcClass": [
+          "IfcEarthworksFill",
+          "IfcEarthworksCut",
+          "IfcReinforcedSoil"
+        ]
+      },
+      "quantity": {
+        "kind": "volume",
+        "start": "net"
+      },
+      "lineKey": [
+        "ifc_class",
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Earthworks{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "earthworks",
+        "external"
+      ]
+    },
+    {
+      "id": "courses",
+      "label": "Pavement courses",
+      "family": "planar",
+      "match": {
+        "ifcClass": [
+          "IfcCourse",
+          "IfcPavement"
+        ]
+      },
+      "quantity": {
+        "kind": "area",
+        "surface": "main",
+        "start": "net"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Course{expr: IF(type_name = NULL, \"\", \", \" + type_name)}, {thickness*1000} mm{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "pavement",
+        "external"
+      ]
+    },
+    {
+      "id": "surface-features",
+      "label": "Surface features and markings",
+      "family": "planar",
+      "match": {
+        "ifcClass": "IfcSurfaceFeature"
+      },
+      "quantity": {
+        "kind": "area",
+        "surface": "main",
+        "start": "net"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Surface feature{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "finish"
+      ],
+      "tags": [
+        "pavement",
+        "external"
+      ]
+    },
+    {
+      "id": "kerbs-rails",
+      "label": "Kerbs and rails",
+      "family": "linear",
+      "match": {
+        "ifcClass": [
+          "IfcKerb",
+          "IfcRail"
+        ]
+      },
+      "quantity": {
+        "kind": "length",
+        "basis": {
+          "param": "linear_basis"
+        }
+      },
+      "lineKey": [
+        "ifc_class",
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "{expr: LABEL(ifc_class)}{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ],
+      "tags": [
+        "external"
+      ]
+    },
+    {
+      "id": "terrain",
+      "label": "Terrain and planting",
+      "family": "countable",
+      "enabled": {
+        "param": "measure_terrain"
+      },
+      "match": {
+        "any": [
+          {
+            "ifcClass": [
+              "IfcGeographicElement"
+            ]
+          },
+          {
+            "all": [
+              {
+                "ifcClass": "IfcSlab"
+              },
+              {
+                "expr": "p.measure_terrain AND family_name = \"Pad\""
+              }
+            ]
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "formula",
+        "expr": "footprint_area",
+        "unit": "m2"
+      },
+      "lineKey": [
+        "ifc_class",
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "{expr: LABEL(ifc_class)}{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "onMissing": "flag",
+      "claims": [
+        "body"
+      ]
+    },
+    {
+      "id": "other-components",
+      "label": "Other components",
+      "family": "countable",
+      "match": {
+        "all": [
+          {
+            "ifcClass": [
+              "IfcChimney",
+              "IfcDiscreteAccessory",
+              "IfcMechanicalFastener",
+              "IfcFastener",
+              "IfcBearing",
+              "IfcSign",
+              "IfcTrackElement",
+              "IfcGeographicElement"
+            ]
+          },
+          {
+            "expr": "NOT (p.measure_terrain AND ifc_class = \"IfcGeographicElement\")"
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "count"
+      },
+      "lineKey": [
+        "ifc_class",
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "{expr: LABEL(ifc_class)}{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "body"
+      ]
+    },
+    {
+      "id": "non-physical",
+      "label": "Markers and display objects",
+      "family": "countable",
+      "match": {
+        "field": "material",
+        "op": "under",
+        "value": "non_physical"
+      },
+      "quantity": {
+        "kind": "count"
+      },
+      "lineKey": [
+        "type_name"
+      ],
+      "description": "Marker object{expr: IF(type_name = NULL, \"\", \" \" + type_name)}",
+      "enabled": {
+        "param": "include_non_physical"
+      }
+    },
+    {
+      "id": "room-floors",
+      "label": "Floor finishes by room",
+      "family": "space",
+      "match": {
+        "ifcClass": "IfcSpace"
+      },
+      "quantity": {
+        "kind": "area",
+        "surface": "main",
+        "start": "gross",
+        "unit": "m2",
+        "deductions": [
+          {
+            "what": "embedded",
+            "mode": {
+              "param": "room_column_mode"
+            },
+            "threshold": {
+              "param": "room_column_threshold"
+            },
+            "compareBy": "area"
+          }
+        ]
+      },
+      "lineKey": [
+        "space_type",
+        "IF(space_type = null, type_name, \"\")",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Floor finish, {expr: COALESCE(space_type, type_name, name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "floor_finish"
+      ],
+      "tags": [
+        "finish",
+        "room"
+      ],
+      "enabled": {
+        "param": "room_finishes"
+      }
+    },
+    {
+      "id": "room-ceilings",
+      "label": "Ceiling finishes by room",
+      "family": "space",
+      "match": {
+        "ifcClass": "IfcSpace"
+      },
+      "quantity": {
+        "kind": "formula",
+        "unit": "m2",
+        "expr": "ceiling_area - COALESCE(SUM(embedded.area WHERE p.room_column_mode = \"all\" OR (p.room_column_mode = \"over_threshold\" AND area > p.room_column_threshold)), 0)"
+      },
+      "lineKey": [
+        "space_type",
+        "IF(space_type = null, type_name, \"\")",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Ceiling finish, {expr: COALESCE(space_type, type_name, name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "ceiling_finish"
+      ],
+      "tags": [
+        "finish",
+        "room"
+      ],
+      "enabled": {
+        "param": "room_finishes"
+      }
+    },
+    {
+      "id": "room-walls",
+      "label": "Wall finishes by room",
+      "family": "space",
+      "match": {
+        "ifcClass": "IfcSpace"
+      },
+      "quantity": {
+        "kind": "formula",
+        "expr": "wall_area_net",
+        "unit": "m2"
+      },
+      "lineKey": [
+        "space_type",
+        "IF(space_type = null, type_name, \"\")",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Wall finish, {expr: COALESCE(space_type, type_name, name)}, less openings{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "wall_finish"
+      ],
+      "tags": [
+        "finish",
+        "room"
+      ],
+      "enabled": {
+        "param": "room_finishes"
+      }
+    },
+    {
+      "id": "room-skirting",
+      "label": "Skirting by room",
+      "family": "space",
+      "match": {
+        "ifcClass": "IfcSpace"
+      },
+      "quantity": {
+        "kind": "formula",
+        "expr": "skirting_length",
+        "unit": "m"
+      },
+      "lineKey": [
+        "space_type",
+        "IF(space_type = null, type_name, \"\")",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Skirting, {expr: COALESCE(space_type, type_name, name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "claims": [
+        "skirting"
+      ],
+      "tags": [
+        "finish",
+        "room"
+      ],
+      "enabled": {
+        "param": "room_finishes"
+      }
+    },
+    {
+      "id": "demolition",
+      "label": "Demolition",
+      "scope": "out",
+      "match": {
+        "field": "status",
+        "op": "eq",
+        "value": "demolish"
+      },
+      "quantity": {
+        "kind": "when",
+        "if": "net_volume > 0",
+        "then": {
+          "kind": "volume",
+          "start": "net"
+        },
+        "else": {
+          "kind": "count"
+        }
+      },
+      "lineKey": [
+        "ifc_class",
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Demolition{expr: IF(type_name = NULL, \"\", \", \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "tags": [
+        "demolition"
+      ],
+      "enabled": {
+        "param": "measure_demolition"
+      }
+    },
+    {
+      "id": "unmatched-proxies",
+      "label": "Unknown objects",
+      "match": {
+        "all": [
+          {
+            "any": [
+              {
+                "ifcClass": "IfcBuildingElementProxy"
+              },
+              {
+                "field": "ifc_class",
+                "op": "eq",
+                "value": "IfcBuiltElement"
+              }
+            ]
+          },
+          {
+            "not": {
+              "field": "material",
+              "op": "under",
+              "value": "non_physical"
+            }
+          }
+        ]
+      },
+      "quantity": {
+        "kind": "count"
+      },
+      "lineKey": [
+        "type_name",
+        "IF(p.lines_by_storey, storey, \"\")"
+      ],
+      "description": "Unclassified object{expr: IF(type_name = NULL, \"\", \" \" + type_name)}{expr: IF(p.lines_by_storey, \", \" + storey, \"\")}",
+      "onMissing": "ask",
+      "enabled": {
+        "param": "include_proxies"
+      },
+      "whenDisabled": "ask"
+    },
+    {
+      "id": "paint-walls",
+      "label": "Paint to plasterboard",
+      "family": "planar",
+      "match": {
+        "all": [
+          {
+            "ifcClass": "IfcWall"
+          },
+          {
+            "expr": "COUNT(layers WHERE UNDER(material, \"board.plasterboard\")) > 0 OR (COUNT(layers) = 0 AND UNDER(material, \"board.plasterboard\"))"
+          }
+        ]
+      },
+      "breakdown": "face",
+      "partFilter": "UNDER(layer_material, \"board.plasterboard\")",
+      "quantity": {
+        "kind": "choose",
+        "pick": {
+          "param": "finish_openings"
+        },
+        "options": {
+          "as_walls": {
+            "kind": "area",
+            "surface": "main",
+            "start": "gross",
+            "deductions": [
+              {
+                "what": "openings",
+                "mode": {
+                  "param": "wall_opening_mode"
+                },
+                "threshold": {
+                  "param": "wall_opening_threshold"
+                },
+                "compareBy": {
+                  "param": "opening_compare_by"
+                },
+                "addReveals": {
+                  "param": "finish_add_reveals"
+                }
+              }
+            ]
+          },
+          "own": {
+            "kind": "area",
+            "surface": "main",
+            "start": "gross",
+            "deductions": [
+              {
+                "what": "openings",
+                "mode": {
+                  "param": "finish_opening_mode"
+                },
+                "threshold": {
+                  "param": "finish_opening_threshold"
+                },
+                "compareBy": {
+                  "param": "finish_opening_compare_by"
+                },
+                "addReveals": {
+                  "param": "finish_add_reveals"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "description": "Paint to plasterboard wall surfaces",
+      "lineKey": [
+        "element_type"
+      ],
+      "claims": [
+        "paint"
+      ],
+      "tags": [
+        "finish"
+      ],
+      "enabled": {
+        "param": "paint_walls"
+      }
+    }
+  ],
+  "derived": [
+    {
+      "id": "formwork-walls",
+      "label": "Formwork to concrete walls",
+      "from": [
+        "walls"
+      ],
+      "scope": "element",
+      "where": "UNDER(src.material, \"concrete\")",
+      "quantity": {
+        "param": "formwork_walls_formula"
+      },
+      "unit": "m2",
+      "description": "Formwork to walls, both faces",
+      "tags": [
+        "formwork"
+      ],
+      "lineKey": [],
+      "factor": {
+        "param": "formwork_factor"
+      },
+      "enabled": {
+        "param": "formwork_separate"
+      }
+    },
+    {
+      "id": "formwork-slab-edges",
+      "label": "Slab edge formwork",
+      "from": [
+        "slab-concrete"
+      ],
+      "scope": "element",
+      "quantity": {
+        "param": "formwork_slab_edges_formula"
+      },
+      "unit": "m2",
+      "description": "Edge formwork to slabs",
+      "tags": [
+        "formwork"
+      ],
+      "factor": {
+        "param": "formwork_factor"
+      },
+      "enabled": {
+        "param": "formwork_separate"
+      }
+    },
+    {
+      "id": "formwork-footings",
+      "label": "Formwork to footings",
+      "from": [
+        "footings"
+      ],
+      "scope": "element",
+      "quantity": {
+        "param": "formwork_footings_formula"
+      },
+      "unit": "m2",
+      "description": "Formwork to sides of foundations",
+      "onMissing": "flag",
+      "tags": [
+        "formwork"
+      ],
+      "factor": {
+        "param": "formwork_factor"
+      },
+      "enabled": {
+        "param": "formwork_separate"
+      }
+    },
+    {
+      "id": "formwork-columns",
+      "label": "Formwork to concrete columns",
+      "from": [
+        "columns-concrete"
+      ],
+      "scope": "element",
+      "quantity": {
+        "param": "formwork_columns_formula"
+      },
+      "unit": "m2",
+      "description": "Formwork to columns",
+      "onMissing": "flag",
+      "tags": [
+        "formwork"
+      ],
+      "factor": {
+        "param": "formwork_factor"
+      },
+      "enabled": {
+        "param": "formwork_separate"
+      }
+    },
+    {
+      "id": "formwork-beams",
+      "label": "Formwork to concrete beams",
+      "from": [
+        "beams-concrete"
+      ],
+      "scope": "element",
+      "quantity": {
+        "param": "formwork_beams_formula"
+      },
+      "unit": "m2",
+      "description": "Formwork to beams",
+      "onMissing": "flag",
+      "tags": [
+        "formwork"
+      ],
+      "factor": {
+        "param": "formwork_factor"
+      },
+      "enabled": {
+        "param": "formwork_separate"
+      }
+    },
+    {
+      "id": "rebar-estimate-slabs",
+      "label": "Reinforcement estimate, slabs",
+      "from": [
+        "slab-concrete"
+      ],
+      "scope": "line",
+      "quantity": "src.qty * p.rebar_slab_kg_m3 / 1000",
+      "unit": "t",
+      "description": "Reinforcement to slabs (estimated)",
+      "enabled": {
+        "param": "rebar_estimates"
+      },
+      "tags": [
+        "rebar",
+        "estimate"
+      ],
+      "where": "p.rebar_slab_kg_m3 > 0"
+    },
+    {
+      "id": "rebar-estimate-walls",
+      "label": "Reinforcement estimate, walls",
+      "from": [
+        "walls"
+      ],
+      "scope": "element",
+      "where": "UNDER(src.material, \"concrete\") AND p.rebar_wall_kg_m3 > 0",
+      "quantity": "src.net_volume * p.rebar_wall_kg_m3 / 1000",
+      "unit": "t",
+      "description": "Reinforcement to concrete walls (estimated)",
+      "enabled": {
+        "param": "rebar_estimates"
+      },
+      "tags": [
+        "rebar",
+        "estimate"
+      ],
+      "lineKey": []
+    },
+    {
+      "id": "rebar-estimate-footings",
+      "label": "Reinforcement estimate, footings",
+      "from": [
+        "footings"
+      ],
+      "scope": "line",
+      "where": "p.rebar_footing_kg_m3 > 0",
+      "quantity": "src.qty * p.rebar_footing_kg_m3 / 1000",
+      "unit": "t",
+      "description": "Reinforcement to footings (estimated)",
+      "enabled": {
+        "param": "rebar_estimates"
+      },
+      "tags": [
+        "rebar",
+        "estimate"
+      ],
+      "lineKey": []
+    },
+    {
+      "id": "rebar-estimate-frames",
+      "label": "Reinforcement estimate, columns and beams",
+      "from": [
+        "columns-concrete",
+        "beams-concrete"
+      ],
+      "scope": "line",
+      "where": "p.rebar_frame_kg_m3 > 0",
+      "quantity": "src.qty * p.rebar_frame_kg_m3 / 1000",
+      "unit": "t",
+      "description": "Reinforcement to columns and beams (estimated)",
+      "enabled": {
+        "param": "rebar_estimates"
+      },
+      "tags": [
+        "rebar",
+        "estimate"
+      ],
+      "lineKey": []
+    },
+    {
+      "id": "excavation-footings",
+      "label": "Excavation for footings",
+      "from": [
+        "footings"
+      ],
+      "scope": "element",
+      "quantity": {
+        "param": "excavation_formula"
+      },
+      "unit": "m3",
+      "description": "Excavation for foundations",
+      "enabled": {
+        "param": "excavation"
+      },
+      "tags": [
+        "earthworks"
+      ],
+      "lineKey": []
+    },
+    {
+      "id": "blinding-footings",
+      "label": "Blinding under footings",
+      "from": [
+        "footings"
+      ],
+      "scope": "element",
+      "quantity": "src.length * src.width * p.blinding_thickness",
+      "unit": "m3",
+      "description": "Blinding concrete under foundations, {p.blinding_thickness*1000} mm",
+      "enabled": {
+        "param": "blinding"
+      },
+      "tags": [
+        "concrete",
+        "earthworks"
+      ],
+      "lineKey": []
+    },
+    {
+      "id": "hardcore-slabs",
+      "label": "Hardcore under ground slabs",
+      "from": [
+        "slabs"
+      ],
+      "scope": "element",
+      "where": "src.storey_elevation <= 0",
+      "quantity": "src.net_area * p.hardcore_thickness",
+      "unit": "m3",
+      "description": "Hardcore bed under ground slabs, {p.hardcore_thickness*1000} mm",
+      "enabled": {
+        "param": "hardcore"
+      },
+      "tags": [
+        "earthworks"
+      ],
+      "lineKey": []
+    },
+    {
+      "id": "paint-ceilings",
+      "label": "Paint to ceilings",
+      "from": [
+        "coverings"
+      ],
+      "scope": "line",
+      "where": "predefined_type = \"CEILING\"",
+      "quantity": "src.qty",
+      "unit": "m2",
+      "description": "Paint to ceilings",
+      "enabled": {
+        "param": "paint_ceilings"
+      },
+      "tags": [
+        "finish"
+      ],
+      "lineKey": []
+    },
+    {
+      "id": "skirting",
+      "label": "Skirting",
+      "from": [
+        "coverings"
+      ],
+      "scope": "element",
+      "where": "src.predefined_type = \"FLOORING\"",
+      "quantity": {
+        "param": "skirting_formula"
+      },
+      "unit": "m",
+      "description": "Skirting",
+      "enabled": {
+        "param": "skirting"
+      },
+      "tags": [
+        "finish"
+      ],
+      "lineKey": []
+    }
+  ],
+  "manual": [
+    {
+      "id": "prelims-site-setup",
+      "kind": "preliminary",
+      "description": "Site setup and welfare",
+      "unit": "item",
+      "enabled": {
+        "param": "include_prelims"
+      }
+    },
+    {
+      "id": "prelims-scaffolding",
+      "kind": "preliminary",
+      "description": "Scaffolding",
+      "unit": "item",
+      "enabled": {
+        "param": "include_prelims"
+      }
+    },
+    {
+      "id": "ps-landscaping",
+      "kind": "provisional_sum",
+      "description": "Landscaping (provisional)",
+      "unit": "sum",
+      "enabled": {
+        "param": "include_provisional"
+      }
+    }
+  ],
+  "lineKeyWords": {
+    "is_external": {
+      "value": "{IF(value, \"external\", \"internal\")}",
+      "none": "external or internal not stated"
+    },
+    "thickness": {
+      "value": "{value*1000} mm"
+    }
+  }
+}

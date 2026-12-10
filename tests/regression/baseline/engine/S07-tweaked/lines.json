@@ -1,0 +1,578 @@
+[
+ {
+  "key": "prelims-site-setup",
+  "ruleId": "prelims-site-setup",
+  "description": "Site setup and welfare",
+  "unit": "item",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "demo-trades": "00"
+  },
+  "elements": 0
+ },
+ {
+  "key": "prelims-scaffolding",
+  "ruleId": "prelims-scaffolding",
+  "description": "Scaffolding",
+  "unit": "item",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "demo-trades": "00"
+  },
+  "elements": 0
+ },
+ {
+  "key": "ps-landscaping",
+  "ruleId": "ps-landscaping",
+  "description": "Landscaping (provisional)",
+  "unit": "sum",
+  "quantity": null,
+  "source": "flagged",
+  "codes": {
+   "demo-trades": "00"
+  },
+  "elements": 0
+ },
+ {
+  "key": "walls | CL_W1 | True |  | m2",
+  "ruleId": "walls",
+  "description": "Wall, CL_W1, 280 mm",
+  "unit": "m2",
+  "quantity": 227.71,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 6
+ },
+ {
+  "key": "walls | Foundation - 300mm Concrete | True |  | m2",
+  "ruleId": "walls",
+  "description": "Wall, Foundation - 300mm Concrete, 300 mm",
+  "unit": "m2",
+  "quantity": 30.85,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "walls | Retaining - 300mm Concrete | True |  | m2",
+  "ruleId": "walls",
+  "description": "Wall, Retaining - 300mm Concrete, 300 mm",
+  "unit": "m2",
+  "quantity": 193.08,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 10
+ },
+ {
+  "key": "slabs | 150mm Foundation Slab |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, 150mm Foundation Slab",
+  "unit": "m2",
+  "quantity": 123.39,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "slabs | 600 x 600 x 900mm |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, 600 x 600 x 900mm",
+  "unit": "m2",
+  "quantity": 3.96,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 11
+ },
+ {
+  "key": "slabs | Concrete-Domestic 425mm |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Concrete-Domestic 425mm",
+  "unit": "m2",
+  "quantity": 38.46,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "slabs | Insitu Concrete 225mm |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Insitu Concrete 225mm",
+  "unit": "m2",
+  "quantity": 96.25,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 2
+ },
+ {
+  "key": "slab-concrete | 150mm Foundation Slab |  | m3",
+  "ruleId": "slab-concrete",
+  "description": "In-situ concrete, 150mm Foundation Slab",
+  "unit": "m3",
+  "quantity": 18.51,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "slab-concrete | 600 x 600 x 900mm |  | m3",
+  "ruleId": "slab-concrete",
+  "description": "In-situ concrete, 600 x 600 x 900mm",
+  "unit": "m3",
+  "quantity": 1.19,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 11
+ },
+ {
+  "key": "slab-concrete | Concrete-Domestic 425mm |  | m3",
+  "ruleId": "slab-concrete",
+  "description": "In-situ concrete, Concrete-Domestic 425mm",
+  "unit": "m3",
+  "quantity": 6.73,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "slab-concrete | Insitu Concrete 225mm |  | m3",
+  "ruleId": "slab-concrete",
+  "description": "In-situ concrete, Insitu Concrete 225mm",
+  "unit": "m3",
+  "quantity": 16.84,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 2
+ },
+ {
+  "key": "columns-concrete | M_1000 |  | m3",
+  "ruleId": "columns-concrete",
+  "description": "Concrete columns, M_1000",
+  "unit": "m3",
+  "quantity": 4.1,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-walls | m2",
+  "ruleId": "formwork-walls",
+  "description": "Formwork to walls, both faces",
+  "unit": "m2",
+  "quantity": 903.29,
+  "source": "derived",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 17
+ },
+ {
+  "key": "formwork-slab-edges | slab-concrete | 150mm Foundation Slab |  | m3 | m2",
+  "ruleId": "formwork-slab-edges",
+  "description": "Edge formwork to slabs, 150mm Foundation Slab",
+  "unit": "m2",
+  "quantity": 9.61,
+  "source": "derived",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-slab-edges | slab-concrete | 600 x 600 x 900mm |  | m3 | m2",
+  "ruleId": "formwork-slab-edges",
+  "description": "Edge formwork to slabs, 600 x 600 x 900mm",
+  "unit": "m2",
+  "quantity": 7.92,
+  "source": "derived",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 11
+ },
+ {
+  "key": "formwork-slab-edges | slab-concrete | Concrete-Domestic 425mm |  | m3 | m2",
+  "ruleId": "formwork-slab-edges",
+  "description": "Edge formwork to slabs, Concrete-Domestic 425mm",
+  "unit": "m2",
+  "quantity": 4.34,
+  "source": "derived",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "formwork-slab-edges | slab-concrete | Insitu Concrete 225mm |  | m3 | m2",
+  "ruleId": "formwork-slab-edges",
+  "description": "Edge formwork to slabs, Insitu Concrete 225mm",
+  "unit": "m2",
+  "quantity": 14.31,
+  "source": "derived",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 2
+ },
+ {
+  "key": "formwork-columns | columns-concrete | M_1000 |  | m3 | m2",
+  "ruleId": "formwork-columns",
+  "description": "Formwork to columns",
+  "unit": "m2",
+  "quantity": 18.06,
+  "source": "derived",
+  "codes": {
+   "demo-trades": "01"
+  },
+  "elements": 1
+ },
+ {
+  "key": "walls | Interior - 165 Partition (1-hr) | False |  | m2",
+  "ruleId": "walls",
+  "description": "Wall, Interior - 165 Partition (1-hr), 165.1 mm",
+  "unit": "m2",
+  "quantity": 17.25,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "03"
+  },
+  "elements": 3
+ },
+ {
+  "key": "walls | Interior - Partition | False |  | m2",
+  "ruleId": "walls",
+  "description": "Wall, Interior - Partition, 120 mm",
+  "unit": "m2",
+  "quantity": 190.98,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "03"
+  },
+  "elements": 14
+ },
+ {
+  "key": "paint-walls | wall.partition | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces, Partition",
+  "unit": "m2",
+  "quantity": 416.46,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "03"
+  },
+  "elements": 34
+ },
+ {
+  "key": "roofs | SG Metal Panels roof |  |  | m2",
+  "ruleId": "roofs",
+  "description": "Roof, SG Metal Panels roof",
+  "unit": "m2",
+  "quantity": 173.14,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "04"
+  },
+  "elements": 1
+ },
+ {
+  "key": "windows | M_Skylight | 1180 x 1170mm |  | m2",
+  "ruleId": "windows",
+  "description": "Window M_Skylight, 1180 x 1170mm",
+  "unit": "m2",
+  "quantity": 0.89,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "04"
+  },
+  "elements": 2
+ },
+ {
+  "key": "windows | Single Window | Standard |  | m2",
+  "ruleId": "windows",
+  "description": "Window Single Window, Standard",
+  "unit": "m2",
+  "quantity": 60.75,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "04"
+  },
+  "elements": 15
+ },
+ {
+  "key": "doors | M_Double-Flush | 1730 x 2134mm | None |  | nr",
+  "ruleId": "doors",
+  "description": "Door M_Double-Flush, 1730 x 2134mm",
+  "unit": "nr",
+  "quantity": 1.0,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "04"
+  },
+  "elements": 1
+ },
+ {
+  "key": "doors | Pocket_Slider_Door_5851 | 2.027 x 0.945 | False |  | nr",
+  "ruleId": "doors",
+  "description": "Door Pocket_Slider_Door_5851, 2.027 x 0.945",
+  "unit": "nr",
+  "quantity": 3.0,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "04"
+  },
+  "elements": 3
+ },
+ {
+  "key": "doors | Single-Flush | 800 x 2100 | False |  | nr",
+  "ruleId": "doors",
+  "description": "Door Single-Flush, 800 x 2100",
+  "unit": "nr",
+  "quantity": 7.0,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "04"
+  },
+  "elements": 7
+ },
+ {
+  "key": "stairs | Stair |  | nr",
+  "ruleId": "stairs",
+  "description": "Stair Stair",
+  "unit": "nr",
+  "quantity": 3.0,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "04"
+  },
+  "elements": 3
+ },
+ {
+  "key": "slabs | 600mm Diameter |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, 600mm Diameter",
+  "unit": "m2",
+  "quantity": 0.78,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "05"
+  },
+  "elements": 11
+ },
+ {
+  "key": "steel-sections | L127X127X9.5 |  | t",
+  "ruleId": "steel-sections",
+  "description": "Structural steel L127X127X9.5",
+  "unit": "t",
+  "quantity": 0.16,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "05"
+  },
+  "elements": 2
+ },
+ {
+  "key": "railings | SH_1100mm |  | m",
+  "ruleId": "railings",
+  "description": "Railing SH_1100mm",
+  "unit": "m",
+  "quantity": 66.61,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "05"
+  },
+  "elements": 10
+ },
+ {
+  "key": "slabs | Generic 150mm |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Generic 150mm",
+  "unit": "m2",
+  "quantity": 123.91,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "06"
+  },
+  "elements": 2
+ },
+ {
+  "key": "slabs | Generic 300 |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Generic 300",
+  "unit": "m2",
+  "quantity": 109.49,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "06"
+  },
+  "elements": 2
+ },
+ {
+  "key": "coverings | CEILING | 3000 x 3000mm Grid |  | m2",
+  "ruleId": "coverings",
+  "description": "CEILING, 3000 x 3000mm Grid",
+  "unit": "m2",
+  "quantity": 154.3,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "06"
+  },
+  "elements": 2
+ },
+ {
+  "key": "paint-walls | None | m2",
+  "ruleId": "paint-walls",
+  "description": "Paint to plasterboard wall surfaces",
+  "unit": "m2",
+  "quantity": 281.87,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "06"
+  },
+  "elements": 12
+ },
+ {
+  "key": "roofs | Warm Roof - Timber |  |  | m2",
+  "ruleId": "roofs",
+  "description": "Roof, Warm Roof - Timber",
+  "unit": "m2",
+  "quantity": 70.79,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "07"
+  },
+  "elements": 1
+ },
+ {
+  "key": "walls | Cavity wall_sliders | False |  | m2",
+  "ruleId": "walls",
+  "description": "Wall, Cavity wall_sliders, 280 mm",
+  "unit": "m2",
+  "quantity": 10.12,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "walls | SIP 202mm Wall - conc clad | True |  | m2",
+  "ruleId": "walls",
+  "description": "Wall, SIP 202mm Wall - conc clad, 202 mm",
+  "unit": "m2",
+  "quantity": 118.28,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "99"
+  },
+  "elements": 4
+ },
+ {
+  "key": "walls | Wall - Timber Clad | True |  | m2",
+  "ruleId": "walls",
+  "description": "Wall, Wall - Timber Clad, 202 mm, external",
+  "unit": "m2",
+  "quantity": 120.71,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "99"
+  },
+  "elements": 7
+ },
+ {
+  "key": "walls | Wall - Timber Clad | None |  | m2",
+  "ruleId": "walls",
+  "description": "Wall, Wall - Timber Clad, 202 mm, external or internal not stated",
+  "unit": "m2",
+  "quantity": 42.75,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "curtain-walls | SH_Curtain wall |  | m2",
+  "ruleId": "curtain-walls",
+  "description": "Curtain wall, SH_Curtain wall",
+  "unit": "m2",
+  "quantity": 132.53,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "99"
+  },
+  "elements": 9
+ },
+ {
+  "key": "slabs | Pad 2 |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Pad 2",
+  "unit": "m2",
+  "quantity": 436.76,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "99"
+  },
+  "elements": 2
+ },
+ {
+  "key": "slabs | Timber Suspended Floor |  | m2",
+  "ruleId": "slabs",
+  "description": "Slab, Timber Suspended Floor",
+  "unit": "m2",
+  "quantity": 74.22,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "99"
+  },
+  "elements": 1
+ },
+ {
+  "key": "mep-items | IfcDistributionElement | None | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Distribution element",
+  "unit": "nr",
+  "quantity": 9.0,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "99"
+  },
+  "elements": 9
+ },
+ {
+  "key": "mep-items | IfcLightFixture | NOTDEFINED | None |  | nr",
+  "ruleId": "mep-items",
+  "description": "Light fixture",
+  "unit": "nr",
+  "quantity": 10.0,
+  "source": "measured",
+  "codes": {
+   "demo-trades": "99"
+  },
+  "elements": 10
+ }
+]

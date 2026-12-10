@@ -1,0 +1,3871 @@
+[
+ {
+  "id": "alignment:architecture|structure",
+  "kind": "alignment",
+  "blocking": true,
+  "code": "question.alignment",
+  "params": {
+   "reference": "architecture",
+   "model": "structure",
+   "method": "globalIds",
+   "dx": -19.824,
+   "dy": -18.808,
+   "dz": -0.8,
+   "rotation": 37.0,
+   "rotated": true,
+   "distance": 27.338,
+   "pairs": 24,
+   "agree": 16,
+   "residual": 0.0,
+   "examples": [
+    "1bOeIks4fCNAuMrZZw4iq$",
+    "1bOeIks4fCNAuMrZZw4ir1",
+    "1bOeIks4fCNAuMrZZw4is$",
+    "1bOeIks4fCNAuMrZZw4isb",
+    "1bOeIks4fCNAuMrZZw4isd"
+   ],
+   "affected": 3
+  },
+  "message": "The structure model is not where the architecture model is: 16 of 24 elements both contain under one GlobalId agree, moving structure by (-19.824, -18.808, -0.8) m and turning it 37 degrees about the vertical puts it on architecture. Align them for the checks between models (ownership, overlaps, duplicates, openings, rooms)? The models themselves are not moved. Aligned, 3 elements one model has in the other's place are counted once, not twice: the lines listed change. Unanswered, they are compared as modelled.",
+  "suggestion": "keep",
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ],
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "align",
+     "label": "Align structure to architecture for the checks",
+     "recommended": true
+    },
+    {
+     "value": "keep",
+     "label": "Compare them as modelled"
+    }
+   ]
+  },
+  "guids": [
+   "3lIj7B0LnBjf0mvxk2zuuc",
+   "0NWseyvsH7_gBW225aGtwW",
+   "0NWseyvsH7_gBW225aGtx$"
+  ],
+  "affectedLines": [
+   {
+    "key": "columns-concrete | M_1000 |  | m3",
+    "description": "Concrete columns, M_1000",
+    "unit": "m3",
+    "quantity": 4.1
+   },
+   {
+    "key": "formwork-columns | columns-concrete | M_1000 |  | m3 | m2",
+    "description": "Formwork to columns, M_1000",
+    "unit": "m2",
+    "quantity": 18.97
+   },
+   {
+    "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
+    "description": "Concrete, 280 mm (normal height)",
+    "unit": "m2",
+    "quantity": 197.53
+   }
+  ],
+  "affectedLineCount": 3
+ },
+ {
+  "id": "duplicate_conflict:0NWseyvsH7_gBW225aGtZP",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "0NWseyvsH7_gBW225aGtZP"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "Insitu Concrete",
+   "ifcClass": "IfcSlab",
+   "guid": "0NWseyvsH7_gBW225aGtZP",
+   "fields": [
+    "type",
+    "material",
+    "thickness",
+    "volume"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcSlab",
+     "typeName": "Concrete-Domestic 425mm",
+     "material": "Concrete, Cast In Situ",
+     "thickness": 0.425,
+     "volume": 16.3455,
+     "area": 38.46,
+     "length": 6.41
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcSlab",
+     "typeName": "Insitu Concrete",
+     "material": "Concrete - Rough",
+     "thickness": 0.55,
+     "volume": 21.153,
+     "area": 38.46,
+     "length": 6.41
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcSlab 'Insitu Concrete' (0NWseyvsH7_gBW225aGtZP) is in 2 models under one GlobalId, and the copies differ in type, material, thickness, volume: architecture 'Concrete-Domestic 425mm', 'Concrete, Cast In Situ', 0.425 m, 16.346 m3; structure 'Insitu Concrete', 'Concrete - Rough', 0.55 m, 21.153 m3. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | Insitu Concrete |  | m3",
+    "description": "In-situ concrete, Insitu Concrete",
+    "unit": "m3",
+    "quantity": 35.94
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | Insitu Concrete |  | m3 | m2",
+    "description": "Edge formwork to slabs, Insitu Concrete",
+    "unit": "m2",
+    "quantity": 19.12
+   },
+   {
+    "key": "slabs | Insitu Concrete |  | m2",
+    "description": "Slab, Insitu Concrete",
+    "unit": "m2",
+    "quantity": 143.78
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1bOeIks4fCNAuMrZZw4iq$",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4iq$"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "600mm Diameter",
+   "ifcClass": "IfcSlab",
+   "guid": "1bOeIks4fCNAuMrZZw4iq$",
+   "fields": [
+    "material"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Metal - Steel - 345 MPa",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Concrete - Cast-in-Place Concrete",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcSlab '600mm Diameter' (1bOeIks4fCNAuMrZZw4iq$) is in 2 models under one GlobalId, and the copies differ in material: architecture 'Metal - Steel - 345 MPa'; structure 'Concrete - Cast-in-Place Concrete'. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 600mm Diameter |  | m3",
+    "description": "In-situ concrete, 600mm Diameter",
+    "unit": "m3",
+    "quantity": 7.21
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600mm Diameter |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 100.97
+   },
+   {
+    "key": "slabs | 600mm Diameter |  | m2",
+    "description": "Slab, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 1.41
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1bOeIks4fCNAuMrZZw4ito",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4ito"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "600mm Diameter",
+   "ifcClass": "IfcSlab",
+   "guid": "1bOeIks4fCNAuMrZZw4ito",
+   "fields": [
+    "material"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Metal - Steel - 345 MPa",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Concrete - Cast-in-Place Concrete",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcSlab '600mm Diameter' (1bOeIks4fCNAuMrZZw4ito) is in 2 models under one GlobalId, and the copies differ in material: architecture 'Metal - Steel - 345 MPa'; structure 'Concrete - Cast-in-Place Concrete'. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 600mm Diameter |  | m3",
+    "description": "In-situ concrete, 600mm Diameter",
+    "unit": "m3",
+    "quantity": 7.21
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600mm Diameter |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 100.97
+   },
+   {
+    "key": "slabs | 600mm Diameter |  | m2",
+    "description": "Slab, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 1.41
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1bOeIks4fCNAuMrZZw4it1",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4it1"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "600mm Diameter",
+   "ifcClass": "IfcSlab",
+   "guid": "1bOeIks4fCNAuMrZZw4it1",
+   "fields": [
+    "material"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Metal - Steel - 345 MPa",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Concrete - Cast-in-Place Concrete",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcSlab '600mm Diameter' (1bOeIks4fCNAuMrZZw4it1) is in 2 models under one GlobalId, and the copies differ in material: architecture 'Metal - Steel - 345 MPa'; structure 'Concrete - Cast-in-Place Concrete'. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 600mm Diameter |  | m3",
+    "description": "In-situ concrete, 600mm Diameter",
+    "unit": "m3",
+    "quantity": 7.21
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600mm Diameter |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 100.97
+   },
+   {
+    "key": "slabs | 600mm Diameter |  | m2",
+    "description": "Slab, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 1.41
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1bOeIks4fCNAuMrZZw4isz",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4isz"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "600mm Diameter",
+   "ifcClass": "IfcSlab",
+   "guid": "1bOeIks4fCNAuMrZZw4isz",
+   "fields": [
+    "material"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Metal - Steel - 345 MPa",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Concrete - Cast-in-Place Concrete",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcSlab '600mm Diameter' (1bOeIks4fCNAuMrZZw4isz) is in 2 models under one GlobalId, and the copies differ in material: architecture 'Metal - Steel - 345 MPa'; structure 'Concrete - Cast-in-Place Concrete'. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 600mm Diameter |  | m3",
+    "description": "In-situ concrete, 600mm Diameter",
+    "unit": "m3",
+    "quantity": 7.21
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600mm Diameter |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 100.97
+   },
+   {
+    "key": "slabs | 600mm Diameter |  | m2",
+    "description": "Slab, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 1.41
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1bOeIks4fCNAuMrZZw4isf",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4isf"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "600mm Diameter",
+   "ifcClass": "IfcSlab",
+   "guid": "1bOeIks4fCNAuMrZZw4isf",
+   "fields": [
+    "material"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Metal - Steel - 345 MPa",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Concrete - Cast-in-Place Concrete",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcSlab '600mm Diameter' (1bOeIks4fCNAuMrZZw4isf) is in 2 models under one GlobalId, and the copies differ in material: architecture 'Metal - Steel - 345 MPa'; structure 'Concrete - Cast-in-Place Concrete'. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 600mm Diameter |  | m3",
+    "description": "In-situ concrete, 600mm Diameter",
+    "unit": "m3",
+    "quantity": 7.21
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600mm Diameter |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 100.97
+   },
+   {
+    "key": "slabs | 600mm Diameter |  | m2",
+    "description": "Slab, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 1.41
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1bOeIks4fCNAuMrZZw4isb",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4isb"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "600mm Diameter",
+   "ifcClass": "IfcSlab",
+   "guid": "1bOeIks4fCNAuMrZZw4isb",
+   "fields": [
+    "material"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Metal - Steel - 345 MPa",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Concrete - Cast-in-Place Concrete",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcSlab '600mm Diameter' (1bOeIks4fCNAuMrZZw4isb) is in 2 models under one GlobalId, and the copies differ in material: architecture 'Metal - Steel - 345 MPa'; structure 'Concrete - Cast-in-Place Concrete'. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 600mm Diameter |  | m3",
+    "description": "In-situ concrete, 600mm Diameter",
+    "unit": "m3",
+    "quantity": 7.21
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600mm Diameter |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 100.97
+   },
+   {
+    "key": "slabs | 600mm Diameter |  | m2",
+    "description": "Slab, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 1.41
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1bOeIks4fCNAuMrZZw4ivo",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4ivo"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "600mm Diameter",
+   "ifcClass": "IfcSlab",
+   "guid": "1bOeIks4fCNAuMrZZw4ivo",
+   "fields": [
+    "material"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Metal - Steel - 345 MPa",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Concrete - Cast-in-Place Concrete",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcSlab '600mm Diameter' (1bOeIks4fCNAuMrZZw4ivo) is in 2 models under one GlobalId, and the copies differ in material: architecture 'Metal - Steel - 345 MPa'; structure 'Concrete - Cast-in-Place Concrete'. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 600mm Diameter |  | m3",
+    "description": "In-situ concrete, 600mm Diameter",
+    "unit": "m3",
+    "quantity": 7.21
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600mm Diameter |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 100.97
+   },
+   {
+    "key": "slabs | 600mm Diameter |  | m2",
+    "description": "Slab, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 1.41
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1bOeIks4fCNAuMrZZw4ivk",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4ivk"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "600mm Diameter",
+   "ifcClass": "IfcSlab",
+   "guid": "1bOeIks4fCNAuMrZZw4ivk",
+   "fields": [
+    "material"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Metal - Steel - 345 MPa",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcSlab",
+     "typeName": "600mm Diameter",
+     "material": "Concrete - Cast-in-Place Concrete",
+     "thickness": 6.002,
+     "volume": 0.424234,
+     "area": 0.070676,
+     "length": 0.296307
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcSlab '600mm Diameter' (1bOeIks4fCNAuMrZZw4ivk) is in 2 models under one GlobalId, and the copies differ in material: architecture 'Metal - Steel - 345 MPa'; structure 'Concrete - Cast-in-Place Concrete'. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 600mm Diameter |  | m3",
+    "description": "In-situ concrete, 600mm Diameter",
+    "unit": "m3",
+    "quantity": 7.21
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600mm Diameter |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 100.97
+   },
+   {
+    "key": "slabs | 600mm Diameter |  | m2",
+    "description": "Slab, 600mm Diameter",
+    "unit": "m2",
+    "quantity": 1.41
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1cCK8nA61FduUezO75i8dB",
+  "kind": "duplicate_conflict",
+  "blocking": true,
+  "guids": [
+   "1cCK8nA61FduUezO75i8dB"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "Insitu Concrete 250mm",
+   "ifcClass": "IfcSlab",
+   "guid": "1cCK8nA61FduUezO75i8dB",
+   "fields": [
+    "type",
+    "material",
+    "thickness",
+    "volume"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcSlab",
+     "typeName": "Insitu Concrete 225mm",
+     "material": "Concrete, Cast In Situ",
+     "thickness": 0.225,
+     "volume": 15.767905,
+     "area": 70.079577,
+     "length": 24.41
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcSlab",
+     "typeName": "Insitu Concrete 250mm",
+     "material": "Concrete - Rough",
+     "thickness": 0.45,
+     "volume": 31.53327,
+     "area": 70.073933,
+     "length": 24.41
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcSlab 'Insitu Concrete 250mm' (1cCK8nA61FduUezO75i8dB) is in 2 models under one GlobalId, and the copies differ in type, material, thickness, volume: architecture 'Insitu Concrete 225mm', 'Concrete, Cast In Situ', 0.225 m, 15.768 m3; structure 'Insitu Concrete 250mm', 'Concrete - Rough', 0.45 m, 31.533 m3. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | Insitu Concrete 250mm |  | m3",
+    "description": "In-situ concrete, Insitu Concrete 250mm",
+    "unit": "m3",
+    "quantity": 17.52
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | Insitu Concrete 250mm |  | m3 | m2",
+    "description": "Edge formwork to slabs, Insitu Concrete 250mm",
+    "unit": "m2",
+    "quantity": 13.96
+   },
+   {
+    "key": "slabs | Insitu Concrete 250mm |  | m2",
+    "description": "Slab, Insitu Concrete 250mm",
+    "unit": "m2",
+    "quantity": 70.07
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:0NWseyvsH7_gBW225aGtuD",
+  "kind": "duplicate_conflict",
+  "blocking": true,
+  "guids": [
+   "0NWseyvsH7_gBW225aGtuD"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "CL_W1",
+   "ifcClass": "IfcWall",
+   "guid": "0NWseyvsH7_gBW225aGtuD",
+   "fields": [
+    "volume",
+    "area"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcWall",
+     "typeName": "CL_W1",
+     "material": "CL Concrete_ panels",
+     "thickness": 0.28,
+     "volume": 6.801273,
+     "area": 24.291615,
+     "length": 9.908063
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcWall",
+     "typeName": "CL_W1",
+     "material": "CL Concrete_ panels",
+     "thickness": 0.28,
+     "volume": 12.67058,
+     "area": 45.25207,
+     "length": 9.6281
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcWall 'CL_W1' (0NWseyvsH7_gBW225aGtuD) is in 2 models under one GlobalId, and the copies differ in volume, area: architecture 6.801 m3, 24.292 m2; structure 12.671 m3, 45.252 m2. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | True | concrete | 0.28 | above limit | m2",
+    "description": "Concrete, 280 mm (above limit)",
+    "unit": "m2",
+    "quantity": 257.98
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:0NWseyvsH7_gBW225aGtyM",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "0NWseyvsH7_gBW225aGtyM"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "CL_W1",
+   "ifcClass": "IfcWall",
+   "guid": "0NWseyvsH7_gBW225aGtyM",
+   "fields": [
+    "type",
+    "material",
+    "volume",
+    "area",
+    "length"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcWall",
+     "typeName": "Foundation - 300mm Concrete",
+     "material": "Concrete, Cast In Situ",
+     "thickness": 0.3,
+     "volume": 9.061988,
+     "area": 30.853025000000002,
+     "length": 9.013898
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcWall",
+     "typeName": "CL_W1",
+     "material": "CL Concrete_ panels",
+     "thickness": 0.28,
+     "volume": 10.045914,
+     "area": 37.949669,
+     "length": 8.05157
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcWall 'CL_W1' (0NWseyvsH7_gBW225aGtyM) is in 2 models under one GlobalId, and the copies differ in type, material, volume, area, length: architecture 'Foundation - 300mm Concrete', 'Concrete, Cast In Situ', 9.062 m3, 30.853 m2, 9.014 m; structure 'CL_W1', 'CL Concrete_ panels', 10.046 m3, 37.95 m2, 8.052 m. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | True | concrete | 0.28 | above limit | m2",
+    "description": "Concrete, 280 mm (above limit)",
+    "unit": "m2",
+    "quantity": 257.98
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1RUi90wQT3ihQ$96bMNGiu",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1RUi90wQT3ihQ$96bMNGiu"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "CL_W1",
+   "ifcClass": "IfcWall",
+   "guid": "1RUi90wQT3ihQ$96bMNGiu",
+   "fields": [
+    "volume",
+    "area"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcWall",
+     "typeName": "CL_W1",
+     "material": "CL Concrete_ panels",
+     "thickness": 0.28,
+     "volume": 10.2522,
+     "area": 36.615,
+     "length": 24.41
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcWall",
+     "typeName": "CL_W1",
+     "material": "CL Concrete_ panels",
+     "thickness": 0.28,
+     "volume": 8.20176,
+     "area": 29.292,
+     "length": 24.41
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcWall 'CL_W1' (1RUi90wQT3ihQ$96bMNGiu) is in 2 models under one GlobalId, and the copies differ in volume, area: architecture 10.252 m3, 36.615 m2; structure 8.202 m3, 29.292 m2. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
+    "description": "Concrete, 280 mm (normal height)",
+    "unit": "m2",
+    "quantity": 197.53
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1RUi90wQT3ihQ$96bMNGvH",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1RUi90wQT3ihQ$96bMNGvH"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "CL_W1",
+   "ifcClass": "IfcWall",
+   "guid": "1RUi90wQT3ihQ$96bMNGvH",
+   "fields": [
+    "volume",
+    "area"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcWall",
+     "typeName": "CL_W1",
+     "material": "CL Concrete_ panels",
+     "thickness": 0.28,
+     "volume": 2.686892,
+     "area": 9.5960415,
+     "length": 6.503023
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcWall",
+     "typeName": "CL_W1",
+     "material": "CL Concrete_ panels",
+     "thickness": 0.28,
+     "volume": 2.221753,
+     "area": 7.9348335,
+     "length": 6.718023
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcWall 'CL_W1' (1RUi90wQT3ihQ$96bMNGvH) is in 2 models under one GlobalId, and the copies differ in volume, area: architecture 2.687 m3, 9.596 m2; structure 2.222 m3, 7.935 m2. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
+    "description": "Concrete, 280 mm (normal height)",
+    "unit": "m2",
+    "quantity": 197.53
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "duplicate_conflict:1RUi90wQT3ihQ$96bMNGrh",
+  "kind": "duplicate_conflict",
+  "blocking": false,
+  "guids": [
+   "1RUi90wQT3ihQ$96bMNGrh"
+  ],
+  "occurrences": 1,
+  "code": "question.duplicate_conflict",
+  "params": {
+   "name": "CL_W1",
+   "ifcClass": "IfcWall",
+   "guid": "1RUi90wQT3ihQ$96bMNGrh",
+   "fields": [
+    "length"
+   ],
+   "copies": [
+    {
+     "model": "architecture",
+     "ifcClass": "IfcWall",
+     "typeName": "CL_W1",
+     "material": "CL Concrete_ panels",
+     "thickness": 0.28,
+     "volume": 7.7322,
+     "area": 27.615,
+     "length": 18.41
+    },
+    {
+     "model": "structure",
+     "ifcClass": "IfcWall",
+     "typeName": "CL_W1",
+     "material": "CL Concrete_ panels",
+     "thickness": 0.28,
+     "volume": 7.386288,
+     "area": 26.3796,
+     "length": 21.983
+    }
+   ],
+   "kept": "structure",
+   "count": 2
+  },
+  "message": "IfcWall 'CL_W1' (1RUi90wQT3ihQ$96bMNGrh) is in 2 models under one GlobalId, and the copies differ in length: architecture 18.41 m; structure 21.983 m. Which copy should be measured? Unanswered, the structure copy is used.",
+  "suggestion": "structure",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "architecture",
+     "label": "Use the architecture copy",
+     "recommended": false
+    },
+    {
+     "value": "structure",
+     "label": "Use the structure copy",
+     "recommended": true
+    }
+   ]
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
+    "description": "Concrete, 280 mm (normal height)",
+    "unit": "m2",
+    "quantity": 197.53
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "contradiction:material:IfcRoof:SG Metal Panels roof",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "2cgXCjpDT0ZxBvxMSr3pfm"
+  ],
+  "occurrences": 1,
+  "suggestion": "layers",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "layers",
+     "label": "Its own material (board.plasterboard, membrane, timber, timber.lumber)",
+     "recommended": true
+    },
+    {
+     "value": "name",
+     "label": "The type name's material (metal)",
+     "recommended": false
+    }
+   ]
+  },
+  "code": "question.contradiction_material",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcRoof",
+   "typeName": "SG Metal Panels roof",
+   "nameMaterial": "metal",
+   "materials": [
+    "board.plasterboard",
+    "membrane",
+    "timber",
+    "timber.lumber"
+   ]
+  },
+  "message": "1 x IfcRoof 'SG Metal Panels roof': the type name says metal, but its material is board.plasterboard, membrane, timber, timber.lumber. Until you answer, its own material is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "roofs | SG Metal Panels roof |  |  | m2",
+    "description": "Roof, SG Metal Panels roof",
+    "unit": "m2",
+    "quantity": 173.14
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "contradiction:area:IfcSlab:Pad 2",
+  "kind": "contradiction",
+  "blocking": true,
+  "guids": [
+   "3Pf5WxDcT7yf4sAHDxknUs",
+   "1ypci01sD9aQpE0S$W9jFF"
+  ],
+  "occurrences": 2,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the area stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the area measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 2,
+   "ifcClass": "IfcSlab",
+   "typeName": "Pad 2",
+   "quantity": "area",
+   "minDifference": -0.5338408260480733,
+   "maxDifference": -0.5216004011972449,
+   "reported": 320.539117,
+   "geometry": 149.42225,
+   "source": "Qto_SlabBaseQuantities.NetArea",
+   "unit": "m2",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "2 x IfcSlab 'Pad 2': the file gives the area as 320.539 m2; the geometry measures 149.422 m2 (-53%; -53% to -52% across the 2). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "slabs | Pad 2 |  | m2",
+    "description": "Slab, Pad 2",
+    "unit": "m2",
+    "quantity": 436.76
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "contradiction:thickness:IfcSlab:600 x 600 x 900mm",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "1bOeIks4fCNAuMrZZw4irh",
+   "1bOeIks4fCNAuMrZZw4irN",
+   "1bOeIks4fCNAuMrZZw4ir1",
+   "1bOeIks4fCNAuMrZZw4itq",
+   "1bOeIks4fCNAuMrZZw4it3",
+   "1bOeIks4fCNAuMrZZw4is$",
+   "1bOeIks4fCNAuMrZZw4ish",
+   "1bOeIks4fCNAuMrZZw4isd",
+   "1bOeIks4fCNAuMrZZw4ivq",
+   "1bOeIks4fCNAuMrZZw4ivm",
+   "38BWtPCUX0VgAKmmGnoKaI",
+   "1bOeIks4fCNAuMrZZw4ir1",
+   "1bOeIks4fCNAuMrZZw4itq",
+   "1bOeIks4fCNAuMrZZw4it3",
+   "1bOeIks4fCNAuMrZZw4is$",
+   "1bOeIks4fCNAuMrZZw4ish",
+   "1bOeIks4fCNAuMrZZw4isd",
+   "1bOeIks4fCNAuMrZZw4ivq",
+   "1bOeIks4fCNAuMrZZw4ivm"
+  ],
+  "occurrences": 19,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 19,
+   "ifcClass": "IfcSlab",
+   "typeName": "600 x 600 x 900mm",
+   "quantity": "thickness",
+   "minDifference": -0.5,
+   "maxDifference": -0.5,
+   "reported": 0.6,
+   "geometry": 0.3,
+   "source": "Qto_SlabBaseQuantities.Width",
+   "unit": "m",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "19 x IfcSlab '600 x 600 x 900mm': the file says 0.6 m thick; the geometry measures 0.3 m (-50%). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 600 x 600 x 900mm |  | m3",
+    "description": "In-situ concrete, 600 x 600 x 900mm",
+    "unit": "m3",
+    "quantity": 1.19
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 600 x 600 x 900mm |  | m3 | m2",
+    "description": "Edge formwork to slabs, 600 x 600 x 900mm",
+    "unit": "m2",
+    "quantity": 8.32
+   },
+   {
+    "key": "slabs | 600 x 600 x 900mm |  | m2",
+    "description": "Slab, 600 x 600 x 900mm",
+    "unit": "m2",
+    "quantity": 3.96
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "contradiction:area:IfcSlab:Warm Roof - Timber",
+  "kind": "contradiction",
+  "blocking": true,
+  "guids": [
+   "0LKJKCHUL1kBtnlFXddz6a"
+  ],
+  "occurrences": 1,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the area stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the area measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcSlab",
+   "typeName": "Warm Roof - Timber",
+   "quantity": "area",
+   "minDifference": 9.763911064074374,
+   "maxDifference": 9.763911064074374,
+   "reported": 6.57642,
+   "geometry": 70.788,
+   "source": "Qto_SlabBaseQuantities.GrossArea",
+   "unit": "m2",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "1 x IfcSlab 'Warm Roof - Timber': the file gives the area as 6.576 m2; the geometry measures 70.788 m2 (+976%). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "contradiction:thickness:IfcSlab:Monolithic Landing:220mm Thickness",
+  "kind": "contradiction",
+  "blocking": true,
+  "guids": [
+   "1N_4TwOEH5194SbNmRTDH0"
+  ],
+  "occurrences": 1,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcSlab",
+   "typeName": "Monolithic Landing:220mm Thickness",
+   "quantity": "thickness",
+   "minDifference": -0.9509282700421942,
+   "maxDifference": -0.9509282700421942,
+   "reported": 6.0,
+   "geometry": 0.29443037974683545,
+   "source": "Qto_SlabBaseQuantities.Width",
+   "unit": "m",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "1 x IfcSlab 'Monolithic Landing:220mm Thickness': the file says 6 m thick; the geometry measures 0.294 m (-95%). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "contradiction:thickness:IfcWall:SIP 202mm Wall - conc clad",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "38NblWsDL1I8DljLvn67bV",
+   "38NblWsDL1I8DljLvn67cw"
+  ],
+  "occurrences": 2,
+  "suggestion": "reported",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": true
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": false
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 2,
+   "ifcClass": "IfcWall",
+   "typeName": "SIP 202mm Wall - conc clad",
+   "quantity": "thickness",
+   "minDifference": -0.10995811483259825,
+   "maxDifference": -0.10308970581947846,
+   "reported": 0.202,
+   "geometry": 0.17978846080381516,
+   "source": "material layer set",
+   "unit": "m",
+   "used": "reported",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "2 x IfcWall 'SIP 202mm Wall - conc clad': the file says 0.202 m thick; the geometry measures 0.18 m (-11%; -11% to -10% across the 2). Until you answer, the stated value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | True | concrete.screed | 0.022 | above limit | m2",
+    "description": "Cement screed, 22 mm (above limit)",
+    "unit": "m2",
+    "quantity": 73.26
+   },
+   {
+    "key": "wall-layers | None | True | concrete.screed | 0.022 | normal height | m2",
+    "description": "Cement screed, 22 mm (normal height)",
+    "unit": "m2",
+    "quantity": 45.03
+   },
+   {
+    "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
+    "description": "Insulation, 112 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
+    "description": "Insulation, 112 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+    "description": "Plasterboard, 13 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
+    "description": "Plasterboard, 13 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
+    "description": "Timber, 15 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 311.67
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
+    "description": "Timber, 15 mm (normal height)",
+    "unit": "m2",
+    "quantity": 166.3
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
+    "description": "Timber, 25 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
+    "description": "Timber, 25 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   }
+  ],
+  "affectedLineCount": 11,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "contradiction:thickness:IfcWall:Interior - Partition",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "0lntrd6l1AGwfcnKJK5r3q",
+   "0lntrd6l1AGwfcnKJK5qmF"
+  ],
+  "occurrences": 2,
+  "suggestion": "reported",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": true
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": false
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 2,
+   "ifcClass": "IfcWall",
+   "typeName": "Interior - Partition",
+   "quantity": "thickness",
+   "minDifference": -0.1378133863028045,
+   "maxDifference": -0.13716055041972167,
+   "reported": 0.12,
+   "geometry": 0.1035407339496334,
+   "source": "material layer set",
+   "unit": "m",
+   "used": "reported",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "2 x IfcWall 'Interior - Partition': the file says 0.12 m thick; the geometry measures 0.104 m (-14%). Until you answer, the stated value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "wall-layers | wall.partition | False | board.plasterboard | 0.01 | above limit | m2",
+    "description": "Plasterboard, 10 mm (above limit)",
+    "unit": "m2",
+    "quantity": 377.22
+   },
+   {
+    "key": "wall-layers | wall.partition | False | timber | 0.1 | above limit | m2",
+    "description": "Timber, 100 mm (above limit)",
+    "unit": "m2",
+    "quantity": 188.61
+   },
+   {
+    "key": "paint-walls | wall.partition | m2",
+    "description": "Paint to plasterboard wall surfaces, Partition",
+    "unit": "m2",
+    "quantity": 421.0
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "contradiction:external_host:IfcDoor:800 x 2100",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "1PDnLIM013wvkZO9Lb4$s7"
+  ],
+  "occurrences": 1,
+  "suggestion": "property",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "name",
+     "label": "External, as its wall says",
+     "recommended": false
+    },
+    {
+     "value": "property",
+     "label": "Internal, as IsExternal says (false)",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction_external",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcDoor",
+   "typeName": "800 x 2100",
+   "says": "external",
+   "isExternal": false,
+   "against": "host"
+  },
+  "message": "1 x IfcDoor '800 x 2100': its wall says external, but IsExternal is false. Until you answer, its own IsExternal decides. Which is right? It changes the code, not a quantity.",
+  "affectedLines": [
+   {
+    "key": "doors | Single-Flush | 800 x 2100 | False |  | nr",
+    "description": "Door Single-Flush, 800 x 2100",
+    "unit": "nr",
+    "quantity": 7.0
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "contradiction:thickness:IfcSlab:3800 x 3800 x 600mm",
+  "kind": "contradiction",
+  "blocking": true,
+  "guids": [
+   "3OQjd9jwr1COqcP44Fm6DW"
+  ],
+  "occurrences": 1,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the thickness stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the thickness measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcSlab",
+   "typeName": "3800 x 3800 x 600mm",
+   "quantity": "thickness",
+   "minDifference": -0.7368421052631579,
+   "maxDifference": -0.7368421052631579,
+   "reported": 3.8,
+   "geometry": 1.0,
+   "source": "Qto_SlabBaseQuantities.Width",
+   "unit": "m",
+   "used": "geometry",
+   "unitError": false,
+   "scale": null
+  },
+  "message": "1 x IfcSlab '3800 x 3800 x 600mm': the file says 3.8 m thick; the geometry measures 1 m (-74%). Until you answer, the measured value is used. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "slab-concrete | 3800 x 3800 x 600mm |  | m3",
+    "description": "In-situ concrete, 3800 x 3800 x 600mm",
+    "unit": "m3",
+    "quantity": 14.44
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | 3800 x 3800 x 600mm |  | m3 | m2",
+    "description": "Edge formwork to slabs, 3800 x 3800 x 600mm",
+    "unit": "m2",
+    "quantity": 15.96
+   },
+   {
+    "key": "slabs | 3800 x 3800 x 600mm |  | m2",
+    "description": "Slab, 3800 x 3800 x 600mm",
+    "unit": "m2",
+    "quantity": 14.44
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Alex",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "1Rg2y5brbBReiPZuQVS4Uv"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Alex"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Alex' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Fine China - Plate",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "0NrahGrur9Xw8sux415P0D",
+   "0NrahGrur9Xw8sux415Ojx",
+   "0NrahGrur9Xw8sux415Ojf",
+   "0NrahGrur9Xw8sux415OiV",
+   "0NrahGrur9Xw8sux415Oif",
+   "0NrahGrur9Xw8sux415Oil",
+   "0NrahGrur9Xw8sux415Oij",
+   "0NrahGrur9Xw8sux415OhJ"
+  ],
+  "occurrences": 8,
+  "code": "question.unmatched",
+  "params": {
+   "count": 8,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Fine China - Plate"
+  },
+  "message": "8 x IfcBuildingElementProxy 'Fine China - Plate' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Hawthorn - 25'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVcim"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Hawthorn - 25'"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Hawthorn - 25'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Honey Locust - 25'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVc_e",
+   "2kYqvrv7r7Ee9Lf6DEVcrj",
+   "2kYqvrv7r7Ee9Lf6DEVctv",
+   "2kYqvrv7r7Ee9Lf6DEVcsP",
+   "2kYqvrv7r7Ee9Lf6DEVcny",
+   "2kYqvrv7r7Ee9Lf6DEVcm8",
+   "2kYqvrv7r7Ee9Lf6DEVclx",
+   "2kYqvrv7r7Ee9Lf6DEVclA"
+  ],
+  "occurrences": 8,
+  "code": "question.unmatched",
+  "params": {
+   "count": 8,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Honey Locust - 25'"
+  },
+  "message": "8 x IfcBuildingElementProxy 'Honey Locust - 25'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Largetooth Aspen - 25'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVcpT"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Largetooth Aspen - 25'"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Largetooth Aspen - 25'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Lombardy Poplar - 40'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVcq_"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Lombardy Poplar - 40'"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Lombardy Poplar - 40'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:M_RPC Beetle",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVfyc"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "M_RPC Beetle"
+  },
+  "message": "1 x IfcBuildingElementProxy 'M_RPC Beetle' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Built-under Dishwasher G 4101 U CS",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "3vi8Xy_cHA1R$gUoZ0tZjz"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Built-under Dishwasher G 4101 U CS"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Built-under Dishwasher G 4101 U CS' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Fridge/Freezer KF 1911 Vi",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx2y0"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Fridge/Freezer KF 1911 Vi"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Fridge/Freezer KF 1911 Vi' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Induction Cooktop 6350 LPT",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx3_i"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Induction Cooktop 6350 LPT"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Induction Cooktop 6350 LPT' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Microwave M 8260-2",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "3vi8Xy_cHA1R$gUoZ0tWFN"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Microwave M 8260-2"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Microwave M 8260-2' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Oven H 5681 BP",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx2MV"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Oven H 5681 BP"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Oven H 5681 BP' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Tumble Dryer T 7944 C",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx0h8"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Tumble Dryer T 7944 C"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Tumble Dryer T 7944 C' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Miele Washing Machine W 5820 WPS",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx1Ur"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Miele Washing Machine W 5820 WPS"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Miele Washing Machine W 5820 WPS' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Rangehood DA-2210",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx06M"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Rangehood DA-2210"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Rangehood DA-2210' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Red Ash - 25'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVcw_"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Red Ash - 25'"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Red Ash - 25'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Red Maple - 30'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVcvD",
+   "2kYqvrv7r7Ee9Lf6DEVcn3"
+  ],
+  "occurrences": 2,
+  "code": "question.unmatched",
+  "params": {
+   "count": 2,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Red Maple - 30'"
+  },
+  "message": "2 x IfcBuildingElementProxy 'Red Maple - 30'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Scarlet Oak - 42'",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "2kYqvrv7r7Ee9Lf6DEVd2D",
+   "2kYqvrv7r7Ee9Lf6DEVctg"
+  ],
+  "occurrences": 2,
+  "code": "question.unmatched",
+  "params": {
+   "count": 2,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Scarlet Oak - 42'"
+  },
+  "message": "2 x IfcBuildingElementProxy 'Scarlet Oak - 42'' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Solarworld Sunmodule Plus",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "05C5jBkCzCQwjdBruI5$mZ",
+   "3LY1kdnlj6bgwyZNgs$1bx",
+   "3LY1kdnlj6bgwyZNgs$1ac",
+   "3LY1kdnlj6bgwyZNgs$1ag",
+   "3LY1kdnlj6bgwyZNgs$1at",
+   "3LY1kdnlj6bgwyZNgs$1ar",
+   "3LY1kdnlj6bgwyZNgs$1a$",
+   "3LY1kdnlj6bgwyZNgs$1az",
+   "3LY1kdnlj6bgwyZNgs$1aU",
+   "3LY1kdnlj6bgwyZNgs$1aS",
+   "3LY1kdnlj6bgwyZNgs$1dc",
+   "3LY1kdnlj6bgwyZNgs$1da"
+  ],
+  "occurrences": 12,
+  "code": "question.unmatched",
+  "params": {
+   "count": 12,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Solarworld Sunmodule Plus"
+  },
+  "message": "12 x IfcBuildingElementProxy 'Solarworld Sunmodule Plus' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Vase (3)-with Flower",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "1mNYMX4dvDThNrJdPk$tpF"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Vase (3)-with Flower"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Vase (3)-with Flower' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Walvit",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "0Qn0xDcrP0Ie69cIIE3wtB",
+   "0H7vgQcNjEo8efFHzwVpwh",
+   "2wm6PO6TX9IxXwLP21Hz7i",
+   "2wm6PO6TX9IxXwLP21Hyo6"
+  ],
+  "occurrences": 4,
+  "code": "question.unmatched",
+  "params": {
+   "count": 4,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Walvit"
+  },
+  "message": "4 x IfcBuildingElementProxy 'Walvit' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Water Glass",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "0NrahGrur9Xw8sux415Ol2",
+   "0NrahGrur9Xw8sux415Ojw",
+   "0NrahGrur9Xw8sux415Oje",
+   "0NrahGrur9Xw8sux415OiU",
+   "0NrahGrur9Xw8sux415Oie",
+   "0NrahGrur9Xw8sux415Oik",
+   "0NrahGrur9Xw8sux415Oii",
+   "0NrahGrur9Xw8sux415OhI"
+  ],
+  "occurrences": 8,
+  "code": "question.unmatched",
+  "params": {
+   "count": 8,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Water Glass"
+  },
+  "message": "8 x IfcBuildingElementProxy 'Water Glass' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:White",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "0NrahGrur9Xw8sux415PTl"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "White"
+  },
+  "message": "1 x IfcBuildingElementProxy 'White' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:Wine Bottles",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "0NrahGrur9Xw8sux415PgG"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "Wine Bottles"
+  },
+  "message": "1 x IfcBuildingElementProxy 'Wine Bottles' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:YinYin",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "1Rg2y5brbBReiPZuQVS4Sp",
+   "1Rg2y5brbBReiPZuQVS4HI",
+   "1Rg2y5brbBReiPZuQVS4JN"
+  ],
+  "occurrences": 3,
+  "code": "question.unmatched",
+  "params": {
+   "count": 3,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "YinYin"
+  },
+  "message": "3 x IfcBuildingElementProxy 'YinYin' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:fire place hang",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "1DaGnOS6v2iOJfBoPtVOcK"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "fire place hang"
+  },
+  "message": "1 x IfcBuildingElementProxy 'fire place hang' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "unmatched:IfcBuildingElementProxy:water",
+  "kind": "unmatched",
+  "blocking": false,
+  "guids": [
+   "1RUi90wQT3ihQ$96bMNGp7"
+  ],
+  "occurrences": 1,
+  "code": "question.unmatched",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcBuildingElementProxy",
+   "name": "water"
+  },
+  "message": "1 x IfcBuildingElementProxy 'water' not measured by any rule. Assign a rule or exclude.",
+  "answer": {
+   "kind": "rule"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:layer_material:Air",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "layer_material",
+  "raw": "Air",
+  "occurrences": 1,
+  "guids": [
+   "2hD3j_DmLBXxhCCy1gOWRm"
+  ],
+  "suggestion": "unspecified",
+  "candidates": [
+   "air_gap"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "layer_material",
+   "raw": "Air",
+   "count": 1,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Air' (layer material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
+    "description": "Metal, 20 mm (normal height)",
+    "unit": "m2",
+    "quantity": 20.25
+   },
+   {
+    "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
+    "description": "Not relevant, 220 mm (normal height)",
+    "unit": "m2",
+    "quantity": 10.13
+   },
+   {
+    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
+    "description": "Timber, 10 mm (normal height)",
+    "unit": "m2",
+    "quantity": 20.25
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:layer_material:Default",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "layer_material",
+  "raw": "Default",
+  "occurrences": 2,
+  "guids": [
+   "3t5Ey6FwDBbRFdkxqUP7z5",
+   "1LMg1ZkATBJwu7hODVWkcE"
+  ],
+  "suggestion": "unspecified",
+  "code": "question.unknown_name",
+  "params": {
+   "field": "layer_material",
+   "raw": "Default",
+   "count": 2,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Default' (layer material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "coverings | CEILING | 3000 x 3000mm Grid |  | m2",
+    "description": "CEILING, 3000 x 3000mm Grid",
+    "unit": "m2",
+    "quantity": 154.3
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:layer_material:Rubble",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "layer_material",
+  "raw": "Rubble",
+  "occurrences": 3,
+  "guids": [
+   "0NWseyvsH7_gBW225aGtZP",
+   "1cCK8nA61FduUezO75i8dB",
+   "3oN4I8xtfBqwV5AUrz94Vu"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "layer_material",
+   "raw": "Rubble",
+   "count": 3,
+   "blocking": true
+  },
+  "message": "What is 'Rubble' (layer material)?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "slab-concrete | Insitu Concrete |  | m3",
+    "description": "In-situ concrete, Insitu Concrete",
+    "unit": "m3",
+    "quantity": 35.94
+   },
+   {
+    "key": "slab-concrete | Insitu Concrete 250mm |  | m3",
+    "description": "In-situ concrete, Insitu Concrete 250mm",
+    "unit": "m3",
+    "quantity": 17.52
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | Insitu Concrete |  | m3 | m2",
+    "description": "Edge formwork to slabs, Insitu Concrete",
+    "unit": "m2",
+    "quantity": 19.12
+   },
+   {
+    "key": "formwork-slab-edges | slab-concrete | Insitu Concrete 250mm |  | m3 | m2",
+    "description": "Edge formwork to slabs, Insitu Concrete 250mm",
+    "unit": "m2",
+    "quantity": 13.96
+   },
+   {
+    "key": "slabs | Insitu Concrete |  | m2",
+    "description": "Slab, Insitu Concrete",
+    "unit": "m2",
+    "quantity": 143.78
+   },
+   {
+    "key": "slabs | Insitu Concrete 250mm |  | m2",
+    "description": "Slab, Insitu Concrete 250mm",
+    "unit": "m2",
+    "quantity": 70.07
+   }
+  ],
+  "affectedLineCount": 6,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "name:material:Air",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Air",
+  "occurrences": 1,
+  "guids": [
+   "2hD3j_DmLBXxhCCy1gOWRm"
+  ],
+  "suggestion": "unspecified",
+  "candidates": [
+   "air_gap"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Air",
+   "count": 1,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Air' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
+    "description": "Metal, 20 mm (normal height)",
+    "unit": "m2",
+    "quantity": 20.25
+   },
+   {
+    "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
+    "description": "Not relevant, 220 mm (normal height)",
+    "unit": "m2",
+    "quantity": 10.13
+   },
+   {
+    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
+    "description": "Timber, 10 mm (normal height)",
+    "unit": "m2",
+    "quantity": 20.25
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:material:Buttons",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Buttons",
+  "occurrences": 2,
+  "guids": [
+   "29jzdd0Ab5sOIOupfzx1Ur",
+   "3vi8Xy_cHA1R$gUoZ0tZjz"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Buttons",
+   "count": 2,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'Buttons' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:material:Default",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Default",
+  "occurrences": 2,
+  "guids": [
+   "3t5Ey6FwDBbRFdkxqUP7z5",
+   "1LMg1ZkATBJwu7hODVWkcE"
+  ],
+  "suggestion": "unspecified",
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Default",
+   "count": 2,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Default' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "coverings | CEILING | 3000 x 3000mm Grid |  | m2",
+    "description": "CEILING, 3000 x 3000mm Grid",
+    "unit": "m2",
+    "quantity": 154.3
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:material:Door - Frame",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Door - Frame",
+  "occurrences": 7,
+  "guids": [
+   "1PDnLIM013wvkZO9Lb4$s7",
+   "1$p8tACJ938vr1_lKOJJ9g",
+   "0lntrd6l1AGwfcnKJK5qoH",
+   "0lntrd6l1AGwfcnKJK5qpS",
+   "0lntrd6l1AGwfcnKJK5qii",
+   "0lntrd6l1AGwfcnKJK5qjQ",
+   "0ELdlxJuP1AwzgUXpRT7eB"
+  ],
+  "suggestion": "unspecified",
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Door - Frame",
+   "count": 7,
+   "blocking": false,
+   "placeholder": true,
+   "unmeasured": true
+  },
+  "message": "'Door - Frame' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "doors | Single-Flush | 800 x 2100 | False |  | nr",
+    "description": "Door Single-Flush, 800 x 2100",
+    "unit": "nr",
+    "quantity": 7.0
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:material:Door - Panel",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Door - Panel",
+  "occurrences": 4,
+  "guids": [
+   "2MWqvKy9535viQk_YsG9Xh",
+   "2pfAHb2EL46hq_sMVbImEN",
+   "2wm6PO6TX9IxXwLP21HyWr",
+   "2wm6PO6TX9IxXwLP21HySo"
+  ],
+  "suggestion": "unspecified",
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Door - Panel",
+   "count": 4,
+   "blocking": false,
+   "placeholder": true,
+   "unmeasured": true
+  },
+  "message": "'Door - Panel' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "doors | M_Double-Flush | 1730 x 2134mm | None |  | nr",
+    "description": "Door M_Double-Flush, 1730 x 2134mm",
+    "unit": "nr",
+    "quantity": 1.0
+   },
+   {
+    "key": "doors | Pocket_Slider_Door_5851 | 2.027 x 0.945 | False |  | nr",
+    "description": "Door Pocket_Slider_Door_5851, 2.027 x 0.945",
+    "unit": "nr",
+    "quantity": 3.0
+   }
+  ],
+  "affectedLineCount": 2,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:material:Flower",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Flower",
+  "occurrences": 1,
+  "guids": [
+   "1mNYMX4dvDThNrJdPk$tpF"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Flower",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'Flower' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:material:Juice",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Juice",
+  "occurrences": 8,
+  "guids": [
+   "0NrahGrur9Xw8sux415Ol2",
+   "0NrahGrur9Xw8sux415Ojw",
+   "0NrahGrur9Xw8sux415Oje",
+   "0NrahGrur9Xw8sux415OiU",
+   "0NrahGrur9Xw8sux415Oie",
+   "0NrahGrur9Xw8sux415Oik",
+   "0NrahGrur9Xw8sux415Oii",
+   "0NrahGrur9Xw8sux415OhI"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Juice",
+   "count": 8,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'Juice' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:material:Metal - Paint Finish - Dark Gray, Matte",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Metal - Paint Finish - Dark Gray, Matte",
+  "occurrences": 146,
+  "guids": [
+   "1PDnLIM013wvkZO9Lb4$iR",
+   "1PDnLIM013wvkZO9Lb4$ib",
+   "1PDnLIM013wvkZO9Lb4$id",
+   "1PDnLIM013wvkZO9Lb4$ic",
+   "1PDnLIM013wvkZO9Lb4$if",
+   "1PDnLIM013wvkZO9Lb4$ie",
+   "1PDnLIM013wvkZO9Lb4$IC",
+   "1PDnLIM013wvkZO9Lb4$IF",
+   "1PDnLIM013wvkZO9Lb4$IE",
+   "1PDnLIM013wvkZO9Lb4$IN",
+   "1PDnLIM013wvkZO9Lb4$IM",
+   "0ELdlxJuP1AwzgUXpRT7jq",
+   "0ELdlxJuP1AwzgUXpRT7js",
+   "0ELdlxJuP1AwzgUXpRT7jG",
+   "0ELdlxJuP1AwzgUXpRT7jH",
+   "0ELdlxJuP1AwzgUXpRT7jI",
+   "0ELdlxJuP1AwzgUXpRT7jO",
+   "0ELdlxJuP1AwzgUXpRT7jP",
+   "0ELdlxJuP1AwzgUXpRT7kb",
+   "0ELdlxJuP1AwzgUXpRT7kc",
+   "0ELdlxJuP1AwzgUXpRT7kd",
+   "0ELdlxJuP1AwzgUXpRT7kW",
+   "0ELdlxJuP1AwzgUXpRT7kX",
+   "13NEEUJ8DEE8fEH0aHgm2z",
+   "29jzdd0Ab5sOIOupfzx2PE",
+   "29jzdd0Ab5sOIOupfzx2PC",
+   "29jzdd0Ab5sOIOupfzx2PA",
+   "0rn36RJzvCMv0rPgjnTclf",
+   "2OulbipBrAkwQNv_KJRUyI",
+   "2OulbipBrAkwQNv_KJRUyJ",
+   "2OulbipBrAkwQNv_KJRUyG",
+   "2OulbipBrAkwQNv_KJRUyH",
+   "2OulbipBrAkwQNv_KJRUpX",
+   "1XYPH1jhn1UAOARoEEqzhH",
+   "1XYPH1jhn1UAOARoEEqzhI",
+   "1XYPH1jhn1UAOARoEEqzhJ",
+   "1XYPH1jhn1UAOARoEEqzhS",
+   "1XYPH1jhn1UAOARoEEqzhT",
+   "1XYPH1jhn1UAOARoEEqzhU",
+   "1XYPH1jhn1UAOARoEEqzhV",
+   "1XYPH1jhn1UAOARoEEqzhO",
+   "1XYPH1jhn1UAOARoEEqzhP",
+   "1LMg1ZkATBJwu7hODVWkYR",
+   "1LMg1ZkATBJwu7hODVWkYQ",
+   "1LMg1ZkATBJwu7hODVWkYP",
+   "1LMg1ZkATBJwu7hODVWkYO",
+   "1LMg1ZkATBJwu7hODVWkYU",
+   "1LMg1ZkATBJwu7hODVWkYT",
+   "1LMg1ZkATBJwu7hODVWkYJ",
+   "1LMg1ZkATBJwu7hODVWkYI",
+   "1LMg1ZkATBJwu7hODVWkYH",
+   "1LMg1ZkATBJwu7hODVWkYG",
+   "1LMg1ZkATBJwu7hODVWkYN",
+   "3TeCKetmHBLBKhU3YblHY0",
+   "3TeCKetmHBLBKhU3YblHYF",
+   "3TeCKetmHBLBKhU3YblHYE",
+   "3TeCKetmHBLBKhU3YblHYD",
+   "3TeCKetmHBLBKhU3YblHYC",
+   "3TeCKetmHBLBKhU3YblHYB",
+   "3TeCKetmHBLBKhU3YblHYA",
+   "3TeCKetmHBLBKhU3YblHY9",
+   "3TeCKetmHBLBKhU3YblHY8",
+   "3Yxgiuz3TDpeHhosGP5bD2",
+   "3Yxgiuz3TDpeHhosGP5bD3",
+   "3Yxgiuz3TDpeHhosGP5bDS",
+   "3Yxgiuz3TDpeHhosGP5bDT",
+   "3Yxgiuz3TDpeHhosGP5bBT",
+   "3Yxgiuz3TDpeHhosGP5bBV",
+   "3Yxgiuz3TDpeHhosGP5bBP",
+   "3Yxgiuz3TDpeHhosGP5b8s",
+   "3Yxgiuz3TDpeHhosGP5b8t",
+   "3Yxgiuz3TDpeHhosGP5b8m",
+   "3Yxgiuz3TDpeHhosGP5b8n",
+   "3Yxgiuz3TDpeHhosGP5arD",
+   "3Yxgiuz3TDpeHhosGP5arF",
+   "3Yxgiuz3TDpeHhosGP5ar9",
+   "3Yxgiuz3TDpeHhosGP5ar6",
+   "3Yxgiuz3TDpeHhosGP5ar7",
+   "3Yxgiuz3TDpeHhosGP5ar1",
+   "2hD3j_DmLBXxhCCy1gOWT2",
+   "2hD3j_DmLBXxhCCy1gOWTz",
+   "2hD3j_DmLBXxhCCy1gOWTy",
+   "2hD3j_DmLBXxhCCy1gOWT$",
+   "2hD3j_DmLBXxhCCy1gOWT_",
+   "2hD3j_DmLBXxhCCy1gOWTv",
+   "2hD3j_DmLBXxhCCy1gOWTu",
+   "2hD3j_DmLBXxhCCy1gOWId",
+   "2hD3j_DmLBXxhCCy1gOWIc",
+   "2hD3j_DmLBXxhCCy1gOWIX",
+   "2hD3j_DmLBXxhCCy1gOWIW",
+   "2hD3j_DmLBXxhCCy1gOWIZ",
+   "2hD3j_DmLBXxhCCy1gOWIY",
+   "2hD3j_DmLBXxhCCy1gOWJT",
+   "2hD3j_DmLBXxhCCy1gOWJS",
+   "2hD3j_DmLBXxhCCy1gOWJV",
+   "2hD3j_DmLBXxhCCy1gOWJU",
+   "2hD3j_DmLBXxhCCy1gOWJP",
+   "2hD3j_DmLBXxhCCy1gOWJO",
+   "2hD3j_DmLBXxhCCy1gOWJR",
+   "2hD3j_DmLBXxhCCy1gOWJQ",
+   "2hD3j_DmLBXxhCCy1gOWJL",
+   "2hD3j_DmLBXxhCCy1gOWJK",
+   "2hD3j_DmLBXxhCCy1gOWJN",
+   "2hD3j_DmLBXxhCCy1gOWJM",
+   "2hD3j_DmLBXxhCCy1gOWOs",
+   "2hD3j_DmLBXxhCCy1gOWOn",
+   "2hD3j_DmLBXxhCCy1gOWOd",
+   "2hD3j_DmLBXxhCCy1gOWOc",
+   "2hD3j_DmLBXxhCCy1gOWOX",
+   "2hD3j_DmLBXxhCCy1gOWOW",
+   "2hD3j_DmLBXxhCCy1gOWOZ",
+   "2hD3j_DmLBXxhCCy1gOWOY",
+   "2hD3j_DmLBXxhCCy1gOWPT",
+   "2hD3j_DmLBXxhCCy1gOWPS",
+   "2hD3j_DmLBXxhCCy1gOWHq",
+   "2hD3j_DmLBXxhCCy1gOWHt",
+   "2hD3j_DmLBXxhCCy1gOWHs",
+   "2hD3j_DmLBXxhCCy1gOW1W",
+   "2hD3j_DmLBXxhCCy1gOW1Y",
+   "2hD3j_DmLBXxhCCy1gOWGT",
+   "2hD3j_DmLBXxhCCy1gOWGS",
+   "2hD3j_DmLBXxhCCy1gOWGV",
+   "2hD3j_DmLBXxhCCy1gOWGU",
+   "2hD3j_DmLBXxhCCy1gOWG4",
+   "2hD3j_DmLBXxhCCy1gOWG7",
+   "2hD3j_DmLBXxhCCy1gOWG6",
+   "2hD3j_DmLBXxhCCy1gOWG1",
+   "2hD3j_DmLBXxhCCy1gOWG0",
+   "2hD3j_DmLBXxhCCy1gOWG3",
+   "2hD3j_DmLBXxhCCy1gOWG2",
+   "2hD3j_DmLBXxhCCy1gOWGz",
+   "2hD3j_DmLBXxhCCy1gOWGy",
+   "2hD3j_DmLBXxhCCy1gOWG$",
+   "2hD3j_DmLBXxhCCy1gOWG_",
+   "2hD3j_DmLBXxhCCy1gOWGv",
+   "2hD3j_DmLBXxhCCy1gOWGu",
+   "2hD3j_DmLBXxhCCy1gOWGx",
+   "2hD3j_DmLBXxhCCy1gOWGw",
+   "2hD3j_DmLBXxhCCy1gOWGr",
+   "2hD3j_DmLBXxhCCy1gOWGq",
+   "2hD3j_DmLBXxhCCy1gOWGt",
+   "2hD3j_DmLBXxhCCy1gOWGs",
+   "2hD3j_DmLBXxhCCy1gOWGn",
+   "2hD3j_DmLBXxhCCy1gOWGm",
+   "2MWqvKy9535viQk_YsG9ab",
+   "1ypci01sD9aQpE0S$W9jNy"
+  ],
+  "suggestion": "metal",
+  "candidates": [
+   "finish.paint",
+   "metal.steel.stainless",
+   "finish.carpet"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Metal - Paint Finish - Dark Gray, Matte",
+   "count": 146,
+   "blocking": false,
+   "general": true,
+   "unmeasured": true
+  },
+  "message": "'Metal - Paint Finish - Dark Gray, Matte' (material) names only a general material and is measured as that until you answer. Which material is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "furniture | wardrobe |  | nr",
+    "description": "wardrobe",
+    "unit": "nr",
+    "quantity": 2.0
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:material:Metal Stud Layer",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Metal Stud Layer",
+  "occurrences": 61,
+  "guids": [
+   "3zL2DJMkrEuekgiISjJ_SG",
+   "3zL2DJMkrEuekgiISjJ_SV",
+   "3zL2DJMkrEuekgiISjJ_SQ",
+   "3zL2DJMkrEuekgiISjJ_SP",
+   "3zL2DJMkrEuekgiISjJ_S4",
+   "3zL2DJMkrEuekgiISjJ_Tk",
+   "3zL2DJMkrEuekgiISjJ_Ti",
+   "3zL2DJMkrEuekgiISjJ_Tg",
+   "3zL2DJMkrEuekgiISjJ_Te",
+   "3zL2DJMkrEuekgiISjJ_UM",
+   "3zL2DJMkrEuekgiISjJ_UK",
+   "3zL2DJMkrEuekgiISjJ_Vn",
+   "3zL2DJMkrEuekgiISjJ_Vc",
+   "3zL2DJMkrEuekgiISjJ_WO",
+   "3zL2DJMkrEuekgiISjJ_W6",
+   "3zL2DJMkrEuekgiISjJ_W4",
+   "3zL2DJMkrEuekgiISjJ_W2",
+   "3zL2DJMkrEuekgiISjJ_W0",
+   "3zL2DJMkrEuekgiISjJ_WE",
+   "3zL2DJMkrEuekgiISjJ_WC",
+   "3zL2DJMkrEuekgiISjJ_WA",
+   "3zL2DJMkrEuekgiISjJ_W8",
+   "3zL2DJMkrEuekgiISjJ_Ws",
+   "3zL2DJMkrEuekgiISjJ_Wq",
+   "3zL2DJMkrEuekgiISjJ_Wo",
+   "3zL2DJMkrEuekgiISjJ_Wm",
+   "3zL2DJMkrEuekgiISjJ_W_",
+   "3zL2DJMkrEuekgiISjJ_Wy",
+   "3zL2DJMkrEuekgiISjJ_Ww",
+   "1dtpnvtX9AxA58LTpe0kMb",
+   "1dtpnvtX9AxA58LTpe0kMd",
+   "1dtpnvtX9AxA58LTpe0kMv",
+   "1dtpnvtX9AxA58LTpe0kMx",
+   "1dtpnvtX9AxA58LTpe0kMz",
+   "1dtpnvtX9AxA58LTpe0kM$",
+   "1dtpnvtX9AxA58LTpe0kMn",
+   "1dtpnvtX9AxA58LTpe0kMp",
+   "1dtpnvtX9AxA58LTpe0kMr",
+   "1dtpnvtX9AxA58LTpe0kMt",
+   "1dtpnvtX9AxA58LTpe0kL9",
+   "1dtpnvtX9AxA58LTpe0kLB",
+   "1dtpnvtX9AxA58LTpe0kLD",
+   "1dtpnvtX9AxA58LTpe0kLF",
+   "1dtpnvtX9AxA58LTpe0kL1",
+   "1dtpnvtX9AxA58LTpe0kL3",
+   "1dtpnvtX9AxA58LTpe0kL5",
+   "1dtpnvtX9AxA58LTpe0kL7",
+   "1dtpnvtX9AxA58LTpe0kLP",
+   "1dtpnvtX9AxA58LTpe0kLR",
+   "1dtpnvtX9AxA58LTpe0kLT",
+   "1dtpnvtX9AxA58LTpe0kLV",
+   "1dtpnvtX9AxA58LTpe0kLH",
+   "1dtpnvtX9AxA58LTpe0kLJ",
+   "1dtpnvtX9AxA58LTpe0kLL",
+   "1dtpnvtX9AxA58LTpe0kLN",
+   "1dtpnvtX9AxA58LTpe0kLf",
+   "0YIrPGoUP78xPi2gySkQzl",
+   "0YIrPGoUP78xPi2gySkQ_B",
+   "0YIrPGoUP78xPi2gySkQ$$",
+   "0YIrPGoUP78xPi2gySkQmF",
+   "0YIrPGoUP78xPi2gySkQnH"
+  ],
+  "suggestion": "metal",
+  "candidates": [
+   "metal.steel.stainless",
+   "membrane.vapour_control",
+   "metal.aluminium"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Metal Stud Layer",
+   "count": 61,
+   "blocking": false,
+   "general": true
+  },
+  "message": "'Metal Stud Layer' (material) names only a general material and is measured as that until you answer. Which material is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "linear-other | IfcBeam | 30mm |  | m",
+    "description": "Beam, 30mm",
+    "unit": "m",
+    "quantity": 57.12
+   },
+   {
+    "key": "linear-other | IfcBeam | 356mm |  | m",
+    "description": "Beam, 356mm",
+    "unit": "m",
+    "quantity": 162.73
+   },
+   {
+    "key": "linear-other | IfcBeam | 88.9x5.0CHS |  | m",
+    "description": "Beam, 88.9x5.0CHS",
+    "unit": "m",
+    "quantity": 54.0
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "name:material:TV - Black",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "TV - Black",
+  "occurrences": 1,
+  "guids": [
+   "1mNYMX4dvDThNrJdPk$ta$"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "TV - Black",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'TV - Black' (material)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "furniture | 0810mm |  | nr",
+    "description": "0810mm",
+    "unit": "nr",
+    "quantity": 1.0
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:space_name:Area",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "space_name",
+  "raw": "Area",
+  "occurrences": 1,
+  "guids": [
+   "0wWrXKmlH9o9quybISZT88"
+  ],
+  "noEffect": true,
+  "code": "question.unknown_name",
+  "params": {
+   "field": "space_name",
+   "raw": "Area",
+   "count": 1,
+   "blocking": false
+  },
+  "message": "What is 'Area' (space name)? Not used by the current rules.",
+  "answer": {
+   "kind": "term",
+   "category": "space"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": []
+ },
+ {
+  "id": "name:type_name:3000 x 3000mm Grid",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "3000 x 3000mm Grid",
+  "occurrences": 2,
+  "guids": [
+   "3t5Ey6FwDBbRFdkxqUP7z5",
+   "1LMg1ZkATBJwu7hODVWkcE"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "3000 x 3000mm Grid",
+   "count": 2,
+   "blocking": true
+  },
+  "message": "What is '3000 x 3000mm Grid' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "coverings | CEILING | 3000 x 3000mm Grid |  | m2",
+    "description": "CEILING, 3000 x 3000mm Grid",
+    "unit": "m2",
+    "quantity": 154.3
+   }
+  ],
+  "affectedLineCount": 1,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:type_name:Alex",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "Alex",
+  "occurrences": 1,
+  "guids": [
+   "1Rg2y5brbBReiPZuQVS4Uv"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "Alex",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'Alex' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:type_name:CL_W1",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "CL_W1",
+  "occurrences": 15,
+  "guids": [
+   "0NWseyvsH7_gBW225aGtuD",
+   "0NWseyvsH7_gBW225aGtwW",
+   "0NWseyvsH7_gBW225aGtx$",
+   "1RUi90wQT3ihQ$96bMNGiu",
+   "1RUi90wQT3ihQ$96bMNGvH",
+   "1RUi90wQT3ihQ$96bMNGrh",
+   "0NWseyvsH7_gBW225aGtyM",
+   "08srsdomPFpAjv$vKzIrvo",
+   "08srsdomPFpAjv$vKzIrvQ",
+   "3TxIfPTYb4LhjW_mMhaW$_",
+   "0TdQ3qJgP7IRf$P59Iqauf"
+  ],
+  "candidates": [
+   "wall.external",
+   "wall.foundation",
+   "wall.lining"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "CL_W1",
+   "count": 15,
+   "blocking": true
+  },
+  "message": "What is 'CL_W1' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | True | concrete | 0.28 | above limit | m2",
+    "description": "Concrete, 280 mm (above limit)",
+    "unit": "m2",
+    "quantity": 257.98
+   },
+   {
+    "key": "wall-layers | None | True | concrete | 0.28 | normal height | m2",
+    "description": "Concrete, 280 mm (normal height)",
+    "unit": "m2",
+    "quantity": 197.53
+   }
+  ],
+  "affectedLineCount": 2,
+  "modelIds": [
+   "S07-revit-arc-ifc4",
+   "S08-revit-str-ifc4"
+  ]
+ },
+ {
+  "id": "name:type_name:Cavity wall_sliders",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "Cavity wall_sliders",
+  "occurrences": 1,
+  "guids": [
+   "2hD3j_DmLBXxhCCy1gOWRm"
+  ],
+  "candidates": [
+   "wall.internal",
+   "wall.foundation",
+   "wall.lining"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "Cavity wall_sliders",
+   "count": 1,
+   "blocking": true
+  },
+  "message": "What is 'Cavity wall_sliders' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | False | metal | 0.02 | normal height | m2",
+    "description": "Metal, 20 mm (normal height)",
+    "unit": "m2",
+    "quantity": 20.25
+   },
+   {
+    "key": "wall-layers | None | False | unspecified | 0.22 | normal height | m2",
+    "description": "Not relevant, 220 mm (normal height)",
+    "unit": "m2",
+    "quantity": 10.13
+   },
+   {
+    "key": "wall-layers | None | False | timber | 0.01 | normal height | m2",
+    "description": "Timber, 10 mm (normal height)",
+    "unit": "m2",
+    "quantity": 20.25
+   }
+  ],
+  "affectedLineCount": 3,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:type_name:SIP 202mm Wall - conc clad",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "SIP 202mm Wall - conc clad",
+  "occurrences": 4,
+  "guids": [
+   "3lLx0gNe59vvExhby0Bfew",
+   "38NblWsDL1I8DljLvn67bV",
+   "38NblWsDL1I8DljLvn67cw",
+   "39NeMDaWPEh9g8$CxWwg0v"
+  ],
+  "candidates": [
+   "wall.external",
+   "wall.foundation",
+   "wall.lining"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "SIP 202mm Wall - conc clad",
+   "count": 4,
+   "blocking": true
+  },
+  "message": "What is 'SIP 202mm Wall - conc clad' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | True | concrete.screed | 0.022 | above limit | m2",
+    "description": "Cement screed, 22 mm (above limit)",
+    "unit": "m2",
+    "quantity": 73.26
+   },
+   {
+    "key": "wall-layers | None | True | concrete.screed | 0.022 | normal height | m2",
+    "description": "Cement screed, 22 mm (normal height)",
+    "unit": "m2",
+    "quantity": 45.03
+   },
+   {
+    "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
+    "description": "Insulation, 112 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
+    "description": "Insulation, 112 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+    "description": "Plasterboard, 13 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
+    "description": "Plasterboard, 13 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
+    "description": "Timber, 15 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 311.67
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
+    "description": "Timber, 15 mm (normal height)",
+    "unit": "m2",
+    "quantity": 166.3
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
+    "description": "Timber, 25 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
+    "description": "Timber, 25 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   }
+  ],
+  "affectedLineCount": 11,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:type_name:Wall - Timber Clad",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "Wall - Timber Clad",
+  "occurrences": 8,
+  "guids": [
+   "3lLx0gNe59vvExhby0Bff1",
+   "28i3i5WDD8Ju0YHnzXOzdu",
+   "1oPutv5ADAxgWEbAZbN6Wv",
+   "1PDnLIM013wvkZO9Lb4$wc",
+   "38NblWsDL1I8DljLvn67Sd",
+   "27lifGE4TF58A1JhY9194T",
+   "3rPRxvVIT7WRZKOFIc3wXL",
+   "2OulbipBrAkwQNv_KJRV9c"
+  ],
+  "candidates": [
+   "wall.external",
+   "wall.foundation",
+   "wall.internal"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "Wall - Timber Clad",
+   "count": 8,
+   "blocking": true
+  },
+  "message": "What is 'Wall - Timber Clad' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "wall-layers | None | True | insulation | 0.112 | above limit | m2",
+    "description": "Insulation, 112 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | insulation | 0.112 | normal height | m2",
+    "description": "Insulation, 112 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | above limit | m2",
+    "description": "Plasterboard, 13 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | board.plasterboard | 0.013 | normal height | m2",
+    "description": "Plasterboard, 13 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.015 | above limit | m2",
+    "description": "Timber, 15 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 311.67
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.015 | normal height | m2",
+    "description": "Timber, 15 mm (normal height)",
+    "unit": "m2",
+    "quantity": 166.3
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.022 | above limit | m2",
+    "description": "Timber, 22 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 82.59
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.022 | normal height | m2",
+    "description": "Timber, 22 mm (normal height)",
+    "unit": "m2",
+    "quantity": 38.13
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.025 | above limit | m2",
+    "description": "Timber, 25 mm (above limit), external",
+    "unit": "m2",
+    "quantity": 155.84
+   },
+   {
+    "key": "wall-layers | None | True | timber | 0.025 | normal height | m2",
+    "description": "Timber, 25 mm (normal height)",
+    "unit": "m2",
+    "quantity": 83.15
+   }
+  ],
+  "affectedLineCount": 16,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:type_name:Walvit",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "Walvit",
+  "occurrences": 4,
+  "guids": [
+   "0Qn0xDcrP0Ie69cIIE3wtB",
+   "0H7vgQcNjEo8efFHzwVpwh",
+   "2wm6PO6TX9IxXwLP21Hz7i",
+   "2wm6PO6TX9IxXwLP21Hyo6"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "Walvit",
+   "count": 4,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'Walvit' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:type_name:White",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "White",
+  "occurrences": 1,
+  "guids": [
+   "0NrahGrur9Xw8sux415PTl"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "White",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'White' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:type_name:YinYin",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "YinYin",
+  "occurrences": 3,
+  "guids": [
+   "1Rg2y5brbBReiPZuQVS4Sp",
+   "1Rg2y5brbBReiPZuQVS4HI",
+   "1Rg2y5brbBReiPZuQVS4JN"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "YinYin",
+   "count": 3,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'YinYin' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:type_name:fire place hang",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "fire place hang",
+  "occurrences": 1,
+  "guids": [
+   "1DaGnOS6v2iOJfBoPtVOcK"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "fire place hang",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'fire place hang' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ },
+ {
+  "id": "name:type_name:water",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "type_name",
+  "raw": "water",
+  "occurrences": 1,
+  "guids": [
+   "1RUi90wQT3ihQ$96bMNGp7"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "water",
+   "count": 1,
+   "blocking": false,
+   "unmeasured": true
+  },
+  "message": "What is 'water' (type name)? None of its elements has a measured quantity yet, so it does not hold up the BoQ.",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [],
+  "affectedLineCount": 0,
+  "modelIds": [
+   "S07-revit-arc-ifc4"
+  ]
+ }
+]

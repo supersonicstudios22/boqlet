@@ -1,0 +1,32 @@
+{
+ "run": "S13-default",
+ "config": "default",
+ "samples": [
+  {
+   "id": "S13",
+   "file": "S13-truncated-duplex.ifc",
+   "sha256": "74dab90474b3ef538e15a8b36ad8af83d0348df2737e4f65bd0cb8c00885e488",
+   "discipline": "detect"
+  }
+ ],
+ "layer": "stack",
+ "parse": {
+  "S13": {
+   "job": "failed",
+   "versionStatus": "failed",
+   "error": {
+    "code": "truncated_file",
+    "message": "The file stops at line 16,216 (byte 1,000,000) without its closing END-ISO-10303-21;: it was cut short. Export or upload it again.",
+    "retryable": false,
+    "details": {
+     "byte": 1000000,
+     "line": 16216
+    }
+   }
+  }
+ },
+ "outcome": "parse_failed",
+ "timing": {
+  "totalSeconds": 3.8
+ }
+}

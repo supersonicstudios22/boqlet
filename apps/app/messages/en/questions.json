@@ -1,0 +1,196 @@
+{
+  "noRun": "Generate the BoQ to see its questions.",
+  "none": "No questions in the current run.",
+  "summary": "Questions ({unanswered, plural, =0 {all answered} one {# unanswered} other {# unanswered}} · {blocking} blocking)",
+  "nothingShown": "No questions match these filters.",
+  "regenerate": "Regenerate ({count, plural, one {# new answer} other {# new answers}})",
+  "toProjectDictionary": "Also add name answers to the project dictionary",
+  "selectAllLike": "Select all like these",
+  "select": "Select: {question}",
+  "blocking": "Blocking",
+  "info": "Info",
+  "elements": "{count, plural, one {# element} other {# elements}}",
+  "answeredWith": "Answer: {answer}",
+  "changedAfterRun": "Answered after this run",
+  "clearedAfterRun": "Answer cleared after this run",
+  "suggested": "Suggested",
+  "suggestion": "Suggested: {value}",
+  "affects": "Affects {lines}{more, plural, =0 {} one { and # more line} other { and # more lines}}.",
+  "affectsNone": "Its elements feed no line yet.",
+  "details": "Details",
+  "statedIn": "Stated in {source}",
+  "elsewhere": {
+    "differs": "Answered differently elsewhere: {list}",
+    "answered": "Answered in other projects: {list}",
+    "item": "{answer} in {project}",
+    "anotherProject": "another project"
+  },
+  "firm": {
+    "answer": "The firm's answer: {answer}",
+    "use": "Use the firm's answer"
+  },
+  "infoGroup": "For information: {count, plural, one {# question} other {# questions}} whose answer changes nothing under the current rules",
+  "answerFor": "Answer: {question}",
+  "dismiss": "Dismiss",
+  "notRelevant": "Not relevant",
+  "candidates": "Terms that fit this name",
+  "proposals": {
+    "suggest": "Suggest terms",
+    "looking": "Looking up…",
+    "label": "Proposed terms",
+    "source": {
+      "bsdd": "bSDD",
+      "ai": "Suggested"
+    },
+    "openBsdd": "Open the bSDD class",
+    "evidence": {
+      "bsdd": "bSDD class {name}{dictionary, select, none {} other { ({dictionary})}}{code, select, none {} other {, code {code}}}",
+      "aiWithReason": "{confidence, number, percent} confident: {reason}",
+      "aiConfidence": "{confidence, number, percent} confident",
+      "aiReason": "{reason}"
+    },
+    "why": {
+      "none": "No terms proposed.",
+      "notInTerms": "No proposed term is in this project's term list.",
+      "bsddNothing": "bSDD found nothing that matches.",
+      "bsddUnavailable": "bSDD didn't answer; try again later.",
+      "bsddUnconfigured": "bSDD lookup isn't set up on this platform.",
+      "bsddNotAllowed": "bSDD lookup isn't allowed on this platform yet.",
+      "aiNothing": "The suggester proposed no term.",
+      "aiUnavailable": "The suggester didn't answer; try again later.",
+      "aiUnconfigured": "The suggester isn't set up on this platform.",
+      "aiNotAllowed": "The suggester isn't allowed on this platform yet."
+    }
+  },
+  "clear": "Clear",
+  "promoteAction": "Promote…",
+  "promoteAgain": "Promote again…",
+  "filters": {
+    "kind": "Kind",
+    "allKinds": "All kinds",
+    "show": "Show",
+    "unanswered": "Unanswered",
+    "answered": "Answered",
+    "all": "All",
+    "model": "Model",
+    "allModels": "All models",
+    "groupByModel": "Group by model",
+    "severalModels": "Several models",
+    "noModel": "No model"
+  },
+  "kinds": {
+    "unknown_name": "Unknown name",
+    "missing_data": "Missing value",
+    "unmatched": "Not measured",
+    "double_claim": "Measured twice",
+    "unclassified": "No code",
+    "classification_conflict": "Code conflict",
+    "orphan_override": "Edit without a line",
+    "contradiction": "Contradiction",
+    "overlap": "Overlap",
+    "duplicate_conflict": "Copies differ",
+    "alignment": "Coordinates",
+    "stale_override": "Edit the model moved"
+  },
+  "special": {
+    "dismissed": "left as it is",
+    "flag": "flag the line",
+    "exclude": "exclude"
+  },
+  "answer": {
+    "pickTerm": "Search terms",
+    "noTerms": "No term matches.",
+    "pickRule": "Choose a rule",
+    "pickCode": "Choose a code",
+    "nothingFound": "Nothing matches.",
+    "exclude": "Exclude from the BoQ",
+    "use": "Use",
+    "flag": "Flag the line",
+    "recommended": "Suggested"
+  },
+  "bulk": {
+    "label": "Answer the selected questions",
+    "selected": "{count, plural, one {# selected} other {# selected}}",
+    "answer": "Same answer for all selected",
+    "apply": "Apply same answer",
+    "promote": "Promote…",
+    "clearSelection": "Clear selection"
+  },
+  "reopen": {
+    "title": "This changes approved work",
+    "body": "{count, plural, one {This version goes} other {These versions go}} back to draft and must be submitted again:",
+    "revision": "{boq}, version {label} ({status, select, in_review {in review} approved {approved} other {draft}})",
+    "cancel": "Cancel",
+    "confirm": "Save and move to draft",
+    "replaceTitle": "{count, plural, one {Replace a colleague’s answer?} other {Replace # answers by colleagues?}}",
+    "replaced": "{name} answered “{answer}” on {date}.",
+    "more": "… and {count} more.",
+    "appliesTo": "{count, plural, one {This answer applies to 1 BoQ in this project: {boqs}.} other {This answer applies to # BoQs in this project: {boqs}{more, plural, =0 {} other { and # more}}.}}",
+    "replace": "Replace",
+    "clearsDictionaryEntry": "The name’s entry in the project dictionary is removed with the answer, and the next run asks about this name again."
+  },
+  "promote": {
+    "targetNeeded": "Choose a dictionary first.",
+    "title": "Promote {count, plural, one {this answer} other {# answers}} to a company dictionary",
+    "body": "A new version of the dictionary is published with the answer. Projects that use its latest version resolve the name without asking. The project decision stays.",
+    "none": "Your organisation has no company dictionary yet. Create one in the Library first.",
+    "dictionary": "Dictionary",
+    "cancel": "Cancel",
+    "confirm": "Promote"
+  },
+  "proposeDialog": {
+    "title": "Propose this answer for the firm",
+    "bodyName": "A library editor decides whether it goes into a company dictionary, so that every project using that dictionary resolves the name without asking.",
+    "bodyOther": "A library editor decides whether it becomes the firm's answer, offered whenever another project is asked the same question.",
+    "note": "Why (optional)",
+    "cancel": "Cancel",
+    "confirm": "Propose"
+  },
+  "decisions": {
+    "title": "Decisions",
+    "intro": "Answers given in this project. They apply to every run of every BoQ here, and to new model versions with the same names.",
+    "empty": "No decisions yet. Answer questions in a BoQ's Questions tab.",
+    "export": "Export CSV",
+    "exportNothing": "No decisions to export.",
+    "kind": "Kind",
+    "question": "Question",
+    "answer": "Answer",
+    "decided": "Decided",
+    "note": "Note",
+    "used": "Used by latest runs",
+    "actions": "Actions",
+    "termGone": "Term no longer exists",
+    "promoted": "Promoted",
+    "differs": "{count, plural, one {Differs in # other project} other {Differs in # other projects}}",
+    "firmDiffers": "The firm's answer is {answer}",
+    "propose": "Propose for the firm…",
+    "proposal": {
+      "open": "Proposed",
+      "accepted": "Taken by the firm",
+      "declined": "Proposal declined"
+    },
+    "history": {
+      "open": "History",
+      "title": "Answers to this question",
+      "current": "Current",
+      "replaced": "Replaced by {name}, {when}",
+      "cleared": "Cleared by {name}, {when}",
+      "close": "Close"
+    },
+    "decidedBy": "{name}, {when}",
+    "yes": "Yes",
+    "no": "Not yet",
+    "edit": "Edit",
+    "editTitle": "Change the answer",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "showIn3d": "Show in 3D",
+  "alike": {
+    "count": "{count, plural, one {# alike} other {# alike}}",
+    "answer": "Answer for all {count}",
+    "apply": "Answer all {count}",
+    "show": "Show the {count} questions"
+  },
+  "settingsGroup": "Answered by your firm's resolution settings: {count, plural, one {# question} other {# questions}}; answer one to use another value in this project"
+}

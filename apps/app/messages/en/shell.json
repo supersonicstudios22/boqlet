@@ -1,0 +1,87 @@
+{
+  "skipToContent": "Skip to content",
+  "mainNav": "Main",
+  "openNav": "Menu",
+  "nav": {
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "library": "Library",
+    "team": "Team",
+    "settings": "Settings"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Follow the system"
+  },
+  "home": "{appName} home",
+  "user": {
+    "menu": "account menu",
+    "signOut": "Sign out",
+    "account": "Account",
+    "admin": "Platform admin"
+  },
+  "palette": {
+    "open": "Search or jump to…",
+    "title": "Search and commands",
+    "description": "Find a project, BoQ, model, preset or page, a line by its text or code, an element by its GlobalId, or run an action here. {key} opens this from anywhere.",
+    "placeholder": "Projects, BoQs, lines, codes, GlobalIds, models, presets, pages…",
+    "results": "Results",
+    "inProject": "in {project}",
+    "inBoq": "in {boq} · {project}",
+    "archived": "archived",
+    "empty": "Nothing matches “{q}”.",
+    "searching": "Searching…",
+    "error": "The search didn't answer. Pages and actions still work.",
+    "groups": {
+      "actions": "Here",
+      "project": "Projects",
+      "boq": "BoQs",
+      "line": "Lines",
+      "element": "Elements",
+      "model": "Models",
+      "preset": "Library",
+      "pages": "Pages"
+    },
+    "presetKinds": {
+      "rule_set": "Rule set",
+      "classification": "Classification",
+      "dictionary": "Dictionary",
+      "federation": "Federation settings",
+      "resolution": "Resolution settings"
+    },
+    "pages": {
+      "dashboard": "Dashboard",
+      "projects": "Projects",
+      "newProject": "New project",
+      "library": "Library",
+      "general": "Settings: general",
+      "members": "Settings: members",
+      "billing": "Settings: billing",
+      "usage": "Settings: usage",
+      "shares": "Settings: share links",
+      "audit": "Settings: audit log",
+      "account": "Your account",
+      "notifications": "Notifications"
+    }
+  },
+  "plan": {
+    "projectsLocked": "{count, plural, one {# project is} other {# projects are}} read-only: the plan allows {max} active {max, plural, one {project} other {projects}}. Nothing was deleted.",
+    "projectsWhat": "To choose which stay writable, archive a project you no longer need and make a read-only one writable in its Settings. A larger plan makes them all writable again.",
+    "seatsOver": "The organisation uses {used} of its {max} {max, plural, one {seat} other {seats}}.",
+    "seatsWhat": "Invitations that need a seat wait until one is free: remove a member, or move to a larger plan.",
+    "billing": "Plans and billing"
+  },
+  "breadcrumb": "Breadcrumb",
+  "announcements": {
+    "label": "Announcements",
+    "more": "More",
+    "dismiss": "Dismiss",
+    "levels": {
+      "info": "Information",
+      "warning": "Warning",
+      "critical": "Important"
+    }
+  }
+}

@@ -1,0 +1,619 @@
+{
+  "schemaVersion": "1.0",
+  "id": "seed-nl",
+  "name": "Dutch names",
+  "version": "1.0.0",
+  "layer": "global",
+  "locales": [
+    "nl"
+  ],
+  "entries": [
+    {
+      "id": "nl-placeholder",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\blege arcering\\b|^\\s*(standaard|geen|onbekend|nieuw materiaal)\\s*$"
+      },
+      "term": "unspecified",
+      "source": "seed",
+      "note": "Placeholder names: 'Lege arcering' (empty hatch), 'Standaard' (default)."
+    },
+    {
+      "id": "nl-aac",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(cellenbeton|gasbeton|porienbeton)"
+      },
+      "term": "masonry.block.aac",
+      "source": "seed"
+    },
+    {
+      "id": "nl-in-situ",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(ihw|in het werk( gestort)?|stortbeton|ter plaatse gestort)\\b"
+      },
+      "term": "concrete.in_situ",
+      "source": "seed",
+      "note": "'ihw' = in het werk (cast in place)."
+    },
+    {
+      "id": "nl-stainless",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(rvs|roestvast\\w*)\\b"
+      },
+      "term": "metal.steel.stainless",
+      "source": "seed"
+    },
+    {
+      "id": "nl-steel",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(staal|stalen|staallatei\\w*|constructiestaal|betonstaal|wapening\\w*)\\b"
+      },
+      "term": "metal.steel",
+      "source": "seed"
+    },
+    {
+      "id": "nl-timber-frame",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(hsb|houtskelet\\w*)\\b"
+      },
+      "term": "timber",
+      "source": "seed",
+      "note": "HSB = houtskeletbouw (timber frame)."
+    },
+    {
+      "id": "nl-plywood",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(multiplex|triplex|underlayment)\\b"
+      },
+      "term": "timber.plywood",
+      "source": "seed"
+    },
+    {
+      "id": "nl-flooring",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(parket|houten vloer\\w*|vloerdelen)\\b"
+      },
+      "term": "timber.flooring",
+      "source": "seed"
+    },
+    {
+      "id": "nl-timber",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(hout|houten|vuren|grenen|eiken|hardhout|naaldhout|dakbeschot|rekwerk|tengels?|panlatten|stelkozijn\\w*|boeideel|balklaag|gordingen?)\\b"
+      },
+      "term": "timber",
+      "source": "seed"
+    },
+    {
+      "id": "nl-precast",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(kanaalplaat\\w*|breedplaat|prefab\\w*|geprefabriceerd\\w*|\\bvebo\\b|latei|systeemvloer|ribcassette|betonelement\\w*)"
+      },
+      "term": "concrete.precast",
+      "source": "seed",
+      "note": "Hollow-core and filigree slab units, lintels and precast concrete products (sills, copings, string courses)."
+    },
+    {
+      "id": "nl-screed",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(dekvloer\\w*|zandcement\\w*|anhydriet\\w*|afwerkvloer\\w*|cementdekvloer)"
+      },
+      "term": "concrete.screed",
+      "source": "seed"
+    },
+    {
+      "id": "nl-concrete",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(\\bbeton\\w*|gewapend beton|strookfundering\\w*|funderingsbalk\\w*|\\bpoer\\w*|betonpoer\\w*)"
+      },
+      "term": "concrete",
+      "source": "seed"
+    },
+    {
+      "id": "nl-calcium-silicate",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(kalkzandsteen\\w*|\\bkzs\\b)"
+      },
+      "term": "masonry.calcium_silicate",
+      "source": "seed"
+    },
+    {
+      "id": "nl-gypsum-block",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(gipsblok\\w*)"
+      },
+      "term": "masonry.gypsum_block",
+      "source": "seed"
+    },
+    {
+      "id": "nl-brick",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(baksteen\\w*|bakstenen|gevelsteen\\w*|gevelklinker\\w*|\\bklinkers?\\b|metselsteen\\w*)"
+      },
+      "term": "masonry.brick",
+      "source": "seed"
+    },
+    {
+      "id": "nl-masonry",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\bmetselwerk\\b"
+      },
+      "term": "masonry",
+      "source": "seed"
+    },
+    {
+      "id": "nl-mortar",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(metselmortel|mortel|voegmortel|specie)\\b"
+      },
+      "term": "masonry.mortar",
+      "source": "seed"
+    },
+    {
+      "id": "nl-stone",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(natuursteen|hardsteen|graniet|marmer|composietsteen|holonite)\\b"
+      },
+      "term": "masonry.stone",
+      "source": "seed",
+      "note": "Holonite: composite stone (quartz in resin) window sills."
+    },
+    {
+      "id": "nl-plasterboard",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(gipsplaat\\w*|gipskarton\\w*|gipsplafond\\w*|gipsvezel\\w*)"
+      },
+      "term": "board.plasterboard",
+      "source": "seed"
+    },
+    {
+      "id": "nl-fire-board",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(promatect|brandwerende plaat)"
+      },
+      "term": "board",
+      "source": "seed"
+    },
+    {
+      "id": "nl-fire-protection",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(brandwering|brandwerend\\w*|brandvertragend\\w*|brandmanchet\\w*|brandkit)"
+      },
+      "term": "fire_protection",
+      "source": "seed"
+    },
+    {
+      "id": "nl-board",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(plaatmateriaal|spaanplaat|houtvezelplaat|hardboard|vezelcementplaat)\\b"
+      },
+      "term": "board",
+      "source": "seed"
+    },
+    {
+      "id": "nl-mineral-wool",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(glaswol|steenwol|minerale wol)"
+      },
+      "term": "insulation.mineral_wool",
+      "source": "seed"
+    },
+    {
+      "id": "nl-insulation",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(isolatie\\w*|isolatieplaat|thermische isolatie)\\b"
+      },
+      "term": "insulation",
+      "source": "seed"
+    },
+    {
+      "id": "nl-vapour",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(dampremmend\\w*|dampscherm|dampdicht\\w*)"
+      },
+      "term": "membrane.vapour_control",
+      "source": "seed"
+    },
+    {
+      "id": "nl-membrane",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(folie|dakbedekking|dakfolie|waterkerend\\w*)\\b"
+      },
+      "term": "membrane",
+      "source": "seed"
+    },
+    {
+      "id": "nl-bituminous",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(bitumen|bitumineuze?|asfalt)\\b"
+      },
+      "term": "bituminous",
+      "source": "seed"
+    },
+    {
+      "id": "nl-roof-tile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(dakpan\\w*)"
+      },
+      "term": "finish.roof_tile",
+      "source": "seed"
+    },
+    {
+      "id": "nl-tile",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(tegel\\w*|tegels)"
+      },
+      "term": "finish.ceramic_tile",
+      "source": "seed"
+    },
+    {
+      "id": "nl-plaster",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(stuc|stucwerk|pleister\\w*|sierpleister|spuitwerk)\\b"
+      },
+      "term": "finish.plaster",
+      "source": "seed"
+    },
+    {
+      "id": "nl-paint",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(verf|lak|beits|muurverf)\\b"
+      },
+      "term": "finish.paint",
+      "source": "seed"
+    },
+    {
+      "id": "nl-doormat",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(schoonloopmat\\w*|tapijt\\w*)"
+      },
+      "term": "finish.carpet",
+      "source": "seed"
+    },
+    {
+      "id": "nl-vinyl",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(vinyl|marmoleum|linoleum)\\b"
+      },
+      "term": "finish.vinyl",
+      "source": "seed"
+    },
+    {
+      "id": "nl-glass",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(glas|beglazing|dubbel glas|isolatieglas)\\b"
+      },
+      "term": "glass",
+      "source": "seed"
+    },
+    {
+      "id": "nl-zinc",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(zink|zinken|lood|koper)\\b"
+      },
+      "term": "metal",
+      "source": "seed"
+    },
+    {
+      "id": "nl-flashing",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "(waterslag\\w*|\\broval\\b)"
+      },
+      "term": "metal",
+      "source": "seed",
+      "note": "Window-sill flashings, usually aluminium or zinc."
+    },
+    {
+      "id": "nl-plastic",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(kunststof|plastica|pvc)\\b"
+      },
+      "term": "plastic",
+      "source": "seed"
+    },
+    {
+      "id": "nl-aggregate",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(zand|grind|split|puin|menggranulaat)\\b"
+      },
+      "term": "aggregate",
+      "source": "seed"
+    },
+    {
+      "id": "nl-soil",
+      "field": [
+        "material",
+        "layer_material"
+      ],
+      "match": {
+        "regex": "\\b(grond|aarde|teelaarde|klei)\\b"
+      },
+      "term": "earth",
+      "source": "seed"
+    },
+    {
+      "id": "nl-external-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(buitenmuur|buitenwand|gevelwand|gevelmuur|spouwmuur)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.external",
+      "source": "seed"
+    },
+    {
+      "id": "nl-party-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(woningscheidend\\w*|scheidingswand|scheidingsmuur)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.party",
+      "source": "seed"
+    },
+    {
+      "id": "nl-internal-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(binnenmuur|binnenwand|dragende wand)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.internal",
+      "source": "seed"
+    },
+    {
+      "id": "nl-partition",
+      "field": "type_name",
+      "match": {
+        "regex": "(lichte scheidingswand|metal ?stud|systeemwand|montagewand)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.partition",
+      "source": "seed"
+    },
+    {
+      "id": "nl-lining",
+      "field": "type_name",
+      "match": {
+        "regex": "(voorzetwand)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.lining",
+      "source": "seed"
+    },
+    {
+      "id": "nl-retaining",
+      "field": "type_name",
+      "match": {
+        "regex": "(keermuur|keerwand)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.retaining",
+      "source": "seed"
+    },
+    {
+      "id": "nl-foundation-wall",
+      "field": "type_name",
+      "match": {
+        "regex": "(funderingsmuur|kelderwand|funderingswand)"
+      },
+      "when": "ifc_class = \"IfcWall\" OR ifc_class = \"IfcWallStandardCase\"",
+      "term": "wall.foundation",
+      "source": "seed"
+    },
+    {
+      "id": "nl-bath",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(badkamer|toilet|wc|douche|sanitair)\\b"
+      },
+      "term": "space.bathroom",
+      "source": "seed"
+    },
+    {
+      "id": "nl-kitchen",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(keuken|pantry)\\b"
+      },
+      "term": "space.kitchen",
+      "source": "seed"
+    },
+    {
+      "id": "nl-bedroom",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(slaapkamer|slpk)\\b"
+      },
+      "term": "space.bedroom",
+      "source": "seed"
+    },
+    {
+      "id": "nl-living",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(woonkamer|woonkeuken|verblijfsruimte|zitkamer)\\b"
+      },
+      "term": "space.living",
+      "source": "seed"
+    },
+    {
+      "id": "nl-circulation",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(hal|gang|entree|overloop|verkeersruimte)\\b"
+      },
+      "term": "space.circulation",
+      "source": "seed"
+    },
+    {
+      "id": "nl-stair",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(trap|trappenhuis|trapgat)\\b"
+      },
+      "term": "space.stair",
+      "source": "seed"
+    },
+    {
+      "id": "nl-utility",
+      "field": "space_name",
+      "match": {
+        "regex": "\\b(berging|bergruimte|technische ruimte|meterkast|wasruimte|zolder)\\b"
+      },
+      "term": "space.utility",
+      "source": "seed"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "reasonNeeded": "Give a reason first.",
+  "nameNeeded": "Give it a name first.",
+  "durationMinutes": "{n, plural, one {# minute} other {# minutes}}",
+  "durationHours": "{n, plural, one {# hour} other {# hours}}",
+  "durationDays": "{n, plural, one {# day} other {# days}}",
+  "toasts": "Notifications",
+  "pasteCut": "The pasted text was longer than {max, number} characters: the end of it was left out.",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "optionalLabel": "{label} (optional)",
+  "close": "Close",
+  "cancel": "Cancel",
+  "ok": "OK",
+  "noChanges": "No changes to save.",
+  "alreadyFirst": "Already first.",
+  "alreadyLast": "Already last.",
+  "number": {
+    "format": "“{typed}” is not a number in the firm's format. Write it like {example}.",
+    "negative": "Enter a number of zero or more.",
+    "tooLarge": "Enter a number below {below}."
+  },
+  "fileSize": {
+    "B": "{n} B",
+    "KB": "{n} KB",
+    "MB": "{n} MB",
+    "GB": "{n} GB"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Not found",
+    "body": "This page doesn't exist, or you don't have access to it.",
+    "home": "Go to the start page"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "The page could not be shown. Try again; if it keeps happening, reload the page."
+  },
+  "home": {
+    "title": "IFC → BoQ",
+    "noOrg": "You are not in an organisation yet."
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "library_editor": "Library editor",
+    "member": "Member"
+  },
+  "metricOnly": "Quantities are shown and exported in imperial units (ft, ft², yd³, lb, tn); rules and edits keep their own units.",
+  "scrollableTable": "Table, scrolls sideways",
+  "virtualRows": {
+    "label": "List, scrolls",
+    "all": "{n, plural, one {# entry} other {# entries}}",
+    "loadedSoFar": "{n} entries so far; more load as you scroll.",
+    "loadingMore": "Loading more…"
+  }
+}

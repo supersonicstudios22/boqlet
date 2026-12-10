@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/CodeList",
+  "definitions": {
+    "CodeList": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "official",
+            "company",
+            "client",
+            "other"
+          ]
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "code",
+            "list"
+          ],
+          "description": "How lines, sections and position numbers are ordered (review E-21): `code` (default) by the codes in natural order, `list` by the codes' order in this list (a client's numbering that is not sortable). With `list`, each line's code path step carries its `order` (its index here)."
+        },
+        "licence": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "attribution": {
+              "type": "string"
+            },
+            "redistributable": {
+              "type": "boolean",
+              "description": "May this list be shipped to other organisations?"
+            }
+          },
+          "required": [
+            "name",
+            "redistributable"
+          ],
+          "additionalProperties": false
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Names of hierarchy levels, top first, e.g. [\"Group\", \"Sub group\", \"Section\", \"Object\"]."
+        },
+        "separator": {
+          "type": "string",
+          "description": "Separator used to derive parents from codes, e.g. \"_\" (EF_25_10 -> EF_25)."
+        },
+        "codes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Code"
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "id",
+        "name",
+        "kind",
+        "codes"
+      ],
+      "additionalProperties": false
+    },
+    "Code": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "string",
+          "description": "Parent code. Omit to derive it from `CodeList.separator`."
+        },
+        "level": {
+          "type": "number",
+          "description": "0 = top level. Omit to derive it."
+        },
+        "description": {
+          "type": "string",
+          "description": "The item text (P14, BR-11): the written description of the BoQ item that is priced, a template with blanks the engine fills per line, same syntax as a rule's line text (`{thickness}`, `{thickness*1000}`, `{expr: …}`). Its lines show the filled text (`LineCode.text`)."
+        },
+        "unit": {
+          "type": "string",
+          "description": "The unit lines under this code are priced in (review D-37/D-38), e.g. \"m2\" from a client's BoQ: Add line offers it with the item text. A label like the rest: it never converts or changes a quantity (rule 6)."
+        },
+        "titles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Translations of the title, by locale."
+        },
+        "deprecated": {
+          "type": "boolean"
+        },
+        "extra": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Free extra columns from the source, e.g. Uniclass \"NRM\" or \"NBS Code\"."
+        }
+      },
+      "required": [
+        "code",
+        "title"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

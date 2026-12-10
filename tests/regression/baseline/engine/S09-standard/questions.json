@@ -1,0 +1,292 @@
+[
+ {
+  "id": "contradiction:volume:IfcSlab:Floor-Grnd-Susp_65Scr-80Ins-100Blk-75PC",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "3cUkl32yn9qRSPvBJVyWgQ"
+  ],
+  "occurrences": 1,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the volume stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the volume measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcSlab",
+   "typeName": "Floor-Grnd-Susp_65Scr-80Ins-100Blk-75PC",
+   "quantity": "volume",
+   "minDifference": -0.9990000000063742,
+   "maxDifference": -0.9990000000063742,
+   "reported": 68713.556438,
+   "geometry": 68.713556,
+   "source": "BaseQuantities.GrossVolume",
+   "unit": "m3",
+   "used": "geometry",
+   "unitError": true,
+   "scale": "1000"
+  },
+  "message": "1 x IfcSlab 'Floor-Grnd-Susp_65Scr-80Ins-100Blk-75PC': the file gives the volume as 68713.556 m3; the geometry measures 68.714 m3 (-100%). The stated value looks like a unit error (x1000), so the measured value is used until you answer. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "slabs | Floor-Grnd-Susp_65Scr-80Ins-100Blk-75PC |  | m2",
+    "description": "Slab, Floor-Grnd-Susp_65Scr-80Ins-100Blk-75PC",
+    "unit": "m2",
+    "quantity": 146.2
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "contradiction:volume:IfcSlab:Simple floor",
+  "kind": "contradiction",
+  "blocking": false,
+  "guids": [
+   "3ntFzSulnDNeQ4nJrMgcOt"
+  ],
+  "occurrences": 1,
+  "suggestion": "geometry",
+  "answer": {
+   "kind": "choice",
+   "options": [
+    {
+     "value": "reported",
+     "label": "Use the volume stated in the file",
+     "recommended": false
+    },
+    {
+     "value": "geometry",
+     "label": "Use the volume measured from the geometry",
+     "recommended": true
+    }
+   ]
+  },
+  "code": "question.contradiction",
+  "params": {
+   "count": 1,
+   "ifcClass": "IfcSlab",
+   "typeName": "Simple floor",
+   "quantity": "volume",
+   "minDifference": -0.9990000000235589,
+   "maxDifference": -0.9990000000235589,
+   "reported": 13243.372312,
+   "geometry": 13.243372,
+   "source": "BaseQuantities.GrossVolume",
+   "unit": "m3",
+   "used": "geometry",
+   "unitError": true,
+   "scale": "1000"
+  },
+  "message": "1 x IfcSlab 'Simple floor': the file gives the volume as 13243.372 m3; the geometry measures 13.243 m3 (-100%). The stated value looks like a unit error (x1000), so the measured value is used until you answer. Which should we use?",
+  "affectedLines": [
+   {
+    "key": "slabs | Simple floor |  | m2",
+    "description": "Slab, Simple floor",
+    "unit": "m2",
+    "quantity": 80.26
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:layer_material:Air",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "layer_material",
+  "raw": "Air",
+  "occurrences": 1,
+  "guids": [
+   "3cUkl32yn9qRSPvBJVyWgQ"
+  ],
+  "suggestion": "unspecified",
+  "candidates": [
+   "air_gap"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "layer_material",
+   "raw": "Air",
+   "count": 1,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Air' (layer material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "slabs | Floor-Grnd-Susp_65Scr-80Ins-100Blk-75PC |  | m2",
+    "description": "Slab, Floor-Grnd-Susp_65Scr-80Ins-100Blk-75PC",
+    "unit": "m2",
+    "quantity": 146.2
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:material:Air",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Air",
+  "occurrences": 1,
+  "guids": [
+   "3cUkl32yn9qRSPvBJVyWgQ"
+  ],
+  "suggestion": "unspecified",
+  "candidates": [
+   "air_gap"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Air",
+   "count": 1,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Air' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "slabs | Floor-Grnd-Susp_65Scr-80Ins-100Blk-75PC |  | m2",
+    "description": "Slab, Floor-Grnd-Susp_65Scr-80Ins-100Blk-75PC",
+    "unit": "m2",
+    "quantity": 146.2
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:material:Door - Handle",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Door - Handle",
+  "occurrences": 3,
+  "guids": [
+   "3cUkl32yn9qRSPvBJVyWYp",
+   "3cUkl32yn9qRSPvBJVyWaG",
+   "3cUkl32yn9qRSPvBJVyWax"
+  ],
+  "suggestion": "unspecified",
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Door - Handle",
+   "count": 3,
+   "blocking": false,
+   "placeholder": true,
+   "unmeasured": true
+  },
+  "message": "'Door - Handle' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "doors | Doors_ExtDbl_Flush | 1810x2110mm | True |  | nr",
+    "description": "Door Doors_ExtDbl_Flush, 1810x2110mm",
+    "unit": "nr",
+    "quantity": 1.0
+   },
+   {
+    "key": "doors | Doors_IntSgl | 810x2110mm | False |  | nr",
+    "description": "Door Doors_IntSgl, 810x2110mm",
+    "unit": "nr",
+    "quantity": 2.0
+   }
+  ],
+  "affectedLineCount": 2
+ },
+ {
+  "id": "name:material:Window Frame",
+  "kind": "unknown_name",
+  "blocking": false,
+  "field": "material",
+  "raw": "Window Frame",
+  "occurrences": 4,
+  "guids": [
+   "3cUkl32yn9qRSPvBJVyWcE",
+   "3cUkl32yn9qRSPvBJVyWdx",
+   "3cUkl32yn9qRSPvBJVyWe9",
+   "3cUkl32yn9qRSPvBJVyZTO"
+  ],
+  "suggestion": "unspecified",
+  "code": "question.unknown_name",
+  "params": {
+   "field": "material",
+   "raw": "Window Frame",
+   "count": 4,
+   "blocking": false,
+   "placeholder": true
+  },
+  "message": "'Window Frame' (material) looks like a placeholder and is treated as not relevant until you answer. What is it?",
+  "answer": {
+   "kind": "term",
+   "category": "material"
+  },
+  "affectedLines": [
+   {
+    "key": "windows | Windows_Sgl_Plain | 1810x1210mm |  | m2",
+    "description": "Window Windows_Sgl_Plain, 1810x1210mm",
+    "unit": "m2",
+    "quantity": 8.76
+   }
+  ],
+  "affectedLineCount": 1
+ },
+ {
+  "id": "name:type_name:Plain",
+  "kind": "unknown_name",
+  "blocking": true,
+  "field": "type_name",
+  "raw": "Plain",
+  "occurrences": 3,
+  "guids": [
+   "3cUkl32yn9qRSPvBJVyWfu",
+   "3cUkl32yn9qRSPvBJVyWfk",
+   "3cUkl32yn9qRSPvBJVyWgM"
+  ],
+  "code": "question.unknown_name",
+  "params": {
+   "field": "type_name",
+   "raw": "Plain",
+   "count": 3,
+   "blocking": true
+  },
+  "message": "What is 'Plain' (type name)?",
+  "answer": {
+   "kind": "term",
+   "category": "element_type"
+  },
+  "affectedLines": [
+   {
+    "key": "coverings | CEILING | Plain |  | m2",
+    "description": "CEILING, Plain",
+    "unit": "m2",
+    "quantity": 76.11
+   }
+  ],
+  "affectedLineCount": 1
+ }
+]

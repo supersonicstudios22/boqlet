@@ -1,0 +1,117 @@
+spring:
+  application:
+    name: boqlet-api
+  datasource:
+    url: ${BOQLET_JDBC_URL}
+    username: ${BOQLET_DB_USER}
+    password: ${BOQLET_DB_PASSWORD}
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+  # Jackson 3 with what the API's JSON relied on under Jackson 2 pinned (D325; LenientTest and the review baseline
+  # hold the wire format): Jackson 2's defaults as Spring Boot 3 set them; unknown properties refused; constructor
+  # parameter names read (Boot 3 registered the parameter-names module); a character outside the basic plane
+  # written as its two escaped surrogates, not as four UTF-8 bytes; and Jackson 2's limits on nesting and on a
+  # string's length.
+  jackson:
+    use-jackson2-defaults: true
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true
+    mapper:
+      detect-parameter-names: true
+    json:
+      write:
+        combine-unicode-surrogates-in-utf8: false
+    factory:
+      constraints:
+        read:
+          max-nesting-depth: 1000
+          max-string-length: 20000000
+        write:
+          max-nesting-depth: 1000
+  main:
+    keep-alive: true
+  web:
+    error:
+      include-message: never
+  flyway:
+    # Rollback (TF-186; ops/pilot/deploy-release.sh, scripts/ci-rollback-check.sh) starts an older image on a
+    # schema a newer one migrated. Flyway ignores newer versioned migrations by default (`*:future`); a newer
+    # repeatable one (db.migration.R__Sync_system_presets, review A-3) is "missing" to the older image and must
+    # not stop it either. The pilot's Compose file sets the same for images built before this line.
+    ignore-migration-patterns: "*:future,repeatable:missing"
+  mail:
+    host: ${BOQLET_SMTP_HOST:}
+    port: ${BOQLET_SMTP_PORT:587}
+    username: ${BOQLET_SMTP_USERNAME:}
+    password: ${BOQLET_SMTP_PASSWORD:}
+    properties:
+      "[mail.smtp.auth]": ${BOQLET_SMTP_AUTH:true}
+      "[mail.smtp.starttls.enable]": ${BOQLET_SMTP_STARTTLS:true}
+      "[mail.smtp.starttls.required]": ${BOQLET_SMTP_STARTTLS:true}
+      "[mail.smtp.ssl.checkserveridentity]": true
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 5000
+      "[mail.smtp.writetimeout]": 5000
+server:
+  forward-headers-strategy: ${BOQLET_FORWARD_HEADERS_STRATEGY:none}
+  # Review B-18: JSON and CSV over 2 KB are gzipped when the client accepts it (a BoQ's line list compresses
+  # about tenfold). Traefik on the pilot passes the encoding through.
+  compression:
+    enabled: ${BOQLET_HTTP_COMPRESSION:true}
+    mime-types: application/json,application/problem+json,text/csv
+    min-response-size: 2KB
+  tomcat:
+    # Read (and drop) the rest of a refused upload up to this size, so the client gets the `413 too_large`
+    # instead of a reset connection (TF-071). Larger bodies are still cut off.
+    max-swallow-size: 32MB
+  port: ${BOQLET_API_PORT:8080}
+logging:
+  structured:
+    format:
+      console: ${BOQLET_LOG_FORMAT:}
+  pattern:
+    # The text format (BOQLET_LOG_FORMAT unset, the local stack) names the request, user, org and job
+    # too, as the ECS format does (TF-185), so a log can be followed by request id.
+    correlation: "[%X{traceId:-},%X{spanId:-}] [requestId=%X{requestId:-} userId=%X{userId:-} orgId=%X{orgId:-} jobId=%X{jobId:-}] "
+management:
+  tracing:
+    sampling:
+      probability: ${BOQLET_TRACING_SAMPLING:1.0}
+  server:
+    port: ${BOQLET_MANAGEMENT_PORT:${server.port}}
+  endpoints:
+    web:
+      exposure:
+        include: ${BOQLET_MANAGEMENT_ENDPOINTS:health}
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+boqlet:
+  auth:
+    invitation-secret: ${BOQLET_INVITATION_SECRET:}
+    secure-cookie: ${BOQLET_SECURE_COOKIE:true}
+    # Review D-47: platform admins need two-step sign-in to use the console; only a test or local stack turns it off.
+    platform-admin-mfa: ${BOQLET_PLATFORM_ADMIN_MFA:true}
+  storage:
+    bucket: ${BOQLET_S3_BUCKET:}
+    region: ${BOQLET_S3_REGION:eu-central-1}
+    endpoint: ${BOQLET_S3_ENDPOINT:}
+    public-endpoint: ${BOQLET_S3_PUBLIC_ENDPOINT:}
+    # Review D-50: the address engine workers reach storage at, for their signed URLs (default: endpoint).
+    worker-endpoint: ${BOQLET_S3_WORKER_ENDPOINT:}
+  worker:
+    url: ${BOQLET_ENGINE_HTTP_URL:http://127.0.0.1:8788}
+    token: ${BOQLET_WORKER_TOKEN:}
+    concurrency: ${BOQLET_ENGINE_HTTP_CONCURRENCY:1}
+    job-timeout: ${BOQLET_ENGINE_JOB_TIMEOUT:PT30M}
+    max-upload-mib: ${BOQLET_MAX_UPLOAD_MIB:1024}
