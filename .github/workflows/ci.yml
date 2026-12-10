@@ -278,15 +278,20 @@ jobs:
         with:
           fetch-depth: 0
       - name: Build this revision's API and the previous release's
+        id: previous
         run: |
           set -euo pipefail
+          # The history starts at one squashed commit (2026-12-10): it has no parent and no release before it.
+          if ! git rev-parse -q --verify 'HEAD^' > /dev/null; then echo "no earlier release: nothing to roll back to"; exit 0; fi
           previous=$(git describe --tags --abbrev=0 --match 'v*' HEAD^)
           echo "previous release: $previous"
           docker build --tag boqlet-api:current --file services/api/Dockerfile .
           git worktree add /tmp/previous "$previous"
           docker build --tag boqlet-api:previous --file /tmp/previous/services/api/Dockerfile /tmp/previous
+          echo "built=true" >> "$GITHUB_OUTPUT"
       # TF-186: a deploy can be rolled back to the previous image after this revision's migrations ran.
-      - run: bash scripts/ci-rollback-check.sh boqlet-api:current boqlet-api:previous
+      - if: steps.previous.outputs.built == 'true'
+        run: bash scripts/ci-rollback-check.sh boqlet-api:current boqlet-api:previous
 
   core-only:
     # P36 (docs/architecture/modules.md "Switching off and removing", review D-60..D-63, G-037): the core builds and
