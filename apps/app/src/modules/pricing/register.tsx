@@ -1,5 +1,6 @@
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { Coins } from "lucide-react";
 import { register, type OrgContextInfo } from "@/extensions/registry";
 import { LoadingLines } from "@/components/loading";
 
@@ -64,7 +65,7 @@ export function registerPricing() {
   register("boq.workspaceTabs", { id: PRICING.offersTab, Label: OffersLabel, Panel: OffersTab, visible: seesEstimate });
   register("sheet.selectionActions", { id: "pricing-request-offers", Action: RequestOffers });
   register("settings.orgSections", { path: PRICING.section, Label: SectionLabel, Section: PricingSettings, visible: pricingOn });
-  register("nav.orgItems", { id: "pricing", href: `/settings/${PRICING.section}`, Label: SectionLabel, visible: pricingOn });
+  register("nav.orgItems", { id: "pricing", href: `/settings/${PRICING.section}`, Label: SectionLabel, Icon: Coins, visible: pricingOn });
   register("area.routes", { path: PRICING.area, Area: VendorArea });
   register("account.kinds", { kind: "vendor", home: `/${PRICING.area}` });
   register("admin.sections", { path: "vendors", Label: AdminLabel, Section: AdminVendors });

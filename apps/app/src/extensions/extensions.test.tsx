@@ -100,8 +100,8 @@ describe("registry", () => {
 });
 
 describe("core components", () => {
-  it("left navigation: the core's items, then a module's, filtered by its visibility", async () => {
-    const { LeftNav } = await import("@/components/shell/left-nav");
+  it("the rail's navigation: the core's items, then a module's, filtered by its visibility", async () => {
+    const { OrgNavItems: LeftNav } = await import("@/components/shell/shell-frame");
     render(<LeftNav org="acme" />);
     expect(screen.queryByTestId(`nav-module:${TEST_MODULE.nav}`)).toBeNull();
     cleanup();

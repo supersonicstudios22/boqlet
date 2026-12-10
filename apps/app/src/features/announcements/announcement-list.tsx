@@ -19,12 +19,12 @@ export function AnnouncementList({ announcements }: { announcements: Announcemen
   const t = useTranslations("shell.announcements");
   const dismiss = useDismissAnnouncement();
   return (
-    <section aria-label={t("label")} className="mb-6 flex flex-col gap-2" data-testid="announcements">
+    <section aria-label={t("label")} className="flex flex-col" data-testid="announcements">
       {announcements.map((a) => (
         <div
           key={a.id}
           role={a.level === "critical" ? "alert" : "status"}
-          className={cn("flex items-start gap-3 rounded-[var(--radius)] border border-l-4 border-border bg-muted px-3 py-2", EDGE[a.level])}
+          className={cn("flex min-h-8 items-center gap-3 border-b border-l-2 border-border bg-panel px-3 py-1", EDGE[a.level])}
           data-testid="announcement"
           data-level={a.level}
         >

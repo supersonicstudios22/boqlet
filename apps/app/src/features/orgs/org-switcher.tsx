@@ -15,23 +15,50 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tooltip } from "@/components/ui/tooltip";
+import { RailButton, RailLabel, useRail } from "@/components/shell/rail";
 import { rememberOrg, useOrg } from "./org-context";
 
-/** The org switcher in the top bar (F01): the URL carries the org slug. */
-export function OrgSwitcher() {
+/** The initials of a name, for the collapsed rail ("Boqlet Pilot Test" → "BP"). */
+export function initialsOf(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+/** The org switcher (F01): in the side rail (P64), initials collapsed, the name and ⇕ open. The URL carries the org slug. */
+export function OrgSwitcher({ rail = false }: { rail?: boolean }) {
   const t = useTranslations("orgs.switcher");
   const { org } = useOrg();
   const me = useMe();
   const router = useRouter();
   const memberships = me.data?.memberships ?? [];
+  const { open } = useRail();
+  const trigger = rail ? (
+    <Tooltip content={open ? null : org.name} side="right" off={open}>
+      <DropdownMenuTrigger render={<RailButton className="border border-border technical:bg-control" data-testid="org-switcher" aria-label={t("trigger", { name: org.name })} />}>
+        <span aria-hidden className="grid size-4 shrink-0 place-items-center font-mono text-[10px] font-semibold text-link">
+          {initialsOf(org.name)}
+        </span>
+        <RailLabel className="text-foreground">{org.name}</RailLabel>
+        {open && <ChevronsUpDownIcon className="ml-auto" aria-hidden />}
+      </DropdownMenuTrigger>
+    </Tooltip>
+  ) : (
+    <DropdownMenuTrigger render={<Button variant="ghost" data-testid="org-switcher" aria-label={t("trigger", { name: org.name })} />}>
+      {/* Review C-56: below 640 px the top bar keeps the switcher, not the name (the button's label names it). */}
+      <span className="hidden max-w-28 truncate sm:inline md:max-w-48">{org.name}</span>
+      <ChevronsUpDownIcon className="text-muted-foreground" aria-hidden />
+    </DropdownMenuTrigger>
+  );
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" data-testid="org-switcher" aria-label={t("trigger", { name: org.name })} />}>
-        {/* Review C-56: below 640 px the top bar keeps the switcher, not the name (the button's label names it). */}
-        <span className="hidden max-w-28 truncate sm:inline md:max-w-48">{org.name}</span>
-        <ChevronsUpDownIcon className="text-muted-foreground" aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-56">
+      {trigger}
+      <DropdownMenuContent align="start" side={rail ? "right" : "bottom"} className="min-w-56">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="label-caps">{t("label")}</DropdownMenuLabel>
           {memberships.map((m) => (

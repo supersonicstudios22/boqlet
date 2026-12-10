@@ -22,19 +22,20 @@ export function PlanBanner() {
   const seatsOver = seats !== null && (usage.seats ?? 0) > seats;
   if (locked === 0 && !seatsOver) return null;
   return (
-    <div role="status" className="mb-6 flex flex-col gap-1 rounded-[var(--radius)] border border-border bg-muted px-3 py-2" data-testid="plan-banner">
+    // P64: one line under the bars (it wraps only where the screen is narrow).
+    <div role="status" className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-0.5 border-b border-border bg-panel px-3 py-1 text-warning" data-testid="plan-banner">
       {locked > 0 && (
-        <p data-testid="plan-banner-projects">
+        <p className="min-w-0" data-testid="plan-banner-projects">
           {t("projectsLocked", { count: locked, max: typeof limits.activeProjects === "number" ? limits.activeProjects : 0 })} {t("projectsWhat")}
         </p>
       )}
       {seatsOver && (
-        <p data-testid="plan-banner-seats">
+        <p className="min-w-0" data-testid="plan-banner-seats">
           {t("seatsOver", { used: usage.seats ?? 0, max: seats })} {t("seatsWhat")}
         </p>
       )}
       {scope.can("manageBilling") && (
-        <Link href={`/${scope.org.slug}/settings/billing`} className="self-start underline">
+        <Link href={`/${scope.org.slug}/settings/billing`} className="text-link hover:underline">
           {t("billing")}
         </Link>
       )}

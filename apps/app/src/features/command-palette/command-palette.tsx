@@ -137,13 +137,13 @@ export function CommandPalette() {
         type="button"
         onClick={() => setOpen(true)}
         aria-keyshortcuts="Control+K Meta+K"
-        className="flex h-8 min-w-0 items-center justify-center gap-2 rounded-[var(--radius)] border border-border px-2 text-muted-foreground hover:text-foreground sm:min-w-8 sm:shrink-0 md:w-64 md:min-w-24 md:shrink md:justify-start"
+        className="flex h-control min-w-0 items-center justify-center gap-2 rounded-[var(--radius)] border border-border bg-control px-2 text-muted-foreground hover:border-border-strong hover:text-foreground sm:min-w-control sm:shrink-0 md:w-60 md:min-w-24 md:shrink md:justify-start"
         data-testid="palette-open"
       >
         <Search aria-hidden className="size-3.5 shrink-0" />
         <span className="hidden truncate md:inline">{t("open")}</span>
         <span className="sr-only md:hidden">{t("open")}</span>
-        <kbd className="label-caps ml-auto hidden rounded-[var(--radius)] border border-border px-1 md:inline">{shortcut}</kbd>
+        <kbd className="ml-auto hidden font-mono text-[11px] text-muted-foreground md:inline">{shortcut}</kbd>
       </button>
       <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}>
         <DialogContent className="top-24 translate-y-0 gap-0 p-0 sm:max-w-xl" showCloseButton={false} initialFocus={input} data-testid="palette">

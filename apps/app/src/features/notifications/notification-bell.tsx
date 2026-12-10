@@ -30,7 +30,7 @@ export function NotificationBell() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="relative flex size-8 items-center justify-center rounded-[var(--radius)] text-muted-foreground hover:bg-accent hover:text-foreground"
+        className="relative flex size-control items-center justify-center rounded-[var(--radius)] text-muted-foreground hover:bg-hover hover:text-foreground"
         aria-label={t("bell", { count: unread })}
         data-testid="notification-bell"
         data-unread={unread}
@@ -38,7 +38,7 @@ export function NotificationBell() {
         <Bell aria-hidden className="size-4" />
         {unread > 0 && (
           <span
-            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-attention px-1 text-[10px] leading-none font-semibold text-on-fill tabular-nums"
+            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-action px-1 font-mono text-[10px] leading-none font-semibold text-action-foreground tabular-nums"
             data-testid="notification-count"
           >
             {unread > 99 ? "99+" : unread}

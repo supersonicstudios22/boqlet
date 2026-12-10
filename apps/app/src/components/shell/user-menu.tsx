@@ -8,6 +8,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/api/hooks/me";
 import { useSession } from "@/auth";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
+import { RailButton, RailLabel, useRail } from "./rail";
 import { signOutOfApp } from "@/auth/app-session";
 import {
   DropdownMenu,
@@ -20,11 +22,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 /** The signed-in user's menu in the top bar. FE-005 adds the account page and the org switcher. */
-export function UserMenu() {
+export function UserMenu({ rail = false }: { rail?: boolean }) {
   const t = useTranslations("shell.user");
   const session = useSession();
   const client = useQueryClient();
   const me = useMe();
+  const { open } = useRail();
   if (session.status !== "authenticated") return null;
   // The server's view of the user (GET /me) wins over what the sign-in remembered.
   const name = me.data?.user.name ?? session.name;
@@ -35,8 +38,23 @@ export function UserMenu() {
     .join("")
     .slice(0, 2)
     .toUpperCase();
+  const avatar = (
+    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted font-mono text-[10px] font-semibold text-foreground-strong" aria-hidden>
+      {initials}
+    </span>
+  );
   return (
     <DropdownMenu>
+      {rail ? (
+        // P64: the account in the side rail, pinned to the bottom.
+        <Tooltip content={open ? null : name} side="right" off={open}>
+          <DropdownMenuTrigger render={<RailButton className="-ml-[4px] px-[5px]" data-testid="user-menu" />}>
+            {avatar}
+            <RailLabel data-testid="user-name">{name}</RailLabel>
+            <span className="sr-only">{t("menu")}</span>
+          </DropdownMenuTrigger>
+        </Tooltip>
+      ) : (
       <DropdownMenuTrigger render={<Button variant="ghost" data-testid="user-menu" />}>
         <span className="grid size-6 place-items-center rounded-full bg-foreground text-label text-background" aria-hidden>
           {initials}
@@ -47,7 +65,8 @@ export function UserMenu() {
         </span>
         <span className="sr-only">{t("menu")}</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      )}
+      <DropdownMenuContent align="end" side={rail ? "right" : "bottom"} className="min-w-56">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col">
             <span>{name}</span>

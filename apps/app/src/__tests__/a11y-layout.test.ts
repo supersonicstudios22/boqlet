@@ -54,14 +54,12 @@ describe("TF-169 landmarks", () => {
 describe("TF-149, TF-168, TF-171, TF-172 widths", () => {
   it("long names wrap; the sidebar folds below 1024 px; the tab rows wrap; the share table wraps; the viewer can't widen the page", () => {
     expect(src("app/globals.css")).toMatch(/h1,\s*h2,\s*h3\s*\{\s*overflow-wrap: anywhere;/);
+    // P64: below 768 px the rail is a drawer the top bar's menu button opens; the one tab row scrolls sideways.
     const shell = src("src/components/shell/shell-frame.tsx");
-    expect(shell).toContain('className="hidden border-r border-border lg:block"');
-    expect(shell).toContain("<NavMenu");
-    // The tabs wrap, and so does the row they share with the project's name or the sheet's counts (review C-01).
-    expect(src("src/features/projects/project-header.tsx")).toContain("flex flex-wrap items-end gap-x-8 gap-y-2 border-b");
-    expect(src("src/features/projects/project-header.tsx")).toContain('className="flex flex-wrap gap-x-6 gap-y-2"');
-    expect(src("app/(app)/[org]/projects/[projectId]/boqs/[boqId]/page.tsx")).toContain("flex flex-wrap items-end gap-x-6 gap-y-1 border-b");
-    expect(src("app/(app)/[org]/projects/[projectId]/boqs/[boqId]/page.tsx")).toContain('className="flex flex-wrap gap-x-6 gap-y-2"');
+    expect(src("src/components/shell/rail.tsx")).toContain('drawer ? "fixed inset-y-0 left-0 flex w-rail-open shadow-menu md:static md:shadow-none" : "hidden md:flex"');
+    expect(shell).toContain('data-testid="nav-menu"');
+    expect(src("src/components/nav-styles.ts")).toContain("overflow-x-auto overflow-y-hidden border-b border-border bg-tabbar");
+    expect(src("src/features/projects/project-header.tsx")).toContain("<ShellTabs");
     // The share sheet lives in its own component since review C-26; its quantity cell wraps too.
     expect(src("src/features/shares/share-table.tsx")).toMatch(/whitespace-normal break-words/);
     expect(src("src/features/shares/share-table.tsx")).toMatch(/text-right whitespace-normal tabular-nums/);
@@ -70,12 +68,10 @@ describe("TF-149, TF-168, TF-171, TF-172 widths", () => {
 });
 
 describe("BUG-098 the admin console on a phone", () => {
-  it("the sections fold into the top bar's menu below 1024 px, as the org's navigation does", () => {
+  it("the sections are the shared rail, a drawer on a phone, as the org's navigation is (P64)", () => {
     const shell = src("src/features/admin/admin-shell.tsx");
-    expect(shell).toContain('className="hidden border-r border-border lg:block"');
-    expect(shell).toContain("<NavMenu>{nav}</NavMenu>");
-    expect(shell).toContain("grid-cols-1 grid-rows-[48px_1fr] lg:grid-cols-[208px_1fr]");
-    expect(shell).not.toContain('"grid min-h-dvh grid-cols-[208px_1fr]');
+    expect(shell).toContain("<AppFrame rail={rail}>");
+    expect(shell).toContain("<SideRail");
   });
 });
 
@@ -92,13 +88,13 @@ describe("BUG-099 phone width", () => {
 
 describe("BUG-109 the top bar between 640 and 1024 px", () => {
   it("the person's name shows from 1024 px and is cut when long; the search box keeps a width", () => {
-    const name = src("src/components/shell/user-menu.tsx").split(/\r?\n/).find((l) => l.includes('data-testid="user-name"'))!;
-    expect(name).toContain("sr-only max-w-40 truncate lg:not-sr-only");
-    expect(name).not.toContain("sm:not-sr-only");
+    // P64: the name is the rail's account item, cut when long (the rail's label truncates).
+    expect(src("src/components/shell/user-menu.tsx")).toContain('<RailLabel data-testid="user-name">{name}</RailLabel>');
+    expect(src("src/components/shell/rail.tsx")).toContain('"min-w-0 flex-1 truncate"');
     const trigger = src("src/features/command-palette/command-palette.tsx").split(/\r?\n/).find((l) => l.includes("md:min-w-24"))!;
-    expect(trigger).toContain("sm:min-w-8 sm:shrink-0 md:w-64 md:min-w-24 md:shrink");
+    expect(trigger).toContain("sm:min-w-control sm:shrink-0 md:w-60 md:min-w-24 md:shrink");
     // Below 640 px it gives way, so the bar fits 320 px (review G-102, e2e-java a11y-layout @c12b).
-    expect(trigger).toMatch(/"flex h-8 min-w-0 /);
+    expect(trigger).toMatch(/"flex h-control min-w-0 /);
     expect(trigger).not.toContain(" shrink-0 ");
   });
 });

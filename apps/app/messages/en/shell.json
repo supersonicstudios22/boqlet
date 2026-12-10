@@ -83,5 +83,12 @@
       "warning": "Warning",
       "critical": "Important"
     }
-  }
+  },
+  "dismiss": "Dismiss",
+  "rail": {
+    "label": "Navigation",
+    "expand": "Expand the sidebar",
+    "collapse": "Collapse"
+  },
+  "closeNav": "Close the menu"
 }

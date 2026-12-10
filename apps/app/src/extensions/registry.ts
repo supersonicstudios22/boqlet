@@ -25,6 +25,8 @@ export interface OrgNavItem {
   /** Under `/{org}`, e.g. `/reports`. */
   href: string;
   Label: ComponentType;
+  /** Its icon in the side rail (P64): a 16 px stroke icon (Lucide); a generic one when absent. */
+  Icon?: ComponentType<{ "aria-hidden"?: boolean; className?: string }>;
   visible?: (ctx: OrgContextInfo) => boolean;
 }
 

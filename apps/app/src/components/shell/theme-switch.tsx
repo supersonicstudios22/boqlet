@@ -4,6 +4,8 @@ import { MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
+import { RailButton, RailLabel, useRail } from "./rail";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,16 +18,28 @@ import {
 
 const THEMES = ["light", "dark", "system"] as const;
 
-export function ThemeSwitch() {
+export function ThemeSwitch({ rail = false }: { rail?: boolean }) {
   const t = useTranslations("shell.theme");
   const { theme, setTheme } = useTheme();
+  const { open } = useRail();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label={t("label")} data-testid="theme-switch" />}>
-        <SunIcon className="dark:hidden" aria-hidden />
-        <MoonIcon className="hidden dark:block" aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      {rail ? (
+        // P64: in the side rail; the label names the theme in use.
+        <Tooltip content={open ? null : t("label")} side="right" off={open}>
+          <DropdownMenuTrigger render={<RailButton aria-label={open ? undefined : t("label")} data-testid="theme-switch" />}>
+            <SunIcon className="dark:hidden" aria-hidden />
+            <MoonIcon className="hidden dark:block" aria-hidden />
+            <RailLabel>{t(theme === "light" || theme === "dark" ? theme : "system")}</RailLabel>
+          </DropdownMenuTrigger>
+        </Tooltip>
+      ) : (
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label={t("label")} data-testid="theme-switch" />}>
+          <SunIcon className="dark:hidden" aria-hidden />
+          <MoonIcon className="hidden dark:block" aria-hidden />
+        </DropdownMenuTrigger>
+      )}
+      <DropdownMenuContent align="end" side={rail ? "right" : "bottom"} className="min-w-48">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="label-caps">{t("label")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={(value) => setTheme(String(value))}>

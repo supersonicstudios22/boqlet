@@ -24,7 +24,23 @@ export type StatusKind = keyof typeof STATUS_TAG;
 
 export function StatusTag({ kind, children, className, ...rest }: { kind: StatusKind; children: ReactNode; className?: string; "data-testid"?: string }) {
   return (
-    <span className={cn("label-caps inline-block rounded-[var(--radius)] border px-1", STATUS_TAG[kind], className)} data-status-kind={kind} {...rest}>
+    <span className={cn(CHIP, "border", STATUS_TAG[kind], className)} data-status-kind={kind} {...rest}>
+      {children}
+    </span>
+  );
+}
+
+/** A chip's type (P64): mono 11 px uppercase, 3 px corners, in the signed-in app; the caps label on public pages. */
+export const CHIP =
+  "label-caps inline-block rounded-[var(--radius)] px-1 technical:font-mono technical:text-[11px] technical:leading-4 technical:font-medium technical:tracking-[0.04em] technical:uppercase";
+
+/**
+ * The state of the version you are in, next to the title in the top bar (`A · Working`, P64): on the accent tint,
+ * since it marks where you are. Only there; other states keep their `StatusTag`.
+ */
+export function StateChip({ children, className, ...rest }: { children: ReactNode; className?: string; "data-testid"?: string }) {
+  return (
+    <span className={cn(CHIP, "bg-accent-tint px-1.5 py-px whitespace-nowrap text-accent-text", className)} {...rest}>
       {children}
     </span>
   );

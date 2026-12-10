@@ -7,7 +7,7 @@ export default async function ProjectLayout({ children, params }: { children: Re
   return (
     <ProjectProvider projectId={projectId}>
       {/* Under a workspace that fills the screen (C-01): takes the rest of main's height, tighter gaps. */}
-      <div className="flex flex-col gap-6 has-[[data-workspace-fill]]:min-h-0 has-[[data-workspace-fill]]:flex-1 has-[[data-workspace-fill]]:gap-2">
+      <div className="flex flex-col gap-4 has-[[data-workspace-fill]]:min-h-0 has-[[data-workspace-fill]]:flex-1 has-[[data-workspace-fill]]:gap-0">
         <ProjectHeader org={org} />
         {children}
       </div>

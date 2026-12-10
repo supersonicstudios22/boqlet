@@ -6,8 +6,10 @@ import { useTranslations } from "next-intl";
 import { useProjectScope } from "./project-context";
 import { usePageTitle } from "@/lib/page-title";
 import { tabClass } from "@/components/nav-styles";
+import { Crumb, PageTitle, ShellTabs, TabNotice } from "@/components/shell/page-chrome";
+import { Notice } from "@/components/ui/notice";
 
-/** The project's name, the read-only banner when archived, and the project sub-navigation (screens.md). */
+/** The project's sections (screens.md), in the shell's tab row. */
 const SECTIONS = [
   { key: "overview", path: "" },
   { key: "models", path: "/models" },
@@ -18,6 +20,11 @@ const SECTIONS = [
   { key: "settings", path: "/settings" },
 ];
 
+/**
+ * The project's chrome (P64): its name as the first breadcrumb segment, the section as the default title (a page
+ * deeper in, a BoQ or a model, puts its own), the project's tabs in the tab row (a BoQ shows its own tabs there
+ * instead), and the read-only notice when archived.
+ */
 export function ProjectHeader({ org }: { org: string }) {
   const t = useTranslations("projects.header");
   const { project, can } = useProjectScope();
@@ -26,38 +33,31 @@ export function ProjectHeader({ org }: { org: string }) {
   const current = SECTIONS.find((s) => (s.path === "" ? pathname === base : pathname.startsWith(base + s.path)));
   usePageTitle(2, current ? t(`sections.${current.key}`) : null, project.name);
   return (
-    <div className="flex flex-col gap-3">
-      {/* One line: the project's name, then its sections over one rule (review C-01). */}
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-2 border-b border-border">
-        <div className="flex items-baseline gap-3 pb-1.5">
-          <h1 className="text-title" data-testid="project-title">
-            {project.name}
-          </h1>
-          {project.code && <span className="label-caps text-muted-foreground">{project.code}</span>}
-        </div>
-        <nav aria-label={t("nav")} className="flex flex-wrap gap-x-6 gap-y-2">
+    <>
+      <Crumb level={1} href={base} data-testid="project-title">
+        {project.name}
+        {project.code && <span className="ml-1.5 font-mono text-[11px] text-faint">{project.code}</span>}
+      </Crumb>
+      {current && <PageTitle priority={-1}>{t(`sections.${current.key}`)}</PageTitle>}
+      <ShellTabs label={t("nav")}>
         {SECTIONS.filter((s) => !s.needs || can(s.needs)).map((s) => {
           const href = base + s.path;
           const active = s.path === "" ? pathname === base : pathname.startsWith(href);
           return (
-            <Link
-              key={s.key}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={tabClass(active)}
-            >
+            <Link key={s.key} href={href} aria-current={active ? "page" : undefined} className={tabClass(active)}>
               {t(`sections.${s.key}`)}
             </Link>
           );
         })}
-        </nav>
-      </div>
+      </ShellTabs>
       {project.status === "archived" && (
-        <p className="rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status" data-testid="archived-banner">
-          {/* Review D-17: read-only because the org has more active projects than its plan allows. */}
-          {project.lockedByPlan ? t("lockedByPlan") : t("archived")}
-        </p>
+        <TabNotice priority={10}>
+          <Notice tone="warning" data-testid="archived-banner">
+            {/* Review D-17: read-only because the org has more active projects than its plan allows. */}
+            {project.lockedByPlan ? t("lockedByPlan") : t("archived")}
+          </Notice>
+        </TabNotice>
       )}
-    </div>
+    </>
   );
 }

@@ -83,5 +83,12 @@
       "warning": "Upozorenje",
       "critical": "Važno"
     }
-  }
+  },
+  "dismiss": "Odbaci",
+  "rail": {
+    "label": "Navigacija",
+    "expand": "Proširi bočnu traku",
+    "collapse": "Skupi"
+  },
+  "closeNav": "Zatvori meni"
 }

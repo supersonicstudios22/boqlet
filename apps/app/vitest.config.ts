@@ -21,13 +21,15 @@ export default defineConfig({
       { find: /^react\/(.*)$/, replacement: path.join(own("react"), "$1") },
       { find: /^react-dom$/, replacement: own("react-dom") },
       { find: /^react-dom\/(.*)$/, replacement: path.join(own("react-dom"), "$1") },
+      // Lucide's "node" entry is CommonJS, which loads React past the aliases: its ES module instead (P64, the rail's icons).
+      { find: /^lucide-react$/, replacement: path.join(own("lucide-react"), "dist/esm/lucide-react.mjs") },
     ],
   },
   test: {
     // Hoisted to the workspace root: transformed here, so their React imports get the aliases above (React Query: a
     // test that renders with the real query client, review G-057; Base UI's button, for the shared Button's own test:
-    // the other tests replace the shared Button, QA BUG-126).
-    server: { deps: { inline: ["next-intl", "use-intl", "@tanstack/react-virtual", "@tanstack/react-query", /@base-ui[\/](react[\/](button|internals|utils|merge-props)|utils)[\/]/] } },
+    // the other tests replace the shared Button, QA BUG-126; Lucide, for the side rail's icons, P64).
+    server: { deps: { inline: ["next-intl", "use-intl", "@tanstack/react-virtual", "@tanstack/react-query", "lucide-react", /@base-ui[\/](react[\/](button|internals|utils|merge-props)|utils)[\/]/] } },
     // Base UI's tooltip loads React through a CommonJS shim that the aliases above can't reach (the root has React
     // 18); unit tests render the trigger alone, the browser suite tests the tooltip itself (review C-52).
     setupFiles: ["src/test-setup.ts"],

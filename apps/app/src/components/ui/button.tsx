@@ -1,11 +1,14 @@
 import { useId, type ReactNode } from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
+import { LoaderCircle } from "lucide-react"
 import { ButtonHint } from "@/components/ui/button-hint"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring active:not-aria-[haspopup]:not-disabled:translate-y-px disabled:cursor-not-allowed disabled:border-dashed disabled:border-input disabled:bg-transparent disabled:font-medium disabled:text-muted-foreground aria-pressed:border-link aria-pressed:bg-selection aria-pressed:font-semibold aria-pressed:text-link aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  // The disabled look: a dashed outline in muted text on the public pages (`classic:`, D318); 50 % opacity in the
+  // signed-in app (`technical:`, P64). Both keep the reason (`reason`) and no hover or press feedback.
+  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring active:not-aria-[haspopup]:not-disabled:translate-y-px disabled:cursor-not-allowed classic:disabled:border-dashed classic:disabled:border-input classic:disabled:bg-transparent classic:disabled:font-medium classic:disabled:text-muted-foreground technical:disabled:opacity-50 aria-pressed:border-link aria-pressed:bg-selection aria-pressed:font-semibold aria-pressed:text-link aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -14,8 +17,10 @@ const buttonVariants = cva(
         // dashed outline in muted text at every level; a toggle that is on (aria-pressed) is selected,
         // never primary.
         default: "bg-action font-semibold text-action-foreground hover:bg-action-hover",
+        // Secondary. Public pages: a 3:1 control border (--input). Signed-in app (P64): bg-control with the soft
+        // border-strong; the label identifies the button.
         outline:
-          "border-input hover:border-foreground hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground",
+          "border-input hover:border-foreground hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground technical:border-border-strong technical:bg-control technical:hover:border-border-strong",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-hover aria-expanded:bg-hover aria-expanded:text-secondary-foreground",
         ghost:
@@ -28,14 +33,14 @@ const buttonVariants = cva(
       },
       size: {
         default:
-          "h-8 gap-1.5 px-3 text-ui has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
+          "h-control gap-1.5 px-3 text-ui has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
         xs: "h-5 gap-1 rounded-sm px-2 text-[0.625rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-2.5",
         sm: "h-6 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        lg: "h-8 gap-1 px-2.5 text-xs/relaxed has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
-        icon: "size-8 [&_svg:not([class*='size-'])]:size-4",
+        lg: "h-control gap-1 px-2.5 text-xs/relaxed has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
+        icon: "size-control [&_svg:not([class*='size-'])]:size-4",
         "icon-xs": "size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5",
         "icon-sm": "size-6 [&_svg:not([class*='size-'])]:size-3",
-        "icon-lg": "size-8 [&_svg:not([class*='size-'])]:size-4",
+        "icon-lg": "size-control [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {
@@ -50,7 +55,7 @@ const buttonVariants = cva(
  * dashed outline in muted text as `disabled:`, and no hover or press feedback.
  */
 const offLook =
-  "aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-input aria-disabled:bg-transparent aria-disabled:font-medium aria-disabled:text-muted-foreground aria-disabled:hover:border-input aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground aria-disabled:active:translate-y-0"
+  "aria-disabled:cursor-not-allowed classic:aria-disabled:border-dashed classic:aria-disabled:border-input classic:aria-disabled:bg-transparent classic:aria-disabled:font-medium classic:aria-disabled:text-muted-foreground classic:aria-disabled:hover:border-input classic:aria-disabled:hover:bg-transparent classic:aria-disabled:hover:text-muted-foreground technical:aria-disabled:opacity-50 aria-disabled:active:translate-y-0"
 
 type ButtonProps = ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
@@ -69,6 +74,8 @@ type ButtonProps = ButtonPrimitive.Props &
     reasonAs?: "beside" | "hint"
     /** Classes for the wrapper that holds the button and a reason beside it (its place in the layout: `ml-auto`). */
     reasonClassName?: string
+    /** The button's own request runs: a spinner before the label, `aria-busy`, and the button off (P64 states). */
+    loading?: boolean
   }
 
 function Button({
@@ -78,9 +85,23 @@ function Button({
   reason,
   reasonAs,
   reasonClassName,
-  ...props
+  loading,
+  ...rest
 }: ButtonProps) {
   const reasonId = useId()
+  const props: ButtonPrimitive.Props = loading
+    ? {
+        ...rest,
+        disabled: true,
+        "aria-busy": true,
+        children: (
+          <>
+            <LoaderCircle aria-hidden className="animate-spin" />
+            {rest.children as ReactNode}
+          </>
+        ),
+      }
+    : rest
   if (reason === undefined) {
     return <ButtonPrimitive data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
   }
