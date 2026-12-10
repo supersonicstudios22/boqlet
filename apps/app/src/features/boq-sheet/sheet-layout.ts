@@ -7,8 +7,8 @@
 export type Density = "compact" | "default" | "comfortable";
 export const DENSITIES: readonly Density[] = ["compact", "default", "comfortable"];
 
-/** Row heights per density (design guidelines "Density": 28 / 32 / 36 px, the `--row-height*` tokens). */
-const ROW_HEIGHT: Record<Density, number> = { compact: 28, default: 32, comfortable: 36 };
+/** Row heights per density (design.md "Density", P64: 26 / 30 / 34 px, the `--row-height*` tokens). */
+const ROW_HEIGHT: Record<Density, number> = { compact: 26, default: 30, comfortable: 34 };
 
 export function rowHeight(density: Density | undefined): number {
   return ROW_HEIGHT[density ?? "default"] ?? ROW_HEIGHT.default;

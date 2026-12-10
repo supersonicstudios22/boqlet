@@ -11,9 +11,10 @@ vi.mock("next-intl", () => ({
     return (key: string, values?: Record<string, unknown>) => t(key, values);
   },
 }));
-vi.mock("lucide-react", () => ({ Info: () => null, X: () => null }));
+vi.mock("lucide-react", () => ({ Info: () => null, X: () => null, TriangleAlert: () => null }));
+vi.mock("next/link", () => ({ default: ({ children, ...rest }: { children: React.ReactNode; href: string }) => <a {...rest}>{children}</a> }));
 
-const { NotInModelsBar, NotInModelsPanel } = await import("./not-in-models");
+const { SourcesPanel, NotInModelsPanel } = await import("./not-in-models");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
@@ -29,7 +30,7 @@ describe("not in the models notice", () => {
     const host = document.createElement("div");
     root = createRoot(host);
     const save = vi.fn();
-    act(() => root!.render(<NotInModelsBar lines={[]} collapsed={true} onCollapsedChange={save} />));
+    act(() => root!.render(<SourcesPanel lines={[]} collapsed={true} onCollapsedChange={save} />));
     const notice = host.querySelector("[data-testid=not-in-models]")!;
     expect(notice.getAttribute("data-collapsed")).toBe("true");
     act(() => (host.querySelector("[data-testid=not-in-models-toggle]") as HTMLButtonElement).click());
@@ -37,13 +38,18 @@ describe("not in the models notice", () => {
     expect(Object.keys(window.localStorage)).toEqual([]);
   });
 
-  it("is one line of counts: no paragraph and no second \"Add line\" in the bar (review C-01)", () => {
+  it("counts the lines by source, each a filter, and no second \"Add line\" (review C-01, P64)", () => {
     const host = document.createElement("div");
     root = createRoot(host);
-    act(() => root!.render(<NotInModelsBar lines={[]} collapsed={false} onCollapsedChange={() => {}} />));
+    const filter = vi.fn();
+    act(() => root!.render(<SourcesPanel lines={[]} collapsed={false} onCollapsedChange={() => {}} filter="derived" onFilter={filter} />));
     const notice = host.querySelector("[data-testid=not-in-models]")!;
     expect(notice.querySelector("[data-testid=source-counts]")!.textContent).toBe("0 measured · 0 derived · 0 manual · 0 to confirm");
-    expect(notice.querySelectorAll("p")).toHaveLength(1);
+    expect(host.querySelector("[data-testid=source-filter-derived]")!.getAttribute("aria-pressed")).toBe("true");
+    act(() => (host.querySelector("[data-testid=source-filter-manual]") as HTMLButtonElement).click());
+    expect(filter).toHaveBeenCalledWith("manual");
+    act(() => (host.querySelector("[data-testid=source-filter-derived]") as HTMLButtonElement).click());
+    expect(filter).toHaveBeenLastCalledWith(null);
     expect(host.querySelector("[data-testid=not-in-models-add]")).toBeNull();
     expect(host.querySelector("[data-testid=not-in-models-toggle]")!.getAttribute("aria-expanded")).toBe("true");
   });

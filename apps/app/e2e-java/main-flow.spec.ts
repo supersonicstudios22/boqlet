@@ -82,6 +82,8 @@ test("main flow: project, Duplex uploaded from the browser, BoQ generated, sheet
 
   // The Excel export (made by the engine worker, downloaded from object storage).
   const download = page.waitForEvent("download", { timeout: 180_000 });
+  // P64: the export is in the toolbar's Import / export menu.
+  await page.getByTestId("import-export").click();
   await page.getByTestId("export-xlsx").click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/\.xlsx$/);

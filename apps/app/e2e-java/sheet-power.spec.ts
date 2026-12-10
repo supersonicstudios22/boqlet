@@ -204,6 +204,7 @@ test("@c2-grouping C-07: without a classification the sheet groups by storey or 
   expect(await page.locator("[role=columnheader][data-header=item]").count()).toBe(0);
   // The sheet's Excel asks for the grouping on screen.
   const sent = page.waitForRequest((r) => r.method() === "POST" && /\/runs\/[^/]+\/exports$/.test(r.url()));
+  await page.getByTestId("import-export").click();
   await page.getByTestId("export-xlsx").click();
   const choice = page.getByTestId("export-last-run");
   if (await choice.isVisible().catch(() => false)) await choice.click();

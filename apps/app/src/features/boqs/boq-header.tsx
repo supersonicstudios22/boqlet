@@ -1,10 +1,12 @@
 "use client";
 
-import { StatusTag } from "@/components/ui/status-tag";
+import { StateChip, StatusTag } from "@/components/ui/status-tag";
+import { Notice, noticeRowClass } from "@/components/ui/notice";
+import { Crumb, PageActions, PageNotices, PageTitle, StatusStart } from "@/components/shell/page-chrome";
 import { Tooltip } from "@/components/ui/tooltip";
 import Link from "next/link";
 import { Check, Ellipsis } from "lucide-react";
-import { Fragment, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { api } from "@/api/client";
@@ -12,7 +14,6 @@ import { keys } from "@/api/keys";
 import { useGenerate, useGenerating, type Boq, type Run } from "@/api/hooks/boqs";
 import { useQuestions } from "@/api/hooks/decisions";
 import { useJobProgress } from "@/api/hooks/models";
-import { DimensionRule } from "@/components/dimension-rule";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -44,7 +45,7 @@ const ShareDialog = dynamic(() => import("@/features/shares/share-dialog").then(
 
 
 /**
- * The BoQ workspace header (S12, F04 "States shown in the BoQ workspace header"): name and state,
+ * The BoQ workspace header (S12, F04 "States shown in the BoQ workspace header", P64: in the shell's bars): name and state,
  * the run's progress or result, Generate / Cancel / Retry, Save version (blocked while inputs are
  * pending, BR-22), "N answers not applied yet" (F05 §3), and archive / restore for the lead.
  *
@@ -59,7 +60,27 @@ export interface ViewedReadOnly {
   run: Run | null | undefined;
 }
 
-export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { boq: Boq; runs: Run[] | undefined; base: string; canArchive: boolean; approval: boolean; viewed?: ViewedReadOnly }) {
+export function BoqHeader({
+  boq,
+  runs,
+  base,
+  canArchive,
+  approval,
+  viewed,
+  banner,
+  presence,
+}: {
+  boq: Boq;
+  runs: Run[] | undefined;
+  base: string;
+  canArchive: boolean;
+  approval: boolean;
+  viewed?: ViewedReadOnly;
+  /** The page's own notice, first in the notices (the version or run opened read-only). */
+  banner?: React.ReactNode;
+  /** Who else has the BoQ open, before the actions. */
+  presence?: React.ReactNode;
+}) {
   const t = useTranslations("boqs");
   const relative = useRelativeTime();
   const message = useErrorMessage();
@@ -129,10 +150,11 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   ]);
   const saveStep = can("submit") ? "submit" : "save";
   // The header's actions in their usual order; the primary is moved to the front when rendered.
-  const actions: { key: string; step: NextStep; node: React.ReactNode }[] = [];
+  const actions: { key: string; step: NextStep; node: React.ReactNode; menu?: { label: string; run: () => void; disabled?: boolean } }[] = [];
   if (state.kind === "active" && activeJobId && can("editBoqs"))
     actions.push({
       key: "cancel",
+      menu: { label: t("actions.cancel"), run: () => cancel.mutate(), disabled: cancel.isPending },
       step: null,
       node: (
         <Button ref={runButton} variant="outline" onClick={() => cancel.mutate()} disabled={cancel.isPending} data-testid="cancel-run">
@@ -143,6 +165,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   if (state.kind === "failed" && can("editBoqs"))
     actions.push({
       key: "retry",
+      menu: { label: t("actions.retry"), run: () => generate.mutate(), disabled: generate.isPending },
       step: "retry",
       node: (
         <Button ref={runButton} variant={variant("retry")} onClick={() => generate.mutate()} disabled={generate.isPending} data-testid="retry-run">
@@ -153,6 +176,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   if (state.kind !== "active" && state.kind !== "failed" && can("editBoqs"))
     actions.push({
       key: "generate",
+      menu: { label: state.kind === "none" ? t("actions.generate") : t("actions.regenerate"), run: () => generate.mutate(), disabled: generate.isPending },
       step: "generate",
       node: (
         <Button ref={runButton} variant={variant("generate")} onClick={() => generate.mutate()} disabled={generate.isPending} data-testid="generate">
@@ -163,6 +187,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   if (next === "answer")
     actions.push({
       key: "answer",
+      menu: { label: t("actions.answerQuestions", { n: blocking }), run: () => router.push(`${base}?tab=questions`) },
       step: "answer",
       node: (
         <Link href={`${base}?tab=questions`} className={buttonVariants()} data-testid="answer-questions">
@@ -173,6 +198,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   if (can("saveVersion") || can("submit"))
     actions.push({
       key: "save",
+      menu: { label: saveStep === "submit" ? t("actions.submit") : t("actions.saveVersion"), run: () => setDialog(saveStep), disabled: blocked !== null },
       step: saveStep,
       node: (
         // The reason is the button's hint at every level: beside a primary it would crowd the header's actions (D318).
@@ -191,6 +217,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   if (can("saveApproved"))
     actions.push({
       key: "saveApproved",
+      menu: { label: t("actions.saveApproved"), run: () => setDialog("saveApproved") },
       step: "saveApproved",
       node: (
         <Button variant={variant("saveApproved")} onClick={() => setDialog("saveApproved")} data-testid="save-approved">
@@ -201,6 +228,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   if (boq.status === "confirmed" && can("reopen"))
     actions.push({
       key: "reopen",
+      menu: { label: t("actions.reopen"), run: () => setDialog("reopen") },
       step: null,
       node: (
         <Button variant="outline" onClick={() => setDialog("reopen")} data-testid="reopen-boq">
@@ -212,6 +240,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   if (can("share"))
     actions.push({
       key: "share",
+      menu: { label: t("actions.share"), run: () => setDialog("share") },
       step: "share",
       node: (
         <Button variant={variant("share")} onClick={() => setDialog("share")} data-testid="share-boq">
@@ -222,6 +251,7 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
   if (next === "confirm")
     actions.push({
       key: "confirm",
+      menu: { label: t("actions.confirm"), run: () => setDialog("confirm") },
       step: "confirm",
       node: (
         <Button onClick={() => setDialog("confirm")} data-testid="confirm-boq">
@@ -230,18 +260,31 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
       ),
     });
 
+  // P64: the primary and the secondary actions in the top bar; below 1024 px only the primary shows and the rest are
+  // in ⋯ (nothing is lost, the menu has each of them).
+  const ordered = [...actions.filter((a) => a.step === next), ...actions.filter((a) => a.step !== next)];
+  const primary = ordered[0]?.step === next && next !== null ? ordered[0] : undefined;
+  const narrowItems = ordered.filter((a) => a !== primary && a.menu);
+  const menuAlways = canArchive || canRename || (can("confirm") && next !== "confirm");
   const actionNodes = viewed ? null : (
-    <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 xl:shrink-0">
+    <>
       {/* The primary comes first in the markup too, so the focus order matches what is seen. */}
-      {[...actions.filter((a) => a.step === next), ...actions.filter((a) => a.step !== next)].map((a) => (
-        <Fragment key={a.key}>{a.node}</Fragment>
+      {ordered.map((a) => (
+        <span key={a.key} className={a === primary || !a.menu ? "contents" : "hidden lg:contents"}>
+          {a.node}
+        </span>
       ))}
-      {(canArchive || canRename || (can("confirm") && next !== "confirm")) && (
+      {(menuAlways || narrowItems.length > 0) && (
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" aria-label={t("actions.more")} data-testid="boq-menu" />}>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("actions.more")} className={menuAlways ? undefined : "lg:hidden"} data-testid="boq-menu" />}>
             <Ellipsis aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            {narrowItems.map((a) => (
+              <DropdownMenuItem key={a.key} className="lg:hidden" onClick={a.menu!.run} disabled={a.menu!.disabled} data-testid={`${a.key}-menu-item`}>
+                {a.menu!.label}
+              </DropdownMenuItem>
+            ))}
             {canRename && (
               <DropdownMenuItem onClick={() => setDialog("details")} data-testid="rename-boq">
                 {t("actions.rename")}
@@ -264,85 +307,113 @@ export function BoqHeader({ boq, runs, base, canArchive, approval, viewed }: { b
           </DropdownMenuContent>
         </DropdownMenu>
       )}
-    </div>
+    </>
   );
+  const working = !viewed && (state.kind === "active" || starting);
+  const pct = Math.round(progress.data?.pct ?? 0);
+  const stageLabel = stage && t.has(`run.stages.${stage}`) ? t(`run.stages.${stage}`) : t("run.waiting");
 
   return (
-    <div className="flex flex-col gap-2" data-testid="boq-header" data-state={starting ? "active" : state.kind}>
-      {/* One line when it fits (review C-01): name · state · the run's figures · actions. Nothing is drawn over anything
-          else (QA BUG-034): the figures take the room that is left and wrap inside it; when even that is under 16rem the
-          actions go to the next line. Notices follow only when there are any. */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 className="text-title shrink-0" data-testid="boq-title">
-          {boq.name}
-        </h2>
-        {viewed?.version ? (
-          <StatusTag kind="quiet" className="shrink-0" data-testid="revision-status">
-            {viewed.version.label} · {t("status.issued")}
-          </StatusTag>
-        ) : (
-          <StatusTag kind="working" className="shrink-0" data-testid="revision-status">
-            {revision.label} · {t(`status.${revision.status}`)}
-            {lastSaved ? ` · ${t("versions.lastSaved", { label: lastSaved })}` : ""}
-          </StatusTag>
-        )}
-        {boq.status === "confirmed" && <StatusTag kind="confirmed">{t("status.confirmed")}</StatusTag>}
-        {boq.archived && <StatusTag kind="quiet">{t("status.archived")}</StatusTag>}
-        <div aria-live="polite" className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 xl:flex-1 xl:basis-64" data-testid="run-state">
+    // P64: the header has no box of its own. Its parts go to the shell: "BoQs / name" and the version's chip in the
+    // top bar, the actions at its right, the run's figures or progress in the status bar, the notices in one-line rows
+    // under the tab row. The wrapper keeps the run's state for the tests (`data-state`).
+    <div className="contents" data-testid="boq-header" data-state={starting ? "active" : state.kind}>
+      <Crumb level={2} href={base.slice(0, base.lastIndexOf("/"))}>
+        {t("crumb")}
+      </Crumb>
+      <PageTitle
+        data-testid="boq-title"
+        chip={
+          <span className="flex items-center gap-1.5">
+            {viewed?.version ? (
+              <StateChip data-testid="revision-status">
+                {viewed.version.label} · {t("status.issued")}
+              </StateChip>
+            ) : (
+              <StateChip data-testid="revision-status">
+                {revision.label} · {t(`status.${revision.status}`)}
+                {lastSaved ? ` · ${t("versions.lastSaved", { label: lastSaved })}` : ""}
+              </StateChip>
+            )}
+            {boq.status === "confirmed" && <StatusTag kind="confirmed">{t("status.confirmed")}</StatusTag>}
+            {boq.archived && <StatusTag kind="quiet">{t("status.archived")}</StatusTag>}
+          </span>
+        }
+      >
+        {boq.name}
+      </PageTitle>
+      {(presence || actionNodes) && (
+        <PageActions>
+          {presence}
+          {actionNodes}
+        </PageActions>
+      )}
+      <StatusStart>
+        <div aria-live="polite" className="flex min-w-0 items-center gap-3" data-testid="run-state">
           {viewed?.run && <CurrentRunSummary run={viewed.run} base={base} relative={relative} figuresOnly />}
-          {!viewed && state.kind === "none" && !starting && <p className="text-muted-foreground">{t("run.notGenerated")}</p>}
-          {!viewed && (state.kind === "active" || starting) && (
-            <DimensionRule progress={(progress.data?.pct ?? 0) / 100} label={stage && t.has(`run.stages.${stage}`) ? t(`run.stages.${stage}`) : t("run.waiting")} className="w-72 max-w-full" />
+          {!viewed && state.kind === "none" && !starting && <span>{t("run.notGenerated")}</span>}
+          {working && (
+            <span className="flex min-w-0 items-center gap-2" data-testid="run-progress">
+              <span className="truncate">{stageLabel}</span>
+              <span role="progressbar" aria-label={stageLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-1 w-24 shrink-0 overflow-hidden rounded-[var(--radius)] bg-divider">
+                <span className="block h-full bg-[var(--selection-bar)] transition-[width]" style={{ width: `${pct}%` }} />
+              </span>
+            </span>
           )}
           {!viewed && (state.kind === "complete" || state.kind === "needs_input" || ((state.kind === "active" || state.kind === "failed") && state.current)) && (
             <CurrentRunSummary run={state.kind === "complete" || state.kind === "needs_input" ? state.current : state.current!} base={base} relative={relative} />
           )}
         </div>
-        {actionNodes}
-      </div>
+      </StatusStart>
 
-      {boq.archived && (
-        <p className="rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status">
-          {t("actions.archivedBanner")}
-        </p>
-      )}
-
-      {!viewed && <div aria-live="polite" className="flex flex-col gap-2 empty:hidden" data-testid="run-notices">
-        {state.kind === "failed" && (
-          <div className="flex flex-col gap-1 border-l-2 border-[var(--status-error)] pl-3">
-            <p role="alert" className="text-error" data-testid="run-error">
-              {t("run.failed", { message: failure.kind === "formula" ? t(`run.formula.${failure.where}`, failure.values) : failure.kind === "code" ? t(`run.errors.${failure.code}`) : failure.message })}
-            </p>
-            {failure.kind === "formula" && failure.where !== "unknown" && (
-              <Link href={`${base}?tab=setup`} className="self-start text-link hover:underline" data-testid="run-error-open">
-                {t(`run.formula.${failure.where === "scope" ? "openScope" : "openRuleSet"}`)}
-              </Link>
+      <PageNotices>
+        {banner}
+        {boq.archived && (
+          <Notice row data-testid="boq-archived">
+            {t("actions.archivedBanner")}
+          </Notice>
+        )}
+        {!viewed && (
+          <div aria-live="polite" className="flex flex-col empty:hidden" data-testid="run-notices">
+            {state.kind === "failed" && (
+              <div className={noticeRowClass("error")}>
+                <p className="flex flex-wrap items-center gap-x-3">
+                  <span role="alert" className="text-error" data-testid="run-error">
+                    {t("run.failed", { message: failure.kind === "formula" ? t(`run.formula.${failure.where}`, failure.values) : failure.kind === "code" ? t(`run.errors.${failure.code}`) : failure.message })}
+                  </span>
+                  {failure.kind === "formula" && failure.where !== "unknown" && (
+                    <Link href={`${base}?tab=setup`} className="text-link hover:underline" data-testid="run-error-open">
+                      {t(`run.formula.${failure.where === "scope" ? "openScope" : "openRuleSet"}`)}
+                    </Link>
+                  )}
+                  {state.current && <span className="text-muted-foreground">{t("run.lastGood")}</span>}
+                </p>
+              </div>
             )}
-            {state.current && <p className="text-muted-foreground">{t("run.lastGood")}</p>}
+            {revision.currentRun && revision.status !== "issued" && (
+              <PendingBanner
+                edits={pendingEdits}
+                answers={notApplied}
+                answeredBy={answeredBy}
+                inputs={otherPending}
+                editsChanged={editsChanged}
+                canApply={can("editBoqs") && state.kind !== "active" && !boq.archived}
+                applying={generate.isPending}
+                onApply={() => generate.mutate()}
+                saveWaits={blocked === "pending" && (can("saveVersion") || can("submit"))}
+              />
+            )}
+            <ReviewStrip boq={boq} base={base} compact />
+            <NewModelVersions boq={boq} base={base} />
+            <NewPresetVersions boq={boq} />
+            {error ? (
+              <p role="alert" className={noticeRowClass("error", "text-error")}>
+                {message(error)}
+              </p>
+            ) : null}
           </div>
         )}
-        {revision.currentRun && revision.status !== "issued" && (
-          <PendingBanner
-            edits={pendingEdits}
-            answers={notApplied}
-            answeredBy={answeredBy}
-            inputs={otherPending}
-            editsChanged={editsChanged}
-            canApply={can("editBoqs") && state.kind !== "active" && !boq.archived}
-            applying={generate.isPending}
-            onApply={() => generate.mutate()}
-            saveWaits={blocked === "pending" && (can("saveVersion") || can("submit"))}
-          />
-        )}
-        <ReviewStrip boq={boq} base={base} compact />
-        <NewModelVersions boq={boq} base={base} />
-        <NewPresetVersions boq={boq} />
-        {error ? (
-          <p role="alert" className="text-error">
-            {message(error)}
-          </p>
-        ) : null}
-      </div>}
+      </PageNotices>
       {(dialog === "save" || dialog === "saveApproved" || dialog === "confirm") && (
         <SaveVersionDialog boq={boq} mode={dialog} open onOpenChange={(v) => !v && setDialog(null)} base={base} approval={approval} />
       )}
@@ -364,11 +435,10 @@ function CurrentRunSummary({ run, base, relative, figuresOnly = false }: { run: 
   const lines = stats?.lines ?? 0;
   const when = relative(run.finishedAt ?? run.createdAt);
   return (
-    <div className="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-4 gap-y-1" data-testid="current-run" data-status={run.status} data-run={run.id}>
-      {/* "generated …" gives way first, in full on hover; the line count never does (G-041): the summary can't get
-          narrower than its count, and what doesn't fit beside it wraps to the next line (QA BUG-034). */}
+    <div className="flex min-w-0 items-center gap-x-3 whitespace-nowrap" data-testid="current-run" data-status={run.status} data-run={run.id}>
+      {/* In the status bar (P64): "generated …" gives way first, in full on hover; the line count never does (G-041). */}
       <Tooltip content={t("summary", { lines, when })}>
-        <span className="flex max-w-full items-baseline gap-x-1 tabular-nums" data-testid="run-summary">
+        <span className="flex min-w-0 items-baseline gap-x-1 tabular-nums" data-testid="run-summary">
           <span className="shrink-0 whitespace-nowrap" data-testid="run-line-count">
             {t("lineCount", { lines })}
           </span>
@@ -378,7 +448,7 @@ function CurrentRunSummary({ run, base, relative, figuresOnly = false }: { run: 
         </span>
       </Tooltip>
       {figuresOnly ? null : status.complete ? (
-        <span className="label-caps shrink-0" data-testid="run-complete">
+        <span className="flex shrink-0 items-center" data-testid="run-complete">
           <Check aria-hidden className="mr-1 inline size-3" />
           {t("status.complete")}
         </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { noticeRowClass } from "@/components/ui/notice";
 import { useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { Button } from "@/components/ui/button";
@@ -83,13 +84,13 @@ export function NewerPresets({
   // list (axe `listitem`, QA BUG-125).
   if (!folded)
     return (
-      <div className="border-l-2 border-[var(--status-attention)] pl-3" role="status" data-testid={testId}>
+      <div className={noticeRowClass("warning")} role="status" data-testid={testId}>
         {items}
       </div>
     );
   return (
-    <details className="border-l-2 border-[var(--status-attention)] pl-3" role="status" data-testid={testId}>
-      <summary className="cursor-pointer" data-testid={`${testId}-summary`}>
+    <details className={noticeRowClass("warning", "block")} role="status" data-testid={testId}>
+      <summary className="cursor-pointer text-warning" data-testid={`${testId}-summary`}>
         {t("summary", { count: rows.length })} <span className="text-link">{t("review")}</span>
       </summary>
       {items}

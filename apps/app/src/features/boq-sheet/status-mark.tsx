@@ -1,5 +1,6 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { RunLine } from "@/api/hooks/sheet";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,35 @@ export function StatusMark({ source, toConfirm, className }: { source: string; t
     >
       <span aria-hidden>{mark.letter}</span>
     </span>
+    </Tooltip>
+  );
+}
+
+/**
+ * The sheet's Source cell (P64): the source as a short mono word in its colour (`meas`, `deri`, `man`, `⚠ conf`), the
+ * full word as its tooltip and accessible name. Never colour alone. Measured lines carry the word too, plain, and no
+ * mark (`status-mark` is only on the lines that need one, as in the status gutter, C-02).
+ */
+export function SourceWord({ source, toConfirm }: { source: string; toConfirm?: RunLine["toConfirm"] }) {
+  const t = useTranslations("boqs.sheet.sources");
+  const ts = useTranslations("boqs.sheet.sourceShort");
+  const shown = shownSource({ source: source as Source, toConfirm });
+  const word = t.has(shown) ? t(shown) : shown;
+  const why = toConfirm && shown === "flagged" && source !== "flagged" ? toConfirmReason(t, toConfirm) : undefined;
+  const label = why ? `${word}: ${why}` : word;
+  const colour = shown === "derived" ? "text-source-derived" : shown === "manual" ? "text-muted-foreground" : shown === "flagged" ? "text-warning" : "text-source-measured";
+  return (
+    <Tooltip content={label}>
+      <span
+        role="img"
+        aria-label={label}
+        className={cn("inline-flex items-center gap-0.5 font-mono text-data whitespace-nowrap", colour)}
+        data-testid={shown === "measured" ? undefined : "status-mark"}
+        data-mark={shown === "measured" ? undefined : shown}
+      >
+        {shown === "flagged" && <TriangleAlert aria-hidden className="size-3" />}
+        <span aria-hidden>{ts.has(shown) ? ts(shown) : shown}</span>
+      </span>
     </Tooltip>
   );
 }

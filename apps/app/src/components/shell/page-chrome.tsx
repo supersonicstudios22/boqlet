@@ -39,6 +39,8 @@ export type ChromeSlotName =
   | "tabs"
   /** One short notice at the right end of the tab row. */
   | "tabs-end"
+  /** The page's one-line notices, full width under the tab row (a run's result, edits not applied yet). */
+  | "notices"
   /** The status bar: counts on the left, the selection on the right. */
   | "status-start"
   | "status-end";
@@ -149,7 +151,8 @@ export function Crumb({ level, href, children, priority, "data-testid": testId }
   const label = <span className="max-w-56 truncate">{children}</span>;
   return (
     <ChromeSlot name={`crumb-${level}`} priority={priority}>
-      <div role="listitem" className="flex min-w-0 shrink items-center gap-1.5">
+      {/* Below 768 px the title alone: the crumbs give way (the rail's drawer and the tabs go back). */}
+      <div role="listitem" className="flex min-w-0 shrink items-center gap-1.5 max-md:hidden">
         {href ? (
           <Link href={href} className="flex min-w-0 text-muted-foreground hover:text-foreground" data-testid={testId}>
             {label}
@@ -215,6 +218,11 @@ export function StatusEnd({ children, priority }: { children: ReactNode; priorit
   return <ChromeSlot name="status-end" priority={priority}>{children}</ChromeSlot>;
 }
 
+/** The page's notices, one line each, under the tab row and over the page body (`Notice row`). */
+export function PageNotices({ children }: { children: ReactNode }) {
+  return <ChromeSlot name="notices">{children}</ChromeSlot>;
+}
+
 /** One short notice at the right end of the tab row. */
 export function TabNotice({ children, priority }: { children: ReactNode; priority?: number }) {
   return <ChromeSlot name="tabs-end" priority={priority}>{children}</ChromeSlot>;
@@ -228,7 +236,7 @@ export function ShellTabs({ label, priority, children, "data-testid": testId }: 
   const inShell = useInShell();
   return (
     <ChromeSlot name="tabs" priority={priority}>
-      <nav aria-label={label} className={cn("flex min-w-0 items-stretch", !inShell && "border-b border-border")} data-testid={testId}>
+      <nav aria-label={label} className={cn("flex min-w-0 flex-1 items-stretch", !inShell && "border-b border-border")} data-testid={testId}>
         {children}
       </nav>
     </ChromeSlot>

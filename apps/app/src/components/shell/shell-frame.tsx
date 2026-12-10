@@ -42,7 +42,7 @@ export function AppFrame({ rail, tools, notices, children }: { rail: ReactNode; 
           <div className="flex min-w-0 flex-1 flex-col">
             <TopBar tools={tools} />
             <div className={cn(tabRowClass, "hidden has-[[data-chrome]:not(:empty)]:flex")} data-testid="tab-row">
-              <SlotOutlet name="tabs" className="flex min-w-0 items-stretch empty:hidden" />
+              <SlotOutlet name="tabs" className="flex min-w-0 flex-1 items-stretch empty:hidden" />
               <SlotOutlet name="tabs-end" className="ml-auto flex min-w-0 shrink items-center gap-3 px-3 empty:hidden" />
             </div>
             {/* Review D-57, D-17: the platform's announcements and the plan's notice, one line each, over the page. */}
@@ -50,6 +50,7 @@ export function AppFrame({ rail, tools, notices, children }: { rail: ReactNode; 
               <Announcements />
               {notices}
             </div>
+            <SlotOutlet name="notices" className="flex shrink-0 flex-col empty:hidden" />
             {/*
               The page body: the one scroll container. A workspace that fills the screen (the BoQ sheet,
               `data-workspace-fill`) takes it whole, without padding, and scrolls inside its own panels.
@@ -94,7 +95,7 @@ function TopBar({ tools }: { tools?: ReactNode }) {
             <SlotOutlet name="title" className="flex min-w-0" />
           </div>
         </div>
-        <SlotOutlet name="chip" className="flex shrink-0 items-center empty:hidden" />
+        <SlotOutlet name="chip" className="flex shrink-0 items-center empty:hidden max-sm:hidden" />
       </nav>
       {tools && <div className="flex shrink-0 items-center gap-2">{tools}</div>}
       <SlotOutlet name="actions" className="flex shrink-0 items-center gap-2 empty:hidden" />

@@ -271,7 +271,36 @@
       "keysTruncated": "Izabrano je samo prvih {count, number} stavki: izmenite njih, pa izaberite ostale.",
       "notApplied": "Ne primenjuje se iznad 20.000 stavki: {filters}. 3D prikaz ih primenjuje.",
       "positionsNote": "Brojevi su iz poslednjeg pokretanja: izmene od tada menjaju brojeve pri sledećem pokretanju."
-    }
+    },
+    "sourceShort": {
+      "measured": "izm",
+      "derived": "izv",
+      "manual": "ruč",
+      "flagged": "potv"
+    },
+    "outline": {
+      "label": "Struktura predmera",
+      "groups": "Grupe",
+      "title": "Struktura · {name}",
+      "titleNone": "Struktura",
+      "none": "Bez grupisanja.",
+      "show": "Prikaži strukturu",
+      "hide": "Sakrij strukturu"
+    },
+    "side": {
+      "model": "Model",
+      "models": "{count, plural, one {# model} few {# modela} other {# modela}}",
+      "selected": "izabrano: {count}",
+      "show": "Prikaži model",
+      "hide": "Sakrij model",
+      "line": "Stavka",
+      "empty": "Izaberite stavku da vidite kako je izmerena.",
+      "label": "Model i detalji stavke"
+    },
+    "group": "Grupiši",
+    "importExport": "Uvoz / izvoz",
+    "selectionSum": "Σ izabrano",
+    "exportExcelLong": "Izvezi u Excel"
   },
   "shortcuts": {
     "title": "Prečice na tastaturi",
@@ -584,7 +613,10 @@
     "text": "Ovaj predmer sadrži ono što sadrže modeli. Radovi koji nisu modelovani kao objekti (na primer zemljani radovi, malterisanje, estrih, hidroizolacija, armatura, skele, organizacija gradilišta) nalaze se u njemu samo ako ih vaš skup pravila izvodi ili ako ih dodate.",
     "counts": "{measured} izmereno · {derived} izvedeno · {manual} ručno · {flagged} za potvrdu",
     "collapse": "Prikaži manje",
-    "expand": "Prikaži više"
+    "expand": "Prikaži više",
+    "sources": "Izvori",
+    "optional": "Neobavezna pitanja",
+    "warnings": "Upozorenja"
   },
   "warnings": {
     "title": "{count, plural, one {# upozorenje} few {# upozorenja} other {# upozorenja}}",
@@ -690,7 +722,8 @@
     "retry": "Sačuvaj ponovo",
     "discard": "Odbaci",
     "codeCell": "Šifra stavke",
-    "staleTitle": "Model je pomerio ovu stavku posle izmene: proračun je tada dao {atEdit}, a sada daje {now}. Izmena i dalje važi; odgovorite na pitanje ili vratite stavku."
+    "staleTitle": "Model je pomerio ovu stavku posle izmene: proračun je tada dao {atEdit}, a sada daje {now}. Izmena i dalje važi; odgovorite na pitanje ili vratite stavku.",
+    "addLineShort": "Stavka"
   },
   "lineImport": {
     "applyNeeded": "Izaberite datoteku sa bar jednom novom stavkom za dodavanje.",
@@ -1031,5 +1064,6 @@
   },
   "palette": {
     "goQuestions": "Idi na pitanja"
-  }
+  },
+  "crumb": "Predmeri"
 }

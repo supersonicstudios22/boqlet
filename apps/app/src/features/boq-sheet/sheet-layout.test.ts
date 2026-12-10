@@ -8,7 +8,7 @@ function memory() {
 
 describe("sheet layout (review C-06)", () => {
   it("gives each density its row height, default 32 px", () => {
-    expect([rowHeight("compact"), rowHeight("default"), rowHeight("comfortable"), rowHeight(undefined)]).toEqual([28, 32, 36, 32]);
+    expect([rowHeight("compact"), rowHeight("default"), rowHeight("comfortable"), rowHeight(undefined)]).toEqual([26, 30, 34, 30]);
     expect(selectedRowHeight("compact")).toBeGreaterThan(rowHeight("compact"));
   });
 

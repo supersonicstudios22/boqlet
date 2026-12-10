@@ -15,7 +15,7 @@ export function NewPresetVersions({ boq }: { boq: Boq }) {
   if (boq.archived || revision.status === "issued") return null;
   const editable = boq.status !== "confirmed" && revision.permissions.editBoqs === true;
   return (
-    <div className="flex flex-col gap-1">
+    <div className="contents">
       <NewerPresets
         list={revision.presetInputs}
         ids={revision.inputs}

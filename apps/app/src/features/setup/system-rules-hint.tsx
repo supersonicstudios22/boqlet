@@ -27,7 +27,7 @@ export function SystemRulesHint({ run, userId }: { run: Run; userId: string | un
   const preset = usePreset(version.data?.presetId ?? "");
   if (hidden || !version.data || preset.data?.layer !== "system") return null;
   return (
-    <p className="flex items-center gap-3 text-muted-foreground" data-testid="system-rules-hint">
+    <p className="flex min-h-8 shrink-0 items-center gap-3 border-b border-border bg-panel px-3 text-ui text-muted-foreground" data-testid="system-rules-hint">
       {can("finishSetup") ? (
         <Link href={`/${org.slug}/setup`} className="text-link hover:underline">
           {t("hint")}
@@ -37,7 +37,7 @@ export function SystemRulesHint({ run, userId }: { run: Run; userId: string | un
       )}
       <button
         type="button"
-        className="hover:text-foreground"
+        className="ml-auto hover:text-foreground"
         onClick={() => {
           setHidden(true);
           try {

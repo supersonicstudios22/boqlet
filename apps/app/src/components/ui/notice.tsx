@@ -6,6 +6,18 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 /**
+ * A notice row with more than a line of text (a summary with its buttons, a list that opens): full width under the
+ * tab row, on the panel colour, with a 2 px bar on the left in the tone's colour (P64). Keep its first line one line.
+ */
+export function noticeRowClass(tone: "info" | "warning" | "error" = "info", className?: string) {
+  return cn(
+    "flex flex-col gap-1 border-b border-border bg-panel px-3 py-1.5 text-ui lg:px-4",
+    tone === "warning" ? "shadow-[inset_2px_0_0_var(--warning)]" : tone === "error" ? "shadow-[inset_2px_0_0_var(--status-error)]" : "shadow-[inset_2px_0_0_var(--border-strong)]",
+    className,
+  );
+}
+
+/**
  * A one-line notice (P64 "Notices are one line"): in the tab row's end, or as a dismissible row above the content,
  * never a block that pushes the page down. `warning` is in the warning colour with a mark (never colour alone);
  * `info` is muted. A long text is cut with its full text as the native title (design.md "Hints").

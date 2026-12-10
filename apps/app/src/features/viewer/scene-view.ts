@@ -181,9 +181,10 @@ export class SceneView {
   constructor(private host: HTMLElement, options: { software?: boolean } = {}) {
     const software = options.software ?? softwareWebGL();
     // Review G-109: no multisampling without a GPU (4x the rasterising of every frame, done on the CPU there).
-    this.renderer = new THREE.WebGLRenderer({ antialias: !software });
+    // A transparent canvas (P64): the viewport's own colour and its 24 px grid show behind the model.
+    this.renderer = new THREE.WebGLRenderer({ antialias: !software, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setClearColor(this.palette.clear);
+    this.renderer.setClearColor(this.palette.clear, 0);
     this.renderer.localClippingEnabled = true;
     host.appendChild(this.renderer.domElement);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -209,7 +210,7 @@ export class SceneView {
     if (software) {
       // sRGB, as the canvas: the shaders write linear light, stored as sRGB, read back as linear, shown as sRGB.
       this.offscreen = new THREE.WebGLRenderTarget(1, 1, { colorSpace: THREE.SRGBColorSpace, depthBuffer: true });
-      const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: this.offscreen.texture, depthTest: false, depthWrite: false, toneMapped: false }));
+      const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: this.offscreen.texture, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
       quad.frustumCulled = false;
       const scene = new THREE.Scene();
       scene.add(quad);
@@ -824,7 +825,7 @@ export class SceneView {
   /** New colours (a theme change, review C-55): the background and edges now, the elements' class colours too. */
   setPalette(palette: ViewerPalette) {
     this.palette = palette;
-    this.renderer.setClearColor(palette.clear);
+    this.renderer.setClearColor(palette.clear, 0);
     this.edgeMaterial.color.set(palette.edges);
     for (let i = 0; i < this.guids.length; i++) this.base[i] = this.baseColor(i);
     this.repaint();

@@ -117,9 +117,9 @@ export function FilterBar({
       >
         <PopoverTrigger render={<Button variant="outline" data-testid="sheet-filters" />}>
           <ListFilter aria-hidden />
-          {t("filters")}
+          <span className="max-md:sr-only">{t("filters")}</span>
           {panelFilters > 0 && (
-            <span className="rounded-[var(--radius)] bg-link px-1 text-on-fill tabular-nums" aria-label={t("filtersActive", { count: panelFilters })}>
+            <span className="rounded-[var(--radius)] bg-accent-tint px-1 font-mono text-[11px] text-accent-text tabular-nums" aria-label={t("filtersActive", { count: panelFilters })}>
               {panelFilters}
             </span>
           )}

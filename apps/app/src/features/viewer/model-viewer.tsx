@@ -330,7 +330,7 @@ export function ModelViewer({
 
   return (
     <div
-      className={cn("flex min-h-[520px] min-w-0 max-w-full flex-col gap-3 outline-none focus-visible:ring-2 focus-visible:ring-ring", !stacked && "lg:flex-row", className)}
+      className={cn("flex min-w-0 max-w-full flex-col outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset", stacked ? "gap-0" : "min-h-[520px] gap-3 lg:flex-row", className)}
       tabIndex={0}
       onKeyDown={onKeyDown}
       data-testid="viewer"
@@ -344,7 +344,7 @@ export function ModelViewer({
       data-ghosts={ghosts}
     >
       {/* min-w-0 and overflow: the canvas has a pixel width and must not widen the page (TF-168). */}
-      <div className="relative min-h-[420px] min-w-0 flex-1 overflow-hidden border border-border bg-muted/40">
+      <div className={cn("viewport-grid relative min-w-0 overflow-hidden bg-viewport", stacked ? "h-[300px] shrink-0 border-b border-border" : "min-h-[420px] flex-1 border border-border")}>
         <div ref={host} className="absolute inset-0" data-testid="viewer-canvas" />
         {noWebgl && <NoWebgl elements={elements} onPick={(g) => setPicked(new Set([g]))} picked={picked} />}
         {!allLoaded && !noWebgl && (
@@ -352,21 +352,21 @@ export function ModelViewer({
             {models.filter((m) => !loaded.has(m.versionId)).map((m) => t("loading", { name: m.label })).join(" ")}
           </p>
         )}
-        <div className="absolute right-2 top-2 flex gap-1 rounded-[var(--radius)] bg-background/90 p-0.5 text-foreground shadow-sm" data-testid="viewer-toolbar">
-          <Tooltip content={t("fit")}><Button variant="outline" size="icon" aria-label={t("fit")} onClick={() => view.current?.fit(selection.size ? selection : undefined)} data-testid="viewer-fit">
+        <div className="absolute right-2 top-2 flex gap-0.5 rounded-[var(--radius)] border border-border bg-panel p-0.5 text-foreground" data-testid="viewer-toolbar">
+          <Tooltip content={t("fit")}><Button variant="ghost" size="icon" aria-label={t("fit")} onClick={() => view.current?.fit(selection.size ? selection : undefined)} data-testid="viewer-fit">
             <Maximize aria-hidden />
           </Button></Tooltip>
-          <Tooltip content={t("isolate")} off={!selection.size}><Button variant="outline" size="icon" aria-label={t("isolate")} disabled={!selection.size} reason={t("isolateReason")} onClick={() => act((v) => v.isolate(selection))} data-testid="viewer-isolate">
+          <Tooltip content={t("isolate")} off={!selection.size}><Button variant="ghost" size="icon" aria-label={t("isolate")} disabled={!selection.size} reason={t("isolateReason")} onClick={() => act((v) => v.isolate(selection))} data-testid="viewer-isolate">
             <Focus aria-hidden />
           </Button></Tooltip>
-          <Tooltip content={t("hide")} off={!picked.size}><Button variant="outline" size="icon" aria-label={t("hide")} disabled={!picked.size} reason={t("hideReason")} onClick={() => act((v) => (v.hide(pickedMeshes), setPicked(new Set())))} data-testid="viewer-hide">
+          <Tooltip content={t("hide")} off={!picked.size}><Button variant="ghost" size="icon" aria-label={t("hide")} disabled={!picked.size} reason={t("hideReason")} onClick={() => act((v) => (v.hide(pickedMeshes), setPicked(new Set())))} data-testid="viewer-hide">
             <EyeOff aria-hidden />
           </Button></Tooltip>
-          <Tooltip content={t("section")}><Button variant="outline" size="icon" aria-label={t("section")} aria-pressed={!!section} onClick={toggleSection} data-testid="viewer-section">
+          <Tooltip content={t("section")}><Button variant="ghost" size="icon" aria-label={t("section")} aria-pressed={!!section} onClick={toggleSection} data-testid="viewer-section">
             <BoxIcon aria-hidden />
           </Button></Tooltip>
           <Tooltip content={t("showAll")}><Button
-            variant="outline"
+            variant="ghost"
             size="icon"
            
             aria-label={t("showAll")}
@@ -382,7 +382,7 @@ export function ModelViewer({
         </div>
       </div>
 
-      <aside className={cn("flex w-full flex-col gap-4", !stacked && "lg:w-[320px] lg:shrink-0")} data-testid="viewer-panel">
+      <aside className={cn("flex w-full flex-col gap-4", stacked ? "px-3 py-3" : "lg:w-[320px] lg:shrink-0")} data-testid="viewer-panel">
         <section className="flex flex-col gap-1">
           <h4 className="label-caps text-muted-foreground">{t("models")}</h4>
           {models.map((m) => (

@@ -71,6 +71,8 @@ const screens = [
   ["model-version", `${p}/models/${model.id}/versions/${version.id}`],
   ["boqs", `${p}/boqs`],
   ["boq-sheet", b, "sheet-line"],
+  // The sheet with a line selected: the line's detail under the model (P64).
+  ["boq-sheet-line", b, "sheet-line", '[data-testid="sheet-line"][data-source="derived"]'],
   ...["questions", "viewer", "changes", "log", "setup", "exports", "versions"].map((t) => [`boq-${t}`, `${b}?tab=${t}`]),
   ["decisions", `${p}/decisions`],
   ["project-library", `${p}/library`],
@@ -99,13 +101,14 @@ for (const theme of THEMES) {
   await page.evaluate((t) => localStorage.setItem("boqlet-theme", t), theme);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-    for (const [name, url, ready] of screens) {
+    for (const [name, url, ready, click] of screens) {
       if (only && !name.includes(only)) continue;
       const file = path.join(out, `${name}.${theme}.${width}.png`);
       try {
         await page.goto(`${APP}${url}`, { waitUntil: "domcontentloaded" });
         await page.locator("h1, main").first().waitFor({ timeout: 60_000 });
         if (ready) await page.getByTestId(ready).first().waitFor({ timeout: 90_000 });
+        if (click) await page.locator(click).first().click();
         await page.locator('[aria-busy="true"]').first().waitFor({ state: "detached", timeout: 30_000 }).catch(() => {});
         await page.waitForTimeout(800);
         await page.mouse.move(0, 0);

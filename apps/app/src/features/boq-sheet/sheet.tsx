@@ -4,7 +4,13 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { memo, useCallback, useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { getCoreRowModel, useReactTable, type ColumnDef, type VisibilityState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp, Box, ChevronDown, ChevronRight, Columns3, Download, Ellipsis, FileUp, GripVertical, Plus, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Box, ChevronDown, ChevronRight, Columns3, Download, Ellipsis, FileUp, GripVertical, PanelRightClose, Plus, Undo2 } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
+import { PanelHeading } from "@/components/ui/panel";
+import { noticeRowClass } from "@/components/ui/notice";
+import { StatusEnd } from "@/components/shell/page-chrome";
+import { useOpenQuestions } from "@/features/questions/use-open-questions";
+import { OutlinePanel } from "./outline-panel";
 import { toast } from "sonner";
 import { useLineParam } from "./line-param";
 import { useFormatter, useTranslations } from "next-intl";
@@ -22,7 +28,6 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { InTabsRow } from "@/features/boqs/workspace-slots";
 import { SHEET_GRID_ID, takeGridFocusRequest } from "@/features/boqs/workspace-shortcuts";
 import { RovingToolbar } from "@/components/roving-toolbar";
 import { createPortal } from "react-dom";
@@ -52,14 +57,14 @@ import { LineEdits, PendingLineDetail, type LineActions } from "./line-edits";
 import { SystemRulesHint } from "@/features/setup/system-rules-hint";
 import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, shownDescription, shown, shownInOtherUnit, storeysOf } from "./model";
 import { columnTrack, DENSITIES, fitWidth, readColumnWidths, rowHeight, saveColumnWidths, clampWidth, selectedRowHeight, type ColumnWidths, type Density } from "./sheet-layout";
-import { StatusMark } from "./status-mark";
+import { SourceWord } from "./status-mark";
 import { FilterBar, useFilterContext } from "./filter-bar";
 import { useSharedFilters } from "./filter-store";
 import { factOptions } from "./shared-filter";
 import { useCodeLists, useCodeListSeparators } from "./use-code-lists";
 import { positionNumbers } from "./positions";
-import { NotInModelsBar, NotInModelsPanel } from "./not-in-models";
-import { WarningsList, WarningsToggle } from "./warnings-bar";
+import { SourcesPanel } from "./not-in-models";
+import { WarningsList } from "./warnings-bar";
 import { extensions } from "@/extensions";
 import { useUnit } from "@/i18n/units";
 import { UnitCellPicker } from "./unit-picker";
@@ -78,17 +83,25 @@ import { BulkBar } from "./bulk-bar";
 /** Screens where the sheet has room for every default column and opens the model beside it (F07 §9). */
 const WIDE = "(min-width: 1280px)";
 
-/** Whether the screen is at least 1280 px wide, following resizes. */
-function useWide(): boolean {
+/** Screens where the model and the line detail sit beside the table; narrower, they lie over it (P64). */
+const ROOMY = "(min-width: 1024px)";
+
+/** Whether the screen matches a media query, following resizes (true while rendering on the server). */
+function useMedia(media: string): boolean {
   return useSyncExternalStore(
     (change) => {
-      const query = window.matchMedia(WIDE);
+      const query = window.matchMedia(media);
       query.addEventListener("change", change);
       return () => query.removeEventListener("change", change);
     },
-    () => window.matchMedia(WIDE).matches,
+    () => window.matchMedia(media).matches,
     () => true,
   );
+}
+
+/** Whether the screen is at least 1280 px wide, following resizes. */
+function useWide(): boolean {
+  return useMedia(WIDE);
 }
 
 /**
@@ -330,6 +343,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   // F07 §9: on screens 1280 px and wider the sheet and the model open side by side (resizable, collapsible).
   const hasModels = (run.snapshotVersions?.models?.length ?? 0) > 0;
   const wide = useWide();
+  const roomy = useMedia(ROOMY);
   // "Model open" and the sheet's share of the width are the user's (server-side preferences, review C-03): the same
   // in every browser. Until they choose, the model opens on screens 1280 px and wider, narrow.
   const preferences = me.data?.preferences;
@@ -357,6 +371,16 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   // The line detail is a drawer over the model, or beside the grid without it (review C-03).
   const [drawerWidth, setDrawerWidth] = useState<number>(DRAWER.initial);
   const drawer = useRef<HTMLDivElement>(null);
+  // The outline (P64): open beside the table on wide screens unless closed (this browser), over it on narrower ones.
+  const [outlineChoice, setOutlineChoice] = useState<boolean | null>(() => (typeof window === "undefined" ? null : readOutline()));
+  const outlineOpen = outlineChoice ?? wide;
+  const setOutline = (open: boolean) => {
+    setOutlineChoice(open);
+    if (wide) saveOutline(open);
+  };
+  const [jump, setJump] = useState<{ id: string; seq: number } | null>(null);
+  const [groupInView, setGroupInView] = useState<string | null>(null);
+  const questionCounts = useOpenQuestions(readOnly ? undefined : run.id);
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [modelSelection, setModelSelection] = useState<{ elements: string[]; lines: string[] }>({ elements: [], lines: [] });
   const splitBox = useRef<HTMLDivElement>(null);
@@ -468,10 +492,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
     const col = (id: string, header: string, meta: Omit<ColumnMeta, "id">): ColumnDef<SheetLine> => ({ id, header, meta: { id, ...meta }, enableHiding: !!meta.optional });
     const engine = (l: SheetLine, field: EditField, text: string) => (l.edit?.fields.includes(field) ? te("engineHover", { value: text }) : undefined);
     return [
-      col("positionNo", t("col.positionNo"), { width: "5rem", cell: (l) => <span className="tabular-nums" data-testid="position-no">{positions.get(l.key) ?? ""}</span> }),
-      // The status gutter (review C-02, DEC-47): the line's source as a mark next to its number, always shown, so
-      // derived, manual and to-confirm lines stay marked beside the model and on narrow screens.
-      col("status", t("col.source"), { width: "1.125rem", srHeader: true, cellClass: "justify-center px-0", cell: (l) => <StatusMark source={l.source} toConfirm={l.toConfirm} /> }),
+      col("positionNo", t("col.positionNo"), { width: "5rem", cellClass: "font-mono text-data text-muted-foreground", cell: (l) => <span className="tabular-nums" data-testid="position-no">{positions.get(l.key) ?? ""}</span> }),
       // The Item (code) column only while grouping by a classification: empty otherwise, it took room
       // from Quantity on narrow screens (TF-171).
       ...(codeSystem
@@ -490,10 +511,11 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
       // Beside the model the description gives way first, so Quantity stays in view (TF-107).
       col("description", t("col.description"), { width: split && hasModels ? "minmax(10rem, 1fr)" : "minmax(16rem, 1fr)", editable: "description", sort: "description", cell: (l) => (badges[l.key] ? <>{shownDescription(l, codeSystem)} {badges[l.key]}</> : shownDescription(l, codeSystem)), engine: (l) => engine(l, "description", l.edit?.engine.description ?? "") }),
       // Shown in the project's display units when the engine converted the line (review D-09); edited in the line's own.
-      col("unit", t("col.unit"), { width: "4.5rem", editable: "unit", sort: "unit", cell: (l) => unitLabel(shown(l).unit), engine: (l) => engine(l, "unit", unitLabel(l.edit?.engine.unit ?? "")) }),
+      col("unit", t("col.unit"), { width: "4.5rem", cellClass: "font-mono text-data", editable: "unit", sort: "unit", cell: (l) => unitLabel(shown(l).unit), engine: (l) => engine(l, "unit", unitLabel(l.edit?.engine.unit ?? "")) }),
       col("quantity", t("col.quantity"), {
         width: "8rem",
         align: "right",
+        cellClass: "font-mono text-data font-medium text-foreground-strong",
         editable: "quantity",
         sort: "quantity",
         cell: (l) => {
@@ -504,6 +526,9 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
         },
         engine: (l) => engine(l, "quantity", l.edit?.engine.quantity === null || l.edit?.engine.quantity === undefined ? toConfirm : shownInOtherUnit(l) ? `${num(l.edit.engine.quantity)} ${unitLabel(l.edit.engine.unit)}` : num(l.edit.engine.quantity)),
       }),
+      // The Source cell (P64; the status gutter of review C-02, DEC-47, as a word): always shown, right after Quantity,
+      // so derived, manual and to-confirm lines stay marked beside the model and on narrow screens.
+      col("status", t("col.source"), { width: "4rem", cell: (l) => <SourceWord source={l.source} toConfirm={l.toConfirm} /> }),
       col("storey", t("col.storey"), { width: "8rem", optional: true, sort: "storey", cell: (l) => { const s = storeysOf(l.location); return s.length ? (s.length === 1 ? s[0] : list(s)) : undefined; } }),
       col("family", t("col.family"), { width: "7rem", optional: true, sort: "family", cell: (l) => (l.family && t.has(`families.${l.family}`) ? t(`families.${l.family}`) : l.family) }),
       col("tags", t("col.tags"), { width: "8rem", optional: true, cell: (l) => list(l.tags) }),
@@ -519,10 +544,10 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const table = useReactTable({
     data: [] as SheetLine[],
     columns,
-    // Beside the model, Source is off unless the person switched it on (TF-107): Quantity stays in view.
-    // When room is short Storey goes first (beside the model), and below 1280 px Item too; No., the status gutter,
-    // Description, Unit and Quantity stay (review C-02). A column the person switched on or off keeps their choice.
-    state: { columnVisibility: { ...Object.fromEntries(systems.map((s) => [`code:${s.id}`, false])), ...((split && hasModels) || !wide ? { storey: false } : {}), ...(!wide ? { item: false } : {}), ...visibility } },
+    // When room is short Storey goes first (beside the model); Item repeats the group's code, so it is off unless
+    // switched on (P64). No., Description, Unit, Quantity and Source stay (review C-02). A column the person switched
+    // on or off keeps their choice.
+    state: { columnVisibility: { ...Object.fromEntries(systems.map((s) => [`code:${s.id}`, false])), ...((split && hasModels) || !wide ? { storey: false } : {}), item: false, ...visibility } },
     onColumnVisibilityChange: setVisibility,
     getCoreRowModel: getCoreRowModel(),
   });
@@ -968,183 +993,253 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
       onSort={(column) => setSort((s) => nextSort(s, column))}
       sortLabels={sortLabels}
       onResize={resizeColumn}
+      jumpTo={jump}
+      onGroupInView={setGroupInView}
+    />
+  );
+  const outlineGroups = rows.filter((r): r is GroupRow => r.kind === "group" && r.depth === 0);
+  const sideOpen = modelPane || !!detail;
+  const modelHeading =
+    models3d.length === 1 ? (models3d[0]!.label ?? t("side.model")) : t("side.models", { count: models3d.length });
+  const modelToggle = hasModels && (
+    <IconButton
+      label={modelPane ? t("side.hide") : t("side.show")}
+      icon={modelPane ? <PanelRightClose aria-hidden /> : <Box aria-hidden />}
+      onClick={() => setSplit(!split)}
+      aria-expanded={modelPane}
+      side="left"
+      className="size-6"
+      data-testid="toggle-model"
     />
   );
   return (
-    // `data-workspace-fill`: the workspace fills the screen and the grid takes the rest of it, the one scroll container (review C-01).
-    <div className="flex min-h-0 flex-1 flex-col gap-2" data-testid="sheet" data-editable={editable ? "true" : "false"} data-workspace-fill="">
+    // `data-workspace-fill`: the workspace fills the screen and the grid takes the rest of it, the one scroll container
+    // (review C-01). P64: outline (240) | toolbar and table | model and line detail (resizable), each side collapsible.
+    <div className="flex min-h-0 flex-1 flex-col" data-testid="sheet" data-editable={editable ? "true" : "false"} data-workspace-fill="">
       <SkipToSheet label={t("skipToSheet")} onSkip={() => gridRef.current?.focus()} />
-      <InTabsRow>
-        <WarningsToggle count={warningList.length} open={warningsOpen} onToggle={() => setWarningsOpen((o) => !o)} />
-        <NotInModelsBar lines={all} collapsed={notInModelsCollapsed} onCollapsedChange={setNotInModelsCollapsed} />
-      </InTabsRow>
-      {!notInModelsCollapsed && <NotInModelsPanel onCollapse={() => setNotInModelsCollapsed(true)} />}
-      {warningsOpen && warningList.length > 0 && <WarningsList warnings={warningList} systemNames={systemNames} />}
-      <SystemRulesHint run={run} userId={me.data?.user.id} />
-      <div className="flex flex-wrap items-center gap-2" data-testid="sheet-toolbar">
-        {/* Each toolbar is one Tab stop; the arrows move inside it (review C-04). The search is a stop of its own. */}
-        <RovingToolbar label={t("filterBar")} className="flex flex-wrap items-center gap-2" data-testid="sheet-filter-bar">
-          <label className="flex items-center gap-1.5">
-            <span className="label-caps text-muted-foreground">{t("groupBy")}</span>
-            <NativeSelect
-              value={groupBy ?? ""}
-              onChange={(e) => setGroupChoice(e.target.value || null)}
-              className="max-w-56"
-              data-testid="group-by"
-            >
-              {systems.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-              <option value={GROUP_STOREY}>{t("groupStorey")}</option>
-              <option value={GROUP_RULE}>{t("groupRule")}</option>
-              <option value="">{t("noGrouping")}</option>
-            </NativeSelect>
-          </label>
-          {/* The filter bar the 3D view shares (review C-01 chips, D-54). */}
-          <FilterBar
-            filters={filters}
-            setFilter={setFilter}
-            clear={() => setFilters({})}
-            options={{ ...options, ...factValues, codeSystem, groups, loadingFacts: filterData.loadingFacts }}
-            modelNames={modelNames}
-            since={{ boqId: boq.id, runId: run.id }}
-            counts={filtering ? { shown: filtered.length, total: all.length } : null}
-            comparing={filterData.comparing}
-            compareFailed={filterData.compareFailed}
-            onOpen={() => setWantFacts(true)}
-          />
-        </RovingToolbar>
-        <Input ref={search} type="search" value={filters.q ?? ""} aria-label={t("search")} placeholder={t("searchHint")} onChange={(e) => setFilter("q", e.target.value)} className="w-56 min-w-40 flex-1 xl:max-w-80" data-testid="sheet-search" />
-        {/* Always the same actions in the same order (review C-01); below 1280 px they fold into one menu. */}
-        <RovingToolbar label={t("actionsBar")} className="ml-auto flex items-center gap-2" data-testid="sheet-actions">
-          <div className="hidden items-center gap-2 xl:flex">
-            {editable && (
-              <>
-                <Tooltip content={te("undoHint")} off={undoStack.length === 0}><Button variant="outline" onClick={undoLast} disabled={undoStack.length === 0 || editLines.isPending} reason={undoStack.length === 0 && te("undoNothing")} data-testid="undo-edit">
-                  <Undo2 aria-hidden />
-                  {te("undo")}
-                </Button></Tooltip>
-                <Button variant="outline" onClick={() => setManualDialog({})} data-testid="add-line">
-                  <Plus aria-hidden />
-                  {te("addLine")}
-                </Button>
-                <Button variant="outline" onClick={() => setLineImport(true)} data-testid="import-lines">
-                  <FileUp aria-hidden />
-                  {te("importLines")}
-                </Button>
-              </>
+      <div className="relative flex min-h-0 flex-1">
+        <OutlinePanel
+          heading={groupBy === null ? null : groupBy === GROUP_STOREY ? t("groupStorey") : groupBy === GROUP_RULE ? t("groupRule") : (systemNames.get(groupBy) ?? groupBy)}
+          groups={outlineGroups}
+          nameOf={(g) => groupName(g, groupLabels)}
+          inView={groupInView}
+          onJump={(id) => {
+            setJump((j) => ({ id, seq: (j?.seq ?? 0) + 1 }));
+            if (!wide) setOutline(false);
+          }}
+          open={outlineOpen}
+          onToggle={() => setOutline(!outlineOpen)}
+          overlay={!wide}
+          sources={
+            <SourcesPanel
+              lines={all}
+              collapsed={notInModelsCollapsed}
+              onCollapsedChange={setNotInModelsCollapsed}
+              filter={filters.source}
+              onFilter={(source) => setFilter("source", source ?? "")}
+              optional={readOnly ? 0 : questionCounts.open - questionCounts.blocking}
+              questionsHref={`${base}?tab=questions`}
+              warnings={warningList.length}
+              warningsOpen={warningsOpen}
+              onWarnings={() => setWarningsOpen((o) => !o)}
+            />
+          }
+        />
+        <div ref={splitBox} className="flex min-h-0 min-w-0 flex-1" data-testid={modelPane ? "sheet-split" : undefined}>
+          <div className="flex min-h-0 min-w-0 flex-col" style={modelPane && roomy ? { width: `${sheetWidth}%`, flexShrink: 0 } : { flex: "1 1 0%" }}>
+            <SystemRulesHint run={run} userId={me.data?.user.id} />
+            {warningsOpen && warningList.length > 0 && <WarningsList warnings={warningList} systemNames={systemNames} />}
+            {split && hasModels && modelSelection.elements.length > 0 && (
+              <div className={noticeRowClass("info", "flex-row flex-wrap items-center gap-x-3")} role="status" data-testid="model-selection">
+                <span>{t("fromModel", { lines: modelSelection.lines.length, elements: modelSelection.elements.length })}</span>
+                {editable && modelSelection.lines.length > 0 && (
+                  <button className="text-link hover:underline" onClick={() => setChecked(new Set(modelSelection.lines.filter((k) => byKey.has(k))))} data-testid="model-selection-check">
+                    {t("selectTheseLines")}
+                  </button>
+                )}
+                {modelSelection.lines.length > 0 && (
+                  <button className="text-link hover:underline" onClick={() => setFilters((f) => ({ ...f, keys: new Set(modelSelection.lines) }))} data-testid="model-selection-only">
+                    {t("onlyTheseLines")}
+                  </button>
+                )}
+              </div>
             )}
-            <Button variant="outline" onClick={exportExcel} disabled={exporting.isPending || regenerating} data-testid="export-xlsx">
-              <Download aria-hidden />
-              {t("exportExcel")}
-            </Button>
-            <Tooltip content={hasModels ? t("modelToggleHint") : t("modelNone")}><Button variant="outline" aria-pressed={split && hasModels} onClick={() => setSplit(!split)} disabled={!hasModels} data-testid="toggle-model">
-              <Box aria-hidden />
-              {t("model3d")}
-            </Button></Tooltip>
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" data-testid="columns-menu" />}>
-                <Columns3 aria-hidden />
-                {t("columns")}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {columnItems}
-                {layoutItems}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" size="icon" className="xl:hidden" aria-label={t("moreActions")} data-testid="sheet-more" />}>
-              <Ellipsis aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              {editable && (
-                <>
-                  <DropdownMenuItem onClick={undoLast} disabled={undoStack.length === 0 || editLines.isPending} data-testid="more-undo">
-                    <Undo2 aria-hidden />
-                    {te("undo")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setManualDialog({})} data-testid="more-add-line">
-                    <Plus aria-hidden />
-                    {te("addLine")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLineImport(true)} data-testid="more-import-lines">
-                    <FileUp aria-hidden />
-                    {te("importLines")}
-                  </DropdownMenuItem>
-                </>
+            {editError ? (
+              <p role="alert" className={noticeRowClass("error", "text-error")} data-testid="edit-error">
+                {message(editError)}
+              </p>
+            ) : null}
+            {retrying && (
+              <p role="status" className={noticeRowClass("info", "text-muted-foreground")} data-testid="edit-retrying">
+                {te("retrying")}
+              </p>
+            )}
+            {hasUnsaved && (
+              <div role="alert" className={noticeRowClass("error", "flex-row flex-wrap items-center gap-x-3")} data-testid="edit-unsaved" data-count={unsaved.length}>
+                <span>{unsavedSignedOut ? te("notSavedSignedOut", { count: unsaved.length }) : te("notSaved", { count: unsaved.length })}</span>
+                <Button variant="outline" size="sm" onClick={() => void sendUnsaved()} disabled={editLines.isPending} data-testid="edit-unsaved-retry">
+                  {te("retry")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setUnsaved([]);
+                    setUnsavedSignedOut(false);
+                  }}
+                  data-testid="edit-unsaved-discard"
+                >
+                  {te("discard")}
+                </Button>
+              </div>
+            )}
+            {/* One row, never wrapped (P64): Group, Filter, search on the left; Undo, + Line, Import / export, Columns on
+                the right. Below 1280 px the right side folds into ⋯. */}
+            <div className="flex h-10 shrink-0 items-center gap-2 overflow-x-auto border-b border-border px-3 [scrollbar-width:none]" data-testid="sheet-toolbar">
+              {/* Each toolbar is one Tab stop; the arrows move inside it (review C-04). The search is a stop of its own. */}
+              <RovingToolbar label={t("filterBar")} className="flex shrink-0 items-center gap-2" data-testid="sheet-filter-bar">
+                <label className="flex items-center gap-1.5">
+                  <span className="text-muted-foreground max-md:sr-only">{t("group")}</span>
+                  <NativeSelect value={groupBy ?? ""} onChange={(e) => setGroupChoice(e.target.value || null)} className="max-w-32 md:max-w-44" data-testid="group-by">
+                    {systems.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                    <option value={GROUP_STOREY}>{t("groupStorey")}</option>
+                    <option value={GROUP_RULE}>{t("groupRule")}</option>
+                    <option value="">{t("noGrouping")}</option>
+                  </NativeSelect>
+                </label>
+                {/* The filter bar the 3D view shares (review C-01 chips, D-54). */}
+                <FilterBar
+                  filters={filters}
+                  setFilter={setFilter}
+                  clear={() => setFilters({})}
+                  options={{ ...options, ...factValues, codeSystem, groups, loadingFacts: filterData.loadingFacts }}
+                  modelNames={modelNames}
+                  since={{ boqId: boq.id, runId: run.id }}
+                  counts={filtering ? { shown: filtered.length, total: all.length } : null}
+                  comparing={filterData.comparing}
+                  compareFailed={filterData.compareFailed}
+                  onOpen={() => setWantFacts(true)}
+                />
+              </RovingToolbar>
+              <Input ref={search} type="search" value={filters.q ?? ""} aria-label={t("search")} placeholder={t("searchHint")} onChange={(e) => setFilter("q", e.target.value)} className="w-44 min-w-20 flex-1 md:min-w-32 xl:max-w-64" data-testid="sheet-search" />
+              <RovingToolbar label={t("actionsBar")} className="ml-auto flex shrink-0 items-center gap-1.5" data-testid="sheet-actions">
+                <div className="hidden items-center gap-1.5 xl:flex">
+                  {editable && (
+                    <>
+                      <IconButton
+                        variant="outline"
+                        label={te("undoHint")}
+                        icon={<Undo2 aria-hidden />}
+                        onClick={undoLast}
+                        disabled={undoStack.length === 0 || editLines.isPending}
+                        reason={undoStack.length === 0 && te("undoNothing")}
+                        data-testid="undo-edit"
+                      />
+                      <Button variant="outline" onClick={() => setManualDialog({})} data-testid="add-line">
+                        <Plus aria-hidden />
+                        {te("addLineShort")}
+                      </Button>
+                    </>
+                  )}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger render={<Button variant="outline" data-testid="import-export" />}>
+                      {t("importExport")}
+                      <ChevronDown aria-hidden />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {editable && (
+                        <DropdownMenuItem onClick={() => setLineImport(true)} data-testid="import-lines">
+                          <FileUp aria-hidden />
+                          {te("importLines")}
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem onClick={exportExcel} disabled={exporting.isPending || regenerating} data-testid="export-xlsx">
+                        <Download aria-hidden />
+                        {t("exportExcelLong")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger render={<Button variant="outline" data-testid="columns-menu" />}>
+                      <Columns3 aria-hidden />
+                      {t("columns")}
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {columnItems}
+                      {layoutItems}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger render={<Button variant="outline" size="icon" className="xl:hidden" aria-label={t("moreActions")} data-testid="sheet-more" />}>
+                    <Ellipsis aria-hidden />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    {editable && (
+                      <>
+                        <DropdownMenuItem onClick={undoLast} disabled={undoStack.length === 0 || editLines.isPending} data-testid="more-undo">
+                          <Undo2 aria-hidden />
+                          {te("undo")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setManualDialog({})} data-testid="more-add-line">
+                          <Plus aria-hidden />
+                          {te("addLine")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setLineImport(true)} data-testid="more-import-lines">
+                          <FileUp aria-hidden />
+                          {te("importLines")}
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                    <DropdownMenuItem onClick={exportExcel} disabled={exporting.isPending || regenerating} data-testid="more-export-xlsx">
+                      <Download aria-hidden />
+                      {t("exportExcelLong")}
+                    </DropdownMenuItem>
+                    {hasModels && (
+                      <DropdownMenuCheckboxItem checked={split} onCheckedChange={(v) => setSplit(!!v)} data-testid="more-toggle-model">
+                        {t("model3d")}
+                      </DropdownMenuCheckboxItem>
+                    )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel>{t("columns")}</DropdownMenuLabel>
+                      {columnItems}
+                    </DropdownMenuGroup>
+                    {layoutItems}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </RovingToolbar>
+            </div>
+            {/* The ticked-lines count, read out as it changes; the bar itself floats over the grid's foot (no layout shift). */}
+            <p className="sr-only" aria-live="polite">
+              {showBulk ? te("selected", { count: checkedKeys.length }) : ""}
+            </p>
+            <div className="relative flex min-h-0 flex-1 flex-col">
+              {grid}
+              {showBulk && (
+                <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
+                  <BulkBar
+                    count={checkedKeys.length}
+                    lists={lists}
+                    system={codeSystem}
+                    systemName={codeSystem ? (systemNames.get(codeSystem) ?? codeSystem) : ""}
+                    onMove={(code) => changeMany(checkedKeys, (k) => ({ codes: { ...(current.get(k)?.codes ?? {}), [codeSystem!]: code } }))}
+                    onExclude={() => exclude(checkedKeys)}
+                    onRestore={() => commit(new Map(checkedKeys.filter((k) => current.has(k)).map((k) => [k, null])))}
+                    onClear={() => setChecked(new Set())}
+                    actions={extensions("sheet.selectionActions").map((a) => (
+                      <a.Action key={a.id} boqId={boq.id} runId={run.id} lineKeys={checkedKeys} />
+                    ))}
+                  />
+                </div>
               )}
-              <DropdownMenuItem onClick={exportExcel} disabled={exporting.isPending || regenerating} data-testid="more-export-xlsx">
-                <Download aria-hidden />
-                {t("exportExcel")}
-              </DropdownMenuItem>
-              {hasModels && (
-                <DropdownMenuCheckboxItem checked={split} onCheckedChange={(v) => setSplit(!!v)} data-testid="more-toggle-model">
-                  {t("model3d")}
-                </DropdownMenuCheckboxItem>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>{t("columns")}</DropdownMenuLabel>
-                {columnItems}
-              </DropdownMenuGroup>
-              {layoutItems}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </RovingToolbar>
-      </div>
-      {split && hasModels && modelSelection.elements.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 border-l-2 border-[var(--link)] pl-3" role="status" data-testid="model-selection">
-          <span>{t("fromModel", { lines: modelSelection.lines.length, elements: modelSelection.elements.length })}</span>
-          {editable && modelSelection.lines.length > 0 && (
-            <button className="text-link hover:underline" onClick={() => setChecked(new Set(modelSelection.lines.filter((k) => byKey.has(k))))} data-testid="model-selection-check">
-              {t("selectTheseLines")}
-            </button>
-          )}
-          {modelSelection.lines.length > 0 && (
-            <button className="text-link hover:underline" onClick={() => setFilters((f) => ({ ...f, keys: new Set(modelSelection.lines) }))} data-testid="model-selection-only">
-              {t("onlyTheseLines")}
-            </button>
-          )}
-        </div>
-      )}
-      {editError ? (
-        <p role="alert" className="text-error" data-testid="edit-error">
-          {message(editError)}
-        </p>
-      ) : null}
-      {retrying && (
-        <p role="status" className="text-muted-foreground" data-testid="edit-retrying">
-          {te("retrying")}
-        </p>
-      )}
-      {hasUnsaved && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 border-l-2 border-[var(--status-error)] pl-3" data-testid="edit-unsaved" data-count={unsaved.length}>
-          <span>{unsavedSignedOut ? te("notSavedSignedOut", { count: unsaved.length }) : te("notSaved", { count: unsaved.length })}</span>
-          <Button variant="outline" onClick={() => void sendUnsaved()} disabled={editLines.isPending} data-testid="edit-unsaved-retry">
-            {te("retry")}
-          </Button>
-          <Button variant="ghost" onClick={() => {
-              setUnsaved([]);
-              setUnsavedSignedOut(false);
-            }} data-testid="edit-unsaved-discard">
-            {te("discard")}
-          </Button>
-        </div>
-      )}
-      {/* The ticked-lines count, read out as it changes; the bar itself floats over the grid's foot (no layout shift). */}
-      <p className="sr-only" aria-live="polite">
-        {showBulk ? te("selected", { count: checkedKeys.length }) : ""}
-      </p>
-
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        <div ref={splitBox} className="flex min-h-0 flex-1" data-testid={modelPane ? "sheet-split" : undefined}>
-          <div className="flex min-h-0 min-w-0 flex-col" style={modelPane ? { width: `${sheetWidth}%`, flexShrink: 0 } : { flex: "1 1 0%" }}>
-            {grid}
+            </div>
           </div>
-          {modelPane && (
+          {modelPane && roomy && (
             <div
               role="separator"
               aria-orientation="vertical"
@@ -1153,7 +1248,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
               aria-valuemin={30}
               aria-valuemax={75}
               tabIndex={0}
-              className="mx-2 w-1.5 shrink-0 cursor-col-resize self-stretch bg-border hover:bg-[var(--link)] focus-visible:bg-[var(--link)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="relative z-10 -mx-[3px] w-[7px] shrink-0 cursor-col-resize self-stretch bg-clip-content px-[3px] hover:bg-[var(--selection-bar)] focus-visible:bg-[var(--selection-bar)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               onPointerDown={startResize}
               onKeyDown={(e) => {
                 if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -1166,80 +1261,96 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
               data-testid="split-handle"
             />
           )}
-          {(modelPane || detail) && (
-            // The model, and the line detail as a drawer over it: no third column, so the grid keeps its width (C-03).
-            <div className="relative min-h-0 min-w-0" style={modelPane ? { flex: "1 1 0%" } : { flex: `0 0 min(${drawerWidth}px, 45%)` }} data-testid="sheet-side">
+          {sideOpen ? (
+            // The model on top, the selected line's detail under it (P64; it was a drawer over the model, review C-03):
+            // no third column, so the grid keeps its width when a line opens.
+            <aside
+              aria-label={t("side.label")}
+              className={cn("flex min-h-0 min-w-0 flex-col border-l border-border bg-panel", roomy ? "relative" : "absolute inset-y-0 right-0 z-30 w-[min(var(--spacing-panel-model),100%)] shadow-menu")}
+              style={!roomy ? undefined : modelPane ? { flex: "1 1 0%" } : { flex: `0 0 min(${drawerWidth}px, 45%)` }}
+              data-testid="sheet-side"
+            >
               {modelPane && (
-                <div className="absolute inset-0 overflow-y-auto">
-                  <SideModelViewer
-                    key={run.id}
-                    stacked
-                    models={models3d}
-                    runId={run.id}
-                    lines={linkLines}
-                    systems={systems}
-                    focusLine={selected}
-                    focusKeys={viewerFocus}
-                    scope={viewerScope}
-                    elementFilter={viewerElementFilter}
-                    filter={viewerFilters}
-                    onFilter={onViewerFilter}
-                    onOpenLine={setSelected}
-                    onSelectionChange={setModelSelection}
-                  />
-                </div>
+                <>
+                  <PanelHeading
+                    as="h2"
+                    end={
+                      <>
+                        {modelSelection.elements.length > 0 && <span className="font-mono text-data text-muted-foreground">{t("side.selected", { count: modelSelection.elements.length })}</span>}
+                        {modelToggle}
+                      </>
+                    }
+                  >
+                    {t("side.model")} · <span className="normal-case">{modelHeading}</span>
+                  </PanelHeading>
+                  <div className={cn("min-h-0 overflow-y-auto", detail ? "max-h-[50%] shrink-0 border-b border-border" : "flex-1")}>
+                    <SideModelViewer
+                      key={run.id}
+                      stacked
+                      models={models3d}
+                      runId={run.id}
+                      lines={linkLines}
+                      systems={systems}
+                      focusLine={selected}
+                      focusKeys={viewerFocus}
+                      scope={viewerScope}
+                      elementFilter={viewerElementFilter}
+                      filter={viewerFilters}
+                      onFilter={onViewerFilter}
+                      onOpenLine={setSelected}
+                      onSelectionChange={setModelSelection}
+                    />
+                  </div>
+                </>
               )}
-              {detail && (
-                <div
-                  ref={drawer}
-                  className={cn("absolute inset-y-0 right-0 z-10 flex max-w-full bg-background", modelPane && "shadow-lg")}
-                  style={{ width: modelPane ? `min(${drawerWidth}px, 100%)` : "100%" }}
-                  data-testid="detail-drawer"
-                >
-                  <div
-                    role="separator"
-                    aria-orientation="vertical"
-                    aria-label={t("resizeDetail")}
-                    aria-valuenow={drawerWidth}
-                    aria-valuemin={DRAWER.min}
-                    aria-valuemax={DRAWER.max}
-                    tabIndex={0}
-                    className="w-1.5 shrink-0 cursor-col-resize bg-border hover:bg-[var(--link)] focus-visible:bg-[var(--link)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-                    onPointerDown={startDrawerResize}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-                        e.preventDefault();
-                        setDrawerWidth((w) => Math.min(DRAWER.max, Math.max(DRAWER.min, w + (e.key === "ArrowLeft" ? 40 : -40))));
-                      }
-                    }}
-                    data-testid="detail-handle"
-                  />
-                  <div className="min-w-0 flex-1 overflow-y-auto py-1 pr-1 pl-4" data-testid="detail-scroll">
+              {detail ? (
+                <section ref={drawer} className="relative flex min-h-0 flex-1" aria-label={t("side.line")} data-testid="detail-drawer">
+                  {!modelPane && roomy && (
+                    <div
+                      role="separator"
+                      aria-orientation="vertical"
+                      aria-label={t("resizeDetail")}
+                      aria-valuenow={drawerWidth}
+                      aria-valuemin={DRAWER.min}
+                      aria-valuemax={DRAWER.max}
+                      tabIndex={0}
+                      className="absolute inset-y-0 -left-[3px] z-10 w-[7px] cursor-col-resize bg-clip-content px-[3px] hover:bg-[var(--selection-bar)] focus-visible:bg-[var(--selection-bar)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      onPointerDown={startDrawerResize}
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                          e.preventDefault();
+                          setDrawerWidth((w) => Math.min(DRAWER.max, Math.max(DRAWER.min, w + (e.key === "ArrowLeft" ? 40 : -40))));
+                        }
+                      }}
+                      data-testid="detail-handle"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1 overflow-y-auto px-3 py-2" data-testid="detail-scroll">
                     {detail}
                   </div>
-                </div>
+                </section>
+              ) : (
+                <p className="shrink-0 px-3 py-2 text-muted-foreground" data-testid="detail-empty">
+                  {t("side.empty")}
+                </p>
               )}
-            </div>
+            </aside>
+          ) : (
+            hasModels && <div className="flex w-8 shrink-0 flex-col items-center border-l border-border bg-panel py-1.5">{modelToggle}</div>
           )}
         </div>
-        {showBulk && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-center">
-            <BulkBar
-              count={checkedKeys.length}
-              lists={lists}
-              system={codeSystem}
-              systemName={codeSystem ? (systemNames.get(codeSystem) ?? codeSystem) : ""}
-              onMove={(code) => changeMany(checkedKeys, (k) => ({ codes: { ...(current.get(k)?.codes ?? {}), [codeSystem!]: code } }))}
-              onExclude={() => exclude(checkedKeys)}
-              onRestore={() => commit(new Map(checkedKeys.filter((k) => current.has(k)).map((k) => [k, null])))}
-              onClear={() => setChecked(new Set())}
-              actions={extensions("sheet.selectionActions").map((a) => (
-                <a.Action key={a.id} boqId={boq.id} runId={run.id} lineKeys={checkedKeys} />
-              ))}
-            />
-          </div>
-        )}
       </div>
+      {/* The status bar's right: the ticked lines' sum per unit (P64; the left has the run's figures). */}
+      {checkedKeys.length > 0 && (
+        <StatusEnd>
+          <span data-testid="selection-sum">
+            {t("selectionSum")}{" "}
+            {selectionSums(checkedKeys.map((k) => byKey.get(k)!).filter((l) => !l.excluded))
+              .map(([unit, q]) => `${num(q)} ${unitLabel(unit)}`)
+              .join(" · ")}
+          </span>
+        </StatusEnd>
+      )}
 
       <ExportStaleDialog
         pending={staleExport?.pending ?? null}
@@ -1389,6 +1500,8 @@ function SheetGrid({
   onSort,
   sortLabels,
   onResize,
+  jumpTo,
+  onGroupInView,
 }: {
   rows: Row[];
   columns: ColumnMeta[];
@@ -1432,6 +1545,10 @@ function SheetGrid({
   sortLabels: { resize: (name: string) => string; sortBy: (name: string) => string };
   /** A column's new width (null: back to its default); `save` once the drag ends. */
   onResize: (id: string, width: number | null, save: boolean) => void;
+  /** The outline's jump (P64): scroll the group to the top; `seq` repeats a jump to the same group. */
+  jumpTo?: { id: string; seq: number } | null;
+  /** The top-level group whose rows are at the top of the view, for the outline. */
+  onGroupInView?: (id: string | null) => void;
 }) {
   const ownScroller = useRef<HTMLDivElement>(null);
   const scroller = gridRef ?? ownScroller;
@@ -1499,6 +1616,27 @@ function SheetGrid({
     if (selectedIndex >= 0) virtualizer.scrollToIndex(selectedIndex, { align: "auto" });
   }, [selectedIndex, virtualizer]);
 
+  // The outline's jump to a group, and the group in view for it (P64).
+  useEffect(() => {
+    if (!jumpTo) return;
+    const at = rows.findIndex((r) => r.kind === "group" && r.id === jumpTo.id);
+    if (at >= 0) virtualizer.scrollToIndex(at, { align: "start" });
+    // Only a new jump scrolls, not new rows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jumpTo]);
+  const firstInView = virtualizer.range?.startIndex ?? 0;
+  let groupInView: string | null = null;
+  for (let i = Math.min(firstInView, rows.length - 1); i >= 0; i--) {
+    const r = rows[i]!;
+    if (r.kind === "group" && r.depth === 0) {
+      groupInView = r.id;
+      break;
+    }
+  }
+  useEffect(() => {
+    onGroupInView?.(groupInView);
+  }, [groupInView, onGroupInView]);
+
   // The arrows walk every row, group headings included (treegrid): the grid is one Tab stop (TF-161),
   // so a heading is reached, opened and closed by keyboard here rather than by Tab.
   const groupRow = selectedGroup && !selected ? rows.find((r) => r.kind === "group" && r.id === selectedGroup) : undefined;
@@ -1522,7 +1660,7 @@ function SheetGrid({
       aria-label={label}
       aria-rowcount={rows.length + 1}
       tabIndex={0}
-      className="relative min-h-64 flex-1 overflow-auto border-y border-border outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group/grid relative min-h-64 flex-1 overflow-auto bg-background text-ui outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       onKeyDown={(e) => {
         if ((e.target as HTMLElement).closest("input")) return;
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -1554,10 +1692,11 @@ function SheetGrid({
         }
       }}
       data-testid="sheet-grid"
+      data-any-checked={checked.size > 0 ? "" : undefined}
       data-rows={rows.length}
       data-lines={lineIndexes.length}
     >
-      <div role="row" className="sticky top-0 z-10 grid min-w-fit border-b border-border bg-background" style={{ gridTemplateColumns: template, height: ROW }} data-row-height={ROW}>
+      <div role="row" className="sticky top-0 z-10 grid min-w-fit border-b border-border bg-panel" style={{ gridTemplateColumns: template, height: ROW }} data-row-height={ROW}>
         {editable && (
           <div role="columnheader" className="flex items-center justify-center">
             <input type="checkbox" tabIndex={-1} aria-label={checkAllLabel} aria-keyshortcuts="Control+A" checked={allChecked} onChange={(e) => onCheckAll(e.target.checked)} data-testid="check-all" />
@@ -1571,14 +1710,14 @@ function SheetGrid({
               key={c.id}
               role="columnheader"
               aria-sort={c.sort ? (dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none") : undefined}
-              className={cn("label-caps relative flex min-w-0 items-center px-2 text-muted-foreground", c.align === "right" && "justify-end", c.cellClass)}
+              className={cn("relative flex min-w-0 items-center px-2 text-ui font-medium text-muted-foreground", c.align === "right" && "justify-end")}
               data-header={c.id}
             >
               {c.srHeader ? (
                 <span className="sr-only">{name}</span>
               ) : c.sort ? (
                 // The grid is one Tab stop (TF-161): a click sorts; by keyboard the same choice is in the Columns menu.
-                <Tooltip content={sortLabels.sortBy(name)}><button type="button" tabIndex={-1} className={cn("flex min-w-0 items-center gap-1 uppercase hover:text-foreground", dir && "text-foreground")} onClick={() => onSort(c.sort!)} data-testid={`sort-${c.id}`}>
+                <Tooltip content={sortLabels.sortBy(name)}><button type="button" tabIndex={-1} className={cn("flex min-w-0 items-center gap-1 hover:text-foreground", dir && "text-foreground")} onClick={() => onSort(c.sort!)} data-testid={`sort-${c.id}`}>
                   <span className="truncate">{name}</span>
                   {dir === "asc" ? <ArrowUp aria-hidden className="size-3 shrink-0" /> : dir === "desc" ? <ArrowDown aria-hidden className="size-3 shrink-0" /> : null}
                 </button></Tooltip>
@@ -1636,6 +1775,55 @@ function SheetGrid({
   );
 }
 
+/** A storey or rule section shows its name alone; the built-in extra sections and "none" are named here (C-07). Null for a coded group. */
+function builtInName(row: GroupRow, labels: GroupLabels): string | null {
+  return row.title === null
+    ? row.builtIn
+      ? row.id === UNCLASSIFIED
+        ? labels.noStorey
+        : row.code === SEVERAL_STOREYS
+          ? labels.severalStoreys
+          : row.code === MANUAL_LINES
+            ? labels.manualLines
+            : row.code
+      : labels.unclassified
+    : row.builtIn
+      ? row.title
+      : null;
+}
+
+/** A group's name in words: its code and title, or the built-in section's name. */
+function groupName(row: GroupRow, labels: GroupLabels): string {
+  return builtInName(row, labels) ?? `${row.code} ${row.title}`;
+}
+
+/** The ticked lines' sum per unit, as shown (P64 status bar). Lines without a quantity are left out. */
+function selectionSums(lines: readonly SheetLine[]): [string, number][] {
+  const sums = new Map<string, number>();
+  for (const l of lines) {
+    const { unit, quantity } = shown(l);
+    if (quantity !== null) sums.set(unit, (sums.get(unit) ?? 0) + quantity);
+  }
+  return [...sums];
+}
+
+const OUTLINE_KEY = "boqlet-outline";
+function readOutline(): boolean | null {
+  try {
+    const v = window.localStorage.getItem(OUTLINE_KEY);
+    return v === "open" ? true : v === "closed" ? false : null;
+  } catch {
+    return null;
+  }
+}
+function saveOutline(open: boolean) {
+  try {
+    window.localStorage.setItem(OUTLINE_KEY, open ? "open" : "closed");
+  } catch {
+    // private mode: the choice lasts for the page
+  }
+}
+
 const GroupRowView = memo(function GroupRowView({
   row,
   selected,
@@ -1673,21 +1861,8 @@ const GroupRowView = memo(function GroupRowView({
 }) {
   const unitLabel = useUnit();
   const [over, setOver] = useState(false);
-  // A storey or rule section shows its name alone; the built-in extra sections and "none" are named here (C-07).
-  const name =
-    row.title === null
-      ? row.builtIn
-        ? row.id === UNCLASSIFIED
-          ? labels.noStorey
-          : row.code === SEVERAL_STOREYS
-            ? labels.severalStoreys
-            : row.code === MANUAL_LINES
-              ? labels.manualLines
-              : row.code
-        : labels.unclassified
-      : row.builtIn
-        ? row.title
-        : `${row.code} ${row.title}`;
+  const name = builtInName(row, labels);
+  const label = groupName(row, labels);
   // The group spans the columns before Unit; the subtotal sits under Unit and Quantity when the unit is shared.
   const span = Math.max(1, unitIndex >= 0 ? unitIndex : columnCount);
   return (
@@ -1699,7 +1874,7 @@ const GroupRowView = memo(function GroupRowView({
       aria-level={row.depth + 1}
       aria-expanded={!row.collapsed}
       aria-selected={selected}
-      className={cn("group/row absolute top-0 left-0 grid w-full min-w-fit cursor-default border-b border-border bg-muted/50 font-semibold", selected && "bg-selection", over && "outline-2 -outline-offset-2 outline-[var(--link)]")}
+      className={cn("group/row absolute top-0 left-0 grid w-full min-w-fit cursor-default border-b border-divider bg-panel font-semibold text-foreground-strong", selected && "bg-selection shadow-[inset_2px_0_0_var(--selection-bar)]", over && "outline-2 -outline-offset-2 outline-[var(--link)]")}
       onClick={(e) => {
         // The name toggles the group; the rest of the row selects it.
         if (!(e.target as HTMLElement).closest("button")) api.selectGroup(row.id);
@@ -1729,13 +1904,19 @@ const GroupRowView = memo(function GroupRowView({
           tabIndex={-1}
         >
           {row.collapsed ? <ChevronRight aria-hidden className="size-3.5 shrink-0" /> : <ChevronDown aria-hidden className="size-3.5 shrink-0" />}
-          <span className="truncate">{name}</span>
-          <span className="ml-2 font-normal text-muted-foreground">{labels.lines(row.lineCount)}</span>
+          <span className="truncate">
+            {name ?? (
+              <>
+                <span className="font-mono text-data">{row.code}</span> {row.title}
+              </>
+            )}
+          </span>
+          <span className="ml-2 font-mono text-data font-normal text-muted-foreground">{labels.lines(row.lineCount)}</span>
         </button>
         {editable && (
-          <Tooltip content={labels.addLine(name)}><button
+          <Tooltip content={labels.addLine(label)}><button
             className="ml-2 flex size-6 shrink-0 items-center justify-center rounded-[var(--radius)] font-normal text-muted-foreground opacity-0 group-hover/row:opacity-100 hover:bg-muted hover:text-foreground focus-visible:opacity-100"
-            aria-label={labels.addLine(name)}
+            aria-label={labels.addLine(label)}
            
             onClick={() => api.addToGroup(row)}
             tabIndex={-1}
@@ -1745,9 +1926,9 @@ const GroupRowView = memo(function GroupRowView({
           </button></Tooltip>
         )}
       </div>
-      {unitIndex >= 0 && <div role="gridcell" className="flex items-center px-2 font-normal">{row.unit ? unitLabel(row.unit) : null}</div>}
+      {unitIndex >= 0 && <div role="gridcell" className="flex items-center px-2 font-mono text-data font-normal">{row.unit ? unitLabel(row.unit) : null}</div>}
       {quantityIndex >= 0 && (
-        <div role="gridcell" className="flex items-center justify-end px-2 tabular-nums" data-testid="group-subtotal">
+        <div role="gridcell" className="flex items-center justify-end px-2 font-mono text-data tabular-nums" data-testid="group-subtotal">
           {row.quantity !== null ? num(row.quantity) : null}
         </div>
       )}
@@ -1820,8 +2001,8 @@ const LineRowView = memo(function LineRowView({
       aria-level={depth + 1}
       aria-selected={selected}
       className={cn(
-        "absolute top-0 left-0 grid w-full min-w-fit cursor-pointer border-b border-border hover:bg-muted/40",
-        selected && "bg-[var(--selection)] shadow-[inset_3px_0_0_var(--link)]",
+        "group/line absolute top-0 left-0 grid w-full min-w-fit cursor-pointer border-b border-divider hover:bg-hover",
+        selected && "bg-selection shadow-[inset_2px_0_0_var(--selection-bar)] hover:bg-selection",
         line.excluded && "text-muted-foreground line-through",
         line.pending && "italic",
         over && "shadow-[inset_0_-2px_0_var(--link)]",
@@ -1875,7 +2056,12 @@ const LineRowView = memo(function LineRowView({
       data-stale={line.stale ? "true" : undefined}
     >
       {editable && (
-        <div role="gridcell" className="flex items-center justify-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+        // The drag handle and the box show on hover, on the selected line and while any line is ticked (P64).
+        <div
+          role="gridcell"
+          className={cn("flex items-center justify-center gap-0.5 opacity-0 group-hover/line:opacity-100 group-data-[any-checked]/grid:opacity-100 focus-within:opacity-100", (checked || selected) && "opacity-100")}
+          onClick={(e) => e.stopPropagation()}
+        >
           {canEdit && <GripVertical aria-hidden className="size-3 shrink-0 cursor-grab text-muted-foreground" />}
           <input
             type="checkbox"

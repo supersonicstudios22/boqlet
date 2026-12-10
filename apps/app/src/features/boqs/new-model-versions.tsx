@@ -9,6 +9,7 @@ import { keys } from "@/api/keys";
 import { useUpdateInputs, type Boq } from "@/api/hooks/boqs";
 import { useModels } from "@/api/hooks/models";
 import { useErrorMessage } from "@/components/errors/use-error-message";
+import { noticeRowClass } from "@/components/ui/notice";
 import { Button } from "@/components/ui/button";
 import dynamic from "next/dynamic";
 
@@ -64,9 +65,9 @@ export function NewModelVersions({ boq, base }: { boq: Boq; base: string }) {
     });
 
   return (
-    <div className="flex flex-col gap-1 border-l-2 border-[var(--status-attention)] pl-3" role="status" data-testid="new-model-version" data-confirmed={confirmed}>
+    <div className={noticeRowClass("warning")} role="status" data-testid="new-model-version" data-confirmed={confirmed}>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="label-caps">{t("badge")}</span>
+        <span className="font-medium text-warning">{t("badge")}</span>
         {canReopen && (
           <Button variant="outline" size="sm" onClick={() => setReopening(true)} data-testid="reopen-to-update">
             {t("reopenToUpdate")}

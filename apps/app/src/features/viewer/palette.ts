@@ -25,7 +25,7 @@ const LIGHT: Record<string, string> = {
   "--data-blue": "#1e4fb8", "--data-orange": "#e8590c", "--data-yellow": "#f2b705", "--data-red": "#c62423", "--data-ink": "#151515",
   "--data-blue-mid": "#6f8fd8", "--data-orange-mid": "#f09a63", "--data-yellow-mid": "#f6d05c", "--data-red-mid": "#da6f6e", "--data-ink-mid": "#6b6966",
   "--data-blue-pale": "#bfcdee", "--data-orange-pale": "#f8d2b8", "--data-yellow-pale": "#fae7ae", "--data-red-pale": "#edbebd", "--data-ink-pale": "#b9b5ae",
-  "--status-attention": "#e8590c", "--highlight": "#f2b705", "--card": "#f7f4ee", "--border": "#d9d4cc",
+  "--status-attention": "#e8590c", "--highlight": "#f2b705", "--viewport": "#f7f4ee", "--border": "#d9d4cc",
 };
 
 const HUES = ["blue", "orange", "yellow", "red", "ink"] as const;
@@ -48,10 +48,11 @@ export function paletteFrom(read: (token: string) => string | undefined): Viewer
     change: { added: c("--data-blue"), changed: c("--data-orange"), removed: c("--data-red") },
     codes: (["", "-mid", "-pale"] as const).flatMap((step) => HUES.map((hue) => c(`--data-${hue}${step}`))),
     noCode: c("--border"),
-    focus: c("--data-blue"),
-    picked: c("--highlight"),
+    // P64: the selected line's elements in the accent (the `--highlight` token), a picked element in blue.
+    focus: c("--highlight"),
+    picked: c("--data-blue"),
     ghost: c("--data-ink-pale"),
-    clear: c("--card"),
+    clear: c("--viewport"),
     classes: {
       IfcWall: c("--border"), IfcSlab: c("--data-ink-pale"), IfcRoof: c("--data-ink-mid"), IfcFooting: c("--data-ink-pale"),
       IfcBeam: c("--data-ink-mid"), IfcColumn: c("--data-ink-mid"), IfcRailing: c("--data-ink-mid"),

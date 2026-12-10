@@ -35,7 +35,7 @@ async function sampleBoq(name: string): Promise<{ owner: Person; url: string; pr
 
 async function splitOff(page: Page) {
   const toggle = page.getByTestId("toggle-model");
-  if ((await toggle.count()) && (await toggle.getAttribute("aria-pressed")) === "true") await toggle.click();
+  if ((await toggle.count()) && (await toggle.getAttribute("aria-expanded")) === "true") await toggle.click();
 }
 
 test("TF-104 and TF-103: double-click a quantity of a line not selected; pick a code with the mouse", async ({ page }) => {

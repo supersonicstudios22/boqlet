@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { noticeRowClass } from "@/components/ui/notice";
 import { Button } from "@/components/ui/button";
 import type { PendingEdit } from "./pending";
 
@@ -58,11 +59,11 @@ export function PendingBanner({
   if (parts.length === 0) return null;
   const listed = edits ?? [];
   return (
-    <div className="flex flex-col gap-1 border-l-2 border-[var(--status-attention)] pl-3" role="status" data-testid="pending-banner" data-edits={edits === null ? undefined : editCount} data-answers={answers}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div className={noticeRowClass("warning")} role="status" data-testid="pending-banner" data-edits={edits === null ? undefined : editCount} data-answers={answers}>
+      <div className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1">
         <span data-testid="pending-summary">{t("summary", { what: format.list(parts, { type: "conjunction" }) })}</span>
         {canApply && (
-          <Button size="sm" onClick={onApply} disabled={applying} data-testid="pending-apply">
+          <Button size="sm" variant="outline" onClick={onApply} disabled={applying} data-testid="pending-apply">
             {t("apply")}
           </Button>
         )}

@@ -5,8 +5,9 @@ import { apiAs, createOrg, newPerson, useSession, waitFor, type Person } from ".
  * Smoke against Java: the BoQ workspace's layout and keyboard (review WP-C1).
  * - C-04: no focus jump on load (StrictMode in `next dev`), "Skip to the sheet", separators with a focus ring, one Tab
  *   stop per toolbar, `g s` / `g q` / `?`.
- * - C-03: the line detail lies over the model as a drawer: Description keeps ≥ 320 px at 1440 px, the page stays the
- *   viewport's height; "Model open" and the split are the user's preferences, the same in a fresh browser.
+ * - C-03, P64: the line detail opens under the model in its panel: the grid keeps its width, Description keeps
+ *   ≥ 320 px at 1440 px, the page stays the viewport's height; "Model open" and the split are the user's preferences,
+ *   the same in a fresh browser.
  * - C-02: beside the model, at 1440 and 1024 px, every derived, manual and to-confirm line shows its status mark.
  * - C-01: at 1440×900 the sheet fills the screen: one scroll container (the grid), ≥ 20 rows in view with the
  *   "not in the models" notice collapsed, the toolbar in its fixed order, no layout shift when a line is ticked, the
@@ -95,14 +96,14 @@ test("@c1-layout C-01: the sheet fills the screen at 1440×900, one scroll conta
   const order = await page.getByTestId("sheet-toolbar").evaluate((bar) =>
     [...bar.querySelectorAll("[data-testid]")].filter((e) => (e as HTMLElement).offsetParent !== null).map((e) => e.getAttribute("data-testid")),
   );
-  expect(order.filter((id) => ["group-by", "sheet-filters", "sheet-search", "undo-edit", "add-line", "export-xlsx", "toggle-model", "columns-menu"].includes(id!))).toEqual([
+  // P64: Group, Filter, search; Undo, + Line, Import / export, Columns. The model's toggle is on its panel.
+  expect(order.filter((id) => ["group-by", "sheet-filters", "sheet-search", "undo-edit", "add-line", "import-export", "columns-menu"].includes(id!))).toEqual([
     "group-by",
     "sheet-filters",
     "sheet-search",
     "undo-edit",
     "add-line",
-    "export-xlsx",
-    "toggle-model",
+    "import-export",
     "columns-menu",
   ]);
 
@@ -149,15 +150,8 @@ for (const [width, height] of [
     const page = await context.newPage();
     await page.goto(url, { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("sheet-grid")).toBeVisible({ timeout: 60_000 });
-    // The model beside the sheet: the button at 1280 px and wider, the "⋯" menu below.
-    if (!(await page.getByTestId("sheet-split").count())) {
-      if (await page.getByTestId("toggle-model").isVisible()) await page.getByTestId("toggle-model").click();
-      else {
-        await page.getByTestId("sheet-more").click();
-        await page.getByTestId("more-toggle-model").click();
-        await page.keyboard.press("Escape");
-      }
-    }
+    // The model beside the sheet: its panel's toggle (P64; a strip while it is closed).
+    if (!(await page.getByTestId("sheet-split").count())) await page.getByTestId("toggle-model").click();
     await expect(page.getByTestId("sheet-split")).toBeVisible();
     await expect(page.locator("[data-testid=sheet-grid] [data-column=source]")).toHaveCount(0);
     const marks = await marksInView(page);
@@ -171,7 +165,7 @@ for (const [width, height] of [
   });
 }
 
-test("@c1-drawer C-03: the line detail is a drawer over the model; descriptions keep their width; the model pane follows the user", async ({ browser }) => {
+test("@c1-drawer C-03: the line detail opens under the model; descriptions keep their width; the model pane follows the user", async ({ browser }) => {
   const { owner, url } = await sampleBoq("Dora Drawer");
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await useSession(context, owner);
@@ -182,7 +176,7 @@ test("@c1-drawer C-03: the line detail is a drawer over the model; descriptions 
   await expect(page.getByTestId("sheet-split")).toBeVisible();
   const gridBefore = await page.getByTestId("sheet-grid").boundingBox();
 
-  // Opening a line: the detail lies over the model, the grid keeps its width, the page stays the viewport's height.
+  // Opening a line: the detail opens in the model's panel, the grid keeps its width, the page stays the viewport's height.
   await page.locator('[data-testid="sheet-line"][data-source="measured"]').nth(2).click();
   await expect(page.getByTestId("line-detail")).toBeVisible();
   await expect(page.getByTestId("detail-drawer")).toBeVisible();
@@ -197,19 +191,20 @@ test("@c1-drawer C-03: the line detail is a drawer over the model; descriptions 
   expect(r.page).toBeLessThanOrEqual(r.vh);
   expect(r.inside).toBe(true);
 
-  // The drawer is resizable by keyboard; the sheet/model separator too, and the split is remembered.
+  // The sheet/model separator is resizable by keyboard, and the split is remembered.
+  await page.getByTestId("split-handle").focus();
+  await page.keyboard.press("ArrowLeft");
+  const split = await page.getByTestId("split-handle").getAttribute("aria-valuenow");
+
+  // "Model" off follows the user to a fresh browser, and so does the split once it is on again. Without the model
+  // the detail is a panel of its own beside the grid, resizable by keyboard.
+  await page.getByTestId("toggle-model").click();
+  await expect(page.getByTestId("sheet-split")).toHaveCount(0);
   const handle = page.getByTestId("detail-handle");
   const before = Number(await handle.getAttribute("aria-valuenow"));
   await handle.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(handle).toHaveAttribute("aria-valuenow", String(before + 40));
-  await page.getByTestId("split-handle").focus();
-  await page.keyboard.press("ArrowLeft");
-  const split = await page.getByTestId("split-handle").getAttribute("aria-valuenow");
-
-  // "Model" off follows the user to a fresh browser, and so does the split once it is on again.
-  await page.getByTestId("toggle-model").click();
-  await expect(page.getByTestId("sheet-split")).toHaveCount(0);
   await expect.poll(async () => (await apiAs<{ preferences: { sheetModelOpen?: boolean; sheetSplit?: number } }>(owner, "GET", "/me")).preferences).toEqual(
     expect.objectContaining({ sheetModelOpen: false, sheetSplit: Number(split) }),
   );
@@ -218,7 +213,7 @@ test("@c1-drawer C-03: the line detail is a drawer over the model; descriptions 
   const page2 = await fresh.newPage();
   await page2.goto(url, { waitUntil: "domcontentloaded" });
   await expect(page2.getByTestId("sheet-grid")).toBeVisible({ timeout: 60_000 });
-  await expect(page2.getByTestId("toggle-model")).toHaveAttribute("aria-pressed", "false");
+  await expect(page2.getByTestId("toggle-model")).toHaveAttribute("aria-expanded", "false");
   await expect(page2.getByTestId("sheet-split")).toHaveCount(0);
   await page2.getByTestId("toggle-model").click();
   await expect(page2.getByTestId("split-handle")).toHaveAttribute("aria-valuenow", split!);

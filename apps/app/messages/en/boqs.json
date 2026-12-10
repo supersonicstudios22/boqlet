@@ -271,7 +271,36 @@
       "keysTruncated": "Only the first {count, number} lines were selected: act on them, then select the rest.",
       "notApplied": "Not applied above 20,000 lines: {filters}. The 3D view applies them.",
       "positionsNote": "Numbers are those of the last run: edits since renumber at the next run."
-    }
+    },
+    "sourceShort": {
+      "measured": "meas",
+      "derived": "deri",
+      "manual": "man",
+      "flagged": "conf"
+    },
+    "outline": {
+      "label": "Outline of the sheet",
+      "groups": "Groups",
+      "title": "Outline · {name}",
+      "titleNone": "Outline",
+      "none": "Not grouped.",
+      "show": "Show the outline",
+      "hide": "Hide the outline"
+    },
+    "side": {
+      "model": "Model",
+      "models": "{count, plural, one {# model} other {# models}}",
+      "selected": "{count} selected",
+      "show": "Show the model",
+      "hide": "Hide the model",
+      "line": "Line",
+      "empty": "Select a line to see how it is measured.",
+      "label": "Model and line detail"
+    },
+    "group": "Group",
+    "importExport": "Import / export",
+    "selectionSum": "Σ selected",
+    "exportExcelLong": "Export to Excel"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -584,7 +613,10 @@
     "text": "This BoQ contains what the models contain. Work not modelled as objects (for example earthworks, plaster, screed, waterproofing, reinforcement, scaffolding, site setup) is in it only if your rule set derives it or you add it.",
     "counts": "{measured} measured · {derived} derived · {manual} manual · {flagged} to confirm",
     "collapse": "Show less",
-    "expand": "Show more"
+    "expand": "Show more",
+    "sources": "Sources",
+    "optional": "Optional questions",
+    "warnings": "Warnings"
   },
   "warnings": {
     "title": "{count, plural, one {# warning} other {# warnings}}",
@@ -690,7 +722,8 @@
     "retry": "Save again",
     "discard": "Discard",
     "codeCell": "Item code",
-    "staleTitle": "The model moved this line since the edit: the engine gave {atEdit} then and gives {now} now. The edit still applies; answer the question or restore the line."
+    "staleTitle": "The model moved this line since the edit: the engine gave {atEdit} then and gives {now} now. The edit still applies; answer the question or restore the line.",
+    "addLineShort": "Line"
   },
   "lineImport": {
     "applyNeeded": "Choose a file with at least one new line to add.",
@@ -1031,5 +1064,6 @@
   },
   "palette": {
     "goQuestions": "Go to the questions"
-  }
+  },
+  "crumb": "BoQs"
 }

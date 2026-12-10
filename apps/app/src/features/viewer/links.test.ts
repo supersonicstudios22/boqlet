@@ -125,9 +125,10 @@ describe("colour modes (F07 §5)", () => {
 describe("viewer colours from the design tokens (review C-55)", () => {
   it("reads every colour from the page's tokens, with the light theme's as the fallback", async () => {
     const { paletteFrom, DEFAULT_PALETTE, hexToNumber } = await import("./palette");
-    const dark = paletteFrom((t) => ({ "--card": "#1e1e1e", "--data-blue": "#6f8fd8" })[t]);
+    const dark = paletteFrom((t) => ({ "--viewport": "#1e1e1e", "--data-blue": "#6f8fd8", "--highlight": "#7a5cf0" })[t]);
     expect(dark.clear).toBe(0x1e1e1e);
-    expect(dark.focus).toBe(0x6f8fd8);
+    expect(dark.focus).toBe(0x7a5cf0);
+    expect(dark.picked).toBe(0x6f8fd8);
     expect(dark.change.added).toBe(0x6f8fd8);
     expect(dark.coverage.unmatched).toBe(DEFAULT_PALETTE.coverage.unmatched);
     expect(DEFAULT_PALETTE.codes).toHaveLength(15);
